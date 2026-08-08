@@ -5,6 +5,62 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-08 — **The ceiling that announces itself is not the ceiling that binds** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.3`
+
+Carded as [[a-capacity-ceiling-is-rarely-one-number]]. The note here is the part that is
+about *how the omission survived*, which is more useful than the number.
+
+`.3`'s acceptance criterion — written by `.0`, from a real observation — says *"a Tier-1
+read that exceeds a 256 KB tool limit has already failed."* Every word of that is true. It
+is also **not the constraint that binds**, and the leaf would have shipped a measurement
+half the size of the real one if the session had simply implemented what it was asked for.
+
+| Ceiling | How it presents | Value | Discovered by |
+| --- | --- | --- | --- |
+| bytes | refuses, and prints its own limit | 262,144 B | reading the error message |
+| tokens | **returns a partial view and succeeds** | ~60,609 B here | subtracting `showing lines 1-320` from `465 total` |
+
+**The asymmetry is the whole lesson.** A limit that fails loudly hands you its own
+constant, its own predicate and its own error string; you cannot help but model it. A limit
+that *reports success* leaves nothing to model — the read worked, the content came back,
+and only an author who counts what they were given against what exists notices. So the
+loud ceiling gets implemented and the quiet one gets called "the file was a bit long."
+
+**What it cost, measured:** `docs/tasks/` holds 86 task trees and the contract requires the
+active one to be read in full. Against the byte ceiling, **2** are unreadable. Against the
+one that binds, **16** — and the 14 it missed include this tree's own file at 74,746 B,
+which the session executing the leaf had to page through an hour before writing the
+predicate that called it fine.
+
+**Three in a row now, and the shape is identical.** `.1`: read one enforcer's routing hint,
+reported the mechanism it was already looking at (4 destinations; the real figure was 10).
+`.2`: globbed `*.md`, got `residual 0` over a universe missing two live documents. `.3`:
+modelled the failure mode that announces itself. **In all three the instrument was correct
+over what it was given**, and in all three *what it was given* had been fixed before any
+count floor or residual could run. Floors and residuals guard the extraction; nothing in
+this repository guards the framing, and nothing mechanical can — which is why the treatment
+each time has been to *derive the frame from an authority already in the tree* rather than
+to check harder afterwards.
+
+**Two design consequences worth keeping.**
+
+*The read path had to be a join, not a threshold.* `KNOWLEDGE_MAP.md` is 833,887 B and
+reached by grep; `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` is 74,746 B and read in full.
+The first is fine and the second is a failure, so size alone cannot be the predicate — the
+*obligation* has to be measured too, and it is derived from `SESSION_BOOTSTRAP.md`'s own
+tiers. That also kept `.3` out of `.4`'s job: a bare size threshold here would have been an
+undeclared health target, which is precisely the leaf boundary.
+
+*An estimated number must never be summed with a measured one.* The byte ceiling is exact
+and observed three times. The token ceiling is extrapolated from **one** truncation, at a
+prose density (2.42 B/token) far below the ~4 B/token rule of thumb because this
+repository's markdown is unusually token-dense. Reporting a single "effective limit" would
+have laundered the second into the first. They are declared separately, both are
+parameters, and the one-sample calibration is stated in the source where the next author
+will hit it.
+
+---
+
 ## 2026-08-08 — **A residual of 0 only covers the universe you handed the extractor** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.2`
 
 Carded as [[a-clean-residual-only-covers-its-own-universe]]; the note here is the part that

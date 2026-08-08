@@ -208,6 +208,76 @@ def flow_edges() -> list[tuple[str, str]]:
     return sorted(edges)
 
 
+# ---------------------------------------------------------------------------------
+# THE FIFTH AXIS: READ PATH (leaf .3)
+# ---------------------------------------------------------------------------------
+# The four axes above (lines, bytes, max content-line bytes, collection file-count/
+# aggregate) are all properties of a FILE. The read path is not: it is a property of the
+# relation between a file and the reader the project actually obliges to open it. The
+# same 318 KB is a non-event in a surface reached by grep and a hard failure in one a
+# session must read on every bootstrap -- so the axis is a JOIN of three derived facts,
+# never a size threshold on its own.
+#
+#   1. OPENABLE  -- can a reader take the whole surface in ONE read? Measured against two
+#                   observed tool ceilings, not a chosen one (see below).
+#   2. TIER      -- is the read MANDATORY, subject-scoped, or by-lookup? Derived from
+#                   SESSION_BOOTSTRAP.md's own tier tables and its Tier-2 prose; never
+#                   re-typed here (0033).
+#   3. REACH     -- how many navigation hops from the tool-neutral entrypoint? A surface
+#                   no route reaches has no reader path at all, whatever its size.
+#
+# The breach predicate is the join, not any single leg: A READ THE CONTRACT REQUIRES IN
+# FULL, THAT CANNOT BE TAKEN IN ONE READ. Stating it as a conjunction is what stops the
+# axis from degenerating into "big files are bad", which .4 (targets) owns and .3 must not
+# pre-empt: 833 KB reached by grep is a non-event, and 75 KB a session must read in full
+# is a failure.
+#
+# THERE ARE TWO CEILINGS, NOT ONE, AND THE BYTE CEILING IS NOT THE BINDING ONE.
+# Both were observed directly while executing this leaf, and modelling only the first is
+# the same error .1 and .2 each made once -- an instrument whose universe was fixed before
+# the thing it measures was understood:
+#
+#   * HARD REFUSAL at 262,144 B. `docs/TASK_TREE.md` was refused outright, twice: at .0
+#     (296.3 KiB) and again here (310.7 KiB, "exceeds maximum allowed size (256KB)").
+#   * SILENT TRUNCATION well below that, on a *token* budget the byte figure cannot see.
+#     `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` -- the ACTIVE tree's own
+#     file, a Tier-2 read the contract requires "in full" -- returned a PARTIAL view at
+#     74,746 B, 3.5x UNDER the byte ceiling, because its 30,831 tokens exceeded a 25,000
+#     cap. Measuring bytes alone reports 2 of 86 task trees as unreadable; the ceiling
+#     that actually binds reports 16, and the file this leaf was written from is one of
+#     them.
+#
+# Both are ENVIRONMENT facts and neither is a health target: .4 derives targets from
+# ANVIL's own reviewed survivors, and a tool's ceiling is exactly the kind of imported
+# number the neutral body forbids treating as health. They are parameters for that reason
+# -- --read-limit and --truncate-limit move them, which is also how the predicate is
+# calibrated without mutating a single file (decision 0047 rung R1: a control with no
+# match step cannot fail to land).
+BOOTSTRAP_CONTRACT = "SESSION_BOOTSTRAP.md"
+ENTRYPOINT = "README.md"
+TIER_HEADING_RE = re.compile(r"^##\s+Tier\s+(\d+)\b")
+ANY_SECTION_RE = re.compile(r"^##\s")
+BACKTICK_RE = re.compile(r"`([^`]+)`")
+# A path whose basename carries a <PLACEHOLDER>: the contract's way of naming "one member
+# of this collection, chosen per leaf" -- e.g. `docs/tasks/<TREE>.md`.
+PLACEHOLDER_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]*/[^/]*<[^>]+>[^/]*$")
+
+READ_LIMIT_BYTES = 262_144
+
+# The truncation ceiling, stated as its measurement rather than as a bare constant so the
+# calibration can be re-checked and re-derived. HONEST LIMIT, stated because it is the
+# weakest number in this file: ONE observation. Density varies with prose (this
+# repository's markdown is unusually token-dense -- backticked identifiers, long
+# hyphenated leaf ids, heavy punctuation -- so 2.42 B/token is far below the ~4 B/token
+# rule of thumb for plain English), which means the byte-equivalent is an ESTIMATE and the
+# only hard fact is the observation itself. It is reported as a distinct, separately
+# labelled class from the hard refusal for exactly that reason: a certain measurement and
+# an estimated one must not be added together and presented as one number.
+OBSERVED_TRUNCATION_BYTES = 74_746
+OBSERVED_TRUNCATION_TOKENS = 30_831
+READ_TOKEN_CAP = 25_000
+TRUNCATE_LIMIT_BYTES = int(READ_TOKEN_CAP * OBSERVED_TRUNCATION_BYTES / OBSERVED_TRUNCATION_TOKENS)
+
 REGISTRY = "docs/live-doc-registry.json"
 # The doctrine's eight classes. Copied from the neutral body's own table, which is the
 # authority; a local adoption may ADD a class, and one would be added here.
@@ -305,11 +375,285 @@ def classify_report(surfaces: dict) -> int:
     return 0
 
 
+def surface_key(path: str, surfaces: dict) -> str | None:
+    """Map any repository path onto the surface that owns it, or None if none does.
+
+    Both directions matter: a collection is itself a surface, and every member of one
+    resolves to that collection rather than to itself. A tracked path that is not a live
+    document (a script, a workflow file) owns no surface and returns None -- deliberately,
+    because the read-path graph is over DOCUMENTS.
+    """
+    if path in surfaces:
+        return path
+    owner = next((c for c in COLLECTIONS if path.startswith(c)), None)
+    return owner if owner and owner in surfaces else None
+
+
+def read_tiers(surfaces: dict) -> tuple[dict, list, dict]:
+    """Derive each surface's mandatory-read tier from SESSION_BOOTSTRAP.md's own tables.
+
+    DERIVED, NOT LISTED. SESSION_BOOTSTRAP.md is the read contract's authority; a copy of
+    its tiers in this file would be a hand-maintained mirror of an already-authoritative
+    set -- decision 0033's three-part test, passed on all three counts. So the tiers are
+    parsed out of the contract itself and widen with it.
+
+    TIER 2 HAS NO TABLE, AND SKIPPING IT WOULD LOSE THE BINDING CASE. The contract states
+    "there is no static list here by construction", the subject being derived per leaf --
+    but its item 1 still names one read explicitly and unconditionally: "open its owning
+    `docs/tasks/<TREE>.md` in full". That is a MANDATORY in-full read of a collection
+    member, and a census that only read the two tables would classify docs/tasks/ as an
+    optional `subject` while the session running it was paging through one of its members.
+
+    So Tier-2 items carrying the phrase "in full" contribute their PLACEHOLDER-BEARING
+    path tokens -- `docs/tasks/<TREE>.md`, i.e. "one member of this collection, chosen per
+    leaf". The placeholder is the predicate, deliberately, and its limit is worth stating:
+    item 2 also says "in full" while naming `CODEBASE_ANALYSIS.md`, where the "in full"
+    attaches to the SOURCE the change touches and the file is explicitly "the map, never
+    the substitute". A per-item lexical tag would mis-promote it; requiring a placeholder
+    picks out exactly the per-leaf-member shape and cannot reach a plain filename. This is
+    narrow on purpose -- 0054 measured what a lexical predicate over prose is worth -- and
+    it is an instrument's classification, not a gate's verdict.
+
+    Returns (tier-by-surface, unmatched backticked tokens, per-tier matched counts).
+    """
+    path = os.path.join(ROOT, BOOTSTRAP_CONTRACT)
+    tier_of: dict[str, str] = {}
+    unmatched: list[tuple[str, str]] = []
+    counts: dict[str, int] = {}
+    current: str | None = None
+    saw_tier1_section = False
+
+    def admit(tier: str, token: str) -> None:
+        key = surface_key(token, surfaces)
+        if key is None and PLACEHOLDER_PATH_RE.match(token):
+            key = surface_key(os.path.dirname(token) + "/", surfaces)
+        if key is None:
+            unmatched.append((tier, token))
+            return
+        # First tier wins: a surface named in Tier 1 is mandatory even if a later tier
+        # also mentions it. Stating the rule keeps a future duplicate from silently
+        # demoting a mandatory read.
+        tier_of.setdefault(key, tier)
+        counts[tier] = counts.get(tier, 0) + 1
+
+    for line in open(path, encoding="utf-8"):
+        m = TIER_HEADING_RE.match(line)
+        if m:
+            current = f"tier{m.group(1)}"
+            if current == "tier1":
+                saw_tier1_section = True
+            continue
+        if ANY_SECTION_RE.match(line):
+            current = None
+            continue
+        if current is None:
+            continue
+        if current == "tier2":
+            if "in full" in line:
+                for token in BACKTICK_RE.findall(line):
+                    if PLACEHOLDER_PATH_RE.match(token.strip()):
+                        admit("tier2_full", token.strip())
+            continue
+        if not line.lstrip().startswith("|"):
+            continue
+        cells = line.strip().strip("|").split("|")
+        first = cells[0] if cells else ""
+        if set(first.strip()) <= {"-", ":", " "}:
+            continue  # the header separator row
+        for token in BACKTICK_RE.findall(first):
+            admit(current, token.strip())
+
+    if not saw_tier1_section:
+        raise SystemExit(
+            f"live-doc-census: FLOOR: no '## Tier 1' section in {BOOTSTRAP_CONTRACT} — "
+            "the tier extractor is broken, not the repository"
+        )
+    for required in ("tier1", "tier2_full"):
+        if not any(t == required for t in tier_of.values()):
+            raise SystemExit(
+                f"live-doc-census: FLOOR: parsed 0 {required} surfaces from "
+                f"{BOOTSTRAP_CONTRACT} — the tier extractor is broken, not the repository"
+            )
+    return tier_of, sorted(set(unmatched)), counts
+
+
+def reach_hops(surfaces: dict, nav: list) -> dict:
+    """Navigation distance in hops from the tool-neutral entrypoint, over the nav graph.
+
+    This is the reader's actual route: MEMORY_ARCHITECTURE.md §7 makes README.md the
+    entrypoint every harness is routed to, so "how far is this surface from there" is a
+    measurement of the read path rather than a proxy for one. A surface at no finite
+    distance is reachable only by someone who already knows it exists.
+
+    Count-floored: the entrypoint must reach something, or the nav extractor broke.
+    """
+    adj: dict[str, set[str]] = defaultdict(set)
+    for src, dest in nav:
+        a, b = surface_key(src, surfaces), surface_key(dest, surfaces)
+        if a is not None and b is not None and a != b:
+            adj[a].add(b)
+
+    hops = {ENTRYPOINT: 0}
+    frontier = [ENTRYPOINT]
+    while frontier:
+        nxt = []
+        for node in frontier:
+            for peer in sorted(adj.get(node, ())):
+                if peer not in hops:
+                    hops[peer] = hops[node] + 1
+                    nxt.append(peer)
+        frontier = nxt
+
+    if len(hops) < 2:
+        raise SystemExit(
+            f"live-doc-census: FLOOR: {ENTRYPOINT} reaches 0 surfaces — the navigation "
+            "extractor is broken, not the repository"
+        )
+    return hops
+
+
+MANDATORY_IN_FULL = ("tier1", "tier2_full")
+
+
+def census_report(surfaces: dict, members: dict, nav: list,
+                  hard: int, soft: int, as_json: bool) -> int:
+    """The governed census: every surface, all five axes, deterministically.
+
+    DELIBERATELY NOT A GATE, and absent from scripts/check_doctrines.sh. It reports; it
+    does not adjudicate. The breaches it prints are INPUT to .5 (pinned transition debt)
+    and .6b/.7 (the registry and its checker) -- exactly the boundary TOOLBOX.md already
+    draws for book_prose_census.py. So the exit code reports INSTRUMENT health (a broken
+    floor, a broken extractor), never the repository's compliance: a census that failed
+    whenever it found something would be unrunnable on the day it is most needed.
+    """
+    tier_of, unmatched, tier_counts = read_tiers(surfaces)
+    hops = reach_hops(surfaces, nav)
+
+    rows = {}
+    for name, s in surfaces.items():
+        if s["kind"] == "collection":
+            per = sorted(((measure(m)["bytes"], m) for m in members[name]), reverse=True)
+            worst_bytes, worst_member = per[0]
+            over_hard = [m for b, m in per if b > hard]
+            over_soft = [m for b, m in per if b > soft]
+        else:
+            worst_bytes, worst_member = s["bytes"], name
+            over_hard = [name] if worst_bytes > hard else []
+            over_soft = [name] if worst_bytes > soft else []
+        tier = tier_of.get(name, "subject")
+        rows[name] = {
+            "kind": s["kind"],
+            "files": s.get("files", 1),
+            "lines": s["lines"],
+            "bytes": s["bytes"],
+            "max_line_bytes": s["max_line_bytes"],
+            # The read path, per surface. For a COLLECTION the unit is the member: an
+            # aggregate is never read in one go, so the worst single read is what a
+            # reader actually pays and the aggregate belongs to the fourth axis.
+            "read_unit_bytes": worst_bytes,
+            "read_unit": worst_member,
+            "single_read_refused": worst_bytes > hard,
+            "single_read_truncated": worst_bytes > soft,
+            "members_over_hard": len(over_hard),
+            "members_over_soft": len(over_soft),
+            "tier": tier,
+            "hops_from_entrypoint": hops.get(name),
+            "mandatory_in_full": tier in MANDATORY_IN_FULL,
+            "read_path_breach": tier in MANDATORY_IN_FULL and worst_bytes > soft,
+        }
+
+    breaches = sorted(n for n, r in rows.items() if r["read_path_breach"])
+    refused = sorted(n for n, r in rows.items() if r["single_read_refused"])
+    truncated = sorted(n for n, r in rows.items()
+                       if r["single_read_truncated"] and not r["single_read_refused"])
+    unreachable = sorted(n for n, r in rows.items() if r["hops_from_entrypoint"] is None)
+
+    if as_json:
+        json.dump(
+            {
+                "read_limit_bytes": hard,
+                "truncate_limit_bytes": soft,
+                "truncate_limit_calibration": {
+                    "observed_bytes": OBSERVED_TRUNCATION_BYTES,
+                    "observed_tokens": OBSERVED_TRUNCATION_TOKENS,
+                    "token_cap": READ_TOKEN_CAP,
+                    "samples": 1,
+                },
+                "surfaces": dict(sorted(rows.items())),
+                "read_path_breaches": breaches,
+                "single_read_refused": refused,
+                "single_read_truncated": truncated,
+                "unreachable_from_entrypoint": unreachable,
+                "tier_source": BOOTSTRAP_CONTRACT,
+                "tier_tokens_matched": dict(sorted(tier_counts.items())),
+                "tier_tokens_unmatched": [list(t) for t in unmatched],
+            },
+            sys.stdout,
+            indent=2,
+            sort_keys=True,
+        )
+        print()
+        return 0
+
+    print(f"{'SURFACE':<44}{'TIER':>11}{'FILES':>6}{'LINES':>8}{'BYTES':>10}"
+          f"{'MAXLINE':>9}{'READ':>10}{'1-READ':>10}{'HOPS':>6}")
+    for name, r in sorted(rows.items(), key=lambda kv: -kv[1]["read_unit_bytes"]):
+        hop = "-" if r["hops_from_entrypoint"] is None else str(r["hops_from_entrypoint"])
+        verdict = ("REFUSED" if r["single_read_refused"]
+                   else "truncated" if r["single_read_truncated"] else "ok")
+        print(
+            f"{name:<44}{r['tier']:>11}{r['files']:>6}{r['lines']:>8}{r['bytes']:>10}"
+            f"{r['max_line_bytes']:>9}{r['read_unit_bytes']:>10}{verdict:>10}{hop:>6}"
+        )
+
+    agg = sum(r["bytes"] for r in rows.values())
+    print(f"\naxes 1-4: {len(rows)} surfaces, {sum(r['files'] for r in rows.values())} files, "
+          f"{sum(r['lines'] for r in rows.values())} lines, {agg} bytes, "
+          f"worst content line {max(r['max_line_bytes'] for r in rows.values())} B")
+    print(f"axis 5 (read path): hard refusal > {hard} B (observed, exact) | "
+          f"truncation > {soft} B (estimated from {OBSERVED_TRUNCATION_TOKENS} tokens at "
+          f"{OBSERVED_TRUNCATION_BYTES} B, cap {READ_TOKEN_CAP}; 1 sample)")
+    print(f"tiers derived from {BOOTSTRAP_CONTRACT}: "
+          f"{', '.join(f'{k}={v}' for k, v in sorted(tier_counts.items())) or 'none'}"
+          f"  (mandatory in full: {', '.join(MANDATORY_IN_FULL)})")
+    print(f"  REFUSED whole-file: {len(refused)}" + (f" — {', '.join(refused)}" if refused else ""))
+    print(f"  TRUNCATED whole-file (under the byte ceiling, over the token ceiling): "
+          f"{len(truncated)}" + (f" — {', '.join(truncated)}" if truncated else ""))
+    print(f"  unreachable from {ENTRYPOINT}: {len(unreachable)}"
+          + (f" — {', '.join(unreachable)}" if unreachable else ""))
+    print(f"  READ-PATH BREACHES (mandatory in full AND not readable in one read): {len(breaches)}")
+    for name in breaches:
+        r = rows[name]
+        detail = (f"{r['members_over_soft']} of {r['files']} members over the truncation "
+                  f"ceiling, {r['members_over_hard']} refused outright"
+                  if r["kind"] == "collection"
+                  else f"{r['read_unit_bytes']} B, "
+                       f"{'refused' if r['single_read_refused'] else 'truncated'}")
+        print(f"    {name} [{r['tier']}] — {detail}")
+    if unmatched:
+        # Printed, never silently dropped. Most are correct by design -- Tier 3 names
+        # `git log`, `src/`, `tests/` -- but a token that SHOULD have matched and did not
+        # is how a tier silently empties, so the reader gets the list rather than a count.
+        print(f"  tier tokens naming no live-document surface: {len(unmatched)} "
+              f"(expected: the contract also routes non-document surfaces)")
+        for tier, token in unmatched:
+            print(f"    {tier}: {token}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", action="store_true", help="emit the full inventory as JSON")
     ap.add_argument("--classify", action="store_true",
                     help=f"join the derived surfaces against {REGISTRY} (leaf .2)")
+    ap.add_argument("--census", action="store_true",
+                    help="the governed five-axis census, read path included (leaf .3)")
+    ap.add_argument("--read-limit", type=int, default=READ_LIMIT_BYTES, metavar="BYTES",
+                    help=f"hard single-read refusal ceiling (default {READ_LIMIT_BYTES}, "
+                         "an OBSERVED tool limit — not a health target)")
+    ap.add_argument("--truncate-limit", type=int, default=TRUNCATE_LIMIT_BYTES, metavar="BYTES",
+                    help=f"single-read truncation ceiling (default {TRUNCATE_LIMIT_BYTES}, "
+                         "estimated from one observed token-cap truncation — not a health target)")
     args = ap.parse_args()
 
     all_tracked = tracked()
@@ -341,6 +685,10 @@ def main() -> int:
 
     if args.classify:
         return classify_report(surfaces)
+
+    if args.census:
+        return census_report(surfaces, coll_members, nav_edges(docs),
+                             args.read_limit, args.truncate_limit, args.json)
 
     nav, flow = nav_edges(docs), flow_edges()
 

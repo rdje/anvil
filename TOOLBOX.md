@@ -84,6 +84,27 @@ cannot occur. Use the instrument when the subject genuinely **is** file text. It
 **not** a registered doctrine: a control's mutation is reverted before the commit by construction,
 so there is nothing for a gate to read.
 
+**A parameter sweep is rung R1 and is usually available for free.** If the predicate under test
+compares against a *constant you can pass in*, moving the constant proves the predicate is live
+without touching a single file — so there is no substitution to mis-type and no `exit 9` to hit.
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.3` calibrated the read-path predicate this way, sweeping
+`--read-limit` / `--truncate-limit` to **0 / 2 / 8** breaches and showing the 8 are exactly the
+mandatory-in-full set. Prefer this over a mutation whenever the threshold is already a flag; if it
+is not a flag, making it one is often cheaper than writing the control.
+
+**Two ways a control against this instrument goes wrong, both hit at `.3` and both cheap to avoid:**
+
+- **`perl -0777` means `^` and `$` do NOT anchor per line.** `apply` slurps the whole file, so
+  `s/^## Tier 1 /…/` matches only if that text starts the *file*. A pattern that looks obviously
+  correct returns `exit 9` — *the experiment did not run* — and the instrument is telling the truth.
+  Drop the anchor, or add `/m`.
+- **A "silent" control against a measuring instrument must be LENGTH-PRESERVING.** A census that
+  reports byte counts fires on *any* byte change by construction, so `signal` → `sign` reads as
+  "the control fired" when all it proved is that the file got shorter. Swap words of equal length
+  (`stop` → `halt`) so the only thing that can move is the verdict. This is the **saturated
+  instrument** trap of §7 in a second guise: check the proof is silent *before* the mutation, and
+  make sure the mutation cannot move the proof for a reason unrelated to the claim.
+
 ### 7. Book readability — *"is the rendered book readable, and did my book edit change only what I meant?"*
 
 The owner reviews the **book**, not the code (`COMMIT.md` §9), so a defect in the rendered HTML is a
@@ -202,6 +223,7 @@ milestones and checker are later leaves of `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPT
 |---|---|---|---|
 | `scripts/live_doc_inventory.py` | which documents exist, how big they are on all five axes, and where reader-navigation and **author-overflow** routes lead — the latter derived from enforcers' own failure hints, because a gate that tells an author *"move it to X"* is a real pressure edge | `python3 scripts/live_doc_inventory.py` · `--json` | per-surface table + route counts + the residual, which must be `0` |
 | `scripts/live_doc_inventory.py --classify` | a live document nobody has classified, a declaration naming a document that is not there, two records for one path, a lifecycle outside the doctrine's eight, or an unused class left unexplained | `python3 scripts/live_doc_inventory.py --classify` | per-class counts + both residuals; exit `1` on any breach |
+| `scripts/live_doc_inventory.py --census` | a document the read contract obliges a session to read **in full** that cannot be read in one call — the fifth axis, which is a **join** (mandatory-in-full ∧ not-readable) rather than a size threshold, so a 833 KB surface reached by grep stays silent while a 75 KB mandatory one does not. Also reports navigation distance from `README.md`, so a surface no route reaches is visible as such | `python3 scripts/live_doc_inventory.py --census` · `--json` · `--read-limit` / `--truncate-limit` | five-axis table + refused/truncated/unreachable/breach lists |
 
 **The universe is *live documents*, not `*.md`, and that distinction cost a real miss.**
 The first form globbed `*.md` and reported `residual 0` while `.cursorrules` and
@@ -214,6 +236,23 @@ itself. The general lesson is a card:
 It carries lifecycle, canonical source, owner and the information **role** that produced
 each class. It carries **no limits** — a record with no limit is *unmeasured*, never
 *compliant*, and the file says so in its own header.
+
+**The read path has TWO ceilings and the loud one is not the binding one.** A byte ceiling
+(262,144 B) refuses outright and names itself; a token ceiling (25,000 tokens ≈ 60,609 B at
+this repository's prose density) returns a **partial view** and reports success. Measuring
+only the first says **2** of 86 task trees cannot be read in full; measuring the one that
+binds says **16**, and the file `.3` was written from is one of the 14 the byte figure
+missed. The census therefore declares the two separately and never sums them — the byte
+figure is exact, the token figure is extrapolated from **one** observed truncation. Neither
+is a health target: `.4` derives those from ANVIL's own survivors, and a tool's ceiling is
+an environment fact. The general lesson is a card:
+[[a-capacity-ceiling-is-rarely-one-number]].
+
+**The census is deliberately not a gate.** Like `book_prose_census.py` it is absent from
+`scripts/check_doctrines.sh`: its exit code reports *instrument* health (a broken floor, a
+broken extractor), never the repository's compliance. A census that failed whenever it
+found something would be unrunnable on the day it is most needed. The breaches it prints
+are input to `.5` (pinned debt) and `.6b`/`.7` (the registry and its checker).
 
 **This section was appended rather than inserted, and that was not aesthetic.** Three other
 files cite `TOOLBOX.md` by *section number*, and inserting here would have renumbered §9
