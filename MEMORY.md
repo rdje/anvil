@@ -9,9 +9,9 @@
 - **Where you are in history is DERIVED, never written here:** `git log -1 --oneline` for HEAD, `git log --oneline` for what preceded it, `ls docs/decisions/` for the decision set. A hand-copied `latest_commit` is **stale on arrival** — it can only name the commit *before* the one that writes it ⇒ `0051`.
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
-- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION`** → frontier **`.2`**. **ONE unit, never a roster**, per `MEMORY_ARCHITECTURE.md` §6's singular template; the roster of every `active` tree is [`docs/TASK_TREE.md`](docs/TASK_TREE.md)'s job ⇒ `0050`.
-- next_action: **ONE action, never a queue** — `.2`: classify each inventoried surface by **lifecycle** and name its actual canonical source, citing the information *role* that produced it, never a line count. `.1`'s `scripts/live_doc_inventory.py` is the enumeration; do not hand-list. What comes *after* is not written here: cross-tree order is `docs/TASK_TREE.md`'s first `active` row (its own §PNT Selection Rules), within-tree order is each tree's `Current Frontier` ⇒ `0051`.
-- in_flight_uncommitted: none. **`.cache/local-references/` is NEVER tracked** ⇒ `0043`. **Never trust a piped exit status.**
+- active_work_unit: **`UNGATED-PRACTICE-AUDIT`** → frontier **`.2`**. **ONE unit, never a roster**, per `MEMORY_ARCHITECTURE.md` §6's singular template; the roster of every `active` tree is [`docs/TASK_TREE.md`](docs/TASK_TREE.md)'s job ⇒ `0050`.
+- next_action: **ONE action, never a queue** — `UNGATED-PRACTICE-AUDIT.2`: decide what follows for `.1`'s **one** eroding candidate (a *stale specification*, not a lapsed practice). Removing the need outranks adding a gate ⇒ `0047`; over-gating is a defect. `.3` just did exactly that for a field-found candidate and is the worked example. What comes *after* is not written here: cross-tree order is `docs/TASK_TREE.md`'s first `active` row (its own §PNT Selection Rules), within-tree order is each tree's `Current Frontier` ⇒ `0051`.
+- in_flight_uncommitted: none. **`.cache/local-references/` is NEVER tracked** ⇒ `0043`. **Never pipe a verification command** — a `PreToolUse` hook now blocks it (`UNGATED-PRACTICE-AUDIT.3`).
 - blockers: none. Gotchas are **cards, not summaries** — retrieve by *question* from `KNOWLEDGE_MAP.md`; enumerate with `grep -l 'gotcha' docs/knowledge/*.md` (a **derivation**, `0033`). **Adding to this file requires routing, not appending** — and the routing hint means it: *move content down, do not trim prose*.
 
 ## Standing directives (owner-set; violating these is worse than not shipping)
@@ -27,4 +27,4 @@
 - **Default-off + byte-identical wherever output could change; `tests/snapshots.rs` untouched by default.** Kept here: it is the precondition every code leaf is checked against before it starts.
 
 ## Validation policy
-- **Recorded in decision [`0003`](docs/decisions/0003-resource-safe-validation.md)** — heavy builds run under `scripts/ram_guard.sh --threshold 90 -- <cmd>` (note the `--`), stop above 90 % RAM and record it as an *environment* stop not a product failure; workflow/memory/retrieval doc leaves may use focused functional checks, a full `cargo test` not being required for them per owner instruction.
+- **Recorded in decision [`0003`](docs/decisions/0003-resource-safe-validation.md)** — heavy builds run under `scripts/ram_guard.sh --threshold 90 --log .cache/run.log -- <cmd>` (note the `--`; its last line is the REAL status, and `--log` keeps the transcript), stop above 90 % RAM and record it as an *environment* stop not a product failure; workflow/memory/retrieval doc leaves may use focused functional checks, a full `cargo test` not being required for them per owner instruction.

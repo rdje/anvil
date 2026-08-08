@@ -1052,10 +1052,26 @@ reboot:
 # Abort the wrapped command if used RAM reaches the threshold (default 88%).
 scripts/ram_guard.sh -- cargo test
 scripts/ram_guard.sh --threshold 85 -- cargo run --bin tool_matrix -- --out ./tool-matrix
+
+# Long run: keep the full transcript, print a bounded summary, and never
+# lose the verdict. Use a repository-relative path (.cache/ is gitignored).
+scripts/ram_guard.sh --threshold 90 --log .cache/run.log --tail 40 -- cargo test
 ```
 
 The guard exits `99` if it had to stop the job, otherwise it propagates
-the wrapped command's own status. Complementary tactics: cap build
+the wrapped command's own status.
+
+**Its last line is always `ram_guard: EXIT <n>`, and that is deliberate.**
+A pipeline's exit status is the *last* stage's, so `cargo test | tail -25`
+reports `tail`'s status — `0`, always — and a failing run reads as a pass
+while the evidence is truncated. Printing the real status as *content*
+means the verdict survives the very pipe that destroys the exit code, since
+`tail` keeps the end of a stream. `--log` removes the reason to pipe at all.
+This repository additionally blocks the mistake outright: see
+`scripts/hooks/block_status_destroying_pipe.sh`, wired as a `PreToolUse`
+hook.
+
+Complementary tactics: cap build
 parallelism (`cargo test -j 2 -- --test-threads=2`), prefer focused test
 targets over the whole suite, and chunk big sweeps with a smaller
 `--modules-per-scenario` plus `--resume` (the matrix writes per-item

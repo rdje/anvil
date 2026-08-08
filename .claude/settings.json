@@ -11,6 +11,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash scripts/hooks/block_status_destroying_pipe.sh",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
