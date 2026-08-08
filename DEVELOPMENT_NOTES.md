@@ -5,6 +5,94 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-08 — A **stable count over a replaced set**, and why the freshness gate was built three times before being declined — `UNGATED-PRACTICE-AUDIT.2`
+
+Two lessons, both earned by nearly shipping the opposite. Full record:
+[`0054`](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md).
+
+**1. Re-derive a denominator before you decide about it. A count can hold while its members are
+replaced.**
+
+`.1` classified 20 obligations from `COMMIT.md`'s checklist on `2026-08-02`. Six days later `.2` was
+opened to decide what followed. In between, `0051` made `MEMORY.md` conditional and deleted its hash
+fields, `0053` **deleted `CHANGES.md` outright**, and `.4` collapsed steps 7–9 into one script.
+
+`.4` had already re-run `.1`'s two recorded `awk` commands and reported the shape **unchanged** —
+12 numbered items, 4 sub-boxes — so that `.1`'s measurement was *"not silently invalidated"*. That
+report is true and it is the wrong reassurance. Re-checking the **members** rather than the count:
+
+| `.1`'s obligation | Fate |
+| --- | --- |
+| #6 `CHANGES.md` entry at the top · #8 its hash backfilled | deleted with the file |
+| #10 `MEMORY.md` carries the previous commit's hash | deleted **and inverted** — `MEMORY-ARCH` now fails a commit that reintroduces it |
+| #9 `MEMORY.md` refreshed | narrowed to *only when resumable state changes* |
+| #20 post-commit `truncate` | converted into a **tool by-product** (`scripts/commit_slice.sh`) |
+| #7 the five-section template | **re-hosted**, onto a document whose template does not define its labels |
+
+Five of twenty gone, a sixth moved — under a count that never budged. This is
+`ENUMERATION-PARITY`'s vacuity failure (`DOCTRINE_ENFORCEMENT.md` §9) in the **time** dimension
+rather than the lexical one: *the check passed with the thing it checks removed.* Had `.2` trusted
+the count, it would have decided the tree's headline candidate against a file that no longer exists.
+
+**The re-host is the sharper half.** `0053` moved the *"What / Why / Validation / Impact"*
+requirement from `CHANGES.md` to `COMMIT.md` item 2, which now asks the owning **task leaf** for it.
+Those four labels appear in **0 / 0 / 1 / 0** of 86 task files, and neither `docs/tasks/TEMPLATE.md`
+nor `docs/TASK_TREE.md`'s *Node Rules* defines any of them — they define
+`Goal`/`Acceptance`/`Verification`/`Commit`. So the specification erosion `.1` measured at 32 %
+became **~0 %, on day one, by construction** — caused *by a repair*. A requirement's text can be
+moved in one edit; its **form** has to be moved deliberately, and nothing checks that it was.
+
+**2. A gate over prose cries wolf. Build it before declining it — or the decline is just an
+opinion.**
+
+`.1` found `MEMORY-ARCH` *"gate-observed but blind"*: it asserts four field **names** exist, never
+that their content is fresh. The obvious repair is a currency check, and `0051` had left the hole
+open in its own honest limits. So `.2` wrote one. Predicate, chosen because it needs no author
+judgement: *`next_action` names a leaf; if that leaf is already `done` at that commit, the pointer
+points at finished work.*
+
+| | over the newest 250 commits | why it was wrong |
+| --- | --- | --- |
+| **v1** id from the `next_action` line, status from the `- ID:` block | 0 stale / 184 resolved | under-resolved — `next_action` is routinely **relative** (`` `.2` ``), with the tree one line up |
+| **v2** + the relative→`active_work_unit` join | **3 stale + 26 dangling** / 210 | **both classes false** |
+| **v3** first **backticked** token; status from the `- ID:` record **or** the frontier table | **0 stale / 211** | the honest number |
+
+v2 is the instructive one, because it is what a competent author writes on the second attempt and it
+was wrong in **both directions at once**:
+
+- its *"stale"* hits are **prose mentions** — `next_action` legitimately reads *"pick the next tree —
+  `NEGATIVE-CONTROL-HARNESS` closed at `.3`"*, and a first-leaf-shaped-token scan takes an id being
+  **discussed**, not named as the action;
+- its *"dangling"* leaves all **exist** — as *Current Frontier* rows. v2 looked in one of the two
+  places a leaf is legitimately written.
+
+A gate shipped at v2 would have failed **29 of 250 compliant commits (11.6 %)**, and a gate that
+cries wolf gets deleted, taking its real coverage with it (`0033` test (2)).
+
+> **The rule: a doctrine check must re-derive its verdict from the repository, and where the subject
+> is prose that derivation is lexical — but a lexical predicate cannot distinguish a document's
+> SUBJECT from a MENTION of its subject.**
+
+`0051` already met this shape and escaped it: its `latest_commit` assertion matches the **field
+shape**, not the word, *"because the file legitimately explains in prose why the field is gone."*
+That escape exists for a **field**. A **sentence** offers nothing to match on, which is why the
+verdict here is recorded acceptance rather than a cleverer regex.
+
+**And the zero was control-proved, not trusted.** A constructed fixture ([`0047`](docs/decisions/0047-negative-control-carrier-is-the-mutation.md)
+rung R1 — built from nothing, so there is no `match` step to silently no-op) feeds v3 a synthetic
+`next_action` naming a `done` leaf (**fires**), a `pending` leaf (**silent**), and a leaf that does
+not exist (**unresolved** — the anti-vacuity leg, without which *"resolved and fresh"* would also be
+satisfied by a predicate that never looks the leaf up).
+
+**A closing note on self-application.** `0054`'s own `reverify:` leg
+(`scripts/reverify_0054.sh`) caught the record asserting **23** cards where the answer is **22** —
+because 23 came from the subtraction `81 − 58` rather than from derivation, and
+`docs/knowledge/README.md` is a file in that directory carrying no `answers:`, hence not a fact
+card. *A count reached by arithmetic over two other counts is not a measurement of the set.* Every
+leg of that script is count-floored so a zero-match fails loudly instead of confirming the claim.
+
+---
+
 ## 2026-08-08 — A recorded rule can be recorded **wrong**, and a card that names the wrong mechanism teaches the reader to avoid the safe form — `UNGATED-PRACTICE-AUDIT.4`
 
 **The shell fact, first, because it is short and load-bearing.** In
