@@ -32,7 +32,14 @@ note() { printf 'reverify-0054: %s\n' "$1" >&2; fail=1; }
 ok()   { printf 'reverify-0054: ok   %s\n' "$1"; }
 
 # ---------------------------------------------------------------- leg 1: §(b)
-# COMMIT.md item 2 names four labels; measure them in the host it names.
+# COMMIT.md item 2 named four labels; measure them in the host it names.
+# PAST TENSE SINCE UNGATED-PRACTICE-AUDIT.6: item 2 no longer prescribes
+# `What.`/`Why.`/`Validation.`/`Impact.` — that leaf applied §(b)'s verdict and
+# rewrote it around the fields the host defines. The MEASUREMENT is unchanged
+# and still reproduces 0/0/1/0, because it is a dated fact about the task files,
+# not about item 2's current wording; what changed is that the gap it reports is
+# now closed rather than live. Leaving this leg claiming a live requirement
+# would reproduce, inside the instrument, the exact defect .6 repaired.
 tasks_total="$(find docs/tasks -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')"
 if [[ "${tasks_total}" -lt 50 ]]; then
   note "FLOOR: only ${tasks_total} task files found — the extractor is broken, not the claim"
@@ -42,7 +49,7 @@ else
     n="$(grep -lE "\*\*${lbl}[.:]" docs/tasks/*.md 2>/dev/null | wc -l | tr -d ' ')"
     printf 'reverify-0054:     **%-11s -> %s\n' "${lbl}." "${n}"
   done
-  ok "§(b) recorded 2026-08-08 as 0 / 0 / 1 / 0 — a label item 2 requires is absent from its host"
+  ok "§(b) recorded 2026-08-08 as 0 / 0 / 1 / 0 — the labels item 2 required were absent from its host; repaired at UNGATED-PRACTICE-AUDIT.6, so this is now history, not a live gap"
 fi
 
 # ---------------------------------------------------------------- leg 2: §(e)

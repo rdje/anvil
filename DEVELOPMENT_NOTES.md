@@ -5,6 +5,59 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-08 — **A measurement over the repository's own records is perturbed by recording it** — `UNGATED-PRACTICE-AUDIT.6`
+
+A third member of the family this tree keeps finding, and the one that bites *after* the record
+lands rather than before. Full record: the leaf's Verification field in
+[`docs/tasks/UNGATED-PRACTICE-AUDIT.md`](docs/tasks/UNGATED-PRACTICE-AUDIT.md); the verdict it
+executes is [`0054`](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) §(b).
+
+`.6` rewrote `COMMIT.md` item 2 around the fields its host actually defines and, as its acceptance
+required, re-derived `.1`'s denominator either side of the edit (**12 items / 4 sub-boxes / 20
+obligations**, unchanged). Re-running `0054`'s own `reverify:` legs while doing so turned up two
+things, and the second is the transferable one.
+
+**1. The instrument asserted a requirement the leaf had just repaired.** `scripts/reverify_0054.sh`
+leg 1 printed *"a label item 2 **requires** is absent from its host"*. True when written; false the
+moment item 2 stopped requiring them. The numbers it derives (`0 / 0 / 1 / 0` over 86 task files) are
+a dated fact about the task files and still reproduce exactly — only the **claim wrapped around
+them** went stale. That is `.6`'s own defect class (*a specification describing a host it no longer
+matches*) reappearing inside the tool that measured it, which is worth noticing because the tool was
+written by the leaf that named the class.
+
+**2. `0054`'s leg 3 was invalidated by `0054`'s own commit.** It counts tracked files naming
+`.cache/scratch` and records **2, both decision records**. Re-run at `.6` it prints **8** — the six
+additions are the record itself, the task file, the script, `KNOWLEDGE_MAP.md`, `docs/TASK_TREE.md`
+and `docs/decisions/INDEX.md`. Nothing drifted and nobody erred: **writing the finding down changed
+the thing the finding measured.**
+
+This is *not* the drifting-denominator limit `0054` already states under *Honest limits* — that one
+is a window of 250 commits sliding with `HEAD`, where the recorded number is expected to move and the
+verdict (`STALE = 0`) is what stays put. Here the recorded number was falsified **by the commit that
+recorded it**, before any subsequent work existed. The general form:
+
+> **When a measurement's subject includes the repository's own records, the act of recording the
+> measurement is an edit to its subject.** Prefer measuring the thing the claim is *about* — here,
+> *"0 of the 10 agent-facing surfaces name it"*, which the record's landing does not touch — over a
+> repo-wide count that a write-up necessarily perturbs.
+
+Two practical consequences, both applied in this slice rather than only stated:
+
+- The repair is **routed into `.7`**, not made here, because `.7` raises that count *by design* and a
+  fresh constant would be stale a second time within a day. `.7`'s acceptance names the stable
+  predicate to assert instead.
+- The write-up itself had to dodge the same effect: `0054` §(b)'s number comes from
+  `grep -lE '\*\*<label>[.:]' docs/tasks/*.md`, so quoting `What.` / `Why.` / `Validation.` /
+  `Impact.` **in bold** inside a task file would have moved it. They are written backticked
+  throughout the tree file for that reason. A measurement over prose constrains how its own evidence
+  may be written — the `.2` lesson (*a lexical predicate cannot tell a subject from a mention of
+  it*) arriving as an authoring constraint rather than as a gate design problem.
+
+**What did not change, and is the point of the leaf:** item 2's *obligation*. `0053` made the owning
+task leaf the only live-doc evidence surface, and `.6` repaired what item 2 **names**, never what it
+**requires** (`0054` non-license 2). Item 2 now carries that sentence explicitly, next to the
+measurement, so the deletion of four labels does not read as a relaxation to the next author.
+
 ## 2026-08-08 — A **stable count over a replaced set**, and why the freshness gate was built three times before being declined — `UNGATED-PRACTICE-AUDIT.2`
 
 Two lessons, both earned by nearly shipping the opposite. Full record:
