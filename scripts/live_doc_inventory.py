@@ -60,6 +60,24 @@ COLLECTIONS = (
 # the bytes that made it fail.
 ENFORCER_GLOBS = ("scripts/", "knowledge-map/scripts/", ".githooks/")
 
+# THE UNIVERSE IS "LIVE DOCUMENTS", NOT "*.md" -- corrected at .2, and the correction is
+# the point rather than a tidy-up. `.1` proved `residual 0` and the proof was sound over
+# the set it walked: every tracked *.md is inventoried. But two of the six harness
+# bootstrap pointers -- `.cursorrules` and `.windsurfrules` -- are prose documents that
+# simply carry no extension, so a *.md universe cannot see them and the residual read 0
+# while 2 live documents were missing. That is 0055's finding in a second instrument: a
+# clean residual proves an extractor covered ITS universe, never that the universe was
+# the right one.
+#
+# The repair keeps the derivation and widens it: the bootstrap set is read out of
+# `scripts/check_memory_architecture.sh`'s own BOOTSTRAP_FILES array -- the same
+# enforcement surface flow_edges() already mines, and the authority MEMORY-ARCH enforces
+# -- so no name is hand-listed here and adding a seventh pointer file needs no edit to
+# this script. Scripts, hooks and `.gitignore` stay OUT: the doctrine governs documents,
+# and stating that boundary is the point of writing it down.
+MEMORY_ARCH_CHECK = "scripts/check_memory_architecture.sh"
+BOOTSTRAP_ARRAY_RE = re.compile(r"^BOOTSTRAP_FILES=\(\s*$")
+
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 # Markdown inline links. Whole-file (not line-wise) because a link's TEXT may wrap across
 # a newline -- the failure BOOK-LINK-INTEGRITY.3 measured and fixed in its own extractor.
@@ -74,6 +92,32 @@ def sh(*args: str) -> str:
 
 def tracked() -> list[str]:
     return sorted(p for p in sh("git", "ls-files").splitlines() if p)
+
+
+def bootstrap_docs() -> list[str]:
+    """The harness bootstrap pointers, read out of the check that enforces them.
+
+    Returns every entry of `BOOTSTRAP_FILES`, `.md` ones included; the caller keeps only
+    what the `*.md` sweep missed. Count-floored: this array is what MEMORY-ARCH iterates,
+    so an empty read means the parse broke, not that the pointers vanished.
+    """
+    names, inside = [], False
+    for line in open(os.path.join(ROOT, MEMORY_ARCH_CHECK), encoding="utf-8"):
+        if BOOTSTRAP_ARRAY_RE.match(line):
+            inside = True
+            continue
+        if inside:
+            if line.strip() == ")":
+                break
+            m = re.match(r'^\s*"([^"]+)"\s*$', line)
+            if m:
+                names.append(m.group(1))
+    if not names:
+        raise SystemExit(
+            f"live_doc_inventory: FLOOR: parsed 0 entries from {MEMORY_ARCH_CHECK}'s "
+            "BOOTSTRAP_FILES — the extractor is broken, not the repository"
+        )
+    return names
 
 
 def strip_fences(text: str) -> str:
@@ -164,13 +208,117 @@ def flow_edges() -> list[tuple[str, str]]:
     return sorted(edges)
 
 
+REGISTRY = "docs/live-doc-registry.json"
+# The doctrine's eight classes. Copied from the neutral body's own table, which is the
+# authority; a local adoption may ADD a class, and one would be added here.
+LIFECYCLES = {
+    "bounded_snapshot",
+    "partitioned_canonical",
+    "maintained_reference",
+    "generated_projection",
+    "rolling_ledger",
+    "archive_terminal",
+    "external_terminal",
+    "frozen_legacy",
+}
+
+
+def classify_report(surfaces: dict) -> int:
+    """Join the DERIVED surface set against the DECLARED classification (leaf .2).
+
+    Two residuals, in both directions, because either one alone is satisfiable by a
+    mistake: a surface with no record is an unclassified live document (the doctrine's
+    first failure), and a record naming no surface is a declaration about something that
+    is not there. Count-floored so a broken parse fails loudly instead of reporting a
+    comfortable zero — the failure mode measure_km_evidence.py was built around.
+    """
+    path = os.path.join(ROOT, REGISTRY)
+    if not os.path.exists(path):
+        print(f"live-doc-classify: FAIL: {REGISTRY} is missing", file=sys.stderr)
+        return 1
+    with open(path, encoding="utf-8") as fh:
+        reg = json.load(fh)
+
+    records = reg.get("surfaces", [])
+    if len(records) < 10:
+        print(
+            f"live-doc-classify: FLOOR: parsed {len(records)} records from {REGISTRY} "
+            "— the registry read is broken, not the repository",
+            file=sys.stderr,
+        )
+        return 1
+
+    declared = {}
+    dupes, bad_class, missing_field = [], [], []
+    for rec in records:
+        p = rec.get("path", "")
+        if p in declared:
+            dupes.append(p)
+        declared[p] = rec
+        if rec.get("lifecycle") not in LIFECYCLES:
+            bad_class.append((p, rec.get("lifecycle")))
+        for field in ("surface_id", "path", "kind", "lifecycle", "canonical_source", "owner", "role"):
+            if not rec.get(field):
+                missing_field.append((p, field))
+
+    unclassified = sorted(set(surfaces) - set(declared))
+    orphaned = sorted(set(declared) - set(surfaces))
+
+    counts: dict[str, int] = {}
+    for rec in records:
+        counts[rec.get("lifecycle", "?")] = counts.get(rec.get("lifecycle", "?"), 0) + 1
+
+    print(f"live-doc-classify: {len(surfaces)} derived surfaces, {len(records)} declared records")
+    for cls in sorted(counts):
+        print(f"live-doc-classify:   {cls:<24}{counts[cls]:>3}")
+    unused = sorted(LIFECYCLES - set(counts))
+    print(f"live-doc-classify:   classes unused: {', '.join(unused) if unused else '(none)'} "
+          f"— each must be explained in the registry's classes_declared_unused")
+    for cls in unused:
+        if cls not in reg.get("classes_declared_unused", {}):
+            print(f"live-doc-classify: FAIL: class {cls} is unused and unexplained", file=sys.stderr)
+            return 1
+
+    bad = 0
+    for p in unclassified:
+        print(f"live-doc-classify: FAIL: derived surface with no record: {p}", file=sys.stderr)
+        bad = 1
+    for p in orphaned:
+        print(f"live-doc-classify: FAIL: record names no derived surface: {p}", file=sys.stderr)
+        bad = 1
+    for p in dupes:
+        print(f"live-doc-classify: FAIL: two records for {p} — a surface carries exactly one class",
+              file=sys.stderr)
+        bad = 1
+    for p, cls in bad_class:
+        print(f"live-doc-classify: FAIL: {p} declares lifecycle {cls!r}, not one of the doctrine's",
+              file=sys.stderr)
+        bad = 1
+    for p, field in missing_field:
+        print(f"live-doc-classify: FAIL: {p} is missing required field {field!r}", file=sys.stderr)
+        bad = 1
+
+    if bad:
+        return 1
+    print("live-doc-classify: ok: every derived surface carries exactly one declared lifecycle, "
+          "and every record names a surface that exists")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", action="store_true", help="emit the full inventory as JSON")
+    ap.add_argument("--classify", action="store_true",
+                    help=f"join the derived surfaces against {REGISTRY} (leaf .2)")
     args = ap.parse_args()
 
     all_tracked = tracked()
+    trackedset = set(all_tracked)
     docs = [p for p in all_tracked if p.endswith(".md")]
+    extension_less = sorted(
+        p for p in bootstrap_docs() if not p.endswith(".md") and p in trackedset
+    )
+    docs = sorted(docs + extension_less)
 
     surfaces: dict[str, dict] = {}
     coll_members: dict[str, list[str]] = defaultdict(list)
@@ -190,6 +338,9 @@ def main() -> int:
             "max_line_bytes": max(x["max_line_bytes"] for x in per),
             "largest_member": max(members, key=lambda m: measure(m)["bytes"]),
         }
+
+    if args.classify:
+        return classify_report(surfaces)
 
     nav, flow = nav_edges(docs), flow_edges()
 
@@ -220,12 +371,14 @@ def main() -> int:
             f"{s['lines']:>9}{s['bytes']:>12}{s['max_line_bytes']:>9}"
         )
     print(
-        f"\ntracked *.md: {len(docs)}  |  surfaces: {len(surfaces)}"
+        f"\ntracked live docs: {len(docs)} ({len(docs) - len(extension_less)} *.md"
+        f" + {len(extension_less)} extension-less bootstrap pointer(s))"
+        f"  |  surfaces: {len(surfaces)}"
         f" ({sum(1 for s in surfaces.values() if s['kind']=='collection')} collections)"
         f"  |  total bytes: {sum(measure(p)['bytes'] for p in docs)}"
     )
     print(f"routes: {len(nav)} reader-navigation, {len(flow)} author-overflow")
-    print(f"residual (tracked *.md not inventoried): {residual}")
+    print(f"residual (tracked live docs not inventoried): {residual}")
     if flow:
         print("\nAUTHOR-OVERFLOW EDGES (the pressure edges):")
         for src, dest in flow:

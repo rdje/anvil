@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: Workflow / doctrine adoption — live-document containment
 - Created: `2026-08-08`
-- Last updated: `2026-08-08` (`.6a` **done** — `ARCHIVE-RETRIEVAL` boundary settled; `.6` split into `.6a`/`.6b`; frontier `.2`)
+- Last updated: `2026-08-08` (`.2` **done** — 35 surfaces classified in `docs/live-doc-registry.json`; the inventory's universe corrected from tracked `*.md` to tracked **live documents**; frontier `.3`)
 - Owner: repo-local workflow — **opened on an explicit owner directive**, not on an agent's noticing
 
 ## Goal
@@ -120,11 +120,11 @@ then measured on exactly one file.
   Commit: `this commit`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Classify each inventoried surface by lifecycle and name its actual canonical source.`
   Acceptance: `Every surface carries exactly one of the doctrine's eight classes (or a locally defined one that makes growth stop, partition under fixed bounds, or be governed by exact fresh authority). Each classification cites the information ROLE that produced it, per "choose the storage topology from the information role" — not a line count. MEMORY.md enters already classified bounded_snapshot by 0051. Renaming an append-only blob is not a new lifecycle, and classification alone never waives existing debt.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE — 35 SURFACES CLASSIFIED, AND THE FIRST FINDING WAS THAT THE SET HANDED TO THIS LEAF WAS TWO SHORT. THE UNIVERSE CORRECTION, WHICH CAME BEFORE ANY CLASSIFYING: .1 proved `residual 0`, and the proof was sound over the set it walked — every tracked *.md is inventoried. But the doctrine's checklist step 2 says INVENTORY EVERY LIVE DOCUMENT, and .cursorrules and .windsurfrules are tracked prose bootstrap pointers that carry no extension, so a *.md universe cannot see them and the residual read 0 while two live documents were missing. This is 0055's finding in a SECOND instrument and a second author: a clean residual proves an extractor covered ITS universe, never that the universe was the right one. Neither a count floor nor a residual can catch it, because the universe is chosen before either mechanism runs. REPAIRED BY DERIVATION, NOT BY WIDENING A GLOB BY HAND: live_doc_inventory.py now reads the bootstrap set out of scripts/check_memory_architecture.sh's own BOOTSTRAP_FILES array — the list MEMORY-ARCH enforces, and the same enforcement surface flow_edges() already mines — so a seventh pointer needs no edit here and no hand-list appears (0033). Scripts, hooks and .gitignore stay OUT and the script says so: the doctrine governs documents. BASELINE-CONTROLLED (0047 rung R1, git show — no match step to no-op): the pre-repair extractor reports 287 *.md / 33 surfaces / residual 0 / ZERO rows for the two pointers; the repaired one reports 289 live docs / 35 surfaces / residual 0 / both pointers present. THAT CONTROL RAN VACUOUSLY ON ITS FIRST ATTEMPT AND IS RECORDED RATHER THAN SMOOTHED OVER: run from .cache/scratch/ the copied baseline printed 0 surfaces / 0 bytes, because it resolves its repo root from its own __file__ — the identical defect UNGATED-PRACTICE-AUDIT.4 found in commit_slice.sh's first cut, and it would have read as "the repair changed everything" instead of "the experiment did not run". Re-run from scripts/ under a dot-prefixed temp name, then deleted. THE CLASSIFICATION IS DATA, NOT PROSE: docs/live-doc-registry.json, one record per surface carrying surface_id / path / kind / lifecycle / canonical_source / owner / role, where ROLE is the information role that produced the class per "choose the storage topology from the information role" — never a line count. It is the SEED of .6b's registry rather than a second registry, so .6b extends these records instead of re-typing them (a copy would be the 0033 shadow). WHAT IS ABSENT IS DECLARED IN THE FILE ITSELF: no limits, no milestones, no debt, no route declarations — a record with no limit is UNMEASURED, never COMPLIANT, and .4/.5/.6b own those fields. TALLY: 14 maintained_reference, 13 bounded_snapshot, 5 partitioned_canonical, 1 rolling_ledger, 1 generated_projection, 1 archive_terminal. TWO CLASSES ARE DECLARED UNUSED WITH REASONS, because silently skipping a class is how a class set becomes decorative: external_terminal (ANVIL retains nothing in an independently managed system — `origin` appears in the archive descriptor as a REACHABILITY guarantee, not a retention authority) and frozen_legacy (it requires an exact write prohibition and no surface carries one; DEVELOPMENT_NOTES.md is the surface a reader would expect there and it was APPENDED TO IN THIS COMMIT, so declaring it frozen would be false). THREE CLASSIFICATIONS WHERE THE OBVIOUS ANSWER IS WRONG, EACH WITH THE REJECTED ALTERNATIVE RECORDED IN THE DATA: (1) ROADMAP.md is partitioned_canonical, NOT bounded_snapshot — that class forbids embedded chronology while the neutral body states closure facts legitimately put old dates in current roadmaps, so a roadmap forced to drop them is misclassified, not overweight. (2) CODEBASE_ANALYSIS.md is maintained_reference, NOT generated_projection — it is hand-authored and not mechanically derivable, and 0039 measured 9 of 13 per-file claims stale, so calling it a projection would promise a freshness proof nothing can supply and convert an owned staleness problem into an implied guarantee. (3) docs/TASK_TREE.md is bounded_snapshot even at 316,151 B with a 39,591 B line — the ROLE is a one-row-per-tree index, and 0042 measured 81.9 % of leaves re-stated there, so the size is the row contract being violated, which is exactly what transition debt at .5 and the migration at .10 exist for. Classification never waives debt, and the registry says so. OPEN QUESTION ANSWERED ON THE EVIDENCE: docs/knowledge/ IS partitioned_canonical with KNOWLEDGE_MAP.md as its generated_projection — the map holds no unique fact and can be deleted and rebuilt, a card cannot. .6a's INSTRUCTION DISCHARGED AT THE RIGHT PLACE: the archive_terminal record NAMES ARCHIVE-RETRIEVAL as its retrieval control and the registry does not re-implement digest verification. THE JOIN IS MECHANICAL, so the classification cannot drift from the derivation it classifies: live_doc_inventory.py --classify checks BOTH residuals (a derived surface with no record; a record naming no surface), duplicate paths, a lifecycle outside the doctrine's eight, missing required fields, and an unused class left unexplained. NEGATIVE-CONTROLLED FIVE WAYS, every mutation proved to have landed by scripts/negative_control.sh (which refuses a zero-count substitution): a non-doctrine lifecycle FIRES; an emptied owner field FIRES; a record repointed at a nonexistent path FIRES (on both legs at once — orphan record AND unclassified surface); a reworded role is SILENT; and the registry moved away FIRES, carried by mv rather than a substitution. bash scripts/check_doctrines.sh green on all 10. Docs + one instrument mode; no src/ ⇒ DUT byte-identical, tests/snapshots.rs untouched.`
+  Commit: `this commit`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.3`
   Status: `pending`
@@ -245,8 +245,8 @@ then measured on exactly one file.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.2` | `pending` | Classify the remaining **31** surfaces — enumerable by derivation rather than by hand. The condemned-surface pressure is gone now that `.8b` has landed, so the program returns to its declared order. |
-| 2 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.3` | `pending` | Measure all five axes; targets without measurement are imported numbers by another name. `.1`'s script already emits four of them, so this leaf is the **read path** plus the governed census. |
+| 1 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.3` | `pending` | **Next.** Measure all five axes; targets without measurement are imported numbers by another name. `.1`'s script already emits four of them, so this leaf is the **read path** plus the governed census. |
+| — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.2` | `done` | **35 surfaces classified in data, and the set handed to this leaf was two short.** `.1`'s `residual 0` was sound over tracked `*.md` — and `.cursorrules` / `.windsurfrules` are live documents with no extension, so the universe was wrong rather than the extractor ([[a-clean-residual-only-covers-its-own-universe]], now a second instance after `0055`). Repaired **by derivation** from `check_memory_architecture.sh`'s own `BOOTSTRAP_FILES`. `docs/live-doc-registry.json` carries lifecycle + canonical source + the information **role**; limits are **absent by declaration**, not by omission. Three classifications reject the obvious answer with the reason recorded in the data (`ROADMAP.md`, `CODEBASE_ANALYSIS.md`, `docs/TASK_TREE.md`), and two classes are **declared unused with reasons**. Joined mechanically by `--classify`, negative-controlled **five ways**. |
 | 3 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4` | `pending` | Derive targets and ceilings from ANVIL's own survivors. |
 | 4 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5` | `pending` | Pin the debt before any migration moves a byte. |
 | 5 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6b` | `pending` | Registry + checker, once the data they encode is real. The `ARCHIVE-RETRIEVAL` boundary is **settled at `.6a`**: this leaf's registry **names** it and does **not** re-implement it. |
@@ -262,6 +262,31 @@ then measured on exactly one file.
 
 ## Decisions
 
+- `2026-08-08` (`.2`): **The universe was corrected before anything was classified, and the
+  correction is derived rather than hand-widened.** `.1`'s residual was proved over tracked
+  `*.md`; the doctrine says *every live document*, and two bootstrap pointers carry no
+  extension. The inventory now reads the bootstrap set out of the check that enforces it, so
+  the set widens itself and no hand-list appears ([`0033`](../decisions/0033-shadow-enumeration-classification.md)).
+  Scripts, hooks and `.gitignore` are stated **out** of scope rather than silently omitted.
+- `2026-08-08` (`.2`): **The classification is DATA, and it is the seed of `.6b`'s registry
+  rather than a second registry.** A table in this file would be re-typed into the registry
+  later, which is the shadow `0033` repairs by deletion. `docs/live-doc-registry.json`
+  therefore ships schema-versioned from the start, and declares in its own header that the
+  absence of limits means **unmeasured**, never **compliant**.
+- `2026-08-08` (`.2`): **Three surfaces are classified against the obvious answer, each with
+  the rejected alternative recorded in the data.** `ROADMAP.md` is `partitioned_canonical`
+  because `bounded_snapshot` forbids embedded chronology while the neutral body says closure
+  facts belong in current roadmaps. `CODEBASE_ANALYSIS.md` is `maintained_reference` because
+  calling a hand-authored file a `generated_projection` promises a freshness proof nothing
+  can supply — [`0039`](../decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md)
+  measured 9 of 13 of its claims stale. `docs/TASK_TREE.md` is `bounded_snapshot` **at
+  316 KB**, because the class follows the role and the size is the row contract being
+  violated — which is what `.5`'s debt and `.10`'s migration are for.
+- `2026-08-08` (`.2`): **Two classes are declared UNUSED with reasons, in the data.** A class
+  set applied by silence is decorative. `frozen_legacy` is the sharp one: it requires an exact
+  write prohibition, and `DEVELOPMENT_NOTES.md` — the surface a reader would expect there —
+  was appended to in this very commit, so declaring it frozen would be false today. `.9` may
+  yet freeze it; `.2` records the role it **has**.
 - `2026-08-08` (`.6a`): **`ARCHIVE-RETRIEVAL` is a permanent doctrine; `.6b` names it rather than
   absorbing it.** `.8b` had registered it as *"absorbable later"* and left the boundary to whoever
   built the checker — which is a design question answered by the code that answers it. Settled
@@ -296,8 +321,16 @@ then measured on exactly one file.
 - Serialization format for the registry — the doctrine requires data-only and self-bounded, not a
   specific encoding. ANVIL already ships JSON-shaped artifacts and shell checks; `.6` picks the form
   that its checker can validate fail-closed without adding a dependency.
-- Do `docs/knowledge/*.md` (81 files, 359,982 B) form a `partitioned_canonical` collection with
-  `KNOWLEDGE_MAP.md` as its `generated_projection`? The shape strongly suggests it; `.2` decides.
+- ~~Do `docs/knowledge/*.md` form a `partitioned_canonical` collection with `KNOWLEDGE_MAP.md` as
+  its `generated_projection`?~~ **Answered at `.2`: yes, and on the class's own defining test
+  rather than on shape.** The map holds **no unique fact** — it can be deleted and rebuilt from
+  the cards, a card cannot be rebuilt from the map — so the cards are canonical and the map is
+  the projection, never the reverse. Recorded in `docs/live-doc-registry.json`.
+- **New (`.2`) — is `DEVELOPMENT_NOTES.md`'s `rolling_ledger` class a prediction of `.9`'s
+  answer?** No, and the distinction is deliberate: `.2` records the role the surface **has**
+  (ordered appends with historical value), which is what carries the containment obligations
+  `.9` must then discharge **or replace**. `frozen_legacy` would have been false on the day it
+  was written. If `.9` freezes it, the class changes and the registry records the change.
 
 ## Blockers
 
@@ -312,6 +345,7 @@ then measured on exactly one file.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-08` | `.2` | `THE UNIVERSE WAS CORRECTED BEFORE ANYTHING WAS CLASSIFIED. .1 proved residual 0 over tracked *.md and the proof was sound over that set; the doctrine's checklist says INVENTORY EVERY LIVE DOCUMENT, and .cursorrules / .windsurfrules are tracked prose with no extension — so the residual read 0 with two live documents missing. Second instrument, second author, same failure as 0055 §(a): a clean residual proves an extractor covered ITS universe, never that the universe was right; neither a count floor nor a residual can catch it, because the universe is chosen before both run. Carded as [[a-clean-residual-only-covers-its-own-universe]]. REPAIRED BY DERIVATION: the bootstrap set is read out of scripts/check_memory_architecture.sh's BOOTSTRAP_FILES array (the list MEMORY-ARCH enforces), so it widens itself; scripts, hooks and .gitignore are stated out of scope rather than silently dropped. BASELINE CONTROL (0047 R1, git show — no match step): pre-repair 287 *.md / 33 surfaces / residual 0 / 0 rows for the two pointers; post-repair 289 live docs / 35 surfaces / residual 0 / both present. THE CONTROL RAN VACUOUSLY FIRST AND IT IS RECORDED: from .cache/scratch/ the copied baseline printed 0 surfaces / 0 bytes because it resolves ROOT from its own __file__ — the same defect UNGATED-PRACTICE-AUDIT.4 found in commit_slice.sh — which would have read as a dramatic repair rather than as an experiment that did not run. CLASSIFICATION: docs/live-doc-registry.json, 35 records — 14 maintained_reference, 13 bounded_snapshot, 5 partitioned_canonical, 1 rolling_ledger, 1 generated_projection, 1 archive_terminal — each carrying the information ROLE that produced it, never a line count. Limits/milestones/debt DELIBERATELY ABSENT and declared so in the file: a record with no limit is UNMEASURED, not COMPLIANT. Seed of .6b's registry, not a second one. Two classes declared unused WITH REASONS (external_terminal, frozen_legacy — the latter false today because DEVELOPMENT_NOTES.md was appended to in this commit). Three classifications reject the obvious answer with the rejected alternative recorded in the data: ROADMAP.md partitioned_canonical (bounded_snapshot forbids the chronology the neutral body says roadmaps legitimately keep), CODEBASE_ANALYSIS.md maintained_reference (generated_projection would promise a freshness proof nothing supplies — 0039 measured 9 of 13 claims stale), docs/TASK_TREE.md bounded_snapshot at 316,151 B (the class follows the ROLE; the size is the 0042 row contract being violated, which .5 and .10 own). Open question answered: docs/knowledge/ is partitioned_canonical with KNOWLEDGE_MAP.md as its generated_projection. .6a's instruction discharged where it belongs — the archive_terminal record NAMES ARCHIVE-RETRIEVAL and does not re-implement it. MECHANICAL JOIN: live_doc_inventory.py --classify, both residuals, duplicates, non-doctrine lifecycles, missing fields, unexplained unused classes. NEGATIVE-CONTROLLED FIVE WAYS with every mutation proved to have landed (scripts/negative_control.sh refuses a zero-count substitution): bad lifecycle FIRES, emptied owner FIRES, record repointed at a nonexistent path FIRES on both legs, reworded role SILENT, registry moved away FIRES (carried by mv). bash scripts/check_doctrines.sh 10/10 PASS. Docs + one instrument mode; no src/ ⇒ DUT byte-identical, tests/snapshots.rs untouched.` | `.2 done — 35 surfaces classified in data, and the set handed to the leaf was two short` (docs + instrument; no `src/`, DUT byte-identical) |
 | `2026-08-08` | `.6a` | `Design decision, taken BEFORE .6b is built rather than discovered inside it. ARCHIVE-RETRIEVAL is NOT absorbed by the containment checker: .6b's registry names it as docs/archive/'s retrieval control (the doctrine's own "generation or retrieval checks" field) and must not re-implement digest verification. Decisive reason is the COUNT FLOOR — standalone it asserts a filesystem fact (docs/archive/ non-empty), absorbed it would assert a registry declaration the author controls, so deleting the record would silently delete the assertion: the self-authorizing shape this doctrine forbids elsewhere and the §9 vacuity failure the floor exists to prevent. Three supporting reasons: .8b MISAPPLIED feedback_full_factorization (§10's real test is "does an existing doctrine own the subject", and nothing in .6b's set owns git-object reachability — cf. MEMORY.md's byte cap living INSIDE MEMORY-ARCH vs TABLE-RENDER-FIDELITY registering standalone); different §3 archetype (conformance vs oracle, one exit code for two kinds of truth); and composition is what the standard prescribes. Recorded in THREE places the next author cannot miss: 0053's amendment, DOCTRINE_ENFORCEMENT.md §10's row, and the check script header. Honest limit stated: if .6b re-implements digest verification, that is the duplicate to delete. bash scripts/check_doctrines.sh green on all 10; ENUMERATION-PARITY exact at 10 across all five doctrine-id sites.` | `.6a done — boundary settled` (docs-only; no `src/`, DUT byte-identical) |
 | `2026-08-08` | `.8b` | `Eight-step transition in one commit. Identity at 614ad7e: 718 entries / 49,640 lines / 2,691,675 B / SHA-256 8568c8c65c1071d7… / blob 912ff9a9…, range 2026-04-15…2026-08-08 over 838 commits. Duplicate proof STRENGTHENED past .8a2: coverage set widened from six curated layers to EVERY tracked file (git ls-files as authority; CHANGES.md, docs/archive/ and the instrument excluded as the same circularity at three distances), residue 918 → 582 of 5,958 pre-era words. Residue fully decomposed: 130 hex tokens with 128 (98.5 %) RESOLVING to commits here — pointers into git, not content — plus 79 entry-slug numbers, ~100 bare counts and dead scratch banks, 219 ordinary English words. Salvage: all 15 of .8a2's identifiers have live homes (UndefinedDriveRoot → src/ir/validate.rs; MuxArmsRange → src/config.rs; hookEventName → .claude/settings.json) ⇒ ZERO KM cards. git rm CHANGES.md. Doctrines 11 → 10: CHANGES-ENTRY-PLACEMENT and CODE-CHANGE-EVIDENCE retired, ARCHIVE-RETRIEVAL registered. scripts/verify_changes_archive.sh RAN and re-derived the declared identity from git show; negative-controlled 4 ways (corrupt digest ⇒ fires, broken locator ⇒ fires, unrelated prose ⇒ silent, §9 delete-the-subject ⇒ fires on the count floor). Probe survives deletion via --rev off the descriptor's locator. bash scripts/check_doctrines.sh green on all 10; cargo check --all-targets and cargo fmt --all --check clean; mdbook build clean. Full cargo test not claimed at commit time (started, not returned; not required for a workflow/doc leaf by decision 0003 — an unobserved green is a self-tick); BACKFILLED post-commit after re-running it correctly: REAL_EXIT=0, 17 binaries, 1,087 passed / 0 failed, tests/snapshots.rs included. The first invocation piped to tail, so its "exit 0" was tail's and 14 of 17 result lines were truncated away — [[gated-workflow-shell-gotchas]], hit minutes after reading it.` | `.8b done — CHANGES.md deleted` (workflow tooling + docs; no `src/`, DUT byte-identical) |
 | `2026-08-08` | `.8a2` | `Bucketed .8a's residue: both-sources-resolved 11.5%, neither-resolved 100% by construction over 162 entries (26,051 words) whose date-slug headings the matcher ignored — so 37.1% measured the matcher. Era split at the recorded 2026-05-17 doctrine date: task-tree era 12.9%, pre-era 91.2%, 75% of all residue pre-era. Durable layers postdate that era (ADR 2026-06-04, KM 2026-06-05 vs first commit 2026-04-15), so coverage was measured not assumed: cumulatively against commits + DEVELOPMENT_NOTES.md + book + ADRs + KM + task files, 918 of 5,958 pre-era words (15.4%) uncovered = 356 numeric + 295 ordinary English + ~15 code identifiers, with src/ NOT in the coverage set so identifiers are over-counted. bash scripts/check_doctrines.sh green on all 11.` | `.8a2 done — .8b re-scoped to DELETE` (workflow tooling + docs; no `src/`, DUT byte-identical) |
@@ -323,6 +357,7 @@ then measured on exactly one file.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.2 — a residual only covers its own universe` | Docs + one instrument mode; no `src/` ⇒ DUT byte-identical. Adds `docs/live-doc-registry.json` (35 records) and `live_doc_inventory.py --classify`; widens the inventory's universe to live documents by derivation; adds `TOOLBOX.md` §10 and the fact card [[a-clean-residual-only-covers-its-own-universe]]. |
 | `.6a` | `this commit` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6a — ARCHIVE-RETRIEVAL is not absorbed` | Splits `.6`. Amends `0053`; reverses `.8b`'s *absorbable later*. |
 | `.8b` | `e0a71bd` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b — retire and delete CHANGES.md` | Adds `docs/archive/`, `scripts/verify_changes_archive.sh`, decision `0053`. Removes `CHANGES.md`, `scripts/check_diagnosis_evidence.sh`, `scripts/check_changes_entry_placement.sh`. |
 | `.8b` (verification backfill) | `75eb48d` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b — backfill the observed cargo test` | Records the observed 1,087-pass run and how the first, piped attempt lied. |
@@ -334,6 +369,38 @@ then measured on exactly one file.
 
 ## Changelog
 
+- `2026-08-08` (`.2`): **35 surfaces classified — and the first thing the leaf found was that
+  the set it was handed was two short.** `.1` proved `residual 0`, and that proof was sound
+  *over tracked `*.md`*; the doctrine's checklist says *inventory every live **document***, and
+  `.cursorrules` / `.windsurfrules` are tracked prose that simply carry no extension. **A clean
+  residual proves an extractor covered ITS universe, never that the universe was the right
+  one** — the second instance of `0055` §(a)'s failure, in a second instrument, and neither a
+  count floor nor a residual can catch it because the universe is chosen before both run. Now
+  a card: [[a-clean-residual-only-covers-its-own-universe]]. **Repaired by derivation**, not by
+  widening a glob: the bootstrap set is read out of `check_memory_architecture.sh`'s own
+  `BOOTSTRAP_FILES`, so it widens itself.
+  **The classification is data** — `docs/live-doc-registry.json`, one record per surface with
+  lifecycle, canonical source, owner and the information **role** that produced the class. It
+  is the **seed** of `.6b`'s registry, not a second one, and it declares in its own header that
+  the absence of limits means **unmeasured**, never **compliant**. Tally: **14**
+  `maintained_reference`, **13** `bounded_snapshot`, **5** `partitioned_canonical`, **1** each
+  `rolling_ledger` / `generated_projection` / `archive_terminal`, with `external_terminal` and
+  `frozen_legacy` **declared unused with reasons** — the latter because `DEVELOPMENT_NOTES.md`,
+  the surface a reader would expect there, was **appended to in this very commit**.
+  **Three classifications reject the obvious answer, with the rejected alternative recorded in
+  the data**: `ROADMAP.md` is `partitioned_canonical` (a `bounded_snapshot` may not hold the
+  closure facts the neutral body says roadmaps legitimately keep), `CODEBASE_ANALYSIS.md` is
+  `maintained_reference` (calling a hand-authored file a projection promises a freshness proof
+  nothing supplies — `0039` measured 9 of 13 claims stale), and `docs/TASK_TREE.md` is
+  `bounded_snapshot` **at 316 KB**, because the class follows the **role** and the size is
+  `0042`'s row contract being violated. **Classification never waives debt**, which is `.5`'s
+  and `.10`'s work.
+  **The join is mechanical** (`--classify`, both residuals) and **negative-controlled five
+  ways**, every mutation proved to have landed. The baseline control **ran vacuously on its
+  first attempt** — from a scratch directory the copied script resolved its repo root from its
+  own `__file__` and printed `0 surfaces`, the same defect `UNGATED-PRACTICE-AUDIT.4` found in
+  `commit_slice.sh` — and that is recorded rather than smoothed over, because it would have
+  read as a dramatic repair instead of an experiment that never ran.
 - `2026-08-08` (`.8b`): **`CHANGES.md` is gone** — 2,691,675 B and 718 entries out of the tree,
   retained by the git version object under a written contract rather than an assumption. Three
   things are worth carrying forward.

@@ -5,6 +5,41 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-08 — **A residual of 0 only covers the universe you handed the extractor** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.2`
+
+Carded as [[a-clean-residual-only-covers-its-own-universe]]; the note here is the part that
+generalises past both instances.
+
+`.1` shipped a live-document inventory whose residual identity — *every tracked file is either
+a singleton surface or a member of exactly one collection* — held exactly, at **0**. It was
+right. It was also blind to `.cursorrules` and `.windsurfrules`, two tracked prose documents
+that carry no extension, because the extractor's universe was `*.md` while the doctrine's
+requirement is *every live **document***.
+
+**Why no existing safeguard catches this.** A count floor catches an extractor that matched
+*nothing*. A residual catches a member the extractor *dropped*. Both run **after** the universe
+is chosen, so neither can see a member that was never offered. The repository already had two
+mechanisms for extractor honesty and this passed through both, cleanly, twice — `0055` §(a) is
+the same failure in the Knowledge Map census, where a denominator of 80 was taken over one of
+the two directories the doctrine governs.
+
+**The tell was available before the miss.** In both cases the prose requirement and the glob
+disagreed in plain sight (*"every live document"* vs `*.md`; `KM_SCAN_DIRS="docs/knowledge
+docs/decisions"` vs a walk of one), and in both the authority for the correct universe already
+existed in the repository, mechanically readable. **Derive the universe from the artifact the
+rule names**; widening a glob by hand just moves the boundary to a different wrong place and
+adds a list that will fall out of date ([[shadow-enumeration-classification]]).
+
+**A second, cheaper lesson from the control that proved it.** The baseline was
+`git show HEAD:scripts/live_doc_inventory.py` — decision `0047` rung R1, no match step to
+no-op — and the first run of it printed **0 surfaces, 0 bytes**. Not a dramatic result: the
+script resolves its repository root from its own `__file__`, so running the copy out of
+`.cache/scratch/` pointed it at a directory with no repository under it. That is
+`UNGATED-PRACTICE-AUDIT.4`'s `commit_slice.sh` defect exactly, met again in a control rather
+than in a tool. **When a baseline reports an impossible number, the experiment did not run** —
+and an impossible number is the lucky case, because a merely *plausible* one would have been
+believed.
+
 ## 2026-08-08 — **A path named inside a citation list *is* a citation** — `UNGATED-PRACTICE-AUDIT.8`
 
 Full record: [`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md). Two

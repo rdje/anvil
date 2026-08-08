@@ -1,0 +1,351 @@
+{
+  "schema": "anvil-live-doc-registry/1",
+  "authority": "ANVIL owner, 2026-08-08, decision 0052; populated by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION",
+  "populated_through_leaf": ".2",
+  "what_is_absent_and_why": "Limits, milestones, transition debt, route declarations and the checker wiring are DELIBERATELY absent: .4 derives health targets and inclusive ceilings, .5 pins debt, .6b adds routes plus the finite control-plane metadata the doctrine's registry section requires, .7 registers the checker. A record with no limit here is UNMEASURED, never COMPLIANT. This file is the seed of .6b's registry, not a second one — .6b extends these records rather than re-typing them, because a second copy would be the shadow 0033 repairs by deletion.",
+  "surface_set_authority": "scripts/live_doc_inventory.py (git ls-files is the authority; run `python3 scripts/live_doc_inventory.py --classify` to prove this file and that derivation cover exactly the same set)",
+  "classes_declared_unused": {
+    "external_terminal": "Nothing ANVIL retains lives in an independently managed system. `origin` appears in docs/archive/changes-md.md as a REACHABILITY GUARANTEE, not as a retention authority — the retention owner named there is the repository volume plus the owner's never-rewrite-history directive (0031).",
+    "frozen_legacy": "That class requires an exact write prohibition, and no ANVIL surface carries one today. DEVELOPMENT_NOTES.md is the surface a reader might expect here and it is NOT frozen: it was appended to in this very commit, so declaring it frozen would be false. .9 may yet freeze it; classifying it rolling_ledger now records the role it HAS."
+  },
+  "surfaces": [
+    {
+      "surface_id": "task-trees",
+      "path": "docs/tasks/",
+      "kind": "collection",
+      "lifecycle": "partitioned_canonical",
+      "canonical_source": "self",
+      "front_door": "docs/TASK_TREE.md",
+      "owner": "repo-local workflow",
+      "role": "One unique work record per unit, one file per tree, read by lookup rather than read through — the doctrine's role 2, semantic navigable partitions. The partition boundary already exists and is stable (a tree), and layer-B records are never retro-edited, so parts are effectively immutable once closed. Its long-term aggregate is bounded by the CLOSED-TREE ARCHIVE TRANSITION owned by .10, not by a cap on the live collection."
+    },
+    {
+      "surface_id": "decision-records",
+      "path": "docs/decisions/",
+      "kind": "collection",
+      "lifecycle": "partitioned_canonical",
+      "canonical_source": "self",
+      "front_door": "docs/decisions/INDEX.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
+      "role": "Layer C: one durable cross-cutting fact per file, append-once and supersede-never-rewrite (MEMORY_ARCHITECTURE.md §3). Role 2 again, and the front door is a LITERAL table of contents whose completeness is proved member-by-member by MEMORY-ARCH — the strongest of the three completeness contracts the doctrine allows a collection front door."
+    },
+    {
+      "surface_id": "knowledge-cards",
+      "path": "docs/knowledge/",
+      "kind": "collection",
+      "lifecycle": "partitioned_canonical",
+      "canonical_source": "self",
+      "front_door": "KNOWLEDGE_MAP.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["KNOWLEDGE-MAP"],
+      "role": "One fact per file, retrieved by question rather than browsed — role 2 in its purest form. Answers this tree's open question directly: these are the CANONICAL units and KNOWLEDGE_MAP.md is their generated projection, never the reverse. The map may be deleted and rebuilt; a card may not."
+    },
+    {
+      "surface_id": "book",
+      "path": "book/src/",
+      "kind": "collection",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "front_door": "book/src/SUMMARY.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["ENUMERATION-PARITY", "BOOK-LINK-TARGETS"],
+      "role": "Unique product/teaching prose whose aggregate follows legitimate product scope: the book grows because ANVIL grows, so a fixed aggregate cap would be dishonest. It already satisfies two of the class's structural requirements mechanically — SUMMARY.md is a COMPLETE mandatory index gated against the chapter set by ENUMERATION-PARITY, and navigation integrity is gated by BOOK-LINK-TARGETS — so .11 reuses those rather than adding a second mechanism."
+    },
+    {
+      "surface_id": "evidence-digests",
+      "path": "docs/evidence/",
+      "kind": "collection",
+      "lifecycle": "partitioned_canonical",
+      "canonical_source": "self",
+      "front_door": "docs/evidence/README.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["EVIDENCE-CITATIONS"],
+      "role": "One digest record per banked gate run — small canonical evidence, addressed by bank name. The bulk corpora themselves are untracked by design and are NOT this surface. INVENTORY.md §1 is content-pinned by entry count and membership SHA-256, so a frozen sub-part already exists inside a partitioned collection and is enforced rather than declared."
+    },
+
+    {
+      "surface_id": "development-notes",
+      "path": "DEVELOPMENT_NOTES.md",
+      "kind": "singleton",
+      "lifecycle": "rolling_ledger",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "Ordered append-only rationale entries, newest-first, each with lasting value — the doctrine's rolling ledger exactly. Classifying it does NOT decide .9: what a rolling_ledger owes (bounded current window, deterministic seal boundary, immutable segments, bounded index, an archive transition before aggregate growth becomes unbounded) is precisely what .9 must supply or replace. frozen_legacy was rejected as FALSE TODAY — the file was appended to in this commit."
+    },
+    {
+      "surface_id": "knowledge-map",
+      "path": "KNOWLEDGE_MAP.md",
+      "kind": "singleton",
+      "lifecycle": "generated_projection",
+      "canonical_source": "docs/knowledge/ + docs/decisions/",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["KNOWLEDGE-MAP"],
+      "role": "A question-keyed index derived from smaller canonical units, regenerated by knowledge-map/scripts/gen_knowledge_map.sh and proved fresh by a derive-and-diff gate. It holds NO unique fact — the class's defining requirement — which is what makes its 822,422 bytes a read-path problem rather than an information-loss risk: bounded shards are a pure win here."
+    },
+    {
+      "surface_id": "task-tree-index",
+      "path": "docs/TASK_TREE.md",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "docs/tasks/ (for the index table); self (for the rule sections)",
+      "owner": "repo-local workflow",
+      "role": "A concise cross-tree index view — one row per tree, one frontier — plus the workflow rule sections a session reads at Tier 1. The declared role is the bound: 0042 measured 416 of 508 leaves (81.9 %) RE-STATED here from the files it indexes, so today's 316,151 bytes and 39,591-byte line are the row contract being violated, not the role being wrong. Debt, owned by .10; classification never waives it."
+    },
+    {
+      "surface_id": "codebase-analysis",
+      "path": "CODEBASE_ANALYSIS.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "Maintained description of the Rust workspace whose aggregate follows the codebase — 55 of 55 src/*.rs files named. generated_projection was CONSIDERED AND REJECTED: it is hand-authored and not mechanically derivable from source, and 0039 measured 9 of 13 of its per-file claims stale (every error an under-count), so declaring it a projection would promise a freshness proof nothing in the repository can supply. Calling it maintained prose keeps the staleness an honest, owned problem instead of an implied guarantee."
+    },
+    {
+      "surface_id": "roadmap",
+      "path": "ROADMAP.md",
+      "kind": "singleton",
+      "lifecycle": "partitioned_canonical",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "Unique maintained plan material browsed by phase and lane, with a natural stable partition boundary (the phase). bounded_snapshot was CONSIDERED AND REJECTED on the doctrine's own words: that class requires NO EMBEDDED CHRONOLOGY, while the neutral body states that closure facts legitimately put old dates in current roadmaps. A roadmap that must drop its closure facts to satisfy its class is misclassified, not overweight."
+    },
+    {
+      "surface_id": "user-guide",
+      "path": "USER_GUIDE.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["ENUMERATION-PARITY"],
+      "role": "The live CLI reference: every flag, knob, preset and gate invocation. Its length tracks the product surface — 0040 already classified it class B2 — so a fixed aggregate cap is dishonest and per-part limits plus exact per-change authority are the correct bound. Three of its tables are already held against their clap registries by ENUMERATION-PARITY."
+    },
+    {
+      "surface_id": "introspection-schema",
+      "path": "docs/AGENT_INTROSPECTION_SCHEMA.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["ENUMERATION-PARITY"],
+      "role": "Specification prose for the versioned introspection document. Its aggregate follows the schema version — a new emitted field is legitimate scope, not bloat."
+    },
+    {
+      "surface_id": "doctrine-enforcement",
+      "path": "DOCTRINE_ENFORCEMENT.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["ENUMERATION-PARITY"],
+      "role": "A portable standard plus §10's live registry, which grows by one row per registered doctrine and is held in exact parity with the DOCTRINES array. Aggregate follows the doctrine set, which is product scope for a rule system."
+    },
+    {
+      "surface_id": "toolbox",
+      "path": "TOOLBOX.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "The catalogue of ANVIL's own instruments plus the acceptance checklist. Aggregate follows the instrument set — a new instrument earns a row, which is scope."
+    },
+    {
+      "surface_id": "memory-architecture",
+      "path": "MEMORY_ARCHITECTURE.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "A project-agnostic portable standard. It changes only when the standard itself is revised, so its scope is the standard's own — the stablest maintained reference in the set."
+    },
+    {
+      "surface_id": "size-containment-doctrine",
+      "path": "LIVE_DOCUMENT_SIZE_CONTAINMENT.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "This program's own standard: a neutral body proved byte-identical to its template plus a fenced ANVIL adoption note. The fence is what keeps local metadata out of neutral prose, so the two halves have different change authorities inside one file."
+    },
+    {
+      "surface_id": "commit-workflow",
+      "path": "COMMIT.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "The canonical commit workflow, executed by every commit. Maintained prose whose scope follows the workflow; its checklist is the denominator UNGATED-PRACTICE-AUDIT.1 measured, so its item count is load-bearing and must not drift silently."
+    },
+    {
+      "surface_id": "session-bootstrap",
+      "path": "SESSION_BOOTSTRAP.md",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "The current read protocol — what a session reads first, now. It is re-injected verbatim after every compaction, so its size is paid repeatedly within a single session and boundedness is a hard operational requirement rather than tidiness. 0049 replaced its predecessor precisely because that contract totalled 3.0x a context window."
+    },
+    {
+      "surface_id": "knowledge-map-architecture",
+      "path": "knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "A project-agnostic portable standard, shipped as part of the knowledge-map bundle. Same role as memory-architecture: scope is the standard's own."
+    },
+    {
+      "surface_id": "readme",
+      "path": "README.md",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["README-GROWTH"],
+      "role": "The landing page: objective, first-use path, top-level architecture, canonical navigation. Already bounded on both axes by README-GROWTH (250 lines / 12,288 bytes) with a routing hint per content kind, which is this class's containment already built."
+    },
+    {
+      "surface_id": "task-tree-readme",
+      "path": "docs/TASK_TREE_README.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "The portable setup guide for the task-tree workflow — how another project replays it. Scope follows the workflow it documents."
+    },
+    {
+      "surface_id": "coverage-baseline",
+      "path": "docs/coverage-baseline.md",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "cargo-llvm-cov over the unit + tests/pipeline.rs suite",
+      "owner": "repo-local workflow",
+      "role": "A snapshot of a measurement, overwritten by re-running the recorded command — the file states this in its own first sentence. Overwrite semantics and no accumulated chronology are exactly bounded_snapshot's containment, and it is the one surface here whose canonical source is a COMMAND rather than a file."
+    },
+    {
+      "surface_id": "archive-changes-md",
+      "path": "docs/archive/changes-md.md",
+      "kind": "singleton",
+      "lifecycle": "archive_terminal",
+      "canonical_source": "git object 614ad7e203520de45635395cfb2488235be6b6c0:CHANGES.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["ARCHIVE-RETRIEVAL"],
+      "role": "The retention contract for 2,691,675 bytes of retired change log — immutable locator, line/byte/SHA-256 identity, a tool-neutral retrieval procedure, a named retention owner, and exclusion from mandatory bootstrap reads. Per .6a this registry NAMES ARCHIVE-RETRIEVAL as the retrieval control and .6b must NOT re-implement digest verification: absorbed, that check's count floor would decay from a fact about the filesystem into a declaration this file could delete."
+    },
+    {
+      "surface_id": "archive-front-door",
+      "path": "docs/archive/README.md",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "docs/archive/*.md descriptors",
+      "owner": "repo-local workflow",
+      "role": "The archive's front door — a concise index view over the descriptors beside it. It is NOT itself a terminal and holds no retired content; routing new prose here is what the doctrine forbids when it calls a descriptor a controlled terminal rather than a dump."
+    },
+    {
+      "surface_id": "knowledge-map-faq",
+      "path": "knowledge-map/FAQ.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "Part of the portable knowledge-map bundle: maintained explanatory prose whose scope follows that standard."
+    },
+    {
+      "surface_id": "resume-pointer",
+      "path": "MEMORY.md",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
+      "role": "Layer A, ENTERED ALREADY CLASSIFIED rather than decided here: 0051 classified it bounded_snapshot after measuring it. Overwrite-only, no chronology, capped on both axes, and four required fields asserted present. The one surface in this file whose class predates this leaf."
+    },
+    {
+      "surface_id": "readme-policy",
+      "path": "README_POLICY.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "The project-owned policy behind README-GROWTH. It CITES the check's numbers rather than restating them, so the caps live in exactly one place; its own scope follows the policy."
+    },
+    {
+      "surface_id": "knowledge-map-bundle-readme",
+      "path": "knowledge-map/README.md",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "knowledge-map/",
+      "owner": "repo-local workflow",
+      "role": "The bundle's front door — a concise index view over the knowledge-map standard, scripts and templates."
+    },
+    {
+      "surface_id": "fact-template",
+      "path": "knowledge-map/templates/FACT_TEMPLATE.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "The fact-card template — part of the knowledge-map bundle's specification, changing only when the card contract changes."
+    },
+    {
+      "surface_id": "bootstrap-pointer-agents",
+      "path": "AGENTS.md",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
+      "role": "A harness bootstrap pointer: a discovery stub that routes any agent to the system of record and holds no unique content. DOCTRINE_ENFORCEMENT.md §8 Group C requires all six bodies IDENTICAL, which is a containment stronger than any byte cap — a pointer cannot accrete without breaking parity with its five siblings."
+    },
+    {
+      "surface_id": "bootstrap-pointer-claude",
+      "path": "CLAUDE.md",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
+      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C."
+    },
+    {
+      "surface_id": "bootstrap-pointer-gemini",
+      "path": "GEMINI.md",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
+      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C."
+    },
+    {
+      "surface_id": "bootstrap-pointer-copilot",
+      "path": ".github/copilot-instructions.md",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
+      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C."
+    },
+    {
+      "surface_id": "bootstrap-pointer-cursor",
+      "path": ".cursorrules",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
+      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C. One of the TWO surfaces .1's *.md universe could not see — a live document that simply carries no extension."
+    },
+    {
+      "surface_id": "bootstrap-pointer-windsurf",
+      "path": ".windsurfrules",
+      "kind": "singleton",
+      "lifecycle": "bounded_snapshot",
+      "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
+      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C. The second surface .1's *.md universe could not see."
+    }
+  ]
+}

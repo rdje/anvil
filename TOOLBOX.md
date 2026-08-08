@@ -191,6 +191,35 @@ is a claim nobody can re-check.
 
 ---
 
+### 10. Live-document containment — *"is this document governed, and by what?"*
+
+`LIVE_DOCUMENT_SIZE_CONTAINMENT.md` (decision [`0052`](docs/decisions/0052-live-document-size-containment-adoption.md))
+requires every long-lived document to declare a lifecycle, an owner, a canonical source and
+the operation that bounds it. These two modes are the derivation and the join; the limits,
+milestones and checker are later leaves of `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION`.
+
+| Instrument | Pinpoints | Invocation | Output |
+|---|---|---|---|
+| `scripts/live_doc_inventory.py` | which documents exist, how big they are on all five axes, and where reader-navigation and **author-overflow** routes lead — the latter derived from enforcers' own failure hints, because a gate that tells an author *"move it to X"* is a real pressure edge | `python3 scripts/live_doc_inventory.py` · `--json` | per-surface table + route counts + the residual, which must be `0` |
+| `scripts/live_doc_inventory.py --classify` | a live document nobody has classified, a declaration naming a document that is not there, two records for one path, a lifecycle outside the doctrine's eight, or an unused class left unexplained | `python3 scripts/live_doc_inventory.py --classify` | per-class counts + both residuals; exit `1` on any breach |
+
+**The universe is *live documents*, not `*.md`, and that distinction cost a real miss.**
+The first form globbed `*.md` and reported `residual 0` while `.cursorrules` and
+`.windsurfrules` — tracked prose with no extension — sat outside it. The set is now derived
+from `scripts/check_memory_architecture.sh`'s own `BOOTSTRAP_FILES` array, so it widens
+itself. The general lesson is a card:
+[[a-clean-residual-only-covers-its-own-universe]].
+
+**`docs/live-doc-registry.json` is data, and what it does not yet contain is deliberate.**
+It carries lifecycle, canonical source, owner and the information **role** that produced
+each class. It carries **no limits** — a record with no limit is *unmeasured*, never
+*compliant*, and the file says so in its own header.
+
+**This section was appended rather than inserted, and that was not aesthetic.** Three other
+files cite `TOOLBOX.md` by *section number*, and inserting here would have renumbered §9
+under all of them. Cite these sections by **heading name** where you can; a number is a
+pointer that a later author moves without meaning to.
+
 ## Part 2 — The acceptance checklist a code change must satisfy
 
 Mirror of the `COMMIT.md` non-negotiable checklist, expressed as **earned, not ticked**
