@@ -238,6 +238,41 @@ it settles the tie-break this amendment is about: when an agent is unsure whethe
 to decide, the owner's answer is that it is, and that hedging is the lower-quality outcome, not
 the safer one.
 
+### (f) Amendment `2026-08-08` — A SURFACED FINDING IS ROUTED TO A TREATMENT IN THE SAME TURN
+
+**Owner directive, verbatim:** *"Do not let a problem lurking and bite you from time to time,
+address it upfront or defer its handling but do not let it survive without any actions to deal with
+it once for good."* And, on the habit stated back to them: *"That's all I want. Do not overlook
+anything. If you surface an annoyance, treat it, don't just log it away."*
+
+**The rule.** Surfacing a finding is the *first* step of handling it, never the whole of it. In the
+**same turn** that a finding is raised, it must be routed to exactly one of:
+
+1. a **treatment that lands** — the mechanism, not a better-worded warning; or
+2. an **explicitly deferred owner** — a task-tree leaf with the failure mode stated, which §(a)
+   already requires for any defect.
+
+*"Recorded for later"* with no leaf is **neither**, and is now a workflow violation.
+
+**Why this needed recording rather than being obvious.** It generalizes §(a) from *defects* to
+*anything an agent raises*, and it has a measured failure behind it. At
+`UNGATED-PRACTICE-AUDIT.3`, the `cmd | tail` fault was found to have occurred **three times**
+against a Knowledge Map card that was correct, discoverable, and had been read **minutes before**
+the third occurrence. The card was the *log*; nothing was the *treatment*. Three repetitions is
+what a logged-and-not-treated finding costs, and the cost is paid by whoever hits it next.
+
+**The transferable form:** *a recorded lesson that nothing enforces will be re-learned; the number
+of times it is re-learned is bounded only by how long the project lasts.* Escalating from
+discovery (E1) to a mechanism is therefore not gold-plating — it is the only thing that ends the
+sequence. Decision [`0047`](0047-negative-control-carrier-is-the-mutation.md)'s **R1 over R2**
+still ranks the treatments: prefer removing the need over watching harder.
+
+**What it does not license.** Not a mandate to gate everything — `DOCTRINE_ENFORCEMENT.md` §9 and
+`0033` test (2) make over-gating a defect in its own right, and a gate that cries wolf gets deleted,
+taking its real coverage with it. Route (2) is a **first-class** outcome, not a lesser one: a leaf
+that names the failure mode and its owner has handled the finding. What is forbidden is the third
+option of writing it down and walking on.
+
 ## Decisive test applied
 
 *"If `MEMORY.md` were overwritten tonight, would anything be lost?"*

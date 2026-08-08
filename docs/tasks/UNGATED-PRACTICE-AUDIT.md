@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: Workflow / gate quality
 - Created: `2026-08-01`
-- Last updated: `2026-08-08` (`.3` **done** — the piped-exit-status fault treated in tooling after a THIRD occurrence; frontier `.2`)
+- Last updated: `2026-08-08` (`.3` **done**; `.4` opened for the `&&` half `.3` left untreated per `0041` §(f); frontier `.4`)
 - Owner: repo-local workflow
 
 ## Goal
@@ -80,7 +80,7 @@ Part 2's boxes, the `DOCTRINE_ENFORCEMENT.md` §10 registry's complement — and
 - ID: `UNGATED-PRACTICE-AUDIT`
   Status: `active`
   Goal: `Test whether "a practice survives where a gate observes it" predicts anything about THIS repo, and act only on what it predicts.`
-  Children: `.1` (derive the candidate set and classify it), `.2` (decide what follows, per candidate), `.3` (treat the piped-exit-status candidate, found in the field)
+  Children: `.1` (derive the candidate set and classify it), `.2` (decide what follows, per candidate), `.3` (treat the piped-exit-status candidate, found in the field), `.4` (treat the &&-cleanup half `.3` left as discipline-only)
 
 - ID: `UNGATED-PRACTICE-AUDIT.1`
   Status: `done`
@@ -268,11 +268,19 @@ record. It is not a `COMMIT.md` checklist item, so it is reported outside the de
 - **`n = 5`** for the newest bucket of `src/`-touching commits — too small to read a trend from, and it
   is not read as one.
 
+- ID: `UNGATED-PRACTICE-AUDIT.4`
+  Status: `pending`
+  Goal: `Treat the SECOND half of the gated-workflow-shell-gotchas card — the &&-cleanup hazard — which .3 explicitly left as discipline-only and therefore left lurking.`
+  Acceptance: `.3 fixed the piped-exit-status half in tooling and wrote, in the card itself, that "the &&-cleanup half of this card is STILL discipline only — no tool guards it, and git commit -F brief && truncate -s 0 brief remains a live way to destroy an unlanded commit message." That sentence is exactly what decision 0041 §(f) now forbids: a named hazard recorded and walked past. THE HAZARD IS LIVE IN THIS SESSION'S OWN TRANSCRIPT — commits at e0a71bd and 75eb48d ran `git commit -F brief | tail -14` and then truncated the brief in a SEPARATE command, so a hook rejection would have emptied a message that had not landed. FIRST verify the mechanism empirically rather than trusting the card's wording: with `&&`, a rejected commit short-circuits and truncate does NOT run, so the recorded incident was probably `;`-separated or a piped commit whose status was lost — establish which, because the treatment differs. THEN apply 0047 R1: a small tracked helper that runs the commit and truncates ONLY on success removes the need to sequence it correctly by hand. ALSO extend .3's PreToolUse allowlist to `git commit` / `git push`, whose piped status matters MORE than a test's (losing the message is worse than losing a verdict) — and re-run scripts/hooks/probe_block_status_destroying_pipe.sh, adding both cases, since a widened allowlist is a new cry-wolf risk.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `UNGATED-PRACTICE-AUDIT.2` | `pending` | **Next.** `.1` produced exactly one eroding candidate and it is a **stale specification**, not a lapsed practice — so the repair is almost certainly to fix `COMMIT.md` item 2, not to gate it. Two further items need a verdict: obligation 9's blind gate, and the `0031`-versus-`check_no_boot_volume_refs.sh` scope gap (`0031` §1 governs **agent scratch files**, while the check reads **tracked files only** — routed down from `MEMORY.md` at `BOOTSTRAP-READ-CONTRACT.0`, where it was the sole copy). Per `0047`, *removing the need* outranks *watching harder*. |
+| 1 | `UNGATED-PRACTICE-AUDIT.4` | `pending` | **`.3` left a named hazard lurking and said so in the card** — the `&&`-cleanup half, still discipline-only. Decision `0041` §(f) makes that a violation, and this session's own commits ran the exposed shape. |
+| 2 | `UNGATED-PRACTICE-AUDIT.2` | `pending` | **Next.** `.1` produced exactly one eroding candidate and it is a **stale specification**, not a lapsed practice — so the repair is almost certainly to fix `COMMIT.md` item 2, not to gate it. Two further items need a verdict: obligation 9's blind gate, and the `0031`-versus-`check_no_boot_volume_refs.sh` scope gap (`0031` §1 governs **agent scratch files**, while the check reads **tracked files only** — routed down from `MEMORY.md` at `BOOTSTRAP-READ-CONTRACT.0`, where it was the sole copy). Per `0047`, *removing the need* outranks *watching harder*. |
 | — | `UNGATED-PRACTICE-AUDIT.3` | `done` | **Treated, not recorded again.** Third occurrence of the `cmd \| tail` fault forced R1: `ram_guard` now prints `EXIT <n>` last and gained `--log`; a `PreToolUse` hook blocks the residue. 20/20 probes correct. |
 | — | `UNGATED-PRACTICE-AUDIT.1` | `done` | Measured `2026-08-02`. The rule failed as stated and was refined; see Findings. |
 
