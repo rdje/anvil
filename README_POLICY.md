@@ -26,11 +26,18 @@
 > that a number written beside the thing that defines it is one more copy of
 > it, and copies fall silently out of date.
 >
-> **Scope: `README.md` alone.** [`CHANGES.md`](CHANGES.md) and
-> [`DEVELOPMENT_NOTES.md`](DEVELOPMENT_NOTES.md) are append-only *by doctrine*
-> (decision [`0031`](docs/decisions/0031-ssd-volume-exclusivity.md)) and are
-> exempt; [`USER_GUIDE.md`](USER_GUIDE.md)'s length is its purpose. The policy
+> **Scope: `README.md` alone.** [`DEVELOPMENT_NOTES.md`](DEVELOPMENT_NOTES.md)
+> is append-only *by doctrine* (decision
+> [`0031`](docs/decisions/0031-ssd-volume-exclusivity.md)) and is exempt;
+> [`USER_GUIDE.md`](USER_GUIDE.md)'s length is its purpose. The policy
 > is written for a landing page, and ANVIL adopts it for one.
+>
+> `CHANGES.md` was named here as a second exempt file until it was **retired**
+> at decision [`0053`](docs/decisions/0053-changes-md-retirement.md). Its
+> exemption is worth remembering as a caution rather than deleting quietly:
+> *append-only by doctrine* exempted it from this policy's cap and from every
+> other one, and it reached **2.7 MB** — 260× the landing page it sits beside.
+> A stated lifecycle is not a containment mechanism.
 >
 > Everything below this note is the project-neutral policy, verbatim.
 

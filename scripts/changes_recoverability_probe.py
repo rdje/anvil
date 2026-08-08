@@ -74,6 +74,60 @@ def commit_messages() -> dict[str, str]:
     return m
 
 
+def source_text(rev: str | None) -> str:
+    """The CHANGES.md text to probe -- from the worktree, or from a git object.
+
+    ADDED AT .8b, WHICH DELETES THE SUBJECT. An instrument that can only read the
+    worktree dies with the file it measures, and a retired surface is exactly when a
+    later session wants to re-run the measurement that justified retiring it. So the
+    probe reads `git show <locator>:CHANGES.md` when the working file is gone.
+
+    The locator is NOT duplicated here. It is asked of scripts/verify_changes_archive.sh,
+    which extracts it from the one place it is declared -- the archive descriptor. A
+    second copy of a hash is a shadow (decision 0033), and this one would rot silently
+    the first time the descriptor was superseded.
+    """
+    if rev is None:
+        p = os.path.join(ROOT, "CHANGES.md")
+        if os.path.exists(p):
+            return open(p, encoding="utf-8").read()
+        rev = sh("bash", "scripts/verify_changes_archive.sh", "--print-locator").strip()
+    return sh("git", "show", f"{rev}:CHANGES.md")
+
+
+def tracked_text_words() -> set[str]:
+    """Every word in every tracked file EXCEPT CHANGES.md and its own archive descriptor.
+
+    ADDED AT .8b, AND IT CLOSES .8a2's OWN STATED HOLE. That leaf measured the residue
+    against six curated layers and then said, in the same breath, "src/ was NOT in the
+    coverage set, so even those are over-counted" -- which leaves the salvage decision
+    resting on a bound the measurement did not take. The fix is not a bigger curated list
+    (the next omission would be as invisible as this one); it is to stop curating and ask
+    the tree, exactly as .1 replaced a hand-listed inventory with `git ls-files`.
+
+    Three exclusions, all the same circularity at different distances. CHANGES.md itself,
+    because a subject that covers itself makes the residue 0 by construction. docs/archive/,
+    because the descriptor quotes this analysis. And THIS FILE, because a docstring
+    describing the search for a word is not a durable home for it -- and the entanglement is
+    real rather than theoretical: adding the prose above, deleting two scripts, and adding
+    this exclusion together moved the residue 583 -> 582, and no clean attribution of that
+    one word is available once the instrument is inside its own denominator. Which is the
+    argument for taking it out, not for apportioning the blame.
+    """
+    acc: set[str] = set()
+    self_rel = os.path.relpath(os.path.abspath(__file__), ROOT)
+    for rel in sh("git", "ls-files").splitlines():
+        if rel == "CHANGES.md" or rel.startswith("docs/archive/") or rel == self_rel:
+            continue
+        p = os.path.join(ROOT, rel)
+        try:
+            with open(p, encoding="utf-8", errors="ignore") as fh:
+                acc |= words(fh.read())
+        except (OSError, UnicodeDecodeError):
+            continue
+    return acc
+
+
 def durable_layers() -> dict[str, set[str]]:
     """Every layer that could legitimately hold an entry's content.
 
@@ -84,6 +138,9 @@ def durable_layers() -> dict[str, set[str]]:
     the content. The transferable rule: a coverage metric whose denominator is "sources I
     managed to locate" reports the locator's competence and calls it a property of the
     subject.
+
+    EXTENDED AT .8b with the `tracked` layer -- the whole repository minus the subject --
+    so the cumulative run ends on a bound nothing was curated out of.
     """
     layers = {}
     layers["commits"] = words("\n".join(commit_messages().values()))
@@ -99,6 +156,7 @@ def durable_layers() -> dict[str, set[str]]:
                 if f.endswith(".md"):
                     acc |= words(open(os.path.join(full, f), encoding="utf-8").read())
         layers[name] = acc
+    layers["tracked"] = tracked_text_words()
     return layers
 
 
@@ -108,10 +166,13 @@ def main() -> int:
     ap.add_argument("--worst", type=int, default=10, help="show N least-recoverable entries")
     ap.add_argument("--layers", action="store_true",
                     help="score the pre-task-tree era against EVERY durable layer, cumulatively")
+    ap.add_argument("--rev", default=None, metavar="REV",
+                    help="read CHANGES.md from this git revision instead of the worktree "
+                         "(the default after .8b deleted it: the archive descriptor's locator)")
     args = ap.parse_args()
 
     if args.layers:
-        text = open(os.path.join(ROOT, "CHANGES.md"), encoding="utf-8").read()
+        text = source_text(args.rev)
         heads = list(ENTRY_RE.finditer(text))
         date_re = re.compile(r"(20\d\d-\d\d-\d\d)")
         # 2026-05-17 is the task-tree ownership doctrine. Before it, no task file existed to
@@ -125,7 +186,7 @@ def main() -> int:
         L = durable_layers()
         print(f"pre-task-tree (< 2026-05-17) distinct content words: {len(pre)}")
         cov: set[str] = set()
-        for name in ("commits", "devnotes", "book", "adrs", "km", "tasks"):
+        for name in ("commits", "devnotes", "book", "adrs", "km", "tasks", "tracked"):
             cov |= L[name]
             r = pre - cov
             print(f"  + {name:<10} uncovered {len(r):>5}  ({100*len(r)/len(pre):>5.1f} %)")
@@ -137,7 +198,7 @@ def main() -> int:
         print("prose words:", ", ".join(alpha))
         return 0
 
-    text = open(os.path.join(ROOT, "CHANGES.md"), encoding="utf-8").read()
+    text = source_text(args.rev)
     heads = list(ENTRY_RE.finditer(text))
     msgs = commit_messages()
     by_prefix = {}

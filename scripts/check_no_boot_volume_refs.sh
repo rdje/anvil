@@ -32,11 +32,14 @@
 #
 #   2. APPEND-ONLY HISTORY. Owner directive (2026-07-29): "NO, no history
 #      rewrite, no at all. Keep it raw, keep honest, so that people can follow
-#      the whole history." CHANGES.md and DEVELOPMENT_NOTES.md are layer-C/D
-#      records — appended and superseded, NEVER retro-edited
-#      (MEMORY_ARCHITECTURE.md §3). A swept history is a dishonest history:
-#      someone auditing why the evidence banks evaporated must be able to read
-#      the entries that cited /tmp exactly as they were written.
+#      the whole history." DEVELOPMENT_NOTES.md is a layer-C record — appended
+#      and superseded, NEVER retro-edited (MEMORY_ARCHITECTURE.md §3). A swept
+#      history is a dishonest history: someone auditing why the evidence banks
+#      evaporated must be able to read the entries that cited /tmp exactly as
+#      they were written. (CHANGES.md was allow-listed here on the same grounds
+#      until decision 0053 retired it; its entries stay raw inside the git
+#      object the docs/archive/ descriptor points at, which this check does not
+#      and should not scan.)
 #
 # Also exempt: .github/workflows/* `$HOME/...` — those run on GitHub's runners,
 # where $HOME is the runner's own disk, so they are correct and portable as
@@ -53,7 +56,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
 
 # Paths whose boot-volume strings are deliberate (see the rationale above).
-ALLOW_RE='^(CHANGES\.md|DEVELOPMENT_NOTES\.md|MEMORY\.md|KNOWLEDGE_MAP\.md|DOCTRINE_ENFORCEMENT\.md|scripts/check_(no_boot_volume_refs|evidence_citations)\.sh|docs/evidence/|docs/decisions/(0002|0030|0031)-|docs/decisions/INDEX\.md|docs/tasks/(EVIDENCE-BANK-DURABILITY|VOLUME-DATA-LOCALITY|CARGO-TMPDIR-SWEEP-REGRESSION)\.md|docs/TASK_TREE\.md|\.github/workflows/)'
+ALLOW_RE='^(DEVELOPMENT_NOTES\.md|MEMORY\.md|KNOWLEDGE_MAP\.md|DOCTRINE_ENFORCEMENT\.md|scripts/check_(no_boot_volume_refs|evidence_citations)\.sh|docs/evidence/|docs/decisions/(0002|0030|0031)-|docs/decisions/INDEX\.md|docs/tasks/(EVIDENCE-BANK-DURABILITY|VOLUME-DATA-LOCALITY|CARGO-TMPDIR-SWEEP-REGRESSION)\.md|docs/TASK_TREE\.md|\.github/workflows/)'
 
 # The banned shapes: OS temp dirs on every platform this repo runs on.
 #   /tmp/…            Unix temp

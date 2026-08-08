@@ -12,8 +12,21 @@ This file defines the exact commit workflow that must be followed after completi
 - If multiple tiny edits are part of one logical task, commit them together as one coherent change.
 
 ## Mandatory pre-commit doc updates
-**`CHANGES.md` MUST be amended before every git commit, without exception.** It gets a new entry at
-the top describing the slice in full detail.
+
+**The commit message is the change record.** `CHANGES.md` was retired at
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b` (`2026-08-08`, owner directive; decision
+[`0053`](docs/decisions/0053-changes-md-retirement.md)) and this file no longer mandates it. What
+that entry used to hold now lives where it cannot go stale or be misfiled:
+
+| What the entry held | Where it goes now |
+| --- | --- |
+| what changed, and why | the **commit message body** — written anyway, and joined to the diff by construction |
+| the validation that was run, and its measured result | the owning task leaf's **Verification Log** (`docs/tasks/<TREE>.md`), which `TASK-TREE-OWNERSHIP` gates as co-staged |
+| the rationale worth keeping beyond the slice | `DEVELOPMENT_NOTES.md`, or a record in `docs/decisions/` |
+
+Retrieval of the retired file is a contract, not an assumption:
+[`docs/archive/changes-md.md`](docs/archive/changes-md.md), re-proved on every commit by the
+`ARCHIVE-RETRIEVAL` doctrine.
 
 **`MEMORY.md` MUST be amended whenever the commit changes resumable state** — and only then. Layer A
 answers *"where am I and what is the single next thing?"*, so it is amended when a commit changes any
@@ -30,8 +43,8 @@ Never record `latest_commit` (or any other hand-copied hash) in `MEMORY.md`. HEA
 `git log -1 --oneline`; a written copy can only name the commit *before* the one that writes it, so it
 is stale on arrival — `0051`.
 
-A commit that does not amend `CHANGES.md`, or that changes resumable state without amending
-`MEMORY.md`, is a workflow violation. Stop and amend before proceeding.
+A commit that changes resumable state without amending `MEMORY.md` is a workflow violation. Stop
+and amend before proceeding.
 
 ## Non-negotiable pre-commit checklist
 
@@ -60,7 +73,7 @@ Before running `git commit`, walk through **every item** below explicitly. Do no
      **in the same slice as, and explained by, the generator
      change that caused it**. An unexplained `.snap` change in
      `git status` is a workflow violation.
-2. **`CHANGES.md`** — new entry at the top, with What/Why/Validation/Impact/Files touched. Previous entry has the landed commit hash filled in.
+2. **The owning task leaf** (`docs/tasks/<TREE>.md`) — its `Verification`, Verification Log and Commit Log carry What/Why/Validation/Impact for this slice. Since `CHANGES.md` was retired (`0053`) this is the **only** live-doc evidence leg, so it is written in full rather than summarized: a checks-passed with no named check is the self-tick `DOCTRINE_ENFORCEMENT.md` §6.1 disqualifies.
 3. **`MEMORY.md`** — *only if this commit changes resumable state.* Then: `active_work_unit` and `next_action` refreshed to exactly **one** each, `in_flight_uncommitted` and `blockers` refreshed. No commit hashes, no roster of trees, no priority queue — all four are derivable, and a derived fact copied here goes stale in place (`0050`, `0051`). If the commit changes no resumable state, leave the file alone; that is compliance, not an omission.
 4. **`DEVELOPMENT_NOTES.md`** — Did the slice introduce any of: new design decision, rejected alternative, non-obvious gotcha, new invariant, or a new calibration knob? If yes, append an entry. **If the last commit touched `src/` and `DEVELOPMENT_NOTES.md` has not been updated in that same commit or since, you are likely skipping this step — audit.**
 5. **`CODEBASE_ANALYSIS.md`** — Did the slice change module boundaries, add/remove helpers, change enforced invariants, add/remove knobs, change the phase coverage map, or change the testing surface? If yes, amend.
@@ -80,10 +93,16 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
   - Temporary commit-message input file for `git commit -F`.
   - Must contain concise title + short bullet summary.
   - Must be cleared after commit (`truncate -s 0 git_message_brief.txt`) and stay empty between commits.
-- `CHANGES.md`
-  - Fully detailed change history.
-  - Record: what changed, why (root cause or motivation), validation, and impact.
-  - One entry per commit, newest at the top.
+- `docs/tasks/<TREE>.md` (the owning task tree)
+  - Fully detailed record of the slice: what changed, why (root cause or motivation), the
+    validation actually run, and impact — in the leaf's `Verification` field, the Verification
+    Log and the Commit Log.
+  - **Replaced `CHANGES.md` as the mandatory live-doc evidence** at `0053`. Gated as co-staged
+    by `TASK-TREE-OWNERSHIP` for every code change.
+- `docs/archive/`
+  - Retention contracts for retired live documents — see [`docs/archive/README.md`](docs/archive/README.md).
+  - Not an overflow destination: a descriptor is a controlled terminal, never a place to route
+    new prose. Re-proved every commit by `ARCHIVE-RETRIEVAL`.
 - `DEVELOPMENT_NOTES.md`
   - Engineering rationale behind decisions.
   - Record architectural insights, rejected alternatives, and known constraints/gaps.
@@ -118,10 +137,10 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
      - `cargo test`
      - `cargo clippy --all-targets -- -D warnings` (when lint-clean is reached)
      - `cargo fmt --all --check`
-   - If the change touches generator output, spot-check one seed with `verilator --lint-only` and/or `yosys -p "read_verilog -sv ...; synth"` when those tools are available locally. Record the result in `CHANGES.md`.
+   - If the change touches generator output, spot-check one seed with `verilator --lint-only` and/or `yosys -p "read_verilog -sv ...; synth"` when those tools are available locally. Record the result in the owning task leaf's Verification Log.
 
 2. **Sync live docs with factual changes.**
-   - **MANDATORY every commit:** `CHANGES.md` (new entry at top).
+   - **MANDATORY for every code change:** the owning `docs/tasks/<TREE>.md` — leaf status, Verification Log, Commit Log.
    - **MANDATORY when resumable state changes:** `MEMORY.md` (the four layer-A fields refreshed).
    - `DEVELOPMENT_NOTES.md` when rationale applies (new decision, rejected alternative, new gotcha).
    - `ROADMAP.md` if the phase status changed.

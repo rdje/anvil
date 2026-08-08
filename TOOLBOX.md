@@ -5,8 +5,9 @@ The catalog of **ANVIL's own diagnostic instruments** — the tools ANVIL ships 
 code change must satisfy before it commits.
 
 This file is part of the doctrine-enforcement kit (`DOCTRINE_ENFORCEMENT.md`). The
-`CODE-CHANGE-EVIDENCE` doctrine (`scripts/check_diagnosis_evidence.sh`) references the
-checklist in Part 2; the acceptance gate itself is the `COMMIT.md` workflow.
+`TASK-TREE-OWNERSHIP` doctrine (`scripts/check_task_tree_ownership.sh`) gates the
+co-staging the checklist in Part 2 depends on; the acceptance gate itself is the
+`COMMIT.md` workflow.
 
 > When a generated artifact misbehaves — a downstream tool rejects it, a flop drives the
 > wrong thing, an output looks trivial, a knob seems to fire by chance, two tools
@@ -155,17 +156,21 @@ from the code-only boxes (the scope-aware checks pass them through).
   ANVIL instrument from Part 1 (a `--trace` excerpt, an `analyze` support cone, a
   `validate` / `divergence` rejection trace), pasted in the owning task leaf.
 - [ ] **VERIFICATION (effect)** — evidence: the measured before→after (a metric delta, a
-  REJECT→PASS, byte-identical determinism across the canonical seeds) in `CHANGES.md` +
-  the owning task leaf's Verification Log.
+  REJECT→PASS, byte-identical determinism across the canonical seeds) in the owning task
+  leaf's Verification Log, and in the commit message body.
 - [ ] **TASK-TREE OWNERSHIP** — structural (`scripts/check_task_tree_ownership.sh`): a
   task-tree leaf owns the change *before* the edit; the owning `docs/tasks/*.md` is
   updated in the same commit; the leaf id is in the commit subject (`commit-msg` hook).
-- [ ] **LIVE-DOC EVIDENCE** — structural (`scripts/check_diagnosis_evidence.sh`): the
-  mandatory `CHANGES.md` entry is amended in the same commit (`COMMIT.md`). `MEMORY.md` is
-  **not** asserted here: it records where the *work* stopped, not what the *diff* did, so a
-  commit that changes no resumable state has nothing true to write in it. Its own doctrine
-  (`MEMORY-ARCH`) owns its size, shape and required fields — decision
-  [`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md).
+- [ ] **LIVE-DOC EVIDENCE** — **merged into TASK-TREE OWNERSHIP above; there is no longer a
+  separate box.** `CODE-CHANGE-EVIDENCE` was retired with `CHANGES.md` at decision
+  [`0053`](docs/decisions/0053-changes-md-retirement.md), because its last remaining assertion
+  was that file's co-staging. The evidence requirement did not weaken — it *collapsed onto the
+  leaf*: `DOCTRINE_ENFORCEMENT.md` §6 already located the measured result in the owning task
+  leaf, and `TASK-TREE-OWNERSHIP` already gates that leaf as co-staged, so one mechanism now
+  does the job two did (`feedback_full_factorization`). `MEMORY.md` had left this assertion
+  earlier and for a related reason — it records where the *work* stopped, not what the *diff*
+  did — keeping only its own doctrine, `MEMORY-ARCH`, for size, shape and required fields
+  ([`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md)).
 - [ ] **BOOK SYNC** — if the change touched a documented concept (algorithm, IR, knobs,
   synthesizability, non-triviality, sequential motifs, hierarchy, structured emission),
   the relevant `book/src/*.md` chapter is updated (the book must not drift).

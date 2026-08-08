@@ -2812,15 +2812,14 @@ In `ir::validate::validate_design`:
   (`DOCTRINE-ENFORCEMENT-ADOPTION`, decision `0026`) — clean: every registered
   doctrine `PASS` (<!--enum:doctrine-ids-->`MEMORY-ARCH` → `scripts/check_memory_architecture.sh`;
   `KNOWLEDGE-MAP` → `knowledge-map/scripts/check_knowledge_map.sh`;
-  `CODE-CHANGE-EVIDENCE` → `scripts/check_diagnosis_evidence.sh`;
   `TASK-TREE-OWNERSHIP` → `scripts/check_task_tree_ownership.sh`;
   `NO-BOOT-VOLUME-REFS` → `scripts/check_no_boot_volume_refs.sh`;
   `EVIDENCE-CITATIONS` → `scripts/check_evidence_citations.sh`;
   `ENUMERATION-PARITY` → `scripts/check_enumeration_parity.sh`;
   `README-GROWTH` → `scripts/check_readme_growth.sh`;
   `TABLE-RENDER-FIDELITY` → `scripts/check_markdown_tables.sh`;
-  `CHANGES-ENTRY-PLACEMENT` → `scripts/check_changes_entry_placement.sh`;
-  `BOOK-LINK-TARGETS` → `scripts/check_book_link_targets.sh`<!--/enum:doctrine-ids-->). The driver
+  `BOOK-LINK-TARGETS` → `scripts/check_book_link_targets.sh`;
+  `ARCHIVE-RETRIEVAL` → `scripts/verify_changes_archive.sh`<!--/enum:doctrine-ids-->). The driver
   collects all results, meta-checks each registered check exists+executable,
   and exits nonzero on any breach. `.githooks/pre-commit` (E3) and
   `.github/workflows/ci.yml` (E4) both run it; the two code-scoped checks are

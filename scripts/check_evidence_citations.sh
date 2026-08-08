@@ -45,9 +45,11 @@
 #
 # ── SCAN SET BY EXCLUSION, NOT ENUMERATION ──────────────────────────────────
 # Every tracked *.md except:
-#   CHANGES.md, DEVELOPMENT_NOTES.md  append-only history; decision 0031 forbids
-#                                     retro-editing them, and a past entry citing
-#                                     a past bank must stay raw
+#   DEVELOPMENT_NOTES.md              append-only history; decision 0031 forbids
+#                                     retro-editing it, and a past entry citing
+#                                     a past bank must stay raw. (CHANGES.md was
+#                                     skipped on the same grounds until decision
+#                                     0053 retired it.)
 #   KNOWLEDGE_MAP.md                  generated; it mirrors docs/knowledge sources
 #   docs/evidence/                    the inventory and the digests must name the
 #                                     tokens they classify (the policy-document
@@ -68,7 +70,7 @@ GRANDFATHERED_COUNT=72
 GRANDFATHERED_SHA256="6d80a802d64829a05abe8b89ec283897e66b54023bf3bcc0c3691bbdb6da6892"
 
 # Files excluded from the scan (see rationale above).
-SCAN_SKIP_RE='^(CHANGES\.md|DEVELOPMENT_NOTES\.md|KNOWLEDGE_MAP\.md|docs/evidence/)'
+SCAN_SKIP_RE='^(DEVELOPMENT_NOTES\.md|KNOWLEDGE_MAP\.md|docs/evidence/)'
 
 # A citation-shaped token. Deliberately broad: narrowing it would be guessing.
 TOKEN_RE='anvil-[a-z0-9][A-Za-z0-9_.-]*'

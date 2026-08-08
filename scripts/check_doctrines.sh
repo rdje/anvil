@@ -29,15 +29,14 @@ cd "${ROOT}"
 DOCTRINES=(
   "MEMORY-ARCH|durable 4-layer memory-architecture invariants (MEMORY_ARCHITECTURE.md §9)|scripts/check_memory_architecture.sh"
   "KNOWLEDGE-MAP|the derived KNOWLEDGE_MAP.md is in sync with its fact sources|knowledge-map/scripts/check_knowledge_map.sh"
-  "CODE-CHANGE-EVIDENCE|a staged code change co-stages the mandatory CHANGES.md + MEMORY.md live-doc evidence (COMMIT.md); non-code commits exempt|scripts/check_diagnosis_evidence.sh"
-  "TASK-TREE-OWNERSHIP|a staged code change co-stages an owning docs/tasks/*.md task file (2026-05-17 doctrine; COMMIT.md task-tree rule #2); non-code commits exempt|scripts/check_task_tree_ownership.sh"
+  "TASK-TREE-OWNERSHIP|a staged code change co-stages an owning docs/tasks/*.md task file, which carries its Verification Log — the sole live-doc evidence leg since CHANGES.md was retired (2026-05-17 doctrine; COMMIT.md task-tree rule #2); non-code commits exempt|scripts/check_task_tree_ownership.sh"
   "NO-BOOT-VOLUME-REFS|no tracked file stores on or points at the boot volume, and std::env::temp_dir() is confined to src/paths.rs (decision 0031); policy docs + append-only history exempt|scripts/check_no_boot_volume_refs.sh"
   "EVIDENCE-CITATIONS|every cited evidence bank is digest-backed under docs/evidence/ or explicitly classified in its frozen inventory (decision 0030 + its 2026-07-30 amendment); the grandfathered list cannot grow|scripts/check_evidence_citations.sh"
   "ENUMERATION-PARITY|every declared docs/script enumeration pair is in parity with the set it mirrors (decision 0033); classified pairs only — this is not a shadow detector|scripts/check_enumeration_parity.sh"
   "README-GROWTH|README.md stays a landing page within its reviewed line and byte caps, and the project-owned README_POLICY.md exists beside it (decision 0036; owner directive 2026-07-30, recorded in README_POLICY.md)|scripts/check_readme_growth.sh"
   "TABLE-RENDER-FIDELITY|no tracked *.md table row over-splits past its header, since GFM drops the excess cells and that content never reaches a rendered page (OVERFLOW-DESTINATION-INSTRUMENTATION.6 measured 36 such rows dropping 57,283 characters); escape-aware and fence-aware, silent on short rows|scripts/check_markdown_tables.sh"
-  "CHANGES-ENTRY-PLACEMENT|if the staged CHANGES.md diff adds a '## ' heading, the resulting file's first heading must be one of the added lines — the authoring-path check of decision 0045, measured 3 fires / 0 false alarms over 766 commits; NOT scope-aware, since both original offenders were docs-only|scripts/check_changes_entry_placement.sh"
   "BOOK-LINK-TARGETS|every markdown link target in book/src resolves to a real file INSIDE book/src (decision 0046) — mdBook rewrites .md to .html, so a link out of book/src renders dead while resolving on GitHub, and mdbook build exits 0 on it; source-level so no mdbook is needed, count-floored, fence-aware, anchors deliberately out of scope|scripts/check_book_link_targets.sh"
+  "ARCHIVE-RETRIEVAL|every docs/archive/ descriptor's retired content is still RETRIEVABLE — the locator resolves, git show succeeds, and the bytes reproduce the declared line/byte/SHA-256 identity (decision 0053). A version object is conditional retention, not a self-proving archive; count-floored, so an empty docs/archive/ fails rather than passes vacuously|scripts/verify_changes_archive.sh"
 )
 
 fail=0

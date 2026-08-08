@@ -32,10 +32,13 @@ beside a list is a second copy of it):
 
 - <!--enum:doctrine-ids-->`MEMORY-ARCH` → `scripts/check_memory_architecture.sh` (structural).
 - `KNOWLEDGE-MAP` → `knowledge-map/scripts/check_knowledge_map.sh` (structural).
-- `CODE-CHANGE-EVIDENCE` → `scripts/check_diagnosis_evidence.sh` (evidence,
-  scope-aware: a staged code change must co-stage `CHANGES.md` + `MEMORY.md`).
 - `TASK-TREE-OWNERSHIP` → `scripts/check_task_tree_ownership.sh` (structural,
   scope-aware: a staged code change must co-stage an owning `docs/tasks/*.md`).
+  **Since decision `0053` this is the SOLE live-doc evidence leg.** The retired
+  `CODE-CHANGE-EVIDENCE` asserted `CHANGES.md` co-staging, and when that file
+  was retired its last assertion went with it — the requirement did not weaken,
+  it collapsed onto the leaf that `DOCTRINE_ENFORCEMENT.md` §6 already named as
+  the home of the measured result (`feedback_full_factorization`).
 - `NO-BOOT-VOLUME-REFS` → `scripts/check_no_boot_volume_refs.sh` (structural:
   no tracked file points at the boot volume; `temp_dir()` confined to
   `src/paths.rs`; decision `0031`).
@@ -56,15 +59,6 @@ beside a list is a second copy of it):
   `OVERFLOW-DESTINATION-INSTRUMENTATION.6` measured **36** such rows dropping
   **57,283** characters. Escape-aware and fence-aware; deliberately silent on
   rows with FEWER cells, which the spec pads without losing anything).
-- `CHANGES-ENTRY-PLACEMENT` → `scripts/check_changes_entry_placement.sh`
-  (structural: if the staged `CHANGES.md` diff adds a `## ` heading, the
-  resulting file's first heading must be one of the added lines — decision
-  `0045`. Keyed on the **authoring path**, needing no date and no hash, because
-  a date-keyed scan cries wolf and a hash-keyed one is vacuous: *a detector must
-  not depend on a field that the defect it detects also destroys*. Measured
-  **3 fires / 0 false alarms** over 766 commits. **Not** scope-aware — both
-  original offenders were docs-only, which is the exemption that let them
-  through).
 - `BOOK-LINK-TARGETS` → `scripts/check_book_link_targets.sh` (structural: every
   markdown link target in `book/src` resolves to a real file **inside**
   `book/src` — decision `0046`. mdBook rewrites `.md` → `.html`, so a link out
@@ -74,7 +68,16 @@ beside a list is a second copy of it):
   `mdbook` is required; count-floored on a **derived** floor (`SUMMARY.md` must
   link every chapter); whole-file rather than line-wise, because a link's text
   may wrap across a newline; fence-aware. Anchors deliberately out of
-  scope).<!--/enum:doctrine-ids-->
+  scope).
+- `ARCHIVE-RETRIEVAL` → `scripts/verify_changes_archive.sh` (structural: every
+  `docs/archive/` descriptor's retired content is still retrievable — the
+  locator resolves, `git show` succeeds, and the bytes reproduce the declared
+  line/byte/SHA-256 identity; decision `0053`. The digest leg is what makes it
+  an **oracle** rather than a presence check: a descriptor can be edited, a
+  digest cannot be made to match content that is not there. Count-floored, so
+  an empty `docs/archive/` fails loudly instead of passing vacuously. Not
+  scope-aware — a shallow re-clone or a history rewrite breaks retrievability
+  without touching the directory).<!--/enum:doctrine-ids-->
 
 The two code-scoped checks exempt pure docs / workflow commits (they govern only
 `src/`/`tests/`/`examples/`/`build.rs`/`Cargo.toml`/`Cargo.lock`). `.githooks/pre-commit`

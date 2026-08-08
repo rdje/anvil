@@ -484,10 +484,14 @@ Knowledge Map. The live registry:
   the decisions index).
 - **`KNOWLEDGE-MAP`** — the generated `KNOWLEDGE_MAP.md` is in sync with
   its fact cards (regenerate-and-diff).
-- **`CODE-CHANGE-EVIDENCE`** — a code change co-stages the mandatory
-  `CHANGES.md` + `MEMORY.md` (`COMMIT.md`).
 - **`TASK-TREE-OWNERSHIP`** — a code change co-stages an owning
-  `docs/tasks/*.md`, mechanizing the doctrine above.
+  `docs/tasks/*.md`, mechanizing the doctrine above. **Since decision `0053`
+  this is also the only live-doc evidence leg.** A sibling doctrine,
+  `CODE-CHANGE-EVIDENCE`, used to assert that a code change also co-staged
+  `CHANGES.md`; when that file was retired its last assertion went with it.
+  The requirement did not weaken — it *collapsed onto the task leaf*, which is
+  where the measured result was always supposed to live, so one mechanism now
+  does the work two did.
 - **`NO-BOOT-VOLUME-REFS`** — no tracked file stores on or points at the
   boot volume, and `std::env::temp_dir()` is named in exactly one file,
   the runtime path resolver (decision `0031`).
@@ -515,20 +519,6 @@ Knowledge Map. The live registry:
   fence-aware; deliberately silent on rows with *fewer* cells, which the spec
   pads without losing anything — this gate is about content loss, not
   tidiness.
-- **`CHANGES-ENTRY-PLACEMENT`** — a newly added `CHANGES.md` entry is at the
-  **top** of the file: *if the staged `CHANGES.md` diff adds at least one
-  `## ` heading, the first `## ` heading in the resulting file must be one of
-  those added lines* (decision `0045`). It needs **no date and no commit
-  hash**, which is the whole reason it works: both content-keyed designs were
-  measured dead first — a date-keyed ordering scan **cries wolf** (2 false
-  findings of 3), and a hash-keyed one is **vacuous** (0 of 3 real offenders
-  visible), because *the stale entry template that misplaces an entry is the
-  same one that omits its provenance line*. Measured over **766** commits
-  before it was registered: 664 ok, 99 correctly skipped, **3 fires, all true
-  positives, 0 false alarms** — and it found a third offender that three prior
-  leaves had missed. Deliberately **not** scope-aware: both original offenders
-  were docs-only commits, and that exemption is exactly what let them
-  through.
 - **`BOOK-LINK-TARGETS`** — every markdown link target in `book/src`
   resolves to a real file **inside** `book/src` (decision `0046`). mdBook
   rewrites every `.md` target to `.html`, so a link from a chapter out to a
@@ -542,7 +532,22 @@ Knowledge Map. The live registry:
   exist?"* test passes the very defect it was written for: the repo-root
   file *does* exist. `#fragments` are deliberately out of scope — the
   anchor class was measured empty, and a home-grown slug model would cry
-  wolf.<!--/enum:doctrine-ids-->
+  wolf.
+- **`ARCHIVE-RETRIEVAL`** — a document ANVIL has *retired* is still
+  **retrievable** (decision `0053`). When `CHANGES.md` was retired, its
+  2.6 MB of history stayed in git — but *"it's in git history"* is an
+  assumption, not a contract: it is conditional on the objects being
+  reachable, on the history never being rewritten, and on a clone being deep
+  enough to hold them. So each retirement writes a small descriptor under
+  `docs/archive/` naming a retention owner, a reachability guarantee and a
+  recovery procedure, and this check **re-executes the descriptor's own
+  retrieval command** on every commit, comparing the result against the
+  declared line count, byte count and SHA-256. The digest leg is what makes
+  it an oracle rather than a presence test: a descriptor can be edited, a
+  digest cannot be made to match content that is not there. **Count-floored**
+  — an empty `docs/archive/` is a hard failure, because with nothing to
+  assert the check would otherwise pass forever while proving
+  nothing.<!--/enum:doctrine-ids-->
 
 **How that list is checked, and what it took to make the check real**
 (decision `0037`). Each site that publishes a registry marks its

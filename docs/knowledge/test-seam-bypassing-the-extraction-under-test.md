@@ -14,7 +14,7 @@ answers:
 date: 2026-08-01
 status: current
 tags: [doctrine, enforcement, testing, negative-control, vacuity, gotcha, shell, git]
-reverify: "grep -n 'DOCTRINE_STAGED_OVERRIDE' scripts/*.sh   # exactly two checks carry the seam (check_diagnosis_evidence.sh, check_task_tree_ownership.sh) and NEITHER is check_changes_entry_placement.sh — for those two the staged list is INPUT to the assertion; for the placement check the two git extractions ARE the assertion. Then: grep -n 'git ls-files --error-unmatch' scripts/check_changes_entry_placement.sh   # the anti-vacuity floor that keeps an all-exemptions gate from going green forever."
+reverify: "grep -ln 'DOCTRINE_STAGED_OVERRIDE' scripts/check_*.sh   # ONE check carries the seam today: check_task_tree_ownership.sh, where the staged list is INPUT to the assertion. Its former co-holder check_diagnosis_evidence.sh and the counter-example check_changes_entry_placement.sh were BOTH deleted at decision 0053 (CHANGES.md retired), so the card's original 2-vs-1 census is no longer re-derivable from the tree — read it at the last commit that held both scripts: git show 614ad7e:scripts/check_changes_entry_placement.sh | grep -n 'git ls-files --error-unmatch'   # the anti-vacuity floor, preserved as the worked example (928817f, the census commit, PREDATES the check — the file was added at 1cd46c3). The PRINCIPLE is unaffected: the seam is admissible where the bypassed thing is input, refused where it is the subject."
 evidence: scripts/check_changes_entry_placement.sh; scripts/check_diagnosis_evidence.sh; scripts/check_task_tree_ownership.sh; docs/decisions/0045-changes-entry-placement-authoring-path-check.md; docs/tasks/CHANGES-ENTRY-PLACEMENT.md; DEVELOPMENT_NOTES.md
 ---
 

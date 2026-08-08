@@ -86,7 +86,7 @@ if [[ -f MEMORY.md ]]; then
     printf '[memory-arch]     a durable cross-cutting fact  -> docs/decisions/ (layer C, append-only)\n' >&2
     printf '[memory-arch]     an operating gotcha           -> docs/knowledge/ fact card (question-keyed)\n' >&2
     printf '[memory-arch]     per-unit work state           -> docs/tasks/ (layer B, append-only)\n' >&2
-    printf '[memory-arch]     history of what changed       -> git log + CHANGES.md\n' >&2
+    printf '[memory-arch]     history of what changed       -> git log (CHANGES.md was retired at 0053)\n' >&2
     printf '[memory-arch]   Leave a POINTER behind, never a second copy (decisions 0033, 0038).\n' >&2
     printf '[memory-arch]   Raising this cap requires a new decision record, not an edit to the script.\n' >&2
   fi
@@ -162,7 +162,7 @@ else
 fi
 
 if grep -R -n -E 'SpecForge|specforge|Docling|docling|Ollama|qwen|LLM|VLM' \
-  MEMORY_ARCHITECTURE.md README.md CHANGES.md MEMORY.md docs/TASK_TREE.md \
+  MEMORY_ARCHITECTURE.md README.md MEMORY.md docs/TASK_TREE.md \
   docs/tasks/MEMORY-ARCHITECTURE-DOC.md "${DECISIONS_DIR}" >/dev/null 2>&1; then
   note "donor-project-specific residue found in memory architecture files"
 else

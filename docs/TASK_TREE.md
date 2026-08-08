@@ -55,9 +55,11 @@ top-level task tree (`PHASE-4-HIERARCHY`, `PHASE-5-PARAMETERIZATION`,
 through task trees. This **does not retire `rN`**: `rN` remains the
 within-leaf slice cadence. Each phase tree owns the sub-objective
 decomposition, frontier, blockers, and completion evidence; individual
-linear coverage slices inside a leaf still land under the `rN` naming +
-`CHANGES.md` + `MEMORY.md` combination, exactly as the closed
-`HIERARCHY-AWARE-IDENTITY` tree's leaves landed as r85/r86/r87. Closed
+linear coverage slices inside a leaf still land under the `rN` naming, with
+their record in the tree file and the commit message, exactly as the closed
+`HIERARCHY-AWARE-IDENTITY` tree's leaves landed as r85/r86/r87. (`CHANGES.md`
+was the second half of that pair until decision
+[`0053`](decisions/0053-changes-md-retirement.md) retired it.) Closed
 `rN` slices are still not migrated retroactively.
 
 > **Evidence-bank citations in `docs/tasks/*.md`.** The verification logs below and in every
@@ -328,8 +330,8 @@ A leaf is complete only when all of the following are true:
 - Focused checks passed, and broader checks ran when warranted (see
   `COMMIT.md` for the full pre-commit checklist).
 - The owning task file records the result, validation, and commit subject.
-- `CHANGES.md`, `MEMORY.md`, and the other live docs listed in `COMMIT.md`
-  are updated when the leaf changes project state.
+- `MEMORY.md` and the other live docs listed in `COMMIT.md` are updated when
+  the leaf changes project state.
 - The commit workflow in `COMMIT.md` has completed.
 - `git_message_brief.txt` has been cleared after commit.
 
@@ -356,7 +358,10 @@ The task tree is the detailed execution ledger.
 
 - `ROADMAP.md` remains the canonical high-level phase status.
 - `MEMORY.md` remains the recovery/handoff continuity log.
-- `CHANGES.md` remains the chronological technical history.
+- `git log` is the chronological technical history. `CHANGES.md` was retired at
+  decision [`0053`](decisions/0053-changes-md-retirement.md), which makes the
+  tree file below the **only** live-doc record of what a slice built and
+  verified — write the Verification Log accordingly.
 - `DEVELOPMENT_NOTES.md` remains design rationale.
 - `CODEBASE_ANALYSIS.md` remains the live workspace analysis.
 - `USER_GUIDE.md` remains user-facing CLI/workflow reference.
@@ -365,7 +370,7 @@ The task tree is the detailed execution ledger.
 
 Do not duplicate the whole task tree into those files. Link to the task tree
 and summarize only the part that changes live project state. ANVIL's
-`rN`-named slices stay recorded in `CHANGES.md` and `MEMORY.md` as before —
+`rN`-named slices stay recorded in the tree file and `MEMORY.md` as before —
 task-tree adoption does not change how `rN` slices land.
 
 ## Commit Workflow Tie-In

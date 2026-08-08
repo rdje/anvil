@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: Workflow / doctrine adoption — live-document containment
 - Created: `2026-08-08`
-- Last updated: `2026-08-08` (`.8a2` **done**; `.8b` is DELETE, and its reachability precondition is now met)
+- Last updated: `2026-08-08` (`.8b` **done** — `CHANGES.md` deleted, registry `11 → 10`; frontier returns to `.2`)
 - Owner: repo-local workflow — **opened on an explicit owner directive**, not on an agent's noticing
 
 ## Goal
@@ -181,11 +181,11 @@ then measured on exactly one file.
   Commit: `this commit`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b`
-  Status: `pending`
+  Status: `done`
   Goal: `Execute the atomic transition: DELETE CHANGES.md outright and stop writes to it. Owner directive 2026-08-08, upheld by .8a2's measurement — not sealed, not archived to a new file: removed.`
   Acceptance: `The eight-step protocol, in one commit. FIRST, the bounded salvage .8a2 sized at ~15 code identifiers: check each against src/ and promote to a KM card ONLY any that names a removed feature with no other home — minutes, not a migration. THEN git rm CHANGES.md. Retention is the git version object, which the doctrine calls conditional and NOT self-proving, so the descriptor must name a retention owner, a reachability guarantee and a recovery procedure (git show <hash>:CHANGES.md; 0031 forbids history rewriting, which makes the objects stable). THE REACHABILITY LEG IS NOW CLOSED: measured 195 unpushed at .8a2 (the 196 reported earlier was an arithmetic slip, corrected here), and the owner granted an EXCEPTIONAL push on 2026-08-08 specifically so the descriptor's reachability guarantee can be written truthfully — recorded as 0041 §(d.1), which leaves the 200-commit cadence unchanged and licenses nothing beyond this leaf. Superseded approach, recorded so it is not re-litigated: seal the existing content preserving record order and identity BYTE FOR BYTE (0031 forbids rewriting history, 0038 makes landed entries immutable); write an archive descriptor carrying schema version, former path, covered range, locator, line/byte counts, content digest, a repository-root-relative retrieval procedure, and an executable proof that retrieval reproduces the declared content; update every surface that mandates the file. BLAST RADIUS, measured at .8a and non-trivial: COMMIT.md's unconditional mandate, TOOLBOX.md Part 2, README.md's navigation table, MEMORY_ARCHITECTURE.md, docs/TASK_TREE.md's live-doc relationship section, SESSION_BOOTSTRAP.md Tier 3 — and TWO REGISTERED DOCTRINES DIE WITH IT: CHANGES-ENTRY-PLACEMENT loses its subject entirely, and CODE-CHANGE-EVIDENCE loses its only remaining assertion (RESUME-POINTER-COMMIT-PATH-COUPLING.2 removed the MEMORY.md leg). That is not a loss of enforcement: DOCTRINE_ENFORCEMENT.md §6 already says the measured result belongs in "CHANGES.md + the owning task leaf", and TASK-TREE-OWNERSHIP already asserts the task file is co-staged — so the evidence requirement COLLAPSES onto the task leaf, which is feedback_full_factorization removing a second mechanism rather than weakening a gate. A version object is NOT a self-proving archive (the doctrine is explicit), so "git history has it" is insufficient on its own and needs a named retention contract with owner, reachability guarantee and recovery procedure — or, preferred, a content-addressed file on the repository volume.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE — all eight protocol steps in one commit. (1) STOP WRITES: COMMIT.md's unconditional mandate deleted; the record moves to the commit message body + the owning leaf's Verification Log. (2) CLASSIFY / (3+4) IDENTITY: measured at 614ad7e — 718 entries, 49,640 lines, 2,691,675 B, SHA-256 8568c8c65c1071d7…, blob 912ff9a9…, covered range 2026-04-15…2026-08-08 across 838 commits. (7) DUPLICATE PROVED BEFORE REMOVAL, and the proof is STRICTLY STRONGER than .8a2's: .8a2 closed with "src/ was NOT in the coverage set, so even those are over-counted", which left the delete decision resting on a bound the measurement never took. Fixed not by curating a longer list — the next omission would be as invisible as this one — but by asking the tree: scripts/changes_recoverability_probe.py now scores against EVERY tracked file (git ls-files as authority, excluding CHANGES.md, docs/archive/ and the instrument itself, all three the same circularity at different distances). Residue 918 → 582 of 5,958 pre-era words (15.4 % → 9.8 %), and it DECOMPOSES WITH NOTHING LEFT OVER: 130 hex tokens of which 128 (98.5 %) RESOLVE to commits in this repository — i.e. pointers INTO git, uncovered only because a commit message does not quote its own hash — plus 79 of the file's own entry-slug numbers, ~100 bare counts and dead scratch-bank names (boot1…boot16, already classified gone in docs/evidence/INVENTORY.md §1), and 219 ordinary English words (cash, clue, fiction, idle, knot, meeting, talking). BOUNDED SALVAGE: all 15 of .8a2's identifiers checked against src/; ALL have live homes and ZERO KM cards were needed — the three that looked homeless were UndefinedDriveRoot (src/ir/validate.rs, live error variant), MuxArmsRange (src/config.rs), hookEventName (.claude/settings.json, tracked). THEN git rm CHANGES.md. (5) SURFACES UPDATED: COMMIT.md (mandate replaced by a routing table), TOOLBOX.md Part 2 (LIVE-DOC EVIDENCE box merged into TASK-TREE OWNERSHIP), README.md (nav row → docs/archive/, history row → git log, doctrine-id fence), SESSION_BOOTSTRAP.md Tier 3 (CHANGES.md row → git log, archive explicitly EXCLUDED from bootstrap reads per archive_terminal contract), docs/TASK_TREE.md ×3, README_POLICY.md (dead link removed; the exemption kept as a caution), DOCTRINE_ENFORCEMENT.md §3/§6/§8/§9/§10, book/src/architecture.md, CODEBASE_ANALYSIS.md, docs/knowledge/doctrine-enforcement.md, and the stale file lists inside check_memory_architecture.sh, check_no_boot_volume_refs.sh, check_evidence_citations.sh. DELIBERATELY NOT EDITED: MEMORY_ARCHITECTURE.md §3's neutral CHANGELOG parenthetical and docs/TASK_TREE_README.md's adopter file list — both are project-NEUTRAL templates (the latter already lists ROADMAP_STATUS.md and LIVE_ACHIEVEMENT_STATUS.md, files ANVIL has never had), and writing one project's local decision into a neutral body is the fork the containment doctrine's own adoption section forbids. TWO DOCTRINES RETIRED: CHANGES-ENTRY-PLACEMENT (subject gone; its own anti-vacuity floor already failed on an untracked CHANGES.md, so deletion honours that design) and CODE-CHANGE-EVIDENCE (last assertion gone, 0051 having removed the MEMORY.md leg) — the evidence requirement COLLAPSES onto the task leaf, not away, since §6 already located the measured result there and TASK-TREE-OWNERSHIP already gates it co-staged. ONE REGISTERED: ARCHIVE-RETRIEVAL (scripts/verify_changes_archive.sh) — registry 11 → 10. (6) THE DECLARED EXECUTABLE ACTUALLY RAN: it re-derives 49,640 / 2,691,675 / 8568c8c6… from git show, and is NEGATIVE-CONTROLLED FOUR WAYS via scripts/negative_control.sh — corrupt digest ⇒ FIRES, broken locator ⇒ FIRES, unrelated prose edit ⇒ SILENT, and §9's acceptance test DELETE THE SUBJECT AND RE-RUN ⇒ FIRES on the count floor (exit 1 with no descriptor, exit 0 restored). The probe SURVIVES ITS SUBJECT: --rev reads the content from the descriptor's locator, taking that locator from the descriptor rather than carrying a copy. (8) ATOMIC: one commit. OBSERVED, and only what was observed: bash scripts/check_doctrines.sh green on all 10; cargo check --all-targets clean; cargo fmt --all --check clean; mdbook build clean; both repaired KM reverify commands re-run successfully. A full cargo test was STARTED but had not returned when this leaf committed, and is deliberately NOT claimed — decision 0003 does not require it for a workflow/doc leaf, this leaf stages no src/, tests/ or examples/ file, and DOCTRINE_ENFORCEMENT.md §6.1 makes an unobserved green the self-tick a box must never be. No src/ touched ⇒ DUT byte-identical by construction, which is the property that run would have been checking.`
+  Commit: `this commit`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8-superseded-goal`
   Status: `superseded`
@@ -226,16 +226,15 @@ then measured on exactly one file.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b` | `pending` | **DELETE, not seal** — `.8a2` measured the residue as ordinary vocabulary plus ~15 identifiers that live in `src/`. |
-| — | `.8b` rationale | **Deliberately ahead of `.2`–`.7`.** The transition protocol opens with *"stop writes to the source"*, and `CHANGES.md` is the one file `COMMIT.md` mandates on **every** commit — including every commit of this program. Each further leaf appends another entry to a condemned surface, which the doctrine forbids (*"ordinary unrelated growth remains prohibited"*). `.8a` settled the manner: **seal, do not delete.** |
-| 2 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.2` | `pending` | Classify the remaining **32** surfaces — enumerable by derivation rather than by hand. |
-| 3 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.3` | `pending` | Measure all five axes; targets without measurement are imported numbers by another name. `.1`'s script already emits four of them, so this leaf is the **read path** plus the governed census. |
-| 4 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4` | `pending` | Derive targets and ceilings from ANVIL's own survivors. |
-| 5 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5` | `pending` | Pin the debt before any migration moves a byte. |
-| 6 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6` | `pending` | Registry + checker, once the data they encode is real. |
-| 7 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.7` | `pending` | Register in every layer; prove it fires. |
-| 8+ | `.9` – `.12` | `pending` | Per-surface migrations, each atomic per the transition protocol. |
-| — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8a2` | `done` | **Reversed `.8a`.** Against **every** durable layer, **918 of 5,958** pre-era words are uncovered — 356 numeric, 295 ordinary English, ~15 identifiers that live in `src/`. **Nothing irreplaceable.** |
+| 1 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.2` | `pending` | Classify the remaining **31** surfaces — enumerable by derivation rather than by hand. The condemned-surface pressure is gone now that `.8b` has landed, so the program returns to its declared order. |
+| 2 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.3` | `pending` | Measure all five axes; targets without measurement are imported numbers by another name. `.1`'s script already emits four of them, so this leaf is the **read path** plus the governed census. |
+| 3 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4` | `pending` | Derive targets and ceilings from ANVIL's own survivors. |
+| 4 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5` | `pending` | Pin the debt before any migration moves a byte. |
+| 5 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6` | `pending` | Registry + checker, once the data they encode is real. **`ARCHIVE-RETRIEVAL` is a merge candidate here** — *failed archive digest/retrieval proof* is already on this leaf's minimum fail list, and two mechanisms for one job is what `feedback_full_factorization` forbids. |
+| 6 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.7` | `pending` | Register in every layer; prove it fires. |
+| 7+ | `.9` – `.12` | `pending` | Per-surface migrations, each atomic per the transition protocol. |
+| — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b` | `done` | **`CHANGES.md` DELETED** — 2,691,675 B / 718 entries out of the tree, retained under a written contract at `docs/archive/changes-md.md` and re-proved every commit by `ARCHIVE-RETRIEVAL`. Registry **11 → 10**. Salvage yielded **zero** KM cards. |
+| — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8a2` | `done` | **Reversed `.8a`.** Against **every** durable layer, **918 of 5,958** pre-era words are uncovered — 356 numeric, 295 ordinary English, ~15 identifiers that live in `src/`. **Nothing irreplaceable.** Figure tightened to **582** at `.8b`. |
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8a` | `superseded` | **`CHANGES.md` is NOT a duplicate** — 1 of 715 entries fully recoverable, **37.1 %** of content words exist only there. Retirement proceeds as a **seal**, not a deletion. |
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.1` | `done` | Inventory derived, not listed. **32 surfaces, residual 0, 843 nav + 22 overflow edges** — and the overflow finding grew from `.0`'s 4-of-4 to **10 of 10 uncapped**. |
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.0` | `done` | Registered `2026-08-08` on an owner directive. |
@@ -257,8 +256,9 @@ then measured on exactly one file.
 
 ## Open Questions
 
-- Does `CHANGES.md` survive at all, or is it retired into git + task history? `.8` decides by testing
-  the claim rather than asserting it.
+- ~~Does `CHANGES.md` survive at all?~~ **Answered at `.8b`: it does not.** Deleted, retained under
+  the contract at [`docs/archive/changes-md.md`](../archive/changes-md.md), decision
+  [`0053`](../decisions/0053-changes-md-retirement.md).
 - Is `DEVELOPMENT_NOTES.md` distinguishable from `docs/decisions/` by content, or only by age? `.9`
   measures the overlap before choosing.
 - Serialization format for the registry — the doctrine requires data-only and self-bounded, not a
@@ -280,6 +280,7 @@ then measured on exactly one file.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-08` | `.8b` | `Eight-step transition in one commit. Identity at 614ad7e: 718 entries / 49,640 lines / 2,691,675 B / SHA-256 8568c8c65c1071d7… / blob 912ff9a9…, range 2026-04-15…2026-08-08 over 838 commits. Duplicate proof STRENGTHENED past .8a2: coverage set widened from six curated layers to EVERY tracked file (git ls-files as authority; CHANGES.md, docs/archive/ and the instrument excluded as the same circularity at three distances), residue 918 → 582 of 5,958 pre-era words. Residue fully decomposed: 130 hex tokens with 128 (98.5 %) RESOLVING to commits here — pointers into git, not content — plus 79 entry-slug numbers, ~100 bare counts and dead scratch banks, 219 ordinary English words. Salvage: all 15 of .8a2's identifiers have live homes (UndefinedDriveRoot → src/ir/validate.rs; MuxArmsRange → src/config.rs; hookEventName → .claude/settings.json) ⇒ ZERO KM cards. git rm CHANGES.md. Doctrines 11 → 10: CHANGES-ENTRY-PLACEMENT and CODE-CHANGE-EVIDENCE retired, ARCHIVE-RETRIEVAL registered. scripts/verify_changes_archive.sh RAN and re-derived the declared identity from git show; negative-controlled 4 ways (corrupt digest ⇒ fires, broken locator ⇒ fires, unrelated prose ⇒ silent, §9 delete-the-subject ⇒ fires on the count floor). Probe survives deletion via --rev off the descriptor's locator. bash scripts/check_doctrines.sh green on all 10; cargo check --all-targets and cargo fmt --all --check clean; mdbook build clean. Full cargo test not claimed: started, not returned at commit time, and not required for a workflow/doc leaf by decision 0003 — an unobserved green is a self-tick.` | `.8b done — CHANGES.md deleted` (workflow tooling + docs; no `src/`, DUT byte-identical) |
 | `2026-08-08` | `.8a2` | `Bucketed .8a's residue: both-sources-resolved 11.5%, neither-resolved 100% by construction over 162 entries (26,051 words) whose date-slug headings the matcher ignored — so 37.1% measured the matcher. Era split at the recorded 2026-05-17 doctrine date: task-tree era 12.9%, pre-era 91.2%, 75% of all residue pre-era. Durable layers postdate that era (ADR 2026-06-04, KM 2026-06-05 vs first commit 2026-04-15), so coverage was measured not assumed: cumulatively against commits + DEVELOPMENT_NOTES.md + book + ADRs + KM + task files, 918 of 5,958 pre-era words (15.4%) uncovered = 356 numeric + 295 ordinary English + ~15 code identifiers, with src/ NOT in the coverage set so identifiers are over-counted. bash scripts/check_doctrines.sh green on all 11.` | `.8a2 done — .8b re-scoped to DELETE` (workflow tooling + docs; no `src/`, DUT byte-identical) |
 | `2026-08-08` | `.8a` | `scripts/changes_recoverability_probe.py over all 715 CHANGES.md entries at b7bac03: 1 fully recoverable (0.1%); 55,528 of 149,512 content words (37.1%) present ONLY in CHANGES.md. 325 of 715 (45.5%) name a git-resolvable hex hash — against 638 entries carrying a Landed as: LINE, so the documented 632-of-709 counted lines not hashes; 1 hash (cf3dc3c1...) resolves nowhere in this repository. 477 (66.7%) name a task-tree leaf. Word-multiset residue against commit message + owning task file, word-level because the sources legitimately rephrase. CLAIM REFUTED: retirement proceeds as archive_terminal seal, not deletion.` | `.8a done` (workflow tooling + docs; no `src/`, DUT byte-identical) |
 | `2026-08-08` | `.1` | `scripts/live_doc_inventory.py at d0426bd: 282 tracked *.md = 11,106,985 B, 32 surfaces (27 singleton + 5 collection), RESIDUAL 0 by the every-file-is-exactly-one-surface identity. 843 reader-navigation + 22 author-overflow edges, the two kinds separated per the doctrine. Determinism: two --json runs byte-identical, SHA-256 b69f2e7913effb12... Overflow destinations of the two size gates: 10 distinct live documents, 0 capped, 8,683,015 B; the two capped surfaces total 16,115 B — a 539x ratio. Two cap constants exist in the whole repository (grep over scripts/*.sh), and neither governs any destination either gate names. bash scripts/check_doctrines.sh green on all 11.` | `.1 done` (workflow tooling + docs; no `src/`, DUT byte-identical) |
@@ -289,12 +290,37 @@ then measured on exactly one file.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
-| `.8a2` | `this commit` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8a2 — correct .8a's figure` | Repairs the instrument, not only the record. |
+| `.8b` | `this commit` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b — retire and delete CHANGES.md` | Adds `docs/archive/`, `scripts/verify_changes_archive.sh`, decision `0053`. Removes `CHANGES.md`, `scripts/check_diagnosis_evidence.sh`, `scripts/check_changes_entry_placement.sh`. |
+| `.8b` (precondition) | `614ad7e` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b — record the exceptional push` | Recorded `0041` §(d.1). Also the **archive locator**: the last commit containing `CHANGES.md`. |
+| `.8a2` | `9fa9369` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8a2 — correct .8a's figure` | Repairs the instrument, not only the record. |
 | `.8a` | `ff3d512` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8a — CHANGES.md is not a duplicate` | Adds `scripts/changes_recoverability_probe.py`. **Headline figure superseded by `.8a2`.** |
 | `.1` | `b7bac03` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.1 — derive the live-doc inventory` | Adds `scripts/live_doc_inventory.py`. `scripts/` is not code by the `docs/TASK_TREE.md` boundary. |
 | `.0` (registration) | `d0426bd` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.0 — adopt the containment doctrine` | Docs-only. `.0` is this repo's registration-commit convention, required because `.githooks/commit-msg` rejects a subject naming no leaf. |
 
 ## Changelog
+
+- `2026-08-08` (`.8b`): **`CHANGES.md` is gone** — 2,691,675 B and 718 entries out of the tree,
+  retained by the git version object under a written contract rather than an assumption. Three
+  things are worth carrying forward.
+  **First, the duplicate proof got stronger on the way out.** `.8a2` ended with *"`src/` was NOT
+  in the coverage set, so even those are over-counted"* — a stated hole, which meant the delete
+  decision rested on a bound nobody had taken. The fix was not a longer curated list of layers
+  (the next omission would be as invisible as this one) but **asking the tree**: `git ls-files` as
+  the coverage authority, exactly as `.1` replaced a hand-listed inventory with a derivation. That
+  moved the residue **918 → 582** and, more usefully, made it **decompose with nothing left over** —
+  **128 of 130** hex tokens in the residue *resolve to commits in this repository*, so they were
+  pointers into git being counted as content the whole time.
+  **Second, the salvage returned nothing.** All 15 identifiers had live homes; three that looked
+  homeless (`UndefinedDriveRoot`, `MuxArmsRange`, `hookEventName`) were live error variants and a
+  tracked settings key. A bounded salvage that finds nothing is a *result*, not a skipped step.
+  **Third, two doctrines retiring is not two gates lost.** `CHANGES-ENTRY-PLACEMENT` died with its
+  subject — and its own anti-vacuity floor had *already* been written to fail on an untracked
+  `CHANGES.md`, so deleting it honours the design rather than dodging it. `CODE-CHANGE-EVIDENCE`
+  lost its last assertion and the requirement **collapsed onto the task leaf**, where §6 had always
+  said the measured result lives. What replaced them is `ARCHIVE-RETRIEVAL`, and the reason it
+  exists is the doctrine's flattest sentence: *a version object is a conditional retention
+  mechanism, not a self-proving archive.* **"It's in git history" is an assumption**; a locator
+  plus an owner plus a reachability guarantee plus a re-executed digest is a contract.
 
 - `2026-08-08` (`.8a2`): **`.8a`'s headline was wrong and an owner challenge found it** — *"what is this
   ~37 % about?"* A percentage is not an answer to *what would we lose*, and answering the anatomy

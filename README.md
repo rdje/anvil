@@ -115,7 +115,7 @@ requires reading it.
 | [`TOOLBOX.md`](TOOLBOX.md) | ANVIL's own diagnostic instruments, plus the acceptance checklist a code change must satisfy |
 | [`CODEBASE_ANALYSIS.md`](CODEBASE_ANALYSIS.md) | live Rust-workspace analysis, aligned to the roadmap and current code |
 | [`DEVELOPMENT_NOTES.md`](DEVELOPMENT_NOTES.md) | engineering rationale, rejected alternatives, and earned gotchas (append-only) |
-| [`CHANGES.md`](CHANGES.md) | fully detailed description of completed changes (append-only) |
+| [`docs/archive/`](docs/archive/README.md) | retention contracts for retired live documents — where they went, and proof they are still retrievable |
 | [`COMMIT.md`](COMMIT.md) | the canonical commit workflow |
 | [`README_POLICY.md`](README_POLICY.md) | why this file is short, and what may be added to it |
 
@@ -128,11 +128,11 @@ requires reading it.
   for the portable setup guide.
 - **Every doctrine is mechanically gated.** `scripts/check_doctrines.sh` is the
   single registry+driver, run by the git hook and by CI. Live registry:
-  <!--enum:doctrine-ids-->`MEMORY-ARCH`, `KNOWLEDGE-MAP`, `CODE-CHANGE-EVIDENCE`,
+  <!--enum:doctrine-ids-->`MEMORY-ARCH`, `KNOWLEDGE-MAP`,
   `TASK-TREE-OWNERSHIP`, `NO-BOOT-VOLUME-REFS`, `EVIDENCE-CITATIONS`,
   `ENUMERATION-PARITY`, `README-GROWTH`, `TABLE-RENDER-FIDELITY`,
-  `CHANGES-ENTRY-PLACEMENT`, and
-  `BOOK-LINK-TARGETS`<!--/enum:doctrine-ids--> (`README-GROWTH` keeps *this*
+  `BOOK-LINK-TARGETS`, and
+  `ARCHIVE-RETRIEVAL`<!--/enum:doctrine-ids--> (`README-GROWTH` keeps *this*
   file a landing page) — a list itself gated by `ENUMERATION-PARITY`.
 
 ## Where content goes
@@ -145,7 +145,7 @@ canonical destination below and leaves this file alone.
 | User-facing flags, knobs, presets, gate invocations, examples | [`USER_GUIDE.md`](USER_GUIDE.md), [`book/src/`](book/src/SUMMARY.md) |
 | Current work, priorities, phase status | [`ROADMAP.md`](ROADMAP.md), [`docs/tasks/`](docs/tasks) |
 | Cross-tree status, one row per tree | [`docs/TASK_TREE.md`](docs/TASK_TREE.md) — its *row* contract: one frontier, not a per-leaf journal ([`0042`](docs/decisions/0042-task-tree-index-is-a-mixed-surface.md)) |
-| Release / change history | [`CHANGES.md`](CHANGES.md), git history |
+| Release / change history | git history; per-slice detail in [`docs/tasks/`](docs/tasks) |
 | Design rationale and rejected alternatives | [`docs/decisions/`](docs/decisions), [`DEVELOPMENT_NOTES.md`](DEVELOPMENT_NOTES.md) |
 | Banked gate evidence and coverage-fact tallies | [`docs/evidence/`](docs/evidence/README.md) |
 | Diagnostics and operational procedures | [`TOOLBOX.md`](TOOLBOX.md) |
