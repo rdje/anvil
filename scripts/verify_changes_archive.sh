@@ -47,9 +47,20 @@
 #
 # LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6 will build the containment control
 # plane, and "failed archive digest/retrieval proof" is on its minimum fail list.
-# When it lands, this check is a candidate to be ABSORBED — one mechanism, never
-# two. It is registered now because the alternative is an unguarded retention
-# claim in the interim, and .6 is four leaves away.
+# THIS CHECK IS NOT ABSORBED BY IT (settled at .6a, decision 0053's 2026-08-08
+# amendment). That leaf's registry must NAME this check as docs/archive/'s
+# retrieval control — which is what the doctrine's "generation or retrieval
+# checks" field is for — and must not re-implement it.
+#
+# The decisive reason is the count floor. Standalone, the floor is a fact about
+# the filesystem: docs/archive/ is non-empty or this fails. Absorbed, it would
+# necessarily become "the registry declares an archive record" — a declaration
+# under the author's own hand, so deleting the record would delete the assertion
+# with it. That is a self-authorizing check, which the containment doctrine
+# forbids everywhere else, and it is the §9 vacuity failure this floor exists to
+# prevent. A merge would trade a floor that cannot be edited away for one that
+# can. If .6 ever re-implements digest verification internally, THAT is the
+# duplicate to delete — not this doctrine.
 #
 # ── NOT SCOPE-AWARE, DELIBERATELY ─────────────────────────────────────────────
 # Retrievability is a property of the TREE, not of a change — the same choice

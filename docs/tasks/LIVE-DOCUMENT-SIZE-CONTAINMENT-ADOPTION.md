@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: Workflow / doctrine adoption — live-document containment
 - Created: `2026-08-08`
-- Last updated: `2026-08-08` (`.8b` **done** — `CHANGES.md` deleted, registry `11 → 10`; frontier returns to `.2`)
+- Last updated: `2026-08-08` (`.6a` **done** — `ARCHIVE-RETRIEVAL` boundary settled; `.6` split into `.6a`/`.6b`; frontier `.2`)
 - Owner: repo-local workflow — **opened on an explicit owner directive**, not on an agent's noticing
 
 ## Goal
@@ -103,7 +103,7 @@ then measured on exactly one file.
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION`
   Status: `active`
   Goal: `Every long-lived ANVIL document stays a bounded working set; durable history stays recoverable and leaves that working set by a declared operation.`
-  Children: `.0`–`.7` (adopt + build the control plane), `.8`–`.12` (per-surface migrations)
+  Children: `.0`–`.7` (adopt + build the control plane; `.6` split into `.6a`/`.6b`), `.8`–`.12` (per-surface migrations)
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.0`
   Status: `done`
@@ -148,9 +148,21 @@ then measured on exactly one file.
   Commit: `pending`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6`
+  Status: `active`
+  Goal: `Build the ANVIL-local data registry and its single deterministic checker.`
+  Children: `.6a` (settle the ARCHIVE-RETRIEVAL boundary before building), `.6b` (build the registry + checker)
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6a`
+  Status: `done`
+  Goal: `Settle whether .6's checker ABSORBS ARCHIVE-RETRIEVAL or COMPOSES with it — before the checker is designed, not after.`
+  Acceptance: `.8b registered ARCHIVE-RETRIEVAL calling it "absorbable later", which left .6's own minimum fail list ("failed archive digest/retrieval proof") pointing at an undecided boundary. A design question answered after the code is written is answered by the code. Decide it on the doctrines' own tests, and record the reasoning where the next author of .6 will hit it.`
+  Verification: `DECIDED: NOT absorbed. .6b's registry must NAME ARCHIVE-RETRIEVAL as docs/archive/'s retrieval control — the doctrine's own "generation or retrieval checks" field is exactly this — and must NOT re-implement it. FOUR REASONS, decisive one first. (1) THE COUNT FLOOR CANNOT SURVIVE ABSORPTION. Standalone, the floor is a fact about the filesystem: docs/archive/ is non-empty or the check fails. Absorbed into a registry-driven checker it necessarily becomes "the registry declares an archive record" — a declaration under the author's own hand — so deleting the record would delete the assertion with it. That converts a tree fact into a SELF-AUTHORIZING one, which this very doctrine forbids elsewhere ("a surface declaration cannot authorize itself"), and it is the §9 vacuity failure the floor exists to prevent. A merge would trade a floor that cannot be edited away for one that can. (2) feedback_full_factorization forbids two mechanisms for one JOB, and .8b MISAPPLIED it. The governing §10 test is "does an existing doctrine own the subject?" — MEMORY.md's byte cap sits INSIDE MEMORY-ARCH because that doctrine already owned the file's size, whereas TABLE-RENDER-FIDELITY registered standalone because nothing owned markdown well-formedness. .6b will own declared surface limits, lifecycles and routes; nothing in that set owns whether bytes absent from every worktree are still fetchable from object storage. Two subjects, not one. (3) DIFFERENT ARCHETYPE (§3): .6b is structural declaration-conformance (registry vs tree); ARCHIVE-RETRIEVAL is an ORACLE re-executing git show against storage OUTSIDE the tree. Folding an oracle into a conformance checker gives one exit code for two kinds of truth and costs the driver its per-doctrine PASS/FAIL. (4) COMPOSITION IS WHAT THE STANDARD PRESCRIBES — one control plane naming one specialist check is the doctrine followed, not worked around. HONEST LIMIT, stated so it stays checkable: if .6b ever re-implements digest verification internally, THAT is the duplicate to delete, not this doctrine. Recorded in decision 0053's 2026-08-08 amendment, in DOCTRINE_ENFORCEMENT.md §10's row, and in the check script's own header — three places the next author of .6b cannot miss. bash scripts/check_doctrines.sh green on all 10.`
+  Commit: `this commit`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6b`
   Status: `pending`
   Goal: `Build the ANVIL-local data registry and its single deterministic checker.`
-  Acceptance: `Data-only registry consumed by one checker. The registry is itself finite: schema-versioned metadata declaring positive maximum data-record count, total file bytes and raw bytes per record; finite array cardinalities; scalar byte limits; closed identifier domains; unknown fields fail closed. The checker obeys DOCTRINE_ENFORCEMENT.md §4 (exit code is the verdict, explains on breach, deterministic, mutates nothing, path-agnostic), is COUNT-FLOORED so it cannot pass vacuously, and fails on the doctrine's minimum list — undeclared surface or destination, forbidden persisted path, missing owner/lifecycle/limit, route cycle or route to an uncontrolled neighbour, stale projection, mutated sealed unit, warning without owned remediation, actual above ceiling, unauthorized ceiling increase or rewritten baseline.`
+  Acceptance: `Data-only registry consumed by one checker. Per .6a, the registry NAMES ARCHIVE-RETRIEVAL as docs/archive/'s retrieval control and the checker does not re-implement digest verification. The registry is itself finite: schema-versioned metadata declaring positive maximum data-record count, total file bytes and raw bytes per record; finite array cardinalities; scalar byte limits; closed identifier domains; unknown fields fail closed. The checker obeys DOCTRINE_ENFORCEMENT.md §4 (exit code is the verdict, explains on breach, deterministic, mutates nothing, path-agnostic), is COUNT-FLOORED so it cannot pass vacuously, and fails on the doctrine's minimum list — undeclared surface or destination, forbidden persisted path, missing owner/lifecycle/limit, route cycle or route to an uncontrolled neighbour, stale projection, mutated sealed unit, warning without owned remediation, actual above ceiling, unauthorized ceiling increase or rewritten baseline.`
   Verification: `pending`
   Commit: `pending`
 
@@ -230,9 +242,10 @@ then measured on exactly one file.
 | 2 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.3` | `pending` | Measure all five axes; targets without measurement are imported numbers by another name. `.1`'s script already emits four of them, so this leaf is the **read path** plus the governed census. |
 | 3 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4` | `pending` | Derive targets and ceilings from ANVIL's own survivors. |
 | 4 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5` | `pending` | Pin the debt before any migration moves a byte. |
-| 5 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6` | `pending` | Registry + checker, once the data they encode is real. **`ARCHIVE-RETRIEVAL` is a merge candidate here** — *failed archive digest/retrieval proof* is already on this leaf's minimum fail list, and two mechanisms for one job is what `feedback_full_factorization` forbids. |
+| 5 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6b` | `pending` | Registry + checker, once the data they encode is real. The `ARCHIVE-RETRIEVAL` boundary is **settled at `.6a`**: this leaf's registry **names** it and does **not** re-implement it. |
 | 6 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.7` | `pending` | Register in every layer; prove it fires. |
 | 7+ | `.9` – `.12` | `pending` | Per-surface migrations, each atomic per the transition protocol. |
+| — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6a` | `done` | **`ARCHIVE-RETRIEVAL` is permanent** — `.6b` composes with it, never absorbs it. The count floor decides: absorbed, it would become a declaration the author controls. |
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b` | `done` | **`CHANGES.md` DELETED** — 2,691,675 B / 718 entries out of the tree, retained under a written contract at `docs/archive/changes-md.md` and re-proved every commit by `ARCHIVE-RETRIEVAL`. Registry **11 → 10**. Salvage yielded **zero** KM cards. |
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8a2` | `done` | **Reversed `.8a`.** Against **every** durable layer, **918 of 5,958** pre-era words are uncovered — 356 numeric, 295 ordinary English, ~15 identifiers that live in `src/`. **Nothing irreplaceable.** Figure tightened to **582** at `.8b`. |
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8a` | `superseded` | **`CHANGES.md` is NOT a duplicate** — 1 of 715 entries fully recoverable, **37.1 %** of content words exist only there. Retirement proceeds as a **seal**, not a deletion. |
@@ -240,6 +253,17 @@ then measured on exactly one file.
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.0` | `done` | Registered `2026-08-08` on an owner directive. |
 
 ## Decisions
+
+- `2026-08-08` (`.6a`): **`ARCHIVE-RETRIEVAL` is a permanent doctrine; `.6b` names it rather than
+  absorbing it.** `.8b` had registered it as *"absorbable later"* and left the boundary to whoever
+  built the checker — which is a design question answered by the code that answers it. Settled
+  ahead of the build, on the doctrines' own tests. **The count floor is decisive**: standalone it
+  is a fact about the filesystem, absorbed it becomes a declaration the author controls, and a
+  check whose subject can be deleted by editing the check's own input is the self-authorizing
+  shape this doctrine forbids everywhere else. The `feedback_full_factorization` appeal in `.8b`
+  was a **misapplication** — §10's test is *does an existing doctrine own the subject*, and no
+  containment-registry check owns git-object reachability. Full reasoning in
+  [`0053`](../decisions/0053-changes-md-retirement.md)'s amendment.
 
 - `2026-08-08` (registration): **The neutral body is copied verbatim and proved so, rather than
   paraphrased.** A doctrine restated in local words is a fork that will drift from its own template
@@ -280,6 +304,7 @@ then measured on exactly one file.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-08` | `.6a` | `Design decision, taken BEFORE .6b is built rather than discovered inside it. ARCHIVE-RETRIEVAL is NOT absorbed by the containment checker: .6b's registry names it as docs/archive/'s retrieval control (the doctrine's own "generation or retrieval checks" field) and must not re-implement digest verification. Decisive reason is the COUNT FLOOR — standalone it asserts a filesystem fact (docs/archive/ non-empty), absorbed it would assert a registry declaration the author controls, so deleting the record would silently delete the assertion: the self-authorizing shape this doctrine forbids elsewhere and the §9 vacuity failure the floor exists to prevent. Three supporting reasons: .8b MISAPPLIED feedback_full_factorization (§10's real test is "does an existing doctrine own the subject", and nothing in .6b's set owns git-object reachability — cf. MEMORY.md's byte cap living INSIDE MEMORY-ARCH vs TABLE-RENDER-FIDELITY registering standalone); different §3 archetype (conformance vs oracle, one exit code for two kinds of truth); and composition is what the standard prescribes. Recorded in THREE places the next author cannot miss: 0053's amendment, DOCTRINE_ENFORCEMENT.md §10's row, and the check script header. Honest limit stated: if .6b re-implements digest verification, that is the duplicate to delete. bash scripts/check_doctrines.sh green on all 10; ENUMERATION-PARITY exact at 10 across all five doctrine-id sites.` | `.6a done — boundary settled` (docs-only; no `src/`, DUT byte-identical) |
 | `2026-08-08` | `.8b` | `Eight-step transition in one commit. Identity at 614ad7e: 718 entries / 49,640 lines / 2,691,675 B / SHA-256 8568c8c65c1071d7… / blob 912ff9a9…, range 2026-04-15…2026-08-08 over 838 commits. Duplicate proof STRENGTHENED past .8a2: coverage set widened from six curated layers to EVERY tracked file (git ls-files as authority; CHANGES.md, docs/archive/ and the instrument excluded as the same circularity at three distances), residue 918 → 582 of 5,958 pre-era words. Residue fully decomposed: 130 hex tokens with 128 (98.5 %) RESOLVING to commits here — pointers into git, not content — plus 79 entry-slug numbers, ~100 bare counts and dead scratch banks, 219 ordinary English words. Salvage: all 15 of .8a2's identifiers have live homes (UndefinedDriveRoot → src/ir/validate.rs; MuxArmsRange → src/config.rs; hookEventName → .claude/settings.json) ⇒ ZERO KM cards. git rm CHANGES.md. Doctrines 11 → 10: CHANGES-ENTRY-PLACEMENT and CODE-CHANGE-EVIDENCE retired, ARCHIVE-RETRIEVAL registered. scripts/verify_changes_archive.sh RAN and re-derived the declared identity from git show; negative-controlled 4 ways (corrupt digest ⇒ fires, broken locator ⇒ fires, unrelated prose ⇒ silent, §9 delete-the-subject ⇒ fires on the count floor). Probe survives deletion via --rev off the descriptor's locator. bash scripts/check_doctrines.sh green on all 10; cargo check --all-targets and cargo fmt --all --check clean; mdbook build clean. Full cargo test not claimed at commit time (started, not returned; not required for a workflow/doc leaf by decision 0003 — an unobserved green is a self-tick); BACKFILLED post-commit after re-running it correctly: REAL_EXIT=0, 17 binaries, 1,087 passed / 0 failed, tests/snapshots.rs included. The first invocation piped to tail, so its "exit 0" was tail's and 14 of 17 result lines were truncated away — [[gated-workflow-shell-gotchas]], hit minutes after reading it.` | `.8b done — CHANGES.md deleted` (workflow tooling + docs; no `src/`, DUT byte-identical) |
 | `2026-08-08` | `.8a2` | `Bucketed .8a's residue: both-sources-resolved 11.5%, neither-resolved 100% by construction over 162 entries (26,051 words) whose date-slug headings the matcher ignored — so 37.1% measured the matcher. Era split at the recorded 2026-05-17 doctrine date: task-tree era 12.9%, pre-era 91.2%, 75% of all residue pre-era. Durable layers postdate that era (ADR 2026-06-04, KM 2026-06-05 vs first commit 2026-04-15), so coverage was measured not assumed: cumulatively against commits + DEVELOPMENT_NOTES.md + book + ADRs + KM + task files, 918 of 5,958 pre-era words (15.4%) uncovered = 356 numeric + 295 ordinary English + ~15 code identifiers, with src/ NOT in the coverage set so identifiers are over-counted. bash scripts/check_doctrines.sh green on all 11.` | `.8a2 done — .8b re-scoped to DELETE` (workflow tooling + docs; no `src/`, DUT byte-identical) |
 | `2026-08-08` | `.8a` | `scripts/changes_recoverability_probe.py over all 715 CHANGES.md entries at b7bac03: 1 fully recoverable (0.1%); 55,528 of 149,512 content words (37.1%) present ONLY in CHANGES.md. 325 of 715 (45.5%) name a git-resolvable hex hash — against 638 entries carrying a Landed as: LINE, so the documented 632-of-709 counted lines not hashes; 1 hash (cf3dc3c1...) resolves nowhere in this repository. 477 (66.7%) name a task-tree leaf. Word-multiset residue against commit message + owning task file, word-level because the sources legitimately rephrase. CLAIM REFUTED: retirement proceeds as archive_terminal seal, not deletion.` | `.8a done` (workflow tooling + docs; no `src/`, DUT byte-identical) |
@@ -290,7 +315,9 @@ then measured on exactly one file.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
-| `.8b` | `this commit` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b — retire and delete CHANGES.md` | Adds `docs/archive/`, `scripts/verify_changes_archive.sh`, decision `0053`. Removes `CHANGES.md`, `scripts/check_diagnosis_evidence.sh`, `scripts/check_changes_entry_placement.sh`. |
+| `.6a` | `this commit` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6a — ARCHIVE-RETRIEVAL is not absorbed` | Splits `.6`. Amends `0053`; reverses `.8b`'s *absorbable later*. |
+| `.8b` | `e0a71bd` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b — retire and delete CHANGES.md` | Adds `docs/archive/`, `scripts/verify_changes_archive.sh`, decision `0053`. Removes `CHANGES.md`, `scripts/check_diagnosis_evidence.sh`, `scripts/check_changes_entry_placement.sh`. |
+| `.8b` (verification backfill) | `75eb48d` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b — backfill the observed cargo test` | Records the observed 1,087-pass run and how the first, piped attempt lied. |
 | `.8b` (precondition) | `614ad7e` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b — record the exceptional push` | Recorded `0041` §(d.1). Also the **archive locator**: the last commit containing `CHANGES.md`. |
 | `.8a2` | `9fa9369` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8a2 — correct .8a's figure` | Repairs the instrument, not only the record. |
 | `.8a` | `ff3d512` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8a — CHANGES.md is not a duplicate` | Adds `scripts/changes_recoverability_probe.py`. **Headline figure superseded by `.8a2`.** |

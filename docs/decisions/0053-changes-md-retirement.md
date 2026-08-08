@@ -141,6 +141,45 @@ corrupt digest ⇒ fires; broken locator ⇒ fires; unrelated prose edit ⇒ sil
   adopters. Both are **templates for other projects**, and writing one project's local decision
   into a neutral body is the fork the containment doctrine's own adoption section forbids.
 
+## Amendment `2026-08-08` — `ARCHIVE-RETRIEVAL` is permanent; `.6` composes, never absorbs
+
+This record registered the doctrine while calling it *"registered now, absorbable later"* — a
+question left open for `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.6`. **Settled at `.6a`: it is not
+absorbed.** `.6`'s checker **names** it as `docs/archive/`'s retrieval control and **must not
+re-implement it**. Four reasons, in decreasing order of force.
+
+**1. The count floor cannot survive absorption, and this alone decides it.** Standalone, the floor
+is a fact about the filesystem — `docs/archive/` is non-empty, or the check fails. Absorbed into a
+registry-driven checker, the floor necessarily becomes *"the registry declares an archive record"*,
+and the registry is the artifact under the author's own hand. That converts a **tree fact** into a
+**self-authorizing declaration** — precisely what this doctrine forbids everywhere else (*"a surface
+declaration cannot authorize itself"*, *"an unauthorized ceiling increase"*). Deleting the record
+would then delete the assertion silently, which is the §9 vacuity failure the floor exists to
+prevent. A merge would trade a floor that cannot be edited away for one that can.
+
+**2. `feedback_full_factorization` forbids two mechanisms for one JOB, and I had misapplied it.**
+The governing test in `DOCTRINE_ENFORCEMENT.md` §10 is *does an existing doctrine own the subject?*
+The precedent I leaned on — `MEMORY.md`'s byte cap living **inside** `MEMORY-ARCH` — works because
+that doctrine already owned *that file's size*. The counter-precedent is `TABLE-RENDER-FIDELITY`,
+which registered standalone because **no** doctrine owned markdown well-formedness. `.6`'s checker
+will own **declared surface limits, lifecycles and routes**. Nothing in that set owns *whether bytes
+no longer present in any worktree are still fetchable from object storage*. Two subjects, not one.
+
+**3. Different archetype, and §3 separates them deliberately.** `.6`'s checker is **structural
+declaration-conformance**: does the registry match the tree. `ARCHIVE-RETRIEVAL` is an **oracle**:
+it re-executes `git show` against storage *outside* the tree and compares a digest. Folding an
+oracle into a conformance checker means one exit code for two kinds of truth.
+
+**4. Composition is what the standard actually prescribes.** The doctrine requires each registry
+record to carry its *"generation or retrieval checks"*. So the correct end state is: `.6`'s registry
+declares `docs/archive/` an `archive_terminal` and **names `ARCHIVE-RETRIEVAL` as its retrieval
+control**. That is one control plane invoking one specialist check — the standard followed, not
+worked around — and it keeps the driver's per-doctrine PASS/FAIL, which a mega-checker collapses.
+
+**The honest limit, stated so it is checkable:** if `.6` ever re-implements digest verification
+inside its own checker, *that* is the duplicate `feedback_full_factorization` forbids, and the
+remedy is to delete the re-implementation — not this doctrine.
+
 ## The transferable finding
 
 **A stated lifecycle is not a containment mechanism.** `CHANGES.md` was exempted from
