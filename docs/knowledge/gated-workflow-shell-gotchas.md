@@ -5,14 +5,18 @@ answers:
   - "why did cargo test appear to pass when it failed"
   - "does piping to tail hide a command's exit status"
   - "why was my commit message file emptied after a rejected commit"
+  - "is git commit -F brief && truncate safe"
+  - "which separator destroys an unlanded commit message"
+  - "does && protect a cleanup command from a failed commit"
+  - "how do I commit and clear the message file safely"
   - "why does a doctrine check not see my new file"
   - "when should I run check_doctrines.sh relative to git add"
   - "how do I capture a command's exit status safely in bash"
 date: 2026-07-30
 status: current
 tags: [shell, workflow, gate-quality, git, commit, gotcha]
-reverify: "bash scripts/ram_guard.sh --threshold 99 -- bash -c 'exit 7' 2>&1 | tail -1   # prints `ram_guard: EXIT 7` while the shell reports tail's 0 — the verdict survives as CONTENT. Then: printf 'cargo test | tail -5' | jq -Rs '{tool_input:{command:.}}' | bash scripts/hooks/block_status_destroying_pipe.sh; echo $?   # 2 = blocked"
-evidence: docs/tasks/COVERAGE-STEERED-GENERATION.md (both incidents on 2026-07-30); docs/tasks/UNGATED-PRACTICE-AUDIT.md (`.3` — the third occurrence and the fix); scripts/ram_guard.sh; scripts/hooks/block_status_destroying_pipe.sh; .claude/settings.json; scripts/check_doctrines.sh; .githooks/pre-commit
+reverify: "bash scripts/probe_commit_slice.sh   # 13/13. Part 1 re-establishes WHICH separator destroys an unlanded commit message (`&&` is SAFE; `;`, a piped commit, and an unconditional next command are not); Part 2 proves scripts/commit_slice.sh clears the brief only on a commit that landed. Then: bash scripts/hooks/probe_block_status_destroying_pipe.sh   # 34/34, incl. the git commit / git push heads. Then: bash scripts/ram_guard.sh --threshold 99 -- bash -c 'exit 7' 2>&1 | tail -1   # prints `ram_guard: EXIT 7` while the shell reports tail's 0 — the verdict survives as CONTENT."
+evidence: docs/tasks/UNGATED-PRACTICE-AUDIT.md (`.3` — the third occurrence and the pipe fix; `.4` — the sandbox measurement that CORRECTED this card's `&&` claim, and scripts/commit_slice.sh); scripts/commit_slice.sh; scripts/probe_commit_slice.sh; scripts/ram_guard.sh; scripts/hooks/block_status_destroying_pipe.sh; .claude/settings.json; scripts/check_doctrines.sh; .githooks/pre-commit
 ---
 
 > **THIS CARD DID NOT PREVENT ITS OWN FAULT, AND THAT IS NOW FIXED IN TOOLING.**
@@ -30,20 +34,51 @@ evidence: docs/tasks/COVERAGE-STEERED-GENERATION.md (both incidents on 2026-07-3
 >   verification command piped anywhere. Narrow by construction — `git log | tail` and
 >   `ls | head` are untouched — because a gate that cries wolf gets deleted.
 >
+> `UNGATED-PRACTICE-AUDIT.4` then closed the commit half the same way:
+> - `scripts/commit_slice.sh` runs `COMMIT.md` steps 7–9 in one process, clearing the
+>   message file **only** on a commit that landed — so the ordering is not the author's
+>   to get right at all.
+> - `git commit` / `git push` joined the hook's head allowlist, since a piped commit
+>   reports `0` even when rejected and that is what makes the cleanup destructive.
+>
 > **Read the rule below as rationale, not as the mechanism.** The mechanism is the tooling.
+
+> **CORRECTION, `2026-08-08` (`UNGATED-PRACTICE-AUDIT.4`): this card named the wrong
+> separator, and did so for over a week.** It said the cleanup hazard was
+> `git commit -F brief && truncate -s 0 brief`. `.4` ran it in a sandbox repo with a
+> rejecting `pre-commit` hook instead of trusting the wording, and **`&&` is the SAFE
+> form** — a rejected commit short-circuits, so the `truncate` never runs. What the
+> measurement actually found (`scripts/probe_commit_slice.sh` Part 1, re-runnable):
+>
+> | shape | shell status | the unlanded message |
+> | --- | --- | --- |
+> | `commit && truncate` | `1` | **intact** — `&&` short-circuits |
+> | `commit ; truncate` | `0` | **destroyed** |
+> | `commit \| tail && truncate` | `0` | **destroyed** — the pipe defeats the `&&` |
+> | `commit \| tail` ⏎ `truncate` | `0` | **destroyed** — the shape run live at `e0a71bd` / `75eb48d` |
+> | *(control)* `commit && truncate`, accepted | `0` | emptied, as it must be |
+>
+> **So there was never a second, independent half of this card.** The piped-exit-status
+> fault *creates* the cleanup fault: the pipe reports `tail`'s `0`, the rejected commit
+> reads as landed, and the guard that would have saved the message runs anyway. Recorded
+> rather than quietly edited, because a card asserting a false mechanism is worse than no
+> card — it teaches the reader to avoid the one form that is safe.
 
 **`cmd | tail` destroys `cmd`'s exit status.** Bash reports the *last* stage's status. This bit
 twice in one day:
 
 - `cargo test 2>&1 | tail -30` reported success while proving nothing;
-- `git commit -F brief && truncate -s 0 brief` ran the `truncate` **after the hook rejected the
-  commit**, emptying the message file that still contained the unlanded message.
+- a `git commit -F brief` whose status was lost let the following `truncate -s 0 brief` run
+  **after the hook rejected the commit**, emptying the message file that still contained the
+  unlanded message. The brief is gitignored, so no past state of it survives anywhere.
 
-**Redirect to a log and echo `$?` on its own line. Never chain `&&` cleanup off a piped command.**
+**Redirect to a log and echo `$?` on its own line. Never pipe a command whose verdict you need.**
 For heavy runs, reach for `scripts/ram_guard.sh --log .cache/run.log -- <cmd>`, which does both
-for you and whose final line is the real status. The `&&`-cleanup half of this card is **still
-discipline only** — no tool guards it, and `git commit -F brief && truncate -s 0 brief` remains a
-live way to destroy an unlanded commit message.
+for you and whose final line is the real status. **For committing, do not sequence it by hand at
+all** — `scripts/commit_slice.sh` runs `COMMIT.md` steps 7–9 in one process and clears the brief
+if and only if the commit landed, so the ordering is not the author's to get right (decision
+`0047` R1). The `git commit` / `git push` heads are also in the `PreToolUse` hook's allowlist as
+of `.4`, because a lost commit message costs more than a lost test verdict.
 
 **Run `scripts/check_doctrines.sh` AFTER `git add`.** `git grep` and `git ls-files` see **tracked**
 content only, so a new file's contents are invisible to every structural check until it is staged.

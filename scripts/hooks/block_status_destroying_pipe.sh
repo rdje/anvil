@@ -77,7 +77,19 @@ cmd="$(printf '%s' "${input}" | jq -r '.tool_input.command // empty' 2>/dev/null
 # and the remedy if it ever happens is to redirect rather than pipe anyway.
 #
 # The verification heads. Deliberately a short, explicit allowlist.
-VERIFY_HEAD='^[[:space:]]*(cargo[[:space:]]+(test|check|clippy|build|fmt|insta|run)|mdbook[[:space:]]+build|(bash[[:space:]]+|sh[[:space:]]+|\./)?scripts/(check_[a-z_]+|negative_control|verify_[a-z_]+|ram_guard)\.sh|(bash[[:space:]]+|sh[[:space:]]+|\./)?knowledge-map/scripts/check_[a-z_]+\.sh)'
+#
+# `git commit` / `git push` were added at UNGATED-PRACTICE-AUDIT.4, and they are
+# the heads whose piped status matters MOST — not least. Losing a test verdict
+# costs a re-run; losing a commit message costs the message, because
+# git_message_brief.txt is gitignored and no past state of it survives anywhere.
+# The measured chain (scripts/probe_commit_slice.sh, shapes C and D):
+# `git commit -F brief | tail` reports tail's 0, so a rejected commit reads as
+# landed, so the `&& truncate` that WOULD have short-circuited runs — and the
+# unlanded message is gone. The pipe is what converts the safe form into the
+# unsafe one, which is why this belongs in THIS hook rather than a second one.
+# `git log`, `git diff`, `git grep`, `git status` are NOT heads and must stay
+# out: `git log | tail` is a legitimate, extremely common read.
+VERIFY_HEAD='^[[:space:]]*(cargo[[:space:]]+(test|check|clippy|build|fmt|insta|run)|mdbook[[:space:]]+build|git[[:space:]]+(--no-pager[[:space:]]+)?(commit|push)([[:space:]]|$)|(bash[[:space:]]+|sh[[:space:]]+|\./)?scripts/(check_[a-z_]+|negative_control|verify_[a-z_]+|ram_guard)\.sh|(bash[[:space:]]+|sh[[:space:]]+|\./)?knowledge-map/scripts/check_[a-z_]+\.sh)'
 
 # Split into pipeline segments on ; && || and newlines, then test each one.
 offender=""
@@ -111,7 +123,7 @@ if printf '%s' "${head_cmd}" | grep -Eq '^[[:space:]]*(bash[[:space:]]+|sh[[:spa
 fi
 
 cat >&2 <<'MSG'
-BLOCKED: piping a verification command destroys its exit status.
+BLOCKED: piping this command destroys its exit status.
 
 A pipeline's status is the LAST stage's, so `cargo test | tail -25` reports
 tail's status — 0, always — and a failing run reads as a pass. This has now
@@ -129,8 +141,19 @@ Use one of these instead:
   # 2. any command: redirect, then read the status on its own line
   cargo test > .cache/run.log 2>&1; echo "EXIT=$?"; tail -25 .cache/run.log
 
+  # 3. committing: never pipe it, and never sequence the cleanup by hand —
+  #    this runs COMMIT.md steps 7-9 and clears the brief ONLY on success:
+  scripts/commit_slice.sh
+
+For `git commit` the stake is higher than a verdict. A piped commit reports 0
+even when the hook rejected it, so a following `&& truncate -s 0 brief` — the
+form that is SAFE unpiped, because `&&` short-circuits — runs anyway and
+destroys a message that never landed. The brief is gitignored, so no past state
+of it exists anywhere (measured: scripts/probe_commit_slice.sh, shapes C and D).
+
 Filtering afterwards is fine — it is filtering *the command itself* that loses
 the verdict. If this fired on something it should not, the head allowlist is in
-scripts/hooks/block_status_destroying_pipe.sh (owned by UNGATED-PRACTICE-AUDIT.3).
+scripts/hooks/block_status_destroying_pipe.sh (UNGATED-PRACTICE-AUDIT.3 wrote it;
+.4 added the git commit / git push heads).
 MSG
 exit 2

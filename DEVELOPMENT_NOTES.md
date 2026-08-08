@@ -5,6 +5,55 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-08 — A recorded rule can be recorded **wrong**, and a card that names the wrong mechanism teaches the reader to avoid the safe form — `UNGATED-PRACTICE-AUDIT.4`
+
+**The shell fact, first, because it is short and load-bearing.** In
+`git commit -F brief && truncate -s 0 brief`, the `&&` is **protective**: a rejected commit exits
+nonzero and the cleanup never runs. The forms that destroy an unlanded commit message are `;`, an
+unconditional next command, and — the one that matters — a **piped** commit:
+
+```
+git commit -F b && truncate -s 0 b        rejected -> status 1, brief INTACT
+git commit -F b ;  truncate -s 0 b        rejected -> status 0, brief EMPTIED
+git commit -F b | tail -5 && truncate     rejected -> status 0, brief EMPTIED
+```
+
+The third line is the whole point. `tail`'s `0` makes the rejected commit *read as landed*, so the
+guard that would have short-circuited runs anyway. **The two "halves" of
+[[gated-workflow-shell-gotchas]] were never independent — the piped-exit-status fault *creates* the
+cleanup fault.** Re-runnable as `scripts/probe_commit_slice.sh`.
+
+**The transferable lesson is about the record, not the shell.** That card had asserted the `&&` form
+as *the* live hazard since `2026-07-30`. It was correct in spirit, discoverable, freshly read, and
+**wrong about the mechanism** — and being wrong in that specific direction is worse than being
+silent, because it steers the reader away from the one form that is safe. This tree's rule (*a
+practice survives where its output is a by-product of forced work*) does not cover it: nothing about
+being written down, indexed, or re-read makes a claim **true**. `DOCTRINE_ENFORCEMENT.md` §6.1
+already says a tick is a claim rather than proof; nobody had aimed that at the Knowledge Map, where
+`evidence:` and `reverify:` exist precisely so a card is checkable — and this card's `evidence:`
+pointed at a task file containing **neither** incident it was cited for, which is exactly how the
+error survived a week. So:
+
+> **Before acting on a recorded mechanism, run it.** A card earns trust from its `reverify:` line,
+> not from being in the index — and if the leaf that acts on it does not re-establish it, nothing
+> else in the project ever will.
+
+**Two method notes earned in-leaf.**
+
+- **The anti-vacuity row belongs in the control matrix, not in your head.** Every "the message was
+  preserved" row is also satisfied by *a truncate that never runs at all*. The matrix therefore
+  carries the accepting-hook row: same shape, commit succeeds, brief **must** be emptied. Without it
+  all four rejection rows pass for the wrong reason.
+- **A helper that resolves its own repo root from `dirname $0/..` cannot be controlled.** The first
+  cut of `scripts/commit_slice.sh` did, so in a sandbox repo it jumped back to ANVIL's root and
+  refused on a brief that was never under test — **four rows passed vacuously**, and only an
+  assertion on the *exit code* (want `1`, got `2`, the precondition-refusal code) exposed it.
+  `git rev-parse --show-toplevel` is both the controllable form and the portable one. The general
+  shape: a pass whose *reason* is unasserted is not evidence, and status codes are the cheapest
+  place to assert a reason.
+
+---
+
 ## 2026-08-07 — A precondition nobody can satisfy is an unowned defect, not a high standard — `BOOTSTRAP-READ-CONTRACT.1`
 
 **The rule worth carrying out of this leaf is about the shape of a requirement, not about reading.**

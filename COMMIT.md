@@ -83,7 +83,7 @@ Before running `git commit`, walk through **every item** below explicitly. Do no
 9. **`book/src/*.md`** — The mdBook is a live doc of equal standing, carrying load-bearing design context. Did the slice change a documented concept (algorithm, IR, knobs, synthesizability, non-triviality, sequential motifs, hierarchy, core idea, non-goals)? If yes, amend the relevant chapter(s). **If the slice added a new design decision or rejected alternative that deserves permanence beyond the commit message, add it to the book — short-form docs and commit messages are not adequate substitutes for a session that recovers cold.**
 10. **`git status`** — Only the files intended for this slice are staged. No accidental swaps of `Cargo.lock`, no accidental `target/` inclusions, no staged `git_message_brief.txt`.
 11. **Commit message** — `git_message_brief.txt` is written, concise, has the co-author trailer, and is untracked.
-12. **Post-commit** — `truncate -s 0 git_message_brief.txt` is run so the next slice starts with an empty scratchpad.
+12. **Post-commit** — the brief is empty again so the next slice starts with a clean scratchpad. Use `scripts/commit_slice.sh` (workflow steps 7–9) and this is automatic **and conditional on the commit landing**; clearing it by hand as a separate command is the shape that destroys unlanded messages (`UNGATED-PRACTICE-AUDIT.4`).
 
 If any item cannot be affirmatively answered, the commit does not proceed. No exceptions. No "I'll catch it in the next commit." No partial workflow runs.
 
@@ -92,7 +92,11 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
   - **Git-untracked.** Listed in `.gitignore`.
   - Temporary commit-message input file for `git commit -F`.
   - Must contain concise title + short bullet summary.
-  - Must be cleared after commit (`truncate -s 0 git_message_brief.txt`) and stay empty between commits.
+  - Cleared **by `scripts/commit_slice.sh`, only on a commit that landed**, and stays empty
+    between commits. Never cleared as a hand-sequenced second command: the brief is
+    gitignored, so a message emptied after a *rejected* commit is unrecoverable from
+    anywhere (`UNGATED-PRACTICE-AUDIT.4`; `scripts/probe_commit_slice.sh` measures which
+    shapes do this).
 - `docs/tasks/<TREE>.md` (the owning task tree)
   - Fully detailed record of the slice: what changed, why (root cause or motivation), the
     validation actually run, and impact — in the leaf's `Verification` field, the Verification
@@ -166,15 +170,21 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
    - `git --no-pager add <files...>`
    - Never `git add -A` / `git add .` unless you have verified the full set matches the slice.
 
-7. **Commit using the message file.**
-   - `git --no-pager commit -F git_message_brief.txt`
-
-8. **Clear the temporary commit-message file.**
-   - `truncate -s 0 git_message_brief.txt`
-
-9. **Verify commit completion.**
-   - `git --no-pager status --short`  (should show only `git_message_brief.txt` empty, or clean)
-   - `git --no-pager log -1 --oneline`
+7–9. **Commit, clear the brief, and read back the result — as ONE command.**
+   - `scripts/commit_slice.sh`
+   - It runs `git --no-pager commit -F git_message_brief.txt`, clears the brief **only if
+     the commit landed**, prints `git log -1 --oneline`, and ends with
+     `commit_slice: EXIT <n>` so the verdict survives even if the call is piped.
+   - **Do not hand-sequence these.** Steps 7 and 8 were separate here until
+     `2026-08-08`, and the separation is what destroys commit messages: measured at
+     `UNGATED-PRACTICE-AUDIT.4` (`scripts/probe_commit_slice.sh`, re-runnable), a
+     rejected commit leaves the brief intact under `&&` but **empties it** under `;`,
+     under an unconditional next command, and under a **piped** commit — because the
+     pipe reports `tail`'s `0`, so the rejected commit reads as landed. The brief is
+     gitignored, so a destroyed message is gone from everywhere. That shape ran live in
+     this repository at `e0a71bd` and `75eb48d`.
+   - Expected after it returns `0`: `git --no-pager status --short` clean (or showing only
+     an empty `git_message_brief.txt`).
    - **Do not copy that hash anywhere.** The join key between a commit and its task tree is the leaf ID in the subject, which is already there; the hash is `git log`'s to hold. Backfilling one into `MEMORY.md` is the practice `0051` removed — it cost a follow-up commit per slice and was stale the moment it landed.
 
 10. **Push on cadence — do not push per commit.**
