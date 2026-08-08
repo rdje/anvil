@@ -17,10 +17,29 @@ THREE LEGS, and the third is the interesting one:
                   purpose; `EVIDENCE-CITATIONS` classifies these.
        ARCHIVED   the `former_path` of a `docs/archive/` descriptor — retired,
                   and re-proved retrievable every commit by `ARCHIVE-RETRIEVAL`.
+       RETIRED    the citation itself names a git locator for that exact path,
+                  AND the locator RESOLVES. Added at `UNGATED-PRACTICE-AUDIT.8`.
        UNEXPLAINED  everything else. This is the only class that is a defect.
      Reporting a raw unresolved count would say "22 cards are broken" when 21 of
      them are compliant — the cry-wolf failure `DOCTRINE_ENFORCEMENT.md` §9 and
      `0033` test (2) both disqualify.
+
+     RETIRED IS EARNED BY AN ORACLE, NOT BY THE WORD "RETIRED". The class is
+     granted only when `git cat-file -e <ref>:<path>` succeeds, so a citation
+     that merely ASSERTS its target was retired stays UNEXPLAINED and a
+     mistyped locator stays UNEXPLAINED. Without that the class would be
+     self-authorizing — the author writing their own exemption, which is the
+     `0047` candidate-C shape this repository refuses everywhere else. Proved
+     both ways by `scripts/control_km_evidence.sh` rows F/G/H, and the G row
+     (a real-shaped locator that does not resolve) is the load-bearing one.
+
+     ARCHIVED carries a REPORTED sub-count rather than a second class: how many
+     of those citations name the descriptor that retains them. A reader
+     following an ARCHIVED citation that says nothing reaches a missing file and
+     is told nothing, which is `.5`'s founding failure mode — but the CLASS is
+     still correct by design, so the shortfall is reported, not reclassified.
+     Keeping BANK/ARCHIVED/UNEXPLAINED exactly as `0055` defined them is
+     deliberate: that record's numbers must still reproduce.
 
   2. REVERIFY COVERAGE — cards resting on `evidence:` with no `reverify:` at all.
      THE DENOMINATOR IS 133, NOT 80. `0054` §(e) reported "22 of 80"; the Knowledge
@@ -66,6 +85,10 @@ FIELD = re.compile(r"^(?P<key>[A-Za-z_][A-Za-z0-9_]*):(?P<rest>.*)$")
 EXTS = "rs|md|sh|py|toml|json|yml|yaml|lock|snap"
 PATHY = re.compile(r"(?<![\w./-])((?:[\w.*-]+/)+[\w.*-]+\.(?:" + EXTS + r")|[A-Z][\w.-]*\.md)")
 BANK = re.compile(r"^anvil-[\w.-]+/")
+# A git locator, as it is actually written in a citation: `git show <ref>:<path>`
+# or `git cat-file -e <ref>:<path>`. The ref must be ADJACENT to the path, so a
+# hash mentioned elsewhere in the same field cannot launder an unrelated citation.
+LOCATOR = r"(?<![\w])([0-9a-f]{7,40}):%s(?![\w./-])"
 STOP = {"a", "an", "the", "is", "it", "its", "of", "in", "on", "to", "and", "or", "not",
         "by", "for", "with", "that", "this", "at", "as", "be", "can", "do", "does"}
 
@@ -161,19 +184,36 @@ print(f"km-evidence: fact set = {len(cards)} cards ({kn} in docs/knowledge, "
       f"{len(cards) - kn} in docs/decisions)")
 
 # --------------------------------------------------- archive descriptor former_paths
-archived = set()
-for f in glob.glob("docs/archive/*.md"):
+archived = {}
+for f in sorted(glob.glob("docs/archive/*.md")):
     for line in open(f, encoding="utf-8"):
         m = re.match(r"^\s*-\s*`former_path`:\s*`([^`]+)`", line)
         if m:
-            archived.add(m.group(1))
+            archived[m.group(1)] = f
 print(f"km-evidence: archive descriptors declare {len(archived)} former_path(s): "
       f"{sorted(archived) or '(none)'}")
 
+
+def locator_resolves(evidence, path):
+    """True iff the citation pairs `path` with a git locator that RESOLVES.
+
+    This is the oracle behind the RETIRED class. `git cat-file -e` reads the
+    object database, so a locator the author invented, mistyped, or copied from
+    the wrong file fails here and the citation stays UNEXPLAINED.
+    """
+    for ref in dict.fromkeys(re.findall(LOCATOR % re.escape(path), evidence)):
+        if subprocess.call(["git", "cat-file", "-e", f"{ref}:{path}"],
+                           stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL) == 0:
+            return True
+    return False
+
+
 # ------------------------------------------------------------------ leg 1: resolution
 n_paths = 0
-buckets = {"BANK": [], "ARCHIVED": [], "UNEXPLAINED": []}
+buckets = {"BANK": [], "ARCHIVED": [], "RETIRED": [], "UNEXPLAINED": []}
 cards_hit = set()
+archived_self_describing = 0
 for f, fm in cards:
     ev = field(fm, "evidence")
     if not ev:
@@ -182,7 +222,16 @@ for f, fm in cards:
         n_paths += 1
         if os.path.exists(p):
             continue
-        kind = "BANK" if BANK.match(p) else "ARCHIVED" if p in archived else "UNEXPLAINED"
+        if BANK.match(p):
+            kind = "BANK"
+        elif p in archived:
+            kind = "ARCHIVED"
+            if archived[p] in ev:
+                archived_self_describing += 1
+        elif locator_resolves(ev, p):
+            kind = "RETIRED"
+        else:
+            kind = "UNEXPLAINED"
         buckets[kind].append((f, p))
         cards_hit.add(f)
 
@@ -194,10 +243,19 @@ total_unres = sum(len(v) for v in buckets.values())
 print()
 print(f"km-evidence: LEG 1 — {n_paths} literal paths cited; {total_unres} unresolved "
       f"across {len(cards_hit)} cards")
-for kind in ("BANK", "ARCHIVED", "UNEXPLAINED"):
+for kind in ("BANK", "ARCHIVED", "RETIRED", "UNEXPLAINED"):
     print(f"km-evidence:   {kind:<12} {len(buckets[kind]):>3}")
 print("km-evidence:   BANK and ARCHIVED are unresolvable BY DESIGN — owned by "
       "EVIDENCE-CITATIONS and ARCHIVE-RETRIEVAL respectively.")
+print(f"km-evidence:   ARCHIVED self-describing (the citation names its descriptor): "
+      f"{archived_self_describing} of {len(buckets['ARCHIVED'])} — reported, not "
+      "reclassified; the class is correct either way, the READER is not:")
+for f, p in buckets["ARCHIVED"]:
+    print(f"km-evidence:       {f}  ->  {p}")
+print("km-evidence:   RETIRED cites a git locator for that exact path and the locator "
+      "RESOLVES (git cat-file -e) — the word alone earns nothing:")
+for f, p in buckets["RETIRED"]:
+    print(f"km-evidence:       {f}  ->  {p}")
 print("km-evidence:   UNEXPLAINED is the only defect class:")
 for f, p in buckets["UNEXPLAINED"]:
     print(f"km-evidence:       {f}  ->  {p}")

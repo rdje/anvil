@@ -9,7 +9,7 @@ answers:
 date: 2026-06-04
 status: current
 tags: [docs, portability, continuity]
-evidence: docs/decisions/0002-live-doc-path-portability.md; DEVELOPMENT_NOTES.md; CHANGES.md
+evidence: docs/decisions/0002-live-doc-path-portability.md; DEVELOPMENT_NOTES.md; CHANGES.md (retired at 0053; retrievable via docs/archive/changes-md.md)
 ---
 
 # 0002 - Live docs and book use repo-root-relative project paths

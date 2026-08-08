@@ -141,8 +141,8 @@ at once with a card that sent readers to a file holding neither incident it was 
 
 | Instrument | Pinpoints | Invocation | Output |
 |---|---|---|---|
-| `scripts/measure_km_evidence.py` | a card whose `evidence:` leads nowhere — every cited path resolved and **classified**, because most unresolved paths are correct by design (`BANK` gate corpora are `EVIDENCE-CITATIONS`' subject, `ARCHIVED` `former_path`s are `ARCHIVE-RETRIEVAL`'s, and only `UNEXPLAINED` is a defect). Also reports the `reverify:`-coverage denominator over the **whole** fact set, `docs/knowledge` **and** `docs/decisions` | `python3 scripts/measure_km_evidence.py` | per-class counts + every `UNEXPLAINED` citation by file, and leg 3's vacuity verdict |
-| `scripts/control_km_evidence.sh` | the census reporting a comfortable zero because its extractor matched nothing — a constructed fixture (`0047` rung R1) proving a missing path lands in `UNEXPLAINED`, an archive `former_path` in `ARCHIVED`, a bank corpus in `BANK`, and that an **empty** fact set trips the floor | `bash scripts/control_km_evidence.sh` | 5 rows PASS/FAIL + exit status |
+| `scripts/measure_km_evidence.py` | a card whose `evidence:` leads nowhere — every cited path resolved and **classified**, because most unresolved paths are correct by design (`BANK` gate corpora are `EVIDENCE-CITATIONS`' subject, `ARCHIVED` `former_path`s are `ARCHIVE-RETRIEVAL`'s, `RETIRED` carries its own resolving git locator, and only `UNEXPLAINED` is a defect). Also reports the `reverify:`-coverage denominator over the **whole** fact set, `docs/knowledge` **and** `docs/decisions` | `python3 scripts/measure_km_evidence.py` | per-class counts, every `ARCHIVED` / `RETIRED` / `UNEXPLAINED` citation by file, the ARCHIVED self-description sub-count, and leg 3's vacuity verdict |
+| `scripts/control_km_evidence.sh` | the census reporting a comfortable zero because its extractor matched nothing — a constructed fixture (`0047` rung R1) proving a missing path lands in `UNEXPLAINED`, an archive `former_path` in `ARCHIVED`, a bank corpus in `BANK`, a **resolving** locator in `RETIRED` while a non-resolving one and a bare *"retired"* do **not**, and that an **empty** fact set trips the floor | `bash scripts/control_km_evidence.sh` | 9 rows PASS/FAIL + exit status |
 
 **Leg 3 is the one to read carefully: it prints a `0` and tells you the `0` is worthless.** The cheap
 *"does the cited file mention what the card is about?"* predicate flags **0 of 128** — and the census
@@ -156,6 +156,15 @@ so the verdict is printed beside the number rather than left for a reader to wor
 on 22 cards of which 21 are compliant — 95 % cry-wolf, measured — and a classified one would
 re-implement two other doctrines' vocabularies to stay quiet about their artifacts. Both counts are
 expected to move as the repository grows, which is what makes these instruments rather than gates.
+
+**Reach for the census after retiring anything.** A retirement breaks every citation pointing at
+what it removed, in files the retiring commit never touches, and **nothing observes that** —
+`0053` left twelve such citations behind and they were found a week later, by census.
+[`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) rules what may then be
+edited (the **pointer**, additively; never the **claim**) and how the repair is earned: a `RETIRED`
+citation must name a git locator that **resolves**, because a class granted to whatever an author
+asserts about their own citation is the self-authorizing check this repository refuses everywhere
+else. Rows **G** and **H** of the control are what prove that, and they are the ones to read.
 
 ### 9. Where an instrument's by-products go — *"I need somewhere to put this log"*
 

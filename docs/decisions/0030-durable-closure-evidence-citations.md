@@ -18,7 +18,7 @@ answers:
 date: 2026-07-29
 status: current
 tags: [evidence, durability, docs, doctrine, process]
-evidence: docs/tasks/EVIDENCE-BANK-DURABILITY.md; docs/evidence/README.md; docs/evidence/INVENTORY.md; CHANGES.md
+evidence: docs/tasks/EVIDENCE-BANK-DURABILITY.md; docs/evidence/README.md; docs/evidence/INVENTORY.md; CHANGES.md (retired at 0053; retrievable via docs/archive/changes-md.md)
 reverify: "bash scripts/check_evidence_citations.sh   (every cited bank is digest-backed under docs/evidence/ or classified in its frozen inventory; the 2026-07-30 amendment replaced this ADR's original /tmp-path grep, which VOLUME-DATA-LOCALITY.5 rendered moot by stripping every /tmp/ prefix)"
 ---
 

@@ -5,6 +5,45 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-08 — **A path named inside a citation list *is* a citation** — `UNGATED-PRACTICE-AUDIT.8`
+
+Full record: [`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md). Two
+things worth keeping that the record states in passing.
+
+**1. The repair moved the number it was repairing, and the annotation was the cause.** Twelve
+Knowledge Map citations named a file or a check that `0053` retired underneath them. The repair is
+to make each citation self-describing, and the obvious wording was *"retired **with `CHANGES.md`**
+at `0053`"*. That took the census's `ARCHIVED` class from **7 to 10**: an `evidence:` field is a
+**citation list**, so every path token in it is read as a citation — by the extractor and by a
+human — and an aside that names a retired file has therefore *made* a citation, not described one.
+This is `0054` §(c)'s *a lexical predicate cannot tell a document's subject from a mention of its
+subject*, arriving inside the instrument built to measure exactly this class.
+
+The fix names the **decision** (`0053`) rather than the **file**. It is at least as informative and
+adds no token. The tempting alternative was to leave three citations non-self-describing and
+explain the shortfall in prose — which is optimising the explanation instead of the artifact, the
+failure `.7` named when it refused to drive `8 of 10` to `10 of 10`. **The generalisation: inside a
+field a machine reads as a list, prose is not free.** Cite the stable identifier, not the moved
+artifact.
+
+It was visible at all only because the new class **prints its rows** rather than a bare count. A
+count would have moved from 7 to 10 with nothing to say why.
+
+**2. An exemption class must be granted by an oracle, never by the author's assertion.** The
+census gained a `RETIRED` class so a repaired citation stops reading as a defect. The cheap
+implementation — *does the citation say it was retired?* — would have let an author write their own
+exemption into the field under audit, which is `0047` candidate C and `DOCTRINE_ENFORCEMENT.md`
+§9's vacuity failure in its purest form. So the class is granted **only** when
+`git cat-file -e <ref>:<path>` succeeds.
+
+The control follows from that, and the useful part is **which row is load-bearing**: proving a
+*resolving* locator lands in `RETIRED` (row F) is equally satisfied by a classifier that returns
+`RETIRED` for every unresolved path. What earns the class is row **G** — a locator of the right
+*shape* naming a path that was never in that tree — and row **H**, the bare word with no locator.
+Both must stay `UNEXPLAINED`. **A control that only demonstrates the happy path demonstrates
+nothing**, which is the same lesson as the anti-vacuity floors, restated for a classifier instead
+of an extractor.
+
 ## 2026-08-08 — **A `reverify:` leg inherits the blind spot of the extractor it re-runs** — `UNGATED-PRACTICE-AUDIT.5`
 
 The third and deepest member of the family the two notes below opened. Full record:

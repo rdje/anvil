@@ -17,7 +17,7 @@ answers:
 date: 2026-06-22
 status: accepted
 tags: [process, doctrine, enforcement, ci, hooks, task-tree, memory-architecture, knowledge-map, toolbox, portability, north-star]
-evidence: DOCTRINE_ENFORCEMENT.md (the adopted standard); scripts/check_doctrines.sh (the registry+driver); scripts/check_diagnosis_evidence.sh + scripts/check_task_tree_ownership.sh (the new scope-aware checks); scripts/check_memory_architecture.sh + knowledge-map/scripts/check_knowledge_map.sh (the pre-existing structural checks now registered); TOOLBOX.md (ANVIL's own diagnostic toolbox + the acceptance-checklist template); .githooks/pre-commit + .github/workflows/ci.yml (E3 + E4 run the driver); docs/tasks/DOCTRINE-ENFORCEMENT-ADOPTION.md (the owning tree); MEMORY_ARCHITECTURE.md §9 (the E1→E4 model this generalizes)
+evidence: DOCTRINE_ENFORCEMENT.md (the adopted standard); scripts/check_doctrines.sh (the registry+driver); scripts/check_diagnosis_evidence.sh (the first of the two scope-aware checks this record adopted — retired at 0053 with the live-doc it asserted, that co-staging having been its last assertion; read it at git show 614ad7e:scripts/check_diagnosis_evidence.sh) + scripts/check_task_tree_ownership.sh (the second, which now stands alone); scripts/check_memory_architecture.sh + knowledge-map/scripts/check_knowledge_map.sh (the pre-existing structural checks now registered); TOOLBOX.md (ANVIL's own diagnostic toolbox + the acceptance-checklist template); .githooks/pre-commit + .github/workflows/ci.yml (E3 + E4 run the driver); docs/tasks/DOCTRINE-ENFORCEMENT-ADOPTION.md (the owning tree); MEMORY_ARCHITECTURE.md §9 (the E1→E4 model this generalizes)
 ---
 
 # 0026 - DOCTRINE-ENFORCEMENT-ADOPTION: adopt the portable doctrine-enforcement architecture

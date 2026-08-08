@@ -14,7 +14,7 @@ answers:
 date: 2026-07-29
 status: current
 tags: [doctrine, data-locality, volume, paths, portability, owner-directive]
-evidence: docs/tasks/VOLUME-DATA-LOCALITY.md; src/paths.rs; CHANGES.md
+evidence: docs/tasks/VOLUME-DATA-LOCALITY.md; src/paths.rs; CHANGES.md (retired at 0053; retrievable via docs/archive/changes-md.md)
 reverify: "grep -rn 'temp_dir()' src/ tests/  → matches only src/paths.rs (the OS temp dir is named in exactly one place)"
 ---
 

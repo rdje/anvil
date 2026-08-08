@@ -15,7 +15,7 @@ answers:
 date: 2026-08-02
 status: current
 tags: [workflow, gate-quality, doctrine-enforcement, measurement, gotcha, process, honest-limits]
-evidence: docs/tasks/UNGATED-PRACTICE-AUDIT.md (`.1`'s measurement — a 20-obligation denominator derived by recorded command from `COMMIT.md`'s checklist, five classes, 811 commits / 698 `CHANGES.md` entries / a 250-commit `MEMORY.md` hash trace, plus the gated control group); docs/decisions/0047-negative-control-carrier-is-the-mutation.md (the R1-over-R2 ladder this refinement generalises); DOCTRINE_ENFORCEMENT.md §6.1 (a box is EARNED, not ticked) and §9 (honest limits)
+evidence: docs/tasks/UNGATED-PRACTICE-AUDIT.md (`.1`'s measurement — a 20-obligation denominator derived by recorded command from `COMMIT.md`'s checklist, five classes, 811 commits / 698 `CHANGES.md` entries (that file retired at 0053; retrievable via docs/archive/changes-md.md) / a 250-commit `MEMORY.md` hash trace, plus the gated control group); docs/decisions/0047-negative-control-carrier-is-the-mutation.md (the R1-over-R2 ladder this refinement generalises); DOCTRINE_ENFORCEMENT.md §6.1 (a box is EARNED, not ticked) and §9 (honest limits)
 reverify: "awk '/^## Non-negotiable pre-commit checklist$/{f=1;next} /^## /{f=0} f && /^[0-9]+\\. \\*\\*/' COMMIT.md   # the 12 items the denominator derives from (still 12 after decision 0053; item 2's subject moved from CHANGES.md to the owning task leaf). The CHANGES.md template half of the original scoring is no longer re-derivable from the tree — CHANGES.md was retired at 0053 — so re-score it at the commit it was measured: git show 614ad7e:CHANGES.md | awk '/^## /{n++} n<=50 && /^\\*\\*(Why|Impact)/' | wc -l   # vs entries 401-500."
 ---
 

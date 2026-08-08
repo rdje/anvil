@@ -18,6 +18,8 @@ tags: [changes-md, live-docs, doctrine, mechanism, measurement, shadow, authorin
 reverify: "git --no-pager log --format=%h --follow -- CHANGES.md | while read c; do a=$(git --no-pager show $c -U0 -- CHANGES.md | grep -E '^\\+## ' | sed 's/^\\+//'); [ -z \"$a\" ] && continue; f=$(git --no-pager show $c:CHANGES.md | grep -m1 -E '^## '); printf '%s\\n' \"$a\" | grep -qxF \"$f\" || echo \"FIRE $c\"; done   # expect exactly 3: f9cf50a, 715019b, abf7090"
 evidence: >
   Measured 2026-08-01 at 928817f, on the real repository history.
+  CHANGES.md was retired at 0053 and is retrievable via docs/archive/changes-md.md; every
+  count below was measured while it was live and is re-derivable from that locator.
   (a) THE CANDIDATE, run over every commit that touches CHANGES.md — 766 commits: 664 ok,
   99 correctly skipped (they add no entry; hash backfills and typo fixes), and 3 fires.
   ALL THREE FIRES ARE TRUE POSITIVES. Two are the known offenders this tree opened on

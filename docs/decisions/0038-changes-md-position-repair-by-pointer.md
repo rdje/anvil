@@ -16,7 +16,7 @@ answers:
 date: 2026-07-31
 status: current
 tags: [docs, changes-log, append-only, history, position, evidence, findability, vacuity, gate-quality, doctrine, north-star]
-evidence: "CHANGES.md (44,083 lines / 646 entry headings, measured at c758c6c); docs/tasks/CHANGES-ENTRY-PLACEMENT.md (.1 audit, .2 re-measurement); docs/decisions/0031-ssd-volume-exclusivity.md (the append-only limit); docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md (the delete-the-subject acceptance test); scripts/check_diagnosis_evidence.sh:43 (the check that cannot see position)"
+evidence: "CHANGES.md (44,083 lines / 646 entry headings, measured at c758c6c; the file was retired at 0053 and is retrievable via docs/archive/changes-md.md — the measurement stands, its subject moved); docs/tasks/CHANGES-ENTRY-PLACEMENT.md (.1 audit, .2 re-measurement); docs/decisions/0031-ssd-volume-exclusivity.md (the append-only limit); docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md (the delete-the-subject acceptance test); scripts/check_diagnosis_evidence.sh:43 (the check that cannot see position — retired at 0053 with the live-doc it asserted; read it at git show 614ad7e:scripts/check_diagnosis_evidence.sh)"
 reverify: "grep -nE '^## [0-9]{4}-[0-9]{2}-[0-9]{2}' CHANGES.md | sed -E 's/^([0-9]+):## ([0-9-]+).*/\\1 \\2/' | awk 'NR>1 && $2>prev {print \"date-order violation at line \"$1} {prev=$2}'  → 3 hits, of which only the one at the file's bottom is real (the other two are mis-dated headings; check them against git commit order, which reports 0 violations across the 388 hash-bearing entries)"
 ---
 
