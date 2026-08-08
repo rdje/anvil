@@ -17,7 +17,7 @@ date: 2026-08-08
 status: accepted
 tags: [gate-quality, doctrine-enforcement, workflow, memory-architecture, data-locality, knowledge-map, measurement, honest-limits, north-star]
 evidence: docs/tasks/UNGATED-PRACTICE-AUDIT.md (`.1`'s 20-obligation classification and its single eroding candidate; `.2`'s re-derivation and the three-predicate census); COMMIT.md item 2 (the re-hosted requirement); docs/tasks/TEMPLATE.md and docs/TASK_TREE.md "Node Rules" (the host template, which defines `Verification:`/`Commit:` and none of the four labels); docs/decisions/0053-changes-md-retirement.md (the retirement that moved the requirement); docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md (the honest limit this record answers); docs/decisions/0047-negative-control-carrier-is-the-mutation.md (R1-over-R2, and candidate C's "a check over prose gates a self-description"); docs/decisions/0031-ssd-volume-exclusivity.md §1 (agent scratch is inside the storage obligation); scripts/check_no_boot_volume_refs.sh (tracked-only by construction); docs/knowledge/gated-workflow-shell-gotchas.md (the card whose `reverify:` covered one of its two claims)
-reverify: "bash scripts/reverify_0054.sh   # re-derives all THREE of this record's counted claims: §(b) the four labels of COMMIT.md item 2 against the 86 task files that host them (expect 0/0/1/0); §(e) the fact cards carrying evidence: with no reverify: (expect 22 of 80 — the denominator is cards, i.e. files carrying `answers:`, NOT files in the directory); §(d) the tracked files naming .cache/scratch (expect 2, both decision records). Each leg is COUNT-FLOORED so an extractor that silently matches nothing fails loudly instead of confirming the claim — §(e)'s own finding applied to §(e)'s own record."
+reverify: "bash scripts/reverify_0054.sh   # re-derives all THREE of this record's counted claims: §(b) the four labels of COMMIT.md item 2 against the 86 task files that host them (expect 0/0/1/0); §(e) the fact cards carrying evidence: with no reverify: (expect 22 of 80 — the denominator is cards, i.e. files carrying `answers:`, NOT files in the directory); §(d) the tracked files naming .cache/scratch (expect 2, both decision records). Each leg is COUNT-FLOORED so an extractor that silently matches nothing fails loudly instead of confirming the claim — §(e)'s own finding applied to §(e)'s own record. Then §(c)'s census, which is this record's central empirical claim and therefore carries its own leg rather than resting on prose: bash scripts/control_pointer_staleness.sh   # 3/3 — the predicate FIRES on a done leaf, is SILENT on a pending one, and reports UNRESOLVED on a nonexistent one, so the zero below is known not to be an inert instrument. Then: bash scripts/measure_pointer_staleness.sh 250   # expect 0 STALE of ~211 resolved; its header records v1 and v2, the two predicates that got this wrong, because the disagreement IS the finding."
 ---
 
 # 0054 - UNGATED-PRACTICE-AUDIT.2: what follows from `.1`, per candidate
@@ -140,12 +140,21 @@ pointer points at finished work.*
 | **v2** — v1 plus the relative-to-`active_work_unit` join | **3 stale / 26 dangling** / 210 resolved | **both classes false**. The 3 "stale" are **prose mentions** — *"pick the next tree — `NEGATIVE-CONTROL-HARNESS` closed at `.3`"* — where a first-leaf-shaped-token scan takes an id being **discussed**, not named as the action. The 26 "dangling" leaves **do exist**, as *Current Frontier* rows, and v2 looked in only one of the two places a leaf is legitimately written |
 | **v3** — first **backticked** token after the field label; status from the `- ID:` record **or** the frontier table | **0 stale** / 211 resolved (84.4 %) | the honest number |
 
+**All three predicates are tracked and re-runnable** —
+[`scripts/measure_pointer_staleness.sh`](../../scripts/measure_pointer_staleness.sh) carries v3 with
+v1 and v2 recorded in its header as the wrong answers they were, because *the disagreement is the
+finding* and a header that kept only the winner would delete the evidence for §(c)'s verdict.
+Tracking it is this record obeying its own §(e): a claim whose only leg is prose is a claim nobody
+can check, and the census is §(c)'s central number.
+
 The v3 predicate is **control-proved rather than trusted**: a constructed fixture
 ([`0047`](0047-negative-control-carrier-is-the-mutation.md) rung **R1** — built from nothing, so
 there is no `match` step that can silently no-op) feeds it a `next_action` naming a leaf this repo
 records `done` (**fires**), one naming a `pending` leaf (**silent**), and one naming a leaf that
 does not exist (**unresolved**, the anti-vacuity leg — without it, *"resolved and fresh"* would also
-be satisfied by a predicate that never looks the leaf up). 3 of 3 as declared.
+be satisfied by a predicate that never looks the leaf up). 3 of 3 as declared, and it is tracked as
+[`scripts/control_pointer_staleness.sh`](../../scripts/control_pointer_staleness.sh) — *a control
+that is not re-runnable is a claim that the control ran.*
 
 **Verdict: recorded acceptance. No currency gate on `MEMORY.md`.** Two independent grounds, and the
 second is the more transferable:
@@ -282,6 +291,13 @@ takes one extension:
 - **The staleness census resolves 211 of 250 commits (84.4 %).** The 39 it does not resolve are 29
   where `next_action` names no backticked leaf (legitimately — *"pick the next tree"*) and 10 where
   the named leaf carries no status in either place. No claim is made about those.
+- **That denominator MOVES, and a re-run will not reproduce 211 exactly.** The census walks the
+  newest 250 commits from `HEAD`, so every new commit shifts the window: re-run one commit later it
+  reads **212**. The **stable** claim — the one the verdict rests on — is `STALE = 0`, and the
+  resolved count is reported so a reader can see how much of the window the predicate actually
+  covers. Stated here because a *"recorded number that no longer reproduces"* is exactly the trap
+  §(e) is about, and the distinction between a **drifting denominator** and a **broken proof** is
+  not one a reader should have to work out unaided.
 - **The 0-of-211 is a claim about this repository's newest 250 commits**, not a general one, and it
   is the number that would change the verdict if it moved.
 - **Three of the four verdicts are "do not build a gate."** That is a real risk of under-gating and
