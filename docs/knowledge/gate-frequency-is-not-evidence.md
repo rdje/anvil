@@ -16,7 +16,7 @@ date: 2026-08-01
 status: current
 tags: [doctrine, enforcement, memory-architecture, gate-quality, measurement, gotcha]
 reverify: "git log --format=%h -40 -- MEMORY.md | while read c; do git show $c:MEMORY.md | wc -c; done   # the file sits in a narrow band just under the 6144 B cap, for 40 commits across many sessions — a steady state, not a drift. Then diff consecutive versions for phrases removed and later re-added: 185 removed, 1 re-added."
-evidence: docs/tasks/RESUME-POINTER-CONTRACT.md (registered on the hypothesis, closed the same day by its own falsification test); docs/decisions/0040-memory-pointer-byte-cap.md (where the cap comes from); scripts/check_memory_architecture.sh (the cap itself)
+evidence: docs/tasks/RESUME-POINTER-CONTRACT.md (registered on the hypothesis, closed the same day by its own falsification test); docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md (where the cap comes from); scripts/check_memory_architecture.sh (the cap itself)
 ---
 
 `MEMORY-ARCH`'s **byte** cap on `MEMORY.md` blocked three commits in one session. The agent

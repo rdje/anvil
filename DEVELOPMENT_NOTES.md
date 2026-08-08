@@ -5,6 +5,48 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-08 — **A `reverify:` leg inherits the blind spot of the extractor it re-runs** — `UNGATED-PRACTICE-AUDIT.5`
+
+The third and deepest member of the family the two notes below opened. Full record:
+[`0055`](docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md).
+
+`0054` §(e) reported **22 of 80** fact cards resting on `evidence:` with no `reverify:`, and called 80
+*"the fact set"*. It is not. `knowledge-map/scripts/check_knowledge_map.sh` sets
+`KM_SCAN_DIRS="docs/knowledge docs/decisions"`, and `KNOWLEDGE_MAP.md`'s own header says **133 facts**
+— a decision record *is* a fact card here. The honest number is **52 of 133 (39.1 %)**; the 53
+decision records were never looked at.
+
+**What makes this worth a note is not the miscount. It is that the miscount had a `reverify:` leg
+built specifically so it could not be trusted — and the leg reproduced it exactly.**
+`scripts/reverify_0054.sh` iterates `docs/knowledge/*.md`: the same half-universe the claim came from.
+That record even boasts, correctly, that this leg caught an arithmetic slip (`23` asserted from
+`81 − 58`) before it landed. It did. It could not catch this.
+
+> **A re-verification leg re-runs the author's extractor, so it shares the extractor's assumptions. It
+> proves a count was *derived* rather than guessed; it can never prove the count was taken over the
+> *right set*.** `0054` §(e) had already found that a `reverify:` proves one claim. This is sharper:
+> even for the claim it does prove, it validates the derivation and not the universe.
+
+Practical consequence, applied rather than merely stated: **the universe is checked by hand, once, and
+written down.** `scripts/measure_km_evidence.py` names its scan dirs, prints
+`133 cards (80 knowledge + 53 decisions)` on every run, and prints the `docs/knowledge`-only slice
+**beside** the full one — so the old number still reproduces and its partiality is visible instead of
+being silently replaced.
+
+**A second thing this leaf did right by accident of discipline: it built the semantic check before
+declining it, and the check refuted itself.** The predicate — *does any cited file contain a
+distinctive word from the card's id?* — flags **0 of 128**. Run against the pre-`.4` state of the card
+known to have been wrong, it **passes**: `gated` (×5) and `workflow` (×1) appear in the miscited file,
+while `truncate`, `git_message_brief` and `emptied` — everything the card was about — appear **zero**
+times. Two ordinary words carried it. So the census prints that verdict beside the `0` permanently,
+because **a bare `0` from an untested predicate reads as health and means the opposite.**
+
+**And an unresolved path is usually not a defect.** Of 727 cited paths, 23 do not resolve — and 18 are
+*correct*: 11 are untracked gate corpora that `EVIDENCE-CITATIONS` classifies, 7 are `CHANGES.md`,
+whose retrieval `ARCHIVE-RETRIEVAL` re-proves every commit. A raw *"does the path exist?"* gate would
+fire on 22 cards of which 21 are compliant. **Classify before you count**; a number without its
+classification would have read as 22 broken cards and been acted on.
+
 ## 2026-08-08 — **An excluded surface must be UNCOUNTABLE, not merely unscored** — `UNGATED-PRACTICE-AUDIT.7`
 
 The sequel to the note below, and the sharper half. `.7` put `.cache/scratch/` into the surfaces a

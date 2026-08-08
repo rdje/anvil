@@ -132,7 +132,32 @@ Whether anything should *watch* paragraph size is `BOOK-PARAGRAPH-BLOBS.2`'s que
 [`0047`](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) prefers removing the need
 over watching harder.
 
-### 8. Where an instrument's by-products go — *"I need somewhere to put this log"*
+### 8. Retrieval-layer quality — *"does this card's evidence actually lead anywhere?"*
+
+`KNOWLEDGE-MAP` asserts a fact card's `evidence:`/`reverify:` fields are **present**. It has never
+asserted that a cited path exists, that the named file says anything about the card, or that a
+`reverify:` covers more than one of the card's claims — and `UNGATED-PRACTICE-AUDIT.4` hit all three
+at once with a card that sent readers to a file holding neither incident it was cited for.
+
+| Instrument | Pinpoints | Invocation | Output |
+|---|---|---|---|
+| `scripts/measure_km_evidence.py` | a card whose `evidence:` leads nowhere — every cited path resolved and **classified**, because most unresolved paths are correct by design (`BANK` gate corpora are `EVIDENCE-CITATIONS`' subject, `ARCHIVED` `former_path`s are `ARCHIVE-RETRIEVAL`'s, and only `UNEXPLAINED` is a defect). Also reports the `reverify:`-coverage denominator over the **whole** fact set, `docs/knowledge` **and** `docs/decisions` | `python3 scripts/measure_km_evidence.py` | per-class counts + every `UNEXPLAINED` citation by file, and leg 3's vacuity verdict |
+| `scripts/control_km_evidence.sh` | the census reporting a comfortable zero because its extractor matched nothing — a constructed fixture (`0047` rung R1) proving a missing path lands in `UNEXPLAINED`, an archive `former_path` in `ARCHIVED`, a bank corpus in `BANK`, and that an **empty** fact set trips the floor | `bash scripts/control_km_evidence.sh` | 5 rows PASS/FAIL + exit status |
+
+**Leg 3 is the one to read carefully: it prints a `0` and tells you the `0` is worthless.** The cheap
+*"does the cited file mention what the card is about?"* predicate flags **0 of 128** — and the census
+runs that same predicate against the pre-repair state of the card known to have been wrong, where it
+**passes**, because two ordinary words from the card's id (`gated`, `workflow`) appear in a file that
+says nothing about its subject. A predicate that passes the one case it was built for is measuring
+nothing ([`0055`](docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) §(c)),
+so the verdict is printed beside the number rather than left for a reader to work out.
+
+**Neither is a doctrine, and that is decided rather than pending.** A raw path-resolution gate fires
+on 22 cards of which 21 are compliant — 95 % cry-wolf, measured — and a classified one would
+re-implement two other doctrines' vocabularies to stay quiet about their artifacts. Both counts are
+expected to move as the repository grows, which is what makes these instruments rather than gates.
+
+### 9. Where an instrument's by-products go — *"I need somewhere to put this log"*
 
 Every instrument above emits something an author then wants to keep for a few minutes: a
 `--trace-file`, a `ram_guard --log` transcript, a `--out` corpus, a probe's throwaway sandbox, an
