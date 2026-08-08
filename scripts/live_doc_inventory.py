@@ -514,6 +514,73 @@ def reach_hops(surfaces: dict, nav: list) -> dict:
 
 MANDATORY_IN_FULL = ("tier1", "tier2_full")
 
+# ---------------------------------------------------------------------------------
+# AXIS LIVENESS (leaf .4a)
+# ---------------------------------------------------------------------------------
+# A two-axis cap pair (lines, bytes) implies a density: bytes_cap / lines_cap. Only the
+# axis whose implied density crosses the surface's ACHIEVABLE density band can ever bind;
+# the other is arithmetically unreachable. ANVIL has exactly two hand-derived cap pairs and
+# BOTH have a dead line axis -- .13 recorded this for MEMORY.md as a fact about that file,
+# and it is a property of every pair this project sets.
+#
+# THIS IS NOT AN ARGUMENT FOR LOWERING A LINE CAP. Fitting a cap to current size is what
+# 0036 §(c) and 0040 §(c) both refused, and .13 says so explicitly. A dead axis costs
+# nothing and revives if density falls. What is wrong is the CLAIM: DOCTRINE_ENFORCEMENT.md
+# §10 tells the reader both axes are load-bearing, for both doctrines, and at the observed
+# densities neither line axis can fire. The rule this mode enforces is therefore about
+# DECLARATION: state a pair's implied density beside it, so a dead axis is visible when it
+# is minted rather than discovered two months later.
+#
+# The subject mapping below is AUTHORITATIVE, not a shadow (0033 test 1): no set in this
+# repository enumerates "which check caps which surface" -- §10's table is prose about
+# doctrines, not a machine-readable pairing -- so there is nothing this can fall out of date
+# against. The VALUES are never copied; they are read from the enforcing script, which is
+# the authority, so a cap change here needs no edit.
+CAP_PAIRS = (
+    ("README.md", "scripts/check_readme_growth.sh", "LINE_CAP", "BYTE_CAP"),
+    ("MEMORY.md", "scripts/check_memory_architecture.sh",
+     "MEMORY_POINTER_LINE_CAP", "MEMORY_POINTER_BYTE_CAP"),
+)
+
+
+def _cap_value(script: str, var: str) -> int:
+    """Read one cap constant out of the shell check that enforces it."""
+    text = open(os.path.join(ROOT, script), encoding="utf-8").read()
+    m = re.search(rf'^{re.escape(var)}=(?:"\$\{{{re.escape(var)}:-)?(\d+)', text, re.M)
+    if not m:
+        raise SystemExit(
+            f"live-doc-axes: FLOOR: no {var} found in {script} — the cap extractor is "
+            "broken, not the repository"
+        )
+    return int(m.group(1))
+
+
+def axis_liveness_report(surfaces: dict) -> int:
+    """Report, for every declared cap pair, whether BOTH axes can actually bind."""
+    print(f"{'SURFACE':<14}{'LINES':>7}{'BYTES':>8}{'B/LINE':>8}"
+          f"{'LINE CAP':>10}{'BYTE CAP':>10}{'IMPLIED':>9}{'BYTE CAP BINDS AT':>19}{'LINE AXIS':>12}")
+    dead = []
+    for subject, script, lvar, bvar in CAP_PAIRS:
+        s = surfaces[subject]
+        lines, byts = s["lines"], s["bytes"]
+        lcap, bcap = _cap_value(script, lvar), _cap_value(script, bvar)
+        density = byts / lines
+        implied = bcap / lcap
+        binds_at = bcap / density
+        live = binds_at >= lcap
+        if not live:
+            dead.append(subject)
+        print(f"{subject:<14}{lines:>7}{byts:>8}{density:>8.1f}"
+              f"{lcap:>10}{bcap:>10}{implied:>9.1f}{binds_at:>16.1f} ln"
+              f"{('live' if live else 'VESTIGIAL'):>12}")
+    print(f"\n{len(CAP_PAIRS)} declared cap pair(s); {len(dead)} with a VESTIGIAL line axis"
+          + (f" — {', '.join(dead)}" if dead else ""))
+    print("A line axis is vestigial when the byte cap binds first at the surface's own")
+    print("density. It is NOT a reason to lower the line cap — fitting a cap to current")
+    print("size is what 0036 §(c) and 0040 §(c) refused. It IS a reason to stop claiming")
+    print("both axes are load-bearing, and to declare a pair's implied density when set.")
+    return 0
+
 
 def census_report(surfaces: dict, members: dict, nav: list,
                   hard: int, soft: int, as_json: bool) -> int:
@@ -648,6 +715,8 @@ def main() -> int:
                     help=f"join the derived surfaces against {REGISTRY} (leaf .2)")
     ap.add_argument("--census", action="store_true",
                     help="the governed five-axis census, read path included (leaf .3)")
+    ap.add_argument("--axis-liveness", action="store_true",
+                    help="for every declared cap pair, whether BOTH axes can bind (leaf .4a)")
     ap.add_argument("--read-limit", type=int, default=READ_LIMIT_BYTES, metavar="BYTES",
                     help=f"hard single-read refusal ceiling (default {READ_LIMIT_BYTES}, "
                          "an OBSERVED tool limit — not a health target)")
@@ -685,6 +754,9 @@ def main() -> int:
 
     if args.classify:
         return classify_report(surfaces)
+
+    if args.axis_liveness:
+        return axis_liveness_report(surfaces)
 
     if args.census:
         return census_report(surfaces, coll_members, nav_edges(docs),

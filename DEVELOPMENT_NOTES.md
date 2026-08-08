@@ -5,6 +5,44 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-08 — **A two-axis cap has a dead axis unless its implied density crosses the surface's band** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4a`
+
+Recorded in [`0040`](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md)
+§(i), where the cap-derivation method lives. The note here is the *generalisation*, which is
+the part that will matter when `.4b` mints thirty-odd more pairs.
+
+A `(lines, bytes)` cap pair is not two independent guards. It implies a density —
+`bytes_cap / lines_cap` — and **only the axis whose implied density crosses the surface's
+achievable band can ever fire.** ANVIL has exactly two hand-derived pairs and **both** have a
+dead line axis: `README.md` at 67.3 B/line against an implied 49.2 (byte cap binds at 182.5
+of 250 lines), `MEMORY.md` at 194.5 against an implied 122.9 (31.6 of 50).
+
+**The README case is the instructive one**, because `0036` §(c) *argued explicitly* for two
+axes on the grounds that "prose density is the hidden variable (118 B/line for a numbered
+list vs 57 for a path list)". That argument is sound and the conclusion still does not
+follow: the band's **floor** is 57 and the implied density is 49.2, so the line cap is
+unreachable across the *whole* band rather than merely at today's value. Two axes catch
+different bloat only when the implied density sits *inside* the band — which nobody
+computed, because the pair was derived one axis at a time.
+
+**Why this is a declaration rule and not a repair.** The tempting move is to lower the line
+cap until it bites again. That is precisely what `0036` §(c) and `0040` §(c) both refused —
+fitting a cap to current size — and `.13` had already written the warning. A dead axis costs
+nothing, and it revives on its own if density falls. What is actually wrong is the **claim**:
+`DOCTRINE_ENFORCEMENT.md` §10 tells the reader both axes are load-bearing, in both cells, and
+neither can fire. So the rule for every future pair is: **state the implied density beside
+the pair**, and check it against the surface's measured band. Visible at mint time costs one
+line; discovered two months later costs a decision record.
+
+**A note on how this was found**, since it was not by inspection: `.13` recorded the same
+arithmetic for `MEMORY.md` and framed it as a fact about that file. Generalising a
+single-surface observation to *the complete set of instances* took one loop over two rows —
+and the set was small enough that "check the other one" was never worth deferring. When a
+finding is stated about one member of a set of two, the cheapest possible next question is
+whether it is about the set.
+
+---
+
 ## 2026-08-08 — **The ceiling that announces itself is not the ceiling that binds** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.3`
 
 Carded as [[a-capacity-ceiling-is-rarely-one-number]]. The note here is the part that is

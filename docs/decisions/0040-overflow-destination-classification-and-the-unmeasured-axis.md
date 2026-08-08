@@ -400,6 +400,73 @@ nine destinations that must be left alone.
   destination with a 24,990-character line (§(g)).
 - Docs-only leaf: no `src/` change ⇒ **DUT byte-identical**, `tests/snapshots.rs` untouched.
 
+## Amendment (`2026-08-08` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4a`)
+
+`.4a` had to apply this record's §(c) method to **33 more surfaces**, and generalising it
+surfaced one rule §(c) does not state and one measured fact that contradicts a claim made
+here and in `0036`. Both are recorded *in the method's own home* rather than in a new record,
+following `.6a`'s precedent — a design rule belongs where the next author will hit it.
+
+### (h) The method, stated as five steps
+
+`0036` §(c) and this record's §(c) are the only two instances ANVIL has, and they agree:
+
+1. State the surface's **contract**, in the contract's own words.
+2. Estimate the **content that contract legitimately holds** — not what the file weighs.
+3. Convert to the other axis with a **demonstrated-achievable density**, measured on a
+   correctly-layered instance and budgeted at the top of the legitimate range.
+4. Round to a modest boundary set deliberately **below** any illustrative figure, so there
+   is no room to regrow into.
+5. **State the derivation beside the number.**
+
+The discipline is step 2, and both instances honour it against real pressure: `README.md`
+was **1,771 lines** when its cap was set at 250, and `MEMORY.md` **20,311 B** when its was
+set at 6,144. A cap derived from the current file is not a cap.
+
+### (i) A cap pair implies a density, and an axis outside the surface's band cannot bind
+
+A `(lines, bytes)` pair implies `bytes_cap / lines_cap`. Only the axis whose implied density
+crosses the surface's **achievable** band can ever fire. Measured `2026-08-08` over both of
+ANVIL's pairs — the complete set:
+
+| Surface | Measured | Implied by its pair | Byte cap binds at | Line axis |
+| --- | --- | --- | --- | --- |
+| `README.md` | 67.3 B/line | 49.2 B/line | 182.5 lines (cap 250) | **vestigial** |
+| `MEMORY.md` | 194.5 B/line | 122.9 B/line | 31.6 lines (cap 50) | **vestigial** |
+
+`README.md`'s observed density band is **57–118 B/line** (`0036` §(c)), whose floor is above
+the implied 49.2 — so its line axis is unreachable across the whole band, not merely today.
+
+**This does not license lowering either line cap.** Fitting a cap to current size is exactly
+what §(c) and `0036` §(c) refused, and a dead axis costs nothing and revives if density
+falls. What is wrong is the **claim**: `DOCTRINE_ENFORCEMENT.md` §10 tells the reader both
+axes are load-bearing for `README-GROWTH` *and* for `MEMORY-ARCH`, and at observed densities
+neither line axis can fire. Correcting both cells is
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.13`, whose scope this enlarges from one cell to two.
+
+**The rule for every future pair is about declaration, not size:** state a pair's implied
+density beside it, so a dead axis is visible when it is minted. `live_doc_inventory.py
+--axis-liveness` makes it re-checkable, reading each cap from the script that enforces it.
+
+### (j) §1 and §2's non-licenses survive the containment doctrine, by class
+
+`0052` requires *every* governed surface to declare limits, which reads as a collision with
+§1 (*no capping a class-A record*) and §2 (*no capping a B2 surface*). It is not one: the
+containment doctrine's answer is that **the lifecycle class decides which kind of limit is
+legitimate**, and a fixed aggregate cap is only one kind.
+
+- `maintained_reference` — **never** a fixed aggregate cap; the neutral body calls that
+  dishonest because legitimate scope changes with the product. Per-part limits, a bounded
+  complete mandatory index, and exact per-change aggregate authority instead.
+- `rolling_ledger` — a bounded **current window** plus a seal boundary; never a bounded total.
+- `partitioned_canonical` — per-part, file-count and aggregate.
+- `bounded_snapshot` — the only class a fixed cap lands on, which is where both of ANVIL's
+  existing caps already sit.
+
+So §1 and §2 are honoured **by construction** rather than by exception, and no later leaf
+needs to cite this record to trim `DEVELOPMENT_NOTES.md`, `docs/tasks/`, `USER_GUIDE.md` or
+`book/src/`.
+
 ## Links
 
 - Tree: [`docs/tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md`](../tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md)

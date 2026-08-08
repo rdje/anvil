@@ -223,6 +223,7 @@ milestones and checker are later leaves of `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPT
 |---|---|---|---|
 | `scripts/live_doc_inventory.py` | which documents exist, how big they are on all five axes, and where reader-navigation and **author-overflow** routes lead — the latter derived from enforcers' own failure hints, because a gate that tells an author *"move it to X"* is a real pressure edge | `python3 scripts/live_doc_inventory.py` · `--json` | per-surface table + route counts + the residual, which must be `0` |
 | `scripts/live_doc_inventory.py --classify` | a live document nobody has classified, a declaration naming a document that is not there, two records for one path, a lifecycle outside the doctrine's eight, or an unused class left unexplained | `python3 scripts/live_doc_inventory.py --classify` | per-class counts + both residuals; exit `1` on any breach |
+| `scripts/live_doc_inventory.py --axis-liveness` | a two-axis cap pair with a **dead axis** — the pair implies a density (`bytes_cap / lines_cap`), and only the axis whose implied density crosses the surface's achievable band can ever bind. **Both** of ANVIL's hand-derived pairs have a vestigial *line* axis. Reads each cap from the script that **enforces** it, never a copy | `python3 scripts/live_doc_inventory.py --axis-liveness` | per-pair measured vs implied density, the line count at which the byte cap binds, and the verdict |
 | `scripts/live_doc_inventory.py --census` | a document the read contract obliges a session to read **in full** that cannot be read in one call — the fifth axis, which is a **join** (mandatory-in-full ∧ not-readable) rather than a size threshold, so a 833 KB surface reached by grep stays silent while a 75 KB mandatory one does not. Also reports navigation distance from `README.md`, so a surface no route reaches is visible as such | `python3 scripts/live_doc_inventory.py --census` · `--json` · `--read-limit` / `--truncate-limit` | five-axis table + refused/truncated/unreachable/breach lists |
 
 **The universe is *live documents*, not `*.md`, and that distinction cost a real miss.**
@@ -247,6 +248,15 @@ figure is exact, the token figure is extrapolated from **one** observed truncati
 is a health target: `.4` derives those from ANVIL's own survivors, and a tool's ceiling is
 an environment fact. The general lesson is a card:
 [[a-capacity-ceiling-is-rarely-one-number]].
+
+**A cap pair can have a dead axis, and stating the implied density is what makes it
+visible.** `README.md` runs 67.3 B/line against its pair's implied 49.2, so its byte cap
+binds at 182.5 lines and the 250-line cap is unreachable; `MEMORY.md` runs 194.5 against an
+implied 122.9. That is **both** of ANVIL's pairs, so it is a property of the method rather
+than a fact about one file — recorded in [`0040`](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md)
+§(i). **It is not a reason to lower a line cap:** fitting a cap to current size is what
+`0036` §(c) and `0040` §(c) both refused, and a dead axis costs nothing and revives if
+density falls. It *is* a reason to stop claiming both axes are load-bearing.
 
 **The census is deliberately not a gate.** Like `book_prose_census.py` it is absent from
 `scripts/check_doctrines.sh`: its exit code reports *instrument* health (a broken floor, a
