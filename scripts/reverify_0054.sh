@@ -79,14 +79,78 @@ else
 fi
 
 # ---------------------------------------------------------------- leg 3: §(d)
-# The on-volume scratch path is not in any agent-facing read path.
-named="$(git grep -ln 'cache/scratch' -- . 2>/dev/null | wc -l | tr -d ' ')"
-printf 'reverify-0054: §(d) tracked files naming .cache/scratch -> %s\n' "${named}"
-git grep -ln 'cache/scratch' -- . 2>/dev/null | sed 's/^/reverify-0054:     /'
-if [[ "${named}" -eq 0 ]]; then
-  note "FLOOR: 0 tracked files name .cache/scratch — git grep failed, or the path was renamed"
+# Is the on-volume scratch path in the agent-facing read path?
+#
+# THIS LEG WAS REBUILT AT UNGATED-PRACTICE-AUDIT.7, AND THE REASON IS ITSELF A
+# FINDING. As first written it counted TRACKED FILES naming .cache/scratch and
+# recorded the answer as 2 — a number that 0054's OWN COMMIT falsified, by
+# naming the path in the record, the task file, this script, KNOWLEDGE_MAP.md,
+# docs/TASK_TREE.md and docs/decisions/INDEX.md. Re-run at .6 it printed 8 above
+# an `ok` line still claiming 2. That is not the drifting-denominator limit 0054
+# already states under Honest limits (a 250-commit window sliding with HEAD); it
+# is a measurement invalidated by THE ACT OF RECORDING IT, because its subject
+# included the repository's own records.
+#
+# So the leg now measures the thing the CLAIM is about, which a write-up cannot
+# perturb: the 10 agent-facing surfaces 0054 §(d) enumerates, split into the 8
+# .7 makes carry the default and the 2 it deliberately does not.
+#
+# THE TWO EXCLUSIONS ARE RULINGS, NOT MISSES. MEMORY.md is layer A —
+# overwrite-only under a hard byte cap — and a standing operational default is
+# exactly the layer-C content 0041 and 0050 moved OUT of it. README.md is a
+# landing page under README_POLICY.md, which admits only objective / first-use /
+# architecture / navigation changes. Naming 8 of 10 and saying which two and why
+# is the honest result; driving the number to 10 would breach two doctrines to
+# make a third look tidier.
+#
+# AND THE EXCLUSIONS ARE NOT MERELY UNSCORED — THEY ARE UNCOUNTABLE, which .7
+# learned by measuring. A first cut scored all ten and reported 9, because
+# MEMORY.md matched: .6 had written THIS LEAF'S OWN next_action into it, naming
+# the path. Layer A's content rotates every leaf, so a count over it flickers
+# with whatever work is in flight — the same defect this leg was rebuilt to
+# remove, one layer down.
+#
+# The floor is on the SURFACE LIST, not on the hit count: if any of these paths
+# stops existing the extractor is broken, and that must fail loudly rather than
+# report a comfortable number.
+ELIGIBLE=(
+  AGENTS.md CLAUDE.md GEMINI.md .cursorrules .windsurfrules
+  .github/copilot-instructions.md
+  SESSION_BOOTSTRAP.md TOOLBOX.md
+)
+# Each exclusion prints its OWN reason: a shared string would have labelled
+# README.md "layer A", which it is not, and a gate that describes its subject
+# wrongly is this tree's whole subject.
+EXCLUDED=(
+  "MEMORY.md|layer A, overwrite-only under a hard byte cap — 0041/0050 moved standing directives OUT"
+  "README.md|landing page under README_POLICY.md, capped by README-GROWTH"
+)
+present=0
+named=0
+printf 'reverify-0054: §(d) the 10 agent-facing surfaces (8 eligible, 2 excluded by doctrine):\n'
+for s in "${ELIGIBLE[@]}"; do
+  [[ -f "${s}" ]] || { note "FLOOR: agent-facing surface ${s} does not exist — the list is stale"; continue; }
+  present=$((present + 1))
+  if grep -q 'cache/scratch' "${s}"; then
+    named=$((named + 1))
+    printf 'reverify-0054:     names it      %s\n' "${s}"
+  else
+    printf 'reverify-0054:     SILENT        %s\n' "${s}"
+  fi
+done
+for entry in "${EXCLUDED[@]}"; do
+  s="${entry%%|*}"; why="${entry#*|}"
+  [[ -f "${s}" ]] || { note "FLOOR: agent-facing surface ${s} does not exist — the list is stale"; continue; }
+  present=$((present + 1))
+  printf 'reverify-0054:     not scored    %s — %s\n' "${s}" "${why}"
+done
+if [[ "${present}" -ne 10 ]]; then
+  note "FLOOR: only ${present} of 10 surfaces resolved — fix the list before reading the count"
+elif [[ "${named}" -lt "${#ELIGIBLE[@]}" ]]; then
+  note "§(d) REGRESSED: ${named} of ${#ELIGIBLE[@]} eligible surfaces name .cache/scratch, below the ${#ELIGIBLE[@]} landed at UNGATED-PRACTICE-AUDIT.7 — an agent reaching for scratch is losing its on-volume default"
 else
-  ok "§(d) recorded 2026-08-08 as 2, both decision records — 0 of 10 agent-facing surfaces"
+  printf 'reverify-0054: §(d) eligible surfaces naming .cache/scratch -> %s of %s\n' "${named}" "${#ELIGIBLE[@]}"
+  ok "§(d) recorded 2026-08-08 as 0 of 10; raised to ${named} of 8 eligible at UNGATED-PRACTICE-AUDIT.7, with MEMORY.md and README.md excluded by their own doctrines"
 fi
 
 if [[ "${fail}" -ne 0 ]]; then

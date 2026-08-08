@@ -116,6 +116,33 @@ Reached by **lookup on the question you have**, not by reading through:
 | the remaining book chapters | via `book/src/SUMMARY.md` | subject-scoped by Tier 2 |
 | every `.rs` under `src/`, `tests/`, `examples/` | via `CODEBASE_ANALYSIS.md`, then read the files the change touches | **3.9 MB ≈ 0.94×** a context window; walking it whole was never achievable, and Tier 2 already requires the part that matters |
 
+## Where this session writes scratch: `.cache/scratch/`
+
+Every file this session creates and does not commit — logs, transcripts, probe scripts, throwaway
+sandboxes, extracted corpora — goes under **`.cache/scratch/`**, a repo-relative, gitignored path on
+the repository volume. **Not** the temp directory your harness hands you at start-up.
+
+The rule behind it is [`docs/decisions/0031`](docs/decisions/0031-ssd-volume-exclusivity.md) §1,
+which is pointed at rather than restated: a second copy of an owner directive is the shadow
+[`0033`](docs/decisions/0033-shadow-enumeration-classification.md) classifies and
+[`0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §3 forbids. What is
+new here is only the **default path**, in the surface you are reading now.
+
+**Why it is written here at all, and the honest ceiling on it.** `UNGATED-PRACTICE-AUDIT.1` violated
+`0031` twenty minutes after reading it, under a fully green doctrine driver, and `.2` measured the
+mechanical cause rather than calling it carelessness: `.cache/scratch/` already existed, was already
+gitignored, was already on the repository volume — and appeared in **0 of 10** agent-facing surfaces
+([`0054`](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) §(d)). A
+session reaching for scratch had no on-volume default in its read path and took what its harness
+offered. **No gate can close this**: untracked scratch can be created and deleted between two
+commits, so the tree a pre-commit check inspects never contains it, and `0031` itself exempts the
+harness's own runtime files under a boot-volume path. So this is discovery (E1) with E1's measured
+ceiling — `0047` established that a helper cannot compel its own use — and the honest claim is the
+narrow one: **a session that reads this finds an on-volume default where it used to find nothing.**
+The reversal trigger is named rather than left to judgement: **a second occurrence** moves this to
+the harness-hook precedent of `UNGATED-PRACTICE-AUDIT.3`/`.4`, which *can* observe an event that
+leaves no repository trace.
+
 ## Keep `CODEBASE_ANALYSIS.md` true
 
 Amend it whenever a slice changes workspace reality — module boundaries, helpers, enforced

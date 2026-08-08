@@ -132,6 +132,29 @@ Whether anything should *watch* paragraph size is `BOOK-PARAGRAPH-BLOBS.2`'s que
 [`0047`](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) prefers removing the need
 over watching harder.
 
+### 8. Where an instrument's by-products go — *"I need somewhere to put this log"*
+
+Every instrument above emits something an author then wants to keep for a few minutes: a
+`--trace-file`, a `ram_guard --log` transcript, a `--out` corpus, a probe's throwaway sandbox, an
+extracted table. **All of it goes under `.cache/scratch/`** — repo-relative, gitignored, on the
+repository volume — and **never** under the temp directory a harness offers at start-up. The rule
+behind that path is [`docs/decisions/0031`](docs/decisions/0031-ssd-volume-exclusivity.md) §1,
+pointed at rather than restated; the default itself is stated in `SESSION_BOOTSTRAP.md` and in every
+harness bootstrap pointer.
+
+It is worth knowing *why* this sits in a toolbox rather than only in a decision record. The
+violation that prompted it was committed by an author who had read `0031` twenty minutes earlier,
+under a fully green `scripts/check_doctrines.sh` — because `scripts/check_no_boot_volume_refs.sh`
+reads **tracked** files by construction and untracked scratch leaves no tree for any pre-commit
+check to inspect ([`0054`](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md)
+§(d) declines widening it on exactly that structural ground). **Nothing will catch this for you.**
+That is the whole reason the path is named next to the instruments that produce the files.
+
+**Promote anything that outlives the slice.** A probe or checker that a later leaf will re-run is
+evidence, not scratch, and belongs in `scripts/` — `UNGATED-PRACTICE-AUDIT.2` had to promote its own
+census out of `.cache/scratch/` one commit after landing it, because a claim whose only leg is prose
+is a claim nobody can re-check.
+
 ---
 
 ## Part 2 — The acceptance checklist a code change must satisfy

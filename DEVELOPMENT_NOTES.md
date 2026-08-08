@@ -5,6 +5,43 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-08 — **An excluded surface must be UNCOUNTABLE, not merely unscored** — `UNGATED-PRACTICE-AUDIT.7`
+
+The sequel to the note below, and the sharper half. `.7` put `.cache/scratch/` into the surfaces a
+session actually reads and rebuilt the leg that measures it. The leg was wrong **twice**, each time
+for a different reason, and the second reason is the one worth keeping.
+
+**Attempt 1** counted *tracked files naming the path* — the failure the note below describes: the
+recorded `2` was falsified by `0054`'s own commit.
+
+**Attempt 2** scored the 10 agent-facing surfaces `0054` §(d) enumerates, which a write-up cannot
+perturb. It read **9 of 10**. `MEMORY.md` matched — because `.6` had written *this very leaf's
+`next_action`* into it, and that sentence names the path.
+
+Nothing was broken. `MEMORY.md` is **layer A**: overwrite-only, rewritten whenever resumable state
+changes, so its content is a description of *whatever work is currently in flight*. A count that
+includes it therefore flickers with the work being done, and — worse — it reads **highest exactly
+when the leaf under measurement is the one in progress.**
+
+> **Do not measure a surface whose content is a description of the measurement's own task.** Marking
+> it *excluded* is not enough if the extractor still scores it; the exclusion has to remove it from
+> the count. Layer A, a scratch commit message, a task file's own frontier row and an in-flight
+> `next_action` are all in this class.
+
+The leg now scores **8 eligible** surfaces and *prints* the 2 excluded with their reason, so a reader
+sees the ruling rather than inferring a shortfall.
+
+**And `8 of 10` is the right answer, not a shortfall.** `MEMORY.md` is capped and holds no standing
+directives (`0041`/`0050` moved them out); `README.md` is a landing page under `README_POLICY.md` and
+`README-GROWTH`. Adding an operational default to either would breach a doctrine in order to make a
+third one's number look tidier. When a repair's natural score is *n − k*, name the *k* and its
+reasons; a leaf that drives the number to *n* is optimising the measurement, not the outcome.
+
+**One mechanical note worth carrying.** The six harness bootstrap pointers must keep **identical
+bodies** (`DOCTRINE_ENFORCEMENT.md` §8 Group C), and six separate hand-edits is precisely how that
+forks silently — nothing gates it. The edit was therefore followed by a parity hash over the
+non-title lines of all six (`f5bb5dd72d9e`), run *after* the change rather than assumed from care.
+
 ## 2026-08-08 — **A measurement over the repository's own records is perturbed by recording it** — `UNGATED-PRACTICE-AUDIT.6`
 
 A third member of the family this tree keeps finding, and the one that bites *after* the record

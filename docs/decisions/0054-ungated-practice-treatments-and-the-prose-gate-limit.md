@@ -221,6 +221,32 @@ session actually reads.**
 **Verdict: R1 (make `.cache/scratch/` the named default), and the residue is accepted.**
 Registered as **`UNGATED-PRACTICE-AUDIT.7`**.
 
+> **Amendment, `2026-08-08` — `UNGATED-PRACTICE-AUDIT.7` executed this verdict; the table above is a
+> dated measurement of the gap, not a live one.** The path is now named in **8 of the 10** surfaces:
+> all six bootstrap pointers (bodies kept byte-identical per `DOCTRINE_ENFORCEMENT.md` §8 Group C),
+> `SESSION_BOOTSTRAP.md` (which the `PostCompact` hook re-injects, so it survives compaction) and
+> `TOOLBOX.md` §8. **`MEMORY.md` and `README.md` are excluded by ruling, not missed:** layer A is
+> overwrite-only under a hard byte cap and a standing operational default is exactly the layer-C
+> content [`0041`](0041-owner-standing-directives-recorded-in-layer-c.md)/[`0050`](0050-resume-pointer-holds-one-work-unit-not-a-roster.md)
+> moved *out* of it, and `README.md` is a landing page under `README_POLICY.md`. Driving the number
+> to 10 would breach two doctrines to make a third look tidier.
+>
+> **This section's own `reverify:` leg was rebuilt there, and the reason belongs in the record.** As
+> written it counted *tracked files* naming `.cache/scratch` and recorded **2** — a number **this
+> record's own commit falsified**, by naming the path in six more tracked files. Re-run at `.6` it
+> printed `8` above an `ok` line still claiming `2`. That is **not** the drifting-denominator limit
+> stated below (a window sliding with `HEAD`); it is *a measurement invalidated by the act of
+> recording it*, because its subject included the repository's own records. The leg now scores the
+> **8 eligible surfaces**, which a write-up cannot perturb — and the first attempt at *that* scored
+> all ten and read **9**, because `.6` had written this very leaf's `next_action` into `MEMORY.md`.
+> Layer A's content rotates every leaf, so the exclusions are not merely unscored but **uncountable**.
+> Negative-controlled three ways at `.7`: an eligible surface losing the path **fires**; `MEMORY.md`,
+> an *excluded* surface, **gaining** it is **silent** and the count holds at `8 of 8` — the repair
+> proven rather than asserted; and a listed surface that does not exist trips the **floor**. That
+> middle control had to be inverted: removing the path from `MEMORY.md` returned `negative_control.sh`
+> **exit 9** (matched nothing), because `.7`'s own `next_action` rewrite had already removed it — the
+> stale-control failure `0047` built that instrument to catch, caught inside the leaf that wrote it.
+
 **Honest limit, stated because `0047` measured it rather than guessed it:** *discovery cannot compel
 its own use* — `.cache/book_link_controls.sh` existed, its author knew it existed, and both leg-3
 failures were written outside it in the same hour. So this is E1 with E1's known ceiling, and the
