@@ -1,0 +1,148 @@
+# CI-GATE-HEALTH: the E4 backstop has been red since at least `2026-06-24`, on three independent defects, and nothing in the repository observes that
+
+## Metadata
+
+- Tree ID: `CI-GATE-HEALTH`
+- Status: `active`
+- Roadmap lane: `Workflow / gate quality — the E4 backstop`
+- Created: `2026-08-11`
+- Last updated: `2026-08-11`
+- Owner: repo-local workflow
+
+## Goal
+
+`.github/workflows/*` runs green on a push to `main`, so that the enforcement layer
+`DOCTRINE_ENFORCEMENT.md` §7 calls **un-bypassable** is actually executing.
+
+## Non-Goals
+
+- **Not** a redesign of what CI covers. The workflow already mirrors `COMMIT.md`'s
+  non-negotiable checklist; this tree makes the existing gate run, it does not widen it.
+- **Not** the heavy downstream matrix. `ci.yml`'s own header says the multi-hour
+  `tool_matrix` gates stay local by design, and that stands.
+- **Not** a licence to weaken a check to make it pass. A green obtained by deleting an
+  assertion is the self-tick `DOCTRINE_ENFORCEMENT.md` §6.1 disqualifies.
+
+## Acceptance Criteria
+
+- Every registered workflow **parses**, so GitHub can schedule it at all.
+- The `CI` workflow completes inside its job timeout, with `cargo test` and
+  `mdbook test book` both green.
+- Each repair is verified by a **named, re-runnable oracle** that reproduced the failure
+  first — not by pushing and hoping.
+- The measured cost of the slow path is recorded, and reducing it is owned by a leaf
+  rather than left as a comment.
+
+## Task Tree
+
+- ID: `CI-GATE-HEALTH`
+  Status: `active`
+  Goal: `The E4 backstop runs green on a push to main.`
+  Children: `.1` (diagnose all three), `.2` (the unparseable workflow), `.3` (the mdBook doctest), `.4` (the job timeout), `.5` (the 36-minute test binary)
+
+- ID: `CI-GATE-HEALTH.1`
+  Status: `done`
+  Goal: `Root-cause every red signal on the last push, from CI's own artifacts rather than by guessing, and register what is found.`
+  Acceptance: `The last push (614ad7e, 2026-08-08) produced two red signals and the run before it produced a third that the second masked. Each must be root-caused to a named file and line with a locally re-runnable reproduction, never to a plausible story. A defect is only handled if a task-tree owns it (0041), so anything found is registered here before any repair.`
+  Verification: `DONE — THREE INDEPENDENT DEFECTS, and the headline is that the un-bypassable layer has not been green since at least 2026-06-24. DOCTRINE_ENFORCEMENT.md §7 calls CI "the un-bypassable backstop … a non-compliant branch cannot merge", and §9 already states the honest limit — "only as strong as CI actually running". It has not been running to green for ~7 weeks, and nothing in the repository observes that, which is why this is a tree and not a fix. (1) THE CI WORKFLOW EXCEEDED ITS JOB TIMEOUT. Annotation on 614ad7e, quoted: "The job has exceeded the maximum execution time of 45m0s". Per-step timings from the GitHub API: doctrine enforcement 35 s, cargo fmt 2 s, cargo clippy 26 s, then cargo test CANCELLED at 2,644 s against ci.yml's timeout-minutes: 45. The run before it (2026-06-24) finished cargo test in 2,464 s — INSIDE the limit — so this is a threshold that was crossed by drift, not a new breakage, and the identical 45m20s wall time on both the 2026-07-25 and 2026-08-08 runs is the timeout firing, not a coincidence. (2) mdbook test book FAILS, AND (1) HAD BEEN HIDING IT. On 2026-06-24, cargo test passed and the very next step failed in 0 s; on 2026-08-08 the timeout meant that step never ran, so the run's conclusion changed from failure to cancelled while a second defect sat unrepaired behind it. Cause, read from the log rather than inferred: book/src/agent-mcp.md carries TWO fenced blocks with NO language tag, at lines 174 and 245. mdbook hands an untagged fence to rustdoc as a Rust doctest, so it tries to COMPILE PROSE — "expected one of ! or ::, found :" on the resource URI anvil://catalog/knobs, and "unknown start of token: \u{b7}" on the middle dots separating the tool names. REPRODUCED LOCALLY, which is what makes it a defect rather than a report: mdbook test book exits 101 with those exact two FAILED doctests. A census over all 30 chapters finds exactly these 2 untagged fences and no others, so the fix is bounded and the class is closed at the same time. (3) THE action-selftest WORKFLOW HAS NEVER PARSED. It fails in 0 s with zero jobs and GitHub's own "This run likely failed because of a workflow file issue". The decisive evidence is not the message: the workflows API lists it with name = ".github/workflows/action-selftest.yml" while its three siblings list as CI, Deploy mdBook to GitHub Pages and Release — GitHub falls back to the PATH exactly when it cannot read the file's own name: key, so the file has never once been parsed since it landed 2026-06-21. LOCATED EXACTLY, with a parser rather than by eye: ruby -ryaml reports "mapping values are not allowed in this context at line 99 column 43", which is `run: echo "Self-test skipped clean: no downstream tools on the runner."` — a PLAIN (unquoted) YAML scalar may not contain ": ", and column 43 is that colon. The file is otherwise clean: no tabs, no CR, and its non-ASCII is confined to prose comments. THE SLOW PATH IS MEASURED, NOT ESTIMATED, and it is one binary. Attributing wall-clock between consecutive "Running <binary>" timestamps in the 2026-06-24 log: tests/pipeline.rs 2,193.3 s of the 2,464 s step = 89.0 %, against unittests src/lib.rs 70.1 s, tests/book_examples.rs 159.2 s, and every other target under 5 s. That is registered as .5 rather than acted on here, because tests/ is CODE under the docs/TASK_TREE.md boundary and because making a slow test fast is a different question from making a red gate green. ONE OPEN QUESTION IS RECORDED RATHER THAN GUESSED: the binary self-reports "15 passed; 0 failed; 1 ignored" while tests/pipeline.rs contains 134 occurrences of #[test] with 0 #[ignore] and 0 cfg(feature) gates. The 2,193 s attribution is a direct measurement and stands on its own; the count mismatch is .5's to explain, and is written down instead of being smoothed into a story. bash scripts/check_doctrines.sh green on all 10.`
+  Commit: `this commit`
+
+- ID: `CI-GATE-HEALTH.2`
+  Status: `pending`
+  Goal: `Make .github/workflows/action-selftest.yml parse, so GitHub can schedule it at all.`
+  Acceptance: `Line 99's plain scalar is quoted or made a block scalar, in the style the rest of the file already uses. Verified BEFORE the push by a real YAML parser (ruby -ryaml, the one that located it), not by reading it — the file has looked correct to every reader for seven weeks. The post-push oracle is named in advance and is not "the run went green": the workflows API must list this workflow under its name: ("Action self-test") instead of its path, because that fallback is precisely the parse failure's signature. NOTE the run may still legitimately not appear — its on.push.paths filter means an ordinary commit does not trigger it — so "no run" and "a green run" are BOTH passes here and "a run titled by path" is the only failure.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CI-GATE-HEALTH.3`
+  Status: `pending`
+  Goal: `Make mdbook test book green: the two untagged fences in book/src/agent-mcp.md stop being compiled as Rust.`
+  Acceptance: `Tag both fences text so rustdoc skips them. Do NOT rewrite the prose to appease the compiler — the middle dots and the anvil:// URIs are correct documentation and the defect is the missing tag. The oracle is mdbook test book exiting 0, having exited 101 on the same tree beforehand, so the control is the reproduction itself and needs no mutation. Also state the version gap honestly: CI pins mdbook v0.4.40 while the local check runs v0.5.2, so the local green is strong evidence and not proof of the pinned version's behaviour. An untagged-fence census over book/src is re-run to confirm the class is empty afterwards, not just these two instances.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CI-GATE-HEALTH.4`
+  Status: `pending`
+  Goal: `Give the CI job a timeout that fits the work it is actually asked to do.`
+  Acceptance: `THE MEASUREMENT DECIDES THE NUMBER, and the number is not chosen to fit today: cargo test measured 2,464 s green and 2,644 s when cancelled, so a 45-minute ceiling sits inside the observed range and will keep firing. Raise it with the headroom stated as a multiple of the measured cost, exactly as this repository derives every other limit — a figure picked by eye would be an imported number wearing a unit. THIS IS EXPLICITLY THE SYMPTOM, NOT THE CAUSE, and saying so is the point: .5 owns the 89 % that makes the number necessary, and the ratchet applies here too — lowering this timeout again once .5 lands is free and expected. DO NOT raise it to something so large that a genuinely hung job burns a runner for hours; the timeout's other job is to bound a hang, and that job is still live.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CI-GATE-HEALTH.5`
+  Status: `pending`
+  Goal: `tests/pipeline.rs costs 2,193 s — 89.0 % of the whole cargo test step. Find out why, and reduce it.`
+  Acceptance: `CODE LEAF: tests/ is code under the docs/TASK_TREE.md boundary, so this leaf owns the change before any edit. Start from the open question .1 recorded rather than assuming it away — the binary reports 15 passed / 1 ignored while the file carries 134 #[test] occurrences, and whichever way that resolves it changes what the 2,193 s is being spent ON. Measure per-test cost before changing anything (cargo test --test pipeline -- --nocapture --test-threads=1, or a nextest run), because a suite dominated by ONE test and a suite of many uniformly slow tests have different repairs. LEGITIMATE OUTCOMES INCLUDE "it is correctly this expensive": this crate's tests generate and validate real RTL, and decision 0003's resource-safe validation policy exists because that work is genuinely heavy. If so, the repair is parallelism or partitioning in ci.yml, never deleting coverage — and NEVER weakening tests/snapshots.rs, the byte-identical guard, which COMMIT.md protects by name. Whatever lands, .4's raised timeout should come back down afterwards.`
+  Verification: `pending`
+  Commit: `pending`
+
+## Current Frontier
+
+| Order | Leaf | Status | Why next |
+| --- | --- | --- | --- |
+| 1 | `CI-GATE-HEALTH.2` | `pending` | A workflow that cannot be parsed cannot be scheduled, so it is red on every single push regardless of the repository's state. One line, and the oracle runs locally. |
+| 2 | `CI-GATE-HEALTH.3` | `pending` | Reproduced locally at exit 101; two missing language tags. Fixing it before `.4` means the raised timeout is not the thing that reveals the next failure. |
+| 3 | `CI-GATE-HEALTH.4` | `pending` | The timeout that actually cancelled the last run. Deliberately **after** `.3`, so a longer run does not simply arrive at an already-known failure. |
+| 4 | `CI-GATE-HEALTH.5` | `pending` | The 89 %. A code leaf, and the one that makes `.4`'s number shrink again. |
+| — | `CI-GATE-HEALTH.1` | `done` | **Three defects, each root-caused to a file and line, two reproduced locally.** The finding above the three: the layer `DOCTRINE_ENFORCEMENT.md` §7 calls un-bypassable has not been green since `2026-06-24`, and **nothing in the repository observes that** — §9's stated honest limit, live. |
+
+## Decisions
+
+- **`2026-08-11` — a red CI is a defect of the enforcement architecture, not of a workflow file.**
+  `DOCTRINE_ENFORCEMENT.md` layers E1→E4 and calls E4 the layer that "cannot be defeated from a
+  clone". Its §9 already concedes the limit — *"only as strong as CI actually running"* — and this
+  tree is that limit turning up in practice: three unrelated defects accumulated undetected because
+  the only thing that reads CI's verdict is a human who happens to look. Registered as a tree so
+  the state is durable rather than session-local.
+
+- **`2026-08-11` — the repairs are ordered so that each one's failure is the NEXT thing CI reports.**
+  `.2` before `.3` before `.4` is not arbitrary. The timeout (`.4`) masked the mdBook failure (`.3`)
+  once already, and raising the timeout first would have spent a 45-minute run rediscovering a
+  defect already reproduced locally in one second. Fix what is known, then lift the lid.
+
+- **`2026-08-11` — every repair is verified locally BEFORE the push, and the post-push oracle is
+  named in advance.** *"Push and see"* is the self-tick `DOCTRINE_ENFORCEMENT.md` §6.1 disqualifies,
+  and it is especially wrong here because CI's feedback loop is 45 minutes long. `.2` has a YAML
+  parser, `.3` has `mdbook test book`, `.4` has the measurement it is derived from.
+
+## Open Questions
+
+- **Why does `tests/pipeline.rs` report 15 tests when it holds 134 `#[test]` occurrences?** Recorded
+  at `.1`, owned by `.5`. It does not affect the 2,193 s measurement, which is taken from the
+  timestamps either side of the binary, but it decides what that time is spent on.
+- **Should CI run on a schedule as well as on push?** A gate that only runs on push, at a
+  200-commit push cadence (`0041` §(d)), can be red for weeks by construction — which is exactly
+  what happened. Not proposed here; it is an owner-facing question about cost, and this tree does
+  not mint workflow policy on its own.
+
+## Blockers
+
+- None. `.5` is the only leaf touching `src/`- or `tests/`-class code, and it owns that change itself.
+
+## Verification Log
+
+| Date | Leaf | Checks | Result |
+| --- | --- | --- | --- |
+| `2026-08-11` | `.1` | `Root-caused from CI's own artifacts via gh api, not from guesswork. (1) TIMEOUT: annotation on 614ad7e reads "The job has exceeded the maximum execution time of 45m0s"; per-step API timings give cargo test 2,644 s CANCELLED vs 2,464 s green on 2026-06-24, against ci.yml timeout-minutes: 45. (2) mdbook test book: reproduced LOCALLY at exit 101 with the same two FAILED doctests CI reported — book/src/agent-mcp.md lines 174 and 245 are untagged fences handed to rustdoc as Rust; a census over all 30 chapters finds exactly 2 untagged fences repo-wide. (3) action-selftest.yml has NEVER parsed: the workflows API lists it by PATH while its three siblings list by name:, which is GitHub's fallback for an unreadable file; ruby -ryaml locates it exactly — "mapping values are not allowed in this context at line 99 column 43", the unquoted plain scalar run: echo "Self-test skipped clean: no downstream tools…" whose ": " is illegal in a plain scalar. No tabs, no CR. SLOW PATH ATTRIBUTED BY MEASUREMENT: consecutive Running-line timestamps give tests/pipeline.rs 2,193.3 s = 89.0 % of the step, vs book_examples 159.2 s and lib unittests 70.1 s. Open question recorded, not smoothed: that binary reports 15 passed / 1 ignored while the file holds 134 #[test] and 0 #[ignore]. bash scripts/check_doctrines.sh green on all 10.` | `.1 done — three defects registered; the E4 backstop has been red ~7 weeks` (docs-only; no `src/`, DUT byte-identical) |
+
+## Commit Log
+
+| Leaf | Commit subject or reference | Notes |
+| --- | --- | --- |
+| `.1` | `this commit` — `CI-GATE-HEALTH.1 — the un-bypassable layer has been red for seven weeks` | Registers the tree. Docs-only; no `src/` ⇒ DUT byte-identical. Adds one row to `docs/TASK_TREE.md`, deliberately short — see the Changelog on why that row is itself a conflict. |
+
+## Changelog
+
+- `2026-08-11` (`.1`): tree registered from a defect the owner asked about, and it turned out to be
+  three. Ordered so no repair is verified by a 45-minute round trip.
+  **Registering this row is itself in tension with a live declaration, and that is recorded rather
+  than glossed.** `docs/TASK_TREE.md` is over its inclusive ceiling and carries a transition-debt
+  record (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5a`) whose terms say *"only records required to
+  complete the containment transition may extend a rollover-debt surface; ordinary unrelated growth
+  remains prohibited"* — and a CI tree is not that transition. The alternative was to hold a red
+  enforcement backstop closed behind a 192,917-byte migration, which trades a stated, bounded
+  overrun for an unbounded one. So the row is written **as short as a row can be**, the conflict is
+  named here, and `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b` — the very next leaf on the
+  frontier — removes 192,917 B from that surface, after which this row costs nothing it did not
+  already owe. `0041` §(f)'s *"a defect is only handled if a task-tree owns it"* is what makes the
+  row mandatory rather than optional; two doctrines genuinely collide here and the smaller,
+  reversible breach was taken deliberately.
