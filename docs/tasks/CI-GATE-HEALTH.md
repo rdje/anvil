@@ -55,11 +55,11 @@
   Commit: `this commit`
 
 - ID: `CI-GATE-HEALTH.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Make mdbook test book green: the two untagged fences in book/src/agent-mcp.md stop being compiled as Rust.`
   Acceptance: `Tag both fences text so rustdoc skips them. Do NOT rewrite the prose to appease the compiler — the middle dots and the anvil:// URIs are correct documentation and the defect is the missing tag. The oracle is mdbook test book exiting 0, having exited 101 on the same tree beforehand, so the control is the reproduction itself and needs no mutation. Also state the version gap honestly: CI pins mdbook v0.4.40 while the local check runs v0.5.2, so the local green is strong evidence and not proof of the pinned version's behaviour. An untagged-fence census over book/src is re-run to confirm the class is empty afterwards, not just these two instances.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE — mdbook test book goes 101 -> 0, and the whole diff is two backtick fences gaining the word text. THE DEFECT IS THE MISSING TAG, NOT THE PROSE, and the fix respects that: mdbook hands a fence with NO language to rustdoc as a Rust doctest, so the two blocks listing the MCP tool names and the anvil:// resource URIs were being COMPILED — failing on "unknown start of token: \u{b7}" (the middle-dot separators) and "expected one of ! or ::, found :" (the URI scheme). Rewriting that prose to satisfy a compiler would have damaged correct documentation to work around a two-character omission; tagging the fences text is the repair. THE ORACLE IS THE REPRODUCTION, so no synthetic control is needed and none is claimed: mdbook test book exited 101 on this tree beforehand with exactly the two FAILED doctests CI reported, and exits 0 after. mdbook build book also 0. THE DIFF IS PROVED MINIMAL rather than asserted: git diff over book/src/agent-mcp.md is 2 insertions / 2 deletions, both of them ``` -> ```text, so no rendered word changed and no other chapter was touched. THE CLASS IS CLOSED, NOT JUST THE INSTANCE: a census over all 30 book/src chapters now reports 0 untagged fences, where it reported exactly these 2 before — so this cannot recur silently from a neighbouring chapter that was already broken. VERSION GAP STATED RATHER THAN GLOSSED, as the acceptance required: the local oracle is mdbook v0.5.2 while ci.yml pins v0.4.40, so the green is strong evidence and not proof of the pinned build. It is strong because the behaviour relied on is mdbook's oldest and most stable rule — only untagged and rust-tagged fences reach rustdoc — and because the failure being repaired was itself produced by v0.4.40 on exactly these two fences. bash scripts/check_doctrines.sh green on all 10, BOOK-LINK-TARGETS and ENUMERATION-PARITY's SUMMARY.md pair included.`
+  Commit: `this commit`
 
 - ID: `CI-GATE-HEALTH.4`
   Status: `pending`
@@ -79,9 +79,9 @@
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `CI-GATE-HEALTH.3` | `pending` | Reproduced locally at exit 101; two missing language tags. Fixing it before `.4` means the raised timeout is not the thing that reveals the next failure. |
-| 2 | `CI-GATE-HEALTH.4` | `pending` | The timeout that actually cancelled the last run. Deliberately **after** `.3`, so a longer run does not simply arrive at an already-known failure. |
-| 3 | `CI-GATE-HEALTH.5` | `pending` | The 89 %. A code leaf, and the one that makes `.4`'s number shrink again. |
+| 1 | `CI-GATE-HEALTH.4` | `pending` | The timeout that actually cancelled the last run. Deliberately **after** `.3`, so a longer run does not simply arrive at an already-known failure. |
+| 2 | `CI-GATE-HEALTH.5` | `pending` | The 89 %. A code leaf, and the one that makes `.4`'s number shrink again. |
+| — | `CI-GATE-HEALTH.3` | `done` | **`mdbook test book` 101 → 0.** Two fences with no language tag were being compiled as Rust doctests — prose, middle dots and `anvil://` URIs handed to rustdoc. The whole diff is ``` → ```text, twice. The **class** is closed too: the untagged-fence census over all 30 chapters now reads 0. |
 | — | `CI-GATE-HEALTH.2` | `done` | **It parses — for the first time since it landed `2026-06-21`.** A plain YAML scalar may not contain `": "`, so an ordinary one-line `run: echo "… clean: no …"` aborted the whole document at line 99. Repaired to a block scalar, the form every other step here already uses. Negative-controlled by the defect itself: reverting makes the parser fail. |
 | — | `CI-GATE-HEALTH.1` | `done` | **Three defects, each root-caused to a file and line, two reproduced locally.** The finding above the three: the layer `DOCTRINE_ENFORCEMENT.md` §7 calls un-bypassable has not been green since `2026-06-24`, and **nothing in the repository observes that** — §9's stated honest limit, live. |
 
@@ -122,6 +122,7 @@
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-11` | `.3` | `mdbook test book: 101 -> 0 on this tree, having failed beforehand with exactly the two FAILED doctests CI reported (agent-mcp.md lines 174 and 245). mdbook build book: 0. The reproduction IS the control, so no mutation is claimed. Diff proved minimal: git diff book/src/agent-mcp.md is 2 insertions / 2 deletions, every one of them ``` -> ```text, so no rendered word changed. CLASS CLOSED, not just the instance: the untagged-fence census over all 30 book/src chapters now reports 0, where it reported exactly 2. Version gap stated: local mdbook v0.5.2 vs ci.yml's pinned v0.4.40, so this is strong evidence rather than proof of the pinned build — strong because only untagged and rust-tagged fences have ever reached rustdoc, and because v0.4.40 is what produced the failure being repaired. bash scripts/check_doctrines.sh green on all 10.` | `.3 done — mdbook test book is green; the untagged-fence class is empty` (book/live-doc; no `src/`, DUT byte-identical) |
 | `2026-08-11` | `.2` | `ruby -ryaml over all four workflows plus action.yml: all five parse, and action-selftest.yml yields name="Action self-test" where GitHub had been falling back to the file PATH — the signature of a workflow it has never been able to read. Root cause: line 99's run: echo "Self-test skipped clean: no downstream tools on the runner." is a PLAIN YAML scalar and a plain scalar may not contain ": "; the parser reads clean: no as a nested key and aborts at column 43. Repaired to a block scalar, the form every other multi-line step in the file already uses, with the mechanism recorded at the site. NEGATIVE-CONTROLLED BY THE DEFECT ITSELF via scripts/negative_control.sh (which refuses a zero-count substitution, so the mutation is proved landed): reverting the block scalar to the plain form makes the parser FAIL; restore verified byte-identical. Post-push oracle named in advance and deliberately not "the run went green": the workflows API must list this workflow by name: rather than by path — its on.push.paths filter means no-run and green-run are both passes, and a path-titled run is the only failure. Honest limit: this proves the document is parseable, not that the job passes. bash scripts/check_doctrines.sh green on all 10.` | `.2 done — the workflow parses; GitHub can schedule it at all` (workflow config; no `src/`, DUT byte-identical) |
 | `2026-08-11` | `.1` | `Root-caused from CI's own artifacts via gh api, not from guesswork. (1) TIMEOUT: annotation on 614ad7e reads "The job has exceeded the maximum execution time of 45m0s"; per-step API timings give cargo test 2,644 s CANCELLED vs 2,464 s green on 2026-06-24, against ci.yml timeout-minutes: 45. (2) mdbook test book: reproduced LOCALLY at exit 101 with the same two FAILED doctests CI reported — book/src/agent-mcp.md lines 174 and 245 are untagged fences handed to rustdoc as Rust; a census over all 30 chapters finds exactly 2 untagged fences repo-wide. (3) action-selftest.yml has NEVER parsed: the workflows API lists it by PATH while its three siblings list by name:, which is GitHub's fallback for an unreadable file; ruby -ryaml locates it exactly — "mapping values are not allowed in this context at line 99 column 43", the unquoted plain scalar run: echo "Self-test skipped clean: no downstream tools…" whose ": " is illegal in a plain scalar. No tabs, no CR. SLOW PATH ATTRIBUTED BY MEASUREMENT: consecutive Running-line timestamps give tests/pipeline.rs 2,193.3 s = 89.0 % of the step, vs book_examples 159.2 s and lib unittests 70.1 s. Open question recorded, not smoothed: that binary reports 15 passed / 1 ignored while the file holds 134 #[test] and 0 #[ignore]. bash scripts/check_doctrines.sh green on all 10.` | `.1 done — three defects registered; the E4 backstop has been red ~7 weeks` (docs-only; no `src/`, DUT byte-identical) |
 
@@ -129,10 +130,17 @@
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
-| `.2` | `this commit` — `CI-GATE-HEALTH.2 — a plain YAML scalar cannot hold a colon-space` | Workflow-config only — not code under the `docs/TASK_TREE.md` boundary, so `TASK-TREE-OWNERSHIP` exempts it; the leaf exists because `0041` makes a defect owned before it is handled. No `src/` ⇒ DUT byte-identical. |
+| `.3` | `this commit` — `CI-GATE-HEALTH.3 — an untagged fence is a Rust doctest` | Book edit — a live doc of equal standing (`COMMIT.md` §9), exempt from the code boundary. No `src/` ⇒ DUT byte-identical. |
+| `.2` | `0bfe6bb` — `CI-GATE-HEALTH.2 — a plain YAML scalar cannot hold a colon-space` | Workflow-config only — not code under the `docs/TASK_TREE.md` boundary, so `TASK-TREE-OWNERSHIP` exempts it; the leaf exists because `0041` makes a defect owned before it is handled. No `src/` ⇒ DUT byte-identical. |
 | `.1` | `5fa5239` — `CI-GATE-HEALTH.1 — the un-bypassable layer has been red for seven weeks` | Registers the tree. Docs-only; no `src/` ⇒ DUT byte-identical. Adds one row to `docs/TASK_TREE.md`, deliberately short — see the Changelog on why that row is itself a conflict. |
 
 ## Changelog
+
+- `2026-08-11` (`.3`): the second repair, and it is the one that shows why `.4` was deliberately
+  ordered last. This failure had been **masked**: on `2026-06-24` it was the run's actual conclusion,
+  and on `2026-08-08` the timeout meant the step never executed, so the visible verdict changed from
+  *failure* to *cancelled* while the defect sat untouched. Raising the timeout first would have spent
+  a 45-minute round trip rediscovering something a one-second local command reproduces.
 
 - `2026-08-11` (`.2`): the first repair, and the reason it went undetected for seven weeks is worth
   more than the fix. The defect is a **spec-level** YAML error inside text that is idiomatic shell,

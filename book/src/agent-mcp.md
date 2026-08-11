@@ -171,7 +171,7 @@ curl -s -X POST http://127.0.0.1:8765/ \
 
 ### Tools
 
-```
+```text
 generate · introspect · analyze · coverage · dump_config · coverage_gaps · validate · minimize · hunt · divergence
 ```
 
@@ -242,7 +242,7 @@ version-binary registry, never an agent-supplied path). The agent-facing
 Static catalogs, the audit log, and every artifact you've generated this
 session:
 
-```
+```text
 anvil://catalog/knobs          the default Config (the knob taxonomy)
 anvil://catalog/lanes          the artifact lanes (dut / microdesign / frontend)
 anvil://catalog/adapters       the downstream adapter catalog (id/binary/present/supports_facts)
