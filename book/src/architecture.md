@@ -518,7 +518,14 @@ Knowledge Map. The live registry:
   cells that were a row's own link to its detail file. Escape-aware and
   fence-aware; deliberately silent on rows with *fewer* cells, which the spec
   pads without losing anything — this gate is about content loss, not
-  tidiness.
+  tidiness. It carries a **second assertion**: a line that reads as a table row
+  and is in **no table at all**. A GFM table ends at the *first line that is not
+  a row*, so a blank line — or any other block — ends it, and every later
+  `|`-line renders as literal pipe-text, or is pulled **into** a preceding
+  blockquote by lazy continuation. `MARKDOWN-TABLE-CONTINUITY.1` measured **33**
+  such rows carrying **36,458** bytes, and **five of them were this very
+  registry**: ten doctrines in the source, five reaching the page. This
+  doctrine's own row was one of the five that did not.
 - **`BOOK-LINK-TARGETS`** — every markdown link target in `book/src`
   resolves to a real file **inside** `book/src` (decision `0046`). mdBook
   rewrites every `.md` target to `.html`, so a link from a chapter out to a

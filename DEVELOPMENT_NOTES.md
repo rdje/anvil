@@ -5,6 +5,43 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-12 — **A control must discriminate the exit code, not its sign** — `MARKDOWN-TABLE-CONTINUITY.4`
+
+`scripts/control_markdown_tables.sh` is a constructed-fixture negative control for
+`TABLE-RENDER-FIDELITY`: it builds a throwaway repo, drops one crafted `*.md` in at a time, runs the
+real check, and compares the verdict against a declared expectation.
+
+Its first run reported **4 PASS / 7 FAIL** — and the four PASSes were **false**. An unescaped
+backtick inside the check's own failure message (`note "  A row inside a ``` fence …"`) made bash
+read it as command substitution, so the check exited **2** — a *syntax error* — on every case. The
+control's test was `[ "$status" -ne 0 ] && observed="fires"`, so a gate that had never executed read
+as a gate firing correctly on all four defects.
+
+**Decision `0047` guards the wrong half.** It exists because `sed -i` / `perl -pi` exit `0` whether
+or not they matched, so a mutation that never landed reads like a check that correctly did not fire.
+That is the *mutation* half. This failure arrived through the **verdict** half, where no
+mutation-hygiene tool can see it — and it is **more** likely in a fixture-based control, precisely
+because a fixture has no mutation to go wrong, which is the reason to prefer one.
+
+The rule: **`1` is a breach, `0` is silent, anything else is *the instrument is broken*.** Bash
+reserves `2` for syntax errors and `126`/`127` for unrunnable files; a check with `set -euo pipefail`
+can also die mid-scan. All of those are nonzero and none of them is a finding.
+
+**And the discrimination is itself controlled.** Re-breaking the check reproduces `1 PASS / 11 FAIL`
+with *"the CHECK IS BROKEN — exit 2, not a verdict"* and the interpreter's own message on every
+case, and the restore is verified byte-identical with `cmp`. A control whose *own* new logic is
+untested is where this started.
+
+**The near-miss rows are what exposed it, and that is the sharpest part.** Seven of the twelve rows
+assert **silence** — a fenced pseudo-table, an indented one, an escaped pipe, a short row, a
+blockquoted row, prose that merely mentions a pipe. They exist because a check that cries wolf gets
+argued with, then disabled, then deleted, taking its real coverage with it. But on that first run
+they did a second job nobody designed them for: exit `2` is nonzero, so the seven **failed loudly**
+while the four expected-positive rows **passed quietly**. **A control written only from the
+expected-positive cases would have reported 4 / 4 PASS and shipped a gate that could not run at
+all.** The negative cases are not decoration around the assertion — under a broken instrument they
+are the only rows telling the truth.
+
 ## 2026-08-12 — **A leaf's acceptance is a hypothesis written before the work** — `MARKDOWN-TABLE-CONTINUITY.2`
 
 `.1` measured the §10 defect correctly and then described its *cause* wrongly: a blockquote had

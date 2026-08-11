@@ -58,7 +58,15 @@ beside a list is a second copy of it):
   excess cells and that content never reaches a rendered page —
   `OVERFLOW-DESTINATION-INSTRUMENTATION.6` measured **36** such rows dropping
   **57,283** characters. Escape-aware and fence-aware; deliberately silent on
-  rows with FEWER cells, which the spec pads without losing anything).
+  rows with FEWER cells, which the spec pads without losing anything. A SECOND
+  assertion since `MARKDOWN-TABLE-CONTINUITY.4`: a line that reads as a table
+  row and is in NO table — a GFM table ends at the first non-row line, so a
+  blank line ends it and later `|`-lines render as literal pipe-text or are
+  absorbed into a preceding blockquote by lazy continuation. `.1` measured 33
+  such rows / 36,458 B, **five of them this registry's own table**. Placed here
+  rather than in an eleventh doctrine because this doctrine already owns
+  markdown well-formedness and its parser already walks every table; negative-
+  controlled on a constructed fixture by `scripts/control_markdown_tables.sh`).
 - `BOOK-LINK-TARGETS` → `scripts/check_book_link_targets.sh` (structural: every
   markdown link target in `book/src` resolves to a real file **inside**
   `book/src` — decision `0046`. mdBook rewrites `.md` → `.html`, so a link out
