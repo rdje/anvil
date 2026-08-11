@@ -256,6 +256,18 @@ from a clone.
 
 - **Local hooks are bypassable** (`--no-verify`, unset `hooksPath`). CI is the real backstop; if CI
   is paused, enforcement is only as strong as the next CI / local gate run.
+- **E4 is the layer nothing in the repository can read, and that is STRUCTURAL rather than an
+  unwritten check** — decision [`0057`](docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md).
+  The clause above is measured there rather than left in the abstract: ANVIL's un-bypassable layer
+  **had not been green since at least `2026-06-24`** — seven weeks, **three unrelated defects**
+  stacked behind it — and none was found by a gate. The reason no gate can find it is §4(3) itself:
+  a check must be deterministic and **network-free**, while CI's verdict is a property of a *run*,
+  lives behind an API, changes without the tree changing, and does not exist for an unpushed commit.
+  Re-derive rather than believe it — `grep -lE 'gh api|curl |wget |https?://[a-z]'` over every
+  registered check returns nothing. `WORKFLOW-PARSE` narrows the *"CI cannot start"* class to empty;
+  the *"CI runs and its verdict is never read"* class is untouched. **The strength and the blindness
+  are one fact:** CI is authoritative *because* it runs outside the clone, which is exactly why the
+  clone cannot read it.
 - **Evidence-presence / co-staging can be gamed** by staging an empty live-doc edit — *unless* the
   check re-runs the cited command (the oracle leg). ANVIL's code-scoped check
   (`TASK-TREE-OWNERSHIP`) is a **structural, scope-aware co-staging proxy** at pre-commit; the
