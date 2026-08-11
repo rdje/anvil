@@ -5,6 +5,51 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-11 — **Measuring a thing you are about to change is a fixpoint, not a reading** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5a`
+
+The doctrine admits a surface that is already past a milestone only as explicit transition debt,
+carrying *"its exact measured baseline"*. The trap is in the word **exact**, and it is not a
+carefulness problem.
+
+**The commit that pins a size changes the size.** Pinning the debt writes this tree's row into
+`docs/TASK_TREE.md` and amends `MEMORY.md` because resumable state moved — and both of those are
+surfaces being pinned. A baseline measured before the edits is understated the moment it lands.
+That would be recoverable if a baseline could be corrected, but the doctrine forbids exactly
+that: *"its baseline cannot increase across revisions"*. So the number is not merely stale, it is
+**permanently wrong by construction**, and the only lever left — raising it — is the one the
+ratchet exists to make expensive.
+
+The fix is cheap once the shape is seen: **edit, re-measure, re-write, until the declared number
+and the measured tree agree**, and let the instrument print `drift 0` as the proof. Convergence is
+fast because a fixed-width number substituted into prose is length-preserving after the first
+iteration.
+
+**The fixpoint driver stayed in `.cache/scratch/` and was deliberately NOT promoted**, which cuts
+against `TOOLBOX.md` §9's default and is worth the sentence. Promotion is for a probe a later leaf
+re-runs — and re-running this one is *the forbidden move*: its whole action is "measure the
+surface and write that into `baseline`", which once a pin has landed **raises** a baseline that the
+doctrine says may only fall. The guard exists (`--debt` compares against `git show HEAD:` and
+fires), but a tool whose default behaviour is the thing a gate must catch does not belong beside
+the gate. The durable half is `--debt`, which *verifies* the result and needs nothing from the
+driver to do it.
+
+**This is the third instrument in this repository to hit the same observer effect**, after
+[`0055`](docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) and
+[`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md), where writing a
+record changed the census the record described. The transferable rule is the one `0056` set:
+**when the act of recording perturbs the measurement, state the perturbation in advance rather
+than leaving it for the next reader to discover** — and where the record is a *number under a
+ratchet*, converge instead of annotating, because an annotation cannot be un-ratcheted later.
+
+**A second habit this leaf paid for: check presence, not truthiness, when the subject is a
+declaration.** The phantom-debt leg's own negative control failed on the first run — a record
+carrying `"transition_debt": {}` was skipped entirely, because `{}` is falsy in Python and the
+lookup used `.get()`. An empty declaration is the one shape a declaration checker must never read
+as *absent*: it is an author's claim with nothing behind it, which is strictly worse than no claim
+at all. The control found it, not review.
+
+---
+
 ## 2026-08-11 — **A degenerate milestone is how a mis-modelled class tells you** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1`
 
 The rule itself is in [`0040`](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md)

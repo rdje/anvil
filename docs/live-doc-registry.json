@@ -1,7 +1,7 @@
 {
   "schema": "anvil-live-doc-registry/1",
   "authority": "ANVIL owner, 2026-08-08, decision 0052; populated by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION",
-  "populated_through_leaf": ".4b1",
+  "populated_through_leaf": ".5a",
   "what_is_absent_and_why": "PARTIALLY POPULATED, AND WHAT IS STILL ABSENT IS DECLARED RATHER THAN OMITTED. .4b1 landed limits for every bounded_snapshot surface — the one lifecycle class a FIXED AGGREGATE CAP legitimately lands on (0040 §(j)), and the class both of ANVIL's hand-derived caps already sit in. The other 22 records carry NO limits block, and a record with no limit here is UNMEASURED, never COMPLIANT: .4b2 lands the kinds of limit the other classes take (maintained_reference per-part limits plus exact per-change aggregate authority; rolling_ledger a bounded current window plus a seal boundary; partitioned_canonical per-part, file-count and aggregate; generated_projection bounded root view and shards), .5 pins transition debt with named owners, .6b adds route declarations plus the finite control-plane metadata the doctrine's registry section requires, and .7 registers the checker. This file is the seed of .6b's registry, not a second one — .6b extends these records rather than re-typing them, because a second copy would be the shadow 0033 repairs by deletion.",
   "surface_set_authority": "scripts/live_doc_inventory.py (git ls-files is the authority; run `python3 scripts/live_doc_inventory.py --classify` to prove this file and that derivation cover exactly the same set)",
   "classes_declared_unused": {
@@ -138,6 +138,28 @@
         "debt_baseline_note": "Ceiling sized from the MEASURED baseline at 2026-08-11 (393 lines / 324,649 B / 39,591 B worst line) plus the transaction quantum, because switching a target-sized ceiling on at HEAD would block every commit — the failure 0040 §(d) hit and split a leaf over. It is a QUARANTINE boundary and no evidence of health: actual sits 17.6x the byte health target. It is FROZEN here, never recomputed from a live baseline, or it would ratchet UP each time the surface grew; .5 pins the baseline and .10 pays it down, after which the ratchet-band clause requires this ceiling to fall.",
         "provisional_input": "THE TABLE COMPONENT'S MULTIPLICAND IS UNDECLARED, AND THIS IS A DEFECT IN .4b1's OWN DERIVATION RATHER THAN A CAVEAT ON IT. The byte target is rule sections (12,288 B, measured at 39.4 B/line and defended as a terse contract text) PLUS 16 rows x 384 B. The 12,288 half is derived; the 16 is not — it was today's `active` tree count, i.e. a current measurement, which is verbatim what .4b design constraint (1) forbids ('do not treat a current legacy size as healthy merely because it was measured'). THE EVIDENCE THAT IT IS WRONG IS THIS SESSION'S OWN NEXT COMMIT: re-opening UNGATED-PRACTICE-AUDIT for .9 moved `active` 16 -> 17 within minutes of the number being minted. A quantity a routine act invalidates in one session is not a bound. NOTHING IS CHANGED HERE, AND THE RATCHET IS WHY: lowering a limit is free while raising one needs a new reviewed authority record, so leaving 18,432 in place is the SAFE direction — it forces the real question to be answered deliberately instead of being absorbed by a quietly larger number. WHAT MUST REPLACE IT, owned by .10: the live index's row set is bounded by CLOSED TREES LEAVING IT (the seal), not by a cap on how much work may be open — 61 of the file's 78 rows are `done` today. So .10 must either (a) land the seal and let the live row set be the self-limiting active set, or (b) declare a concurrency bound as an explicit workflow policy. (a) needs no new policy and is almost certainly right; (b) is a decision about how work is done and is not an agent's to mint inside a registry. Until one lands, this target is PROVISIONAL ON THIS ONE INPUT and is labelled as such rather than presented as fully derived.",
         "provisional_input_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10"
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5a",
+        "pinned_date": "2026-08-11",
+        "baseline": {
+          "lines": 393,
+          "bytes": 330814,
+          "max_line_bytes": 39591
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — raw content bytes, LF and an optional preceding CR excluded per the neutral body, measured on the RESULTING tree of the pinning commit rather than before it. That distinction is the whole reason this is a fixpoint and not a reading: this commit extends two of the surfaces it pins (docs/TASK_TREE.md gains this tree's index row, MEMORY.md is amended because resumable state moved), so a baseline taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "OVER-CEILING",
+        "axes_past_milestone": {
+          "lines": "rollover",
+          "bytes": "OVER-CEILING",
+          "max_line_bytes": "warning"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10",
+        "ordered_frontier_position": 1,
+        "allowance_bytes": 2273,
+        "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "note": "THE ONLY SURFACE HERE PINNED ABOVE ITS OWN CEILING, and that is the honest record of a surface that overran between two commits — never a licence to widen anything. .4b1 froze this ceiling from a measured baseline two commits before; .9's registration row then cost 4,047 B, 2.1x this surface's own p90 transaction quantum, and carried it over. THE CEILING IS NOT RAISED: raising one you have just breached is the self-authorizing move the doctrine forbids in those words. .10 repairs it by REMOVING ROWS — 61 of the index's rows are `done` trees whose seal is that leaf's subject — after which the ratchet-band clause requires this ceiling to fall rather than stand as legacy headroom. Until then every leaf of this tree writes a row here, which is why .10 was promoted ahead of .4b2, .6b and .7."
       }
     },
     {
@@ -271,6 +293,28 @@
           "bytes": 23552,
           "max_line_bytes": 768
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5a",
+        "pinned_date": "2026-08-11",
+        "baseline": {
+          "lines": 193,
+          "bytes": 13843,
+          "max_line_bytes": 489
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — raw content bytes, LF and an optional preceding CR excluded per the neutral body, measured on the RESULTING tree of the pinning commit rather than before it. That distinction is the whole reason this is a fixpoint and not a reading: this commit extends two of the surfaces it pins (docs/TASK_TREE.md gains this tree's index row, MEMORY.md is amended because resumable state moved), so a baseline taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "warning",
+        "axes_past_milestone": {
+          "lines": "warning",
+          "bytes": "warning",
+          "max_line_bytes": "warning"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.15",
+        "ordered_frontier_position": 10,
+        "allowance_bytes": 5880,
+        "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "note": "AT WARNING ON ALL THREE AXES — inside the target on lines and bytes, past the warning milestone on both, and past the TARGET on maximum content line. The doctrine's fail list names \"warning without an owned remediation\", so the owner IS what the milestone means. Arithmetic urgency rather than alarm: rollover sits 3,565 B away against a measured 5,880 B quantum, so one ordinary update crosses it — while that quantum is itself the weakest in its class (8 growth commits). Owner leaf REGISTERED BY THIS PIN."
       }
     },
     {
@@ -328,6 +372,27 @@
           "enforced_by": "README-GROWTH",
           "derived_cross_check": "health target 10,240 + quantum 1,810 = 12,050, rounded up to the next KiB = 12,288 — REPRODUCING the byte cap 0036 §(c) set by hand, exactly. The line cap 250 is more generous than the derived 184: 0036 set it against its 141-line projection with room above. Neither is re-minted here; check_readme_growth.sh remains the authority and this leaf reads it."
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5a",
+        "pinned_date": "2026-08-11",
+        "baseline": {
+          "lines": 163,
+          "bytes": 10973,
+          "max_line_bytes": 378
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — raw content bytes, LF and an optional preceding CR excluded per the neutral body, measured on the RESULTING tree of the pinning commit rather than before it. That distinction is the whole reason this is a fixpoint and not a reading: this commit extends two of the surfaces it pins (docs/TASK_TREE.md gains this tree's index row, MEMORY.md is amended because resumable state moved), so a baseline taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "rollover",
+        "axes_past_milestone": {
+          "lines": "rollover",
+          "bytes": "rollover"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.12",
+        "ordered_frontier_position": 7,
+        "allowance_bytes": 1810,
+        "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "note": "PAST ROLLOVER ON BOTH AXES, against a ceiling this doctrine does not own: 12,288 B / 250 lines are README-GROWTH's, read from scripts/check_readme_growth.sh rather than re-minted here, and actual sits inside both. So the debt is against the HEALTH TARGET, which is what a target is for — a ceiling below which content is not thereby healthy. .12's own acceptance already carries the repair in the doctrine's words: \"lower limits to the retained steady-state surface rather than preserving legacy headroom\", after re-running the census against .3's baseline."
       }
     },
     {
@@ -380,6 +445,27 @@
           "bytes": 16384,
           "max_line_bytes": 768
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5a",
+        "pinned_date": "2026-08-11",
+        "baseline": {
+          "lines": 198,
+          "bytes": 9451,
+          "max_line_bytes": 93
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — raw content bytes, LF and an optional preceding CR excluded per the neutral body, measured on the RESULTING tree of the pinning commit rather than before it. That distinction is the whole reason this is a fixpoint and not a reading: this commit extends two of the surfaces it pins (docs/TASK_TREE.md gains this tree's index row, MEMORY.md is amended because resumable state moved), so a baseline taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "rollover",
+        "axes_past_milestone": {
+          "lines": "rollover",
+          "bytes": "warning"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.14",
+        "ordered_frontier_position": 9,
+        "allowance_bytes": 4002,
+        "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "note": "PAST ROLLOVER ON LINES BY 5, and the cause is diagnosed rather than left as a number: bounded_snapshot's containment is overwrite semantics with NO EMBEDDED CHRONOLOGY, and this file carries a dated refresh section appended beside the original measurement instead of replacing it. .4b1 costed the target at 6 prose sections plus the results table; the file runs seven sections. Owner leaf REGISTERED BY THIS PIN — it did not exist, and a debt with no owner is the declaration the doctrine refuses."
       }
     },
     {
@@ -496,6 +582,28 @@
         "debt_axes": [
           "max_line_bytes"
         ]
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5a",
+        "pinned_date": "2026-08-11",
+        "baseline": {
+          "lines": 30,
+          "bytes": 5824,
+          "max_line_bytes": 994
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — raw content bytes, LF and an optional preceding CR excluded per the neutral body, measured on the RESULTING tree of the pinning commit rather than before it. That distinction is the whole reason this is a fixpoint and not a reading: this commit extends two of the surfaces it pins (docs/TASK_TREE.md gains this tree's index row, MEMORY.md is amended because resumable state moved), so a baseline taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "rollover",
+        "axes_past_milestone": {
+          "lines": "warning",
+          "bytes": "rollover",
+          "max_line_bytes": "warning"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.13",
+        "ordered_frontier_position": 8,
+        "allowance_bytes": 1860,
+        "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "note": "PAST ROLLOVER ON BYTES, and its remaining headroom is smaller than one ordinary update to it — the finding .13 registered as \"headroom is thinning\" now stated against the doctrine's own clause. The byte and line ceilings are MEMORY-ARCH's enforced 6,144 / 50 and are NOT this doctrine's to move; the max-line ceiling alone was debt-sized at .4b1 (994 measured + 256 allowance) and is frozen. .13 routes content DOWN to layers B and C rather than trimming prose, which is MEMORY-ARCH's own routing hint and the only repair that lowers this baseline."
       }
     },
     {

@@ -605,11 +605,49 @@ def axis_liveness_report(surfaces: dict) -> int:
 # mechanism for one job that feedback_full_factorization forbids.
 ROUND_BYTES, ROUND_LINES, ROUND_MAXLINE = 1024, 16, 256
 
+# The three measured axes, in the order every report prints them.
+AXES = ("lines", "bytes", "max_line_bytes")
+
 
 def _roundup(value: float, unit: int) -> int:
     import math
 
     return int(math.ceil(value / unit) * unit)
+
+
+def milestone_state(m: dict, lim: dict) -> tuple[str, dict]:
+    """Where a measurement sits against one surface's declared limits.
+
+    ONE copy of the milestone predicate, shared by --axis-liveness and --debt.
+    feedback_full_factorization: a second copy would drift, and the two reports
+    disagreeing about whether a surface is past rollover is precisely the failure a
+    debt record exists to make un-arguable.
+
+    Returns the worst axis state plus the per-axis verdict, because collapsing to one
+    label loses real facts -- MEMORY.md is past ROLLOVER on bytes while ALSO past its
+    max-line target, and a debt record that recorded only "rollover" would drop the
+    axis .4b1 had to debt-size the ceiling for.
+
+    max_line_bytes carries a target and a ceiling but NO milestones: a single line is
+    not appended to incrementally, so there is nothing for a warning to warn about.
+    Over its target is therefore `warning` -- the same treatment .4b1's report gave it.
+    """
+    tgt, mile, ceil_ = lim["health_target"], lim["milestones"], lim["ceiling"]
+    per: dict[str, str] = {}
+    for axis in AXES:
+        if m[axis] > ceil_[axis]:
+            per[axis] = "OVER-CEILING"
+        elif axis == "max_line_bytes":
+            per[axis] = "warning" if m[axis] > tgt[axis] else "ok"
+        elif m[axis] > mile["rollover_required"][axis]:
+            per[axis] = "rollover"
+        elif m[axis] > mile["warning"][axis]:
+            per[axis] = "warning"
+        else:
+            per[axis] = "ok"
+    order = ("ok", "warning", "rollover", "OVER-CEILING")
+    worst = max(per.values(), key=order.index)
+    return worst, per
 
 
 def declared_limits_report(surfaces: dict) -> int:
@@ -683,15 +721,7 @@ def declared_limits_report(surfaces: dict) -> int:
                       file=sys.stderr)
                 bad = 1
 
-        over = [a for a, key in (("lines", "lines"), ("bytes", "bytes"),
-                                 ("maxline", "max_line_bytes"))
-                if s[key] > ceil_[key]]
-        state = ("OVER-CEILING" if over
-                 else "rollover" if (s["lines"] > tgt["lines"] or s["bytes"] > tgt["bytes"])
-                 else "warning" if (s["bytes"] > mile["warning"]["bytes"]
-                                    or s["lines"] > mile["warning"]["lines"]
-                                    or s["max_line_bytes"] > tgt["max_line_bytes"])
-                 else "ok")
+        state, _ = milestone_state(s, lim)
         states[p] = state
         binds = "bytes" if (tgt["bytes"] / (s["bytes"] / s["lines"])) < tgt["lines"] else "lines"
         print(f"{p:<40}{s['lines']:>5}{tgt['lines']:>10}{s['bytes']:>9}{tgt['bytes']:>10}"
@@ -711,6 +741,231 @@ def declared_limits_report(surfaces: dict) -> int:
     unmeasured = [r["path"] for r in records if not r.get("limits")]
     print(f"{len(unmeasured)} surface(s) still UNMEASURED (never 'compliant') — the classes "
           "whose limit is not a fixed aggregate cap, owned by .4b2")
+    return 1 if bad else 0
+
+
+# ---------------------------------------------------------------------------------
+# TRANSITION DEBT (leaf .5a)
+# ---------------------------------------------------------------------------------
+# The doctrine admits a surface that is already past a milestone at adoption time only
+# as EXPLICIT TRANSITION DEBT, and only "with its exact measured baseline, named
+# remediation owner, deadline or ordered frontier, and unchanged ceiling". This mode
+# holds each of those four clauses to something a reader can re-run.
+#
+# THE RECORD'S OWN STATE IS RECOMPUTED FROM ITS OWN PINNED BASELINE, NEVER FROM THE
+# LIVE TREE. `state_at_pin` and `axes_past_milestone` are facts about the day the debt
+# was entered, so re-deriving them from today's file would manufacture a "stale
+# declaration" failure every time the surface moved a byte -- and would quietly turn a
+# pinned historical fact into a live claim nobody authorised. Recomputed from the
+# baseline they are arithmetic, they are falsifiable, and they cannot go stale.
+#
+# ACTUAL *BELOW* BASELINE IS A FAILURE, and it is the doctrine's own "stale debt
+# headroom" made mechanical: "an atomic content reduction may lower [the baseline] so
+# the ceiling can ratchet down". A baseline left standing above a surface that has
+# shrunk preserves headroom the migration already paid for -- the ratchet running
+# backwards. The tolerance is ONE TRANSACTION QUANTUM rather than one byte, because
+# the doctrine's unit here is a transaction ("an atomic content reduction") and the
+# quantum is this repository's measured size for one; a smaller shrink is noise.
+#
+# OVER-CEILING IS REPORTED, NOT FAILED, and the boundary is deliberate. Like --census
+# and --axis-liveness this mode is absent from scripts/check_doctrines.sh: its exit
+# code reports INSTRUMENT AND DECLARATION health -- a broken extractor, an unowned
+# debt, a rewritten baseline, a raised ceiling -- never the repository's compliance
+# with its own limits. Failing here on docs/TASK_TREE.md's live breach would make the
+# instrument unrunnable on the one day it is most needed, which is the reason .3 gave
+# for keeping the census out of the driver. Actual usage above an inclusive ceiling is
+# on the doctrine's minimum fail list for THE CHECKER, and that checker is .6b/.7's.
+#
+# THE PREVIOUS REVISION COMES FROM GIT, so the two clauses that are only meaningful
+# across time -- a baseline that cannot increase, a ceiling that cannot be raised --
+# are checked against something the author of this commit did not write. --prev-registry
+# points that comparison at a constructed file instead, which is how its controls are
+# carried: a rung-R1 parameter sweep (0047) with no substitution to mis-apply.
+DEBT_REQUIRED = (
+    "pinned_by_leaf", "pinned_date", "baseline", "baseline_measurement",
+    "state_at_pin", "axes_past_milestone", "remediation_owner",
+    "ordered_frontier_position", "allowance_bytes", "allowance_source",
+    "ceiling_unchanged_since",
+)
+LEAF_ID_RE = re.compile(r"^- ID: `([A-Z][A-Z0-9-]+(?:\.[0-9A-Za-z-]+)*)`", re.M)
+
+
+def task_leaf_ids() -> tuple[set[str], int]:
+    """Every task-tree node id declared under docs/tasks/ — the owner domain.
+
+    A "named remediation owner" that names nothing is the self-tick §6.1 disqualifies,
+    so the name is RESOLVED rather than read. Count-floored against a DERIVED floor,
+    not a fitted one: every tree file declares at least its own root node, so the id
+    count cannot legitimately fall below the file count. An extractor that matched
+    nothing would otherwise let every owner check pass vacuously — the §9 failure, in
+    the leg that exists to prove an owner exists at all.
+    """
+    files = [p for p in sh("git", "ls-files", "docs/tasks").splitlines() if p.endswith(".md")]
+    ids: set[str] = set()
+    for p in sorted(files):
+        with open(os.path.join(ROOT, p), encoding="utf-8") as fh:
+            ids |= set(LEAF_ID_RE.findall(fh.read()))
+    if len(ids) < len(files):
+        raise SystemExit(
+            f"live-doc-debt: FLOOR: parsed {len(ids)} leaf id(s) from {len(files)} task "
+            "file(s) — every tree declares at least its own root, so the extractor is "
+            "broken, not the repository"
+        )
+    return ids, len(files)
+
+
+def _prev_registry(prev_path: str | None) -> tuple[dict, str]:
+    """The registry as it stood BEFORE this working tree — the across-time authority."""
+    if prev_path:
+        with open(os.path.join(ROOT, prev_path), encoding="utf-8") as fh:
+            return json.load(fh), prev_path
+    try:
+        return json.loads(sh("git", "show", f"HEAD:{REGISTRY}")), f"HEAD:{REGISTRY}"
+    except subprocess.CalledProcessError:
+        return {}, f"HEAD:{REGISTRY} (absent)"
+
+
+def debt_report(surfaces: dict, prev_path: str | None, as_json: bool) -> int:
+    """Verify every transition-debt declaration, and report the live gap it covers."""
+    with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
+        reg = json.load(fh)
+    records = reg.get("surfaces", [])
+    limited = {r["path"]: r for r in records if r.get("limits")}
+    # PRESENCE, not truthiness -- found by this leg's own control. `"transition_debt": {}`
+    # is falsy in Python, so `r.get(...)` skipped an EMPTY declaration entirely: the
+    # phantom and required-field legs both went quiet on a record that declares a debt
+    # and says nothing about it. A key that is present is a claim, and a claim with no
+    # content is the one shape a declaration check must never treat as absent.
+    debts = {p: r for p, r in limited.items() if "transition_debt" in r}
+
+    prev, prev_label = _prev_registry(prev_path)
+    prev_by_path = {r["path"]: r for r in prev.get("surfaces", [])}
+    owners, task_files = task_leaf_ids()
+
+    bad, rows = 0, []
+
+    def fail(msg: str) -> None:
+        nonlocal bad
+        print(f"live-doc-debt: FAIL: {msg}", file=sys.stderr)
+        bad = 1
+
+    if not limited:
+        print("live-doc-debt: FLOOR: 0 records carry a limits block — the registry read "
+              "is broken, not the repository", file=sys.stderr)
+        return 1
+
+    # (a) COVERAGE. Every limited surface past a milestone TODAY must carry a debt
+    #     record. This is the §9 acceptance test's target: delete the subject — every
+    #     transition_debt block — and this fires five times instead of passing quietly.
+    for p, rec in sorted(limited.items()):
+        live_state, _ = milestone_state(surfaces[p], rec["limits"])
+        if live_state != "ok" and p not in debts:
+            fail(f"{p} is past a milestone ({live_state}) and carries NO transition_debt "
+                 "— the doctrine admits it only as explicit debt with a named owner")
+
+    # (b) NO PHANTOM DEBT. A debt record on a surface that is inside every milestone is
+    #     a declaration with no denominator, and the doctrine ends the exception when
+    #     the migration lands. Closing the record is the last step of paying it.
+    for p in sorted(debts):
+        live_state, _ = milestone_state(surfaces[p], limited[p]["limits"])
+        if live_state == "ok":
+            fail(f"{p} carries a transition_debt but now sits inside every milestone — "
+                 "the debt exception ENDS when the migration lands; close the record")
+
+    for p, rec in sorted(debts.items()):
+        d, lim, m = rec["transition_debt"], rec["limits"], surfaces[p]
+
+        missing = [k for k in DEBT_REQUIRED if k not in d]
+        if missing:
+            fail(f"{p} transition_debt omits {', '.join(missing)}")
+            continue
+
+        # (c) THE OWNER IS RESOLVED, not trusted.
+        if d["remediation_owner"] not in owners:
+            fail(f"{p} names remediation owner {d['remediation_owner']}, which is not a "
+                 f"task-tree node id in any of the {task_files} docs/tasks/ file(s)")
+
+        # (d) THE RECORD IS INTERNALLY CONSISTENT: its declared state is arithmetic over
+        #     its OWN baseline, so a hand-typed label cannot contradict its own numbers.
+        pin_state, pin_axes = milestone_state(d["baseline"], lim)
+        if d["state_at_pin"] != pin_state:
+            fail(f"{p} declares state_at_pin {d['state_at_pin']}, but its own pinned "
+                 f"baseline gives {pin_state}")
+        declared_axes = {k: v for k, v in d["axes_past_milestone"].items()}
+        derived_axes = {a: v for a, v in pin_axes.items() if v != "ok"}
+        if declared_axes != derived_axes:
+            fail(f"{p} declares axes_past_milestone {declared_axes}, but its own pinned "
+                 f"baseline gives {derived_axes}")
+
+        # (e) THE BASELINE NEVER WIDENS, and (f) THE CEILING IS NEVER RAISED — both
+        #     across time, against a revision this commit's author did not write.
+        before = prev_by_path.get(p, {})
+        prev_debt = before.get("transition_debt")
+        if prev_debt:
+            for axis in AXES:
+                if d["baseline"][axis] > prev_debt["baseline"][axis]:
+                    fail(f"{p} baseline.{axis} moved {prev_debt['baseline'][axis]} → "
+                         f"{d['baseline'][axis]} against {prev_label}; a debt baseline is "
+                         "monotonic NON-INCREASING — only an atomic content reduction may "
+                         "move it, and only downwards")
+        prev_ceiling = (before.get("limits") or {}).get("ceiling")
+        if prev_ceiling:
+            for axis in AXES:
+                if lim["ceiling"][axis] > prev_ceiling[axis]:
+                    fail(f"{p} ceiling.{axis} moved {prev_ceiling[axis]} → "
+                         f"{lim['ceiling'][axis]} against {prev_label}; a debt entry "
+                         "requires an UNCHANGED ceiling and raising one you have just "
+                         "breached is the self-authorizing move the doctrine forbids")
+
+        # (g) STALE DEBT HEADROOM: the surface shrank by more than one transaction and
+        #     the baseline was left standing, so the ceiling cannot ratchet down.
+        quantum = lim["transaction_quantum"]["bytes"]
+        if m["bytes"] + quantum < d["baseline"]["bytes"]:
+            fail(f"{p} measures {m['bytes']} B against a pinned baseline of "
+                 f"{d['baseline']['bytes']} B — more than one transaction quantum "
+                 f"({quantum} B) of stale headroom; lower the baseline so the ceiling "
+                 "can ratchet down")
+
+        live_state, _ = milestone_state(m, lim)
+        fits = d["baseline"]["bytes"] + d["allowance_bytes"] <= lim["ceiling"]["bytes"]
+        rows.append({
+            "path": p,
+            "state_at_pin": d["state_at_pin"],
+            "live_state": live_state,
+            "baseline_bytes": d["baseline"]["bytes"],
+            "actual_bytes": m["bytes"],
+            "drift_bytes": m["bytes"] - d["baseline"]["bytes"],
+            "ceiling_bytes": lim["ceiling"]["bytes"],
+            "allowance_bytes": d["allowance_bytes"],
+            "headroom_bytes": lim["ceiling"]["bytes"] - m["bytes"],
+            "allowance_fits_below_ceiling": fits,
+            "remediation_owner": d["remediation_owner"],
+        })
+
+    if as_json:
+        json.dump({"prev": prev_label, "debts": rows}, sys.stdout, indent=2, sort_keys=True)
+        print()
+        return 1 if bad else 0
+
+    print(f"prior revision for the across-time clauses: {prev_label}")
+    print(f"\n{'SURFACE':<28}{'PIN':>13}{'LIVE':>13}{'BASELINE':>10}{'ACTUAL':>10}"
+          f"{'DRIFT':>8}{'CEILING':>10}{'HEADROOM':>10}{'+ALLOW':>8}  OWNER")
+    for r in rows:
+        print(f"{r['path']:<28}{r['state_at_pin']:>13}{r['live_state']:>13}"
+              f"{r['baseline_bytes']:>10}{r['actual_bytes']:>10}{r['drift_bytes']:>8}"
+              f"{r['ceiling_bytes']:>10}{r['headroom_bytes']:>10}"
+              f"{('fits' if r['allowance_fits_below_ceiling'] else 'OVER'):>8}"
+              f"  {r['remediation_owner'].split('.')[-1]}")
+    starved = [r for r in rows if not r["allowance_fits_below_ceiling"]]
+    print(f"\n{len(debts)} transition-debt record(s) over {len(limited)} limited surface(s); "
+          f"{len(owners)} owner id(s) resolvable across {task_files} task file(s)")
+    print(f"{len(starved)} record(s) where baseline + one owned allowance does NOT fit below "
+          "the ceiling — the doctrine's")
+    print("\"current baseline plus owned allowance must fit below the ceiling\" clause: "
+          + (", ".join(r["path"] for r in starved) if starved else "none"))
+    print("OVER-CEILING is REPORTED here, never failed: this mode's exit code is "
+          "declaration health, not")
+    print("repository compliance. The unconditional checker that fails on it is .6b/.7's.")
     return 1 if bad else 0
 
 
@@ -975,6 +1230,12 @@ def main() -> int:
     ap.add_argument("--update-profile", action="store_true",
                     help="per-surface ordinary-update size in BYTES, from this "
                          "repository's own history — the transaction quantum (leaf .4b)")
+    ap.add_argument("--debt", action="store_true",
+                    help="verify every transition-debt declaration and report the live "
+                         "gap it covers (leaf .5a)")
+    ap.add_argument("--prev-registry", metavar="PATH",
+                    help="repo-relative file to use as the PRIOR registry revision for "
+                         f"--debt's across-time clauses (default: git show HEAD:{REGISTRY})")
     ap.add_argument("--read-limit", type=int, default=READ_LIMIT_BYTES, metavar="BYTES",
                     help=f"hard single-read refusal ceiling (default {READ_LIMIT_BYTES}, "
                          "an OBSERVED tool limit — not a health target)")
@@ -1018,6 +1279,9 @@ def main() -> int:
 
     if args.update_profile:
         return update_profile_report(surfaces, args.json)
+
+    if args.debt:
+        return debt_report(surfaces, args.prev_registry, args.json)
 
     if args.census:
         return census_report(surfaces, coll_members, nav_edges(docs),

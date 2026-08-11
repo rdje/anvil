@@ -225,6 +225,7 @@ milestones and checker are later leaves of `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPT
 | `scripts/live_doc_inventory.py --classify` | a live document nobody has classified, a declaration naming a document that is not there, two records for one path, a lifecycle outside the doctrine's eight, or an unused class left unexplained | `python3 scripts/live_doc_inventory.py --classify` | per-class counts + both residuals; exit `1` on any breach |
 | `scripts/live_doc_inventory.py --axis-liveness` | a two-axis cap pair with a **dead axis** — the pair implies a density (`bytes_cap / lines_cap`), and only the axis whose implied density crosses the surface's achievable band can ever bind. **Both** of ANVIL's hand-derived pairs have a vestigial *line* axis. Reads each cap from the script that **enforces** it, never a copy. **Also re-derives every limit the registry declares** — implied density, both milestones and the ceiling — from that surface's own health target and measured transaction quantum, so a mistyped number fails here rather than shipping under a ratchet that makes raising it expensive | `python3 scripts/live_doc_inventory.py --axis-liveness` | per-pair measured vs implied density, the line count at which the byte cap binds, and the verdict; then per limited surface its actual-vs-target state (`ok` / `warning` / `rollover` / `OVER-CEILING`) and a `FAIL:` line for every number that does not reproduce |
 | `scripts/live_doc_inventory.py --update-profile` | what one **ordinary update** to a surface actually costs — the transaction quantum every milestone and every ceiling's headroom is derived from. Net byte delta per commit, in **bytes** (`docs/TASK_TREE.md`'s row contract makes one task tree one line, so its line-delta distribution reports a typical update of 1 line where the real one is ~578 B), from one `git log --raw` pass plus one `cat-file --batch-check` — two subprocesses per surface, not one per commit | `python3 scripts/live_doc_inventory.py --update-profile` · `--json` | per-surface commits / growth-commits / median / p90 / max, plus the surfaces with **no** measured update |
+| `scripts/live_doc_inventory.py --debt` | a surface past a milestone with **no owned remediation**, a debt baseline that was quietly **raised**, a ceiling raised under a debt entry, an **empty** debt declaration, or a shrunk surface whose baseline was left standing — the ratchet running backwards. Owner ids are **resolved** against `docs/tasks/`, never trusted; each record's state is recomputed from its **own pinned baseline**, so a pinned historical fact cannot go stale into a live claim. `--prev-registry` points the two across-time clauses at a constructed prior instead of `git show HEAD:` — a rung-R1 control with no substitution to mis-apply | `python3 scripts/live_doc_inventory.py --debt` · `--json` · `--prev-registry F` | per-surface pin state, live state, baseline, actual, drift, ceiling, headroom, owner; plus the records where **baseline + one owned allowance does not fit below the ceiling** |
 | `scripts/live_doc_inventory.py --census` | a document the read contract obliges a session to read **in full** that cannot be read in one call — the fifth axis, which is a **join** (mandatory-in-full ∧ not-readable) rather than a size threshold, so a 833 KB surface reached by grep stays silent while a 75 KB mandatory one does not. Also reports navigation distance from `README.md`, so a surface no route reaches is visible as such | `python3 scripts/live_doc_inventory.py --census` · `--json` · `--read-limit` / `--truncate-limit` | five-axis table + refused/truncated/unreachable/breach lists |
 
 **The universe is *live documents*, not `*.md`, and that distinction cost a real miss.**
@@ -280,6 +281,23 @@ a **zero** rollover allowance, which their 10 B warning milestone is how you fin
 broken extractor), never the repository's compliance. A census that failed whenever it
 found something would be unrunnable on the day it is most needed. The breaches it prints
 are input to `.5` (pinned debt) and `.6b`/`.7` (the registry and its checker).
+**`--debt` draws the same line and it matters more there**, because that mode *knows* a
+surface is over its ceiling and still exits `0`: its verdict is **declaration health** — an
+unowned debt, a rewritten baseline, a raised ceiling — never the repository's compliance
+with its own limits. *Actual usage above an inclusive ceiling* is on the doctrine's minimum
+fail list for **the checker**, and that checker is `.6b`/`.7`'s.
+
+**A debt baseline is pinned at the RESULTING tree, and the reason generalizes past this
+doctrine.** The commit that pins a size *changes* the size: it writes the tree's row into
+`docs/TASK_TREE.md` and amends `MEMORY.md`, both of which are surfaces being pinned. A
+reading taken before those edits is understated the moment it lands, and the doctrine
+forbids ever raising a baseline again — so the number would be permanently wrong by
+construction rather than merely stale. The pin is therefore a **fixpoint**: edit,
+re-measure, re-write, until `--debt` prints `drift 0`. This is the observer effect
+[`0055`](docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) and
+[`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) record in a
+third instrument, and it takes their treatment: state it in advance rather than leave it
+for the next reader.
 
 **This section was appended rather than inserted, and that was not aesthetic.** Three other
 files cite `TOOLBOX.md` by *section number*, and inserting here would have renumbered §9
