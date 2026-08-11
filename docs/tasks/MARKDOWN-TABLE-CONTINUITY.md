@@ -1,0 +1,151 @@
+# MARKDOWN-TABLE-CONTINUITY: 33 rows that look like a table in the source reach no table on the page — five of them are `DOCTRINE_ENFORCEMENT.md` §10's own live registry
+
+## Metadata
+
+- Tree ID: `MARKDOWN-TABLE-CONTINUITY`
+- Status: `active`
+- Roadmap lane: `Workflow / live-doc rendering fidelity`
+- Created: `2026-08-12`
+- Last updated: `2026-08-12`
+- Owner: repo-local workflow
+
+## Goal
+
+Every line that reads as a table row in a tracked `*.md` source is a table row on the
+rendered page — or is deliberately not one and does not look like one.
+
+## Non-Goals
+
+- **Not** a rewrite of any table's content. The repair is structural: a row that has
+  escaped its table is put back into it, and no cell text changes.
+- **Not** a widening of `TABLE-RENDER-FIDELITY` by assumption. That doctrine owns a
+  *different* question (see the Decisions below), and whether this class earns a
+  mechanism at all is `.4`'s question, decided by the `feedback_full_factorization`
+  test rather than by reflex.
+- **Not** a general markdown linter. The subject is one measured, negative-controlled
+  failure shape with a rendered-output oracle behind it.
+
+## Acceptance Criteria
+
+- The class is **measured** by a tracked, re-runnable instrument, not estimated.
+- The instrument is negative-controlled: it fires on each orphan shape and stays
+  silent on the near-misses that would make it cry wolf.
+- Every repair is proved by re-running that instrument *and* by the rendered-output
+  oracle, never by reading the source.
+- Whether the class is gated is decided explicitly and recorded, either way.
+
+## Task Tree
+
+- ID: `MARKDOWN-TABLE-CONTINUITY`
+  Status: `active`
+  Goal: `A row that reads as a table row in the source is a table row on the page.`
+  Children: `.1` (audit + instrument), `.2` (repair the doctrine registry), `.3` (repair the three task files), `.4` (decide whether the class earns a gate)
+
+- ID: `MARKDOWN-TABLE-CONTINUITY.1`
+  Status: `done`
+  Goal: `Measure the class from a rendered-output oracle and leave behind a tracked instrument the repairs can be proved against.`
+  Acceptance: `The finding must be REPRODUCED before it is described — the repository has a standing rule that a recorded inference is worse than no record. A rendered oracle decides it, never a reading of the source, because the whole defect is that the source reads correctly. The census must be negative-controlled on a constructed fixture (decision 0047 rung R1 — a fixture has no substitution to mis-apply), firing on every orphan shape and silent on the fenced and indented near-misses. Registered as a tree before any repair, per 0041: a defect is only handled if a task-tree owns it.`
+  Verification: `DONE — 33 ORPHANED ROWS IN 4 FILES, CARRYING 36,458 BYTES THAT REACH NO TABLE, and the five that matter most are DOCTRINE_ENFORCEMENT.md §10's own live-registry table. WHAT THE DEFECT IS. A GFM table is a header row, a delimiter row, then rows, and it ENDS at the first line that is not a row. A blank line ends it; so does any other block. A subsequent bar-delimited line is then not a row at all: it renders as a literal paragraph with the bars visible. Worse, when the block it follows is a blockquote PARAGRAPH, GFM lazy continuation absorbs it INTO the quote, so the text lands inside a quotation it was never part of. mdbook build and GitHub both exit clean on either. FOUND WHILE EDITING §10 FOR CI-GATE-HEALTH.7, which must add a row to that very table. MEASURED BY A RENDERED ORACLE, not by reading the spec at the source: lines 299-315 of DOCTRINE_ENFORCEMENT.md were rendered through mdbook and classified from the HTML. Ten registry rows go in; FIVE come out as table rows (MEMORY-ARCH, KNOWLEDGE-MAP, TASK-TREE-OWNERSHIP, EVIDENCE-CITATIONS, ENUMERATION-PARITY) and five come out as literal bar-text — THREE of them (README-GROWTH, NO-BOOT-VOLUME-REFS, TABLE-RENDER-FIDELITY) swallowed into the preceding blockquote by lazy continuation, and two (BOOK-LINK-TARGETS, ARCHIVE-RETRIEVAL) as standalone paragraphs after their own blank lines. The instrument for that oracle is a two-file mdbook under .cache/scratch/ and the classification is a count of tr and td elements, so it is re-runnable and needs no judgement. THE IRONY IS LOAD-BEARING, NOT DECORATION: TABLE-RENDER-FIDELITY — the doctrine whose whole subject is table rows that do not reach a rendered page — is itself one of the five rows that do not reach a rendered page, and its own check reports the file clean. THE CLASS IS CENSUSED REPO-WIDE by scripts/markdown_table_continuity_census.py, tracked rather than left in scratch because .2 and .3 must prove their repairs against it: 292 tracked *.md, 496 tables, 3,811 rows genuinely inside one, and 33 rows outside one — DOCTRINE_ENFORCEMENT.md 5, docs/tasks/COVERAGE-STEERED-GENERATION.md 15, docs/tasks/PHASE-9-MULTI-ARTIFACT-UMBRELLA.md 8, docs/tasks/USER-GUIDE-CLI-TABLE-SHADOW.md 5. NEGATIVE-CONTROLLED ON A CONSTRUCTED FIXTURE (decision 0047 rung R1 — no substitution to mis-apply, so the .7 trap of a control that never ran cannot occur): a five-file throwaway git repo under .cache/scratch/ in which a clean table reports 0, a blank-line orphan reports 1, a post-blockquote orphan reports 1, a FENCED pseudo-table reports 0, and an INDENTED-code pseudo-table reports 0. Both fire, both near-misses stay silent — the cry-wolf half is what makes the count trustworthy, since a gate that cries wolf gets deleted and takes its real coverage with it. WHY A GREP COULD NOT HAVE FOUND THIS AND A HUMAN DID NOT: the source of §10 still contains ten well-formed bar-delimited lines, so ENUMERATION-PARITY's pair-1 extractor — which reads exactly that shape — sees all ten and is CORRECT to. Nothing in the repository compares source shape against rendered shape, which is the same structural blind spot CI-GATE-HEALTH.1 recorded for CI itself. HONEST LIMIT, stated rather than discovered later: the oracle is pulldown-cmark via mdbook, while DOCTRINE_ENFORCEMENT.md renders on GitHub under cmark-gfm. The behaviour relied on is the GFM spec clause that a table ends at the first non-row line, which both implement; this is strong evidence for GitHub's renderer and proof only for mdbook's. The census also declares two scope limits at its own head: a table row inside a blockquote is out of scope (measured zero in the tree today), and an indented-code pseudo-table is deliberately not a row. bash scripts/check_doctrines.sh green on all 10.`
+  Commit: `this commit`
+
+- ID: `MARKDOWN-TABLE-CONTINUITY.2`
+  Status: `pending`
+  Goal: `Put DOCTRINE_ENFORCEMENT.md §10's five escaped rows back into the table they belong to.`
+  Acceptance: `THE HIGHEST-STAKES SITE GOES FIRST and the reason is not size: §10 IS the published registry of what this repository enforces, and half of it currently renders as literal bar-text — three rows of it inside a quotation about negative controls, which is actively misleading rather than merely ugly. THE REPAIR IS STRUCTURAL AND THE CELL TEXT IS PROVED UNCHANGED: the blockquote at line 307 moves out of the table region and the two orphaning blank lines go, so the ten rows become contiguous. Nothing inside a cell may change, and that is proved rather than asserted — scripts/prove_words_unchanged.py against HEAD, which permits only whitespace. NOTE the blockquote is NOT deleted: it carries the sabotage-landed rule that decision 0047 rests on, and it is re-placed, not dropped. THE ORACLE IS THE RENDER, NOT THE SOURCE: re-render lines 299 onward through mdbook and require 10 table rows and 0 literal bar-paragraphs, having measured 5 and 5 beforehand — the reproduction IS the control, so no mutation is needed. Re-run the census and require DOCTRINE_ENFORCEMENT.md to fall out of it entirely. RE-RUN ENUMERATION-PARITY afterwards: pair 1 extracts the registry ids from this table by line shape, so a reflow that changed a row's leading text would break the gate, and passing it is part of the proof.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MARKDOWN-TABLE-CONTINUITY.3`
+  Status: `pending`
+  Goal: `Put the remaining 28 escaped rows back — 15 in COVERAGE-STEERED-GENERATION, 8 in PHASE-9-MULTI-ARTIFACT-UMBRELLA, 5 in USER-GUIDE-CLI-TABLE-SHADOW.`
+  Acceptance: `SAME REPAIR, LOWER STAKES, AND THAT ORDERING IS DELIBERATE — these are task files, layer B, read by an agent resuming a unit of work rather than published as a standard. EXPECT A SECOND SHAPE HERE AND CLASSIFY IT BEFORE REPAIRING: several of these runs have no header row at all above them, so the row was never in a table rather than having left one, and a repair that adds a header invents a claim about what the columns mean. Where the header is recoverable from the neighbouring table, reunite; where it is not, the honest repair may be to leave the run as prose and stop it looking like a table. Decide per run and record which was which. THE PROOF IS THE CENSUS GOING TO ZERO plus prove_words_unchanged.py for every file where the repair is claimed to be whitespace-only, and an explicit word-level accounting for any file where it is not.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MARKDOWN-TABLE-CONTINUITY.4`
+  Status: `pending`
+  Goal: `Decide, explicitly and either way, whether this class earns a mechanism — and if so, whether it is a widening of TABLE-RENDER-FIDELITY or a new doctrine.`
+  Acceptance: `THE feedback_full_factorization TEST IS APPLIED, NOT WAVED THROUGH, exactly as TABLE-RENDER-FIDELITY applied it and registered separately while pair 5 of ENUMERATION-PARITY applied it and did not. THE ARGUMENT FOR WIDENING IS STRONG AND MUST BE MET HEAD ON: check_markdown_tables.sh already parses every tracked table in the tree, already knows where each one starts and ends, and already exists to stop table content from failing to reach a rendered page — which is this defect's exact description. A row outside a table is then one more finding from a parser that is already walking the file, and a second script would be a second mechanism for one job. THE ARGUMENT AGAINST IS THAT THE TWO PREDICATES ARE NOT THE SAME QUESTION: over-splitting is a property of a row INSIDE a table, and orphaning is a property of a row that is not in one, so a single check would carry two floors and two failure messages. WHICHEVER WAY IT GOES, THE §9 ACCEPTANCE TEST IS MANDATORY: delete the subject and re-run — a check that still passes with the thing it checks removed is checking nothing. The fixture from .1 is already the carrier for that. AND STATE THE LIMIT EITHER WAY: a source-level check models the GFM spec, it does not run the renderer, so it is only ever as right as its model of where a table ends.`
+  Verification: `pending`
+  Commit: `pending`
+
+## Current Frontier
+
+| Order | Leaf | Status | Why next |
+| --- | --- | --- | --- |
+| 1 | `MARKDOWN-TABLE-CONTINUITY.2` | `pending` | The published registry of what this repository enforces is half-invisible, and three of its rows currently render inside a quotation about something else. Highest stakes, smallest diff. |
+| 2 | `MARKDOWN-TABLE-CONTINUITY.3` | `pending` | The remaining 28 rows. Lower stakes, and a second shape to classify first. |
+| 3 | `MARKDOWN-TABLE-CONTINUITY.4` | `pending` | Whether the class is gated, decided rather than left open — after the repairs, so the decision is made against a clean tree. |
+| — | `MARKDOWN-TABLE-CONTINUITY.1` | `done` | **33 rows, 36,458 bytes, measured from the rendered HTML rather than the source.** Five of them are `DOCTRINE_ENFORCEMENT.md` §10's registry — including `TABLE-RENDER-FIDELITY`'s own row. Instrument tracked and negative-controlled on a constructed fixture. |
+
+## Decisions
+
+- **`2026-08-12` — this is a different question from `TABLE-RENDER-FIDELITY`, and saying so
+  is what keeps `.4` honest.** That doctrine asks whether a row **over-splits past its
+  header**: a row that *is* in a table, carrying cells the renderer then drops. This tree
+  asks the prior question — **is the row in a table at all?** The two share a consequence
+  (content that never reaches a rendered page) and share nothing else, which is precisely
+  why `.4` has to run the factorization test rather than assume either answer.
+
+- **`2026-08-12` — the finding was reproduced through a renderer before it was written
+  down.** The defect's whole nature is that the *source* reads correctly, so a source-level
+  argument for it would be the same class of claim that `CI-GATE-HEALTH.1` had to withdraw
+  on re-audit. The count of five is read off HTML element counts, not off the spec.
+
+- **`2026-08-12` — registered as its own tree rather than as a leaf of `CI-GATE-HEALTH`,
+  even though that is where it was found.** A CI tree's subject is the E4 backstop; a
+  rendering defect in a live document is not that, and hanging it there would make the
+  finding unfindable by anyone looking for it later. `0041` §(f) requires ownership, not
+  proximity.
+
+## Open Questions
+
+- **Do the 28 rows in the three task files have recoverable headers?** Owned by `.3`, which
+  must classify each run before repairing it. It does not block `.2`.
+- **Is there a third shape — a table row that renders but in the wrong table?** Not
+  measured. The census answers *"in a table or not"*, and a row that migrated into an
+  adjacent table would report as clean. Recorded as an unmeasured boundary rather than
+  claimed absent.
+
+## Blockers
+
+- None. `.2` and `.3` touch only tracked `*.md`; nothing here is code under the
+  `docs/TASK_TREE.md` boundary.
+
+## Verification Log
+
+| Date | Leaf | Checks | Result |
+| --- | --- | --- | --- |
+| `2026-08-12` | `.1` | `Rendered oracle over DOCTRINE_ENFORCEMENT.md lines 299-315 through mdbook: 10 registry rows in the source, 5 tr/td table rows out, 5 literal bar-paragraphs — 3 of those absorbed into the preceding blockquote by GFM lazy continuation. Repo-wide census via the new tracked scripts/markdown_table_continuity_census.py: 292 tracked *.md, 496 tables, 3,811 rows inside one, 33 outside one across 4 files, carrying 36,458 bytes. NEGATIVE-CONTROLLED on a constructed 5-file fixture (0047 rung R1): blank-line orphan fires, post-blockquote orphan fires, clean table silent, fenced pseudo-table silent, indented-code pseudo-table silent. Honest limit recorded: the oracle is pulldown-cmark and the file renders under cmark-gfm, so the spec clause both implement is what carries the claim to GitHub. bash scripts/check_doctrines.sh green on all 10.` | `.1 done — the class is measured, not estimated; the instrument outlives the leaf` (docs + instrument; no `src/` ⇒ DUT byte-identical) |
+
+## Commit Log
+
+| Leaf | Commit subject or reference | Notes |
+| --- | --- | --- |
+| `.1` | `this commit` — `MARKDOWN-TABLE-CONTINUITY.1 — half the doctrine registry is not a table` | Registers the tree and its instrument. Docs plus a `scripts/` census, neither of which is code under the `docs/TASK_TREE.md` boundary, so `TASK-TREE-OWNERSHIP` exempts it. No `src/` ⇒ DUT byte-identical. |
+
+## Changelog
+
+- `2026-08-12` (`.1`): tree registered from a defect found in the way defects here usually
+  are — while doing something else. `CI-GATE-HEALTH.7` has to add a row to
+  `DOCTRINE_ENFORCEMENT.md` §10, which raised the question of *where* in that table a new
+  row goes, which is how anyone came to render it. **The transferable rule is about which
+  surface a claim is read from.** Every instrument in this repository that touches these
+  files reads the **source**: `ENUMERATION-PARITY` extracts registry ids by line shape and
+  is satisfied by all ten, `TABLE-RENDER-FIDELITY` counts cells per row and reports the
+  file clean, and a human reading the diff sees a well-formed table because in the source
+  it *is* one. The rendered page is a **different artefact**, and the only thing in the
+  project that reads it is the owner. That asymmetry is the same one `CI-GATE-HEALTH`
+  recorded for CI — a verdict nothing in the repository consumes — and it produced the same
+  outcome: a defect that survives every green gate because no gate is looking at the surface
+  it damages.
+
+  **Registering this row costs a surface that is already over its ceiling, and that is recorded
+  rather than glossed** — the same collision `CI-GATE-HEALTH.1` named one tree earlier.
+  `docs/TASK_TREE.md` measures `OVER-CEILING` with **headroom −5,444 B** under a transition-debt
+  record whose terms admit *"only records required to complete the containment transition"*, and a
+  rendering tree is not that transition. The alternative was to leave a defect unowned, which
+  `0041` §(f) forbids outright, so the row is written **as short as a row can be**, the conflict is
+  named here, and `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b` — still the next leaf on that
+  frontier — removes 192,917 B from the surface, after which this row costs nothing it did not
+  already owe.

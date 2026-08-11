@@ -5,6 +5,45 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-12 — **A check and its reader can agree completely and both be reading the wrong artefact** — `MARKDOWN-TABLE-CONTINUITY.1`
+
+`DOCTRINE_ENFORCEMENT.md` §10 publishes the registry of every doctrine this repository enforces,
+as a ten-row table. Rendered, it is a **five**-row table followed by five paragraphs of literal
+pipe-text — three of them absorbed into the preceding blockquote by GFM lazy continuation, so they
+read as part of a quotation about negative controls.
+
+The mechanism is one spec clause: **a GFM table ends at the first line that is not a row.** A blank
+line ends it; a blockquote ends it. Every `|`-line after that is a paragraph, and if the block it
+follows is a blockquote *paragraph*, lazy continuation pulls it inside the quote. `mdbook build`
+exits `0`. GitHub renders it without complaint.
+
+**What makes this worth writing down is not the spec clause; it is why nothing caught it.** Three
+independent readers of that file were all correct and all blind:
+
+- `ENUMERATION-PARITY`'s pair 1 extracts registry ids with `^| \`ID\` |` and found **all ten** — and
+  it was *right*, because all ten are in the source;
+- `TABLE-RENDER-FIDELITY` counts cells per row against the header and reported the file **clean** —
+  also right, because its question is over-splitting *inside* a table;
+- a human reading the diff sees a well-formed table, because in the source it **is** one.
+
+**The rendered page is a different artefact, and nothing in this repository reads it.** That is
+the same shape `CI-GATE-HEALTH` had just recorded for CI — a verdict that exists but that nothing
+consumes — and it produced the same outcome: a defect that survives every green gate indefinitely,
+because no gate is looking at the surface it damages. The generalisation is the one to carry: when
+a check and the thing it protects live on **different artefacts**, green means the check ran, not
+that the artefact is sound. Ask which artefact the *harm* lands on, and confirm something reads it.
+
+**Rejected: infer it from the spec.** The first draft of the finding was going to describe the
+defect from the CommonMark clause. It was rendered through mdBook instead and classified from
+`<tr>`/`<td>` counts, which is what turned "a blank line probably ends a table" into "ten in, five
+out". `CI-GATE-HEALTH.1` had to withdraw a recorded fact one commit earlier for exactly the missing
+step, and the cost of doing it properly here was about ninety seconds.
+
+**Rejected: repair it inside `CI-GATE-HEALTH.7`, which found it.** Tempting — that leaf must edit
+this very table, and two blank lines look like a typo. But the repair moves a blockquote and needs
+a rendered before/after to be believed, and the class turned out to be 33 rows across four files.
+`0041` §(f) makes ownership the test, not size.
+
 ## 2026-08-11 — **A duplicate proof biases toward over-counting, and that is the design** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10a`
 
 The containment doctrine makes an *operation* depend on a *measurement*: content already present

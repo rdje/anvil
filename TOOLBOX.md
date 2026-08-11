@@ -317,6 +317,35 @@ files cite `TOOLBOX.md` by *section number*, and inserting here would have renum
 under all of them. Cite these sections by **heading name** where you can; a number is a
 pointer that a later author moves without meaning to.
 
+### 11. Rendered-vs-source fidelity — *"the source looks right; does the page?"*
+
+`TABLE-RENDER-FIDELITY` asks whether a row **over-splits past its header** — a row that *is* in a
+table, carrying cells the renderer drops. This instrument asks the **prior** question: is the row
+in a table at all? A GFM table ends at the **first line that is not a row**, so a blank line or a
+blockquote ends it and every `|`-line after that is a paragraph — or, when it follows a blockquote
+paragraph, is absorbed *into the quote* by lazy continuation. `mdbook build` and GitHub both render
+it without complaint.
+
+| Instrument | Pinpoints | Invocation | Output |
+|---|---|---|---|
+| `scripts/markdown_table_continuity_census.py` | a line that reads as a table row but is in **no** table — the bytes it carries reach no rendered page. Fence-aware and indented-code-aware, both negative-controlled on a constructed fixture (`0047` rung R1). Measured at `MARKDOWN-TABLE-CONTINUITY.1`: **33** such rows across 4 files carrying **36,458 B**, five of them `DOCTRINE_ENFORCEMENT.md` §10's own live registry | `python3 scripts/markdown_table_continuity_census.py` | per-file orphaned rows with byte counts, plus the table/row denominators |
+
+**The verdict comes from the RENDER, never from the source — that is the whole point.** Three
+readers of `DOCTRINE_ENFORCEMENT.md` §10 were simultaneously correct and blind: `ENUMERATION-PARITY`
+extracted all ten registry ids by line shape (they *are* all in the source), `TABLE-RENDER-FIDELITY`
+reported every cell rendered (its question is over-splitting), and a human reading the diff saw a
+well-formed table. So the oracle is a two-file `mdbook` under `.cache/scratch/` and a count of
+`<tr>` / `<td>` elements: ten rows in, **five** out. This census is the cheap repo-wide *locator*;
+the render is what decides any individual verdict.
+
+**Not a gate, and not yet decided to be one.** Whether the class earns a mechanism — and whether
+that mechanism is a widening of `check_markdown_tables.sh` or a new doctrine — is
+`MARKDOWN-TABLE-CONTINUITY.4`'s question, to be answered with the `feedback_full_factorization`
+test rather than by reflex. Its exit code is **instrument** health (`0` when the scan ran), never
+repository compliance, on the same rule §10 states for the containment census.
+
+---
+
 ## Part 2 — The acceptance checklist a code change must satisfy
 
 Mirror of the `COMMIT.md` non-negotiable checklist, expressed as **earned, not ticked**
