@@ -5,6 +5,36 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-12 — **A leaf's acceptance is a hypothesis written before the work** — `MARKDOWN-TABLE-CONTINUITY.2`
+
+`.1` measured the §10 defect correctly and then described its *cause* wrongly: a blockquote had
+interrupted the table, so the repair was to relocate it. `.2` re-read the source before moving
+anything, and the file contradicted the record in two places — the row above the "blockquote"
+carries four cells and **no closing pipe**, and the "blockquote" **ends** in one.
+
+It was never a blockquote. It was the **second half of the `ENUMERATION-PARITY` row**: an author
+had split one cell across a blank line and prefixed the remainder with `> ` so the callout would
+read as a callout. GFM has no such construct — a cell cannot contain a blank line or a block
+quote — so the blank line ended the table, the marker turned the remainder into a quotation, and
+lazy continuation pulled the next three rows inside it. One malformed edit, three consequences.
+
+Following the prescription would have **moved the bug and stranded a closing pipe in relocated
+prose**. The actual repair is a rejoin: one deleted character, three deleted blank lines, five
+rendered rows becoming ten.
+
+**The rule generalises past markdown.** An acceptance clause is written when the least is known
+about the defect — often by the leaf that only just found it. It is binding on *what must be
+proved*, not on *what the cause is*; re-deriving the cause from the source is part of doing the
+work, not a detour around the plan. Where the two disagree, the source wins and the acceptance gets
+amended in the open, as it was here.
+
+**Two proofs, not one, because each is blind where the other fires.** The word-level proof
+(6,207 → 6,206 tokens, the single difference being the `>`) shows no cell text moved;
+`prove_words_unchanged.py` *fires* on that character by design, and reporting it as
+fired-and-explained is stronger than not running it. The render proof (5 `<tr>` → 10) shows the page
+actually changed. Neither alone would have been worth much: the first is silent on rendering, and
+the second cannot tell a repair from a rewrite.
+
 ## 2026-08-12 — **A check and its reader can agree completely and both be reading the wrong artefact** — `MARKDOWN-TABLE-CONTINUITY.1`
 
 `DOCTRINE_ENFORCEMENT.md` §10 publishes the registry of every doctrine this repository enforces,

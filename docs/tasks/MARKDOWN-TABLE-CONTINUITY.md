@@ -49,11 +49,11 @@ rendered page — or is deliberately not one and does not look like one.
   Commit: `this commit`
 
 - ID: `MARKDOWN-TABLE-CONTINUITY.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Put DOCTRINE_ENFORCEMENT.md §10's five escaped rows back into the table they belong to.`
   Acceptance: `THE HIGHEST-STAKES SITE GOES FIRST and the reason is not size: §10 IS the published registry of what this repository enforces, and half of it currently renders as literal bar-text — three rows of it inside a quotation about negative controls, which is actively misleading rather than merely ugly. THE REPAIR IS STRUCTURAL AND THE CELL TEXT IS PROVED UNCHANGED: the blockquote at line 307 moves out of the table region and the two orphaning blank lines go, so the ten rows become contiguous. Nothing inside a cell may change, and that is proved rather than asserted — scripts/prove_words_unchanged.py against HEAD, which permits only whitespace. NOTE the blockquote is NOT deleted: it carries the sabotage-landed rule that decision 0047 rests on, and it is re-placed, not dropped. THE ORACLE IS THE RENDER, NOT THE SOURCE: re-render lines 299 onward through mdbook and require 10 table rows and 0 literal bar-paragraphs, having measured 5 and 5 beforehand — the reproduction IS the control, so no mutation is needed. Re-run the census and require DOCTRINE_ENFORCEMENT.md to fall out of it entirely. RE-RUN ENUMERATION-PARITY afterwards: pair 1 extracts the registry ids from this table by line shape, so a reflow that changed a row's leading text would break the gate, and passing it is part of the proof.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE — 5 rendered rows -> 10, and the whole diff is ONE deleted character plus three deleted blank lines. THE ACCEPTANCE PRESCRIBED THE WRONG REPAIR AND THE FILE ITSELF SAID SO, which is why this leaf reads the source before moving anything. .1 called line 307 a blockquote that had interrupted the table, and the obvious fix was to relocate it below. IT IS NOT A BLOCKQUOTE AT ALL: it is the SECOND HALF OF THE ENUMERATION-PARITY ROW. Line 305 carries four cells and NO closing bar; line 307 ENDS in one. Someone split that row's fourth cell across a blank line and prefixed the remainder with a quote marker to make the callout read as a callout — and GFM has no such construct, so the blank line ended the table, the marker made the remainder a quotation, and lazy continuation then pulled the next three rows INTO it. Relocating it would have preserved the rendering bug in a new place and orphaned a stray closing bar in the prose. THE REPAIR IS THEREFORE A REJOIN, not a move: lines 305 and 307 become one physical line, the quote marker goes, and the two later orphaning blank lines go with it. Ten contiguous rows, every one carrying exactly 5 unescaped bars against a 4-column header. THE CELL TEXT IS PROVED UNCHANGED AT WORD LEVEL, not asserted: normalizing both sides to a word sequence gives 6,207 -> 6,206 tokens with a SINGLE difference — the deleted quote marker — and after collapsing whitespace the two files are byte-identical once that one character is dropped. scripts/prove_words_unchanged.py FIRES, correctly and by design: it permits only whitespace and a quote marker is not whitespace, so it is reported here as a fired-and-explained proof rather than quietly not run. Its own message names the exact divergence. THE ORACLE IS THE RENDER: lines 299-310 through mdbook give 10 tr/td table rows, 0 literal bar-paragraphs, and NO blockquote element, against 5 / 5 / present measured on the same region beforehand. The reproduction IS the control, so no mutation is claimed. The one surviving bar character in the rendered HTML was chased rather than waved off: it is TABLE-RENDER-FIDELITY's own escaped bar inside a code span, which is correct and is the thing that doctrine exists to talk about. CENSUS 33 -> 28 orphaned rows, 36,458 -> 25,163 bytes, and DOCTRINE_ENFORCEMENT.md drops out of the report entirely; rows genuinely inside a table rise by exactly 5. bash scripts/check_doctrines.sh green on all 10 — ENUMERATION-PARITY pair 1 still reads 10 entries at exact parity, which matters because it extracts those ids by LINE SHAPE and a careless rejoin would have broken it.`
+  Commit: `this commit`
 
 - ID: `MARKDOWN-TABLE-CONTINUITY.3`
   Status: `pending`
@@ -73,9 +73,9 @@ rendered page — or is deliberately not one and does not look like one.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `MARKDOWN-TABLE-CONTINUITY.2` | `pending` | The published registry of what this repository enforces is half-invisible, and three of its rows currently render inside a quotation about something else. Highest stakes, smallest diff. |
-| 2 | `MARKDOWN-TABLE-CONTINUITY.3` | `pending` | The remaining 28 rows. Lower stakes, and a second shape to classify first. |
-| 3 | `MARKDOWN-TABLE-CONTINUITY.4` | `pending` | Whether the class is gated, decided rather than left open — after the repairs, so the decision is made against a clean tree. |
+| 1 | `MARKDOWN-TABLE-CONTINUITY.3` | `pending` | The remaining 28 rows, 25,163 B, across three task files. A second shape to classify first: several runs have no header above them at all, so the row never left a table — it was never in one. |
+| 2 | `MARKDOWN-TABLE-CONTINUITY.4` | `pending` | Whether the class is gated, decided rather than left open — after the repairs, so the decision is made against a clean tree. |
+| — | `MARKDOWN-TABLE-CONTINUITY.2` | `done` | **5 rendered rows → 10, for one deleted character and three deleted blank lines.** The "blockquote" was never one: it is the second half of the `ENUMERATION-PARITY` row, split across a blank line and given a quote marker — line 305 has no closing bar and line 307 ends in one. So the repair is a **rejoin**, not the relocation `.1` prescribed. Word sequence 6,207 → 6,206, the single token being the marker. |
 | — | `MARKDOWN-TABLE-CONTINUITY.1` | `done` | **33 rows, 36,458 bytes, measured from the rendered HTML rather than the source.** Five of them are `DOCTRINE_ENFORCEMENT.md` §10's registry — including `TABLE-RENDER-FIDELITY`'s own row. Instrument tracked and negative-controlled on a constructed fixture. |
 
 ## Decisions
@@ -116,15 +116,30 @@ rendered page — or is deliberately not one and does not look like one.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-12` | `.2` | `Rendered oracle over the repaired region through mdbook: 10 tr/td table rows, 0 literal bar-paragraphs, 0 blockquote elements — against 5 / 5 / present on the same region beforehand, so the reproduction is the control and no mutation is claimed. The single surviving bar character in the HTML was chased and is TABLE-RENDER-FIDELITY's own escaped bar inside a code span, which is correct. Word-level accounting against HEAD: 6,207 -> 6,206 tokens, difference exactly one deleted quote marker; whitespace-collapsed the two files are byte-identical once that character is dropped. scripts/prove_words_unchanged.py FIRES and is reported as fired-and-explained rather than not run, because a quote marker is not whitespace and that proof permits only whitespace. Census 33 -> 28 orphaned rows and 36,458 -> 25,163 bytes, DOCTRINE_ENFORCEMENT.md gone from the report, rows genuinely inside a table +5. bash scripts/check_doctrines.sh green on all 10, ENUMERATION-PARITY pair 1 still reading 10 entries at exact parity from line shape.` | `.2 done — the published registry renders as the table it has always been in the source` (live-doc; no `src/` ⇒ DUT byte-identical) |
 | `2026-08-12` | `.1` | `Rendered oracle over DOCTRINE_ENFORCEMENT.md lines 299-315 through mdbook: 10 registry rows in the source, 5 tr/td table rows out, 5 literal bar-paragraphs — 3 of those absorbed into the preceding blockquote by GFM lazy continuation. Repo-wide census via the new tracked scripts/markdown_table_continuity_census.py: 292 tracked *.md, 496 tables, 3,811 rows inside one, 33 outside one across 4 files, carrying 36,458 bytes. NEGATIVE-CONTROLLED on a constructed 5-file fixture (0047 rung R1): blank-line orphan fires, post-blockquote orphan fires, clean table silent, fenced pseudo-table silent, indented-code pseudo-table silent. Honest limit recorded: the oracle is pulldown-cmark and the file renders under cmark-gfm, so the spec clause both implement is what carries the claim to GitHub. bash scripts/check_doctrines.sh green on all 10.` | `.1 done — the class is measured, not estimated; the instrument outlives the leaf` (docs + instrument; no `src/` ⇒ DUT byte-identical) |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
-| `.1` | `this commit` — `MARKDOWN-TABLE-CONTINUITY.1 — half the doctrine registry is not a table` | Registers the tree and its instrument. Docs plus a `scripts/` census, neither of which is code under the `docs/TASK_TREE.md` boundary, so `TASK-TREE-OWNERSHIP` exempts it. No `src/` ⇒ DUT byte-identical. |
+| `.2` | `this commit` — `MARKDOWN-TABLE-CONTINUITY.2 — the blockquote was the other half of the row` | Live-doc only. One deleted character and three deleted blank lines. No `src/` ⇒ DUT byte-identical. |
+| `.1` | `63260b0` — `MARKDOWN-TABLE-CONTINUITY.1 — half the registry is not a table` | Registers the tree and its instrument. Docs plus a `scripts/` census, neither of which is code under the `docs/TASK_TREE.md` boundary, so `TASK-TREE-OWNERSHIP` exempts it. No `src/` ⇒ DUT byte-identical. |
 
 ## Changelog
+
+- `2026-08-12` (`.2`): the repair, and the lesson is that **`.1`'s own description of the defect
+  was wrong in a way only re-reading the source could catch**. `.1` called line 307 a blockquote
+  that had interrupted the table and prescribed relocating it. It is not a blockquote: it is the
+  **second half of the `ENUMERATION-PARITY` row**, and the file says so in two places — line 305
+  carries four cells and **no** closing bar, and line 307 **ends** in one. An author had split one
+  cell across a blank line and prefixed the remainder with `> ` so the callout would read as a
+  callout. GFM has no such construct, so the blank line ended the table, the marker turned the
+  remainder into a quotation, and lazy continuation pulled the next three rows inside it. Following
+  `.1`'s prescription would have moved the bug rather than fixed it, and left a stray closing bar
+  in relocated prose. **The transferable rule: a leaf's acceptance is a hypothesis written before
+  the work, and re-deriving it from the source is part of the work, not a detour.** The two
+  disagreed here, and the source won.
 
 - `2026-08-12` (`.1`): tree registered from a defect found in the way defects here usually
   are — while doing something else. `CI-GATE-HEALTH.7` has to add a row to

@@ -55,10 +55,22 @@ never reaches a page — and no overlap in predicate, which is why the census is
 instrument and why whether it earns a gate is decided rather than assumed
 (`MARKDOWN-TABLE-CONTINUITY.4`).
 
-**The fix is structural and must not touch a cell.** Delete the blank line, or move the
-interrupting block out of the table region, so the rows are contiguous — then prove the text
-unchanged with `scripts/prove_words_unchanged.py` and prove the *render* changed by counting
-`<tr>` elements before and after. Reading the source is exactly the check that missed it.
+**Read the source before assuming which repair applies — the two candidates look identical and
+are not.** In §10 the interrupting "blockquote" turned out to be **the second half of a row**: the
+line above it carried four cells and **no closing pipe**, the quoted line **ended** in one, and an
+author had split one cell across a blank line and prefixed the remainder with `> ` so a callout
+would read as a callout. GFM has no such construct. The tell is the pipe arithmetic, and it takes
+ten seconds: *a row that does not close and a "quote" that does are one row.* The repair there is a
+**rejoin** (delete the blank line and the marker); the repair for a genuinely separate block is to
+**move it out of the table region**. Getting this backwards relocates the bug and strands a closing
+pipe in prose.
+
+**Prove it on both surfaces, because each proof is blind where the other fires.** Prove the text
+unchanged at word level against `HEAD` — the §10 repair measured **6,207 → 6,206** tokens, the one
+difference being the deleted `>`. Note that `scripts/prove_words_unchanged.py` **will fire** on that
+character, correctly, since it permits only whitespace: report it as fired-and-explained rather than
+skipping it. Then prove the *render* changed, by counting `<tr>` / `<td>` before and after — 5 rows
+in, 10 rows out. Reading the source is exactly the check that missed the defect in the first place.
 
 **A near-miss to keep quiet about, or the instrument gets deleted.** A `|`-line inside a ``` fence
 is an example, and one indented four spaces is an indented code block. The census masks both, and
