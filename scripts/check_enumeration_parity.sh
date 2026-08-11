@@ -564,6 +564,33 @@ fenced_region() {
 # reflows a chapter — and it is the same reasoning as the extractor count floors
 # above: a check that matches nothing must die loudly rather than pass vacuously.
 #
+# ── THE PREDICATE IS A SUBSTRING MATCH, AND THAT IS AN HONEST LIMIT ──────────
+# `grep -q -- "${id}"` is satisfied by any LONGER token containing the id, so a
+# fence naming only `WORKFLOW-PARSER` would satisfy a registry entry
+# `WORKFLOW-PARSE` while never naming it. FOUND BY A PROBE, not by reading: the
+# §9 acceptance test for CI-GATE-HEALTH.7's new site coverage was first run with
+# the mutation `WORKFLOW-PARSE` -> `WORKFLOW-PARSED-OUT`, and all four sites
+# reported SILENT — correctly, since the id is a substring of its replacement.
+# Re-running with a non-containing token made all four fire.
+#
+# MEASURED, so this is a statement about present risk and not permanent immunity:
+# **no registered doctrine id is a substring of another** (11 ids, 0 pairs), and
+# with the id genuinely deleted every declared site fires. The exposure is a doc
+# that contains a SUPERSTRING of an id and not the id itself, which no site does.
+#
+# NOT tightened to a word-boundary match, and the reason is this file's own
+# recurring lesson: several fences enclose ids inside backticks, inside prose, at
+# the head of a list item and mid-sentence, so a boundary model would encode an
+# assumption about SURROUNDING PUNCTUATION — the PARITY-EXTRACTOR-ARM-SHAPE-GAP
+# mistake in a new place — and its failure mode would be CRY WOLF on a correct
+# document, which gets a gate deleted. The looser predicate's failure mode is a
+# miss that requires a superstring nobody has written. Stated rather than
+# silently carried.
+#
+# THE TRANSFERABLE RULE, and it is why this note is here rather than in a commit
+# message: **a vacuity probe must delete its subject, never rename it.** A rename
+# tests the mutation you wrote; a deletion tests the predicate.
+#
 # Still ONE-DIRECTIONAL (coverage, not exact parity). See the dated Correction in
 # decision 0037: exact parity is not uniformly available, because several fences
 # must enclose list items that carry prose (`- MEMORY-ARCH — the durable memory

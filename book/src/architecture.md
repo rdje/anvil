@@ -554,7 +554,24 @@ Knowledge Map. The live registry:
   digest cannot be made to match content that is not there. **Count-floored**
   — an empty `docs/archive/` is a hard failure, because with nothing to
   assert the check would otherwise pass forever while proving
-  nothing.<!--/enum:doctrine-ids-->
+  nothing.
+- **`WORKFLOW-PARSE`** — every tracked `.github/workflows/*` and
+  `action.yml` **parses**, and carries at least one document whose root is
+  a mapping (`CI-GATE-HEALTH.7`). A plain — unquoted — YAML scalar may not
+  contain a colon followed by a space, so an ordinary one-line
+  `run: echo "… skipped clean: no downstream tools"` aborts the **whole
+  document**. It is idiomatic shell, correct English, and visually
+  unremarkable; only a parser sees it. Such a line landed `2026-06-21` and
+  the workflow had **never once parsed** when it was found seven weeks
+  later — because nothing here opened `.github/workflows/` with a parser,
+  and the gate that would have caught it is CI, which is the thing that
+  could not start. GitHub's only tell is oblique: it lists an unreadable
+  workflow under its **path** rather than its `name:` key. The mapping
+  half is anti-vacuity rather than schema validation — an *empty* file
+  parses perfectly into zero documents. A **missing parser is a hard
+  failure, never a skip**, since a check that degrades to *"the file
+  exists"* proves nothing exactly where a backstop matters
+  most.<!--/enum:doctrine-ids-->
 
 **How that list is checked, and what it took to make the check real**
 (decision `0037`). Each site that publishes a registry marks its

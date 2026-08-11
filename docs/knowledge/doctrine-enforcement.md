@@ -85,7 +85,20 @@ beside a list is a second copy of it):
   digest cannot be made to match content that is not there. Count-floored, so
   an empty `docs/archive/` fails loudly instead of passing vacuously. Not
   scope-aware — a shallow re-clone or a history rewrite breaks retrievability
-  without touching the directory).<!--/enum:doctrine-ids-->
+  without touching the directory).
+- `WORKFLOW-PARSE` → `scripts/check_workflow_parse.sh` (structural: every
+  tracked `.github/workflows/*` and `action.yml` PARSES and carries at least one
+  mapping document; `CI-GATE-HEALTH.7`. A plain YAML scalar cannot hold a
+  colon-space, so an ordinary `run: echo "… clean: no …"` aborts the whole
+  document — that landed `2026-06-21` and the workflow had never once parsed
+  seven weeks later, because nothing here opened `.github/workflows/` with a
+  parser and the gate that would have caught it is CI, which could not start.
+  Ruby psych, because python3 here has no pyyaml; `Psych.parse_stream`, so the
+  verdict is pure syntax. **No parser installed is a LOUD FAILURE, never a
+  skip.** The mapping half is anti-vacuity: an empty file parses into zero
+  documents. Not scope-aware; count-floored; negative-controlled on a
+  constructed fixture by `scripts/control_workflow_parse.sh`, 13
+  rows).<!--/enum:doctrine-ids-->
 
 The two code-scoped checks exempt pure docs / workflow commits (they govern only
 `src/`/`tests/`/`examples/`/`build.rs`/`Cargo.toml`/`Cargo.lock`). `.githooks/pre-commit`

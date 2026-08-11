@@ -2819,7 +2819,8 @@ In `ir::validate::validate_design`:
   `README-GROWTH` → `scripts/check_readme_growth.sh`;
   `TABLE-RENDER-FIDELITY` → `scripts/check_markdown_tables.sh`;
   `BOOK-LINK-TARGETS` → `scripts/check_book_link_targets.sh`;
-  `ARCHIVE-RETRIEVAL` → `scripts/verify_changes_archive.sh`<!--/enum:doctrine-ids-->). The driver
+  `ARCHIVE-RETRIEVAL` → `scripts/verify_changes_archive.sh`;
+  `WORKFLOW-PARSE` → `scripts/check_workflow_parse.sh`<!--/enum:doctrine-ids-->). The driver
   collects all results, meta-checks each registered check exists+executable,
   and exits nonzero on any breach. `.githooks/pre-commit` (E3) and
   `.github/workflows/ci.yml` (E4) both run it; the two code-scoped checks are

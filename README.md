@@ -131,8 +131,8 @@ requires reading it.
   <!--enum:doctrine-ids-->`MEMORY-ARCH`, `KNOWLEDGE-MAP`,
   `TASK-TREE-OWNERSHIP`, `NO-BOOT-VOLUME-REFS`, `EVIDENCE-CITATIONS`,
   `ENUMERATION-PARITY`, `README-GROWTH`, `TABLE-RENDER-FIDELITY`,
-  `BOOK-LINK-TARGETS`, and
-  `ARCHIVE-RETRIEVAL`<!--/enum:doctrine-ids--> (`README-GROWTH` keeps *this*
+  `BOOK-LINK-TARGETS`, `ARCHIVE-RETRIEVAL`, and
+  `WORKFLOW-PARSE`<!--/enum:doctrine-ids--> (`README-GROWTH` keeps *this*
   file a landing page) — a list itself gated by `ENUMERATION-PARITY`.
 
 ## Where content goes
