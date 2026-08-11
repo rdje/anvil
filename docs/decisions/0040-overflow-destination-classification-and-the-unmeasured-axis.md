@@ -467,6 +467,80 @@ So §1 and §2 are honoured **by construction** rather than by exception, and no
 needs to cite this record to trim `DEVELOPMENT_NOTES.md`, `docs/tasks/`, `USER_GUIDE.md` or
 `book/src/`.
 
+## Amendment (`2026-08-11` — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1`)
+
+`.4a` stated the method for deriving a **limit**; applying it to thirteen surfaces needed one
+rule it does not state — how the **milestones** are derived — and produced the *mechanism*
+behind §(i)'s measured finding. Both are recorded here rather than in a new record, for §(h)'s
+own reason: a design rule belongs where the next author will hit it.
+
+### (k) The warning clause and the headroom clause name ONE quantity — measure it once
+
+`LIVE_DOCUMENT_SIZE_CONTAINMENT.md` says a warning *"must leave enough capacity for the largest
+normal update plus the rollover transaction"*, and its adoption checklist step 5 says to set
+ceilings *"with only transaction-sized headroom"*. Those are the same number on either side of
+the health target. So define the **transaction quantum**
+
+> **T = (the surface's largest normal update) + (its rollover-transaction footprint)**
+
+and place the milestones and the ceiling symmetrically around the target:
+
+| Value | Rule |
+| --- | --- |
+| **rollover required** | the health target itself — ordinary appends stop *at* the target |
+| **warning** | `target − T` |
+| **inclusive ceiling** | `target + T`, rounded up to a modest boundary |
+
+**Four rules make T a measurement rather than a preference.**
+
+1. **In bytes, never in lines.** `docs/TASK_TREE.md`'s row contract makes one whole task tree
+   one line, so its line-delta distribution reports a typical update of **1 line** where the real
+   update is ~578 B. This is §(i)'s lesson in a second guise: an axis a surface's structure makes
+   meaningless cannot be the one a limit is derived on.
+2. **`p90`, and `max` is disqualified by measurement.** `MEMORY.md`'s largest positive delta is
+   **6,770 B** — more than its entire **6,144 B** cap. A transaction larger than the whole budget
+   is the re-layering the rollover milestone exists to *trigger*, not an ordinary append, and
+   headroom derived from it makes the warning **negative**. Report `max` beside `p90` as the tail.
+3. **A singleton's creation commit is not an update to it.** Leave it in and every write-once
+   surface claims its whole contents as a typical update. Take it out and some surfaces have **no**
+   measurement — declare those *unmeasured* and name the fallback; never invent a number. A
+   *collection* keeps every commit, because adding a member is its ordinary update.
+4. **The rollover footprint is 0 when the bounding operation is not a rollover.** The six harness
+   bootstrap pointers are bounded by **body parity** (`DOCTRINE_ENFORCEMENT.md` §8 Group C), so
+   there is no rollover transaction to reserve for; charging one anyway took **75 %** of their
+   budget and put the warning at **10 B**. A degenerate milestone is how a mis-modelled class
+   announces itself.
+
+**The rule is falsifiable, and it was falsified before it was trusted.** Against the only two caps
+this project derived by hand: `README.md` gives `10,240 + 1,810 = 12,050 → 12,288` at the next
+KiB — §(c)'s sibling cap in `0036`, reproduced **exactly** — and `MEMORY.md` gives
+`3,072 + 1,860 = 4,932 → 5,120` against the enforced **6,144**, the difference being precisely
+what §(c) says it did: budget *"generously at the top of that range"*. A third agreement was not
+looked for: `MEMORY.md`'s derived **warning** lands at **19 lines**, the reviewed survivor's own
+count at `5043547`.
+
+Mechanised as `live_doc_inventory.py --update-profile` (the quantum) and the declared-limits leg
+of `--axis-liveness` (the arithmetic re-derived from the registry, so a typo fails rather than
+ships). **A debt-sized ceiling is exempt and FROZEN**: §(d)'s problem — *"switching the cap on at
+HEAD would block every commit"* — requires it to clear the current baseline, but a checker that
+recomputed it from the *live* baseline would raise it whenever the surface grew, which is a
+declaration authorizing itself.
+
+### (l) A vestigial axis is a property of CEILINGS, not of pairs
+
+§(i) measured that both of ANVIL's pairs have a dead line axis over a complete set of two. The
+mechanism: a **ceiling** budgets density at the *top* of the legitimate range while its line axis
+stays at the contract's stated number, so `bytes_cap / lines_cap` necessarily exceeds the
+achievable density and the byte axis always binds first. A **health target** derived *at* the
+achievable density has an implied density equal to it, so both axes bind at the same point by
+construction.
+
+So §(i) is not a coincidence over two files — it is what the derivation method produces, every
+time, on the ceiling side. That turns a two-instance observation into a **prediction**: every
+ceiling pair minted by this method will have a vestigial line axis, and every target pair will
+not. It changes nothing about the non-licence — **still not a reason to lower a line cap** — and
+everything about what a reader should expect to see when `--axis-liveness` prints `VESTIGIAL`.
+
 ## Links
 
 - Tree: [`docs/tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md`](../tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md)

@@ -5,6 +5,47 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-11 — **A degenerate milestone is how a mis-modelled class tells you** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1`
+
+The rule itself is in [`0040`](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md)
+§(k)–§(l), where the derivation method lives. What belongs here is the *working* lesson, because
+it is the part that transfers to `.4b2` and to any future limit this project mints.
+
+**Two of the three model errors in this leaf were caught by output that was absurd, not by
+review.** Both would have passed a careful read.
+
+- Charging the six harness bootstrap pointers a rollover allowance produced a **warning
+  milestone of 10 B** on a 1,024 B budget. Nothing in the arithmetic was wrong; the *class model*
+  was. Those six are bounded by **body parity** with each other, not by an overwrite or a seal, so
+  there is no rollover transaction to reserve capacity for and the allowance is zero.
+- Leaving a singleton's **creation** commit in its update distribution made every write-once
+  surface report a "typical update" equal to its whole contents — `knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md`
+  claimed an 11,299 B ordinary update, which is the file.
+
+The transferable habit: **look at the derived number for the smallest and the stalest surface
+first.** A model error that is invisible at the median is usually grotesque at the tail, and those
+two tails cost nothing to inspect. The corollary is that the fix has a price and the price must be
+declared rather than absorbed — excluding creation commits leaves **8 singletons with no measured
+update at all**, and those are declared `unmeasured` with a named fallback instead of quietly
+receiving a number.
+
+**The other reason this leaf worked is that the formula could be wrong out loud.** ANVIL had two
+caps a human had already derived by hand, so `ceiling = target + T` was checkable before it was
+applied eleven more times: `README.md` reproduced `0036`'s **12,288 B** to the byte, and
+`MEMORY.md` came out 1,024 B under its enforced cap for a reason `0040` §(c) had already written
+down. **Prefer a rule you can falsify against something already decided over a rule that merely
+reads well** — and when only two such instances exist, use both, because one agreement is a
+coincidence.
+
+**A number that must clear a live measurement has to be frozen when it is written.** The debt-sized
+ceilings here (`docs/TASK_TREE.md`, and `MEMORY.md`'s max-line axis alone) clear a baseline
+measured on a date, and the checker deliberately does **not** re-derive them from the current tree.
+Recomputing would raise the ceiling every time the surface grew — a declaration authorizing itself,
+which is the shape this repository refuses everywhere else. The general form: **a check may
+re-derive anything except the number that was chosen to accommodate the thing it measures.**
+
+---
+
 ## 2026-08-08 — **A two-axis cap has a dead axis unless its implied density crosses the surface's band** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4a`
 
 Recorded in [`0040`](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md)

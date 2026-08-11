@@ -1,8 +1,8 @@
 {
   "schema": "anvil-live-doc-registry/1",
   "authority": "ANVIL owner, 2026-08-08, decision 0052; populated by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION",
-  "populated_through_leaf": ".2",
-  "what_is_absent_and_why": "Limits, milestones, transition debt, route declarations and the checker wiring are DELIBERATELY absent: .4 derives health targets and inclusive ceilings, .5 pins debt, .6b adds routes plus the finite control-plane metadata the doctrine's registry section requires, .7 registers the checker. A record with no limit here is UNMEASURED, never COMPLIANT. This file is the seed of .6b's registry, not a second one — .6b extends these records rather than re-typing them, because a second copy would be the shadow 0033 repairs by deletion.",
+  "populated_through_leaf": ".4b1",
+  "what_is_absent_and_why": "PARTIALLY POPULATED, AND WHAT IS STILL ABSENT IS DECLARED RATHER THAN OMITTED. .4b1 landed limits for every bounded_snapshot surface — the one lifecycle class a FIXED AGGREGATE CAP legitimately lands on (0040 §(j)), and the class both of ANVIL's hand-derived caps already sit in. The other 22 records carry NO limits block, and a record with no limit here is UNMEASURED, never COMPLIANT: .4b2 lands the kinds of limit the other classes take (maintained_reference per-part limits plus exact per-change aggregate authority; rolling_ledger a bounded current window plus a seal boundary; partitioned_canonical per-part, file-count and aggregate; generated_projection bounded root view and shards), .5 pins transition debt with named owners, .6b adds route declarations plus the finite control-plane metadata the doctrine's registry section requires, and .7 registers the checker. This file is the seed of .6b's registry, not a second one — .6b extends these records rather than re-typing them, because a second copy would be the shadow 0033 repairs by deletion.",
   "surface_set_authority": "scripts/live_doc_inventory.py (git ls-files is the authority; run `python3 scripts/live_doc_inventory.py --classify` to prove this file and that derivation cover exactly the same set)",
   "classes_declared_unused": {
     "external_terminal": "Nothing ANVIL retains lives in an independently managed system. `origin` appears in docs/archive/changes-md.md as a REACHABILITY GUARANTEE, not as a retention authority — the retention owner named there is the repository volume plus the owner's never-rewrite-history directive (0031).",
@@ -27,7 +27,9 @@
       "canonical_source": "self",
       "front_door": "docs/decisions/INDEX.md",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
+      "generation_or_retrieval_checks": [
+        "MEMORY-ARCH"
+      ],
       "role": "Layer C: one durable cross-cutting fact per file, append-once and supersede-never-rewrite (MEMORY_ARCHITECTURE.md §3). Role 2 again, and the front door is a LITERAL table of contents whose completeness is proved member-by-member by MEMORY-ARCH — the strongest of the three completeness contracts the doctrine allows a collection front door."
     },
     {
@@ -38,7 +40,9 @@
       "canonical_source": "self",
       "front_door": "KNOWLEDGE_MAP.md",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["KNOWLEDGE-MAP"],
+      "generation_or_retrieval_checks": [
+        "KNOWLEDGE-MAP"
+      ],
       "role": "One fact per file, retrieved by question rather than browsed — role 2 in its purest form. Answers this tree's open question directly: these are the CANONICAL units and KNOWLEDGE_MAP.md is their generated projection, never the reverse. The map may be deleted and rebuilt; a card may not."
     },
     {
@@ -49,7 +53,10 @@
       "canonical_source": "self",
       "front_door": "book/src/SUMMARY.md",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["ENUMERATION-PARITY", "BOOK-LINK-TARGETS"],
+      "generation_or_retrieval_checks": [
+        "ENUMERATION-PARITY",
+        "BOOK-LINK-TARGETS"
+      ],
       "role": "Unique product/teaching prose whose aggregate follows legitimate product scope: the book grows because ANVIL grows, so a fixed aggregate cap would be dishonest. It already satisfies two of the class's structural requirements mechanically — SUMMARY.md is a COMPLETE mandatory index gated against the chapter set by ENUMERATION-PARITY, and navigation integrity is gated by BOOK-LINK-TARGETS — so .11 reuses those rather than adding a second mechanism."
     },
     {
@@ -60,10 +67,11 @@
       "canonical_source": "self",
       "front_door": "docs/evidence/README.md",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["EVIDENCE-CITATIONS"],
+      "generation_or_retrieval_checks": [
+        "EVIDENCE-CITATIONS"
+      ],
       "role": "One digest record per banked gate run — small canonical evidence, addressed by bank name. The bulk corpora themselves are untracked by design and are NOT this surface. INVENTORY.md §1 is content-pinned by entry count and membership SHA-256, so a frozen sub-part already exists inside a partitioned collection and is enforced rather than declared."
     },
-
     {
       "surface_id": "development-notes",
       "path": "DEVELOPMENT_NOTES.md",
@@ -80,7 +88,9 @@
       "lifecycle": "generated_projection",
       "canonical_source": "docs/knowledge/ + docs/decisions/",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["KNOWLEDGE-MAP"],
+      "generation_or_retrieval_checks": [
+        "KNOWLEDGE-MAP"
+      ],
       "role": "A question-keyed index derived from smaller canonical units, regenerated by knowledge-map/scripts/gen_knowledge_map.sh and proved fresh by a derive-and-diff gate. It holds NO unique fact — the class's defining requirement — which is what makes its 822,422 bytes a read-path problem rather than an information-loss risk: bounded shards are a pure win here."
     },
     {
@@ -90,7 +100,43 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "docs/tasks/ (for the index table); self (for the rule sections)",
       "owner": "repo-local workflow",
-      "role": "A concise cross-tree index view — one row per tree, one frontier — plus the workflow rule sections a session reads at Tier 1. The declared role is the bound: 0042 measured 416 of 508 leaves (81.9 %) RE-STATED here from the files it indexes, so today's 316,151 bytes and 39,591-byte line are the row contract being violated, not the role being wrong. Debt, owned by .10; classification never waives it."
+      "role": "A concise cross-tree index view — one row per tree, one frontier — plus the workflow rule sections a session reads at Tier 1. The declared role is the bound: 0042 measured 416 of 508 leaves (81.9 %) RE-STATED here from the files it indexes, so today's 316,151 bytes and 39,591-byte line are the row contract being violated, not the role being wrong. Debt, owned by .10; classification never waives it.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract (0042, and this file's own Current Frontier Rules): one row per tree carrying ONE frontier, never a per-leaf journal, plus the workflow rule sections a session reads at Tier 1. Two enumerable parts, costed separately. (1) Rule sections: MEASURED at 300 lines / 11,833 B — 39.4 B/line, 61 % of ANVIL's achievable prose density, so this is a terse contract text costed at its own size rather than a legacy size being blessed; budgeted at 12,288 B. (2) The index table: 16 rows at `active` today, one line each at the row target 384 B = 6,144 B; the 62 `done` rows are closed history belonging to .10's seal, not to the live index. Target = 300 + 18 = 320 lines / 12,288 + 6,144 = 18,432 B. Max content line = one reviewed table row, 384 B — the file's worst line today is 39,591 B, 103x that.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 320,
+          "bytes": 18432,
+          "max_line_bytes": 384
+        },
+        "implied_density_bytes_per_line": 57.6,
+        "transaction_quantum": {
+          "bytes": 2273,
+          "update_p90_bytes": 1889,
+          "rollover_allowance_bytes": 384,
+          "source": "measured",
+          "derivation": "p90 net positive byte delta over 389 growth commits (median 578). MEASURED IN BYTES BECAUSE LINES ARE MEANINGLESS HERE: the row contract makes one whole task tree one line, so this surface's line-delta distribution reports a median update of 1 line where the real update is ~578 B. Rollover allowance = one index row at the max-line target."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 280,
+            "bytes": 16159
+          },
+          "rollover_required": {
+            "lines": 320,
+            "bytes": 18432
+          }
+        },
+        "ceiling": {
+          "lines": 448,
+          "bytes": 327680,
+          "max_line_bytes": 40192
+        },
+        "debt_sized_ceiling": true,
+        "debt_baseline_note": "Ceiling sized from the MEASURED baseline at 2026-08-11 (393 lines / 324,649 B / 39,591 B worst line) plus the transaction quantum, because switching a target-sized ceiling on at HEAD would block every commit — the failure 0040 §(d) hit and split a leaf over. It is a QUARANTINE boundary and no evidence of health: actual sits 17.6x the byte health target. It is FROZEN here, never recomputed from a live baseline, or it would ratchet UP each time the surface grew; .5 pins the baseline and .10 pays it down, after which the ratchet-band clause requires this ceiling to fall."
+      }
     },
     {
       "surface_id": "codebase-analysis",
@@ -117,7 +163,9 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["ENUMERATION-PARITY"],
+      "generation_or_retrieval_checks": [
+        "ENUMERATION-PARITY"
+      ],
       "role": "The live CLI reference: every flag, knob, preset and gate invocation. Its length tracks the product surface — 0040 already classified it class B2 — so a fixed aggregate cap is dishonest and per-part limits plus exact per-change authority are the correct bound. Three of its tables are already held against their clap registries by ENUMERATION-PARITY."
     },
     {
@@ -127,7 +175,9 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["ENUMERATION-PARITY"],
+      "generation_or_retrieval_checks": [
+        "ENUMERATION-PARITY"
+      ],
       "role": "Specification prose for the versioned introspection document. Its aggregate follows the schema version — a new emitted field is legitimate scope, not bloat."
     },
     {
@@ -137,7 +187,9 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["ENUMERATION-PARITY"],
+      "generation_or_retrieval_checks": [
+        "ENUMERATION-PARITY"
+      ],
       "role": "A portable standard plus §10's live registry, which grows by one row per registered doctrine and is held in exact parity with the DOCTRINES array. Aggregate follows the doctrine set, which is product scope for a rule system."
     },
     {
@@ -183,7 +235,41 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "The current read protocol — what a session reads first, now. It is re-injected verbatim after every compaction, so its size is paid repeatedly within a single session and boundedness is a hard operational requirement rather than tidiness. 0049 replaced its predecessor precisely because that contract totalled 3.0x a context window."
+      "role": "The current read protocol — what a session reads first, now. It is re-injected verbatim after every compaction, so its size is paid repeatedly within a single session and boundedness is a hard operational requirement rather than tidiness. 0049 replaced its predecessor precisely because that contract totalled 3.0x a context window.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract: the CURRENT read protocol — 'what a session reads first' — re-injected verbatim after every compaction, so its bytes are paid repeatedly inside one session. Enumerable content: 10 sections (the contract statement, the settled-disagreement clause, three tiers, the scratch default, keep-CODEBASE_ANALYSIS-true, the ownership doctrine, sanity checks, what-not-to-do, when-in-doubt). Target lines = 10 x 26 = 260; bytes = 260 x 65 = 16,900 to the nearest KiB = 17,408. Max content line = one reviewed prose paragraph, 384 B.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 260,
+          "bytes": 17408,
+          "max_line_bytes": 384
+        },
+        "implied_density_bytes_per_line": 67.0,
+        "transaction_quantum": {
+          "bytes": 5880,
+          "update_p90_bytes": 5496,
+          "rollover_allowance_bytes": 384,
+          "source": "measured",
+          "derivation": "p90 net positive byte delta over 8 growth commits. HONEST LIMIT, and the weakest quantum in this class: 8 observations, so the p90 sits one 0049-sized rewrite away from the median of 339 B, which buys this surface the widest transaction headroom in the class on the thinnest evidence. Re-measure with `--update-profile` as history accumulates; the milestone is a declaration and does not move on its own."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 172,
+            "bytes": 11528
+          },
+          "rollover_required": {
+            "lines": 260,
+            "bytes": 17408
+          }
+        },
+        "ceiling": {
+          "lines": 352,
+          "bytes": 23552,
+          "max_line_bytes": 768
+        }
+      }
     },
     {
       "surface_id": "knowledge-map-architecture",
@@ -201,8 +287,46 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["README-GROWTH"],
-      "role": "The landing page: objective, first-use path, top-level architecture, canonical navigation. Already bounded on both axes by README-GROWTH (250 lines / 12,288 bytes) with a routing hint per content kind, which is this class's containment already built."
+      "generation_or_retrieval_checks": [
+        "README-GROWTH"
+      ],
+      "role": "The landing page: objective, first-use path, top-level architecture, canonical navigation. Already bounded on both axes by README-GROWTH (250 lines / 12,288 bytes) with a routing hint per content kind, which is this class's containment already built.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract (README_POLICY.md, 0036): a landing page carrying objective, first-use path, top-level architecture and canonical navigation — 6 sections. Reviewed survivor MEASURED at the audit commit d6cca64: 156 lines / 10,163 B / widest content line 378 B / 65.1 B per line, i.e. 26 lines per section INCLUDING its 27 table rows. 0036 §(c) quotes a 141-line survivor; that is the PROJECTION inside the pre-audit file (141 lines plus 'a trimmed quick start (~25)'), and the page it designed landed at 156 — re-derived here rather than quoted, per 0040 §(h) step 3. Target lines = 6 x 26 = 156; bytes = 156 x 65 = 10,140 to the nearest KiB; max content line = the survivor's 378 B up to the next 256 B.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 156,
+          "bytes": 10240,
+          "max_line_bytes": 384
+        },
+        "implied_density_bytes_per_line": 65.6,
+        "transaction_quantum": {
+          "bytes": 1810,
+          "update_p90_bytes": 1426,
+          "rollover_allowance_bytes": 384,
+          "source": "measured",
+          "derivation": "p90 net positive byte delta over 203 growth commits (median 350, max 4,931). Rollover allowance = one content line at this surface's own max-line target: README-GROWTH's bounding operation routes content to its canonical home and leaves a pointer behind."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 128,
+            "bytes": 8430
+          },
+          "rollover_required": {
+            "lines": 156,
+            "bytes": 10240
+          }
+        },
+        "ceiling": {
+          "lines": 250,
+          "bytes": 12288,
+          "max_line_bytes": 768,
+          "enforced_by": "README-GROWTH",
+          "derived_cross_check": "health target 10,240 + quantum 1,810 = 12,050, rounded up to the next KiB = 12,288 — REPRODUCING the byte cap 0036 §(c) set by hand, exactly. The line cap 250 is more generous than the derived 184: 0036 set it against its 141-line projection with room above. Neither is re-minted here; check_readme_growth.sh remains the authority and this leaf reads it."
+        }
+      }
     },
     {
       "surface_id": "task-tree-readme",
@@ -220,7 +344,41 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "cargo-llvm-cov over the unit + tests/pipeline.rs suite",
       "owner": "repo-local workflow",
-      "role": "A snapshot of a measurement, overwritten by re-running the recorded command — the file states this in its own first sentence. Overwrite semantics and no accumulated chronology are exactly bounded_snapshot's containment, and it is the one surface here whose canonical source is a COMMAND rather than a file."
+      "role": "A snapshot of a measurement, overwritten by re-running the recorded command — the file states this in its own first sentence. Overwrite semantics and no accumulated chronology are exactly bounded_snapshot's containment, and it is the one surface here whose canonical source is a COMMAND rather than a file.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract (the file's own first sentence): a snapshot of a coverage measurement, overwritten by re-running the recorded command. Enumerable content: 6 prose sections at 26 lines plus a results table of 37 rows, one per measured unit — that row set exceeds what one section holds, so it is costed separately at one line per member. Target lines = 6 x 26 + 37 = 193; bytes = 193 x 65 = 12,545 to the nearest KiB = 12,288.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 193,
+          "bytes": 12288,
+          "max_line_bytes": 384
+        },
+        "implied_density_bytes_per_line": 63.7,
+        "transaction_quantum": {
+          "bytes": 4002,
+          "update_p90_bytes": 3618,
+          "rollover_allowance_bytes": 384,
+          "source": "measured",
+          "derivation": "p90 net positive byte delta over 1 growth commit — a single observation, reported as such. Rollover allowance = one content line at the max-line target."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 130,
+            "bytes": 8286
+          },
+          "rollover_required": {
+            "lines": 193,
+            "bytes": 12288
+          }
+        },
+        "ceiling": {
+          "lines": 256,
+          "bytes": 16384,
+          "max_line_bytes": 768
+        }
+      }
     },
     {
       "surface_id": "archive-changes-md",
@@ -229,7 +387,9 @@
       "lifecycle": "archive_terminal",
       "canonical_source": "git object 614ad7e203520de45635395cfb2488235be6b6c0:CHANGES.md",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["ARCHIVE-RETRIEVAL"],
+      "generation_or_retrieval_checks": [
+        "ARCHIVE-RETRIEVAL"
+      ],
       "role": "The retention contract for 2,691,675 bytes of retired change log — immutable locator, line/byte/SHA-256 identity, a tool-neutral retrieval procedure, a named retention owner, and exclusion from mandatory bootstrap reads. Per .6a this registry NAMES ARCHIVE-RETRIEVAL as the retrieval control and .6b must NOT re-implement digest verification: absorbed, that check's count floor would decay from a fact about the filesystem into a declaration this file could delete."
     },
     {
@@ -239,7 +399,41 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "docs/archive/*.md descriptors",
       "owner": "repo-local workflow",
-      "role": "The archive's front door — a concise index view over the descriptors beside it. It is NOT itself a terminal and holds no retired content; routing new prose here is what the doctrine forbids when it calls a descriptor a controlled terminal rather than a dump."
+      "role": "The archive's front door — a concise index view over the descriptors beside it. It is NOT itself a terminal and holds no retired content; routing new prose here is what the doctrine forbids when it calls a descriptor a controlled terminal rather than a dump.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract: the archive's front door — a concise index over the descriptors beside it, stating what completeness means there and what may not be routed into it. Enumerable content: 5 sections at 26 lines, its 3 descriptor rows fitting inside them. Target lines = 130; bytes = 130 x 65 = 8,450 to the nearest KiB = 8,192.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 130,
+          "bytes": 8192,
+          "max_line_bytes": 384
+        },
+        "implied_density_bytes_per_line": 63.0,
+        "transaction_quantum": {
+          "bytes": 2273,
+          "update_p90_bytes": 1889,
+          "rollover_allowance_bytes": 384,
+          "source": "class_fallback",
+          "derivation": "CLASS FALLBACK, declared rather than invented: this surface has 0 post-creation commits, so it has no measured ordinary update, and taking its creation commit would claim a 3,101 B typical update — the entire file. The fallback is the median measured p90 across bounded_snapshot singletons excluding the six bootstrap pointers, whose bodies are held identical by DOCTRINE_ENFORCEMENT.md §8 Group C and so cannot accrete independently: median{1426, 1604, 1889, 3618, 5496} = 1,889."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 93,
+            "bytes": 5919
+          },
+          "rollover_required": {
+            "lines": 130,
+            "bytes": 8192
+          }
+        },
+        "ceiling": {
+          "lines": 176,
+          "bytes": 11264,
+          "max_line_bytes": 768
+        }
+      }
     },
     {
       "surface_id": "knowledge-map-faq",
@@ -257,8 +451,50 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
-      "role": "Layer A, ENTERED ALREADY CLASSIFIED rather than decided here: 0051 classified it bounded_snapshot after measuring it. Overwrite-only, no chronology, capped on both axes, and four required fields asserted present. The one surface in this file whose class predates this leaf."
+      "generation_or_retrieval_checks": [
+        "MEMORY-ARCH"
+      ],
+      "role": "Layer A, ENTERED ALREADY CLASSIFIED rather than decided here: 0051 classified it bounded_snapshot after measuring it. Overwrite-only, no chronology, capped on both axes, and four required fields asserted present. The one surface in this file whose class predates this leaf.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract (MEMORY_ARCHITECTURE.md §6, in its own words): 'roughly one screen (<= ~50 lines)', overwrite-only, four required fields. The contract STATES the line budget, so the line axis is read off it rather than off a survivor. Bytes = 50 x 65 = 3,250 to the nearest KiB = 3,072 — 0040 §(c)'s own derivation taken at the DEMONSTRATED-ACHIEVABLE density (64 B/line, measured on the correctly-layered instance 5043547 at 19 lines / 1,227 B) instead of at the top of the legitimate range. Max content line = the survivor's 144 B up to the next 256 B. INDEPENDENT CORROBORATION, not a fit: the warning milestone this produces lands at 19 lines, which is the reviewed survivor's own line count.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 50,
+          "bytes": 3072,
+          "max_line_bytes": 256
+        },
+        "implied_density_bytes_per_line": 61.4,
+        "transaction_quantum": {
+          "bytes": 1860,
+          "update_p90_bytes": 1604,
+          "rollover_allowance_bytes": 256,
+          "source": "measured",
+          "derivation": "p90 net positive byte delta over 580 growth commits (median 409). The MAX is 6,770 B — larger than the whole 6,144 B byte cap — which is what DISQUALIFIES max as 'the largest normal update': a transaction bigger than the file's entire budget is the re-layering the rollover milestone exists to trigger, not an ordinary append. Rollover allowance = one content line at this surface's max-line target (MEMORY-ARCH's hint moves content down and leaves a pointer)."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 19,
+            "bytes": 1212
+          },
+          "rollover_required": {
+            "lines": 50,
+            "bytes": 3072
+          }
+        },
+        "ceiling": {
+          "lines": 50,
+          "bytes": 6144,
+          "max_line_bytes": 1280,
+          "enforced_by": "MEMORY-ARCH",
+          "derived_cross_check": "health target 3,072 + quantum 1,860 = 4,932, rounded up to the next KiB = 5,120 — the enforced 6,144 is 1,024 B more generous, and 0040 §(c) says why in its own words: it budgeted 'generously at the top of that range' at ~120 B/line where the demonstrated-achievable density is 64. On the LINE axis target and ceiling are both 50 because the contract states that number itself, so this axis carries no transaction headroom at all — which is precisely why the byte axis carries it, and why 0040 added a byte cap rather than tightening the line cap.",
+          "max_line_axis_is_debt_sized": "2 x the 256 B health target is 512, and this surface's worst content line measures 994 B — so a target-sized ceiling would put MEMORY.md over a ceiling on day one and, once .7 wires the checker, would block every commit. That is the failure 0040 §(d) hit and split a leaf over, and .4b's own second design constraint forbids it. Sized instead from the MEASURED baseline at 2026-08-11 (994 B) plus one line's allowance (256), rounded up to 1,280, and FROZEN: it ratchets down when .13 routes that line's content out, never up. The byte and line ceilings on this surface are NOT debt-sized — they are MEMORY-ARCH's enforced 6,144 / 50 and actual sits inside both."
+        },
+        "debt_axes": [
+          "max_line_bytes"
+        ]
+      }
     },
     {
       "surface_id": "readme-policy",
@@ -276,7 +512,41 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "knowledge-map/",
       "owner": "repo-local workflow",
-      "role": "The bundle's front door — a concise index view over the knowledge-map standard, scripts and templates."
+      "role": "The bundle's front door — a concise index view over the knowledge-map standard, scripts and templates.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract: the knowledge-map bundle's front door — a concise index over the standard, its scripts and its templates. Enumerable content: 4 sections at 26 lines, its 10 bundle rows fitting inside them. Target lines = 104; bytes = 104 x 65 = 6,760 to the nearest KiB = 7,168.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 104,
+          "bytes": 7168,
+          "max_line_bytes": 384
+        },
+        "implied_density_bytes_per_line": 68.9,
+        "transaction_quantum": {
+          "bytes": 2273,
+          "update_p90_bytes": 1889,
+          "rollover_allowance_bytes": 384,
+          "source": "class_fallback",
+          "derivation": "CLASS FALLBACK for the same reason as docs/archive/README.md — 0 post-creation commits — using the same median of 1,889 B."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 71,
+            "bytes": 4895
+          },
+          "rollover_required": {
+            "lines": 104,
+            "bytes": 7168
+          }
+        },
+        "ceiling": {
+          "lines": 144,
+          "bytes": 10240,
+          "max_line_bytes": 768
+        }
+      }
     },
     {
       "surface_id": "fact-template",
@@ -294,8 +564,44 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
-      "role": "A harness bootstrap pointer: a discovery stub that routes any agent to the system of record and holds no unique content. DOCTRINE_ENFORCEMENT.md §8 Group C requires all six bodies IDENTICAL, which is a containment stronger than any byte cap — a pointer cannot accrete without breaking parity with its five siblings."
+      "generation_or_retrieval_checks": [
+        "MEMORY-ARCH"
+      ],
+      "role": "A harness bootstrap pointer: a discovery stub that routes any agent to the system of record and holds no unique content. DOCTRINE_ENFORCEMENT.md §8 Group C requires all six bodies IDENTICAL, which is a containment stronger than any byte cap — a pointer cannot accrete without breaking parity with its five siblings.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract (DOCTRINE_ENFORCEMENT.md §8 Group C): a discovery stub whose BODY is identical across all six pointers and which holds no unique content. Enumerable content: a title line plus one body paragraph, measured at 756 B, to the nearest KiB = 1,024; max content line = that paragraph's own 736 B up to the next 256 B. The LINE axis is inert here — the 16-line rounding unit exceeds the whole 4-line target — and that is honest rather than awkward: this surface's containment is body parity, not size.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 4,
+          "bytes": 1024,
+          "max_line_bytes": 768
+        },
+        "implied_density_bytes_per_line": 256.0,
+        "transaction_quantum": {
+          "bytes": 246,
+          "update_p90_bytes": 246,
+          "rollover_allowance_bytes": 0,
+          "source": "measured",
+          "derivation": "p90 net positive byte delta over 4 growth commits. ROLLOVER ALLOWANCE IS ZERO, a class fact rather than an omission: this surface's bounding operation is PARITY with its five siblings, so there is no rollover transaction to leave capacity for. Charging one anyway consumed 75 % of the budget and drove the warning milestone to 10 B — measured while deriving this leaf, which is what made the class fact visible."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 3,
+            "bytes": 778
+          },
+          "rollover_required": {
+            "lines": 4,
+            "bytes": 1024
+          }
+        },
+        "ceiling": {
+          "lines": 16,
+          "bytes": 2048,
+          "max_line_bytes": 1536
+        }
+      }
     },
     {
       "surface_id": "bootstrap-pointer-claude",
@@ -304,8 +610,44 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
-      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C."
+      "generation_or_retrieval_checks": [
+        "MEMORY-ARCH"
+      ],
+      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract (DOCTRINE_ENFORCEMENT.md §8 Group C): a discovery stub whose body is identical to its five siblings. Derived exactly as AGENTS.md — one shared contract, six instances, one derivation.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 4,
+          "bytes": 1024,
+          "max_line_bytes": 768
+        },
+        "implied_density_bytes_per_line": 256.0,
+        "transaction_quantum": {
+          "bytes": 246,
+          "update_p90_bytes": 246,
+          "rollover_allowance_bytes": 0,
+          "source": "measured",
+          "derivation": "p90 over 4 growth commits; rollover allowance 0 (bounding operation is parity, not rollover)."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 3,
+            "bytes": 778
+          },
+          "rollover_required": {
+            "lines": 4,
+            "bytes": 1024
+          }
+        },
+        "ceiling": {
+          "lines": 16,
+          "bytes": 2048,
+          "max_line_bytes": 1536
+        }
+      }
     },
     {
       "surface_id": "bootstrap-pointer-gemini",
@@ -314,8 +656,44 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
-      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C."
+      "generation_or_retrieval_checks": [
+        "MEMORY-ARCH"
+      ],
+      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract (DOCTRINE_ENFORCEMENT.md §8 Group C): a discovery stub whose body is identical to its five siblings. Derived exactly as AGENTS.md.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 4,
+          "bytes": 1024,
+          "max_line_bytes": 768
+        },
+        "implied_density_bytes_per_line": 256.0,
+        "transaction_quantum": {
+          "bytes": 246,
+          "update_p90_bytes": 246,
+          "rollover_allowance_bytes": 0,
+          "source": "measured",
+          "derivation": "p90 over 1 growth commit; rollover allowance 0 (bounding operation is parity, not rollover)."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 3,
+            "bytes": 778
+          },
+          "rollover_required": {
+            "lines": 4,
+            "bytes": 1024
+          }
+        },
+        "ceiling": {
+          "lines": 16,
+          "bytes": 2048,
+          "max_line_bytes": 1536
+        }
+      }
     },
     {
       "surface_id": "bootstrap-pointer-copilot",
@@ -324,8 +702,44 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
-      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C."
+      "generation_or_retrieval_checks": [
+        "MEMORY-ARCH"
+      ],
+      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract (DOCTRINE_ENFORCEMENT.md §8 Group C): a discovery stub whose body is identical to its five siblings. Derived exactly as AGENTS.md.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 4,
+          "bytes": 1024,
+          "max_line_bytes": 768
+        },
+        "implied_density_bytes_per_line": 256.0,
+        "transaction_quantum": {
+          "bytes": 246,
+          "update_p90_bytes": 246,
+          "rollover_allowance_bytes": 0,
+          "source": "measured",
+          "derivation": "p90 over 4 growth commits; rollover allowance 0 (bounding operation is parity, not rollover)."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 3,
+            "bytes": 778
+          },
+          "rollover_required": {
+            "lines": 4,
+            "bytes": 1024
+          }
+        },
+        "ceiling": {
+          "lines": 16,
+          "bytes": 2048,
+          "max_line_bytes": 1536
+        }
+      }
     },
     {
       "surface_id": "bootstrap-pointer-cursor",
@@ -334,8 +748,44 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
-      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C. One of the TWO surfaces .1's *.md universe could not see — a live document that simply carries no extension."
+      "generation_or_retrieval_checks": [
+        "MEMORY-ARCH"
+      ],
+      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C. One of the TWO surfaces .1's *.md universe could not see — a live document that simply carries no extension.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract (DOCTRINE_ENFORCEMENT.md §8 Group C): a discovery stub whose body is identical to its five siblings. Derived exactly as AGENTS.md. One of the two surfaces .1's *.md universe could not see.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 4,
+          "bytes": 1024,
+          "max_line_bytes": 768
+        },
+        "implied_density_bytes_per_line": 256.0,
+        "transaction_quantum": {
+          "bytes": 246,
+          "update_p90_bytes": 246,
+          "rollover_allowance_bytes": 0,
+          "source": "measured",
+          "derivation": "p90 over 4 growth commits; rollover allowance 0 (bounding operation is parity, not rollover)."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 3,
+            "bytes": 778
+          },
+          "rollover_required": {
+            "lines": 4,
+            "bytes": 1024
+          }
+        },
+        "ceiling": {
+          "lines": 16,
+          "bytes": 2048,
+          "max_line_bytes": 1536
+        }
+      }
     },
     {
       "surface_id": "bootstrap-pointer-windsurf",
@@ -344,8 +794,44 @@
       "lifecycle": "bounded_snapshot",
       "canonical_source": "README.md + MEMORY_ARCHITECTURE.md",
       "owner": "repo-local workflow",
-      "generation_or_retrieval_checks": ["MEMORY-ARCH"],
-      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C. The second surface .1's *.md universe could not see."
+      "generation_or_retrieval_checks": [
+        "MEMORY-ARCH"
+      ],
+      "role": "Harness bootstrap pointer; body identical to its five siblings per Group C. The second surface .1's *.md universe could not see.",
+      "limits": {
+        "kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
+        "derivation": "Contract (DOCTRINE_ENFORCEMENT.md §8 Group C): a discovery stub whose body is identical to its five siblings. Derived exactly as AGENTS.md. The second surface .1's *.md universe could not see.",
+        "achievable_density_bytes_per_line": 65,
+        "health_target": {
+          "lines": 4,
+          "bytes": 1024,
+          "max_line_bytes": 768
+        },
+        "implied_density_bytes_per_line": 256.0,
+        "transaction_quantum": {
+          "bytes": 246,
+          "update_p90_bytes": 246,
+          "rollover_allowance_bytes": 0,
+          "source": "measured",
+          "derivation": "p90 over 1 growth commit; rollover allowance 0 (bounding operation is parity, not rollover)."
+        },
+        "milestones": {
+          "warning": {
+            "lines": 3,
+            "bytes": 778
+          },
+          "rollover_required": {
+            "lines": 4,
+            "bytes": 1024
+          }
+        },
+        "ceiling": {
+          "lines": 16,
+          "bytes": 2048,
+          "max_line_bytes": 1536
+        }
+      }
     }
   ]
 }

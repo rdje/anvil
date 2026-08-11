@@ -573,12 +573,267 @@ def axis_liveness_report(surfaces: dict) -> int:
         print(f"{subject:<14}{lines:>7}{byts:>8}{density:>8.1f}"
               f"{lcap:>10}{bcap:>10}{implied:>9.1f}{binds_at:>16.1f} ln"
               f"{('live' if live else 'VESTIGIAL'):>12}")
-    print(f"\n{len(CAP_PAIRS)} declared cap pair(s); {len(dead)} with a VESTIGIAL line axis"
+    print(f"\n{len(CAP_PAIRS)} ENFORCED cap pair(s); {len(dead)} with a VESTIGIAL line axis"
           + (f" — {', '.join(dead)}" if dead else ""))
     print("A line axis is vestigial when the byte cap binds first at the surface's own")
     print("density. It is NOT a reason to lower the line cap — fitting a cap to current")
     print("size is what 0036 §(c) and 0040 §(c) refused. It IS a reason to stop claiming")
     print("both axes are load-bearing, and to declare a pair's implied density when set.")
+    return declared_limits_report(surfaces)
+
+
+# ---------------------------------------------------------------------------------
+# THE DECLARED LIMITS (leaf .4b1)
+# ---------------------------------------------------------------------------------
+# .4a settled the METHOD; .4b applies it. Every number a surface declares is either a
+# JUDGEMENT stated with its derivation (the health target, read off the contract's own
+# enumerable content) or ARITHMETIC over that judgement and the measured transaction
+# quantum. This mode re-derives the arithmetic half and FAILS when a declared value does
+# not reproduce -- so the expensive failure mode the .4/.4a split exists to prevent, one
+# wrong number among many under a ratchet that makes raising it costly, is caught by the
+# instrument rather than by a reader two months later.
+#
+# WHAT IS DELIBERATELY NOT RE-DERIVED: the CEILING of a surface entering as transition
+# debt. Its derivation is `baseline + quantum` at a stated date, and a checker that
+# recomputed it from the LIVE baseline would let the ceiling ratchet UP every time the
+# surface grew -- the exact self-authorizing move the doctrine forbids ("a surface
+# declaration cannot authorize itself"). It is therefore a frozen number here, verified
+# only against the declared derivation, and .5 pins the baseline it was taken from.
+#
+# NOT A GATE, like --census: absent from scripts/check_doctrines.sh. The doctrine's
+# unconditional checker is .6b/.7's job, and building it here would be the second
+# mechanism for one job that feedback_full_factorization forbids.
+ROUND_BYTES, ROUND_LINES, ROUND_MAXLINE = 1024, 16, 256
+
+
+def _roundup(value: float, unit: int) -> int:
+    import math
+
+    return int(math.ceil(value / unit) * unit)
+
+
+def declared_limits_report(surfaces: dict) -> int:
+    """Re-derive every declared limit block from its own stated inputs."""
+    import math
+
+    path = os.path.join(ROOT, REGISTRY)
+    with open(path, encoding="utf-8") as fh:
+        reg = json.load(fh)
+    records = reg.get("surfaces", [])
+
+    limited = [r for r in records if r.get("limits")]
+    snapshots = [r for r in records if r.get("lifecycle") == "bounded_snapshot"]
+    if not limited:
+        print("live-doc-limits: FLOOR: 0 records carry a limits block — the registry read "
+              "is broken, not the repository", file=sys.stderr)
+        return 1
+
+    print(f"\n{'SURFACE':<40}{'LN':>5}{'TARGET LN':>10}{'BYTES':>9}{'TARGET B':>10}"
+          f"{'IMPLIED':>9}{'BINDS':>7}{'STATE':>10}")
+    bad, states = 0, {}
+    for rec in sorted(limited, key=lambda r: r["path"]):
+        p, lim = rec["path"], rec["limits"]
+        if lim.get("kind") != "fixed_aggregate":
+            continue
+        s = surfaces[p]
+        tgt, mile, ceil_ = lim["health_target"], lim["milestones"], lim["ceiling"]
+        quantum = lim["transaction_quantum"]["bytes"]
+
+        implied = tgt["bytes"] / tgt["lines"]
+        if abs(implied - lim["implied_density_bytes_per_line"]) > 0.05:
+            print(f"live-doc-limits: FAIL: {p} declares implied density "
+                  f"{lim['implied_density_bytes_per_line']}, arithmetic gives {implied:.1f}",
+                  file=sys.stderr)
+            bad = 1
+        exp_warn_bytes = tgt["bytes"] - quantum
+        exp_warn_lines = tgt["lines"] - math.ceil(quantum / implied)
+        for axis, got, exp in (("bytes", mile["warning"]["bytes"], exp_warn_bytes),
+                               ("lines", mile["warning"]["lines"], exp_warn_lines)):
+            if got != exp:
+                print(f"live-doc-limits: FAIL: {p} warning.{axis} is {got}, "
+                      f"target - quantum gives {exp}", file=sys.stderr)
+                bad = 1
+        for axis in ("lines", "bytes"):
+            if mile["rollover_required"][axis] != tgt[axis]:
+                print(f"live-doc-limits: FAIL: {p} rollover_required.{axis} is "
+                      f"{mile['rollover_required'][axis]}, health target is {tgt[axis]} — "
+                      "ordinary appends stop AT the health target", file=sys.stderr)
+                bad = 1
+        if "enforced_by" not in ceil_:
+            exp_ceiling = _roundup(tgt["bytes"] + quantum, ROUND_BYTES)
+            if not lim.get("debt_sized_ceiling") and ceil_["bytes"] != exp_ceiling:
+                print(f"live-doc-limits: FAIL: {p} ceiling.bytes is {ceil_['bytes']}, "
+                      f"target + quantum rounded up gives {exp_ceiling}", file=sys.stderr)
+                bad = 1
+        for axis, unit in (("lines", ROUND_LINES), ("bytes", ROUND_BYTES),
+                           ("max_line_bytes", ROUND_MAXLINE)):
+            # The rounding assertion holds only for ceilings THIS doctrine mints. An
+            # ENFORCED ceiling is read from the shell check that owns it (README-GROWTH's
+            # 250 lines, MEMORY-ARCH's 50) and those predate the rounding rule; asserting
+            # it against them would demand an edit to a cap this leaf has no authority to
+            # touch -- and lowering a cap as a side effect of a tidiness rule is exactly
+            # what 0036 §(c) and 0040 §(c) refused.
+            if "enforced_by" not in ceil_ and ceil_[axis] % unit:
+                print(f"live-doc-limits: FAIL: {p} ceiling.{axis} {ceil_[axis]} is not a "
+                      f"multiple of the declared rounding unit {unit}", file=sys.stderr)
+                bad = 1
+            if ceil_[axis] < tgt[axis]:
+                print(f"live-doc-limits: FAIL: {p} ceiling.{axis} is below its health "
+                      "target — a ceiling is a quarantine boundary above the target",
+                      file=sys.stderr)
+                bad = 1
+
+        over = [a for a, key in (("lines", "lines"), ("bytes", "bytes"),
+                                 ("maxline", "max_line_bytes"))
+                if s[key] > ceil_[key]]
+        state = ("OVER-CEILING" if over
+                 else "rollover" if (s["lines"] > tgt["lines"] or s["bytes"] > tgt["bytes"])
+                 else "warning" if (s["bytes"] > mile["warning"]["bytes"]
+                                    or s["lines"] > mile["warning"]["lines"]
+                                    or s["max_line_bytes"] > tgt["max_line_bytes"])
+                 else "ok")
+        states[p] = state
+        binds = "bytes" if (tgt["bytes"] / (s["bytes"] / s["lines"])) < tgt["lines"] else "lines"
+        print(f"{p:<40}{s['lines']:>5}{tgt['lines']:>10}{s['bytes']:>9}{tgt['bytes']:>10}"
+              f"{implied:>9.1f}{binds:>7}{state:>10}")
+
+    missing = [r["path"] for r in snapshots if not r.get("limits")]
+    for p in missing:
+        print(f"live-doc-limits: FAIL: bounded_snapshot {p} carries no limits block — "
+              "the class a fixed aggregate cap lands on (0040 §(j))", file=sys.stderr)
+        bad = 1
+
+    tally = {}
+    for st in states.values():
+        tally[st] = tally.get(st, 0) + 1
+    print(f"\n{len(states)} surface(s) with a fixed aggregate cap, all arithmetic re-derived: "
+          + ", ".join(f"{k}={v}" for k, v in sorted(tally.items())))
+    unmeasured = [r["path"] for r in records if not r.get("limits")]
+    print(f"{len(unmeasured)} surface(s) still UNMEASURED (never 'compliant') — the classes "
+          "whose limit is not a fixed aggregate cap, owned by .4b2")
+    return 1 if bad else 0
+
+
+# ---------------------------------------------------------------------------------
+# THE TRANSACTION QUANTUM (leaf .4b)
+# ---------------------------------------------------------------------------------
+# The doctrine sets the warning milestone by a rule, not by a fraction: it "must leave
+# enough capacity for the largest normal update plus the rollover transaction", and it
+# sets the enforcement ceiling with "only transaction-sized headroom". Both clauses name
+# the SAME quantity -- one ordinary update to this surface -- so it is measured once here
+# and used on both sides of the health target.
+#
+# MEASURED IN BYTES, NEVER IN LINES, and that is a finding rather than a preference.
+# docs/TASK_TREE.md's row contract makes one whole task tree ONE LINE, so its line-delta
+# distribution reports a median update of 1 line where the real update is several KB. A
+# line is not a unit on a surface whose structure does not make it one -- the same lesson
+# .3 learned on the maximum-content-line axis, reappearing in the update measure.
+#
+# ONE `git log` PASS, NOT ONE PROCESS PER COMMIT. `--raw` prints the blob OIDs on both
+# sides of every change, and `cat-file --batch-check` sizes them all in a single process,
+# so a collection with 540 touching commits costs two subprocesses rather than a thousand.
+#
+# THE STATISTIC IS p90, AND max IS DISQUALIFIED BY MEASUREMENT RATHER THAN BY TASTE.
+# MEMORY.md's largest positive delta is 6,770 B against a contract that allows the whole
+# file 6,144 -- an audit or a re-layering, which is precisely the transaction the rollover
+# milestone exists to trigger, not an "ordinary append". Deriving headroom from it would
+# make the warning negative. p90 keeps the tail visible (it is reported beside the figure)
+# without letting one migration commit dictate a milestone forever.
+RENAME_SAFE = "--no-renames"  # --follow cannot be combined with --raw over a directory
+
+
+def _percentile(sorted_vals: list[int], q: float) -> int:
+    """Nearest-rank percentile. Deterministic, no numpy, exact on the observed set."""
+    if not sorted_vals:
+        return 0
+    import math
+
+    idx = min(len(sorted_vals) - 1, max(0, math.ceil(q * len(sorted_vals)) - 1))
+    return sorted_vals[idx]
+
+
+def update_profile(path: str) -> dict:
+    """Per-commit NET byte delta for one surface, over its whole tracked history.
+
+    A SINGLETON'S CREATION IS NOT AN UPDATE TO IT, and dropping it is not tidying: with
+    the creation commit in, every surface written once and never edited reports a
+    "typical update" equal to its entire contents -- knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md
+    would claim an 11,299 B ordinary update, which is the whole file. A COLLECTION keeps
+    every commit, because adding a member (a new decision record, a new fact card) IS that
+    collection's ordinary update rather than its creation.
+
+    The cost is stated rather than hidden: 8 singletons then have ZERO measured updates,
+    and a surface with no measurement is declared unmeasured in the registry -- never
+    silently given a number.
+    """
+    out = sh("git", "log", "--format=C %H", "--raw", "--no-abbrev", RENAME_SAFE,
+             "HEAD", "--", path)
+    commits: list[list[tuple[str, str]]] = []
+    for line in out.splitlines():
+        if line.startswith("C "):
+            commits.append([])
+        elif line.startswith(":") and commits:
+            f = line.split()
+            if len(f) >= 4:
+                commits[-1].append((f[2], f[3]))
+
+    is_collection = path.endswith("/")
+    if not is_collection and commits:
+        oldest = commits[-1]  # git log is newest-first
+        if oldest and all(set(old) == {"0"} for old, _ in oldest):
+            commits.pop()
+
+    oids = {s for ch in commits for pair in ch for s in pair if set(s) != {"0"}}
+    sizes: dict[str, int] = {}
+    if oids:
+        proc = subprocess.run(
+            ["git", "cat-file", "--batch-check"], cwd=ROOT, check=True,
+            input="\n".join(sorted(oids)) + "\n", capture_output=True, text=True,
+        )
+        for line in proc.stdout.splitlines():
+            f = line.split()
+            if len(f) >= 3 and f[1] == "blob":
+                sizes[f[0]] = int(f[2])
+
+    deltas = [sum(sizes.get(new, 0) - sizes.get(old, 0) for old, new in ch) for ch in commits]
+    growth = sorted(d for d in deltas if d > 0)
+    return {
+        "commits": len(deltas),
+        "growth_commits": len(growth),
+        "max": _percentile(growth, 1.0),
+        "p90": _percentile(growth, 0.9),
+        "median": _percentile(growth, 0.5),
+    }
+
+
+def update_profile_report(surfaces: dict, as_json: bool) -> int:
+    """Every surface's ordinary-update size, measured from this repository's own history."""
+    prof = {name: update_profile(name) for name in sorted(surfaces)}
+    if as_json:
+        json.dump(prof, sys.stdout, indent=2, sort_keys=True)
+        print()
+        return 0
+    print(f"{'SURFACE':<44}{'COMMITS':>9}{'GROWTH':>8}{'MEDIAN':>9}{'p90':>9}{'MAX':>9}"
+          f"{'MAX/p90':>9}")
+    for name, p in prof.items():
+        ratio = (p["max"] / p["p90"]) if p["p90"] else 0.0
+        print(f"{name:<44}{p['commits']:>9}{p['growth_commits']:>8}{p['median']:>9}"
+              f"{p['p90']:>9}{p['max']:>9}{ratio:>9.1f}")
+    total = sum(p["commits"] for p in prof.values())
+    if total < len(surfaces):
+        print(f"live-doc-updates: FLOOR: {total} post-creation commits across "
+              f"{len(surfaces)} surfaces — the history walk is broken, not the repository",
+              file=sys.stderr)
+        return 1
+    unmeasured = [n for n, p in prof.items() if not p["growth_commits"]]
+    print(f"\n{len(prof)} surfaces, {total} post-creation commits. Net byte delta per")
+    print("commit; growth commits only (a commit that shrinks a surface adds no pressure),")
+    print("and a singleton's creation commit excluded — it is not an update to the file.")
+    print("p90 is the declared transaction quantum: max is the migration tail, and on")
+    print("MEMORY.md it exceeds the whole file's byte cap, so it is not an ordinary update.")
+    print(f"never updated since creation: {len(unmeasured)}"
+          + (f" — {', '.join(unmeasured)}" if unmeasured else "")
+          + "  (declared unmeasured, never given a number)")
     return 0
 
 
@@ -717,6 +972,9 @@ def main() -> int:
                     help="the governed five-axis census, read path included (leaf .3)")
     ap.add_argument("--axis-liveness", action="store_true",
                     help="for every declared cap pair, whether BOTH axes can bind (leaf .4a)")
+    ap.add_argument("--update-profile", action="store_true",
+                    help="per-surface ordinary-update size in BYTES, from this "
+                         "repository's own history — the transaction quantum (leaf .4b)")
     ap.add_argument("--read-limit", type=int, default=READ_LIMIT_BYTES, metavar="BYTES",
                     help=f"hard single-read refusal ceiling (default {READ_LIMIT_BYTES}, "
                          "an OBSERVED tool limit — not a health target)")
@@ -757,6 +1015,9 @@ def main() -> int:
 
     if args.axis_liveness:
         return axis_liveness_report(surfaces)
+
+    if args.update_profile:
+        return update_profile_report(surfaces, args.json)
 
     if args.census:
         return census_report(surfaces, coll_members, nav_edges(docs),

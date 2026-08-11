@@ -223,7 +223,8 @@ milestones and checker are later leaves of `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPT
 |---|---|---|---|
 | `scripts/live_doc_inventory.py` | which documents exist, how big they are on all five axes, and where reader-navigation and **author-overflow** routes lead — the latter derived from enforcers' own failure hints, because a gate that tells an author *"move it to X"* is a real pressure edge | `python3 scripts/live_doc_inventory.py` · `--json` | per-surface table + route counts + the residual, which must be `0` |
 | `scripts/live_doc_inventory.py --classify` | a live document nobody has classified, a declaration naming a document that is not there, two records for one path, a lifecycle outside the doctrine's eight, or an unused class left unexplained | `python3 scripts/live_doc_inventory.py --classify` | per-class counts + both residuals; exit `1` on any breach |
-| `scripts/live_doc_inventory.py --axis-liveness` | a two-axis cap pair with a **dead axis** — the pair implies a density (`bytes_cap / lines_cap`), and only the axis whose implied density crosses the surface's achievable band can ever bind. **Both** of ANVIL's hand-derived pairs have a vestigial *line* axis. Reads each cap from the script that **enforces** it, never a copy | `python3 scripts/live_doc_inventory.py --axis-liveness` | per-pair measured vs implied density, the line count at which the byte cap binds, and the verdict |
+| `scripts/live_doc_inventory.py --axis-liveness` | a two-axis cap pair with a **dead axis** — the pair implies a density (`bytes_cap / lines_cap`), and only the axis whose implied density crosses the surface's achievable band can ever bind. **Both** of ANVIL's hand-derived pairs have a vestigial *line* axis. Reads each cap from the script that **enforces** it, never a copy. **Also re-derives every limit the registry declares** — implied density, both milestones and the ceiling — from that surface's own health target and measured transaction quantum, so a mistyped number fails here rather than shipping under a ratchet that makes raising it expensive | `python3 scripts/live_doc_inventory.py --axis-liveness` | per-pair measured vs implied density, the line count at which the byte cap binds, and the verdict; then per limited surface its actual-vs-target state (`ok` / `warning` / `rollover` / `OVER-CEILING`) and a `FAIL:` line for every number that does not reproduce |
+| `scripts/live_doc_inventory.py --update-profile` | what one **ordinary update** to a surface actually costs — the transaction quantum every milestone and every ceiling's headroom is derived from. Net byte delta per commit, in **bytes** (`docs/TASK_TREE.md`'s row contract makes one task tree one line, so its line-delta distribution reports a typical update of 1 line where the real one is ~578 B), from one `git log --raw` pass plus one `cat-file --batch-check` — two subprocesses per surface, not one per commit | `python3 scripts/live_doc_inventory.py --update-profile` · `--json` | per-surface commits / growth-commits / median / p90 / max, plus the surfaces with **no** measured update |
 | `scripts/live_doc_inventory.py --census` | a document the read contract obliges a session to read **in full** that cannot be read in one call — the fifth axis, which is a **join** (mandatory-in-full ∧ not-readable) rather than a size threshold, so a 833 KB surface reached by grep stays silent while a 75 KB mandatory one does not. Also reports navigation distance from `README.md`, so a surface no route reaches is visible as such | `python3 scripts/live_doc_inventory.py --census` · `--json` · `--read-limit` / `--truncate-limit` | five-axis table + refused/truncated/unreachable/breach lists |
 
 **The universe is *live documents*, not `*.md`, and that distinction cost a real miss.**
@@ -257,6 +258,22 @@ than a fact about one file — recorded in [`0040`](docs/decisions/0040-overflow
 §(i). **It is not a reason to lower a line cap:** fitting a cap to current size is what
 `0036` §(c) and `0040` §(c) both refused, and a dead axis costs nothing and revives if
 density falls. It *is* a reason to stop claiming both axes are load-bearing.
+**And the axis dies in the CEILING, not in the pair** — `0040` §(l): a ceiling budgets
+density at the top of the legitimate range while its line axis stays at the contract's
+stated number, so its implied density always exceeds the achievable one. Expect
+`VESTIGIAL` on every ceiling this method mints and on no health target.
+
+**One measured number sets both the warning and the ceiling's headroom.** The doctrine's
+warning clause (*"enough capacity for the largest normal update plus the rollover
+transaction"*) and its ceiling clause (*"only transaction-sized headroom"*) name the same
+quantity, so `--update-profile` measures it once and `0040` §(k) places it symmetrically:
+`warning = target − T`, `ceiling = target + T`. The rule is falsifiable and was falsified
+before use — on `README.md` it reproduces `0036`'s hand-set **12,288 B** cap exactly.
+**Three traps are already paid for, so do not re-derive them:** measure `T` in bytes
+(a line is not a unit on every surface); `max` is disqualified because `MEMORY.md`'s largest
+delta exceeds its whole cap and makes the warning negative; and a surface bounded by
+something other than a rollover — the six bootstrap pointers, bounded by body parity — gets
+a **zero** rollover allowance, which their 10 B warning milestone is how you find out.
 
 **The census is deliberately not a gate.** Like `book_prose_census.py` it is absent from
 `scripts/check_doctrines.sh`: its exit code reports *instrument* health (a broken floor, a
