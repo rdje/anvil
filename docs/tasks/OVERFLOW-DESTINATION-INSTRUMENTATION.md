@@ -494,6 +494,23 @@ that outcome in a sibling project; ANVIL is one workflow-habit away from it.
 
 ## Changelog
 
+- `2026-08-11` (**amendment to `.5a`'s record, not a re-opening of the leaf**): the owner revised the
+  push cadence to **250 commits**, recorded as [`0041`](../decisions/0041-owner-standing-directives-recorded-in-layer-c.md)
+  §(d.2). This tree is named because `0041` names it — a record's amendment belongs to the leaf that
+  created the record, so `git log --grep 'OVERFLOW-DESTINATION-INSTRUMENTATION.5a'` surfaces the
+  creation and every revision together. **`.5a` stays `done`**: recording doctrine is exempt from
+  task-tree ownership (`docs/TASK_TREE.md` *ANVIL Adoption Scope*), and nothing about the leaf's own
+  work changed.
+  **§(d) and §(d.1) were superseded, never rewritten** (`MEMORY_ARCHITECTURE.md` §10): both carry
+  dated facts that outlive the number — that **105** unpushed commits were explicitly judged
+  acceptable, and that the `2026-08-08` push at **195** was an authorized exception rather than a
+  broken rule. Forward pointers were added at the head of each stale claim so no reader meets `200`
+  without meeting `250`.
+  **One copy was asserted clean before it was checked, and the correction is recorded rather than
+  smoothed over:** the first draft of §(d.2) stated that `docs/decisions/INDEX.md` carried no number.
+  It does — its `0041` entry quotes directive (d) verbatim — and it is amended in the same commit.
+  A copy you have not grepped is a copy you are guessing about.
+
 - `2026-07-31`: Opened on an **owner finding measured in PGEN** and sent back as a lesson:
   a cap that redirects overflow must check where the overflow lands. The finding's own
   closing clause is what made this a tree rather than a note — *"a policy-level hole, not a

@@ -129,6 +129,13 @@ recorded beside the other two rather than left as a line in a file that gets ove
 
 ### (d) The push cadence is every 200 commits
 
+> **Superseded in part by §(d.2) (`2026-08-11`): the number is now 250.** Everything else in this
+> section — why it is layer C, why it is not gated, and *"neither push nor re-raise it"* below the
+> threshold — is unchanged and still governs. The paragraph below is left exactly as written,
+> because `MEMORY_ARCHITECTURE.md` §10 supersedes rather than mutates, and because §(d)'s value was
+> never the number alone: it is that **105 unpushed commits were explicitly judged acceptable**, a
+> dated fact a rewrite would destroy.
+
 **Owner-set, `2026-08-01`, verbatim: *"The push cadence is every 200 commits."*** Stated in answer
 to an agent that had surfaced 105 unpushed commits as a durability risk — so the recorded fact is
 not merely the number but that **105 was explicitly judged acceptable**, and an agent below the
@@ -179,6 +186,49 @@ standing exemption for migrations, and not a licence to re-raise the count when 
 §(d)'s *"neither push nor re-raise it"* stands unchanged for every ordinary case. The exception is
 one grant, on one date, for one leaf, because a doctrine required a factual claim the tree could not
 otherwise support.
+
+> **The sentence above — *"the cadence stays 200"* — was true on `2026-08-08` and is superseded by
+> §(d.2).** It is preserved rather than corrected: its job was to stop *that* grant being read as a
+> new threshold, and it did that job. A revision arriving three days later by a separate owner
+> directive is not the drift this paragraph was guarding against, and editing it would erase the
+> guard along with the number.
+
+#### (d.2) Amendment `2026-08-11` — the cadence is now **250 commits**
+
+**Owner-set, `2026-08-11`, verbatim: *"Change the push cadence to 250 commits."*** Recorded here,
+in the same section as the number it replaces, because that is where every reader and every future
+session already looks: `COMMIT.md` step 10 holds a **pointer** to §(d) and no copy, so this
+amendment reaches it with no second edit — the `feedback_full_factorization` design working exactly
+as §(d) intended.
+
+**The threshold is 250 from this date.** Below it, §(d)'s rule is unchanged and still binding:
+**neither push nor re-raise it.** The exception mechanism of §(d.1) is likewise unchanged — a
+below-threshold push still needs an explicit owner grant, recorded on the date it is given.
+
+**Why an amendment and not an edit.** §(d) and §(d.1) are dated records of what was true when they
+were written, and `MEMORY_ARCHITECTURE.md` §10 requires superseding rather than mutating for exactly
+this case. Rewriting `200 → 250` in place would have destroyed two facts that are still load-bearing
+and are not about the number: that **105 unpushed commits were explicitly judged acceptable** (§(d)),
+and that the `2026-08-08` push at **195** was an authorized exception rather than a broken rule
+(§(d.1)). A future session reading the reflog needs both. Forward pointers are added at the head of
+each superseded claim so no reader can meet the stale number without meeting this one —
+[`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)'s *pointer repaired additively, claim
+left intact.*
+
+**Still deliberately not gated**, for §(d)'s own reason and with no new argument: a cadence is an
+owner preference about risk appetite, and this revision is itself the demonstration — the number
+moved by directive, which is precisely what a mechanical gate would have made expensive. The count
+remains `git rev-list --count origin/main..HEAD`.
+
+**Copies checked rather than assumed.** `200 commits` appears in three tracked files:
+this record (the authority, amended here), `docs/decisions/INDEX.md` (a **live index, and it did
+carry the number** — its `0041` entry quotes directive (d) verbatim, so it is amended in the same
+commit with the same superseding pointer. Recorded because the first draft of this paragraph
+asserted the index was clean *before* grepping it: a copy you have not looked at is a copy you
+are guessing about, which is the shadow `0033` exists to remove), and
+`docs/tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md`
+(**layer-B history, deliberately not retro-edited** per `docs/TASK_TREE.md`'s own note — it records
+what the owner said on `2026-08-01`, which is still exactly what the owner said).
 
 ### (e) Amendment `2026-08-01` — §(b) binds at DISCLOSURE time, not only at decision time
 
