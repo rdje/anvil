@@ -94,6 +94,14 @@ jobs:
             *) echo "Self-test OK: Action ran end-to-end, findings=${findings}." ;;
           esac
 
+      # The `run:` body is a BLOCK scalar, not a plain one, and that is
+      # load-bearing rather than stylistic: a plain (unquoted) YAML scalar may
+      # not contain ": ", so `run: echo "Self-test skipped clean: no ..."` made
+      # this whole file unparseable. GitHub then registered the workflow under
+      # its PATH instead of its `name:` and failed every push in 0 s with zero
+      # jobs — for seven weeks, because nothing here re-reads a workflow file
+      # with a YAML parser (CI-GATE-HEALTH.2).
       - name: Skip note (no downstream tools)
         if: steps.probe.outputs.tools == ''
-        run: echo "Self-test skipped clean: no downstream tools on the runner."
+        run: |
+          echo "Self-test skipped clean: no downstream tools on the runner."
