@@ -5,6 +5,42 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-11 — **A duplicate proof biases toward over-counting, and that is the design** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10a`
+
+The containment doctrine makes an *operation* depend on a *measurement*: content already present
+in a richer canonical source is *"proved duplicate, then removed with a link rather than copied
+into another store"*, while content that is genuinely unique may not be deleted at all. So the
+probe that measures it decides what is legal, and the direction of its error matters more than its
+magnitude.
+
+Both of this repository's residue probes reduce prose to a set of **whole tokens** and subtract the
+corpus from the subject. Measuring `docs/TASK_TREE.md`'s 70 closed index rows against every tracked
+file left twelve distinct words — and one of them, `width_parameterization`, reads exactly like a
+live knob with no home. It has one: the corpus holds `width_parameterization_prob`, and a token set
+containing the longer name does not contain the shorter one.
+
+**Rejected alternative: match substrings.** It fixes this case and breaks the important one. Under
+substring subtraction, any sufficiently long identifier anywhere in the corpus silently covers
+unrelated short words inside it, so a stated **over**-count becomes an unstated **under**-count —
+and an under-count is the direction that loses information, because it makes unique content look
+already-covered. For a proof that authorizes a deletion, an instrument that errs toward *"this may
+still be unique"* is the correct instrument. The bias is kept and declared.
+
+What replaces the algorithmic fix is procedural and already precedented: report an **anatomy**
+(identifier / numeric / prose) rather than a percentage, and `git grep` every non-prose survivor as
+a substring before calling it unique. `.8a` concluded *seal, do not delete* from a percentage;
+`.8a2` bucketed the same residue and reversed it; `.8b` hand-checked fifteen identifiers and found
+live homes for all of them. Three leaves, one lesson, now carded as
+`an-exact-token-residue-cannot-see-its-own-prefix`.
+
+**A second decision the measurement settled, and it is the one that shapes `.10b`.** With the
+closed rows proved duplicate, rule 5 does not merely *permit* removal — it names the destination
+and forbids the obvious alternative: *removed with a link*, never *copied into another store*. So
+the seal writes an archive descriptor over the git object that already retains the bytes, and does
+**not** mint a `docs/TASK_TREE_CLOSED.md`. A sealed second index would have felt more careful and
+would have been the one move the clause rules out, while re-creating the surface it was built to
+bound.
+
 ## 2026-08-11 — **Measuring a thing you are about to change is a fixpoint, not a reading** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5a`
 
 The doctrine admits a surface that is already past a milestone only as explicit transition debt,
