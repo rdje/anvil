@@ -1336,6 +1336,505 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
 
 
 # ---------------------------------------------------------------------------------
+# FIXED-BOUND PARTITIONS (leaf .4b2b)
+# ---------------------------------------------------------------------------------
+# partitioned_canonical is the class the doctrine bounds with numbers rather than with
+# authority: "Stable semantic partitions, bounded table of contents, per-part/file-count/
+# aggregate limits, and link/reconstruction checks." Three numbers per surface, and this
+# mode re-derives all three.
+#
+# THE PER-PART TARGET COMES FROM THE PART'S CONTRACT, NEVER FROM WHAT THE PARTS WEIGH.
+# That is .4b constraint (1), and it bites hardest here: 17 of this collection set's
+# members are past the read-path truncation ceiling and 3 past the hard one, so today's
+# sizes ARE the debt and measuring them would bless it. Each part therefore costs
+#
+#     lines = contract_sections x SECTION_LINES + fixed_lines
+#             + per_member_lines x multiplicand
+#     bytes = nearest KiB of (lines x DENSITY)
+#
+# where the section count is read off the document that DEFINES the part (docs/TASK_TREE.md
+# "Required Task File Sections"; MEMORY_ARCHITECTURE.md's Context -> Decision ->
+# Consequences; knowledge-map/templates/FACT_TEMPLATE.md; docs/evidence/README.md's
+# generated shape), and SECTION_LINES / DENSITY / ROW_BYTES are ANVIL's own reviewed
+# survivor constants -- READ from README.md's landed .4b1 record rather than re-typed
+# here, the same discipline _cap_value() applies to the two enforced caps. A class block
+# that forked from .4b1 would be two derivations wearing one method.
+#
+# PER-PART MILESTONES ARE INAPPLICABLE, and that is a class fact rather than an omission.
+# The doctrine's warning exists so an ordinary APPEND stops with room for the rollover
+# transaction. The transaction that relieves per-part pressure here is not an append at
+# all -- it is PARTITION (split the tree, supersede the record, shard the chapter), which
+# is a file-count event. Deriving one anyway from the surface quantum makes it negative
+# on three of five surfaces, which is exactly how .4b1 disqualified `max`. max_line_bytes
+# already carries a target and a ceiling with no milestones for the same reason
+# (milestone_state()); this generalizes that treatment to the part.
+#
+# THE FILE-COUNT TARGET MUST COME FROM SOMETHING THAT COUNTS MEMBERS. .4b2's rule --
+# a front door's line budget divided by one row IS the member budget -- yields the LIVE
+# WINDOW here, not the member count: .10b sealed docs/TASK_TREE.md to one row per OPEN
+# tree, so its 13-row budget counts what is open and says nothing about the 88 files on
+# disk. A collection's member count is bounded by the operation that REMOVES members, and
+# where that operation does not exist the honest declaration is `unmet` with the operation
+# named and an owner that RESOLVES -- never a number, which would be a bound asserted
+# against a mechanism nobody has built.
+PARTITIONED_CANONICAL = "partitioned_canonical"
+REVIEWED_SURVIVOR = "README.md"
+HEADING_LEVEL_RE = {n: re.compile(r"^#{%d}\s+\S" % n) for n in range(1, 7)}
+
+
+def _nearest(value: float, unit: int) -> int:
+    lo = int(value // unit) * unit
+    return lo if (value - lo) < (lo + unit - value) else lo + unit
+
+
+def class_constants(reg: dict) -> tuple[dict, list[str]]:
+    """The three reviewed constants, READ from the landed .4b1 record that owns them.
+
+    README.md is ANVIL's only reviewed live survivor and .4b1 already derived its target
+    from it: 6 sections x 26 lines = 156, at 65 B/line, widest content line 384 B. Reading
+    them back means the partitioned class cannot fork from the snapshot class -- and the
+    cross-check is arithmetic over a landed field, so a typo in either place fails here.
+    """
+    rec = next((r for r in reg.get("surfaces", []) if r["path"] == REVIEWED_SURVIVOR), None)
+    if not rec or not rec.get("limits"):
+        raise SystemExit(
+            "live-doc-partitions: FLOOR: no limits block for the reviewed survivor "
+            f"{REVIEWED_SURVIVOR} — the constants are read from it, so this is a broken "
+            "registry read, not a repository state"
+        )
+    lim = rec["limits"]
+    policy = reg.get("class_limits", {}).get(PARTITIONED_CANONICAL, {})
+    bad: list[str] = []
+    if not policy:
+        bad.append(f"class_limits.{PARTITIONED_CANONICAL} is absent — the class's shared "
+                   "constants and its per-part-milestone verdict are declared ONCE, not "
+                   "once per surface")
+        return {}, bad
+    sections = policy.get("reviewed_section_count")
+    lines = policy.get("reviewed_section_lines")
+    if not isinstance(sections, int) or not isinstance(lines, int):
+        bad.append(f"class_limits.{PARTITIONED_CANONICAL} declares reviewed_section_count "
+                   f"{sections!r} / reviewed_section_lines {lines!r}; both must be integers")
+        return {}, bad
+    if sections * lines != lim["health_target"]["lines"]:
+        bad.append(f"{sections} sections x {lines} lines = {sections * lines}, but "
+                   f"{REVIEWED_SURVIVOR}'s landed health target is "
+                   f"{lim['health_target']['lines']} lines — the class block has forked "
+                   "from the record it derives from")
+    for field, got, exp in (
+        ("achievable_density_bytes_per_line",
+         policy.get("achievable_density_bytes_per_line"),
+         lim["achievable_density_bytes_per_line"]),
+        ("reviewed_row_bytes", policy.get("reviewed_row_bytes"),
+         lim["health_target"]["max_line_bytes"]),
+        ("reviewed_survivor", policy.get("reviewed_survivor"), REVIEWED_SURVIVOR),
+    ):
+        if got != exp:
+            bad.append(f"class_limits.{PARTITIONED_CANONICAL}.{field} is {got!r}; "
+                       f"{REVIEWED_SURVIVOR}'s landed record gives {exp!r}")
+    if not policy.get("per_part_milestones_reason"):
+        bad.append(f"class_limits.{PARTITIONED_CANONICAL} declares no "
+                   "per_part_milestones_reason — 'inapplicable' is a statement, not an "
+                   "omission (the same rule .4b2a applies to a fixed aggregate target)")
+    if not policy.get("file_count_rule"):
+        bad.append(f"class_limits.{PARTITIONED_CANONICAL} declares no file_count_rule — "
+                   "the member budget's source is the one thing .4b2b's traps are about")
+    return {"section_lines": lines, "density": policy.get("achievable_density_bytes_per_line"),
+            "row_bytes": policy.get("reviewed_row_bytes"),
+            "rounding": policy.get("rounding", {})}, bad
+
+
+def _parts(sel: dict) -> list[dict]:
+    """Every part of one surface, measured. Count-floored by the caller.
+
+    Two carriers, one unit. A COLLECTION's parts are files; a SINGLETON's are its
+    top-level heading sections -- the same unit index_shape() already uses for a
+    singleton's navigation depth, so ROADMAP.md's "parts are phases, not files" needs no
+    second vocabulary. Fence-masked for the reason strip_fences() gives: a `##` inside a
+    fenced block is an example, not a partition.
+    """
+    if sel.get("kind") == "files":
+        exclude = set(sel.get("exclude", []))
+        out = []
+        for path in tracked():
+            if not re.fullmatch(sel["glob"].replace(".", r"\.").replace("*", "[^/]*"), path):
+                continue
+            if path in exclude:
+                continue
+            m = measure(path)
+            m["name"] = path
+            out.append(m)
+        return sorted(out, key=lambda m: m["name"])
+
+    level = sel["heading_level"]
+    head = HEADING_LEVEL_RE[level]
+    with open(os.path.join(ROOT, sel["file"]), encoding="utf-8") as fh:
+        text = strip_fences(fh.read())
+    out, name, body = [], None, []
+
+    def flush():
+        if name is None:
+            return
+        widths = [len(ln.encode()) for ln in body]
+        out.append({"name": name, "lines": len(body) + 1,
+                    "bytes": sum(w + 1 for w in widths) + len(name.encode()) + level + 2,
+                    "max_line_bytes": max(widths + [len(name.encode()) + level + 1])})
+
+    for line in text.split("\n"):
+        if head.match(line):
+            flush()
+            name, body = line[level:].strip(), []
+        elif name is not None:
+            body.append(line)
+    flush()
+    return out
+
+
+def _derive_part_target(pp: dict, k: dict) -> dict:
+    """The per-part health target, re-derived from the declared contract inputs."""
+    lines = (pp.get("contract_sections", 0) * k["section_lines"]
+             + pp.get("fixed_lines", 0)
+             + pp.get("per_member_lines", 0) * pp.get("multiplicand", 0))
+    return {"lines": lines, "bytes": _nearest(lines * k["density"], ROUND_BYTES)}
+
+
+def _node_multiplicand(paths: list[str]) -> int:
+    """p90 task-tree nodes per part — re-measured, never trusted from the declaration.
+
+    The contract states no node bound (docs/TASK_TREE.md's Splitting Rules split on
+    reviewability, not on count), so this multiplicand is MEASURED and says so. What is
+    NOT measured is the cost of a node: that comes from the Node Rules' own record shape,
+    which is why a 30 KB `Acceptance:` line is debt rather than the derivation's input.
+    """
+    counts = []
+    for path in paths:
+        n = 0
+        with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+            for line in fh:
+                if re.match(r"^\s*-\s+ID:\s+`", line):
+                    n += 1
+        counts.append(n)
+    counts.sort()
+    if not counts:
+        raise SystemExit("live-doc-partitions: FLOOR: 0 parts to measure a multiplicand "
+                         "over — the part selector is broken, not the repository")
+    return counts[int(0.9 * (len(counts) - 1))]
+
+
+def partitions_report(surfaces: dict, as_json: bool) -> int:
+    """Re-derive every number the partitioned_canonical class declares (leaf .4b2b)."""
+    import math
+
+    with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
+        reg = json.load(fh)
+    records = [r for r in reg.get("surfaces", [])
+               if r["lifecycle"] == PARTITIONED_CANONICAL]
+    if not records:
+        print("live-doc-partitions: FLOOR: 0 partitioned_canonical records — the registry "
+              "read is broken, not the repository", file=sys.stderr)
+        return 1
+
+    const, bad_notes = class_constants(reg)
+    ids, task_files = task_leaf_ids()
+    bad = 0
+    for note in bad_notes:
+        print(f"live-doc-partitions: FAIL: {note}", file=sys.stderr)
+        bad = 1
+    if not const:
+        return 1
+
+    rows = []
+    for rec in sorted(records, key=lambda r: r["path"]):
+        p, lim = rec["path"], rec.get("limits")
+        if not lim:
+            print(f"live-doc-partitions: FAIL: partitioned_canonical {p} carries no limits "
+                  "block — a record with no limit is UNMEASURED, never compliant",
+                  file=sys.stderr)
+            bad = 1
+            continue
+        if lim.get("kind") != "partitioned":
+            print(f"live-doc-partitions: FAIL: {p} declares limits.kind "
+                  f"{lim.get('kind')!r}; partitioned_canonical takes 'partitioned' — the "
+                  "class bounded by fixed per-part/file-count/aggregate numbers",
+                  file=sys.stderr)
+            bad = 1
+            continue
+
+        parts = _parts(lim["part_selector"])
+        if not parts:
+            print(f"live-doc-partitions: FLOOR: {p}'s part selector matched 0 parts — the "
+                  "selector is broken, not the repository", file=sys.stderr)
+            return 1
+
+        # EVERY MEMBER IS ACCOUNTED FOR: a part, the front door, or a DECLARED other
+        # member. The doctrine's first minimum-fail item is "an undeclared live surface",
+        # and inside a collection that reads at member granularity -- docs/evidence/ holds
+        # a digest set, a front door AND a classification register, and a declaration that
+        # silently covered two of the three would bound the collection on paper only.
+        if rec["kind"] == "collection":
+            declared = ({m["name"] for m in parts} | {lim.get("front_door", {}).get("path")}
+                        | set(lim.get("other_members", {})))
+            stray = sorted(m for m in tracked()
+                           if m.startswith(p) and m.endswith(".md") and m not in declared)
+            for m in stray:
+                print(f"live-doc-partitions: FAIL: {p} member {m} is neither a part, the "
+                      "front door, nor a declared other_member — an undeclared member is "
+                      "an unbounded one", file=sys.stderr)
+                bad = 1
+
+        # (3) THE FRONT DOOR IS USUALLY A MEMBER OF ITS OWN COLLECTION, and which it is
+        # decides whether one number is applied twice or two numbers land on one file. It
+        # is DECLARED per surface and checked against the tree, because getting it wrong
+        # silently applies a part budget to an index that legitimately holds one row per
+        # member -- which would make docs/decisions/ look bounded at nine records.
+        fd = lim.get("front_door", {})
+        fd_path, membership = fd.get("path"), fd.get("membership")
+        names = {m["name"] for m in parts}
+        if membership == "member":
+            if fd_path in names:
+                print(f"live-doc-partitions: FAIL: {p} declares its front door {fd_path} a "
+                      "MEMBER carrying its own bound, yet the part selector still matches "
+                      "it — a front door held to the part budget is one number applied "
+                      "where two are needed", file=sys.stderr)
+                bad = 1
+            if not fd.get("own_limits"):
+                print(f"live-doc-partitions: FAIL: {p}'s front door {fd_path} is a member "
+                      "and declares no own_limits — 'two numbers on one file' is a "
+                      "declaration, not an omission", file=sys.stderr)
+                bad = 1
+        elif membership == "external":
+            reg_paths = {r["path"] for r in reg.get("surfaces", [])}
+            if fd_path not in reg_paths:
+                print(f"live-doc-partitions: FAIL: {p} declares an EXTERNAL front door "
+                      f"{fd_path!r}, which is not a registered surface — an external front "
+                      "door is bounded by its own record or by nothing", file=sys.stderr)
+                bad = 1
+        elif membership != "self":
+            print(f"live-doc-partitions: FAIL: {p} declares front_door.membership "
+                  f"{membership!r}; expected 'member', 'external' or 'self'", file=sys.stderr)
+            bad = 1
+
+        # (2) THE PER-PART TARGET IS ARITHMETIC OVER THE CONTRACT'S OWN SECTION COUNT.
+        pp = lim.get("per_part", {})
+        exp = _derive_part_target(pp, const)
+        tgt = pp.get("health_target", {})
+        for axis in ("lines", "bytes"):
+            if tgt.get(axis) != exp[axis]:
+                print(f"live-doc-partitions: FAIL: {p} per_part.health_target.{axis} is "
+                      f"{tgt.get(axis)!r}, the declared contract inputs give {exp[axis]}",
+                      file=sys.stderr)
+                bad = 1
+        if tgt.get("max_line_bytes") != const["row_bytes"]:
+            print(f"live-doc-partitions: FAIL: {p} per_part.health_target.max_line_bytes is "
+                  f"{tgt.get('max_line_bytes')!r}; the reviewed content line is "
+                  f"{const['row_bytes']}", file=sys.stderr)
+            bad = 1
+        if tgt.get("lines"):
+            implied = tgt["bytes"] / tgt["lines"]
+            if abs(implied - pp.get("implied_density_bytes_per_line", -1)) > 0.05:
+                print(f"live-doc-partitions: FAIL: {p} declares per-part implied density "
+                      f"{pp.get('implied_density_bytes_per_line')}, arithmetic gives "
+                      f"{implied:.1f}", file=sys.stderr)
+                bad = 1
+        if pp.get("milestones") != "inapplicable":
+            print(f"live-doc-partitions: FAIL: {p} declares per_part.milestones "
+                  f"{pp.get('milestones')!r}; a part is bounded by PARTITION, not by an "
+                  "append, so this class takes 'inapplicable' with the class block's "
+                  "reason", file=sys.stderr)
+            bad = 1
+
+        # A MEASURED MULTIPLICAND IS RE-MEASURED. .4b1's `provisional_input` failure was a
+        # number that looked derived and was today's count; the repair is not to ban the
+        # statistic but to re-run it, so a drifted declaration fails here.
+        if pp.get("multiplicand_source") == "measured":
+            got = _node_multiplicand([m["name"] for m in parts])
+            if got != pp.get("multiplicand"):
+                print(f"live-doc-partitions: FAIL: {p} declares multiplicand "
+                      f"{pp.get('multiplicand')!r}, the tree now measures {got}",
+                      file=sys.stderr)
+                bad = 1
+        elif pp.get("multiplicand", 0) and pp.get("multiplicand_source") != "contract":
+            print(f"live-doc-partitions: FAIL: {p} declares a multiplicand with source "
+                  f"{pp.get('multiplicand_source')!r}; expected 'measured' or 'contract'",
+                  file=sys.stderr)
+            bad = 1
+
+        # THE CEILING. A surface whose worst part is already over target enters as DEBT and
+        # its ceiling is FROZEN at that reading (.4b constraint 2): recomputing it from the
+        # live worst part would ratchet it UP every time a part grew, which is the
+        # self-authorizing move the doctrine forbids. So a debt ceiling is checked for
+        # SHAPE and for its frozen basis, never re-derived; only a healthy surface's
+        # ceiling is re-derived from target + one contract section.
+        ceil_ = pp.get("ceiling", {})
+        worst = {axis: max(m[axis] for m in parts)
+                 for axis in ("lines", "bytes", "max_line_bytes")}
+        if pp.get("debt_sized_ceiling"):
+            basis = pp.get("ceiling_basis", {})
+            if basis.get("worst_part_bytes", 0) < tgt.get("bytes", 0):
+                print(f"live-doc-partitions: FAIL: {p} declares a debt-sized ceiling whose "
+                      f"frozen basis {basis.get('worst_part_bytes')!r} is not above the "
+                      "health target — then it is not debt", file=sys.stderr)
+                bad = 1
+            if not basis.get("frozen_at"):
+                print(f"live-doc-partitions: FAIL: {p}'s debt-sized ceiling names no "
+                      "frozen_at date — an unfrozen debt ceiling ratchets upward with the "
+                      "surface it is meant to quarantine", file=sys.stderr)
+                bad = 1
+        else:
+            exp_b = _roundup(tgt.get("bytes", 0) + const["section_lines"] * const["density"],
+                             ROUND_BYTES)
+            exp_l = _roundup(tgt.get("lines", 0) + const["section_lines"], ROUND_LINES)
+            for axis, got, want in (("bytes", ceil_.get("bytes"), exp_b),
+                                    ("lines", ceil_.get("lines"), exp_l),
+                                    ("max_line_bytes", ceil_.get("max_line_bytes"),
+                                     2 * const["row_bytes"])):
+                if got != want:
+                    print(f"live-doc-partitions: FAIL: {p} per_part.ceiling.{axis} is "
+                          f"{got!r}; target + one contract section gives {want}",
+                          file=sys.stderr)
+                    bad = 1
+        for axis, unit in (("lines", ROUND_LINES), ("bytes", ROUND_BYTES),
+                           ("max_line_bytes", ROUND_MAXLINE)):
+            if ceil_.get(axis, 0) % unit:
+                print(f"live-doc-partitions: FAIL: {p} per_part.ceiling.{axis} "
+                      f"{ceil_.get(axis)} is not a multiple of the rounding unit {unit}",
+                      file=sys.stderr)
+                bad = 1
+            if ceil_.get(axis, 0) < tgt.get(axis, 0):
+                print(f"live-doc-partitions: FAIL: {p} per_part.ceiling.{axis} is below its "
+                      "health target — a ceiling is a quarantine boundary above the target",
+                      file=sys.stderr)
+                bad = 1
+
+        # (1) FILE COUNT AND AGGREGATE. Either a number that re-derives, or `unmet` with a
+        # bounding operation named and an owner that RESOLVES against docs/tasks/ -- never
+        # silence, and never a number standing in for a mechanism nobody has built.
+        fc, agg = lim.get("file_count", {}), lim.get("aggregate", {})
+        for field, block in (("file_count", fc), ("aggregate", agg)):
+            status = block.get("status")
+            if status == "unmet":
+                if not block.get("bounding_operation"):
+                    print(f"live-doc-partitions: FAIL: {p} {field} is unmet and names no "
+                          "bounding_operation — 'unbounded' is a finding only when the "
+                          "missing operation is named", file=sys.stderr)
+                    bad = 1
+                if block.get("owner") not in ids:
+                    print(f"live-doc-partitions: FAIL: {p} {field} defers to owner "
+                          f"{block.get('owner')!r}, which resolves against no node in "
+                          f"{task_files} task file(s)", file=sys.stderr)
+                    bad = 1
+            elif status == "derived":
+                if not isinstance(block.get("target"), (int, dict)):
+                    print(f"live-doc-partitions: FAIL: {p} {field} is derived but declares "
+                          f"target {block.get('target')!r}", file=sys.stderr)
+                    bad = 1
+            else:
+                print(f"live-doc-partitions: FAIL: {p} {field}.status is {status!r}; "
+                      "expected 'derived' or 'unmet'", file=sys.stderr)
+                bad = 1
+        if fc.get("status") == "derived" and agg.get("status") == "derived":
+            # THE AGGREGATE IS ARITHMETIC, NOT A SECOND JUDGEMENT: file-count x per-part.
+            # It lands only where the file count is derived, which is the whole point of
+            # the class -- an aggregate bound over an unbounded member set is a number
+            # with nothing behind it.
+            agg_t = agg.get("target", {})
+            exp_agg = {"bytes": fc["target"] * tgt.get("bytes", 0),
+                       "lines": fc["target"] * tgt.get("lines", 0)}
+            for axis in ("bytes", "lines"):
+                if agg_t.get(axis) != exp_agg[axis]:
+                    print(f"live-doc-partitions: FAIL: {p} aggregate.target.{axis} is "
+                          f"{agg_t.get(axis)!r}; file_count {fc['target']} x per-part "
+                          f"{tgt.get(axis)} gives {exp_agg[axis]}", file=sys.stderr)
+                    bad = 1
+            # An AGGREGATE is appended to -- one more part, one more section -- so unlike
+            # the per-part axis it does carry the doctrine's two ordered milestones, on
+            # exactly .4b1's arithmetic: warning = target - quantum, rollover = target.
+            quantum = agg.get("transaction_quantum", {}).get("bytes")
+            mile = agg.get("milestones", {})
+            if not isinstance(quantum, int):
+                print(f"live-doc-partitions: FAIL: {p} declares a derived aggregate with no "
+                      "measured transaction_quantum.bytes — the milestone denominator is "
+                      "measured (--update-profile), never chosen", file=sys.stderr)
+                bad = 1
+            elif agg_t.get("lines"):
+                dens = agg_t["bytes"] / agg_t["lines"]
+                for axis, got, exp in (
+                    ("bytes", mile.get("warning", {}).get("bytes"), agg_t["bytes"] - quantum),
+                    ("lines", mile.get("warning", {}).get("lines"),
+                     agg_t["lines"] - math.ceil(quantum / dens)),
+                ):
+                    if got != exp:
+                        print(f"live-doc-partitions: FAIL: {p} aggregate warning.{axis} is "
+                              f"{got!r}, target - quantum gives {exp}", file=sys.stderr)
+                        bad = 1
+                for axis in ("bytes", "lines"):
+                    if mile.get("rollover_required", {}).get(axis) != agg_t[axis]:
+                        print(f"live-doc-partitions: FAIL: {p} aggregate "
+                              f"rollover_required.{axis} is "
+                              f"{mile.get('rollover_required', {}).get(axis)!r}, health "
+                              f"target is {agg_t[axis]} — ordinary appends stop AT the "
+                              "health target", file=sys.stderr)
+                        bad = 1
+            agg_c = agg.get("ceiling", {})
+            for axis, unit in (("lines", ROUND_LINES), ("bytes", ROUND_BYTES),
+                               ("max_line_bytes", ROUND_MAXLINE)):
+                if agg_c.get(axis, 0) % unit or agg_c.get(axis, 0) < agg_t.get(axis, 0):
+                    print(f"live-doc-partitions: FAIL: {p} aggregate.ceiling.{axis} "
+                          f"{agg_c.get(axis)!r} is off the rounding unit {unit} or below "
+                          "its health target", file=sys.stderr)
+                    bad = 1
+
+        # THE AGGREGATE IS THE SURFACE, NOT THE SUM OF ITS PARTS. A collection's front door
+        # and its declared other_members are members too, and a singleton's preamble sits
+        # above its first section -- summing only the parts understates ROADMAP.md by its
+        # 30-line preamble and docs/decisions/ by an 84 KB index. The measured surface is
+        # what a ceiling quarantines, so it is what gets reported.
+        total = surfaces[p]["bytes"]
+        over = sum(1 for m in parts if m["bytes"] > tgt.get("bytes", 0))
+        rows.append({
+            "path": p, "parts": len(parts), "part_unit": lim.get("part_unit"),
+            "target_bytes": tgt.get("bytes"), "parts_over_target": over,
+            "worst_part": max(parts, key=lambda m: m["bytes"])["name"],
+            "worst": worst, "aggregate_bytes": total,
+            "file_count_status": fc.get("status"), "aggregate_status": agg.get("status"),
+            "front_door": membership,
+        })
+
+    if as_json:
+        json.dump({"constants": const, "surfaces": rows}, sys.stdout, indent=2,
+                  sort_keys=True)
+        print()
+        return 1 if bad else 0
+
+    print(f"constants read from {REVIEWED_SURVIVOR}'s landed .4b1 record: "
+          f"{const['section_lines']} lines/section, {const['density']} B/line, "
+          f"reviewed content line {const['row_bytes']} B")
+    print(f"\n{'SURFACE':<20}{'PARTS':>6}{'TARGET B':>10}{'OVER':>6}{'WORST B':>9}"
+          f"{'WORST LINE':>11}{'AGGREGATE':>11}{'FRONT DOOR':>12}{'COUNT':>9}{'AGG':>9}")
+    for r in rows:
+        print(f"{r['path']:<20}{r['parts']:>6}{r['target_bytes']:>10}"
+              f"{r['parts_over_target']:>6}{r['worst']['bytes']:>9}"
+              f"{r['worst']['max_line_bytes']:>11}{r['aggregate_bytes']:>11}"
+              f"{str(r['front_door']):>12}{str(r['file_count_status']):>9}"
+              f"{str(r['aggregate_status']):>9}")
+    for r in rows:
+        print(f"  {r['path']:<20} part = {r['part_unit']}; worst is {r['worst_part']}")
+
+    unmet = [r["path"] for r in rows if r["file_count_status"] == "unmet"]
+    print(f"\n{len(rows)} partitioned_canonical surface(s); per-part limits on all of them, "
+          f"file-count UNMET on {len(unmet)}:")
+    print("  " + (", ".join(unmet) if unmet else "none"))
+    print("A member count is bounded by the operation that REMOVES members. Where that")
+    print("operation does not exist the limit is recorded unmet with its owner, never as a")
+    print("number — a bound asserted against a mechanism nobody built is the promise")
+    print(".4b2's split found docs/tasks/ already carrying.")
+    print("Everything over target is transition debt for .5b, not compliance. This mode's")
+    print("exit code is DECLARATION health — a drifted number, a missing reason, an")
+    print("unresolvable owner — never the repository's compliance, which is .6b/.7's.")
+    return 1 if bad else 0
+
+
+# ---------------------------------------------------------------------------------
 # THE TRANSACTION QUANTUM (leaf .4b)
 # ---------------------------------------------------------------------------------
 # The doctrine sets the warning milestone by a rule, not by a fraction: it "must leave
@@ -1602,6 +2101,9 @@ def main() -> int:
     ap.add_argument("--authority", action="store_true",
                     help="re-derive every number the maintained_reference class declares: "
                          "per-change authority, navigation depth, per-part status (leaf .4b2a)")
+    ap.add_argument("--partitions", action="store_true",
+                    help="re-derive every number the partitioned_canonical class declares: "
+                         "per-part, file-count, aggregate (leaf .4b2b)")
     ap.add_argument("--prev-registry", metavar="PATH",
                     help="repo-relative file to use as the PRIOR registry revision for "
                          f"--debt's across-time clauses (default: git show HEAD:{REGISTRY})")
@@ -1654,6 +2156,9 @@ def main() -> int:
 
     if args.authority:
         return authority_report(surfaces, nav_edges(docs), args.json)
+
+    if args.partitions:
+        return partitions_report(surfaces, args.json)
 
     if args.census:
         return census_report(surfaces, coll_members, nav_edges(docs),

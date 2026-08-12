@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# control_partition_declarations.sh — can `live_doc_inventory.py --partitions` fire, and
+# does it stay silent on the near-misses? (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b)
+#
+# WHY THIS IS A TRACKED SCRIPT AND NOT A TRANSCRIPT. `.4b2b` mints the per-part,
+# file-count and aggregate declarations for the 5 `partitioned_canonical` surfaces, and
+# `.5b`, `.6b`, `.7`, `.16b` and `.19` all build on them. A claim whose only leg is prose
+# in a Verification Log is a claim nobody can re-check — the rule TOOLBOX.md §9 states and
+# that `UNGATED-PRACTICE-AUDIT.2` had to learn by promoting its own census out of
+# `.cache/scratch/` one commit after landing it. Sibling of
+# `scripts/control_authority_declarations.sh`, deliberately built to the same shape rather
+# than to a new one.
+#
+# IT DISCRIMINATES THE EXIT CODE, for the reason that control records: `negative_control.sh
+# probe` decides with `[ "$rc" -ne 0 ] && observed="fires"`, so a CRASH reads as a verdict.
+# TOOLBOX.md §6 measures that conflation costing `control_markdown_tables.sh` four PASSes
+# it had not earned, and `.10d` hit it again on an unhandled traceback. So here:
+#
+#     exit 1  -> the check FIRED (a verdict about the repository)
+#     exit 0  -> the check was SILENT
+#     other   -> THE CHECK IS BROKEN — never a pass, whichever verdict was expected
+#
+# The mutation-landed leg (decision 0047's "the experiment never ran") stays
+# `negative_control.sh`'s: every row goes through `apply`, which refuses a zero-count
+# substitution before any verdict can be read.
+#
+# NO ROW HERE MUTATES AN EXECUTABLE, so the mode-fidelity repair
+# `control_authority_declarations.sh` carries (`NEGATIVE-CONTROL-MODE-FIDELITY.1`) has
+# nothing to bite on — stated rather than left for a reader to notice its absence.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+REG="docs/live-doc-registry.json"
+CHECK=(python3 scripts/live_doc_inventory.py --partitions)
+LOG="${CONTROL_LOG:-.cache/scratch/control_partitions.log}"
+mkdir -p "$(dirname "$LOG")"
+: > "$LOG"
+
+pass=0 fail=0
+
+row() {
+  local id="$1" file="$2" subst="$3" want="$4" note="$5"
+
+  if ! bash scripts/negative_control.sh apply "$file" "$subst" >>"$LOG" 2>&1; then
+    printf '  %-3s FAIL  the mutation never landed (negative_control apply) — %s\n' "$id" "$note"
+    fail=$((fail + 1))
+    return
+  fi
+
+  "${CHECK[@]}" >>"$LOG" 2>&1
+  local rc=$?
+
+  bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1 || true
+
+  local observed
+  case "$rc" in
+    0) observed="silent" ;;
+    1) observed="fires" ;;
+    *) observed="BROKEN(exit $rc)" ;;
+  esac
+
+  if [ "$observed" = "$want" ]; then
+    printf '  %-3s PASS  %-7s %s\n' "$id" "$observed" "$note"
+    pass=$((pass + 1))
+  else
+    printf '  %-3s FAIL  expected %s, observed %s — %s\n' "$id" "$want" "$observed" "$note"
+    fail=$((fail + 1))
+  fi
+}
+
+echo "control_partition_declarations: subject = live_doc_inventory.py --partitions"
+echo "  exit 1 = fired · exit 0 = silent · anything else = the check is broken"
+echo
+
+# --- the check reports a CLEAN tree before anything is mutated -------------------------
+# The saturated-instrument trap (TOOLBOX.md §7): a control against a check that is already
+# failing proves nothing, because it fires whatever you do. Assert silence FIRST.
+"${CHECK[@]}" >>"$LOG" 2>&1
+base=$?
+if [ "$base" -ne 0 ]; then
+  echo "  PRE  FAIL  the check is already nonzero (exit $base) on an unmutated tree —"
+  echo "             every row below would 'fire' for a reason unrelated to its mutation"
+  exit 1
+fi
+echo "  PRE  PASS  silent  the unmutated tree is clean, so every row below is readable"
+echo
+
+echo "the PER-PART arithmetic — a declared number that stops reproducing:"
+row A "$REG" 's/"bytes": 22528/"bytes": 23552/' fires \
+    "a per-part byte target that no longer follows from its own contract inputs"
+row B "$REG" 's/"implied_density_bytes_per_line": 64\.7/"implied_density_bytes_per_line": 60.0/' fires \
+    "an implied density that no longer divides out of the declared pair"
+row C "$REG" 's/"contract_sections": 8,/"contract_sections": 9,/' fires \
+    "the contract section count moved without the target following it"
+row D "$REG" 's/"milestones": "inapplicable"/"milestones": {"warning": 1}/g' fires \
+    "per-part milestones minted on a class bounded by PARTITION, not by an append"
+
+echo
+echo "the MEASURED multiplicand — re-measured, never trusted:"
+row E "$REG" 's/"multiplicand": 14,/"multiplicand": 30,/' fires \
+    "a p90 nodes-per-tree declaration drifted from the tree (.4b1's provisional_input)"
+
+echo
+echo "the CONSTANTS are READ from README.md's landed .4b1 record, never hardcoded here:"
+row F "$REG" 's/"reviewed_section_lines": 26,/"reviewed_section_lines": 27,/' fires \
+    "the class block forked from the record it derives from (27 x 6 != 156)"
+row G "$REG" 's/"reviewed_row_bytes": 384,/"reviewed_row_bytes": 512,/' fires \
+    "the reviewed content line forked from README.md's landed max-line target"
+
+echo
+echo "FILE COUNT and AGGREGATE — the traps this leaf exists to hold:"
+row H "$REG" 's/"target": 13,/"target": 17,/' fires \
+    "the one derived file count moved without its aggregate following it"
+row J "$REG" 's/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.19"/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999"/g' fires \
+    "an unmet limit deferred to an owner that resolves against no task-tree node"
+row K "$REG" 's/"bounding_operation": "a closed-tree archive transition[^"]*"/"bounding_operation": ""/' fires \
+    "'unmet' left as an omission instead of a named missing operation"
+
+echo
+echo "MEMBER accounting — an undeclared member is an unbounded one:"
+row L "$REG" 's/"other_members": \{\n          "docs\/evidence/"other_members_dropped": {\n          "docs\/evidence/s' fires \
+    "a member that is neither part, front door nor declared other_member"
+row M "$REG" 's/\n            "docs\/decisions\/INDEX\.md"\n          \]/\n          ]/s' fires \
+    "a front door declared a MEMBER while the part selector still matches it"
+
+echo
+echo "the FROZEN debt ceiling — it may never ratchet upward:"
+row N "$REG" 's/"frozen_at": "2026-08-12",/"frozen_at_removed": "2026-08-12",/g' fires \
+    "a debt-sized ceiling with no frozen date"
+
+echo
+echo "DOCTRINE_ENFORCEMENT.md §9 — delete the subject and re-run:"
+row P "$REG" 's/"kind": "partitioned",/"kind": "partitioned_deleted",/g' fires \
+    "every partitioned limits block disowned — 5 records go UNMEASURED, not compliant"
+row Q "$REG" 's/"partitioned_canonical": \{\n      "authority"/"partitioned_canonical_deleted": {\n      "authority"/s' fires \
+    "the whole class policy block removed"
+
+echo
+echo "count floors — a broken extractor must fail, never pass vacuously:"
+row R "$REG" 's/"lifecycle": "partitioned_canonical"/"lifecycle": "partitioned_canonical_gone"/g' fires \
+    "0 records in the class: the registry read is broken, not the repository"
+row S "$REG" 's/"glob": "docs\/knowledge\/\*\.md"/"glob": "docs\/knowledge-none\/*.md"/' fires \
+    "a part selector that matches nothing: the selector is broken, not the repository"
+
+echo
+echo "the half that matters more — a near miss must stay SILENT:"
+row T "$REG" 's/a number that looked derived/a figure that looked derived/' silent \
+    "a length-preserving prose edit moves no declared number"
+row U "$REG" 's/The bound is the missing transition/The limit is the missing transition/' silent \
+    "rationale prose is not a declaration"
+
+echo
+echo "control_partition_declarations: ${pass} passed, ${fail} failed  (full log: $LOG)"
+[ "$fail" -eq 0 ] || exit 1

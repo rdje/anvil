@@ -1,7 +1,7 @@
 {
   "schema": "anvil-live-doc-registry/1",
   "authority": "ANVIL owner, 2026-08-08, decision 0052; populated by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION",
-  "populated_through_leaf": ".4b2a",
+  "populated_through_leaf": ".4b2b",
   "what_is_absent_and_why": "PARTIALLY POPULATED, AND WHAT IS STILL ABSENT IS DECLARED RATHER THAN OMITTED. .4b1 landed limits for every bounded_snapshot surface — the one lifecycle class a FIXED AGGREGATE CAP legitimately lands on (0040 §(j)), and the class both of ANVIL's hand-derived caps already sit in. The other 22 records carry NO limits block, and a record with no limit here is UNMEASURED, never COMPLIANT: .4b2 lands the kinds of limit the other classes take (maintained_reference per-part limits plus exact per-change aggregate authority; rolling_ledger a bounded current window plus a seal boundary; partitioned_canonical per-part, file-count and aggregate; generated_projection bounded root view and shards), .5 pins transition debt with named owners, .6b adds route declarations plus the finite control-plane metadata the doctrine's registry section requires, and .7 registers the checker. This file is the seed of .6b's registry, not a second one — .6b extends these records rather than re-typing them, because a second copy would be the shadow 0033 repairs by deletion.",
   "surface_set_authority": "scripts/live_doc_inventory.py (git ls-files is the authority; run `python3 scripts/live_doc_inventory.py --classify` to prove this file and that derivation cover exactly the same set)",
   "classes_declared_unused": {
@@ -17,7 +17,73 @@
       "canonical_source": "self",
       "front_door": "docs/TASK_TREE.md",
       "owner": "repo-local workflow",
-      "role": "One unique work record per unit, one file per tree, read by lookup rather than read through — the doctrine's role 2, semantic navigable partitions. The partition boundary already exists and is stable (a tree), and layer-B records are never retro-edited, so parts are effectively immutable once closed. Its long-term aggregate is bounded by the CLOSED-TREE ARCHIVE TRANSITION owned by .10, not by a cap on the live collection."
+      "role": "One unique work record per unit, one file per tree, read by lookup rather than read through — the doctrine's role 2, semantic navigable partitions. The partition boundary already exists and is stable (a tree), and layer-B records are never retro-edited, so parts are effectively immutable once closed. Its long-term aggregate is bounded by the CLOSED-TREE ARCHIVE TRANSITION owned by .10, not by a cap on the live collection.",
+      "limits": {
+        "kind": "partitioned",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "part_unit": "one task tree",
+        "part_selector": {
+          "kind": "files",
+          "glob": "docs/tasks/*.md",
+          "exclude": [
+            "docs/tasks/TEMPLATE.md"
+          ]
+        },
+        "other_members": {
+          "docs/tasks/TEMPLATE.md": "The skeleton a new tree is copied from, not a tree. It IS the per-part contract in executable form, so holding it to the per-part budget would be circular."
+        },
+        "front_door": {
+          "membership": "external",
+          "path": "docs/TASK_TREE.md",
+          "treatment": "TWO NUMBERS ON TWO FILES. The front door sits OUTSIDE the collection it indexes -- the only one of the five that does -- so .4b1's 315-line / 17,280 B budget for docs/TASK_TREE.md and the per-part budget below never meet on one file, and neither has to be applied twice."
+        },
+        "per_part": {
+          "derivation": "Contract (docs/TASK_TREE.md): a tree file must contain 12 named sections, of which 8 are prose (Metadata, Goal, Non-goals, Acceptance criteria, Decisions, Open questions, Blockers, Changelog) and 4 are per-node enumerations costed separately, exactly as .4b1 costed docs/coverage-baseline.md's 37-row table. Target lines = 8 x 26 + 10 x 14 = 348; bytes = 348 x 65 = 22620 to the nearest KiB = 22528; max content line = the reviewed content line, 384 B.",
+          "contract_source": "docs/TASK_TREE.md, `Required Task File Sections` + `Node Rules`",
+          "contract_sections": 8,
+          "fixed_lines": 0,
+          "per_member_lines": 10,
+          "multiplicand": 14,
+          "health_target": {
+            "lines": 348,
+            "bytes": 22528,
+            "max_line_bytes": 384
+          },
+          "implied_density_bytes_per_line": 64.7,
+          "milestones": "inapplicable",
+          "ceiling": {
+            "lines": 3008,
+            "bytes": 585728,
+            "max_line_bytes": 34304
+          },
+          "multiplicand_source": "measured",
+          "multiplicand_derivation": "p90 task-tree nodes per part, 14, measured over the 88 parts (median 5, max 76). THE CONTRACT STATES NO NODE BOUND -- the Splitting Rules split on reviewability, never on count -- so this multiplicand is measured and says so, and --partitions RE-MEASURES it rather than trusting the declaration (.4b1's `provisional_input` failure was a number that looked derived and was today's count). What is NOT measured is the COST of a node: 10 lines comes from the Node Rules' own record shape (6 fields + a separator) plus its one row each in Current Frontier, Verification Log and Commit Log. That is why a 33,890-byte `Acceptance:` line is debt rather than an input.",
+          "debt_sized_ceiling": true,
+          "ceiling_basis": {
+            "worst_part": "docs/tasks/STRUCTURED-EMISSION-EXPANSION.md",
+            "worst_part_lines": 2920,
+            "worst_part_bytes": 571398,
+            "worst_part_max_line_bytes": 33890,
+            "quantum_bytes": 14312,
+            "frozen_at": "2026-08-12",
+            "frozen_reason": "FROZEN at this reading and never recomputed from the live worst part. A ceiling that tracked the collection would ratchet UP every time a part grew, which is the self-authorizing move the doctrine forbids -- and .4b constraint (2) requires the ceiling to sit above the day-one baseline so the gate does not block every commit. .5b pins the debt this quarantines; the ratchet runs DOWN only."
+          }
+        },
+        "file_count": {
+          "unit": "files",
+          "status": "unmet",
+          "bounding_operation": "a closed-tree archive transition — seal a `done`/`closed` tree out of the live collection under an ARCHIVE-RETRIEVAL descriptor, the operation .10b performed on the INDEX rows",
+          "operation_exists": false,
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16",
+          "derivation": "NO NUMBER, AND THE REASON IS THIS LEAF'S SHARPEST TRAP. .4b2's rule -- a front door's line budget divided by one row IS the member budget -- does not apply here: .10b sealed docs/TASK_TREE.md to one row per OPEN tree and declared its own multiplicand \"a SIZING INPUT, NOT A LIMIT ON OPEN TREES\", so that 13-row budget counts the LIVE WINDOW and says nothing about the members on disk. A member count is bounded by the operation that REMOVES members, and a row leaving an index removes no member from the collection the index names. That operation does not exist, so the limit is recorded unmet with .16 named -- never a number, which would repeat the promise the registry already carried and the tree already broke."
+        },
+        "aggregate": {
+          "status": "unmet",
+          "derivation": "file_count x per_part.bytes. Underivable while file_count is unmet, and a fixed aggregate asserted anyway would be a bound against a mechanism nobody has built.",
+          "bounding_operation": "the same closed-tree archive transition",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16"
+        }
+      }
     },
     {
       "surface_id": "decision-records",
@@ -30,7 +96,75 @@
       "generation_or_retrieval_checks": [
         "MEMORY-ARCH"
       ],
-      "role": "Layer C: one durable cross-cutting fact per file, append-once and supersede-never-rewrite (MEMORY_ARCHITECTURE.md §3). Role 2 again, and the front door is a LITERAL table of contents whose completeness is proved member-by-member by MEMORY-ARCH — the strongest of the three completeness contracts the doctrine allows a collection front door."
+      "role": "Layer C: one durable cross-cutting fact per file, append-once and supersede-never-rewrite (MEMORY_ARCHITECTURE.md §3). Role 2 again, and the front door is a LITERAL table of contents whose completeness is proved member-by-member by MEMORY-ARCH — the strongest of the three completeness contracts the doctrine allows a collection front door.",
+      "limits": {
+        "kind": "partitioned",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "part_unit": "one durable decision record",
+        "part_selector": {
+          "kind": "files",
+          "glob": "docs/decisions/*.md",
+          "exclude": [
+            "docs/decisions/INDEX.md"
+          ]
+        },
+        "front_door": {
+          "membership": "member",
+          "path": "docs/decisions/INDEX.md",
+          "treatment": "TWO NUMBERS ON ONE FILE. The front door is a member of its own collection, and its contract is not `one durable fact` but `a literal table of contents proving every member` -- so the per-part budget below deliberately does NOT apply to it. Holding it to that budget would bound this collection at nine records.",
+          "own_limits": {
+            "header_lines": 26,
+            "header_bytes": 1690,
+            "row_bytes": 384,
+            "total": "unmet",
+            "derivation": "One header section (26 lines / 1690 B, the layer-C explanation MEMORY_ARCHITECTURE.md §3 requires of it) plus one row per member at the reviewed row target 384 B. The TOTAL is therefore header + file_count x row and is unmet with file_count -- stated rather than fitted to today's member count, which is exactly the input .4b1's `provisional_input` failure was."
+          }
+        },
+        "per_part": {
+          "derivation": "Contract (MEMORY_ARCHITECTURE.md §14, verbatim): \"a small, dated, titled file capturing one durable decision/fact: Context -> Decision -> Consequences\" -- 3 sections, plus a 4-line dated/titled/status header. Target lines = 3 x 26 + 4 = 82; bytes = 82 x 65 = 5330 to the nearest KiB = 5120; max content line 384 B.",
+          "contract_source": "MEMORY_ARCHITECTURE.md §3/§14 + docs/decisions/INDEX.md's own header",
+          "contract_sections": 3,
+          "fixed_lines": 4,
+          "per_member_lines": 0,
+          "multiplicand": 0,
+          "health_target": {
+            "lines": 82,
+            "bytes": 5120,
+            "max_line_bytes": 384
+          },
+          "implied_density_bytes_per_line": 62.4,
+          "milestones": "inapplicable",
+          "ceiling": {
+            "lines": 944,
+            "bytes": 63488,
+            "max_line_bytes": 2816
+          },
+          "debt_sized_ceiling": true,
+          "ceiling_basis": {
+            "worst_part": "docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md",
+            "worst_part_lines": 560,
+            "worst_part_bytes": 37427,
+            "worst_part_max_line_bytes": 2340,
+            "quantum_bytes": 25613,
+            "frozen_at": "2026-08-12",
+            "frozen_reason": "FROZEN at this reading and never recomputed from the live worst part. A ceiling that tracked the collection would ratchet UP every time a part grew, which is the self-authorizing move the doctrine forbids -- and .4b constraint (2) requires the ceiling to sit above the day-one baseline so the gate does not block every commit. .5b pins the debt this quarantines; the ratchet runs DOWN only."
+          }
+        },
+        "file_count": {
+          "unit": "files",
+          "status": "unmet",
+          "bounding_operation": "an archive transition for superseded records — the ARCHIVE-RETRIEVAL descriptor shape already used twice, never yet applied to this collection",
+          "operation_exists": false,
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19",
+          "derivation": "Layer C is append-once and supersede-never-rewrite (MEMORY_ARCHITECTURE.md §3/§10): a superseded record is MARKED, never removed, so nothing leaves this collection and the member count is monotone by construction. Its front door does count every member -- unlike docs/tasks/'s -- but the front door's own budget is header + file_count x row, so reading a member budget off it would be circular. The bound is the missing transition, and .19 owns it."
+        },
+        "aggregate": {
+          "status": "unmet",
+          "derivation": "file_count x per_part.bytes; underivable while file_count is unmet.",
+          "bounding_operation": "the same superseded-record archive transition",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19"
+        }
+      }
     },
     {
       "surface_id": "knowledge-cards",
@@ -43,7 +177,65 @@
       "generation_or_retrieval_checks": [
         "KNOWLEDGE-MAP"
       ],
-      "role": "One fact per file, retrieved by question rather than browsed — role 2 in its purest form. Answers this tree's open question directly: these are the CANONICAL units and KNOWLEDGE_MAP.md is their generated projection, never the reverse. The map may be deleted and rebuilt; a card may not."
+      "role": "One fact per file, retrieved by question rather than browsed — role 2 in its purest form. Answers this tree's open question directly: these are the CANONICAL units and KNOWLEDGE_MAP.md is their generated projection, never the reverse. The map may be deleted and rebuilt; a card may not.",
+      "limits": {
+        "kind": "partitioned",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "part_unit": "one fact card",
+        "part_selector": {
+          "kind": "files",
+          "glob": "docs/knowledge/*.md"
+        },
+        "front_door": {
+          "membership": "external",
+          "path": "KNOWLEDGE_MAP.md",
+          "treatment": "TWO NUMBERS ON TWO FILES. The front door is the GENERATED projection of these cards and is a registered surface in its own right (generated_projection, bounded by .4b2c), so it takes root-view and shard bounds there and nothing here applies to it. A card is canonical; the map may be deleted and rebuilt."
+        },
+        "per_part": {
+          "derivation": "Contract (knowledge-map/templates/FACT_TEMPLATE.md, the executable statement of what a card is): 14 lines of front matter (2 fences + 9 declared keys + the template's own 3-entry `answers:` block) plus ONE body section, which the template bounds in its own words -- \"the distilled claim, not a narrative\", a \"signpost\" that points at the canonical home rather than copying it. Target lines = 1 x 26 + 14 = 40; bytes = 40 x 65 = 2600 to the nearest KiB = 3072; max content line 384 B. THE BYTE AXIS ROUNDS SLACK HERE (76.8 B/line implied against 65 achievable) because a KiB is coarse against a 2.6 KB part -- so the LINE axis binds, which is .4a's axis-liveness rule stated at mint time rather than discovered later.",
+          "contract_source": "knowledge-map/templates/FACT_TEMPLATE.md",
+          "contract_sections": 1,
+          "fixed_lines": 14,
+          "per_member_lines": 0,
+          "multiplicand": 0,
+          "health_target": {
+            "lines": 40,
+            "bytes": 3072,
+            "max_line_bytes": 384
+          },
+          "implied_density_bytes_per_line": 76.8,
+          "milestones": "inapplicable",
+          "ceiling": {
+            "lines": 272,
+            "bytes": 19456,
+            "max_line_bytes": 2048
+          },
+          "debt_sized_ceiling": true,
+          "ceiling_basis": {
+            "worst_part": "docs/knowledge/cli-flag-audit-must-be-command-scoped.md",
+            "worst_part_lines": 157,
+            "worst_part_bytes": 11778,
+            "worst_part_max_line_bytes": 1488,
+            "quantum_bytes": 7437,
+            "frozen_at": "2026-08-12",
+            "frozen_reason": "FROZEN at this reading and never recomputed from the live worst part. A ceiling that tracked the collection would ratchet UP every time a part grew, which is the self-authorizing move the doctrine forbids -- and .4b constraint (2) requires the ceiling to sit above the day-one baseline so the gate does not block every commit. .5b pins the debt this quarantines; the ratchet runs DOWN only."
+          }
+        },
+        "file_count": {
+          "unit": "files",
+          "status": "unmet",
+          "bounding_operation": "an archive transition for `status: superseded` / `status: deprecated` cards",
+          "operation_exists": false,
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19",
+          "derivation": "A card carries a `status:` of `current | superseded | deprecated` and a `supersedes:` pointer, so retirement is RECORDED and the file stays: nothing leaves, and the member count is monotone exactly as docs/decisions/'s is. The front door is generated and reproduces whatever set exists, so it cannot supply a budget either. .19 owns the missing transition."
+        },
+        "aggregate": {
+          "status": "unmet",
+          "derivation": "file_count x per_part.bytes; underivable while file_count is unmet.",
+          "bounding_operation": "the same superseded-card archive transition",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19"
+        }
+      }
     },
     {
       "surface_id": "book",
@@ -100,7 +292,65 @@
       "generation_or_retrieval_checks": [
         "EVIDENCE-CITATIONS"
       ],
-      "role": "One digest record per banked gate run — small canonical evidence, addressed by bank name. The bulk corpora themselves are untracked by design and are NOT this surface. INVENTORY.md §1 is content-pinned by entry count and membership SHA-256, so a frozen sub-part already exists inside a partitioned collection and is enforced rather than declared."
+      "role": "One digest record per banked gate run — small canonical evidence, addressed by bank name. The bulk corpora themselves are untracked by design and are NOT this surface. INVENTORY.md §1 is content-pinned by entry count and membership SHA-256, so a frozen sub-part already exists inside a partitioned collection and is enforced rather than declared.",
+      "limits": {
+        "kind": "partitioned",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "part_unit": "one banked closure-evidence digest",
+        "part_selector": {
+          "kind": "files",
+          "glob": "docs/evidence/anvil-*.md"
+        },
+        "other_members": {
+          "docs/evidence/INVENTORY.md": "The bank classification register EVIDENCE-CITATIONS reads, not a digest. Declared rather than swept in: this collection has THREE member kinds and a declaration covering two of them would bound it on paper only."
+        },
+        "front_door": {
+          "membership": "member",
+          "path": "docs/evidence/README.md",
+          "treatment": "TWO NUMBERS ON ONE FILE. The front door is a member whose contract is the digest SCHEMA and the generation procedure, not a banked run, so the per-part budget does not apply to it.",
+          "own_limits": {
+            "header_lines": 26,
+            "header_bytes": 1690,
+            "row_bytes": 384,
+            "total": "unmet",
+            "derivation": "Same shape as docs/decisions/INDEX.md: a schema section plus one row per bank, so the total is header + file_count x row and is unmet with file_count."
+          }
+        },
+        "per_part": {
+          "derivation": "Contract (docs/evidence/README.md): a digest is GENERATED by scripts/evidence_digest.sh in a fixed shape -- a 4-line provenance preamble, the 8 fields EVIDENCE-CITATIONS leg 2 enforces, and 3 sections (Run shape, Tool columns, Coverage facts lit). Target lines = 3 x 26 + 12 = 90; bytes = 90 x 65 = 5850 to the nearest KiB = 6144; max content line 384 B. THE ONLY SURFACE OF THE FIVE WHOSE CEILING IS NOT DEBT-SIZED, which is what makes the method's failures elsewhere findings rather than an artifact of a target set too low to pass. Its one breach is on the max-line axis: the free-prose `claim:` field runs to 517 B against the 384 B reviewed line.",
+          "contract_source": "docs/evidence/README.md `What a digest is` + scripts/evidence_digest.sh",
+          "contract_sections": 3,
+          "fixed_lines": 12,
+          "per_member_lines": 0,
+          "multiplicand": 0,
+          "health_target": {
+            "lines": 90,
+            "bytes": 6144,
+            "max_line_bytes": 384
+          },
+          "implied_density_bytes_per_line": 68.3,
+          "milestones": "inapplicable",
+          "ceiling": {
+            "lines": 128,
+            "bytes": 8192,
+            "max_line_bytes": 768
+          }
+        },
+        "file_count": {
+          "unit": "files",
+          "status": "unmet",
+          "bounding_operation": "an archive transition for digests whose claim has been superseded by a later banked run",
+          "operation_exists": false,
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19",
+          "derivation": "One digest per banked run that a live claim cites, and a bank is never un-cited: decision 0030 exists precisely because 73 citations outlived their corpora. So members accumulate with claims and nothing removes them. The collection is small today (3 digests, 7 KB) and that is a fact about ANVIL's banking rate, not a bound -- which is why the limit is unmet rather than declared met by a comfortable measurement."
+        },
+        "aggregate": {
+          "status": "unmet",
+          "derivation": "file_count x per_part.bytes; underivable while file_count is unmet.",
+          "bounding_operation": "the same superseded-digest archive transition",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19"
+        }
+      }
     },
     {
       "surface_id": "development-notes",
@@ -231,7 +481,100 @@
       "lifecycle": "partitioned_canonical",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "Unique maintained plan material browsed by phase and lane, with a natural stable partition boundary (the phase). bounded_snapshot was CONSIDERED AND REJECTED on the doctrine's own words: that class requires NO EMBEDDED CHRONOLOGY, while the neutral body states that closure facts legitimately put old dates in current roadmaps. A roadmap that must drop its closure facts to satisfy its class is misclassified, not overweight."
+      "role": "Unique maintained plan material browsed by phase and lane, with a natural stable partition boundary (the phase). bounded_snapshot was CONSIDERED AND REJECTED on the doctrine's own words: that class requires NO EMBEDDED CHRONOLOGY, while the neutral body states that closure facts legitimately put old dates in current roadmaps. A roadmap that must drop its closure facts to satisfy its class is misclassified, not overweight.",
+      "limits": {
+        "kind": "partitioned",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "part_unit": "one top-level `##` section — a numbered phase or a declared lane register",
+        "part_selector": {
+          "kind": "sections",
+          "file": "ROADMAP.md",
+          "heading_level": 2
+        },
+        "part_measurement": "A PART HERE IS NOT A FILE, and how it is measured is stated before a number is minted on it: the part is a top-level `##` section, fence-masked, running to the next one — the SAME unit --authority already uses for a singleton's navigation depth (`steps below the front door`), so `parts are phases, not files` needs no second vocabulary and no second extractor.",
+        "front_door": {
+          "membership": "self",
+          "path": "ROADMAP.md",
+          "treatment": "ONE NUMBER, ONE FILE. A singleton's front door is its own top-level heading, so there is no index member to bound separately; the aggregate below IS the file."
+        },
+        "per_part": {
+          "derivation": "Contract (ROADMAP.md, verbatim: \"anvil grows in phases. Each phase delivers a working generator with a larger expressive subset\"; COMMIT.md step 6: a phase carries a status label and exit criteria; docs/TASK_TREE.md: ROADMAP.md is the canonical HIGH-LEVEL phase status). One phase is ONE section: target lines = 1 x 26 = 26; bytes = 26 x 65 = 1690 to the nearest KiB = 2048; max content line 384 B. The byte axis rounds slack (78.8 B/line implied against 65 achievable), so the line axis binds — the same axis-liveness note docs/knowledge/ carries.",
+          "contract_source": "ROADMAP.md's own opening + COMMIT.md step 6 + docs/TASK_TREE.md `Relationship To Live Docs`",
+          "contract_sections": 1,
+          "fixed_lines": 0,
+          "per_member_lines": 0,
+          "multiplicand": 0,
+          "health_target": {
+            "lines": 26,
+            "bytes": 2048,
+            "max_line_bytes": 384
+          },
+          "implied_density_bytes_per_line": 78.8,
+          "milestones": "inapplicable",
+          "ceiling": {
+            "lines": 1440,
+            "bytes": 91136,
+            "max_line_bytes": 4096
+          },
+          "debt_sized_ceiling": true,
+          "ceiling_basis": {
+            "worst_part": "the widest top-level section",
+            "worst_part_lines": 1413,
+            "worst_part_bytes": 88824,
+            "worst_part_max_line_bytes": 3653,
+            "quantum_bytes": 1667,
+            "frozen_at": "2026-08-12",
+            "frozen_reason": "FROZEN at this reading and never recomputed from the live worst part. A ceiling that tracked the collection would ratchet UP every time a part grew, which is the self-authorizing move the doctrine forbids -- and .4b constraint (2) requires the ceiling to sit above the day-one baseline so the gate does not block every commit. .5b pins the debt this quarantines; the ratchet runs DOWN only."
+          }
+        },
+        "file_count": {
+          "unit": "top-level sections",
+          "status": "derived",
+          "target": 13,
+          "bounding_operation": "the numbered phase set is CLOSED — the file itself declares `All 9 numbered roadmap phases delivered`",
+          "operation_exists": true,
+          "derivation": "THE ONE SURFACE OF THE FIVE WHOSE PART COUNT THE CONTRACT ACTUALLY CLOSES, which is why it is the only one that gets an aggregate. 10 numbered phases (Phase 0 through Phase 9, a set the file declares complete) plus the 3 non-phase groups README.md's canonical-navigation row names for it — the delivered non-DUT lanes, the post-phase follow-up trees, and this file's own Non-goals = 13. Measured today: 18. The 5-section gap is transition debt for .5b, NOT a reason to move the number to 18: enlarging a target so the surface passes is the inversion .4b constraint (1) forbids."
+        },
+        "aggregate": {
+          "status": "derived",
+          "target": {
+            "lines": 338,
+            "bytes": 26624,
+            "max_line_bytes": 384
+          },
+          "derivation": "file_count x per_part = 13 x 2048 = 26624 B / 13 x 26 = 338 lines. Arithmetic, not a second judgement.",
+          "implied_density_bytes_per_line": 78.8,
+          "transaction_quantum": {
+            "bytes": 1667,
+            "source": "measured",
+            "derivation": "p90 net positive byte delta over 214 growth commits (median 631, max 11,567), from scripts/live_doc_inventory.py --update-profile. UNLIKE the per-part axis, an aggregate IS appended to — one more section — so it carries the doctrine's two ordered milestones on exactly .4b1's arithmetic."
+          },
+          "milestones": {
+            "warning": {
+              "lines": 316,
+              "bytes": 24957
+            },
+            "rollover_required": {
+              "lines": 338,
+              "bytes": 26624
+            }
+          },
+          "ceiling": {
+            "lines": 2944,
+            "bytes": 187392,
+            "max_line_bytes": 4096
+          },
+          "debt_sized_ceiling": true,
+          "ceiling_basis": {
+            "baseline_lines": 2904,
+            "baseline_bytes": 185517,
+            "baseline_max_line_bytes": 3653,
+            "quantum_bytes": 1667,
+            "frozen_at": "2026-08-12",
+            "frozen_reason": "Actual is 7.0x the health target, so .4b constraint (2) applies: the ceiling is baseline + one owned allowance and is FROZEN there. Recomputing it from the live file would let it ratchet up with every section added."
+          }
+        }
+      }
     },
     {
       "surface_id": "user-guide",
@@ -1333,6 +1676,25 @@
       "index_depth_derivation": "Derived from the ONE complete mandatory index in this repository that doctrines already hold on every commit: ENUMERATION-PARITY holds book/src/SUMMARY.md against the chapter set and BOOK-LINK-TARGETS holds its links, which makes it this class's reviewed instance in the strong sense .4b constraint (1) demands. It carries 29 entries nesting to 2 steps below the front door. FITTING WOULD HAVE GIVEN 3, because 3 is what the worst surface (USER_GUIDE.md) measures — and enlarging a target so every surface passes is the inversion .4b constraint (1) forbids. The gap is transition debt for .5b, not a reason to move the number. The anchor is re-measured by --authority and a change to it FAILS rather than silently moving the target.",
       "unit": "NAVIGATION DEPTH IS MEASURED IN STEPS BELOW THE FRONT DOOR, so a singleton's heading tree and a collection's index file are one scale rather than two: for a singleton the front door is its own top-level heading and a `##` section is one step; for a collection it is the declared front_door member and a top-level entry is one step.",
       "honest_limit": "The commit-msg hook gates the work-unit id's SHAPE; that it RESOLVES against docs/tasks/ is measured by --authority and gated nowhere. The measurement discriminates — the same predicate fails 17 times elsewhere in the governed era — but until .7 registers the containment checker in the driver, nothing re-runs it at commit time. Stated here rather than left for a reader to discover, per DOCTRINE_ENFORCEMENT.md §9."
+    },
+    "partitioned_canonical": {
+      "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+      "reviewed_survivor": "README.md",
+      "reviewed_section_count": 6,
+      "reviewed_section_lines": 26,
+      "achievable_density_bytes_per_line": 65,
+      "reviewed_row_bytes": 384,
+      "derivation": "The three constants are ANVIL's own and are READ from README.md's landed .4b1 record rather than re-typed here: its reviewed survivor is 6 sections x 26 lines = 156 at 65 B/line with a widest content line of 384 B. --partitions asserts that arithmetic against the record on every run, so this class cannot fork from the bounded_snapshot class -- the same `read it, never copy it` discipline _cap_value() applies to the two enforced caps.",
+      "rounding": {
+        "bytes": 1024,
+        "lines": 16,
+        "max_line_bytes": 256,
+        "rule": "a health target's byte axis rounds to the NEAREST KiB; a ceiling rounds UP to its unit. Stated because .4b1 applied `nearest` and `up` in different records, and a checkable rule has to be one of them."
+      },
+      "per_part_milestones": "inapplicable",
+      "per_part_milestones_reason": "The doctrine's warning milestone exists so an ordinary APPEND stops with capacity left for the rollover transaction. The transaction that relieves per-part pressure in this class is not an append at all -- it is PARTITION: split the tree, supersede the record, shard the chapter -- which is a file-count event, not a per-part one. Deriving one anyway from the surface quantum makes the warning NEGATIVE on three of five surfaces (docs/decisions/'s ordinary update is 25,613 B against a 5,120 B part), which is exactly the measurement that disqualified `max` at .4b1. max_line_bytes already carries a target and a ceiling with no milestones for the same reason; this generalizes that treatment to the part.",
+      "file_count_rule": "A member budget must come from something that counts MEMBERS. .4b2's front-door rule -- a front door's line budget divided by one row IS the member budget -- holds only where the front door lists every member AND its own line budget is derived. Neither holds across this class: docs/TASK_TREE.md lists only OPEN trees since .10b, and the front doors that do list every member are bounded by header + file_count x row, which is circular. So a file count is derived from the operation that REMOVES members, and where no such operation exists the limit is recorded `unmet` with the operation named and an owner that resolves -- never a number.",
+      "honest_limit": "4 of the 5 surfaces have an unmet file count and therefore no aggregate, which is a finding and not a deferral: ANVIL's three canonical collections have no exit operation of any kind, so their aggregates are monotone by construction. Per-part limits land on all five and bound the reader's working set today; the aggregate half waits on .16 (docs/tasks/) and .19 (the other three). Like --authority, this mode's exit code is DECLARATION health and is gated NOWHERE until .7 registers the containment checker in the driver."
     }
   }
 }
