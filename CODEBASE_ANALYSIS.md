@@ -2799,11 +2799,20 @@ In `ir::validate::validate_design`:
 
 ## Build hygiene
 - `cargo check --all-targets` — clean.
-- `cargo test` — monitored full-suite attempt stopped at 90.7% RAM per
-  the resource-safety rule; not a completed full-suite result. Focused
-  cargo tests for the new CDC/config/matrix paths are clean.
+- `cargo test` — **COMPLETED full-suite green (`CI-GATE-HEALTH.5b`,
+  `2026-08-12`): 194 s wall including the build, 0 failures.** This
+  supersedes the long-standing "monitored attempt stopped at 90.7 % RAM;
+  not a completed full-suite result" note, which was true under the old
+  build profile. The crate had **no `[profile]` section at all**, so the
+  whole suite compiled at `opt-level = 0`; `[profile.test] opt-level = 2`
+  (with `debug-assertions` and `overflow-checks` written explicitly, so no
+  assertion coverage is lost) took `tests/pipeline.rs` from **959.18 s to
+  76.77 s** locally. **The cost is no longer concentrated:** per-target,
+  `book_examples` 82.69 s, `pipeline` 76.77 s, and every other target under
+  **0.32 s** — where `pipeline` had been 89.0 % of the CI step.
 - `cargo test --test snapshots` — clean (6/6 byte-identical snapshot
-  guard).
+  guard); unaffected by the profile change, which is what proves the DUT
+  output is byte-identical.
 - `cargo test --test book_examples` — clean (3/3).
 - `cargo clippy --all-targets -- -D warnings` — clean.
 - `cargo fmt --all --check` — clean.

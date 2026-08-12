@@ -5,6 +5,41 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-12 — **A measurement that says WHERE the time goes does not say WHAT to change** — `CI-GATE-HEALTH.5b`
+
+`.5a` did its job well. It located the cost precisely: one family, `recursive_hierarchy_*`, 50 of
+134 tests, **79.5 %** of a binary that is itself 89 % of the `cargo test` step — and it found that
+the family costs in *branching*, not in the *depth* its own test names advertise. Every one of those
+facts is still true.
+
+**The repair was one level below all of it.** The crate had **no `[profile]` section at all**, so a
+suite whose work is building and validating typed circuit graphs — one config reaching 341 module
+occurrences — had been compiling at `opt-level = 0` for the life of the project. One manifest block
+took `tests/pipeline.rs` from **959.18 s to 76.77 s**, a 12.5× reduction, **without touching a single
+test**.
+
+An author who went straight to the family `.5a` named would have started editing 50 tests, and every
+edit would have been a negotiation with coverage. **A measurement tells you where the time goes; it
+does not tell you what to change**, and the gap between those two is where the good repairs live.
+
+**What actually forced the right question was a prohibition, not an insight.** `.5`'s acceptance
+said *never delete coverage to buy time*. With the obvious lever ruled out in advance, the only
+question left was *"what makes this cheaper without removing anything?"* — and the build profile is
+the first answer to that question, not the last. A leaf whose acceptance had permitted trimming
+tests would very likely have trimmed tests and never looked at the profile.
+
+**Plausible reasoning about a build system is worth exactly one `-v` run.** The first draft also set
+`[profile.dev]`, on the entirely sensible ground that an integration test links the library as a
+*dependency*, and dependencies build under `dev`. `cargo test --test pipeline --no-run -v` shows
+`-C opt-level=2` on five rustc invocations covering `anvil` itself: the test profile already reaches
+the library. Removing `[profile.dev]` cost 3.7 s of noise and left ordinary `cargo build` at
+`opt-level = 0` — verified, because `cargo build -v` then emits no opt-level flag at all.
+
+**Two settings are written down that did not need to be.** `debug-assertions` and `overflow-checks`
+both default to `true` for dev/test, so naming them changes nothing today. They are there so a later
+profile edit cannot switch them off silently — which is the difference between *this suite still
+checks everything it did* and *this suite got faster and nobody re-derived why*.
+
 ## 2026-08-12 — **Timing ranks; only a second, non-timing measurement explains** — `CI-GATE-HEALTH.5a`
 
 `tests/pipeline.rs` is 89 % of the `cargo test` step. A per-test sweep says the

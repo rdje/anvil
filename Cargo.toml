@@ -45,3 +45,51 @@ path = "src/bin/anvil_mcp.rs"
 [lib]
 name = "anvil"
 path = "src/lib.rs"
+
+# CI-GATE-HEALTH.5b — optimize the TEST build without weakening what it checks.
+#
+# `.5a` measured `tests/pipeline.rs` at 959 s locally (2,193 s in CI, 89.0 % of
+# the whole `cargo test` step), and this crate's tests do real work: they build
+# and validate typed circuit graphs, one of them 341 module occurrences deep.
+# All of that was compiling at `opt-level = 0`, the dev/test default.
+#
+# `debug-assertions` and `overflow-checks` are set EXPLICITLY rather than left to
+# the default, and that is the whole reason this is not a coverage reduction:
+# raising `opt-level` alone would keep them (they default true for dev/test), but
+# writing them down means a later profile edit cannot switch them off silently.
+# The suite keeps every `debug_assert!` and every arithmetic-overflow trap it had.
+# CI-GATE-HEALTH.5b — optimize the TEST build without weakening what it checks.
+#
+# WHY. `.5a` measured `tests/pipeline.rs` at 959.18 s locally and 2,193 s in CI —
+# 89.0 % of the whole `cargo test` step — and this crate's tests do real work:
+# they build and validate typed circuit graphs, one config reaching 341 module
+# occurrences. All of that was compiling at `opt-level = 0`, the default. Setting
+# it to 2 takes that binary to 75.26 s, a 12.75x reduction, 134/134 still green.
+#
+# WHY THIS IS NOT A COVERAGE REDUCTION, which is the only thing that would
+# disqualify it under `.5`'s acceptance (*never delete coverage to buy time*):
+# every test still runs, every assertion still fires, and the two settings that
+# a faster profile could quietly cost are written down EXPLICITLY rather than
+# left to a default. `debug-assertions` and `overflow-checks` both default to
+# true for dev/test, so naming them changes nothing today — it means a later
+# profile edit cannot switch them off silently. Every `debug_assert!` and every
+# arithmetic-overflow trap the suite had, it still has.
+#
+# WHY `[profile.test]` ALONE, AND NOT ALSO `[profile.dev]` — measured, not
+# assumed. The first draft set both, on the reasoning that an integration test
+# links the library as a *dependency* and dependencies build under `dev`. That is
+# wrong here: `cargo test --test pipeline --no-run -v` shows `-C opt-level=2` on
+# **5** rustc invocations covering `anvil`, `anvil_mcp`, `pipeline` and
+# `tool_matrix`, so the test profile already reaches the library. Removing
+# `[profile.dev]` changed the run by 75.26 -> 78.97 s, i.e. noise. It stays out,
+# so an ordinary `cargo build` is untouched: `cargo build -v` emits **no**
+# opt-level flag at all, which is the default 0.
+#
+# THE COST, stated rather than discovered later: optimized test artifacts take
+# longer to COMPILE than unoptimized ones. That is a per-rebuild cost paid
+# against a 12.75x per-run saving, on a suite whose run time was the thing
+# breaking CI's job timeout.
+[profile.test]
+opt-level = 2
+debug-assertions = true
+overflow-checks = true

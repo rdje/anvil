@@ -19,6 +19,14 @@ evidence: docs/tasks/CI-GATE-HEALTH.md (`.5a`'s baseline, per-test sweep, serial
 reverify: "scripts/measure_test_cost.sh pipeline 8   # expect recursive_hierarchy_* to dominate. Then, WITHOUT timing: ./target/release/anvil --seed 42 --min-hierarchy-depth 5 --max-hierarchy-depth 5 --min-child-instances-per-module 4 --max-child-instances-per-module 4 --introspect   # num_internal_module_occurrences = 341, against 127 for the depth-7/branching-2 config"
 ---
 
+> **Resolved at `CI-GATE-HEALTH.5b`, and the resolution is the more useful half of this card.** The
+> shape below was measured correctly and the repair was *one level below all of it*: the crate had
+> **no `[profile]` section**, so the suite compiled at `opt-level = 0`. `[profile.test]
+> opt-level = 2` took `tests/pipeline.rs` from **959.18 s to 76.77 s** with **no test touched**, and
+> the 79.5 % concentration is gone — `book_examples` 82.69 s, `pipeline` 76.77 s, every other target
+> under 0.32 s. **A measurement that says WHERE the time goes does not say WHAT to change.** The
+> family analysis below stays true, and stays the right starting point if the cost ever regrows.
+
 **`tests/pipeline.rs` is 89.0 % of the `cargo test` step, and inside it one family is 79.5 % of the
 binary.** The concentration repeats at both scales. Measured at `CI-GATE-HEALTH.5a`:
 
