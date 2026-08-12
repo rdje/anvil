@@ -68,6 +68,13 @@ TABLE_HEADING = "## Active Task Trees"
 # doctrine does, or a row carrying `a \| b` is silently mis-parsed.
 CELL_SPLIT = re.compile(r"(?<!\\)\|")
 CLOSED_STATUSES = ("done", "closed", "deferred", "superseded")
+# A fenced block is an EXAMPLE, not content -- the lesson check_book_link_targets.sh and
+# check_markdown_tables.sh each paid for separately. The heading's own section holds a
+# ```bash derivation snippet, so this mask is load-bearing here and not defensive habit.
+FENCE = re.compile(r"^\s*```")
+# A GFM table row may be indented by at most 3 spaces; 4+ makes it an indented code block.
+# Same anchor `scripts/check_markdown_tables.sh` uses for its orphan-row scan.
+ROW_SHAPED = re.compile(r"^ {0,3}\|")
 
 
 def sh(*args: str) -> str:
@@ -85,8 +92,29 @@ def parse_rows(text: str) -> tuple[list[dict], list[str]]:
     THE UNPARSED LIST IS THE ANTI-VACUITY FLOOR AND IS RETURNED RATHER THAN DROPPED. An
     extractor that silently skips a row it cannot read reports a smaller residue and calls
     it better coverage -- the failure mode DOCTRINE_ENFORCEMENT.md §9 calls a check that
-    passes because it matched nothing. Every line between the header separator and the end
-    of the table is either a row or a reported defect.
+    passes because it matched nothing. Every line inside the table is either a row or a
+    reported defect.
+
+    THE SCOPE IS THE TABLE, NOT THE SECTION, AND THAT DISTINCTION IS A REPAIR (.10c1). The
+    first form treated every line under the heading as table content, so when .10b's step-5
+    protocol wrote an explanatory note and a ```bash derivation fence into that section --
+    the current view a reader needs, and a required product of the atomic-partition protocol
+    -- this floor reported 15 lines of correct prose as rows that failed to parse and the
+    probe exited 1. A floor that fires on correct input is indistinguishable from one firing
+    on a defect, and TOOLBOX.md §6 records what happens next: a gate that cries wolf gets
+    argued with instead of obeyed.
+
+    The fix is NOT "skip anything that is not a row" -- that would silence the malformed row
+    this floor exists to catch, trading a cry-wolf for a miss, which is the worse direction.
+    It is to use the scope GFM itself defines and `TABLE-RENDER-FIDELITY` already relies on:
+    a table begins at its header row and ENDS at the first line that is not a row. Hence
+    three regions and three different answers:
+
+      * BEFORE the table -- prose, blanks and fences are not table content. Silent.
+      * INSIDE the table -- a line is a row or a reported defect. Unchanged.
+      * AFTER the table has ended -- a row-shaped line is a NEW floor, because a GFM table
+        does not resume: that content sits in the source and reaches no rendered page,
+        which is the second assertion `TABLE-RENDER-FIDELITY` was extended to catch.
     """
     lines = text.split("\n")
     try:
@@ -97,13 +125,28 @@ def parse_rows(text: str) -> tuple[list[dict], list[str]]:
     rows: list[dict] = []
     unparsed: list[str] = []
     seen_header = False
+    in_fence = False
+    region = "before"  # before -> inside -> after; the table ends at its first non-row line
     for line in lines[start + 1:]:
         if line.startswith("## "):
             break
-        if not line.strip():
+        if FENCE.match(line):
+            in_fence = not in_fence
             continue
-        if not line.startswith("|"):
-            unparsed.append(line[:120])
+        if in_fence:
+            continue
+        is_row = ROW_SHAPED.match(line) is not None
+        if region == "before":
+            if not is_row:
+                continue  # prose ahead of the table is not a row that failed to parse
+            region = "inside"
+        elif region == "inside":
+            if not is_row:
+                region = "after"
+                continue
+        else:  # region == "after"
+            if is_row:
+                unparsed.append("orphan row after the table ended: %s" % line.strip()[:100])
             continue
         cells = [c.strip() for c in CELL_SPLIT.split(line)]
         if len(cells) != 7:

@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Negative control for `task_tree_index_recoverability_probe.py`'s table-scope floor.
+
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c1`. The floor under control answers *"is this
+line inside the index table a row, or a defect?"*, and `.10c1` rescoped it from the
+SECTION to the TABLE after it reported 15 lines of correct prose as unparsed rows.
+
+A rescoping is exactly the change that is easy to over-apply: the cheap version -- skip
+anything that is not a row -- silences the cry-wolf AND the malformed row the floor exists
+to catch, and both outcomes look like "the probe is green now". So this control asserts
+the two halves separately and refuses to let one stand in for the other:
+
+  * every DEFECT still fires -- a malformed row, an orphan row, a missing heading, an
+    emptied table;
+  * every NEAR-MISS stays silent -- prose before the table, a fenced pseudo-table, an
+    escaped pipe, an indented code block, a legally indented row.
+
+CARRIER: constructed fixtures (decision 0047 rung R1). There is no `perl -pi -e` to
+mis-type, so `negative_control.sh`'s `exit 9` -- *the experiment did not run* -- cannot
+occur here; the fixture either is what this file says it is or the diff shows it.
+
+THE LOAD-BEARING HALF IS THE BASELINE COMPARISON, not the fixture table. A control that
+only exercises the repaired parser proves the parser self-consistent, never that the
+repair mattered. So every fixture is ALSO run against `git show HEAD:` of the probe, with
+that baseline's behaviour declared per row -- and the declarations carry the real content:
+the baseline must CRY WOLF where the repair is silent (rows B, C, the live subject), must
+still fire where coverage had to be preserved (rows D, H), and is measured SILENTLY WRONG
+on row E, where it absorbs an orphan row as a real data row. That last one is not a
+cry-wolf being fixed; it is a miss being closed, and it is the reason the rescoping adds a
+floor rather than only narrowing one.
+
+Row M is the anti-vacuity leg for the whole exercise: the repair must change the FLOOR and
+no measured figure. It re-runs both parsers over the same real revision and requires the
+full `--json` products to be byte-identical.
+
+Deterministic; reads the repository and git; mutates nothing outside `.cache/scratch/`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(ROOT, "scripts")
+SANDBOX = os.path.join(ROOT, ".cache", "scratch", "control_task_tree_index_probe")
+PROBE = "scripts/task_tree_index_recoverability_probe.py"
+# The revision the probe was last green on under the OLD parser, and the one .10b pinned
+# its post-seal retrieval leg to. Row M needs a revision BOTH parsers read identically.
+INVARIANCE_REV = "8928e05"
+
+HEADING = "## Active Task Trees"
+HEADER = "| Tree | Status | Roadmap lane | Current frontier | File |"
+SEP = "| --- | --- | --- | --- | --- |"
+
+
+def row(tree: str, frontier: str = "next leaf") -> str:
+    return "| `%s` | `active` | lane | %s | [x](tasks/%s.md) |" % (tree, frontier, tree)
+
+
+TWO_ROWS = [HEADER, SEP, row("ALPHA"), row("BETA")]
+
+
+def fixture(*blocks: object) -> str:
+    out: list[str] = []
+    for b in blocks:
+        out.extend(b if isinstance(b, list) else [b])
+    return "\n".join([HEADING, ""] + out + ["", "## Next Section", ""])
+
+
+PROSE = [
+    "**This table holds OPEN trees only** — one row per tree, one frontier. A row leaves",
+    "when its tree reaches a terminal status (`done` / `closed`).",
+]
+FENCED = ["```bash", "for f in docs/tasks/*.md; do", "| not a row, it is inside a fence |", "done", "```"]
+
+# name, fixture text, expected rows under the REPAIRED parser, expected floor under the
+# REPAIRED parser, expected floor under the HEAD BASELINE, what the row proves.
+CASES: list[tuple[str, str, int, bool, bool, str]] = [
+    ("A plain table",
+     fixture(TWO_ROWS), 2, False, False,
+     "the ordinary case parses under both parsers — the control is not stuck on"),
+    ("B prose above the table",
+     fixture(PROSE, "", TWO_ROWS), 2, False, True,
+     "THE MEASURED DEFECT: .10b's step-5 note. Repaired silent, baseline cries wolf"),
+    ("C fenced pseudo-table above the table",
+     fixture(FENCED, "", TWO_ROWS), 2, False, True,
+     "a pipe inside a fence is an example; the fence mask is load-bearing, not habit"),
+    ("D malformed row INSIDE the table",
+     fixture([HEADER, SEP, row("ALPHA"), "| `BETA` | `active` | lane | short |"]), 1, True, True,
+     "COVERAGE NOT TRADED AWAY: the row the floor exists for still fires"),
+    ("E orphan row AFTER the table ended",
+     fixture(TWO_ROWS, "", row("GAMMA")), 2, True, False,
+     "A MISS CLOSED, not a cry-wolf fixed: the baseline absorbs it as a real data row"),
+    ("F escaped pipe inside a cell",
+     fixture([HEADER, SEP, row("ALPHA", r"a \| b")]), 1, False, False,
+     "an escaped pipe does not split a cell — TABLE-RENDER-FIDELITY's own rule"),
+    ("G table with no data rows",
+     fixture([HEADER, SEP]), 0, False, False,
+     "silent here BY DESIGN: emptiness is the caller's row floor, not a parse defect"),
+    ("H no heading at all",
+     "# Some other document\n\nnothing here\n", 0, True, True,
+     "the heading floor is untouched by the rescoping"),
+    ("I 4-space-indented pipe line after the table",
+     fixture(TWO_ROWS, "", "    | indented four spaces = code block |"), 2, False, True,
+     "4+ spaces is an indented code block, so it is not an orphan row"),
+    ("J row indented by two spaces inside the table",
+     fixture([HEADER, SEP, row("ALPHA"), "  " + row("BETA")]), 2, False, True,
+     "<=3 spaces is still a row; the indent rule must not drop legal content"),
+    ("K §9 delete-the-subject: table removed, prose kept",
+     fixture(PROSE), 0, False, True,
+     "DELETE THE SUBJECT AND RE-RUN: reports 0 rows for the caller's floor, not a quiet pass"),
+]
+
+
+def load(name: str, path: str):
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:  # pragma: no cover - defensive
+        die("cannot load %s from %s" % (name, path))
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def die(msg: str) -> None:
+    print("control: FATAL %s" % msg, file=sys.stderr)
+    raise SystemExit(2)
+
+
+def git(*args: str) -> str:
+    r = subprocess.run(("git",) + args, cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        die("git %s failed: %s" % (" ".join(args), r.stderr.strip()))
+    return r.stdout
+
+
+def main() -> int:
+    os.makedirs(SANDBOX, exist_ok=True)
+    sys.path.insert(0, SCRIPTS)
+
+    # A MISSING BASELINE IS A HARD FAILURE, NEVER A SKIP — the same choice
+    # verify_changes_archive.sh makes when no digest tool is present. A control that
+    # degrades to "the repaired parser agrees with itself" proves the weaker half only.
+    baseline_path = os.path.join(SANDBOX, "baseline_probe.py")
+    with open(baseline_path, "w", encoding="utf-8") as fh:
+        fh.write(git("show", "HEAD:%s" % PROBE))
+
+    new = load("probe_repaired", os.path.join(ROOT, PROBE))
+    old = load("probe_baseline", baseline_path)
+
+    results: list[tuple[bool, str]] = []
+
+    def check(name: str, ok: bool, detail: str) -> None:
+        results.append((ok, "%-46s %s" % (name, detail)))
+
+    for name, text, want_rows, want_fires, want_base_fires, proves in CASES:
+        rows, unparsed = new.parse_rows(text)
+        _, base_unparsed = old.parse_rows(text)
+        got_fires, got_base = bool(unparsed), bool(base_unparsed)
+        ok = len(rows) == want_rows and got_fires == want_fires and got_base == want_base_fires
+        check(
+            name,
+            ok,
+            "rows %d (want %d) · repaired %s (want %s) · baseline %s (want %s) — %s"
+            % (
+                len(rows), want_rows,
+                "FIRES" if got_fires else "silent", "FIRES" if want_fires else "silent",
+                "FIRES" if got_base else "silent", "FIRES" if want_base_fires else "silent",
+                proves,
+            ),
+        )
+
+    # L — the real subject, which is what the repair was written for. Replays the measured
+    # defect the way control_workflow_parse.sh replays its real 2026-06-21 line: if this
+    # row stops discriminating, the gate has stopped protecting what it was written for.
+    with open(os.path.join(ROOT, "docs", "TASK_TREE.md"), encoding="utf-8") as fh:
+        subject = fh.read()
+    live_rows, live_unparsed = new.parse_rows(subject)
+    _, live_base = old.parse_rows(subject)
+    check(
+        "L live docs/TASK_TREE.md",
+        bool(live_rows) and not live_unparsed and bool(live_base),
+        "rows %d · repaired %s · baseline FIRES on %d line(s) — the measured defect, replayed"
+        % (len(live_rows), "silent" if not live_unparsed else "FIRES", len(live_base)),
+    )
+
+    # M, N — ANTI-VACUITY FOR THE WHOLE EXERCISE: the repair must move the FLOOR and no
+    # measured figure. Compared at the level of parse_rows' full product rather than through
+    # the CLI, deliberately and for two reasons. It is STRONGER -- every per-row field is in
+    # the digest, where the printed report aggregates them -- and it is HONEST, because the
+    # baseline module's own ROOT is derived from `__file__`, which this control chose when it
+    # wrote the file into a sandbox. Running it as a subprocess would measure that choice.
+    # Everything downstream of parse_rows (the three corpora, the subtraction, the anatomy)
+    # is untouched by the repair, so the parser's output IS the surface of the claim.
+    def product(rows: list[dict]) -> str:
+        return hashlib.sha256(
+            "\n".join(
+                "\t".join((
+                    r["tree"], r["status"], str(r["closed"]), str(r["bytes"]),
+                    str(r["frontier_bytes"]), str(r["file_target"]),
+                    ",".join(sorted(r["words"])), r["row_text"],
+                ))
+                for r in sorted(rows, key=lambda x: x["tree"])
+            ).encode()
+        ).hexdigest()
+
+    for label, name, text in (
+        ("M", "pre-seal %s (both parsers green)" % INVARIANCE_REV,
+         git("show", "%s:docs/TASK_TREE.md" % INVARIANCE_REV)),
+        ("N", "live worktree (baseline floor fires)", subject),
+    ):
+        new_rows, new_floor = new.parse_rows(text)
+        old_rows, old_floor = old.parse_rows(text)
+        a, b = product(new_rows), product(old_rows)
+        check(
+            "%s measurement invariance — %s" % (label, name),
+            a == b and bool(new_rows),
+            "%d rows, product %s == %s · floors %d→%d — the repair moved the floor, not a figure"
+            % (len(new_rows), a[:16], b[:16], len(old_floor), len(new_floor)),
+        )
+
+    failed = 0
+    for ok, line in results:
+        print("%s  %s" % ("PASS" if ok else "FAIL", line))
+        failed += 0 if ok else 1
+    print("\n%d rows, %d failed" % (len(results), failed))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
