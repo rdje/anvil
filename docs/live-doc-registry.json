@@ -74,14 +74,14 @@
           "status": "unmet",
           "bounding_operation": "a closed-tree archive transition — seal a `done`/`closed` tree out of the live collection under an ARCHIVE-RETRIEVAL descriptor, the operation .10b performed on the INDEX rows",
           "operation_exists": false,
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2",
           "derivation": "NO NUMBER, AND THE REASON IS THIS LEAF'S SHARPEST TRAP. .4b2's rule -- a front door's line budget divided by one row IS the member budget -- does not apply here: .10b sealed docs/TASK_TREE.md to one row per OPEN tree and declared its own multiplicand \"a SIZING INPUT, NOT A LIMIT ON OPEN TREES\", so that 13-row budget counts the LIVE WINDOW and says nothing about the members on disk. A member count is bounded by the operation that REMOVES members, and a row leaving an index removes no member from the collection the index names. That operation does not exist, so the limit is recorded unmet with .16 named -- never a number, which would repeat the promise the registry already carried and the tree already broke."
         },
         "aggregate": {
           "status": "unmet",
           "derivation": "file_count x per_part.bytes. Underivable while file_count is unmet, and a fixed aggregate asserted anyway would be a bound against a mechanism nobody has built.",
           "bounding_operation": "the same closed-tree archive transition",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16"
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2"
         }
       },
       "transition_debt": {
@@ -102,8 +102,8 @@
           "bytes": "over-target",
           "max_line_bytes": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b",
-        "ordered_frontier_position": 2,
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3",
+        "ordered_frontier_position": 3,
         "allowance_bytes": 14312,
         "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
         "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",

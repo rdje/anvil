@@ -5,6 +5,37 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **Ask what RESOLVES against a collection, not only what READS it** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b`
+
+The rejected alternative is the useful half. `.16b` was going to bound `docs/tasks/` by
+sealing its 70 closed trees out of the live collection — `.10b`'s operation, applied to the
+collection instead of the index. Measured before a byte moved, that seal takes **222 of 478**
+governed-era commit-touch events out of resolution, because a closed tree's file is not
+rarely-read evidence: it is where the **work-unit id in every commit subject resolves**. And
+`.20` had just made that residue *fail closed*, so the seal would redden a green control in
+the commit that performs it, for commits that were compliant the day they landed.
+
+An inventory that counts inbound **links** cannot see that edge. A reader loses a pointer and
+can be redirected later; a resolver **fails closed**, now. The three citation legs here cost
+138 dead paths and 1,493 orphaned mentions and **none of them is the one that breaks the
+build** — so a departure cost has to be measured on the resolver leg specifically, or the
+cheap legs will vote the transition through.
+
+Two things fell out that are worth carrying rather than rediscovering. The candidates were
+never alternatives — the four worst parts are all **open** trees, so a closed-tree seal
+reaches none of them, and an additive split *adds* a member — so one leaf was holding two
+dimensions and one operation slot. And the obstacle turned out to be a qualification:
+permanent referencing by an exact per-change authority token is precisely what
+`maintained_reference` requires **instead of** a fixed aggregate cap. Measuring why you
+cannot do the obvious thing can hand you the operation.
+
+Full record, with the rung-R1 method and the per-leg table:
+[`0058`](docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md). The
+instrument is `scripts/task_collection_seal_probe.py`; its control is
+`scripts/control_task_collection_seal_probe.py`.
+
+---
+
 ## 2026-08-13 — **Ask what a derived declaration was catching before you delete it** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.20`
 
 `.4b2a` stored three git-derived tallies (`governed_commits`, `authorized_commits`,
