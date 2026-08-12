@@ -791,13 +791,205 @@ def declared_limits_report(surfaces: dict) -> int:
 # are checked against something the author of this commit did not write. --prev-registry
 # points that comparison at a constructed file instead, which is how its controls are
 # carried: a rung-R1 parameter sweep (0047) with no substitution to mis-apply.
-DEBT_REQUIRED = (
+#
+# ---------------------------------------------------------------------------------
+# TRANSITION DEBT ACROSS EVERY LIMIT KIND (leaf .5b)
+# ---------------------------------------------------------------------------------
+# .5a pinned debt for the 13 `fixed_aggregate` surfaces .4b1 limited. .4b2 then limited the
+# other 23 with THREE limit kinds that mint no milestone at all -- `authority_governed`
+# (the doctrine forbids a fixed aggregate target on maintained_reference outright),
+# `partitioned` and `operation_bounded` (per-part milestones are inapplicable because what
+# relieves per-part pressure is PARTITION, not an append). So "past a milestone" does not
+# generalize, and without this block the mode would have had nothing to say about 23 of 36
+# records while reporting a clean five.
+#
+# WHAT DOES GENERALIZE IS THE DENOMINATOR. The doctrine admits transition debt only with
+# "its exact measured baseline, named remediation owner, deadline or ordered frontier, and
+# unchanged ceiling" -- every clause of which presupposes a LIMIT the surface is past. A
+# debt subject is therefore a record carrying a DERIVED target the tree measures ABOVE, and
+# the dimension that target lives on follows from the limit kind:
+#
+#   fixed_aggregate    -> aggregate_axes  lines / bytes / max_line_bytes vs milestones
+#   partitioned        -> per_part        a part's bytes vs its contract-derived target
+#   operation_bounded  -> per_part        the same, on the one declared cost-model block
+#   authority_governed -> navigation      entry hops / index depth vs the class targets
+#
+# THE DIMENSION IS DERIVED FROM THE LIMIT KIND, NEVER DECLARED. A `dimension` field beside
+# `limits.kind` would be derivable from it, growth-coupled to it and silent when it fell
+# behind -- decision 0033's three-part shadow test passing on all three counts -- and it
+# would have forced an edit to five landed .5a records to add a value they already imply.
+#
+# AN `unmet` LIMIT IS NOT DEBT, AND THAT IS THIS LEAF'S OWN NAMED TRAP: "a surface with no
+# limit is UNMEASURED, and unmeasured is not the same as past-warning, so pinning debt for
+# it would be a declaration with no denominator." Eleven requirements across the registry
+# are `unmet` -- four file counts, four aggregates, five ledger requirements, two projection
+# requirements -- and every one is a MISSING MECHANISM owned by .9/.16b/.19/.21, not a
+# surface over a number. A debt record pinned against one FAILS here rather than being
+# banked as diligence, and a surface whose ONLY gap is an unmet limit is not a debt subject
+# at all: docs/evidence/ measures 0 parts over its derived target and carries no record.
+#
+# THE ACROSS-TIME CLAUSE FOR A CLASS WITH NO CEILING IS ITS TARGET, and nothing checked it.
+# maintained_reference mints no ceiling anywhere, so "unchanged ceiling" has nothing to
+# bind; what an author could do instead is raise entry_hops_target or index_depth_target
+# until the breach disappears -- which .17's acceptance forbids in those words ("it may not
+# raise the entry_hops target to make the breach disappear") and which no mode observed.
+# The navigation dimension therefore carries `target_unchanged_since`, and this mode holds
+# the CLASS BLOCK's two targets against the previous registry revision: the same monotonic
+# argument the ceiling clause makes, applied to the only number that class has.
+DEBT_REQUIRED_COMMON = (
     "pinned_by_leaf", "pinned_date", "baseline", "baseline_measurement",
-    "state_at_pin", "axes_past_milestone", "remediation_owner",
-    "ordered_frontier_position", "allowance_bytes", "allowance_source",
-    "ceiling_unchanged_since",
+    "state_at_pin", "remediation_owner", "ordered_frontier_position",
 )
+# The aggregate-axes shape, unchanged from .5a: its five landed records must keep validating
+# byte for byte, so this leaf ADDS dimensions rather than re-shaping the one that exists.
+DEBT_REQUIRED = DEBT_REQUIRED_COMMON + (
+    "axes_past_milestone", "allowance_bytes", "allowance_source", "ceiling_unchanged_since",
+)
+DEBT_REQUIRED_BY_DIMENSION = {
+    "aggregate_axes": DEBT_REQUIRED,
+    "per_part": DEBT_REQUIRED_COMMON + (
+        "parts_past_target", "allowance_bytes", "allowance_source",
+        "ceiling_unchanged_since",
+    ),
+    "navigation": DEBT_REQUIRED_COMMON + ("targets_past", "target_unchanged_since"),
+}
+# SILENCE IS A BREACH AND SO IS INVENTION -- .4b2c's requirement-set discipline, applied to
+# the debt record. The declared key set must EQUAL the required set once the one optional
+# field is removed, so an omitted clause and an invented limit nobody reviewed both fail.
+DEBT_OPTIONAL = ("note",)
+DEBT_DIMENSION = {
+    "fixed_aggregate": "aggregate_axes",
+    "partitioned": "per_part",
+    "operation_bounded": "per_part",
+    "authority_governed": "navigation",
+}
+DEBT_BASELINE_KEYS = {
+    "aggregate_axes": AXES,
+    "per_part": ("parts", "parts_over_target", "worst_part",
+                 "worst_lines", "worst_bytes", "worst_max_line_bytes"),
+    "navigation": ("entry_hops", "index_depth", "index_entries"),
+}
+# The baseline axes each dimension holds MONOTONIC NON-INCREASING across revisions. Only
+# numbers appear here: `worst_part` is a name, and a repair that moves the worst part to a
+# different file is not a widened baseline.
+DEBT_MONOTONIC_KEYS = {
+    "aggregate_axes": AXES,
+    "per_part": ("parts_over_target", "worst_lines", "worst_bytes", "worst_max_line_bytes"),
+    "navigation": ("index_depth",),
+}
 LEAF_ID_RE = re.compile(r"^- ID: `([A-Z][A-Z0-9-]+(?:\.[0-9A-Za-z-]+)*)`", re.M)
+
+
+def part_pressure(parts: list[dict], target_bytes: int) -> dict:
+    """One part list measured against one per-part target.
+
+    ONE copy of the per-part predicate, shared by --partitions, --operations and --debt,
+    for the reason milestone_state() gives for the milestone predicate: two reports
+    disagreeing about whether a surface is over target is precisely what a debt record
+    exists to make un-arguable. The worst figure is taken PER AXIS, because the
+    byte-heaviest part is not always the one carrying the widest line.
+    """
+    return {
+        "parts": len(parts),
+        "parts_over_target": sum(1 for m in parts if m["bytes"] > target_bytes),
+        "worst_part": max(parts, key=lambda m: m["bytes"])["name"] if parts else None,
+        "worst_lines": max((m["lines"] for m in parts), default=0),
+        "worst_bytes": max((m["bytes"] for m in parts), default=0),
+        "worst_max_line_bytes": max((m["max_line_bytes"] for m in parts), default=0),
+    }
+
+
+def nav_state(measured: dict) -> tuple[str, dict]:
+    """Where one navigation measurement sits against the two class targets.
+
+    Returns the label plus the per-target verdict, exactly as milestone_state() does for
+    the aggregate axes -- collapsing to one word would drop the fact that a surface can be
+    both unreachable AND indexed too deep, which is two repairs and not one.
+    """
+    past: dict[str, str] = {}
+    if measured["entry_hops"] is None:
+        past["entry_hops"] = "unreachable"
+    elif measured["entry_hops"] > ENTRY_HOPS_TARGET:
+        past["entry_hops"] = "over-target"
+    if measured["index_depth"] > INDEX_DEPTH_TARGET:
+        past["index_depth"] = "over-target"
+    if not past:
+        return "ok", past
+    return ("UNREACHED" if past.get("entry_hops") == "unreachable" else "debt"), past
+
+
+def navigation_state(path: str, rec: dict, hops: dict) -> tuple[str, dict, dict]:
+    """One maintained_reference surface's navigation measurement, label and verdict.
+
+    ONE copy, shared by --authority and --debt, for the reason milestone_state() gives:
+    two reports describing the same surface differently is what a debt record exists to
+    make un-arguable. `entry_hops` is None where no route from the entrypoint reaches the
+    surface -- an infinite distance, a stronger breach than a finite one, labelled so.
+    """
+    shape = index_shape(path, rec.get("front_door"))
+    measured = {"entry_hops": hops.get(path), "index_depth": shape["depth"],
+                "index_entries": shape["entries"]}
+    label, past = nav_state(measured)
+    return label, measured, past
+
+
+def part_state(base: dict, target: dict, ceiling: dict) -> tuple[str, dict]:
+    """Where a per-part measurement sits against its own target and its frozen ceiling.
+
+    The per-part sibling of milestone_state(), and it mints no milestones for the reason
+    both class blocks record: what relieves per-part pressure is PARTITION, not an append,
+    so there is no ordinary transaction for a warning to warn about. What remains is the
+    doctrine's other pair -- the health target and the inclusive enforcement ceiling.
+    """
+    per: dict[str, str] = {}
+    for axis, worst in (("lines", base["worst_lines"]), ("bytes", base["worst_bytes"]),
+                        ("max_line_bytes", base["worst_max_line_bytes"])):
+        if ceiling.get(axis) and worst > ceiling[axis]:
+            per[axis] = "OVER-CEILING"
+        elif target.get(axis) and worst > target[axis]:
+            per[axis] = "over-target"
+        else:
+            per[axis] = "ok"
+    order = ("ok", "over-target", "OVER-CEILING")
+    return max(per.values(), key=order.index), per
+
+
+def _per_part_block(lim: dict) -> dict | None:
+    """The one block carrying a per-part health target, whichever kind declares it.
+
+    `partitioned` puts it at `per_part`; `operation_bounded` puts it inside the containment
+    requirement whose UNIT is derivable even where its EXTENT is not -- the cost-model node
+    --operations already re-derives. Located by that marker rather than by a hardcoded path,
+    so a third operation-bounded class needs no edit here.
+    """
+    if lim.get("kind") == "partitioned":
+        return lim.get("per_part")
+    for blk in (lim.get("containment") or {}).values():
+        if not isinstance(blk, dict):
+            continue
+        for node in blk.values():
+            if isinstance(node, dict) and node.get("cost_model"):
+                return node
+    return None
+
+
+def per_part_state(path: str, lim: dict) -> dict | None:
+    """Measured per-part debt facts for one record, or None if it mints no part target."""
+    blk = _per_part_block(lim)
+    if not blk or not lim.get("part_selector"):
+        return None
+    target = (blk.get("health_target") or {}).get("bytes")
+    if not target:
+        return None
+    parts = _measure_parts(lim)
+    if not parts:
+        raise SystemExit(f"live-doc-debt: FLOOR: {path}'s part selector matched 0 parts — "
+                         "the selector is broken, not the repository")
+    state = part_pressure(parts, target)
+    state["target"] = blk.get("health_target") or {}
+    state["ceiling"] = blk.get("ceiling") or {}
+    state["quantum_bytes"] = (blk.get("ceiling_basis") or {}).get("quantum_bytes", 0)
+    return state
 
 
 def task_leaf_ids() -> tuple[set[str], int]:
@@ -835,21 +1027,45 @@ def _prev_registry(prev_path: str | None) -> tuple[dict, str]:
         return {}, f"HEAD:{REGISTRY} (absent)"
 
 
-def debt_report(surfaces: dict, prev_path: str | None, as_json: bool) -> int:
+def _debt_measure(path: str, rec: dict, surfaces: dict, hops: dict) -> tuple:
+    """(dimension, label, measurement) for one limited record, dispatched on limit kind.
+
+    A label of `None` means the record mints no target on its dimension at all -- the two
+    archive_terminal descriptors, whose class takes IDENTITY bounds and no growth bound, and
+    any surface whose only gaps are `unmet`. Those are not debt subjects: an `unmet` limit
+    is a missing MECHANISM with its own owner, never a surface over a number.
+    """
+    lim = rec["limits"]
+    dim = DEBT_DIMENSION[lim["kind"]]
+    if dim == "aggregate_axes":
+        label, axes = milestone_state(surfaces[path], lim)
+        return dim, label, {"axes": axes, "bytes": surfaces[path]["bytes"]}
+    if dim == "per_part":
+        st = per_part_state(path, lim)
+        if st is None:
+            return dim, None, None
+        label, per = part_state(st, st["target"], st["ceiling"])
+        st["past"] = {a: v for a, v in per.items() if v != "ok"}
+        return dim, label, st
+    label, measured, past = navigation_state(path, rec, hops)
+    measured["past"] = past
+    return dim, label, measured
+
+
+def debt_report(surfaces: dict, nav: list, prev_path: str | None, as_json: bool) -> int:
     """Verify every transition-debt declaration, and report the live gap it covers."""
     with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
         reg = json.load(fh)
     records = reg.get("surfaces", [])
-    # SCOPED TO THE KIND THIS MODE'S ARITHMETIC UNDERSTANDS. milestone_state() reads a
-    # health_target / milestones / ceiling triple, which only a `fixed_aggregate` limit
-    # carries; .4b2a's `authority_governed` limits have no milestones by construction,
-    # because the doctrine forbids a fixed aggregate target on maintained_reference at
-    # all. Before this scoping, adding those 14 blocks crashed this mode with a bare
-    # KeyError -- a landed leaf breaking a sibling leaf's instrument, caught here before
-    # it shipped rather than by the next reader. A surface with no milestone cannot be
-    # "past" one, so it is not a debt subject; its own gaps are --authority's to report.
-    limited = {r["path"]: r for r in records
-               if (r.get("limits") or {}).get("kind") == "fixed_aggregate"}
+    # EVERY LIMITED RECORD IS IN SCOPE SINCE .5b, dispatched on its limit kind. It was
+    # scoped to `fixed_aggregate` at .4b2a for a real reason -- milestone_state() reads a
+    # health_target / milestones / ceiling triple that only that kind carries, and adding
+    # the 14 authority_governed blocks crashed this mode with a bare KeyError -- but the
+    # scoping answered "which arithmetic runs" with "which surfaces have debt", and those
+    # are different questions. .4b2 limited 23 surfaces on three kinds that mint no
+    # milestone; this mode would otherwise have reported a clean five and been silent
+    # about all 23. The dimension is DERIVED from the kind (DEBT_DIMENSION), never declared.
+    limited = {r["path"]: r for r in records if (r.get("limits") or {}).get("kind")}
     # PRESENCE, not truthiness -- found by this leg's own control. `"transition_debt": {}`
     # is falsy in Python, so `r.get(...)` skipped an EMPTY declaration entirely: the
     # phantom and required-field legs both went quiet on a record that declares a debt
@@ -859,7 +1075,10 @@ def debt_report(surfaces: dict, prev_path: str | None, as_json: bool) -> int:
 
     prev, prev_label = _prev_registry(prev_path)
     prev_by_path = {r["path"]: r for r in prev.get("surfaces", [])}
+    prev_classes = prev.get("class_limits", {})
+    classes = reg.get("class_limits", {})
     owners, task_files = task_leaf_ids()
+    hops = reach_hops(surfaces, nav)
 
     bad, rows = 0, []
 
@@ -873,30 +1092,63 @@ def debt_report(surfaces: dict, prev_path: str | None, as_json: bool) -> int:
               "is broken, not the repository", file=sys.stderr)
         return 1
 
-    # (a) COVERAGE. Every limited surface past a milestone TODAY must carry a debt
-    #     record. This is the §9 acceptance test's target: delete the subject — every
-    #     transition_debt block — and this fires five times instead of passing quietly.
-    for p, rec in sorted(limited.items()):
-        live_state, _ = milestone_state(surfaces[p], rec["limits"])
-        if live_state != "ok" and p not in debts:
-            fail(f"{p} is past a milestone ({live_state}) and carries NO transition_debt "
+    unknown = sorted({r["limits"]["kind"] for r in limited.values()} - set(DEBT_DIMENSION))
+    for kind in unknown:
+        fail(f"limits.kind {kind!r} maps to no debt dimension — a new limit kind must "
+             "declare which target its debt is measured against, or it is unmeasured")
+    if unknown:
+        return 1
+
+    measured = {p: _debt_measure(p, r, surfaces, hops) for p, r in sorted(limited.items())}
+
+    # (a) COVERAGE. Every limited surface past a target TODAY must carry a debt record.
+    #     This is the §9 acceptance test's target: delete the subject — every
+    #     transition_debt block — and this fires once per debt surface rather than
+    #     passing quietly.
+    for p, (_dim, label, _m) in measured.items():
+        if label not in (None, "ok") and p not in debts:
+            fail(f"{p} is past a declared target ({label}) and carries NO transition_debt "
                  "— the doctrine admits it only as explicit debt with a named owner")
 
-    # (b) NO PHANTOM DEBT. A debt record on a surface that is inside every milestone is
-    #     a declaration with no denominator, and the doctrine ends the exception when
-    #     the migration lands. Closing the record is the last step of paying it.
+    # (b) NO PHANTOM DEBT, and (b2) NO DEBT WITHOUT A DENOMINATOR. A record on a surface
+    #     inside every target is a declaration the migration already paid; a record on a
+    #     surface with no derived target at all is the trap this leaf was written around
+    #     — `unmet` means the bounding mechanism does not exist, not that the surface is
+    #     over something.
     for p in sorted(debts):
-        live_state, _ = milestone_state(surfaces[p], limited[p]["limits"])
-        if live_state == "ok":
-            fail(f"{p} carries a transition_debt but now sits inside every milestone — "
-                 "the debt exception ENDS when the migration lands; close the record")
+        _dim, label, _m = measured[p]
+        if label is None:
+            fail(f"{p} carries a transition_debt but its limits derive NO target on any "
+                 "axis — an `unmet` limit is a missing mechanism with its own owner, and "
+                 "debt pinned against one is a declaration with no denominator")
+        elif label == "ok":
+            fail(f"{p} carries a transition_debt but now sits inside every declared "
+                 "target — the debt exception ENDS when the migration lands; close it")
 
     for p, rec in sorted(debts.items()):
-        d, lim, m = rec["transition_debt"], rec["limits"], surfaces[p]
+        d, lim = rec["transition_debt"], rec["limits"]
+        dim, live_state, live = measured[p]
+        if live is None:
+            continue
 
-        missing = [k for k in DEBT_REQUIRED if k not in d]
+        # THE ANSWERED SET MUST EQUAL THE REQUIRED SET — .4b2c's discipline applied to the
+        # debt record. Silence is a breach because a dimension with four clauses has four
+        # ways to look compliant by omission; INVENTION is a breach because a limit nobody
+        # reviewed is exactly what the ratchet exists to keep out.
+        required = DEBT_REQUIRED_BY_DIMENSION[dim]
+        declared = set(d) - set(DEBT_OPTIONAL)
+        missing, extra = sorted(set(required) - declared), sorted(declared - set(required))
         if missing:
-            fail(f"{p} transition_debt omits {', '.join(missing)}")
+            fail(f"{p} transition_debt ({dim}) omits {', '.join(missing)}")
+        if extra:
+            fail(f"{p} transition_debt ({dim}) declares {', '.join(extra)}, which this "
+                 "dimension does not define — an unreviewed clause in a debt record")
+        if missing or extra:
+            continue
+        base_missing = sorted(set(DEBT_BASELINE_KEYS[dim]) - set(d["baseline"]))
+        if base_missing:
+            fail(f"{p} baseline omits {', '.join(base_missing)} — an 'exact measured "
+                 f"baseline' on the {dim} dimension names every one of its axes")
             continue
 
         # (c) THE OWNER IS RESOLVED, not trusted.
@@ -906,60 +1158,43 @@ def debt_report(surfaces: dict, prev_path: str | None, as_json: bool) -> int:
 
         # (d) THE RECORD IS INTERNALLY CONSISTENT: its declared state is arithmetic over
         #     its OWN baseline, so a hand-typed label cannot contradict its own numbers.
-        pin_state, pin_axes = milestone_state(d["baseline"], lim)
+        if dim == "aggregate_axes":
+            pin_state, pin_per = milestone_state(d["baseline"], lim)
+            past_key = "axes_past_milestone"
+        elif dim == "per_part":
+            pin_state, pin_per = part_state(d["baseline"], live["target"], live["ceiling"])
+            past_key = "parts_past_target"
+        else:
+            pin_state, pin_per = nav_state(d["baseline"])
+            pin_per = dict(pin_per)
+            past_key = "targets_past"
         if d["state_at_pin"] != pin_state:
             fail(f"{p} declares state_at_pin {d['state_at_pin']}, but its own pinned "
                  f"baseline gives {pin_state}")
-        declared_axes = {k: v for k, v in d["axes_past_milestone"].items()}
-        derived_axes = {a: v for a, v in pin_axes.items() if v != "ok"}
-        if declared_axes != derived_axes:
-            fail(f"{p} declares axes_past_milestone {declared_axes}, but its own pinned "
-                 f"baseline gives {derived_axes}")
+        derived_past = ({a: v for a, v in pin_per.items() if v != "ok"}
+                        if dim != "navigation" else pin_per)
+        if dict(d[past_key]) != derived_past:
+            fail(f"{p} declares {past_key} {dict(d[past_key])}, but its own pinned "
+                 f"baseline gives {derived_past}")
 
         # (e) THE BASELINE NEVER WIDENS, and (f) THE CEILING IS NEVER RAISED — both
         #     across time, against a revision this commit's author did not write.
         before = prev_by_path.get(p, {})
         prev_debt = before.get("transition_debt")
-        if prev_debt:
-            for axis in AXES:
-                if d["baseline"][axis] > prev_debt["baseline"][axis]:
-                    fail(f"{p} baseline.{axis} moved {prev_debt['baseline'][axis]} → "
-                         f"{d['baseline'][axis]} against {prev_label}; a debt baseline is "
-                         "monotonic NON-INCREASING — only an atomic content reduction may "
-                         "move it, and only downwards")
-        prev_ceiling = (before.get("limits") or {}).get("ceiling")
-        if prev_ceiling:
-            for axis in AXES:
-                if lim["ceiling"][axis] > prev_ceiling[axis]:
-                    fail(f"{p} ceiling.{axis} moved {prev_ceiling[axis]} → "
-                         f"{lim['ceiling'][axis]} against {prev_label}; a debt entry "
-                         "requires an UNCHANGED ceiling and raising one you have just "
-                         "breached is the self-authorizing move the doctrine forbids")
+        if prev_debt and set(DEBT_BASELINE_KEYS[dim]) <= set(prev_debt.get("baseline", {})):
+            for axis in DEBT_MONOTONIC_KEYS[dim]:
+                was, now = prev_debt["baseline"][axis], d["baseline"][axis]
+                if was is not None and now is not None and now > was:
+                    fail(f"{p} baseline.{axis} moved {was} → {now} against {prev_label}; a "
+                         "debt baseline is monotonic NON-INCREASING — only an atomic "
+                         "content reduction may move it, and only downwards")
+        _debt_ratchet(p, dim, lim, before, classes, prev_classes, prev_label, fail)
 
-        # (g) STALE DEBT HEADROOM: the surface shrank by more than one transaction and
-        #     the baseline was left standing, so the ceiling cannot ratchet down.
-        quantum = lim["transaction_quantum"]["bytes"]
-        if m["bytes"] + quantum < d["baseline"]["bytes"]:
-            fail(f"{p} measures {m['bytes']} B against a pinned baseline of "
-                 f"{d['baseline']['bytes']} B — more than one transaction quantum "
-                 f"({quantum} B) of stale headroom; lower the baseline so the ceiling "
-                 "can ratchet down")
-
-        live_state, _ = milestone_state(m, lim)
-        fits = d["baseline"]["bytes"] + d["allowance_bytes"] <= lim["ceiling"]["bytes"]
-        rows.append({
-            "path": p,
-            "state_at_pin": d["state_at_pin"],
-            "live_state": live_state,
-            "baseline_bytes": d["baseline"]["bytes"],
-            "actual_bytes": m["bytes"],
-            "drift_bytes": m["bytes"] - d["baseline"]["bytes"],
-            "ceiling_bytes": lim["ceiling"]["bytes"],
-            "allowance_bytes": d["allowance_bytes"],
-            "headroom_bytes": lim["ceiling"]["bytes"] - m["bytes"],
-            "allowance_fits_below_ceiling": fits,
-            "remediation_owner": d["remediation_owner"],
-        })
+        # (g) STALE DEBT HEADROOM: the surface shrank by more than one transaction and the
+        #     baseline was left standing, so the ceiling cannot ratchet down. The unit is
+        #     the surface's own quantum on the two sized dimensions; on `navigation` there
+        #     is no quantum and no ceiling, so any improvement at all is stale headroom.
+        rows.append(_debt_row(p, d, dim, live_state, live, lim, fail))
 
     if as_json:
         json.dump({"prev": prev_label, "debts": rows}, sys.stdout, indent=2, sort_keys=True)
@@ -967,25 +1202,127 @@ def debt_report(surfaces: dict, prev_path: str | None, as_json: bool) -> int:
         return 1 if bad else 0
 
     print(f"prior revision for the across-time clauses: {prev_label}")
-    print(f"\n{'SURFACE':<28}{'PIN':>13}{'LIVE':>13}{'BASELINE':>10}{'ACTUAL':>10}"
-          f"{'DRIFT':>8}{'CEILING':>10}{'HEADROOM':>10}{'+ALLOW':>8}  OWNER")
+    print(f"\n{'SURFACE':<44}{'DIMENSION':>15}{'PIN':>13}{'LIVE':>13}{'BASELINE':>10}"
+          f"{'ACTUAL':>10}{'DRIFT':>8}{'CEILING':>10}{'+ALLOW':>11}  OWNER")
     for r in rows:
-        print(f"{r['path']:<28}{r['state_at_pin']:>13}{r['live_state']:>13}"
-              f"{r['baseline_bytes']:>10}{r['actual_bytes']:>10}{r['drift_bytes']:>8}"
-              f"{r['ceiling_bytes']:>10}{r['headroom_bytes']:>10}"
-              f"{('fits' if r['allowance_fits_below_ceiling'] else 'OVER'):>8}"
-              f"  {r['remediation_owner'].split('.')[-1]}")
-    starved = [r for r in rows if not r["allowance_fits_below_ceiling"]]
-    print(f"\n{len(debts)} transition-debt record(s) over {len(limited)} limited surface(s); "
-          f"{len(owners)} owner id(s) resolvable across {task_files} task file(s)")
+        cell = (lambda v: "—" if v is None else str(v))
+        print(f"{r['path']:<44}{r['dimension']:>15}{r['state_at_pin']:>13}"
+              f"{r['live_state']:>13}{cell(r['baseline']):>10}{cell(r['actual']):>10}"
+              f"{cell(r['drift']):>8}{cell(r['ceiling']):>10}"
+              f"{r['allowance_verdict']:>11}  {r['remediation_owner'].split('.')[-1]}")
+    print(f"\n  the measured axis per dimension: aggregate_axes = the surface's bytes; "
+          "per_part = its worst part's\n  bytes against the frozen per-part ceiling; "
+          "navigation = steps below the front door (no ceiling exists).")
+    starved = [r for r in rows if r["allowance_verdict"] == "OVER"]
+    covered = sum(1 for _p, (_d, lb, _m) in measured.items() if lb not in (None, "ok"))
+    print(f"\n{len(debts)} transition-debt record(s) over {len(limited)} limited surface(s) "
+          f"({covered} past a declared target); {len(owners)} owner id(s) resolvable across "
+          f"{task_files} task file(s)")
     print(f"{len(starved)} record(s) where baseline + one owned allowance does NOT fit below "
           "the ceiling — the doctrine's")
     print("\"current baseline plus owned allowance must fit below the ceiling\" clause: "
           + (", ".join(r["path"] for r in starved) if starved else "none"))
+    byc = [r["path"] for r in rows if r["allowance_verdict"] == "by-constr"]
+    print(f"{len(byc)} record(s) report `by-constr` rather than `fits`: a debt-sized "
+          "per-part ceiling WAS derived as")
+    print("roundup(worst + quantum), so that clause re-asserts its own arithmetic and "
+          "cannot fail. Stated, not passed.")
+    print("`n/a` is the navigation dimension, which mints no ceiling at all — its "
+          "across-time bound is the CLASS TARGET.")
     print("OVER-CEILING is REPORTED here, never failed: this mode's exit code is "
           "declaration health, not")
     print("repository compliance. The unconditional checker that fails on it is .6b/.7's.")
     return 1 if bad else 0
+
+
+def _debt_ratchet(p: str, dim: str, lim: dict, before: dict, classes: dict,
+                  prev_classes: dict, prev_label: str, fail) -> None:
+    """The across-time clause that forbids moving the bound instead of paying the debt.
+
+    On the two sized dimensions the bound is a CEILING and the doctrine states the clause
+    outright: "a debt entry requires an unchanged ceiling". `navigation` has no ceiling
+    anywhere — maintained_reference mints none — so the same move is available one level
+    up, on the CLASS TARGET, and nothing observed it. .17's acceptance forbids it in its
+    own words: "it may not raise the entry_hops target to make the breach disappear."
+    """
+    if dim == "navigation":
+        cls, prev_cls = (classes.get(MAINTAINED_REFERENCE, {}),
+                         prev_classes.get(MAINTAINED_REFERENCE, {}))
+        for field in ("entry_hops_target", "index_depth_target"):
+            was, now = prev_cls.get(field), cls.get(field)
+            if isinstance(was, int) and isinstance(now, int) and now > was:
+                fail(f"{p} sits under class target {field}, which moved {was} → {now} "
+                     f"against {prev_label}; this class mints no ceiling, so its TARGET is "
+                     "what a debt entry holds unchanged — raising it makes the breach "
+                     "disappear without paying it")
+        return
+    prev_ceiling = _debt_ceiling(before.get("limits") or {}, dim)
+    now_ceiling = _debt_ceiling(lim, dim)
+    for axis in AXES:
+        was, now = prev_ceiling.get(axis), now_ceiling.get(axis)
+        if isinstance(was, int) and isinstance(now, int) and now > was:
+            fail(f"{p} ceiling.{axis} moved {was} → {now} against {prev_label}; a debt "
+                 "entry requires an UNCHANGED ceiling and raising one you have just "
+                 "breached is the self-authorizing move the doctrine forbids")
+
+
+def _debt_ceiling(lim: dict, dim: str) -> dict:
+    """The ceiling a debt record on this dimension is held against."""
+    if not lim:
+        return {}
+    if dim == "aggregate_axes":
+        return lim.get("ceiling") or {}
+    blk = _per_part_block(lim) or {}
+    return blk.get("ceiling") or {}
+
+
+def _debt_row(p: str, d: dict, dim: str, live_state: str, live: dict, lim: dict,
+              fail) -> dict:
+    """One report row, plus the stale-headroom verdict its dimension supports."""
+    ceiling = _debt_ceiling(lim, dim)
+    if dim == "aggregate_axes":
+        # UNCHANGED from .5a: the unit is the limit block's own measured quantum, which is
+        # what those five landed records were validated against.
+        base, actual = d["baseline"]["bytes"], live["bytes"]
+        quantum = lim["transaction_quantum"]["bytes"]
+        ceil_bytes = ceiling.get("bytes")
+    elif dim == "per_part":
+        # The unit is the record's DECLARED owned allowance, because no per-part quantum
+        # exists to read: --update-profile walks `git log --raw`, which sizes a FILE, and
+        # a part of ROADMAP.md or DEVELOPMENT_NOTES.md is a `##` section inside one.
+        base, actual = d["baseline"]["worst_bytes"], live["worst_bytes"]
+        quantum = d["allowance_bytes"]
+        ceil_bytes = ceiling.get("bytes")
+    else:
+        # No bytes and no ceiling on this dimension: the measured axis is DEPTH, and the
+        # quantum is zero because there is no ordinary transaction that deepens an index
+        # by a fraction of a step. Any improvement at all is therefore stale headroom.
+        base, actual, quantum, ceil_bytes = (d["baseline"]["index_depth"],
+                                             live["index_depth"], 0, None)
+    if actual + quantum < base:
+        fail(f"{p} measures {actual} against a pinned baseline of {base} on the {dim} "
+             f"dimension — more than one transaction quantum ({quantum}) of stale "
+             "headroom; lower the baseline so the ceiling can ratchet down")
+    if dim == "navigation":
+        verdict = "n/a"
+    elif dim == "per_part" and (_per_part_block(lim) or {}).get("debt_sized_ceiling"):
+        # THE CLAUSE IS SATISFIED BY CONSTRUCTION HERE, AND SAYING SO IS THE POINT.
+        # .4b2b/.4b2c derived a debt-sized per-part ceiling as roundup(worst + quantum),
+        # so "baseline + one quantum fits below the ceiling" re-asserts the arithmetic
+        # that built the ceiling and can never fail. Printing `fits` would manufacture a
+        # passed test out of a tautology -- TOOLBOX.md §8's "it prints a 0 and tells you
+        # the 0 is worthless", in the clause the doctrine states rather than the census.
+        verdict = "by-constr"
+    else:
+        verdict = ("fits" if base + d["allowance_bytes"] <= (ceil_bytes or 0) else "OVER")
+    return {
+        "path": p, "dimension": dim, "state_at_pin": d["state_at_pin"],
+        "live_state": live_state, "baseline": base, "actual": actual,
+        "drift": actual - base, "ceiling": ceil_bytes,
+        "allowance_bytes": d.get("allowance_bytes"),
+        "allowance_verdict": verdict,
+        "remediation_owner": d["remediation_owner"],
+    }
 
 
 # ---------------------------------------------------------------------------------
@@ -1226,12 +1563,14 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
             bad = 1
 
         nav_dec = lim.get("navigation", {})
-        shape = index_shape(p, rec.get("front_door"))
-        measured_hops = hops.get(p)
+        # ONE navigation predicate, shared with --debt since .5b: the report that names a
+        # surface debt and the record that pins that debt must not be able to disagree.
+        nav_label, nav_meas, _nav_past = navigation_state(p, rec, hops)
+        measured_hops = nav_meas["entry_hops"]
         for field, got, exp in (
             ("entry_hops", nav_dec.get("entry_hops"), measured_hops),
-            ("index_depth", nav_dec.get("index_depth"), shape["depth"]),
-            ("index_entries", nav_dec.get("index_entries"), shape["entries"]),
+            ("index_depth", nav_dec.get("index_depth"), nav_meas["index_depth"]),
+            ("index_entries", nav_dec.get("index_entries"), nav_meas["index_entries"]),
         ):
             if got != exp:
                 print(f"live-doc-authority: FAIL: {p} declares {field} {got!r}, "
@@ -1276,14 +1615,10 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
                       f"git measures {exp!r}", file=sys.stderr)
                 bad = 1
 
-        state = "ok"
-        if measured_hops is None or measured_hops > ENTRY_HOPS_TARGET:
-            state = "UNREACHED" if measured_hops is None else "debt"
-        elif shape["depth"] > INDEX_DEPTH_TARGET:
-            state = "debt"
         rows.append({
-            "path": p, "entry_hops": measured_hops, "index_depth": shape["depth"],
-            "index_entries": shape["entries"], "state": state,
+            "path": p, "entry_hops": measured_hops,
+            "index_depth": nav_meas["index_depth"],
+            "index_entries": nav_meas["index_entries"], "state": nav_label,
             "governed_commits": r["governed_commits"], "authorized": r["resolved"],
             "unresolved": [list(u) for u in r["unresolved"]],
             "per_part": pp.get("status"),
@@ -1815,11 +2150,13 @@ def partitions_report(surfaces: dict, as_json: bool) -> int:
         # 30-line preamble and docs/decisions/ by an 84 KB index. The measured surface is
         # what a ceiling quarantines, so it is what gets reported.
         total = surfaces[p]["bytes"]
-        over = sum(1 for m in parts if m["bytes"] > tgt.get("bytes", 0))
+        # ONE per-part predicate, shared with --operations and --debt since .5b.
+        press = part_pressure(parts, tgt.get("bytes", 0))
         rows.append({
-            "path": p, "parts": len(parts), "part_unit": lim.get("part_unit"),
-            "target_bytes": tgt.get("bytes"), "parts_over_target": over,
-            "worst_part": max(parts, key=lambda m: m["bytes"])["name"],
+            "path": p, "parts": press["parts"], "part_unit": lim.get("part_unit"),
+            "target_bytes": tgt.get("bytes"),
+            "parts_over_target": press["parts_over_target"],
+            "worst_part": press["worst_part"],
             "worst": worst, "aggregate_bytes": total,
             "file_count_status": fc.get("status"), "aggregate_status": agg.get("status"),
             "front_door": membership,
@@ -2328,13 +2665,15 @@ def operations_report(surfaces: dict, as_json: bool) -> int:
         verdicts = {v: sum(1 for n in req
                            if isinstance(answers.get(n), dict)
                            and answers[n].get("status") == v) for v in VERDICTS}
+        # ONE per-part predicate, shared with --partitions and --debt since .5b.
+        press = part_pressure(parts, tgt.get("bytes", 0))
         rows.append({
             "path": p, "lifecycle": cls, "requirements": len(req), "verdicts": verdicts,
             "derived_blocks": sorted(derived_blocks),
-            "part_unit": lim.get("part_unit"), "parts": len(parts),
+            "part_unit": lim.get("part_unit"), "parts": press["parts"],
             "target_bytes": tgt.get("bytes"),
-            "parts_over_target": sum(1 for m in parts if m["bytes"] > tgt.get("bytes", 0)),
-            "worst_part": max(parts, key=lambda m: m["bytes"])["name"] if parts else None,
+            "parts_over_target": press["parts_over_target"],
+            "worst_part": press["worst_part"],
             "worst": {axis: max((m[axis] for m in parts), default=0) for axis in AXES},
             "aggregate_bytes": surfaces[p]["bytes"],
             "unmet": sorted(n for n in req if isinstance(answers.get(n), dict)
@@ -2731,7 +3070,7 @@ def main() -> int:
         return update_profile_report(surfaces, args.json)
 
     if args.debt:
-        return debt_report(surfaces, args.prev_registry, args.json)
+        return debt_report(surfaces, nav_edges(docs), args.prev_registry, args.json)
 
     if args.authority:
         return authority_report(surfaces, nav_edges(docs), args.json)

@@ -5,6 +5,63 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **A debt record needs a denominator, not a milestone** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b`
+
+`--debt` was written at `.5a` against `fixed_aggregate` limits and read a
+`health_target / milestones / ceiling` triple. `.4b2` then limited 23 more surfaces on three
+kinds that mint **no milestone at all** — the doctrine forbids a fixed aggregate target on
+`maintained_reference` outright, and per-part milestones are inapplicable on the other two
+because what relieves per-part pressure is *partition*, not an append. The mode's scoping
+comment said a surface with no milestone "is not a debt subject". That answered *which
+arithmetic runs* and was read as *which surfaces have debt* — two different questions — and
+the visible cost was a clean five reported over a silent twenty-three.
+
+**What generalizes is the denominator.** The doctrine admits debt only with "its exact
+measured baseline, named remediation owner, deadline or ordered frontier, and unchanged
+ceiling" — every clause presupposing a **limit the surface is past**. So a debt subject is a
+record carrying a *derived* target the tree measures above, and the dimension that target
+lives on **follows from the limit kind**: `fixed_aggregate → aggregate_axes`,
+`partitioned`/`operation_bounded` → `per_part`, `authority_governed` → `navigation`.
+
+**The dimension is derived, never declared.** A `dimension` field beside `limits.kind` would
+be derivable from it, growth-coupled to it and silent when it fell behind — decision `0033`'s
+three-part shadow test on all three counts — and it would have forced an edit to five landed
+`.5a` records to add a value they already imply.
+
+**Three things this made visible that nothing had checked.**
+
+1. **`unmet` is not debt.** Eleven registry requirements are `unmet`; each is a *missing
+   mechanism* with its own owner, not a surface over a number, so there is no denominator to
+   pin against. Debt pinned there is now a hard failure rather than diligence.
+2. **A class with no ceiling still has something a debt entry must hold unchanged.**
+   `maintained_reference` mints no ceiling, so "unchanged ceiling" binds nothing — while the
+   move it prevents is available one level up, on the class *target*. `.17`'s acceptance
+   already forbade it in words; now it is compared across registry revisions.
+3. **A clause can be satisfied by the arithmetic that built it.** A debt-sized per-part
+   ceiling *is* `roundup(worst + quantum)`, so "baseline + one allowance fits below the
+   ceiling" cannot fail. Printing `fits` would manufacture a passed test, so those six records
+   print `by-constr`.
+
+**Rejected: one leaf for the four unowned per-part debts.** `ROADMAP.md`, `docs/decisions/`,
+`docs/knowledge/` and `docs/evidence/` need four different operations against four different
+contracts — seal closed-phase history, partition or widen a record contract by reviewed
+authority, split a card rather than shorten it, change a generator's row shape. `.19`'s own
+acceptance states the test ("the three are not one question wearing one id — split it if they
+diverge"), so a container with four children rather than one leaf carrying four repairs.
+
+**Gotcha, earned by a control that failed first.** A baseline inflated by *less than one owned
+allowance* is deliberately silent — `.5a` designed that tolerance because a surface legitimately
+moves between commits. A control row asserting it fires is wrong about the instrument, not the
+other way round; the pair of rows now measures the boundary instead of asserting one side of it.
+
+**Gotcha, found in the retrieval layer.** A `reverify:` must cite only what an instrument holds
+*invariant*. A fact card froze `--debt`'s **drift** figure at 0 — a between-commit quantity that
+is zero only in the pinning commit — so the leg was false by construction on the next commit
+touching that surface. Routed to `.23` rather than patched: `0056` repairs the pointer, never
+the claim.
+
+---
+
 ## 2026-08-12 — **A limit you cannot compute is still a declaration you must make** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c`
 
 The last three lifecycle classes to be limited share no arithmetic: a rolling ledger is

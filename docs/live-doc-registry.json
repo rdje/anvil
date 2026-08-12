@@ -83,6 +83,31 @@
           "bounding_operation": "the same closed-tree archive transition",
           "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16"
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
+        "pinned_date": "2026-08-13",
+        "baseline": {
+          "parts": 88,
+          "parts_over_target": 39,
+          "worst_part": "docs/tasks/STRUCTURED-EMISSION-EXPANSION.md",
+          "worst_lines": 2920,
+          "worst_bytes": 571398,
+          "worst_max_line_bytes": 33890
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — every figure re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md §10 states in advance: this commit extends docs/tasks/ (its own tree file) and DEVELOPMENT_NOTES.md (a rationale entry it earns), so a reading taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "over-target",
+        "parts_past_target": {
+          "lines": "over-target",
+          "bytes": "over-target",
+          "max_line_bytes": "over-target"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b",
+        "ordered_frontier_position": 2,
+        "allowance_bytes": 14312,
+        "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "note": "39 of 88 trees are over the 22,528 B target derived from docs/TASK_TREE.md's 12 required sections and a measured p90 node count; worst is docs/tasks/STRUCTURED-EMISSION-EXPANSION.md at 571,398 B with a 33,890 B single line. .16b already owns this collection and its acceptance already names the per-part operation — \"SPLIT AN OVERSIZED FILE INTO TWO TREES\", the owner's own suggestion — so this pins a baseline for work that is registered rather than registering more. .16a discharged the READ half: none of these files is unopenable, and reporting a size as a work blocker is the error that leaf corrected."
       }
     },
     {
@@ -164,6 +189,31 @@
           "bounding_operation": "the same superseded-record archive transition",
           "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19"
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
+        "pinned_date": "2026-08-13",
+        "baseline": {
+          "parts": 57,
+          "parts_over_target": 54,
+          "worst_part": "docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md",
+          "worst_lines": 560,
+          "worst_bytes": 37427,
+          "worst_max_line_bytes": 2340
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — every figure re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md §10 states in advance: this commit extends docs/tasks/ (its own tree file) and DEVELOPMENT_NOTES.md (a rationale entry it earns), so a reading taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "over-target",
+        "parts_past_target": {
+          "lines": "over-target",
+          "bytes": "over-target",
+          "max_line_bytes": "over-target"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.22b",
+        "ordered_frontier_position": 16,
+        "allowance_bytes": 25613,
+        "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "note": "54 of 57 records are over the 5,120 B contract target, which is MEMORY_ARCHITECTURE.md §14's own `Context -> Decision -> Consequences` (3 sections) plus a 4-line dated header. Worst is 0040 at 37,427 B. NOT A LICENCE TO TRIM: layer C is append-once and supersede-never-rewrite, so .22b's operation is partition or supersession, never an edit to a landed record (0038, 0031). Distinct from .19, which .4b2b registered for this collection's FILE COUNT and AGGREGATE and whose acceptance says in its own words that the per-part half is not at stake there."
       }
     },
     {
@@ -235,6 +285,31 @@
           "bounding_operation": "the same superseded-card archive transition",
           "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19"
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
+        "pinned_date": "2026-08-13",
+        "baseline": {
+          "parts": 91,
+          "parts_over_target": 62,
+          "worst_part": "docs/knowledge/cli-flag-audit-must-be-command-scoped.md",
+          "worst_lines": 159,
+          "worst_bytes": 11778,
+          "worst_max_line_bytes": 1488
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — every figure re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md §10 states in advance: this commit extends docs/tasks/ (its own tree file) and DEVELOPMENT_NOTES.md (a rationale entry it earns), so a reading taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "over-target",
+        "parts_past_target": {
+          "lines": "over-target",
+          "bytes": "over-target",
+          "max_line_bytes": "over-target"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.22c",
+        "ordered_frontier_position": 17,
+        "allowance_bytes": 7437,
+        "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "note": "62 of 91 fact cards are over the 3,072 B template-derived target; worst is 11,778 B. WORTH KNOWING BEFORE .22c ACTS: .4b2c already measured that a card's cost is driven by its QUESTION KEYS, and listing synonyms is the retrieval architecture working as designed (knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md §7) — so the repair is more likely sharding a card than shortening one, and a card shortened to hit this number would degrade the surface the target exists to protect. Related to but not the same as .21, which owns the GENERATED root view these cards project into."
       }
     },
     {
@@ -350,6 +425,29 @@
           "bounding_operation": "the same superseded-digest archive transition",
           "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19"
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
+        "pinned_date": "2026-08-13",
+        "baseline": {
+          "parts": 3,
+          "parts_over_target": 0,
+          "worst_part": "docs/evidence/anvil-emit-surface-interaction-r1.md",
+          "worst_lines": 72,
+          "worst_bytes": 2960,
+          "worst_max_line_bytes": 517
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — every figure re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md §10 states in advance: this commit extends docs/tasks/ (its own tree file) and DEVELOPMENT_NOTES.md (a rationale entry it earns), so a reading taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "over-target",
+        "parts_past_target": {
+          "max_line_bytes": "over-target"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.22d",
+        "ordered_frontier_position": 18,
+        "allowance_bytes": 11861,
+        "allowance_source": "the surface's own measured transaction quantum (p90 net positive byte delta over its 8 growth commits, --update-profile). This is the ONE live allowance in this dimension, every other per-part ceiling here being debt-sized and therefore already built from its own quantum.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "note": "THE ONE SURFACE .4b2b REPORTED PASSING, AND IT IS PAST ITS TARGET ON THE AXIS THAT COLUMN DOES NOT SHOW. --partitions prints `OVER 0` because that column counts parts over the BYTE target, and on bytes this collection is genuinely clean: 3 digests, worst 2,960 B against 6,144. Its worst content line is 517 B against a 384 B target. The doctrine names this exact failure mode in its own words — \"Maximum line width is a separate pressure axis: a generated table or dense record can remain pathological while the file still passes total-line and total-byte limits\" — and 0040 called it \"the axis nobody measures\". It was measured here only because part_state() compares all three axes rather than the one the sibling report tabulates. SMALL AND REAL: 133 B over target, 251 B below the 768 B ceiling, in a GENERATED digest — so .22d's question is the generator's row shape, not an author's prose. Its allowance is the only live one in this dimension (no frozen basis exists, the ceiling being derived rather than debt-sized) and it reads OVER, because one ordinary update to this collection ADDS a digest rather than growing one — the unit mismatch .4b2b recorded when it disqualified per-part milestones, reappearing in the allowance clause."
       }
     },
     {
@@ -433,6 +531,31 @@
             "why_unmet": "MEASURED, not suspected: the ledger is monotone. 394 post-creation commits, 393 of them growth commits — one commit in 394 has ever made this file smaller — and it stands at 1,190,935 B, the second-largest tracked surface in the repository. 'Before aggregate growth becomes unbounded' is the doctrine's own clause, and on this surface that moment has already passed."
           }
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
+        "pinned_date": "2026-08-13",
+        "baseline": {
+          "parts": 239,
+          "parts_over_target": 196,
+          "worst_part": "Calibration notes",
+          "worst_lines": 2743,
+          "worst_bytes": 152788,
+          "worst_max_line_bytes": 845
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — every figure re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md §10 states in advance: this commit extends docs/tasks/ (its own tree file) and DEVELOPMENT_NOTES.md (a rationale entry it earns), so a reading taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "over-target",
+        "parts_past_target": {
+          "lines": "over-target",
+          "bytes": "over-target",
+          "max_line_bytes": "over-target"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.9",
+        "ordered_frontier_position": 7,
+        "allowance_bytes": 6489,
+        "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
+        "note": "195 of 238 entries are over the 2,048 B one-section target COMMIT.md step 4's five earning conditions derive, and the worst part — 152,788 B — IS NOT AN ENTRY: `Calibration notes` is an early-era topical section predating the dated-entry convention, a fact .9 needs and a percentage would have hidden. This is the surface whose class requirements are ALL FIVE unmet (.4b2c), so the per-part target is the only derived number it has and this record is the only debt that can be pinned against it: the window's EXTENT, its seal boundary, its segments and its index have no operation behind them, and `unmet` is not debt."
       }
     },
     {
@@ -520,6 +643,31 @@
             "why_unmet": "The same operation as root_view's and deliberately not folded into it: the doctrine names 'bounded root view AND shards' as two requirements because a sharded map can still have an unbounded root view (one row per key, plus shards) and a bounded root view can be reached without shards (by dropping content, which for a projection would drop a canonical pointer). .21 owes both. WHAT .21 SHOULD KNOW BEFORE IT CHOOSES: the `Facts (by id)` catalog is 27.7 % of the surface and holds no unique fact by this class's own definition, so the doctrine's rule 5 — 'content already present in a richer canonical source is proved duplicate, then removed with a link' — may retire it outright without any sharding at all. That is a generator change and is .21's to weigh, not this leaf's to assume."
           }
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
+        "pinned_date": "2026-08-13",
+        "baseline": {
+          "parts": 146,
+          "parts_over_target": 42,
+          "worst_part": "km-evidence-citations-measured-and-the-blind-universe",
+          "worst_lines": 21,
+          "worst_bytes": 24070,
+          "worst_max_line_bytes": 2204
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — every figure re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md §10 states in advance: this commit extends docs/tasks/ (its own tree file) and DEVELOPMENT_NOTES.md (a rationale entry it earns), so a reading taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "over-target",
+        "parts_past_target": {
+          "lines": "over-target",
+          "bytes": "over-target",
+          "max_line_bytes": "over-target"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.21",
+        "ordered_frontier_position": 4,
+        "allowance_bytes": 10723,
+        "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
+        "note": "42 of 146 facts contribute more than the 5,376 B per-fact root-view budget (1 line per question key x p90 14 keys x the 384 B reviewed row); worst is 24,070 B. Pinned against the ONE derived requirement this class has — `root_view` extent and `shards` are both zero and both unmet, which is why .21 exists. The repair .21 weighs first is RETIRING the 249,808 B `Facts (by id)` catalog, which would move this baseline without touching a single card."
       }
     },
     {
@@ -723,6 +871,31 @@
             "frozen_reason": "Actual is 7.0x the health target, so .4b constraint (2) applies: the ceiling is baseline + one owned allowance and is FROZEN there. Recomputing it from the live file would let it ratchet up with every section added."
           }
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
+        "pinned_date": "2026-08-13",
+        "baseline": {
+          "parts": 18,
+          "parts_over_target": 13,
+          "worst_part": "Phase 4 — Hierarchy (done)",
+          "worst_lines": 1413,
+          "worst_bytes": 88824,
+          "worst_max_line_bytes": 3653
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — every figure re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md §10 states in advance: this commit extends docs/tasks/ (its own tree file) and DEVELOPMENT_NOTES.md (a rationale entry it earns), so a reading taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "state_at_pin": "over-target",
+        "parts_past_target": {
+          "lines": "over-target",
+          "bytes": "over-target",
+          "max_line_bytes": "over-target"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.22a",
+        "ordered_frontier_position": 15,
+        "allowance_bytes": 1667,
+        "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "note": "13 of 18 top-level sections are over the 2,048 B one-section contract, and the worst is `Phase 4 — Hierarchy (done)` at 88,824 B — 43x the target. THE ANATOMY IS THE FINDING AND .22a NEEDS IT: the worst part is a CLOSED phase, so what overruns here is closure history retained inside the surface a session reads to CHOOSE its next lane. That is chronology in a current-state read path, which is the same defect .10b removed from docs/TASK_TREE.md and .14 owns inside docs/coverage-baseline.md — a third instance, and the largest. The ceiling is frozen at 91,136 B, so the worst part has 2,312 B of room: less than two ordinary updates to this surface before the quarantine boundary."
       }
     },
     {
@@ -761,6 +934,24 @@
           "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
+        "pinned_date": "2026-08-13",
+        "baseline": {
+          "entry_hops": 1,
+          "index_depth": 3,
+          "index_entries": 12
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — entry hops over the reader-navigation graph from README.md, index depth and entry count from the surface's own front door, both through the one navigation_state() predicate --authority reads. Measured on the RESULTING tree of the pinning commit, per the fixpoint rule.",
+        "state_at_pin": "debt",
+        "targets_past": {
+          "index_depth": "over-target"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+        "ordered_frontier_position": 8,
+        "target_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12 — entry_hops_target 1 (the README.md entrypoint contract) and index_depth_target 2 (re-derived every run from book/src/SUMMARY.md). This class mints no ceiling, so these two numbers are what the doctrine's unchanged-ceiling clause binds, and --debt compares them against the previous registry revision.",
+        "note": "Index depth 3 against the class target of 2 — the only maintained_reference surface past the depth target, and the gap .4b2a refused to close by moving the number: the target is DERIVED from book/src/SUMMARY.md, the one complete mandatory index two doctrines hold on every commit, and fitting would have given exactly this surface's 3. .11 owns the semantic partition, and the doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\". THE CEILING CLAUSE HAS NOTHING TO BIND HERE: this class mints no ceiling at all, so what a debt entry holds unchanged is the class TARGET, and --debt now compares both class targets across revisions."
       }
     },
     {
@@ -799,6 +990,24 @@
           "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
+        "pinned_date": "2026-08-13",
+        "baseline": {
+          "entry_hops": null,
+          "index_depth": 2,
+          "index_entries": 10
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — entry hops over the reader-navigation graph from README.md, index depth and entry count from the surface's own front door, both through the one navigation_state() predicate --authority reads. Measured on the RESULTING tree of the pinning commit, per the fixpoint rule.",
+        "state_at_pin": "UNREACHED",
+        "targets_past": {
+          "entry_hops": "unreachable"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.17",
+        "ordered_frontier_position": 13,
+        "target_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12 — entry_hops_target 1 (the README.md entrypoint contract) and index_depth_target 2 (re-derived every run from book/src/SUMMARY.md). This class mints no ceiling, so these two numbers are what the doctrine's unchanged-ceiling clause binds, and --debt compares them against the previous registry revision.",
+        "note": "NO ROUTE FROM README.md AT ALL — an infinite navigation distance, which is the class's own bounded-navigation clause failing rather than a tidiness point. The cause is diagnosed at .17 and is the same for all three: the surface is named only inside a CODE SPAN (TOOLBOX.md writes the path in a table cell), and a backticked path is not a link, so the reader graph is right and the repository genuinely has no route. Its index is fine at depth 2 — the breach is reachability, not shape."
       }
     },
     {
@@ -1413,6 +1622,24 @@
           "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
+        "pinned_date": "2026-08-13",
+        "baseline": {
+          "entry_hops": null,
+          "index_depth": 2,
+          "index_entries": 5
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — entry hops over the reader-navigation graph from README.md, index depth and entry count from the surface's own front door, both through the one navigation_state() predicate --authority reads. Measured on the RESULTING tree of the pinning commit, per the fixpoint rule.",
+        "state_at_pin": "UNREACHED",
+        "targets_past": {
+          "entry_hops": "unreachable"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.17",
+        "ordered_frontier_position": 13,
+        "target_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12 — entry_hops_target 1 (the README.md entrypoint contract) and index_depth_target 2 (re-derived every run from book/src/SUMMARY.md). This class mints no ceiling, so these two numbers are what the doctrine's unchanged-ceiling clause binds, and --debt compares them against the previous registry revision.",
+        "note": "No route from README.md at all. Named three times by knowledge-map/README.md, which is itself unreachable — so this one is at distance 2 from a surface that is itself at infinity, and repairing the parent repairs it. Index depth 2, inside target."
       }
     },
     {
@@ -1600,6 +1827,24 @@
           "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
+        "pinned_date": "2026-08-13",
+        "baseline": {
+          "entry_hops": null,
+          "index_depth": 0,
+          "index_entries": 0
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — entry hops over the reader-navigation graph from README.md, index depth and entry count from the surface's own front door, both through the one navigation_state() predicate --authority reads. Measured on the RESULTING tree of the pinning commit, per the fixpoint rule.",
+        "state_at_pin": "UNREACHED",
+        "targets_past": {
+          "entry_hops": "unreachable"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.17",
+        "ordered_frontier_position": 13,
+        "target_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12 — entry_hops_target 1 (the README.md entrypoint contract) and index_depth_target 2 (re-derived every run from book/src/SUMMARY.md). This class mints no ceiling, so these two numbers are what the doctrine's unchanged-ceiling clause binds, and --debt compares them against the previous registry revision.",
+        "note": "No route from README.md at all: knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md writes \"Copy `templates/FACT_TEMPLATE.md` to start\" inside a code span. Depth 0 and 0 index entries, which is correct for a one-section template and not a second breach — index_shape() returns 0 rather than failing for exactly this shape."
       }
     },
     {
