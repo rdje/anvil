@@ -77,6 +77,29 @@ prior_row() {  # a rung-R1 row: no mutation, only a constructed prior registry
   score "$id" "$(verdict "$?")" "$want" "$note"
 }
 
+row_isolated() {  # a mutation read against a prior EQUAL to the mutated tree
+  # ISOLATION, and it became necessary the moment .5b's records landed. The across-time
+  # clauses compare against `git show HEAD:`, so once HEAD carries a transition_debt any
+  # mutation of a baseline fires the MONOTONIC leg as well as whatever it was aimed at —
+  # and a row that fires for two reasons measures neither. Snapshotting the mutated
+  # registry as the prior makes those two clauses compare equal and fall silent, leaving
+  # only the record-internal legs to speak. It is .5a's own discipline (carry the mutation
+  # where the other legs stay quiet) reached by parameter instead of by lucky choice of
+  # surface, which is decision 0047's rung R1 applied to the comparator rather than the file.
+  local id="$1" file="$2" subst="$3" want="$4" note="$5"
+
+  if ! bash scripts/negative_control.sh apply "$file" "$subst" >>"$LOG" 2>&1; then
+    printf '  %-3s FAIL  the mutation never landed (negative_control apply) — %s\n' "$id" "$note"
+    fail=$((fail + 1))
+    return
+  fi
+  cp "$REG" "$PRIORS/self.json"
+  python3 scripts/live_doc_inventory.py --debt --prev-registry "$PRIORS/self.json" >>"$LOG" 2>&1
+  local rc=$?
+  bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1 || true
+  score "$id" "$(verdict "$rc")" "$want" "$note"
+}
+
 echo "control_debt_declarations: subject = live_doc_inventory.py --debt"
 echo "  exit 1 = fired · exit 0 = silent · anything else = the check is broken"
 echo
@@ -157,8 +180,8 @@ row L "$REG" 's/"surface_id": "archive-changes-md",/"surface_id": "archive-chang
     "debt pinned on a record that derives NO target — a declaration with no denominator"
 row M "$REG" 's/"surface_id": "commit-workflow",/"surface_id": "commit-workflow",\n      "transition_debt": {},/' fires \
     "an EMPTY debt on a surface inside every target: the phantom AND the falsy-{} leg"
-row N "$REG" 's/"worst_bytes": 11778,/"worst_bytes": 19300,/' fires \
-    "a baseline left standing after the surface shrank — the ratchet running backwards"
+row_isolated N "$REG" 's/"worst_bytes": 11778,/"worst_bytes": 19300,/' fires \
+    "a baseline left standing after the surface shrank — the ratchet running backwards, read against a self-prior so the monotonic leg stays quiet and THIS leg is read alone"
 
 echo
 echo "DOCTRINE_ENFORCEMENT.md §9 — delete the subject and re-run:"
@@ -180,7 +203,7 @@ prior_row T "$PRIORS/identical.json" silent \
     "a prior IDENTICAL to the working tree — without this row, 'fires' also passes for a comparator that fires on everything"
 row U "$REG" 's/CHOOSE its next lane/CHOOSE its next task/' silent \
     "a length-preserving prose edit inside a debt note moves no declared number"
-row E "$REG" 's/"worst_bytes": 88824,/"worst_bytes": 90000,/' silent \
+row_isolated E "$REG" 's/"worst_bytes": 88824,/"worst_bytes": 90000,/' silent \
     "a baseline inflated by LESS than one owned allowance (88,824 -> 90,000, allowance 1,667) — the tolerance .5a designed, because a surface legitimately moves between commits; row N is the same edit past that width and it FIRES"
 row V "$REG" 's/"pinned_date": "2026-08-13",/"pinned_date": "2026-08-14",/' silent \
     "the pin DATE is a record, not a derivation — this mode must not invent a schedule"

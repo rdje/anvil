@@ -24,12 +24,21 @@
 # `negative_control.sh`'s: every row goes through `apply`, which refuses a zero-count
 # substitution before any verdict can be read.
 #
-# ROW M RESTORES A MODE BIT BY HAND, AND THAT IS NOT TIDYING. `.githooks/commit-msg` is
+# ROW C2 RESTORES A MODE BIT BY HAND, AND THAT IS NOT TIDYING. `.githooks/commit-msg` is
 # executable, and `negative_control.sh restore` reports "verified byte-identical to the
 # backup" while silently dropping the executable bit — `.4a` measured it, it is owned by
 # NEGATIVE-CONTROL-MODE-FIDELITY.1, and it fired again on this leaf while these rows were
 # being written. Leaving it would make the local commit gate non-executable. Until that
 # tree lands, a control that mutates an executable repairs the mode itself and says so.
+#
+# ROWS C AND C2 ARE THE PAIR `.20` LEFT BEHIND, and they answer two different questions.
+# `.4b2a` stored three git-derived tallies in the registry and row C mutated one of them;
+# `.20` deleted all three, because a commit tally is a property of history and the commit
+# writing it is one of the commits it counts, so it is stale on arrival (`0051`). Row C
+# now proves the DELETION is enforced — re-declaring a derived tally fails closed — while
+# row C2 proves the GIT WALK behind the reported figures is live, by neutering the pattern
+# the residue is measured with. Without C2, deleting the fields would have removed the only
+# row that could observe the walk at all.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -99,8 +108,10 @@ row A "$REG" 's/"entry_hops": 1,/"entry_hops": 4,/' fires \
     "a navigation hop count that no longer matches the link graph"
 row B "$REG" 's/"index_depth": 2,\n          "index_entries": 29/"index_depth": 9,\n          "index_entries": 29/s' fires \
     "an index depth that no longer matches the front door"
-row C "$REG" 's/"authorized_commits": 154/"authorized_commits": 153/' fires \
-    "an authority tally that no longer matches git"
+row C "$REG" 's/"derived_not_declared": "governed_commits/"authorized_commits": 154,\n          "derived_not_declared": "governed_commits/' fires \
+    "a DERIVED tally re-declared in the registry — .20 removed all three because a commit"
+row C2 "$HOOK" 's/^unit_id=/unit_id_renamed=/m' fires \
+    "the git walk is live: neuter the pattern the residue is measured with and 477 of 477"
 row D "$REG" 's/"fixed_aggregate_target": "inapplicable",\n        "aggregate_change_authority"/"fixed_aggregate_target": 900000,\n        "aggregate_change_authority"/s' fires \
     "a fixed aggregate NUMBER on the one class the doctrine forbids one on"
 row E "$REG" 's/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.11"/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999"/' fires \
@@ -126,8 +137,8 @@ echo
 echo "count floors — a broken extractor must fail, never pass vacuously:"
 row L "$REG" 's/"maintained_reference"/"maintained_reference_gone"/g' fires \
     "0 records in the class: the registry read is broken, not the repository"
-row M "$HOOK" 's/^unit_id=/unit_id_renamed=/m' fires \
-    "the work-unit-id pattern is READ from the hook, never hardcoded here"
+row M "$ANCHOR" 's/^# Summary/# Summary of the book/m' silent \
+    "an anchor edit that changes no heading level moves no derived target"
 
 echo
 echo "the half that matters more — a near miss must stay SILENT:"

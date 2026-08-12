@@ -335,9 +335,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 122,
-          "authorized_commits": 122,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": 1,
@@ -754,9 +752,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 154,
-          "authorized_commits": 154,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": 1,
@@ -919,9 +915,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 95,
-          "authorized_commits": 95,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": 1,
@@ -975,9 +969,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 32,
-          "authorized_commits": 32,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": null,
@@ -1031,9 +1023,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 25,
-          "authorized_commits": 25,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": 1,
@@ -1066,9 +1056,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 31,
-          "authorized_commits": 31,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": 1,
@@ -1101,9 +1089,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 1,
-          "authorized_commits": 1,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": 1,
@@ -1136,9 +1122,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 1,
-          "authorized_commits": 1,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": 1,
@@ -1171,9 +1155,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 5,
-          "authorized_commits": 5,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": 1,
@@ -1271,9 +1253,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 1,
-          "authorized_commits": 1,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": 1,
@@ -1375,9 +1355,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 0,
-          "authorized_commits": 0,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": 1,
@@ -1607,9 +1585,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 1,
-          "authorized_commits": 1,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": null,
@@ -1734,9 +1710,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 3,
-          "authorized_commits": 3,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": 1,
@@ -1812,9 +1786,7 @@
           "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
           "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
           "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
-          "governed_commits": 1,
-          "authorized_commits": 1,
-          "unresolved_authority": 0
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
         },
         "navigation": {
           "entry_hops": null,

@@ -5,6 +5,71 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **Ask what a derived declaration was catching before you delete it** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.20`
+
+`.4b2a` stored three git-derived tallies (`governed_commits`, `authorized_commits`,
+`unresolved_authority`) in the registry and `--authority` compared them against a fresh git
+walk. The comparison went red **in the commit that recorded it green**, and no achievable
+number fixes it: a commit tally is a property of *history*, and the commit that writes the
+tally is one of the commits it counts. The fixpoint that converges for a size
+(`TOOLBOX.md` §10: edit, re-measure, re-write) cannot converge for a count.
+
+The irony was the evidence rather than a joke at a sibling leaf's expense: the same record
+argues that a hand-kept authority ledger "would be derivable, growth-coupled and silent" and
+then kept three numbers of exactly that kind. Repair by deletion — `0033`'s R1.
+
+**Deleting the field was not the whole repair, twice over.**
+
+1. **Absence is not enforcement.** The three names now *fail closed*
+   (`DERIVED_AUTHORITY_FIELDS`), because an empty spot in a schema is an invitation: the next
+   author re-adds the number that caused the defect and nothing objects. A repaired shadow
+   grows back through the gap it left.
+2. **The stored number was gating something real by accident.** `unresolved_authority: 0`
+   fired whenever a future commit's work-unit id stopped resolving — not because anyone
+   designed that leg, but because the measurement moved away from the declaration. Deleting
+   it silently would have been a weakening recorded as a cleanup. So the property is now
+   asserted *directly*, on the doctrine's own "must reject stale, inexact, reused, or banked
+   authority", and it is strictly stronger: no stored number, nothing to go stale, and it
+   fires on the **first** unresolvable authority rather than the first one that differs from
+   a hand-written count.
+
+**The generalization worth keeping: before removing a derived declaration, ask what its
+comparison was catching that nothing else does.** A drift check between a stored value and a
+measurement incidentally gates every property the measurement has. Remove the stored value
+and all of them go with it.
+
+**A red mode disables its own negative control, and that cost is silent.** Every control here
+asserts the unmutated tree silent before any row runs (the saturated-instrument trap), so
+while `--authority` was red `control_authority_declarations.sh` refused to run at all. Nothing
+was falsely banked — the guard worked — but none of its rows could discriminate anything for
+four commits, and `.4b2c` had to establish by other means that its refactor had not touched
+that mode. Leaving a check red costs the instrument's evidence, not one line of output.
+
+**Landing a declaration can break a sibling control, and it breaks it quietly.**
+`control_debt_declarations.sh` rows E and N mutate a pinned baseline and read the verdict
+against `git show HEAD:` — which had no `transition_debt` when they were written and has
+sixteen one commit later. The monotonic clause then fired on both: the row *declared silent*
+failed loudly (good), and the row *declared to fire* passed **for a reason it was not
+testing** (bad, because it looks fine). The repair is a `row_isolated()` helper that
+snapshots the mutated registry as the prior, so the across-time clauses compare equal and
+only the record-internal legs speak. **A control's expectation is a function of the tree it
+runs against; landing the thing it tests can invalidate it in either direction, and the
+direction that passes is the dangerous one.**
+
+**The fixpoint re-pin belongs to the pinning commit and to no other.** Re-running the pin
+helper in this commit would have raised `DEVELOPMENT_NOTES.md`'s baseline 239 → 240 parts,
+because this very entry adds a part — and a debt baseline is monotonic *non-increasing*. A
+later commit lets drift show; it does not re-pin.
+
+**Two footer claims had to be corrected with the change that falsified them.** The mode
+printed "Resolution is MEASURED here and gated NOWHERE" and "this mode's exit code is
+DECLARATION health … never the repository's compliance". The new residue leg makes both
+false. `.10d` is the precedent for what a stale blanket disclaimer costs: a sentence written
+about one mode was read as covering another whose exit code *is* a verdict, and it hid a red
+check for a whole commit.
+
+---
+
 ## 2026-08-13 — **A debt record needs a denominator, not a milestone** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b`
 
 `--debt` was written at `.5a` against `fixed_aggregate` limits and read a

@@ -1388,6 +1388,13 @@ INDENT_PER_LEVEL = 2
 ENTRY_HOPS_TARGET = 1
 INDEX_DEPTH_TARGET = 2
 INDEX_DEPTH_ANCHOR = "book/src/SUMMARY.md"
+# Tallies this mode DERIVES from git. Declaring one is a breach, not a redundancy (.20):
+# they are derivable, growth-coupled and silent when they fall behind, so a stored copy is
+# 0033's shadow — and unlike a size it can never be written correctly even once, because the
+# commit that writes it is one of the commits it counts.
+DERIVED_AUTHORITY_FIELDS = frozenset(
+    {"governed_commits", "authorized_commits", "unresolved_authority"}
+)
 
 
 def _hook_subject_pattern() -> tuple[re.Pattern, str]:
@@ -1602,18 +1609,39 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
                   f"{pp.get('status')!r}; expected 'declared' or 'pending'", file=sys.stderr)
             bad = 1
 
-        # (1) THE AUTHORITY RESIDUE IS DECLARED AND RE-MEASURED. A declaration that drifts
-        # from the tree is the self-tick §6.1 disqualifies.
+        # (1) THE AUTHORITY RESIDUE IS MEASURED AND REPORTED — NEVER DECLARED (leaf .20).
+        # .4b2a stored governed_commits / authorized_commits / unresolved_authority in the
+        # registry and compared them here. That comparison went red in the very commit that
+        # recorded it green, and no achievable number fixes it: a commit TALLY is a property
+        # of HISTORY, and the commit writing the tally is one of the commits it counts, so
+        # the fixpoint that converges for a size (TOOLBOX.md §10) cannot converge for a
+        # count. It is decision 0051's ruling on a hand-copied hash in a second instrument,
+        # and 0033's shadow test passes on all three counts — derivable, growth-coupled,
+        # silent. The irony was the evidence: the same record argues that a hand-kept
+        # authority ledger "would be derivable, growth-coupled and silent" and then kept
+        # three. Repaired by DELETION (0033's R1), so a declared field FAILS CLOSED.
         auth, r = lim.get("aggregate_change_authority", {}), residue[p]
-        for field, got, exp in (
-            ("governed_commits", auth.get("governed_commits"), r["governed_commits"]),
-            ("authorized_commits", auth.get("authorized_commits"), r["resolved"]),
-            ("unresolved_authority", auth.get("unresolved_authority"), len(r["unresolved"])),
-        ):
-            if got != exp:
-                print(f"live-doc-authority: FAIL: {p} declares {field} {got!r}, "
-                      f"git measures {exp!r}", file=sys.stderr)
-                bad = 1
+        stored = sorted(set(auth) & DERIVED_AUTHORITY_FIELDS)
+        for field in stored:
+            print(f"live-doc-authority: FAIL: {p} declares {field}, a tally this mode "
+                  "DERIVES from git. The commit that writes such a number is one of the "
+                  "commits it counts, so it is stale on arrival (0051) — delete it and let "
+                  "the report carry what git measures", file=sys.stderr)
+            bad = 1
+
+        # THE CLAIM IS NOT WEAKENED BY THE DELETION, WHICH IS THIS LEAF'S EXPLICIT LIMIT.
+        # The stored `unresolved_authority: 0` was gating a REAL property by accident: a
+        # future commit whose work-unit id did not resolve moved the measurement away from
+        # the declaration and fired. Deleting the field without this leg would have removed
+        # that. So the property is asserted DIRECTLY, on the doctrine's own words — "a
+        # revision-aware adapter must reject stale, inexact, reused, or banked authority" —
+        # which needs no stored number to compare against and cannot go stale.
+        for sha, subject in r["unresolved"]:
+            print(f"live-doc-authority: FAIL: {p} was changed by {sha} whose subject "
+                  f"({subject!r}) names no work-unit id resolving against docs/tasks/ — "
+                  "this class is bounded by exact per-change authority and nothing else, "
+                  "so an unresolvable one is the bound itself failing", file=sys.stderr)
+            bad = 1
 
         rows.append({
             "path": p, "entry_hops": measured_hops,
@@ -1663,20 +1691,24 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
     print(f"aggregate-change authority: {auth_total} of {touched} governed-era commit-touch "
           f"events name a work-unit id that RESOLVES against {task_files} task file(s); "
           f"residue {unres}.")
-    print("The hook gates the id's SHAPE. Resolution is MEASURED here and gated NOWHERE — "
-          "the")
-    print("un-fakeable leg arrives when .7 registers the containment checker in the driver.")
+    print("The hook gates the id's SHAPE; that it RESOLVES is asserted HERE and by nothing "
+          "else, so a")
+    print("nonzero residue FAILS. Since .20 that is this mode's ONE repository-compliance "
+          "leg — the tallies")
+    print("beside it are reported, never declared. Nothing RE-RUNS it until .7 registers "
+          "the checker in the driver.")
     print(f"navigation: target is <= {ENTRY_HOPS_TARGET} hop from {ENTRYPOINT} and "
           f"<= {INDEX_DEPTH_TARGET} step(s) below the front door.")
     print(f"  no route from {ENTRYPOINT} at all ({len(unreached)}): "
           + (", ".join(unreached) if unreached else "none"))
     print(f"  index deeper than the target ({len(deep)}): "
           + (", ".join(deep) if deep else "none"))
-    print("Both classes are transition debt for .5b, not compliance. This mode's exit code "
-          "is")
-    print("DECLARATION health — a drifted declaration, a missing reason, an unresolvable "
-          "owner —")
-    print("never the repository's compliance with the targets, which is .6b/.7's checker.")
+    print("Both classes are pinned transition debt since .5b (owners .17 and .11), not "
+          "compliance. Every other")
+    print("leg of this mode's exit code is DECLARATION health — a drifted declaration, a "
+          "missing reason, an")
+    print("unresolvable owner — never compliance with the targets, which is .6b/.7's "
+          "checker.")
     return 1 if bad else 0
 
 
