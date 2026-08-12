@@ -311,9 +311,20 @@ delta exceeds its whole cap and makes the warning negative; and a surface bounde
 something other than a rollover — the six bootstrap pointers, bounded by body parity — gets
 a **zero** rollover allowance, which their 10 B warning milestone is how you find out.
 
-**The census is deliberately not a gate.** Like `book_prose_census.py` it is absent from
+**The census is deliberately not a gate — but `--classify` is not the census, and conflating
+them cost a commit.** Like `book_prose_census.py`, `--census` is absent from
 `scripts/check_doctrines.sh`: its exit code reports *instrument* health (a broken floor, a
-broken extractor), never the repository's compliance. A census that failed whenever it
+broken extractor), never the repository's compliance.
+**`--classify` is the exception, and it is stated here because the sentence above was read as
+covering every mode.** Its exit code IS a repository-compliance verdict: *"derived surface with
+no record"* is a fact about the tree. So a red `--classify` means the repository is
+non-compliant, and — since it is *also* absent from the driver — **nothing re-runs it.**
+Measured at `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10d`: it exited 1 for a whole commit while
+`.10b`'s Verification Log recorded it green, because the seal created a tracked live document
+with no registry record and no gate looked again. That is `DOCTRINE_ENFORCEMENT.md` §6.1's leg 1
+without leg 3. **Re-run it by hand after anything that adds, moves or removes a tracked
+document**, until `.7` registers the containment checker in the driver — the doctrine's minimum
+fail list already names *"an undeclared live surface"*, so that registration closes the class. A census that failed whenever it
 found something would be unrunnable on the day it is most needed. The breaches it prints
 are input to `.5` (pinned debt) and `.6b`/`.7` (the registry and its checker).
 **`--debt` draws the same line and it matters more there**, because that mode *knows* a

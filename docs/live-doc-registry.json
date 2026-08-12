@@ -480,6 +480,18 @@
       "role": "The retention contract for 2,691,675 bytes of retired change log — immutable locator, line/byte/SHA-256 identity, a tool-neutral retrieval procedure, a named retention owner, and exclusion from mandatory bootstrap reads. Per .6a this registry NAMES ARCHIVE-RETRIEVAL as the retrieval control and .6b must NOT re-implement digest verification: absorbed, that check's count floor would decay from a fact about the filesystem into a declaration this file could delete."
     },
     {
+      "surface_id": "archive-task-tree-index-closed-rows",
+      "path": "docs/archive/task-tree-index-closed-rows.md",
+      "kind": "singleton",
+      "lifecycle": "archive_terminal",
+      "canonical_source": "git object 8928e055f585aa1025008a0523b985a9c51d0322:docs/TASK_TREE.md",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": [
+        "ARCHIVE-RETRIEVAL"
+      ],
+      "role": "The retention contract for the 70 terminal-status rows (186,666 content bytes) that left docs/TASK_TREE.md at .10b — immutable locator, line/byte/SHA-256/blob identity, a tool-neutral retrieval procedure, a per-condition retention contract, and exclusion from mandatory bootstrap reads. IT DIFFERS FROM ITS SIBLING IN ONE WAY THAT MATTERS AND IS STATED RATHER THAN LEFT TO BE INFERRED: archive-changes-md retains a file that was DELETED, so its git object is the only copy; this descriptor's former_path is STILL A LIVE DOCUMENT, and what it retains is the exact pre-seal FORM of the whole file, of which the removed rows are a subset. Their information is independently held by the tracked docs/tasks/<TREE>.md files each row linked to — .10a proved that before a byte moved — which is why an unpushed locator is an honest gap here where it was a blocker there. Per .6a this registry NAMES ARCHIVE-RETRIEVAL as the retrieval control and .6b must NOT re-implement digest verification."
+    },
+    {
       "surface_id": "archive-front-door",
       "path": "docs/archive/README.md",
       "kind": "singleton",
