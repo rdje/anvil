@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+# control_operation_declarations.sh — can `live_doc_inventory.py --operations` fire, and
+# does it stay silent on the near-misses? (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c)
+#
+# WHY THIS IS A TRACKED SCRIPT AND NOT A TRANSCRIPT. `.4b2c` mints the last four limits
+# blocks in the registry and records seven requirements UNMET with named owners, which
+# `.5b`, `.6b`, `.7`, `.9`, `.19` and `.21` all build on. A claim whose only leg is prose
+# in a Verification Log is a claim nobody can re-check — TOOLBOX.md §9's rule, and the one
+# `UNGATED-PRACTICE-AUDIT.2` learned by promoting its own census out of `.cache/scratch/`
+# one commit after landing it. Third sibling of
+# `scripts/control_authority_declarations.sh` and `scripts/control_partition_declarations.sh`,
+# deliberately built to the same shape rather than to a new one.
+#
+# IT DISCRIMINATES THE EXIT CODE, for the reason those controls record:
+# `negative_control.sh probe` decides with `[ "$rc" -ne 0 ] && observed="fires"`, so a
+# CRASH reads as a verdict. TOOLBOX.md §6 measures that conflation costing
+# `control_markdown_tables.sh` four PASSes it had not earned, and `.10d` hit it again on an
+# unhandled traceback. So here:
+#
+#     exit 1  -> the check FIRED (a verdict about the declarations)
+#     exit 0  -> the check was SILENT
+#     other   -> THE CHECK IS BROKEN — never a pass, whichever verdict was expected
+#
+# The mutation-landed leg (decision 0047's "the experiment never ran") stays
+# `negative_control.sh`'s: every row goes through `apply`, which refuses a zero-count
+# substitution before any verdict can be read.
+#
+# ROWS M AND V MUTATE AN EXECUTABLE AND REPAIR ITS MODE BY HAND. `scripts/check_doctrines.sh`
+# is the driver every gate runs, and `negative_control.sh restore` reports "verified
+# byte-identical to the backup" while silently dropping the executable bit — `.4a` measured
+# it, `NEGATIVE-CONTROL-MODE-FIDELITY.1` owns it, and `.4b2a` hit it live on
+# `.githooks/commit-msg`. Leaving it here would disarm the doctrine driver itself. Until
+# that tree lands, a control that mutates an executable repairs the mode and says so.
+#
+# THREE ROWS MUTATE A FILE THAT IS NOT THE REGISTRY, AND THAT IS THE POINT OF THEM. The
+# doctrine body (N, U), the driver (M, V) and the read contract (P) are the three
+# authorities this mode reads rather than copies; a row against each is what proves the
+# reading is real. A control that only ever edits the registry proves the registry is
+# parsed and nothing more.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+REG="docs/live-doc-registry.json"
+DOCTRINE="LIVE_DOCUMENT_SIZE_CONTAINMENT.md"
+DRIVER="scripts/check_doctrines.sh"
+CONTRACT="SESSION_BOOTSTRAP.md"
+CHECK=(python3 scripts/live_doc_inventory.py --operations)
+LOG="${CONTROL_LOG:-.cache/scratch/control_operations.log}"
+mkdir -p "$(dirname "$LOG")"
+: > "$LOG"
+
+pass=0 fail=0
+
+row() {
+  local id="$1" file="$2" subst="$3" want="$4" note="$5"
+
+  if ! bash scripts/negative_control.sh apply "$file" "$subst" >>"$LOG" 2>&1; then
+    printf '  %-3s FAIL  the mutation never landed (negative_control apply) — %s\n' "$id" "$note"
+    fail=$((fail + 1))
+    return
+  fi
+
+  "${CHECK[@]}" >>"$LOG" 2>&1
+  local rc=$?
+
+  bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1 || true
+  # See the header: restore is byte-faithful and mode-blind.
+  [ "$file" = "$DRIVER" ] && chmod 755 "$DRIVER"
+
+  local observed
+  case "$rc" in
+    0) observed="silent" ;;
+    1) observed="fires" ;;
+    *) observed="BROKEN(exit $rc)" ;;
+  esac
+
+  if [ "$observed" = "$want" ]; then
+    printf '  %-3s PASS  %-7s %s\n' "$id" "$observed" "$note"
+    pass=$((pass + 1))
+  else
+    printf '  %-3s FAIL  expected %s, observed %s — %s\n' "$id" "$want" "$observed" "$note"
+    fail=$((fail + 1))
+  fi
+}
+
+echo "control_operation_declarations: subject = live_doc_inventory.py --operations"
+echo "  exit 1 = fired · exit 0 = silent · anything else = the check is broken"
+echo
+
+# --- the check reports a CLEAN tree before anything is mutated -------------------------
+# The saturated-instrument trap (TOOLBOX.md §7): a control against a check that is already
+# failing proves nothing, because it fires whatever you do. Assert silence FIRST.
+"${CHECK[@]}" >>"$LOG" 2>&1
+base=$?
+if [ "$base" -ne 0 ]; then
+  echo "  PRE  FAIL  the check is already nonzero (exit $base) on an unmutated tree —"
+  echo "             every row below would 'fire' for a reason unrelated to its mutation"
+  exit 1
+fi
+echo "  PRE  PASS  silent  the unmutated tree is clean, so every row below is readable"
+echo
+
+echo "the DERIVED arithmetic — an extent may be unmet while its UNIT is fully derived:"
+row A "$REG" 's/"bytes": 5376/"bytes": 6144/' fires \
+    "a per-fact root-view target that no longer follows from 1 line x p90 14 x 384 B"
+row B "$REG" 's/"implied_density_bytes_per_line": 384\.0/"implied_density_bytes_per_line": 300.0/' fires \
+    "an implied density that no longer divides out of the declared pair"
+
+echo
+echo "the FROZEN debt ceiling — RE-DERIVED from its basis here, not merely shape-checked:"
+row C "$REG" 's/"bytes": 159744/"bytes": 160768/' fires \
+    "a debt ceiling edited away from what its own frozen basis re-derives"
+row D "$REG" 's/"quantum_bytes": 6489/"quantum_bytes": 7489/' fires \
+    "the frozen basis moved and the ceiling did not follow — the leg a shape check misses"
+
+echo
+echo "the MEASURED multiplicand — re-measured, never trusted:"
+row E "$REG" 's/"multiplicand": 14,/"multiplicand": 21,/g' fires \
+    "a p90 keys-per-fact declaration drifted from the fact set (.4b1's provisional_input)"
+row F "$REG" 's/"multiplicand_measure": "answer_keys_p90"/"multiplicand_measure": "answer_keys_p95"/' fires \
+    "a measured multiplicand naming a measurement this mode cannot re-run"
+
+echo
+echo "the CONSTANTS are READ from README.md's landed .4b1 record, shared with --partitions:"
+row G "$REG" 's/"reviewed_row_bytes": 384,/"reviewed_row_bytes": 512,/' fires \
+    "the reviewed content line forked from README.md's landed max-line target"
+row H "$REG" 's/"milestones": "inapplicable"/"milestones": {"warning": 1}/g' fires \
+    "milestones minted on classes relieved by an OPERATION, never by stopping an append"
+
+echo
+echo "an UNMET requirement is a finding only when it names an operation and an owner:"
+row J "$REG" 's/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.21/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.221/g' fires \
+    "unmet deferred to an owner that resolves against no task-tree node"
+row K "$REG" 's/"bounding_operation": "SHARD THE GENERATED MAP[^"]*"/"bounding_operation": ""/' fires \
+    "'unmet' left as an omission instead of a named missing operation"
+
+echo
+echo "REUSE-BY-NAME must resolve, and the driver is READ rather than hardcoded:"
+row L "$REG" 's/"check": "KNOWLEDGE-MAP"/"check": "KNOWLEDGE-MAPS"/g' fires \
+    "a reused check that is registered in no driver entry — a dangling promise"
+row M "$DRIVER" 's/\n  "ARCHIVE-RETRIEVAL\|/\n  "ARCHIVE-RETRIEVED|/' fires \
+    "the driver stopped registering a check the registry reuses by name"
+
+echo
+echo "the ANCHOR is re-read from the doctrine, and a moved sentence FAILS rather than following:"
+row N "$DOCTRINE" 's/bounded index, and an archive transition/bounded index, plus an archive transition/' fires \
+    "the doctrine's own containment cell moved; the requirement list must be re-derived"
+
+echo
+echo "a SEALED record may carry identity bounds and never a growth budget:"
+row P "$REG" 's/"growth_limits": "inapplicable",/"growth_limits": "inapplicable", "health_target": {"lines": 1},/g' fires \
+    "a health target on an archive_terminal — a unit that could grow would not be sealed"
+row Q "$CONTRACT" 's/\| `COMMIT\.md` \| every commit executes it \|/| `docs\/archive\/changes-md.md` | every commit executes it |/' fires \
+    "an archive_terminal promoted into a MANDATORY read tier by the read contract"
+
+echo
+echo "SILENCE is the breach this shape exists to catch:"
+row R "$REG" 's/"immutable_segments": \{/"immutable_segments_removed": {/' fires \
+    "a class requirement left unanswered — and an unlisted one invented in its place"
+
+echo
+echo "DOCTRINE_ENFORCEMENT.md §9 — delete the subject and re-run:"
+row S "$REG" 's/"kind": "operation_bounded"/"kind": "operation_bounded_deleted"/g' fires \
+    "every operation_bounded limits block disowned — 4 records go UNMEASURED, not compliant"
+row T "$REG" 's/"rolling_ledger": \{\n      "authority"/"rolling_ledger_gone": {\n      "authority"/' fires \
+    "one class policy block removed, taking its requirement list with it"
+
+echo
+echo "count floors — a broken extractor must fail, never pass vacuously:"
+row U "$DOCTRINE" 's/^\| `rolling_ledger`/| rolling_ledger/m' fires \
+    "the anchor extractor finds no row for a class in use: broken parser, not a drift"
+row V "$DRIVER" 's/\n  "([A-Z])/\n  #"$1/g' fires \
+    "0 doctrine ids parsed from the driver: the registry extractor is broken"
+row W "$REG" 's/"section": "Questions → fact"/"section": "Questions -> nothing"/' fires \
+    "a part selector that matches nothing: the selector is broken, not the repository"
+
+echo
+echo "the half that matters more — a near miss must stay SILENT:"
+row X "$REG" 's/MEASURED, not suspected/OBSERVED, not suspected/' silent \
+    "a length-preserving prose edit moves no declared number"
+row Y "$DOCTRINE" 's/Overwrite semantics, no embedded chronology/Overwrite semantics, no embedded chronicles/' silent \
+    "a containment cell for a class this mode does NOT govern is not its anchor"
+row Z "$REG" 's/"reviewed_survivor": "README\.md"/"reviewed_survivor": "README.md "/' fires \
+    "the shared constants block forked — --operations reads it too, so it fails here as well"
+
+echo
+echo "control_operation_declarations: ${pass} passed, ${fail} failed  (full log: $LOG)"
+[ "$fail" -eq 0 ] || exit 1

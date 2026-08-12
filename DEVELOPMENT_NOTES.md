@@ -5,6 +5,32 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-12 — **A limit you cannot compute is still a declaration you must make** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c`
+
+The last three lifecycle classes to be limited share no arithmetic: a rolling ledger is
+bounded by a **seal**, a generated projection by **regeneration and sharding**, an archive
+terminal by already being **sealed**. No number covers all three, so the temptation was four
+short records saying so.
+
+**What they share is a shape, and the shape is the deliverable.** Each class's containment
+is one sentence in the doctrine's own table. Decompose it into named requirements, and make
+every record *answer every one* with exactly one of `derived`, `reused`, `unmet`,
+`inapplicable`. Five requirements are five ways to look compliant by omission, so the
+answered set is held **equal** to the required set: a missing answer fails, an invented one too.
+
+**The decomposition is a shadow unless the sentence is held.** A hand-written list mirroring
+a doctrine cell is `0033`'s pattern on all three counts, so each class block stores the cell
+verbatim and the checker re-reads the doctrine and compares — if the wording moves it
+**fails** rather than following. *"Whatever the cell says today"* ratifies what it finds.
+
+**Two things nothing had checked fell out of the class that looked best covered.** A
+`reused` verdict had never had to name a doctrine actually registered in the driver —
+unverified, reuse-by-name is `DOCTRINE_ENFORCEMENT.md` §11's dangling promise wearing a
+composition rule. And an `archive_terminal`'s **retention contract** and **bootstrap-read
+exclusion** sit outside everything `ARCHIVE-RETRIEVAL` asserts: it proves the object is
+there, never that a contract says who keeps it reachable.
+---
+
 ## 2026-08-12 — **A measurement that says WHERE the time goes does not say WHAT to change** — `CI-GATE-HEALTH.5b`
 
 `.5a` did its job well. It located the cost precisely: one family, `recursive_hierarchy_*`, 50 of

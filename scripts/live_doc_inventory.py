@@ -739,8 +739,18 @@ def declared_limits_report(surfaces: dict) -> int:
     print(f"\n{len(states)} surface(s) with a fixed aggregate cap, all arithmetic re-derived: "
           + ", ".join(f"{k}={v}" for k, v in sorted(tally.items())))
     unmeasured = [r["path"] for r in records if not r.get("limits")]
-    print(f"{len(unmeasured)} surface(s) still UNMEASURED (never 'compliant') — the classes "
-          "whose limit is not a fixed aggregate cap, owned by .4b2")
+    if unmeasured:
+        print(f"{len(unmeasured)} surface(s) still UNMEASURED (never 'compliant') — the "
+              "classes whose limit is not a fixed aggregate cap, owned by .4b2")
+    else:
+        # .4b2c landed the last block. The distinction the sentence above drew still
+        # holds and is worth keeping visible: this mode re-derives the ONE class a fixed
+        # aggregate cap legitimately lands on, and a green line here says nothing about
+        # the other 23 -- their arithmetic is --authority's, --partitions' and
+        # --operations'. A count of zero is not a claim that everything is bounded.
+        print(f"0 surface(s) UNMEASURED — all {len(records)} carry a limits block since "
+              ".4b2c. The other 23 declare a limit of a different KIND; re-derive them "
+              "with --authority, --partitions and --operations, never from this line")
     return 1 if bad else 0
 
 
@@ -1387,13 +1397,19 @@ def _nearest(value: float, unit: int) -> int:
     return lo if (value - lo) < (lo + unit - value) else lo + unit
 
 
-def class_constants(reg: dict) -> tuple[dict, list[str]]:
+def reviewed_constants(reg: dict) -> tuple[dict, list[str]]:
     """The three reviewed constants, READ from the landed .4b1 record that owns them.
 
     README.md is ANVIL's only reviewed live survivor and .4b1 already derived its target
     from it: 6 sections x 26 lines = 156, at 65 B/line, widest content line 384 B. Reading
-    them back means the partitioned class cannot fork from the snapshot class -- and the
+    them back means a later class cannot fork from the snapshot class -- and the
     cross-check is arithmetic over a landed field, so a typo in either place fails here.
+
+    SHARED BY --partitions AND --operations, and factored out at .4b2c for that reason.
+    They are ANVIL's reviewed-survivor constants rather than one class's property: a
+    ledger entry and a decision record are costed by the same section, and a root-view
+    row by the same content line. Two readers of one authority; a second copy for the
+    second reader would be exactly the shadow the discipline exists to prevent.
     """
     rec = next((r for r in reg.get("surfaces", []) if r["path"] == REVIEWED_SURVIVOR), None)
     if not rec or not rec.get("limits"):
@@ -1432,6 +1448,17 @@ def class_constants(reg: dict) -> tuple[dict, list[str]]:
         if got != exp:
             bad.append(f"class_limits.{PARTITIONED_CANONICAL}.{field} is {got!r}; "
                        f"{REVIEWED_SURVIVOR}'s landed record gives {exp!r}")
+    return {"section_lines": lines, "density": policy.get("achievable_density_bytes_per_line"),
+            "row_bytes": policy.get("reviewed_row_bytes"),
+            "rounding": policy.get("rounding", {})}, bad
+
+
+def class_constants(reg: dict) -> tuple[dict, list[str]]:
+    """The reviewed constants plus the two declarations partitioned_canonical owes."""
+    const, bad = reviewed_constants(reg)
+    if not const:
+        return const, bad
+    policy = reg.get("class_limits", {}).get(PARTITIONED_CANONICAL, {})
     if not policy.get("per_part_milestones_reason"):
         bad.append(f"class_limits.{PARTITIONED_CANONICAL} declares no "
                    "per_part_milestones_reason — 'inapplicable' is a statement, not an "
@@ -1439,9 +1466,7 @@ def class_constants(reg: dict) -> tuple[dict, list[str]]:
     if not policy.get("file_count_rule"):
         bad.append(f"class_limits.{PARTITIONED_CANONICAL} declares no file_count_rule — "
                    "the member budget's source is the one thing .4b2b's traps are about")
-    return {"section_lines": lines, "density": policy.get("achievable_density_bytes_per_line"),
-            "row_bytes": policy.get("reviewed_row_bytes"),
-            "rounding": policy.get("rounding", {})}, bad
+    return const, bad
 
 
 def _parts(sel: dict) -> list[dict]:
@@ -1835,6 +1860,556 @@ def partitions_report(surfaces: dict, as_json: bool) -> int:
 
 
 # ---------------------------------------------------------------------------------
+# OPERATION-BOUNDED CLASSES (leaf .4b2c)
+# ---------------------------------------------------------------------------------
+# The three classes whose growth has STOPPED or whose overflow LEAVES by a declared
+# operation: rolling_ledger (1), generated_projection (1), archive_terminal (2). They do
+# not share a number the way partitioned_canonical's five do -- a ledger is bounded by a
+# seal, a projection by regeneration and sharding, a terminal by being sealed already --
+# so what they share is a SHAPE, and this mode enforces the shape.
+#
+# THE SHAPE: every requirement the doctrine names for a class must be ANSWERED by every
+# record of that class, with exactly one of four verdicts.
+#
+#   derived       a number or fact this mode re-derives from the tree
+#   reused        a doctrine check that already proves it -- and that is REGISTERED
+#   unmet         no operation exists: name the missing operation and a resolving owner
+#   inapplicable  the class cannot take this kind of limit, with the reason stated once
+#
+# SILENCE IS THE BREACH THIS SHAPE EXISTS TO CATCH. .4b2a established that a missing
+# verdict is as much a failure as a wrong number ("no fixed aggregate target anywhere in
+# the class, and silence is a breach as much as a number is"); here it generalizes,
+# because a class with five requirements has five ways to look compliant by omission. The
+# answered set must equal the required set EXACTLY -- a missing requirement fails, and so
+# does an invented one.
+#
+# THE REQUIREMENT LIST IS A DECOMPOSITION OF ONE SENTENCE, AND THE SENTENCE IS HELD.
+# `required_containment` is hand-written: it splits the doctrine's own Lifecycle-classes
+# cell into named parts. That is decision 0033's shadow unless something watches the
+# sentence, so each class block stores the cell VERBATIM and this mode re-reads it from
+# LIVE_DOCUMENT_SIZE_CONTAINMENT.md and compares. If the doctrine's wording moves, this
+# FAILS and a human re-derives the list -- deliberately NOT "the list is whatever the cell
+# says today", which would follow a changed contract silently. Same anchor discipline
+# .4b2a applied to book/src/SUMMARY.md.
+#
+# REUSE-BY-NAME IS CHECKED, WHICH IS THE ONE THING THE REUSED CHECKS CANNOT DO FOR
+# THEMSELVES. .6a settled that this registry NAMES a check rather than absorbing it, and
+# .4b2a reused two doctrines the same way -- but nothing ever asserted that a named id is
+# actually in scripts/check_doctrines.sh's registry. A `reused` verdict pointing at an
+# unregistered doctrine is DOCTRINE_ENFORCEMENT.md §11's dangling promise wearing a
+# composition rule, so the driver's array is parsed and the id must be in it.
+OPERATION_CLASSES = ("rolling_ledger", "generated_projection", "archive_terminal")
+OPERATION_KIND = "operation_bounded"
+DOCTRINE_BODY = "LIVE_DOCUMENT_SIZE_CONTAINMENT.md"
+DOCTRINE_DRIVER = "scripts/check_doctrines.sh"
+KM_CONF = "knowledge-map/scripts/knowledge_map.conf"
+KM_CONF_LOCAL = ".knowledge_map.conf"
+LIFECYCLE_ROW_RE = re.compile(r"^\|\s*`([a-z_]+)`\s*\|(.*)\|\s*$")
+DRIVER_ID_RE = re.compile(r'^\s*"([A-Z][A-Z0-9-]*)\|')
+KM_SCAN_DIRS_RE = re.compile(r"KM_SCAN_DIRS:=([^}\"]*)")
+FRONT_MATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+ANSWERS_BLOCK_RE = re.compile(r"^answers:(.*?)(?=^\S|\Z)", re.S | re.M)
+ANSWERS_ITEM_RE = re.compile(r"^\s+-\s+\S", re.M)
+ROW_FACT_RE = re.compile(r"\[([^\]]+)\]\(")
+VERDICTS = ("derived", "reused", "unmet", "inapplicable")
+# A growth budget cannot appear anywhere in a sealed record: the class takes identity
+# bounds, and a sealed unit that could accept one would not be sealed.
+GROWTH_KEYS = ("health_target", "ceiling", "milestones", "transaction_quantum")
+
+
+def doctrine_containment(needed: set[str]) -> dict[str, str]:
+    """Each lifecycle class's required-containment cell, read from the doctrine's table.
+
+    Count-floored on a DERIVED floor: every class the registry actually uses must be
+    found. A neutered extractor then fails here instead of reporting that no anchor
+    drifted -- the vacuous pass DOCTRINE_ENFORCEMENT.md §9 measures.
+    """
+    out: dict[str, str] = {}
+    with open(os.path.join(ROOT, DOCTRINE_BODY), encoding="utf-8") as fh:
+        for line in strip_fences(fh.read()).split("\n"):
+            m = LIFECYCLE_ROW_RE.match(line)
+            if not m:
+                continue
+            cells = [c.strip() for c in m.group(2).split("|")]
+            if len(cells) == 2:
+                out[m.group(1)] = cells[1]
+    missing = sorted(needed - set(out))
+    if missing:
+        raise SystemExit(
+            f"live-doc-operations: FLOOR: {DOCTRINE_BODY}'s lifecycle table yielded no row "
+            f"for {', '.join(missing)} — the anchor extractor is broken, not the repository"
+        )
+    return out
+
+
+def registered_doctrines() -> set[str]:
+    """The doctrine ids the driver actually runs, parsed from its own DOCTRINES array."""
+    ids = {m.group(1) for line in open(os.path.join(ROOT, DOCTRINE_DRIVER), encoding="utf-8")
+           for m in [DRIVER_ID_RE.match(line)] if m}
+    if not ids:
+        raise SystemExit(
+            f"live-doc-operations: FLOOR: parsed 0 doctrine ids from {DOCTRINE_DRIVER} — "
+            "the registry extractor is broken, not the repository"
+        )
+    return ids
+
+
+def _km_scan_dirs() -> list[str]:
+    """The fact directories the GENERATOR scans, read from its own config.
+
+    Not a glob typed here: the map's universe is `KM_SCAN_DIRS`, and reading it means a
+    third fact directory widens this measurement without an edit. Precedence follows the
+    config's own documented order -- a repo-root override wins over the bundle default.
+    """
+    for conf in (KM_CONF_LOCAL, KM_CONF):
+        path = os.path.join(ROOT, conf)
+        if not os.path.exists(path):
+            continue
+        m = KM_SCAN_DIRS_RE.search(open(path, encoding="utf-8").read())
+        if m and m.group(1).split():
+            return m.group(1).split()
+    raise SystemExit(
+        f"live-doc-operations: FLOOR: no KM_SCAN_DIRS in {KM_CONF} — the generator's own "
+        "scan set is unreadable, so the multiplicand has no universe"
+    )
+
+
+def _answer_key_counts() -> list[int]:
+    """`answers:` keys per fact, over the set the generator scans. Count-floored."""
+    dirs = _km_scan_dirs()
+    counts = []
+    for path in tracked():
+        if not path.endswith(".md") or not any(path.startswith(d + "/") for d in dirs):
+            continue
+        fm = FRONT_MATTER_RE.match(open(os.path.join(ROOT, path), encoding="utf-8").read())
+        if not fm:
+            continue
+        block = ANSWERS_BLOCK_RE.search(fm.group(1) + "\n")
+        if not block:
+            continue
+        body = block.group(1)
+        n = (len([x for x in body.strip().strip("[]").split(",") if x.strip()])
+             if body.strip().startswith("[") else len(ANSWERS_ITEM_RE.findall(body)))
+        if n:
+            counts.append(n)
+    if not counts:
+        raise SystemExit(
+            "live-doc-operations: FLOOR: 0 facts carry an `answers:` list under "
+            f"{' '.join(dirs)} — the front-matter parser is broken, not the repository"
+        )
+    return sorted(counts)
+
+
+MULTIPLICAND_MEASURES = {
+    "answer_keys_p90": lambda: _percentile(_answer_key_counts(), 0.9),
+}
+
+
+def _row_parts(sel: dict) -> list[dict]:
+    """The rows of a generated root view, optionally grouped by the fact they point at.
+
+    A projection's parts are neither files nor heading sections: they are the rows the
+    read path scans. Grouping by fact answers the question a budget is actually about --
+    what does one card cost the view a session loads -- and the ungrouped rows stay
+    available to the caller through the same measurement.
+    """
+    inside, rows = False, []
+    with open(os.path.join(ROOT, sel["file"]), encoding="utf-8") as fh:
+        for line in strip_fences(fh.read()).split("\n"):
+            if line.startswith("## "):
+                inside = line[3:].strip() == sel["section"]
+                continue
+            if inside and line.startswith("- "):
+                rows.append(line)
+    if sel.get("group_by") != "fact":
+        return [{"name": r[:60], "lines": 1, "bytes": len(r.encode()) + 1,
+                 "max_line_bytes": len(r.encode())} for r in rows]
+    groups: dict[str, list[int]] = {}
+    for row in rows:
+        m = ROW_FACT_RE.search(row)
+        if m:
+            groups.setdefault(m.group(1), []).append(len(row.encode()))
+    return sorted(({"name": k, "lines": len(v), "bytes": sum(w + 1 for w in v),
+                    "max_line_bytes": max(v)} for k, v in groups.items()),
+                  key=lambda m: m["name"])
+
+
+def _derive_block_target(blk: dict, k: dict) -> dict:
+    """A derived block's health target, re-derived from its own declared contract inputs.
+
+    TWO COST MODELS, and picking the wrong one is the mistake this makes visible. Prose
+    costs at the achievable density; a generated index row costs a ROW, which is what
+    .4b1 did for docs/TASK_TREE.md's index table and what a root view of one-line
+    question keys is. A root view costed at 65 B/line would budget 910 bytes for 14 rows
+    that cannot be written in less than 384 each.
+    """
+    lines = (blk.get("contract_sections", 0) * k["section_lines"]
+             + blk.get("fixed_lines", 0)
+             + blk.get("per_member_lines", 0) * blk.get("multiplicand", 0))
+    if blk.get("cost_model") == "row":
+        return {"lines": lines, "bytes": lines * k["row_bytes"]}
+    return {"lines": lines, "bytes": _nearest(lines * k["density"], ROUND_BYTES)}
+
+
+def _derive_debt_ceiling(basis: dict, tgt: dict, row_bytes: int) -> dict:
+    """A debt-sized ceiling, RE-DERIVED from its own frozen basis.
+
+    Stronger than the shape check .4b2b gives the same field, and cheaply so: a frozen
+    basis is stored data, so re-deriving from it is reproducible on every run and still
+    cannot ratchet upward with the live worst part -- which is the whole reason the basis
+    is frozen. Per axis, from the worst value ON THAT AXIS, because the widest part and
+    the longest part are usually different parts.
+    """
+    import math
+
+    q = basis.get("quantum_bytes", 0)
+    density = tgt["bytes"] / tgt["lines"] if tgt.get("lines") else 1
+    return {
+        "bytes": _roundup(basis.get("worst_part_bytes", 0) + q, ROUND_BYTES),
+        "lines": _roundup(basis.get("worst_part_lines", 0) + math.ceil(q / density),
+                          ROUND_LINES),
+        "max_line_bytes": _roundup(basis.get("worst_part_max_line_bytes", 0) + row_bytes,
+                                   ROUND_MAXLINE),
+    }
+
+
+def _check_derived_block(p: str, name: str, blk: dict, k: dict, out: list) -> None:
+    """Re-derive one nested per-part block: target, density, milestones, ceiling."""
+    exp = _derive_block_target(blk, k)
+    tgt = blk.get("health_target", {})
+    for axis in ("lines", "bytes"):
+        if tgt.get(axis) != exp[axis]:
+            out.append(f"{p} {name}.health_target.{axis} is {tgt.get(axis)!r}, the "
+                       f"declared contract inputs give {exp[axis]}")
+    if tgt.get("max_line_bytes") != k["row_bytes"]:
+        out.append(f"{p} {name}.health_target.max_line_bytes is "
+                   f"{tgt.get('max_line_bytes')!r}; the reviewed content line is "
+                   f"{k['row_bytes']}")
+    if tgt.get("lines"):
+        implied = tgt["bytes"] / tgt["lines"]
+        if abs(implied - blk.get("implied_density_bytes_per_line", -1)) > 0.05:
+            out.append(f"{p} {name} declares implied density "
+                       f"{blk.get('implied_density_bytes_per_line')}, arithmetic gives "
+                       f"{implied:.1f}")
+    if blk.get("milestones") != "inapplicable":
+        out.append(f"{p} {name}.milestones is {blk.get('milestones')!r}; these classes "
+                   "are relieved by an OPERATION (seal, shard) and never by stopping an "
+                   "append, so the milestone pair takes 'inapplicable' with the class "
+                   "block's reason")
+    # A MEASURED MULTIPLICAND IS RE-MEASURED, never trusted from the declaration -- the
+    # repair .4b1's fitted input earned, applied to the statistic rather than banning it.
+    if blk.get("multiplicand_source") == "measured":
+        measure = MULTIPLICAND_MEASURES.get(blk.get("multiplicand_measure"))
+        if measure is None:
+            out.append(f"{p} {name} declares multiplicand_measure "
+                       f"{blk.get('multiplicand_measure')!r}, which names no measurement "
+                       f"this mode can re-run (known: {', '.join(MULTIPLICAND_MEASURES)})")
+        else:
+            got = measure()
+            if got != blk.get("multiplicand"):
+                out.append(f"{p} {name} declares multiplicand {blk.get('multiplicand')!r}, "
+                           f"the tree now measures {got}")
+    elif blk.get("multiplicand", 0):
+        out.append(f"{p} {name} declares a nonzero multiplicand with source "
+                   f"{blk.get('multiplicand_source')!r}; expected 'measured' or 'contract'")
+
+    ceil_ = blk.get("ceiling", {})
+    if blk.get("debt_sized_ceiling"):
+        basis = blk.get("ceiling_basis", {})
+        if not basis.get("frozen_at"):
+            out.append(f"{p} {name}'s debt-sized ceiling names no frozen_at date — an "
+                       "unfrozen debt ceiling ratchets upward with the surface it is "
+                       "meant to quarantine")
+        if basis.get("worst_part_bytes", 0) < tgt.get("bytes", 0):
+            out.append(f"{p} {name} declares a debt-sized ceiling whose frozen basis "
+                       f"{basis.get('worst_part_bytes')!r} is not above the health "
+                       "target — then it is not debt")
+        exp_c = _derive_debt_ceiling(basis, tgt or {"lines": 1, "bytes": 1}, k["row_bytes"])
+        for axis in AXES:
+            if ceil_.get(axis) != exp_c[axis]:
+                out.append(f"{p} {name}.ceiling.{axis} is {ceil_.get(axis)!r}; the frozen "
+                           f"basis re-derives {exp_c[axis]}")
+    else:
+        exp_b = _roundup(tgt.get("bytes", 0) + k["section_lines"] * k["density"], ROUND_BYTES)
+        exp_l = _roundup(tgt.get("lines", 0) + k["section_lines"], ROUND_LINES)
+        for axis, got, want in (("bytes", ceil_.get("bytes"), exp_b),
+                                ("lines", ceil_.get("lines"), exp_l),
+                                ("max_line_bytes", ceil_.get("max_line_bytes"),
+                                 2 * k["row_bytes"])):
+            if got != want:
+                out.append(f"{p} {name}.ceiling.{axis} is {got!r}; target + one contract "
+                           f"section gives {want}")
+    for axis, unit in (("lines", ROUND_LINES), ("bytes", ROUND_BYTES),
+                       ("max_line_bytes", ROUND_MAXLINE)):
+        if ceil_.get(axis, 0) % unit:
+            out.append(f"{p} {name}.ceiling.{axis} {ceil_.get(axis)} is not a multiple of "
+                       f"the rounding unit {unit}")
+        if ceil_.get(axis, 0) < tgt.get(axis, 0):
+            out.append(f"{p} {name}.ceiling.{axis} is below its health target — a ceiling "
+                       "is a quarantine boundary above the target")
+
+
+def _has_growth_key(node) -> str | None:
+    """The first growth-budget key anywhere inside a record, or None."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in GROWTH_KEYS:
+                return key
+            found = _has_growth_key(value)
+            if found:
+                return found
+    elif isinstance(node, list):
+        for item in node:
+            found = _has_growth_key(item)
+            if found:
+                return found
+    return None
+
+
+def operations_report(surfaces: dict, as_json: bool) -> int:
+    """Re-derive every number and verdict the three operation-bounded classes declare."""
+    with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
+        reg = json.load(fh)
+    records = [r for r in reg.get("surfaces", []) if r["lifecycle"] in OPERATION_CLASSES]
+    if not records:
+        print("live-doc-operations: FLOOR: 0 records in the three operation-bounded "
+              "classes — the registry read is broken, not the repository", file=sys.stderr)
+        return 1
+
+    const, notes = reviewed_constants(reg)
+    anchors = doctrine_containment({r["lifecycle"] for r in records})
+    driver_ids = registered_doctrines()
+    ids, task_files = task_leaf_ids()
+    tiers, _, _ = read_tiers(surfaces)
+    policies = reg.get("class_limits", {})
+
+    # CLASS BLOCKS FIRST: the requirement list, the anchor it decomposes, and a reason for
+    # every 'inapplicable' verdict the class itself declares.
+    required: dict[str, list[str]] = {}
+    for cls in sorted({r["lifecycle"] for r in records}):
+        policy = policies.get(cls)
+        if not policy:
+            notes.append(f"class_limits.{cls} is absent — the requirement list and the "
+                         "class's inapplicability reasons are declared ONCE, not once "
+                         "per surface")
+            continue
+        req = policy.get("required_containment")
+        if not isinstance(req, list) or not req:
+            notes.append(f"class_limits.{cls}.required_containment is {req!r} — an empty "
+                         "requirement list makes every record pass vacuously, which is "
+                         "the failure DOCTRINE_ENFORCEMENT.md §9 measures")
+            continue
+        required[cls] = req
+        if policy.get("required_containment_anchor") != anchors[cls]:
+            notes.append(
+                f"class_limits.{cls}.required_containment_anchor has drifted from "
+                f"{DOCTRINE_BODY}'s own cell.\n"
+                f"    declared: {policy.get('required_containment_anchor')!r}\n"
+                f"    doctrine: {anchors[cls]!r}\n"
+                "    The list above decomposes that sentence; re-derive it by hand.")
+        for key, value in sorted(policy.items()):
+            if value == "inapplicable" and not policy.get(f"{key}_reason"):
+                notes.append(f"class_limits.{cls}.{key} is 'inapplicable' with no "
+                             f"{key}_reason — a verdict is a statement, not an omission")
+
+    bad = 1 if notes else 0
+    for note in notes:
+        print(f"live-doc-operations: FAIL: {note}", file=sys.stderr)
+    if not const:
+        return 1
+
+    rows = []
+    for rec in sorted(records, key=lambda r: r["path"]):
+        p, cls, lim = rec["path"], rec["lifecycle"], rec.get("limits")
+        fails: list[str] = []
+        derived_blocks: list[str] = []
+        if not lim:
+            print(f"live-doc-operations: FAIL: {cls} {p} carries no limits block — a "
+                  "record with no limit is UNMEASURED, never compliant", file=sys.stderr)
+            bad = 1
+            continue
+        if lim.get("kind") != OPERATION_KIND:
+            print(f"live-doc-operations: FAIL: {p} declares limits.kind "
+                  f"{lim.get('kind')!r}; the operation-bounded classes take "
+                  f"{OPERATION_KIND!r}", file=sys.stderr)
+            bad = 1
+            continue
+
+        # THE ANSWERED SET MUST EQUAL THE REQUIRED SET EXACTLY.
+        answers = lim.get("containment", {})
+        req = required.get(cls, [])
+        for missing in sorted(set(req) - set(answers)):
+            fails.append(f"{p} does not answer the {cls} requirement {missing!r} — "
+                         "silence is a breach as much as a wrong number is")
+        for extra in sorted(set(answers) - set(req)):
+            fails.append(f"{p} answers {extra!r}, which class_limits.{cls} does not "
+                         "require — an unlisted requirement is a limit nobody reviewed")
+
+        for name in req:
+            blk = answers.get(name)
+            if not isinstance(blk, dict):
+                continue
+            status = blk.get("status")
+            if status not in VERDICTS:
+                fails.append(f"{p} {name}.status is {status!r}; expected one of "
+                             f"{', '.join(VERDICTS)}")
+                continue
+            if status == "unmet":
+                if not blk.get("bounding_operation"):
+                    fails.append(f"{p} {name} is unmet and names no bounding_operation — "
+                                 "'unbounded' is a finding only when the missing "
+                                 "operation is named")
+                if blk.get("owner") not in ids:
+                    fails.append(f"{p} {name} defers to owner {blk.get('owner')!r}, which "
+                                 f"resolves against no node in {task_files} task file(s)")
+            elif status == "reused":
+                if blk.get("check") not in driver_ids:
+                    fails.append(f"{p} {name} reuses {blk.get('check')!r}, which is not "
+                                 f"registered in {DOCTRINE_DRIVER} — reuse-by-name is a "
+                                 "dangling promise unless the named check actually runs")
+                if not blk.get("why_no_new_check"):
+                    fails.append(f"{p} {name} reuses a check and states no "
+                                 "why_no_new_check — composition is a decision, not a "
+                                 "shortcut")
+            elif status == "derived":
+                if not blk.get("derivation"):
+                    fails.append(f"{p} {name} is derived and states no derivation")
+            elif not policies.get(cls, {}).get(f"{name}_reason") and not blk.get("reason"):
+                fails.append(f"{p} {name} is inapplicable with no reason, in the record "
+                             f"or in class_limits.{cls}")
+
+            for sub, node in sorted(blk.items()):
+                if isinstance(node, dict) and node.get("cost_model"):
+                    _check_derived_block(p, f"{name}.{sub}", node, const, fails)
+                    derived_blocks.append(f"{name}.{sub}")
+
+            # THE TWO REQUIREMENTS NOTHING CHECKED BEFORE THIS LEAF.
+            if name == "retention_owner" and status == "derived":
+                section = blk.get("section")
+                body = _section_body(p, section) if section else None
+                if not body:
+                    fails.append(f"{p} declares its retention contract in a "
+                                 f"`## {section}` section, which is absent or empty in "
+                                 "the descriptor — ARCHIVE-RETRIEVAL proves the object is "
+                                 "there, never that a contract says who keeps it")
+            if name == "bootstrap_read_exclusion" and status == "derived":
+                tier = tiers.get(surface_key(p, surfaces) or p)
+                if tier in MANDATORY_IN_FULL:
+                    fails.append(f"{p} is an archive_terminal named in read tier {tier!r} "
+                                 "— the class's own containment excludes it from "
+                                 "mandatory bootstrap reads")
+
+        # A SEALED RECORD MAY NOT CARRY A GROWTH BUDGET ANYWHERE.
+        if cls == "archive_terminal":
+            if lim.get("growth_limits") != "inapplicable":
+                fails.append(f"{p} declares growth_limits {lim.get('growth_limits')!r}; "
+                             "archive_terminal takes identity bounds and records the "
+                             "growth verdict as 'inapplicable' rather than omitting it")
+            found = _has_growth_key(lim)
+            if found:
+                fails.append(f"{p} carries a {found!r} budget; a sealed unit that could "
+                             "accept a growth budget would not be sealed")
+
+        parts = _measure_parts(lim) if lim.get("part_selector") else []
+        if lim.get("part_selector") and not parts:
+            print(f"live-doc-operations: FLOOR: {p}'s part selector matched 0 parts — the "
+                  "selector is broken, not the repository", file=sys.stderr)
+            return 1
+
+        for note in fails:
+            print(f"live-doc-operations: FAIL: {note}", file=sys.stderr)
+        if fails:
+            bad = 1
+
+        tgt = next((n.get("health_target", {}) for blk in answers.values()
+                    if isinstance(blk, dict)
+                    for n in blk.values()
+                    if isinstance(n, dict) and n.get("cost_model")), {})
+        verdicts = {v: sum(1 for n in req
+                           if isinstance(answers.get(n), dict)
+                           and answers[n].get("status") == v) for v in VERDICTS}
+        rows.append({
+            "path": p, "lifecycle": cls, "requirements": len(req), "verdicts": verdicts,
+            "derived_blocks": sorted(derived_blocks),
+            "part_unit": lim.get("part_unit"), "parts": len(parts),
+            "target_bytes": tgt.get("bytes"),
+            "parts_over_target": sum(1 for m in parts if m["bytes"] > tgt.get("bytes", 0)),
+            "worst_part": max(parts, key=lambda m: m["bytes"])["name"] if parts else None,
+            "worst": {axis: max((m[axis] for m in parts), default=0) for axis in AXES},
+            "aggregate_bytes": surfaces[p]["bytes"],
+            "unmet": sorted(n for n in req if isinstance(answers.get(n), dict)
+                            and answers[n].get("status") == "unmet"),
+        })
+
+    if as_json:
+        json.dump({"constants": const, "required": required, "surfaces": rows},
+                  sys.stdout, indent=2, sort_keys=True)
+        print()
+        return 1 if bad else 0
+
+    print(f"anchors read from {DOCTRINE_BODY}'s lifecycle table; {len(driver_ids)} "
+          f"doctrine ids read from {DOCTRINE_DRIVER}; constants from "
+          f"{REVIEWED_SURVIVOR}'s landed .4b1 record")
+    print(f"\n{'SURFACE':<44}{'REQ':>4}{'DER':>4}{'REU':>4}{'UNM':>4}{'INA':>4}"
+          f"{'PARTS':>7}{'TARGET B':>10}{'OVER':>6}{'WORST B':>9}{'AGGREGATE':>11}")
+    for r in rows:
+        v, dash = r["verdicts"], "—"
+        cells = ((f"{r['parts']:>7}", f"{r['target_bytes']:>10}",
+                  f"{r['parts_over_target']:>6}", f"{r['worst']['bytes']:>9}")
+                 if r["part_unit"] else
+                 (f"{dash:>7}", f"{dash:>10}", f"{dash:>6}", f"{dash:>9}"))
+        print(f"{r['path']:<44}{r['requirements']:>4}{v['derived']:>4}{v['reused']:>4}"
+              f"{v['unmet']:>4}{v['inapplicable']:>4}" + "".join(cells)
+              + f"{r['aggregate_bytes']:>11}")
+    for r in rows:
+        if r["part_unit"]:
+            print(f"  {r['path']:<44} part = {r['part_unit']}; worst is {r['worst_part']}")
+    print()
+    # THE ARITHMETIC RAN, AND THE REPORT SAYS SO. A requirement can be `unmet` in its
+    # EXTENT while its UNIT is fully derived -- both surfaces below are exactly that --
+    # so a verdict tally alone would read as "nothing was re-derived here" and hide the
+    # numbers this leaf actually mints.
+    for r in rows:
+        if r["derived_blocks"]:
+            print(f"  {r['path']:<44} re-derived: {', '.join(r['derived_blocks'])}")
+    print()
+    for r in rows:
+        if r["unmet"]:
+            print(f"  {r['path']:<44} UNMET: {', '.join(r['unmet'])}")
+    total_unmet = sum(len(r["unmet"]) for r in rows)
+    print(f"\n{len(rows)} operation-bounded surface(s) across "
+          f"{len({r['lifecycle'] for r in rows})} class(es); {total_unmet} requirement(s) "
+          "recorded UNMET with a named operation and a resolving owner.")
+    print("An UNMET requirement is a finding, not a deferral: it says the bound cannot be")
+    print("derived because the operation that would bound it does not exist yet. A number")
+    print("minted there would be a bound asserted against a mechanism nobody built.")
+    print("Everything over target is transition debt for .5b, not compliance. This mode's")
+    print("exit code is DECLARATION health — a drifted number, a drifted anchor, an")
+    print("unregistered reused check, an unresolvable owner — never the repository's")
+    print("compliance with its own limits, which is .6b/.7's.")
+    return 1 if bad else 0
+
+
+def _section_body(path: str, section: str) -> str:
+    """The body of one top-level `##` section of a tracked file, or '' if absent."""
+    body, inside = [], False
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        for line in strip_fences(fh.read()).split("\n"):
+            if line.startswith("## "):
+                inside = line[3:].strip() == section
+                continue
+            if inside:
+                body.append(line)
+    return "\n".join(body).strip()
+
+
+def _measure_parts(lim: dict) -> list[dict]:
+    """One part list, dispatched on the selector kind the record declares."""
+    sel = lim["part_selector"]
+    return _row_parts(sel) if sel.get("kind") == "rows" else _parts(sel)
+
+
+# ---------------------------------------------------------------------------------
 # THE TRANSACTION QUANTUM (leaf .4b)
 # ---------------------------------------------------------------------------------
 # The doctrine sets the warning milestone by a rule, not by a fraction: it "must leave
@@ -2104,6 +2679,10 @@ def main() -> int:
     ap.add_argument("--partitions", action="store_true",
                     help="re-derive every number the partitioned_canonical class declares: "
                          "per-part, file-count, aggregate (leaf .4b2b)")
+    ap.add_argument("--operations", action="store_true",
+                    help="re-derive every verdict the three operation-bounded classes "
+                         "declare — rolling_ledger, generated_projection, "
+                         "archive_terminal (leaf .4b2c)")
     ap.add_argument("--prev-registry", metavar="PATH",
                     help="repo-relative file to use as the PRIOR registry revision for "
                          f"--debt's across-time clauses (default: git show HEAD:{REGISTRY})")
@@ -2159,6 +2738,9 @@ def main() -> int:
 
     if args.partitions:
         return partitions_report(surfaces, args.json)
+
+    if args.operations:
+        return operations_report(surfaces, args.json)
 
     if args.census:
         return census_report(surfaces, coll_members, nav_edges(docs),

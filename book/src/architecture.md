@@ -569,6 +569,20 @@ Knowledge Map. The live registry:
   already **proved** duplicate owes an accurate statement of where that
   information independently lives. Neither is asserted; both are written
   from a measurement (decision `0053`).
+
+  **What this check does not assert, stated because the gap looked
+  covered.** It proves the retired bytes are *there* and are *the declared
+  bytes*. It says nothing about whether a **retention contract** exists —
+  who keeps the objects reachable, and what to do when retrieval fails —
+  and nothing about whether the descriptor is **excluded from the
+  mandatory bootstrap reads**, which is a property of a different file
+  entirely. Both are required of an archive by the size-containment
+  doctrine, and until
+  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c` neither was checked by
+  anything: a descriptor whose retention section were deleted left every
+  leg of this doctrine green. They are re-derived now by
+  `scripts/live_doc_inventory.py --operations`, which reads the read
+  contract's own tier tables rather than a copy of them.
 - **`WORKFLOW-PARSE`** — every tracked `.github/workflows/*` and
   `action.yml` **parses**, and carries at least one document whose root is
   a mapping (`CI-GATE-HEALTH.7`). A plain — unquoted — YAML scalar may not

@@ -1,8 +1,8 @@
 {
   "schema": "anvil-live-doc-registry/1",
   "authority": "ANVIL owner, 2026-08-08, decision 0052; populated by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION",
-  "populated_through_leaf": ".4b2b",
-  "what_is_absent_and_why": "PARTIALLY POPULATED, AND WHAT IS STILL ABSENT IS DECLARED RATHER THAN OMITTED. .4b1 landed limits for every bounded_snapshot surface — the one lifecycle class a FIXED AGGREGATE CAP legitimately lands on (0040 §(j)), and the class both of ANVIL's hand-derived caps already sit in. The other 22 records carry NO limits block, and a record with no limit here is UNMEASURED, never COMPLIANT: .4b2 lands the kinds of limit the other classes take (maintained_reference per-part limits plus exact per-change aggregate authority; rolling_ledger a bounded current window plus a seal boundary; partitioned_canonical per-part, file-count and aggregate; generated_projection bounded root view and shards), .5 pins transition debt with named owners, .6b adds route declarations plus the finite control-plane metadata the doctrine's registry section requires, and .7 registers the checker. This file is the seed of .6b's registry, not a second one — .6b extends these records rather than re-typing them, because a second copy would be the shadow 0033 repairs by deletion.",
+  "populated_through_leaf": ".4b2c",
+  "what_is_absent_and_why": "FULLY POPULATED FOR LIMITS AS OF .4b2c, AND WHAT IS STILL ABSENT IS DECLARED RATHER THAN OMITTED. All 36 records now carry a limits block, one KIND per lifecycle class: .4b1 landed `fixed_aggregate` on the 13 bounded_snapshot surfaces — the one class a fixed aggregate cap legitimately lands on (0040 §(j)); .4b2a landed `authority_governed` on the 14 maintained_reference surfaces, which take exact per-change authority and never a fixed aggregate target; .4b2b landed `partitioned` on the 5 partitioned_canonical surfaces; and .4b2c landed `operation_bounded` on the remaining 4, whose growth has stopped or leaves by a declared operation. A LIMIT IS NOT COMPLIANCE: a requirement recorded `unmet` names the operation that would bound it and an owner that resolves, and eleven such requirements are open across the registry — .9 (the ledger's five), .16 and .19 (five file counts and aggregates), .21 (the map's root view and shards). What is still absent by design: .5b pins the transition debt every over-target measurement above becomes, .6b adds route declarations plus the finite control-plane metadata the doctrine's registry section requires, and .7 registers the checker in scripts/check_doctrines.sh — until it does, every mode of scripts/live_doc_inventory.py is run by hand and nothing re-runs it at commit time.",
   "surface_set_authority": "scripts/live_doc_inventory.py (git ls-files is the authority; run `python3 scripts/live_doc_inventory.py --classify` to prove this file and that derivation cover exactly the same set)",
   "classes_declared_unused": {
     "external_terminal": "Nothing ANVIL retains lives in an independently managed system. `origin` appears in docs/archive/changes-md.md as a REACHABILITY GUARANTEE, not as a retention authority — the retention owner named there is the repository volume plus the owner's never-rewrite-history directive (0031).",
@@ -359,7 +359,81 @@
       "lifecycle": "rolling_ledger",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "Ordered append-only rationale entries, newest-first, each with lasting value — the doctrine's rolling ledger exactly. Classifying it does NOT decide .9: what a rolling_ledger owes (bounded current window, deterministic seal boundary, immutable segments, bounded index, an archive transition before aggregate growth becomes unbounded) is precisely what .9 must supply or replace. frozen_legacy was rejected as FALSE TODAY — the file was appended to in this commit."
+      "role": "Ordered append-only rationale entries, newest-first, each with lasting value — the doctrine's rolling ledger exactly. Classifying it does NOT decide .9: what a rolling_ledger owes (bounded current window, deterministic seal boundary, immutable segments, bounded index, an archive transition before aggregate growth becomes unbounded) is precisely what .9 must supply or replace. frozen_legacy was rejected as FALSE TODAY — the file was appended to in this commit.",
+      "limits": {
+        "kind": "operation_bounded",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
+        "part_unit": "one ledger entry",
+        "part_selector": {
+          "kind": "sections",
+          "file": "DEVELOPMENT_NOTES.md",
+          "heading_level": 2
+        },
+        "containment": {
+          "current_window": {
+            "status": "unmet",
+            "bounding_operation": "SEAL — stop writes at a deterministic boundary and move the sealed segment out of the live ledger, the operation .10b performed on docs/TASK_TREE.md's closed rows. No such boundary exists for this surface today: every entry written since 2026-04-15 is still in the live file.",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.9",
+            "why_unmet": "A WINDOW'S EXTENT IS A FUNCTION OF THE OPERATION THAT EMPTIES IT, and that operation does not exist — the same finding .4b2b recorded for four file counts, reached from the other end. Minting an entry-count budget here would be a bound asserted against a mechanism nobody has built, and it would be worse than .4b1's `provisional_input` because a ledger has no self-limiting set the way an index of open trees does: nothing ever makes an entry stop being live. .9 owns the choice — partition, route new rationale to layer C, or freeze — and each choice implies a different window. What CAN be derived without that choice is the window's UNIT, and it is derived below.",
+            "per_entry": {
+              "cost_model": "section",
+              "derivation": "Contract: COMMIT.md step 4 names the five things that earn an entry — a new design decision, a rejected alternative, a non-obvious gotcha, a new invariant, a new calibration knob — and an entry records ONE of them, which is why the file's own header calls itself 'the why that does not belong in code comments'. One entry is therefore ONE section: target lines = 1 x 26 = 26; bytes = 26 x 65 = 1,690 to the nearest KiB = 2,048; max content line = the reviewed content line, 384 B. Identical arithmetic to ROADMAP.md's phase, because the contract is identical in shape — one section per part — and that is the method reproducing rather than a number being reused.",
+              "contract_source": "COMMIT.md step 4 + DEVELOPMENT_NOTES.md's own header",
+              "contract_sections": 1,
+              "fixed_lines": 0,
+              "per_member_lines": 0,
+              "multiplicand": 0,
+              "health_target": {
+                "lines": 26,
+                "bytes": 2048,
+                "max_line_bytes": 384
+              },
+              "implied_density_bytes_per_line": 78.8,
+              "milestones": "inapplicable",
+              "ceiling": {
+                "lines": 2832,
+                "bytes": 159744,
+                "max_line_bytes": 1280
+              },
+              "debt_sized_ceiling": true,
+              "ceiling_basis": {
+                "worst_part": "Calibration notes",
+                "worst_part_lines": 2743,
+                "worst_part_bytes": 152788,
+                "worst_part_max_line_bytes": 845,
+                "quantum_bytes": 6489,
+                "frozen_at": "2026-08-12",
+                "rule": "bytes = roundup(worst_bytes + quantum, 1024); lines = roundup(worst_lines + ceil(quantum / implied_density), 16); max_line_bytes = roundup(worst_max_line + reviewed_row_bytes, 256). RE-DERIVED by --operations from the FROZEN basis above rather than shape-checked, which is strictly stronger than the sibling treatment .4b2b gave a debt ceiling: a frozen basis is stored data, so re-deriving from it is reproducible and still cannot ratchet upward with the live worst part.",
+                "frozen_reason": "FROZEN at this reading and never recomputed from the live worst part. A ceiling that tracked the ledger would ratchet UP every time an entry grew, which is the self-authorizing move the doctrine forbids, and .4b constraint (2) requires the ceiling to sit above the day-one baseline so the gate does not block every commit. .5b pins the debt this quarantines; the ratchet runs DOWN only. WORTH KNOWING FOR .9: the worst part is not an entry at all — `Calibration notes` is an early-era topical section that predates the dated-entry convention, so the ceiling's basis is legacy structure rather than a rationale entry anyone wrote long."
+              }
+            }
+          },
+          "seal_boundary": {
+            "status": "unmet",
+            "bounding_operation": "A DETERMINISTIC BOUNDARY at which writes to the live segment stop. docs/TASK_TREE.md's is TERMINAL STATUS (.10b) — a property of the row, not a date — and this surface has no equivalent yet. Two candidates exist in the repository and neither is this leaf's to choose: a DATE boundary (every entry already carries one, so it is deterministic and free), or DISTILLATION — MEMORY_ARCHITECTURE.md §10 already directs transient notes to be distilled into decision records and the transcript dropped, which is a seal boundary stated as maintenance discipline and never mechanized.",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.9",
+            "why_unmet": "Choosing the boundary IS .9's acceptance — 'measure the overlap with docs/decisions/ first … then choose partitioning, routing new rationale to layer C, or freezing' — and the three choices imply three different boundaries. A registry that picked one would be deciding .9's question inside a data file, which is the self-authorizing move this doctrine refuses everywhere else."
+          },
+          "immutable_segments": {
+            "status": "unmet",
+            "bounding_operation": "The seal itself: once a segment is sealed it becomes an archive_terminal, and immutability is then ARCHIVE-RETRIEVAL's digest identity rather than a new mechanism. There are ZERO sealed segments today, so there is nothing for the requirement to hold.",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.9",
+            "why_unmet": "Recorded rather than marked satisfied, and the distinction matters: 'no segment has ever been mutated' is TRUE of this surface and proves nothing, because no segment exists. A requirement that passes vacuously is the failure DOCTRINE_ENFORCEMENT.md §9 measures — delete the subject and the check still passes — so it is declared unmet until a segment exists to be immutable."
+          },
+          "index": {
+            "status": "unmet",
+            "bounding_operation": "A COMPLETENESS CONTRACT for the ledger's front door. The doctrine admits three forms — a literal table of contents proving every member, a generated index naming its reproducible source, or an explicit query contract defining the complete target expansion — and this surface has none of the three. Its only declared reader route is SESSION_BOOTSTRAP.md's Tier-3 row, `grep by topic`, which is a route and not a completeness contract: it proves no member and defines no expansion, so a reader cannot know what the ledger contains without reading 1,190,935 bytes of it.",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.9",
+            "why_unmet": "Named as a distinct gap rather than folded into the window, because it is the one requirement that would still be owed if .9 chose FREEZING: a frozen ledger nobody can enumerate is as unnavigable as a live one. It is also the cheapest of the five — a generated index over the existing `##` headings names its reproducible source by construction."
+          },
+          "archive_transition": {
+            "status": "unmet",
+            "bounding_operation": "The transition that moves sealed segments to an archive_terminal under a retention contract, which is what bounds the AGGREGATE in place of a total cap. .8b performed exactly this transition for CHANGES.md and .10b for the index rows; both left a descriptor under docs/archive/ that ARCHIVE-RETRIEVAL re-proves on every commit.",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.9",
+            "why_unmet": "MEASURED, not suspected: the ledger is monotone. 394 post-creation commits, 393 of them growth commits — one commit in 394 has ever made this file smaller — and it stands at 1,190,935 B, the second-largest tracked surface in the repository. 'Before aggregate growth becomes unbounded' is the doctrine's own clause, and on this surface that moment has already passed."
+          }
+        }
+      }
     },
     {
       "surface_id": "knowledge-map",
@@ -371,7 +445,82 @@
       "generation_or_retrieval_checks": [
         "KNOWLEDGE-MAP"
       ],
-      "role": "A question-keyed index derived from smaller canonical units, regenerated by knowledge-map/scripts/gen_knowledge_map.sh and proved fresh by a derive-and-diff gate. It holds NO unique fact — the class's defining requirement — which is what makes its 822,422 bytes a read-path problem rather than an information-loss risk: bounded shards are a pure win here."
+      "role": "A question-keyed index derived from smaller canonical units, regenerated by knowledge-map/scripts/gen_knowledge_map.sh and proved fresh by a derive-and-diff gate. It holds NO unique fact — the class's defining requirement — which is what makes its 822,422 bytes a read-path problem rather than an information-loss risk: bounded shards are a pure win here.",
+      "limits": {
+        "kind": "operation_bounded",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
+        "part_unit": "one fact's contribution to the root view — its question-key rows",
+        "part_selector": {
+          "kind": "rows",
+          "file": "KNOWLEDGE_MAP.md",
+          "section": "Questions → fact",
+          "group_by": "fact"
+        },
+        "containment": {
+          "reproducible_generation": {
+            "status": "reused",
+            "check": "KNOWLEDGE-MAP",
+            "why_no_new_check": "knowledge-map/scripts/check_knowledge_map.sh REGENERATES the map from the fact files and diffs it against the committed copy, on every commit (E3) and in CI (E4). Reproducibility is not something a second mechanism could prove better; it is the exact predicate that check already decides. --operations adds only the assertion the reuse depends on: that this id is REGISTERED in scripts/check_doctrines.sh."
+          },
+          "freshness_proof": {
+            "status": "reused",
+            "check": "KNOWLEDGE-MAP",
+            "why_no_new_check": "The same derive-and-diff IS the freshness proof — a committed map that differs from a fresh regeneration is stale by definition, and the pre-commit hook regenerates and stages it, so the doctrine's 'stale generated projection' fail item is structurally unreachable rather than merely checked."
+          },
+          "no_unique_facts": {
+            "status": "reused",
+            "check": "KNOWLEDGE-MAP",
+            "why_no_new_check": "The strongest of the three reuses and the least obvious, so it is stated rather than assumed: the generator reads ONLY the fact files' front matter, and derive-and-diff proves the committed map equals what that generator emits. A unique fact in the map would therefore have to survive a regeneration that never read it, which it cannot. The map's own header says the same thing to a human — 'AUTO-GENERATED — DO NOT EDIT … Edit the fact files, never this map' — but the header is prose and the diff is the proof."
+          },
+          "root_view": {
+            "status": "unmet",
+            "bounding_operation": "SHARDING. The root view is one row per question key, so its extent is the key count; the key count is the fact count times the keys per fact; and the fact count is bounded by nothing — docs/knowledge/ and docs/decisions/ are two of the three collections .4b2b recorded with no operation that removes a member (owner .19), a superseded record and a deprecated card both being marked and KEPT. So the only operation that can bound this view is the one the doctrine names beside it: a root view that lists SHARDS instead of keys.",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.21",
+            "why_unmet": "The extent is unmet; the UNIT is derived below and is what makes the gap measurable rather than rhetorical. Registered as .21 rather than declared compliant — 0041 §(f), the route that produced .14, .15, .16, .17 and .19 — because no leaf of this tree owned sharding this map: .8 was CHANGES.md, .9 is DEVELOPMENT_NOTES.md, .10 was the index, .11 is the book and USER_GUIDE.md, .12 is the re-audit.",
+            "per_fact": {
+              "cost_model": "row",
+              "derivation": "Contract: knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md §5 says the generator emits 'a Questions -> fact lookup plus a Facts (by id) catalog', and §7 makes the lookup the read path — 'scan Questions -> fact for the question at hand, follow the ONE pointer to the canonical home'. One question key renders as exactly ONE row, so a root-view row is costed as a ROW at ANVIL's reviewed content line (384 B) rather than at prose density, the same way .4b1 costed docs/TASK_TREE.md's index table. Target lines = 1 x 14 = 14; bytes = 14 x 384 = 5,376; max content line = 384 B.",
+              "contract_source": "knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md §5 (what the generator emits) + §7 (the read path)",
+              "contract_sections": 0,
+              "fixed_lines": 0,
+              "per_member_lines": 1,
+              "multiplicand": 14,
+              "multiplicand_source": "measured",
+              "multiplicand_derivation": "p90 `answers:` keys per fact over the fact set the GENERATOR scans — KM_SCAN_DIRS, read from knowledge-map/scripts/knowledge_map.conf rather than typed, so the universe is the generator's and widens with it. 146 facts: min 4, median 10, mean 9.8, p90 14, max 21. MEASURED because the contract states no bound — §2 asks for 'the questions a future agent will search for, in their words … list synonyms' — and RE-MEASURED by --operations on every run, so a drifted declaration fails here rather than aging into a fitted input (.4b1's `provisional_input` failure).",
+              "health_target": {
+                "lines": 14,
+                "bytes": 5376,
+                "max_line_bytes": 384
+              },
+              "implied_density_bytes_per_line": 384.0,
+              "milestones": "inapplicable",
+              "ceiling": {
+                "lines": 64,
+                "bytes": 34816,
+                "max_line_bytes": 2816
+              },
+              "debt_sized_ceiling": true,
+              "ceiling_basis": {
+                "worst_part": "km-evidence-citations-measured-and-the-blind-universe",
+                "worst_part_lines": 21,
+                "worst_part_bytes": 24070,
+                "worst_part_max_line_bytes": 2204,
+                "quantum_bytes": 10723,
+                "frozen_at": "2026-08-12",
+                "rule": "The same three-axis rule DEVELOPMENT_NOTES.md's ceiling states, applied per axis to the worst value on THAT axis — the widest fact by bytes and the one with the most keys are different facts, and a ceiling taken from one part's whole row would sit below the target on the other axis.",
+                "frozen_reason": "FROZEN at this reading and never recomputed from the live worst fact, for the reason DEVELOPMENT_NOTES.md's block gives. Note what the basis is: a card whose 11 keys cost the root view 24,070 B is not a card written badly — it is the retrieval surface working as §3 asks (list synonyms) with no shard to put them in, which is precisely .21's subject."
+              },
+              "multiplicand_measure": "answer_keys_p90"
+            }
+          },
+          "shards": {
+            "status": "unmet",
+            "bounding_operation": "SHARD THE GENERATED MAP: a bounded root view that lists shards, each shard bounded and regenerated by the same deterministic generator. ZERO shards exist today — KNOWLEDGE_MAP.md is one 901,510-byte file carrying a 651,356-byte root view and a 249,808-byte catalog.",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.21",
+            "why_unmet": "The same operation as root_view's and deliberately not folded into it: the doctrine names 'bounded root view AND shards' as two requirements because a sharded map can still have an unbounded root view (one row per key, plus shards) and a bounded root view can be reached without shards (by dropping content, which for a projection would drop a canonical pointer). .21 owes both. WHAT .21 SHOULD KNOW BEFORE IT CHOOSES: the `Facts (by id)` catalog is 27.7 % of the surface and holds no unique fact by this class's own definition, so the doctrine's rule 5 — 'content already present in a richer canonical source is proved duplicate, then removed with a link' — may retire it outright without any sharding at all. That is a generator change and is .21's to weigh, not this leaf's to assume."
+          }
+        }
+      }
     },
     {
       "surface_id": "task-tree-index",
@@ -1108,7 +1257,40 @@
       "generation_or_retrieval_checks": [
         "ARCHIVE-RETRIEVAL"
       ],
-      "role": "The retention contract for 2,691,675 bytes of retired change log — immutable locator, line/byte/SHA-256 identity, a tool-neutral retrieval procedure, a named retention owner, and exclusion from mandatory bootstrap reads. Per .6a this registry NAMES ARCHIVE-RETRIEVAL as the retrieval control and .6b must NOT re-implement digest verification: absorbed, that check's count floor would decay from a fact about the filesystem into a declaration this file could delete."
+      "role": "The retention contract for 2,691,675 bytes of retired change log — immutable locator, line/byte/SHA-256 identity, a tool-neutral retrieval procedure, a named retention owner, and exclusion from mandatory bootstrap reads. Per .6a this registry NAMES ARCHIVE-RETRIEVAL as the retrieval control and .6b must NOT re-implement digest verification: absorbed, that check's count floor would decay from a fact about the filesystem into a declaration this file could delete.",
+      "limits": {
+        "kind": "operation_bounded",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
+        "growth_limits": "inapplicable",
+        "containment": {
+          "immutable_locator": {
+            "status": "reused",
+            "check": "ARCHIVE-RETRIEVAL",
+            "why_no_new_check": "scripts/verify_changes_archive.sh resolves the declared locator as a commit object on every commit and in CI. Per .6a this registry NAMES that check and must not re-implement it: absorbed, its count floor would decay from a fact about the filesystem into a declaration this file could delete."
+          },
+          "identity_proof": {
+            "status": "reused",
+            "check": "ARCHIVE-RETRIEVAL",
+            "why_no_new_check": "The retrieved bytes are required to reproduce the declared line count, byte count and SHA-256. That digest leg is what makes the check an ORACLE rather than a presence test — a descriptor can be edited, a digest cannot be made to match content that is not there — and duplicating it here would be the second mechanism feedback_full_factorization forbids."
+          },
+          "retrieval_procedure": {
+            "status": "reused",
+            "check": "ARCHIVE-RETRIEVAL",
+            "why_no_new_check": "`git show <locator>:<former_path>` is both the documented procedure and the check's own second step, so the procedure is EXECUTED on every commit rather than merely published — the doctrine's 'a declared executable must actually run successfully, not merely exist'."
+          },
+          "retention_owner": {
+            "status": "derived",
+            "derivation": "The descriptor must carry a non-empty `## Retention contract` section. RE-READ from the descriptor file by --operations, and it is here rather than under `reused` because ARCHIVE-RETRIEVAL demonstrably does NOT assert it: that check proves the object is THERE, never that a contract says who keeps it reachable. The doctrine's version-object clause is explicit that the two are different — 'a version object is a conditional retention mechanism, not a self-proving archive. Every version-object use must name a bounded retention contract with an owner, an explicit reachability/backup guarantee, and an actionable recovery procedure' — so a descriptor whose retention contract were deleted would leave every ARCHIVE-RETRIEVAL leg green.",
+            "section": "Retention contract",
+            "honest_limit": "SECTION-LEVEL, and the ceiling is stated rather than discovered: this proves the contract has a HOME in the tree, not that its prose is adequate. Reading whether a paragraph names an adequate owner is a lexical predicate over prose, and 0054 measured what those are worth — the alternative to a weak structural check here is not a strong one, it is no check at all."
+          },
+          "bootstrap_read_exclusion": {
+            "status": "derived",
+            "derivation": "The descriptor's path must appear in NO mandatory-in-full read tier. Re-derived from SESSION_BOOTSTRAP.md's own tier tables by read_tiers(), the same parse --census uses, so the contract is read from the authority rather than mirrored here — and it widens when the read contract does. SESSION_BOOTSTRAP.md states the rule in prose beside its git-log row ('do not read that archive on bootstrap — an archive_terminal is excluded from mandatory reads by contract'); this is that sentence made mechanical.",
+            "honest_limit": "It proves the surface is not MANDATORY. A reader may still navigate to immutable history whenever they choose, which the doctrine explicitly permits — 'a reader may legitimately navigate to immutable history' — so this is not a reachability bound and is not meant to be one."
+          }
+        }
+      }
     },
     {
       "surface_id": "archive-task-tree-index-closed-rows",
@@ -1120,7 +1302,40 @@
       "generation_or_retrieval_checks": [
         "ARCHIVE-RETRIEVAL"
       ],
-      "role": "The retention contract for the 70 terminal-status rows (186,666 content bytes) that left docs/TASK_TREE.md at .10b — immutable locator, line/byte/SHA-256/blob identity, a tool-neutral retrieval procedure, a per-condition retention contract, and exclusion from mandatory bootstrap reads. IT DIFFERS FROM ITS SIBLING IN ONE WAY THAT MATTERS AND IS STATED RATHER THAN LEFT TO BE INFERRED: archive-changes-md retains a file that was DELETED, so its git object is the only copy; this descriptor's former_path is STILL A LIVE DOCUMENT, and what it retains is the exact pre-seal FORM of the whole file, of which the removed rows are a subset. Their information is independently held by the tracked docs/tasks/<TREE>.md files each row linked to — .10a proved that before a byte moved — which is why an unpushed locator is an honest gap here where it was a blocker there. Per .6a this registry NAMES ARCHIVE-RETRIEVAL as the retrieval control and .6b must NOT re-implement digest verification."
+      "role": "The retention contract for the 70 terminal-status rows (186,666 content bytes) that left docs/TASK_TREE.md at .10b — immutable locator, line/byte/SHA-256/blob identity, a tool-neutral retrieval procedure, a per-condition retention contract, and exclusion from mandatory bootstrap reads. IT DIFFERS FROM ITS SIBLING IN ONE WAY THAT MATTERS AND IS STATED RATHER THAN LEFT TO BE INFERRED: archive-changes-md retains a file that was DELETED, so its git object is the only copy; this descriptor's former_path is STILL A LIVE DOCUMENT, and what it retains is the exact pre-seal FORM of the whole file, of which the removed rows are a subset. Their information is independently held by the tracked docs/tasks/<TREE>.md files each row linked to — .10a proved that before a byte moved — which is why an unpushed locator is an honest gap here where it was a blocker there. Per .6a this registry NAMES ARCHIVE-RETRIEVAL as the retrieval control and .6b must NOT re-implement digest verification.",
+      "limits": {
+        "kind": "operation_bounded",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
+        "growth_limits": "inapplicable",
+        "containment": {
+          "immutable_locator": {
+            "status": "reused",
+            "check": "ARCHIVE-RETRIEVAL",
+            "why_no_new_check": "scripts/verify_changes_archive.sh resolves the declared locator as a commit object on every commit and in CI. Per .6a this registry NAMES that check and must not re-implement it: absorbed, its count floor would decay from a fact about the filesystem into a declaration this file could delete."
+          },
+          "identity_proof": {
+            "status": "reused",
+            "check": "ARCHIVE-RETRIEVAL",
+            "why_no_new_check": "The retrieved bytes are required to reproduce the declared line count, byte count and SHA-256. That digest leg is what makes the check an ORACLE rather than a presence test — a descriptor can be edited, a digest cannot be made to match content that is not there — and duplicating it here would be the second mechanism feedback_full_factorization forbids."
+          },
+          "retrieval_procedure": {
+            "status": "reused",
+            "check": "ARCHIVE-RETRIEVAL",
+            "why_no_new_check": "`git show <locator>:<former_path>` is both the documented procedure and the check's own second step, so the procedure is EXECUTED on every commit rather than merely published — the doctrine's 'a declared executable must actually run successfully, not merely exist'."
+          },
+          "retention_owner": {
+            "status": "derived",
+            "derivation": "The descriptor must carry a non-empty `## Retention contract` section. RE-READ from the descriptor file by --operations, and it is here rather than under `reused` because ARCHIVE-RETRIEVAL demonstrably does NOT assert it: that check proves the object is THERE, never that a contract says who keeps it reachable. The doctrine's version-object clause is explicit that the two are different — 'a version object is a conditional retention mechanism, not a self-proving archive. Every version-object use must name a bounded retention contract with an owner, an explicit reachability/backup guarantee, and an actionable recovery procedure' — so a descriptor whose retention contract were deleted would leave every ARCHIVE-RETRIEVAL leg green.",
+            "section": "Retention contract",
+            "honest_limit": "SECTION-LEVEL, and the ceiling is stated rather than discovered: this proves the contract has a HOME in the tree, not that its prose is adequate. Reading whether a paragraph names an adequate owner is a lexical predicate over prose, and 0054 measured what those are worth — the alternative to a weak structural check here is not a strong one, it is no check at all."
+          },
+          "bootstrap_read_exclusion": {
+            "status": "derived",
+            "derivation": "The descriptor's path must appear in NO mandatory-in-full read tier. Re-derived from SESSION_BOOTSTRAP.md's own tier tables by read_tiers(), the same parse --census uses, so the contract is read from the authority rather than mirrored here — and it widens when the read contract does. SESSION_BOOTSTRAP.md states the rule in prose beside its git-log row ('do not read that archive on bootstrap — an archive_terminal is excluded from mandatory reads by contract'); this is that sentence made mechanical.",
+            "honest_limit": "It proves the surface is not MANDATORY. A reader may still navigate to immutable history whenever they choose, which the doctrine explicitly permits — 'a reader may legitimately navigate to immutable history' — so this is not a reachability bound and is not meant to be one."
+          }
+        }
+      }
     },
     {
       "surface_id": "archive-front-door",
@@ -1695,6 +1910,50 @@
       "per_part_milestones_reason": "The doctrine's warning milestone exists so an ordinary APPEND stops with capacity left for the rollover transaction. The transaction that relieves per-part pressure in this class is not an append at all -- it is PARTITION: split the tree, supersede the record, shard the chapter -- which is a file-count event, not a per-part one. Deriving one anyway from the surface quantum makes the warning NEGATIVE on three of five surfaces (docs/decisions/'s ordinary update is 25,613 B against a 5,120 B part), which is exactly the measurement that disqualified `max` at .4b1. max_line_bytes already carries a target and a ceiling with no milestones for the same reason; this generalizes that treatment to the part.",
       "file_count_rule": "A member budget must come from something that counts MEMBERS. .4b2's front-door rule -- a front door's line budget divided by one row IS the member budget -- holds only where the front door lists every member AND its own line budget is derived. Neither holds across this class: docs/TASK_TREE.md lists only OPEN trees since .10b, and the front doors that do list every member are bounded by header + file_count x row, which is circular. So a file count is derived from the operation that REMOVES members, and where no such operation exists the limit is recorded `unmet` with the operation named and an owner that resolves -- never a number.",
       "honest_limit": "4 of the 5 surfaces have an unmet file count and therefore no aggregate, which is a finding and not a deferral: ANVIL's three canonical collections have no exit operation of any kind, so their aggregates are monotone by construction. Per-part limits land on all five and bound the reader's working set today; the aggregate half waits on .16 (docs/tasks/) and .19 (the other three). Like --authority, this mode's exit code is DECLARATION health and is gated NOWHERE until .7 registers the containment checker in the driver."
+    },
+    "rolling_ledger": {
+      "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
+      "required_containment": [
+        "current_window",
+        "seal_boundary",
+        "immutable_segments",
+        "index",
+        "archive_transition"
+      ],
+      "required_containment_anchor": "Bounded current window, deterministic seal/rotation boundary, immutable segments, bounded index, and an archive transition before aggregate growth becomes unbounded",
+      "required_containment_anchor_source": "LIVE_DOCUMENT_SIZE_CONTAINMENT.md, the `Lifecycle classes` table, the `rolling_ledger` row's third cell. READ AND RE-COMPARED on every --operations run rather than paraphrased: the requirement list above is a hand-kept decomposition of that sentence, which is decision 0033's shadow unless the sentence it decomposes is held against the tree. If the doctrine's cell moves, this FAILS and a human re-derives the list — never 'the list is whatever the cell says', which would follow a changed contract silently.",
+      "bounded_total": "inapplicable",
+      "bounded_total_reason": "A rolling ledger is bounded by its WINDOW and by the archive transition that empties it, never by a cap on the total — the doctrine's own containment sentence names 'bounded current window … and an archive transition before aggregate growth becomes unbounded', and .4b2's acceptance states it as 'never a bounded total'. A total cap here would either block ordinary rationale or be raised until it meant nothing, which is the same argument maintained_reference makes about a fixed aggregate target — arrived at from the opposite direction. It is recorded as explicitly inapplicable rather than silently unlimited, the verdict the doctrine requires.",
+      "per_part_milestones_reason": "Inapplicable for the same reason partitioned_canonical's are, and the reason generalizes rather than repeats: the doctrine's warning milestone exists so an ordinary APPEND stops with room for the rollover transaction, but what relieves per-entry pressure is not an append — it is SPLITTING or SEALING the entry, an operation on the collection rather than on the part. Deriving a warning from the surface quantum makes it negative here too (DEVELOPMENT_NOTES.md's ordinary update is 6,489 B against a 2,048 B entry), which is exactly how .4b1 disqualified `max`."
+    },
+    "generated_projection": {
+      "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
+      "required_containment": [
+        "reproducible_generation",
+        "freshness_proof",
+        "root_view",
+        "shards",
+        "no_unique_facts"
+      ],
+      "required_containment_anchor": "Reproducible generation, freshness proof, bounded root view and shards, and no unique facts in generated output",
+      "required_containment_anchor_source": "LIVE_DOCUMENT_SIZE_CONTAINMENT.md, the `Lifecycle classes` table, the `generated_projection` row's third cell — read and re-compared on every run, for the reason the rolling_ledger block states.",
+      "reuse_rule": "THREE OF THE FIVE REQUIREMENTS ARE ALREADY MECHANICAL AND ARE REUSED BY NAME, never re-implemented — .6a settled that shape for ARCHIVE-RETRIEVAL by NAMING a check rather than absorbing it, and .4b2a reused ENUMERATION-PARITY and BOOK-LINK-TARGETS the same way. `KNOWLEDGE-MAP` regenerates the map and diffs it against the committed copy on every commit, which proves generation reproducible, proves the committed file fresh, and — because the generator reads only the fact files' front matter — proves the map can hold no fact its sources do not. A second mechanism over those three properties is what feedback_full_factorization forbids. What --operations adds is the ONE thing that check has never asserted: that the named doctrine is actually REGISTERED in scripts/check_doctrines.sh, so reuse-by-name cannot become a dangling promise (DOCTRINE_ENFORCEMENT.md §11).",
+      "per_part_milestones_reason": "Inapplicable, and the class makes the point more sharply than its siblings: a generated projection is never appended to at all. It is REGENERATED, so the only transaction that changes its size is a change to its canonical sources, and the only operation that relieves its pressure is SHARDING. There is no append for a warning to warn about."
+    },
+    "archive_terminal": {
+      "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
+      "required_containment": [
+        "immutable_locator",
+        "identity_proof",
+        "retrieval_procedure",
+        "retention_owner",
+        "bootstrap_read_exclusion"
+      ],
+      "required_containment_anchor": "Immutable locator, identity and size proof, tool-neutral retrieval procedure, retention owner, and exclusion from mandatory bootstrap reads",
+      "required_containment_anchor_source": "LIVE_DOCUMENT_SIZE_CONTAINMENT.md, the `Lifecycle classes` table, the `archive_terminal` row's third cell — read and re-compared on every run, for the reason the rolling_ledger block states.",
+      "growth_limits": "inapplicable",
+      "growth_limits_reason": "THIS CLASS TAKES IDENTITY BOUNDS, NOT GROWTH BOUNDS, and the verdict is a statement rather than an omission — the same rule .4b2a applies to a fixed aggregate target on maintained_reference. Every one of the doctrine's five requirements here is about WHAT THE SEALED CONTENT IS and whether it can still be retrieved; none is about how large it may become, because a sealed unit does not become anything. A growth budget on a sealed unit would be a licence to add to it, and a unit that could accept one would not be sealed. --operations therefore FAILS on a health target, ceiling or milestone appearing anywhere in an archive_terminal record: silence is a breach here as much as a number is.",
+      "descriptor_scope": "The bounded thing is the DESCRIPTOR, not the retained content. A descriptor is a small tracked contract naming an immutable locator; the bytes it retains live in a git object and are not a live document at all. That is why this class's records carry no part selector and no axis targets — there are no parts to limit and nothing to append to."
     }
   }
 }
