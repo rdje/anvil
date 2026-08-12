@@ -21,8 +21,11 @@ occur here; the fixture either is what this file says it is or the diff shows it
 
 THE LOAD-BEARING HALF IS THE BASELINE COMPARISON, not the fixture table. A control that
 only exercises the repaired parser proves the parser self-consistent, never that the
-repair mattered. So every fixture is ALSO run against `git show HEAD:` of the probe, with
-that baseline's behaviour declared per row -- and the declarations carry the real content:
+repair mattered. So every fixture is ALSO run against the probe as it stood at the PINNED
+`BASELINE_REV` -- not at `HEAD`, which becomes the repaired parser the moment the repair
+commits and turns this whole leg into the parser agreeing with itself (`.10c1a`; it did,
+and reported 7 failures that were all its own). The baseline's behaviour is declared per
+row, and the declarations carry the real content:
 the baseline must CRY WOLF where the repair is silent (rows B, C, the live subject), must
 still fire where coverage had to be preserved (rows D, H), and is measured SILENTLY WRONG
 on row E, where it absorbs an orphan row as a real data row. That last one is not a
@@ -48,6 +51,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
 SANDBOX = os.path.join(ROOT, ".cache", "scratch", "control_task_tree_index_probe")
 PROBE = "scripts/task_tree_index_recoverability_probe.py"
+# THE BASELINE IS A PINNED REVISION, NOT `HEAD`, AND THAT IS THE WHOLE OF `.10c1a`.
+# The first form resolved it as `git show HEAD:`, which was correct for exactly as long as
+# the repair sat unstaged and self-referential from the instant it committed: `HEAD` then
+# carries the REPAIRED parser, every "baseline FIRES" row observes silent, and the control
+# reports 7 of 14 failures that are all its own. The repaired column stayed correct in all
+# 14 rows, so the instrument under test was fine and the control had inverted -- which is
+# the more dangerous shape, because a red control invites re-litigating a sound repair.
+#
+# A pin is this repository's settled answer for a measurement that must outlive its
+# subject: `.10a` pins `--subject-rev cb39d71`, `.10b` pins `8928e05`. It is deliberately a
+# CONSTANT rather than a cleverer derivation -- "the commit before this leaf", computed at
+# runtime, is the same moving target one indirection further away.
+BASELINE_REV = "70c75b0"  # the last commit carrying the UNREPAIRED parser (before .10c1)
 # The revision the probe was last green on under the OLD parser, and the one .10b pinned
 # its post-seal retrieval leg to. Row M needs a revision BOTH parsers read identically.
 INVARIANCE_REV = "8928e05"
@@ -142,12 +158,16 @@ def main() -> int:
     os.makedirs(SANDBOX, exist_ok=True)
     sys.path.insert(0, SCRIPTS)
 
-    # A MISSING BASELINE IS A HARD FAILURE, NEVER A SKIP — the same choice
-    # verify_changes_archive.sh makes when no digest tool is present. A control that
-    # degrades to "the repaired parser agrees with itself" proves the weaker half only.
+    # A MISSING OR UNRESOLVABLE BASELINE IS A HARD FAILURE, NEVER A SKIP — the same choice
+    # verify_changes_archive.sh makes when no digest tool is present, and check_workflow_
+    # parse.sh when no YAML parser is. A control that degrades to "the repaired parser
+    # agrees with itself" proves the weaker half only, and a PIN can rot in a way a `HEAD`
+    # reference cannot: rebase it away, or shallow-clone past it, and the locator stops
+    # resolving. `git()` dies by name on a nonzero exit, so that path is loud rather than
+    # silent — but say so here, because the failure arrives long after this line is written.
     baseline_path = os.path.join(SANDBOX, "baseline_probe.py")
     with open(baseline_path, "w", encoding="utf-8") as fh:
-        fh.write(git("show", "HEAD:%s" % PROBE))
+        fh.write(git("show", "%s:%s" % (BASELINE_REV, PROBE)))
 
     new = load("probe_repaired", os.path.join(ROOT, PROBE))
     old = load("probe_baseline", baseline_path)

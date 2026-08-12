@@ -15,7 +15,7 @@ answers:
 date: 2026-08-12
 status: current
 tags: [gate-quality, vacuity, extractor, markdown, negative-control, gotcha, honest-limits]
-evidence: docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md `.10b` (the commit that wrote the note — a required step-5 product of the doctrine's atomic-partition protocol) and `.10c1` (the repair); scripts/task_tree_index_recoverability_probe.py `parse_rows` (the three regions — before / inside / after); scripts/control_task_tree_index_probe.py (14 constructed-fixture rows, each declaring the repaired AND the `git show HEAD:` baseline behaviour); LIVE_DOCUMENT_SIZE_CONTAINMENT.md "Atomic partition, rollover, and archive protocol" step 5 (*update the bounded current view*), which is what made the collision inevitable rather than unlucky
+evidence: docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md `.10b` (the commit that wrote the note — a required step-5 product of the doctrine's atomic-partition protocol) and `.10c1` (the repair); scripts/task_tree_index_recoverability_probe.py `parse_rows` (the three regions — before / inside / after); scripts/control_task_tree_index_probe.py (14 constructed-fixture rows, each declaring the repaired AND the pinned-baseline behaviour; the pin is `.10c1a`'s repair — see the card body); LIVE_DOCUMENT_SIZE_CONTAINMENT.md "Atomic partition, rollover, and archive protocol" step 5 (*update the bounded current view*), which is what made the collision inevitable rather than unlucky
 reverify: "python3 scripts/control_task_tree_index_probe.py   # 14 rows, 0 failed. Row B is the cry-wolf (baseline FIRES on prose above the table, repaired silent); row E is the miss the cheap repair would have left (baseline SILENTLY absorbs an orphan row as a real data row); rows M and N are the invariance legs — parse_rows' full per-row product is byte-identical across the repair at two revisions, so the floor moved and no measured figure did."
 ---
 
@@ -65,8 +65,14 @@ So the scope narrows in one place and a floor is **added** in another. If a resc
 ever subtracts, it is probably the cheap repair wearing the right words.
 
 **Prove the repair moved the floor and not a figure.** Run both parsers — the repaired one
-and a `git show HEAD:` baseline — over the same real input and compare their *full
-per-row product* by digest, not their printed summary. Compare at a revision where both
+and the pre-repair one — over the same real input and compare their *full per-row product*
+by digest, not their printed summary. **Pin that baseline to a fixed revision, never
+`HEAD`.** This control resolved it as `git show HEAD:` and was correct for exactly as long
+as the repair sat unstaged: once it committed, `HEAD` *was* the repaired parser, every
+*"baseline fires"* row observed silent, and the control reported **7 of 14 failures that
+were all its own** — while the repaired column stayed right in all 14. A red control invites
+re-litigating a sound repair, so this is the more dangerous direction to fail in, and it is
+visible only if somebody re-runs the control one commit after landing it. Compare at a revision where both
 are green **and** at the revision where only one is, so the pair separates "the numbers are
 stable" from "the floor changed". Both legs are rows M and N of the control.
 
