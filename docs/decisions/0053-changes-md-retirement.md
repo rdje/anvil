@@ -180,6 +180,46 @@ worked around — and it keeps the driver's per-doctrine PASS/FAIL, which a mega
 inside its own checker, *that* is the duplicate `feedback_full_factorization` forbids, and the
 remedy is to delete the re-implementation — not this doctrine.
 
+## Amendment `2026-08-12` — what a retention contract must promise depends on what the duplicate proof already delivered
+
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b` wrote the **second** `docs/archive/` descriptor,
+and it could not honestly repeat the sentence above. This section records why that is correct
+rather than a lapse, because the next seal will face the same fork.
+
+**The two seals are not the same shape.** `.8b` **deleted** `CHANGES.md`, so the git object became
+the **only** copy of 2.69 MB — the reachability guarantee was load-bearing, and the exceptional
+push bought a sentence the descriptor genuinely required. `.10b` removed 70 rows from
+`docs/TASK_TREE.md`, a file that **stays live**, after `.10a` **proved** those rows a duplicate:
+12 distinct content words survive against every tracked file (0.1 %), of which one is a
+token-boundary artifact and two are re-derivable historical measurements. The rows' *information*
+therefore remains in the tracked `docs/tasks/<TREE>.md` files each row already links to. The
+version object retains the exact historical **form** — not the last copy of anything.
+
+**So the descriptor records an unpushed locator as an honest gap, and does not buy a push.** At
+`.10b` the locator sat 37 commits ahead of `origin/main`, below `0041` §(d.2)'s 250-commit
+cadence; §(d) directs an agent below the threshold to *neither push nor re-raise it*, and §(d.1)
+says its grant was *"not a standing exemption for migrations"* in those words. Both bind. Asking
+again would have treated a one-date, one-leaf exception as precedent — the reading §(d.1) exists
+to foreclose.
+
+**The rule this generalises to, for every future seal:** the strength a retention contract must
+promise is set by *what the duplicate proof left unrecovered*, not by the fact that a descriptor
+is being written. A seal over **unique** content owes an off-machine reachability guarantee before
+the bytes may leave. A seal over **proved-duplicate** content owes an accurate statement of where
+the information independently lives, and may record the version object's reachability as
+conditional and pending. Neither may be asserted; both are written from a measurement.
+
+**And one honest limit surfaced with it**, measured at `.10b` by moving the new descriptor out of
+`docs/archive/` and re-running: **`ARCHIVE-RETRIEVAL` stayed green.** Its count floor is *"at least
+one descriptor"*, not *"every declared descriptor"* — the floor is a fact about the filesystem, as
+the amendment above requires, and that is exactly what makes it blind to the loss of a *particular*
+descriptor. `docs/archive/README.md`'s table, which its own contract calls *"a literal table of
+contents, proving every member"*, is checked by nothing either. This is **not** a defect in
+`ARCHIVE-RETRIEVAL` and must not be repaired by widening it into a second control plane; it is a
+gap in the containment checker, whose minimum fail list already names *"an undeclared live
+surface"* and the front-door completeness contract. Routed to
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.7` as a named input.
+
 ## The transferable finding
 
 **A stated lifecycle is not a containment mechanism.** `CHANGES.md` was exempted from

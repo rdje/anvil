@@ -104,14 +104,14 @@
       "limits": {
         "kind": "fixed_aggregate",
         "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
-        "derivation": "Contract (0042, and this file's own Current Frontier Rules): one row per tree carrying ONE frontier, never a per-leaf journal, plus the workflow rule sections a session reads at Tier 1. Two enumerable parts, costed separately. (1) Rule sections: MEASURED at 300 lines / 11,833 B — 39.4 B/line, 61 % of ANVIL's achievable prose density, so this is a terse contract text costed at its own size rather than a legacy size being blessed; budgeted at 12,288 B. (2) The index table: 16 rows at `active` today, one line each at the row target 384 B = 6,144 B; the 62 `done` rows are closed history belonging to .10's seal, not to the live index. Target = 300 + 18 = 320 lines / 12,288 + 6,144 = 18,432 B. Max content line = one reviewed table row, 384 B — the file's worst line today is 39,591 B, 103x that.",
+        "derivation": "Contract (0042, and this file's own Current Frontier Rules): one row per tree carrying ONE frontier, never a per-leaf journal, plus the workflow rule sections a session reads at Tier 1. Two enumerable parts, costed separately. (1) Rule sections: MEASURED at 300 lines / 11,833 B — 39.4 B/line, 61 % of ANVIL's achievable prose density, so this is a terse contract text costed at its own size rather than a legacy size being blessed; budgeted at 12,288 B. (2) The index table: 13 rows at the row target 384 B = 4,992 B, the multiplicand MEASURED at .10b (see resolved_input) rather than taken from today's active count. Target = 300 + 13 + 2 = 315 lines / 12,288 + 4,992 = 17,280 B. Max content line = one reviewed table row, 384 B — the file's worst line today is 39,591 B, 103x that, and it is carried by a LIVE row, so the seal could not move it and .10c owns it.",
         "achievable_density_bytes_per_line": 65,
         "health_target": {
-          "lines": 320,
-          "bytes": 18432,
+          "lines": 315,
+          "bytes": 17280,
           "max_line_bytes": 384
         },
-        "implied_density_bytes_per_line": 57.6,
+        "implied_density_bytes_per_line": 54.86,
         "transaction_quantum": {
           "bytes": 2273,
           "update_p90_bytes": 1889,
@@ -121,45 +121,44 @@
         },
         "milestones": {
           "warning": {
-            "lines": 280,
-            "bytes": 16159
+            "lines": 273,
+            "bytes": 15007
           },
           "rollover_required": {
-            "lines": 320,
-            "bytes": 18432
+            "lines": 315,
+            "bytes": 17280
           }
         },
         "ceiling": {
-          "lines": 448,
-          "bytes": 327680,
+          "lines": 400,
+          "bytes": 155648,
           "max_line_bytes": 40192
         },
         "debt_sized_ceiling": true,
-        "debt_baseline_note": "Ceiling sized from the MEASURED baseline at 2026-08-11 (393 lines / 324,649 B / 39,591 B worst line) plus the transaction quantum, because switching a target-sized ceiling on at HEAD would block every commit — the failure 0040 §(d) hit and split a leaf over. It is a QUARANTINE boundary and no evidence of health: actual sits 17.6x the byte health target. It is FROZEN here, never recomputed from a live baseline, or it would ratchet UP each time the surface grew; .5 pins the baseline and .10 pays it down, after which the ratchet-band clause requires this ceiling to fall.",
-        "provisional_input": "THE TABLE COMPONENT'S MULTIPLICAND IS UNDECLARED, AND THIS IS A DEFECT IN .4b1's OWN DERIVATION RATHER THAN A CAVEAT ON IT. The byte target is rule sections (12,288 B, measured at 39.4 B/line and defended as a terse contract text) PLUS 16 rows x 384 B. The 12,288 half is derived; the 16 is not — it was today's `active` tree count, i.e. a current measurement, which is verbatim what .4b design constraint (1) forbids ('do not treat a current legacy size as healthy merely because it was measured'). THE EVIDENCE THAT IT IS WRONG IS THIS SESSION'S OWN NEXT COMMIT: re-opening UNGATED-PRACTICE-AUDIT for .9 moved `active` 16 -> 17 within minutes of the number being minted. A quantity a routine act invalidates in one session is not a bound. NOTHING IS CHANGED HERE, AND THE RATCHET IS WHY: lowering a limit is free while raising one needs a new reviewed authority record, so leaving 18,432 in place is the SAFE direction — it forces the real question to be answered deliberately instead of being absorbed by a quietly larger number. WHAT MUST REPLACE IT, owned by .10: the live index's row set is bounded by CLOSED TREES LEAVING IT (the seal), not by a cap on how much work may be open — 61 of the file's 78 rows are `done` today. So .10 must either (a) land the seal and let the live row set be the self-limiting active set, or (b) declare a concurrency bound as an explicit workflow policy. (a) needs no new policy and is almost certainly right; (b) is a decision about how work is done and is not an agent's to mint inside a registry. Until one lands, this target is PROVISIONAL ON THIS ONE INPUT and is labelled as such rather than presented as fully derived.",
-        "provisional_input_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10"
+        "debt_baseline_note": "Ceiling RATCHETED DOWN at .10b from 327,680 B / 448 lines, sized from the seal's own resulting baseline (343 lines / 152,682 B / 39,591 B worst line) plus the transaction quantum. Lowering is free; the doctrine's ratchet-band clause REQUIRED it, since a ceiling left at 327,680 B after a 184,456 B atomic reduction is exactly the legacy headroom that clause rejects. It remains a QUARANTINE boundary and no evidence of health: actual still sits 8.8x the byte health target. The max-line axis did NOT ratchet and that is a fact about the subject, not an oversight — the worst line is on a LIVE row (STRUCTURED-EMISSION-EXPANSION), which the seal by definition could not touch. FROZEN here, never recomputed from a live baseline, or it would ratchet UP each time the surface grew; .10c pays the rest and lowers it again.",
+        "resolved_input": "RESOLVED at .10b, by answer (a), which is the answer .4b1 predicted and could not land. THE DEFECT .4b1 DECLARED AGAINST ITSELF: the byte target's table half was 16 rows x 384 B, and the 16 was that day's `active` count — a current measurement, verbatim what .4b design constraint (1) forbids, and one that moved 16 -> 17 within minutes of being minted. THE BOUNDING OPERATION IS THE SEAL, NOT A POLICY: a row leaves this index when its tree reaches a terminal status, so the live row set is self-limiting and NO concurrency cap is declared — a bound on how much work may be open is a decision about how work is done and is not an agent's to mint inside a registry (.10b acceptance, in those words). THE MULTIPLICAND IS NOW MEASURED, over something that is not today's count: the concurrently-open tree count across ALL 459 revisions of this file (2026-05-14 .. 2026-08-12, every revision parsable, floor asserted), open := not `done`/`closed`. min 0, median 10, mean 8.2, p90 13, p95 16, p99 18, max 19; today 18. p90 = 13 is the declared statistic, and it is the SAME statistic .4b1's transaction quantum uses, so the registry reads one distribution the same way twice rather than picking per case. DIRECTION OF THE MOVE IS ITSELF THE ARGUMENT: 13 LOWERS the target 18,432 -> 17,280 B, and lowering is free while raising needs a new reviewed authority record — so the measured answer is also the only one this leaf had the authority to land. WHAT THIS NUMBER IS NOT: it is a SIZING input to a health target, never a limit on open trees. Today's 18 open rows exceed it and that is not a breach of anything — the remedy for an index over its target is the seal and the row contract (.10c), never closing work to fit a budget. Re-derive: parse the Active Task Trees table at every revision of this file and count non-terminal rows."
       },
       "transition_debt": {
-        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5a",
-        "pinned_date": "2026-08-11",
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b",
+        "pinned_date": "2026-08-12",
         "baseline": {
-          "lines": 393,
-          "bytes": 330814,
+          "lines": 343,
+          "bytes": 152682,
           "max_line_bytes": 39591
         },
-        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — raw content bytes, LF and an optional preceding CR excluded per the neutral body, measured on the RESULTING tree of the pinning commit rather than before it. That distinction is the whole reason this is a fixpoint and not a reading: this commit extends two of the surfaces it pins (docs/TASK_TREE.md gains this tree's index row, MEMORY.md is amended because resumable state moved), so a baseline taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
-        "state_at_pin": "OVER-CEILING",
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — raw content bytes, LF and an optional preceding CR excluded per the neutral body, measured on the RESULTING tree of the sealing commit rather than before it, exactly as .5a pinned the baseline this one replaces. THE PIN IS A FIXPOINT AND IT WAS REACHED DELIBERATELY: this file's own index row states this file's post-seal size, so writing the number changes the number. The correction that settled it was made LENGTH-PRESERVING (six-digit for six-digit, '55.1 %' for '54.7 %'), after which a re-measure reproduced 152,682 B unchanged. A baseline may never be raised again, so an understated pin is unrecoverable.",
+        "state_at_pin": "rollover",
         "axes_past_milestone": {
           "lines": "rollover",
-          "bytes": "OVER-CEILING",
+          "bytes": "rollover",
           "max_line_bytes": "warning"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c",
         "ordered_frontier_position": 1,
         "allowance_bytes": 2273,
         "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
-        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
-        "note": "THE ONLY SURFACE HERE PINNED ABOVE ITS OWN CEILING, and that is the honest record of a surface that overran between two commits — never a licence to widen anything. .4b1 froze this ceiling from a measured baseline two commits before; .9's registration row then cost 4,047 B, 2.1x this surface's own p90 transaction quantum, and carried it over. THE CEILING IS NOT RAISED: raising one you have just breached is the self-authorizing move the doctrine forbids in those words. .10 repairs it by REMOVING ROWS — 61 of the index's rows are `done` trees whose seal is that leaf's subject — after which the ratchet-band clause requires this ceiling to fall rather than stand as legacy headroom. Until then every leaf of this tree writes a row here, which is why .10 was promoted ahead of .4b2, .6b and .7."
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b, 2026-08-12 — LOWERED here, which the doctrine permits freely and its ratchet-band clause required after the atomic reduction.",
+        "note": "REPINNED AT .10b, DOWNWARD ON EVERY AXIS IT COULD MOVE. .5a pinned 393 lines / 330,814 B with this surface the only one of five ALREADY OVER its own ceiling; the seal removed 70 terminal-status rows (186,666 content bytes) and the baseline falls to 343 lines / 152,682 B — a 184,456 B atomic reduction, 54.7 %. THREE THINGS THAT FOLLOW, AND THE THIRD IS THE ONE THAT MATTERS. (1) The OVER-CEILING state is cleared: the surface sits inside its new, lower ceiling. (2) The doctrine's \"current baseline plus owned allowance must fit below the ceiling\" clause, which .5a recorded as FAILING on this surface, now HOLDS — headroom is 2,966 B against a 2,273 B quantum. (3) The debt is NOT closed and the record stays open: actual is still 8.8x the byte health target and the worst content line is unchanged at 39,591 B, because it belongs to a LIVE row the seal could not touch. Ownership therefore moves from .10 to .10c, which restores the one-row-one-frontier contract on the rows that remain — the other half of 0042's mixed-surface finding."
       }
     },
     {

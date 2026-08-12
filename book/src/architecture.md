@@ -545,7 +545,7 @@ Knowledge Map. The live registry:
   2.6 MB of history stayed in git — but *"it's in git history"* is an
   assumption, not a contract: it is conditional on the objects being
   reachable, on the history never being rewritten, and on a clone being deep
-  enough to hold them. So each retirement writes a small descriptor under
+  enough to hold them. So each departure writes a small descriptor under
   `docs/archive/` naming a retention owner, a reachability guarantee and a
   recovery procedure, and this check **re-executes the descriptor's own
   retrieval command** on every commit, comparing the result against the
@@ -555,6 +555,20 @@ Knowledge Map. The live registry:
   — an empty `docs/archive/` is a hard failure, because with nothing to
   assert the check would otherwise pass forever while proving
   nothing.
+
+  **A departure is not always a whole file.** The second descriptor
+  (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b`) covers the 70
+  closed-tree rows that left `docs/TASK_TREE.md` — a file that is still
+  live. Both descriptors declare the identity of the content **as the
+  repository actually held it** at a commit, never a synthesized extract,
+  because a digest over an assembled fragment would prove nothing about
+  anything that ever existed. What a descriptor must *promise* varies with
+  what preceded it: a seal over unique content owes an off-machine
+  reachability guarantee before the bytes may leave (which is why the
+  `CHANGES.md` retirement waited for a push), while a seal over content
+  already **proved** duplicate owes an accurate statement of where that
+  information independently lives. Neither is asserted; both are written
+  from a measurement (decision `0053`).
 - **`WORKFLOW-PARSE`** — every tracked `.github/workflows/*` and
   `action.yml` **parses**, and carries at least one document whose root is
   a mapping (`CI-GATE-HEALTH.7`). A plain — unquoted — YAML scalar may not

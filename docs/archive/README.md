@@ -1,9 +1,13 @@
 # Archive descriptors (`archive_terminal` retention contracts)
 
-A **retired live document** leaves the working set but must stay retrievable. This
-directory holds one small tracked **descriptor** per retirement, satisfying the
-*"Archive descriptor contract"* of
-[`LIVE_DOCUMENT_SIZE_CONTAINMENT.md`](../../LIVE_DOCUMENT_SIZE_CONTAINMENT.md).
+Content that **leaves the working set** must stay retrievable. This directory holds one
+small tracked **descriptor** per departure, satisfying the *"Archive descriptor contract"*
+of [`LIVE_DOCUMENT_SIZE_CONTAINMENT.md`](../../LIVE_DOCUMENT_SIZE_CONTAINMENT.md).
+
+A departure is not always a whole file. `changes-md` retired one; `task-tree-index-closed-rows`
+sealed a **subset of a file that stays live**. Both declare the identity of the content **as
+the repository actually held it** at a locator — never a synthesized extract, since the
+doctrine's transition protocol forbids altering record order or identity on the way out.
 
 A descriptor is **not** the content, and this directory is **not** a dump. It is the
 answer to one question: *the file is gone from the tree — where is it, is it still
@@ -19,6 +23,7 @@ this directory other than this file is a descriptor and appears as a row.
 | Descriptor | Retired surface | Retired at | Covered range |
 | --- | --- | --- | --- |
 | [`changes-md.md`](changes-md.md) | `CHANGES.md` — the per-commit change log | `2026-08-08`, `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b` | `2026-04-15` … `2026-08-08`, 718 entries |
+| [`task-tree-index-closed-rows.md`](task-tree-index-closed-rows.md) | `docs/TASK_TREE.md` — its 70 terminal-status index rows (the file itself stays live) | `2026-08-12`, `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b` | `2026-05-14` … `2026-08-12`, 70 rows / 186,666 B |
 
 ## The contract every descriptor here carries
 
