@@ -830,7 +830,16 @@ def debt_report(surfaces: dict, prev_path: str | None, as_json: bool) -> int:
     with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
         reg = json.load(fh)
     records = reg.get("surfaces", [])
-    limited = {r["path"]: r for r in records if r.get("limits")}
+    # SCOPED TO THE KIND THIS MODE'S ARITHMETIC UNDERSTANDS. milestone_state() reads a
+    # health_target / milestones / ceiling triple, which only a `fixed_aggregate` limit
+    # carries; .4b2a's `authority_governed` limits have no milestones by construction,
+    # because the doctrine forbids a fixed aggregate target on maintained_reference at
+    # all. Before this scoping, adding those 14 blocks crashed this mode with a bare
+    # KeyError -- a landed leaf breaking a sibling leaf's instrument, caught here before
+    # it shipped rather than by the next reader. A surface with no milestone cannot be
+    # "past" one, so it is not a debt subject; its own gaps are --authority's to report.
+    limited = {r["path"]: r for r in records
+               if (r.get("limits") or {}).get("kind") == "fixed_aggregate"}
     # PRESENCE, not truthiness -- found by this leg's own control. `"transition_debt": {}`
     # is falsy in Python, so `r.get(...)` skipped an EMPTY declaration entirely: the
     # phantom and required-field legs both went quiet on a record that declares a debt
@@ -966,6 +975,363 @@ def debt_report(surfaces: dict, prev_path: str | None, as_json: bool) -> int:
     print("OVER-CEILING is REPORTED here, never failed: this mode's exit code is "
           "declaration health, not")
     print("repository compliance. The unconditional checker that fails on it is .6b/.7's.")
+    return 1 if bad else 0
+
+
+# ---------------------------------------------------------------------------------
+# AUTHORITY-GOVERNED LIMITS (leaf .4b2a)
+# ---------------------------------------------------------------------------------
+# maintained_reference is the ONE class the doctrine forbids a fixed aggregate cap on:
+# "A fixed aggregate target there is dishonest because legitimate scope changes with the
+# product." What it requires instead is "fixed per-part limits, a complete mandatory index
+# with its own line/byte bounds, bounded direct navigation, and exact aggregate baseline
+# plus signed per-change delta", enforced by "a revision-aware adapter [that rejects]
+# stale, inexact, reused, or banked authority". So this mode mints almost no size numbers.
+# What it holds is a DECLARATION SHAPE.
+#
+# ANVIL ALREADY HAS THE AUTHORITY ADAPTER AND IT IS NOT A REGISTRY FIELD. Every commit
+# carries a work-unit id in its subject (.githooks/commit-msg); TASK-TREE-OWNERSHIP gates
+# the owning docs/tasks/ file as co-staged; and git derives the exact signed byte delta per
+# commit (update_profile(), above). The pair (authority, delta) is therefore DERIVABLE from
+# the commit object, and a hand-kept authority ledger inside the registry would be 0033's
+# shadow -- derivable, growth-coupled, silent -- and feedback_full_factorization's second
+# mechanism for one job, at the same time. The adapter is revision-aware BY CONSTRUCTION
+# rather than by a rule anyone has to follow: a subject is part of the commit it names, so
+# an authority cannot be stale, inexact, reused or banked. It is bound to exactly one
+# revision and one delta and cannot be detached from either.
+#
+# THE CLAIM IS MEASURED, NOT ASSERTED, because the leaf's acceptance said to measure it:
+# the hook checks the subject's SHAPE, never that the id RESOLVES against docs/tasks/. Over
+# the governed era the residue for THIS CLASS is zero -- and the same predicate fails 17
+# times repo-wide, so the zero is a measurement rather than a tautology. THE HONEST LIMIT
+# IS PRINTED BESIDE IT: resolution is measured here and gated nowhere. Nothing re-runs this
+# at commit time until .7 registers the containment checker in the driver.
+#
+# NAVIGATION DEPTH IS ONE UNIT -- STEPS BELOW THE FRONT DOOR -- so a singleton's heading
+# tree and a collection's summary file are comparable rather than two scales:
+#   * singleton  -- the front door is the file's own top-level heading; a `##` section is
+#                   one step down, a `###` subsection two.
+#   * collection -- the front door is the declared front_door member; a top-level index
+#                   entry is one step down, a nested entry two.
+#
+# THE DEPTH TARGET IS DERIVED FROM THE ONE INDEX THIS REPOSITORY ALREADY HOLDS COMPLETE,
+# never fitted to what the surfaces measure. book/src/SUMMARY.md is the only complete
+# mandatory index in the tree that two doctrines gate on every commit -- ENUMERATION-PARITY
+# holds it against the chapter set, BOOK-LINK-TARGETS holds its links -- which makes it
+# this class's reviewed instance in the strong sense .4b constraint (1) demands, and it
+# nests to 2. FITTING WOULD HAVE GIVEN 3, because 3 is what the worst surface measures; the
+# gap between 2 and 3 is precisely the debt .5b pins and .11 repairs, and enlarging the
+# number so everything passes is the inversion .4b constraint (1) forbids.
+#
+# THE ANCHOR IS RE-MEASURED AND MUST STILL PRODUCE THE DECLARED NUMBER, and that is
+# deliberately NOT the same as letting the target track the anchor. If SUMMARY.md ever
+# nests deeper, this FAILS and a human re-reviews; it never silently follows the anchor
+# upward. A target that re-derived itself from a live surface is .4b1's `provisional_input`
+# failure -- a fitted input wearing a derivation -- and the ratchet running backwards.
+MAINTAINED_REFERENCE = "maintained_reference"
+COMMIT_MSG_HOOK = ".githooks/commit-msg"
+# Read from the hook that ENFORCES it, never copied -- the discipline _cap_value() applies
+# to the two enforced cap constants. One translation is applied and it is stated rather
+# than performed silently: POSIX `[[:space:]]` has no Python spelling, so it becomes `\s`.
+HOOK_UNIT_ID_RE = re.compile(r"^\s*unit_id='([^']+)'", re.M)
+HEADING_RE = re.compile(r"^(#{1,6})\s+\S")
+INDEX_ENTRY_RE = re.compile(r"^([ \t]*)(?:([-*])\s+)?\[[^\]]*\]\(")
+INDENT_PER_LEVEL = 2
+
+ENTRY_HOPS_TARGET = 1
+INDEX_DEPTH_TARGET = 2
+INDEX_DEPTH_ANCHOR = "book/src/SUMMARY.md"
+
+
+def _hook_subject_pattern() -> tuple[re.Pattern, str]:
+    """The commit-subject work-unit-id pattern, read from the hook that enforces it."""
+    with open(os.path.join(ROOT, COMMIT_MSG_HOOK), encoding="utf-8") as fh:
+        m = HOOK_UNIT_ID_RE.search(fh.read())
+    if not m:
+        raise SystemExit(
+            f"live-doc-authority: FLOOR: no unit_id pattern found in {COMMIT_MSG_HOOK} — "
+            "the hook extractor is broken, not the repository"
+        )
+    ere = m.group(1)
+    return re.compile(ere.replace("[[:space:]]", r"\s")), ere
+
+
+def _hook_era() -> str:
+    """The commit that INSTALLED the subject gate — the era boundary, derived not typed.
+
+    Before it, a subject carrying no work-unit id is compliant with the contract of its
+    day, so pooling those commits into the residue would report a 50 % failure rate for a
+    rule that did not exist yet. The boundary is read out of git rather than pinned as a
+    constant so it cannot go stale against a re-installed hook.
+    """
+    out = sh("git", "log", "--diff-filter=A", "--format=%H", "--", COMMIT_MSG_HOOK).split()
+    if not out:
+        raise SystemExit(
+            f"live-doc-authority: FLOOR: git records no commit adding {COMMIT_MSG_HOOK} — "
+            "the era derivation is broken, not the repository"
+        )
+    return out[-1]  # git log is newest-first; the oldest add is the install
+
+
+def authority_residue(paths: list[str], ids: set[str]) -> dict:
+    """Per surface: governed-era commits, and how many name a RESOLVABLE work-unit id."""
+    pattern, _ = _hook_subject_pattern()
+    era = _hook_era()
+    governed = set(sh("git", "rev-list", f"{era}..HEAD").split()) | {era}
+    out: dict[str, dict] = {}
+    for path in paths:
+        touched, shaped, resolved, unresolved = 0, 0, 0, []
+        for line in sh("git", "log", "--format=%H%x1f%s", RENAME_SAFE,
+                       "HEAD", "--", path).splitlines():
+            if not line.strip():
+                continue
+            h, subject = line.split("\x1f", 1)
+            if h not in governed:
+                continue
+            touched += 1
+            m = pattern.match(subject)
+            if not m:
+                unresolved.append((h[:8], "<no work-unit id in the subject>"))
+                continue
+            shaped += 1
+            token = m.group(0).rstrip().rstrip("—:-").strip()
+            if token in ids:
+                resolved += 1
+            else:
+                unresolved.append((h[:8], token))
+        out[path] = {"governed_commits": touched, "shaped": shaped,
+                     "resolved": resolved, "unresolved": unresolved}
+    return out
+
+
+def index_shape(path: str, front_door: str | None) -> dict:
+    """Steps below the front door, and the size of the mandatory index.
+
+    Fence-masked, for the reason strip_fences() already gives: a heading or a link inside
+    a fenced block is an EXAMPLE, not structure, and counting one would cry wolf.
+    """
+    target = front_door or path
+    with open(os.path.join(ROOT, target), encoding="utf-8") as fh:
+        text = strip_fences(fh.read())
+
+    if front_door:
+        # A collection's index: every link in the front door is one entry, and its
+        # nesting is the reader's descent. A prefix entry carrying no bullet (mdBook's
+        # `[Introduction](…)`) is a top-level entry, hence level 1.
+        levels = [1 + (len(m.group(1)) // INDENT_PER_LEVEL if m.group(2) else 0)
+                  for m in (INDEX_ENTRY_RE.match(ln) for ln in text.split("\n")) if m]
+        if not levels:
+            raise SystemExit(
+                f"live-doc-authority: FLOOR: 0 index entries extracted from {target} — "
+                "the index extractor is broken, not the repository"
+            )
+        # A top-level entry is already ONE step below the front door, so the level IS the
+        # depth here -- unlike the heading branch, where the front door is itself a heading
+        # and must be subtracted off. Same unit, two carriers.
+        return {"index": target, "depth": max(levels), "entries": len(levels)}
+
+    heads = [len(m.group(1)) for m in
+             (HEADING_RE.match(ln) for ln in text.split("\n")) if m]
+    if not heads:
+        # Silent rather than fatal, and only here: a surface may legitimately carry no
+        # heading at all (a one-section template), which is depth 0 and an EMPTY index.
+        # The collection floor above cannot take that reading, because a front door with
+        # no entries means the extractor missed, not that the collection is empty.
+        return {"index": target, "depth": 0, "entries": 0}
+    top = min(heads)
+    return {"index": target, "depth": max(heads) - top,
+            "entries": sum(1 for h in heads if h == top + 1)}
+
+
+def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
+    """Re-derive every number the maintained_reference class declares (leaf .4b2a)."""
+    with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
+        reg = json.load(fh)
+    records = [r for r in reg.get("surfaces", []) if r["lifecycle"] == MAINTAINED_REFERENCE]
+    if not records:
+        print("live-doc-authority: FLOOR: 0 maintained_reference records — the registry "
+              "read is broken, not the repository", file=sys.stderr)
+        return 1
+
+    ids, task_files = task_leaf_ids()
+    _, ere = _hook_subject_pattern()
+    residue = authority_residue([r["path"] for r in records], ids)
+    hops = reach_hops(surfaces, nav)
+
+    # THE ANCHOR MUST STILL PRODUCE THE DECLARED TARGET. Never "the target is whatever the
+    # anchor measures": a moved anchor FAILS here so a human re-reviews the number.
+    anchor = index_shape("book/src/", INDEX_DEPTH_ANCHOR)
+    bad = 0
+    if anchor["depth"] != INDEX_DEPTH_TARGET:
+        print(f"live-doc-authority: FAIL: the depth target {INDEX_DEPTH_TARGET} was derived "
+              f"from {INDEX_DEPTH_ANCHOR}, which now nests to {anchor['depth']} — re-review "
+              "the target against the anchor; do NOT edit the number to match",
+              file=sys.stderr)
+        bad = 1
+
+    # THE CLASS POLICY IS DECLARED ONCE, NOT FOURTEEN TIMES. The reason a fixed aggregate
+    # target is inapplicable is a property of the CLASS, so 14 per-record copies of it
+    # would be the 0033 shadow inside the very file that exists to stop shadows -- and
+    # feedback_full_factorization's second mechanism. Each record declares the VERDICT
+    # ("inapplicable"); the class block carries the reason and the two targets, and the
+    # targets must agree with the derivation above or the data and the script have forked.
+    policy = reg.get("class_limits", {}).get(MAINTAINED_REFERENCE, {})
+    if not policy.get("fixed_aggregate_reason"):
+        print(f"live-doc-authority: FAIL: class_limits.{MAINTAINED_REFERENCE} declares no "
+              "fixed_aggregate_reason — 'explicitly inapplicable rather than silently "
+              "unlimited' is a statement, not an omission", file=sys.stderr)
+        bad = 1
+    for field, exp in (("entry_hops_target", ENTRY_HOPS_TARGET),
+                       ("index_depth_target", INDEX_DEPTH_TARGET),
+                       ("index_depth_anchor", INDEX_DEPTH_ANCHOR)):
+        if policy.get(field) != exp:
+            print(f"live-doc-authority: FAIL: class_limits.{MAINTAINED_REFERENCE}.{field} "
+                  f"is {policy.get(field)!r}, this derivation gives {exp!r}", file=sys.stderr)
+            bad = 1
+
+    rows = []
+    for rec in sorted(records, key=lambda r: r["path"]):
+        p, lim = rec["path"], rec.get("limits")
+        if not lim:
+            print(f"live-doc-authority: FAIL: maintained_reference {p} carries no limits "
+                  "block — a record with no limit is UNMEASURED, never compliant",
+                  file=sys.stderr)
+            bad = 1
+            continue
+        if lim.get("kind") != "authority_governed":
+            print(f"live-doc-authority: FAIL: {p} declares limits.kind "
+                  f"{lim.get('kind')!r}; maintained_reference takes authority_governed — "
+                  "the class the doctrine forbids a fixed aggregate cap on", file=sys.stderr)
+            bad = 1
+            continue
+
+        # (4) A FIXED AGGREGATE TARGET MUST BE DECLARED INAPPLICABLE, WITH A REASON. The
+        # doctrine's words: "fixed aggregate targets are explicitly inapplicable rather
+        # than silently unlimited", so silence here is a breach and so is a number.
+        agg = lim.get("fixed_aggregate_target")
+        if agg != "inapplicable":
+            print(f"live-doc-authority: FAIL: {p} declares fixed_aggregate_target {agg!r} — "
+                  "this class takes 'inapplicable' (the reason is the class block's), "
+                  "never a number and never silence", file=sys.stderr)
+            bad = 1
+
+        nav_dec = lim.get("navigation", {})
+        shape = index_shape(p, rec.get("front_door"))
+        measured_hops = hops.get(p)
+        for field, got, exp in (
+            ("entry_hops", nav_dec.get("entry_hops"), measured_hops),
+            ("index_depth", nav_dec.get("index_depth"), shape["depth"]),
+            ("index_entries", nav_dec.get("index_entries"), shape["entries"]),
+        ):
+            if got != exp:
+                print(f"live-doc-authority: FAIL: {p} declares {field} {got!r}, "
+                      f"the tree measures {exp!r}", file=sys.stderr)
+                bad = 1
+
+        # (2)/(3) PER-PART LIMITS. book/src/ has real parts and an index two doctrines
+        # already hold; every other member is a monolith whose parts do not exist yet, so
+        # the doctrine's "semantic partition and complete navigation land first" makes the
+        # only honest declaration a PENDING one -- with an owner that RESOLVES, never a
+        # string. Reuse is asserted by name so nothing here re-implements a live gate.
+        pp = lim.get("per_part", {})
+        if pp.get("status") == "declared":
+            reused = pp.get("reuses_doctrines") or []
+            if not reused:
+                print(f"live-doc-authority: FAIL: {p} declares per-part limits but names no "
+                      "reused doctrine — this class reuses gates, never re-implements them",
+                      file=sys.stderr)
+                bad = 1
+        elif pp.get("status") == "pending":
+            owner = pp.get("owner")
+            if owner not in ids:
+                print(f"live-doc-authority: FAIL: {p} defers per-part limits to owner "
+                      f"{owner!r}, which resolves against no node in {task_files} task "
+                      "file(s)", file=sys.stderr)
+                bad = 1
+        else:
+            print(f"live-doc-authority: FAIL: {p} declares per_part.status "
+                  f"{pp.get('status')!r}; expected 'declared' or 'pending'", file=sys.stderr)
+            bad = 1
+
+        # (1) THE AUTHORITY RESIDUE IS DECLARED AND RE-MEASURED. A declaration that drifts
+        # from the tree is the self-tick §6.1 disqualifies.
+        auth, r = lim.get("aggregate_change_authority", {}), residue[p]
+        for field, got, exp in (
+            ("governed_commits", auth.get("governed_commits"), r["governed_commits"]),
+            ("authorized_commits", auth.get("authorized_commits"), r["resolved"]),
+            ("unresolved_authority", auth.get("unresolved_authority"), len(r["unresolved"])),
+        ):
+            if got != exp:
+                print(f"live-doc-authority: FAIL: {p} declares {field} {got!r}, "
+                      f"git measures {exp!r}", file=sys.stderr)
+                bad = 1
+
+        state = "ok"
+        if measured_hops is None or measured_hops > ENTRY_HOPS_TARGET:
+            state = "UNREACHED" if measured_hops is None else "debt"
+        elif shape["depth"] > INDEX_DEPTH_TARGET:
+            state = "debt"
+        rows.append({
+            "path": p, "entry_hops": measured_hops, "index_depth": shape["depth"],
+            "index_entries": shape["entries"], "state": state,
+            "governed_commits": r["governed_commits"], "authorized": r["resolved"],
+            "unresolved": [list(u) for u in r["unresolved"]],
+            "per_part": pp.get("status"),
+        })
+
+    if as_json:
+        json.dump({"anchor": anchor, "target_entry_hops": ENTRY_HOPS_TARGET,
+                   "target_index_depth": INDEX_DEPTH_TARGET, "surfaces": rows},
+                  sys.stdout, indent=2, sort_keys=True)
+        print()
+        return 1 if bad else 0
+
+    print(f"work-unit-id pattern, read from {COMMIT_MSG_HOOK}: {ere}")
+    print(f"depth target {INDEX_DEPTH_TARGET} re-derived from {INDEX_DEPTH_ANCHOR}: "
+          f"{anchor['entries']} entries nesting to {anchor['depth']}")
+    print(f"\n{'SURFACE':<44}{'HOPS':>5}{'DEPTH':>6}{'ENTRIES':>8}{'COMMITS':>8}"
+          f"{'AUTH':>6}{'RESID':>6}{'PER-PART':>10}{'STATE':>10}")
+    for r in rows:
+        print(f"{r['path']:<44}{('-' if r['entry_hops'] is None else r['entry_hops']):>5}"
+              f"{r['index_depth']:>6}{r['index_entries']:>8}{r['governed_commits']:>8}"
+              f"{r['authorized']:>6}{len(r['unresolved']):>6}{str(r['per_part']):>10}"
+              f"{r['state']:>10}")
+
+    # THE FLOOR IS SCOPED TO THE HISTORY WALK, NOT TO THE DECLARATIONS. Summing over `rows`
+    # would make it fire whenever every record failed an earlier assertion -- reporting a
+    # broken extractor when what is actually broken is the registry, which the FAILs above
+    # already say. `residue` is computed for every record regardless of its limits block,
+    # so it isolates the one thing this floor exists to catch.
+    touched = sum(r["governed_commits"] for r in residue.values())
+    if not touched:
+        print("live-doc-authority: FLOOR: 0 governed-era commits touch any surface in this "
+              "class — the history walk is broken, not the repository", file=sys.stderr)
+        return 1
+    auth_total = sum(r["resolved"] for r in residue.values())
+    unres = sum(len(r["unresolved"]) for r in residue.values())
+    unreached = [r["path"] for r in rows if r["state"] == "UNREACHED"]
+    deep = [r["path"] for r in rows if r["index_depth"] > INDEX_DEPTH_TARGET]
+    print(f"\n{len(rows)} maintained_reference surface(s); NO fixed aggregate target on any "
+          "of them —")
+    print("the doctrine calls one dishonest here, so each declares it INAPPLICABLE with a "
+          "reason.")
+    print(f"aggregate-change authority: {auth_total} of {touched} governed-era commit-touch "
+          f"events name a work-unit id that RESOLVES against {task_files} task file(s); "
+          f"residue {unres}.")
+    print("The hook gates the id's SHAPE. Resolution is MEASURED here and gated NOWHERE — "
+          "the")
+    print("un-fakeable leg arrives when .7 registers the containment checker in the driver.")
+    print(f"navigation: target is <= {ENTRY_HOPS_TARGET} hop from {ENTRYPOINT} and "
+          f"<= {INDEX_DEPTH_TARGET} step(s) below the front door.")
+    print(f"  no route from {ENTRYPOINT} at all ({len(unreached)}): "
+          + (", ".join(unreached) if unreached else "none"))
+    print(f"  index deeper than the target ({len(deep)}): "
+          + (", ".join(deep) if deep else "none"))
+    print("Both classes are transition debt for .5b, not compliance. This mode's exit code "
+          "is")
+    print("DECLARATION health — a drifted declaration, a missing reason, an unresolvable "
+          "owner —")
+    print("never the repository's compliance with the targets, which is .6b/.7's checker.")
     return 1 if bad else 0
 
 
@@ -1233,6 +1599,9 @@ def main() -> int:
     ap.add_argument("--debt", action="store_true",
                     help="verify every transition-debt declaration and report the live "
                          "gap it covers (leaf .5a)")
+    ap.add_argument("--authority", action="store_true",
+                    help="re-derive every number the maintained_reference class declares: "
+                         "per-change authority, navigation depth, per-part status (leaf .4b2a)")
     ap.add_argument("--prev-registry", metavar="PATH",
                     help="repo-relative file to use as the PRIOR registry revision for "
                          f"--debt's across-time clauses (default: git show HEAD:{REGISTRY})")
@@ -1282,6 +1651,9 @@ def main() -> int:
 
     if args.debt:
         return debt_report(surfaces, args.prev_registry, args.json)
+
+    if args.authority:
+        return authority_report(surfaces, nav_edges(docs), args.json)
 
     if args.census:
         return census_report(surfaces, coll_members, nav_edges(docs),

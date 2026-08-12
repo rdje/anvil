@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# control_authority_declarations.sh — can `live_doc_inventory.py --authority` fire, and
+# does it stay silent on the near-misses? (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a)
+#
+# WHY THIS IS A TRACKED SCRIPT AND NOT A TRANSCRIPT. `.4b2a` mints the declaration shape
+# for the 14 `maintained_reference` surfaces — the class the doctrine forbids a fixed
+# aggregate cap on — and `.4b2b`, `.4b2c`, `.5b`, `.6b` and `.7` all build on it. A claim
+# whose only leg is prose in a Verification Log is a claim nobody can re-check, which is
+# why UNGATED-PRACTICE-AUDIT.2 had to promote its own census out of `.cache/scratch/` one
+# commit after landing it. This one starts here.
+#
+# IT DISCRIMINATES THE EXIT CODE, AND THAT IS THE POINT OF WRITING IT RATHER THAN CALLING
+# `negative_control.sh probe` FOURTEEN TIMES. That helper decides the verdict with
+# `[ "$rc" -ne 0 ] && observed="fires"` — so a check that CRASHES (a traceback, exit 2, a
+# broken expression) is indistinguishable from a check that correctly reported a breach.
+# TOOLBOX.md §6 records that exact conflation costing `control_markdown_tables.sh` four
+# PASSes it had not earned, and `.10d` hit it again on an unhandled traceback. So here:
+#
+#     exit 1  -> the check FIRED (a verdict about the repository)
+#     exit 0  -> the check was SILENT
+#     other   -> THE CHECK IS BROKEN — never a pass, whichever verdict was expected
+#
+# The mutation-landed leg (decision 0047's "the experiment never ran") is still
+# `negative_control.sh`'s: every row goes through `apply`, which refuses a zero-count
+# substitution before any verdict can be read.
+#
+# ROW M RESTORES A MODE BIT BY HAND, AND THAT IS NOT TIDYING. `.githooks/commit-msg` is
+# executable, and `negative_control.sh restore` reports "verified byte-identical to the
+# backup" while silently dropping the executable bit — `.4a` measured it, it is owned by
+# NEGATIVE-CONTROL-MODE-FIDELITY.1, and it fired again on this leaf while these rows were
+# being written. Leaving it would make the local commit gate non-executable. Until that
+# tree lands, a control that mutates an executable repairs the mode itself and says so.
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+REG="docs/live-doc-registry.json"
+HOOK=".githooks/commit-msg"
+ANCHOR="book/src/SUMMARY.md"
+CHECK=(python3 scripts/live_doc_inventory.py --authority)
+LOG="${CONTROL_LOG:-.cache/scratch/control_authority.log}"
+mkdir -p "$(dirname "$LOG")"
+: > "$LOG"
+
+pass=0 fail=0
+
+row() {
+  local id="$1" file="$2" subst="$3" want="$4" note="$5"
+
+  if ! bash scripts/negative_control.sh apply "$file" "$subst" >>"$LOG" 2>&1; then
+    printf '  %-3s FAIL  the mutation never landed (negative_control apply) — %s\n' "$id" "$note"
+    fail=$((fail + 1))
+    return
+  fi
+
+  "${CHECK[@]}" >>"$LOG" 2>&1
+  local rc=$?
+
+  bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1 || true
+  # See the header: restore is byte-faithful and mode-blind.
+  [ "$file" = "$HOOK" ] && chmod 755 "$HOOK"
+
+  local observed
+  case "$rc" in
+    0) observed="silent" ;;
+    1) observed="fires" ;;
+    *) observed="BROKEN(exit $rc)" ;;
+  esac
+
+  if [ "$observed" = "$want" ]; then
+    printf '  %-3s PASS  %-7s %s\n' "$id" "$observed" "$note"
+    pass=$((pass + 1))
+  else
+    printf '  %-3s FAIL  expected %s, observed %s — %s\n' "$id" "$want" "$observed" "$note"
+    fail=$((fail + 1))
+  fi
+}
+
+echo "control_authority_declarations: subject = live_doc_inventory.py --authority"
+echo "  exit 1 = fired · exit 0 = silent · anything else = the check is broken"
+echo
+
+# --- the check reports a CLEAN tree before anything is mutated -------------------------
+# The saturated-instrument trap (TOOLBOX.md §7): a control against a check that is already
+# failing proves nothing, because it fires whatever you do. Assert silence FIRST.
+"${CHECK[@]}" >>"$LOG" 2>&1
+base=$?
+if [ "$base" -ne 0 ]; then
+  echo "  PRE  FAIL  the check is already nonzero (exit $base) on an unmutated tree —"
+  echo "             every row below would 'fire' for a reason unrelated to its mutation"
+  exit 1
+fi
+echo "  PRE  PASS  silent  the unmutated tree is clean, so every row below is readable"
+echo
+
+echo "declarations that must FIRE — each is a number that drifted from the tree:"
+row A "$REG" 's/"entry_hops": 1,/"entry_hops": 4,/' fires \
+    "a navigation hop count that no longer matches the link graph"
+row B "$REG" 's/"index_depth": 2,\n          "index_entries": 29/"index_depth": 9,\n          "index_entries": 29/s' fires \
+    "an index depth that no longer matches the front door"
+row C "$REG" 's/"authorized_commits": 154/"authorized_commits": 153/' fires \
+    "an authority tally that no longer matches git"
+row D "$REG" 's/"fixed_aggregate_target": "inapplicable",\n        "aggregate_change_authority"/"fixed_aggregate_target": 900000,\n        "aggregate_change_authority"/s' fires \
+    "a fixed aggregate NUMBER on the one class the doctrine forbids one on"
+row E "$REG" 's/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.11"/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999"/' fires \
+    "a pending per-part owner that resolves against no task-tree node"
+row F "$REG" 's/"fixed_aggregate_reason": "The doctrine forbids[^"]*"/"fixed_aggregate_reason": ""/' fires \
+    "'explicitly inapplicable' left as an omission instead of a statement"
+row G "$REG" 's/"index_depth_target": 2,/"index_depth_target": 3,/' fires \
+    "the declared class target forked from the script's own derivation"
+
+echo
+echo "the ANCHOR leg — the target is re-derived, never trusted:"
+row H "$ANCHOR" 's/^  - \[API Reference/- [API Reference/mg' fires \
+    "the anchor index flattened: the target must FAIL, not follow it upward"
+
+echo
+echo "DOCTRINE_ENFORCEMENT.md §9 — delete the subject and re-run:"
+row J "$REG" 's/"limits":/"limits_deleted":/g' fires \
+    "every limits block removed — 14 records go UNMEASURED, not compliant"
+row K "$REG" 's/"class_limits":/"class_limits_deleted":/' fires \
+    "the whole class policy block removed"
+
+echo
+echo "count floors — a broken extractor must fail, never pass vacuously:"
+row L "$REG" 's/"maintained_reference"/"maintained_reference_gone"/g' fires \
+    "0 records in the class: the registry read is broken, not the repository"
+row M "$HOOK" 's/^unit_id=/unit_id_renamed=/m' fires \
+    "the work-unit-id pattern is READ from the hook, never hardcoded here"
+
+echo
+echo "the half that matters more — a near miss must stay SILENT:"
+row N "$REG" 's/a limit on nothing/a bound on nothing/' silent \
+    "a length-preserving prose edit moves no declared number"
+row P "$REG" 's/"why_pending": "A monolith has no parts/"why_pending": "A monolith has no piece/' silent \
+    "rationale prose is not a declaration"
+
+echo
+echo "control_authority_declarations: ${pass} passed, ${fail} failed  (full log: $LOG)"
+[ "$fail" -eq 0 ] || exit 1

@@ -1,7 +1,7 @@
 {
   "schema": "anvil-live-doc-registry/1",
   "authority": "ANVIL owner, 2026-08-08, decision 0052; populated by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION",
-  "populated_through_leaf": ".5a",
+  "populated_through_leaf": ".4b2a",
   "what_is_absent_and_why": "PARTIALLY POPULATED, AND WHAT IS STILL ABSENT IS DECLARED RATHER THAN OMITTED. .4b1 landed limits for every bounded_snapshot surface — the one lifecycle class a FIXED AGGREGATE CAP legitimately lands on (0040 §(j)), and the class both of ANVIL's hand-derived caps already sit in. The other 22 records carry NO limits block, and a record with no limit here is UNMEASURED, never COMPLIANT: .4b2 lands the kinds of limit the other classes take (maintained_reference per-part limits plus exact per-change aggregate authority; rolling_ledger a bounded current window plus a seal boundary; partitioned_canonical per-part, file-count and aggregate; generated_projection bounded root view and shards), .5 pins transition debt with named owners, .6b adds route declarations plus the finite control-plane metadata the doctrine's registry section requires, and .7 registers the checker. This file is the seed of .6b's registry, not a second one — .6b extends these records rather than re-typing them, because a second copy would be the shadow 0033 repairs by deletion.",
   "surface_set_authority": "scripts/live_doc_inventory.py (git ls-files is the authority; run `python3 scripts/live_doc_inventory.py --classify` to prove this file and that derivation cover exactly the same set)",
   "classes_declared_unused": {
@@ -57,7 +57,37 @@
         "ENUMERATION-PARITY",
         "BOOK-LINK-TARGETS"
       ],
-      "role": "Unique product/teaching prose whose aggregate follows legitimate product scope: the book grows because ANVIL grows, so a fixed aggregate cap would be dishonest. It already satisfies two of the class's structural requirements mechanically — SUMMARY.md is a COMPLETE mandatory index gated against the chapter set by ENUMERATION-PARITY, and navigation integrity is gated by BOOK-LINK-TARGETS — so .11 reuses those rather than adding a second mechanism."
+      "role": "Unique product/teaching prose whose aggregate follows legitimate product scope: the book grows because ANVIL grows, so a fixed aggregate cap would be dishonest. It already satisfies two of the class's structural requirements mechanically — SUMMARY.md is a COMPLETE mandatory index gated against the chapter set by ENUMERATION-PARITY, and navigation integrity is gated by BOOK-LINK-TARGETS — so .11 reuses those rather than adding a second mechanism.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 122,
+          "authorized_commits": 122,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "book/src/SUMMARY.md",
+          "index_depth": 2,
+          "index_entries": 29
+        },
+        "per_part": {
+          "status": "declared",
+          "parts": "one chapter per concept; 29 chapters indexed by book/src/SUMMARY.md",
+          "reuses_doctrines": [
+            "ENUMERATION-PARITY",
+            "BOOK-LINK-TARGETS"
+          ],
+          "why_no_new_check": "SUMMARY.md's completeness against the chapter set is already gated by ENUMERATION-PARITY and every one of its links by BOOK-LINK-TARGETS, on every commit. A third mechanism over the same two properties is what feedback_full_factorization forbids; .6a settled the same question for ARCHIVE-RETRIEVAL by NAMING the check rather than absorbing it."
+        }
+      }
     },
     {
       "surface_id": "evidence-digests",
@@ -166,7 +196,33 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "Maintained description of the Rust workspace whose aggregate follows the codebase — 55 of 55 src/*.rs files named. generated_projection was CONSIDERED AND REJECTED: it is hand-authored and not mechanically derivable from source, and 0039 measured 9 of 13 of its per-file claims stale (every error an under-count), so declaring it a projection would promise a freshness proof nothing in the repository can supply. Calling it maintained prose keeps the staleness an honest, owned problem instead of an implied guarantee."
+      "role": "Maintained description of the Rust workspace whose aggregate follows the codebase — 55 of 55 src/*.rs files named. generated_projection was CONSIDERED AND REJECTED: it is hand-authored and not mechanically derivable from source, and 0039 measured 9 of 13 of its per-file claims stale (every error an under-count), so declaring it a projection would promise a freshness proof nothing in the repository can supply. Calling it maintained prose keeps the staleness an honest, owned problem instead of an implied guarantee.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 154,
+          "authorized_commits": 154,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "CODEBASE_ANALYSIS.md",
+          "index_depth": 1,
+          "index_entries": 9
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "roadmap",
@@ -187,7 +243,33 @@
       "generation_or_retrieval_checks": [
         "ENUMERATION-PARITY"
       ],
-      "role": "The live CLI reference: every flag, knob, preset and gate invocation. Its length tracks the product surface — 0040 already classified it class B2 — so a fixed aggregate cap is dishonest and per-part limits plus exact per-change authority are the correct bound. Three of its tables are already held against their clap registries by ENUMERATION-PARITY."
+      "role": "The live CLI reference: every flag, knob, preset and gate invocation. Its length tracks the product surface — 0040 already classified it class B2 — so a fixed aggregate cap is dishonest and per-part limits plus exact per-change authority are the correct bound. Three of its tables are already held against their clap registries by ENUMERATION-PARITY.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 95,
+          "authorized_commits": 95,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "USER_GUIDE.md",
+          "index_depth": 3,
+          "index_entries": 12
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "introspection-schema",
@@ -199,7 +281,33 @@
       "generation_or_retrieval_checks": [
         "ENUMERATION-PARITY"
       ],
-      "role": "Specification prose for the versioned introspection document. Its aggregate follows the schema version — a new emitted field is legitimate scope, not bloat."
+      "role": "Specification prose for the versioned introspection document. Its aggregate follows the schema version — a new emitted field is legitimate scope, not bloat.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 32,
+          "authorized_commits": 32,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": null,
+          "index": "docs/AGENT_INTROSPECTION_SCHEMA.md",
+          "index_depth": 2,
+          "index_entries": 10
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "doctrine-enforcement",
@@ -211,7 +319,33 @@
       "generation_or_retrieval_checks": [
         "ENUMERATION-PARITY"
       ],
-      "role": "A portable standard plus §10's live registry, which grows by one row per registered doctrine and is held in exact parity with the DOCTRINES array. Aggregate follows the doctrine set, which is product scope for a rule system."
+      "role": "A portable standard plus §10's live registry, which grows by one row per registered doctrine and is held in exact parity with the DOCTRINES array. Aggregate follows the doctrine set, which is product scope for a rule system.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 25,
+          "authorized_commits": 25,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "DOCTRINE_ENFORCEMENT.md",
+          "index_depth": 2,
+          "index_entries": 12
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "toolbox",
@@ -220,7 +354,33 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "The catalogue of ANVIL's own instruments plus the acceptance checklist. Aggregate follows the instrument set — a new instrument earns a row, which is scope."
+      "role": "The catalogue of ANVIL's own instruments plus the acceptance checklist. Aggregate follows the instrument set — a new instrument earns a row, which is scope.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 31,
+          "authorized_commits": 31,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "TOOLBOX.md",
+          "index_depth": 2,
+          "index_entries": 2
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "memory-architecture",
@@ -229,7 +389,33 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "A project-agnostic portable standard. It changes only when the standard itself is revised, so its scope is the standard's own — the stablest maintained reference in the set."
+      "role": "A project-agnostic portable standard. It changes only when the standard itself is revised, so its scope is the standard's own — the stablest maintained reference in the set.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 1,
+          "authorized_commits": 1,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "MEMORY_ARCHITECTURE.md",
+          "index_depth": 2,
+          "index_entries": 15
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "size-containment-doctrine",
@@ -238,7 +424,33 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "This program's own standard: a neutral body proved byte-identical to its template plus a fenced ANVIL adoption note. The fence is what keeps local metadata out of neutral prose, so the two halves have different change authorities inside one file."
+      "role": "This program's own standard: a neutral body proved byte-identical to its template plus a fenced ANVIL adoption note. The fence is what keeps local metadata out of neutral prose, so the two halves have different change authorities inside one file.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 1,
+          "authorized_commits": 1,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "LIVE_DOCUMENT_SIZE_CONTAINMENT.md",
+          "index_depth": 1,
+          "index_entries": 11
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "commit-workflow",
@@ -247,7 +459,33 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "The canonical commit workflow, executed by every commit. Maintained prose whose scope follows the workflow; its checklist is the denominator UNGATED-PRACTICE-AUDIT.1 measured, so its item count is load-bearing and must not drift silently."
+      "role": "The canonical commit workflow, executed by every commit. Maintained prose whose scope follows the workflow; its checklist is the denominator UNGATED-PRACTICE-AUDIT.1 measured, so its item count is load-bearing and must not drift silently.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 5,
+          "authorized_commits": 5,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "COMMIT.md",
+          "index_depth": 1,
+          "index_entries": 8
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "session-bootstrap",
@@ -321,7 +559,33 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "A project-agnostic portable standard, shipped as part of the knowledge-map bundle. Same role as memory-architecture: scope is the standard's own."
+      "role": "A project-agnostic portable standard, shipped as part of the knowledge-map bundle. Same role as memory-architecture: scope is the standard's own.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 1,
+          "authorized_commits": 1,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md",
+          "index_depth": 1,
+          "index_entries": 10
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "readme",
@@ -399,7 +663,33 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "The portable setup guide for the task-tree workflow — how another project replays it. Scope follows the workflow it documents."
+      "role": "The portable setup guide for the task-tree workflow — how another project replays it. Scope follows the workflow it documents.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 0,
+          "authorized_commits": 0,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "docs/TASK_TREE_README.md",
+          "index_depth": 1,
+          "index_entries": 12
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "coverage-baseline",
@@ -539,7 +829,33 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "Part of the portable knowledge-map bundle: maintained explanatory prose whose scope follows that standard."
+      "role": "Part of the portable knowledge-map bundle: maintained explanatory prose whose scope follows that standard.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 1,
+          "authorized_commits": 1,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": null,
+          "index": "knowledge-map/FAQ.md",
+          "index_depth": 2,
+          "index_entries": 5
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "resume-pointer",
@@ -622,7 +938,33 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "The project-owned policy behind README-GROWTH. It CITES the check's numbers rather than restating them, so the caps live in exactly one place; its own scope follows the policy."
+      "role": "The project-owned policy behind README-GROWTH. It CITES the check's numbers rather than restating them, so the caps live in exactly one place; its own scope follows the policy.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 3,
+          "authorized_commits": 3,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "README_POLICY.md",
+          "index_depth": 1,
+          "index_entries": 4
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "knowledge-map-bundle-readme",
@@ -674,7 +1016,33 @@
       "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "owner": "repo-local workflow",
-      "role": "The fact-card template — part of the knowledge-map bundle's specification, changing only when the card contract changes."
+      "role": "The fact-card template — part of the knowledge-map bundle's specification, changing only when the card contract changes.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "governed_commits": 1,
+          "authorized_commits": 1,
+          "unresolved_authority": 0
+        },
+        "navigation": {
+          "entry_hops": null,
+          "index": "knowledge-map/templates/FACT_TEMPLATE.md",
+          "index_depth": 0,
+          "index_entries": 0
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+        }
+      }
     },
     {
       "surface_id": "bootstrap-pointer-agents",
@@ -952,5 +1320,19 @@
         }
       }
     }
-  ]
+  ],
+  "class_limits": {
+    "maintained_reference": {
+      "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12",
+      "fixed_aggregate_target": "inapplicable",
+      "fixed_aggregate_reason": "The doctrine forbids one on this class in its own words — \"A fixed aggregate target there is dishonest because legitimate scope changes with the product\" — and requires the verdict to be recorded as \"explicitly inapplicable rather than silently unlimited\". These surfaces grow because ANVIL grows: a chapter for a new artifact lane, a row for a new knob, a section for a new schema field. Capping the aggregate would either block legitimate product scope or be raised until it meant nothing. The bound is therefore per-part limits, bounded navigation, and EXACT AUTHORITY FOR EVERY AGGREGATE CHANGE — which is what aggregate_change_authority declares, per record.",
+      "entry_hops_target": 1,
+      "entry_hops_derivation": "README.md is the tool-neutral entrypoint every harness is routed to (MEMORY_ARCHITECTURE.md §7), and its own contract is the canonical-navigation table that names every canonical home (README.md \"Canonical documentation\" / \"Where content goes\", held to a landing page by README-GROWTH). A maintained reference IS a canonical home, so it is named there and reached in ONE hop. This is the entrypoint contract, not a measurement of today's link graph.",
+      "index_depth_target": 2,
+      "index_depth_anchor": "book/src/SUMMARY.md",
+      "index_depth_derivation": "Derived from the ONE complete mandatory index in this repository that doctrines already hold on every commit: ENUMERATION-PARITY holds book/src/SUMMARY.md against the chapter set and BOOK-LINK-TARGETS holds its links, which makes it this class's reviewed instance in the strong sense .4b constraint (1) demands. It carries 29 entries nesting to 2 steps below the front door. FITTING WOULD HAVE GIVEN 3, because 3 is what the worst surface (USER_GUIDE.md) measures — and enlarging a target so every surface passes is the inversion .4b constraint (1) forbids. The gap is transition debt for .5b, not a reason to move the number. The anchor is re-measured by --authority and a change to it FAILS rather than silently moving the target.",
+      "unit": "NAVIGATION DEPTH IS MEASURED IN STEPS BELOW THE FRONT DOOR, so a singleton's heading tree and a collection's index file are one scale rather than two: for a singleton the front door is its own top-level heading and a `##` section is one step; for a collection it is the declared front_door member and a top-level entry is one step.",
+      "honest_limit": "The commit-msg hook gates the work-unit id's SHAPE; that it RESOLVES against docs/tasks/ is measured by --authority and gated nowhere. The measurement discriminates — the same predicate fails 17 times elsewhere in the governed era — but until .7 registers the containment checker in the driver, nothing re-runs it at commit time. Stated here rather than left for a reader to discover, per DOCTRINE_ENFORCEMENT.md §9."
+    }
+  }
 }
