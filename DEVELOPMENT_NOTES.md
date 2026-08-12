@@ -5,6 +5,46 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-12 — **Timing ranks; only a second, non-timing measurement explains** — `CI-GATE-HEALTH.5a`
+
+`tests/pipeline.rs` is 89 % of the `cargo test` step. A per-test sweep says the
+`recursive_hierarchy_*` family is **79.5 %** of it — 50 of 134 tests, median 6.41 s against a mean
+of 34.03 s. So far, so useful: the suite is concentrated, not uniformly slow, and that alone decides
+that the lever is a property of one family rather than a partition of the file.
+
+**The sweep then produced a result that looked like noise and was not.** Inside a family whose
+members are named `…_at_depth_3` through `…_at_depth_7`, the *depth 5* test costs **2.31×** the
+*depth 7* one. The obvious reading is CPU contention from the parallel sweep. A serial re-run says
+otherwise: 751.93 s vs 325.66 s, ratio intact.
+
+**A timing-only explanation would have been circular** — *the slow one is slow because it does
+more* — and, crucially, it names no knob. The explanation came from a **different instrument
+entirely**: running the release binary at each family config and reading
+`num_internal_module_occurrences` from `--introspect`. Occurrences are **341 / 127 / 63 / 85 / 21**
+for depths 5 / 7 / 6 / 4 / 3, because `min/max_child_instances_per_module` is **4** below depth 6 and
+**2** at or above it. The family costs `branching^(depth−1)`. **The tests are named after the
+variable that does not drive their cost**, and an author told *"reduce the expensive hierarchy
+tests"* would have started at depth 7 and saved almost nothing.
+
+The rule: **use timing to rank, and something that is not a clock to explain.** A ranking tells you
+where to look; only a structural measurement tells you *which knob*, and only that is actionable.
+
+**Two measurement hazards, both paid for here.**
+
+- **Parallelism buys wall-clock and costs accuracy.** `-P 8` inflated the top two rows by 7.1 % and
+  13.5 % without reordering them. Sweep contended to find the family; re-run serially to get a
+  number worth writing down. Say which one you are quoting.
+- **Nothing else may touch cargo while a timing run is live.** A `cargo build --release` — run to
+  produce the *explanation* above — shares the `target/` lock with the test being timed. It
+  contaminated one row. Self-inflicted, disclosed, and bounded: the row came out *lower* than its
+  own contended figure, so it stands as an upper bound. **Recording which way a contaminated
+  measurement errs is what lets a later leaf reuse it** instead of discarding it.
+
+**And the instrument refused to answer when it could not.** Its first run used `xargs -I{}`, which
+could not assemble a command line that long and recorded **1 of 134** rows. The count floor caught
+it and printed nothing. A percentage over one row would have looked entirely plausible — the same
+shape as `.1`'s withdrawn per-binary pass count, one layer up.
+
 ## 2026-08-12 — **A control must discriminate the exit code, not its sign** — `MARKDOWN-TABLE-CONTINUITY.4`
 
 `scripts/control_markdown_tables.sh` is a constructed-fixture negative control for
