@@ -5,6 +5,60 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **Ask what an operation can arithmetically move BEFORE you name it a remediation** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3`
+
+The finding is recorded in
+[`0061`](docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md).
+What belongs here is the *shape of the mistake*, because it is cheap to repeat and it survived
+two leaves and an owner suggestion without anyone checking it.
+
+`docs/tasks/` carries a pinned per-part debt: worst part **571,398 B**, 39 of 89 parts over a
+22,528 B target. The remediation was named in advance and re-stated twice — *split an oversized
+live tree into two trees* — with the constraint that it be **additive**, because
+`docs/TASK_TREE.md`'s *ID Rules* make ids permanent. Every word of that is correct, and the
+operation still cannot do the job: the pinned dimension is **worst-part bytes**, an additive
+split leaves the sealed file byte-identical, and a new member starts below target. `571,398 →
+571,398`. `39 → 39`.
+
+**Nobody had written the figure down next to the operation.** That is the whole defect. The
+constraint (*additive*) and the dimension (*worst-part bytes*) were each recorded in the same
+leaf, one sentence apart, and their product was never taken. The general form is a one-line
+check that costs nothing and belongs *before* a `remediation_owner` is written: **name the
+figure the record pins, then say what the operation does to that figure.** An operation
+forbidden from deleting can *freeze* a size baseline; it can never repay one.
+
+The second half is the one that changes how the remaining work is ordered. **A frozen ceiling
+turns "how big is this part" into "how many ordinary updates does it have left"**, and the two
+questions nominate different parts. `STRUCTURED-EMISSION-EXPANSION` is the biggest at 571 KB and
+has **0.9** transactions of headroom — but its frontier reads *None active*, so it is not
+spending any. The part actually spending headroom was this adoption tree, second by size and
+**4.9** by transactions, having grown 272,260 → 472,603 B in twelve commits with 25 open nodes
+still to land. *The tree that owns the containment doctrine breaches its own never-raisable
+ceiling first, while executing the leaf meant to contain the collection.* A ranking by size
+would have put the work on the file that was not moving.
+
+**Two process failures inside the slice itself, both worth carrying.**
+
+The first is the sharper one. A one-line normalization over the task file — strip inner
+backticks from node fields, so a nested code span cannot break a `Verification:` value — matched
+**26 fields, 22 of them landed records of `done` leaves**. That is retro-editing layer B, which
+[`0038`](docs/decisions/0038-changes-md-position-repair-by-pointer.md) and
+[`0031`](docs/decisions/0031-ssd-volume-exclusivity.md) forbid and which `0061` itself names as
+escape (1) — arrived at **by tooling, not by intent**, and reverted with `git checkout --`.
+**Nothing observes this**: a task file is *expected* to change in the commit that edits it, so
+neither `TASK-TREE-OWNERSHIP` nor any size check can tell an authored node from a rewritten one.
+The rule is therefore procedural: **scope a normalization pass to the lines the slice authored,
+and prove it with a diff that touches no other node.**
+
+The second failed loudly and is included for the contrast. `s.index('## Changelog')` matched the
+string **inside a Verification Log row the same script had just written**, and inserted a prose
+block into the middle of a table — 35 rows silently leaving the rendered page.
+`TABLE-RENDER-FIDELITY` caught it on the next driver run. Same class of error, opposite outcome,
+and the difference is only that one of the two subjects has a gate. **Anchor a structural search
+(`^## Changelog$`); never a substring.**
+
+---
+
 ## 2026-08-13 — **Reclassifying a surface is a checker-mode migration, and the migration is the part nothing warns you about** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2`
 
 The decision itself was the easy half and is recorded in
