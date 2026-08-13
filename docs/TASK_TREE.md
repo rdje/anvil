@@ -73,7 +73,7 @@ was the second half of that pair until decision
 
 ## Active Task Trees
 
-**This table holds OPEN trees only** — one row per tree, one frontier. A row leaves when its tree reaches a terminal status (`done` / `closed`); the 70 rows that had accumulated here were
+**This table holds OPEN trees only** — one row per tree, one frontier. A row leaves when its tree reaches a terminal status (`done`/`closed`/`sealed`); the 70 rows that had accumulated here were
 sealed at `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b` under [docs/archive/task-tree-index-closed-rows.md](archive/task-tree-index-closed-rows.md), which
 retains the pre-seal index exactly. `deferred` is **not** terminal: a parked tree still has unfinished work, so its row stays.<br><br>
 **THE ROW CONTRACT — five cells, each holding ONE value.** *Tree* is the tree id; *Status* and *Roadmap lane* are the owning file's own `- Status:` / `- Roadmap lane:` fields; *File* is the link to it;
@@ -89,7 +89,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Status | Roadmap lane | Current frontier | File |
 | --- | --- | --- | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | **`.16b3a` next** — an additive split freezes a size baseline, never repays it ⇒ `0061`. | [tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | **`.16b3b` next** — stop the metadata append chains ⇒ `0061` §(d). | [tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) |
 | `WORK-UNIT-ID-DOMAIN-GAP` | `proposed` | Workflow / gate quality — the work-unit id join key | **`.1` next** — a registration commit can only mint an unresolvable id. | [tasks/WORK-UNIT-ID-DOMAIN-GAP.md](tasks/WORK-UNIT-ID-DOMAIN-GAP.md) |
 | `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. | [docs/tasks/CI-GATE-HEALTH.md](tasks/CI-GATE-HEALTH.md) |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | `active` | Workflow / gate quality | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. | [docs/tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md](tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md) |
@@ -100,7 +100,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. | [docs/tasks/UNGATED-PRACTICE-AUDIT.md](tasks/UNGATED-PRACTICE-AUDIT.md) |
 | `SIGNOFF-AUTOMATION-EXPANSION` | `active` | Quality — downstream signoff automation breadth | **None active** — the first increment is delivered; decision `0006` preserves higher-ceiling future leaves, each scoped as its own design+impl pair when the lane is picked. | [docs/tasks/SIGNOFF-AUTOMATION-EXPANSION.md](tasks/SIGNOFF-AUTOMATION-EXPANSION.md) |
 | `IDENTITY-DEEPENING` | `active` | NodeId as identity / full-factorization deepening | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. | [docs/tasks/IDENTITY-DEEPENING.md](tasks/IDENTITY-DEEPENING.md) |
-| `STRUCTURED-EMISSION-EXPANSION` | `active` | Capability / breadth — richer structured emission | **None active** — the ninth structured surface is delivered end-to-end; `.20+` (nested `generate`, `interface`/`modport`) are candidates, each picked on its own merits. | [docs/tasks/STRUCTURED-EMISSION-EXPANSION.md](tasks/STRUCTURED-EMISSION-EXPANSION.md) |
+| `STRUCTURED-EMISSION-EXPANSION-2` | `active` | Capability / breadth — richer structured emission | **None active** — continues the sealed predecessor; `.20+` picks open here. | [tasks/STRUCTURED-EMISSION-EXPANSION-2.md](tasks/STRUCTURED-EMISSION-EXPANSION-2.md) |
 | `SEMANTIC-INTROSPECTION-EXPANSION` | `active` | Capability — deeper introspection surface | **None active** — fourteen derived queries delivered at introspection schema `1.27`; further kinds remain open-ended breadth, none retired. | [docs/tasks/SEMANTIC-INTROSPECTION-EXPANSION.md](tasks/SEMANTIC-INTROSPECTION-EXPANSION.md) |
 | `LOCAL-REFERENCE-CACHE` | `active` | Workflow / tooling — local LRM grounding | **None active** — `.1` landed the SV LRM cache; further reference caches would open as new `.N` leaves, and none is queued. | [docs/tasks/LOCAL-REFERENCE-CACHE.md](tasks/LOCAL-REFERENCE-CACHE.md) |
 | `USABILITY-LANE-OWNERSHIP` | `active` | Workflow — task-tree ownership of the owner-directed usability/capability lanes | **None active** — `.1` registered the seven owner-directed lanes; those lanes are themselves the live frontiers, picked per PNT. | [docs/tasks/USABILITY-LANE-OWNERSHIP.md](tasks/USABILITY-LANE-OWNERSHIP.md) |
@@ -172,6 +172,7 @@ Use only these statuses.
 | `done` | Completed, validated, documented, and committed. |
 | `deferred` | Deliberately postponed with an explicit consequence. |
 | `superseded` | Replaced by another node, with the replacement ID named. |
+| `sealed` | A tree, never a node: closed to new writes at an empty frontier; its ids stay resolvable and a named successor continues it. |
 
 ## Required Task File Sections
 

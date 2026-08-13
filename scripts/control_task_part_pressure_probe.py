@@ -242,6 +242,96 @@ def main() -> int:
     assert_eq("T", {bump}, deltas,
               "--ceiling moves every part's headroom by exactly the swept delta")
 
+    # --- U1-U9. the ROLLOVER leg (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a, `0062`) ---
+    # U1-U3 sweep the declared trigger, so a leg that returned a constant fails them. U4-U7
+    # break the DECLARATION the leg reads, because a threshold typed into the probe would make
+    # the registry block documentation nothing reads. U8-U9 are the ones to read: U8 deletes
+    # the subject (DOCTRINE_ENFORCEMENT.md §9) and U9 fabricates the post-seal write the seal
+    # leg reports 0 of, which is 0 BY CONSTRUCTION in the commit that performs a seal.
+    forward = [p for p in parts_seen if p["txns"] is not None]
+    low = snapshot(["--trigger", "0"])["parts_rollover_required"]
+    high = snapshot(["--trigger", "1e9"])["parts_rollover_required"]
+    assert_eq("U1", 0, low, "--trigger 0 triggers nothing: no part has negative headroom")
+    assert_eq("U2", len(forward), high,
+              "--trigger 1e9 triggers every part that still has a forward quantum")
+    climb = [snapshot(["--trigger", str(t)])["parts_rollover_required"]
+             for t in (1, 5, 20, 100)]
+    assert_eq("U3", True, climb == sorted(climb) and len(set(climb)) > 1,
+              f"--trigger moves parts_rollover_required monotonically up {climb}")
+
+    real_record = probe.registry_record
+
+    def record_with(**overrides):
+        """The real registry record with its rollover block edited — rung R1, no file."""
+        def reader():
+            rec = json.loads(json.dumps(real_record()))
+            roll = rec["limits"]["per_part"].get("rollover")
+            if overrides.get("_drop"):
+                rec["limits"]["per_part"].pop("rollover", None)
+            else:
+                roll.update({k: v for k, v in overrides.items() if not k.startswith("_")})
+            return rec
+        return reader
+
+    try:
+        probe.registry_record = record_with(_drop=True)
+        rc, _, err = run([])
+        row("U4", "fires", "the registry declares no per_part.rollover block", rc, err,
+            "declares no per_part.rollover block")
+
+        probe.registry_record = record_with(rollover_required_transactions=0)
+        rc, _, err = run([])
+        row("U5", "fires", "the trigger is declared at 0 transactions", rc, err,
+            "disqualifies its own remedy")
+
+        probe.registry_record = record_with(warning_transactions=1,
+                                            rollover_required_transactions=1)
+        rc, _, err = run([])
+        row("U6", "fires", "the warning is not above the rollover threshold", rc, err,
+            "must leave room for")
+
+        probe.registry_record = record_with(axis="bytes")
+        rc, _, err = run([])
+        row("U7", "fires", "the declared axis is one this leg does not compute", rc, err,
+            "cannot report a verdict on an axis")
+    finally:
+        probe.registry_record = real_record
+
+    # U8 — DELETE THE SUBJECT. Make the seal declaration invisible and the part it protects
+    # must come straight back as rollover-required. This is what proves the reported zero
+    # tracks the artefact rather than having gone dead; it is `control_task_collection_seal_
+    # probe.py`'s row L4 applied to a seal instead of to an index.
+    saved_seal_re = probe.SEAL_RE
+    try:
+        probe.SEAL_RE = re.compile(r"^- Status: `this-token-appears-in-no-member`", re.M)
+        blind_seal = snapshot([])
+    finally:
+        probe.SEAL_RE = saved_seal_re
+    assert_eq("U8", (base["parts_sealed"], base["parts_rollover_required"]),
+              (blind_seal["parts_sealed"] + 1, blind_seal["parts_rollover_required"] - 1),
+              "neuter the seal declaration and the part it freezes is triggered again")
+
+    # U9 — the post-seal-write leg, on a FABRICATED touch. It reads 0 by construction in the
+    # sealing commit itself, so a control that only observed the real tree would prove nothing.
+    real_seal_state = probe.seal_state
+    _, out_clean, _ = run([])
+
+    def written_since(path: str) -> dict:
+        state = real_seal_state(path)
+        if not state["sealed"]:
+            return state
+        return {**state, "post_seal_touches": 3,
+                "touching": ["deadbee01", "deadbee02", "deadbee03"]}
+
+    try:
+        probe.seal_state = written_since
+        _, out_breach, _ = run([])
+    finally:
+        probe.seal_state = real_seal_state
+    assert_eq("U9", (True, False),
+              ("BREACH:" in out_breach, "BREACH:" in out_clean),
+              "a fabricated post-seal write is REPORTED; the real tree is silent")
+
     print()
     print(f"{len(ROWS)} row(s), {len(FAILED)} failed"
           + (f": {', '.join(FAILED)}" if FAILED else ""))

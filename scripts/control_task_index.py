@@ -290,16 +290,48 @@ def main() -> int:
     row("K8", "fires", "an index naming no member at all → the naming FLOOR",
         completeness("docs/tasks/", blind), completeness.message, "FLOOR")
 
+    # --- M1. the CONTINUATION column is a real extraction, not a constant (rung R1) ---
+    # The rollover link (`0062` §(d)) lives in the identity tuple, so it needs the same
+    # treatment as every other cell: an IDENTITY an author cannot satisfy by choosing a
+    # convenient value. Exactly one member may name a successor for each member that names a
+    # predecessor, and the two must name EACH OTHER — three independently-read files agreeing.
+    links = {r["tree"]: r["continuation"] for r in gen.collect()}
+    fwd = {t: c.split("`")[1] for t, c in links.items() if "successor `" in c}
+    back = {t: c.split("`")[1] for t, c in links.items() if "continues `" in c}
+    assert_eq("M1", (True, True, len(links) - len(fwd) - len(back)),
+              (all(back.get(s) == t for t, s in fwd.items()),
+               all(fwd.get(p) == t for t, p in back.items()),
+               sum(1 for c in links.values() if c == gen.NO_CONTINUATION)),
+              f"every rollover link resolves in BOTH directions ({len(fwd)} chain(s)), and "
+              "every other member reports none")
+
     # --- L. the ENUMERATION-PARITY pairs, on the real file (rung R2) ----------------
     with open(index_path, "rb") as fh:
         original = fh.read()
     before = hashlib.sha256(original).hexdigest()
+
+    def strip_continuation(blob: bytes) -> bytes:
+        """Blank the first member row's forward rollover link — one direction only.
+
+        This is the defect the column exists to catch: a seal that names its successor in the
+        sealed file and nowhere else. If no row carries one the substitution is a no-op and the
+        loop's own guard reports the row as proving nothing, rather than passing.
+        """
+        out, done = [], False
+        for ln in blob.split(b"\n"):
+            if not done and ln.startswith(b"| `") and b"| successor `" in ln:
+                ln = ln[:ln.rindex(b"| successor `")] + b"| \xe2\x80\x94 |"
+                done = True
+            out.append(ln)
+        return b"\n".join(out)
+
     try:
         for rid, needle, mutated in (
             ("L1", "member rows", original.replace(b"| `active` |", b"| `done` |", 1)),
             ("L2", "node id domain",
              b"\n".join(ln for ln in original.split(b"\n")
                         if not ln.startswith(b"- ID: `CI-GATE-HEALTH.6`"))),
+            ("L6", "member rows", strip_continuation(original)),
         ):
             if mutated == original:
                 assert_eq(rid, "mutation applied", "mutation NO-OP",

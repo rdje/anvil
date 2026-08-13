@@ -999,10 +999,18 @@ clap_struct_pair 7 'src/main.rs' 'HuntCommand' 10 \
 # transition needs. Widen it to `live ∪ sealed` there; do not weaken it here.
 
 # Authoritative: one identity tuple per member of docs/tasks/, in the order the
-# index publishes — TREE|status|lane|nodes|state. Node count is UNIQUE declared
-# ids, matching the generator's own de-duplication rather than a line count.
+# index publishes — TREE|status|lane|nodes|state|continuation. Node count is UNIQUE
+# declared ids, matching the generator's own de-duplication rather than a line count.
+#
+# THE CONTINUATION FIELD IS THE ROLLOVER LINK, IN BOTH DIRECTIONS
+# (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a, decision 0062). A sealed tree's
+# Metadata names its `- Successor:` and its successor's names `- Continues:`; both
+# land in this ONE cell, so a rollover that writes the link into one file only
+# leaves the two sides of this pair unequal and the commit FAILS. Only the first
+# backticked token is taken: both fields carry prose after the id, and a link that
+# lives in prose is a link nothing re-derives.
 extract_task_collection_identity() {
-  local f tree status lane nodes
+  local f tree status lane nodes cont back fwd
   for f in $(git ls-files docs/tasks | grep '\.md$' | grep -vx 'docs/tasks/TEMPLATE.md'); do
     tree="$(basename "${f}" .md)"
     status="$(sed -nE 's/^- Status: `([a-z_]+)`.*/\1/p' "${f}" | head -1)"
@@ -1014,15 +1022,25 @@ extract_task_collection_identity() {
       | sed -E 's/^`(.*)`$/\1/')"
     nodes="$(sed -nE 's/^- ID: `([A-Z][A-Z0-9-]+(\.[0-9A-Za-z-]+)*)`.*/\1/p' "${f}" \
       | sort -u | grep -c .)"
-    printf '%s|%s|%s|%s|live\n' "${tree}" "${status:-?}" "${lane:-?}" "${nodes}"
+    back="$(sed -nE 's/^- Continues: `([A-Z][A-Z0-9-]*)`.*/continues `\1`/p' "${f}" | head -1)"
+    fwd="$(sed -nE 's/^- Successor: `([A-Z][A-Z0-9-]*)`.*/successor `\1`/p' "${f}" | head -1)"
+    if [ -n "${back}" ] && [ -n "${fwd}" ]; then cont="${back}; ${fwd}"
+    elif [ -n "${back}${fwd}" ]; then cont="${back}${fwd}"
+    else cont='—'
+    fi
+    printf '%s|%s|%s|%s|live|%s\n' "${tree}" "${status:-?}" "${lane:-?}" "${nodes}" "${cont}"
   done | sort -u
 }
 
 # Shadow: the same tuple, rebuilt from the index's fenced identity table. The
 # header and delimiter rows carry no backticked first cell, so they drop out.
+# Lane and continuation are matched as `[^|]*` rather than `.*`: a cell cannot
+# contain an unescaped pipe without breaking the table (TABLE-RENDER-FIDELITY owns
+# that), and two greedy groups in one row pattern is a shape that silently
+# mis-splits the day a seventh column is added.
 extract_task_index_identity() {
   fenced_region docs/TASK_TREE_INDEX.md 'task-tree-identity' \
-    | sed -nE 's/^\| `([^`]+)` \| `([^`]+)` \| (.*) \| ([0-9]+) \| \[([a-z]+)\]\([^)]*\) \|$/\1|\2|\3|\4|\5/p' \
+    | sed -nE 's/^\| `([^`]+)` \| `([^`]+)` \| ([^|]*) \| ([0-9]+) \| \[([a-z]+)\]\([^)]*\) \| ([^|]*) \|$/\1|\2|\3|\4|\5|\6/p' \
     | sort -u
 }
 

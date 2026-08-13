@@ -128,6 +128,32 @@ def members() -> list[str]:
                   if p.endswith(".md") and p not in exclude)
 
 
+# The two Metadata fields a ROLLOVER writes, in the two directions it writes them
+# (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a`, decision `0062`). Anchored, and only the
+# FIRST backticked token is taken: both fields carry prose after the id, and a rollover that
+# named its counterpart only in prose would be a link nothing re-derives.
+CONTINUATION_FIELDS = (
+    ("continues", re.compile(r"^- Continues: `([A-Z][A-Z0-9-]*)`", re.M)),
+    ("successor", re.compile(r"^- Successor: `([A-Z][A-Z0-9-]*)`", re.M)),
+)
+NO_CONTINUATION = "—"
+
+
+def continuation(path: str) -> str:
+    """One member's rollover link(s), in the order a chain is read: back, then forward.
+
+    A sealed member names its successor and a continued member names its predecessor, so this
+    ONE column carries both directions of every rollover — which is what makes the link part of
+    the `ENUMERATION-PARITY` identity tuple rather than prose beside it. A seal that writes the
+    link in one direction only leaves the two sides of that pair unequal and FAILS the commit.
+    """
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        head = fh.read(4096)          # Metadata is the first section of every member
+    parts = [f"{label} `{m.group(1)}`"
+             for label, pat in CONTINUATION_FIELDS for m in [pat.search(head)] if m]
+    return "; ".join(parts) if parts else NO_CONTINUATION
+
+
 def node_ids(path: str) -> list[str]:
     """The node ids one member DECLARES, read line-by-line at any file size.
 
@@ -161,6 +187,11 @@ def collect() -> list[dict]:
             # it, and a seal that forgot to would fail the pair instead of passing.
             "state": "live",
             "locator": os.path.relpath(path, os.path.dirname(INDEX)),
+            # A rollover's predecessor/successor link, BOTH directions, in the parity tuple.
+            # Distinct from `state` on purpose: `state` answers "are this member's bytes still
+            # in the collection", which an ARCHIVE transition moves; a SEALED member is still a
+            # live file, still a part, still under the per-part limit (`0062` §(d)).
+            "continuation": continuation(path),
             "ids": ids,
         })
     return rows
@@ -222,6 +253,16 @@ def render(rows: list[dict]) -> str:
     )
     out.append("")
     out += _wrap(
+        "**Why the `Continuation` column is here.** A tree that reaches its per-part rollover "
+        "trigger is `sealed` and continued by a successor "
+        "([`0062`](decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md)). "
+        "Both directions of that link are cells of the identity tuple below, so a rollover that "
+        "names its counterpart in only one file fails `ENUMERATION-PARITY` rather than passing "
+        "quietly. A `sealed` member's locator still reads `live`: it is closed to writes, not "
+        "archived."
+    )
+    out.append("")
+    out += _wrap(
         "**Why the node ids are here.** They are the domain in which every commit "
         "subject's work-unit id resolves (`MEMORY_ARCHITECTURE.md` §8), and in which four "
         "registry checks resolve their owner ids. A member that ever leaves this "
@@ -233,12 +274,12 @@ def render(rows: list[dict]) -> str:
         f"## Members ({len(rows)})",
         "",
         f"<!--enum:{IDENTITY_SET}-->",
-        "| Tree | Status | Roadmap lane | Nodes | Locator |",
-        "| --- | --- | --- | --- | --- |",
+        "| Tree | Status | Roadmap lane | Nodes | Locator | Continuation |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for r in rows:
         out.append(f"| `{r['tree']}` | `{r['status']}` | {r['lane']} | {r['nodes']} | "
-                   f"[{r['state']}]({r['locator']}) |")
+                   f"[{r['state']}]({r['locator']}) | {r['continuation']} |")
     out += [
         f"<!--/enum:{IDENTITY_SET}-->",
         "",

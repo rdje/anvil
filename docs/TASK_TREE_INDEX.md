@@ -20,108 +20,116 @@ live window over OPEN trees; it names this file as its completeness contract.
 member, and nothing a tree file already says. Open a member for its frontier, or run
 `python3 scripts/task_tree_digest.py` for the working set of every tree at any file size.
 
+**Why the `Continuation` column is here.** A tree that reaches its per-part rollover trigger
+is `sealed` and continued by a successor
+([`0062`](decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md)).
+Both directions of that link are cells of the identity tuple below, so a rollover that names
+its counterpart in only one file fails `ENUMERATION-PARITY` rather than passing quietly. A
+`sealed` member's locator still reads `live`: it is closed to writes, not archived.
+
 **Why the node ids are here.** They are the domain in which every commit subject's work-unit
 id resolves (`MEMORY_ARCHITECTURE.md` §8), and in which four registry checks resolve their
 owner ids. A member that ever leaves this collection must not take that domain with it, so
 the domain is held here and not only in the files.
 
-## Members (89)
+## Members (90)
 
 <!--enum:task-tree-identity-->
-| Tree | Status | Roadmap lane | Nodes | Locator |
-| --- | --- | --- | --- | --- |
-| `ACCEPTANCE-DIVERGENCE-HUNTING` | `done` | Usability — acceptance-divergence bug-finder (north star, idea 2) | 11 | [live](tasks/ACCEPTANCE-DIVERGENCE-HUNTING.md) |
-| `AGENT-INTROSPECTION-MCP` | `done` | Capability — agent-drivable introspection + MCP interface | 11 | [live](tasks/AGENT-INTROSPECTION-MCP.md) |
-| `AGENT-MCP-EXPANSION` | `done` | Capability — agent/MCP interface breadth (post-AGENT-INTROSPECTION-MCP) | 10 | [live](tasks/AGENT-MCP-EXPANSION.md) |
-| `AGGREGATE-ARRAY-PACKING` | `done` | Phase 5b follow-on — synthesizable aggregates (packed array) | 7 | [live](tasks/AGGREGATE-ARRAY-PACKING.md) |
-| `BOOK-API-REFERENCE` | `done` | Docs / book — comprehensive API reference (owner-directed 2026-06-17) | 2 | [live](tasks/BOOK-API-REFERENCE.md) |
-| `BOOK-EXAMPLES-RUNNABLE` | `done` | Quality — user-facing book correctness | 6 | [live](tasks/BOOK-EXAMPLES-RUNNABLE.md) |
-| `BOOK-LANE-COVERAGE` | `done` | Documentation / book-sync (cross-cutting; no phase reopened) | 4 | [live](tasks/BOOK-LANE-COVERAGE.md) |
-| `BOOK-LINK-INTEGRITY` | `closed` | Live-doc hygiene / book fidelity | 4 | [live](tasks/BOOK-LINK-INTEGRITY.md) |
-| `BOOK-PARAGRAPH-BLOBS` | `active` | Live-doc hygiene / book fidelity | 8 | [live](tasks/BOOK-PARAGRAPH-BLOBS.md) |
-| `BOOK-TEST-COUNT-SHADOWS` | `done` | Live-doc hygiene / shadow-enumeration residue | 3 | [live](tasks/BOOK-TEST-COUNT-SHADOWS.md) |
-| `BOOTSTRAP-READ-CONTRACT` | `active` | Workflow / gate quality — session recovery | 5 | [live](tasks/BOOTSTRAP-READ-CONTRACT.md) |
-| `BUG-HUNT-ORCHESTRATION` | `done` | Usability — turnkey bug-finder (north star, idea 1) | 12 | [live](tasks/BUG-HUNT-ORCHESTRATION.md) |
-| `CAPABILITY-BREADTH-EXPANSION` | `active` | Capability / breadth — high value-per-effort RTL surface additions (north star) | 19 | [live](tasks/CAPABILITY-BREADTH-EXPANSION.md) |
-| `CAPABILITY-LANE-OWNERSHIP` | `done` | Workflow / capability-lane task-tree ownership | 2 | [live](tasks/CAPABILITY-LANE-OWNERSHIP.md) |
-| `CARGO-TMPDIR-SWEEP-REGRESSION` | `done` | Quality / live-doc + doctrine-check precision (no phase reopened) | 3 | [live](tasks/CARGO-TMPDIR-SWEEP-REGRESSION.md) |
-| `CHANGES-ENTRY-PLACEMENT` | `closed` | Live-doc hygiene / evidence findability | 6 | [live](tasks/CHANGES-ENTRY-PLACEMENT.md) |
-| `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | 11 | [live](tasks/CI-GATE-HEALTH.md) |
-| `CI-PACKAGING-DISTRIBUTION` | `active` | Usability — drop-in CI packaging (north star, idea 5) | 6 | [live](tasks/CI-PACKAGING-DISTRIBUTION.md) |
-| `COMBINATIONAL-SEMANTIC-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 4 | [live](tasks/COMBINATIONAL-SEMANTIC-IDENTITY.md) |
-| `CONE-DECOMPOSITION` | `done` | Code quality / maintainability — generator core readability | 8 | [live](tasks/CONE-DECOMPOSITION.md) |
-| `COVERAGE-INSTRUMENTATION` | `done` | Quality — test-discipline visibility | 4 | [live](tasks/COVERAGE-INSTRUMENTATION.md) |
-| `COVERAGE-STEERED-GENERATION` | `done` | Usability / effectiveness — coverage-steered generation (north star, idea 6) | 19 | [live](tasks/COVERAGE-STEERED-GENERATION.md) |
-| `DATED-COUNT-SWEEP-EXEMPTION` | `done` | Live-doc hygiene / shadow-enumeration residue | 4 | [live](tasks/DATED-COUNT-SWEEP-EXEMPTION.md) |
-| `DIFFERENTIAL-SIMULATION` | `done` | Quality — signoff-level downstream consistency | 13 | [live](tasks/DIFFERENTIAL-SIMULATION.md) |
-| `DOCTRINE-ENFORCEMENT-ADOPTION` | `done` | Workflow / mechanical doctrine enforcement | 7 | [live](tasks/DOCTRINE-ENFORCEMENT-ADOPTION.md) |
-| `DOWNSTREAM-ADAPTER-EXPANSION` | `active` | Usability / breadth — more downstream tool reach (north star, idea 3) | 15 | [live](tasks/DOWNSTREAM-ADAPTER-EXPANSION.md) |
-| `EMIT-SURFACE-INTERACTION-GATE` | `done` | Quality / signoff (steering gaps 1 + 3); serves `STRUCTURED-EMISSION-EXPANSION` | 5 | [live](tasks/EMIT-SURFACE-INTERACTION-GATE.md) |
-| `ENDPOINT-IDENTITY-BOUNDARY` | `done` | NodeId as identity / full-factorization mode | 2 | [live](tasks/ENDPOINT-IDENTITY-BOUNDARY.md) |
-| `EVIDENCE-BANK-DURABILITY` | `done` | Quality / evidence architecture (cross-cutting; no phase reopened) | 7 | [live](tasks/EVIDENCE-BANK-DURABILITY.md) |
-| `HIERARCHY-AWARE-IDENTITY` | `done` | Phase 4 — Hierarchy | 6 | [live](tasks/HIERARCHY-AWARE-IDENTITY.md) |
-| `HIERARCHY-DEDUP-PRUNE` | `done` | NodeId as identity / hierarchical module identity | 2 | [live](tasks/HIERARCHY-DEDUP-PRUNE.md) |
-| `HIERARCHY-IDENTITY-BOUNDARY` | `done` | NodeId as identity / hierarchical module identity | 2 | [live](tasks/HIERARCHY-IDENTITY-BOUNDARY.md) |
-| `HIERARCHY-SEMANTIC-IDENTITY` | `done` | NodeId as identity / hierarchical module identity | 4 | [live](tasks/HIERARCHY-SEMANTIC-IDENTITY.md) |
-| `IDENTITY-DEEPENING` | `active` | NodeId as identity / full-factorization deepening | 16 | [live](tasks/IDENTITY-DEEPENING.md) |
-| `INSTA-SNAPSHOTS` | `done` | Quality — reproducibility regressions | 4 | [live](tasks/INSTA-SNAPSHOTS.md) |
-| `IR-TYPES-DECOMPOSITION` | `done` | Codebase hygiene / module ownership — owner-directed | 5 | [live](tasks/IR-TYPES-DECOMPOSITION.md) |
-| `KNOB-ERGONOMICS-AND-PRESETS` | `active` | Usability — knob ergonomics + presets + full API steerability (north star, idea 4) | 9 | [live](tasks/KNOB-ERGONOMICS-AND-PRESETS.md) |
-| `KNOWLEDGE-MAP-DOC` | `done` | Workflow / retrieval architecture | 4 | [live](tasks/KNOWLEDGE-MAP-DOC.md) |
-| `LANE-OUT-FILENAME` | `done` | Quality / non-DUT lane CLI correctness (no phase reopened) | 2 | [live](tasks/LANE-OUT-FILENAME.md) |
-| `LIVE-DOC-BOOK-ALIGNMENT` | `done` | Live docs / mdBook ↔ codebase alignment | 2 | [live](tasks/LIVE-DOC-BOOK-ALIGNMENT.md) |
-| `LIVE-DOC-CODEBASE-ALIGNMENT` | `done` | Live docs / CODEBASE_ANALYSIS ↔ workspace alignment | 3 | [live](tasks/LIVE-DOC-CODEBASE-ALIGNMENT.md) |
-| `LIVE-DOC-DRIFT-FIX` | `done` | Workflow / live-doc hygiene | 3 | [live](tasks/LIVE-DOC-DRIFT-FIX.md) |
-| `LIVE-DOC-HYGIENE-BACKFILL` | `done` | Workflow / live-doc + task-tree hygiene | 3 | [live](tasks/LIVE-DOC-HYGIENE-BACKFILL.md) |
-| `LIVE-DOC-IDENTITY-ALIGNMENT` | `done` | Live docs / NodeId identity status | 2 | [live](tasks/LIVE-DOC-IDENTITY-ALIGNMENT.md) |
-| `LIVE-DOC-PATH-HYGIENE` | `done` | Workflow / live-doc hygiene | 2 | [live](tasks/LIVE-DOC-PATH-HYGIENE.md) |
-| `LIVE-DOC-REGISTRY-SHADOWS` | `done` | Live-doc hygiene / shadow-enumeration residue | 4 | [live](tasks/LIVE-DOC-REGISTRY-SHADOWS.md) |
-| `LIVE-DOC-ROADMAP-ALIGNMENT` | `done` | Live docs / roadmap follow-up status | 2 | [live](tasks/LIVE-DOC-ROADMAP-ALIGNMENT.md) |
-| `LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT` | `done` | Live docs / roadmap owner-directed-lane status | 2 | [live](tasks/LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT.md) |
-| `LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT` | `done` | Live docs / task-tree index ↔ tree-file status alignment | 2 | [live](tasks/LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT.md) |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | 60 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) |
-| `LOCAL-REFERENCE-CACHE` | `active` | Workflow / tooling — local LRM grounding material | 3 | [live](tasks/LOCAL-REFERENCE-CACHE.md) |
-| `MARKDOWN-TABLE-CONTINUITY` | `done` | Workflow / live-doc rendering fidelity | 5 | [live](tasks/MARKDOWN-TABLE-CONTINUITY.md) |
-| `MEMORY-ARCHITECTURE-DOC` | `done` | Workflow / memory architecture | 6 | [live](tasks/MEMORY-ARCHITECTURE-DOC.md) |
-| `MEMORY-IDENTITY-BOUNDARY` | `done` | NodeId as identity / full-factorization mode | 2 | [live](tasks/MEMORY-IDENTITY-BOUNDARY.md) |
-| `MEMORY-STATE-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 4 | [live](tasks/MEMORY-STATE-IDENTITY.md) |
-| `MULTI-CLOCK-CDC` | `done` | Quality / Capability — relax the single-clock-domain invariant | 9 | [live](tasks/MULTI-CLOCK-CDC.md) |
-| `NEGATIVE-CONTROL-HARNESS` | `closed` | Workflow / gate quality | 4 | [live](tasks/NEGATIVE-CONTROL-HARNESS.md) |
-| `NEGATIVE-CONTROL-MODE-FIDELITY` | `active` | Workflow / gate quality | 4 | [live](tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md) |
-| `OVERFLOW-DESTINATION-INSTRUMENTATION` | `deferred` | Live-doc hygiene / doctrine-policy completeness | 12 | [live](tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md) |
-| `PARITY-EXTRACTOR-ARM-SHAPE-GAP` | `closed` | Doctrine enforcement — a gate that under-verifies | 2 | [live](tasks/PARITY-EXTRACTOR-ARM-SHAPE-GAP.md) |
-| `PARITY-EXTRACTOR-CHARSET-GAP` | `closed` | Doctrine enforcement — a gate that under-verifies | 3 | [live](tasks/PARITY-EXTRACTOR-CHARSET-GAP.md) |
-| `PHASE-4-HIERARCHY` | `done` | Phase 4 — Hierarchy | 4 | [live](tasks/PHASE-4-HIERARCHY.md) |
-| `PHASE-5-PARAMETERIZATION` | `done` | Phase 5 — Parameterization | 14 | [live](tasks/PHASE-5-PARAMETERIZATION.md) |
-| `PHASE-5B-AGGREGATES` | `done` | Phase 5b — Synthesizable aggregates | 7 | [live](tasks/PHASE-5B-AGGREGATES.md) |
-| `PHASE-6-ADVANCED-MOTIFS` | `done` | Phase 6 — Advanced motifs | 18 | [live](tasks/PHASE-6-ADVANCED-MOTIFS.md) |
-| `PHASE-7-ORACLE-MICRODESIGN` | `done` | Phase 7 — Oracle-backed micro-design artifacts | 12 | [live](tasks/PHASE-7-ORACLE-MICRODESIGN.md) |
-| `PHASE-8-FRONTEND-ACCEPT` | `done` | Phase 8 — Frontend/elaboration accept corpora | 10 | [live](tasks/PHASE-8-FRONTEND-ACCEPT.md) |
-| `PHASE-9-MULTI-ARTIFACT-UMBRELLA` | `done` | Phase 9 — Multi-artifact ANVIL umbrella | 6 | [live](tasks/PHASE-9-MULTI-ARTIFACT-UMBRELLA.md) |
-| `README-POLICY-ADOPTION` | `closed` | Workflow / live-doc hygiene — owner-directed README policy | 4 | [live](tasks/README-POLICY-ADOPTION.md) |
-| `README-POLICY-PROVENANCE` | `done` | Live-doc hygiene / doctrine provenance | 2 | [live](tasks/README-POLICY-PROVENANCE.md) |
-| `RESOURCE-SAFE-TOOLING` | `done` | Quality / workflow — resource-safe validation | 3 | [live](tasks/RESOURCE-SAFE-TOOLING.md) |
-| `RESUME-POINTER-COMMIT-PATH-COUPLING` | `done` | Workflow / gate quality — commit path | 3 | [live](tasks/RESUME-POINTER-COMMIT-PATH-COUPLING.md) |
-| `RESUME-POINTER-CONTRACT` | `closed` | Live-doc hygiene / memory-architecture | 0 | [live](tasks/RESUME-POINTER-CONTRACT.md) |
-| `ROADMAP-FOLLOWUP-OWNERSHIP` | `done` | Workflow / roadmap task-tree ownership | 2 | [live](tasks/ROADMAP-FOLLOWUP-OWNERSHIP.md) |
-| `SEMANTIC-INTROSPECTION-EXPANSION` | `active` | Capability — deeper agent/introspection surface (extends AGENT-INTROSPECTION-MCP / AGENT-MCP-EXPANSION) | 72 | [live](tasks/SEMANTIC-INTROSPECTION-EXPANSION.md) |
-| `SEQUENTIAL-COINDUCTIVE-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 6 | [live](tasks/SEQUENTIAL-COINDUCTIVE-IDENTITY.md) |
-| `SEQUENTIAL-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 2 | [live](tasks/SEQUENTIAL-IDENTITY.md) |
-| `SHADOW-ENUMERATION-SWEEP` | `closed` | Quality / defect-class elimination (cross-cutting; no phase reopened) | 8 | [live](tasks/SHADOW-ENUMERATION-SWEEP.md) |
-| `SIGNOFF-AUTOMATION-EXPANSION` | `active` | Quality — downstream signoff automation breadth | 5 | [live](tasks/SIGNOFF-AUTOMATION-EXPANSION.md) |
-| `SIGNOFF-SURFACE-EXPANSION` | `done` | Quality / signoff-level downstream confidence | 5 | [live](tasks/SIGNOFF-SURFACE-EXPANSION.md) |
-| `STRUCTURED-EMISSION-EXPANSION` | `active` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 76 | [live](tasks/STRUCTURED-EMISSION-EXPANSION.md) |
-| `SV-VERSION-TARGETING` | `done` | Capability / breadth — version-targeted synthesizable RTL (ROADMAP steering gaps 1 + 3) | 16 | [live](tasks/SV-VERSION-TARGETING.md) |
-| `TASK-LEAF-COMMIT-SHADOW` | `active` | Live-doc hygiene / task-tree record integrity | 4 | [live](tasks/TASK-LEAF-COMMIT-SHADOW.md) |
-| `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | 10 | [live](tasks/UNGATED-PRACTICE-AUDIT.md) |
-| `USABILITY-LANE-OWNERSHIP` | `active` | Workflow — task-tree ownership of the owner-directed usability/capability lanes | 2 | [live](tasks/USABILITY-LANE-OWNERSHIP.md) |
-| `USER-GUIDE-CLI-TABLE-SHADOW` | `closed` | Live-doc hygiene / shadow-enumeration residue | 8 | [live](tasks/USER-GUIDE-CLI-TABLE-SHADOW.md) |
-| `VOLUME-DATA-LOCALITY` | `done` | Quality / data locality + path portability (cross-cutting; no phase reopened) | 9 | [live](tasks/VOLUME-DATA-LOCALITY.md) |
-| `WORK-UNIT-ID-DOMAIN-GAP` | `proposed` | Workflow / gate quality — the work-unit id join key | 2 | [live](tasks/WORK-UNIT-ID-DOMAIN-GAP.md) |
-| `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) |
+| Tree | Status | Roadmap lane | Nodes | Locator | Continuation |
+| --- | --- | --- | --- | --- | --- |
+| `ACCEPTANCE-DIVERGENCE-HUNTING` | `done` | Usability — acceptance-divergence bug-finder (north star, idea 2) | 11 | [live](tasks/ACCEPTANCE-DIVERGENCE-HUNTING.md) | — |
+| `AGENT-INTROSPECTION-MCP` | `done` | Capability — agent-drivable introspection + MCP interface | 11 | [live](tasks/AGENT-INTROSPECTION-MCP.md) | — |
+| `AGENT-MCP-EXPANSION` | `done` | Capability — agent/MCP interface breadth (post-AGENT-INTROSPECTION-MCP) | 10 | [live](tasks/AGENT-MCP-EXPANSION.md) | — |
+| `AGGREGATE-ARRAY-PACKING` | `done` | Phase 5b follow-on — synthesizable aggregates (packed array) | 7 | [live](tasks/AGGREGATE-ARRAY-PACKING.md) | — |
+| `BOOK-API-REFERENCE` | `done` | Docs / book — comprehensive API reference (owner-directed 2026-06-17) | 2 | [live](tasks/BOOK-API-REFERENCE.md) | — |
+| `BOOK-EXAMPLES-RUNNABLE` | `done` | Quality — user-facing book correctness | 6 | [live](tasks/BOOK-EXAMPLES-RUNNABLE.md) | — |
+| `BOOK-LANE-COVERAGE` | `done` | Documentation / book-sync (cross-cutting; no phase reopened) | 4 | [live](tasks/BOOK-LANE-COVERAGE.md) | — |
+| `BOOK-LINK-INTEGRITY` | `closed` | Live-doc hygiene / book fidelity | 4 | [live](tasks/BOOK-LINK-INTEGRITY.md) | — |
+| `BOOK-PARAGRAPH-BLOBS` | `active` | Live-doc hygiene / book fidelity | 8 | [live](tasks/BOOK-PARAGRAPH-BLOBS.md) | — |
+| `BOOK-TEST-COUNT-SHADOWS` | `done` | Live-doc hygiene / shadow-enumeration residue | 3 | [live](tasks/BOOK-TEST-COUNT-SHADOWS.md) | — |
+| `BOOTSTRAP-READ-CONTRACT` | `active` | Workflow / gate quality — session recovery | 5 | [live](tasks/BOOTSTRAP-READ-CONTRACT.md) | — |
+| `BUG-HUNT-ORCHESTRATION` | `done` | Usability — turnkey bug-finder (north star, idea 1) | 12 | [live](tasks/BUG-HUNT-ORCHESTRATION.md) | — |
+| `CAPABILITY-BREADTH-EXPANSION` | `active` | Capability / breadth — high value-per-effort RTL surface additions (north star) | 19 | [live](tasks/CAPABILITY-BREADTH-EXPANSION.md) | — |
+| `CAPABILITY-LANE-OWNERSHIP` | `done` | Workflow / capability-lane task-tree ownership | 2 | [live](tasks/CAPABILITY-LANE-OWNERSHIP.md) | — |
+| `CARGO-TMPDIR-SWEEP-REGRESSION` | `done` | Quality / live-doc + doctrine-check precision (no phase reopened) | 3 | [live](tasks/CARGO-TMPDIR-SWEEP-REGRESSION.md) | — |
+| `CHANGES-ENTRY-PLACEMENT` | `closed` | Live-doc hygiene / evidence findability | 6 | [live](tasks/CHANGES-ENTRY-PLACEMENT.md) | — |
+| `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | 11 | [live](tasks/CI-GATE-HEALTH.md) | — |
+| `CI-PACKAGING-DISTRIBUTION` | `active` | Usability — drop-in CI packaging (north star, idea 5) | 6 | [live](tasks/CI-PACKAGING-DISTRIBUTION.md) | — |
+| `COMBINATIONAL-SEMANTIC-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 4 | [live](tasks/COMBINATIONAL-SEMANTIC-IDENTITY.md) | — |
+| `CONE-DECOMPOSITION` | `done` | Code quality / maintainability — generator core readability | 8 | [live](tasks/CONE-DECOMPOSITION.md) | — |
+| `COVERAGE-INSTRUMENTATION` | `done` | Quality — test-discipline visibility | 4 | [live](tasks/COVERAGE-INSTRUMENTATION.md) | — |
+| `COVERAGE-STEERED-GENERATION` | `done` | Usability / effectiveness — coverage-steered generation (north star, idea 6) | 19 | [live](tasks/COVERAGE-STEERED-GENERATION.md) | — |
+| `DATED-COUNT-SWEEP-EXEMPTION` | `done` | Live-doc hygiene / shadow-enumeration residue | 4 | [live](tasks/DATED-COUNT-SWEEP-EXEMPTION.md) | — |
+| `DIFFERENTIAL-SIMULATION` | `done` | Quality — signoff-level downstream consistency | 13 | [live](tasks/DIFFERENTIAL-SIMULATION.md) | — |
+| `DOCTRINE-ENFORCEMENT-ADOPTION` | `done` | Workflow / mechanical doctrine enforcement | 7 | [live](tasks/DOCTRINE-ENFORCEMENT-ADOPTION.md) | — |
+| `DOWNSTREAM-ADAPTER-EXPANSION` | `active` | Usability / breadth — more downstream tool reach (north star, idea 3) | 15 | [live](tasks/DOWNSTREAM-ADAPTER-EXPANSION.md) | — |
+| `EMIT-SURFACE-INTERACTION-GATE` | `done` | Quality / signoff (steering gaps 1 + 3); serves `STRUCTURED-EMISSION-EXPANSION` | 5 | [live](tasks/EMIT-SURFACE-INTERACTION-GATE.md) | — |
+| `ENDPOINT-IDENTITY-BOUNDARY` | `done` | NodeId as identity / full-factorization mode | 2 | [live](tasks/ENDPOINT-IDENTITY-BOUNDARY.md) | — |
+| `EVIDENCE-BANK-DURABILITY` | `done` | Quality / evidence architecture (cross-cutting; no phase reopened) | 7 | [live](tasks/EVIDENCE-BANK-DURABILITY.md) | — |
+| `HIERARCHY-AWARE-IDENTITY` | `done` | Phase 4 — Hierarchy | 6 | [live](tasks/HIERARCHY-AWARE-IDENTITY.md) | — |
+| `HIERARCHY-DEDUP-PRUNE` | `done` | NodeId as identity / hierarchical module identity | 2 | [live](tasks/HIERARCHY-DEDUP-PRUNE.md) | — |
+| `HIERARCHY-IDENTITY-BOUNDARY` | `done` | NodeId as identity / hierarchical module identity | 2 | [live](tasks/HIERARCHY-IDENTITY-BOUNDARY.md) | — |
+| `HIERARCHY-SEMANTIC-IDENTITY` | `done` | NodeId as identity / hierarchical module identity | 4 | [live](tasks/HIERARCHY-SEMANTIC-IDENTITY.md) | — |
+| `IDENTITY-DEEPENING` | `active` | NodeId as identity / full-factorization deepening | 16 | [live](tasks/IDENTITY-DEEPENING.md) | — |
+| `INSTA-SNAPSHOTS` | `done` | Quality — reproducibility regressions | 4 | [live](tasks/INSTA-SNAPSHOTS.md) | — |
+| `IR-TYPES-DECOMPOSITION` | `done` | Codebase hygiene / module ownership — owner-directed | 5 | [live](tasks/IR-TYPES-DECOMPOSITION.md) | — |
+| `KNOB-ERGONOMICS-AND-PRESETS` | `active` | Usability — knob ergonomics + presets + full API steerability (north star, idea 4) | 9 | [live](tasks/KNOB-ERGONOMICS-AND-PRESETS.md) | — |
+| `KNOWLEDGE-MAP-DOC` | `done` | Workflow / retrieval architecture | 4 | [live](tasks/KNOWLEDGE-MAP-DOC.md) | — |
+| `LANE-OUT-FILENAME` | `done` | Quality / non-DUT lane CLI correctness (no phase reopened) | 2 | [live](tasks/LANE-OUT-FILENAME.md) | — |
+| `LIVE-DOC-BOOK-ALIGNMENT` | `done` | Live docs / mdBook ↔ codebase alignment | 2 | [live](tasks/LIVE-DOC-BOOK-ALIGNMENT.md) | — |
+| `LIVE-DOC-CODEBASE-ALIGNMENT` | `done` | Live docs / CODEBASE_ANALYSIS ↔ workspace alignment | 3 | [live](tasks/LIVE-DOC-CODEBASE-ALIGNMENT.md) | — |
+| `LIVE-DOC-DRIFT-FIX` | `done` | Workflow / live-doc hygiene | 3 | [live](tasks/LIVE-DOC-DRIFT-FIX.md) | — |
+| `LIVE-DOC-HYGIENE-BACKFILL` | `done` | Workflow / live-doc + task-tree hygiene | 3 | [live](tasks/LIVE-DOC-HYGIENE-BACKFILL.md) | — |
+| `LIVE-DOC-IDENTITY-ALIGNMENT` | `done` | Live docs / NodeId identity status | 2 | [live](tasks/LIVE-DOC-IDENTITY-ALIGNMENT.md) | — |
+| `LIVE-DOC-PATH-HYGIENE` | `done` | Workflow / live-doc hygiene | 2 | [live](tasks/LIVE-DOC-PATH-HYGIENE.md) | — |
+| `LIVE-DOC-REGISTRY-SHADOWS` | `done` | Live-doc hygiene / shadow-enumeration residue | 4 | [live](tasks/LIVE-DOC-REGISTRY-SHADOWS.md) | — |
+| `LIVE-DOC-ROADMAP-ALIGNMENT` | `done` | Live docs / roadmap follow-up status | 2 | [live](tasks/LIVE-DOC-ROADMAP-ALIGNMENT.md) | — |
+| `LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT` | `done` | Live docs / roadmap owner-directed-lane status | 2 | [live](tasks/LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT.md) | — |
+| `LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT` | `done` | Live docs / task-tree index ↔ tree-file status alignment | 2 | [live](tasks/LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT.md) | — |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | 60 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) | — |
+| `LOCAL-REFERENCE-CACHE` | `active` | Workflow / tooling — local LRM grounding material | 3 | [live](tasks/LOCAL-REFERENCE-CACHE.md) | — |
+| `MARKDOWN-TABLE-CONTINUITY` | `done` | Workflow / live-doc rendering fidelity | 5 | [live](tasks/MARKDOWN-TABLE-CONTINUITY.md) | — |
+| `MEMORY-ARCHITECTURE-DOC` | `done` | Workflow / memory architecture | 6 | [live](tasks/MEMORY-ARCHITECTURE-DOC.md) | — |
+| `MEMORY-IDENTITY-BOUNDARY` | `done` | NodeId as identity / full-factorization mode | 2 | [live](tasks/MEMORY-IDENTITY-BOUNDARY.md) | — |
+| `MEMORY-STATE-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 4 | [live](tasks/MEMORY-STATE-IDENTITY.md) | — |
+| `MULTI-CLOCK-CDC` | `done` | Quality / Capability — relax the single-clock-domain invariant | 9 | [live](tasks/MULTI-CLOCK-CDC.md) | — |
+| `NEGATIVE-CONTROL-HARNESS` | `closed` | Workflow / gate quality | 4 | [live](tasks/NEGATIVE-CONTROL-HARNESS.md) | — |
+| `NEGATIVE-CONTROL-MODE-FIDELITY` | `active` | Workflow / gate quality | 4 | [live](tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md) | — |
+| `OVERFLOW-DESTINATION-INSTRUMENTATION` | `deferred` | Live-doc hygiene / doctrine-policy completeness | 12 | [live](tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md) | — |
+| `PARITY-EXTRACTOR-ARM-SHAPE-GAP` | `closed` | Doctrine enforcement — a gate that under-verifies | 2 | [live](tasks/PARITY-EXTRACTOR-ARM-SHAPE-GAP.md) | — |
+| `PARITY-EXTRACTOR-CHARSET-GAP` | `closed` | Doctrine enforcement — a gate that under-verifies | 3 | [live](tasks/PARITY-EXTRACTOR-CHARSET-GAP.md) | — |
+| `PHASE-4-HIERARCHY` | `done` | Phase 4 — Hierarchy | 4 | [live](tasks/PHASE-4-HIERARCHY.md) | — |
+| `PHASE-5-PARAMETERIZATION` | `done` | Phase 5 — Parameterization | 14 | [live](tasks/PHASE-5-PARAMETERIZATION.md) | — |
+| `PHASE-5B-AGGREGATES` | `done` | Phase 5b — Synthesizable aggregates | 7 | [live](tasks/PHASE-5B-AGGREGATES.md) | — |
+| `PHASE-6-ADVANCED-MOTIFS` | `done` | Phase 6 — Advanced motifs | 18 | [live](tasks/PHASE-6-ADVANCED-MOTIFS.md) | — |
+| `PHASE-7-ORACLE-MICRODESIGN` | `done` | Phase 7 — Oracle-backed micro-design artifacts | 12 | [live](tasks/PHASE-7-ORACLE-MICRODESIGN.md) | — |
+| `PHASE-8-FRONTEND-ACCEPT` | `done` | Phase 8 — Frontend/elaboration accept corpora | 10 | [live](tasks/PHASE-8-FRONTEND-ACCEPT.md) | — |
+| `PHASE-9-MULTI-ARTIFACT-UMBRELLA` | `done` | Phase 9 — Multi-artifact ANVIL umbrella | 6 | [live](tasks/PHASE-9-MULTI-ARTIFACT-UMBRELLA.md) | — |
+| `README-POLICY-ADOPTION` | `closed` | Workflow / live-doc hygiene — owner-directed README policy | 4 | [live](tasks/README-POLICY-ADOPTION.md) | — |
+| `README-POLICY-PROVENANCE` | `done` | Live-doc hygiene / doctrine provenance | 2 | [live](tasks/README-POLICY-PROVENANCE.md) | — |
+| `RESOURCE-SAFE-TOOLING` | `done` | Quality / workflow — resource-safe validation | 3 | [live](tasks/RESOURCE-SAFE-TOOLING.md) | — |
+| `RESUME-POINTER-COMMIT-PATH-COUPLING` | `done` | Workflow / gate quality — commit path | 3 | [live](tasks/RESUME-POINTER-COMMIT-PATH-COUPLING.md) | — |
+| `RESUME-POINTER-CONTRACT` | `closed` | Live-doc hygiene / memory-architecture | 0 | [live](tasks/RESUME-POINTER-CONTRACT.md) | — |
+| `ROADMAP-FOLLOWUP-OWNERSHIP` | `done` | Workflow / roadmap task-tree ownership | 2 | [live](tasks/ROADMAP-FOLLOWUP-OWNERSHIP.md) | — |
+| `SEMANTIC-INTROSPECTION-EXPANSION` | `active` | Capability — deeper agent/introspection surface (extends AGENT-INTROSPECTION-MCP / AGENT-MCP-EXPANSION) | 72 | [live](tasks/SEMANTIC-INTROSPECTION-EXPANSION.md) | — |
+| `SEQUENTIAL-COINDUCTIVE-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 6 | [live](tasks/SEQUENTIAL-COINDUCTIVE-IDENTITY.md) | — |
+| `SEQUENTIAL-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 2 | [live](tasks/SEQUENTIAL-IDENTITY.md) | — |
+| `SHADOW-ENUMERATION-SWEEP` | `closed` | Quality / defect-class elimination (cross-cutting; no phase reopened) | 8 | [live](tasks/SHADOW-ENUMERATION-SWEEP.md) | — |
+| `SIGNOFF-AUTOMATION-EXPANSION` | `active` | Quality — downstream signoff automation breadth | 5 | [live](tasks/SIGNOFF-AUTOMATION-EXPANSION.md) | — |
+| `SIGNOFF-SURFACE-EXPANSION` | `done` | Quality / signoff-level downstream confidence | 5 | [live](tasks/SIGNOFF-SURFACE-EXPANSION.md) | — |
+| `STRUCTURED-EMISSION-EXPANSION-2` | `active` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 1 | [live](tasks/STRUCTURED-EMISSION-EXPANSION-2.md) | continues `STRUCTURED-EMISSION-EXPANSION` |
+| `STRUCTURED-EMISSION-EXPANSION` | `sealed` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 76 | [live](tasks/STRUCTURED-EMISSION-EXPANSION.md) | successor `STRUCTURED-EMISSION-EXPANSION-2` |
+| `SV-VERSION-TARGETING` | `done` | Capability / breadth — version-targeted synthesizable RTL (ROADMAP steering gaps 1 + 3) | 16 | [live](tasks/SV-VERSION-TARGETING.md) | — |
+| `TASK-LEAF-COMMIT-SHADOW` | `active` | Live-doc hygiene / task-tree record integrity | 4 | [live](tasks/TASK-LEAF-COMMIT-SHADOW.md) | — |
+| `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | 10 | [live](tasks/UNGATED-PRACTICE-AUDIT.md) | — |
+| `USABILITY-LANE-OWNERSHIP` | `active` | Workflow — task-tree ownership of the owner-directed usability/capability lanes | 2 | [live](tasks/USABILITY-LANE-OWNERSHIP.md) | — |
+| `USER-GUIDE-CLI-TABLE-SHADOW` | `closed` | Live-doc hygiene / shadow-enumeration residue | 8 | [live](tasks/USER-GUIDE-CLI-TABLE-SHADOW.md) | — |
+| `VOLUME-DATA-LOCALITY` | `done` | Quality / data locality + path portability (cross-cutting; no phase reopened) | 9 | [live](tasks/VOLUME-DATA-LOCALITY.md) | — |
+| `WORK-UNIT-ID-DOMAIN-GAP` | `proposed` | Workflow / gate quality — the work-unit id join key | 2 | [live](tasks/WORK-UNIT-ID-DOMAIN-GAP.md) | — |
+| `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (727)
+## Node id domain (728)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -722,6 +730,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `SIGNOFF-SURFACE-EXPANSION.3`
 - ID: `SIGNOFF-SURFACE-EXPANSION.4`
 - ID: `STRUCTURED-EMISSION-EXPANSION`
+- ID: `STRUCTURED-EMISSION-EXPANSION-2`
 - ID: `STRUCTURED-EMISSION-EXPANSION.1`
 - ID: `STRUCTURED-EMISSION-EXPANSION.10`
 - ID: `STRUCTURED-EMISSION-EXPANSION.10a`

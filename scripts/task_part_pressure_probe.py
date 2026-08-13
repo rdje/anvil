@@ -8,7 +8,7 @@ moves, and report an ANATOMY rather than a percentage. This is that measurement,
 the one `scripts/task_collection_seal_probe.py` does not make: that probe costs a member
 LEAVING the collection, this one costs a member GROWING inside it.
 
-THREE LEGS, reported separately and never summed — they answer three different questions
+FOUR LEGS, reported separately and never summed — they answer four different questions
 about one part, and only together do they say whether an operation can help it.
 
   * ANATOMY — bytes per section, against the section list `docs/TASK_TREE.md` actually
@@ -25,8 +25,14 @@ about one part, and only together do they say whether an operation can help it.
     fit below the frozen per-part ceiling. A per-part ceiling that may never be raised (the
     ratchet runs down only) turns "how big is it" into "how many more commits does it have",
     which is the question that actually orders the work.
+  * ROLLOVER — the verdict that headroom figure earns, against the trigger
+    `docs/live-doc-registry.json` declares (`0062`): rollover-required below one ordinary
+    update, warning below two, plus the SEAL legs — which parts are `sealed`, where each seal
+    landed, and whether anything has written to one since. The thresholds are READ, never
+    typed, and the seal's "forward growth is zero" claim is re-derived from git rather than
+    taken from the author who declared it.
 
-WHY THE THIRD LEG IS THE ONE THAT ORDERS THE WORK. Size alone nominates the biggest part.
+WHY THE HEADROOM LEG IS THE ONE THAT ORDERS THE WORK. Size alone nominates the biggest part.
 Headroom nominates the part that will BREACH first, and the two are not the same part: a
 sealed-in-practice tree with no frontier grows at zero regardless of its size, while a tree
 under active work spends its headroom every slice. An operation applied to the biggest file
@@ -89,6 +95,12 @@ NODE_FIELD_RE = re.compile(r"^ {2}([A-Z][A-Za-z]*):", re.M)
 # Read from the workflow rather than spelled out; see the module docstring.
 EVIDENCE_SECTION = "verification log"
 EVIDENCE_FIELD = "Verification"
+
+# The tree-level declaration a rollover writes (`0062` §(c)). Searched in git history with
+# `git log -S` to locate the SEALING COMMIT, so the "no writes after the seal" claim is
+# re-derived from history rather than taken from the author who made it.
+SEAL_TOKEN = "- Status: `sealed`"
+SEAL_RE = re.compile(r"^- Status: `sealed`", re.M)
 
 
 # --------------------------------------------------------------------------- the contract
@@ -223,6 +235,91 @@ def classify(measured: dict, required: list[str]) -> tuple[dict, dict, int]:
     return req, extra, preamble
 
 
+# -------------------------------------------------------------------------------- the seal
+
+
+def seal_state(path: str) -> dict:
+    """Is this part sealed, and has anything written to it since?
+
+    THE POINT OF THIS FUNCTION IS THAT THE ZERO IS EARNED. A sealed part's forward growth is
+    zero because the rule forbids writing to it — which, left there, is a claim under the
+    author's own hand and the self-authorizing check this repository refuses everywhere else.
+    So the sealing commit is LOCATED IN HISTORY (`git log -S` on the declaration itself) and
+    the commits touching the part after it are COUNTED. Zero is the assertion; a post-seal
+    write is reported by name.
+
+    HONEST LIMIT, stated here rather than found later: in the commit that performs a seal the
+    count is 0 *by construction* — nothing has touched the file since a seal that is not yet
+    committed, and `git log -S` cannot see the declaration at all, which this reports as
+    `uncommitted`. So the leg is uninformative in exactly the commit that lands it. That is
+    `.16b1`'s "reads 0 today, and that is the whole point tomorrow" in a second instrument,
+    and it is why control row U8 DELETES the declaration outright and U9 fabricates a touch.
+    """
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        sealed = bool(SEAL_RE.search(fh.read(4096)))
+    if not sealed:
+        return {"sealed": False, "seal_commit": None, "post_seal_touches": 0, "touching": []}
+    intro = sh("git", "log", "--reverse", "--format=%H", "-S", SEAL_TOKEN, "--", path).split()
+    if not intro:
+        return {"sealed": True, "seal_commit": "uncommitted", "post_seal_touches": 0,
+                "touching": []}
+    after = [c for c in sh("git", "rev-list", f"{intro[0]}..HEAD", "--", path).split() if c]
+    return {"sealed": True, "seal_commit": intro[0][:9], "post_seal_touches": len(after),
+            "touching": [c[:9] for c in after]}
+
+
+def rollover_policy(per_part: dict) -> dict:
+    """The trigger, read from the registry that declares it — never a number typed here."""
+    roll = per_part.get("rollover")
+    if not isinstance(roll, dict):
+        raise SystemExit(
+            f"task-part-pressure: FLOOR: {REGISTRY} declares no per_part.rollover block for "
+            f"{SURFACE} — the trigger this leg reports is undeclared, so there is nothing to "
+            "measure against (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a, decision 0062)"
+        )
+    if roll.get("axis") != "transactions":
+        raise SystemExit(
+            f"task-part-pressure: FLOOR: {SURFACE} declares rollover.axis "
+            f"{roll.get('axis')!r}; this leg measures 'transactions' and cannot report a "
+            "verdict on an axis it does not compute"
+        )
+    warn = roll.get("warning_transactions")
+    roll_at = roll.get("rollover_required_transactions")
+    if not isinstance(warn, (int, float)) or not isinstance(roll_at, (int, float)):
+        raise SystemExit(
+            f"task-part-pressure: FLOOR: {SURFACE} declares rollover thresholds "
+            f"warning={warn!r} / rollover_required={roll_at!r}; both must be numbers"
+        )
+    if not roll_at >= 1:
+        raise SystemExit(
+            f"task-part-pressure: FLOOR: {SURFACE} declares "
+            f"rollover_required_transactions={roll_at!r}. The rollover is itself a WRITE to "
+            "the part it seals, so a threshold below one transaction disqualifies its own "
+            "remedy — decision 0062 (a)"
+        )
+    if not warn > roll_at:
+        raise SystemExit(
+            f"task-part-pressure: FLOOR: {SURFACE} declares warning={warn!r} which is not "
+            f"above rollover_required={roll_at!r}; the doctrine's warning must leave room for "
+            "one ordinary update PLUS the rollover transaction"
+        )
+    return {"warning": warn, "rollover": roll_at,
+            "operation": roll.get("operation", "(undeclared)")}
+
+
+def verdict(row: dict, policy: dict) -> str:
+    """One part's rollover verdict. `sealed` outranks every pressure label by construction."""
+    if row["seal"]["sealed"]:
+        return "sealed"
+    if row["txns"] is None:
+        return "never"
+    if row["txns"] < policy["rollover"]:
+        return "ROLLOVER"
+    if row["txns"] < policy["warning"]:
+        return "warning"
+    return "ok"
+
+
 # ---------------------------------------------------------------------------------- report
 
 
@@ -241,6 +338,11 @@ def main() -> int:
     ap.add_argument("--target", type=int, default=None, metavar="BYTES",
                     help="override the per-part health target — the same rung-R1 sweep for "
                          "the anatomy and evidence legs.")
+    ap.add_argument("--trigger", type=float, default=None, metavar="TXNS",
+                    help="override the declared rollover trigger, in transactions. The "
+                         "rung-R1 sweep for the ROLLOVER leg: moving it to 0 and to a large "
+                         "number must reach both endpoints, which a leg returning a constant "
+                         "cannot do.")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     args = ap.parse_args()
 
@@ -248,6 +350,10 @@ def main() -> int:
     per_part = rec["limits"]["per_part"]
     target = args.target if args.target is not None else per_part["health_target"]["bytes"]
     ceiling = args.ceiling if args.ceiling is not None else per_part["ceiling"]["bytes"]
+    policy = rollover_policy(per_part)
+    if args.trigger is not None:
+        policy = {**policy, "rollover": args.trigger,
+                  "warning": max(args.trigger + 1, policy["warning"])}
 
     required = required_sections()
     if not required:
@@ -287,13 +393,23 @@ def main() -> int:
 
     for r in rows:
         prof = update_profile(r["path"])
-        r["quantum"] = prof["p90"]
+        r["seal"] = seal_state(r["path"])
+        # A SEALED part's FORWARD quantum is zero — the rule forbids writing to it — while its
+        # MEASURED quantum is a fact about a past the seal has ended. Both are kept: the
+        # measured one is what the trigger fired on, so dropping it would erase the reading
+        # that justified the operation.
+        r["measured_quantum"] = prof["p90"]
+        r["quantum"] = 0 if r["seal"]["sealed"] else prof["p90"]
         r["median_update"] = prof["median"]
         r["updates"] = prof["growth_commits"]
         r["headroom"] = ceiling - r["bytes"]
         r["txns"] = (r["headroom"] / r["quantum"]) if r["quantum"] else None
         r["evidence"] = r["evidence_field_bytes"] + r["evidence_log_bytes"]
-    if not any(r["quantum"] for r in rows):
+        r["verdict"] = verdict(r, policy)
+    # Floored on the MEASURED quantum, never the forward one: a collection whose members were
+    # all sealed would legitimately report every forward quantum as zero, and a floor that
+    # fired there would call a fully contained collection a broken git walk.
+    if not any(r["measured_quantum"] for r in rows):
         print(f"task-part-pressure: FLOOR: not one of {len(rows)} part(s) has a measured "
               "update quantum — the git walk is broken, not the repository", file=sys.stderr)
         return 1
@@ -318,11 +434,19 @@ def main() -> int:
             accretion += sec["bytes"]
             accretion_headings[name] = accretion_headings.get(name, 0) + sec["bytes"]
         preamble += pre
-    ranked = sorted(rows, key=lambda r: (r["txns"] is None, r["txns"]))
+    # The `0.0` fallback is load-bearing rather than defensive noise: `None < None` raises,
+    # so a key of `(is_none, txns)` crashes the moment TWO parts have no transaction figure —
+    # which one sealed part made reachable and a second one would have hit.
+    ranked = sorted(rows, key=lambda r: (r["txns"] is None,
+                                         r["txns"] if r["txns"] is not None else 0.0))
 
     if args.json:
         json.dump({
-            "target_bytes": target, "ceiling_bytes": ceiling,
+            "target_bytes": target, "ceiling_bytes": ceiling, "rollover_policy": policy,
+            "parts_rollover_required": sum(1 for r in rows if r["verdict"] == "ROLLOVER"),
+            "parts_sealed": sum(1 for r in rows if r["verdict"] == "sealed"),
+            "sealed_parts_written_since_seal": sum(
+                1 for r in rows if r["seal"]["sealed"] and r["seal"]["post_seal_touches"]),
             "required_sections": required, "aggregate_bytes": aggregate,
             "evidence_bytes": evidence_total, "accretion_bytes": accretion,
             "parts_over_target": len(over), "parts_evidence_over_target": len(floored),
@@ -371,17 +495,59 @@ def main() -> int:
     print(f"  {'PART':<44}{'BYTES':>10}{'EVIDENCE':>10}{'QUANTUM':>9}"
           f"{'HEADROOM':>10}{'TXNS':>7}")
     for r in ranked[:args.top]:
-        txn = "  never" if r["txns"] is None else f"{r['txns']:>7.1f}"
+        if r["seal"]["sealed"]:
+            txn = " sealed"
+        elif r["txns"] is None:
+            txn = "  never"
+        else:
+            txn = f"{r['txns']:>7.1f}"
         print(f"  {r['tree'][:43]:<44}{r['bytes']:>10,}{r['evidence']:>10,}"
               f"{r['quantum']:>9,}{r['headroom']:>10,}{txn}")
     print(f"\n  {len(over)} of {len(rows)} parts are over target; "
-          f"{sum(1 for r in rows if r['txns'] is not None and r['txns'] < 1)} "
+          f"{sum(1 for r in rows if r['verdict'] == 'ROLLOVER')} "
           "cannot absorb even one ordinary update below the ceiling.")
     print("  A part with no measured update reports `never` — it is not growing, whatever "
           "its size.")
     print("  Exit code is INSTRUMENT health, never the repository's compliance: a part out "
           "of headroom")
     print("  is a finding, printed at exit 0.")
+
+    triggered = [r for r in rows if r["verdict"] == "ROLLOVER"]
+    warned = [r for r in rows if r["verdict"] == "warning"]
+    sealed = [r for r in rows if r["verdict"] == "sealed"]
+    print(f"\nROLLOVER   trigger read from {REGISTRY}: rollover-required below "
+          f"{policy['rollover']:g} transaction(s), warning below {policy['warning']:g}; "
+          f"operation `{policy['operation']}`")
+    print("  Both thresholds are the doctrine's own sentences in the unit that makes them "
+          "decidable, and")
+    print("  the trigger cannot be 0: the rollover is ITSELF a write to the part it seals "
+          "(0062 (a)).")
+    print(f"  rollover-required  {len(triggered)}   warning  {len(warned)}   "
+          f"sealed  {len(sealed)}   of {len(rows)} parts")
+    for r in triggered + warned:
+        print(f"    {r['verdict']:<9}{r['tree'][:43]:<44}{r['txns']:>5.1f} txns  "
+              f"(headroom {r['headroom']:,} B / quantum {r['quantum']:,} B)")
+    for r in sealed:
+        s = r["seal"]
+        print(f"    sealed   {r['tree'][:43]:<44}at {s['seal_commit']}, "
+              f"post-seal writes {s['post_seal_touches']}"
+              + (f" — {' '.join(s['touching'][:4])}" if s["touching"] else ""))
+    breached = [r for r in sealed if r["seal"]["post_seal_touches"]]
+    if breached:
+        print(f"  BREACH: {len(breached)} sealed part(s) have been WRITTEN TO since their "
+              "seal — the doctrine's")
+        print("  'a mutable sealed/frozen unit' fail item. REPORTED here, never failed: this "
+              "exit code is")
+        print("  instrument health, and the checker that fails on it is .6b/.7's.")
+    else:
+        print("  No sealed part has been written to since its seal. THAT ZERO IS EARNED FROM "
+              "GIT — the")
+        print("  sealing commit is located with `git log -S` and later commits touching the "
+              "part are")
+        print("  counted — but it is 0 BY CONSTRUCTION in the commit that performs a seal, "
+              "which reads")
+        print("  `uncommitted` above. Control row U8 DELETES the declaration and U9 "
+              "fabricates a write.")
     return 0
 
 

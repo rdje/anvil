@@ -98,7 +98,12 @@ TEMPLATE = "docs/tasks/TEMPLATE.md"
 # is UNFINISHED work, so a deferred tree has not reached a terminal status and does not
 # leave. Re-using the digest's set here would silently seal `OVERFLOW-DESTINATION-INSTRUMENTATION`
 # and quietly move the boundary a landed leaf derived.
-TERMINAL_STATUSES = {"done", "closed", "superseded"}
+#
+# `sealed` joined it at `.16b3a` (`0062`), which made that status terminal for the live window
+# in `docs/TASK_TREE.md` itself: a sealed tree takes no further writes, which is exactly the
+# property this set selects on. Leaving it out would have let two surfaces disagree about what
+# "terminal" means — the shadow class `0033` exists to remove.
+TERMINAL_STATUSES = {"done", "closed", "superseded", "sealed"}
 
 # A tree id is uppercase letters/digits/hyphens with at least one hyphen -- the shape
 # `docs/TASK_TREE.md` "ID Rules" fixes. Bounded on both sides so `PHASE-4` inside

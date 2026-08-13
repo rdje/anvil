@@ -9,6 +9,15 @@
 - Last updated: `YYYY-MM-DD`
 - Owner: repo-local workflow
 
+**After a rollover only** — the `sealed` status of `docs/TASK_TREE.md`'s *Status Vocabulary*,
+ruled at [`0062`](../decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md).
+A sealed tree's Metadata also carries a `- Sealed:` field (the date and the boundary) and a
+`- Successor:` field (the successor's tree id, the predecessor's id with an incremented `-N`
+suffix); the successor's Metadata carries `- Continues:` naming the predecessor. Both
+directions are held against `docs/TASK_TREE_INDEX.md`'s `Continuation` column at exact parity
+by `ENUMERATION-PARITY`, so a link written in only one direction fails the commit. A rollover
+changes **no node status**: node records are landed layer-B history.
+
 ## Goal
 
 State the exact outcome this top-level task must deliver.

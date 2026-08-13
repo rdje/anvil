@@ -3,9 +3,25 @@
 ## Metadata
 
 - Tree ID: `STRUCTURED-EMISSION-EXPANSION`
-- Status: `active`
+- Status: `sealed`
 - Roadmap lane: `Capability / breadth — richer structured emission (ROADMAP steering gap 1)`
 - Created: `2026-06-15`
+- Sealed: `2026-08-13` at this file's own no-frontier boundary (`.19b`/`.19` closed
+  `2026-06-23`) — **CLOSED TO NEW WRITES** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a`
+  under the rollover rule of
+  [`0062`](../decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md),
+  which records the trigger that fired (0.9 ordinary updates of headroom — **not** size), what
+  the seal does and does not move, and why no node status changed. Additive: nothing here was
+  removed or rewritten, this file stays a **live** member of `docs/tasks/` rather than an
+  archive ([`0058`](../decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md)),
+  and every published id keeps resolving here and in
+  [`docs/TASK_TREE_INDEX.md`](../TASK_TREE_INDEX.md). `- Last updated:` above is deliberately
+  not extended — that field is the append chain `.16b3b` exists to bound
+  ([`0061`](../decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md)
+  §(d)) — so this date supersedes it.
+- Successor: `STRUCTURED-EMISSION-EXPANSION-2` — the strategy continues there; no strategy is
+  retired (`feedback_never_retire_strategies`), and the `.20+` candidates recorded below are
+  the successor's to pick.
 - Last updated: `2026-06-23` (**`.19b.3` landed — the ninth-surface user docs (DOCS-ONLY ⇒
   DUT byte-identical, no `src/`): a `book/src/structured-emission.md` "## The ninth surface: a
   masked if/else if priority chain" section with a byte-verified seed-1 before/after (the
@@ -1304,6 +1320,12 @@ behaviour.
   Commit: `this STRUCTURED-EMISSION-EXPANSION.19b.3 commit`
 
 ## Current Frontier
+
+**SEALED `2026-08-13` — this tree has no frontier and can never have one again; work continues in
+[`STRUCTURED-EMISSION-EXPANSION-2`](STRUCTURED-EMISSION-EXPANSION-2.md).** The text below is the
+boundary state, retained exactly as it landed and **not** retro-edited (`0038`, `0031`), so where it
+says the tree *"stays `active`"* it is recording what was true on `2026-06-23`; the `- Sealed:` field
+in `## Metadata` supersedes it. Nothing beneath this line is a live frontier.
 
 **No current frontier — the NINTH structured surface is DELIVERED END-TO-END (`.18` + `.19a` +
 `.19b.1` + `.19b.2a` + `.19b.2b` + `.19b.3` all done); `.19b`/`.19` closed `2026-06-23`.** The

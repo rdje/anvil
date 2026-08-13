@@ -5,6 +5,50 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **A rule whose remedy is itself a write must leave room for that write** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a`
+
+The rule is in [`0062`](docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md).
+What belongs here are the two things the derivation produced that nobody had asked for, because
+both generalize past this doctrine and neither was in the leaf's acceptance.
+
+**1. The trigger cannot be zero, and finding that out is what made it derivable.** The obvious
+reading of *"ordinary appends stop"* is *"stop when the ceiling is reached"* — a trigger at zero
+headroom. That is wrong, and the reason is arithmetic rather than taste: the rollover is **itself
+a write** to the part it seals. The boundary declaration — the `- Sealed:` / `- Successor:`
+fields a reader needs to walk the chain, plus the one note above the retained frontier that stops
+it reading as live — measured **1,735 B** on the first execution.
+A part sitting exactly at its ceiling therefore cannot be sealed either: the operation that ends
+its growth has nowhere to land. So the threshold is **one transaction**, and that is not a
+rounding choice, it is the condition under which the remedy is still executable. The probe
+floors on any declared threshold below 1.
+
+The transferable form: **when a rule's remedy consumes the resource the rule is protecting,
+the trigger must fire while there is still enough of that resource to run the remedy.** Backup
+windows, disk-space reclaims, log rotations and quota migrations all have this shape. Ask what
+the fix costs in the unit being bounded, then set the threshold above it.
+
+**2. `docs/TASK_TREE.md` could not afford this leaf's own rule, and that changed the design.**
+The workflow document stood at **20,436 B against a 20,480 B inclusive ceiling — 44 bytes.** The
+~1.5 KB rollover protocol could not be written there at any length. The repair was not to raise
+the number (the self-authorizing move the whole doctrine forbids) but to **route by contract**:
+one dense vocabulary row stayed in the workflow doc, the protocol went to `docs/tasks/TEMPLATE.md`
+— which *is* the per-part contract in executable form, is the one member the collection's own
+budget excludes, and is the file an adopting project copies — and the argument went to layer C.
+The departing sealed row paid for the rest: **20,470 B, 10 B under the ceiling.**
+
+`.12` already owned that debt and had already written *"the next tree that opens breaches it"*.
+What is new is that the zero headroom stopped being a line in a report and **constrained a
+sibling leaf's design** — which is the first thing a debt record is actually for, and worth
+noticing the first time it happens rather than after the third.
+
+**One thing deliberately not done:** the sealed tree's six `active`/`pending` containers were
+left exactly as landed. Every descendant leaf of each is `done`, so they are a cascade nobody
+closed — tempting to tidy inside a commit that is already touching the file, and exactly the
+bulk normalization `TOOLBOX.md` §10 records matching **22 landed records** by accident. A
+rollover changes no node status; the containers are a boundary fact in a frozen record.
+
+---
+
 ## 2026-08-13 — **Ask what an operation can arithmetically move BEFORE you name it a remediation** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3`
 
 The finding is recorded in

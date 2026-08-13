@@ -67,7 +67,7 @@ TABLE_HEADING = "## Active Task Trees"
 # is the whole subject of the TABLE-RENDER-FIDELITY doctrine. Split the same way that
 # doctrine does, or a row carrying `a \| b` is silently mis-parsed.
 CELL_SPLIT = re.compile(r"(?<!\\)\|")
-CLOSED_STATUSES = ("done", "closed", "deferred", "superseded")
+CLOSED_STATUSES = ("done", "closed", "deferred", "superseded", "sealed")
 # A fenced block is an EXAMPLE, not content -- the lesson check_book_link_targets.sh and
 # check_markdown_tables.sh each paid for separately. The heading's own section holds a
 # ```bash derivation snippet, so this mask is load-bearing here and not defensive habit.

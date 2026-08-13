@@ -47,7 +47,13 @@ TASKS = "docs/tasks"
 # A node's status values that mean "there is still work here". `active` is a
 # container with unfinished children; the rest are leaves PNT may reach.
 OPEN_STATUSES = {"pending", "in_progress", "blocked", "active", "proposed"}
-CLOSED_STATUSES = {"done", "closed", "deferred", "superseded"}
+# `sealed` joined this set at `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a` (`0062`): a
+# sealed TREE is closed to new writes at an empty-frontier boundary, so it contributes no
+# selectable node. Adding a status term means teaching every reader of statuses, or the term
+# silently means "unknown" — and here "unknown" would have listed a frozen tree's un-closed
+# containers as open work. It is tree-level only, so the two node-status readers
+# (`measure_pointer_staleness.sh`, `control_pointer_staleness.sh`) are correct unchanged.
+CLOSED_STATUSES = {"done", "closed", "deferred", "superseded", "sealed"}
 
 ID_RE = re.compile(r"^- ID: `([^`]+)`\s*$")
 FIELD_RE = re.compile(r"^  (Status|Goal|Acceptance|Children|Verification|Commit|Closure): (.*)$")
