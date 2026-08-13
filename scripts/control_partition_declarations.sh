@@ -88,9 +88,12 @@ echo "  PRE  PASS  silent  the unmutated tree is clean, so every row below is re
 echo
 
 echo "the PER-PART arithmetic — a declared number that stops reproducing:"
-row A "$REG" 's/"bytes": 22528/"bytes": 23552/' fires \
+# ANCHORED ON THE LINE AXIS, not on the byte value alone: since `-2.2` re-measured the
+# multiplicand the target is 23552, and that value ALSO appears as SESSION_BOOTSTRAP.md's
+# ceiling. A substitution that matches two records mutates a surface the row does not name.
+row A "$REG" 's/"lines": 358,\n            "bytes": 23552,/"lines": 358,\n            "bytes": 22528,/s' fires \
     "a per-part byte target that no longer follows from its own contract inputs"
-row B "$REG" 's/"implied_density_bytes_per_line": 64\.7/"implied_density_bytes_per_line": 60.0/' fires \
+row B "$REG" 's/"implied_density_bytes_per_line": 65\.8/"implied_density_bytes_per_line": 60.0/' fires \
     "an implied density that no longer divides out of the declared pair"
 row C "$REG" 's/"contract_sections": 8,/"contract_sections": 9,/' fires \
     "the contract section count moved without the target following it"
@@ -99,7 +102,7 @@ row D "$REG" 's/"milestones": "inapplicable"/"milestones": {"warning": 1}/g' fir
 
 echo
 echo "the MEASURED multiplicand — re-measured, never trusted:"
-row E "$REG" 's/"multiplicand": 14,/"multiplicand": 30,/' fires \
+row E "$REG" 's/"multiplicand": 15,/"multiplicand": 30,/' fires \
     "a p90 nodes-per-tree declaration drifted from the tree (.4b1's provisional_input)"
 
 echo
@@ -129,6 +132,25 @@ row K4 "$REG" 's/"status": "unmet",\n          "bounding_operation": "an archive
     "a PARTITIONED collection borrowing the maintained-reference replacement"
 row K5 "$REG" 's/"file_count": \{\n          "unit": "files",\n          "status": "inapplicable",/"file_count": {\n          "unit": "files",\n          "status": "unmet",/s' fires \
     "a maintained_reference collection declaring anything but 'inapplicable'"
+
+echo
+# A TARGET NO ADMISSIBLE DERIVATION CAN REACH (-2.2, decision 0066). The block declares a
+# RULE and a bound; the floored set itself is derived on every run. So every way of
+# claiming unreachability without carrying it must fire — including deleting the block,
+# which is the §9 test this leg would have failed had presence stayed conditional.
+echo "the UNREACHABLE declaration — a rule, a re-derived bound, and no stored set:"
+row V1 "$REG" 's/"derivation_upper_bound_bytes": 137472,/"derivation_upper_bound_bytes": 133632,/' fires \
+    "the bound forked from lines x max_line_bytes, the two factors it is the product of"
+row V2 "$REG" 's/"membership": "derived",/"members": ["docs\/tasks\/SOME-TREE.md"],\n            "membership": "derived",/' fires \
+    "the floored set STORED — the shadow .20 already deleted once, re-added"
+row V3 "$REG" 's/"floor_authority": "COMMIT\.md step 2/"floor_authority_gone": "COMMIT.md step 2/' fires \
+    "the floor named with no authority behind it — an excuse, not a declaration"
+row V4 "$REG" 's/"status": "unreachable",/"status": "in_debt",/' fires \
+    "unreachability relabelled as debt, which implies an operation that can repay it"
+row V5 "$REG" 's/"measured_by": "scripts\/task_part_pressure_probe\.py -- the EVIDENCE FLOOR/"measured_by": "scripts\/no_such_probe.py -- the EVIDENCE FLOOR/' fires \
+    "a derived set whose named deriver is not in the tree"
+row V6 "$REG" 's/"unreachable_for_floored_parts": \{/"unreachable_for_floored_parts_deleted": {/' fires \
+    "DELETE THE SUBJECT (§9): 14 floored parts and no declaration — presence is DERIVED"
 
 echo
 echo "MEMBER accounting — an undeclared member is an unbounded one:"
@@ -167,6 +189,8 @@ row T "$REG" 's/a number that looked derived/a figure that looked derived/' sile
     "a length-preserving prose edit moves no declared number"
 row U "$REG" 's/The bound is the missing transition/The limit is the missing transition/' silent \
     "rationale prose is not a declaration"
+row V7 "$REG" 's/a stored member set would be derivable/a listed member set would be derivable/' silent \
+    "a length-preserving edit inside the unreachable block moves no declared number"
 
 echo
 echo "control_partition_declarations: ${pass} passed, ${fail} failed  (full log: $LOG)"

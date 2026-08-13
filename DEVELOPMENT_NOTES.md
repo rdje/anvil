@@ -5,6 +5,67 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-14 — **Bound the derivation space before you re-derive: if the floor sits above the ceiling, the number was never the problem** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.2`
+
+The ruling is [`0066`](docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md).
+What belongs here is the shape of the reasoning, because it generalizes well past this
+target and it is **cheap** — one product of two already-declared numbers.
+
+`.16b3c` framed its own settlement as a choice: **re-derive** the per-part target from the
+evidence contract, or record it **unreachable**. Framed that way it invites the expensive
+path first — go and derive a better number, then see whether it helps. The cheap step is
+the opposite one. Ask *how large can this derivation possibly get*, and compare **that** to
+the floor:
+
+- `_derive_block_target()` admits exactly **two** cost models — prose at `65 B/line`, a row
+  at `384 B` — and no third;
+- `384` is *also* the per-part `max_line_bytes` target, so a contract-compliant part may
+  not carry a wider line;
+- therefore the ceiling of everything the method can mint is `lines × max_line_bytes`
+  = `358 × 384` = **137,472 B**;
+- one part's contract-protected evidence alone is **268,021 B** = **1.95×** it.
+
+That answers the question *before* any derivation is attempted, and it converts an
+author's choice into a result. It also cost about ten minutes, against a re-derivation that
+would have needed a per-element constant with no reviewed survivor behind it.
+
+**The second lesson is about the leg, not the number, and it nearly shipped wrong.** The
+first cut of `unreachable_declaration()` validated the block **where it found one** — every
+field checked, the arithmetic re-derived, all of it correct, and **silent if you deleted the
+block outright**. That is `DOCTRINE_ENFORCEMENT.md` §9's *delete the subject and re-run*
+failing on the day the check was written, and it did not look like a defect: a
+conditional-on-declaration leg is the ordinary shape for an optional record. The repair is
+to make **presence** derived too — measure the floored count from the tree, require the
+block where it is nonzero and forbid it where it is zero — which is why the leg reuses
+`task_part_pressure_probe.dissect` rather than forking a second evidence extractor. Row
+`V6` is the row that proves it. **General form: whenever a check reads a declaration, ask
+what it does when the declaration is absent; "nothing" is an answer, and usually the wrong
+one.**
+
+**Two smaller things worth carrying.**
+
+*A control's own rows go stale in the slice that moves a constant, and the instrument says
+so correctly.* Rows `A` and `B` of `control_partition_declarations.sh` mutate the per-part
+byte target and the implied density. `-2.2` moved both, so both substitutions matched
+nothing and `negative_control.sh` reported `exit 9` — *the experiment did not run* — rather
+than a verdict. That is the mode working exactly as `0047` intended, arriving through
+**maintenance** instead of through a typo. Row `A` was also re-anchored on the *line* axis,
+because `23552` now appears twice in the registry and a substitution that matches two
+records mutates a surface the row does not name.
+
+*Two modes were red on an unmutated tree and nothing said so for two commits.*
+`--partitions` (`multiplicand 14` vs a measured `15`) and `--authority` (`index_entries 90`
+vs `91`), both left by `-2.1`'s rollover, both under a Verification Log that correctly
+recorded all 11 registered doctrines green — because **no mode of `live_doc_inventory.py`
+is in `scripts/check_doctrines.sh` until `-2.8`**. This is `TOOLBOX.md` §10's `.10d`
+recurring, and it has a nasty second-order cost the toolbox already names: a red mode
+**disables its own negative control**, since every control asserts the unmutated tree silent
+first. So `control_partition_declarations.sh` could not have run at all until the drift was
+repaired. Until `-2.8` lands, **re-run the modes by hand after anything that adds or
+removes a tracked document** — a rollover always does.
+
+---
+
 ## 2026-08-13 — **A seal is not a local act: it removes a member from every registered sweep over its collection** — found auditing `0064`'s own cost claim
 
 The ruling is [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md). What belongs

@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: Workflow / doctrine adoption — live-document containment
 - Created: `2026-08-13`
-- Last updated: `2026-08-13`
+- Last updated: `2026-08-14`
 - Owner: repo-local workflow — opened under decision
   [`0064`](../decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md), which
   settles what a rollover does with open work before any seal is performed.
@@ -72,7 +72,7 @@ surfaces — to completion under ids this tree can actually write against.
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`
   Status: `active`
   Goal: `Continue the live-document containment adoption past a part that is out of headroom, starting with the rollover that moves the boundary.`
-  Children: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1 … -2.21`
+  Children: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1 … -2.23`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1`
   Status: `done`
@@ -86,11 +86,11 @@ surfaces — to completion under ids this tree can actually write against.
 Twenty leaves, ids assigned in the predecessor's own frontier order. Each names the id it continues; none copies it.
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Settle the per-part target: re-derive it from the evidence contract, or record it unreachable for the floored parts with a named authority.`
   Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3c AT -2.1, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance — the traps, the forbidden repairs and the named verification — is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something (.16a, .16b3, .16b3b), and these premises are one to five days older than the registry state they were measured against.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-08-14 ⇒ 0066. THE PREMISE WAS RE-CONFIRMED FIRST, as the adopted acceptance requires, and it HOLDS while moving in three particulars, all recorded rather than absorbed: the evidence leg is 1,242,990 B (was 1,185,432), the floored class is 14 of 91 (was 14 of 89 — the COUNT is unchanged, the denominator moved because two rollovers added members), and the quoted 2,936 B/node is the WORST PART'S where the collection's per-part median is 748 B, so the under-cost is 1.15x at the median and 4.5x only at the tail. THE OUTCOME IS (b), AND (a) IS INSUFFICIENT RATHER THAN MERELY UNCHOSEN -- which is the operative finding and is derived, not argued: _derive_block_target names exactly two cost models, prose at 65 B/line and a ROW at 384 B, and 384 is ALSO the per-part max_line_bytes target, so no contract-compliant part may carry a wider line. The ceiling of the entire admissible derivation space is therefore lines x max_line_bytes = 358 x 384 = 137,472 B, and ONE part's evidence alone is 268,021 B = 1.95x it. A second independent bar: .4b1's method needs a REVIEWED SURVIVOR for its per-element constant, README.md is this repository's only one, and it holds no evidence record; measuring one from docs/tasks/ is the forbidden outcome (c). And raising the target to that bound would retire 36 of 40 over-target breaches on a number change, the shape .17 forbids in its own words. WHAT LANDED: limits.per_part.unreachable_for_floored_parts declares the PREDICATE, the floor and its authority (COMMIT.md step 2 + DOCTRINE_ENFORCEMENT.md section 6, per 0053), the re-derived bound and the instrument -- and stores NO member list and NO count, which fail closed on the .20 precedent. PRESENCE IS DERIVED TOO, and that is the half that keeps the leg from passing vacuously: the floored count is measured with task_part_pressure_probe.dissect (reused, never re-implemented -- feedback_full_factorization), so the block is REQUIRED where that count is nonzero and FORBIDDEN where it is zero, and control row V6 DELETES THE DECLARATION and fires. ONE NUMBER MOVED MECHANICALLY AND ITS SIDE EFFECT IS DISCLOSED RATHER THAN CLAIMED: --partitions re-measures the multiplicand by design and -2.1's rollover took the p90 14 -> 15, so the target follows 22,528 -> 23,552 B; floored 14 -> 13, parts over target 40 -> 40, and NEITHER IS PROGRESS. That a measured factor drifts the target upward is outcome (c) arriving through a factor and is registered as -2.23, not settled here. THE BASELINE DID NOTHING: 571,398 B byte for byte, frozen ceiling 585,728 B likewise, --debt green. CHECKS: python3 scripts/live_doc_inventory.py --partitions / --authority / --debt / --operations / --classify / --axis-liveness all EXIT 0 (--partitions and --authority were RED on the unmutated tree when this leaf started, left by -2.1); bash scripts/control_partition_declarations.sh 30 rows / 0 failed, up from 23, with V1-V6 firing and V7 silent; python3 scripts/task_part_pressure_probe.py re-run for the evidence figures; bash scripts/check_doctrines.sh all 11 PASS; python3 scripts/frontier_integrity.py 0 violations; cargo check --all-targets and cargo fmt --all --check exit 0 (no Rust touched). TWO RESIDUES REGISTERED RATHER THAN SWEPT: -2.22 (42 registry owner fields still naming ids in a file closed to writes, measured with the adopted set read from this tree rather than typed) and -2.23 (the drifting measured factor). HONEST LIMIT: none of this is gated until -2.8, which is exactly why -2.1 could land with two modes red and a correct all-11-green record.`
+  Commit: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.2 — a target no admissible derivation can reach`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.3`
   Status: `pending`
@@ -225,33 +225,57 @@ Twenty leaves, ids assigned in the predecessor's own frontier order. Each names 
   Verification: `pending`
   Commit: `pending`
 
+### Registered at `-2.2` — residues it measured and declined to sweep
+
+Two defects `-2.2` found while settling the target. Neither is the target, both are real, and
+[`0041`](../decisions/0041-owner-standing-directives-recorded-in-layer-c.md)'s *a defect is
+only handled if a task-tree owns it* makes registration the disposal.
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.22`
+  Status: `pending`
+  Goal: `42 registry owner fields still name an id in a file closed to writes — an owner that cannot be completed is not an owner.`
+  Acceptance: `THE SUBJECT IS MEASURED, NOT SUSPECTED (0066 (f)): with the docs/tasks/ record repaired at -2.2, 42 owner / remediation_owner fields across docs/live-doc-registry.json still name one of the 20 predecessor ids adopted at -2.1 -- counted with the adopted set READ FROM THIS TREE rather than typed. COMMIT.md step 2 requires a completing leaf to write its Verification into the file that owns it, and the predecessor is sealed, so every one of those remediations is UNEXECUTABLE while --debt reports them green: it resolves an owner id against docs/tasks/, and a sealed member is still a member, so a sealed-part id resolves forever. THE DISCRIMINATION IS THE WHOLE LEAF AND MUST NOT BE SKIPPED: an authority or pinned_by_leaf field naming a sealed-part id is CORRECT and may not move -- it records WHO DECIDED something, a historical fact 0058 makes permanent -- while an owner / remediation_owner field names someone who must still ACT. A pass that rewrote both classes would destroy the provenance half, and the mapping is 1:1 and mechanical, which is exactly the shape TOOLBOX.md section 10 records matching 22 landed records by accident. SCOPE THE PASS TO THE FIELDS THE SLICE AUTHORS AND PROVE IT: the diff must touch no authority field, no pinned_by_leaf field and no prose. WHAT IT SHOULD ALSO DECIDE, because the class recurs on every rollover: whether --debt should FAIL on an owner whose declaring tree is sealed rather than merely resolving it -- the property is derivable (the tree's own Status field, which frontier_integrity.py already parses) and asserting it directly is the .20 treatment. VERIFY WITH: --debt and --partitions green, a re-run of the 42-field census reading 0, and a control row proving a sealed-part owner FIRES while a live-tree owner stays silent.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.23`
+  Status: `pending`
+  Goal: `The per-part target has one measured factor, and it drifts the target UPWARD as the collection grows — outcome (c) arriving through a factor.`
+  Acceptance: `REGISTERED BY -2.2 RATHER THAN SETTLED INSIDE IT (0066 (e)), because bounding it needs a policy choice the contract does not make. THE MEASUREMENT: per_part.multiplicand is p90 task-tree nodes per part, its source is measured, and --partitions RE-MEASURES it every run and fails on drift. That is right against a stale declaration and wrong against a growing one: -2.1 added a 91st member and the p90 went 14 -> 15, taking the target 22,528 -> 23,552 B and the floored count 14 -> 13 with nothing about any part changing. A target that relaxes itself as its collection grows is the self-authorizing move the doctrine forbids, reached through a FACTOR instead of through the target -- .16b3c's forbidden outcome (c) in a place its own wording does not reach. THE TENSION IS REAL AND MUST BE ARGUED, NOT ASSUMED AWAY: .4b2b made this factor measured for a stated reason -- docs/TASK_TREE.md Splitting Rules split on reviewability, never on count, so the contract states no node bound -- and .4b1's provisional_input failure was a number that looked derived and was today's count, which is why re-measuring exists at all. So the repair is NOT simply to freeze 15. THREE CANDIDATES, none pre-selected: (1) freeze the factor at its .4b2b basis with a frozen_at date, the treatment the debt CEILING already gets for exactly this reason, accepting that a frozen p90 ages; (2) derive a node bound from the contract by finding what actually bounds a tree's node count, and record unmet with the missing operation named if nothing does -- the .4b2b file_count treatment; (3) keep it measured and make the target MONOTONE NON-INCREASING, so a re-measure may only lower it, which is the doctrine's own ratchet (Lowering is free) applied one level down. WHAT IT MAY NOT DO: it may not pick whichever candidate makes the current breach count smallest, and it may not widen the pinned baseline (571,398 B). VERIFY WITH: --partitions re-deriving whatever is chosen, --debt green with the baseline byte-for-byte unchanged, and a control row that sweeps the factor and proves the target cannot move in the forbidden direction.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1` | `done` | **The rollover landed.** Predecessor `sealed` at **585,505 B of 585,728 B** (+151 B, no breach); 20 leaves adopted, 0 closed; both index rows swapped; all 11 doctrines PASS. |
-| 1 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.2` | `pending` | Adopted from `.16b3c`, the predecessor's frontier order preserved. Settle the per-part target: re-derive it from the evidence contract, or record it unreachable for the floored parts with a named authority. |
-| 2 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.3` | `pending` | Adopted from `.16b3d`, the predecessor's frontier order preserved. Gate the rule .16b3b could only write as prose — a task file's Last-updated field may not grow. |
-| 3 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4` | `pending` | Adopted from `.19`, the predecessor's frontier order preserved. Three canonical collections have no member-removing operation, so their file-count and aggregate limits cannot be derived at all — docs/decisions/, docs/knowledge/, docs/evidence/. |
-| 4 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5` | `pending` | Adopted from `.21`, the predecessor's frontier order preserved. KNOWLEDGE_MAP.md has no shards and therefore no bounded root view — the generated_projection class's only two size requirements. |
-| 5 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6` | `pending` | Adopted from `.24`, the predecessor's frontier order preserved. docs/TASK_TREE_INDEX.md — the front door .16b1 minted is itself a monotone projection with zero shards. |
-| 6 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7` | `pending` | Adopted from `.6b`, the predecessor's frontier order preserved. Build the ANVIL-local data registry and its single deterministic checker. |
-| 7 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.8` | `pending` | Adopted from `.7`, the predecessor's frontier order preserved. Register the check in every enforcement layer, and prove it can fire. |
-| 8 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.9` | `pending` | Adopted from `.9`, the predecessor's frontier order preserved. DEVELOPMENT_NOTES.md — audit for partitioning, decision-record routing, or frozen_legacy. |
-| 9 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.10` | `pending` | Adopted from `.11`, the predecessor's frontier order preserved. The mdBook and USER_GUIDE.md — classify, most likely maintained_reference. |
-| 10 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.11` | `pending` | Adopted from `.12b`, the predecessor's frontier order preserved. The routing re-audit: prove no bounded surface routes overflow into an uncontained neighbour, and diff the census against .3's baseline. |
-| 11 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12` | `pending` | Adopted from `.13`, the predecessor's frontier order preserved. MEMORY.md — its line cap is vestigial and its byte headroom is thinning. |
-| 12 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.13` | `pending` | Adopted from `.14`, the predecessor's frontier order preserved. docs/coverage-baseline.md — past rollover on LINES, the cause being chronology inside a bounded_snapshot. |
-| 13 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.14` | `pending` | Adopted from `.15`, the predecessor's frontier order preserved. SESSION_BOOTSTRAP.md — at warning on all three axes, with less than one ordinary update of room. |
-| 14 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.15` | `pending` | Adopted from `.17`, the predecessor's frontier order preserved. Three maintained_reference surfaces have no route from README.md at all — the class's bounded-navigation clause failing. |
-| 15 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.16` | `pending` | Adopted from `.18`, the predecessor's frontier order preserved. The work-unit-id gate this class's authority rests on admits an ordinary filename. |
-| 16 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.17` | `pending` | Adopted from `.22a`, the predecessor's frontier order preserved. ROADMAP.md — 13 of 18 phase sections over target, the worst a closed phase carrying its history inside a current-state read path. |
-| 17 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.18` | `pending` | Adopted from `.22b`, the predecessor's frontier order preserved. docs/decisions/ — 54 of 57 records over the contract-derived per-part target. |
-| 18 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.19` | `pending` | Adopted from `.22c`, the predecessor's frontier order preserved. docs/knowledge/ — 62 of 91 fact cards over the template-derived per-part target. |
-| 19 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.20` | `pending` | Adopted from `.22d`, the predecessor's frontier order preserved. docs/evidence/ — past its per-part target on the maximum-content-line axis. |
-| 20 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.21` | `pending` | Adopted from `.23`, the predecessor's frontier order preserved. A fact card's reverify: leg asserts a quantity the instrument is designed to let move, so it goes false on the next ordinary commit. |
+| — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.2` | `done` | **The target is settled ⇒ [`0066`](../decisions/0066-a-target-no-admissible-derivation-can-reach.md).** Outcome (b): (a) was TESTED and cannot reach the floored class at **any** value — the derivation space tops out at `358 × 384 = 137,472 B` and one part's evidence alone is **268,021 B**. Two residues registered as `-2.22` / `-2.23`. |
+| 1 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.3` | `pending` | Adopted from `.16b3d`, the predecessor's frontier order preserved. Gate the rule .16b3b could only write as prose — a task file's Last-updated field may not grow. |
+| 2 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4` | `pending` | Adopted from `.19`, the predecessor's frontier order preserved. Three canonical collections have no member-removing operation, so their file-count and aggregate limits cannot be derived at all — docs/decisions/, docs/knowledge/, docs/evidence/. |
+| 3 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5` | `pending` | Adopted from `.21`, the predecessor's frontier order preserved. KNOWLEDGE_MAP.md has no shards and therefore no bounded root view — the generated_projection class's only two size requirements. |
+| 4 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6` | `pending` | Adopted from `.24`, the predecessor's frontier order preserved. docs/TASK_TREE_INDEX.md — the front door .16b1 minted is itself a monotone projection with zero shards. |
+| 5 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7` | `pending` | Adopted from `.6b`, the predecessor's frontier order preserved. Build the ANVIL-local data registry and its single deterministic checker. |
+| 6 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.8` | `pending` | Adopted from `.7`, the predecessor's frontier order preserved. Register the check in every enforcement layer, and prove it can fire. |
+| 7 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.9` | `pending` | Adopted from `.9`, the predecessor's frontier order preserved. DEVELOPMENT_NOTES.md — audit for partitioning, decision-record routing, or frozen_legacy. |
+| 8 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.10` | `pending` | Adopted from `.11`, the predecessor's frontier order preserved. The mdBook and USER_GUIDE.md — classify, most likely maintained_reference. |
+| 9 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.11` | `pending` | Adopted from `.12b`, the predecessor's frontier order preserved. The routing re-audit: prove no bounded surface routes overflow into an uncontained neighbour, and diff the census against .3's baseline. |
+| 10 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12` | `pending` | Adopted from `.13`, the predecessor's frontier order preserved. MEMORY.md — its line cap is vestigial and its byte headroom is thinning. |
+| 11 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.13` | `pending` | Adopted from `.14`, the predecessor's frontier order preserved. docs/coverage-baseline.md — past rollover on LINES, the cause being chronology inside a bounded_snapshot. |
+| 12 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.14` | `pending` | Adopted from `.15`, the predecessor's frontier order preserved. SESSION_BOOTSTRAP.md — at warning on all three axes, with less than one ordinary update of room. |
+| 13 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.15` | `pending` | Adopted from `.17`, the predecessor's frontier order preserved. Three maintained_reference surfaces have no route from README.md at all — the class's bounded-navigation clause failing. |
+| 14 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.16` | `pending` | Adopted from `.18`, the predecessor's frontier order preserved. The work-unit-id gate this class's authority rests on admits an ordinary filename. |
+| 15 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.17` | `pending` | Adopted from `.22a`, the predecessor's frontier order preserved. ROADMAP.md — 13 of 18 phase sections over target, the worst a closed phase carrying its history inside a current-state read path. |
+| 16 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.18` | `pending` | Adopted from `.22b`, the predecessor's frontier order preserved. docs/decisions/ — 54 of 57 records over the contract-derived per-part target. |
+| 17 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.19` | `pending` | Adopted from `.22c`, the predecessor's frontier order preserved. docs/knowledge/ — 62 of 91 fact cards over the template-derived per-part target. |
+| 18 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.20` | `pending` | Adopted from `.22d`, the predecessor's frontier order preserved. docs/evidence/ — past its per-part target on the maximum-content-line axis. |
+| 19 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.21` | `pending` | Adopted from `.23`, the predecessor's frontier order preserved. A fact card's reverify: leg asserts a quantity the instrument is designed to let move, so it goes false on the next ordinary commit. |
+| 20 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.22` | `pending` | Registered at `-2.2`, appended rather than inserted: the 19 rows above carry the **predecessor's** recorded priority and re-ordering them would replace a derivable fact with a judgement. 42 registry owner fields still name an id in a file closed to writes. |
+| 21 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.23` | `pending` | Registered at `-2.2`, same reason. The per-part target has one **measured** factor that drifts it upward as the collection grows — outcome (c) reached through a factor. |
 
-**The 20 rows above are the predecessor's frontier, re-homed and re-ordered 1..20 with its relative priority intact.** They are *eligible*, not *validated*: each adopted acceptance still lives in the sealed file, and every predecessor leaf that ran its own first measurement step falsified something it had assumed ([`0064`](../decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) §(b)). Re-confirm the premise before working one.
+**Orders `1`–`19` are the predecessor's frontier, re-homed with its relative priority intact** (it arrived as `1..20` at `-2.1`; `-2.2` closed and dropped to `—` on this tree's convention). They are *eligible*, not *validated*: each adopted acceptance still lives in the sealed file, and every predecessor leaf that ran its own first measurement step falsified something it had assumed ([`0064`](../decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) §(b)) — `-2.2` makes that three for three. Re-confirm the premise before working one.
+
+**Orders `20`–`21` are native to this tree** and are **appended, never inserted.** Ranking a leaf `-2.2` discovered above nineteen the predecessor ranked would replace a derivable fact with a fresh judgement, and the whole point of `-2.1`'s ordering was that the priority is re-derivable rather than re-chosen. If either turns out to be urgent, that is a re-ordering to argue for explicitly, in its own slice.
 
 ## Decisions
 
@@ -292,6 +316,32 @@ Twenty leaves, ids assigned in the predecessor's own frontier order. Each names 
   `TOOLBOX.md` §10 records matching 22 landed records by accident; adopting them **after
   asking** is a different act with the same output.
 
+- `2026-08-14`: **A limit is settled by bounding the derivation space, not by picking a
+  number in it** ⇒ [`0066`](../decisions/0066-a-target-no-admissible-derivation-can-reach.md).
+  `.16b3c` offered re-derivation or `unreachable` as alternatives; `-2.2` computed the
+  **ceiling** of everything re-derivation can produce — `health_target.lines ×
+  max_line_bytes`, the only two cost models `_derive_block_target` admits — and found the
+  floor **1.95×** above it. That turns a choice between two options into a **result**, and
+  it is the cheap step: one product of two declared numbers, computable before any
+  re-derivation is attempted.
+- `2026-08-14`: **A declaration's PRESENCE must be derived, or the leg that validates it is
+  silent on its deletion.** The first cut of `unreachable_declaration()` validated the block
+  where it found one — and would have passed `DOCTRINE_ENFORCEMENT.md` §9's *delete the
+  subject* test on the day it was written. Presence is now measured from the tree with
+  `task_part_pressure_probe.dissect` (reused, not re-implemented), so the block is
+  **required** where the floored count is nonzero and **forbidden** where it is zero.
+  Control row **V6** is the one that proves it.
+- `2026-08-14`: **Two residues were registered rather than swept**, `-2.22` and `-2.23`,
+  and both were **measured first**: 42 registry owner fields naming ids in a file closed to
+  writes, and a target whose measured factor drifts it upward. Sweeping either inside this
+  leaf would have been the bulk normalization `TOOLBOX.md` §10 records matching 22 landed
+  records by accident — and `-2.22`'s repair specifically must **discriminate** `owner` from
+  `authority`, which a mechanical pass would not.
+- `2026-08-14`: **The new rows are appended to the frontier, not inserted.** `-2.1` chose
+  the adopted order so the predecessor's priority would be **re-derivable rather than
+  re-chosen**; ranking two freshly-discovered leaves above nineteen inherited ones would
+  spend that property on a judgement made in the same slice that found them.
+
 ## Open Questions
 
 - ~~Which of the 20 adopted leaves are still worth doing?~~ **Answered at `.1` for the
@@ -319,6 +369,7 @@ Twenty leaves, ids assigned in the predecessor's own frontier order. Each names 
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-14` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.2` | **Premise, then settlement.** `python3 scripts/task_part_pressure_probe.py` (the EVIDENCE FLOOR leg, re-run against the post-rollover tree); `python3 scripts/live_doc_inventory.py` `--partitions` / `--authority` / `--debt` / `--operations` / `--classify` / `--axis-liveness`; `bash scripts/control_partition_declarations.sh`; `bash scripts/check_doctrines.sh`; `python3 scripts/frontier_integrity.py`; `python3 scripts/gen_task_index.py`; `cargo check --all-targets`; `cargo fmt --all --check`. | **The premise holds and (a) is insufficient — measured, not argued.** Evidence leg **1,185,432 → 1,242,990 B**; floored class **14 of 89 → 14 of 91** (count unchanged, denominator moved with two rollovers); the quoted **2,936 B/node** is the *worst part's* against a per-part **median of 748 B**. The admissible derivation space tops out at `358 × 384 =` **137,472 B** and one part's evidence alone is **268,021 B = 1.95×** it, so no re-derivation reaches the class ⇒ outcome **(b)**. Target **22,528 → 23,552 B** from the *mandatory* multiplicand re-measure **14 → 15** alone; floored **14 → 13**, over-target **40 → 40** — **disclosed, not claimed as progress**. Debt baseline **571,398 B unchanged byte for byte**, frozen ceiling **585,728 B** unchanged. **`--partitions` and `--authority` were RED on the unmutated tree at leaf start** — `multiplicand 14 vs 15`, `index_entries 90 vs 91` — left by `-2.1` two commits earlier under a correct all-11-green record, because no mode is in the driver until `-2.8`; both repaired here. Control **30 rows / 0 failed** (was 23): `V1`–`V6` fire, `V7` silent, and **row B caught its own staleness first** (`exit 9`, *the mutation never landed*) because the density constant it mutates had moved. All **11** doctrines PASS; frontier integrity **0 violations**; `docs/TASK_TREE_INDEX.md` regenerated, never hand-edited; `cargo` legs exit 0 (no Rust touched). |
 | `2026-08-13` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1` | **Execution.** `python3 scripts/rollover_minimal_cost_probe.py --self-test`; `python3 scripts/task_part_pressure_probe.py` (the ROLLOVER leg, read at the *result*); `python3 scripts/frontier_integrity.py`; `python3 scripts/gen_task_index.py` (regenerated, never hand-edited); `bash scripts/check_doctrines.sh`; `cargo check --all-targets`; `cargo fmt --all --check`. | **The seal landed inside the bound.** Part **585,354 → 585,505 B** against the frozen **585,728 B** ceiling — **+151 B**, headroom **374 → 223 B**, no breach and no ceiling touched. Collection **rollover-required 1 → 0** of 91 parts; `sealed` **1 → 2**. **20 leaves adopted, 0 closed**, ids assigned in the predecessor's frontier order. Index rows swapped: **234 B out, 301 B in**, window **20,169 → 20,236 B**, headroom **311 → 244 B**. `frontier-integrity` **91 trees / 252 rows / 759 nodes / 0 violations** — the leg that would have caught any of the 20 new row/node status pairs disagreeing. `docs/TASK_TREE_INDEX.md` carries the continuation **in both directions** (`continues` on this tree, `successor` on the predecessor), so the parity tuple is whole. Probe **7 rows / 0 failed**. All **11** doctrines PASS. `cargo` legs exit 0 (no Rust touched). |
 | `2026-08-13` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1` | Registration only. `python3 scripts/rollover_minimal_cost_probe.py --self-test` (the new tracked instrument's rung-R1 control) and `--part LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` (the live reading this leaf is scoped against); `bash scripts/check_doctrines.sh`. | **7 rows / 0 failed**; minimal seal **57 B against 374 B — FITS, 317 B remaining**; open work **28 of 67 nodes — 20 leaves, 8 containers**. All **11** doctrines PASS. The predecessor is untouched by this commit — **0 bytes** — which is what makes it the preparatory commit `0064` §(e) requires. |
 
@@ -326,11 +377,16 @@ Twenty leaves, ids assigned in the predecessor's own frontier order. Each names 
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.2` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.2 — a target no admissible derivation can reach` | The first adopted leaf worked, and the third in a row whose own first measurement step corrected its premise. Registers `-2.22` and `-2.23`. |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1 — the rollover its predecessor could not afford to record` | Execution: the atomic transition. Two commits for one leaf, deliberately — `0064` §(e) requires the open-node rule settled *before* the seal, and the doctrine requires the seal itself atomic. |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1 — a rollover adopts the open work it cannot rewrite` | Registration. The subject names **this** leaf, and it resolves: the node record above lands in the same commit, so the id is in the domain `docs/TASK_TREE_INDEX.md` publishes at that tree state — unlike the 13 registration commits `WORK-UNIT-ID-DOMAIN-GAP` pins, which name a `.N` their tree never declared. |
 
 ## Changelog
 
+- `2026-08-14`: `-2.2` settled the per-part target ⇒ `0066` — outcome (b), with (a) tested
+  and found unable to reach the floored class at any value the method can mint. Target
+  `22,528 → 23,552 B` on the mandatory multiplicand re-measure; baseline unchanged. `-2.22`
+  and `-2.23` registered from measured residue. Frontier moves to `-2.3`.
 - `2026-08-13`: `-2.3`'s scope bound by `0065` — one host with `UNGATED-PRACTICE-AUDIT.10`, separate leaves, `-2.3` first. Open question closed.
 - `2026-08-13`: `.1` executed the atomic rollover — predecessor `sealed` at 585,505 B of
   585,728 B, both continuation links written, 20 leaves adopted, index rows swapped,

@@ -2161,6 +2161,143 @@ def _node_multiplicand(paths: list[str]) -> int:
 
 
 # ---------------------------------------------------------------------------------
+# A TARGET NO ADMISSIBLE DERIVATION CAN REACH (leaf -2.2, decision 0066)
+# ---------------------------------------------------------------------------------
+# `.16b3c` left a per-part target with two admissible outcomes -- re-derive the per-member
+# cost from the evidence contract, or record the target UNREACHABLE for the parts whose
+# contract-protected evidence alone already exceeds it -- and one forbidden one, fitting
+# the number to today's sizes. `-2.2` measured the first and found it insufficient rather
+# than merely unchosen, so this leg holds the second.
+#
+# WHAT IT RE-DERIVES IS THE CEILING OF THE DERIVATION SPACE, NOT ONE CANDIDATE IN IT.
+# _derive_block_target names exactly two cost models -- prose at the achievable density
+# and a ROW at the reviewed content line -- and the row constant is also the per-part
+# `max_line_bytes` target, so no contract-compliant part may carry a wider line. The most
+# any admissible re-derivation can mint for an N-line contract is therefore
+# `lines x max_line_bytes`, and a declaration that claims unreachability has to reproduce
+# that product from its own two declared factors or it is asserting a bound nobody checked.
+#
+# THE MEMBER SET IS DERIVED AND MAY NOT BE STORED. A list of floored parts here would be
+# derivable from the tree, growth-coupled to it, and silent when it fell behind -- decision
+# `0033`'s three-part shadow test on all three counts -- and `.20` already repaired exactly
+# that shape by deleting three stored tallies and asserting the property directly. So the
+# forbidden keys FAIL CLOSED rather than merely being absent, which is `.20`'s second
+# lesson: absence alone leaves the next author free to re-add the number that caused it.
+#
+# PRESENCE IS DERIVED TOO, AND THAT IS WHAT KEEPS THE LEG FROM PASSING VACUOUSLY.
+# A leg that only validated a block it found would be silent on the block's DELETION --
+# `DOCTRINE_ENFORCEMENT.md` §9's acceptance test failing on the day it was written. So the
+# floored set is measured from the tree with `task_part_pressure_probe.dissect`, the one
+# extractor that already owns what the evidence leg IS, and the block is REQUIRED exactly
+# where that count is nonzero and FORBIDDEN where it is zero. The import is lazy because
+# the probe imports this module; by the time this runs, this module is in `sys.modules`
+# and fully initialized, so the cycle never forms. Reused rather than re-implemented --
+# a second evidence extractor is what `feedback_full_factorization` forbids, and it would
+# be the half that drifts.
+UNREACHABLE_BLOCK = "unreachable_for_floored_parts"
+UNREACHABLE_REQUIRED = ("status", "authority", "decision", "predicate", "floor",
+                        "floor_authority", "why_not_re_derived", "consequence",
+                        "membership", "measured_by", "derivation_upper_bound_bytes",
+                        "derivation_upper_bound_derivation")
+UNREACHABLE_FORBIDDEN = ("members", "member_count", "count", "parts", "floored_parts")
+
+
+def _evidence_floored(parts: list[dict], target: int, file_parts: bool) -> int:
+    """How many of a surface's parts carry MORE contract-protected evidence than target.
+
+    Zero for a collection whose parts have no `Verification:` field and no
+    `## Verification Log` — which is every collection but `docs/tasks/`, so the scope of
+    the declaration below is a fact about the tree rather than a choice made here. Zero
+    too for a SINGLETON, whose parts are heading sections rather than paths: a section
+    cannot carry a leaf's evidence record, and reading one as a filename is exactly the
+    conflation `_parts()`'s two carriers make easy.
+    """
+    if not file_parts:
+        return 0
+    import task_part_pressure_probe as probe  # lazy: probe imports this module
+
+    field_re = re.compile(r"^ {2}" + re.escape(probe.EVIDENCE_FIELD) + r":")
+    floored = 0
+    for m in parts:
+        d = probe.dissect(m["name"], field_re)
+        if d["evidence_field_bytes"] + d["evidence_log_bytes"] > target:
+            floored += 1
+    return floored
+
+
+def unreachable_declaration(path: str, pp: dict, parts: list[dict], tracked_paths,
+                            file_parts: bool) -> int:
+    """One `unreachable_for_floored_parts` block, re-derived — presence included."""
+    blk = pp.get(UNREACHABLE_BLOCK)
+    floored = _evidence_floored(parts, pp.get("health_target", {}).get("bytes", 0),
+                                file_parts)
+    if blk is None:
+        if floored:
+            print(f"live-doc-partitions: FAIL: {path} has {floored} part(s) whose "
+                  "contract-protected evidence ALONE exceeds the per-part target and "
+                  f"declares no {UNREACHABLE_BLOCK} — a target no permitted operation can "
+                  "reach is unreachable, and unmeasured is not compliant", file=sys.stderr)
+            return 1
+        return 0
+    if not floored:
+        print(f"live-doc-partitions: FAIL: {path} declares {UNREACHABLE_BLOCK} with 0 "
+              "floored part(s) — a claim with no subject, and the evidence floor is "
+              "append-only, so this reads as a broken extractor rather than a repair",
+              file=sys.stderr)
+        return 1
+    bad = 0
+    if not isinstance(blk, dict):
+        print(f"live-doc-partitions: FAIL: {path} {UNREACHABLE_BLOCK} is "
+              f"{type(blk).__name__}, not a record", file=sys.stderr)
+        return 1
+    for field in UNREACHABLE_REQUIRED:
+        if not blk.get(field):
+            print(f"live-doc-partitions: FAIL: {path} {UNREACHABLE_BLOCK} declares no "
+                  f"{field} — an unreachable target states its authority, its floor and "
+                  "the bound it could not reach, or it is an excuse rather than a "
+                  "declaration", file=sys.stderr)
+            bad = 1
+    for field in UNREACHABLE_FORBIDDEN:
+        if field in blk:
+            print(f"live-doc-partitions: FAIL: {path} {UNREACHABLE_BLOCK} stores "
+                  f"{field!r} — the floored set is DERIVED on every run (0033, and the "
+                  "repair .20 already made once); storing it re-creates the shadow this "
+                  "block exists without", file=sys.stderr)
+            bad = 1
+    if blk.get("status") != "unreachable":
+        print(f"live-doc-partitions: FAIL: {path} {UNREACHABLE_BLOCK}.status is "
+              f"{blk.get('status')!r}; this block asserts one thing and takes "
+              "'unreachable'", file=sys.stderr)
+        bad = 1
+    if blk.get("membership") != "derived":
+        print(f"live-doc-partitions: FAIL: {path} {UNREACHABLE_BLOCK}.membership is "
+              f"{blk.get('membership')!r}; the only admissible value is 'derived'",
+              file=sys.stderr)
+        bad = 1
+    tgt = pp.get("health_target", {})
+    want = tgt.get("lines", 0) * tgt.get("max_line_bytes", 0)
+    got = blk.get("derivation_upper_bound_bytes")
+    if got != want:
+        print(f"live-doc-partitions: FAIL: {path} {UNREACHABLE_BLOCK}."
+              f"derivation_upper_bound_bytes is {got!r}; health_target.lines x "
+              f"health_target.max_line_bytes gives {want} — the bound has forked from the "
+              "two factors it is the product of", file=sys.stderr)
+        bad = 1
+    if not want:
+        print(f"live-doc-partitions: FAIL: {path} {UNREACHABLE_BLOCK} has no factors to "
+              "re-derive its bound from — an unreachable claim with no arithmetic behind "
+              "it is unfalsifiable", file=sys.stderr)
+        bad = 1
+    cited = re.findall(r"[\w./-]+\.(?:py|sh)", str(blk.get("measured_by", "")))
+    if not any(c in set(tracked_paths) for c in cited):
+        print(f"live-doc-partitions: FAIL: {path} {UNREACHABLE_BLOCK}.measured_by names "
+              f"no tracked instrument (found: {', '.join(cited) or 'nothing'}) — the set "
+              "is derived, so something in the tree has to derive it", file=sys.stderr)
+        bad = 1
+    return bad
+
+
+# ---------------------------------------------------------------------------------
 # THE FRONT-DOOR COMPLETENESS CLAUSE (leaf .16b1)
 # ---------------------------------------------------------------------------------
 # LIVE_DOCUMENT_SIZE_CONTAINMENT.md, verbatim:
@@ -2455,6 +2592,11 @@ def partitions_report(surfaces: dict, as_json: bool) -> int:
                   f"{pp.get('multiplicand_source')!r}; expected 'measured' or 'contract'",
                   file=sys.stderr)
             bad = 1
+
+        # A TARGET NO ADMISSIBLE DERIVATION CAN REACH (leaf -2.2).
+        bad |= unreachable_declaration(
+            p, pp, parts, tracked(),
+            lim["part_selector"].get("kind") == "files")
 
         # THE CEILING. A surface whose worst part is already over target enters as DEBT and
         # its ceiling is FROZEN at that reading (.4b constraint 2): recomputing it from the
