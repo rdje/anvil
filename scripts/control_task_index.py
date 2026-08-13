@@ -151,9 +151,7 @@ def main() -> int:
     # --- B. determinism -------------------------------------------------------------
     first, _ = gen.build()
     second, _ = gen.build()
-    assert_eq("B", (True, 42), (first == second, len(hashlib.sha256(
-        first.encode()).hexdigest()[:42])),
-        "two renders are byte-identical")
+    assert_eq("B", True, first == second, "two renders are byte-identical")
 
     # --- C, D. the floors, neutered in-process (rung R1) ----------------------------
     saved_members = gen.members
