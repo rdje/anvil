@@ -48,6 +48,30 @@ commit that lands outside the part; or re-derive the ceiling under a new authori
 per-part target — is the frontier leaf and is *adjacent* to this, but it may not be used to
 make the problem go away by moving the number, which its own acceptance already forbids.
 
+**TWO FACTS FOUND WHILE COSTING THOSE OPTIONS. Both change the option set, and neither is
+in `0062`. Read them before choosing.**
+
+1. **The single seal precedent does not transfer, because it sealed a tree with no open
+   work.** `STRUCTURED-EMISSION-EXPANSION`'s own Metadata records it was sealed *"at this
+   file's own no-frontier boundary (`.19b`/`.19` closed `2026-06-23`)"* — `0062` §(f) says
+   as much in passing (*"a boundary makes a rollover possible, headroom makes it
+   required"*). `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` has **29 open nodes, 28 of them
+   leaves**, including the frontier `.16b3c` and the just-registered `.16b3d`. Sealing a
+   file closes it to writes, and a leaf cannot be completed without writing its
+   `Verification:` into the file that owns it (`COMMIT.md` step 2) — so a naive seal here
+   **strands 28 leaves**, which is a materially different operation from the one `0062`
+   executed. Whether a rollover may re-home open nodes into the successor tree is
+   **unanswered by `0062`** and must be settled before, not during, any seal.
+2. **The 1,735 B is not a structural minimum — it is where `.16b3a` chose to put the
+   narrative.** The *mandatory* in-part write for a seal is the `Status:` value plus a
+   dated `Sealed:`/continuation field naming the successor (`0062` §(d) requires the link
+   to be bidirectional and holds it in the `ENUMERATION-PARITY` identity tuple). That is
+   on the order of a hundred bytes; the rest of `.16b3a`'s 1,735 B was prose that could
+   equally have gone to the successor file. **If a minimal seal fits inside the surviving
+   374 B, option one costs no ceiling breach at all** — which would make it strictly
+   dominant over both alternatives. This is a measurement nobody has taken; take it before
+   accepting a breach as the price.
+
 **Transferable rule: a threshold that exists to be crossed while the remedy is still
 affordable must be GATED, not reported — a probe that prints "rollover-required" and exits
 0 is discovery, and discovery does not stop a commit.**
