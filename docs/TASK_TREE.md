@@ -89,7 +89,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Status | Roadmap lane | Current frontier | File |
 | --- | --- | --- | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | **`.16b3b` next** — bound the `Last updated` chain, the growth no contract asks for. | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | **`.16b3c` next** — settle the per-part target, or record it unreachable. | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) |
 | `WORK-UNIT-ID-DOMAIN-GAP` | `proposed` | Workflow / gate quality — the work-unit id join key | **`.1` next** — a registration commit can only mint an unresolvable id. | [live](tasks/WORK-UNIT-ID-DOMAIN-GAP.md) |
 | `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. | [live](tasks/CI-GATE-HEALTH.md) |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | `active` | Workflow / gate quality | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. | [live](tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md) |
@@ -178,7 +178,9 @@ Use only these statuses.
 
 Every top-level task file must contain:
 
-- Metadata: tree ID, status, roadmap lane, created date, last updated date.
+- Metadata: tree ID, status, roadmap lane, created date, last updated date — that last
+  field is a **date, overwritten in place and never grown** into a journal; landed ones
+  stay ([`0063`](decisions/0063-a-one-value-field-is-not-a-completion-journal.md)).
 - Goal: the user-visible or project-visible outcome.
 - Non-goals: what this tree deliberately does not try to solve.
 - Acceptance criteria: concrete conditions that close the top-level task.
