@@ -5,6 +5,44 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **AMENDMENT to the entry below: the 4,096-byte window hazard is GATED, and calling it silent was the second unmeasured claim in the same slice** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1`
+
+Additive per [`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md); the
+entry below stays exactly as it landed.
+
+Its point 2 says that a `- Successor:` line placed after a 21,782 B `- Last updated:` field
+would be *"invisible to both readers"* and that **"the parity tuple would have gone
+one-directional"** — implying the seal would pass silently. **That is wrong, and the difference
+matters because it decides whether anything needs building.** The two readers are not
+symmetric: `scripts/gen_task_index.py` reads a 4,096-byte window, but
+`scripts/check_enumeration_parity.sh` extracts the same field with `sed -nE` over the **whole
+file**. So a mis-placed field makes the two **disagree**, and disagreement is precisely what
+`ENUMERATION-PARITY` fails the commit on.
+
+Measured rather than reasoned, because reasoning is what produced the wrong version — a
+constructed fixture with a 5,000-byte early field and a `- Successor:` line after it:
+
+```python
+import sys; sys.path.insert(0, "scripts")
+from gen_task_index import continuation           # -> '—'      (4,096 B window)
+# sed -nE 's/^- Successor: `([A-Z][A-Z0-9-]*)`.*/successor `\1`/p'  -> 'successor `T-2`'
+```
+
+`'—' != 'successor \`T-2\`'` ⇒ **MISMATCH ⇒ the commit fails.** The hazard is real as a
+*placement* constraint — put the field above any pathological line — and it is **not** an
+ungated defect, so it needs no owner, no leaf and no twelfth check. Registering one would have
+been the duplicate `feedback_full_factorization` forbids, built against a hole that is already
+closed.
+
+**The transferable half is about the slice, not the window.** This is the *second* claim in
+this one leaf that was written from reasoning and turned out wrong — the first being the seal's
+byte figures, corrected before landing (below, point 1). Both were about things the author had
+just done and therefore felt known. **A claim about a mechanism you did not run is a
+hypothesis, and writing it in a durable note promotes it to a fact for whoever reads it next**;
+the cost here would have been a session building a gate for a gated hazard.
+
+---
+
 ## 2026-08-13 — **A tree sealed itself, and the thing that made it possible was choosing which file pays** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1` (execution)
 
 The rule is [`0064`](docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md).
