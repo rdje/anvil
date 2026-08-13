@@ -5,6 +5,37 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **A tree sealed itself, and the thing that made it possible was choosing which file pays** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1` (execution)
+
+The rule is [`0064`](docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md).
+Two things the execution produced that the rule did not predict, both cheap to repeat and
+neither in the record.
+
+**1. The predicted figures were wrong by 3 B, and writing them before measuring is the habit
+worth naming.** The leaf's `Verification:` was drafted with `585,502 B / +148 B / headroom
+226 B` — computed from the intended edit rather than from the file. The seal actually cost
+**151 B** (the reader-safety clause is longer than the draft that priced it), so the landed
+figures are `585,505 / +151 / 223`. Nothing downstream depended on the difference, which is
+exactly why it is worth recording: a three-byte error in a verification field is invisible,
+survives review, and is indistinguishable from a measurement. **The order is: perform, measure,
+then write the number — never write the number you are about to make true.** The correction
+here cost one edit because the draft had not yet been committed; the same slip inside a landed
+layer-B record is not correctable at all, only amendable
+([`0038`](docs/decisions/0038-changes-md-position-repair-by-pointer.md)).
+
+**2. The 4,096-byte metadata window is a placement constraint nobody had written down.**
+`gen_task_index.continuation()` reads `fh.read(4096)` and `task_part_pressure_probe` reads the
+same window for the seal token — so on a part whose `- Last updated:` field is **21,782 B**, a
+`- Successor:` line appended after it is *invisible to both readers* while looking perfectly
+correct in the file. The seal would have written itself and the parity tuple would have gone
+one-directional. The precedent at `.16b3a` placed its fields above `- Last updated:` and the
+diff shows it, but neither `0062` nor any check says why. **The general shape: a reader that
+bounds its read makes field ORDER load-bearing, and a file with one pathological line is where
+that bound gets hit first.** Verified rather than assumed here — both tokens were asserted
+present inside the 4,096-byte window after the edit.
+
+---
+
 ## 2026-08-13 — **BLOCKER RESOLVED, and it was resolved by taking the measurement rather than by choosing between the options** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1`
 
 The rule is in [`0064`](docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md).

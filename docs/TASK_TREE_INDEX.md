@@ -86,8 +86,8 @@ the domain is held here and not only in the files.
 | `LIVE-DOC-ROADMAP-ALIGNMENT` | `done` | Live docs / roadmap follow-up status | 2 | [live](tasks/LIVE-DOC-ROADMAP-ALIGNMENT.md) | — |
 | `LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT` | `done` | Live docs / roadmap owner-directed-lane status | 2 | [live](tasks/LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT.md) | — |
 | `LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT` | `done` | Live docs / task-tree index ↔ tree-file status alignment | 2 | [live](tasks/LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT.md) | — |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | `active` | Workflow / doctrine adoption — live-document containment | 2 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md) | — |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | 67 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) | — |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | `active` | Workflow / doctrine adoption — live-document containment | 22 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `sealed` | Workflow / doctrine adoption — live-document containment | 67 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) | successor `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` |
 | `LOCAL-REFERENCE-CACHE` | `active` | Workflow / tooling — local LRM grounding material | 3 | [live](tasks/LOCAL-REFERENCE-CACHE.md) | — |
 | `MARKDOWN-TABLE-CONTINUITY` | `done` | Workflow / live-doc rendering fidelity | 5 | [live](tasks/MARKDOWN-TABLE-CONTINUITY.md) | — |
 | `MEMORY-ARCHITECTURE-DOC` | `done` | Workflow / memory architecture | 6 | [live](tasks/MEMORY-ARCHITECTURE-DOC.md) | — |
@@ -130,7 +130,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (739)
+## Node id domain (759)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -436,6 +436,26 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.10`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.11`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.13`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.14`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.15`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.16`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.17`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.18`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.19`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.2`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.20`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.21`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.3`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.8`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.9`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.0`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.1`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10`
