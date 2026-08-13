@@ -5,6 +5,66 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **The one shadow you may not delete is the one that has to outlive its source** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b1`
+
+The rejected alternatives are the useful half, and there were two.
+
+**Rejected: repair by deletion.** Decision `0033` classifies a hand-kept list mirroring an
+authoritative set as a shadow and prefers rung **R1** — delete the copy, point at the set —
+because gating a copy freezes it in place. That is the right default and it is wrong here:
+`docs/TASK_TREE_INDEX.md` exists precisely so the node-id domain **survives** the files that
+declare it. Delete it and the collection can never seal a member (`0058`: 222 of 478
+governed-era commit-touch events stop resolving). The generalisation is worth keeping —
+*before deleting a duplicate, ask whether anything will still need it after the original is
+gone* — and so is its corollary: **being generated is not being fresh.** A generated file
+nobody regenerates drifts with no compile error, no failing test and no runtime error, which
+is `0033` rule (a) test (3) verbatim. The generator makes the repair one command; it does not
+make the drift visible.
+
+**Rejected: a twelfth doctrine.** The obvious shape was `check_task_index.sh` +
+a registry line, mirroring `KNOWLEDGE-MAP`'s derive-and-diff. `feedback_full_factorization`
+says one mechanism, never two, so the test was applied rather than waved through — the same
+way `TABLE-RENDER-FIDELITY` applied it and reached the *opposite* answer, registering because
+no doctrine owned markdown well-formedness. Here the subject **is** owned:
+`ENUMERATION-PARITY` holds *a docs list mirroring an already-authoritative set*, and its pairs
+5, 6 and 7 are this exact shape over three other registries. Two pairs, at exact parity in
+both directions, cost two extractors and no new gate. The practical tell that this is the
+repository's intended grain: adding a doctrine means editing five enumerated sites plus §10,
+while `ENUMERATION-PARITY`'s pair count is *deliberately not enumerated anywhere* — the
+project made pair-addition cheap and doctrine-addition expensive on purpose.
+
+**Gotcha, earned twice in one slice.** Two controls failed first and both were the control
+being wrong rather than the instrument. (1) A "byte-identical copy at another path" is not
+what the generator would emit there, because the index path is also the base a locator is
+made relative to — so the fixture has to be rendered *with the rebinding already in effect*.
+(2) A vacuity row must be carried by the kind whose only leg is the one under test: routing
+the naming-floor probe through a `generated_index` made it fail one leg earlier, on direct
+navigation, and the row would have proved that leg instead. Both are the same lesson in two
+costumes — **a negative control proves whatever its carrier actually reaches, which is not
+always what its description says.**
+
+**Gotcha, expensive, and the one worth carrying furthest: reordering a data file
+silently disarms every first-match negative control over it.** The script that appended the
+new registry record also *sorted* the `surfaces` array — tidy, unrequested, and a 2,519-line
+diff for an 85-line change. It also moved `KNOWLEDGE_MAP.md`'s `"multiplicand": 14,` ahead of
+`docs/tasks/`'s, and `control_partition_declarations.sh` row **E** substitutes the **first**
+occurrence in the file. So the mutation landed on a record `--partitions` does not check, the
+row went `fires` → `silent`, and the **apply reported success** — indistinguishable from a
+control that correctly did not fire, which is `ENUMERATION-PARITY.7`'s failure class reached
+from a direction nobody had considered. Nothing in the tree was wrong; the *experiment* had
+stopped running. Order restored, appended instead, 19 rows green again. Two rules follow:
+**never re-order a data file as a side effect of adding to it**, and **a first-match
+substitution is a positional assumption** — if a control's carrier depends on where a token
+sits, say so beside it.
+
+**Gotcha, mechanical.** 48 of 88 tree files write `- Roadmap lane:` inside backticks and 40
+write it bare. Both are legal under `TEMPLATE.md`, layer-B records are never retro-edited, and
+the first run of the identity pair reported **48 phantom mismatches** because one side
+unwrapped and the other did not. The extractor now unwraps exactly as
+`task_tree_digest._unwrap` does.
+
+---
+
 ## 2026-08-13 — **Ask what RESOLVES against a collection, not only what READS it** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b`
 
 The rejected alternative is the useful half. `.16b` was going to bound `docs/tasks/` by

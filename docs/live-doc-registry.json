@@ -1,8 +1,8 @@
 {
   "schema": "anvil-live-doc-registry/1",
   "authority": "ANVIL owner, 2026-08-08, decision 0052; populated by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION",
-  "populated_through_leaf": ".4b2c",
-  "what_is_absent_and_why": "FULLY POPULATED FOR LIMITS AS OF .4b2c, AND WHAT IS STILL ABSENT IS DECLARED RATHER THAN OMITTED. All 36 records now carry a limits block, one KIND per lifecycle class: .4b1 landed `fixed_aggregate` on the 13 bounded_snapshot surfaces — the one class a fixed aggregate cap legitimately lands on (0040 §(j)); .4b2a landed `authority_governed` on the 14 maintained_reference surfaces, which take exact per-change authority and never a fixed aggregate target; .4b2b landed `partitioned` on the 5 partitioned_canonical surfaces; and .4b2c landed `operation_bounded` on the remaining 4, whose growth has stopped or leaves by a declared operation. A LIMIT IS NOT COMPLIANCE: a requirement recorded `unmet` names the operation that would bound it and an owner that resolves, and eleven such requirements are open across the registry — .9 (the ledger's five), .16 and .19 (five file counts and aggregates), .21 (the map's root view and shards). What is still absent by design: .5b pins the transition debt every over-target measurement above becomes, .6b adds route declarations plus the finite control-plane metadata the doctrine's registry section requires, and .7 registers the checker in scripts/check_doctrines.sh — until it does, every mode of scripts/live_doc_inventory.py is run by hand and nothing re-runs it at commit time.",
+  "populated_through_leaf": ".16b1",
+  "what_is_absent_and_why": "FULLY POPULATED FOR LIMITS AS OF .4b2c, AND FOR FRONT-DOOR COMPLETENESS AS OF .16b1, AND WHAT IS STILL ABSENT IS DECLARED RATHER THAN OMITTED. All 37 records now carry a limits block (36 at .4b2c, plus docs/TASK_TREE_INDEX.md at .16b1), one KIND per lifecycle class: .4b1 landed `fixed_aggregate` on the 13 bounded_snapshot surfaces — the one class a fixed aggregate cap legitimately lands on (0040 §(j)); .4b2a landed `authority_governed` on the 14 maintained_reference surfaces, which take exact per-change authority and never a fixed aggregate target; .4b2b landed `partitioned` on the 5 partitioned_canonical surfaces; and .4b2c landed `operation_bounded` on the remaining 4, whose growth has stopped or leaves by a declared operation. A LIMIT IS NOT COMPLIANCE: a requirement recorded `unmet` names the operation that would bound it and an owner that resolves, and eleven such requirements are open across the registry — .9 (the ledger's five), .16 and .19 (five file counts and aggregates), .21 (the map's root view and shards). What is still absent by design: .5b pins the transition debt every over-target measurement above becomes, .6b adds route declarations plus the finite control-plane metadata the doctrine's registry section requires, and .7 registers the checker in scripts/check_doctrines.sh — until it does, every mode of scripts/live_doc_inventory.py is run by hand and nothing re-runs it at commit time.",
   "surface_set_authority": "scripts/live_doc_inventory.py (git ls-files is the authority; run `python3 scripts/live_doc_inventory.py --classify` to prove this file and that derivation cover exactly the same set)",
   "classes_declared_unused": {
     "external_terminal": "Nothing ANVIL retains lives in an independently managed system. `origin` appears in docs/archive/changes-md.md as a REACHABILITY GUARANTEE, not as a retention authority — the retention owner named there is the repository volume plus the owner's never-rewrite-history directive (0031).",
@@ -35,7 +35,16 @@
         "front_door": {
           "membership": "external",
           "path": "docs/TASK_TREE.md",
-          "treatment": "TWO NUMBERS ON TWO FILES. The front door sits OUTSIDE the collection it indexes -- the only one of the five that does -- so .4b1's 315-line / 17,280 B budget for docs/TASK_TREE.md and the per-part budget below never meet on one file, and neither has to be applied twice."
+          "treatment": "TWO NUMBERS ON TWO FILES. The front door sits OUTSIDE the collection it indexes -- the only one of the five that does -- so .4b1's 315-line / 17,280 B budget for docs/TASK_TREE.md and the per-part budget below never meet on one file, and neither has to be applied twice.",
+          "completeness": {
+            "kind": "generated_index",
+            "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b1, 2026-08-13",
+            "index": "docs/TASK_TREE_INDEX.md",
+            "generator": "scripts/gen_task_index.py",
+            "check": "ENUMERATION-PARITY",
+            "carries_id_domain": true,
+            "contract": "THE CLAUSE WAS FAILING, AND .10b IS WHY. The doctrine requires a collection front door to state what completeness means and offers three proofs; this is the middle one, a generated index naming its reproducible source. Since .10b sealed docs/TASK_TREE.md to one row per OPEN tree, that surface named 18 of 88 members and stated no contract for the other 70 -- the doctrine's own 'incomplete direct navigation' fail item, and the exact artefact all three of .16b2's candidate operations need first. docs/TASK_TREE.md REMAINS the front door and the live window; it names this index, which is the direct-navigation hop --partitions asserts. WHAT MAKES IT MORE THAN A DECLARATION: two ENUMERATION-PARITY pairs hold the index against docs/tasks/ at EXACT parity in both directions on every commit (E3) and in CI (E4) -- the per-member identity tuple (tree, status, lane, node count, state) and the node-id domain. carries_id_domain is the load-bearing field: resolution is over DECLARED NODE IDS, not file names, so an index of files alone would still leave 222 of 479 governed-era commit-touch events unresolvable the moment a member departed (.16b, 0058). live_doc_inventory.task_leaf_ids() therefore resolves owner ids in the UNION of the files and this index -- a no-op today, by construction, and the whole point tomorrow."
+          }
         },
         "per_part": {
           "derivation": "Contract (docs/TASK_TREE.md): a tree file must contain 12 named sections, of which 8 are prose (Metadata, Goal, Non-goals, Acceptance criteria, Decisions, Open questions, Blockers, Changelog) and 4 are per-node enumerations costed separately, exactly as .4b1 costed docs/coverage-baseline.md's 37-row table. Target lines = 8 x 26 + 10 x 14 = 348; bytes = 348 x 65 = 22620 to the nearest KiB = 22528; max content line = the reviewed content line, 384 B.",
@@ -143,6 +152,12 @@
             "row_bytes": 384,
             "total": "unmet",
             "derivation": "One header section (26 lines / 1690 B, the layer-C explanation MEMORY_ARCHITECTURE.md §3 requires of it) plus one row per member at the reviewed row target 384 B. The TOTAL is therefore header + file_count x row and is unmet with file_count -- stated rather than fitted to today's member count, which is exactly the input .4b1's `provisional_input` failure was."
+          },
+          "completeness": {
+            "kind": "literal_toc",
+            "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b1, 2026-08-13",
+            "index": "docs/decisions/INDEX.md",
+            "contract": "A LITERAL TABLE OF CONTENTS PROVING EVERY MEMBER, the doctrine's first proof, and it holds today: 58 of 58 records are named. Hand-maintained rather than generated, which is legitimate for this proof -- what the doctrine asks is that the door PROVE every member, not that a program write it -- and MEMORY-ARCH already fails the commit when this index falls out of sync with the record files (MEMORY_ARCHITECTURE.md 9's self-check). --partitions asserts the naming per member rather than trusting either statement."
           }
         },
         "per_part": {
@@ -239,7 +254,16 @@
         "front_door": {
           "membership": "external",
           "path": "KNOWLEDGE_MAP.md",
-          "treatment": "TWO NUMBERS ON TWO FILES. The front door is the GENERATED projection of these cards and is a registered surface in its own right (generated_projection, bounded by .4b2c), so it takes root-view and shard bounds there and nothing here applies to it. A card is canonical; the map may be deleted and rebuilt."
+          "treatment": "TWO NUMBERS ON TWO FILES. The front door is the GENERATED projection of these cards and is a registered surface in its own right (generated_projection, bounded by .4b2c), so it takes root-view and shard bounds there and nothing here applies to it. A card is canonical; the map may be deleted and rebuilt.",
+          "completeness": {
+            "kind": "generated_index",
+            "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b1, 2026-08-13",
+            "index": "KNOWLEDGE_MAP.md",
+            "generator": "knowledge-map/scripts/gen_knowledge_map.sh",
+            "check": "KNOWLEDGE-MAP",
+            "carries_id_domain": false,
+            "contract": "THE FRONT DOOR IS THE GENERATED PROJECTION ITSELF, so index and front_door.path are one file and no navigation hop is asserted. The reproducible source is named and the freshness check is registered: KNOWLEDGE-MAP regenerates the map from the fact files and diffs it against the committed copy on every commit. 91 of 91 cards named. carries_id_domain is false and that is a statement rather than an omission -- a card's id is not a resolution domain any gate reads, which is exactly what makes docs/tasks/ the different case."
+          }
         },
         "per_part": {
           "derivation": "Contract (knowledge-map/templates/FACT_TEMPLATE.md, the executable statement of what a card is): 14 lines of front matter (2 fences + 9 declared keys + the template's own 3-entry `answers:` block) plus ONE body section, which the template bounds in its own words -- \"the distilled claim, not a narrative\", a \"signpost\" that points at the canonical home rather than copying it. Target lines = 1 x 26 + 14 = 40; bytes = 40 x 65 = 2600 to the nearest KiB = 3072; max content line 384 B. THE BYTE AXIS ROUNDS SLACK HERE (76.8 B/line implied against 65 achievable) because a KiB is coarse against a 2.6 KB part -- so the LINE axis binds, which is .4a's axis-liveness rule stated at mint time rather than discovered later.",
@@ -387,6 +411,14 @@
             "row_bytes": 384,
             "total": "unmet",
             "derivation": "Same shape as docs/decisions/INDEX.md: a schema section plus one row per bank, so the total is header + file_count x row and is unmet with file_count."
+          },
+          "completeness": {
+            "kind": "query_contract",
+            "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b1, 2026-08-13",
+            "index": "docs/evidence/README.md",
+            "expansion_text": "the members of this collection are exactly the tracked files matching `docs/evidence/anvil-*.md`",
+            "expansion_glob": "docs/evidence/anvil-*.md",
+            "contract": "AN EXPLICIT QUERY CONTRACT, the doctrine's third proof, and it is here because the first two do not hold: this front door NAMED 1 OF 3 BANKS when .16b1's clause first ran, and a digest index that grows a row per bank would be a second copy of a set the filesystem already enumerates. What the check asserts is not a count: the expansion rule must appear VERBATIM in the document, and expansion_glob must equal the part selector -- so the stated contract and the mechanical selection cannot drift apart in either direction. THE FINDING IS RECORDED RATHER THAN SMOOTHED: the rule was added to the README by .16b1 because the document did not state one; the 1-of-3 naming was the measurement that made the clause worth writing."
           }
         },
         "per_part": {
@@ -2092,6 +2124,51 @@
           "lines": 16,
           "bytes": 2048,
           "max_line_bytes": 1536
+        }
+      }
+    },
+    {
+      "surface_id": "task-tree-collection-index",
+      "path": "docs/TASK_TREE_INDEX.md",
+      "kind": "singleton",
+      "lifecycle": "generated_projection",
+      "canonical_source": "docs/tasks/",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": [
+        "ENUMERATION-PARITY"
+      ],
+      "role": "The COMPLETE front-door index of docs/tasks/ -- one identity row per member (tree, status, roadmap lane, node count, live-or-sealed locator) plus the node-id domain in which every commit subject's work-unit id resolves. Derived from smaller canonical units and holding no unique fact: every row and every id is re-derived from the tree files by scripts/gen_task_index.py, and both sets are held at exact parity by ENUMERATION-PARITY. It is DELIBERATELY NOT a second copy of any frontier (0042 measured 416 of 508 leaves re-stated into docs/TASK_TREE.md, which is how that surface reached 337,138 B) -- identity only. It exists because the id domain must OUTLIVE a member: .16b measured that sealing the 70 terminal trees stops 222 of 479 governed-era commit-touch events resolving, and .20 made that residue fail closed (0058).",
+      "limits": {
+        "kind": "operation_bounded",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b1, 2026-08-13",
+        "containment": {
+          "reproducible_generation": {
+            "status": "reused",
+            "check": "ENUMERATION-PARITY",
+            "why_no_new_check": "Two declared pairs re-derive BOTH of this file's sets from the canonical sources on every commit (E3) and in CI (E4) -- the per-member identity tuple from git ls-files plus each tree file's own Status/Roadmap lane/`- ID:` lines, and the node-id domain from the same LEAF_ID_RE shape -- and require EXACT parity in both directions. A generation that did not reproduce would emit sets that differ from that derivation, which is the predicate those pairs decide. A twelfth doctrine over the same subject is what feedback_full_factorization forbids: ENUMERATION-PARITY already owns 'a docs list mirroring an already-authoritative set', and pairs 5, 6 and 7 are this same shape over three other registries. HONEST LIMIT, stated rather than carried: parity decides the two SETS, not the file's layout; `python3 scripts/gen_task_index.py --check` is the whole-file predicate for an author, and it is not a gate."
+          },
+          "freshness_proof": {
+            "status": "reused",
+            "check": "ENUMERATION-PARITY",
+            "why_no_new_check": "The same parity IS the freshness proof, and staleness is the whole risk here: being GENERATED is not being FRESH -- a generated file nobody regenerates drifts with no compile error, no failing test and no runtime error, which is decision 0033 rule (a) test (3) verbatim. A new tree, a status change, a renamed lane or a new node id all move an authoritative set, so the commit that makes any of them without regenerating FAILS."
+          },
+          "no_unique_facts": {
+            "status": "reused",
+            "check": "ENUMERATION-PARITY",
+            "why_no_new_check": "Exact parity is bidirectional, so this file cannot name a member or an id that docs/tasks/ does not declare -- the reverse direction coverage-style checks cannot assert, and the one that matters for a projection. The prose it carries is about its own contract, not about any tree, which is what keeps 'identity only' true rather than merely intended."
+          },
+          "root_view": {
+            "status": "unmet",
+            "bounding_operation": "SHARD THE GENERATED INDEX: a bounded root view that lists shards (the obvious boundary is the locator STATE -- live members in the root view, sealed members in a shard -- but the boundary is the owner's to choose, not this record's to assume). ZERO shards exist today: one file carrying an 88-row identity table and a 721-line id domain, 850 lines / 42,167 B / 214 B worst line at registration.",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.24",
+            "why_unmet": "THE EXTENT IS MONOTONE BY CONSTRUCTION, AND DELIBERATELY SO. The view is one row per member EVER, and no operation removes a row -- because the row and its ids must outlive the member, which is the entire reason this surface exists (0058). So unlike every other collection here, a seal does not relieve this view; only sharding can. NO UNIT IS DERIVED EITHER, and that is a refusal rather than an omission: a member's contribution is split across two sections with two different line shapes (a ~150 B identity row and ~40 B id lines), so one cost model would misprice one of them -- and the shard boundary is what decides what a part IS. Minting a per-part number now would be a bound asserted against a mechanism nobody has built, which is what .4b2b refused for file_count and this record inherits. Registered as .24 rather than declared compliant, per 0041 (f), the route that produced .14, .15, .16, .17, .19 and .21."
+          },
+          "shards": {
+            "status": "unmet",
+            "bounding_operation": "The same sharding operation, and it is listed separately for the reason KNOWLEDGE_MAP.md's record gives: the doctrine names 'bounded root view AND shards' as two requirements because a sharded projection can still carry an unbounded root view, and a bounded root view can be reached without shards by dropping content -- which for this file would drop the id domain it exists to hold.",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.24",
+            "why_unmet": "Zero shards. WHAT .24 SHOULD KNOW BEFORE IT CHOOSES: this surface's growth is coupled to .16b2's outcome. If the collection seals, the live/sealed split is a natural shard boundary AND the root view stops growing on the live side; if the collection reclassifies to maintained_reference instead, no member ever departs and the split buys nothing. So .24 runs AFTER .16b2, and sharding before that decision would be work done against an unmade choice."
+          }
         }
       }
     }

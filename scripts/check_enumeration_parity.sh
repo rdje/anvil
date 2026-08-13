@@ -933,6 +933,137 @@ clap_struct_pair 6 'src/bin/tool_matrix.rs' 'Cli' 35 \
 clap_struct_pair 7 'src/main.rs' 'HuntCommand' 10 \
   'USER_GUIDE.md' 'hunt-flags' '| ' 'anvil hunt'
 
+# Pairs 8 and 9 — docs/TASK_TREE_INDEX.md (shadow) mirrors docs/tasks/
+# (authoritative), on two sets: the per-member IDENTITY TUPLE and the NODE ID
+# DOMAIN. Added by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b1.
+#
+# ── WHY THE INDEX EXISTS AT ALL ──────────────────────────────────────────────
+# LIVE_DOCUMENT_SIZE_CONTAINMENT.md requires a collection front door to state
+# what completeness means, and offers three proofs; the middle one is "a
+# generated index names its reproducible source". Since `.10b` sealed
+# docs/TASK_TREE.md to one row per OPEN tree, that surface names 18 of 88
+# members and states no contract for the other 70, which is the doctrine's
+# "incomplete direct navigation" fail item. docs/TASK_TREE_INDEX.md is that
+# index; scripts/gen_task_index.py is the reproducible source it names.
+#
+# ── WHY IT IS A SHADOW, TEST BY TEST (decision 0033 rule (a)) ─────────────────
+# (1) derivable — `git ls-files docs/tasks` enumerates the membership and every
+#     tree file declares its own status, lane and node ids;
+# (2) growth-coupled — a new tree REQUIRES a new row and its ids, and a status
+#     change REQUIRES a changed cell, or the index states something false;
+# (3) silent — a generated file that nobody regenerates drifts with no compile
+#     error, no failing test and no runtime error. Being GENERATED is not the
+#     same as being FRESH: the generator is what makes the repair one command,
+#     not what makes the drift visible.
+#
+# ── WHY GATED AND NOT DELETED (decision 0033's preferred rung R1) ─────────────
+# R1 retires a copy rather than gating it. It does not apply here, and the
+# reason is the whole point of the artefact: this copy has to OUTLIVE its
+# source. Every commit subject carries a work-unit id that must resolve
+# (MEMORY_ARCHITECTURE.md §8), and 222 of 479 governed-era commit-touch events
+# resolve only in a terminal tree's file — measured at `.16b` by
+# scripts/task_collection_seal_probe.py. Delete the copy and the collection can
+# never seal a member; keep it ungated and it is a completeness claim nothing
+# re-derives, which is the self-tick DOCTRINE_ENFORCEMENT.md §6.1 disqualifies.
+#
+# ── WHY A PAIR HERE AND NOT A TWELFTH DOCTRINE ───────────────────────────────
+# `feedback_full_factorization` — one mechanism, never two. The test was applied
+# rather than waved through, the same way TABLE-RENDER-FIDELITY applied it and
+# reached the OPPOSITE answer: that doctrine registered separately because no
+# doctrine owned markdown well-formedness. This subject — a docs list mirroring
+# an already-authoritative set — is exactly what ENUMERATION-PARITY owns, and
+# pairs 5, 6 and 7 are the same shape over three other registries.
+#
+# ── EXACT PARITY, IN BOTH DIRECTIONS, ON BOTH SETS ───────────────────────────
+# Not coverage. Both shadow sides are machine-generated regions whose rows and
+# `- ID: ` lines extract losslessly, so the prose problem that forces
+# `covers_fenced_set` elsewhere does not arise — and the reverse direction is
+# the one that matters most here: an index naming a member the collection no
+# longer holds is precisely the stale front door this artefact exists to
+# prevent.
+#
+# ── THE ONE DUPLICATED FACT, AND WHY IT IS SELF-DETECTING ────────────────────
+# `TEMPLATE.md` is excluded here, in the generator (which reads the exclusion
+# from docs/live-doc-registry.json's part selector) and in
+# scripts/task_collection_seal_probe.py. Three copies of one contract fact —
+# but a divergence CANNOT be silent: change the registry and the generated file
+# changes, so these two extractors disagree and this pair FAILS by name. The
+# reason the exclusion exists is in the registry: TEMPLATE.md IS the per-part
+# contract in executable form, so holding it to the per-part budget is circular.
+#
+# ── AFTER AN ARCHIVE TRANSITION, THIS PAIR MUST BE TAUGHT THE ARCHIVE ────────
+# The authoritative side reads live files only. When `.16b2` seals a member out
+# of the collection, the index must keep its row and its ids while the file is
+# gone, so this extractor stops being total and the pair FAILS — loudly, in the
+# commit that performs the seal, which is exactly the fail-closed behaviour a
+# transition needs. Widen it to `live ∪ sealed` there; do not weaken it here.
+
+# Authoritative: one identity tuple per member of docs/tasks/, in the order the
+# index publishes — TREE|status|lane|nodes|state. Node count is UNIQUE declared
+# ids, matching the generator's own de-duplication rather than a line count.
+extract_task_collection_identity() {
+  local f tree status lane nodes
+  for f in $(git ls-files docs/tasks | grep '\.md$' | grep -vx 'docs/tasks/TEMPLATE.md'); do
+    tree="$(basename "${f}" .md)"
+    status="$(sed -nE 's/^- Status: `([a-z_]+)`.*/\1/p' "${f}" | head -1)"
+    # The lane is unwrapped exactly as task_tree_digest._unwrap does it: 48 of the
+    # 88 tree files write the value inside backticks and 40 write it bare, both
+    # legal under the template, and layer-B records are never retro-edited to
+    # agree. Reading one shape only would report 48 phantom mismatches.
+    lane="$(sed -nE 's/^- Roadmap lane: (.*)$/\1/p' "${f}" | head -1 \
+      | sed -E 's/^`(.*)`$/\1/')"
+    nodes="$(sed -nE 's/^- ID: `([A-Z][A-Z0-9-]+(\.[0-9A-Za-z-]+)*)`.*/\1/p' "${f}" \
+      | sort -u | grep -c .)"
+    printf '%s|%s|%s|%s|live\n' "${tree}" "${status:-?}" "${lane:-?}" "${nodes}"
+  done | sort -u
+}
+
+# Shadow: the same tuple, rebuilt from the index's fenced identity table. The
+# header and delimiter rows carry no backticked first cell, so they drop out.
+extract_task_index_identity() {
+  fenced_region docs/TASK_TREE_INDEX.md 'task-tree-identity' \
+    | sed -nE 's/^\| `([^`]+)` \| `([^`]+)` \| (.*) \| ([0-9]+) \| \[([a-z]+)\]\([^)]*\) \|$/\1|\2|\3|\4|\5/p' \
+    | sort -u
+}
+
+# Authoritative: every node id docs/tasks/ declares — the domain in which a
+# commit subject's work-unit id and four registry checks' owner ids resolve.
+# The pattern is live_doc_inventory.LEAF_ID_RE said in `sed`.
+extract_task_collection_node_ids() {
+  git ls-files docs/tasks | grep '\.md$' | grep -vx 'docs/tasks/TEMPLATE.md' \
+    | xargs sed -nE 's/^- ID: `([A-Z][A-Z0-9-]+(\.[0-9A-Za-z-]+)*)`.*/\1/p' | sort -u
+}
+
+# Shadow: the same domain, from the index's fenced id section. It is emitted in
+# the declaring files' own `- ID: ` syntax, so ONE pattern reads both sides.
+extract_task_index_node_ids() {
+  fenced_region docs/TASK_TREE_INDEX.md 'task-node-ids' \
+    | sed -nE 's/^- ID: `([A-Z][A-Z0-9-]+(\.[0-9A-Za-z-]+)*)`.*/\1/p' | sort -u
+}
+
+# Both floors are DERIVED and shrink-coupled, so neither is itself a shadow (the
+# asymmetry pairs 4 and 5 record): a new tree never requires touching them, only
+# LOSING trees would. 2 is the collection's size on 2026-05-14, its first day;
+# every tree declares at least its own root except the one investigation record
+# that declares none, so the id floor is the member floor and not a count.
+task_identity="$(extract_task_collection_identity)"
+task_index_identity="$(extract_task_index_identity)"
+if floor_or_fail 'docs/tasks/ member identity tuples' 2 "${task_identity}" &&
+  floor_or_fail 'docs/TASK_TREE_INDEX.md identity rows' 2 "${task_index_identity}"; then
+  equal_sets 'docs/TASK_TREE_INDEX.md member rows <-> docs/tasks/' \
+    'docs/tasks/ (git ls-files + each tree file)' "${task_identity}" \
+    'docs/TASK_TREE_INDEX.md (fenced: task-tree-identity)' "${task_index_identity}"
+fi
+
+task_ids="$(extract_task_collection_node_ids)"
+task_index_ids="$(extract_task_index_node_ids)"
+if floor_or_fail 'docs/tasks/ declared node ids' 2 "${task_ids}" &&
+  floor_or_fail 'docs/TASK_TREE_INDEX.md node id domain' 2 "${task_index_ids}"; then
+  equal_sets 'docs/TASK_TREE_INDEX.md node id domain <-> docs/tasks/' \
+    'docs/tasks/ (declared `- ID:` nodes)' "${task_ids}" \
+    'docs/TASK_TREE_INDEX.md (fenced: task-node-ids)' "${task_index_ids}"
+fi
+
 # --- verdict ----------------------------------------------------------------
 if [ "${fail}" -ne 0 ]; then
   note "one or more declared enumeration pairs are out of parity — commit blocked."

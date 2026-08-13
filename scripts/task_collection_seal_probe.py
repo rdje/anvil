@@ -82,6 +82,7 @@ from live_doc_inventory import (  # noqa: E402
     LEAF_ID_RE,
     REGISTRY,
     RENAME_SAFE,
+    TASK_INDEX,
     _hook_era,
     _hook_subject_pattern,
     sh,
@@ -173,8 +174,16 @@ def authority_leg(all_paths: list[str], staying: list[str]) -> dict:
     """Governed-era commit-touch events that resolve today and would not after departure.
 
     This mirrors `live_doc_inventory.authority_residue()` exactly — same pattern source,
-    same era derivation, same surface set — and then asks it twice: once against every
-    tree's ids, once against only the ids that stay. The difference is the cost.
+    same era derivation, same surface set, same DOMAIN — and then asks it twice: once
+    against the domain as it stands, once against the domain a departure would leave.
+    The difference is the cost.
+
+    THE DOMAIN INCLUDES THE FRONT-DOOR INDEX SINCE `.16b1`, and that is the measurement
+    this probe exists to move. `live_doc_inventory.task_leaf_ids()` resolves owner ids in
+    the union of the collection's files and `docs/TASK_TREE_INDEX.md`; the index is not a
+    member, so no selection can make it depart, and the ids it carries stay resolvable
+    after any seal. Reading only the files here would report a cost the repository no
+    longer pays — a probe measuring the world before the repair.
     """
     pattern, _ = _hook_subject_pattern()
     era = _hook_era()
@@ -185,7 +194,15 @@ def authority_leg(all_paths: list[str], staying: list[str]) -> dict:
         rec["path"] for rec in reg["surfaces"]
         if (rec.get("limits") or {}).get("kind") == "authority_governed"
     )
-    ids_all, ids_stay = declared_ids(all_paths), declared_ids(staying)
+    index_ids = declared_ids([TASK_INDEX])
+    if not index_ids:
+        raise SystemExit(
+            f"task-collection-seal: FLOOR: 0 node ids parsed from {TASK_INDEX} — the "
+            "front-door index carries the id domain, so an empty read is a broken "
+            "extractor, not an empty domain"
+        )
+    ids_all = declared_ids(all_paths) | index_ids
+    ids_stay = declared_ids(staying) | index_ids
 
     touched = resolved_now = resolved_after = 0
     broken: collections.Counter = collections.Counter()
@@ -215,6 +232,11 @@ def authority_leg(all_paths: list[str], staying: list[str]) -> dict:
         "resolves_now": resolved_now, "resolves_after": resolved_after,
         "broken": resolved_now - resolved_after, "by_tree": broken,
         "ids_all": len(ids_all), "ids_after": len(ids_stay),
+        "ids_in_index": len(index_ids),
+        # The ids the departing FILES declare — reported beside the domain figures so a
+        # reader sees both what leaves and what the index still holds. Without `.16b1`
+        # these two numbers were the same thing; that they now differ IS the repair.
+        "ids_departing": len(declared_ids([p for p in all_paths if p not in staying])),
     }
 
 
@@ -234,9 +256,16 @@ def citation_legs(departing: set[str], every_tree: set[str]) -> dict:
 
     Both counters are computed over EVERY tree, not only the departing ones, so the floor
     below asks whether the extractor works rather than whether this selection is cheap.
+
+    `docs/TASK_TREE_INDEX.md` IS EXCLUDED, and the exclusion is a claim rather than a
+    convenience, so it is stated: that file is GENERATED from the collection by the very
+    operation whose cost is being measured, so its pointers are re-derived rather than
+    orphaned. Counting them would measure the generator, not the departure. It is the
+    only exclusion, it is named rather than pattern-matched, and control row `P` proves
+    the scan still counts every other tracked file.
     """
     tracked = sorted(p for p in sh("git", "ls-files").splitlines()
-                     if not p.startswith(TASKS + "/"))
+                     if not p.startswith(TASKS + "/") and p != TASK_INDEX)
     path_all = path_hit = id_all = id_hit = 0
     path_trees: collections.Counter = collections.Counter()
     id_trees: collections.Counter = collections.Counter()
@@ -394,10 +423,12 @@ def main() -> int:
     print()
     print(f"DEPARTURE COST   seal-set = {' '.join(args.seal_set)}   "
           f"({len(dep_rows)} member(s), {sum(r['bytes'] for r in dep_rows):,} B, "
-          f"{auth['ids_all'] - auth['ids_after']} declared node id(s))")
+          f"{auth['ids_departing']} declared node id(s) leaving the collection)")
     print(f"  AUTHORITY  {auth['broken']:>6} of {auth['resolves_now']} resolving governed-era "
           f"commit-touch events over {auth['surfaces']} surfaces would STOP resolving")
     print(f"             {'':>6}   → --authority fails closed on a nonzero residue (leaf .20)")
+    print(f"             {'':>6}   domain = the collection's files ∪ {TASK_INDEX} "
+          f"({auth['ids_in_index']} ids, .16b1); the index is not a member and cannot depart")
     print(f"             {'':>6}   {_top(auth['by_tree'], args.top)}")
     print(f"  OWNER      {own['broken']:>6} of {own['cited']} registry owner id(s) would stop "
           f"resolving   {', '.join(own['ids']) or '(none)'}")

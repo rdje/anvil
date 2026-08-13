@@ -177,15 +177,59 @@ def main() -> int:
               "…while every UNIVERSE stays positive — a zero cost is not a dead extractor")
     assert_eq("J", [all_[l] for l in legs], [term[l] + open_[l] for l in legs],
               "terminal + open == all on every leg (the partition identity)")
-    assert_eq("K", [all_[l + "_universe"] for l in legs], [all_[l] for l in legs],
-              "--seal-set all costs exactly its own universe on every leg")
-    assert_eq("L", True, all(term[l] > 0 for l in ("authority", "path", "id")),
-              "the operation actually under consideration costs nonzero on three legs")
+    # K SPLIT AT `.16b1`, AND THE SPLIT IS THE REPAIR RATHER THAN A RELAXATION. Until
+    # that leaf the AUTHORITY leg cost its whole universe at `--seal-set all`, because the
+    # id domain lived only in the departing files. It now costs ZERO at every selection:
+    # `docs/TASK_TREE_INDEX.md` carries the domain, is not a member, and cannot depart.
+    # The other three legs are unchanged and still cost their universe.
+    assert_eq("K", [all_[l + "_universe"] for l in ("owner", "path", "id")],
+              [all_[l] for l in ("owner", "path", "id")],
+              "--seal-set all costs exactly its own universe on the three legs the index "
+              "does not carry")
+    assert_eq("L", [0, 0, 0], [none_["authority"], term["authority"], all_["authority"]],
+              "AUTHORITY is 0 at every selection — the `.16b1` front-door index holds the "
+              "id domain, so no departure can break resolution")
+    assert_eq("L2", True, all(term[l] > 0 for l in ("path", "id")),
+              "the operation under consideration still costs nonzero on the two legs the "
+              "index does not repair")
+
+    # --- L3. THE ZERO IS CAUSED BY THE INDEX, NOT BY A DEAD LEG --------------------
+    # The strongest row here, and the one row M exists to model: a leg that reads zero
+    # for the wrong reason is indistinguishable from one that reads zero for the right
+    # one. Rebind the index to a file that declares no node ids and the same run FLOORS
+    # by name; rebind `declared_ids` so the index contributes nothing and the pre-`.16b1`
+    # cost comes straight back. Rung R1 throughout — no file is touched.
+    saved_index = probe.TASK_INDEX
+    probe.TASK_INDEX = "docs/TASK_TREE.md"  # a real tracked file that declares no `- ID:`
+    rc, _, err = run(["--seal-set", "terminal", "--top", "1"])
+    probe.TASK_INDEX = saved_index
+    row("L3", "fires", "an index carrying no node id → the domain floor", rc, err,
+        "carries the id domain")
+
+    saved_declared = probe.declared_ids
+    # A stand-in index carrying ONLY the open trees' ids — the world before `.16b1`,
+    # reproduced without emptying the domain (which the floor above correctly refuses).
+    open_paths = [r["path"] for r in probe.members()
+                  if r["status"] not in probe.TERMINAL_STATUSES]
+    stand_in = saved_declared(open_paths)
+    probe.declared_ids = lambda paths: (
+        stand_in if paths == [saved_index] else saved_declared(paths))
+    without_index = leg_costs("terminal")
+    probe.declared_ids = saved_declared
+    assert_eq("L4", (222, 0), (without_index["authority"], term["authority"]),
+              "with the index contributing nothing the AUTHORITY cost returns to its "
+              "pre-`.16b1` 222 — the zero above tracks the artefact, not a broken leg")
 
     # --- M. the owner leg is the one that is legitimately zero, and it MOVES --------
-    assert_eq("M", (0, 18), (term["owner"], open_["owner"]),
-              "OWNER is 0 for the terminal set and 18 for the open set — a real zero, "
-              "not a dead leg")
+    # THE OPEN-SET FIGURE IS NOT PINNED, and that is a repair rather than a weakening.
+    # It was `18` until `.16b1` registered one more registry owner and read 19 — a
+    # hardcoded count here is a shadow of the registry's owner set on all three of
+    # decision `0033`'s tests, and it would fail on the next leaf that registers an owner
+    # while proving nothing this row is about. What the row asserts is the DISCRIMINATION:
+    # zero on one selection, nonzero on its complement.
+    assert_eq("M", (0, True), (term["owner"], open_["owner"] > 0),
+              f"OWNER is 0 for the terminal set and {open_['owner']} for the open set — "
+              "a real zero, not a dead leg")
 
     # --- N. determinism -------------------------------------------------------------
     rc1, out1, _ = run(["--json"])
@@ -202,6 +246,19 @@ def main() -> int:
     assert_eq("O", {"PHASE-4"}, phantom,
               "the token regex is boundary-anchored: only the standalone prefix is a "
               "non-tree, and neither hyphenated neighbour splits")
+
+    # --- P. the citation scan's ONE exclusion is scoped to ONE file ------------------
+    # `.16b1` excluded the generated index from the citation legs, on the argument that
+    # its pointers are re-derived by the departure rather than orphaned. An exclusion is
+    # a claim about the measurement, so it is measured: the scan must cover every tracked
+    # file except the collection's own members and that single named file.
+    all_tracked = probe.sh("git", "ls-files").splitlines()
+    expected = len([p for p in all_tracked
+                    if p and not p.startswith("docs/tasks/") and p != probe.TASK_INDEX])
+    scanned = probe.citation_legs(set(), {r["tree"] for r in probe.members()})["scanned"]
+    assert_eq("P", expected, scanned,
+              "the citation scan covers every tracked file outside the collection except "
+              "the generated index — one exclusion, named, not a pattern")
 
     print()
     print(f"{len(ROWS)} row(s); {len(FAILED)} failed"

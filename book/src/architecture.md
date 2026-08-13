@@ -502,6 +502,20 @@ Knowledge Map. The live registry:
 - **`ENUMERATION-PARITY`** — every *declared* docs/script enumeration
   pair is in parity with the set it mirrors (decision `0033`) — including
   this very list, which is checked against the registry it describes.
+
+  **One pair is the exception to that decision's own preferred repair,
+  and the exception is worth knowing.** `0033` prefers deleting a
+  duplicated list over gating it, because a gated copy is frozen in
+  place. `docs/TASK_TREE_INDEX.md` — the complete front door of
+  `docs/tasks/`, one identity row per task tree plus every declared node
+  id — may **not** be deleted, because it has to *outlive* the files it
+  mirrors: a commit subject's work-unit id goes on resolving in a closed
+  tree's ids forever, so removing the copy would make the collection
+  impossible to seal (decisions `0058`, `0059`). It is therefore
+  generated rather than hand-kept, and gated rather than trusted —
+  **being generated is not being fresh**, since a file nobody
+  regenerates drifts with no compile error, no failing test and no
+  runtime error, which is exactly `0033`'s own definition of a shadow.
 - **`README-GROWTH`** — `README.md` stays a landing page, within its
   reviewed line **and** byte caps, with the project-owned
   `README_POLICY.md` beside it (decision `0036`; owner directive

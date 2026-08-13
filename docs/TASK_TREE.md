@@ -80,20 +80,16 @@ retains the pre-seal index exactly. `deferred` is **not** terminal: a parked tre
 and **Current frontier is the leaf that is NEXT**, plus at most one clause saying why. A completion log, a verification digest or a per-leaf journal belongs to that file's `## Current Frontier`, `## Verification Log` and `## Decisions` sections — and to `git log` — never to a cell here.
 Budget **384 B per row** ([`0042`](decisions/0042-task-tree-index-is-a-mixed-surface.md) classified the mixture, `.4b1` derived the number, `.10c2` restored the contract).
 
-**Reach a closed tree by DERIVATION over `docs/tasks/`, never by a list kept here** — a list of
-tree names maintained beside the tree files is the
-[`0033`](decisions/0033-shadow-enumeration-classification.md) shadow this project repairs by
-deletion:
-
-```bash
-for f in docs/tasks/*.md; do
-  printf '%s\t%s\n' "$(sed -n 's/^- Status: `\([a-z_]*\)`.*/\1/p' "$f" | head -1)" "$f"
-done | sort            # every tree with its status; `done`/`closed` are the sealed ones
-```
+**Completeness contract.** This table is the live window; the complete member list is
+[`TASK_TREE_INDEX.md`](TASK_TREE_INDEX.md) — every tree's status, lane, node count and locator,
+plus the node-id domain commit subjects resolve in. **Generated** by `scripts/gen_task_index.py`,
+held at exact parity with `docs/tasks/` by `ENUMERATION-PARITY`, so it cannot fall behind. Why a
+generated copy rather than [`0033`](decisions/0033-shadow-enumeration-classification.md)'s
+repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`0058`](decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md)).
 
 | Tree | Status | Roadmap lane | Current frontier | File |
 | --- | --- | --- | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | **`.16b1` next** — `.16b` split: a seal costs 222 of 478 auth events ⇒ [`0058`](decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md). | [docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | **`.16b2` next** — `.16b1` gave the collection a complete front door; the seal's authority cost is now **0** ⇒ [`0059`](decisions/0059-a-projection-that-must-outlive-its-source.md). | [docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) |
 | `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. | [docs/tasks/CI-GATE-HEALTH.md](tasks/CI-GATE-HEALTH.md) |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | `active` | Workflow / gate quality | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. | [docs/tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md](tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md) |
 | `BOOTSTRAP-READ-CONTRACT` | `active` | Workflow / gate quality — session recovery | **`.3` next** — reconcile the second read contract: the six harness pointers mandate a different 7-item list. `.2` (what watches it) stays last. | [docs/tasks/BOOTSTRAP-READ-CONTRACT.md](tasks/BOOTSTRAP-READ-CONTRACT.md) |

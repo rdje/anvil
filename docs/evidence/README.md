@@ -6,6 +6,15 @@ that produced it is gone. Contract: decision
 `2026-07-30` amendment. Gated by `scripts/check_evidence_citations.sh`
 (`EVIDENCE-CITATIONS` in `scripts/check_doctrines.sh`).
 
+**Complete target expansion.** This collection's front door proves completeness by
+*query*, not by a table of contents: the members of this collection are exactly the
+tracked files matching `docs/evidence/anvil-*.md` — one digest per bank, named for the
+run's directory basename. This file is the front door and `INVENTORY.md` is the bank
+classification register; neither is a bank. That rule and
+`docs/live-doc-registry.json`'s part selector are held equal by
+`live_doc_inventory.py --partitions`, so neither can move without the other
+(`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b1`).
+
 ## Why this exists
 
 Every numbered-phase exit and every opt-in surface gate in ANVIL was justified
