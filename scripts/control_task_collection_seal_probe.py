@@ -216,19 +216,53 @@ def main() -> int:
         stand_in if paths == [saved_index] else saved_declared(paths))
     without_index = leg_costs("terminal")
     probe.declared_ids = saved_declared
-    # 455, NOT THE 222 THIS ROW LANDED WITH, AND THE MOVE IS THE FINDING RATHER THAN A
-    # MAINTENANCE CHORE. The AUTHORITY leg costs commit-touch events over the surfaces
-    # `--authority` governs, and `.16b2` reclassified docs/tasks/ into that class — so the
-    # universe went 482 events over 14 surfaces to 950 over 15, the collection's own 481
-    # having been outside it until then. The exposure `.16b1`'s index repair holds at zero
-    # therefore MORE THAN DOUBLED in the commit that reclassified the surface, while the
-    # zero itself did not move. Update this number only alongside a measurement that says
-    # why; a figure edited to make a row go green is the self-authorizing move this
-    # repository refuses everywhere else.
-    assert_eq("L4", (455, 0), (without_index["authority"], term["authority"]),
-              "with the index contributing nothing the AUTHORITY cost returns to 455 — "
-              "the pre-`.16b1` 222 over the universe `.16b2` widened; the zero above "
-              "tracks the artefact, not a broken leg")
+    restored = leg_costs("terminal")
+    # THE MAGNITUDE IS REPORTED, NEVER PINNED, AND THE PIN IS WHAT FAILED HERE RATHER THAN
+    # WHAT PROTECTED ANYTHING (leaf `.25`). This row landed asserting 222, was re-pinned to
+    # 455 at `.16b2`, and was RED again ONE COMMIT LATER at `.16b3a` (576) with two commits
+    # landing over it unseen. The cause is not a wrong number: the leg counts governed-era
+    # COMMIT-TOUCH EVENTS, so it is a property of *history*, and the commit that writes the
+    # literal is one of the commits it counts — stale on arrival, decision `0051`, and the
+    # exact shape `.20` deleted from `docs/live-doc-registry.json` instead of re-measuring.
+    # A figure that needs a rule about when it may be edited is a figure the instrument
+    # should derive. Row `M` below had already refused the same pin for the same reason.
+    #
+    # WHAT THE ROW IS FOR IS A DISCRIMINATION, AND IT IS NOW ASSERTED DIRECTLY, IN THREE
+    # LEGS THAT NO HISTORY CAN INVALIDATE AND THAT CAN ALL STILL FAIL:
+    #   (1) neuter the index  → the cost must go STRICTLY POSITIVE. A dead or constant leg
+    #       reads zero here, which is precisely the confusion this row exists to remove;
+    #   (2) with the real index → the cost must be ZERO. That is `.16b1`'s landed claim;
+    #   (3) restore the index  → the zero must COME BACK. This leg is new: it proves the
+    #       move in (1) is attributable to the carrier alone and that the rung-R1 in-process
+    #       rebinding left nothing behind (`0047`). A leaked stand-in fails it.
+    # Weakening (1) to `>= 0` would be the tautology `.25` forbids; it is `> 0` and the
+    # measured value is printed so a reader still sees the size without the file storing it.
+    def l4_holds(neutered: int, real: int, restored_: int) -> bool:
+        """L4's whole claim as ONE predicate, so the row that proves it can fail tests the
+        same thing the row above asserts rather than a copy of it
+        (`feedback_full_factorization`)."""
+        return neutered > 0 and real == 0 and restored_ == 0
+
+    live = (without_index["authority"], term["authority"], restored["authority"])
+    assert_eq("L4", True, l4_holds(*live),
+              f"neutering the index takes AUTHORITY 0 → {live[0]} and restoring it returns "
+              f"{live[2]} — the zero tracks the `.16b1` artefact, not a dead leg. Magnitude "
+              "REPORTED, never pinned: it counts commit-touch events, so a literal here is "
+              "stale on arrival (`0051`, `.25`)")
+
+    # --- L4b. THE REPAIRED ROW IS PROVED TO STILL FAIL ------------------------------
+    # Replacing a stale pin with a looser predicate is only a repair if the predicate can
+    # still be wrong, so `.25`'s "may not weaken the row to a tautology" is MEASURED here
+    # rather than promised in a comment. Feed L4's own predicate the three readings that
+    # must break it; a row rewritten to `>= 0` turns the first of these True and this row
+    # goes red, which is the guard the next author actually needs.
+    assert_eq("L4b", [False, False, False],
+              [l4_holds(0, 0, 0),           # a dead/constant leg: neutering changes nothing
+               l4_holds(live[0], 1, 0),     # the index does NOT hold the id domain
+               l4_holds(live[0], 0, 1)],    # the in-process rebinding leaked
+              "L4's predicate rejects all three ways it can be wrong — a dead leg, an index "
+              "that does not hold the domain, and a leaked rebinding — so the row it "
+              "replaced a pinned tally with can still fail")
 
     # --- M. the owner leg is the one that is legitimately zero, and it MOVES --------
     # THE OPEN-SET FIGURE IS NOT PINNED, and that is a repair rather than a weakening.
