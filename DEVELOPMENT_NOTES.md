@@ -5,6 +5,53 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **BLOCKER: the tree that wrote the rollover rule has run itself past the trigger, and the seal no longer fits** — found after `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3b`
+
+`docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` reads **0.0 transactions** on
+`scripts/task_part_pressure_probe.py`'s ROLLOVER leg: **374 B of headroom against a
+23,136 B quantum**, under the **frozen** 585,728 B per-part ceiling that
+[`0036`](docs/decisions/0036-readme-landing-page-restoration.md) §(c) and `.17` forbid
+raising. The next ordinary update to this tree does not fit.
+
+**The seal does not fit either, and that is the sharp end.**
+[`0062`](docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md)
+§(a) set the trigger at **1 transaction rather than 0** precisely because *"the rollover is
+itself a write to the part it seals"* — measured at **1,735 B** on its first execution
+(`.16b3a`). There are 374 B. So the remedy this repository designed for exactly this
+situation can no longer be applied inside the bound, in the very tree that designed it.
+
+**How it got here is the transferable part, and it is not that the rule was wrong.**
+
+- The condition **predates** this session's work: the probe run at the *start* of `.16b3b`
+  already reported this part at **0.8 transactions / 17,376 B**, i.e. already
+  rollover-required. It was printed in the HEADROOM table read for that leaf's anatomy and
+  **not acted on** — the number was in hand and the leaf continued. `.16b3b` and `.27`
+  together then spent 17,002 B of the remaining 17,376 B.
+- **Nothing gates the trigger.** `0062`'s rule is enforced by a *probe*, and
+  `live_doc_inventory.py --debt` states its own limit out loud — *"OVER-CEILING is REPORTED
+  here, never failed: this mode's exit code is declaration health, not repository
+  compliance."* So a part can cross a threshold whose whole purpose is to be crossed
+  *before* the remedy becomes impossible, and every commit stays green. This is the same
+  shape as the gap `.16b3d` was registered for one commit earlier, one level up: a rule
+  that only a human re-reading a report can enforce.
+- The evidence contract makes the growth **unavoidable, not careless**:
+  [`0061`](docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md)
+  §(b) measured this part's evidence floor at **9.6×** the whole-file target, and
+  `COMMIT.md` step 2 requires every leaf to write its Verification in full. A tree doing
+  containment work on itself is the fastest-growing part in the collection by construction.
+
+**What the next session must decide first, before any further leaf of this tree.** The
+options are not equivalent and none is free: perform the seal and accept a bounded,
+declared ceiling breach as the cost of the remedy; split the rollover into a preparatory
+commit that lands outside the part; or re-derive the ceiling under a new authority, which
+`.17` forbids as a repair and would need an explicit owner decision. `.16b3c` — settle the
+per-part target — is the frontier leaf and is *adjacent* to this, but it may not be used to
+make the problem go away by moving the number, which its own acceptance already forbids.
+
+**Transferable rule: a threshold that exists to be crossed while the remedy is still
+affordable must be GATED, not reported — a probe that prints "rollover-required" and exits
+0 is discovery, and discovery does not stop a commit.**
+
 ## 2026-08-13 — **A rule whose remedy is itself a write must leave room for that write** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a`
 
 The rule is in [`0062`](docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md).

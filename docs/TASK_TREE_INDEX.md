@@ -121,7 +121,7 @@ the domain is held here and not only in the files.
 | `STRUCTURED-EMISSION-EXPANSION` | `sealed` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 76 | [live](tasks/STRUCTURED-EMISSION-EXPANSION.md) | successor `STRUCTURED-EMISSION-EXPANSION-2` |
 | `SV-VERSION-TARGETING` | `done` | Capability / breadth — version-targeted synthesizable RTL (ROADMAP steering gaps 1 + 3) | 16 | [live](tasks/SV-VERSION-TARGETING.md) | — |
 | `TASK-LEAF-COMMIT-SHADOW` | `active` | Live-doc hygiene / task-tree record integrity | 5 | [live](tasks/TASK-LEAF-COMMIT-SHADOW.md) | — |
-| `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | 10 | [live](tasks/UNGATED-PRACTICE-AUDIT.md) | — |
+| `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | 11 | [live](tasks/UNGATED-PRACTICE-AUDIT.md) | — |
 | `USABILITY-LANE-OWNERSHIP` | `active` | Workflow — task-tree ownership of the owner-directed usability/capability lanes | 2 | [live](tasks/USABILITY-LANE-OWNERSHIP.md) | — |
 | `USER-GUIDE-CLI-TABLE-SHADOW` | `closed` | Live-doc hygiene / shadow-enumeration residue | 8 | [live](tasks/USER-GUIDE-CLI-TABLE-SHADOW.md) | — |
 | `VOLUME-DATA-LOCALITY` | `done` | Quality / data locality + path portability (cross-cutting; no phase reopened) | 9 | [live](tasks/VOLUME-DATA-LOCALITY.md) | — |
@@ -129,7 +129,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (736)
+## Node id domain (737)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -836,6 +836,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `TASK-LEAF-COMMIT-SHADOW.3`
 - ID: `UNGATED-PRACTICE-AUDIT`
 - ID: `UNGATED-PRACTICE-AUDIT.1`
+- ID: `UNGATED-PRACTICE-AUDIT.10`
 - ID: `UNGATED-PRACTICE-AUDIT.2`
 - ID: `UNGATED-PRACTICE-AUDIT.3`
 - ID: `UNGATED-PRACTICE-AUDIT.4`
