@@ -25,7 +25,7 @@ id resolves (`MEMORY_ARCHITECTURE.md` §8), and in which four registry checks re
 owner ids. A member that ever leaves this collection must not take that domain with it, so
 the domain is held here and not only in the files.
 
-## Members (88)
+## Members (89)
 
 <!--enum:task-tree-identity-->
 | Tree | Status | Roadmap lane | Nodes | Locator |
@@ -117,10 +117,11 @@ the domain is held here and not only in the files.
 | `USABILITY-LANE-OWNERSHIP` | `active` | Workflow — task-tree ownership of the owner-directed usability/capability lanes | 2 | [live](tasks/USABILITY-LANE-OWNERSHIP.md) |
 | `USER-GUIDE-CLI-TABLE-SHADOW` | `closed` | Live-doc hygiene / shadow-enumeration residue | 8 | [live](tasks/USER-GUIDE-CLI-TABLE-SHADOW.md) |
 | `VOLUME-DATA-LOCALITY` | `done` | Quality / data locality + path portability (cross-cutting; no phase reopened) | 9 | [live](tasks/VOLUME-DATA-LOCALITY.md) |
+| `WORK-UNIT-ID-DOMAIN-GAP` | `proposed` | Workflow / gate quality — the work-unit id join key | 2 | [live](tasks/WORK-UNIT-ID-DOMAIN-GAP.md) |
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (722)
+## Node id domain (724)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -842,6 +843,8 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `VOLUME-DATA-LOCALITY.5-ORIG`
 - ID: `VOLUME-DATA-LOCALITY.6`
 - ID: `VOLUME-DATA-LOCALITY.7`
+- ID: `WORK-UNIT-ID-DOMAIN-GAP`
+- ID: `WORK-UNIT-ID-DOMAIN-GAP.1`
 - ID: `WORKLOAD-MEMORY-SAFETY`
 - ID: `WORKLOAD-MEMORY-SAFETY.1`
 - ID: `WORKLOAD-MEMORY-SAFETY.2`

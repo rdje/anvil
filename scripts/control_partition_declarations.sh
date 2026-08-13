@@ -115,8 +115,20 @@ row H "$REG" 's/"target": 13,/"target": 17,/' fires \
     "the one derived file count moved without its aggregate following it"
 row J "$REG" 's/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.19"/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999"/g' fires \
     "an unmet limit deferred to an owner that resolves against no task-tree node"
-row K "$REG" 's/"bounding_operation": "a closed-tree archive transition[^"]*"/"bounding_operation": ""/' fires \
+row K "$REG" 's/"bounding_operation": "an archive transition for superseded records[^"]*"/"bounding_operation": ""/' fires \
     "'unmet' left as an omission instead of a named missing operation"
+
+# THE MAINTAINED-REFERENCE REPLACEMENT (.16b2). The doctrine lets this ONE contract retire
+# the fixed aggregate caps, so every way of claiming it without carrying it must fire —
+# and the partitioned class must not be able to borrow it.
+row K2 "$REG" 's/"replaced_by": "aggregate_change_authority",\n          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.16b2, 2026-08-13",\n          "derivation": "NOT A NUMBER/"authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2, 2026-08-13",\n          "derivation": "NOT A NUMBER/s' fires \
+    "an 'inapplicable' limit that names no mechanism replacing it"
+row K3 "$REG" 's/"aggregate_change_authority": \{\n          "mechanism": "derived_from_git",\n          "authority_token": "the commit.s own work-unit id: shape-gated by \.githooks\/commit-msg and RESOLVED against a node declared in docs\/tasks\/",\n          "signed_delta": "net byte delta for this surface in that same commit — git log --raw \+ git cat-file --batch-check, the walk scripts\/live_doc_inventory\.py --update-profile already performs",\n          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either\. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden\.",\n          "why_this_surface_qualifies_most"/"aggregate_change_authority_gone": {\n          "mechanism": "derived_from_git",\n          "why_this_surface_qualifies_most"/s' fires \
+    "the replacement points at an aggregate_change_authority the record does not declare"
+row K4 "$REG" 's/"status": "unmet",\n          "bounding_operation": "an archive transition for superseded records/"status": "inapplicable",\n          "bounding_operation": "an archive transition for superseded records/s' fires \
+    "a PARTITIONED collection borrowing the maintained-reference replacement"
+row K5 "$REG" 's/"file_count": \{\n          "unit": "files",\n          "status": "inapplicable",/"file_count": {\n          "unit": "files",\n          "status": "unmet",/s' fires \
+    "a maintained_reference collection declaring anything but 'inapplicable'"
 
 echo
 echo "MEMBER accounting — an undeclared member is an unbounded one:"
@@ -133,14 +145,19 @@ row N "$REG" 's/"frozen_at": "2026-08-12",/"frozen_at_removed": "2026-08-12",/g'
 echo
 echo "DOCTRINE_ENFORCEMENT.md §9 — delete the subject and re-run:"
 row P "$REG" 's/"kind": "partitioned",/"kind": "partitioned_deleted",/g' fires \
-    "every partitioned limits block disowned — 5 records go UNMEASURED, not compliant"
+    "every partitioned limits block disowned — 4 records go UNMEASURED, not compliant"
 row Q "$REG" 's/"partitioned_canonical": \{\n      "authority"/"partitioned_canonical_deleted": {\n      "authority"/s' fires \
     "the whole class policy block removed"
 
 echo
 echo "count floors — a broken extractor must fail, never pass vacuously:"
-row R "$REG" 's/"lifecycle": "partitioned_canonical"/"lifecycle": "partitioned_canonical_gone"/g' fires \
-    "0 records in the class: the registry read is broken, not the repository"
+row R "$REG" 's/"lifecycle": "partitioned_canonical"/"lifecycle": "partitioned_canonical_gone"/g; s/"part_selector": \{/"part_selector_gone": {/g' fires \
+    "0 records declare parts: the registry read is broken, not the repository"
+# BOTH SELECTED CLASSES ARE DISOWNED IN ONE ROW, and the reason is a defect this leaf
+# caught in its own control: since .16b2 the selection is (partitioned_canonical) OR
+# (maintained_reference AND a part selector), so renaming the lifecycle alone left
+# docs/tasks/ selected and the floor could not fire. A count floor that another class
+# quietly satisfies is a floor that has stopped being one.
 row S "$REG" 's/"glob": "docs\/knowledge\/\*\.md"/"glob": "docs\/knowledge-none\/*.md"/' fires \
     "a part selector that matches nothing: the selector is broken, not the repository"
 

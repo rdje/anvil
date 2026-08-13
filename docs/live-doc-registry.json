@@ -13,14 +13,47 @@
       "surface_id": "task-trees",
       "path": "docs/tasks/",
       "kind": "collection",
-      "lifecycle": "partitioned_canonical",
+      "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "front_door": "docs/TASK_TREE.md",
       "owner": "repo-local workflow",
-      "role": "One unique work record per unit, one file per tree, read by lookup rather than read through — the doctrine's role 2, semantic navigable partitions. The partition boundary already exists and is stable (a tree), and layer-B records are never retro-edited, so parts are effectively immutable once closed. Its long-term aggregate is bounded by the CLOSED-TREE ARCHIVE TRANSITION owned by .10, not by a cap on the live collection.",
+      "generation_or_retrieval_checks": [
+        "TASK-TREE-OWNERSHIP",
+        "ENUMERATION-PARITY"
+      ],
+      "role": "One unique work record per unit, one file per tree, read by lookup rather than read through. RECLASSIFIED FROM partitioned_canonical AT .16b2, on the doctrine's role-2 clause: \"Unique maintained material that people browse belongs in semantic, navigable partitions. If its aggregate follows legitimate product scope, classify it as maintained reference and bound the read path plus each part while authorizing every aggregate change exactly.\" The aggregate here IS product scope in the most literal form the doctrine admits — one file per unit of work, so a fixed cap would say this project may perform N units of work and no more. The class change is the AGGREGATE HALF ONLY, which is what the core invariant licenses: \"file-count and aggregate dimensions for collections unless a product-sized maintained-reference contract replaces fixed aggregate caps with exact per-change authority\". Per-part limits, member accounting and front-door completeness are unchanged and still re-derived by --partitions, which .16b2 widened to select this class as well.",
+      "reclassification": {
+        "from": "partitioned_canonical",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2, 2026-08-13",
+        "candidates_rejected": {
+          "closed_tree_archive_transition": "REJECTED ON THE ARCHIVE CLASS'S OWN PRECONDITION, measured rather than argued. archive_terminal is for \"exact historical evidence NOT NEEDED IN ORDINARY READING\", and storage-topology rule 4 says the same of what belongs in a query-first archive. scripts/task_collection_seal_probe.py --seal-set terminal costs the 70 terminal members at 139 of 311 docs/tasks/<TREE>.md citations in 55 tracked files going dead and 1,497 of 2,985 id mentions in 180 tracked files losing their referent. A surface cited from 180 files is the opposite of rarely read: these files are what every doctrine cell, decision record and toolbox entry resolves its rationale against. Two further facts settle it. It does not touch the dimension that is actually in debt — .16b3's four worst parts are all OPEN trees, so removing every terminal member leaves the per-part baseline exactly where it is. And it would demote 80 percent of MEMORY_ARCHITECTURE.md's layer B from an addressable file to a git object, against that standard's own property 2. The 46.1 percent of aggregate it would remove is real; what it costs is the read path it was supposed to protect.",
+          "standing_exemption": "REJECTED AS DOMINATED, and the leaf forbids defaulting to it. An exemption bounds nothing; this classification binds per-part limits, a complete mandatory index, bounded navigation depth and exact per-change authority. Choosing the weaker instrument when the stronger one applies is the move .19 and 0040's non-licenses both refuse."
+        },
+        "debt_is_not_waived": "THE DOCTRINE'S WARNING, VERBATIM, BECAUSE IT BINDS THIS RECORD: \"Classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first.\" Complete navigation landed at .16b1 (docs/TASK_TREE_INDEX.md, generated, held at exact parity in both directions by ENUMERATION-PARITY). Semantic partition is .16b3 and is NOT discharged here: the transition_debt block below keeps its .5b baseline unchanged, on the same per-part dimension, with .16b3 still its remediation owner. Nothing about this record's per-part pressure improved by reclassifying it, and nothing here claims it did.",
+        "scope_boundary": "docs/decisions/, docs/knowledge/ and docs/evidence/ face the same choice and are .19's, not this leaf's. They carry inbound pointers of the same shape (1,281 / 1,245 / 15 citations from outside), but only docs/tasks/ has a gate that FAILS CLOSED on a departing member — TASK-TREE-OWNERSHIP co-stages a member with every code change and --authority fails on an id that stops resolving — so only here is the per-change authority already mechanical rather than proposed."
+      },
       "limits": {
-        "kind": "partitioned",
-        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2, 2026-08-13",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_this_surface_qualifies_most": "THE OTHER 13 RECORDS IN THIS CLASS REST ON ONE LEG; THIS ONE RESTS ON TWO, AND THE SECOND IS A REGISTERED DOCTRINE. Elsewhere the authority is a work-unit id that happens to be in the subject because the commit-msg hook requires one. Here TASK-TREE-OWNERSHIP additionally gates that a code change CO-STAGES the owning docs/tasks/*.md — so an aggregate change to this collection is not merely accompanied by an authority token, it is the token's own record being written. The .4b2a measurement is the same predicate at 472 of 472; --authority re-measures it on every run and fails closed on the first residue.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "docs/TASK_TREE_INDEX.md",
+          "index_depth": 2,
+          "index_entries": 89,
+          "observer_effect": "89, not the 88 this leaf measured before it began. The commit that declares this number REGISTERS A MEMBER — docs/tasks/WORK-UNIT-ID-DOMAIN-GAP.md, the owner of the defect the reclassification exposed — so the declaration is written against the RESULTING tree, the fixpoint TOOLBOX.md §10 states in advance for a debt baseline, arriving here on a navigation declaration. Unlike a debt baseline this one is LIVE: --authority re-derives it every run and fails on drift, so it is meant to move with the collection.",
+          "why_the_index_is_not_the_front_door": "The class bounds the COMPLETE mandatory index, and this collection's front door delegates completeness to a generated one a step away (front_door.completeness below). So the entries counted are the index's member rows and the hop into it is part of the depth: README.md -> docs/TASK_TREE.md (1 hop) -> docs/TASK_TREE_INDEX.md -> a member = 2 steps below the front door, the same scale on which book/src/SUMMARY.md — itself complete — measures 2. THE DEPTH SITS EXACTLY ON THE CLASS TARGET WITH NO SLACK, stated rather than left to be discovered: any further indirection between the front door and a member breaches it.",
+          "extractor_note": "index_entries was measurable only after .16b2 taught index_shape() to read a TABLE-shaped index. The bullet-only reader scored this index at 1 entry for 88 members, and the declaration check would have passed on that number, because both sides came from the same broken measurement."
+        },
         "part_unit": "one task tree",
         "part_selector": {
           "kind": "files",
@@ -47,6 +80,9 @@
           }
         },
         "per_part": {
+          "status": "derived",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+          "unchanged_by_reclassification": "EVERY NUMBER BELOW IS .4b2b's, BYTE FOR BYTE. maintained_reference replaces the fixed AGGREGATE cap and nothing else, so the arithmetic per-part block survives the class change intact and --partitions still re-derives all of it — the contract sections, the measured multiplicand, the implied density, the frozen debt ceiling. The one field .16b2 adds is this status, which is what --authority reads: 'declared' means the class reuses other doctrines for its parts (book/src/), 'pending' means the parts do not exist yet (the 12 monoliths), 'derived' means an arithmetic block that --partitions owns. Nothing is re-derived twice.",
           "derivation": "Contract (docs/TASK_TREE.md): a tree file must contain 12 named sections, of which 8 are prose (Metadata, Goal, Non-goals, Acceptance criteria, Decisions, Open questions, Blockers, Changelog) and 4 are per-node enumerations costed separately, exactly as .4b1 costed docs/coverage-baseline.md's 37-row table. Target lines = 8 x 26 + 10 x 14 = 348; bytes = 348 x 65 = 22620 to the nearest KiB = 22528; max content line = the reviewed content line, 384 B.",
           "contract_source": "docs/TASK_TREE.md, `Required Task File Sections` + `Node Rules`",
           "contract_sections": 8,
@@ -80,17 +116,16 @@
         },
         "file_count": {
           "unit": "files",
-          "status": "unmet",
-          "bounding_operation": "a closed-tree archive transition — seal a `done`/`closed` tree out of the live collection under an ARCHIVE-RETRIEVAL descriptor, the operation .10b performed on the INDEX rows",
-          "operation_exists": false,
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2",
-          "derivation": "NO NUMBER, AND THE REASON IS THIS LEAF'S SHARPEST TRAP. .4b2's rule -- a front door's line budget divided by one row IS the member budget -- does not apply here: .10b sealed docs/TASK_TREE.md to one row per OPEN tree and declared its own multiplicand \"a SIZING INPUT, NOT A LIMIT ON OPEN TREES\", so that 13-row budget counts the LIVE WINDOW and says nothing about the members on disk. A member count is bounded by the operation that REMOVES members, and a row leaving an index removes no member from the collection the index names. That operation does not exist, so the limit is recorded unmet with .16 named -- never a number, which would repeat the promise the registry already carried and the tree already broke."
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2, 2026-08-13",
+          "derivation": "NOT A NUMBER, AND NO LONGER A PROMISE OF ONE. It stood `unmet` from .4b2b to .16b2 naming a closed-tree archive transition as the operation that would bound it. That operation was measured at .16b2 and rejected on the archive class's own precondition (see reclassification.candidates_rejected), so the honest move is not to keep waiting for it: a member count here counts UNITS OF WORK PERFORMED, and a cap on that is a cap on the project. The doctrine's replacement applies exactly — every member arrives in a commit whose subject carries a work-unit id that resolves, and TASK-TREE-OWNERSHIP gates the member itself as co-staged. .4b2b's trap survives the change and is worth restating: docs/TASK_TREE.md's row budget counts the LIVE WINDOW of open trees, never the members on disk, so it was never a candidate for this number either."
         },
         "aggregate": {
-          "status": "unmet",
-          "derivation": "file_count x per_part.bytes. Underivable while file_count is unmet, and a fixed aggregate asserted anyway would be a bound against a mechanism nobody has built.",
-          "bounding_operation": "the same closed-tree archive transition",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2"
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2, 2026-08-13",
+          "derivation": "file_count x per_part.bytes was the arithmetic, and it is inapplicable for the reason its first factor is: an aggregate target over a member set that legitimately grows with the work done would be raised until it meant nothing, which is what the doctrine calls dishonest on this class. WHAT IS NOT WAIVED: the per-part bound still holds every member individually, so the collection is bounded in the dimension a reader actually pays — one lookup, one part — while its total follows the project. The measured total is reported by scripts/live_doc_inventory.py and by scripts/task_collection_seal_probe.py; it is a fact, not a limit, and neither is a compliance verdict."
         }
       },
       "transition_debt": {
@@ -2184,7 +2219,39 @@
       "index_depth_anchor": "book/src/SUMMARY.md",
       "index_depth_derivation": "Derived from the ONE complete mandatory index in this repository that doctrines already hold on every commit: ENUMERATION-PARITY holds book/src/SUMMARY.md against the chapter set and BOOK-LINK-TARGETS holds its links, which makes it this class's reviewed instance in the strong sense .4b constraint (1) demands. It carries 29 entries nesting to 2 steps below the front door. FITTING WOULD HAVE GIVEN 3, because 3 is what the worst surface (USER_GUIDE.md) measures — and enlarging a target so every surface passes is the inversion .4b constraint (1) forbids. The gap is transition debt for .5b, not a reason to move the number. The anchor is re-measured by --authority and a change to it FAILS rather than silently moving the target.",
       "unit": "NAVIGATION DEPTH IS MEASURED IN STEPS BELOW THE FRONT DOOR, so a singleton's heading tree and a collection's index file are one scale rather than two: for a singleton the front door is its own top-level heading and a `##` section is one step; for a collection it is the declared front_door member and a top-level entry is one step.",
-      "honest_limit": "The commit-msg hook gates the work-unit id's SHAPE; that it RESOLVES against docs/tasks/ is measured by --authority and gated nowhere. The measurement discriminates — the same predicate fails 17 times elsewhere in the governed era — but until .7 registers the containment checker in the driver, nothing re-runs it at commit time. Stated here rather than left for a reader to discover, per DOCTRINE_ENFORCEMENT.md §9."
+      "honest_limit": "The commit-msg hook gates the work-unit id's SHAPE; that it RESOLVES against docs/tasks/ is measured by --authority and gated nowhere. The measurement discriminates — it fails on 17 governed-era commits, now enumerated and pinned in authority_grandfathered below — but until .7 registers the containment checker in the driver, nothing re-runs it at commit time. Stated here rather than left for a reader to discover, per DOCTRINE_ENFORCEMENT.md §9.",
+      "authority_grandfathered": {
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2, 2026-08-13",
+        "owner": "WORK-UNIT-ID-DOMAIN-GAP.1",
+        "count": 17,
+        "membership_sha256": "da5a22cb0ca192343294bc3a88f1593dca65e27b440cba4b1615db2324467baf",
+        "digest_input": "the 40-character commit hashes of `commits` below, sorted ascending as strings, each followed by one LF; SHA-256 of that byte string.",
+        "reason": "A HISTORICAL FACT THAT CANNOT BE REPAIRED IN PLACE, held the way EVIDENCE-CITATIONS §1 holds its grandfathered banks: pinned by entry count AND membership digest, \"because it is a historical fact — so it cannot grow; unpinned it would be the escape hatch that makes the doctrine decorative\". These 17 commit subjects name a work-unit id that resolves against no declared node. Repairing them would mean rewriting history, which decision 0031 forbids outright, so the honest treatment is to enumerate them exactly and let the gate fail on the eighteenth. THIS IS NOT A SOFTENING OF THE LEG: --authority holds the declared set EQUAL to what git derives, so a new unresolvable id fails on the commit that mints it, and a residue that later becomes resolvable fails too — asking for a re-pin rather than leaving a forgiveness standing for nothing. FOUND, NOT KNOWN: nothing had measured it until .16b2 moved docs/tasks/ into this class and the leg came back red with 13 of the 17. The 13 are not caused by that leaf and predate it by between 5 days and 2 weeks.",
+        "root_causes": {
+          "registration_id_is_unrepresentable": "14 commits over 7 trees, subject `<TREE>.0`. THE TWO MECHANISMS CONTRADICT EACH OTHER AND NEITHER IS WRONG ON ITS OWN: .githooks/commit-msg requires at least one dot-segment (`^[A-Z][A-Z0-9-]+(\\.[0-9A-Za-z]+)+`), while docs/TASK_TREE.md's ID Rules admit only POSITIVE integers as child segments — and a commit that REGISTERS a new tree has no leaf yet. The only subject satisfying the hook is therefore one the id domain can never contain. Every named tree exists; the id does not.",
+          "a_tree_that_declares_no_nodes": "3 commits, `RESUME-POINTER-CONTRACT.0` and `.1`. That tree is a finding-and-closure document carrying no `- ID:` node at all, so its own commit subjects resolve against nothing. docs/TASK_TREE_INDEX.md reports it at 0 nodes, which is where this is visible today.",
+          "the_shape_gate_accepts_a_filename": "1 commit, subject `MEMORY.md — correct the resume pointer's closed-tree list`. The hook's pattern reads `MEMORY` as the tree and `.md` as the segment, so any `NAME.ext — …` subject passes the shape gate. A shape gate cannot see this; only resolution can, which is the division of labour this class already declares."
+        },
+        "commits": {
+          "74b101b062f3f8ed2ee24c68e37270ac37457fd0": "2026-07-30 · EMIT-SURFACE-INTERACTION-GATE.0 — register: nine emit surfaces, never proven together",
+          "9fee01076b036f17c383d63d57863187e0b32be2": "2026-07-30 · MEMORY.md — correct the resume pointer's closed-tree list",
+          "1dedbd889e42bda26c08991a0eec490a056ae88e": "2026-08-01 · UNGATED-PRACTICE-AUDIT.0 — backfill the landed commit hash",
+          "3b0d2c28dd06adde246e31f4a85efd2c503a5c47": "2026-08-01 · NEGATIVE-CONTROL-HARNESS.0 — register the finding from BOOK-LINK-INTEGRITY.3",
+          "5484f2b5164003959bc82d099d2146554e9c1d09": "2026-08-01 · RESUME-POINTER-CONTRACT.1 — backfill the landed commit hash",
+          "614e9773e66f160464183437778325e63a3d35b0": "2026-08-01 · RESUME-POINTER-CONTRACT.1 — the hypothesis is false; close the tree",
+          "ac05f0172f1e855dfca81020400f5a54a0694582": "2026-08-01 · RESUME-POINTER-CONTRACT.0 — register the owner finding on the MEMORY.md cap",
+          "da738270812ca6013c6fdc1ea2a30c1cef861c94": "2026-08-01 · NEGATIVE-CONTROL-HARNESS.0 — backfill the landed commit hash",
+          "ef6413cc4c05427b9473712e23c5839eda46767a": "2026-08-01 · UNGATED-PRACTICE-AUDIT.0 — register the generalisation from NEGATIVE-CONTROL-HARNESS.1",
+          "f8b960331916689fe1b0e1523d427c27594b9014": "2026-08-01 · RESUME-POINTER-CONTRACT.0 — backfill the landed commit hash",
+          "cb24484e5d986a150a495599ad26a0bcf4aadc92": "2026-08-02 · BOOTSTRAP-READ-CONTRACT.0 — register the unsatisfiable session-bootstrap read contract",
+          "ebd78691b58faec4b06fc14fb1b4ff0995411e86": "2026-08-02 · BOOK-PARAGRAPH-BLOBS.0 — register the owner finding on wall-of-text paragraphs",
+          "f2c8623b747c1e01efc82e3d0139a647e448b93f": "2026-08-02 · BOOTSTRAP-READ-CONTRACT.0 — backfill the landed commit hash",
+          "ff548e2351d6d7e5c2728505da6bed342cac765e": "2026-08-02 · BOOK-PARAGRAPH-BLOBS.0 — backfill the landed commit hash",
+          "13c9cdf8a9598a26ced458bd5ccf32c6ef693ab1": "2026-08-07 · BOOTSTRAP-READ-CONTRACT.0 — backfill the landed commit hash",
+          "8101dbb67f93aaa20cdb3a40ecf209da24299ae3": "2026-08-07 · BOOTSTRAP-READ-CONTRACT.0 — record the owner directive answering the tree's question",
+          "339722b96f822ef83bbfeac525ddd211241a4d95": "2026-08-08 · RESUME-POINTER-COMMIT-PATH-COUPLING.0 — register the commit-path coupling"
+        }
+      }
     },
     "partitioned_canonical": {
       "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",

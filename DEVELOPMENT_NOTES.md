@@ -5,6 +5,66 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **Reclassifying a surface is a checker-mode migration, and the migration is the part nothing warns you about** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2`
+
+The decision itself was the easy half and is recorded in
+[`0060`](docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md): a
+collection whose aggregate *is* the work performed cannot be capped, so `docs/tasks/`
+becomes `maintained_reference` and its `file_count`/`aggregate` are declared
+**inapplicable** under exact per-change authority. The engineering worth writing down is
+what happened when that one-word change was attempted.
+
+**In this registry a lifecycle class binds 1:1 to a limit kind, which binds 1:1 to a
+checker mode.** `--partitions` selected `lifecycle == partitioned_canonical` and refused
+any kind but `partitioned`; `--authority` selected `maintained_reference` and refused any
+kind but `authority_governed`; `--debt` derived its dimension from a per-kind constant map.
+Every one of those is a reasonable local design. Together they mean that **editing one
+field moves a record between modes, and every assertion the old mode ran on it stops
+running — with no error, no warning, and nothing in the tree to notice.** Enumerated
+before the edit, the naive reclassification silently deleted four:
+
+1. the per-part arithmetic re-derivation, on the collection with 39 of 88 parts over target;
+2. member accounting (*"an undeclared member is an unbounded one"*);
+3. the front-door completeness clause, landed **one commit earlier**;
+4. the `.5b` per-part transition debt, whose dimension would have flipped to `navigation`,
+   orphaning a baseline the doctrine forbids rewriting.
+
+**Rejected: re-implementing the per-part arithmetic inside `--authority`.** That is
+`feedback_full_factorization`'s second mechanism, and the two copies would drift on the
+first constant that moved. What landed instead widens the *selection*: `--partitions` now
+takes `partitioned_canonical` **or** `maintained_reference` with a part selector, and
+`--authority` asserts only that the record **is** in that selection.
+
+**Rejected: selecting on the part selector alone.** It reads well — *"the mode that
+re-derives declared parts"* — and it is wrong: two `operation_bounded` singletons declare a
+heading-level selector for `--debt`'s per-part dimension, and the key pulled both into a
+mode that does not own their arithmetic. The predicate is the class; the selector only
+decides which records of the second class have parts at all.
+
+**Rejected: making the debt dimension a declared field.** It would have been one line, and
+it hands an author the ability to relabel a dimension to dodge a breach. Reading it off the
+declaration's *shape* keeps the property that made the constant map safe — you cannot move
+the dimension without deleting the arithmetic block, which two other legs fail on — and any
+departure from the kind's default is itself a checked event.
+
+**The verification that made all of this legible was two-stage, and it is the transferable
+technique.** The code widening was landed *first*, against the unchanged registry, and all
+six modes came back **byte-identical** to a banked baseline. That single run separates
+"the mechanism changed" from "the declaration changed", so when the second stage moved
+numbers there was no argument about which half moved them.
+
+**And a gate found something the moment it was pointed at a new surface.** Entering the
+class put `docs/tasks/` under `--authority`'s one repository-compliance leg, which came
+back red on 13 pre-existing commits. Root cause: `.githooks/commit-msg` requires at least
+one dot-segment while `docs/TASK_TREE.md`'s *ID Rules* admit only positive integers, so a
+tree-**registration** commit can only name `<TREE>.0` — an id the domain can never contain.
+Two mechanisms, each correct alone, contradicting each other in the gap between them. The
+17 governed-era events are pinned by count and SHA-256 and held **equal** to what git
+derives; the forward repair is `WORK-UNIT-ID-DOMAIN-GAP`. **A leg that has never fired is
+not a leg that works — it is a leg that has never been pointed anywhere interesting.**
+
+---
+
 ## 2026-08-13 — **The one shadow you may not delete is the one that has to outlive its source** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b1`
 
 The rejected alternatives are the useful half, and there were two.

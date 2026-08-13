@@ -34,6 +34,7 @@ paths only. Reads the repository and mutates nothing (DOCTRINE_ENFORCEMENT.md §
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -931,9 +932,13 @@ def navigation_state(path: str, rec: dict, hops: dict) -> tuple[str, dict, dict]
     make un-arguable. `entry_hops` is None where no route from the entrypoint reaches the
     surface -- an infinite distance, a stronger breach than a finite one, labelled so.
     """
-    shape = index_shape(path, rec.get("front_door"))
+    # The complete index is the front door's own completeness declaration where it has one
+    # -- the same field --partitions' front-door clause reads, so the document a reader is
+    # promised is the document this measures. No second declaration to keep in step.
+    comp = ((rec.get("limits") or {}).get("front_door") or {}).get("completeness") or {}
+    shape = index_shape(path, rec.get("front_door"), comp.get("index"))
     measured = {"entry_hops": hops.get(path), "index_depth": shape["depth"],
-                "index_entries": shape["entries"]}
+                "index_entries": shape["entries"], "index": shape["index"]}
     label, past = nav_state(measured)
     return label, measured, past
 
@@ -966,8 +971,14 @@ def _per_part_block(lim: dict) -> dict | None:
     requirement whose UNIT is derivable even where its EXTENT is not -- the cost-model node
     --operations already re-derives. Located by that marker rather than by a hardcoded path,
     so a third operation-bounded class needs no edit here.
+
+    `authority_governed` reads the same `per_part` key since `.16b2`, because that class
+    bounds each part too -- it replaces only the FIXED AGGREGATE CAP with exact per-change
+    authority. Most of its records carry a status and no arithmetic; per_part_state()
+    already returns None on a block with no numeric target, so the two shapes coexist with
+    no flag deciding between them.
     """
-    if lim.get("kind") == "partitioned":
+    if lim.get("kind") in ("partitioned", "authority_governed"):
         return lim.get("per_part")
     for blk in (lim.get("containment") or {}).values():
         if not isinstance(blk, dict):
@@ -976,6 +987,27 @@ def _per_part_block(lim: dict) -> dict | None:
             if isinstance(node, dict) and node.get("cost_model"):
                 return node
     return None
+
+
+def debt_dimension(lim: dict) -> str:
+    """The dimension a limit block mints a target on — derived from what it DECLARES.
+
+    A per-kind constant was enough while each kind minted exactly one dimension. `.16b2`
+    ends that: a maintained_reference COLLECTION mints navigation targets from its class
+    AND an arithmetic per-part target of its own, and the kind alone cannot say which one
+    a debt baseline is pinned against. Reading the block instead keeps the property that
+    made the constant safe -- the dimension is still DERIVED and never declared, because
+    an author cannot move it without deleting the arithmetic block, which --partitions
+    (numbers absent) and --authority (`derived` with no health target) both fail on.
+
+    It reproduces DEBT_DIMENSION exactly on every kind that mints one dimension, and where
+    it does NOT, debt_report() requires the record to be the one shape this widening was
+    written for -- so a departure from the kind map is a checked event, never a silent one.
+    """
+    blk = _per_part_block(lim) or {}
+    if (blk.get("health_target") or {}).get("bytes"):
+        return "per_part"
+    return DEBT_DIMENSION[lim["kind"]]
 
 
 def per_part_state(path: str, lim: dict) -> dict | None:
@@ -1059,7 +1091,7 @@ def _debt_measure(path: str, rec: dict, surfaces: dict, hops: dict) -> tuple:
     is a missing MECHANISM with its own owner, never a surface over a number.
     """
     lim = rec["limits"]
-    dim = DEBT_DIMENSION[lim["kind"]]
+    dim = debt_dimension(lim)
     if dim == "aggregate_axes":
         label, axes = milestone_state(surfaces[path], lim)
         return dim, label, {"axes": axes, "bytes": surfaces[path]["bytes"]}
@@ -1121,6 +1153,21 @@ def debt_report(surfaces: dict, nav: list, prev_path: str | None, as_json: bool)
              "declare which target its debt is measured against, or it is unmeasured")
     if unknown:
         return 1
+
+    # A DIMENSION THAT LEAVES ITS KIND'S DEFAULT IS A CHECKED EVENT (`.16b2`). debt_dimension()
+    # reads the declaration's shape so a class minting TWO dimensions can be pinned against the
+    # right one; the risk that buys is a record drifting onto a dimension nobody intended. Only
+    # one shape may depart: a maintained_reference COLLECTION, which the doctrine requires to
+    # bound each part while replacing the fixed aggregate cap with exact per-change authority.
+    for p, r in sorted(limited.items()):
+        lim = r["limits"]
+        if debt_dimension(lim) == DEBT_DIMENSION[lim["kind"]]:
+            continue
+        if not (r.get("lifecycle") == MAINTAINED_REFERENCE and r.get("kind") == "collection"):
+            fail(f"{p} is measured on the {debt_dimension(lim)!r} dimension, not the "
+                 f"{DEBT_DIMENSION[lim['kind']]!r} its kind {lim['kind']!r} defaults to — "
+                 "only a maintained_reference COLLECTION may carry an arithmetic per-part "
+                 "block beside its class navigation targets")
 
     measured = {p: _debt_measure(p, r, surfaces, hops) for p, r in sorted(limited.items())}
 
@@ -1405,7 +1452,22 @@ COMMIT_MSG_HOOK = ".githooks/commit-msg"
 # than performed silently: POSIX `[[:space:]]` has no Python spelling, so it becomes `\s`.
 HOOK_UNIT_ID_RE = re.compile(r"^\s*unit_id='([^']+)'", re.M)
 HEADING_RE = re.compile(r"^(#{1,6})\s+\S")
-INDEX_ENTRY_RE = re.compile(r"^([ \t]*)(?:([-*])\s+)?\[[^\]]*\]\(")
+# AN INDEX ENTRY IS A LINE A READER CAN FOLLOW TO ONE INDEXED THING, and it has three
+# carriers rather than one. The bullet form is mdBook's; the prefix form is its unbulleted
+# `[Introduction](…)` top-level entry; the ROW form is a table-shaped index, which
+# `.16b2` added because this repository's two complete collection indexes are tables.
+# Measured before adding it: the bullet-only reader scored docs/TASK_TREE_INDEX.md at
+# **1 entry** for 88 members and docs/TASK_TREE.md at 4 for 18 -- and the declaration
+# check would have PASSED on either, because it compares a declared number against the
+# same broken measurement. A vacuous pass is the §9 failure this repository refuses.
+# The prefix form is anchored to END OF LINE deliberately: a prose paragraph that merely
+# BEGINS with a link is not an entry, and the un-anchored form counted one such line in
+# docs/TASK_TREE_INDEX.md's own header prose. Anchoring changes nothing for the anchor
+# index (book/src/SUMMARY.md stays 29 entries nesting to 2) because its prefix entry is a
+# whole line -- proved by re-running --authority across the change, not assumed.
+INDEX_ENTRY_RE = re.compile(r"^([ \t]*)([-*])[ \t]+\[[^\]]*\]\(")
+INDEX_PREFIX_RE = re.compile(r"^\[[^\]]*\]\([^)]*\)[ \t]*$")
+INDEX_ROW_RE = re.compile(r"^[ \t]*\|.*\[[^\]]*\]\(")
 INDENT_PER_LEVEL = 2
 
 ENTRY_HOPS_TARGET = 1
@@ -1468,35 +1530,98 @@ def authority_residue(paths: list[str], ids: set[str]) -> dict:
             touched += 1
             m = pattern.match(subject)
             if not m:
-                unresolved.append((h[:8], "<no work-unit id in the subject>"))
+                unresolved.append((h, "<no work-unit id in the subject>"))
                 continue
             shaped += 1
             token = m.group(0).rstrip().rstrip("—:-").strip()
             if token in ids:
                 resolved += 1
             else:
-                unresolved.append((h[:8], token))
+                # The FULL hash, because `.16b2` pins the historical residue by exact
+                # membership and a 8-char prefix is not an identity.
+                unresolved.append((h, token))
         out[path] = {"governed_commits": touched, "shaped": shaped,
                      "resolved": resolved, "unresolved": unresolved}
     return out
 
 
-def index_shape(path: str, front_door: str | None) -> dict:
-    """Steps below the front door, and the size of the mandatory index.
+def era_unresolvable(ids: set[str]) -> dict[str, str]:
+    """Every governed-era commit whose subject names no id resolving in `ids`.
+
+    THE ERA-WIDE COMPLEMENT OF authority_residue(), and it exists because `.16b2` found
+    that the residue is a property of the ERA rather than of a surface. Reclassifying
+    docs/tasks/ into maintained_reference put the collection under the class's one
+    repository-compliance leg for the first time and it came back RED with 13 events --
+    none of them caused by that leaf, all of them pre-existing, and all inside the class
+    block's own already-recorded "the same predicate fails 17 times elsewhere".
+
+    Three root causes, measured rather than guessed, and every named tree EXISTS:
+      * `<TREE>.0` (14 commits, 7 trees) -- .githooks/commit-msg requires at least one
+        dot-segment, docs/TASK_TREE.md's ID Rules admit only POSITIVE integers as child
+        segments, and a tree-REGISTRATION commit has no leaf yet. The only subject that
+        satisfies the hook is therefore one the id domain can never contain.
+      * `RESUME-POINTER-CONTRACT.0/.1` (3 commits) -- a finding-and-closure tree that
+        declares no `- ID:` node at all, so nothing in it can resolve.
+      * `MEMORY.md — …` (1 commit) -- the hook's SHAPE pattern accepts any `NAME.ext`,
+        so a filename passed as a work-unit id.
+
+    The forward repair is owned by WORK-UNIT-ID-DOMAIN-GAP; this function is what lets the
+    historical set be pinned EXACTLY instead of the leg being softened.
+    """
+    pattern, _ = _hook_subject_pattern()
+    era = _hook_era()
+    # THE SAME GOVERNED SET authority_residue() builds, built the same way rather than an
+    # equivalent-looking range: these two must not be able to disagree about which commits
+    # the era contains, or a pinned member could be outside the set that produced it.
+    governed = set(sh("git", "rev-list", f"{era}..HEAD").split()) | {era}
+    out: dict[str, str] = {}
+    for line in sh("git", "log", "--format=%H%x1f%s", "HEAD").splitlines():
+        if not line.strip():
+            continue
+        h, subject = line.split("\x1f", 1)
+        if h not in governed:
+            continue
+        m = pattern.match(subject)
+        if not m:
+            out[h] = "<no work-unit id in the subject>"
+            continue
+        token = m.group(0).rstrip().rstrip("—:-").strip()
+        if token not in ids:
+            out[h] = token
+    return out
+
+
+def index_shape(path: str, front_door: str | None,
+                complete_index: str | None = None) -> dict:
+    """Steps below the front door, and the size of the COMPLETE mandatory index.
 
     Fence-masked, for the reason strip_fences() already gives: a heading or a link inside
     a fenced block is an EXAMPLE, not structure, and counting one would cry wolf.
+
+    THE INDEX MEASURED IS THE COMPLETE ONE, WHICH IS NOT ALWAYS THE FRONT DOOR (`.16b2`).
+    The doctrine bounds "a bounded complete mandatory index and navigation depth", and
+    where a collection's front door DELEGATES completeness to a generated index one step
+    away, measuring the door counts the wrong set and understates the reader's descent by
+    exactly that step. So the entries come from the complete index and the hop into it is
+    added to the depth -- which keeps ONE scale across both shapes: book/src/SUMMARY.md is
+    itself complete (0 + 2 = 2) and docs/tasks/ delegates to a flat table (1 + 1 = 2).
     """
-    target = front_door or path
+    target = complete_index or front_door or path
+    hop = 1 if (front_door and complete_index and complete_index != front_door) else 0
     with open(os.path.join(ROOT, target), encoding="utf-8") as fh:
         text = strip_fences(fh.read())
 
     if front_door:
-        # A collection's index: every link in the front door is one entry, and its
-        # nesting is the reader's descent. A prefix entry carrying no bullet (mdBook's
-        # `[Introduction](…)`) is a top-level entry, hence level 1.
-        levels = [1 + (len(m.group(1)) // INDENT_PER_LEVEL if m.group(2) else 0)
-                  for m in (INDEX_ENTRY_RE.match(ln) for ln in text.split("\n")) if m]
+        # A collection's index: every entry line is one entry, and its nesting is the
+        # reader's descent. A prefix entry carrying no bullet (mdBook's
+        # `[Introduction](…)`) and a table row are both top-level entries, hence level 1.
+        levels = []
+        for ln in text.split("\n"):
+            m = INDEX_ENTRY_RE.match(ln)
+            if m:
+                levels.append(1 + len(m.group(1)) // INDENT_PER_LEVEL)
+            elif INDEX_PREFIX_RE.match(ln) or INDEX_ROW_RE.match(ln):
+                levels.append(1)
         if not levels:
             raise SystemExit(
                 f"live-doc-authority: FLOOR: 0 index entries extracted from {target} — "
@@ -1505,7 +1630,7 @@ def index_shape(path: str, front_door: str | None) -> dict:
         # A top-level entry is already ONE step below the front door, so the level IS the
         # depth here -- unlike the heading branch, where the front door is itself a heading
         # and must be subtracted off. Same unit, two carriers.
-        return {"index": target, "depth": max(levels), "entries": len(levels)}
+        return {"index": target, "depth": hop + max(levels), "entries": len(levels)}
 
     heads = [len(m.group(1)) for m in
              (HEADING_RE.match(ln) for ln in text.split("\n")) if m]
@@ -1566,6 +1691,59 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
                   f"is {policy.get(field)!r}, this derivation gives {exp!r}", file=sys.stderr)
             bad = 1
 
+    # THE HISTORICAL RESIDUE IS PINNED EXACTLY, NEVER FORGIVEN BY SHAPE (`.16b2`).
+    # EVIDENCE-CITATIONS §1 already settled how this repository holds a historical fact
+    # that cannot be repaired in place: pin it by entry count AND membership digest,
+    # "because it is a historical fact -- so it cannot grow; unpinned it would be the
+    # escape hatch that makes the doctrine decorative". Same treatment, same reasons.
+    # The set is held EQUAL to what git derives, so a new unresolvable id fails here on
+    # the commit that mints it, and a residue that has been REPAIRED fails too -- loudly,
+    # asking for a re-pin, rather than leaving a forgiveness standing for nothing.
+    gf = policy.get("authority_grandfathered") or {}
+    grandfathered = gf.get("commits") or {}
+    derived_residue = era_unresolvable(ids)
+    if not gf:
+        print(f"live-doc-authority: FAIL: class_limits.{MAINTAINED_REFERENCE} declares no "
+              "authority_grandfathered block — the governed era's unresolvable work-unit "
+              "ids are a measured fact; silence about them is not zero of them",
+              file=sys.stderr)
+        bad = 1
+    else:
+        if gf.get("owner") not in ids:
+            print(f"live-doc-authority: FAIL: the grandfathered residue names owner "
+                  f"{gf.get('owner')!r}, which resolves against no node in {task_files} "
+                  "task file(s) — a standing exemption with no owner is an exemption "
+                  "nobody will ever close", file=sys.stderr)
+            bad = 1
+        if not gf.get("reason"):
+            print("live-doc-authority: FAIL: the grandfathered residue states no reason — "
+                  "an unexplained exemption is the escape hatch this pin exists to close",
+                  file=sys.stderr)
+            bad = 1
+        if gf.get("count") != len(grandfathered):
+            print(f"live-doc-authority: FAIL: the grandfathered residue declares count "
+                  f"{gf.get('count')!r} over {len(grandfathered)} member(s)",
+                  file=sys.stderr)
+            bad = 1
+        digest = hashlib.sha256(
+            "".join(f"{h}\n" for h in sorted(grandfathered)).encode()).hexdigest()
+        if digest != gf.get("membership_sha256"):
+            print(f"live-doc-authority: FAIL: the grandfathered residue's membership "
+                  f"digest is {digest}, the record pins {gf.get('membership_sha256')!r} — "
+                  "the set was edited without re-pinning it", file=sys.stderr)
+            bad = 1
+        for h in sorted(set(grandfathered) - set(derived_residue)):
+            print(f"live-doc-authority: FAIL: {h[:8]} is grandfathered and its work-unit "
+                  "id RESOLVES — a phantom exemption, and the ratchet only runs down: "
+                  "remove it and re-pin the digest", file=sys.stderr)
+            bad = 1
+        for h in sorted(set(derived_residue) - set(grandfathered)):
+            print(f"live-doc-authority: FAIL: {h[:8]} ({derived_residue[h]!r}) names a "
+                  "work-unit id that resolves against nothing and is NOT in the pinned "
+                  "historical set — this class is bounded by exact per-change authority, "
+                  "and a new unresolvable id is that bound failing", file=sys.stderr)
+            bad = 1
+
     rows = []
     for rec in sorted(records, key=lambda r: r["path"]):
         p, lim = rec["path"], rec.get("limits")
@@ -1599,6 +1777,12 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
         measured_hops = nav_meas["entry_hops"]
         for field, got, exp in (
             ("entry_hops", nav_dec.get("entry_hops"), measured_hops),
+            # THE INDEX ITSELF IS NOW HELD, not just its two numbers (`.16b2`). It was a
+            # documentation field no leg read, so a record could name one document and be
+            # measured against another -- and the numbers would still reconcile, because
+            # both sides came from the measured document. The declaration must name the
+            # file the depth and entry count were taken from.
+            ("index", nav_dec.get("index"), nav_meas["index"]),
             ("index_depth", nav_dec.get("index_depth"), nav_meas["index_depth"]),
             ("index_entries", nav_dec.get("index_entries"), nav_meas["index_entries"]),
         ):
@@ -1620,6 +1804,30 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
                       "reused doctrine — this class reuses gates, never re-implements them",
                       file=sys.stderr)
                 bad = 1
+        elif pp.get("status") == "derived":
+            # THE THIRD PER-PART SHAPE (`.16b2`): numeric per-part limits on a
+            # maintained_reference COLLECTION. book/src/ reuses two doctrines and every
+            # other member is a monolith with no parts yet -- but docs/tasks/ arrives here
+            # carrying a landed arithmetic per-part block, and the doctrine requires this
+            # class to bound each part just as firmly as partitioned_canonical does.
+            #
+            # NOTHING IS RE-DERIVED HERE, AND THAT IS THE POINT: --partitions already owns
+            # that arithmetic and selects on the part selector rather than on the class, so
+            # re-checking it here would be feedback_full_factorization's second mechanism.
+            # What this asserts is that the record is IN that selection -- a structural
+            # fact about the declaration, never a name an author writes to promise it.
+            if not lim.get("part_selector"):
+                print(f"live-doc-authority: FAIL: {p} declares per-part limits DERIVED but "
+                      "carries no part_selector — the selector is what puts a record in "
+                      "--partitions' scope, so without it nothing re-derives the numbers",
+                      file=sys.stderr)
+                bad = 1
+            if not (pp.get("health_target") or {}).get("bytes"):
+                print(f"live-doc-authority: FAIL: {p} declares per-part limits DERIVED and "
+                      "no per_part.health_target.bytes — 'derived' names an arithmetic "
+                      "block; an empty one is 'pending' with the owner left out",
+                      file=sys.stderr)
+                bad = 1
         elif pp.get("status") == "pending":
             owner = pp.get("owner")
             if owner not in ids:
@@ -1629,7 +1837,8 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
                 bad = 1
         else:
             print(f"live-doc-authority: FAIL: {p} declares per_part.status "
-                  f"{pp.get('status')!r}; expected 'declared' or 'pending'", file=sys.stderr)
+                  f"{pp.get('status')!r}; expected 'declared', 'derived' or 'pending'",
+                  file=sys.stderr)
             bad = 1
 
         # (1) THE AUTHORITY RESIDUE IS MEASURED AND REPORTED — NEVER DECLARED (leaf .20).
@@ -1659,8 +1868,13 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
         # that. So the property is asserted DIRECTLY, on the doctrine's own words — "a
         # revision-aware adapter must reject stale, inexact, reused, or banked authority" —
         # which needs no stored number to compare against and cannot go stale.
-        for sha, subject in r["unresolved"]:
-            print(f"live-doc-authority: FAIL: {p} was changed by {sha} whose subject "
+        # A PINNED MEMBER IS REPORTED, NOT FORGIVEN SILENTLY. It moves out of `unresolved`
+        # and into its own column, so the surface's live residue stays the number that
+        # fails and the historical one stays visible on every run.
+        live = [(sha, subj) for sha, subj in r["unresolved"] if sha not in grandfathered]
+        pinned = len(r["unresolved"]) - len(live)
+        for sha, subject in live:
+            print(f"live-doc-authority: FAIL: {p} was changed by {sha[:8]} whose subject "
                   f"({subject!r}) names no work-unit id resolving against docs/tasks/ — "
                   "this class is bounded by exact per-change authority and nothing else, "
                   "so an unresolvable one is the bound itself failing", file=sys.stderr)
@@ -1671,7 +1885,7 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
             "index_depth": nav_meas["index_depth"],
             "index_entries": nav_meas["index_entries"], "state": nav_label,
             "governed_commits": r["governed_commits"], "authorized": r["resolved"],
-            "unresolved": [list(u) for u in r["unresolved"]],
+            "unresolved": [list(u) for u in live], "grandfathered": pinned,
             "per_part": pp.get("status"),
         })
 
@@ -1686,12 +1900,12 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
     print(f"depth target {INDEX_DEPTH_TARGET} re-derived from {INDEX_DEPTH_ANCHOR}: "
           f"{anchor['entries']} entries nesting to {anchor['depth']}")
     print(f"\n{'SURFACE':<44}{'HOPS':>5}{'DEPTH':>6}{'ENTRIES':>8}{'COMMITS':>8}"
-          f"{'AUTH':>6}{'RESID':>6}{'PER-PART':>10}{'STATE':>10}")
+          f"{'AUTH':>6}{'RESID':>6}{'PINNED':>7}{'PER-PART':>10}{'STATE':>10}")
     for r in rows:
         print(f"{r['path']:<44}{('-' if r['entry_hops'] is None else r['entry_hops']):>5}"
               f"{r['index_depth']:>6}{r['index_entries']:>8}{r['governed_commits']:>8}"
-              f"{r['authorized']:>6}{len(r['unresolved']):>6}{str(r['per_part']):>10}"
-              f"{r['state']:>10}")
+              f"{r['authorized']:>6}{len(r['unresolved']):>6}{r['grandfathered']:>7}"
+              f"{str(r['per_part']):>10}{r['state']:>10}")
 
     # THE FLOOR IS SCOPED TO THE HISTORY WALK, NOT TO THE DECLARATIONS. Summing over `rows`
     # would make it fire whenever every record failed an earlier assertion -- reporting a
@@ -1704,7 +1918,8 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
               "class — the history walk is broken, not the repository", file=sys.stderr)
         return 1
     auth_total = sum(r["resolved"] for r in residue.values())
-    unres = sum(len(r["unresolved"]) for r in residue.values())
+    pinned_total = sum(r["grandfathered"] for r in rows)
+    unres = sum(len(r["unresolved"]) for r in rows)
     unreached = [r["path"] for r in rows if r["state"] == "UNREACHED"]
     deep = [r["path"] for r in rows if r["index_depth"] > INDEX_DEPTH_TARGET]
     print(f"\n{len(rows)} maintained_reference surface(s); NO fixed aggregate target on any "
@@ -1713,7 +1928,9 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
           "reason.")
     print(f"aggregate-change authority: {auth_total} of {touched} governed-era commit-touch "
           f"events name a work-unit id that RESOLVES against {task_files} task file(s); "
-          f"residue {unres}.")
+          f"residue {unres}, plus {pinned_total} event(s) over "
+          f"{len(grandfathered)} PINNED historical commit(s) (owner "
+          f"{gf.get('owner')}, digest-held so the set can only shrink).")
     print("The hook gates the id's SHAPE; that it RESOLVES is asserted HERE and by nothing "
           "else, so a")
     print("nonzero residue FAILS. Since .20 that is this mode's ONE repository-compliance "
@@ -1778,6 +1995,13 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
 # named and an owner that RESOLVES -- never a number, which would be a bound asserted
 # against a mechanism nobody has built.
 PARTITIONED_CANONICAL = "partitioned_canonical"
+# The two lifecycles that bound a collection part by part, each with its one limit kind.
+# They differ on the AGGREGATE half and nowhere else: partitioned_canonical carries fixed
+# file-count and aggregate numbers, maintained_reference replaces them with exact
+# per-change authority — the doctrine's own "unless a product-sized maintained-reference
+# contract replaces fixed aggregate caps with exact per-change authority".
+PARTS_KIND = {PARTITIONED_CANONICAL: "partitioned",
+              MAINTAINED_REFERENCE: "authority_governed"}
 REVIEWED_SURVIVOR = "README.md"
 HEADING_LEVEL_RE = {n: re.compile(r"^#{%d}\s+\S" % n) for n in range(1, 7)}
 
@@ -2070,15 +2294,34 @@ def front_door_completeness(p: str, lim: dict, fd: dict, parts: list[dict],
 
 
 def partitions_report(surfaces: dict, as_json: bool) -> int:
-    """Re-derive every number the partitioned_canonical class declares (leaf .4b2b)."""
+    """Re-derive every number a record with declared PARTS carries (leaves .4b2b, .16b2).
+
+    SELECTED BY TWO CLASSES RATHER THAN ONE, since `.16b2`. Per-part limits, member
+    accounting and the front-door completeness clause are properties of a COLLECTION WITH
+    PARTS; the doctrine asks maintained_reference for exactly the same per-part bound and
+    replaces only its fixed aggregate cap with exact per-change authority. Scoping this
+    mode to one lifecycle would therefore have deleted four live mechanisms from
+    docs/tasks/ the moment it was reclassified — and deleted them SILENTLY, which is the
+    shape TOOLBOX.md §10 warns about: before removing a derived declaration, ask what its
+    comparison was catching that nothing else does.
+
+    THE SELECTOR ALONE IS NOT THE PREDICATE, and trying it that way is instructive: two
+    `operation_bounded` singletons declare a heading-level part selector for --debt's
+    per-part dimension, and selecting on the key pulled both into a mode that does not own
+    their arithmetic. So the predicate is the CLASS, with the selector deciding only which
+    maintained_reference records have parts at all — a partitioned_canonical record with
+    no limits block is still selected, so that stays a failure rather than an absence.
+    """
     import math
 
     with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
         reg = json.load(fh)
     records = [r for r in reg.get("surfaces", [])
-               if r["lifecycle"] == PARTITIONED_CANONICAL]
+               if r["lifecycle"] == PARTITIONED_CANONICAL
+               or (r["lifecycle"] == MAINTAINED_REFERENCE
+                   and (r.get("limits") or {}).get("part_selector"))]
     if not records:
-        print("live-doc-partitions: FLOOR: 0 partitioned_canonical records — the registry "
+        print("live-doc-partitions: FLOOR: 0 records declare parts — the registry "
               "read is broken, not the repository", file=sys.stderr)
         return 1
 
@@ -2100,11 +2343,13 @@ def partitions_report(surfaces: dict, as_json: bool) -> int:
                   file=sys.stderr)
             bad = 1
             continue
-        if lim.get("kind") != "partitioned":
+        # THE CLASS↔KIND BINDING IS 1:1 AND STAYS THAT WAY. Two lifecycles declare parts;
+        # each takes exactly one limit kind, so a record cannot borrow one class's
+        # aggregate contract while wearing the other's label.
+        want = PARTS_KIND[rec["lifecycle"]]
+        if lim.get("kind") != want:
             print(f"live-doc-partitions: FAIL: {p} declares limits.kind "
-                  f"{lim.get('kind')!r}; partitioned_canonical takes 'partitioned' — the "
-                  "class bounded by fixed per-part/file-count/aggregate numbers",
-                  file=sys.stderr)
+                  f"{lim.get('kind')!r}; {rec['lifecycle']} takes {want!r}", file=sys.stderr)
             bad = 1
             continue
 
@@ -2262,8 +2507,50 @@ def partitions_report(surfaces: dict, as_json: bool) -> int:
         # bounding operation named and an owner that RESOLVES against docs/tasks/ -- never
         # silence, and never a number standing in for a mechanism nobody has built.
         fc, agg = lim.get("file_count", {}), lim.get("aggregate", {})
+        # THE MAINTAINED-REFERENCE REPLACEMENT IS DECLARED PER DIMENSION, NOT ASSUMED FROM
+        # THE CLASS (`.16b2`). The doctrine replaces the fixed aggregate CAPS with exact
+        # per-change authority and says the verdict must be recorded "explicitly
+        # inapplicable rather than silently unlimited" — so on this class both dimensions
+        # must SAY inapplicable, name the authority that decided it, and point at the
+        # mechanism that took over. Silence still reads as unmeasured, and a number here
+        # would be the fixed cap the class forbids arriving under a different key.
+        authority_bound = lim["kind"] == "authority_governed"
         for field, block in (("file_count", fc), ("aggregate", agg)):
             status = block.get("status")
+            if authority_bound:
+                if status != "inapplicable":
+                    print(f"live-doc-partitions: FAIL: {p} {field}.status is {status!r}; "
+                          "a maintained_reference collection takes 'inapplicable' — the "
+                          "doctrine calls a fixed aggregate target dishonest on this class",
+                          file=sys.stderr)
+                    bad = 1
+                    continue
+                if block.get("replaced_by") != "aggregate_change_authority":
+                    print(f"live-doc-partitions: FAIL: {p} {field} is inapplicable and "
+                          f"names replaced_by {block.get('replaced_by')!r} — an "
+                          "inapplicable limit must name the mechanism that took the job, "
+                          "or it is an exemption wearing a classification",
+                          file=sys.stderr)
+                    bad = 1
+                if not block.get("authority"):
+                    print(f"live-doc-partitions: FAIL: {p} {field} is inapplicable and "
+                          "names no authority — the doctrine admits the replacement only "
+                          "under a reviewed contract, which is a decision with an owner",
+                          file=sys.stderr)
+                    bad = 1
+                if not lim.get("aggregate_change_authority"):
+                    print(f"live-doc-partitions: FAIL: {p} {field} defers to "
+                          "aggregate_change_authority, which the record does not declare "
+                          "— the replacement points at nothing", file=sys.stderr)
+                    bad = 1
+                continue
+            if status == "inapplicable":
+                print(f"live-doc-partitions: FAIL: {p} {field}.status is 'inapplicable' "
+                      "on a partitioned collection — only the maintained-reference "
+                      "contract may replace a fixed aggregate cap, and only by adopting "
+                      "the class and its per-change authority", file=sys.stderr)
+                bad = 1
+                continue
             if status == "unmet":
                 if not block.get("bounding_operation"):
                     print(f"live-doc-partitions: FAIL: {p} {field} is unmet and names no "

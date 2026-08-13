@@ -216,9 +216,19 @@ def main() -> int:
         stand_in if paths == [saved_index] else saved_declared(paths))
     without_index = leg_costs("terminal")
     probe.declared_ids = saved_declared
-    assert_eq("L4", (222, 0), (without_index["authority"], term["authority"]),
-              "with the index contributing nothing the AUTHORITY cost returns to its "
-              "pre-`.16b1` 222 — the zero above tracks the artefact, not a broken leg")
+    # 455, NOT THE 222 THIS ROW LANDED WITH, AND THE MOVE IS THE FINDING RATHER THAN A
+    # MAINTENANCE CHORE. The AUTHORITY leg costs commit-touch events over the surfaces
+    # `--authority` governs, and `.16b2` reclassified docs/tasks/ into that class — so the
+    # universe went 482 events over 14 surfaces to 950 over 15, the collection's own 481
+    # having been outside it until then. The exposure `.16b1`'s index repair holds at zero
+    # therefore MORE THAN DOUBLED in the commit that reclassified the surface, while the
+    # zero itself did not move. Update this number only alongside a measurement that says
+    # why; a figure edited to make a row go green is the self-authorizing move this
+    # repository refuses everywhere else.
+    assert_eq("L4", (455, 0), (without_index["authority"], term["authority"]),
+              "with the index contributing nothing the AUTHORITY cost returns to 455 — "
+              "the pre-`.16b1` 222 over the universe `.16b2` widened; the zero above "
+              "tracks the artefact, not a broken leg")
 
     # --- M. the owner leg is the one that is legitimately zero, and it MOVES --------
     # THE OPEN-SET FIGURE IS NOT PINNED, and that is a repair rather than a weakening.

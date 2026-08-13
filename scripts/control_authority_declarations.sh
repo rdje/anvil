@@ -120,6 +120,31 @@ row F "$REG" 's/"fixed_aggregate_reason": "The doctrine forbids[^"]*"/"fixed_agg
     "'explicitly inapplicable' left as an omission instead of a statement"
 row G "$REG" 's/"index_depth_target": 2,/"index_depth_target": 3,/' fires \
     "the declared class target forked from the script's own derivation"
+row G2 "$REG" 's/"index": "docs\/TASK_TREE_INDEX\.md",\n          "index_depth": 2,/"index": "docs\/TASK_TREE.md",\n          "index_depth": 2,/s' fires \
+    "the declared index names a file the depth was NOT measured from (.16b2)"
+row G3 "$REG" 's/"status": "derived",\n          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.4b2b/"status": "declared",\n          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b/s' fires \
+    "'declared' per-part limits naming no reused doctrine — the numeric block is not reuse"
+
+echo
+echo "the GRANDFATHERED historical residue — pinned, and it can only shrink (.16b2):"
+row G4 "$REG" 's/"count": 17,/"count": 16,/' fires \
+    "the pinned entry count forked from the membership it counts"
+row G5 "$REG" 's/"membership_sha256": "da5a22cb/"membership_sha256": "da5a22cc/' fires \
+    "the membership digest edited without the set moving"
+# G6 IS A SINGLE-VARIABLE ROW ON PURPOSE. Adding a member moves the count AND the digest,
+# so a naive "add one and see it fire" would have fired on the two pin legs and proved
+# nothing about the phantom leg — TOOLBOX.md §6's conflation, arriving through the row
+# rather than through the exit code. The count and the digest are therefore moved WITH the
+# member (18 / the SHA-256 of the 17 real hashes plus the zero hash, sorted, LF-joined) so
+# the pin legs are satisfied and only the phantom leg can speak.
+row G6 "$REG" 's/"count": 17,\n        "membership_sha256": "da5a22cb0ca192343294bc3a88f1593dca65e27b440cba4b1615db2324467baf",/"count": 18,\n        "membership_sha256": "5dc8f9328c922ec86fee84eb05483da8238c2bb8f23b6bf9c692b210fe546392",/s; s/"339722b96f822ef83bbfeac525ddd211241a4d95": "([^"]*)"/"0000000000000000000000000000000000000000": "a commit that is not a residue event",\n          "339722b96f822ef83bbfeac525ddd211241a4d95": "$1"/' fires \
+    "a PHANTOM exemption for a commit whose id resolves — the ratchet runs down only"
+row G7 "$REG" 's/"owner": "WORK-UNIT-ID-DOMAIN-GAP\.1",/"owner": "WORK-UNIT-ID-DOMAIN-GAP.999",/' fires \
+    "a standing exemption whose owner resolves against no task-tree node"
+row G8 "$REG" 's/"reason": "A HISTORICAL FACT[^"]*"/"reason": ""/' fires \
+    "an unexplained exemption — the escape hatch the pin exists to close"
+row G9 "$REG" 's/"authority_grandfathered": \{/"authority_grandfathered_gone": {/' fires \
+    "DOCTRINE_ENFORCEMENT.md §9: delete the subject and the 13 live residue events return"
 
 echo
 echo "the ANCHOR leg — the target is re-derived, never trusted:"
@@ -129,7 +154,7 @@ row H "$ANCHOR" 's/^  - \[API Reference/- [API Reference/mg' fires \
 echo
 echo "DOCTRINE_ENFORCEMENT.md §9 — delete the subject and re-run:"
 row J "$REG" 's/"limits":/"limits_deleted":/g' fires \
-    "every limits block removed — 14 records go UNMEASURED, not compliant"
+    "every limits block removed — 15 records go UNMEASURED, not compliant"
 row K "$REG" 's/"class_limits":/"class_limits_deleted":/' fires \
     "the whole class policy block removed"
 
