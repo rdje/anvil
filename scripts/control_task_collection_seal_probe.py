@@ -264,6 +264,30 @@ def main() -> int:
               "that does not hold the domain, and a leaked rebinding — so the row it "
               "replaced a pinned tally with can still fail")
 
+    # --- L4c. THE CARRIER IS PROVED LIVE, NOT ONLY THE PREDICATE --------------------
+    # L4b tests `l4_holds` as a pure function. That is necessary and NOT sufficient: it
+    # would keep passing if a refactor disconnected the stand-in entirely and L4 began
+    # reading a number nothing produced. So mutate the PIPELINE — make the stand-in answer
+    # every query with the FULL domain, which turns L4's neutering into a no-op — and
+    # require the cost to collapse to 0 and `l4_holds` to go False.
+    #
+    # THIS ROW EXISTS BECAUSE ITS ABSENCE WAS THE GAP (`.28`). `.25` ran exactly this
+    # mutation and reported L4 red as the only failing row of 20 — but it ran it in a
+    # scratch harness that was then deleted, so the strongest evidence for the repair was
+    # the one part of it nobody could re-run. That is the standard this very file applies
+    # to everything else (`DOCTRINE_ENFORCEMENT.md` §6.1), applied one level up to itself:
+    # a break-attempt that is not repeatable is a recollection, not a control.
+    # Rung R1 (`0047`): an in-process rebinding, no file touched, nothing to restore.
+    probe.declared_ids = lambda paths: saved_declared([saved_index])
+    no_op = leg_costs("terminal")
+    probe.declared_ids = saved_declared
+    assert_eq("L4c", (0, False),
+              (no_op["authority"],
+               l4_holds(no_op["authority"], term["authority"], restored["authority"])),
+              "disabling the stand-in collapses the AUTHORITY cost to 0 and turns L4's "
+              "predicate False — the carrier is what produces L4's reading, so the row "
+              "cannot survive a refactor that disconnects it")
+
     # --- M. the owner leg is the one that is legitimately zero, and it MOVES --------
     # THE OPEN-SET FIGURE IS NOT PINNED, and that is a repair rather than a weakening.
     # It was `18` until `.16b1` registered one more registry owner and read 19 — a
