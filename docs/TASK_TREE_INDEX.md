@@ -86,7 +86,7 @@ the domain is held here and not only in the files.
 | `LIVE-DOC-ROADMAP-ALIGNMENT` | `done` | Live docs / roadmap follow-up status | 2 | [live](tasks/LIVE-DOC-ROADMAP-ALIGNMENT.md) | — |
 | `LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT` | `done` | Live docs / roadmap owner-directed-lane status | 2 | [live](tasks/LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT.md) | — |
 | `LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT` | `done` | Live docs / task-tree index ↔ tree-file status alignment | 2 | [live](tasks/LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT.md) | — |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | 60 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) | — |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | 62 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) | — |
 | `LOCAL-REFERENCE-CACHE` | `active` | Workflow / tooling — local LRM grounding material | 3 | [live](tasks/LOCAL-REFERENCE-CACHE.md) | — |
 | `MARKDOWN-TABLE-CONTINUITY` | `done` | Workflow / live-doc rendering fidelity | 5 | [live](tasks/MARKDOWN-TABLE-CONTINUITY.md) | — |
 | `MEMORY-ARCHITECTURE-DOC` | `done` | Workflow / memory architecture | 6 | [live](tasks/MEMORY-ARCHITECTURE-DOC.md) | — |
@@ -120,7 +120,7 @@ the domain is held here and not only in the files.
 | `STRUCTURED-EMISSION-EXPANSION-2` | `active` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 1 | [live](tasks/STRUCTURED-EMISSION-EXPANSION-2.md) | continues `STRUCTURED-EMISSION-EXPANSION` |
 | `STRUCTURED-EMISSION-EXPANSION` | `sealed` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 76 | [live](tasks/STRUCTURED-EMISSION-EXPANSION.md) | successor `STRUCTURED-EMISSION-EXPANSION-2` |
 | `SV-VERSION-TARGETING` | `done` | Capability / breadth — version-targeted synthesizable RTL (ROADMAP steering gaps 1 + 3) | 16 | [live](tasks/SV-VERSION-TARGETING.md) | — |
-| `TASK-LEAF-COMMIT-SHADOW` | `active` | Live-doc hygiene / task-tree record integrity | 4 | [live](tasks/TASK-LEAF-COMMIT-SHADOW.md) | — |
+| `TASK-LEAF-COMMIT-SHADOW` | `active` | Live-doc hygiene / task-tree record integrity | 5 | [live](tasks/TASK-LEAF-COMMIT-SHADOW.md) | — |
 | `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | 10 | [live](tasks/UNGATED-PRACTICE-AUDIT.md) | — |
 | `USABILITY-LANE-OWNERSHIP` | `active` | Workflow — task-tree ownership of the owner-directed usability/capability lanes | 2 | [live](tasks/USABILITY-LANE-OWNERSHIP.md) | — |
 | `USER-GUIDE-CLI-TABLE-SHADOW` | `closed` | Live-doc hygiene / shadow-enumeration residue | 8 | [live](tasks/USER-GUIDE-CLI-TABLE-SHADOW.md) | — |
@@ -129,7 +129,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (728)
+## Node id domain (731)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -445,6 +445,8 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10d`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.12`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.12a`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.12b`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.13`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.14`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.15`
@@ -826,6 +828,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `TASK-LEAF-COMMIT-SHADOW.0`
 - ID: `TASK-LEAF-COMMIT-SHADOW.1`
 - ID: `TASK-LEAF-COMMIT-SHADOW.2`
+- ID: `TASK-LEAF-COMMIT-SHADOW.3`
 - ID: `UNGATED-PRACTICE-AUDIT`
 - ID: `UNGATED-PRACTICE-AUDIT.1`
 - ID: `UNGATED-PRACTICE-AUDIT.2`

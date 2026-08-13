@@ -6,7 +6,9 @@
 - Status: `active`
 - Roadmap lane: Live-doc hygiene / task-tree record integrity
 - Created: `2026-08-02`
-- Last updated: `2026-08-02` (registered from a measurement; frontier `.1`)
+- Last updated: `2026-08-13` (**`.3` registered** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a` —
+  the container-status cascade, the same shadow shape one field over; frontier `.1`.) Previously
+  `2026-08-02` (registered from a measurement; frontier `.1`)
 - Owner: repo-local task-tree workflow
 
 ## Goal
@@ -94,7 +96,7 @@ This tree is the structural repair underneath it.
 - ID: `TASK-LEAF-COMMIT-SHADOW`
   Status: `active`
   Goal: `A leaf's completing commit is recorded once, and that record cannot go stale by hand.`
-  Children: `.0` (register, **done**), `.1` (decide R1 vs keep, with the derivation proven), `.2` (execute the decision across 82 trees and the schema docs)
+  Children: `.0` (register, **done**), `.1` (decide R1 vs keep, with the derivation proven), `.2` (execute the decision across 82 trees and the schema docs), `.3` (the container-status cascade — a second hand-kept record that goes stale silently)
 
 - ID: `TASK-LEAF-COMMIT-SHADOW.0`
   Status: `done`
@@ -110,10 +112,17 @@ This tree is the structural repair underneath it.
   Verification: `pending`
   Commit: `pending`
 
+
 - ID: `TASK-LEAF-COMMIT-SHADOW.2`
   Status: `pending`
   Goal: `Execute .1's decision across all 82 trees plus docs/TASK_TREE_README.md, docs/tasks/TEMPLATE.md and COMMIT.md task-tree rule 2.`
   Acceptance: `Mechanical and reversible. Edits anchored STRUCTURALLY on the leaf id, never on a text match (the failure that opened this tree), with a substitution count asserted per file. The 7 stale leaves are resolved. scripts/check_doctrines.sh stays 11/11.`
+  Verification: `pending`
+  Commit: `pending`
+- ID: `TASK-LEAF-COMMIT-SHADOW.3`
+  Status: `pending`
+  Goal: `Measure the container-status cascade across all 90 trees: containers left active/pending whose every descendant leaf is done, and decide whether a container status should be hand-kept at all.`
+  Acceptance: `REGISTERED 2026-08-13 BY LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a, WHICH FOUND IT AND MAY NOT FIX IT. Sealing docs/tasks/STRUCTURED-EMISSION-EXPANSION.md exposed SIX containers reading active/pending -- .6b.2, .10, .10b, .12, .12b, .12b.2 -- whose every descendant leaf is done: a cascade nobody closed. That leaf left them exactly as landed and was right to (a rollover changes no node status, and a normalization pass over a task file is what TOOLBOX.md section 10 measured matching 22 landed records by accident), but the tree that owns docs/tasks/ containment is not the tree that owns record integrity. IT BELONGS HERE AND NOT IN A NEW TREE, and that correction is the registering leaf's own: .16b3a first reported this as needing a tree it could not register, because docs/TASK_TREE.md has no room for a row (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.12a). That framing was wrong -- the subject is a hand-kept task-record field that goes stale silently, which is EXACTLY this tree's goal in its own words, so it needs a LEAF in a tree that already has a row, not a tree of its own. A blocked intake path is not a licence to leave a finding unowned; look for the tree that already owns the subject first. WHAT THIS LEAF MUST PRODUCE: (1) THE DENOMINATOR FIRST, the discipline .0 set -- how many containers exist across all 90 trees, how many are non-done with every descendant leaf done, and how many trees are affected. Not sampled. (2) THE SHAPE TEST, decision 0033 rule (a) applied honestly: a container's status is DERIVABLE from its children (the Node Rules already say a container must not be done until every child is done, deferred or superseded), it is GROWTH-COUPLED (every closed child can change it), and it is SILENT (nothing fails when it drifts). If all three hold it is the same shadow as the Commit: field this tree already owns, and the same rung-R1 question applies: DELETE the hand-kept status and derive it, or keep it and gate it. (3) THE CONSEQUENCE FOR EVERY READER, because the status is read by more than a human: task_tree_digest.py's CLOSED_STATUSES decides which nodes are reported open, task_collection_seal_probe.py's TERMINAL_STATUSES decides the terminal/open split, and gen_task_index.py publishes the TREE status into an ENUMERATION-PARITY tuple. A derived container status changes what all three report. WHAT IT MAY NOT DO: it may not bulk-edit landed records to make a number look better -- that is the operation 0038 and 0031 forbid and TOOLBOX.md section 10 measured -- and it may not touch a leaf's status, which is authored evidence rather than a derivable roll-up.`
   Verification: `pending`
   Commit: `pending`
 
@@ -123,6 +132,7 @@ This tree is the structural repair underneath it.
 | --- | --- | --- | --- |
 | 1 | `TASK-LEAF-COMMIT-SHADOW.1` | `pending` | **Next.** Decide before editing 82 files. The derivation must be proven first: R1 is only safe if `git log --grep` really is total. |
 | 2 | `TASK-LEAF-COMMIT-SHADOW.2` | `pending` | Execute. Deliberately after `.1`, and deliberately mechanical. |
+| 3 | `TASK-LEAF-COMMIT-SHADOW.3` | `pending` | **Registered `2026-08-13` by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a`, which found it and may not fix it.** A sealed tree exposed **six** containers reading `active`/`pending` with every descendant leaf `done` — a cascade nobody closed. Same shadow shape as this tree's own subject: derivable from the children, growth-coupled to them, silent when it drifts. Ordered last: `.1`'s R1-vs-keep decision is the precedent this leaf reuses. |
 | — | `TASK-LEAF-COMMIT-SHADOW.0` | `done` | Registered `2026-08-02` from a measurement over all 82 trees. |
 
 ## Decisions
@@ -169,6 +179,11 @@ This tree is the structural repair underneath it.
 
 ## Changelog
 
+- `2026-08-13`: **`.3` registered** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a` —
+  the container-status cascade, a second hand-kept task-record field that goes stale silently.
+  It was first reported as needing a tree of its own, which was the wrong frame: the subject is
+  this tree's goal in its own words, so it needs a **leaf** here rather than a row
+  `docs/TASK_TREE.md` currently has no bytes for (`.12a`).
 - `2026-08-02`: Created from a measurement taken while backfilling a hash into the wrong leaf. Each
   leaf records its completing commit **twice** — in the leaf's `Commit:` field and in the tree's
   `## Commit Log` row — and **7 of 411 done leaves** carry a stale `pending` field, one of them

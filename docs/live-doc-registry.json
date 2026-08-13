@@ -121,6 +121,7 @@
               "live_not_archived": "the sealed member stays a member: still a part, still counted in file_count, still bound by this per_part block. The index's `state` cell stays `live` because that axis answers whether the bytes are still in the collection, which only an ARCHIVE transition moves (0058, 0060).",
               "front_door": "the sealed tree's row LEAVES docs/TASK_TREE.md's live window (sealed is terminal there) and its successor's row enters; completeness is unaffected because docs/TASK_TREE_INDEX.md holds every member either way."
             },
+            "non_licenses": "TWO MOVES THIS TRIGGER DOES NOT AUTHORIZE, both recorded at .16b3a because both were available and declined rather than merely absent. (1) SEALING FOR BYTE RELIEF ON ANOTHER SURFACE. Nine members sat at an empty-frontier boundary when this rule landed and eight were left alone: a boundary makes a rollover POSSIBLE, headroom makes it REQUIRED, and the trigger fired on exactly one part. Sealing the other eight would free about 3 KB of docs/TASK_TREE.md live-window rows -- a real pressure, owned by .12a -- but this trigger is per-part size on docs/tasks/, a different limit on a different surface, so reaching for it there would be a bulk edit dressed as a rule. (2) TIDYING NODE STATUSES INSIDE THE FILE BEING SEALED. The first sealed member carries six containers reading active/pending whose every descendant leaf is done; they were left exactly as landed, because a normalization pass over a task file matching landed records is what TOOLBOX.md section 10 measured at 22 fields and what 0038/0031 forbid. A rollover changes no node status.",
             "measured_by": "scripts/task_part_pressure_probe.py -- the ROLLOVER leg: per-part verdict, seal state, and the post-seal touch count. It reads the two thresholds and the axis FROM THIS BLOCK and floors if either is missing, so the declaration has a real reader rather than being documentation no leg reads (the .16b2 failure mode).",
             "controlled_by": "scripts/control_task_part_pressure_probe.py rows U1-U8: the threshold swept to both endpoints (every part triggered / none), the seal legs proved un-self-authorizable, and a fabricated post-seal write proved to fire.",
             "not_gated": "The probe is an INSTRUMENT, not a doctrine: its exit code reports instrument health, so a part past the trigger and a mutated sealed unit both print at exit 0. The unconditional checker that FAILS on them is .6b/.7's, and the doctrine's minimum fail list already names 'rollover-required without the atomic transition' and 'a mutable sealed/frozen unit'. Stated rather than left to be discovered.",
@@ -825,7 +826,7 @@
           "lines": "rollover",
           "bytes": "rollover"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.12",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.12a",
         "ordered_frontier_position": 7,
         "allowance_bytes": 2273,
         "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
@@ -1428,7 +1429,7 @@
           "lines": "rollover",
           "bytes": "rollover"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.12",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.12b",
         "ordered_frontier_position": 7,
         "allowance_bytes": 1810,
         "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
