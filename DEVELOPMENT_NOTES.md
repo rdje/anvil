@@ -5,6 +5,32 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **A seal is not a local act: it removes a member from every registered sweep over its collection** — found auditing `0064`'s own cost claim
+
+The ruling is [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md). What belongs
+here is *how* it was found, because the method is the reusable part and it is not clever.
+
+`0064` says the seal cost **151 B**. That is true and it is *the wrong unit*. The question
+nobody asked was **"what else was already scheduled to write to this file?"** — and the answer
+was sitting in another tree's registered leaf: `TASK-LEAF-COMMIT-SHADOW.2`, a mechanical
+deletion of the per-leaf `Commit:` field *"across all 82 trees"*. The sealed member carries
+**56** of them. So the sweep must now exclude it — leaving the collection inconsistent on the
+exact field it exists to normalize — or breach the seal.
+
+**The check that would have caught it costs one grep and belongs in any rollover protocol:
+before sealing a member, list the OPEN leaves anywhere in the repository whose scope is the
+collection.** A rollover protocol that costs only the sealed file's own bytes has costed the
+part and not the collection, and the doctrine's own atomic-transition list — which does say
+*"update the manifest, table of contents, predecessor/successor links, and query route"* — has
+no step for *"the work already registered against the surface you just froze."*
+
+**Why this is the second finding of the same shape in one day, which is the point.** `0061`
+measured what an operation could arithmetically move before naming it a remediation; this is
+the same omission one level out — measuring what the operation costs *the thing it acts on*,
+and not what it costs *the things that act on that*. The generalization: **an operation's cost
+has a blast radius, and the radius is the set of already-registered actors on the same
+subject.**
+
 ## 2026-08-13 — **AMENDMENT to the entry below: the 4,096-byte window hazard is GATED, and calling it silent was the second unmeasured claim in the same slice** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1`
 
 Additive per [`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md); the

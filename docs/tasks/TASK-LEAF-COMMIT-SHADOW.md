@@ -163,7 +163,7 @@ This tree is the structural repair underneath it.
 
 ## Blockers
 
-- None.
+- **`.2`'s sweep can no longer assume every member of `docs/tasks/` is writable, and it is one of them that changed.** `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` was `sealed` `2026-08-13` ([`0064`](../decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md)) and carries **56** `Commit:` fields. A sealed file may not be written, so a mechanical deletion across *all* trees must either **exclude** that member — leaving the collection inconsistent on the very field the sweep normalizes — or **breach** the seal. **Blocks `.2`, not `.1`.** *Unblock condition:* `.1`'s decision record states which, and if it excludes, states how a reader of the sealed file knows the field there is pre-sweep. Found while auditing `0064`'s cost claim, recorded at [`0065`](../decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d) — the general form is that **sealing a member removes it from the domain of every registered sweep over the collection**, which a rollover costing only its own bytes does not surface.
 
 ## Verification Log
 

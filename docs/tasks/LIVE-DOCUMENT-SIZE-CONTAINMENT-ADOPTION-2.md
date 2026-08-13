@@ -94,8 +94,8 @@ Twenty leaves, ids assigned in the predecessor's own frontier order. Each names 
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.3`
   Status: `pending`
-  Goal: `Gate the rule .16b3b could only write as prose — a task file's Last-updated field may not grow.`
-  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3d AT -2.1, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance — the traps, the forbidden repairs and the named verification — is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something (.16a, .16b3, .16b3b), and these premises are one to five days older than the registry state they were measured against.`
+  Goal: `Gate the rule .16b3b could only write as prose — a task file's Last-updated field may not grow. It also builds the HOST the sibling gate reuses (0065).`
+  Acceptance: `BOUND BY 0065 BEFORE IT IS PICKED, and the binding is not optional: this leg goes INSIDE MEMORY-ARCH on the .26 precedent and MAY NOT MINT A TWELFTH DOCTRINE — a twelfth carrying this subject falsifies 0065 rather than implementing it. It runs BEFORE UNGATED-PRACTICE-AUDIT.10 and its by-product is that leaf's harness: the git show HEAD: per-part comparison, the new-file case, and the stated choice of worktree / index / --cached. Build it as a reusable predicate over one part, not as a one-off over one field. ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3d AT -2.1, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance — the traps, the forbidden repairs and the named verification — is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something (.16a, .16b3, .16b3b), and these premises are one to five days older than the registry state they were measured against.`
   Verification: `pending`
   Commit: `pending`
 
@@ -274,6 +274,11 @@ Twenty leaves, ids assigned in the predecessor's own frontier order. Each names 
   Completeness is unaffected: [`docs/TASK_TREE_INDEX.md`](../TASK_TREE_INDEX.md) is the
   complete member list and `ENUMERATION-PARITY` holds it exact. **Executed at `.1`:** 234 B out,
   301 B in, window headroom **311 → 244 B**, both rows inside the 384 B budget.
+- `2026-08-13`: **`-2.3` and `UNGATED-PRACTICE-AUDIT.10` are settled EXPLICITLY NOT
+  together** ⇒ [`0065`](../decisions/0065-a-shared-host-is-not-a-shared-leaf.md). One host
+  (`MEMORY-ARCH`), two leaves, `-2.3` first. `feedback_full_factorization` binds the
+  *mechanism*, never the *work item* — merging them would have made a specified implementation
+  wait on an open design question.
 - `2026-08-13`: **Adopted ids follow the predecessor's own frontier ORDER, not its file order.**
   Orders `1,2,4,…,21` compact to `1..20` and become `-2.2 … -2.21`, so the priority the
   predecessor recorded is re-derivable rather than re-chosen — and a reader comparing the two
@@ -295,10 +300,12 @@ Twenty leaves, ids assigned in the predecessor's own frontier order. Each names 
   registry is a different question, it is not answerable in a boundary move, and it is pushed
   into every adopted node's own acceptance as a re-confirmation step — which is where the
   predecessor's own leaves kept finding their premises false.
-- Does the adopted `.16b3d` (gate the `- Last updated:` field) merge with
-  `UNGATED-PRACTICE-AUDIT.10` (gate the rollover trigger)? Both are *a threshold that only a
-  human re-reading a report can enforce*, and `.10`'s own acceptance says the two *"should be
-  settled together or explicitly not"*. Left open here because the decision is `.10`'s to make.
+- ~~Does the adopted `-2.3` merge with `UNGATED-PRACTICE-AUDIT.10`?~~ **Answered: explicitly
+  NOT one leaf, but one HOST** ⇒ [`0065`](../decisions/0065-a-shared-host-is-not-a-shared-leaf.md).
+  `-2.3` is fully specified and deadlock-free; `.10` still owns an open design question, so
+  merging would put a ready implementation behind an unready one. Both legs land **inside
+  `MEMORY-ARCH`** on the `.26` precedent, **neither may mint a twelfth doctrine**, and `-2.3`
+  runs first because the per-part change harness is its by-product.
 
 ## Blockers
 
@@ -324,6 +331,7 @@ Twenty leaves, ids assigned in the predecessor's own frontier order. Each names 
 
 ## Changelog
 
+- `2026-08-13`: `-2.3`'s scope bound by `0065` — one host with `UNGATED-PRACTICE-AUDIT.10`, separate leaves, `-2.3` first. Open question closed.
 - `2026-08-13`: `.1` executed the atomic rollover — predecessor `sealed` at 585,505 B of
   585,728 B, both continuation links written, 20 leaves adopted, index rows swapped,
   `docs/TASK_TREE_INDEX.md` regenerated. Frontier moves to `-2.2`.
