@@ -27,7 +27,7 @@ cd "${ROOT}"
 # stay where they re-execute the real generator + tools (cargo test / local matrix
 # per COMMIT.md) and are referenced there, not duplicated into this fast gate.
 DOCTRINES=(
-  "MEMORY-ARCH|durable 4-layer memory-architecture invariants (MEMORY_ARCHITECTURE.md §9)|scripts/check_memory_architecture.sh"
+  "MEMORY-ARCH|durable 4-layer memory-architecture invariants (MEMORY_ARCHITECTURE.md §9), including layer B's frontier being single-valued and agreeing with its own nodes (.26)|scripts/check_memory_architecture.sh"
   "KNOWLEDGE-MAP|the derived KNOWLEDGE_MAP.md is in sync with its fact sources|knowledge-map/scripts/check_knowledge_map.sh"
   "TASK-TREE-OWNERSHIP|a staged code change co-stages an owning docs/tasks/*.md task file, which carries its Verification Log — the sole live-doc evidence leg since CHANGES.md was retired (2026-05-17 doctrine; COMMIT.md task-tree rule #2); non-code commits exempt|scripts/check_task_tree_ownership.sh"
   "NO-BOOT-VOLUME-REFS|no tracked file stores on or points at the boot volume, and std::env::temp_dir() is confined to src/paths.rs (decision 0031); policy docs + append-only history exempt|scripts/check_no_boot_volume_refs.sh"

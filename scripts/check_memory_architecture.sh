@@ -145,6 +145,33 @@ else
   note "${TASKS_DIR}/ or docs/TASK_TREE.md is missing"
 fi
 
+# LAYER B IS ONLY RESUMABLE IF ITS FRONTIER IS SINGLE-VALUED, so this doctrine owns the
+# claim (leaf .26). §5's read path is "open the active task-tree unit (B) -> its frontier
+# row IS the precise next step", and docs/TASK_TREE.md's PNT rule says to pick the FIRST
+# ELIGIBLE LEAF. A table offering two rows numbered 1, or a row whose Status contradicts
+# the node it names, makes that instruction ambiguous — and .12a found a cold session
+# could resolve it onto work that closed two commits earlier.
+#
+# WHY HERE AND NOT A TWELFTH DOCTRINE, decided on measurement rather than taste:
+#   * check_task_tree_ownership.sh exits 0 early on a no-code commit — precisely the
+#     commit class that edits these tables — so a leg there would be dead on arrival;
+#   * no existing READER of these tables (task_tree_digest.py, task_part_pressure_probe.py,
+#     gen_task_index.py) is invoked by the doctrine driver, and .10d already measured what
+#     an unrun check costs: --classify read green for two commits while it was red;
+#   * a twelfth doctrine is what .16b1 rejected on feedback_full_factorization.
+# The claim is this doctrine's own, the checker runs unconditionally, and CI runs it too.
+if frontier_out="$(python3 scripts/frontier_integrity.py 2>&1)"; then
+  ok "every task tree's Current Frontier is single-valued and agrees with its own nodes"
+else
+  frontier_rc=$?
+  if [[ "${frontier_rc}" -eq 2 ]]; then
+    note "frontier-integrity could not read its own universe (exit 2) — an instrument failure, never a clean tree"
+  else
+    note "a task tree's Current Frontier is ambiguous — MEMORY_ARCHITECTURE.md §5 makes that row the resume step"
+  fi
+  printf '%s\n' "${frontier_out}" >&2
+fi
+
 if [[ -d "${DECISIONS_DIR}" && -f "${DECISIONS_DIR}/INDEX.md" ]]; then
   ok "${DECISIONS_DIR}/INDEX.md present"
   shopt -s nullglob

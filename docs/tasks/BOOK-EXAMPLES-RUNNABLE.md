@@ -89,7 +89,7 @@ silently rot). This is now load-bearing because the repo is public
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK-EXAMPLES-RUNNABLE.3` | `pending` | **Open.** The `.2.2` no-silent-skips guard is defeatable: a reasonless `<!-- book-test: skip -->` parses to the reason `">"` and passes both checks (measured `2026-07-30` against the real parse). Fix the delimiter-before-punctuation trim order, table-test the extractor, negative-control both ways, then audit the 34 live sentinels. |
+| 1 | `BOOK-EXAMPLES-RUNNABLE.3` | `done` | **Open.** The `.2.2` no-silent-skips guard is defeatable: a reasonless `<!-- book-test: skip -->` parses to the reason `">"` and passes both checks (measured `2026-07-30` against the real parse). Fix the delimiter-before-punctuation trim order, table-test the extractor, negative-control both ways, then audit the 34 live sentinels. |
 | — | `.1` / `.2.1` / `.2.2` | `done` | Tree complete. `.1` (design) → `.2.1` (convention migration) → `.2.2` (embedded migration + `tests/book_examples.rs` harness + `mdbook test` CI; pipe-deadlock root-caused & fixed) all `done`. `cargo test --test book_examples` = 3/3 green, 54 runnable blocks exit-0, negative control proves detection. CI now gates every book example against drift. No remaining work. |
 
 ## Decisions
@@ -182,6 +182,7 @@ silently rot). This is now load-bearing because the repo is public
 
 ## Changelog
 
+- `2026-08-13` (foreign edit by [`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.26`](LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md)): the `.3` frontier row read `pending` while its own node read `done` with a Verification and a Commit. **The row was the stale side** — aligned to the node; no claim, goal or acceptance touched.
 - `2026-05-18`: Created after the repo went public + Pages live
   (`https://rdje.github.io/anvil/`); owner mandated every book
   example must work for copy-paste users and chose the
