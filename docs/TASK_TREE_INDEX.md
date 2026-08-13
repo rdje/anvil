@@ -32,7 +32,7 @@ id resolves (`MEMORY_ARCHITECTURE.md` §8), and in which four registry checks re
 owner ids. A member that ever leaves this collection must not take that domain with it, so
 the domain is held here and not only in the files.
 
-## Members (90)
+## Members (91)
 
 <!--enum:task-tree-identity-->
 | Tree | Status | Roadmap lane | Nodes | Locator | Continuation |
@@ -86,6 +86,7 @@ the domain is held here and not only in the files.
 | `LIVE-DOC-ROADMAP-ALIGNMENT` | `done` | Live docs / roadmap follow-up status | 2 | [live](tasks/LIVE-DOC-ROADMAP-ALIGNMENT.md) | — |
 | `LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT` | `done` | Live docs / roadmap owner-directed-lane status | 2 | [live](tasks/LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT.md) | — |
 | `LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT` | `done` | Live docs / task-tree index ↔ tree-file status alignment | 2 | [live](tasks/LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT.md) | — |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | `active` | Workflow / doctrine adoption — live-document containment | 2 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md) | — |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | 67 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) | — |
 | `LOCAL-REFERENCE-CACHE` | `active` | Workflow / tooling — local LRM grounding material | 3 | [live](tasks/LOCAL-REFERENCE-CACHE.md) | — |
 | `MARKDOWN-TABLE-CONTINUITY` | `done` | Workflow / live-doc rendering fidelity | 5 | [live](tasks/MARKDOWN-TABLE-CONTINUITY.md) | — |
@@ -129,7 +130,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (737)
+## Node id domain (739)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -433,6 +434,8 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT`
 - ID: `LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT.1`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.0`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.1`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10`

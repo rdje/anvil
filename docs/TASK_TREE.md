@@ -89,7 +89,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Status | Roadmap lane | Current frontier | File |
 | --- | --- | --- | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | **`.16b3c` next** — settle the per-part target, or record it unreachable. | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `active` | Workflow / doctrine adoption — live-document containment | **Out of headroom (374 B)** — its rollover is `-2.1`. | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) |
 | `WORK-UNIT-ID-DOMAIN-GAP` | `proposed` | Workflow / gate quality — the work-unit id join key | **`.1` next** — a registration commit can only mint an unresolvable id. | [live](tasks/WORK-UNIT-ID-DOMAIN-GAP.md) |
 | `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. | [live](tasks/CI-GATE-HEALTH.md) |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | `active` | Workflow / gate quality | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. | [live](tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md) |
@@ -172,7 +172,7 @@ Use only these statuses.
 | `done` | Completed, validated, documented, and committed. |
 | `deferred` | Deliberately postponed with an explicit consequence. |
 | `superseded` | Replaced by another node, with the replacement ID named. |
-| `sealed` | A tree, never a node: closed to new writes at an empty frontier; its ids stay resolvable and a named successor continues it. |
+| `sealed` | A tree, never a node: closed to new writes; its ids stay resolvable and a named successor continues it, **adopting** any node still open ([`0064`](decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md)). |
 
 ## Required Task File Sections
 

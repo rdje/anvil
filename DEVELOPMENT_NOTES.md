@@ -5,6 +5,45 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-13 — **BLOCKER RESOLVED, and it was resolved by taking the measurement rather than by choosing between the options** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1`
+
+The rule is in [`0064`](docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md).
+What belongs here is the shape of the blocker below, because the entry below it is a **correct
+piece of reasoning that reached the wrong conclusion**, and the reason it did generalizes.
+
+**The blocker below costed three options and never priced the operation.** All three — accept a
+declared ceiling breach, land a preparatory commit, re-derive the ceiling — were priced against
+**1,735 B**, a number taken from the one landed execution and carried forward as though it were
+the operation's cost. The entry even says, in its own second fact, that this had not been
+checked. Measured, the mandatory write is **57 B**: the status token is *free* because `active`
+and `sealed` are both six characters, and the only other write any check reads is the
+`- Successor:` line. Against 374 B of headroom the remedy fits with **317 B to spare**, so the
+option that was ranked hardest is the one that costs nothing, and the two escapes carrying real
+doctrinal cost are never reached.
+
+**The transferable half is not "measure things".** It is narrower and it is about *which* number
+a costing inherits: **a remedy's first execution is an upper bound on its cost, never its
+price.** The 1,735 B was one leaf's choice about where to put narrative, and it entered `0062`
+as a parenthetical justifying a threshold — a legitimate use — from which four later readings
+took it as the operation's size. The check that would have caught it costs one line and belongs
+wherever a threshold is set from an observed cost: **ask what the operation must write for a
+check to see it, and price that, separately from what the first author happened to write.**
+
+**Two things this did not do, stated because both were tempting.** It did not raise or re-derive
+any ceiling — `.17` forbids that as a repair and §(a) removes the motive. And it did not treat
+the fitting seal as licence to skip the open-node question: sealing a file closes it to writes,
+28 of its 67 nodes are open, and where that work goes is settled *before* the seal in a commit
+that writes **zero** bytes into the part.
+
+**One correction, additive per [`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md).**
+The entry below states *"29 open nodes, 28 of them leaves"*. Re-derived twice — by the parse
+`scripts/frontier_integrity.py` uses, and by the census in the new
+`scripts/rollover_minimal_cost_probe.py` — the part has **67 nodes, 28 open: 20 leaves and 8
+containers**. Both terms of the original are wrong, and the entry below is **left as it landed**.
+It matters because the adoption table is 20 rows rather than 28, and because of what it says
+about the entry: three of its four figures were measured and the fourth was recalled, and the
+recalled one is the one that was wrong.
+
 ## 2026-08-13 — **BLOCKER: the tree that wrote the rollover rule has run itself past the trigger, and the seal no longer fits** — found after `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3b`
 
 `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` reads **0.0 transactions** on
