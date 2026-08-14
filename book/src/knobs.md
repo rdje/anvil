@@ -1447,6 +1447,22 @@ cargo run --release -- --dump-config > knobs.json
 cargo run --release -- --config knobs.json --seed 42
 ```
 
+**An unknown key is a named error, not a silent default**
+(`KNOB-ERGONOMICS-AND-PRESETS.3`). `Config` carries
+`#[serde(deny_unknown_fields)]`, so a typo'd knob name fails the run and the
+message names the offending key and lists every valid one. Before that, a
+config whose `fsm_prob` was typed `fsm_probb` and set to `1.0` produced output
+**byte-identical to the default** and exited `0` — so any experiment driven by
+a hand-written config was one typo away from measuring the default and
+believing it had measured the knob. `--steer` already errored by name on the
+same class of mistake; this makes the two surfaces agree.
+
+A config that is *missing* a key still loads — those fields take their
+defaults — so an older `--dump-config` kept beside a pinned release goes on
+working. The direction that now fails is an *older* binary reading a *newer*
+dump, which is the correct failure: such a file asks for knobs the binary does
+not have.
+
 Writing the effective knobs back out (the merge of defaults and CLI
 overrides) lets users save and replay configurations:
 

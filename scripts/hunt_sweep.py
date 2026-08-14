@@ -15,12 +15,20 @@ derivation and no aggregation. This one never downloads anything and never
 re-implements the hunt loop — it shells out to the same CLI (decision `0017`:
 the CLI is a shim over the API, and a campaign driver is a caller of the shim).
 
-── WHY THE UNKNOWN-KEY FLOOR IS THE LOAD-BEARING PART ───────────────────────
-`Config` does not `deny_unknown_fields`, so `anvil --config` **silently ignores
-a key it does not know** and falls back to that field's serde default. Measured
+── WHY THE UNKNOWN-KEY FLOOR EXISTS (AND IS NOW BELT-AND-BRACES) ─────────────
+REPAIRED UPSTREAM at `KNOB-ERGONOMICS-AND-PRESETS.3`: `Config` now carries
+`#[serde(deny_unknown_fields)]`, so `anvil --config` REJECTS an unknown key by
+name. This floor is kept because it fails EARLIER and more usefully — it names
+the offending profile before a single seed runs, where the binary's error names
+only the key — but it is no longer the only thing standing between a typo and a
+campaign that measures the default. The paragraph below is the state that made
+it load-bearing, kept because it is why the floor is written the way it is.
+
+`Config` did not `deny_unknown_fields`, so `anvil --config` **silently ignored
+a key it did not know** and fell back to that field's serde default. Measured
 at `.5a` on this host: a config whose `fsm_prob` was renamed to `fsm_probb`
 and set to `1.0` produced output BYTE-IDENTICAL to the default config, exit 0,
-no diagnostic. A campaign whose profiles are hand-written override dicts is
+no diagnostic. (The same input now exits 1.) A campaign whose profiles are hand-written override dicts is
 therefore one typo away from measuring the default profile eleven times and
 reporting it as breadth — decision `0047`'s *the experiment did not run*,
 arriving through the config rather than through a mutation.

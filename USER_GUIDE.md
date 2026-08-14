@@ -425,7 +425,14 @@ CLI flags → `--seed`. So an **explicit flag always overrides the preset**,
 and a preset overrides the `--config`/default base. A given
 `(seed, profile, explicit overrides)` is byte-stable; **not** passing
 `--profile` (and none of the promoted flags) is byte-identical to before.
-An unknown profile name errors and lists the valid names.
+An unknown profile name errors and lists the valid names, and since
+`KNOB-ERGONOMICS-AND-PRESETS.3` **an unknown KNOB key inside `--config`
+errors the same way**, naming the offending key and listing every valid one.
+Before that it was silently dropped, so a typo ran the *default* value and
+exited `0` — an experiment could measure the default and report it as the
+knob. A config that is merely *missing* keys still loads (they take their
+defaults), so an older `--dump-config` kept beside a pinned release keeps
+working.
 
 ### Coverage steering (`--steer`)
 

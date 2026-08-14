@@ -560,7 +560,32 @@ impl SteeringConfig {
     }
 }
 
+/// `KNOB-ERGONOMICS-AND-PRESETS.3` — **an unknown key is an ERROR, never a silent
+/// default.** Without `deny_unknown_fields`, `serde` drops a key it does not
+/// recognise and the field keeps its `Default`, so a typo produces a run under
+/// knobs the author did not choose and an exit code of `0`.
+///
+/// Measured at `CAPABILITY-BREADTH-EXPANSION.5a`: a config whose `fsm_prob` was
+/// typed `fsm_probb` and set to `1.0` emitted output **byte-identical to the
+/// default config**, silently. Any experiment driven by a hand-written `--config`
+/// was one typo away from measuring the default and reporting it as coverage.
+///
+/// **The asymmetry is the argument, and it is on this same binary:** `--steer
+/// no_such_key=2.0` already exits `1` and names the nine valid categories
+/// (`ConfigError::UnknownSteerKey`). This project had already ruled that an
+/// unknown key from the user is an error worth naming — on the sibling surface,
+/// in the same resolution path. That is what makes the silent case a defect
+/// rather than a documented tolerance.
+///
+/// **THE COMPATIBILITY DIRECTION IS DECIDED, NOT INHERITED.** This makes an
+/// *older* binary reject a *newer* `--dump-config`. That is the correct failure:
+/// such a file asks for knobs the binary does not have, and honouring it silently
+/// would run something the author did not describe. The reverse — an older config
+/// read by a newer binary — is unaffected, because the missing fields are filled
+/// by `#[serde(default)]` exactly as before, and that is the direction a config
+/// file kept beside a pinned release actually travels.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Config {
     pub seed: u64,
 
@@ -2693,6 +2718,47 @@ mod tests {
     /// move is computed by intersecting the serde projections of `Overrides`
     /// and `Config` — so a new knob joins the expectation by existing, not by
     /// being remembered here.
+    /// `KNOB-ERGONOMICS-AND-PRESETS.3` — an unknown knob key is a NAMED ERROR, not a
+    /// silent default.
+    ///
+    /// Measured at `CAPABILITY-BREADTH-EXPANSION.5a` before the repair: a config whose
+    /// `fsm_prob` was typed `fsm_probb` and set to `1.0` produced output **byte-identical
+    /// to the default** and exited `0`. Every hand-written `--config` experiment was one
+    /// typo away from measuring the default and reporting it as coverage — decision
+    /// `0047`'s *the experiment did not run*, arriving through the config rather than
+    /// through a mutation, where no mutation-hygiene tool looks.
+    ///
+    /// DELETE-THE-SUBJECT (`DOCTRINE_ENFORCEMENT.md` §9): remove
+    /// `#[serde(deny_unknown_fields)]` from `Config` and this test FAILS — the parse
+    /// succeeds and the typo is swallowed.
+    #[test]
+    fn an_unknown_config_key_is_rejected_by_name() {
+        let mut json = serde_json::to_value(Config::default()).expect("Config serializes");
+        let obj = json.as_object_mut().expect("Config is a JSON object");
+        obj.remove("fsm_prob");
+        obj.insert("fsm_probb".to_string(), serde_json::json!(1.0));
+
+        let err = serde_json::from_value::<Config>(json)
+            .expect_err("a typo'd knob key must not deserialize into a default-valued Config");
+        let msg = err.to_string();
+        assert!(
+            msg.contains("fsm_probb"),
+            "the error must NAME the offending key so the fix is obvious, like \
+             ConfigError::UnknownSteerKey already does on the --steer surface; got: {msg}"
+        );
+    }
+
+    /// The near miss that must stay accepted: a config MISSING a field still parses, so
+    /// an older `--dump-config` kept beside a pinned release goes on working. That is the
+    /// direction such a file actually travels, and `#[serde(default)]` covers it.
+    #[test]
+    fn a_config_missing_a_field_still_parses() {
+        let mut json = serde_json::to_value(Config::default()).expect("Config serializes");
+        json.as_object_mut().expect("object").remove("fsm_prob");
+        let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
+        assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
+    }
+
     #[test]
     fn apply_cli_overrides_moves_every_overridable_config_field() {
         let overrides = every_override_set();
