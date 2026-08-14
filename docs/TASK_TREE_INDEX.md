@@ -99,7 +99,7 @@ the domain is held here and not only in the files.
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | `deferred` | Live-doc hygiene / doctrine-policy completeness | 12 | [live](tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md) | — |
 | `PARITY-EXTRACTOR-ARM-SHAPE-GAP` | `closed` | Doctrine enforcement — a gate that under-verifies | 2 | [live](tasks/PARITY-EXTRACTOR-ARM-SHAPE-GAP.md) | — |
 | `PARITY-EXTRACTOR-CHARSET-GAP` | `closed` | Doctrine enforcement — a gate that under-verifies | 3 | [live](tasks/PARITY-EXTRACTOR-CHARSET-GAP.md) | — |
-| `PHASE-4-HIERARCHY` | `done` | Phase 4 — Hierarchy | 4 | [live](tasks/PHASE-4-HIERARCHY.md) | — |
+| `PHASE-4-HIERARCHY` | `active` | Phase 4 — Hierarchy | 5 | [live](tasks/PHASE-4-HIERARCHY.md) | — |
 | `PHASE-5-PARAMETERIZATION` | `done` | Phase 5 — Parameterization | 14 | [live](tasks/PHASE-5-PARAMETERIZATION.md) | — |
 | `PHASE-5B-AGGREGATES` | `active` | Phase 5b — Synthesizable aggregates | 8 | [live](tasks/PHASE-5B-AGGREGATES.md) | — |
 | `PHASE-6-ADVANCED-MOTIFS` | `done` | Phase 6 — Advanced motifs | 18 | [live](tasks/PHASE-6-ADVANCED-MOTIFS.md) | — |
@@ -130,7 +130,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (780)
+## Node id domain (781)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -597,6 +597,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `PHASE-4-HIERARCHY.1`
 - ID: `PHASE-4-HIERARCHY.2`
 - ID: `PHASE-4-HIERARCHY.3`
+- ID: `PHASE-4-HIERARCHY.4`
 - ID: `PHASE-5-PARAMETERIZATION`
 - ID: `PHASE-5-PARAMETERIZATION.1`
 - ID: `PHASE-5-PARAMETERIZATION.2`

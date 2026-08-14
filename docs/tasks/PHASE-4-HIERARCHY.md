@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `PHASE-4-HIERARCHY`
-- Status: `done`
+- Status: `active`
 - Roadmap lane: Phase 4 — Hierarchy
 - Created: `2026-05-16`
 - Last updated: `2026-05-16` (tree complete: `.1` done, `.2` superseded, `.3` done — Phase 4 closed)
@@ -55,7 +55,7 @@ owns the remaining *breadth* of hierarchy structure.
 ## Task Tree
 
 - ID: `PHASE-4-HIERARCHY`
-  Status: `done`
+  Status: `active` (reopened `2026-08-15` for `.4` — a defect in the composition `.1`/`.3` shipped, not new phase scope)
   Goal: `Land every remaining Phase 4 hierarchy surface, prove it downstream-clean, and exit-criteria-gate Phase 4 to done.`
   Children: `PHASE-4-HIERARCHY.1` (done), `PHASE-4-HIERARCHY.2` (superseded by .3), `PHASE-4-HIERARCHY.3` (done)
 
@@ -80,9 +80,22 @@ owns the remaining *breadth* of hierarchy structure.
   Verification: `ROADMAP.md Phase 4 header -> (done) with a 5-point "Exit criteria (met)" block, each point tied to an r87 fact; r87 re-verified directly (scenario_count=210, total_modules=840, coverage_gaps=[], Verilator/Yosys-no-abc/Yosys-abc all 840/0, all 105 saw_* true, zero false). Synced: README.md, CODEBASE_ANALYSIS.md (phase row -> done), MEMORY.md (phase line), book/src/hierarchy.md ("Phase 4 status: done"), book/src/architecture.md. Doc-only slice (no .rs/Cargo); mdbook build clean.`
   Commit: `Phase 4: close Phase 4 (PHASE-4-HIERARCHY.3) — done via evidence-backed scope cut`
 
+- ID: `PHASE-4-HIERARCHY.4`
+  Status: `pending`
+  Goal: `THE GENERATOR BUILDS A DESIGN THAT FAILS ANVIL'S OWN VALIDATOR, and on the hunt path it CRASHES. Measured at CAPABILITY-BREADTH-EXPANSION.5c (2026-08-15) over a 960-artifact campaign: anvil --config <all-live> --seed 47 --count 1 exits 1 with `module mod_47_0003 instance u_0 is missing child input port 8` -- DesignValidateError::MissingChildInputBinding, i.e. a parent instance that does not bind every input port its child emits. Rate: 1 of 96 seeds (1.0 %), one distinct failure mode. It reproduces only under the campaign's all-live profile, which is the first configuration to run hierarchy TOGETHER WITH the post-construction passes (width parameterization, multi-clock promotion, packed aggregates, soft-union, the nine emit projections and both case qualifiers) -- a combination no tool_matrix gate covers, since decision 0032 widened interaction testing to the nine emit projections and stopped there. The all-live config is reproducible from scripts/hunt_sweep.py's PROFILES table.`
+  Acceptance: `ROOT-CAUSE IT BEFORE FIXING, and do not trust the obvious method: a knob-off bisect SHIFTS THE SEEDED RNG STREAM, so setting any knob to 0.0 rebuilds a DIFFERENT design and "it stopped failing" proves nothing -- .5c ran that bisect and DISCARDED it. Compare failure RATES over many seeds per configuration, or read the composition step at --trace debug. THE LEADING HYPOTHESIS IS ORDERING AND IT IS STATED SO IT CAN BE FALSIFIED: Module::is_emitted_input_port_in suppresses a clock/reset port when the module does not carry sequential state, so a child's EMITTED input set is a function of design-wide state; Generator::generate_design runs dedup, width parameterization, multi-clock promotion, aggregate and soft-union passes AFTER the hierarchy planner has fixed each instance's input bindings. If any of those passes changes a child's sequential-state or port surface, previously-built parent bindings go stale and the validator is right. VERIFY the hypothesis against the artifact rather than adopting it -- port 8 on mod_47_0003 may equally be a data port the planner never bound. WHATEVER THE CAUSE, THE FIX IS RULES-FIRST (no generate-then-filter, feedback_rules_first_generation): repair the construction so the invalid design is never built, never a post-hoc patch of the binding map. PROVE IT: seed 47 clean on both paths; a seed sweep over the all-live profile showing 0 of 96 (the 1 of 96 is the before figure); tests/snapshots.rs BYTE-IDENTICAL, since every knob involved is default-off and the default DUT lane must not move; and a #[test] carrying a fixture that FAILS if the repair is reverted (DOCTRINE_ENFORCEMENT.md section 9). NOTE THE SIBLING: the same seed PANICS rather than erroring through anvil hunt, which is a separate defect in the acceptance harness owned by SIGNOFF-AUTOMATION-EXPANSION.4 -- fixing this leaf removes the input that triggers it but NOT the missing precondition, so neither leaf closes the other.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
-The `PHASE-4-HIERARCHY` tree is **complete**. All leaves resolved:
+| Order | Leaf | Status | Why next |
+| --- | --- | --- | --- |
+| 1 | `PHASE-4-HIERARCHY.4` | `pending` | **The generator builds a design that fails ANVIL's own validator**, at 1 of 96 seeds under the campaign's `all-live` profile — and the same seed *panics* on the hunt path. Measured at [`CAPABILITY-BREADTH-EXPANSION.5c`](CAPABILITY-BREADTH-EXPANSION.md). |
+
+Phase 4's own delivery is unchanged and is **not** reopened — the tree is `active` only for
+`.4`, a defect found three months later in what the phase shipped. Historically:
+The `PHASE-4-HIERARCHY` tree was **complete**. All leaves resolved:
 `.1` `done` (Surface Inventory — surface landed-proven), `.2`
 `superseded` (no missing surface; premise invalidated), `.3` `done`
 (Phase 4 closed against explicit ROADMAP exit criteria as a deliberate,
@@ -205,3 +218,14 @@ treating it as a gap to drain would be an unbounded grind, not
 completion. Phase 4 is therefore closed by `.3` as a deliberate,
 documented, evidence-backed scope cut, not by manufacturing further
 permutation slices.
+
+- `2026-08-15`: **Tree REOPENED `done` → `active` for `.4`.** `CAPABILITY-BREADTH-EXPANSION.5c`'s
+  960-artifact campaign found the generator building a design that fails ANVIL's **own**
+  `validate_design` — `mod_47_0003 instance u_0 is missing child input port 8`, at **1 of 96 seeds
+  (1.0 %)** under the `all-live` profile, the first configuration to run hierarchy *together with*
+  every post-construction pass. The same seed **panics** on the `anvil hunt` path, which is a
+  separate defect owned by [`SIGNOFF-AUTOMATION-EXPANSION.4`](SIGNOFF-AUTOMATION-EXPANSION.md);
+  neither leaf closes the other. **Phase 4's delivery is not reopened** — `.1`/`.2`/`.3` stand, the
+  `ROADMAP.md` Phase 4 label is untouched, and a defect found later in what a phase shipped is a new
+  leaf, not a re-litigation of its exit criteria. Registration was itself blocked until
+  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27` freed room in `docs/TASK_TREE.md` the same day.

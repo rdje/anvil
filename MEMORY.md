@@ -7,7 +7,7 @@
 - **Where you are in history is DERIVED, never written here:** `git log -1 --oneline` for HEAD, `ls docs/decisions/` for the decision set. A hand-copied `latest_commit` is stale on arrival — it can only name the commit *before* the one that writes it ⇒ [`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md).
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
-- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`** → frontier **`-2.25`** (`-2.27` done: `docs/TASK_TREE.md` **20,417 → 18,069 B**, headroom **63 → 2,411 B** — tree registration is unblocked). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — **home F6** (the `all-live` generator defect: 1 of 96 seeds builds a design failing ANVIL's own `validate_design`) by reopening the tree that owns hierarchy composition. Registration is possible again as of `-2.27`.
+- active_work_unit: **`PHASE-4-HIERARCHY`** → frontier **`.4`** (reopened `2026-08-15`: the generator builds a design failing its own validator, 1 of 96 `all-live` seeds). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
+- next_action: **ONE action, never a queue** — `PHASE-4-HIERARCHY.4`: root-cause the `MissingChildInputBinding` at `all-live` seed 47. **A knob-off bisect shifts the RNG stream and proves nothing** — compare failure *rates*, or read `--trace debug`.
 - in_flight_uncommitted: none.
 - blockers: `.5c` pass B ⇒ F5/`SIGNOFF-AUTOMATION-EXPANSION.3`; `TASK-LEAF-COMMIT-SHADOW.2`; `-2.4b`. **Each stated where owned** ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d). The tree-registration blocker is **cleared** (`-2.27`).
