@@ -5,6 +5,48 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-14 — **A proof of duplication is half a proof of deletion** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.26`
+
+Registration slice, opened by reviewing the five that preceded it rather than by picking the
+next frontier leaf. Three things came out of it and the third is the one I would want a
+future session to read first.
+
+**The deletion protocol had one leg where it needs two.** `.8a`/`.10a` say *prove the
+duplicate before deleting*, and `-2.5a` did — at the generator, which is the strong form. It
+then deleted 530,647 B **without asking what read the root view**. The census afterwards is
+clean: `measure_km_evidence.py` reads the *cards*, two doctrine checks skip
+`KNOWLEDGE_MAP.md` by name, and `check_knowledge_map.sh` only regenerates-and-diffs. Nothing
+broke — which is a fact about how well factored this repository is, not about the method.
+**A duplicate proves the content survives; only a consumer census proves the readers do.**
+`-2.5c` deletes **287,869 B**, five times as much, from the one surface `-2.5a` just made
+load-bearing, so that is where the second leg now binds, floored so a census matching nothing
+fails instead of reassuring.
+
+**Two assertions behind `0068` were unverified, and both check out.** *Never had a subject*
+was measured over history for `docs/knowledge/` but only for *today* on `docs/decisions/`;
+re-measured, six candidate retirement words return **0 commits each** over all history, and
+no record was ever removed. The REMOVAL leg's dependence on git rename detection was
+unstated: it is on, **and** the failure direction is conservative — with it off a rename
+reads as `D`+`A` and over-reports, so the leg cannot produce a false zero. Neither changed a
+conclusion. Both should have been in the record the first time.
+
+**And the one that is genuinely embarrassing.** A scripted `str.replace` whose anchor matched
+inside a *different* table of the same file has now dropped or displaced a table cell **four
+times in one session** — twice while writing *this* entry. `TABLE-RENDER-FIDELITY` is
+deliberately silent on short rows and `frontier_integrity.py` skips them; both are right, and
+between them nothing mechanical sees any of it. Each time it was found by an ad-hoc per-row
+cell count, **after** the fact.
+
+Three of those four I registered and moved on. That was the wrong call and the fourth is what
+proves it: **the best case is an author who has just written the rule down, and the best case
+is about one defect per slice.** So `-2.25` is promoted to the head of the frontier — the one
+exception this tree's append-never-insert rule allows, argued in its own slice on a measured
+rate — and the authoring method changed to line-anchored insertion in a located section,
+which is what should have happened after occurrence one. **Registering a defect twice is not
+tracking it; it is watching it.**
+
+---
+
 ## 2026-08-14 — **A control row written against a defect expires with the defect** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5a`
 
 Two lines of the generator; the map went **1,085,719 → 555,072 B**, which is **530,647 B** —
