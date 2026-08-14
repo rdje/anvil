@@ -149,16 +149,33 @@ def parse_rows(text: str) -> tuple[list[dict], list[str]]:
                 unparsed.append("orphan row after the table ended: %s" % line.strip()[:100])
             continue
         cells = [c.strip() for c in CELL_SPLIT.split(line)]
-        if len(cells) != 7:
+        # TWO ROW SHAPES, and both must parse. `-2.27` (decision 0069) removed the
+        # Status / Roadmap lane / File cells from the live table -- they are held at exact
+        # ENUMERATION-PARITY in the generated docs/TASK_TREE_INDEX.md, so they were a 0033
+        # shadow -- leaving `Tree | Current frontier`. The HISTORICAL five-cell shape stays
+        # supported because this probe's own control (control_task_tree_index_probe.py row M)
+        # replays a PRE-SEAL revision through `git show`, and a parser that only understood
+        # today's table would floor on that replay and take the control's strongest row with
+        # it. Reading both is what keeps the measurement comparable ACROSS the repair.
+        if len(cells) == 7:
+            _, tree, status, lane, frontier, filecell, _ = cells
+        elif len(cells) == 4:
+            _, tree, frontier, _ = cells
+            status, lane, filecell = "", "", ""
+        else:
             unparsed.append("wrong cell count (%d): %s" % (len(cells), line[:100]))
             continue
-        _, tree, status, lane, frontier, filecell, _ = cells
         if not seen_header:  # the header row, then its --- separator
             seen_header = True
             continue
         if set(tree) <= set("- :"):
             continue
-        link = re.search(r"\]\(([^)]+)\)", filecell)
+        # THE FILE TARGET IS DERIVED WHEN THE CELL IS GONE, and that derivation is the
+        # whole reason the cell was removable: a tree's file is `docs/tasks/<TREE>.md` by
+        # the layout docs/TASK_TREE.md itself fixes, so the link was never carrying a fact.
+        # Deriving it here keeps the `own_tree` corpus -- the strictest one -- measurable
+        # after `-2.27`, which a None target would have silently turned into 100 % residue.
+        link = re.search(r"\]\(([^)]+)\)", filecell) if filecell else None
         rows.append(
             {
                 "tree": tree.strip("`"),
@@ -166,7 +183,11 @@ def parse_rows(text: str) -> tuple[list[dict], list[str]]:
                 "closed": any(s in status for s in CLOSED_STATUSES),
                 "bytes": len(line.encode()),
                 "frontier_bytes": len(frontier.encode()),
-                "file_target": os.path.join("docs", link.group(1)) if link else None,
+                "file_target": (
+                    os.path.join("docs", link.group(1))
+                    if link
+                    else os.path.join("docs", "tasks", tree.strip("`") + ".md")
+                ),
                 "words": words(lane + " " + frontier),
                 "row_text": line,
             }

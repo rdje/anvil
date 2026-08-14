@@ -142,3 +142,65 @@ require a *non-terminal* owner is left registered, not decided here.
   the file by GROWTH LAW before reaching for a bigger number, a rollover, or a trim. A cap
   over two quantities that grow differently is measuring their sum, which is nobody's
   contract** — and the part that gets squeezed is the one that happened to be second.
+
+---
+
+# Amendment — `2026-08-15`, on executing this at `-2.27`
+
+**The repair that landed is SMALLER than the one decided above, and the reason is a
+measurement this record did not have.** `scripts/task_tree_index_recoverability_probe.py`
+— the instrument this repository already built to license exactly this kind of removal —
+was run first, and it reports **residue 0.0 %, 20 of 20 rows fully recoverable** from
+`docs/tasks/` alone. So §(c)'s claim that four of five cells are duplicated is an
+**under-statement**: the *frontier* cell is duplicated too, and by the strictest corpus
+the whole table is.
+
+**That did not license deleting the table, and the reason is the sharpest thing this
+amendment records.** The probe scores **words**. A table's rows also carry an **ORDER**,
+and order is a property of the sequence, not of any word — so a 0 % word-residue is
+silent about it. `## PNT Selection Rules` says *choose the first active tree in the
+table*, which means the priority sequence is content that exists **nowhere else**. **A
+residue instrument cannot see structure, and reading its zero as "everything here is
+duplicated" would have deleted the one thing that was not.**
+
+So `-2.27` removed the three cells that save nothing — *Status*, *Roadmap lane*, *File*,
+all held at exact `ENUMERATION-PARITY` in the generated index — and **kept** `Tree |
+Current frontier` in place, rather than moving the view to a new surface as §(b)
+proposed. The frontier cell stays as a deliberate **materialized view** on
+[`0059`](0059-a-projection-that-must-outlive-its-source.md)'s precedent: duplicated
+content whose copy earns its keep because reading it here costs one file where
+re-deriving it costs twenty, at exactly the moment a session is choosing what to do next.
+
+**Measured result**, against §(c)'s prediction of ~12.7 KB:
+
+| | predicted | actual |
+| --- | ---: | ---: |
+| `docs/TASK_TREE.md` | ~12,700 B | **18,069 B** |
+| headroom under the 20,480 B ceiling | ~7,800 B | **2,411 B** |
+| mean row | — | **173 B** (was 285 B) |
+
+**The prediction was wrong and the number is the truth** — §(c) said so in advance, and
+this is that clause being honoured rather than quoted. It was wrong because it assumed
+the whole 7,703 B section departs; keeping the frontier cell and the section's contract
+prose in place leaves ~5 KB of it behind. The headroom is nonetheless enough for **~13
+more rows**, where before there was room for **none** — which is what the leaf existed
+to buy, and `--debt` now reports the surface `fits` on the allowance clause where it read
+`OVER`.
+
+**Two consequences worth carrying, both found by executing rather than by planning:**
+
+- **The instruments that read the table were part of the subject.** The probe floored
+  immediately (5-cell parser, 2-cell table) and its control failed 2 rows — correctly.
+  The parser now reads **both** shapes, because the control replays a **pre-seal**
+  five-cell revision and a parser that only understood today's table would have taken the
+  control's strongest row down with it. The File target is **derived** from the tree id
+  when the cell is absent, which is precisely why that cell was removable.
+- **A control row written against a SHAPE expires when the shape moves** — `-2.26`'s
+  lesson, arriving one slice later on a different axis. Row `N` asserted *"both parsers
+  agree on the live worktree"*; after the collapse that premise is false **by
+  construction**, and the row was failing for a correct reason. It was **rewritten
+  against the surviving invariant** — the repaired parser reaches every declared row while
+  the baseline reaches none — with the expected count **derived** from the file. Its first
+  run then read *20 of 29*, because `docs/TASK_TREE.md` holds other tables whose rows also
+  open with `` | ` `` — a floor firing on correct input, which carries no information, so
+  the count is now scoped to the section.

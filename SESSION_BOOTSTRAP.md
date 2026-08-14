@@ -80,7 +80,10 @@ the wrong *length*. Read, in this order:
 
 1. **The active work unit.** `MEMORY.md`'s `next_action` names the leaf; open its owning
    `docs/tasks/<TREE>.md` in full, plus that tree's **single row** in `docs/TASK_TREE.md`'s
-   *Active Task Trees* table (mean row **3,166 B**, measured `2026-08-07`). The remaining
+   *Active Task Trees* table — now **two cells** and a mean row of **173 B**, measured `2026-08-15` at
+   `-2.27` ([`0069`](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md)), where it was 3,166 B
+   on `2026-08-07`. Status, lane and locator moved to the generated
+   [`docs/TASK_TREE_INDEX.md`](docs/TASK_TREE_INDEX.md). The remaining
    rows are a lossy re-statement of the tree files they index —
    [`0042`](docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) measured **416 of
    508 leaves (81.9 %)** re-stated there — so reading them adds ~0 unique fact.

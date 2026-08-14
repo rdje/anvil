@@ -76,39 +76,38 @@ was the second half of that pair until decision
 **This table holds OPEN trees only** — one row per tree, one frontier. A row leaves when its tree reaches a terminal status (`done`/`closed`/`sealed`); the 70 rows that had accumulated here were
 sealed at `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10b` under [docs/archive/task-tree-index-closed-rows.md](archive/task-tree-index-closed-rows.md), which
 retains the pre-seal index exactly. `deferred` is **not** terminal: a parked tree still has unfinished work, so its row stays.<br><br>
-**THE ROW CONTRACT — five cells, each holding ONE value.** *Tree* is the tree id; *Status* and *Roadmap lane* are the owning file's own `- Status:` / `- Roadmap lane:` fields; *File* is `[live](…)` — the path belongs to the **href**, never also to the link text (`0033` rung R1 at cell scale, `.12a`);
-and **Current frontier is the leaf that is NEXT**, plus at most one clause saying why. A completion log, a verification digest or a per-leaf journal belongs to that file's `## Current Frontier`, `## Verification Log` and `## Decisions` sections — and to `git log` — never to a cell here.
+**THE ROW CONTRACT — TWO cells, each holding ONE value.** *Tree* is the tree id, and **Current frontier is the leaf that is NEXT**, plus at most one clause saying why.
+**It was five until `-2.27`** ⇒ [`0069`](decisions/0069-a-standard-and-a-view-under-one-cap.md): *Status* / *Roadmap lane* / *File* are held at exact parity in the generated [`TASK_TREE_INDEX.md`](TASK_TREE_INDEX.md), so they were a `0033` shadow. The **ORDER** is this table's only unique content — `## PNT Selection Rules` reads it.
 Budget **384 B per row** ([`0042`](decisions/0042-task-tree-index-is-a-mixed-surface.md) classified the mixture, `.4b1` derived the number, `.10c2` restored the contract).
 
-**Completeness contract.** This table is the live window; the complete member list is
-[`TASK_TREE_INDEX.md`](TASK_TREE_INDEX.md) — every tree's status, lane, node count and locator,
+**Completeness contract.** This table is the live window; the complete member list is [`TASK_TREE_INDEX.md`](TASK_TREE_INDEX.md) — every tree's status, lane, node count and locator,
 plus the node-id domain commit subjects resolve in. **Generated** by `scripts/gen_task_index.py`,
 held at exact parity with `docs/tasks/` by `ENUMERATION-PARITY`, so it cannot fall behind. Why a
 generated copy rather than [`0033`](decisions/0033-shadow-enumeration-classification.md)'s
 repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`0058`](decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md)).
 
-| Tree | Status | Roadmap lane | Current frontier | File |
-| --- | --- | --- | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | `active` | Workflow / doctrine adoption — live-document containment | **`.25` next** — promoted: a table row silently losing a cell, 4× in one session, invisible to both gates. Then `.5b` (bounded root view + shards). | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md) |
-| `WORK-UNIT-ID-DOMAIN-GAP` | `proposed` | Workflow / gate quality — the work-unit id join key | **`.1` next** — a registration commit can only mint an unresolvable id. | [live](tasks/WORK-UNIT-ID-DOMAIN-GAP.md) |
-| `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. | [live](tasks/CI-GATE-HEALTH.md) |
-| `NEGATIVE-CONTROL-MODE-FIDELITY` | `active` | Workflow / gate quality | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. | [live](tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md) |
-| `BOOTSTRAP-READ-CONTRACT` | `active` | Workflow / gate quality — session recovery | **`.3` next** — reconcile the second read contract: the six harness pointers mandate a different 7-item list. `.2` (what watches it) stays last. | [live](tasks/BOOTSTRAP-READ-CONTRACT.md) |
-| `TASK-LEAF-COMMIT-SHADOW` | `active` | Live-doc hygiene / task-tree record integrity | **`.1` next** — prove the `git log --grep` derivation is total and state its residue, before `.2` edits 82 files. | [live](tasks/TASK-LEAF-COMMIT-SHADOW.md) |
-| `BOOK-PARAGRAPH-BLOBS` | `active` | Live-doc hygiene / book fidelity | **`.2` next** — decide what, if anything, watches paragraph size, against `.3c`'s fully repaired baseline. | [live](tasks/BOOK-PARAGRAPH-BLOBS.md) |
-| `OVERFLOW-DESTINATION-INSTRUMENTATION` | `deferred` | Live-doc hygiene / doctrine-policy completeness | **`.4` next** — carry the corrected rule into the portable policy. `.9` **superseded** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2`, which executed it. | [live](tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md) |
-| `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. | [live](tasks/UNGATED-PRACTICE-AUDIT.md) |
-| `SIGNOFF-AUTOMATION-EXPANSION` | `active` | Quality — downstream signoff automation breadth | **None active** — the first increment is delivered; decision `0006` preserves higher-ceiling future leaves, each scoped as its own design+impl pair when the lane is picked. | [live](tasks/SIGNOFF-AUTOMATION-EXPANSION.md) |
-| `IDENTITY-DEEPENING` | `active` | NodeId as identity / full-factorization deepening | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. | [live](tasks/IDENTITY-DEEPENING.md) |
-| `STRUCTURED-EMISSION-EXPANSION-2` | `active` | Capability / breadth — richer structured emission | **None active** — continues the sealed predecessor; `.20+` picks open here. | [live](tasks/STRUCTURED-EMISSION-EXPANSION-2.md) |
-| `SEMANTIC-INTROSPECTION-EXPANSION` | `active` | Capability — deeper introspection surface | **None active** — fourteen derived queries delivered at introspection schema `1.27`; further kinds remain open-ended breadth, none retired. | [live](tasks/SEMANTIC-INTROSPECTION-EXPANSION.md) |
-| `LOCAL-REFERENCE-CACHE` | `active` | Workflow / tooling — local LRM grounding | **None active** — `.1` landed the SV LRM cache; further reference caches would open as new `.N` leaves, and none is queued. | [live](tasks/LOCAL-REFERENCE-CACHE.md) |
-| `USABILITY-LANE-OWNERSHIP` | `active` | Workflow — task-tree ownership of the owner-directed usability/capability lanes | **None active** — `.1` registered the seven owner-directed lanes; those lanes are themselves the live frontiers, picked per PNT. | [live](tasks/USABILITY-LANE-OWNERSHIP.md) |
-| `DOWNSTREAM-ADAPTER-EXPANSION` | `active` | Usability / breadth — more downstream tool reach (north star, idea 3) | **None active** — `.2` is complete (registry + catalog, `sv2v`, `slang`); `surelog`/UHDM and a generic commercial wrapper are open-ended `.2d+` picks. | [live](tasks/DOWNSTREAM-ADAPTER-EXPANSION.md) |
-| `KNOB-ERGONOMICS-AND-PRESETS` | `active` | Usability — knob ergonomics + presets + full API steerability (north star, idea 4) | **None active** — the lane API is complete (CLI promotion, `--profile` presets, shared resolver, MCP preset + knob-catalog surfaces); further picks are optional. | [live](tasks/KNOB-ERGONOMICS-AND-PRESETS.md) |
-| `CI-PACKAGING-DISTRIBUTION` | `active` | Usability — drop-in CI packaging (north star, idea 5) | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. | [live](tasks/CI-PACKAGING-DISTRIBUTION.md) |
-| `CAPABILITY-BREADTH-EXPANSION` | `active` | Capability / breadth — high value-per-effort RTL surface additions (north star) | **`.1` only** — `.5` closed: 960 artifacts, 3 divergences, 1 ANVIL panic. `.1` stays deferred-not-retired. | [live](tasks/CAPABILITY-BREADTH-EXPANSION.md) |
-| `PHASE-5B-AGGREGATES` | `active` | Phase 5b — Synthesizable aggregates | **`.3` next** — reopened: `aggregate_prob` is inert in the default single-module lane. | [live](tasks/PHASE-5B-AGGREGATES.md) |
+| Tree | Current frontier |
+| --- | --- |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.25` next** — promoted: a table row silently losing a cell, 4× in one session, invisible to both gates. Then `.5b` (bounded root view + shards). |
+| `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
+| `CI-GATE-HEALTH` | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. |
+| `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
+| `BOOTSTRAP-READ-CONTRACT` | **`.3` next** — reconcile the second read contract: the six harness pointers mandate a different 7-item list. `.2` (what watches it) stays last. |
+| `TASK-LEAF-COMMIT-SHADOW` | **`.1` next** — prove the `git log --grep` derivation is total and state its residue, before `.2` edits 82 files. |
+| `BOOK-PARAGRAPH-BLOBS` | **`.2` next** — decide what, if anything, watches paragraph size, against `.3c`'s fully repaired baseline. |
+| `OVERFLOW-DESTINATION-INSTRUMENTATION` | **`.4` next** — carry the corrected rule into the portable policy. `.9` **superseded** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2`, which executed it. |
+| `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
+| `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — the first increment is delivered; decision `0006` preserves higher-ceiling future leaves, each scoped as its own design+impl pair when the lane is picked. |
+| `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
+| `STRUCTURED-EMISSION-EXPANSION-2` | **None active** — continues the sealed predecessor; `.20+` picks open here. |
+| `SEMANTIC-INTROSPECTION-EXPANSION` | **None active** — fourteen derived queries delivered at introspection schema `1.27`; further kinds remain open-ended breadth, none retired. |
+| `LOCAL-REFERENCE-CACHE` | **None active** — `.1` landed the SV LRM cache; further reference caches would open as new `.N` leaves, and none is queued. |
+| `USABILITY-LANE-OWNERSHIP` | **None active** — `.1` registered the seven owner-directed lanes; those lanes are themselves the live frontiers, picked per PNT. |
+| `DOWNSTREAM-ADAPTER-EXPANSION` | **None active** — `.2` is complete (registry + catalog, `sv2v`, `slang`); `surelog`/UHDM and a generic commercial wrapper are open-ended `.2d+` picks. |
+| `KNOB-ERGONOMICS-AND-PRESETS` | **None active** — the lane API is complete (CLI promotion, `--profile` presets, shared resolver, MCP preset + knob-catalog surfaces); further picks are optional. |
+| `CI-PACKAGING-DISTRIBUTION` | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. |
+| `CAPABILITY-BREADTH-EXPANSION` | **`.1` only** — `.5` closed: 960 artifacts, 3 divergences, 1 ANVIL panic. `.1` stays deferred-not-retired. |
+| `PHASE-5B-AGGREGATES` | **`.3` next** — reopened: `aggregate_prob` is inert in the default single-module lane. |
 
 ## Directory Layout
 

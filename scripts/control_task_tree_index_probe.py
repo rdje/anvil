@@ -228,20 +228,56 @@ def main() -> int:
             ).encode()
         ).hexdigest()
 
-    for label, name, text in (
-        ("M", "pre-seal %s (both parsers green)" % INVARIANCE_REV,
-         git("show", "%s:docs/TASK_TREE.md" % INVARIANCE_REV)),
-        ("N", "live worktree (baseline floor fires)", subject),
-    ):
-        new_rows, new_floor = new.parse_rows(text)
-        old_rows, old_floor = old.parse_rows(text)
-        a, b = product(new_rows), product(old_rows)
-        check(
-            "%s measurement invariance — %s" % (label, name),
-            a == b and bool(new_rows),
-            "%d rows, product %s == %s · floors %d→%d — the repair moved the floor, not a figure"
-            % (len(new_rows), a[:16], b[:16], len(old_floor), len(new_floor)),
-        )
+    # ROW M — measurement invariance, on a corpus BOTH parsers understand.
+    # A five-cell revision replayed through `git show`: the repaired parser must
+    # reproduce the baseline's per-row product exactly, so the parser repair is proved
+    # to have moved the FLOOR and no figure.
+    text = git("show", "%s:docs/TASK_TREE.md" % INVARIANCE_REV)
+    new_rows, new_floor = new.parse_rows(text)
+    old_rows, old_floor = old.parse_rows(text)
+    a, b = product(new_rows), product(old_rows)
+    check(
+        "M measurement invariance — pre-seal %s (both parsers green)" % INVARIANCE_REV,
+        a == b and bool(new_rows),
+        "%d rows, product %s == %s · floors %d→%d — the repair moved the floor, not a figure"
+        % (len(new_rows), a[:16], b[:16], len(old_floor), len(new_floor)),
+    )
+
+    # ROW N — REWRITTEN AT `-2.27`, AND THE REWRITE IS THE POINT.
+    #
+    # N used to assert the SAME invariance on the live worktree. That premise died when
+    # `-2.27` (decision 0069) removed three cells from the table: the subject changed
+    # shape, so the baseline parser reaches ZERO rows there and the two products cannot
+    # agree. The row was FAILING for a correct reason — which is `-2.26`'s lesson exactly:
+    # a row written against a defect expires with the defect, and a row written against a
+    # SHAPE expires when the shape moves. Left alone it would have been "fixed" by
+    # deleting it, taking real coverage with it.
+    #
+    # What survives the shape change is the claim worth asserting: the repaired parser
+    # reaches EVERY row the live table declares, while the baseline parser reaches none —
+    # a discontinuity that is expected, stated, and would otherwise look like silent data
+    # loss. Both halves are floored, and the expected count is DERIVED from the file
+    # rather than pinned, so a table that gains or loses trees cannot make this stale.
+    # SCOPED TO THE SECTION, not the file: docs/TASK_TREE.md carries other tables whose
+    # rows also open with "| `" (the Status Vocabulary table is one), and counting those
+    # made this row read 29 declared against 20 reached on its first run — a floor firing
+    # on correct input, which carries no information (the .10c1 lesson, one table over).
+    lines_ = subject.splitlines()
+    lo = next(i for i, l in enumerate(lines_) if l.startswith("## Active Task Trees"))
+    hi = next(i for i in range(lo + 1, len(lines_)) if lines_[i].startswith("## "))
+    declared = sum(
+        1 for line in lines_[lo:hi]
+        if line.startswith("| `") and not set(line.split("|")[1].strip()) <= set("- :")
+    )
+    new_rows, _ = new.parse_rows(subject)
+    old_rows, _ = old.parse_rows(subject)
+    check(
+        "N shape change — repaired reaches every row, baseline reaches none",
+        len(new_rows) == declared and declared > 0 and not old_rows,
+        "%d of %d declared rows reached by the repaired parser, %d by the baseline — "
+        "the -2.27 two-cell shape is out of the baseline's reach BY CONSTRUCTION, not by loss"
+        % (len(new_rows), declared, len(old_rows)),
+    )
 
     failed = 0
     for ok, line in results:
