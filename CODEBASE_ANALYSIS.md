@@ -2159,6 +2159,10 @@ src/
 │   │                 structural module dedup, then opt-in bounded
 │   │                 semantic module dedup only under node-id/e-graph,
 │   │                 before parameter/aggregate/multi-clock projection.
+│   │                 The multi-clock and aggregate projections both SKIP
+│   │                 instantiated modules (PHASE-4-HIERARCHY.4 / .2.1):
+│   │                 each changes a module's port surface, and both run
+│   │                 AFTER the planner has bound every instance's inputs.
 │   ├── module.rs     Leaf-module top-level generator: pick port counts,
 │   │                 pick widths, seed signal pool with primary inputs,
 │   │                 build a cone per primary output. Dispatches on

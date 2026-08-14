@@ -5,6 +5,58 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — **A vacuous test and a vacuous experiment, from the same root: I never asked what makes the defect POSSIBLE** — `PHASE-4-HIERARCHY.4`
+
+The fix was small — skip an instantiated module in one pass. Proving it took three
+attempts at a regression test and one wasted 40-minute probe, and both failures share a
+cause worth naming: **I built the experiment around the defect's SYMPTOM instead of around
+the condition that makes it occur.**
+
+**The vacuous test, twice.** The obvious config for *"multi-clock promotion breaks parent
+bindings"* is `multi_clock_prob = 1.0` — maximise the trigger. It passed with the guard
+deleted. Twice. The reason is a second promotion site: a child is **also** promoted at
+*construction* time, before the planner binds it, which is harmless. At `1.0` **every**
+child is already promoted there, so the post-binding pass — the one under test — finds
+nothing left to do and **no-ops**. The defect needs a child that **loses the construction
+roll and wins the design roll**, i.e. strictly `0 < p < 1`. Turning the knob to its maximum
+turned the defect **off**.
+
+> **A knob at 1.0 does not always maximise the behaviour it names.** When two sites roll the
+> same knob, saturating it can starve the later one. Ask which site you are testing.
+
+**The vacuous experiment.** I ran a rate probe over seeds 1..40 to discriminate which knob
+caused the failure — while the only failing seed in the 96-seed range was **47**. Every
+configuration read 0/40. It could not have discriminated anything, and I only noticed after
+it finished. **A rate probe's range must contain the known instance**, and a 1-in-96 rate
+cannot be measured with 40 samples anyway.
+
+**What actually worked** was inverting the question: instead of asking *"does this seed
+still fail?"*, ask *"what fraction fails, at several settings of the suspected knob?"* —
+with the guard removed, so the original stream is preserved:
+
+| `multi_clock_prob` | invalid designs, seeds 1..40 |
+| ---: | ---: |
+| 0.25 | 9/40 |
+| 0.35 | 11/40 |
+| 0.50 | 13/40 |
+| 0.75 | 18/40 |
+
+**Monotonic in the knob** — that is what identifies a cause, and no single seed can show
+it. With the guard, all four read 0/40.
+
+**Why a single seed could never have settled it.** The guard precedes the roll, so adding
+it **shifts the seeded RNG stream**: a formerly-failing seed rebuilds a *different* design
+and goes green whether or not the defect is fixed. `CAPABILITY-BREADTH-EXPANSION.5c` hit
+that trap first and discarded its own bisect; this is the same trap arriving in the
+*verification* rather than in the diagnosis.
+
+**The one thing that went right by construction** was running
+`DOCTRINE_ENFORCEMENT.md` §9's delete-the-subject probe instead of assuming the test
+worked. Both vacuous versions looked correct, referenced the right code, and passed. Only
+deleting the guard exposed them. **A test written against a defect you have already fixed
+is untested code until you break the fix.**
+
+
 ## 2026-08-14 — **Two ways my own evidence was weaker than it read, both caught by re-testing a claim I had already published** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27`
 
 The `.5a` findings were re-examined on challenge. All five survive; **two statements about

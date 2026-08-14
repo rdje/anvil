@@ -417,9 +417,49 @@ impl Generator {
         // The per-module Bernoulli roll uses the seeded
         // generator RNG (reproducible; never `thread_rng`),
         // mirroring the `aggregate_prob` pattern below.
+        // `PHASE-4-HIERARCHY.4` — the set of modules some other module
+        // instantiates. Hoisted here because BOTH post-construction passes
+        // below need it and for the same reason; two copies of one walk is
+        // what `feedback_full_factorization` forbids.
+        let instantiated: std::collections::BTreeSet<String> = design
+            .modules
+            .iter()
+            .flat_map(|m| m.instances.iter().map(|i| i.module.clone()))
+            .collect();
         if self.cfg.multi_clock_prob > 0.0 {
             let p = self.cfg.multi_clock_prob;
             for module in &mut design.modules {
+                // `PHASE-4-HIERARCHY.4` — SKIP AN INSTANTIATED CHILD, exactly
+                // as the aggregate pass below does and for the identical
+                // reason. `promote_to_multi_clock_with_stages` APPENDS two
+                // input ports (`clk_b` / `rst_n_b`) at `max(port id) + 1`;
+                // they are not `module.clock`/`module.reset`, so
+                // `is_emitted_input_port_in` classifies them as ordinary data
+                // inputs that every parent instance must bind. This pass runs
+                // AFTER the hierarchy planner has fixed each instance's
+                // binding list, so promoting a child left its parents short
+                // exactly those two bindings and the design failed ANVIL's own
+                // `validate_design` with `MissingChildInputBinding`.
+                //
+                // MEASURED at `CAPABILITY-BREADTH-EXPANSION.5c`: 1 of 96 seeds
+                // (1.0 %) of the campaign's `all-live` profile, which is the
+                // first configuration to run hierarchy TOGETHER WITH this pass.
+                // The same seed PANICS rather than erroring through
+                // `anvil hunt`, because `generate_dut_artifact` emits without
+                // validating -- a separate defect owned by
+                // `SIGNOFF-AUTOMATION-EXPANSION.4`.
+                //
+                // THE GUARD PRECEDES THE ROLL, which is deliberate and follows
+                // the aggregate pass: rolling first and skipping after would
+                // record a fire that emits nothing -- the telemetry-vs-reality
+                // divergence `CAPABILITY-BREADTH-EXPANSION.4a` rejected. The
+                // cost is stated rather than hidden: multi-clock no longer
+                // fires on hierarchy children, only on the never-instantiated
+                // top and in the single-module lane (which `generate_module`
+                // owns and where every repo-owned multi-clock gate runs).
+                if instantiated.contains(&module.name) {
+                    continue;
+                }
                 if self.roll_knob(module, KnobId::MultiClockProb, p) {
                     let _ = multi_clock::promote_to_multi_clock_with_stages(
                         module,
@@ -445,11 +485,8 @@ impl Generator {
             // designs and the (never-instantiated) top are eligible;
             // hierarchy children are left flat. Soundness-scoped in
             // the same spirit as Phase 5's planned-child loop.
-            let instantiated: std::collections::BTreeSet<String> = design
-                .modules
-                .iter()
-                .flat_map(|m| m.instances.iter().map(|i| i.module.clone()))
-                .collect();
+            // `PHASE-4-HIERARCHY.4` reuses the hoisted `instantiated` set above
+            // rather than recomputing this identical walk.
             for module in &mut design.modules {
                 if instantiated.contains(&module.name) {
                     continue;
@@ -635,6 +672,82 @@ impl Generator {
 mod tests {
     use super::*;
     use crate::emit;
+
+    /// `PHASE-4-HIERARCHY.4` — the post-binding multi-clock pass must not invalidate
+    /// a hierarchical design.
+    ///
+    /// `promote_to_multi_clock_with_stages` APPENDS two input ports (`clk_b` /
+    /// `rst_n_b`) at `max(port id) + 1`. They are not `module.clock`/`module.reset`,
+    /// so `is_emitted_input_port_in` classifies them as ordinary data inputs that
+    /// every parent instance must bind — and the `generate_design` promotion pass
+    /// runs AFTER the hierarchy planner has fixed those bindings. Promoting an
+    /// instantiated child there left its parents short exactly those two bindings,
+    /// and the design failed ANVIL's own `validate_design` with
+    /// `MissingChildInputBinding`.
+    ///
+    /// Found at `CAPABILITY-BREADTH-EXPANSION.5c` over a 960-artifact campaign, where
+    /// the `all-live` profile aborted. No `tool_matrix` gate covers the combination:
+    /// every repo-owned multi-clock scenario is single-module, and that lane is
+    /// `generate_module`'s.
+    ///
+    /// `0.0 < multi_clock_prob < 1.0` IS LOAD-BEARING AND WAS THE HARD PART. A child
+    /// is also promoted at CONSTRUCTION time, before the planner binds it, which is
+    /// harmless — and at `multi_clock_prob = 1.0` EVERY child is promoted there, so
+    /// the `generate_design` pass no-ops and the defect cannot occur. The first two
+    /// versions of this test used `1.0` and PASSED with the guard deleted, proving
+    /// nothing (`DOCTRINE_ENFORCEMENT.md` §9, caught by actually running the
+    /// delete-the-subject probe rather than assuming). The defect needs a child that
+    /// LOSES the construction roll and WINS the design roll.
+    ///
+    /// DELETE-THE-SUBJECT: remove the `instantiated.contains(..) { continue; }` guard
+    /// from the multi-clock pass in `generate_design` and this fails. Measured at that
+    /// mutation, over seeds 1..=40: **9/40 invalid at p=0.25, 11/40 at 0.35, 13/40 at
+    /// 0.5, 18/40 at 0.75** — monotonic in the knob, which is what identifies the
+    /// cause. A rate, not one seed: the guard precedes the roll and so shifts the
+    /// seeded RNG stream, and a single re-run seed would go green on the shift alone
+    /// — the trap `.5c` recorded after falling into it.
+    #[test]
+    fn multi_clock_promotion_after_binding_never_invalidates_a_design() {
+        let mut any_promotion = false;
+        for seed in 1..=16u64 {
+            let cfg = Config {
+                seed,
+                min_hierarchy_depth: 2,
+                max_hierarchy_depth: 2,
+                min_child_instances_per_module: 2,
+                max_child_instances_per_module: 2,
+                // STRICTLY BETWEEN 0 AND 1 — see the note above; at 1.0 this test is
+                // vacuous, which is how it was written twice before.
+                multi_clock_prob: 0.5,
+                // The promotion pass wants a 1-bit flop-driven output; these are the
+                // knobs the repo-owned `multi_clock_focus_config` scenario uses.
+                flop_prob: 1.0,
+                min_width: 1,
+                max_width: 1,
+                ..Config::default()
+            };
+            let design = Generator::new(cfg).generate_design();
+
+            // NON-VACUITY: promotion must actually have fired, or the assertion below
+            // is checking a design the pass never touched.
+            any_promotion |= design.modules.iter().any(|m| !m.clock_domains.is_empty());
+
+            crate::ir::validate::validate_design(&design).unwrap_or_else(|e| {
+                panic!(
+                    "seed {seed}: multi-clock promotion invalidated the design: {e}\n\
+                     the `generate_design` pass appends clk_b/rst_n_b to a module AFTER \
+                     the hierarchy planner bound its parents' instance inputs, so an \
+                     INSTANTIATED child must not be promoted there (PHASE-4-HIERARCHY.4)"
+                )
+            });
+        }
+        assert!(
+            any_promotion,
+            "multi-clock promotion never fired across the swept seeds, so the \
+             validate_design assertion proved nothing — the vacuity that let the first \
+             two versions of this test pass with the guard deleted"
+        );
+    }
 
     #[test]
     fn checkpoint_round_trip_reproduces_next_module() {

@@ -1421,6 +1421,16 @@ that set is exactly the drift this section just paid for.
   finalized module is promoted to K=2 with a by-construction CDC
   synchronizer on one 1-bit flop-driven output. Config/library-only;
   default-off is byte-identical.
+  **In a hierarchical design the post-construction pass skips any module
+  another module instantiates** (`PHASE-4-HIERARCHY.4`). Promotion appends
+  two input ports (`clk_b` / `rst_n_b`), and that pass runs *after* the
+  hierarchy planner has bound each instance's inputs — so promoting a child
+  there left every parent short exactly those two bindings and the design
+  failed ANVIL's own validator. This is the same scoping the packed-aggregate
+  projection already applies, for the same reason. Children are still
+  promoted at **construction** time, before binding, so hierarchy designs do
+  contain multi-clock children; what is scoped out is only the second,
+  post-binding pass. The single-module lane is unaffected.
 - `cdc_synchronizer_stages` (default `2`) — number of destination-domain
   flops in that generated CDC synchronizer chain. `2` is the original
   2-flop primitive; values `>= 3` opt into the N-flop synchronizer
