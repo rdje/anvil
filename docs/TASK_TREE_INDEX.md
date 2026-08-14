@@ -73,7 +73,7 @@ the domain is held here and not only in the files.
 | `IDENTITY-DEEPENING` | `active` | NodeId as identity / full-factorization deepening | 16 | [live](tasks/IDENTITY-DEEPENING.md) | — |
 | `INSTA-SNAPSHOTS` | `done` | Quality — reproducibility regressions | 4 | [live](tasks/INSTA-SNAPSHOTS.md) | — |
 | `IR-TYPES-DECOMPOSITION` | `done` | Codebase hygiene / module ownership — owner-directed | 5 | [live](tasks/IR-TYPES-DECOMPOSITION.md) | — |
-| `KNOB-ERGONOMICS-AND-PRESETS` | `active` | Usability — knob ergonomics + presets + full API steerability (north star, idea 4) | 9 | [live](tasks/KNOB-ERGONOMICS-AND-PRESETS.md) | — |
+| `KNOB-ERGONOMICS-AND-PRESETS` | `active` | Usability — knob ergonomics + presets + full API steerability (north star, idea 4) | 10 | [live](tasks/KNOB-ERGONOMICS-AND-PRESETS.md) | — |
 | `KNOWLEDGE-MAP-DOC` | `done` | Workflow / retrieval architecture | 4 | [live](tasks/KNOWLEDGE-MAP-DOC.md) | — |
 | `LANE-OUT-FILENAME` | `done` | Quality / non-DUT lane CLI correctness (no phase reopened) | 2 | [live](tasks/LANE-OUT-FILENAME.md) | — |
 | `LIVE-DOC-BOOK-ALIGNMENT` | `done` | Live docs / mdBook ↔ codebase alignment | 2 | [live](tasks/LIVE-DOC-BOOK-ALIGNMENT.md) | — |
@@ -101,7 +101,7 @@ the domain is held here and not only in the files.
 | `PARITY-EXTRACTOR-CHARSET-GAP` | `closed` | Doctrine enforcement — a gate that under-verifies | 3 | [live](tasks/PARITY-EXTRACTOR-CHARSET-GAP.md) | — |
 | `PHASE-4-HIERARCHY` | `done` | Phase 4 — Hierarchy | 4 | [live](tasks/PHASE-4-HIERARCHY.md) | — |
 | `PHASE-5-PARAMETERIZATION` | `done` | Phase 5 — Parameterization | 14 | [live](tasks/PHASE-5-PARAMETERIZATION.md) | — |
-| `PHASE-5B-AGGREGATES` | `done` | Phase 5b — Synthesizable aggregates | 7 | [live](tasks/PHASE-5B-AGGREGATES.md) | — |
+| `PHASE-5B-AGGREGATES` | `active` | Phase 5b — Synthesizable aggregates | 8 | [live](tasks/PHASE-5B-AGGREGATES.md) | — |
 | `PHASE-6-ADVANCED-MOTIFS` | `done` | Phase 6 — Advanced motifs | 18 | [live](tasks/PHASE-6-ADVANCED-MOTIFS.md) | — |
 | `PHASE-7-ORACLE-MICRODESIGN` | `done` | Phase 7 — Oracle-backed micro-design artifacts | 12 | [live](tasks/PHASE-7-ORACLE-MICRODESIGN.md) | — |
 | `PHASE-8-FRONTEND-ACCEPT` | `done` | Phase 8 — Frontend/elaboration accept corpora | 10 | [live](tasks/PHASE-8-FRONTEND-ACCEPT.md) | — |
@@ -112,11 +112,11 @@ the domain is held here and not only in the files.
 | `RESUME-POINTER-COMMIT-PATH-COUPLING` | `done` | Workflow / gate quality — commit path | 3 | [live](tasks/RESUME-POINTER-COMMIT-PATH-COUPLING.md) | — |
 | `RESUME-POINTER-CONTRACT` | `closed` | Live-doc hygiene / memory-architecture | 0 | [live](tasks/RESUME-POINTER-CONTRACT.md) | — |
 | `ROADMAP-FOLLOWUP-OWNERSHIP` | `done` | Workflow / roadmap task-tree ownership | 2 | [live](tasks/ROADMAP-FOLLOWUP-OWNERSHIP.md) | — |
-| `SEMANTIC-INTROSPECTION-EXPANSION` | `active` | Capability — deeper agent/introspection surface (extends AGENT-INTROSPECTION-MCP / AGENT-MCP-EXPANSION) | 72 | [live](tasks/SEMANTIC-INTROSPECTION-EXPANSION.md) | — |
+| `SEMANTIC-INTROSPECTION-EXPANSION` | `active` | Capability — deeper agent/introspection surface (extends AGENT-INTROSPECTION-MCP / AGENT-MCP-EXPANSION) | 73 | [live](tasks/SEMANTIC-INTROSPECTION-EXPANSION.md) | — |
 | `SEQUENTIAL-COINDUCTIVE-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 6 | [live](tasks/SEQUENTIAL-COINDUCTIVE-IDENTITY.md) | — |
 | `SEQUENTIAL-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 2 | [live](tasks/SEQUENTIAL-IDENTITY.md) | — |
 | `SHADOW-ENUMERATION-SWEEP` | `closed` | Quality / defect-class elimination (cross-cutting; no phase reopened) | 8 | [live](tasks/SHADOW-ENUMERATION-SWEEP.md) | — |
-| `SIGNOFF-AUTOMATION-EXPANSION` | `active` | Quality — downstream signoff automation breadth | 5 | [live](tasks/SIGNOFF-AUTOMATION-EXPANSION.md) | — |
+| `SIGNOFF-AUTOMATION-EXPANSION` | `active` | Quality — downstream signoff automation breadth | 6 | [live](tasks/SIGNOFF-AUTOMATION-EXPANSION.md) | — |
 | `SIGNOFF-SURFACE-EXPANSION` | `done` | Quality / signoff-level downstream confidence | 5 | [live](tasks/SIGNOFF-SURFACE-EXPANSION.md) | — |
 | `STRUCTURED-EMISSION-EXPANSION-2` | `active` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 1 | [live](tasks/STRUCTURED-EMISSION-EXPANSION-2.md) | continues `STRUCTURED-EMISSION-EXPANSION` |
 | `STRUCTURED-EMISSION-EXPANSION` | `sealed` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 76 | [live](tasks/STRUCTURED-EMISSION-EXPANSION.md) | successor `STRUCTURED-EMISSION-EXPANSION-2` |
@@ -130,7 +130,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (774)
+## Node id domain (778)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -406,6 +406,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.2b.2a`
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.2b.2b`
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.2b.3`
+- ID: `KNOB-ERGONOMICS-AND-PRESETS.3`
 - ID: `KNOWLEDGE-MAP-DOC`
 - ID: `KNOWLEDGE-MAP-DOC.1`
 - ID: `KNOWLEDGE-MAP-DOC.2`
@@ -616,6 +617,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `PHASE-5B-AGGREGATES.2.2`
 - ID: `PHASE-5B-AGGREGATES.2.3`
 - ID: `PHASE-5B-AGGREGATES.2.4`
+- ID: `PHASE-5B-AGGREGATES.3`
 - ID: `PHASE-6-ADVANCED-MOTIFS`
 - ID: `PHASE-6-ADVANCED-MOTIFS.1`
 - ID: `PHASE-6-ADVANCED-MOTIFS.2`
@@ -708,6 +710,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `SEMANTIC-INTROSPECTION-EXPANSION.15b`
 - ID: `SEMANTIC-INTROSPECTION-EXPANSION.15b.1`
 - ID: `SEMANTIC-INTROSPECTION-EXPANSION.15b.2`
+- ID: `SEMANTIC-INTROSPECTION-EXPANSION.16`
 - ID: `SEMANTIC-INTROSPECTION-EXPANSION.2`
 - ID: `SEMANTIC-INTROSPECTION-EXPANSION.2a`
 - ID: `SEMANTIC-INTROSPECTION-EXPANSION.2b`
@@ -769,6 +772,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.2`
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.2a`
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.2b`
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.3`
 - ID: `SIGNOFF-SURFACE-EXPANSION`
 - ID: `SIGNOFF-SURFACE-EXPANSION.1`
 - ID: `SIGNOFF-SURFACE-EXPANSION.2`

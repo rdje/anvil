@@ -107,7 +107,8 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `DOWNSTREAM-ADAPTER-EXPANSION` | `active` | Usability / breadth — more downstream tool reach (north star, idea 3) | **None active** — `.2` is complete (registry + catalog, `sv2v`, `slang`); `surelog`/UHDM and a generic commercial wrapper are open-ended `.2d+` picks. | [live](tasks/DOWNSTREAM-ADAPTER-EXPANSION.md) |
 | `KNOB-ERGONOMICS-AND-PRESETS` | `active` | Usability — knob ergonomics + presets + full API steerability (north star, idea 4) | **None active** — the lane API is complete (CLI promotion, `--profile` presets, shared resolver, MCP preset + knob-catalog surfaces); further picks are optional. | [live](tasks/KNOB-ERGONOMICS-AND-PRESETS.md) |
 | `CI-PACKAGING-DISTRIBUTION` | `active` | Usability — drop-in CI packaging (north star, idea 5) | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. | [live](tasks/CI-PACKAGING-DISTRIBUTION.md) |
-| `CAPABILITY-BREADTH-EXPANSION` | `active` | Capability / breadth — high value-per-effort RTL surface additions (north star) | **`.5b` next** — `.5a` landed the campaign harness + calibration; `.5b` owns the 5 findings it produced, `.5c` runs the sweep. `.1` still waits. | [live](tasks/CAPABILITY-BREADTH-EXPANSION.md) |
+| `CAPABILITY-BREADTH-EXPANSION` | `active` | Capability / breadth — high value-per-effort RTL surface additions (north star) | **`.5c` next** — the sweep, at the budget `.5a` derived; its pass B waits on the F5 fix. `.1` still waits. | [live](tasks/CAPABILITY-BREADTH-EXPANSION.md) |
+| `PHASE-5B-AGGREGATES` | `active` | Phase 5b — Synthesizable aggregates | **`.3` next** — reopened: `aggregate_prob` is inert in the default single-module lane. | [live](tasks/PHASE-5B-AGGREGATES.md) |
 
 ## Directory Layout
 

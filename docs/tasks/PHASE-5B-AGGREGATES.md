@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `PHASE-5B-AGGREGATES`
-- Status: `done`
+- Status: `active`
 - Roadmap lane: Phase 5b — Synthesizable aggregates
 - Created: `2026-05-16`
 - Last updated: `2026-05-18` (`.2.4` real-gate verified clean → ROADMAP Phase 5b `done`; tree closed; frontier none — Phase 5b complete)
@@ -36,9 +36,9 @@ not fixed relative to Phase 5; this can land independently of Phase 4.
 ## Task Tree
 
 - ID: `PHASE-5B-AGGREGATES`
-  Status: `done`
+  Status: `active` (reopened `2026-08-14` for `.3` — a defect in the surface `.2` shipped, not new scope)
   Goal: `Land packed struct/union/array emission as a flat-IR projection, downstream-clean.`
-  Children: `PHASE-5B-AGGREGATES.1` (done), `PHASE-5B-AGGREGATES.2` (done container)
+  Children: `PHASE-5B-AGGREGATES.1` (done), `PHASE-5B-AGGREGATES.2` (done container), `PHASE-5B-AGGREGATES.3` (pending)
 
 - ID: `PHASE-5B-AGGREGATES.1`
   Status: `done`
@@ -80,12 +80,23 @@ not fixed relative to Phase 5; this can land independently of Phase 4.
   Verification: `Real repo-owned Phase4Hierarchy gate run to completion (background bifczmcw7, exit 0): ./target/release/tool_matrix --phase4-hierarchy-gate --yosys-mode both --base-seed 0 --out anvil-tool-matrix-phase5b-p1. Banked anvil-tool-matrix-phase5b-p1/tool_matrix_report.json verified CLEAN: scenario_count 216, total_modules 864, coverage_gaps [], tool_summary verilator 864/0, yosys_without_abc 864/0, yosys_with_abc 864/0, coverage.saw_packed_aggregate_design true, coverage.saw_width_parameterized_design true (Phase 5 regression clean), coverage.saw_recursive_hierarchy_module_dedup_active true (Phase 4 regression clean). Promotion strictly followed the verified artifact (r87 no-aspirational-claims): ROADMAP.md Phase 5b (not started)->(done) + "Status: done as of 2026-05-18" + explicit 3-point "Exit criteria (met)" block tied to that report + scope note (StructPacked-only / non-instantiated / param_env-skipped are open-ended post-phase, not blockers; no mode retired). Reconciled book/src/ir.md "Synthesizable aggregates" (Delivered note) + book/src/knobs.md (aggregate_prob + width_parameterization_prob in the config-only knob list and the effectiveness map); mdbook build clean. Synced README.md, CODEBASE_ANALYSIS.md (new 5b phase-coverage row → done), MEMORY.md (Phase line; Phase 6 next). Tree closed: .2.4/.2/root → done, frontier none. No code change in this leaf (gate run + docs/closure only); cargo gates green from .2.3.`
   Commit: `Phase 5b: PHASE-5B-AGGREGATES.2.4 real-gate verify + ROADMAP Phase 5b (not started)->(done) + tree closure`
 
+- ID: `PHASE-5B-AGGREGATES.3`
+  Status: `pending`
+  Goal: `aggregate_prob / aggregate_array_prob are INERT in ANVIL's default single-module lane. Measured at CAPABILITY-BREADTH-EXPANSION.5a (2026-08-14): anvil --seed S --count 1 --aggregate-prob 1.0 --aggregate-array-prob 1.0 over seeds 1..12 emits struct packed in 0 of 12, and records a roll ATTEMPT in the --introspect coverage_readout in 0 of 12 -- exit 0, no diagnostic anywhere. The same knob with --min-hierarchy-depth 1 --max-hierarchy-depth 1 emits one in 10 of 12. ROOT CAUSE, LOCATED IN SOURCE: the roll lives only in Generator::generate_design (src/gen/mod.rs:430-463); Generator::generate_module (src/gen/mod.rs:126) -- the path a non-hierarchical run takes -- applies the multi-clock promotion, the soft_union overlay and all eight structured-emission projections, and never the aggregate pass. THE DOCS AND THE CODE DISAGREE, which is what settles this as a defect rather than scoping: book/src/knobs.md:1332 documents the knob as the per-module probability that a finalized NON-INSTANTIATED module's contiguous same-direction data ports are folded, and generate_design's own comment says single-module designs and the never-instantiated top are eligible -- a single-module run is exactly that case.`
+  Acceptance: `--aggregate-prob 1.0 fires in the default lane, or the book says why it cannot. .2.1's scaffold scoping is SOUND and must be preserved: the pass skips INSTANTIATED modules because a projected child changes its port surface while the parent-side connection still uses the flat names. A flat top is never instantiated, so extending the call site does not touch that reasoning -- but re-derive it rather than trusting this sentence, and re-check the pass's other guard (it skips Phase 5 parameterized modules) in the flat lane too. DEFAULT-OFF BYTE-IDENTICAL IS THE HARD CONSTRAINT: aggregate_prob = 0.0 must draw NOTHING from the RNG, so the > 0.0 guard stays and tests/snapshots.rs must be untouched -- the same contract .2.1 landed under. Prove firing (a seed sweep with a nonzero struct-packed count AND a nonzero coverage_readout attempt count, since .5a showed the second is the one that was silent), prove the emitted RTL downstream-clean on the existing tool plan (Verilator --lint-only + Yosys both modes), and reconcile the book. If the answer instead turns out to be that the flat lane is deliberately out of scope, the repair is in book/src/knobs.md and the knob should say so on the CLI.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
-None — `PHASE-5B-AGGREGATES` is `done` (Phase 5b closed
-`2026-05-18`, verified artifact `anvil-tool-matrix-phase5b-p1`).
-The next numbered roadmap phase is **Phase 6 — Advanced motifs**
-(`docs/tasks/PHASE-6-ADVANCED-MOTIFS.md`).
+| Order | Leaf | Status | Why next |
+| --- | --- | --- | --- |
+| 1 | `PHASE-5B-AGGREGATES.3` | `pending` | **`aggregate_prob` is inert in the default single-module lane** — 0/12 seeds emit, 0/12 even roll, while the book documents it as firing on exactly that case. Measured at `CAPABILITY-BREADTH-EXPANSION.5a`. |
+
+Phase 5b's own delivery is complete (`.1` + `.2`, closed `2026-05-18`, verified artifact
+`anvil-tool-matrix-phase5b-p1`); the next numbered roadmap phase is **Phase 6 — Advanced
+motifs** (`docs/tasks/PHASE-6-ADVANCED-MOTIFS.md`). The tree is **reopened** only for `.3`,
+a defect in the surface `.2` shipped.
 
 ## Decisions
 
@@ -272,3 +283,24 @@ The next numbered roadmap phase is **Phase 6 — Advanced motifs**
   done), `MEMORY.md` (Phase line; Phase 6 next). Gate-run + docs /
   closure only — no code change. The next numbered roadmap phase is
   **Phase 6 — Advanced motifs**. Frontier → none (Phase 5b closed).
+- `2026-08-14`: **Tree REOPENED `done` → `active` for `.3`** — `aggregate_prob` /
+  `aggregate_array_prob` are inert in ANVIL's default single-module lane (0/12 seeds emit,
+  0/12 even roll), measured at
+  [`CAPABILITY-BREADTH-EXPANSION.5a`](CAPABILITY-BREADTH-EXPANSION.md) and root-caused to
+  the roll living only in `generate_design`. **Reopening rather than homing it elsewhere,
+  and the reason is that no live lane covers it.** F5 went to
+  `SIGNOFF-AUTOMATION-EXPANSION` and F1/F3 to `KNOB-ERGONOMICS-AND-PRESETS` /
+  `SEMANTIC-INTROSPECTION-EXPANSION` because each of those trees' *lane* owns its subject.
+  This one is a **generator defect in the aggregate pass**, and
+  `CAPABILITY-BREADTH-EXPANSION.5`'s acceptance forbids parking a generator defect in a
+  breadth strand — so the only honest owner is the tree that shipped the pass.
+  **The cost was measured before it was spent:** `docs/TASK_TREE.md` holds open trees only,
+  so reopening buys a row there, and that file sits at **20,248 B against a 20,480 B
+  inclusive ceiling `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.17` forbids raising** — enough
+  for **one** minimal row in the whole repository. This finding got it because it is the only
+  one of the five with no live lane at all.
+  **Phase 5b's own delivery is NOT reopened**: `.1`/`.2` stay `done`, their evidence stands,
+  and `ROADMAP.md`'s Phase 5b label is untouched — the phase shipped, and a defect found
+  three months later in what it shipped is `.3`, not a re-litigation of the exit criteria.
+  `- Last updated:` is left carrying its `.2.4` closure note rather than overwritten, because
+  that note is the landed record of the closure this entry deliberately does not revoke.

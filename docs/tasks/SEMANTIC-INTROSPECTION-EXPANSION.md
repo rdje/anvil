@@ -48,7 +48,7 @@ raw serde projection of `Config`/`Metrics`/`DesignMetrics`.
 - ID: `SEMANTIC-INTROSPECTION-EXPANSION`
   Status: `active`
   Goal: `A first-class, MCP-queryable, SCHEMA-DERIVED derived-RELATION query surface over generated artifacts (what depends on what), derived from existing IR facts — never a behavioral oracle.`
-  Children: `SEMANTIC-INTROSPECTION-EXPANSION.1`, `SEMANTIC-INTROSPECTION-EXPANSION.2`, `SEMANTIC-INTROSPECTION-EXPANSION.3`, `SEMANTIC-INTROSPECTION-EXPANSION.4`, `SEMANTIC-INTROSPECTION-EXPANSION.5`, `SEMANTIC-INTROSPECTION-EXPANSION.6`, `SEMANTIC-INTROSPECTION-EXPANSION.7`, `SEMANTIC-INTROSPECTION-EXPANSION.8`, `SEMANTIC-INTROSPECTION-EXPANSION.9`, `SEMANTIC-INTROSPECTION-EXPANSION.10`, `SEMANTIC-INTROSPECTION-EXPANSION.11`, `SEMANTIC-INTROSPECTION-EXPANSION.12`, `SEMANTIC-INTROSPECTION-EXPANSION.13`, `SEMANTIC-INTROSPECTION-EXPANSION.14`, `SEMANTIC-INTROSPECTION-EXPANSION.15`
+  Children: `SEMANTIC-INTROSPECTION-EXPANSION.1`, `SEMANTIC-INTROSPECTION-EXPANSION.2`, `SEMANTIC-INTROSPECTION-EXPANSION.3`, `SEMANTIC-INTROSPECTION-EXPANSION.4`, `SEMANTIC-INTROSPECTION-EXPANSION.5`, `SEMANTIC-INTROSPECTION-EXPANSION.6`, `SEMANTIC-INTROSPECTION-EXPANSION.7`, `SEMANTIC-INTROSPECTION-EXPANSION.8`, `SEMANTIC-INTROSPECTION-EXPANSION.9`, `SEMANTIC-INTROSPECTION-EXPANSION.10`, `SEMANTIC-INTROSPECTION-EXPANSION.11`, `SEMANTIC-INTROSPECTION-EXPANSION.12`, `SEMANTIC-INTROSPECTION-EXPANSION.13`, `SEMANTIC-INTROSPECTION-EXPANSION.14`, `SEMANTIC-INTROSPECTION-EXPANSION.15`, `SEMANTIC-INTROSPECTION-EXPANSION.16`
 
 - ID: `SEMANTIC-INTROSPECTION-EXPANSION.1`
   Status: `done`
@@ -561,9 +561,25 @@ raw serde projection of `Config`/`Metrics`/`DesignMetrics`.
   Verification: `cargo test --lib 730 passed / 0 failed / 2 ignored (incl. the 2 new mcp reach_path proofs + the 8 .15b.1 core proofs); cargo test --test snapshots 6/6 byte-identical; cargo fmt --all --check clean; scripts/ram_guard.sh --threshold 90 -- cargo clippy --all-targets -- -D warnings clean; mdbook build book clean; cargo test --test book_examples 3/3; KNOWLEDGE_MAP regenerated + check_knowledge_map.sh in sync; scripts/check_doctrines.sh green. End-to-end anvil-mcp stdio smoke: analyze {query:"reach_path", seed:7} → schema 1.27, module (top mod_7_0000), 1674 reach_path entries; depth == path.len() for every entry; node 0 reaches sink "flop:1" via a 66-gate chain; results empty, node_reach/longest_path omitted; unknown reach_path target node:999999 → -32602; live cross-check reach_path.sink.is_some() ⟺ node_reach.fanout_targets>0 for all 1674 nodes (0 mismatches). DUT byte-identical.`
   Commit: `this SEMANTIC-INTROSPECTION-EXPANSION.15b.2 commit`
 
+- ID: `SEMANTIC-INTROSPECTION-EXPANSION.16`
+  Status: `pending`
+  Goal: `Close the flat-lane hole in motif QUERYABILITY. The fsm / memory / packed-aggregate motifs are counted only by DesignMetrics fields that count MODULES -- num_fsm_modules, num_mealy_fsm_modules, num_memory_modules, num_packed_aggregate_modules, num_array_packed_aggregate_modules (src/metrics.rs:530-549) -- and a non-hierarchical run emits no design_metrics section at all. Measured at CAPABILITY-BREADTH-EXPANSION.5a (2026-08-14): anvil --seed 3 --count 1 --fsm-prob 1.0 emits a real FSM (fsm_state_0 / fsm_next_0, the nested case(state) next-state block and the localparam state encoding) and --memory-prob 1.0 emits a real 4x8 inferrable RAM (logic [7:0] mem_0 [0:3] with a synchronous read), and --introspect reports NO metric for either. Decision 0017 asks each construct to be queryable via --introspect, and in the DEFAULT lane these three are not.`
+  Acceptance: `A single-module --introspect run reports the motifs its own artifact contains. STATE THE MITIGATION HONESTLY IN WHATEVER IS WRITTEN, because it bounds the severity and was measured with the finding: coverage_readout DOES record the fire (fsm_prob attempts 1 / fires 1 on the run above), so the construct is not unobservable -- the metrics surface and the steering surface simply disagree about which lane reports a motif, and that disagreement is the defect. DECIDE THE SHAPE rather than assuming it: a per-module count (num_fsms / num_memories / num_packed_aggregates on Metrics, mirroring how num_emitted_* already works for the nine emit-projections and the two case qualifiers) is the shape the rest of the surface uses, but a DesignMetrics field that a one-module design also emits is the alternative -- and the choice decides whether the existing per-design fields become derived sums or stay independent, which is a 0033 shadow question. SCHEMA-DERIVED (no new computed truth); an additive MINOR introspection schema bump; default DUT byte-identical (a post-hoc metric changes no RTL); snapshots untouched.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
-**No active frontier.** **`.15` (`reach_path`) is closed** (`.15a` design + `.15b.1` pure core +
+**`.16` is the current frontier** (registered `2026-08-14`): the `fsm` / `memory` /
+packed-aggregate motifs are queryable **only** through `DesignMetrics`, so the default
+single-module lane emits them and reports no metric — measured at
+[`CAPABILITY-BREADTH-EXPANSION.5a`](CAPABILITY-BREADTH-EXPANSION.md). **Homed here rather than
+in the tree that found it** because the subject is this lane's: decision `0017`'s
+*queryable via `--introspect`* clause and the introspection surface that answers it. The
+fourteen derived `analyze` queries below are unaffected — this is a **metrics** gap, not a
+relation gap.
+
+**No active frontier** *(superseded — historical, prior to `.16`)*. **`.15` (`reach_path`) is closed** (`.15a` design + `.15b.1` pure core +
 `.15b.2` surface) — the lane returns to a no-frontier boundary (stays `active`; further kinds —
 recursive multi-level instance descent, a two-endpoint witness-path, instance-input reach sinks —
 remain open-ended breadth, none retired). **Fourteen** derived queries are now delivered end-to-end @
@@ -1083,6 +1099,21 @@ per-FSM/per-memory reach — remain open-ended breadth (none named as a blocker)
 
 ## Changelog
 
+- `2026-08-14`: `.16` registered — **the `fsm` / `memory` / packed-aggregate motifs are
+  queryable only through `DesignMetrics`, so the default single-module lane emits them and
+  reports no metric.** Measured at
+  [`CAPABILITY-BREADTH-EXPANSION.5a`](CAPABILITY-BREADTH-EXPANSION.md): `--fsm-prob 1.0
+  --count 1` emits a real FSM and `--memory-prob 1.0` a real 4×8 RAM, and `--introspect`
+  reports neither. **Homed here rather than in the tree that found it** — decision `0017`'s
+  *queryable via `--introspect`* clause and the surface that answers it are this lane's
+  subject. Ranked last of `.5a`'s five findings and **with its mitigation stated**:
+  `coverage_readout` *does* record the fire, so the construct is not unobservable; the
+  metrics and steering surfaces simply disagree about which lane reports a motif. This is a
+  **metrics** gap, not a relation gap — the fourteen `analyze` queries are untouched.
+  Frontier moves from *none* to `.16`. **`- Last updated:` is deliberately left alone**: this
+  file's field is one of the frozen accretion chains `0063` records, so growing it is gated
+  and overwriting it in place would delete landed layer-B history `0038`/`0031` forbid
+  retro-editing.
 - `2026-06-24`: **`.12b.2` landed — closes `.12b`/`.12`; `instance_input_bindings`
   delivered end-to-end** (the **eleventh** derived `analyze` query; DUT byte-identical).
   Surface wiring: the kind added to `analyze::supported_query_kinds()` **together with**

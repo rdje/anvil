@@ -2175,8 +2175,16 @@ artifact: `anvil-tool-matrix-phase5-p1/tool_matrix_report.json`.
 
 ## Phase 5b — Synthesizable aggregates (done)
 
-**Status:** done as of 2026-05-18 (`PHASE-5B-AGGREGATES` tree
-complete). Scheduled alongside Phase 5; order was not fixed.
+**Status:** done as of 2026-05-18 (exit criteria met and banked at
+`anvil-tool-matrix-phase5b-p1`). Scheduled alongside Phase 5; order was
+not fixed. **The phase label is unchanged; its owning tree is not.**
+`PHASE-5B-AGGREGATES` was reopened `done` → `active` on `2026-08-14` for
+`.3`, a defect found in what the phase shipped —
+`aggregate_prob` / `aggregate_array_prob` are inert in the default
+single-module lane (0 of 12 seeds emit, 0 of 12 even roll), measured at
+[`CAPABILITY-BREADTH-EXPANSION.5a`](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
+A defect found in a delivered surface three months later is a new leaf,
+not a re-litigation of the exit criteria.
 
 Three sub-paths, each with its own cost and payoff (full analysis in
 `book/src/ir.md` "Future extensions / Synthesizable aggregates"):

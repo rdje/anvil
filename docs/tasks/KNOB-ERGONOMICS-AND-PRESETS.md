@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Usability — knob ergonomics + presets + full API steerability (north star, idea 4)`
 - Created: `2026-06-17`
-- Last updated: `2026-06-18`
+- Last updated: `2026-08-14`
 - Owner: repo-local workflow
 
 ## Goal
@@ -50,7 +50,7 @@ defaults, validation ranges, and presets first-class queryable facts).
 - ID: `KNOB-ERGONOMICS-AND-PRESETS`
   Status: `active`
   Goal: `CLI flags for high-value knobs + a curated --profile preset registry + full MCP/config knob steerability + an API-queryable knob catalog & preset registry.`
-  Children: `KNOB-ERGONOMICS-AND-PRESETS.1`
+  Children: `KNOB-ERGONOMICS-AND-PRESETS.1`, `KNOB-ERGONOMICS-AND-PRESETS.3`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.1`
   Status: `done`
@@ -107,6 +107,13 @@ defaults, validation ranges, and presets first-class queryable facts).
   Verification: `done — README (2 CLI-truth bullets + emit-knob rewrites), USER_GUIDE (17 table rows + Presets subsection + prose fixes), book/knobs.md (new presets section + CLI-coverage + inline fixes), structured-emission.md (4 fixes), sequential.md (multi-clock fix), new KM card knob-presets-and-cli-flags (KM 54→55). mdbook build clean; KM gen/check + mem-arch green. Docs-only / DUT byte-identical.`
   Commit: `KNOB-ERGONOMICS-AND-PRESETS.2b.3 — user-facing docs for CLI-flag promotion + --profile presets`
 
+- ID: `KNOB-ERGONOMICS-AND-PRESETS.3`
+  Status: `pending`
+  Goal: `--config must REJECT an unknown knob key instead of silently dropping it. Measured at CAPABILITY-BREADTH-EXPANSION.5a (2026-08-14): Config carries no serde deny_unknown_fields, so a config JSON whose fsm_prob was typed fsm_probb and set to 1.0 produced output BYTE-IDENTICAL to the default config and exited 0, with no diagnostic on any surface. Reproduce: take anvil --dump-config, rename any knob key, set it to a value that would visibly change the output, and cmp the emitted SV against the unrenamed run. THE ASYMMETRY IS THE ARGUMENT AND IT IS ON THE SAME BINARY: anvil --steer no_such_key=2.0 exits 1 and names the nine valid categories, so this project has already ruled that an unknown key from the user is an error worth naming -- on the sibling surface, in the same resolution path (0021's resolve_config). That is what makes this a defect rather than a documented tolerance.`
+  Acceptance: `An unknown key in a --config JSON is a named, non-zero error on every surface that ingests a Config -- the CLI, the MCP config input, and hunt --config (which parses the same struct) -- with a message naming the offending key, in the shape ConfigError::UnknownSteerKey already sets. DECIDE AND RECORD THE COMPATIBILITY QUESTION rather than assuming it: deny_unknown_fields makes an OLDER binary reject a NEWER --dump-config, which is the direction that matters for a config file kept beside a pinned release, so state whether that is the intended contract or whether a warn-and-name path is preferred, and say which surfaces are in scope for a Deserialize the MCP layer shares. Default DUT output byte-identical (a rejection path emits no RTL); the guard proven by a #[test] that FAILS when deny_unknown_fields is removed from the struct (DOCTRINE_ENFORCEMENT.md section 9 -- delete the subject). Note scripts/hunt_sweep.py floors on the key set precisely because this hole exists; once fixed, that floor becomes redundant belt-and-braces rather than the only guard, and its comment should say so.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -116,9 +123,8 @@ defaults, validation ranges, and presets first-class queryable facts).
 | 3 | `KNOB-ERGONOMICS-AND-PRESETS.2b.1` | `done` | Code: preset registry + shared `resolve_config` + `--profile` + 16 promoted `Option` CLI flags + `ConfigError::UnknownProfile`; default byte-identical (snapshots 6/6), explicit-beats-preset + unknown-profile proofs; full `cargo test` green. |
 | 4 | `KNOB-ERGONOMICS-AND-PRESETS.2b.3` | `done` | User-facing docs for the shipped CLI-flag promotion + `--profile` presets (README/USER_GUIDE/book/knobs.md/structured-emission.md/sequential.md + KM card); mdbook clean; book back in sync. |
 | 5 | `KNOB-ERGONOMICS-AND-PRESETS.2b.2a` | `done` | `anvil://catalog/presets` resource + the MCP `profile` input (routed through the shared `resolve_config`) + `Serialize` on `Overrides` + book API docs; mdbook clean, full `cargo test` green. |
-| 6 | `KNOB-ERGONOMICS-AND-PRESETS.2b.2b` | `done` | The SCHEMA-DERIVED `knob_catalog()` (`KnobInfo` + prefix-classified group + completeness test) + the `anvil://catalog/knob-schema` resource (raw `anvil://catalog/knobs` kept); full `cargo test` green. **Lane API complete — no current frontier.** |
-
-**No current frontier** — `.1`+`.2a`+`.2b.1`+`.2b.3`+`.2b.2a`+`.2b.2b` all done: CLI-flag promotion + `--profile` presets + the shared resolver + the user-facing docs + the MCP preset API + the per-knob catalog are all delivered. The tree stays `active` (open-ended): further presets, more promoted knobs, or richer catalog metadata are optional future `.N` picks (nothing retired).
+| 6 | `KNOB-ERGONOMICS-AND-PRESETS.2b.2b` | `done` | The SCHEMA-DERIVED `knob_catalog()` (`KnobInfo` + prefix-classified group + completeness test) + the `anvil://catalog/knob-schema` resource (raw `anvil://catalog/knobs` kept); full `cargo test` green. |
+| 7 | `KNOB-ERGONOMICS-AND-PRESETS.3` | `pending` | **`--config` silently drops an unknown knob key**, so a typo runs the default and exits `0` — measured at `CAPABILITY-BREADTH-EXPANSION.5a`. `--steer` already errors by name on the sibling surface, which is what makes it a defect. |
 
 ## Decisions
 
@@ -194,3 +200,12 @@ defaults, validation ranges, and presets first-class queryable facts).
   SCHEMA-DERIVED per-knob `knob_catalog()` + `anvil://catalog/knob-schema`.
   **Lane API complete** (CLI flags + presets + resolver + docs + MCP preset API +
   per-knob catalog); tree stays `active` with no current frontier (open-ended).
+- `2026-08-14`: `.3` registered — **`--config` silently drops an unknown knob key**, so a
+  typo'd `fsm_probb = 1.0` emits output byte-identical to the default and exits `0`.
+  Measured and reproduced at
+  [`CAPABILITY-BREADTH-EXPANSION.5a`](CAPABILITY-BREADTH-EXPANSION.md) while building the
+  hunt campaign harness, which has to floor on the key set precisely because of it.
+  **Homed here rather than in the tree that found it** because the subject is this lane's:
+  `Config` ingestion and the shared `resolve_config` are `0021`'s, and the sibling surface
+  that already gets this right — `--steer`, which errors by name — is this lane's too.
+  Frontier moves from *none* to `.3`.

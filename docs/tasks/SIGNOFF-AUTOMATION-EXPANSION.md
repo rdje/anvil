@@ -60,7 +60,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 - ID: `SIGNOFF-AUTOMATION-EXPANSION`
   Status: `active`
   Goal: `Broaden downstream signoff automation (sweeps, columns, artifact families).`
-  Children: `SIGNOFF-AUTOMATION-EXPANSION.1`, `SIGNOFF-AUTOMATION-EXPANSION.2`
+  Children: `SIGNOFF-AUTOMATION-EXPANSION.1`, `SIGNOFF-AUTOMATION-EXPANSION.2`, `SIGNOFF-AUTOMATION-EXPANSION.3`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.1`
   Status: `done`
@@ -91,10 +91,18 @@ lanes; it is opened `proposed` and promoted to `active` after
   Verification: `cargo fmt --all --check; cargo clippy --all-targets -- -D warnings; cargo test --lib (397/0, incl. new metric proof); cargo test --bin tool_matrix (46/0, incl. 5 new proofs); cargo test --test snapshots (6/6 byte-identical); tool_matrix --signoff-knob-sweep-gate --yosys-mode both banked clean at anvil-signoff-knob-sweep-r1`
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.2b — first signoff knob-sweep batch impl`
 
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.3`
+  Status: `pending`
+  Goal: `The --diff-sim acceptance column MANUFACTURES a mismatch on any DUT that reads uninitialized state. src/diff_sim/mod.rs::normalize_trace (line 340) keeps only lines whose every whitespace-separated token is ENTIRELY ascii-hexdigit. x is not a hex digit, so a 4-state simulator's xx line is DROPPED while a 2-state simulator's 00 line is KEPT -- and run_agreement then compares the surviving lists POSITIONALLY, so both a length difference and a content difference are produced out of nothing. Measured at CAPABILITY-BREADTH-EXPANSION.5a (2026-08-14) as a real anvil hunt --diff-sim finding (profile motif-max, seed 1, run_id 017fb61a6d99deec, detection cross_sim_mismatch) and then reproduced by hand on that artifact -- a 4x8 inferrable RAM: iverilog prints xx xx xx xx 01 01 05 05 and Verilator --binary prints 00 00 00 00 01 01 05 05, so THE TWO SIMULATORS AGREE ON EVERY WRITTEN LOCATION and differ only where the LRM lets them. anvil::diff_sim is the single implementation, so tool_matrix --diff-sim carries the same defect, and normalize_trace's own unit test (normalize_trace_filters_to_hex_only_lines) has no x/z case at all.`
+  Acceptance: `A --diff-sim verdict that is a property of the DUT and not of the filter. DECIDE THE SEMANTICS, DO NOT PATCH THE FILTER BLIND -- an x line is real 4-state information and the three candidate readings differ: (a) an x/z sample is a MATCH against any 2-state value (the two simulators are then compared only where both are defined); (b) it is a MISMATCH (ANVIL's output should not read uninitialized state, making this a GENERATOR finding about memory_prob rather than a harness one); (c) the artifact is SKIPPED with a stated reason, the way run_agreement already skips on an unparsable port section. Whichever is chosen, the two traces must be compared by POSITION-PRESERVING alignment: dropping a line from one side and not the other is wrong under every reading. Proven by a #[test] over a constructed pair of traces that FAILS on today's normalize_trace (DOCTRINE_ENFORCEMENT.md section 9), plus a live re-run of the exact finding above coming back clean. THE SCOPE IS THE COLUMN, NOT THE HUNT: tool_matrix --diff-sim and anvil hunt --diff-sim share run_agreement, so one fix serves both -- a second normalizer would be the drift feedback_full_factorization forbids.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1 | `SIGNOFF-AUTOMATION-EXPANSION.3` | `pending` | **The `--diff-sim` column reports a mismatch the DUT does not have** — `normalize_trace` drops a 4-state simulator's `x` lines and keeps the 2-state simulator's, then compares positionally. Measured at `CAPABILITY-BREADTH-EXPANSION.5a`; it **blocks** that tree's `.5c` pass B. |
 | — | (none active) | — | First increment delivered (`.1` decision + `.2a`/`.2b` knob-sweep gate, banked clean). The tree stays `active` because decision `0006` preserves higher-ceiling future leaves (a new acceptance column; non-DUT lanes under the acceptance columns; remaining unswept knobs/axes) — each to be scoped as its own design+impl pair when this lane is next picked. Per the lane order (`2 → 3 → 1`), the next lane is `IDENTITY-DEEPENING` (Lane 1, `proposed` → promote to `active`). |
 
 ## Decisions
@@ -195,3 +203,22 @@ lanes; it is opened `proposed` and promoted to `active` after
   (snapshots 6/6). `.2` container done. The tree stays `active` with
   higher-ceiling future leaves preserved (decision `0006`); per the lane order
   the next lane is `IDENTITY-DEEPENING`.
+- `2026-08-14`: `.3` registered — **the `--diff-sim` acceptance column manufactures a
+  `cross_sim_mismatch` on any DUT that reads uninitialized state.** `normalize_trace` keeps
+  only all-hex lines, so a 4-state simulator's `xx` is dropped while a 2-state simulator's
+  `00` is kept, and the survivors are compared positionally. Detected as a real
+  `anvil hunt --diff-sim` finding and reproduced by hand at
+  [`CAPABILITY-BREADTH-EXPANSION.5a`](CAPABILITY-BREADTH-EXPANSION.md), where the two
+  simulators turn out to **agree on every written location**.
+  **Homed here rather than in `DIFFERENTIAL-SIMULATION`, and the reason is a lane match, not
+  a vacancy.** That tree built the harness and closed `2026-05-24`; this tree's own Goal
+  names *"additional simulator/frontend acceptance columns … extending the Verilator /
+  Yosys / Icarus / `--diff-sim` surface"*, and its Non-Goals bind *"counterexamples are
+  retained with exact seed + effective knobs"* — a counterexample that is an artifact of the
+  filter is a defect in exactly that clause. **The alternative was measured and rejected**:
+  reopening `DIFFERENTIAL-SIMULATION` costs a new row in `docs/TASK_TREE.md`, which sits at
+  **20,248 B against a 20,480 B inclusive ceiling `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.17`
+  forbids raising** — one such row fits in the whole repository right now, and `.5b` spent it
+  on `PHASE-5B-AGGREGATES`, where no live lane covers the subject at all.
+  Frontier moves from *none* to `.3`. **This leaf blocks `CAPABILITY-BREADTH-EXPANSION.5c`'s
+  pass B**, which is why it is ordered first.
