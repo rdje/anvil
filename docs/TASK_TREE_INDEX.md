@@ -49,7 +49,7 @@ the domain is held here and not only in the files.
 | `BOOK-TEST-COUNT-SHADOWS` | `done` | Live-doc hygiene / shadow-enumeration residue | 3 | [live](tasks/BOOK-TEST-COUNT-SHADOWS.md) | — |
 | `BOOTSTRAP-READ-CONTRACT` | `active` | Workflow / gate quality — session recovery | 5 | [live](tasks/BOOTSTRAP-READ-CONTRACT.md) | — |
 | `BUG-HUNT-ORCHESTRATION` | `done` | Usability — turnkey bug-finder (north star, idea 1) | 12 | [live](tasks/BUG-HUNT-ORCHESTRATION.md) | — |
-| `CAPABILITY-BREADTH-EXPANSION` | `active` | Capability / breadth — high value-per-effort RTL surface additions (north star) | 19 | [live](tasks/CAPABILITY-BREADTH-EXPANSION.md) | — |
+| `CAPABILITY-BREADTH-EXPANSION` | `active` | Capability / breadth — high value-per-effort RTL surface additions (north star) | 20 | [live](tasks/CAPABILITY-BREADTH-EXPANSION.md) | — |
 | `CAPABILITY-LANE-OWNERSHIP` | `done` | Workflow / capability-lane task-tree ownership | 2 | [live](tasks/CAPABILITY-LANE-OWNERSHIP.md) | — |
 | `CARGO-TMPDIR-SWEEP-REGRESSION` | `done` | Quality / live-doc + doctrine-check precision (no phase reopened) | 3 | [live](tasks/CARGO-TMPDIR-SWEEP-REGRESSION.md) | — |
 | `CHANGES-ENTRY-PLACEMENT` | `closed` | Live-doc hygiene / evidence findability | 6 | [live](tasks/CHANGES-ENTRY-PLACEMENT.md) | — |
@@ -130,7 +130,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (770)
+## Node id domain (771)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -238,6 +238,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `CAPABILITY-BREADTH-EXPANSION.4b.2a`
 - ID: `CAPABILITY-BREADTH-EXPANSION.4b.2b`
 - ID: `CAPABILITY-BREADTH-EXPANSION.4b.3`
+- ID: `CAPABILITY-BREADTH-EXPANSION.5`
 - ID: `CAPABILITY-LANE-OWNERSHIP`
 - ID: `CAPABILITY-LANE-OWNERSHIP.1`
 - ID: `CARGO-TMPDIR-SWEEP-REGRESSION`
