@@ -1489,7 +1489,17 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   chosen names land in the report under `diff_sim_subset` and are
   persisted to `<out>/.diff-sim-subset` for `--resume`. The harness
   shells `iverilog -g2012 + vvp` and `verilator --binary`, normalizes
-  the fixed-width-hex traces, byte-compares, and records each
+  the fixed-width-hex traces, and compares them **position-preserving and
+  4-state-aware** (`SIGNOFF-AUTOMATION-EXPANSION.3`): iverilog is 4-state and
+  prints `x`/`z` for bits Verilator's 2-state `--binary` model cannot
+  represent, so a token that is unknown on either side is **masked** rather
+  than counted as a disagreement — otherwise every inferrable memory, whose
+  reads before the first write are unknown by construction, would report a
+  permanent false mismatch. The masking is reported, not silent:
+  `masked_tokens` and `compared_tokens` accompany the verdict, because
+  agreement with most tokens masked is agreement about very little. A
+  **length** difference remains a genuine finding — the testbench issues the
+  same number of `$display` calls to both simulators. It records each
   module's outcome under `diff_sim`
   (`ran`/`success`/`n_samples`/`skip_reason`/`mismatch_excerpt` —
   the excerpt is a retained counterexample per the Phase-7

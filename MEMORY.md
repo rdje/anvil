@@ -7,7 +7,7 @@
 - **Where you are in history is DERIVED, never written here:** `git log -1 --oneline` for HEAD, `ls docs/decisions/` for the decision set. A hand-copied `latest_commit` is stale on arrival — it can only name the commit *before* the one that writes it ⇒ [`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md).
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
-- active_work_unit: **`SIGNOFF-AUTOMATION-EXPANSION`** → frontier **`.3`** (`PHASE-4-HIERARCHY.4` done: the multi-clock/hierarchy defect is fixed, **9–18 of 40 → 0 of 40**). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — `SIGNOFF-AUTOMATION-EXPANSION.3`: fix `--diff-sim`'s `normalize_trace`, which drops a 4-state simulator's `x` lines and compares the survivors positionally.
+- active_work_unit: **`SIGNOFF-AUTOMATION-EXPANSION`** → frontier **`.4`** (`.3` done: `--diff-sim` no longer manufactures a mismatch on 4-state reads; `.5c` pass B is unblocked). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
+- next_action: **ONE action, never a queue** — `SIGNOFF-AUTOMATION-EXPANSION.4`: `generate_dut_artifact` emits without validating, so an invalid design PANICS (exit 101) instead of being reported as a finding.
 - in_flight_uncommitted: none.
-- blockers: `.5c` pass B ⇒ F5/`SIGNOFF-AUTOMATION-EXPANSION.3`; `TASK-LEAF-COMMIT-SHADOW.2`; `-2.4b`. **Each stated where owned** ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d). The tree-registration blocker is **cleared** (`-2.27`).
+- blockers: `TASK-LEAF-COMMIT-SHADOW.2`; `-2.4b` — each stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d). The tree-registration blocker (`-2.27`) and `.5c`'s pass-B blocker (F5) are both **cleared**.

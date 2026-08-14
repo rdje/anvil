@@ -386,9 +386,10 @@ control. Point 3 was withdrawn, above.
 
 ## Blockers
 
-- **`.5c`'s pass B (`--diff-sim`) is blocked by finding F5**, measured at `.5a` and owned
-  since `.5b` by [`SIGNOFF-AUTOMATION-EXPANSION.3`](SIGNOFF-AUTOMATION-EXPANSION.md)
-  (`2026-08-14`). `src/diff_sim/mod.rs::normalize_trace` keeps only lines whose every
+- **CLEARED `2026-08-15`.** `.5c`'s pass B (`--diff-sim`) was blocked by finding F5;
+  [`SIGNOFF-AUTOMATION-EXPANSION.3`](SIGNOFF-AUTOMATION-EXPANSION.md) landed the fix and the
+  stated unblock condition was met — a `--diff-sim` run over `motif-max` seed 1 now returns
+  **0 findings**. The description below is kept as the record of what was blocked and why. `src/diff_sim/mod.rs::normalize_trace` keeps only lines whose every
   whitespace token is *entirely* ASCII hex, so a 4-state simulator's `xx` line is
   **dropped** while the 2-state simulator's `00` line is **kept**; the survivors are then
   compared **positionally**, manufacturing both a length and a content mismatch. Any DUT

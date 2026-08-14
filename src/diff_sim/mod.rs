@@ -334,19 +334,115 @@ pub fn run_verilator(dir: &Path) -> Option<String> {
     Some(String::from_utf8_lossy(&run.stdout).into_owned())
 }
 
-/// Normalize a trace to its hex-only lines (the `$display` output).
+/// Is `c` a character `$display("%h", …)` can put in a sample value?
+///
+/// `SIGNOFF-AUTOMATION-EXPANSION.3` — hex digits **and the 4-state metavalues**.
+/// A 4-state simulator prints `x` / `z` for undriven or unknown bits, and those
+/// lines are trace samples exactly like `00` is.
+fn is_sample_char(c: char) -> bool {
+    c.is_ascii_hexdigit() || matches!(c, 'x' | 'X' | 'z' | 'Z')
+}
+
+/// Does this token carry a 4-state metavalue, i.e. is it unconstrained?
+fn is_unknown_token(tok: &str) -> bool {
+    tok.chars().any(|c| matches!(c, 'x' | 'X' | 'z' | 'Z'))
+}
+
+/// Normalize a trace to its sample lines (the `$display` output).
 /// Both simulators may emit timing / version / config preamble
 /// lines that aren't part of the trace.
+///
+/// **`SIGNOFF-AUTOMATION-EXPANSION.3` — 4-STATE LINES ARE KEPT, and dropping them
+/// was a defect that manufactured findings.** This filter accepted only
+/// all-hex-digit tokens, so a 4-state simulator's `xx` sample was **discarded**
+/// while the 2-state simulator's `00` for the same sample was **kept** — and
+/// [`run_agreement`] then compared the survivors **positionally**. Every sample
+/// after the first `x` was therefore compared against the wrong one, producing
+/// both a length difference and a content difference out of nothing. Any DUT that
+/// reads uninitialized state — i.e. **every inferrable memory** — reported a false
+/// `cross_sim_mismatch`. Measured at `CAPABILITY-BREADTH-EXPANSION.5a` on a 4×8 RAM:
+/// iverilog `xx xx xx xx 01 01 05 05`, Verilator `00 00 00 00 01 01 05 05` — the two
+/// simulators **agree on every written location** and differ only where the LRM
+/// lets them.
 pub fn normalize_trace(s: &str) -> Vec<String> {
     s.lines()
         .map(|l| l.trim())
         .filter(|l| {
             !l.is_empty()
                 && l.split_whitespace()
-                    .all(|tok| tok.chars().all(|c| c.is_ascii_hexdigit()))
+                    .all(|tok| tok.chars().all(is_sample_char))
         })
         .map(|l| l.to_string())
         .collect()
+}
+
+/// The outcome of comparing two normalized traces: whether they agree, and how
+/// many token comparisons were **masked** because one side was unconstrained.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TraceAgreement {
+    pub agree: bool,
+    pub masked_tokens: usize,
+    pub compared_tokens: usize,
+}
+
+/// Compare two normalized traces **position-preserving**, treating a 4-state
+/// metavalue on either side as unconstrained.
+///
+/// **Why x/z matches anything rather than counting as a mismatch.** `verilator
+/// --binary` is 2-state: it *cannot represent* `x`, so comparing a raw value
+/// against a 4-state simulator's `x` is not a semantic disagreement, it is a
+/// modelling difference the LRM permits. Treating it as a mismatch would make
+/// **every** inferrable-memory DUT a permanent finding, since reading before
+/// writing is inherent to memory inference — which would delete the motif's whole
+/// coverage rather than test it.
+///
+/// **The masking is REPORTED, not silent.** A run in which most tokens were masked
+/// is weak evidence of agreement, and a caller cannot tell that from a bare
+/// `success: true`. `TraceAgreement::masked_tokens` is what makes that visible —
+/// the same choice `measure_km_evidence.py` makes when it "prints a 0 and tells
+/// you the 0 is worthless".
+///
+/// A **length** difference is still a genuine disagreement: the emitted testbench
+/// issues exactly `n_vectors` `$display` calls before `$finish` for both
+/// simulators, and a run that did not complete cannot reach this comparison at all
+/// (`run_iverilog` / `run_verilator` return `None` on a non-zero exit).
+pub fn compare_traces(iv: &[String], vl: &[String]) -> TraceAgreement {
+    if iv.len() != vl.len() {
+        return TraceAgreement {
+            agree: false,
+            masked_tokens: 0,
+            compared_tokens: 0,
+        };
+    }
+    let (mut masked, mut compared, mut agree) = (0usize, 0usize, true);
+    for (a, b) in iv.iter().zip(vl.iter()) {
+        let (mut ta, mut tb) = (a.split_whitespace(), b.split_whitespace());
+        loop {
+            match (ta.next(), tb.next()) {
+                (None, None) => break,
+                (Some(x), Some(y)) => {
+                    if is_unknown_token(x) || is_unknown_token(y) {
+                        masked += 1;
+                    } else {
+                        compared += 1;
+                        if x != y {
+                            agree = false;
+                        }
+                    }
+                }
+                // Different token counts on one line: a real disagreement.
+                (None, Some(_)) | (Some(_), None) => {
+                    agree = false;
+                    break;
+                }
+            }
+        }
+    }
+    TraceAgreement {
+        agree,
+        masked_tokens: masked,
+        compared_tokens: compared,
+    }
 }
 
 /// Probe whether both iverilog and verilator are on `$PATH`. Used
@@ -404,6 +500,17 @@ pub struct DiffSimReport {
     /// counterexample, never a silent pass.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mismatch_excerpt: Option<String>,
+    /// `SIGNOFF-AUTOMATION-EXPANSION.3` — token comparisons SKIPPED because one
+    /// side carried a 4-state metavalue (`x`/`z`) the other cannot represent.
+    /// **A high count means a weak verdict**: `success: true` with most tokens
+    /// masked is agreement about very little, and a caller cannot see that from
+    /// the boolean. Reported rather than folded away, the same choice
+    /// `measure_km_evidence.py` makes when it prints a 0 and says the 0 is worthless.
+    #[serde(default)]
+    pub masked_tokens: usize,
+    /// Token comparisons actually performed — the denominator for the above.
+    #[serde(default)]
+    pub compared_tokens: usize,
 }
 
 /// A port declaration parsed from an ANVIL-emitted SV header.
@@ -655,6 +762,8 @@ pub fn run_agreement(
             success: false,
             n_samples: 0,
             skip_reason: "iverilog and/or verilator absent from $PATH".to_string(),
+            masked_tokens: 0,
+            compared_tokens: 0,
             mismatch_excerpt: None,
         };
     }
@@ -665,6 +774,8 @@ pub fn run_agreement(
             n_samples: 0,
             skip_reason: format!("could not parse DUT port section for top `{top_name}`"),
             mismatch_excerpt: None,
+            masked_tokens: 0,
+            compared_tokens: 0,
         };
     };
 
@@ -675,6 +786,8 @@ pub fn run_agreement(
             n_samples: 0,
             skip_reason: format!("create diff-sim work dir failed: {e}"),
             mismatch_excerpt: None,
+            masked_tokens: 0,
+            compared_tokens: 0,
         };
     }
     let dut_path = work_dir.join("dut.sv");
@@ -686,6 +799,8 @@ pub fn run_agreement(
             success: false,
             n_samples: 0,
             skip_reason: "write dut.sv / tb.sv failed".to_string(),
+            masked_tokens: 0,
+            compared_tokens: 0,
             mismatch_excerpt: None,
         };
     }
@@ -695,6 +810,8 @@ pub fn run_agreement(
             success: false,
             n_samples: 0,
             skip_reason: "iverilog compile/run failed (see stderr)".to_string(),
+            masked_tokens: 0,
+            compared_tokens: 0,
             mismatch_excerpt: None,
         };
     };
@@ -704,6 +821,8 @@ pub fn run_agreement(
             success: false,
             n_samples: 0,
             skip_reason: "verilator compile/run failed (see stderr)".to_string(),
+            masked_tokens: 0,
+            compared_tokens: 0,
             mismatch_excerpt: None,
         };
     };
@@ -715,16 +834,24 @@ pub fn run_agreement(
             success: false,
             n_samples: 0,
             skip_reason: "iverilog produced no hex trace lines".to_string(),
+            masked_tokens: 0,
+            compared_tokens: 0,
             mismatch_excerpt: None,
         };
     }
-    if norm_iv == norm_vl {
+    // `SIGNOFF-AUTOMATION-EXPANSION.3` — position-preserving, 4-state-aware.
+    // A raw `norm_iv == norm_vl` byte-compare cannot express "these agree wherever
+    // both are defined", which is the only claim a 2-state / 4-state pair supports.
+    let agreement = compare_traces(&norm_iv, &norm_vl);
+    if agreement.agree {
         DiffSimReport {
             ran: true,
             success: true,
             n_samples: norm_iv.len(),
             skip_reason: String::new(),
             mismatch_excerpt: None,
+            masked_tokens: agreement.masked_tokens,
+            compared_tokens: agreement.compared_tokens,
         }
     } else {
         // Retained counterexample per the Phase-7 doctrine. First
@@ -742,12 +869,21 @@ pub fn run_agreement(
                 norm_vl.len()
             ));
         }
+        // State the evidential weight beside the counterexample: a comparison in
+        // which most tokens were masked is weak, and a reader cannot tell that
+        // from the excerpt alone.
+        excerpt.push_str(&format!(
+            "({} token(s) compared, {} masked as 4-state x/z)\n",
+            agreement.compared_tokens, agreement.masked_tokens
+        ));
         DiffSimReport {
             ran: true,
             success: false,
             n_samples: norm_iv.len(),
             skip_reason: String::new(),
             mismatch_excerpt: Some(excerpt),
+            masked_tokens: agreement.masked_tokens,
+            compared_tokens: agreement.compared_tokens,
         }
     }
 }
@@ -892,6 +1028,74 @@ endmodule\n";
             fmt_sv_hex(u128::MAX, 128),
             format!("128'h{:032x}", u128::MAX)
         );
+    }
+
+    /// `SIGNOFF-AUTOMATION-EXPANSION.3` — the exact trace pair measured at
+    /// `CAPABILITY-BREADTH-EXPANSION.5a`, on a 4x8 inferrable RAM.
+    ///
+    /// iverilog is 4-state and prints `xx` for the four reads that precede any
+    /// write; `verilator --binary` is 2-state and prints `00`. **The two simulators
+    /// agree on every written location.** Before the repair, `normalize_trace` kept
+    /// only all-hex lines, so iverilog's four `xx` samples were DROPPED while
+    /// Verilator's four `00` were KEPT — 4 lines against 8 — and the survivors were
+    /// compared positionally, manufacturing both a length and a content mismatch.
+    ///
+    /// DELETE-THE-SUBJECT (`DOCTRINE_ENFORCEMENT.md` §9): restore the hex-only
+    /// predicate in `normalize_trace` (drop `is_sample_char`'s x/z arm) and this
+    /// FAILS — the iverilog side normalizes to 4 lines and `compare_traces` reports
+    /// the length disagreement.
+    #[test]
+    fn four_state_reads_of_uninitialized_memory_are_not_a_mismatch() {
+        let iv = normalize_trace("xx\nxx\nxx\nxx\n01\n01\n05\n05\n");
+        let vl = normalize_trace("00\n00\n00\n00\n01\n01\n05\n05\n");
+        assert_eq!(
+            iv.len(),
+            8,
+            "4-state sample lines must survive normalization"
+        );
+        assert_eq!(vl.len(), 8);
+        let a = compare_traces(&iv, &vl);
+        assert!(a.agree, "the simulators agree wherever both are defined");
+        assert_eq!(
+            a.masked_tokens, 4,
+            "the four uninitialized reads are masked"
+        );
+        assert_eq!(a.compared_tokens, 4, "the four written reads are compared");
+    }
+
+    /// A REAL disagreement must still be a disagreement — the half that stops the
+    /// repair from turning `--diff-sim` into a check that can never fail.
+    #[test]
+    fn a_defined_value_disagreement_is_still_a_mismatch() {
+        let iv = normalize_trace("01\n02\n");
+        let vl = normalize_trace("01\n03\n");
+        assert!(!compare_traces(&iv, &vl).agree);
+    }
+
+    /// x/z masks only the token it appears in, never its neighbours on the line.
+    #[test]
+    fn masking_is_per_token_not_per_line() {
+        let iv = normalize_trace("xx 02\n");
+        let vl = normalize_trace("00 03\n");
+        let a = compare_traces(&iv, &vl);
+        assert!(
+            !a.agree,
+            "the second token disagrees and is not masked by the first"
+        );
+        assert_eq!(a.masked_tokens, 1);
+        assert_eq!(a.compared_tokens, 1);
+    }
+
+    /// A length difference is a genuine finding: the emitted testbench issues
+    /// exactly `n_vectors` `$display` calls to BOTH simulators, and a run that did
+    /// not complete cannot reach the comparison (`run_iverilog` / `run_verilator`
+    /// return `None` on a non-zero exit). So after the repair, unequal lengths can
+    /// no longer be an artifact of the filter.
+    #[test]
+    fn a_length_difference_remains_a_disagreement() {
+        let iv = normalize_trace("01\n02\n");
+        let vl = normalize_trace("01\n02\n03\n");
+        assert!(!compare_traces(&iv, &vl).agree);
     }
 
     /// `normalize_trace` filters to hex-only lines.
