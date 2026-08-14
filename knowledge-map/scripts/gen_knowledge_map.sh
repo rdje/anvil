@@ -31,8 +31,21 @@ TAB="$(printf '\t')"
 
 # --- one awk pass per fact file: parse the YAML front-matter subset, emit TSV rows ---
 # A file participates ONLY if its front-matter has a non-empty `answers:` list.
-# Emits:  Q<TAB>question<TAB>id<TAB>relpath<TAB>date<TAB>reverify   (one per answer)
+# Emits:  Q<TAB>question<TAB>id<TAB>relpath<TAB>date   (one per answer)
 #         F<TAB>id<TAB>title<TAB>answers-joined<TAB>date<TAB>status<TAB>evidence<TAB>reverify<TAB>relpath
+#
+# THE Q RECORD CARRIES NO `reverify` (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5a`). It is a
+# per-FACT field and Q is emitted once per ANSWER, so a fact with 21 answer keys wrote its
+# command 21 times: measured at 481,936 B of repeats -- 44.4 % of the whole map -- against
+# 80,162 B of question text, the content a question index exists to hold. The F record below
+# keeps one copy per fact, the card keeps the canonical one, and §7's read path already puts
+# the reverify at step 3 (after following the pointer) rather than at step 2 (the scan).
+#
+# `date` STAYS, and that was decided rather than swept along with it: it is a fixed-width
+# 10-character token costing ~13 B per row (19,474 B of repeats, 1.8 %), and *"is this fact
+# recent?"* is asked WHILE scanning -- before the pointer is followed -- where *"how do I
+# re-check it?"* is asked after. Same rule-5 argument, opposite answer, because the reader
+# needs one of them at scan time.
 extract_one() {
   awk -v rel="$1" '
     BEGIN { infm=0; started=0; nans=0; curkey="" }
@@ -60,7 +73,7 @@ extract_one() {
       if (!started || nans==0) exit 0                         # not a KM fact
       id=vals["id"]; if (id=="") id=rel
       joined=""; for (i=1;i<=nans;i++) joined=joined (i>1?" | ":"") ans[i]
-      for (i=1;i<=nans;i++) printf "Q\t%s\t%s\t%s\t%s\t%s\n", ans[i], id, rel, vals["date"], vals["reverify"]
+      for (i=1;i<=nans;i++) printf "Q\t%s\t%s\t%s\t%s\n", ans[i], id, rel, vals["date"]
       printf "F\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", \
         id, vals["title"], joined, vals["date"], vals["status"], vals["evidence"], vals["reverify"], rel
     }
@@ -92,7 +105,6 @@ mkdir -p "$(dirname "$KM_OUTPUT")" 2>/dev/null || true
     printf '%s\n' "$rows" | awk -F'\t' '$1=="Q"{
       line="- \"" $2 "\" -> [" $3 "](" $4 ")"
       if ($5!="") line=line " · " $5
-      if ($6!="") line=line " · reverify: `" $6 "`"
       print line
     }' | LC_ALL=C sort -u
   else

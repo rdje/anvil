@@ -5,6 +5,54 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-14 — **A control row written against a defect expires with the defect** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5a`
+
+Two lines of the generator; the map went **1,085,719 → 555,072 B**, which is **530,647 B** —
+the figure `-2.5` predicted, to the byte. Facts over the per-fact target went **51 of 158 →
+0**: the per-part pressure the debt record had pinned was *entirely* the duplication. The
+rest of this entry is the two things that were not the point of the leaf and are the parts
+worth keeping.
+
+**Three of the probe's own control rows failed the moment the repair landed, and every one
+of them was right to.** `F3` mutated a field the generator had just stopped emitting. `S2`
+asserted *the repeats are substantial*. `S4` asserted *the question text is under 25 % of the
+root view* — now **30.0 %**, which is the healthy state. Each was a statement about a
+**defect**, and a statement about a defect becomes false when the defect is repaired. The
+rewrite is the transferable part:
+
+- **derive the carrier** instead of naming it (`F3` now picks a field the generator still
+  emits, so it cannot go inert again);
+- **pair the guard with a fire-proof** — `S2a` asserts the live tree reads zero, `S2b`/`S2c`
+  drive the same leg with **constructed** rows and require it to report a repeat and an
+  orphan. *A zero is worthless without a row that can still make it non-zero*, and that is
+  the whole content of `DOCTRINE_ENFORCEMENT.md` §9's *delete the subject* test applied to a
+  measurement rather than to a gate;
+- **assert a grammar, not a proportion** — `S4` now holds every root-view row against the
+  shape the generator emits, so a *new* per-row field fails there instead of quietly
+  becoming growth in a later reading.
+
+**And the ratchet ran the right way for the first time in this tree — because a gate demanded
+it.** `--debt` failed the instant the surface shrank: *measures 3992 against a pinned baseline
+of 24070 … more than one transaction quantum of stale headroom*. The doctrine permits exactly
+one direction — *its baseline cannot increase across revisions, but an atomic content
+reduction may lower it so the ceiling can ratchet down* — and a shrunk surface whose baseline
+is left standing is the ratchet running backwards. Worth noticing that every earlier
+encounter with this clause in this tree was about stopping a baseline going **up**; this is
+the first time the same clause pulled one **down**, and nothing but the check would have.
+
+The **ceiling** was deliberately left frozen at 34,816 B against an actual 3,992 and a target
+5,376. It is now materially above both, which the ratchet-band clause says a declared band
+must reject — but lowering it belongs with the leaf that mints the *bound*, not with the one
+that happened to walk past. Registered rather than done, and said so.
+
+**Two registry edits were rejected and both rejections were correct**: an undeclared
+`prior_baseline` field restating the previous reading (*unknown fields fail closed* — and the
+previous registry revision already holds it, so it was `0033`'s shadow), and a
+`parts_past_target` that listed the two now-healthy axes alongside the breached one. The
+contract is doing what a data-only registry with a deterministic checker is supposed to do.
+
+---
+
 ## 2026-08-14 — **Measure the surface before designing a bound for it** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5`
 
 `KNOWLEDGE_MAP.md` is 1.06 MB and has neither a bounded root view nor shards, which are the

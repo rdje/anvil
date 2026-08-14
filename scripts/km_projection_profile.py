@@ -4,10 +4,17 @@
 `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5` inherited the reading that this surface is
 unbounded because *"the root view's extent is the question-key count, which is the fact
 count times the keys per fact — and the fact count is bounded by nothing."* That is true and
-it is not what makes the file big. **The question text a question index exists to hold is
-~10 % of the root view.** The rest is dominated by a **per-FACT** field emitted once per
-**per-QUESTION** row, so a fact with 21 answer keys carries its `reverify:` command 21
-times.
+it was not what made the file big. **Measured `2026-08-14`, before `-2.5a`: the question text
+a question index exists to hold was 10.1 % of the root view.** The rest was dominated by a
+**per-FACT** field emitted once per **per-QUESTION** row — a fact with 21 answer keys carried
+its `reverify:` command 21 times, at **481,936 B of repeats, 44.4 % of the whole map**.
+
+**`-2.5a` removed it and the map went 1,085,719 → 555,072 B (−48.9 %), the root view
+797,503 → 266,856 B (−66.5 %), and facts over the per-fact target 51 of 158 → 0.** This probe
+is now the **regression guard** for that repair as much as the measurement that motivated it:
+control rows `S2a`/`S4` assert the root view carries no per-fact field but `date` and that
+every row matches the declared grammar, while `S2b`/`S2c` prove on constructed input that the
+leg can still fire — a zero being worthless without that.
 
 **THE DUPLICATE IS PROVED AT THE GENERATOR, NOT AT THE OUTPUT, AND THAT IS THE STRONGER
 CLAIM.** `knowledge-map/scripts/gen_knowledge_map.sh` emits `vals["reverify"]` into the `Q`
@@ -29,7 +36,7 @@ Three legs, reported separately and never summed:
     quoted p90 **14** and it is still 14 while every other figure it quoted has moved.
 
 **NOT A GATE.** Like `task_collection_seal_probe.py`, the exit code is *instrument* health:
-a surface that is 49 % copy prints at exit `0`, and a floor trips at exit `2`. What to do
+a surface that is half copy prints at exit `0`, and a floor trips at exit `2`. What to do
 about it belongs to the owning leaf.
 
 Usage:
@@ -149,6 +156,39 @@ def catalog_facts(cat: list[str]) -> dict:
     return out
 
 
+def duplication_of(per_fact_rows: dict, by_source: dict, cat: dict) -> dict:
+    """Per-FACT fields the root view repeats, and whether the catalog covers them.
+
+    SPLIT OUT SO A CONSTRUCTED INPUT CAN DRIVE IT (`0047` rung R1). The control used to
+    assert this leg against the live tree — and every one of those rows DIED the moment
+    `-2.5a` removed the duplication they described. A row written against a DEFECT expires
+    with the defect; a row written against the INVARIANT does not. So the leg is now proved
+    two ways: it reads 0 on the repaired tree (the regression guard) and it still FIRES on
+    a fabricated repeat (proof it can detect one at all).
+    """
+    dup = {}
+    for name, spec in ROW_FIELDS.items():
+        if spec["scope"] != "fact":
+            continue
+        first = repeat = carrying = 0
+        orphans = []
+        for path, ls in per_fact_rows.items():
+            sizes = [len(h.group(0).encode())
+                     for h in (spec["pattern"].search(l) for l in ls) if h]
+            if not sizes:
+                continue
+            carrying += 1
+            first += sizes[0]
+            repeat += sum(sizes[1:])
+            cid = by_source.get(path)
+            if cid is None or name not in cat.get(cid, {}):
+                orphans.append(path)
+        dup[name] = {"facts_carrying": carrying, "first_copy_bytes": first,
+                     "repeat_bytes": repeat, "removable_bytes": first + repeat,
+                     "orphans": sorted(orphans)}
+    return dup
+
+
 def profile() -> dict:
     lines = read(MAP).split("\n")
     if lines and lines[-1] == "":
@@ -184,27 +224,7 @@ def profile() -> dict:
         m = LINK_RE.search(l)
         per_fact_rows[m.group(1) if m else "?"].append(l)
 
-    dup = {}
-    for name, spec in ROW_FIELDS.items():
-        if spec["scope"] != "fact":
-            continue
-        first = repeat = 0
-        carrying = 0
-        orphans = []
-        for path, ls in per_fact_rows.items():
-            hits = [spec["pattern"].search(l) for l in ls]
-            sizes = [len(h.group(0).encode()) for h in hits if h]
-            if not sizes:
-                continue
-            carrying += 1
-            first += sizes[0]
-            repeat += sum(sizes[1:])
-            cid = by_source.get(path)
-            if cid is None or name not in cat.get(cid, {}):
-                orphans.append(path)
-        dup[name] = {"facts_carrying": carrying, "first_copy_bytes": first,
-                     "repeat_bytes": repeat, "removable_bytes": first + repeat,
-                     "orphans": sorted(orphans)}
+    dup = duplication_of(per_fact_rows, by_source, cat)
 
     keys = sorted(len(v) for v in per_fact_rows.values())
     p90 = keys[int(0.9 * len(keys)) - 1]
@@ -301,13 +321,22 @@ def self_test() -> int:
     # F3 -- the FIELD floor: a field the generator emits and ROW_FIELDS does not describe
     # must FAIL, because an undescribed field is an unmeasured one and that is exactly how
     # a per-fact copy goes unnoticed for as long as this one did.
+    # The carrier must be a field the generator STILL emits. It was `reverify` until
+    # `-2.5a` removed it from the Q record, at which point the row stopped firing — the
+    # control asserting a DEFECT rather than an INVARIANT, and dying with the defect.
     saved = dict(ROW_FIELDS)
-    ROW_FIELDS.pop("reverify")
-    try:
-        row("F3 generator field absent from ROW_FIELDS ⇒ floor", floors(profile))
-    finally:
-        ROW_FIELDS.clear()
-        ROW_FIELDS.update(saved)
+    carrier = sorted(generator_fields() & set(ROW_FIELDS))
+    if not carrier:
+        row("F3 generator field absent from ROW_FIELDS ⇒ floor", False,
+            "no ROW_FIELDS entry is still emitted — the carrier is gone, repoint it")
+    else:
+        ROW_FIELDS.pop(carrier[0])
+        try:
+            row("F3 generator field absent from ROW_FIELDS ⇒ floor", floors(profile),
+                f"carrier {carrier[0]!r}")
+        finally:
+            ROW_FIELDS.clear()
+            ROW_FIELDS.update(saved)
 
     # F4 -- the reviewed constant is READ; a broken read must fail rather than default.
     global REGISTRY
@@ -330,14 +359,34 @@ def self_test() -> int:
         row("S1 composition partitions the file exactly",
             s == live["total_bytes"], f"{s:,} == {live['total_bytes']:,}")
 
-        # S2 -- THE ROW TO READ. The repeat mass must be a large fraction AND the orphan
-        # set must be empty: the first says the finding is real, the second says the
-        # removal is lossless. Either alone is half a verdict.
-        rv = live["duplication"]["reverify"]
-        row("S2 reverify repeats are substantial AND fully covered by the catalog",
-            rv["repeat_bytes"] > rv["first_copy_bytes"] and not rv["orphans"],
-            f"repeat {rv['repeat_bytes']:,} B > first {rv['first_copy_bytes']:,} B, "
-            f"{len(rv['orphans'])} orphan(s)")
+        # S2a -- THE REGRESSION GUARD. `date` is the ONE per-fact field the root view is
+        # meant to keep (`-2.5a` decided that explicitly); every other declared per-fact
+        # field must read zero. This is the invariant, and unlike the row it replaces it
+        # does not expire when the defect is repaired.
+        kept = {"date"}
+        live_dup = {k: v for k, v in live["duplication"].items() if k not in kept}
+        row("S2a no per-fact field but `date` survives in the root view",
+            all(v["removable_bytes"] == 0 for v in live_dup.values()),
+            ", ".join(f"{k}={v['removable_bytes']}" for k, v in sorted(live_dup.items()))
+            or "none declared")
+
+        # S2b -- AND THE LEG CAN STILL FIRE. A zero is worthless without this: an extractor
+        # that matched nothing would report the same zero. Constructed rows, rung R1.
+        fab_rows = {"docs/knowledge/x.md": [
+            '- "q1" -> [x](docs/knowledge/x.md) · reverify: `CMD`',
+            '- "q2" -> [x](docs/knowledge/x.md) · reverify: `CMD`',
+            '- "q3" -> [x](docs/knowledge/x.md) · reverify: `CMD`']}
+        fab = duplication_of(fab_rows, {"docs/knowledge/x.md": "x"},
+                             {"x": {"reverify": "CMD"}})["reverify"]
+        row("S2b the duplication leg fires on a fabricated repeat",
+            fab["facts_carrying"] == 1 and fab["repeat_bytes"] > 0 and not fab["orphans"],
+            f"repeat {fab['repeat_bytes']} B over {fab['facts_carrying']} fact")
+
+        # S2c -- and the ORPHAN half fires too, which is what makes "lossless" a finding
+        # rather than a default: the same rows with no catalog counterpart must report one.
+        orph = duplication_of(fab_rows, {"docs/knowledge/x.md": "x"}, {"x": {}})["reverify"]
+        row("S2c a field with no catalog counterpart reports an orphan",
+            orph["orphans"] == ["docs/knowledge/x.md"], str(orph["orphans"]))
 
         # S3 -- the per-fact unit is DERIVED. Sweep the reviewed constant and the target
         # must move with it; a leg returning a constant cannot pass.
@@ -347,11 +396,19 @@ def self_test() -> int:
             f"{live['per_fact']['p90_keys']} × "
             f"{live['per_fact']['reviewed_row_bytes']} = {base:,}")
 
-        # S4 -- the question text is a SMALL share of the root view. This is the claim the
-        # whole leaf turns on, asserted rather than left in prose.
-        share = live["question_bytes"] / live["composition"]["root"]
-        row("S4 question text is a minority of the root view", share < 0.25,
-            f"{share:.1%} of the root view")
+        # S4 -- EVERY root-view row matches the expected grammar exactly. This replaces a
+        # row that asserted `question text is under 25 % of the root view` — a statement
+        # about the DEFECT, which became false (30.0 %) the moment `-2.5a` repaired it. The
+        # grammar is the invariant: a new per-row field appears as a non-matching row and
+        # fails here, which is the regression this probe exists to prevent.
+        grammar = re.compile(r'^- ".*" -> \[[^\]]+\]\([^)]+\)( · \d{4}-\d{2}-\d{2})?$')
+        lines = read(MAP).split("\n")
+        rows_now = [l for l in sections(lines)["root"] if Q_ROW_RE.match(l)]
+        odd = [l for l in rows_now if not grammar.match(l)]
+        row("S4 every root-view row matches the declared row grammar",
+            bool(rows_now) and not odd,
+            f"{len(rows_now)} row(s), {len(odd)} off-grammar"
+            + (f" — first: {odd[0][:70]}" if odd else ""))
 
     width = max(len(n) for n, _, _ in rows)
     failed = sum(0 if ok else 1 for _, _, ok in rows)

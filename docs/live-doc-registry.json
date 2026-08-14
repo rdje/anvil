@@ -826,29 +826,27 @@
         }
       },
       "transition_debt": {
-        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
-        "pinned_date": "2026-08-13",
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5a",
+        "pinned_date": "2026-08-14",
         "baseline": {
-          "parts": 146,
-          "parts_over_target": 42,
-          "worst_part": "km-evidence-citations-measured-and-the-blind-universe",
+          "parts": 158,
+          "parts_over_target": 0,
+          "worst_part": "owner-standing-directives-recorded-in-layer-c",
           "worst_lines": 21,
-          "worst_bytes": 24070,
-          "worst_max_line_bytes": 2204
+          "worst_bytes": 3992,
+          "worst_max_line_bytes": 258
         },
-        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — every figure re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md §10 states in advance: this commit extends docs/tasks/ (its own tree file) and DEVELOPMENT_NOTES.md (a rationale entry it earns), so a reading taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt, re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit. LOWERED, NEVER RAISED: the doctrine permits exactly this -- \"its baseline cannot increase across revisions, but an ATOMIC CONTENT REDUCTION may lower it so the ceiling can ratchet down\" -- and --debt DEMANDED it, failing with `measures 3992 against a pinned baseline of 24070 ... more than one transaction quantum (10723) of stale headroom` the moment the reduction landed. A shrunk surface whose baseline is left standing is the ratchet running backwards, and that leg is what caught it. THE PRIOR READING IS NOT COPIED HERE: .5b pinned 146 parts / 42 over / worst 24,070 B on 2026-08-13, and that is a property of the PREVIOUS REGISTRY REVISION, which --debt's across-time clauses read from git directly (--prev-registry, default `git show HEAD:`). A field restating it was written and REMOVED when this mode rejected it as `an unreviewed clause in a debt record` -- unknown fields fail closed, which is the doctrine's own rule and 0033's shadow test on a value git already holds.",
         "state_at_pin": "over-target",
         "parts_past_target": {
-          "lines": "over-target",
-          "bytes": "over-target",
-          "max_line_bytes": "over-target"
+          "lines": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.21",
-        "ordered_frontier_position": 4,
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b",
+        "ordered_frontier_position": 2,
         "allowance_bytes": 10723,
         "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
         "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
-        "note": "42 of 146 facts contribute more than the 5,376 B per-fact root-view budget (1 line per question key x p90 14 keys x the 384 B reviewed row); worst is 24,070 B. Pinned against the ONE derived requirement this class has — `root_view` extent and `shards` are both zero and both unmet, which is why .21 exists. The repair .21 weighs first is RETIRING the 249,808 B `Facts (by id)` catalog, which would move this baseline without touching a single card."
+        "note": "THE DEBT IS NOT DISCHARGED AND THE AXIS THAT SURVIVES IS THE POINT. After -2.5a, 0 of 158 facts exceed the 5,376 B per-fact budget and the worst max content line is 258 B against 384 -- both axes now OK. The LINES axis is not: the worst fact carries 21 answer keys and therefore 21 rows against a p90-derived target of 14, and NO de-duplication can change that, because a question index owes one row per question. That is the residue -2.5b inherits, and it is a bound-and-shard problem rather than a duplication one -- which is exactly what -2.5's split separated. WHAT MOVED AND WHAT DID NOT: the whole map went 1,085,719 -> 555,072 B (-48.9 percent) and the root view 797,503 -> 266,856 B (-66.5 percent), from removing a per-FACT field emitted once per per-QUESTION row; the `Facts (by id)` catalog is byte-for-byte unchanged at 287,869 B and is now 51.9 percent of the file, which is -2.5c's subject and is stated here so the next reader does not misread the share as growth. THE CEILING IS LEFT FROZEN AT 34,816 B AND THAT IS DELIBERATE, NOT AN OVERSIGHT: it now sits materially above both actual use (3,992 B) and the health target (5,376 B), which the doctrine's ratchet-band clause says a declared band must reject. Lowering it is FREE and it is -2.5b's to do, together with the bound it mints -- this leaf removes a duplicate and may not re-derive a ceiling on the way past. Registered here rather than left for the next reader to notice."
       }
     },
     {
