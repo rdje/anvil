@@ -12,8 +12,8 @@ answers:
 date: 2026-08-14
 status: accepted
 tags: [containment, registry, measurement, archive, lifecycle, task-tree, honest-limits]
-evidence: docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md `.19` (the acceptance this settles, in the sealed predecessor); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md `-2.4` (the adopted leaf that executed it) and `-2.4a`/`-2.4b`/`-2.4c` (the split); docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md §(a) and §(c) (the precondition test and the checker-mode-migration trap); docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md §(a) (bound the candidate before ranking the alternatives); scripts/collection_bound_operation_probe.py (the three legs and the 13-row control); scripts/check_evidence_citations.sh `GRANDFATHERED_COUNT` (the pinned bucket that blocks the third collection's removal); docs/live-doc-registry.json → the three `limits.file_count.status = "unmet"` records
-reverify: "python3 scripts/collection_bound_operation_probe.py   # expect 3 collections selected FROM THE REGISTRY, SUBJECT 0 of 67 / 0 of 92 / UNREPRESENTABLE, REMOVAL 0 for all three over all history, PRECONDITION 414 refs from 135 files and 493 from 181. This record is FALSIFIED the day any REMOVAL leg reads nonzero — that is the event that would make the named operation real. Then: python3 scripts/collection_bound_operation_probe.py --self-test   # expect 13/13, and read S1 and S2 together rather than either alone: S1 sweeps the live value and every card carrying a state must flip, S2 leaves it and none may — a leg returning a constant passes exactly one of them."
+evidence: docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md `.19` (the acceptance this settles, in the sealed predecessor); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md `-2.4` (the adopted leaf that executed it) and `-2.4a`/`-2.4b`/`-2.4c` (the split); docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md §(a) and §(c) (the precondition test and the checker-mode-migration trap); docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md §(a) (bound the candidate before ranking the alternatives); scripts/collection_bound_operation_probe.py (the three legs and its control — 13 rows as written, 15 since the 2026-08-14 amendment); scripts/check_evidence_citations.sh `GRANDFATHERED_COUNT` (the pinned bucket that blocks the third collection's removal); docs/live-doc-registry.json → the `limits.file_count.status` records the probe selects on (three `unmet` as written; four `unmet`-or-`inapplicable` since the amendment)
+reverify: "python3 scripts/collection_bound_operation_probe.py   # READ THE 2026-08-14 AMENDMENT BELOW FIRST: `-2.4a` widened the universe from 3 to 4, so expect FOUR collections selected FROM THE REGISTRY — docs/tasks/ joins on the same predicate once its ruling is represented as `inapplicable`. Expect SUBJECT 72 of 91 / 0 of 68 / 0 of 92 / UNREPRESENTABLE, REMOVAL 0 for ALL FOUR over all history, PRECONDITION 1078 refs from 304 files, 418 from 135, 495 from 183 and 15 from 11. The reading this record was written from was 3 collections, SUBJECT 0 of 67 / 0 of 92 / UNREPRESENTABLE, PRECONDITION 414 from 135 and 493 from 181; those figures are HISTORY and a larger denominator is growth, not drift. This record is FALSIFIED the day any REMOVAL leg reads nonzero — that is the event that would make the named operation real. Then: python3 scripts/collection_bound_operation_probe.py --self-test   # expect 15/15 since the amendment (13/13 as first written), and read S7 FIRST: it holds two collections with OPPOSITE subject verdicts in one run — docs/tasks/ 72 retired, docs/decisions/ 0 — which a leg returning a constant passes neither half of, and which the synthetic S1/S2 sweep can only approximate. Then S1 and S2 together rather than either alone: S1 sweeps the live value and every card carrying a state must flip, S2 leaves it and none may. S8 holds the widened universe open, so executing a ruling can never again shrink this record's own falsifier."
 ---
 
 # 0068 - `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4`: an operation that has never had a subject is not a bound
@@ -185,3 +185,62 @@ by running the mode, never by reading the code.
   what a collection has agreed to record. A record retired in an author's head, or in prose
   inside the record, is invisible to it — which is not a gap this probe can close, and is
   part of why the REMOVAL leg exists beside it.
+
+---
+
+## Amendment, `2026-08-14` (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4a`)
+
+**Additive. Not one byte above is rewritten** (`0038`, `0031`; the `0064` §(f) treatment
+`-2.24` used on `0067`). What changed is the instrument's **universe**, and the reason is a
+defect in this record's own falsifier that executing it exposed.
+
+### The falsifier would have stopped watching the collection it was most about
+
+§Consequences says *"this record is falsified the day any REMOVAL leg reads nonzero."* The
+probe selected on `file_count.status == "unmet"` — the state a collection is in **before**
+anyone rules on it. `-2.4a` executed the ruling for `docs/decisions/`, which flips that
+field to `inapplicable`, and the collection would have **dropped out of the universe in the
+very commit that acted on the measurement**. The reverify would then report a smaller set
+than this record published, and the named falsifier would go unwatched for the collection
+the record was mostly about.
+
+That is [`0051`](0051-the-resume-pointer-is-updated-when-resumable-state-changes.md)'s
+stale-on-arrival failure reached through a **selector** rather than through a field, and it
+is the same family as `-2.24`'s: a number that cannot be wrong because nothing is left to
+measure it against.
+
+**Repaired in the instrument, not in the prose.** `UNBOUNDED_MEMBER_COUNT` is now
+`("unmet", "inapplicable")` — both mean *no operation bounds this member count*, one before
+the ruling and one after. `derived` stays excluded: a member count with a real number behind
+it was never this probe's subject.
+
+### The widening pulled in `docs/tasks/`, and that is the strongest thing here
+
+`docs/tasks/` has carried `file_count: inapplicable` since `.16b2`, so the widened selector
+reaches it — and its `RETIREMENT` carrier is its members' own `- Status:` field, with
+`TERMINAL_STATUSES` imported from `task_collection_seal_probe` rather than re-typed. It
+measures:
+
+| Leg | `docs/tasks/` |
+| --- | --- |
+| **SUBJECT** | **72 retired of 91** — a genuinely **non-empty** retirement class |
+| **REMOVAL** | **0**, over all history |
+| **PRECONDITION** | **1,078** references from **304** tracked files (5 Tier-1 reads, 9 registered checks) |
+
+Two things follow, and the second is why the row was added rather than merely allowed.
+
+1. [`0060`](0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) §(a)'s ruling —
+   made by hand, from a different instrument — is now **mechanically re-derivable**, and it
+   reproduces: a non-empty subject, still rejected, on the PRECONDITION leg alone.
+2. **The SUBJECT leg is proved not to be a constant.** A probe whose headline is a string of
+   zeros invites exactly the doubt `DOCTRINE_ENFORCEMENT.md` §9 formalizes — is it measuring,
+   or is it inert? Control row **S7** now holds two collections with **opposite** verdicts in
+   one run, which a leg returning a constant passes neither half of. The sweep in `S1`/`S2`
+   was the synthetic version of that question; this is the live one.
+
+### Consequence for the three children
+
+None of `-2.4a`/`-2.4b`/`-2.4c` changes. `docs/decisions/` stays measured after its
+disposal, which is the point; `-2.4b` and `-2.4c` are untouched, and their legs read
+identically to the figures above — this leaf changed a **disposal**, and it was required to
+change no **measurement**.

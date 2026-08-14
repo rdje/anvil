@@ -205,7 +205,7 @@
       "surface_id": "decision-records",
       "path": "docs/decisions/",
       "kind": "collection",
-      "lifecycle": "partitioned_canonical",
+      "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "front_door": "docs/decisions/INDEX.md",
       "owner": "repo-local workflow",
@@ -213,9 +213,40 @@
         "MEMORY-ARCH"
       ],
       "role": "Layer C: one durable cross-cutting fact per file, append-once and supersede-never-rewrite (MEMORY_ARCHITECTURE.md §3). Role 2 again, and the front door is a LITERAL table of contents whose completeness is proved member-by-member by MEMORY-ARCH — the strongest of the three completeness contracts the doctrine allows a collection front door.",
+      "reclassification": {
+        "from": "partitioned_canonical",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4a, 2026-08-14",
+        "candidates_rejected": {
+          "superseded_record_archive_transition": "REJECTED AT -2.4 ON MEASUREMENT, not here on preference, and the record is 0068. Three legs of scripts/collection_bound_operation_probe.py, never summed. SUBJECT: 0 of 67 records are in the retirement state this collection's own front door records, so the operation has nothing to act on. REMOVAL: 0 members have EVER been deleted or renamed out of this collection, over ALL history -- the monotonicity .4b2b argued from MEMORY_ARCHITECTURE.md's text, measured. PRECONDITION: archive_terminal is for `exact historical evidence NOT NEEDED IN ORDINARY READING`, and this collection is cited 414 times from 135 tracked files outside it, including 6 Tier-1 mandatory reads (README.md, COMMIT.md, DOCTRINE_ENFORCEMENT.md, TOOLBOX.md, MEMORY.md, docs/TASK_TREE.md) and 5 REGISTERED DOCTRINE CHECKS that read it on every commit. The one real supersession the repository has settles it beyond the aggregate: 0046 was narrowed by 0048 and is cited from ten tracked files INCLUDING DOCTRINE_ENFORCEMENT.md's BOOK-LINK-TARGETS row and scripts/check_book_link_targets.sh itself -- supersession here makes a record MORE load-bearing, not less. This is 0060 (a)'s ground reproduced on a second collection.",
+          "standing_exemption": "REJECTED AS DOMINATED, on 0060 (a)'s precedent and .19's own prohibition. An exemption bounds nothing; this classification binds per-part limits, a complete mandatory index, bounded navigation depth and exact per-change authority. Choosing the weaker instrument where the stronger one applies is the move 0040's non-licenses refuse."
+        },
+        "why_this_collection_qualifies_on_a_ground_docs_tasks_did_not_have": "0060 (b) argued product scope from `one file per unit of work`. Layer C has that shape AND a stronger one: MEMORY_ARCHITECTURE.md section 3 defines it as APPEND ONCE, dedupe, supersede-never-rewrite, and section 10 repeats it as `supersede, don't mutate`. So the monotonicity is MANDATED BY THE STANDARD THIS COLLECTION IMPLEMENTS rather than merely unbuilt -- a member-removing operation would contradict layer C's own contract, not just cost more than it returns. One file per durable cross-cutting decision means a fixed cap says `this project may make N decisions and no more`.",
+        "one_leg_not_two": "STATED RATHER THAN LEFT TO BE INFERRED FROM SILENCE. 0060 (b) recorded that docs/tasks/ rests on TWO legs because TASK-TREE-OWNERSHIP additionally gates its members as co-staged. This record rests on ONE -- the work-unit id in the commit subject, shape-gated by .githooks/commit-msg and RESOLVED by --authority -- which is the same footing the other 13 records in this class already stand on, and is what the doctrine asks for. It is not the strongest instance and does not claim to be.",
+        "checker_mode_migration_paid": "0060 (c) in its own words: `reclassifying a surface is a checker-mode migration -- ask which assertions ran on it yesterday and will not run tomorrow, nothing else will ask`. Enumerated BEFORE the edit and each proved by RUNNING the mode: (1) --partitions selects on the PART SELECTOR since .16b2, not on the class, so the per-part arithmetic, member accounting and the literal_toc front-door completeness clause all still run -- the selector is unchanged; (2) debt_dimension() reads the BLOCK rather than the kind, so the .5b transition debt stays on per_part with its baseline byte for byte; (3) --authority gains four navigation legs that had never run on this record, and they were MEASURED FIRST rather than declared and then checked; (4) era_unresolvable() is ERA-wide rather than per-surface, so the pinned 17-commit historical residue is untouched by this move -- verified rather than assumed.",
+        "debt_is_not_waived": "THE DOCTRINE'S WARNING, VERBATIM: `Classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first.` Complete navigation is already here and measured (1 hop, index_depth 1, a literal_toc naming every member). Semantic partition is NOT discharged: the transition_debt block below keeps its .5b baseline unchanged, on the same per-part dimension, with -2.18 still its remediation owner. Nothing about this record's per-part pressure improved by reclassifying it, and nothing here claims it did."
+      },
       "limits": {
-        "kind": "partitioned",
-        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4a, 2026-08-14",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "legs": "ONE, and it is the class's ordinary footing rather than docs/tasks/'s exceptional one — see reclassification.one_leg_not_two above. --authority re-measures it on every run and fails closed on the first residue that is not in the pinned historical set.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash. The mode REPORTS what git measures and FAILS on any of the three reappearing."
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "docs/decisions/INDEX.md",
+          "index_depth": 1,
+          "index_entries": 68,
+          "measured_before_declared": "EVERY FIGURE HERE WAS READ FROM navigation_state() BEFORE THIS RECORD WAS EDITED, not declared and then checked — which is the only order that can find a class the surface does not fit. It measured 1 / 1 / 67 while -2.4 was choosing the split, and 68 against the RESULTING tree of that commit once 0068 landed.",
+          "why_the_index_IS_the_front_door_here": "Unlike docs/tasks/, this collection's front door and its complete index are ONE file: docs/decisions/INDEX.md is a literal table of contents proving every member (front_door.completeness below), so no hop is added and the depth is a top-level table row — 1 step below the door against a class target of 2. It is the shallowest instance in the class, with a full step of slack.",
+          "observer_effect": "index_entries MOVES WITH THE COLLECTION and is meant to: --authority re-derives it every run and fails on drift, exactly as docs/tasks/'s does. A commit that lands a decision record must therefore refresh this number against the RESULTING tree — the fixpoint TOOLBOX.md section 10 states in advance. This is not a debt baseline and is not frozen."
+        },
         "part_unit": "one durable decision record",
         "part_selector": {
           "kind": "files",
@@ -243,6 +274,9 @@
           }
         },
         "per_part": {
+          "status": "derived",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+          "unchanged_by_reclassification": "EVERY NUMBER BELOW IS .4b2b's, BYTE FOR BYTE. maintained_reference replaces the fixed AGGREGATE cap and nothing else, so the arithmetic per-part block survives the class change intact and --partitions still re-derives all of it — the contract sections, the fixed lines, the implied density, the frozen debt ceiling. The one field -2.4a adds is this status, which is what --authority reads: 'derived' means an arithmetic block --partitions owns, so nothing is re-derived twice.",
           "derivation": "Contract (MEMORY_ARCHITECTURE.md §14, verbatim): \"a small, dated, titled file capturing one durable decision/fact: Context -> Decision -> Consequences\" -- 3 sections, plus a 4-line dated/titled/status header. Target lines = 3 x 26 + 4 = 82; bytes = 82 x 65 = 5330 to the nearest KiB = 5120; max content line 384 B.",
           "contract_source": "MEMORY_ARCHITECTURE.md §3/§14 + docs/decisions/INDEX.md's own header",
           "contract_sections": 3,
@@ -274,17 +308,16 @@
         },
         "file_count": {
           "unit": "files",
-          "status": "unmet",
-          "bounding_operation": "an archive transition for superseded records — the ARCHIVE-RETRIEVAL descriptor shape already used twice, never yet applied to this collection",
-          "operation_exists": false,
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19",
-          "derivation": "Layer C is append-once and supersede-never-rewrite (MEMORY_ARCHITECTURE.md §3/§10): a superseded record is MARKED, never removed, so nothing leaves this collection and the member count is monotone by construction. Its front door does count every member -- unlike docs/tasks/'s -- but the front door's own budget is header + file_count x row, so reading a member budget off it would be circular. The bound is the missing transition, and .19 owns it."
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4a, 2026-08-14",
+          "derivation": "NOT A NUMBER, AND NO LONGER A PROMISE OF ONE. It stood `unmet` from .4b2b to -2.4a naming a superseded-record archive transition as the operation that would bound it. That operation was TESTED at -2.4 and rejected (0068): its subject class is 0 of 67, no member has ever left this collection in the whole history of the repository, and the archive class's own `not needed in ordinary reading` precondition fails at 414 references from 135 files. A member count here counts DURABLE CROSS-CUTTING DECISIONS MADE, and a cap on that is a cap on the project's ability to decide anything. The doctrine's replacement applies: every member arrives in a commit whose subject carries a work-unit id that resolves. .4b2b's trap survives the change and is worth restating: the front door's own budget is header + file_count x row, so reading a member budget off it was always circular."
         },
         "aggregate": {
-          "status": "unmet",
-          "derivation": "file_count x per_part.bytes; underivable while file_count is unmet.",
-          "bounding_operation": "the same superseded-record archive transition",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19"
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4a, 2026-08-14",
+          "derivation": "file_count x per_part.bytes was the arithmetic, and it is inapplicable for the reason its first factor is: an aggregate target over a member set that legitimately grows with the decisions taken would be raised until it meant nothing, which is what the doctrine calls dishonest on this class. WHAT IS NOT WAIVED: the per-part bound still holds every member individually, so the collection is bounded in the dimension a reader actually pays — one lookup, one record — while its total follows the project. The measured total is reported by scripts/live_doc_inventory.py; it is a fact, not a limit, and not a compliance verdict."
         }
       },
       "transition_debt": {

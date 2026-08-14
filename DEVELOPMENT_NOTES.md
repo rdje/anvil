@@ -5,6 +5,58 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-14 — **A selector that narrows as its ruling is executed makes the ruling unfalsifiable** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4a`
+
+The reclassification itself is registry data and an amendment on
+[`0068`](docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md).
+What belongs here is the defect that executing a ruling exposed **in the ruling's own
+instrument**, one commit after it landed, because the shape generalises past this doctrine.
+
+`0068` names its falsifier explicitly — *"falsified the day any REMOVAL leg reads
+nonzero"* — which is the right thing for a record to do. Its probe selected the collections
+it measures with `file_count.status == "unmet"`. That looks like the obvious predicate and
+is subtly the wrong one: `unmet` is the state a collection is in **before anyone rules on
+it**, and executing the ruling flips the field to `inapplicable`. So `-2.4a` would have
+dropped `docs/decisions/` out of the universe **in the very commit that acted on the
+measurement**, and the record's stated falsifier would have stopped being watched for the
+collection the record was mostly about — silently, with the reverify still exiting 0 over a
+smaller set.
+
+**The transferable rule: when a record names a falsifier, check that executing the record
+does not remove its subject from the instrument that tests it.** This is
+[`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md)'s
+stale-on-arrival failure reached through a **selector** rather than through a field, and it
+belongs beside `-2.24`'s: there the numerator had no population, here the population
+evaporates as the work proceeds. Both produce a number that cannot be wrong because nothing
+is left to make it wrong.
+
+**The repair is in the instrument and the widening turned out to be the finding.** Both
+statuses mean *no operation bounds this member count* — one before the ruling, one after —
+so both belong in one universe. That pulled in `docs/tasks/`, which has been `inapplicable`
+since `.16b2`, and its retirement class measures **72 of 91**: **non-empty**, and still
+rejected, on the precondition leg alone. Two things fell out that no amount of prose would
+have bought. `0060` §(a)'s ruling, made by hand from a different instrument, is now
+mechanically re-derivable. And the SUBJECT leg is **proved not to be a constant** — a probe
+whose headline is a row of zeros invites exactly the doubt `DOCTRINE_ENFORCEMENT.md` §9
+formalises, and the answer is a control row holding two collections with **opposite**
+verdicts in one run, which the synthetic sweep in `S1`/`S2` can only approximate.
+
+**Three control rows caught their own staleness before I did.** `K`, `K4` and `U` in
+`control_partition_declarations.sh` are carried by registry text this leaf replaced, and
+they came back as `negative_control.sh` **exit 9** — *the mutation never landed* — rather
+than as a verdict. That is the mode `0047` exists for, arriving on a control's routine
+maintenance rather than on a typo, and it is the second time this tree has been handed that
+gift (`-2.2`'s row `B`). **A control's carrier is part of what a refactor breaks; run the
+controls before believing the modes.**
+
+**Finally, the boring one worth writing down.** `0060` §(c) says a reclassification is a
+checker-mode migration and *"nothing else will ask"* which assertions stop running. It is
+equally true in the other direction: `--authority` **gained** four navigation legs on this
+record, and an assertion gained is exactly as unproven as one lost until something fires on
+it. Row `G2b` exists for that half.
+
+---
+
 ## 2026-08-14 — **Test the named operation before ranking the alternatives** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4`
 
 The decision is [`0068`](docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md).

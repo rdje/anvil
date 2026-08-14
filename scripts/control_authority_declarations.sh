@@ -122,6 +122,15 @@ row G "$REG" 's/"index_depth_target": 2,/"index_depth_target": 3,/' fires \
     "the declared class target forked from the script's own derivation"
 row G2 "$REG" 's/"index": "docs\/TASK_TREE_INDEX\.md",\n          "index_depth": 2,/"index": "docs\/TASK_TREE.md",\n          "index_depth": 2,/s' fires \
     "the declared index names a file the depth was NOT measured from (.16b2)"
+
+# G2b IS CARRIED BY THE RECORD `-2.4a` JUST MOVED INTO THIS CLASS, and it exists because
+# the four navigation legs above had NEVER run on docs/decisions/ before that leaf — which
+# is exactly the class of silent loss `0060` §(c) warns a checker-mode migration causes,
+# arriving in the direction nobody checks: assertions GAINED are as unproven as assertions
+# lost until something fires on them. Move the declared member count by one; the mode
+# re-derives it from docs/decisions/INDEX.md on every run and must not follow a declaration.
+row G2b "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "index_entries": 68,/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "index_entries": 67,/s' fires \
+    "docs/decisions/ declaring an index_entries the tree does not measure"
 row G3 "$REG" 's/"status": "derived",\n          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.4b2b/"status": "declared",\n          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b/s' fires \
     "'declared' per-part limits naming no reused doctrine — the numeric block is not reuse"
 

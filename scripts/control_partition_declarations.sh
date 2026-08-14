@@ -118,7 +118,7 @@ row H "$REG" 's/"target": 13,/"target": 17,/' fires \
     "the one derived file count moved without its aggregate following it"
 row J "$REG" 's/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.19"/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999"/g' fires \
     "an unmet limit deferred to an owner that resolves against no task-tree node"
-row K "$REG" 's/"bounding_operation": "an archive transition for superseded records[^"]*"/"bounding_operation": ""/' fires \
+row K "$REG" 's/"bounding_operation": "an archive transition for digests whose claim[^"]*"/"bounding_operation": ""/' fires \
     "'unmet' left as an omission instead of a named missing operation"
 
 # THE MAINTAINED-REFERENCE REPLACEMENT (.16b2). The doctrine lets this ONE contract retire
@@ -128,10 +128,18 @@ row K2 "$REG" 's/"replaced_by": "aggregate_change_authority",\n          "author
     "an 'inapplicable' limit that names no mechanism replacing it"
 row K3 "$REG" 's/"aggregate_change_authority": \{\n          "mechanism": "derived_from_git",\n          "authority_token": "the commit.s own work-unit id: shape-gated by \.githooks\/commit-msg and RESOLVED against a node declared in docs\/tasks\/",\n          "signed_delta": "net byte delta for this surface in that same commit — git log --raw \+ git cat-file --batch-check, the walk scripts\/live_doc_inventory\.py --update-profile already performs",\n          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either\. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden\.",\n          "why_this_surface_qualifies_most"/"aggregate_change_authority_gone": {\n          "mechanism": "derived_from_git",\n          "why_this_surface_qualifies_most"/s' fires \
     "the replacement points at an aggregate_change_authority the record does not declare"
-row K4 "$REG" 's/"status": "unmet",\n          "bounding_operation": "an archive transition for superseded records/"status": "inapplicable",\n          "bounding_operation": "an archive transition for superseded records/s' fires \
+row K4 "$REG" 's/"status": "unmet",\n          "bounding_operation": "an archive transition for digests/"status": "inapplicable",\n          "bounding_operation": "an archive transition for digests/s' fires \
     "a PARTITIONED collection borrowing the maintained-reference replacement"
 row K5 "$REG" 's/"file_count": \{\n          "unit": "files",\n          "status": "inapplicable",/"file_count": {\n          "unit": "files",\n          "status": "unmet",/s' fires \
     "a maintained_reference collection declaring anything but 'inapplicable'"
+
+# THE CLASS<->KIND BINDING, ON THE RECORD `-2.4a` JUST MOVED. K5 above is carried by
+# docs/tasks/, the class's first collection; this row is carried by docs/decisions/, its
+# second — because a binding proved on one record is proved on the record, not on the rule.
+# Flip the lifecycle back and leave the limit kind where it is: the two must not be able to
+# disagree, or a record could wear one class's label while borrowing the other's contract.
+row K6 "$REG" 's/"surface_id": "decision-records",\n      "path": "docs\/decisions\/",\n      "kind": "collection",\n      "lifecycle": "maintained_reference"/"surface_id": "decision-records",\n      "path": "docs\/decisions\/",\n      "kind": "collection",\n      "lifecycle": "partitioned_canonical"/s' fires \
+    "docs/decisions/ wearing partitioned_canonical while its limits stay authority_governed"
 
 echo
 # A TARGET NO ADMISSIBLE DERIVATION CAN REACH (-2.2, decision 0066). The block declares a
@@ -187,7 +195,7 @@ echo
 echo "the half that matters more — a near miss must stay SILENT:"
 row T "$REG" 's/a number that looked derived/a figure that looked derived/' silent \
     "a length-preserving prose edit moves no declared number"
-row U "$REG" 's/The bound is the missing transition/The limit is the missing transition/' silent \
+row U "$REG" 's/it cannot supply a budget/it cannot afford a budget/' silent \
     "rationale prose is not a declaration"
 row V7 "$REG" 's/a stored member set would be derivable/a listed member set would be derivable/' silent \
     "a length-preserving edit inside the unreachable block moves no declared number"

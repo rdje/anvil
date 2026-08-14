@@ -2792,19 +2792,28 @@ def partitions_report(surfaces: dict, as_json: bool) -> int:
     print(f"constants read from {REVIEWED_SURVIVOR}'s landed .4b1 record: "
           f"{const['section_lines']} lines/section, {const['density']} B/line, "
           f"reviewed content line {const['row_bytes']} B")
+    # The two status columns are 14 wide because `inapplicable` is 13 characters and the
+    # old 9 ran it into its neighbour -- `externalinapplicableinapplicable`. Cosmetic, and
+    # fixed here rather than registered because `.16b2` created the first instance and
+    # `-2.4a` created the second, so the report degrades once per reclassification.
     print(f"\n{'SURFACE':<20}{'PARTS':>6}{'TARGET B':>10}{'OVER':>6}{'WORST B':>9}"
-          f"{'WORST LINE':>11}{'AGGREGATE':>11}{'FRONT DOOR':>12}{'COUNT':>9}{'AGG':>9}")
+          f"{'WORST LINE':>11}{'AGGREGATE':>11}{'FRONT DOOR':>12}{'COUNT':>14}{'AGG':>14}")
     for r in rows:
         print(f"{r['path']:<20}{r['parts']:>6}{r['target_bytes']:>10}"
               f"{r['parts_over_target']:>6}{r['worst']['bytes']:>9}"
               f"{r['worst']['max_line_bytes']:>11}{r['aggregate_bytes']:>11}"
-              f"{str(r['front_door']):>12}{str(r['file_count_status']):>9}"
-              f"{str(r['aggregate_status']):>9}")
+              f"{str(r['front_door']):>12}{str(r['file_count_status']):>14}"
+              f"{str(r['aggregate_status']):>14}")
     for r in rows:
         print(f"  {r['path']:<20} part = {r['part_unit']}; worst is {r['worst_part']}")
 
     unmet = [r["path"] for r in rows if r["file_count_status"] == "unmet"]
-    print(f"\n{len(rows)} partitioned_canonical surface(s); per-part limits on all of them, "
+    # THE LABEL NAMES THE MODE'S OWN PREDICATE, not one of the two classes it selects.
+    # It read "partitioned_canonical surface(s)" from `.4b2b` until `-2.4a`, by which point
+    # 2 of the 5 rows were maintained_reference — a report describing its own scope wrongly,
+    # in the mode whose whole subject is a declaration drifting from what it declares.
+    print(f"\n{len(rows)} surface(s) declaring PARTS (partitioned_canonical, or "
+          "maintained_reference with a part selector); per-part limits on all of them, "
           f"file-count UNMET on {len(unmet)}:")
     print("  " + (", ".join(unmet) if unmet else "none"))
     print("A member count is bounded by the operation that REMOVES members. Where that")

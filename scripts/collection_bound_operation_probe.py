@@ -2,12 +2,12 @@
 """Does the operation a registry record names as a collection's MEMBER BOUND have a
 subject — and could a member in that subject actually leave?
 
-`docs/live-doc-registry.json` records `file_count` and `aggregate` **unmet** for three
-collections, each naming *"an archive transition for retired members"* as the operation
-that would bound it. `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4` has to decide what
-replaces those limits, and the cheap step is the one `0066` §(a) generalizes: **test the
-named candidate before choosing between the alternatives.** An operation is a bound only
-if it has a subject and that subject can move.
+`docs/live-doc-registry.json` records a `file_count` that **no operation bounds** for four
+collections, each naming (or having named) *"an archive transition for retired members"* as
+the operation that would bound it. `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4` has to
+decide what replaces those limits, and the cheap step is the one `0066` §(a) generalizes:
+**test the named candidate before choosing between the alternatives.** An operation is a
+bound only if it has a subject and that subject can move.
 
 THREE LEGS, REPORTED SEPARATELY AND NEVER SUMMED (the doctrine's step 4 forbids forcing
 disjoint arithmetic onto overlapping products):
@@ -61,6 +61,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from live_doc_inventory import _parts  # noqa: E402 — the registry's own part selector
+from task_collection_seal_probe import (  # noqa: E402 — one meaning of "terminal", not two
+    TERMINAL_STATUSES,
+    members as seal_members,
+)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 REGISTRY = "docs/live-doc-registry.json"
@@ -94,6 +98,13 @@ RETIREMENT: dict[str, dict] = {
         "schema": "knowledge-map/templates/FACT_TEMPLATE.md — `status: current | "
                   "superseded | deprecated`",
     },
+    "docs/tasks/": {
+        "kind": "tree_status_terminal",
+        "carrier": "each member's own `- Status:` metadata field",
+        "schema": "docs/TASK_TREE.md *Status Vocabulary* — a row leaves the live index at a "
+                  "terminal status, and TERMINAL_STATUSES is imported from "
+                  "task_collection_seal_probe rather than re-typed",
+    },
     "docs/evidence/": {
         "kind": "unrepresentable",
         "schema": "docs/evidence/README.md + scripts/evidence_digest.sh — the 8 fields "
@@ -125,25 +136,44 @@ def tracked() -> list[str]:
     return sorted(p for p in git("ls-files").split("\n") if p)
 
 
+UNBOUNDED_MEMBER_COUNT = ("unmet", "inapplicable")
+
+
 def unmet_collections(reg: dict) -> list[dict]:
-    """Every registry record whose member count is bounded by an operation nobody built.
+    """Every registry record whose member count no OPERATION bounds.
 
     Selected on what the record DECLARES, so the set widens with the registry and this
     probe never has to be told about a fourth collection.
+
+    **BOTH STATUSES, AND THE SECOND ONE IS WHY THIS PROBE STAYS HONEST.** A first cut
+    selected `unmet` alone — the state a collection is in *before* anyone rules on it. But
+    `0068`'s falsifier is *"this record is falsified the day any REMOVAL leg reads
+    nonzero"*, and executing the ruling flips the record to `inapplicable`, which would
+    have dropped the collection out of the universe **in the very commit that acted on the
+    measurement**: the reverify would report a smaller set than the record published, and
+    the falsifier would stop being watched for the collection it was most about. That is
+    `0051`'s stale-on-arrival failure reached through a selector instead of through a
+    field. `inapplicable` here means *the member count has no bounding operation and we
+    have ruled on that* — the same fact, dispositioned — so both belong in one universe.
+
+    `derived` is correctly excluded: a member count with a real number behind it is not
+    this probe's subject.
     """
     out = []
     for rec in reg.get("surfaces", []):
         lim = rec.get("limits") or {}
         fc = lim.get("file_count") or {}
-        if fc.get("status") != "unmet":
+        if fc.get("status") not in UNBOUNDED_MEMBER_COUNT:
             continue
         out.append({
             "path": rec["path"],
             "lifecycle": rec["lifecycle"],
             "selector": lim.get("part_selector"),
-            "bounding_operation": fc.get("bounding_operation"),
+            "file_count_status": fc.get("status"),
+            "bounding_operation": fc.get("bounding_operation")
+            or fc.get("replaced_by") and f"RULED ON — replaced by {fc['replaced_by']}",
             "operation_exists": fc.get("operation_exists"),
-            "owner": fc.get("owner"),
+            "owner": fc.get("owner") or fc.get("authority"),
             "aggregate_status": (lim.get("aggregate") or {}).get("status"),
         })
     return out
@@ -226,6 +256,17 @@ def subject_leg(path: str, mem: list[str]) -> dict:
                 unknown.append(p)
             elif got != live:
                 retired.append({"member": p, "value": got})
+    elif kind == "tree_status_terminal":
+        # REUSED, NEVER RE-IMPLEMENTED (`feedback_full_factorization`): the member list,
+        # the `- Status:` parse and the terminal set are all task_collection_seal_probe's,
+        # so "terminal" cannot come to mean two different things in two instruments.
+        for r in seal_members():
+            if r["path"] not in mem:
+                continue
+            if r["status"] == "?":
+                unknown.append(r["path"])
+            elif r["status"] in TERMINAL_STATUSES:
+                retired.append({"member": r["path"], "value": r["status"]})
     elif kind == "front_door_column":
         rows = index_rows(spec["carrier"])
         col, live = spec["column"], spec["live_value"]
@@ -456,11 +497,14 @@ def self_test() -> int:
         row("S0 real repository runs clean", False, str(e))
         live = None
 
-    # F1 -- delete the subject (DOCTRINE_ENFORCEMENT.md §9). No unmet record ⇒ floor.
+    # F1 -- delete the subject (DOCTRINE_ENFORCEMENT.md §9). No unbounded record ⇒ floor.
+    # It filtered `unmet` alone until the selector widened, and then FAILED rather than
+    # passing on a universe that was no longer empty — the row catching its own staleness,
+    # which is the half of a control that has to keep working when the subject moves.
     empty = {"surfaces": [r for r in reg["surfaces"]
                           if ((r.get("limits") or {}).get("file_count") or {})
-                          .get("status") != "unmet"]}
-    row("F1 no unmet collection ⇒ floor", floors(lambda: collect(empty, all_tracked)))
+                          .get("status") not in UNBOUNDED_MEMBER_COUNT]}
+    row("F1 no unbounded collection ⇒ floor", floors(lambda: collect(empty, all_tracked)))
 
     # F2 -- a selected collection with no RETIREMENT entry ⇒ floor, never a silent skip.
     saved = RETIREMENT.pop("docs/knowledge/")
@@ -557,6 +601,29 @@ def self_test() -> int:
         row("S6 both derived sets non-empty on the real tree",
             live["tier1_reads"] > 0 and live["doctrine_checks"] > 0,
             f"{live['tier1_reads']} tier-1, {live['doctrine_checks']} checks")
+
+    # S7 -- THE ROW TO READ. Two collections, one run, opposite SUBJECT verdicts: docs/tasks/
+    # has a genuinely non-empty retirement class (its terminal trees) while docs/decisions/
+    # has none. A leg that returned a constant -- the failure mode a probe whose headline is
+    # a string of zeros invites -- passes neither half of this. It is also `0060` §(a)'s
+    # hand-made ruling re-derived mechanically: a NON-empty subject, still rejected, on the
+    # PRECONDITION leg alone.
+    if live:
+        by = {c["path"]: c for c in live["collections"]}
+        t = by.get("docs/tasks/", {}).get("subject", {})
+        d = by.get("docs/decisions/", {}).get("subject", {})
+        row("S7 SUBJECT discriminates between two collections in one run",
+            len(t.get("retired", [])) > 0 and len(d.get("retired", [])) == 0,
+            f"docs/tasks/ {len(t.get('retired', []))} retired, "
+            f"docs/decisions/ {len(d.get('retired', []))}")
+
+    # S8 -- the universe covers a collection that has already been RULED ON. Without this
+    # the probe would shrink as `0068` was executed, and its own falsifier would stop being
+    # watched for the collection the record was most about (see unmet_collections).
+    if live:
+        seen = {c["file_count_status"] for c in live["collections"]}
+        row("S8 universe covers ruled-on collections, not only un-ruled ones",
+            seen == set(UNBOUNDED_MEMBER_COUNT), str(sorted(seen)))
 
     width = max(len(n) for n, _, _ in rows)
     failed = 0
