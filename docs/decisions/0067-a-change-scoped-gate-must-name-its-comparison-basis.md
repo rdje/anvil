@@ -12,7 +12,7 @@ answers:
 date: 2026-08-14
 status: accepted
 evidence: scripts/part_change_gate.py (the harness, the assertion, the 18-row rung-R1 control, and `--replay` / `--census`); scripts/check_memory_architecture.sh (the host — a fourth assertion, not a twelfth doctrine); docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md §(b)/(c) (the binding this leaf executes, and the harness `UNGATED-PRACTICE-AUDIT.10` attaches to); docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md §(a)/(d)/(f) (the contract, the additive operation, and the gap named as `.16b3d`); docs/TASK_TREE.md *Required Task File Sections* (the amended Metadata clause this gate mechanizes); docs/decisions/0047-negative-control-carrier-is-the-mutation.md (rung R1); TOOLBOX.md §6 (exit-code discrimination, and the saturated-instrument trap); DOCTRINE_ENFORCEMENT.md §9 (the *delete the subject* probe, and the E4 blindness this basis ruling routes around)
-reverify: "python3 scripts/part_change_gate.py --self-test   # expect 18 rows / 0 failed, with S0 asserting the REAL repository silent BEFORE any row runs, S4 firing on `+`/`;` accretion that contains no `Previously` at all, S5 firing on a SECOND field line, S6 SILENT on a shrink, and F2/F3 the two anti-vacuity floors at exit 2. Then: python3 scripts/part_change_gate.py --census   # expect 91 parts / 92 field lines / 72,716 B / median 77 B, the two frozen chains still 33,890 B and 21,782 B (a SMALLER number is a retro-edit and a failure, per 0063 §(d)), and DIFFERENTIAL-SIMULATION reported as MULTI-LINE. Then: python3 scripts/part_change_gate.py --replay   # expect 248 growth events over 44 parts and 66 shrink events over 27, with the LAST growth event at 90def07 -- the commit immediately BEFORE 16b3ab5, which landed the prose rule. The growth figures are HISTORY and cannot move; the shrink count can only rise if someone retro-edits, which 0038/0031 forbid. Finally: bash scripts/check_doctrines.sh   # expect 11 registered doctrines and NO twelfth -- a twelfth carrying this subject falsifies 0065 rather than implementing it."
+reverify: "python3 scripts/part_change_gate.py --self-test   # expect 18 rows / 0 failed, with S0 asserting the REAL repository silent BEFORE any row runs, S4 firing on `+`/`;` accretion that contains no `Previously` at all, S5 firing on a SECOND field line, S6 SILENT on a shrink, and F2/F3 the two anti-vacuity floors at exit 2. Then: python3 scripts/part_change_gate.py --census   # expect 91 parts / 92 field lines / 72,716 B / median 77 B, the two frozen chains still 33,890 B and 21,782 B (a SMALLER number is a retro-edit and a failure, per 0063 §(d)), and DIFFERENTIAL-SIMULATION reported as MULTI-LINE. Then: python3 scripts/part_change_gate.py --replay   # expect 248 of 314 AT-RISK rewrites (79.0 %) over 44 parts and 66 shrinks over 27, with the LAST growth event at 90def07 -- the commit immediately BEFORE 16b3ab5, which landed the prose rule. READ THE RATE, NOT THE COUNT: the denominator was added by the 2026-08-14 AMENDMENT below, after its absence let this record's own Consequences section read an EMPTY window as a clean one. The growth figures are HISTORY and cannot move; the shrink count can only rise if someone retro-edits, which 0038/0031 forbid. Then, the leg that carries the amendment: python3 scripts/part_change_gate.py --replay --since 16b3ab5   # expect 2 field edits, BOTH date-only, 0 at-risk, and the instrument REFUSING the reading with `EXPOSURE TO THE PREDICATE IS ZERO`. If that ever reports a nonzero at-risk count, the window has finally been exercised and the amendment's "E1 has not been tested" can be revisited on evidence. Finally: bash scripts/check_doctrines.sh   # expect 11 registered doctrines and NO twelfth -- a twelfth carrying this subject falsifies 0065 rather than implementing it."
 ---
 
 # 0067 - LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.3: gating a property of a change
@@ -178,3 +178,58 @@ The rows that matter are not the ones that fire on the defect that was noticed f
 basis and carry a post-commit one — the three candidate bases coincide the moment the commit
 lands, so the obvious choice is silently vacuous at exactly the layer that cannot be
 bypassed.**
+
+---
+
+## Amendment, `2026-08-14` (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.24`)
+
+**Additive, per [`0038`](0038-changes-md-position-repair-by-pointer.md) /
+[`0031`](0031-ssd-volume-exclusivity.md) — not one byte above is rewritten**, the same
+treatment [`0064`](0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) §(f) used.
+
+### The Consequences bullet claiming E1 had been working does not hold
+
+It reads: *"the last growth event is the commit immediately before the one that landed the
+prose rule, and every commit since is clean. That is E1 working."* Every clause of that is
+literally true and the inference is **wrong**, because the window had **no exposure**.
+
+Re-measured with this record's own instrument (`--replay --since 16b3ab5`): **7 commits, 9
+part-touches, 2 field edits — both bare `YYYY-MM-DD` token swaps.** A date token is fixed
+width, so those two edits are byte-neutral **by construction** and could not have violated a
+growth predicate however they were written. **At-risk rewrites in the window: zero.** The
+window was not clean; it was **empty**, and reading an empty window as a pass is
+`DOCTRINE_ENFORCEMENT.md` §9's vacuous pass — committed **inside the record that cites §9**,
+about a gate built to avoid one.
+
+### The root cause was the instrument, which is why the repair is there and not here
+
+`--replay` printed **248 growth events** and no population, so *"clean since X"* had nothing
+to be divided by and was unfalsifiable by construction. It now reports the denominator it had
+always walked past:
+
+| | over all history | since `16b3ab5` |
+| --- | --- | --- |
+| part-touches | 587 | 9 |
+| field edits (**exposure**) | 332 | 2 |
+| — date-only (contract-prescribed, byte-neutral) | 13 | 2 |
+| — equal-length rewrites (byte-neutral) | 5 | 0 |
+| — **at-risk rewrites** | **314** | **0** |
+| growth events | **248 — 79.0 % of at-risk** | 0 (vacuous) |
+
+An all-neutral window now prints `EXPOSURE TO THE PREDICATE IS ZERO … a clean result here is
+VACUOUS` instead of a clean bill, so the reading that produced this amendment cannot be taken
+again silently. `--since` was added for the same reason the basis ruling exists: §(b)'s
+*"every commit since"* was published as **five** and was **seven** before the slice ended,
+because writing the sentence added two — [`0051`](0051-the-resume-pointer-is-updated-when-resumable-state-changes.md)'s
+stale-on-arrival failure arriving in prose rather than in a field.
+
+### What replaces the withdrawn claim — and it is stronger
+
+The justification for this leg was never the observance; it is the **rate**. **Four times in
+five (248 of 314), an author who rewrote that field's narrative grew it.** The corrected
+reading of the post-rule window is not *"E1 was working"* but *"E1 has not been tested"* —
+which leaves `0047`'s ceiling exactly where §(f) put it, and removes a supporting claim the
+record did not need and had not earned.
+
+**Transferable rule added by this amendment: publish a rate, never a count — a numerator with
+no population lets its own author read an empty window as a clean one.**

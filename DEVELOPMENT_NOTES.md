@@ -5,6 +5,49 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-14 — **Publish a rate, never a count: a numerator with no population let me read an empty window as a clean one** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.24`
+
+The amendment is on [`0067`](docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md).
+What belongs here is the mechanism, because it is the most ordinary way a careful person ships
+a false claim.
+
+`-2.3` built a gate, and its `--replay` reported **248 growth events**. True, useful, and
+missing the only thing that makes it interpretable: *out of how many chances?* With no
+population in the output, the natural next sentence — *"and every commit since the rule landed
+is clean, so discovery was working"* — has nothing to check it against. I wrote that sentence
+into a decision record.
+
+It is false. Re-measured, the window held **two** field edits, both bare `YYYY-MM-DD` token
+swaps. A date is fixed width, so those edits are byte-neutral **by construction** and could not
+have tripped a growth predicate however they were written. At-risk edits in the window: **zero**.
+The window was not clean, it was **empty** — and I published it as evidence inside a record
+whose own argument is about vacuous passes. The gate was well built; the *claim about it* was
+the thing that went unmeasured.
+
+Three things generalise:
+
+**A count invites the error; a rate refuses it.** `248 of 314 at-risk rewrites (79.0 %)` cannot
+be paired with "and the recent window is clean" without immediately asking what the recent
+window's denominator is. Print the population next to every count an instrument emits.
+
+**Make the instrument refuse the bad reading, not just enable the good one.** `--replay` now
+prints `EXPOSURE TO THE PREDICATE IS ZERO … a clean result here is VACUOUS` when nothing was at
+risk. A tool that merely *permits* the correct interpretation will eventually meet a tired
+author; one that names the wrong interpretation out loud will not.
+
+**Buckets must discriminate cause, not just effect.** A first cut labelled all byte-neutral
+edits "date-only". Wrong: an equal-length prose rewrite is also byte-neutral and is a completely
+different act. Normalising the ISO token separates them (13 date-only vs 5 equal-length
+rewrites). Shipping a sloppy label inside the leaf that repairs a sloppy label would have been
+its own joke.
+
+And the smallest one, which is `0051` wearing different clothes: `-2.3` wrote *"the five commits
+since"* into prose. Writing it added two commits; the number was seven before the slice ended.
+**A window hand-counted into a sentence is stale on arrival for exactly the reason a copied hash
+is** — so `--since REV` derives it now.
+
+---
+
 ## 2026-08-14 — **A check about a CHANGE has three possible bases and they all collapse into one the moment the commit lands** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.3`
 
 The ruling is [`0067`](docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md).

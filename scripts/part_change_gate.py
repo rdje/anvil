@@ -12,13 +12,24 @@ ASSERTION 1 — a task file's `- Last updated:` field may not GROW.
 `docs/TASK_TREE.md` *Required Task File Sections* asks Metadata for a *last updated date*,
 *"overwritten in place and never grown"*. Decision `0063` could only write that as prose, and
 named its own gap in §(f): *"the next author who appends a `Previously` link gets a green
-commit."* Replayed through this predicate over all 591 commits that touched the collection
-(`--replay`, so the figure is re-derivable rather than recollected): **248 growth events across
-44 parts, +72,360 B** — the class this closes. **The last one is `90def07`, the commit
-immediately BEFORE the one that landed the prose rule**, and the 5 commits that have touched
-`docs/tasks/` since are all clean. So the rule has held on discovery (E1) alone for its whole
-life — with E1's measured ceiling (`0047`: a helper cannot compel its own use), which is the
-whole reason this leg exists rather than the observation being taken as evidence.
+commit."* Replayed through this predicate over every commit that touched the collection
+(`--replay`, so the figure is re-derivable rather than recollected): **248 of 314 at-risk
+rewrites grew the field — 79.0 %, +72,360 B across 44 parts.**
+
+**That is a RATE, and it is stated as one because the bare count was not enough to reason
+with.** `-2.24` corrected this method after `0067` used the count to publish a claim that does
+not hold: *"every commit since is clean — that is E1 working."* The window it read had **zero
+exposure**. Of the field edits since the rule landed, every one was a bare `YYYY-MM-DD` token
+swap, which is byte-neutral **by construction** and cannot violate a growth predicate however
+it is written. A clean window with nothing in it is `DOCTRINE_ENFORCEMENT.md` §9's vacuous
+pass, and printing a numerator with no population is what made the claim unfalsifiable. So the
+replay now reports its denominator and refuses the reading: an all-neutral window prints
+`EXPOSURE TO THE PREDICATE IS ZERO` rather than a clean bill.
+
+The honest justification for this leg is therefore the rate, not the observance: **four times
+in five, someone who rewrote that field's narrative grew it.** E1's ceiling (`0047`: a helper
+cannot compel its own use) is why a gate exists at all; it is not evidence that E1 had been
+working.
 
 GRANDFATHERED BY CONSTRUCTION, so no pinned set is needed (unlike `EVIDENCE-CITATIONS` §1):
 the baseline is whatever landed, read from git per part, so the two frozen chains at 33,890 B
@@ -33,12 +44,12 @@ adopted acceptance requires re-confirming rather than inheriting:
    well-defined — and a per-line predicate is escapable by appending a *new* line instead of
    growing an existing one. That is a **third syntax** for the same defect, after the `+`/`;`
    accretion inside one parenthetical (`SEMANTIC-INTROSPECTION-EXPANSION`, the widest at
-   33,890 B) and the `Previously …` chain (2 of 93 fields). Writing the predicate against the
+   33,890 B) and the `Previously …` chain (2 of 92 fields). Writing the predicate against the
    sum over the region is `0063` §(a)'s own rule — *against the CONTRACT, never against the
    syntax the worst instance happens to use* — applied to a syntax `0063` had not yet seen.
 
 2. **The assertion is ONE-SIDED, and that is measured rather than assumed.** History holds
-   **66 shrink events across 27 files**, and inspecting them shows what they are: the
+   **66 shrink events across 27 parts**, and inspecting them shows what they are: the
    contract's own *overwrite in place* producing a shorter value (`0882141`: a 135 B field
    replaced by a 127 B one). A two-sided predicate would fire on compliance. `0063` §(d)'s
    *"a shrinking number is a failure"* is a claim about the **aggregate** `## metadata`
@@ -100,6 +111,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import subprocess
 import sys
 
@@ -329,25 +341,71 @@ def check(*, pairs: list | None = None, universe: list[tuple[str, int]] | None =
     return EXIT_BREACH if findings else EXIT_OK
 
 
-def replay() -> int:
-    """Replay every commit that touched the part collection through THIS predicate.
+def field_lines_of(content: bytes) -> list[bytes]:
+    return [line for line in content.split(b"\n") if line.startswith(FIELD_PREFIX)]
+
+
+# An ISO date token. Normalising it is what separates *the edit the contract prescribes* from
+# *an edit that merely happened to preserve the byte count* — two things a byte comparison
+# alone reads as identical, and mislabelling them is the same imprecision `-2.24` is repairing.
+DATE_TOKEN = re.compile(rb"\d{4}-\d{2}-\d{2}")
+
+
+def edit_kind(before: bytes, after: bytes) -> str:
+    """Classify one field edit: `none` · `date-only` · `neutral-rewrite` · `rewrite`."""
+    fb, fa = field_lines_of(before), field_lines_of(after)
+    if fb == fa:
+        return "none"
+    blank = b"<date>"
+    if [DATE_TOKEN.sub(blank, x) for x in fb] == [DATE_TOKEN.sub(blank, x) for x in fa]:
+        return "date-only"          # the one edit the contract prescribes; byte-neutral
+    if field_bytes(before) == field_bytes(after):
+        return "neutral-rewrite"    # different prose, same length — cannot fire either
+    return "rewrite"                # the only population a growth predicate can fire on
+
+
+def replay(since: str | None = None) -> int:
+    """Replay commits that touched the part collection through THIS predicate.
 
     The class figure quoted in the docstring is re-derived here rather than recollected
     (`.28`'s lesson: a break-attempt in scratch is a recollection, not a control). It is also
     the strongest available evidence that the predicate is live: it fires on real history, not
-    only on constructed pairs — and the LAST growth event dates whether the prose rule
-    `0063` §(f) shipped has been observed since.
+    only on constructed pairs.
+
+    IT REPORTS THE DENOMINATOR, AND THAT WAS ADDED AT `-2.24` BECAUSE ITS ABSENCE PRODUCED A
+    FALSE CLAIM IN THIS INSTRUMENT'S OWN LANDING SLICE. `0067` published *"every commit since
+    is clean — that is E1 working"* on a window in which **nothing had been exposed**: the
+    only two field edits since the rule landed were bare `YYYY-MM-DD` token swaps, which are
+    byte-neutral **by construction** and cannot violate a growth predicate at all. A clean
+    window with zero exposure is `DOCTRINE_ENFORCEMENT.md` §9's vacuous pass, and a count
+    printed without its population is exactly what makes such a claim unfalsifiable. So the
+    walk now reports what it always visited:
+
+        touches            part-touches with a blob on both sides
+        field edits        touches whose `- Last updated:` TEXT changed at all  <- exposure
+          . date-only      byte-neutral; the one edit the contract permits, and the only
+                           kind that CANNOT fire the predicate however it is written
+          . rewrites       a real narrative edit — the population growth is a rate over
+
+    `--since <rev>` derives a window instead of counting one by hand: `0067` said *"the five
+    commits since"* and the true number was **seven** by the time that slice ended, because
+    writing the sentence added two — `0051`'s stale-on-arrival failure arriving in prose
+    rather than in a field.
 
     Diagnostic, not a gate leg: it is O(commits) `git` calls and reports the past, which no
     commit can repair (`0038` / `0031` forbid retro-editing it).
     """
-    commits = _text(["git", "log", "--reverse", "--format=%H", "--", PART_PATHSPEC]).split()
+    rng = "%s..HEAD" % since if since else "HEAD"
+    commits = _text(["git", "log", "--reverse", "--format=%H", rng,
+                     "--", PART_PATHSPEC]).split()
     if not commits:
-        print("%s: FLOOR — 0 commits touched %s" % (TAG, PART_PATHSPEC), file=sys.stderr)
+        print("%s: FLOOR — 0 commits touched %s in %s" % (TAG, PART_PATHSPEC, rng),
+              file=sys.stderr)
         return EXIT_INSTRUMENT
     grew: list[tuple[str, str, int, int]] = []
     shrank: list[tuple[str, str, int, int]] = []
-    new_parts = 0
+    kinds = {"date-only": 0, "neutral-rewrite": 0, "rewrite": 0}
+    touches = new_parts = 0
     for sha in commits:
         if not _has_rev(sha + "^"):
             continue
@@ -357,19 +415,41 @@ def replay() -> int:
                 continue
             if after is None:
                 continue
+            touches += 1
+            kind = edit_kind(before, after)
+            if kind == "none":
+                continue
+            kinds[kind] += 1
             was, now = field_bytes(before), field_bytes(after)
             if now > was:
                 grew.append((sha, path, was, now))
             elif now < was:
                 shrank.append((sha, path, was, now))
+    exposure = sum(kinds.values())
+    # THE DENOMINATOR IS `rewrite`, NOT `exposure`: a date swap and an equal-length rewrite are
+    # byte-neutral, so they CANNOT fire the predicate however they are written. Counting them
+    # in would deflate the rate with edits that were never at risk.
+    at_risk = kinds["rewrite"]
     g_files = len({p for _, p, _, _ in grew})
     s_files = len({p for _, p, _, _ in shrank})
-    print("commits touching %s: %d   new parts: %d" % (PART_PATHSPEC, len(commits), new_parts))
-    print("GROWTH  events: %4d over %2d part(s), +%d B  <- the class this gate closes"
-          % (len(grew), g_files, sum(n - w for _, _, w, n in grew)))
-    print("SHRINK  events: %4d over %2d part(s), -%d B  <- the contract's own overwrite in "
-          "place; NOT asserted" % (len(shrank), s_files,
-                                   sum(w - n for _, _, w, n in shrank)))
+    print("window: %s   commits touching %s: %d   new parts: %d"
+          % (rng, PART_PATHSPEC, len(commits), new_parts))
+    print("touches: %d   field edits (EXPOSURE): %d   date-only: %d, equal-length rewrites: "
+          "%d, AT-RISK rewrites: %d"
+          % (touches, exposure, kinds["date-only"], kinds["neutral-rewrite"], at_risk))
+    if at_risk:
+        print("GROWTH  events: %4d of %d at-risk (%.1f %%) over %d part(s), +%d B  <- the "
+              "class this gate closes" % (len(grew), at_risk, 100.0 * len(grew) / at_risk,
+                                          g_files, sum(n - w for _, _, w, n in grew)))
+        print("SHRINK  events: %4d of %d at-risk (%.1f %%) over %d part(s), -%d B  <- the "
+              "contract's own overwrite in place; NOT asserted"
+              % (len(shrank), at_risk, 100.0 * len(shrank) / at_risk, s_files,
+                 sum(w - n for _, _, w, n in shrank)))
+    else:
+        print("EXPOSURE TO THE PREDICATE IS ZERO in this window: %d field edit(s), all of "
+              "them byte-neutral, so the predicate was never given a chance to fire. A clean "
+              "result here is VACUOUS and must not be read as observance "
+              "(DOCTRINE_ENFORCEMENT.md §9)." % exposure)
     if grew:
         sha, path, was, now = grew[-1]
         print("last GROWTH event: %s  %s  %d -> %d B" % (sha[:7], path, was, now))
@@ -531,8 +611,11 @@ def main() -> int:
     ap.add_argument("--census", action="store_true",
                     help="the field census over the part universe (the premise measurement)")
     ap.add_argument("--replay", action="store_true",
-                    help="replay all history through the predicate (the class figure, "
-                         "re-derived)")
+                    help="replay history through the predicate, WITH its denominator (the "
+                         "class figure, re-derived)")
+    ap.add_argument("--since", metavar="REV",
+                    help="scope --replay to REV..HEAD, so a window is derived and not "
+                         "hand-counted")
     ap.add_argument("--basis", choices=(BASIS_STAGED, BASIS_TIP, BASIS_NONE),
                     help="force the comparison basis instead of resolving it")
     args = ap.parse_args()
@@ -546,7 +629,10 @@ def main() -> int:
     if args.census:
         return census()
     if args.replay:
-        return replay()
+        return replay(args.since)
+    if args.since:
+        print("%s: --since scopes --replay; pass both" % TAG, file=sys.stderr)
+        return EXIT_INSTRUMENT
     return check(basis=args.basis)
 
 
