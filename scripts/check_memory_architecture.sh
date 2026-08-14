@@ -7,7 +7,16 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT_DIR}"
 
-MEMORY_POINTER_LINE_CAP="${MEMORY_POINTER_LINE_CAP:-50}"
+# The line axis. RAISED 50 -> 256 AT DECISION 0070, and the reason is consistency
+# rather than generosity: once the byte cap became 32,768 B (one-call readability),
+# a 50-line cap would have bound at ~12 KB — making the LINE axis the tight limit by
+# accident, which is the very thing 0070 removes. A read tool truncates on bytes and
+# tokens, never on lines, so the line axis cannot be derived from the same property;
+# it is set at 32,768 / 128 B-per-line = 256, using a density deliberately BELOW this
+# file's demonstrated ~224 B/line so the BYTE axis is the one that binds.
+# EXPECT THIS AXIS TO READ VESTIGIAL — that is 0040 §(i)'s standing position for
+# every pair this method mints, stated here in advance rather than discovered later.
+MEMORY_POINTER_LINE_CAP="${MEMORY_POINTER_LINE_CAP:-256}"
 
 # --- the byte cap (decision 0040 §(c), OVERFLOW-DESTINATION-INSTRUMENTATION.3) ---
 #
@@ -39,7 +48,54 @@ MEMORY_POINTER_LINE_CAP="${MEMORY_POINTER_LINE_CAP:-50}"
 # wrong layer (MEMORY_ARCHITECTURE.md §6: "move it down to B or C"). Raising this
 # number requires a new decision record stating that the resume-pointer contract
 # itself expanded — not an edit to this line. See decision 0040 non-license 3.
-MEMORY_POINTER_BYTE_CAP="${MEMORY_POINTER_BYTE_CAP:-6144}"
+#
+# ── SUPERSEDED 2026-08-14 BY DECISION 0070 — OWNER-DIRECTED, AND THE PARAGRAPHS
+#    ABOVE ARE KEPT AS THE RECORD OF WHAT WAS BELIEVED (0033, 0038: supersede,
+#    never silently rewrite). Two things changed, and the second is what makes
+#    raising the number legitimate rather than the fix 0040 refuses. ──────────
+#
+# (1) THE FILE CAN NO LONGER ACCRETE, so a cap is no longer what bounds it. The
+#     section set is CLOSED (assertion 5 below): MEMORY.md is the four
+#     overwrite-only fields and a static preamble, and a fifth `## ` section is a
+#     hard failure. Measured before that landed: of 6,135 B, the four fields were
+#     2,056 B (33.5 %) and the other 66.5 % sat in four sections that each OPENED
+#     BY DECLARING THEMSELVES NOT THE RECORD. THAT was what kept reaching the cap
+#     — an overwrite-only file has no growth law, so the recurring "MEMORY.md size
+#     problem" was never a size problem at all. It was 66.5 % of the file not
+#     being layer A.
+#
+# (2) THE CAP'S JOB IS ONE-CALL READABILITY, NOT ECONOMY. Layer A is what a cold
+#     session reads first, so the only property its size must guarantee is that it
+#     can be read IN FULL IN ONE CALL — the fifth census axis (TOOLBOX.md §10) is
+#     exactly that join. The binding read ceiling is the TOKEN one, measured at
+#     25,000 tokens — the read tool reports that cap when it truncates — which at
+#     this repository's measured prose density of 2.85 B/token is ~71,227 B. (The
+#     262,144 B byte ceiling refuses loudly and is NOT the one that binds.) The
+#     density is measured over TWO observed truncations (2.73 and 2.96 B/token),
+#     refining TOOLBOX.md §10's figure, which says of itself that it was
+#     extrapolated from ONE. A tool's ceiling is still an environment fact that
+#     moves (0040), so it takes a safety factor of ~2:
+#
+#         32,768 B  =  46 % of the measured single-read ceiling
+#
+#     NOT FITTED TO CURRENT SIZE, which is the trap 0036 §(c) and 0040 §(c) name:
+#     the file is ~3.1 KB, so this is ~10x it. The generosity is deliberate and is
+#     only safe BECAUSE of (1) — a 32 KiB cap on the pre-0070 file would have let
+#     those four pointer sections grow for years.
+#
+# WHAT BINDS FIRST IS NOW THE PER-FIELD BUDGET, not this cap, and that is the
+# point: a file-level cap can only say "too big, trim something", which pressures
+# an author into deleting recorded facts. A per-field budget says WHICH sentence
+# is carrying more than one value, and its repair is local.
+MEMORY_POINTER_BYTE_CAP="${MEMORY_POINTER_BYTE_CAP:-32768}"
+#
+# THE PER-FIELD BUDGET IS REUSED, NOT MINTED. docs/TASK_TREE.md's row contract
+# already budgets exactly this shape — one identifier plus AT MOST ONE CLAUSE
+# saying why — at 384 B per row, derived at LIVE-DOCUMENT-SIZE-CONTAINMENT-
+# ADOPTION.4b1 and restored at .10c2. A resume field is the same shape, so it
+# takes the same number; minting a second one for one job is what
+# feedback_full_factorization forbids.
+MEMORY_POINTER_FIELD_BUDGET="${MEMORY_POINTER_FIELD_BUDGET:-384}"
 TASKS_DIR="docs/tasks"
 DECISIONS_DIR="docs/decisions"
 BOOTSTRAP_FILES=(
@@ -79,15 +135,21 @@ if [[ -f MEMORY.md ]]; then
     ok "MEMORY.md is ${bytes} bytes (<= cap ${MEMORY_POINTER_BYTE_CAP})"
   else
     note "MEMORY.md is ${bytes} bytes (> cap ${MEMORY_POINTER_BYTE_CAP})"
-    # Routing hint. Both destinations are CLASSIFIED (decision 0040): layer B and
-    # layer C are append-only records, which are SUPPOSED to grow and are never
-    # capped — so this hint does not reproduce the hole it exists to close.
-    printf '[memory-arch]   Layer A is a POINTER, not a summary. Move content down, do not trim prose:\n' >&2
-    printf '[memory-arch]     a durable cross-cutting fact  -> docs/decisions/ (layer C, append-only)\n' >&2
-    printf '[memory-arch]     an operating gotcha           -> docs/knowledge/ fact card (question-keyed)\n' >&2
-    printf '[memory-arch]     per-unit work state           -> docs/tasks/ (layer B, append-only)\n' >&2
-    printf '[memory-arch]     history of what changed       -> git log (CHANGES.md was retired at 0053)\n' >&2
-    printf '[memory-arch]   Leave a POINTER behind, never a second copy (decisions 0033, 0038).\n' >&2
+    # THE DIAGNOSIS IS PER FIELD, BECAUSE AFTER 0070 THERE IS NOTHING ELSE IT COULD BE.
+    # The section set is closed, so this file cannot accrete: it is the four overwrite-only
+    # fields and a static preamble. Over-cap therefore has exactly ONE cause — a field is
+    # carrying more than one value — and the old hint ("move content down") described a
+    # repair that no longer applies, because there is no longer any content here to move.
+    # So print the four field sizes and let the author see which sentence to shorten.
+    printf '[memory-arch]   This file is OVERWRITE-ONLY and its section set is closed (0070), so it\n' >&2
+    printf '[memory-arch]   cannot have grown. A field is carrying more than one value. Sizes:\n' >&2
+    for needle in "active_work_unit" "next_action" "in_flight_uncommitted" "blockers"; do
+      field_bytes="$(grep -E "^[-*[:space:]]*\`?${needle}\`?[[:space:]]*:" MEMORY.md | wc -c | tr -d ' ')"
+      printf '[memory-arch]     %-22s %6s B\n' "${needle}" "${field_bytes}" >&2
+    done
+    printf '[memory-arch]   Shorten the field, do not delete a section — the detail belongs to the\n' >&2
+    printf '[memory-arch]   owning leaf in docs/tasks/ (layer B) or a record in docs/decisions/ (layer C),\n' >&2
+    printf '[memory-arch]   and a POINTER stays behind, never a second copy (0033, 0038).\n' >&2
     printf '[memory-arch]   Raising this cap requires a new decision record, not an edit to the script.\n' >&2
   fi
 
@@ -96,6 +158,35 @@ if [[ -f MEMORY.md ]]; then
       ok "MEMORY.md contains ${needle}"
     else
       note "MEMORY.md is missing ${needle}"
+    fi
+  done
+
+  # --- each field holds ONE value (decision 0070) ---
+  #
+  # THIS IS WHAT BINDS, not the file cap. An overwrite-only file has no growth law,
+  # so once the section set is closed the only way MEMORY.md can be wrong about size
+  # is a FIELD carrying more than one value — a queue in next_action, a roster in
+  # active_work_unit (0050), an explanation in blockers that belongs in the tree that
+  # owns it (0065 §(d)). A file-level cap cannot name which; this can, and its repair
+  # is local: shorten the sentence, the detail is already in layer B or C.
+  #
+  # FOUND SOMETHING ON THE DAY IT LANDED, which is the non-vacuity that matters: the
+  # author's own `blockers` field measured 630 B against the 384 B budget, because it
+  # explained four blockers instead of naming them and pointing at the trees that own
+  # them. The gate is not decorative.
+  for needle in "active_work_unit" "next_action" "in_flight_uncommitted" "blockers"; do
+    field_line="$(grep -E "^[-*[:space:]]*\`?${needle}\`?[[:space:]]*:" MEMORY.md || true)"
+    [[ -n "${field_line}" ]] || continue
+    field_bytes="$(printf '%s' "${field_line}" | wc -c | tr -d ' ')"
+    if [[ "${field_bytes}" -le "${MEMORY_POINTER_FIELD_BUDGET}" ]]; then
+      ok "MEMORY.md ${needle} is ${field_bytes} B (<= ${MEMORY_POINTER_FIELD_BUDGET} B, one value + one clause)"
+    else
+      note "MEMORY.md ${needle} is ${field_bytes} B (> ${MEMORY_POINTER_FIELD_BUDGET} B) — it is carrying more than one value"
+      printf '[memory-arch]   Layer A holds ONE value per field. The detail belongs to the layer that owns it:\n' >&2
+      printf '[memory-arch]     a second work unit / a roster  -> docs/TASK_TREE.md is the roster (0050)\n' >&2
+      printf '[memory-arch]     a queue of next actions        -> the owning tree'"'"'s ## Current Frontier (0051)\n' >&2
+      printf '[memory-arch]     why a blocker blocks           -> that tree'"'"'s own ## Blockers (0065 §(d))\n' >&2
+      printf '[memory-arch]   Shorten the sentence and leave a POINTER — never a second copy (0033).\n' >&2
     fi
   done
 
@@ -122,6 +213,70 @@ if [[ -f MEMORY.md ]]; then
     printf '[memory-arch]   The durable commit<->tree join key is the leaf ID in the subject, already there.\n' >&2
   else
     ok "MEMORY.md declares no latest_commit field (HEAD stays derived)"
+  fi
+
+  # --- the section set is CLOSED (decision 0070, LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12) ---
+  #
+  # THE BYTE CAP WAS BOUNDING THE WRONG THING, and eight months of trimming hid it.
+  # Measured 2026-08-14: of 6,135 B, the `## Current state` block — the four overwrite-only
+  # fields that ARE layer A — was 2,056 B (33.5 %). The other 66.5 % sat in four sections
+  # (Standing directives, Operating gotchas, Lane invariants, Validation policy) each of
+  # which OPENED BY DECLARING ITSELF NOT THE RECORD ("They are RECORDED, not summarised
+  # here"). So two thirds of a hard-capped, overwrite-only file was a pointer list that
+  # nothing overwrote and nothing bounded — and `--update-profile` shows the cost: 609 of
+  # 896 commits GREW it, median +362 B, and its max single update (6,770 B) exceeds the
+  # whole cap.
+  #
+  # WHY A SECTION WHITELIST RATHER THAN A SMALLER CAP. A cap says "you are too big, trim
+  # something", which pressures an author into deleting recorded facts — the move 0040 §(c)
+  # and 0042 both refuse. A closed section set says "that content does not live here", which
+  # is the routing hint made mechanical: it can only be satisfied by moving content to the
+  # layer that owns it, never by shortening prose. The cap stays as a backstop; this is what
+  # binds first, and unlike the cap it names the repair.
+  #
+  # THE LIST IS A SWEPT PARAMETER, and that is not a convenience: it makes the negative
+  # control rung R1 (TOOLBOX.md §6) — scripts/control_memory_sections.sh narrows and widens
+  # it in-process, so there is no file substitution that can silently fail to apply and no
+  # `negative_control.sh` exit 9 to hit.
+  #
+  # FLOORED IN BOTH DIRECTIONS. An unexpected section fails (the growth path), AND a missing
+  # expected section fails (DOCTRINE_ENFORCEMENT.md §9's delete-the-subject: a file with no
+  # sections at all must not read as compliant). Matching is on a PREFIX, because
+  # `## Current state (OVERWRITE this block …)` legitimately carries its own instruction.
+  IFS='|' read -r -a memory_sections <<< "${MEMORY_POINTER_SECTIONS:-How to resume|Current state}"
+  mapfile -t memory_headings < <(grep -E '^## ' MEMORY.md | sed -E 's/^## //')
+  if [[ "${#memory_headings[@]}" -eq 0 ]]; then
+    note "MEMORY.md declares no '## ' section at all — refusing to pass vacuously"
+  fi
+  memory_sections_ok=1
+  for heading in "${memory_headings[@]}"; do
+    matched=0
+    for allowed in "${memory_sections[@]}"; do
+      [[ "${heading}" == "${allowed}"* ]] && matched=1 && break
+    done
+    if [[ "${matched}" -eq 0 ]]; then
+      memory_sections_ok=0
+      note "MEMORY.md has an UNDECLARED section '## ${heading}' — layer A holds the four resume fields and nothing else"
+      printf '[memory-arch]   This is not a size complaint and trimming it is not the fix. Route it:\n' >&2
+      printf '[memory-arch]     an owner directive        -> docs/decisions/ (layer C; cite by owner + date)\n' >&2
+      printf '[memory-arch]     an operating gotcha       -> docs/knowledge/ fact card (question-keyed)\n' >&2
+      printf '[memory-arch]     a lane invariant          -> book/src/ + docs/decisions/\n' >&2
+      printf '[memory-arch]     per-unit work state       -> docs/tasks/ (layer B)\n' >&2
+      printf '[memory-arch]   Leave a POINTER, never a second copy (0033, 0038). See decision 0070.\n' >&2
+    fi
+  done
+  for allowed in "${memory_sections[@]}"; do
+    found=0
+    for heading in "${memory_headings[@]}"; do
+      [[ "${heading}" == "${allowed}"* ]] && found=1 && break
+    done
+    if [[ "${found}" -eq 0 ]]; then
+      memory_sections_ok=0
+      note "MEMORY.md is missing its required '## ${allowed}' section"
+    fi
+  done
+  if [[ "${memory_sections_ok}" -eq 1 && "${#memory_headings[@]}" -gt 0 ]]; then
+    ok "MEMORY.md declares exactly its ${#memory_sections[@]} permitted section(s) (layer A holds nothing else)"
   fi
 else
   note "MEMORY.md is missing"

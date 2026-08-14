@@ -126,9 +126,24 @@ A resume reads A + one unit of B + a few C records — never a monolith.
 
 `MEMORY.md` becomes **only** layer A. Hard rules:
 
-- **Size cap** — keep it to roughly one screen (≤ ~50 lines). If it exceeds the cap,
-  information is in the wrong layer; move it down to B or C. *(This cap is mechanically
-  enforced — §9.)*
+- **Size cap** — the bound exists so a resuming agent can always read this file **in full,
+  in one call**; derive it from that, not from "one screen". A screen is a human metaphor and
+  it sets the bound far tighter than the property requires, which turns every update into a
+  trimming exercise and pressures authors into deleting facts. Size it from the read
+  ceiling your tooling actually has, with a safety factor.
+- **Closed section set — this is what actually bounds the file, and the cap is only a
+  backstop.** Declare the sections layer A may contain and enforce it: a file that may hold
+  *only* the resume fields **cannot accrete**, so it has no growth law and its size is a
+  property of its contract rather than of author restraint. Without this, "pointer" sections
+  that each open by declaring themselves *not* the record will quietly become most of the
+  file — measured in this repository at **66.5 %**, against **33.5 %** that was actually
+  layer A, which is why the cap kept binding for months while nobody was doing anything
+  wrong.
+- **Budget each FIELD, not just the file.** A file-level cap can only say *"too big, trim
+  something"*; a per-field budget says *which* field is carrying more than one value, and
+  its repair is local — shorten the sentence, the detail already lives in B or C. If the
+  file ever exceeds its cap and the section set is closed, the cause is necessarily a
+  field, so the diagnosis should name it. *(All three are mechanically enforced — §9.)*
 - **Overwrite, don't append** — it always describes *now*, never the journey.
 - **No history** — that's git (D) and the task-tree logs (B).
 - **Prefer derived over hand-written** — a small script can regenerate the

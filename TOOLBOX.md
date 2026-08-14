@@ -310,7 +310,7 @@ each class. It carries **no limits** — a record with no limit is *unmeasured*,
 
 **The read path has TWO ceilings and the loud one is not the binding one.** A byte ceiling
 (262,144 B) refuses outright and names itself; a token ceiling (25,000 tokens ≈ 60,609 B at
-this repository's prose density) returns a **partial view** and reports success. Measuring
+this repository's prose density) returns a **partial view** and reports success. **Refined `2026-08-14` at `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12`: a SECOND and THIRD observed truncation put the density at 2.73 and 2.96 B/token (mean 2.85), so the token ceiling measures ≈ 71,227 B — the one-observation figure was an UNDER-estimate.** It is still extrapolated and still an environment fact that moves; decision `0070` derives `MEMORY.md`'s cap from it with a safety factor of ~2 for exactly that reason. Measuring
 only the first says **2** of 86 task trees cannot be read in full; measuring the one that
 binds says **16**, and the file `.3` was written from is one of the 14 the byte figure
 missed. The census therefore declares the two separately and never sums them — the byte

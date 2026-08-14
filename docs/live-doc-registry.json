@@ -242,7 +242,7 @@
           "entry_hops": 1,
           "index": "docs/decisions/INDEX.md",
           "index_depth": 1,
-          "index_entries": 68,
+          "index_entries": 70,
           "measured_before_declared": "EVERY FIGURE HERE WAS READ FROM navigation_state() BEFORE THIS RECORD WAS EDITED, not declared and then checked — which is the only order that can find a class the surface does not fit. It measured 1 / 1 / 67 while -2.4 was choosing the split, and 68 against the RESULTING tree of that commit once 0068 landed.",
           "why_the_index_IS_the_front_door_here": "Unlike docs/tasks/, this collection's front door and its complete index are ONE file: docs/decisions/INDEX.md is a literal table of contents proving every member (front_door.completeness below), so no hop is added and the depth is a top-level table row — 1 step below the door against a class target of 2. It is the shallowest instance in the class, with a full step of slack.",
           "observer_effect": "index_entries MOVES WITH THE COLLECTION and is meant to: --authority re-derives it every run and fails on drift, exactly as docs/tasks/'s does. A commit that lands a decision record must therefore refresh this number against the RESULTING tree — the fixpoint TOOLBOX.md section 10 states in advance. This is not a debt baseline and is not frozen."
@@ -1812,65 +1812,50 @@
       "role": "Layer A, ENTERED ALREADY CLASSIFIED rather than decided here: 0051 classified it bounded_snapshot after measuring it. Overwrite-only, no chronology, capped on both axes, and four required fields asserted present. The one surface in this file whose class predates this leaf.",
       "limits": {
         "kind": "fixed_aggregate",
-        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
-        "derivation": "Contract (MEMORY_ARCHITECTURE.md §6, in its own words): 'roughly one screen (<= ~50 lines)', overwrite-only, four required fields. The contract STATES the line budget, so the line axis is read off it rather than off a survivor. Bytes = 50 x 65 = 3,250 to the nearest KiB = 3,072 — 0040 §(c)'s own derivation taken at the DEMONSTRATED-ACHIEVABLE density (64 B/line, measured on the correctly-layered instance 5043547 at 19 lines / 1,227 B) instead of at the top of the legitimate range. Max content line = the survivor's 144 B up to the next 256 B. INDEPENDENT CORROBORATION, not a fit: the warning milestone this produces lands at 19 lines, which is the reviewed survivor's own line count.",
-        "achievable_density_bytes_per_line": 65,
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12, 2026-08-14 (decision 0070)",
+        "derivation": "SUPERSEDES .4b1's derivation, which read the contract's 'roughly one screen (<= ~50 lines)' as the budget. A SCREEN IS A HUMAN METAPHOR and it bounded the wrong quantity: measured at 6,135 B, only 33.5 % of this file was the four overwrite-only fields, while 54 % sat in four sections that each opened by declaring themselves NOT the record — an append-only region wearing the wrong lifecycle, which no cap could contain (609 of 896 commits grew it; largest single update 6,770 B, more than the whole cap). 0070 closes the SECTION SET, so the file can no longer accrete, and the bound moves to where it belongs: (1) PER FIELD, 384 B — one value plus at most one clause — REUSED from docs/TASK_TREE.md's row contract (.4b1, restored .10c2) rather than minted, and this is what BINDS; (2) health target = static preamble (2,030 B measured) + 4 x 384 = 3,566, to the next KiB = 4,096; (3) the CEILING is derived from ONE-CALL READABILITY, the only property layer A's size must guarantee — the binding read ceiling is the TOKEN one — the tool caps a call at 25,000 tokens, which at this repository's MEASURED density of 2.85 B/token (two observed truncations, 2.73 and 2.96) is ~71,227 B, refining TOOLBOX.md section 10's one-observation figure upward; the 262,144 B byte ceiling refuses loudly and does not bind. A tool ceiling is an environment fact that moves, so a safety factor of ~2 gives 32,768 B = 46 % of it. NOT fitted to current size (~10x it), and safe ONLY because (1) removed what could grow into it.",
+        "achievable_density_bytes_per_line": 128,
         "health_target": {
-          "lines": 50,
-          "bytes": 3072,
-          "max_line_bytes": 256
+          "lines": 32,
+          "bytes": 4096,
+          "max_line_bytes": 1280
         },
-        "implied_density_bytes_per_line": 61.4,
+        "implied_density_bytes_per_line": 128.0,
         "transaction_quantum": {
-          "bytes": 1860,
+          "bytes": 768,
           "update_p90_bytes": 1604,
-          "rollover_allowance_bytes": 256,
-          "source": "measured",
-          "derivation": "p90 net positive byte delta over 580 growth commits (median 409). The MAX is 6,770 B — larger than the whole 6,144 B byte cap — which is what DISQUALIFIES max as 'the largest normal update': a transaction bigger than the file's entire budget is the re-layering the rollover milestone exists to trigger, not an ordinary append. Rollover allowance = one content line at this surface's max-line target (MEMORY-ARCH's hint moves content down and leaves a pointer)."
+          "rollover_allowance_bytes": 0,
+          "source": "derived",
+          "derivation": "An ordinary update rewrites the two fields that move when a leaf lands (active_work_unit and next_action), so the quantum is 2 x the 384 B per-field budget = 768 B. THE MEASURED p90 IS KEPT BESIDE IT AND IS AN OVER-ESTIMATE FOR THIS SHAPE, stated rather than dropped: 1,604 B was measured over 580 growth commits of the PRE-0070 era, when an update also appended to four pointer sections that no longer exist, so re-using it would import the defect's own footprint into the repaired bound. The rollover allowance is 0 because this surface has no rollover — it is overwrite-only with a closed section set, so it is bounded by its contract rather than by a seal (0040 (k) gives a zero allowance to any surface not bounded by a rollover). RE-MEASURE once the post-0070 era has a distribution."
         },
         "milestones": {
           "warning": {
-            "lines": 19,
-            "bytes": 1212
+            "lines": 26,
+            "bytes": 3328
           },
           "rollover_required": {
-            "lines": 50,
-            "bytes": 3072
+            "lines": 32,
+            "bytes": 4096
           }
         },
         "ceiling": {
-          "lines": 50,
-          "bytes": 6144,
-          "max_line_bytes": 1280,
+          "lines": 256,
+          "bytes": 32768,
+          "max_line_bytes": 2560,
           "enforced_by": "MEMORY-ARCH",
-          "derived_cross_check": "health target 3,072 + quantum 1,860 = 4,932, rounded up to the next KiB = 5,120 — the enforced 6,144 is 1,024 B more generous, and 0040 §(c) says why in its own words: it budgeted 'generously at the top of that range' at ~120 B/line where the demonstrated-achievable density is 64. On the LINE axis target and ceiling are both 50 because the contract states that number itself, so this axis carries no transaction headroom at all — which is precisely why the byte axis carries it, and why 0040 added a byte cap rather than tightening the line cap.",
+          "derived_cross_check": "NOT health target + quantum, and 0070 says why: this ceiling is derived from a DIFFERENT property (one-call readability) than the target (the field contract) — the two answer different questions, 'how big should a resume pointer be' and 'how big may it get before a session cannot read it'. 4,096 + 768 = 4,864 would be the target-plus-quantum ceiling; the enforced 32,768 is far more generous ON PURPOSE and is safe only because the section set is closed. THE LINE AXIS is 32,768 / 128 = 256 so the BYTE axis binds; expect it to read VESTIGIAL — 0040 (i)'s standing position, stated in advance.",
           "max_line_axis_is_debt_sized": "2 x the 256 B health target is 512, and this surface's worst content line measures 994 B — so a target-sized ceiling would put MEMORY.md over a ceiling on day one and, once .7 wires the checker, would block every commit. That is the failure 0040 §(d) hit and split a leaf over, and .4b's own second design constraint forbids it. Sized instead from the MEASURED baseline at 2026-08-11 (994 B) plus one line's allowance (256), rounded up to 1,280, and FROZEN: it ratchets down when .13 routes that line's content out, never up. The byte and line ceilings on this surface are NOT debt-sized — they are MEMORY-ARCH's enforced 6,144 / 50 and actual sits inside both."
         },
         "debt_axes": [
           "max_line_bytes"
-        ]
-      },
-      "transition_debt": {
-        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5a",
-        "pinned_date": "2026-08-11",
-        "baseline": {
-          "lines": 30,
-          "bytes": 5824,
-          "max_line_bytes": 994
-        },
-        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — raw content bytes, LF and an optional preceding CR excluded per the neutral body, measured on the RESULTING tree of the pinning commit rather than before it. That distinction is the whole reason this is a fixpoint and not a reading: this commit extends two of the surfaces it pins (docs/TASK_TREE.md gains this tree's index row, MEMORY.md is amended because resumable state moved), so a baseline taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
-        "state_at_pin": "rollover",
-        "axes_past_milestone": {
-          "lines": "warning",
-          "bytes": "rollover",
-          "max_line_bytes": "warning"
-        },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.13",
-        "ordered_frontier_position": 8,
-        "allowance_bytes": 1860,
-        "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
-        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
-        "note": "PAST ROLLOVER ON BYTES, and its remaining headroom is smaller than one ordinary update to it — the finding .13 registered as \"headroom is thinning\" now stated against the doctrine's own clause. The byte and line ceilings are MEMORY-ARCH's enforced 6,144 / 50 and are NOT this doctrine's to move; the max-line ceiling alone was debt-sized at .4b1 (994 measured + 256 allowance) and is frozen. .13 routes content DOWN to layers B and C rather than trimming prose, which is MEMORY-ARCH's own routing hint and the only repair that lowers this baseline."
+        ],
+        "per_field_budget_bytes": 384,
+        "per_field_budget_source": "REUSED, not minted: docs/TASK_TREE.md's row contract budgets the identical shape — one identifier plus at most one clause saying why — at 384 B. feedback_full_factorization forbids a second number for one job. Enforced by MEMORY-ARCH assertion 6; controlled by scripts/control_memory_sections.sh rows S6-S8, and it fired on the author's own blockers field (630 B) the day it landed.",
+        "section_set": [
+          "How to resume",
+          "Current state"
+        ],
+        "section_set_enforced_by": "MEMORY-ARCH assertion 5. THE SECTION SET, NOT THE CAP, IS WHAT BOUNDS THIS SURFACE: a cap can only say 'trim something', which pressures deleting recorded facts (0040 (c), 0042), while a closed set can only be satisfied by routing to the owning layer. Controlled by rows S1-S5."
       }
     },
     {

@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **159** facts · **1557** question keys.
+> **160** facts · **1565** question keys.
 
 ## Questions → fact
 
@@ -303,6 +303,7 @@
 - "how bad is a stale not-yet-supported list" -> [exemption-list-asserts-absence](docs/knowledge/exemption-list-asserts-absence.md) · 2026-08-01
 - "how big can a document be before a tool refuses to open it" -> [a-capacity-ceiling-is-rarely-one-number](docs/knowledge/a-capacity-ceiling-is-rarely-one-number.md) · 2026-08-08
 - "how big can a per-part target legitimately get" -> [a-target-no-admissible-derivation-can-reach](docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
+- "how big may MEMORY.md be" -> [a-pointer-file-is-bounded-by-its-section-set](docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "how can ANVIL prove a 3-flop CDC synchronizer was generated" -> [n-flop-cdc-synchronizer](docs/knowledge/n-flop-cdc-synchronizer.md) · 2026-06-05
 - "how can a census be complete and still miss files" -> [a-clean-residual-only-covers-its-own-universe](docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
 - "how deep is a module in the hierarchy / what is its depth from the top" -> [semantic-introspection-module-reachability](docs/knowledge/semantic-introspection-module-reachability.md) · 2026-06-16
@@ -468,6 +469,7 @@
 - "how do I stop a grandfather list from becoming an escape hatch" -> [doctrine-check-must-classify-not-guess](docs/knowledge/doctrine-check-must-classify-not-guess.md) · 2026-07-30
 - "how do I stop a negative control passing on a sabotage that never applied" -> [negative-control-carrier-is-the-mutation](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
 - "how do I stop a one-value field from growing into a journal" -> [a-one-value-field-is-not-a-completion-journal](docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
+- "how do I stop a resume pointer from needing to be trimmed every session" -> [a-pointer-file-is-bounded-by-its-section-set](docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "how do I stop an extractor from silently skipping an item" -> [extractor-charset-narrower-than-source](docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
 - "how do I surface a decision I have already made" -> [owner-standing-directives-recorded-in-layer-c](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "how do I tell a cap that is too small from a cap measuring the wrong thing" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
@@ -894,6 +896,7 @@
 - "what did PGEN find with ANVIL" -> [pgen-first-contact-parser-gap](docs/knowledge/pgen-first-contact-parser-gap.md) · 2026-07-29
 - "what did the docs/tasks per-part multiplicand re-measure change" -> [a-target-no-admissible-derivation-can-reach](docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
 - "what did the reset-all memory probe show" -> [memory-identity-boundary](docs/knowledge/memory-identity-boundary.md) · 2026-06-05
+- "what do I do when MEMORY.md exceeds its cap" -> [a-pointer-file-is-bounded-by-its-section-set](docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "what do I do when a live document is out of headroom and its ceiling may not be raised" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "what do I have to do when I add a new Config knob" -> [knob-name-suffix-enrolls-a-preset](docs/knowledge/knob-name-suffix-enrolls-a-preset.md) · 2026-08-01
 - "what doctrines does ANVIL mechanically check" -> [doctrine-enforcement-adoption](docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
@@ -1185,6 +1188,7 @@
 - "what sequential equivalence does ANVIL prove beyond exact self-hold" -> [identity-deepening-first-extension](docs/decisions/0007-identity-deepening-first-extension.md) · 2026-06-15
 - "what should I measure before proposing an archive transition" -> [a-resolution-table-cannot-be-archived-by-removal](docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
 - "what should I suspect when a failure has no output" -> [sandbox-clear-during-test-run](docs/knowledge/sandbox-clear-during-test-run.md) · 2026-07-30
+- "what should a layer-A size cap actually be derived from" -> [a-pointer-file-is-bounded-by-its-section-set](docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "what status does a task tree take when it is closed to new writes" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
 - "what stops a dead book link from being committed" -> [mdbook-md-to-html-rewrite-trap](docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
 - "what structured SV surface comes after the case-mux if/else if priority chain" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
@@ -1230,6 +1234,7 @@
 - "where do I put a scratch git repo for a shell control" -> [test-seam-bypassing-the-extraction-under-test](docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01
 - "where do What Why Validation Impact live now that CHANGES.md is gone" -> [ungated-practice-treatments-and-the-prose-gate-limit](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
 - "where do hunt reproducer bundles get written" -> [bug-hunt-orchestration-loop](docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
+- "where do standing directives, gotchas and lane invariants belong" -> [a-pointer-file-is-bounded-by-its-section-set](docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "where do the standing directives live now that MEMORY.md points at them" -> [owner-standing-directives-recorded-in-layer-c](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "where does ANVIL retain a divergent artifact reproducer" -> [acceptance-divergence-hunting](docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
 - "where does ANVIL scratch actually live" -> [sandbox-clear-during-test-run](docs/knowledge/sandbox-clear-during-test-run.md) · 2026-07-30
@@ -1417,6 +1422,7 @@
 - "why does ANVIL not emit interfaces or modports first" -> [structured-emission-first-surface-combinational-function](docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
 - "why does ANVIL ship the masked-AND form instead of sel ==? pattern" -> [casez-mux-if-emit](docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
 - "why does EVIDENCE-CITATIONS fail on an unclassified token" -> [doctrine-check-must-classify-not-guess](docs/knowledge/doctrine-check-must-classify-not-guess.md) · 2026-07-30
+- "why does MEMORY.md keep running out of headroom if it is overwrite-only" -> [a-pointer-file-is-bounded-by-its-section-set](docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "why does MEMORY.md name only one work unit" -> [resume-pointer-holds-one-work-unit-not-a-roster](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md) · 2026-08-07
 - "why does MEMORY.md no longer record latest_commit" -> [the-resume-pointer-is-updated-when-resumable-state-changes](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md) · 2026-08-08
 - "why does a Landed as line say this commit" -> [changes-entry-placement-authoring-path-check](docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
@@ -1495,6 +1501,7 @@
 - "why is a proximity window not enough to fix covers_set" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
 - "why is a proximity window not enough to scope a doc check" -> [coverage-check-vacuity](docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
 - "why is a rollover the wrong repair for docs/TASK_TREE.md" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
+- "why is a section whitelist better than a smaller byte cap" -> [a-pointer-file-is-bounded-by-its-section-set](docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "why is an interior gate only absorbed when used once" -> [multi-gate-cone-function-emit](docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
 - "why is an inventory of inbound links not enough before a seal" -> [a-resolution-table-cannot-be-archived-by-removal](docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
 - "why is docs/TASK_TREE.md not classified by decision 0040" -> [task-tree-index-is-a-mixed-surface](docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
@@ -1508,6 +1515,7 @@
 - "why is my flag count one too high" -> [cli-flag-audit-must-be-command-scoped](docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
 - "why is my link to ../../USER_GUIDE.md dead in the book" -> [mdbook-md-to-html-rewrite-trap](docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
 - "why is my workflow listed by filename instead of its name in the actions API" -> [plain-yaml-scalar-cannot-hold-colon-space](docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
+- "why is raising a live-document cap legitimate here but not at 0036" -> [a-pointer-file-is-bounded-by-its-section-set](docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "why is reach_results a separate vec from results" -> [semantic-introspection-input-reach](docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
 - "why is relocating a CHANGES.md entry forbidden even though the bytes are unchanged" -> [changes-md-position-repair-by-pointer](docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
 - "why is reporting finds without reporting candidates not enough" -> [sweep-exemption-past-vs-present-and-recorded-recall](docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
@@ -1629,6 +1637,15 @@ _A part rolls over when fewer than one ordinary update fits below its frozen cei
 - **evidence:** `scripts/task_part_pressure_probe.py (the ROLLOVER leg — trigger verdict per part, seal state, post-seal touch count); scripts/control_task_part_pressure_probe.py (rows U1-U9: the trigger swept to both endpoints, the declaration's four floors, the seal declaration deleted outright, and a fabricated post-seal write); docs/live-doc-registry.json (`docs/tasks/` → `limits.per_part.rollover`, and `navigation.index_entries` 89 → 90); docs/TASK_TREE.md (`Status Vocabulary`'s ninth term and the live window's terminal set); docs/tasks/TEMPLATE.md (the two Metadata fields a rollover writes); scripts/gen_task_index.py + scripts/check_enumeration_parity.sh (the continuation column, in the identity tuple both pairs hold at exact parity); docs/tasks/STRUCTURED-EMISSION-EXPANSION.md (sealed) and docs/tasks/STRUCTURED-EMISSION-EXPANSION-2.md (its successor); docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md (this operation FREEZES and never repays); docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md (why the sealed file stays a live member); docs/decisions/0038-changes-md-position-repair-by-pointer.md and docs/decisions/0031-ssd-volume-exclusivity.md (landed layer-B records are not retro-edited); LIVE_DOCUMENT_SIZE_CONTAINMENT.md (the rollover milestone's own words, and the atomic transition protocol's step 5)`
 - **reverify:** `python3 scripts/task_part_pressure_probe.py   # expect the ROLLOVER leg: 0 part(s) past the trigger, and docs/tasks/STRUCTURED-EMISSION-EXPANSION.md reported `sealed` with quantum 0 / post-seal touches 0. BEFORE this record it read 1 part at 0.9 transactions. The BASELINE MUST BE UNCHANGED and that is the point rather than a caveat: worst part 571,398 B and 39 parts over target, both byte-for-byte what .5b pinned, because 0061 (a) established that an additive operation can only FREEZE. THE OBSERVER EFFECT IS STATED IN ADVANCE per 0055/0056 and TOOLBOX.md §10: this record's own leaf extends docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md, one of the parts measured, so the aggregate and that part's bytes grow with every later commit — a re-run printing larger figures there is growth, not drift. The STABLE claims are: 0 parts past the trigger, the sealed part's quantum 0, the worst-part baseline unchanged, and 90 members where there were 89. Then: python3 scripts/control_task_part_pressure_probe.py   # expect 29/29 — and read rows U1-U9, not B-H: the floors only prove the probe can fail, while U1/U2 sweep the trigger to both endpoints (none triggered / every part with a forward quantum triggered), U8 DELETES THE SUBJECT — neuter the seal declaration and the frozen part is rollover-required again, so the reported zero is known to track the artefact — and U9 fabricates the post-seal write the leg reports 0 of. Then the parity leg the link rests on: bash scripts/check_enumeration_parity.sh   # the identity tuple now carries the continuation, so a seal that writes the link in only one direction FAILS. Then: python3 scripts/control_task_index.py   # 26/26, the continuation legs being M1 (both directions resolve, every other member reports none) and L6 (a link written in one direction only FAILS the pair).`
 - **source:** [`docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md`](docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md)
+
+### a-pointer-file-is-bounded-by-its-section-set
+_An overwrite-only file has no growth law — so a recurring "size problem" in one is proof that most of it is not overwrite-only; bound it by a CLOSED SECTION SET and a PER-FIELD budget, and size the file cap for one-call readability rather than economy_
+
+- **answers:** why does MEMORY.md keep running out of headroom if it is overwrite-only | how do I stop a resume pointer from needing to be trimmed every session | what should a layer-A size cap actually be derived from | why is a section whitelist better than a smaller byte cap | how big may MEMORY.md be | what do I do when MEMORY.md exceeds its cap | where do standing directives, gotchas and lane invariants belong | why is raising a live-document cap legitimate here but not at 0036
+- **date:** 2026-08-14 · **status:** accepted
+- **evidence:** `MEMORY.md (the restructured pointer); scripts/check_memory_architecture.sh (assertions 5 and 6 plus the re-derived caps, with the superseded rationale kept in place rather than rewritten); scripts/control_memory_sections.sh (10 rung-R1 rows); docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md §(c) and §(i) (the derivation this supersedes and the vestigial-axis position it keeps); docs/decisions/0042-task-tree-index-is-a-mixed-surface.md (separation, never a cap — the same repair one file over); docs/decisions/0033-shadow-enumeration-classification.md (repair by deletion, applied to four self-declared pointer sections); docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md §(b) (why this is a fifth assertion inside MEMORY-ARCH and not a twelfth doctrine); TOOLBOX.md §10 (the two read ceilings, and that the token one binds)`
+- **reverify:** `bash scripts/control_memory_sections.sh   # expect 10/10, and read S0 FIRST — it asserts the real repository silent before any row runs (§7's saturated-instrument trap). Then bash scripts/check_memory_architecture.sh (expect 0, with a per-field line for each of the four fields). THE FIELD SIZES DRIFT BY CONSTRUCTION — every leaf that lands rewrites active_work_unit and next_action — so do not pin them. READ THE STABLE CLAIMS: the file declares exactly TWO sections; every field is at or below 384 B; and the file is far below its cap. This record is FALSIFIED the day a fifth section is needed that cannot be routed to layer B or C — that would mean layer A's contract really did expand, which is the only thing that licenses changing these numbers.`
+- **source:** [`docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md`](docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md)
 
 ### a-projection-that-must-outlive-its-source
 _A duplicate list that must **outlive** the set it mirrors is the one shadow you may not repair by deletion — generate it, gate it, and let the gate be the doctrine that already owns the subject_

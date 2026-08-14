@@ -214,11 +214,11 @@ Twenty leaves, ids assigned in the predecessor's own frontier order. Each names 
   Commit: `pending`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12`
-  Status: `pending`
+  Status: `done`
   Goal: `MEMORY.md — its line cap is vestigial and its byte headroom is thinning.`
   Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.13 AT -2.1, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance — the traps, the forbidden repairs and the named verification — is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something (.16a, .16b3, .16b3b), and these premises are one to five days older than the registry state they were measured against.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-08-14, OWNER-DIRECTED and picked out of frontier order for that reason ⇒ decision 0070. THE PREMISE WAS FALSIFIED BY ITS OWN FIRST MEASUREMENT, which is this tree's pattern: the goal says the byte headroom is "thinning", i.e. that the file is growing and the cap is tight. IT IS OVERWRITE-ONLY, SO IT HAS NO GROWTH LAW -- the owner made exactly that objection and it is correct. Measured: of 6,135 B the ## Current state block (the four overwrite-only fields) was 2,056 B = 33.5 %, and 54 % sat in FOUR sections (Standing directives, Operating gotchas, Lane invariants, Validation policy) each of which OPENED BY DECLARING ITSELF NOT THE RECORD. An unacknowledged append-only region wearing the wrong lifecycle -- no cap could ever have contained it, and --update-profile prices it: 609 of 896 commits GREW the file, median +362 B, largest single update 6,770 B, which exceeds the whole cap. THE REPAIR IS STRUCTURAL, NOT ARITHMETIC. (1) The section set is CLOSED -- two sections; a fifth is a hard failure that names the layer owning the content. A fifth assertion inside MEMORY-ARCH per 0065 (b), never a twelfth doctrine. The four departing sections were DELETED, not moved (0033 R1): their content is already in 0041/0031, the Knowledge Map, book/src/, 0003/0006/0017/0026 and COMMIT.md, so one routing line in the preamble replaces all four. A whitelist beats a smaller cap because a cap can only say "trim something" -- the deletion pressure 0040 (c) and 0042 both refuse -- while a closed set can ONLY be satisfied by routing. (2) A PER-FIELD budget of 384 B, REUSED from docs/TASK_TREE.md's row contract (one identifier + at most one clause, derived at .4b1, restored at .10c2) rather than minted. It is what BINDS now, and it FIRED ON THE AUTHOR'S OWN blockers FIELD (630 B) on the day it landed, because that field explained four blockers instead of naming them and pointing at the trees that own them -- which 0065 (d) already required; repaired to 366 B. (3) The file cap is RAISED 6,144 -> 32,768 B, derived from ONE-CALL READABILITY (the token read ceiling ~60,609 B, safety factor 2 because it is extrapolated from one observation and a tool ceiling is an environment fact) instead of from "roughly one screen", which is a human metaphor. NOT the fitting 0036 (c)/0040 (c) forbid -- it is ~10x current size and derived from a different property -- and safe ONLY because of (1): 32 KiB on the pre-0070 file would have let those four sections grow for years. RAISE A CAP ONLY AFTER REMOVING WHAT COULD GROW INTO IT. The line axis went 50 -> 256 for CONSISTENCY, not generosity: at 32,768 B a 50-line cap would have bound at ~12 KB and become the tight limit BY ACCIDENT, reintroducing the very thing this leaf removes; it is now set so the BYTE axis binds and the line axis is vestigial BY DESIGN (0040 (i), stated in advance). THE GOAL'S OTHER HALF IS ANSWERED RATHER THAN DROPPED: the line cap was indeed vestigial, and it still is -- deliberately, because fitting a line cap to current size is the move 0036 (c) refused. RESULT: 6,135 -> 2,906 B, headroom 9 B -> 29,862 B, ~82 median updates of capacity where it had ZERO. CHECKS: bash scripts/control_memory_sections.sh 10/10 rung-R1 rows (S0 asserts the real repository silent FIRST; S3 is DOCTRINE_ENFORCEMENT.md section 9's delete-the-subject; S9's needle was tightened to one unique to the cap path after the obvious one turned out to appear in the field message too, which would have let the row pass on the wrong mechanism); bash scripts/check_doctrines.sh 11/11 PASS; MEMORY_ARCHITECTURE.md section 6 amended because the lesson is PORTABLE, so any project replaying the kit gets it. 0040 (c) is SUPERSEDED IN ITS DERIVATION ONLY and its superseded rationale is kept verbatim above the new one in the check (0033, 0038).`
+  Commit: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.13`
   Status: `pending`
@@ -345,7 +345,7 @@ only handled if a task-tree owns it* makes registration the disposal.
 | 7 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.9` | `pending` | Adopted from `.9`, the predecessor's frontier order preserved. DEVELOPMENT_NOTES.md — audit for partitioning, decision-record routing, or frozen_legacy. |
 | 8 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.10` | `pending` | Adopted from `.11`, the predecessor's frontier order preserved. The mdBook and USER_GUIDE.md — classify, most likely maintained_reference. |
 | 9 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.11` | `pending` | Adopted from `.12b`, the predecessor's frontier order preserved. The routing re-audit: prove no bounded surface routes overflow into an uncontained neighbour, and diff the census against .3's baseline. |
-| 10 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12` | `pending` | Adopted from `.13`, the predecessor's frontier order preserved. MEMORY.md — its line cap is vestigial and its byte headroom is thinning. |
+| — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12` | `done` | Adopted from `.13`, the predecessor's frontier order preserved. MEMORY.md — its line cap is vestigial and its byte headroom is thinning. |
 | 11 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.13` | `pending` | Adopted from `.14`, the predecessor's frontier order preserved. docs/coverage-baseline.md — past rollover on LINES, the cause being chronology inside a bounded_snapshot. |
 | 12 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.14` | `pending` | Adopted from `.15`, the predecessor's frontier order preserved. SESSION_BOOTSTRAP.md — at warning on all three axes, with less than one ordinary update of room. |
 | 13 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.15` | `pending` | Adopted from `.17`, the predecessor's frontier order preserved. Three maintained_reference surfaces have no route from README.md at all — the class's bounded-navigation clause failing. |
@@ -656,6 +656,27 @@ append-never-insert rule — argued in its own slice, on a measured rate, in the
 
 ## Changelog
 
+- `2026-08-14`: `-2.12` **done, owner-directed and picked out of frontier order** ⇒ decision
+  [`0070`](../decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md). **Its premise
+  was falsified by its own first measurement, and the owner made the objection first:**
+  `MEMORY.md` is **overwrite-only**, so it has **no growth law** — a file like that cannot
+  have a "thinning headroom" problem, and looking for what was growing was already the wrong
+  question. Measured: of 6,135 B the four overwrite-only fields were **2,056 B (33.5 %)**,
+  and **54 %** sat in four sections each of which *opened by declaring itself not the
+  record*. An unacknowledged **append-only region wearing the wrong lifecycle** — which no
+  cap could ever contain, and `--update-profile` prices it at **609 of 896** commits growing
+  the file, largest single update **6,770 B**, more than the whole cap.
+  **The repair is structural, not arithmetic:** the section set is **closed** (a fifth
+  section is a hard failure that names the owning layer); each field is budgeted at
+  **384 B**, *reused* from `docs/TASK_TREE.md`'s row contract rather than minted — and it
+  **fired on the author's own `blockers` field** the day it landed; and the file cap is
+  **raised 6,144 → 32,768 B**, derived from **one-call readability** rather than from *one
+  screen*, a human metaphor. Raising it is legitimate here and was forbidden at `0036`
+  precisely because of the ordering: **remove what could grow into a cap before raising it.**
+  Result **6,135 → 2,906 B**, headroom **9 B → 29,862 B** — ~82 median updates of capacity
+  where there was **zero**. 10 rung-R1 control rows; `MEMORY_ARCHITECTURE.md` §6 amended
+  because the lesson is portable. `0040` §(c) superseded **in its derivation only**, its
+  rationale kept verbatim above the new one.
 - `2026-08-14`: `-2.27` **registered at frontier order 1** ⇒ decision
   [`0069`](../decisions/0069-a-standard-and-a-view-under-one-cap.md). `docs/TASK_TREE.md`
   reached **20,417 B of a 20,480 B** inclusive ceiling `.17` forbids raising — **63 B**
