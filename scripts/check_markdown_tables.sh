@@ -115,6 +115,7 @@ fi
 
 report="$(perl -CSD - "${FILES[@]}" <<'PERL'
 use strict; use warnings;
+use Digest::SHA qw(sha256_hex);
 
 # Count the separators GFM would honour: a `|` preceded by an ODD number of
 # backslashes is escaped and is content, not a cell boundary.
@@ -130,7 +131,7 @@ sub seps {
 }
 
 my ($files, $tables, $rows, $bad) = (0, 0, 0, 0);
-my ($orph, $orph_bytes) = (0, 0);
+my ($orph, $orph_bytes, $short) = (0, 0, 0);
 for my $f (@ARGV) {
   open my $fh, '<:encoding(UTF-8)', $f or next;
   my @L = <$fh>; close $fh; chomp @L; $files++;
@@ -165,6 +166,25 @@ for my $f (@ARGV) {
         for my $q ($hdr - 1 .. $#c) { $drop += length($c[$q]) if $q >= 0 }
         printf "BAD\t%s\t%d\t%d\t%d\t%d\n", $f, $k + 1, $n - $hdr, $hdr - 1, $drop;
       }
+      # THE THIRD ASSERTION (`-2.25`): a row with FEWER cells than its header. The
+      # note under this script used to read "a row with FEWER cells than the header
+      # is fine -- the spec pads it, nothing is lost", and that is true of the
+      # RENDERER and false of the READER. GFM pads a short row, so a TRAILING loss
+      # silently blanks a column a reader needs, and a LEADING loss shifts every
+      # later cell one column left so it renders under the WRONG HEADING. Measured
+      # before this leg was written: 11 short rows over 3,707 data rows -- 0.3 % --
+      # so the "a gate that cries wolf gets argued with" concern that kept this
+      # silent is empirically absent. The row is DIGESTED so the historical set that
+      # cannot be repaired is PINNED rather than forgiven by shape.
+      if ($n < $hdr) {
+        $short++;
+        my $t = $L[$k]; $t =~ s/^\s+//; $t =~ s/\s+$//;
+        # The digest is over BYTES: these lines are decoded UTF-8 and carry em-dashes
+        # and middots, and sha256_hex() dies on a wide character rather than hashing it.
+        my $key = "$f\t$t"; utf8::encode($key);
+        printf "SHORT\t%s\t%d\t%d\t%d\t%s\t%s\n",
+          $f, $k + 1, $n - 1, $hdr - 1, sha256_hex($key), substr($t, 0, 64);
+      }
       $k++;
     }
     $i = $k - 1;
@@ -180,12 +200,12 @@ for my $f (@ARGV) {
     printf "ORPH\t%s\t%d\t%d\t%s\n", $f, $i + 1, length($L[$i]), $t;
   }
 }
-printf "SUM\t%d\t%d\t%d\t%d\t%d\t%d\n", $files, $tables, $rows, $bad, $orph, $orph_bytes;
+printf "SUM\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", $files, $tables, $rows, $bad, $orph, $orph_bytes, $short;
 PERL
 )"
 
-summary="$(printf '%s\n' "${report}" | awk -F'\t' '$1=="SUM"{print $2, $3, $4, $5, $6, $7}')"
-read -r n_files n_tables n_rows n_bad n_orph n_orph_bytes <<<"${summary}"
+summary="$(printf '%s\n' "${report}" | awk -F'\t' '$1=="SUM"{print $2, $3, $4, $5, $6, $7, $8}')"
+read -r n_files n_tables n_rows n_bad n_orph n_orph_bytes n_short <<<"${summary}"
 
 if [ -z "${n_orph_bytes:-}" ]; then
   note "FAIL: the scanner produced no summary line — treat as a broken gate, not a pass."
@@ -230,7 +250,10 @@ if [ "${n_bad}" -ne 0 ]; then
   note ""
   note "  Fix: escape the pipe that belongs to the cell's text as \\| (one backslash)."
   note "  Do NOT widen the header to absorb the split, and do NOT delete the text."
-  note "  A row with FEWER cells than the header is fine — the spec pads it, nothing is lost."
+  note "  A row with FEWER cells than the header is NOT fine, and this note said it was"
+  note "  until -2.25: the SPEC pads it, so nothing leaves the source — but the READER"
+  note "  loses a blanked column, or worse reads every later cell under the WRONG heading."
+  note "  That class is the third assertion below, pinned to the rows that cannot be fixed."
   note ""
   note "  Scanned ${n_files} tracked *.md, ${n_tables} tables, ${n_rows} data rows."
   note "TABLE-RENDER-FIDELITY breached — commit blocked. See"
@@ -239,5 +262,53 @@ if [ "${n_bad}" -ne 0 ]; then
   exit 1
 fi
 
-ok "${n_rows} data rows across ${n_tables} tables in ${n_files} tracked *.md render every cell, and no line outside a table reads as a row"
+# ── the THIRD assertion: a row with FEWER cells than its header ────────────────
+# PINNED, NOT FORGIVEN BY SHAPE. Four rows cannot be repaired: two live in
+# docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md, which is `sealed` and CLOSED
+# TO WRITES, and two in docs/tasks/PHASE-8-FRONTEND-ACCEPT.md, which is `done` — both
+# landed layer-B history that 0038 and 0031 forbid retro-editing. So the set is pinned
+# by count AND membership digest exactly as EVIDENCE-CITATIONS §1 pins its
+# grandfathered banks, and for the same stated reason: it is a HISTORICAL FACT, so it
+# cannot grow, and unpinned it would be the escape hatch that makes the assertion
+# decorative. The digest is over `path\trow-text`, so a line MOVING does not break the
+# pin while the row's CONTENT changing does.
+#
+# THE RATCHET RUNS DOWN ONLY. Repairing a pinned row makes the digest stop reproducing
+# and this fails LOUDLY asking for a re-pin — deliberate, and the same treatment
+# `live_doc_inventory.py --authority` gives its 17 grandfathered work-unit ids.
+# BOTH VALUES ARE SWEPT PARAMETERS, and that is what makes them controllable at rung
+# R1 (TOOLBOX.md: "if the predicate compares against a constant you can pass in, moving
+# the constant proves the predicate is live without touching a single file"). It is also
+# a necessity rather than a convenience: control_markdown_tables.sh runs this check
+# inside a fixture repository that has no `docs/tasks/` at all, so a hard-coded pin of 4
+# would fail every row of its own control. The live values are the DEFAULTS.
+GRANDFATHERED_SHORT_COUNT="${MD_TABLES_SHORT_COUNT:-4}"
+GRANDFATHERED_SHORT_SHA256="${MD_TABLES_SHORT_SHA256:-35be539c950105f08138562be9be0b80e7c97dbcc5831072fdef638e897e24ea}"
+
+short_digests="$(printf '%s\n' "${report}" | awk -F'\t' '$1=="SHORT"{print $6}' | LC_ALL=C sort)"
+n_short_seen="$(printf '%s' "${short_digests}" | grep -c . || true)"
+membership="$(printf '%s\n' "${short_digests}" | LC_ALL=C sort | shasum -a 256 | awk '{print $1}')"
+
+if [ "${n_short_seen}" -ne "${GRANDFATHERED_SHORT_COUNT}" ] || [ "${membership}" != "${GRANDFATHERED_SHORT_SHA256}" ]; then
+  printf '%s\n' "${report}" | awk -F'\t' '$1=="SHORT"{
+    printf "[md-tables] short row: %s:%s has %s cell(s) under the header'"'"'s %s.  %s\n", $2, $3, $4, $5, $7 > "/dev/stderr" }'
+  note ""
+  note "FAIL: the short-row set is ${n_short_seen} row(s) with digest ${membership};"
+  note "  the pin is ${GRANDFATHERED_SHORT_COUNT} row(s) / ${GRANDFATHERED_SHORT_SHA256}."
+  note ""
+  note "  GFM PADS a short row, so nothing is dropped from the SOURCE — but the READER"
+  note "  loses either way. A TRAILING loss blanks a column silently; a LEADING loss"
+  note "  shifts every later cell one column left, so content renders under the WRONG"
+  note "  HEADING. Neither is visible in the rendered page as an error."
+  note ""
+  note "  FIX: give the row its missing cell(s). Derive the value from whatever the"
+  note "  table's own contract says the column holds — never invent one, and never"
+  note "  widen or narrow the header to absorb the shortfall."
+  note "  If the row is in a SEALED or DONE task file it may not be edited (0038, 0031):"
+  note "  re-pin the set above instead, and only ever DOWNWARD."
+  note "TABLE-RENDER-FIDELITY breached — commit blocked."
+  exit 1
+fi
+
+ok "${n_rows} data rows across ${n_tables} tables in ${n_files} tracked *.md render every cell, no line outside a table reads as a row, and every short row is one of the ${GRANDFATHERED_SHORT_COUNT} pinned unrepairable ones"
 exit 0

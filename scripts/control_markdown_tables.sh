@@ -49,7 +49,14 @@ case_run() {
   local name="$1" expect="$2" body="$3" status
   printf '%s' "${body}" > "${SANDBOX}/case.md"
   ( cd "${SANDBOX}" && git add case.md >/dev/null 2>&1 )
-  ( cd "${SANDBOX}" && bash scripts/check_markdown_tables.sh >/dev/null 2>&1 )
+  # THE PIN IS NEUTRALISED FOR THE FIXTURE, NOT DISABLED. The live check pins the 4
+  # short rows that cannot be repaired (two in a `sealed` task file, two in a `done`
+  # one); this sandbox has neither, so the fixture's pin is the EMPTY set — 0 rows and
+  # the digest of the empty listing. Row `M` below sweeps it back to prove the pin
+  # itself can fire.
+  ( cd "${SANDBOX}" && MD_TABLES_SHORT_COUNT=0 \
+      MD_TABLES_SHORT_SHA256=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b \
+      bash scripts/check_markdown_tables.sh >/dev/null 2>&1 )
   status=$?
   # A NONZERO EXIT IS NOT AUTOMATICALLY "THE CHECK FIRED", and conflating the two
   # is how this control first reported 4 PASSes it had not earned. The check exits
@@ -105,9 +112,26 @@ case_run 'clean table' silent "${HDR}"
 case_run 'escaped pipe in a cell' silent \
 "${HDR}| two | a \\| b |
 "
-case_run 'short row (the spec pads it — nothing lost)' silent \
+# ROW REVERSED AT `-2.25`, AND THAT IS RECORDED RATHER THAN QUIETLY FLIPPED. This row
+# asserted a short row SILENT, on the check's own reasoning that the spec pads it so
+# nothing leaves the source. True of the renderer, false of the reader: a trailing loss
+# blanks a column, a LEADING loss shifts every later cell under the wrong heading. The
+# cry-wolf worry that justified the silence was measured and is absent — 11 short rows
+# in 3,707. The near-miss rows below (fence, indented code, escaped pipe, blockquote)
+# are untouched and still assert silence; only this one changed.
+case_run 'short row: a TRAILING cell missing blanks a column the reader needs' fires \
 "${HDR}| two |
 "
+# THE LEADING CASE IS THE ONE THAT MATTERS MORE, and it has its own row because the
+# two failure modes are not the same defect. A three-column header with a row whose
+# FIRST cell is gone renders `b` under `A` and `c` under `B` -- every value under the
+# wrong heading, and nothing in the page says so. That is the shape that hit this
+# repository four times in one session, twice inside the slice that registered it.
+case_run 'short row: a LEADING cell missing shifts every value under the WRONG heading' fires \
+'| A | B | C |
+| --- | --- | --- |
+| b | c |
+'
 case_run 'fenced pseudo-table' silent \
 '# heading
 
@@ -152,6 +176,39 @@ else
   say "FAIL  empty tree: the CHECK IS BROKEN (exit ${empty_status}, not a verdict)"
   fail=$((fail + 1))
 fi
+
+# --- M: the PIN's own anti-vacuity rows ---------------------------------------
+# Every row above runs with the pin neutralised to the empty set, so none of them can
+# tell whether the pin is LIVE or INERT. These two put a short row in the fixture: M1
+# pins it and asserts SILENCE (the grandfathering path working), M2 leaves the pin at
+# the empty set on the SAME tree and asserts it FIRES. A pin that forgave everything
+# would pass M1 and fail M2; a pin that forgave nothing would fail M1.
+pin_row() {
+  local name="$1" expect="$2" count="$3" digest="$4" status observed="silent"
+  printf '%s' '| A | B |
+| --- | --- |
+| two |
+' > "${SANDBOX}/case.md"
+  ( cd "${SANDBOX}" && git add case.md >/dev/null 2>&1 )
+  ( cd "${SANDBOX}" && MD_TABLES_SHORT_COUNT="${count}" MD_TABLES_SHORT_SHA256="${digest}" \
+      bash scripts/check_markdown_tables.sh >/dev/null 2>&1 )
+  status=$?
+  if [ "${status}" -eq 1 ]; then observed="fires"
+  elif [ "${status}" -ne 0 ]; then
+    say "FAIL  ${name}  (the CHECK IS BROKEN - exit ${status}, not a verdict)"; fail=$((fail + 1)); return
+  fi
+  if [ "${observed}" = "${expect}" ]; then
+    say "PASS  ${name}  (expected ${expect}, exit ${status})"; pass=$((pass + 1))
+  else
+    say "FAIL  ${name}  (expected ${expect}, observed ${observed}, exit ${status})"; fail=$((fail + 1))
+  fi
+}
+# The membership digest the check would compute for that one short row.
+M_ROWSHA="$(printf 'case.md\t| two |' | shasum -a 256 | awk '{print $1}')"
+M_DIGEST="$(printf '%s\n' "${M_ROWSHA}" | shasum -a 256 | awk '{print $1}')"
+pin_row 'M1 a PINNED short row is forgiven' silent 1 "${M_DIGEST}"
+pin_row 'M2 the SAME row unpinned FIRES - the pin is live, not inert' fires 0 \
+  01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
 
 say "-----"
 say "${pass} passed, ${fail} failed"
