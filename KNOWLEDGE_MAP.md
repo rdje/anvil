@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **158** facts · **1549** question keys.
+> **159** facts · **1557** question keys.
 
 ## Questions → fact
 
@@ -470,6 +470,7 @@
 - "how do I stop a one-value field from growing into a journal" -> [a-one-value-field-is-not-a-completion-journal](docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
 - "how do I stop an extractor from silently skipping an item" -> [extractor-charset-narrower-than-source](docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
 - "how do I surface a decision I have already made" -> [owner-standing-directives-recorded-in-layer-c](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
+- "how do I tell a cap that is too small from a cap measuring the wrong thing" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "how do I tell an authoritative enumeration from a shadow one" -> [shadow-enumeration-classification](docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
 - "how do I tell whether a coverage check is vacuous" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
 - "how do I tell whether a sweep had good recall or just got lucky" -> [sweep-exemption-past-vs-present-and-recorded-recall](docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
@@ -629,6 +630,7 @@
 - "how much of MEMORY.md is layer-C content" -> [overflow-destination-classification-and-the-unmeasured-axis](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
 - "how much of docs/tasks/ is protected evidence" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
 - "how much of the repo should I read before making a change" -> [bootstrap-read-is-scoped-to-the-work](docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md) · 2026-08-07
+- "how much of the task-tree index row is already held elsewhere" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "how often should I push to the remote" -> [owner-standing-directives-recorded-in-layer-c](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "how severe is a forgotten merge_coverage line" -> [defect-class-audit-rules](docs/knowledge/defect-class-audit-rules.md) · 2026-07-30
 - "how severe is a forgotten merge_coverage line" -> [shadow-enumeration-classification](docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
@@ -690,6 +692,7 @@
 - "is decision 0046 still in force" -> [book-links-to-the-file-it-stopped-duplicating](docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02
 - "is deep semantic introspection first-class in ANVIL" -> [api-first-everything-mcp-accessible](docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
 - "is docs/TASK_TREE.md a bounded surface or an append-only record" -> [task-tree-index-is-a-mixed-surface](docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
+- "is docs/TASK_TREE.md still a mixed surface after 0042 was executed" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "is editing front matter the same as rewriting history" -> [citation-pointer-repair-versus-claim-rewrite](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
 - "is every KnobId roll steered by SteeringConfig" -> [one-steering-aware-knob-roll-primitive](docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
 - "is git commit -F brief && truncate safe" -> [gated-workflow-shell-gotchas](docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
@@ -891,6 +894,7 @@
 - "what did PGEN find with ANVIL" -> [pgen-first-contact-parser-gap](docs/knowledge/pgen-first-contact-parser-gap.md) · 2026-07-29
 - "what did the docs/tasks per-part multiplicand re-measure change" -> [a-target-no-admissible-derivation-can-reach](docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
 - "what did the reset-all memory probe show" -> [memory-identity-boundary](docs/knowledge/memory-identity-boundary.md) · 2026-06-05
+- "what do I do when a live document is out of headroom and its ceiling may not be raised" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "what do I have to do when I add a new Config knob" -> [knob-name-suffix-enrolls-a-preset](docs/knowledge/knob-name-suffix-enrolls-a-preset.md) · 2026-08-01
 - "what doctrines does ANVIL mechanically check" -> [doctrine-enforcement-adoption](docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "what doctrines does the driver check" -> [doctrine-enforcement](docs/knowledge/doctrine-enforcement.md) · 2026-06-22
@@ -1326,6 +1330,7 @@
 - "which tools accept the ANVIL union soft overlay" -> [sv-version-soft-union-upopt](docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
 - "which tree do I pick after the current one closes" -> [the-resume-pointer-is-updated-when-resumable-state-changes](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md) · 2026-08-08
 - "who consumes the microdesign and frontend lanes" -> [pgen-first-contact-parser-gap](docs/knowledge/pgen-first-contact-parser-gap.md) · 2026-07-29
+- "who owns docs/TASK_TREE.md's headroom debt" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "who reads CI's verdict in this project" -> [the-un-bypassable-layer-is-unobserved-by-construction](docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
 - "why a SystemVerilog version capability gate" -> [sv-version-targeting](docs/decisions/0009-sv-version-targeting.md) · 2026-06-15
 - "why a cone function over nested generate or a multi-output task" -> [structured-emission-fifth-surface-cone-function](docs/decisions/0016-structured-emission-fifth-surface-cone-function.md) · 2026-06-17
@@ -1346,8 +1351,10 @@
 - "why can a task file over its per-part target never come back under it" -> [a-target-no-admissible-derivation-can-reach](docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
 - "why can docs/TASK_TREE.md not be opened by an agent read tool" -> [live-document-size-containment-adoption](docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
 - "why can docs/decisions, docs/knowledge and docs/evidence not have a file-count limit" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
+- "why can no new task tree be registered in docs/TASK_TREE.md" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "why can omitting a gate flag from tool_matrix produce a gate that cannot fail" -> [shadow-enumeration-classification](docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
 - "why can omitting a gate flag produce a gate that cannot fail" -> [defect-class-audit-rules](docs/knowledge/defect-class-audit-rules.md) · 2026-07-30
+- "why can the Active Task Trees frontier not move into docs/TASK_TREE_INDEX.md" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "why can the newest CHANGES.md entry never carry its own hash" -> [changes-entry-placement-authoring-path-check](docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
 - "why can't the pre-commit driver observe a red build" -> [the-un-bypassable-layer-is-unobserved-by-construction](docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
 - "why check both a line cap and a byte cap" -> [deleting-a-live-doc-safely](docs/knowledge/deleting-a-live-doc-safely.md) · 2026-07-30
@@ -1487,6 +1494,7 @@
 - "why is a one-directional coverage check a silent exemption" -> [never-parse-a-formatter-for-a-semantic-set](docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
 - "why is a proximity window not enough to fix covers_set" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
 - "why is a proximity window not enough to scope a doc check" -> [coverage-check-vacuity](docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
+- "why is a rollover the wrong repair for docs/TASK_TREE.md" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "why is an interior gate only absorbed when used once" -> [multi-gate-cone-function-emit](docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
 - "why is an inventory of inbound links not enough before a seal" -> [a-resolution-table-cannot-be-archived-by-removal](docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
 - "why is docs/TASK_TREE.md not classified by decision 0040" -> [task-tree-index-is-a-mixed-surface](docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
@@ -1666,6 +1674,15 @@ _Two ungated thresholds settle in the same HOST but not the same LEAF — a shar
 - **evidence:** `docs/tasks/UNGATED-PRACTICE-AUDIT.md `.10` (the gate question, and its own "settled together or explicitly not"); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md `-2.3` (the specified implementation adopted from `.16b3d`); docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md §(f) (the gap `-2.3` was registered for); docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md (the seal this ruling follows); scripts/frontier_integrity.py and scripts/check_memory_architecture.sh (the `.26` precedent — a task-tree structural assertion hosted inside MEMORY-ARCH rather than minting a twelfth doctrine); LIVE_DOCUMENT_SIZE_CONTAINMENT.md ("ordinary appends stop unless the same change performs the declared rollover" — the exemption both legs need)`
 - **reverify:** `grep -n 'settled together or explicitly not' docs/tasks/UNGATED-PRACTICE-AUDIT.md   # the question this record answers, in the leaf that asked it. Then: bash scripts/check_doctrines.sh   # expect 11 registered doctrines and NO twelfth — this record's whole operative content is that neither leg mints one. A twelfth id appearing in that registry with either leg's subject FALSIFIES this record rather than implementing it.`
 - **source:** [`docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md)
+
+### a-standard-and-a-view-under-one-cap
+_A normative standard and a per-member view sharing one byte cap is a MIXED surface — so registering a task tree is priced against prose about ID rules, and the repair is separation, never a cap, a rollover, or a raised ceiling_
+
+- **answers:** why can no new task tree be registered in docs/TASK_TREE.md | what do I do when a live document is out of headroom and its ceiling may not be raised | is docs/TASK_TREE.md still a mixed surface after 0042 was executed | why is a rollover the wrong repair for docs/TASK_TREE.md | why can the Active Task Trees frontier not move into docs/TASK_TREE_INDEX.md | how much of the task-tree index row is already held elsewhere | who owns docs/TASK_TREE.md's headroom debt | how do I tell a cap that is too small from a cap measuring the wrong thing
+- **date:** 2026-08-14 · **status:** accepted
+- **evidence:** `docs/decisions/0042-task-tree-index-is-a-mixed-surface.md (the first mixture in this file and the separation-not-a-cap rule this record applies a second time); docs/decisions/0033-shadow-enumeration-classification.md rule (a) (the three-test shadow classification applied to four of the row's five cells); docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md (the rollover this record declines and why); docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md (ask what the operation does to the figure it is pinned on); scripts/gen_task_index.py header point (2) (`NEVER a frontier restatement`, the generator's own rule that rejects the merge alternative); docs/live-doc-registry.json -> docs/TASK_TREE.md (the 20,480 B inclusive ceiling and its rollover state); docs/tasks/CAPABILITY-BREADTH-EXPANSION.md `.5b` (the slice that consumed 169 of the last 244 B and measured the composition)`
+- **reverify:** `python3 - <<'PY'\nimport pathlib\ns = pathlib.Path('docs/TASK_TREE.md').read_text(); lines = s.splitlines(keepends=True)\nhdr = [i for i,l in enumerate(lines) if l.startswith('## ')]\nstart = next(i for i in hdr if lines[i].startswith('## Active Task Trees')); end = next(i for i in hdr if i > start)\nsec = ''.join(lines[start:end]); rows = [l for l in lines[start:end] if l.startswith('| `')]\nper = {}\nfor l in rows:\n    cells = [c.strip() for c in l.strip().strip('|').split('|')]\n    for n,c in zip(['tree','status','lane','frontier','file'], cells): per[n] = per.get(n,0)+len(c.encode())\nprint('total', len(s.encode()), 'section', len(sec.encode()), 'rows', len(rows))\nprint('standard', len(s.encode())-len(sec.encode()), 'duplicated cells', sum(v for k,v in per.items() if k!='frontier'), 'frontier', per['frontier'])\nPY\n# Expect, at the commit this record landed: total 20,417 B; the Active Task Trees section 7,703 B (37.7 %) over 20 rows; the WORKFLOW STANDARD 12,714 B (62.3 %); 2,581 B of row bytes duplicated in the generated index against 2,783 B of frontier. THE TOTAL AND THE ROW COUNT DRIFT BY CONSTRUCTION — every landed leaf rewrites a frontier cell and every opened or closed tree moves a row, and this record's own executing leaf is meant to move them a long way. READ THE STABLE CLAIM instead, which no ordinary commit can move: the standard is the MAJORITY of the file and is invariant of how many trees are open, while the section that grows with the open-tree count is the minority — so the cap binds the wrong quantity. This record is FALSIFIED if the standard ever stops being invariant of the tree count, i.e. if a rule section is found that must grow per tree.`
+- **source:** [`docs/decisions/0069-a-standard-and-a-view-under-one-cap.md`](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md)
 
 ### a-target-no-admissible-derivation-can-reach
 _A per-part target whose contract-protected floor already exceeds it is UNREACHABLE, not in debt — and re-deriving the number is insufficient rather than merely unchosen, because the whole admissible derivation space is bounded below the floor_

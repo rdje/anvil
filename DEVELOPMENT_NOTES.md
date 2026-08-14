@@ -5,6 +5,47 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-14 — **Two ways my own evidence was weaker than it read, both caught by re-testing a claim I had already published** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27`
+
+The `.5a` findings were re-examined on challenge. All five survive; **two statements about
+*how I knew* did not**, and both failures are ordinary enough to be worth naming.
+
+**1. A fixed line window is a silent truncation, and it read as a measurement.** F3's premise
+— *no module-level metric reports that an FSM, a memory or an aggregate exists* — was first
+tested with `grep -A 200 'pub struct Metrics' | grep 'pub '`, which reported **43** fields. A
+brace-balanced parse of the same struct reports **69**. The window capped, silently, and the
+conclusion happened to survive: the only match in all 69 is `fsms_merged`, a dedup statistic
+rather than a presence count. **The answer was right and the method could not have known
+that.** This is decision `0047`'s *the experiment did not run*, arriving through the
+**measurement** rather than through a mutation — no mutation-hygiene tool looks here. When
+the subject is a language construct, parse the construct; `-A N` is a search convenience, not
+an extractor.
+
+**2. "Reproduced" meant the artifact, not the stimulus.** F5 was written as *reproduced by
+hand on the flagged artifact*. True of the DUT — same `.sv` — and **false of the testbench**:
+I wrote my own vectors rather than the harness's baked ones, so what I reproduced was the
+*mechanism* on that artifact, not the reported excerpt. The reported `3 vs 8` was
+**consistent with** five dropped `xx` lines, which is a weaker claim than the sentence made.
+
+**The repair was not to go and re-run it.** `run_iverilog` returns `None` unless both the
+compile and the `vvp` run exit successfully, and `run_agreement` maps `None` to
+`ran: false` rather than to a mismatch — so a mismatch report *requires* a clean run. The
+emitted testbench issues exactly `n_vectors` `$display` calls before `$finish`, identically
+for both simulators. **Therefore both necessarily emit the same number of trace lines, and
+any length difference between the compared lists is `normalize_trace`'s and nothing else's.**
+That is a *necessity* argument where the re-run would have been an *instance* argument, and
+it is strictly stronger — it covers every future instance too.
+
+**The general lesson is the ordering.** Reaching for the reproduction first is the reflex;
+asking *"what could produce this observation other than my hypothesis?"* is cheaper and often
+answers the question outright. Here the answer was **nothing** — the emitter's own structure
+forecloses it — and that took one function read.
+
+Both corrections are recorded **additively**, in the `Notes` field of the two `pending` leaves
+that own the findings, rather than by editing the landed `.5a` record: `0038`/`0031` forbid
+retro-editing layer B, and a pending leaf is the right place for evidence its own executor
+will use.
+
 ## 2026-08-14 — **Calibrate the instrument before spending the budget — the calibration is where the campaign's own axis turned out to be broken** — `CAPABILITY-BREADTH-EXPANSION.5a`
 
 `.5` says *run `anvil hunt` at scale and let the findings nominate the work*, and the

@@ -17,6 +17,13 @@
   stays a **live** member of `docs/tasks/` and the authority for everything it records: 67 node
   records, its Verification and Commit logs, and the frozen `### Registered at `-2.5a` — a class the leaf's own controls exposed
 
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27`
+  Status: `pending`
+  Goal: `Separate the WORKFLOW STANDARD from the OPEN-TREE VIEW in docs/TASK_TREE.md, per decision 0069 -- the ruling is made, this leaf executes it. Measured 2026-08-14: the file is 20,417 B against a 20,480 B inclusive ceiling .17 forbids raising, 63 B of headroom, so THE NEXT TASK TREE THAT OPENS CANNOT BE REGISTERED (row budget 384 B, smallest honest row ~235 B). Composition: 12,714 B (62.3 %) is the workflow standard, invariant of how many trees exist, and 7,703 B (37.7 %) is the ## Active Task Trees view, which grows one row per open tree -- so the cap binds their SUM and registering a tree is priced against prose about ID rules. Move the view to its own tracked surface with its own registry record and a limit derived from the open-tree count; drop the four cells (Tree / Status / Roadmap lane / File, 2,581 B of 5,704 = 45 % of row bytes) the generated docs/TASK_TREE_INDEX.md already holds at exact ENUMERATION-PARITY, keeping Tree | Current frontier.`
+  Acceptance: `THE RULING IS 0069's AND IS POINTED AT, NEVER RE-ARGUED (0033, 0064 (b)) -- including its three REJECTED alternatives, each of which will occur to whoever picks this: a derived frontier column in the generated index (forbidden by gen_task_index.py's own header, "NEVER a frontier restatement ... 88 rows of that prose is how that surface reached 337,138 B"), a rollover (freezes 20,417 B without stopping the next tree needing a row, and would seal a Tier-1 mandatory read because its passenger grew), and a raised ceiling (.17). RE-CONFIRM THE PREMISE FIRST -- every predecessor leaf that ran its acceptance's first measurement step falsified something, and 0069's own composition figures drift by construction (every landed leaf rewrites a frontier cell). The STABLE claim is the one to re-test: the standard must still be invariant of the tree count, i.e. no rule section may need to grow per tree; 0069 is FALSIFIED if one is found. FOUR THINGS LAND IN THE SAME COMMIT OR A COLD SESSION IS BROKEN: (1) the new surface, (2) its docs/live-doc-registry.json record -- an undeclared tracked document makes live_doc_inventory.py --classify exit 1 and NOTHING IN THE DRIVER RE-RUNS THAT MODE (TOOLBOX.md section 10), so run it by hand, (3) SESSION_BOOTSTRAP.md Tier 1 (the rule sections) and Tier 2 ("that tree's single row in docs/TASK_TREE.md's Active Task Trees table"), which otherwise route a resume to the wrong file, and (4) any doctrine check or probe that reads the table by path. VERIFY AT THE RESULT, NOT THE INTENT (0062): re-measure and show docs/TASK_TREE.md at or below its ceiling with the ratchet running DOWN, the new surface inside its own derived bound, --classify green, --debt green with no baseline widened and no ceiling raised or re-derived, frontier_integrity.py 0 violations, and both ENUMERATION-PARITY pairs exact. 0069 predicts ~12.7 KB standard and ~5.1 KB view; IF THE MEASURED RESULT DIFFERS, THE NUMBER IS THE TRUTH and the prediction is the error -- record it that way. WHAT IT MAY NOT DO: it may not raise or re-derive a ceiling (.17), delete a rule from the standard to buy room (the standard is not what grew), or leave the moved view ungoverned. IT ALSO TAKES OWNERSHIP: --debt names this surface's owner as .12a, which is `done` in the SEALED predecessor -- the id resolves so the leg is green while the leaf cannot act. Repoint it here. Whether --debt should require a NON-TERMINAL owner is registered by 0069 (g) and deliberately NOT decided here.`
+  Verification: `pending`
+  Commit: `pending`
+
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.26`
   Status: `pending`
   Goal: `A control row that asserts a DEFECT expires when the defect is repaired — census the suite for rows that cannot survive their own leaf succeeding.`
@@ -81,7 +88,7 @@ surfaces — to completion under ids this tree can actually write against.
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`
   Status: `active`
   Goal: `Continue the live-document containment adoption past a part that is out of headroom, starting with the rollover that moves the boundary.`
-  Children: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1 … -2.23`
+  Children: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1 … -2.27`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1`
   Status: `done`
@@ -329,27 +336,28 @@ only handled if a task-tree owns it* makes registration the disposal.
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5` | `active` | **Split into `-2.5a` / `-2.5b` / `-2.5c`.** The root view is **10.1 %** question text: a per-**fact** field is emitted once per per-**question** row, so **552,333 B — 50.9 %** of the map is a copy, **proved at the generator**. Deriving a bound first would fit it to a defect. |
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5a` | `done` | **The map went 1,085,719 → 555,072 B (−48.9 %), to the byte of the prediction.** Root view **−66.5 %**; facts over the per-fact target **51 of 158 → 0**. Debt baseline **lowered** because `--debt` demanded it — the ratchet running the right way. |
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.25` | `done` | **A third assertion inside `TABLE-RENDER-FIDELITY`, not a twelfth doctrine.** Census **11 of 3,707 (0.3 %)**, all real: **7** repaired by *deriving* the cells from each record's front matter, **4** unrepairable in a `sealed` and a `done` file and therefore **pinned** by count + SHA-256. Control **12 → 15**, and the reversed row says so. |
-| 1 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b` | `pending` | The bounded root view and its shards, derived from the **repaired** surface. **Unblocks `-2.4b`.** |
-| 2 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c` | `pending` | The `Facts (by id)` catalog — **26.5 %** of the map. Rule 5 asks whether it is a *proved* duplicate of the cards; `-2.5a` makes it the only in-file home of the stripped fields. |
-| 3 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6` | `pending` | Adopted from `.24`, the predecessor's frontier order preserved. docs/TASK_TREE_INDEX.md — the front door .16b1 minted is itself a monotone projection with zero shards. |
-| 4 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7` | `pending` | Adopted from `.6b`, the predecessor's frontier order preserved. Build the ANVIL-local data registry and its single deterministic checker. |
-| 5 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.8` | `pending` | Adopted from `.7`, the predecessor's frontier order preserved. Register the check in every enforcement layer, and prove it can fire. |
-| 6 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.9` | `pending` | Adopted from `.9`, the predecessor's frontier order preserved. DEVELOPMENT_NOTES.md — audit for partitioning, decision-record routing, or frozen_legacy. |
-| 7 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.10` | `pending` | Adopted from `.11`, the predecessor's frontier order preserved. The mdBook and USER_GUIDE.md — classify, most likely maintained_reference. |
-| 8 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.11` | `pending` | Adopted from `.12b`, the predecessor's frontier order preserved. The routing re-audit: prove no bounded surface routes overflow into an uncontained neighbour, and diff the census against .3's baseline. |
-| 9 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12` | `pending` | Adopted from `.13`, the predecessor's frontier order preserved. MEMORY.md — its line cap is vestigial and its byte headroom is thinning. |
-| 10 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.13` | `pending` | Adopted from `.14`, the predecessor's frontier order preserved. docs/coverage-baseline.md — past rollover on LINES, the cause being chronology inside a bounded_snapshot. |
-| 11 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.14` | `pending` | Adopted from `.15`, the predecessor's frontier order preserved. SESSION_BOOTSTRAP.md — at warning on all three axes, with less than one ordinary update of room. |
-| 12 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.15` | `pending` | Adopted from `.17`, the predecessor's frontier order preserved. Three maintained_reference surfaces have no route from README.md at all — the class's bounded-navigation clause failing. |
-| 13 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.16` | `pending` | Adopted from `.18`, the predecessor's frontier order preserved. The work-unit-id gate this class's authority rests on admits an ordinary filename. |
-| 14 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.17` | `pending` | Adopted from `.22a`, the predecessor's frontier order preserved. ROADMAP.md — 13 of 18 phase sections over target, the worst a closed phase carrying its history inside a current-state read path. |
-| 15 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.18` | `pending` | Adopted from `.22b`, the predecessor's frontier order preserved. docs/decisions/ — 54 of 57 records over the contract-derived per-part target. |
-| 16 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.19` | `pending` | Adopted from `.22c`, the predecessor's frontier order preserved. docs/knowledge/ — 62 of 91 fact cards over the template-derived per-part target. |
-| 17 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.20` | `pending` | Adopted from `.22d`, the predecessor's frontier order preserved. docs/evidence/ — past its per-part target on the maximum-content-line axis. |
-| 18 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.21` | `pending` | Adopted from `.23`, the predecessor's frontier order preserved. A fact card's reverify: leg asserts a quantity the instrument is designed to let move, so it goes false on the next ordinary commit. |
-| 19 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.22` | `pending` | Registered at `-2.2`, appended rather than inserted: the rows above carry the **predecessor's** recorded priority and re-ordering them would replace a derivable fact with a judgement. 42 registry owner fields still name an id in a file closed to writes. |
-| 20 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.23` | `pending` | Registered at `-2.2`, same reason. The per-part target has one **measured** factor that drifts it upward as the collection grows — outcome (c) reached through a factor. |
-| 22 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.26` | `pending` | Registered at `-2.5a`, appended not inserted. A control row asserting a **defect** expires when the defect is repaired — **3** rows died in `-2.5a`'s own commit, and the quiet shape leaves no `exit 9` behind. |
+| 1 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27` | `pending` | **Nothing can open a task tree until this lands.** `docs/TASK_TREE.md` is at **20,417 B of a 20,480 B** ceiling `.17` forbids raising — **63 B**, against a ~235 B minimum row — and the table holds open trees only. The ruling is made ⇒ [`0069`](../decisions/0069-a-standard-and-a-view-under-one-cap.md): the file is **62.3 % workflow standard** and **37.7 % open-tree view** under one cap, so **separation**, not a cap, a rollover or a raised ceiling. Ordered first because it blocks *every other tree's* registration, not just this one's. |
+| 2 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b` | `pending` | The bounded root view and its shards, derived from the **repaired** surface. **Unblocks `-2.4b`.** |
+| 3 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c` | `pending` | The `Facts (by id)` catalog — **26.5 %** of the map. Rule 5 asks whether it is a *proved* duplicate of the cards; `-2.5a` makes it the only in-file home of the stripped fields. |
+| 4 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6` | `pending` | Adopted from `.24`, the predecessor's frontier order preserved. docs/TASK_TREE_INDEX.md — the front door .16b1 minted is itself a monotone projection with zero shards. |
+| 5 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7` | `pending` | Adopted from `.6b`, the predecessor's frontier order preserved. Build the ANVIL-local data registry and its single deterministic checker. |
+| 6 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.8` | `pending` | Adopted from `.7`, the predecessor's frontier order preserved. Register the check in every enforcement layer, and prove it can fire. |
+| 7 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.9` | `pending` | Adopted from `.9`, the predecessor's frontier order preserved. DEVELOPMENT_NOTES.md — audit for partitioning, decision-record routing, or frozen_legacy. |
+| 8 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.10` | `pending` | Adopted from `.11`, the predecessor's frontier order preserved. The mdBook and USER_GUIDE.md — classify, most likely maintained_reference. |
+| 9 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.11` | `pending` | Adopted from `.12b`, the predecessor's frontier order preserved. The routing re-audit: prove no bounded surface routes overflow into an uncontained neighbour, and diff the census against .3's baseline. |
+| 10 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12` | `pending` | Adopted from `.13`, the predecessor's frontier order preserved. MEMORY.md — its line cap is vestigial and its byte headroom is thinning. |
+| 11 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.13` | `pending` | Adopted from `.14`, the predecessor's frontier order preserved. docs/coverage-baseline.md — past rollover on LINES, the cause being chronology inside a bounded_snapshot. |
+| 12 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.14` | `pending` | Adopted from `.15`, the predecessor's frontier order preserved. SESSION_BOOTSTRAP.md — at warning on all three axes, with less than one ordinary update of room. |
+| 13 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.15` | `pending` | Adopted from `.17`, the predecessor's frontier order preserved. Three maintained_reference surfaces have no route from README.md at all — the class's bounded-navigation clause failing. |
+| 14 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.16` | `pending` | Adopted from `.18`, the predecessor's frontier order preserved. The work-unit-id gate this class's authority rests on admits an ordinary filename. |
+| 15 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.17` | `pending` | Adopted from `.22a`, the predecessor's frontier order preserved. ROADMAP.md — 13 of 18 phase sections over target, the worst a closed phase carrying its history inside a current-state read path. |
+| 16 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.18` | `pending` | Adopted from `.22b`, the predecessor's frontier order preserved. docs/decisions/ — 54 of 57 records over the contract-derived per-part target. |
+| 17 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.19` | `pending` | Adopted from `.22c`, the predecessor's frontier order preserved. docs/knowledge/ — 62 of 91 fact cards over the template-derived per-part target. |
+| 18 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.20` | `pending` | Adopted from `.22d`, the predecessor's frontier order preserved. docs/evidence/ — past its per-part target on the maximum-content-line axis. |
+| 19 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.21` | `pending` | Adopted from `.23`, the predecessor's frontier order preserved. A fact card's reverify: leg asserts a quantity the instrument is designed to let move, so it goes false on the next ordinary commit. |
+| 20 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.22` | `pending` | Registered at `-2.2`, appended rather than inserted: the rows above carry the **predecessor's** recorded priority and re-ordering them would replace a derivable fact with a judgement. 42 registry owner fields still name an id in a file closed to writes. |
+| 21 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.23` | `pending` | Registered at `-2.2`, same reason. The per-part target has one **measured** factor that drifts it upward as the collection grows — outcome (c) reached through a factor. |
+| 23 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.26` | `pending` | Registered at `-2.5a`, appended not inserted. A control row asserting a **defect** expires when the defect is repaired — **3** rows died in `-2.5a`'s own commit, and the quiet shape leaves no `exit 9` behind. |
 
 **Orders `4`–`20` are the predecessor's frontier, re-homed with its relative priority intact** (it arrived as `1..20` at `-2.1`; `-2.2` and `-2.3` have since closed and dropped to `—` on this tree's convention, the survivors compacting behind them). They are *eligible*, not *validated*: each adopted acceptance still lives in the sealed file, and every predecessor leaf that ran its own first measurement step falsified something it had assumed ([`0064`](../decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) §(b)) — `-2.4` makes that five for five. Re-confirm the premise before working one.
 
@@ -648,6 +656,28 @@ append-never-insert rule — argued in its own slice, on a measured rate, in the
 
 ## Changelog
 
+- `2026-08-14`: `-2.27` **registered at frontier order 1** ⇒ decision
+  [`0069`](../decisions/0069-a-standard-and-a-view-under-one-cap.md). `docs/TASK_TREE.md`
+  reached **20,417 B of a 20,480 B** inclusive ceiling `.17` forbids raising — **63 B**
+  against a ~235 B minimum row — so **no task tree anywhere in the repository can be
+  registered** until it lands. That is why it takes order 1 over `-2.5b`: it blocks *every*
+  tree's registration, not just this one's, and every other ordered row moved down by
+  exactly one, so the relative priority the predecessor recorded is untouched (`-2.4`'s own
+  rule). **The ruling is separation, and this tree already owns the precedent**: `0042`
+  called this file a mixed surface once and ruled *"separation before instrumentation, never
+  a cap"*; `0069` finds a **second, different** mixture in it — **62.3 % workflow standard**
+  (invariant of how many trees exist) sharing one byte cap with a **37.7 % open-tree view**
+  (one row per open tree), so registering a tree is priced against prose about ID rules.
+  **Three alternatives were rejected on measurement, and the first was the author's own
+  preference**: a derived frontier column in the generated index is forbidden by
+  `gen_task_index.py`'s own header (*"NEVER a frontier restatement"*, on `0042`'s 337,138 B
+  measurement); a rollover freezes 20,417 B without stopping the next tree needing a row and
+  would seal a **Tier-1 mandatory read** because its passenger grew (`0061`'s question); and
+  the ceiling may not be raised. **`0069` §(g) also records a gap it does not close:**
+  `--debt` names this surface's owner as `.12a`, `done` in the **sealed** predecessor — the
+  id resolves so the leg is green while the leaf cannot act. **A resolvable owner is not a
+  live owner.** `-2.27` repoints it; whether `--debt` should require a non-terminal owner is
+  registered, not decided.
 - `2026-08-14`: `-2.25` closed the short-row class — a **third assertion** inside
   `TABLE-RENDER-FIDELITY`, reversing that doctrine's recorded silence on a measured **0.3 %**
   cry-wolf rate. **7** rows repaired by derivation, **4** unrepairable ones **pinned**. Control
