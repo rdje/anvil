@@ -5,6 +5,45 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-14 — **Measure the surface before designing a bound for it** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5`
+
+`KNOWLEDGE_MAP.md` is 1.06 MB and has neither a bounded root view nor shards, which are the
+`generated_projection` class's only two size requirements. The inherited acceptance came
+with a diagnosis attached: *"the root view's extent is the question-key count, which is the
+fact count times the keys per fact — and the fact count is bounded by nothing."*
+
+Every clause of that is true. It also points at the wrong repair, and the reason is worth
+carrying: **the question text a question index exists to hold is 10.1 % of the root view.**
+What dominates is a **per-fact** field emitted once per **per-question** row — a fact with 21
+answer keys carries its `reverify:` command 21 times. `reverify` repeats alone are 481,936 B,
+**44.4 % of the whole file**; with `date`, and with the first copies (which the `Facts (by
+id)` catalog in the *same file* already holds), **552,333 B — 50.9 % — is a copy.**
+
+**The order this forces is the transferable part.** Had the sharding leaf run first, it would
+have derived a bounded root view from a surface that is half duplication — and the ratchet
+would then hold that number as if it meant something. That is `.4b` constraint (1) and
+[`0036`](docs/decisions/0036-readme-landing-page-restoration.md) §(c)'s *do not fit a cap to
+what the surface currently weighs*, arriving through a **defect** rather than through legacy
+size, which is the harder version to notice: legacy size at least looks like something to
+question.
+
+**Prove a duplicate at the GENERATOR, not at the output.** Comparing today's rendered copies
+byte for byte establishes that today's copies match. `gen_knowledge_map.sh` feeds one `awk`
+variable into both the per-answer `Q` record and the per-fact `F` record, so they are
+identical **by construction** — for every card written in future too. That is the difference
+between an observation and the proof the doctrine's rule 5 asks for before anything is
+removed with a link.
+
+**And a control that failed on its first run, correctly.** The profile floors when the
+generator emits a row field the probe does not describe — the mechanism that stops a per-fact
+copy going unmeasured a second time. Row `F3` deletes a field and requires the floor to fire;
+it **failed**, because the generator's `Emits:` line ends with commentary
+(`reverify   (one per answer)`) and a `fullmatch` over the whole segment silently dropped the
+one field the floor exists to catch. The floor was inert in exactly the case it was written
+for, and only a control that deletes the subject could have shown it.
+
+---
+
 ## 2026-08-14 — **When a floor fires, ask whether the document is wrong or the QUESTION is** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4c`
 
 `index_shape()` refused `docs/evidence/README.md` with a floor whose message says *"the index
