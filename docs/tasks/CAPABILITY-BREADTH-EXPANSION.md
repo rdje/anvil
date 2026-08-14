@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Capability / breadth — high value-per-effort RTL surface additions (north star)`
 - Created: `2026-06-17`
-- Last updated: `2026-08-01`
+- Last updated: `2026-08-14`
 - Owner: repo-local workflow
 
 ## Goal
@@ -188,9 +188,30 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.4b.3`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.5`
-  Status: `pending`
+  Status: `active` (container — split at `.5a` on `2026-08-14`, before any scale run: the campaign design turned out to be a reviewable unit in its own right, and calibrating it produced five findings and one BLOCKER against the campaign's own second axis. Landing that before a multi-hour sweep is what the split buys.)
   Goal: `Run anvil hunt AT SCALE and let the findings nominate the work — the empirical evidence .1 was deferred twice for want of.`
   Acceptance: `OWNER-DIRECTED 2026-08-14: the lane was picked deliberately, after a session that shipped 7 governance slices and 0 src/ changes. WHY THIS TREE AND NOT A NEW ONE, stated because the reason is a CONSTRAINT rather than a taxonomy: docs/TASK_TREE.md sits at 20,268 B against a 20,480 B inclusive ceiling -- 212 B of headroom against a ~340 B row -- so a new top-level tree cannot be registered without breaching a ceiling -2.17 forbids raising. It is also the honest home on merit: .1 is deferred-not-retired precisely because two probes found the version-distinctive seam close to exhausted WITH NO DOWN-GATING TEETH, which is a statement about MISSING EVIDENCE, and this leaf is what produces it. WHAT IT MUST NOT DO: it may not pre-commit to a construct, a knob or an RTL change. This leaf produces FINDINGS, and each finding becomes owned work in whatever tree owns its subject -- a generator defect is not automatically a breadth strand, and filing it here because the hunt ran here would be the mis-homing this acceptance exists to prevent. THE SWEEP IS THE FRESH SESSION'S TO DESIGN; only its shape is pinned. anvil hunt is the turnkey loop (decision 0018: fuzz a deterministic seed sweep -> detect -> auto-minimize -> emit a reproducer bundle; decision 0019: acceptance divergence), it already carries --seeds / --tools / --yosys-mode / --diff-sim / --divergence / --out, and TOOLBOX.md Part 1 section 4 is its catalog. DECIDE AND SAY WHY: the seed budget, the tool set, and whether the first pass hunts REJECTION, cross-simulator DISAGREEMENT (--diff-sim) or acceptance DIVERGENCE (--divergence). The three ask different questions, and .1's double deferral is evidence that plain acceptance is the one already saturated -- so starting there again would re-measure a seam twice measured. RESOURCE POLICY IS NOT OPTIONAL AT SCALE (0003): a long sweep runs under scripts/ram_guard.sh --threshold 90 --log .cache/run.log -- <cmd>, whose LAST line is the real status; a stop above 90 percent RAM is an ENVIRONMENT stop, never a product failure. Every artifact goes under .cache/scratch/ or a --out path on the repository volume, never the harness temp dir (0031). EVIDENCE DISCIPLINE, DECIDED BEFORE THE RUN RATHER THAN AFTER: a banked run that a later claim cites needs a digest under docs/evidence/, or its bare anvil-<name> token is unclassified and EVIDENCE-CITATIONS fails closed on it (0030). So say up front whether this sweep is citable evidence or a throwaway probe. AN HONEST ZERO IS A RESULT AND MUST BE RECORDED AS ONE: if a wide sweep finds nothing, that is the THIRD measurement of the same seam, and it should settle .1's disposal rather than be re-run at a larger budget until something turns up. VERIFY WITH: the HuntReport, the seed + effective knobs from manifest.json for anything cited, cargo test still green (this leaf READS generated RTL and must not change it), and every finding registered as a task-tree leaf BEFORE any src/ edit -- the 2026-05-17 doctrine, which a hunt campaign is the most likely work in this repository to walk past.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.5a`, `CAPABILITY-BREADTH-EXPANSION.5b`, `CAPABILITY-BREADTH-EXPANSION.5c`
+  Notes: `The Acceptance above is OWNER-SET and every child inherits it unchanged. It is not restated per child; a second copy of an owner directive is the shadow 0033 classifies and 0041 §3 forbids.`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.5a`
+  Status: `done`
+  Goal: `Design the campaign, build the instrument that runs it, and CALIBRATE both — so the seed budget, the tool set and the axis are DERIVED from measurement rather than picked. Produces scripts/hunt_sweep.py (the multi-profile campaign driver over anvil hunt), the measured cost/size/firing tables, the recorded design decision with its reasons, and whatever calibration itself finds. Reads generated RTL; changes no src/.`
+  Acceptance: `A tracked, self-tested harness; a per-profile cost table a budget can be read off; a firing census proving each profile is non-vacuous; the axis/tools/seeds/yosys-mode/resource/evidence decisions each stated WITH THE MEASUREMENT THAT DECIDED THEM; cargo test still green; no src/ change; every finding named in .5b's goal before this leaf lands, so nothing is merely logged.`
+  Verification: `done — see the Verification Log row. FIVE FINDINGS AND ONE BLOCKER, all from calibration, none from the scale run (which has not been run). THE CAMPAIGN'S SECOND AXIS IS BLOCKED: --diff-sim manufactures a false cross_sim_mismatch on any DUT that reads uninitialized state, which is every inferrable memory, so pass B cannot be run until F5 is fixed. Finding that BEFORE a multi-hour sweep is the whole return on splitting .5.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.5a`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.5b`
+  Status: `pending`
+  Goal: `Register each .5a finding as owned work in the tree that owns its SUBJECT, never here. The five, in the order .5a ranks them: (F5) src/diff_sim/mod.rs normalize_trace drops a 4-state simulator's x/z lines and keeps the 2-state simulator's, then compares the survivors POSITIONALLY — a manufactured cross_sim_mismatch on any DUT with uninitialized state, shared by tool_matrix --diff-sim; subject = DIFFERENTIAL-SIMULATION (done). (F2) aggregate_prob / aggregate_array_prob are inert in the DEFAULT single-module lane — 0/12 seeds emit, 0/12 even roll — while book/src/knobs.md documents them as firing on exactly that case; subject = PHASE-5B-AGGREGATES (done). (F1) anvil --config silently ignores an unknown knob key, so a typo runs the DEFAULT config and exits 0, while --steer errors by name on the sibling surface; subject = KNOB-ERGONOMICS-AND-PRESETS (active). (F4) scripts/evidence_digest.sh refuses any report with no coverage_gaps field, so a HuntReport cannot be banked while EVIDENCE-CITATIONS fails closed on an unbacked citation; subject = EVIDENCE-BANK-DURABILITY (done). (F3) the fsm/memory/aggregate motifs have module-counting metrics in DesignMetrics ONLY, so a flat run that emits one reports no metric (partly mitigated: coverage_readout does record the fire); subject = the introspection lane, SEMANTIC-INTROSPECTION-EXPANSION (active).`
+  Acceptance: `Each finding owned by a NAMED leaf in a named tree, with .5a's reproducer carried across. THE HOMING DECISION IS THIS LEAF'S REAL WORK AND IT IS CONSTRAINED: three of the five subjects live in trees that are done, and docs/TASK_TREE.md sits at 20,264 B against a 20,480 B inclusive ceiling -2.17 forbids raising, so registering a new top-level tree per finding is NOT available. Decide, per finding, between reopening the owning tree and homing it in a live tree that owns the lane — and state the reason. Filing any of them here because the hunt ran here is the mis-homing .5's acceptance exists to prevent.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.5c`
+  Status: `pending`
+  Goal: `Run the campaign at the budget .5a derived and triage what it finds. Pass A (acceptance census + free divergence classification) over the 11 profiles; pass B (--diff-sim) ONLY once F5 is fixed, because until then its verdict is an artifact of the harness.`
+  Acceptance: `The campaign run under scripts/ram_guard.sh --threshold 90 with every artifact on the repository volume; each finding reduced to seed + effective knobs; every finding registered as a task-tree leaf BEFORE any src/ edit. AN HONEST ZERO IS A RESULT: .5a's own 22 clean seeds over 11 profiles already say plain acceptance is quiet, so a zero here settles .1's disposal rather than nominating a larger budget. THE EVIDENCE DISPOSITION IS DECIDED IN ADVANCE AND F4 CONSTRAINS IT: a citable bank needs a digest, and the only digest generator refuses a HuntReport — so either F4 lands first or this run is declared a throwaway probe and cited by no bare anvil-<name> token.`
   Verification: `pending`
   Commit: `pending`
 
@@ -198,8 +219,9 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `CAPABILITY-BREADTH-EXPANSION.5` | `pending` | **Owner-directed `2026-08-14`: run `anvil hunt` at scale and let the findings nominate the work.** `.1` has been deferred twice for want of exactly this evidence, so it waits behind it. Findings are registered where their subject lives, never automatically here. |
-| 2 | `CAPABILITY-BREADTH-EXPANSION.1` | `pending` | **The only remaining child, and it is deferred-not-retired.** The whole `.3`/`.4` case-qualifier strand closed `2026-08-01` (`.4b.3` shipped the docs; digest `commit` backfilled). SV up-opt breadth — **deferred-not-retired**, and deferred on evidence twice (the `.2a` and pre-`.1` probes): the named candidates (enum/typedef, packed multidim arrays) are accepted at every Verilator `--language` mode + Yosys + Icarus ⇒ not version-distinctive, no down-gating teeth, and post-2012 SV additions are overwhelmingly verification features a synthesizable generator cannot emit. The genuinely-2023 clean space with the installed tools is essentially `union soft`, shipped. Unblocks when a tool gains real 2023 synthesizable coverage. Its question was **not** folded into `.3` — see decision `0044` Context. |
+| 1 | `CAPABILITY-BREADTH-EXPANSION.5b` | `pending` | **Own the five findings `.5a` measured, before running anything else.** A finding that is logged and not owned is the state directive §15 exists to end, and three of the five subjects sit in *closed* trees — so the homing decision is real work, not bookkeeping. It comes before `.5c` because one of them (**F5**) is a **blocker on `.5c`'s own second axis**. |
+| 2 | `CAPABILITY-BREADTH-EXPANSION.5c` | `pending` | **The campaign at scale**, at the budget `.5a` derived (11 profiles; **66 s per seed across all of them**, measured). Pass B (`--diff-sim`) stays shut until **F5** is fixed. |
+| 3 | `CAPABILITY-BREADTH-EXPANSION.1` | `pending` | **The only remaining original child, and it is deferred-not-retired.** The whole `.3`/`.4` case-qualifier strand closed `2026-08-01` (`.4b.3` shipped the docs; digest `commit` backfilled). SV up-opt breadth — **deferred-not-retired**, and deferred on evidence twice (the `.2a` and pre-`.1` probes): the named candidates (enum/typedef, packed multidim arrays) are accepted at every Verilator `--language` mode + Yosys + Icarus ⇒ not version-distinctive, no down-gating teeth, and post-2012 SV additions are overwhelmingly verification features a synthesizable generator cannot emit. The genuinely-2023 clean space with the installed tools is essentially `union soft`, shipped. Unblocks when a tool gains real 2023 synthesizable coverage. Its question was **not** folded into `.3` — see decision `0044` Context. |
 
 ## Decisions
 
@@ -365,7 +387,16 @@ control. Point 3 was withdrawn, above.
 
 ## Blockers
 
-- None. (Independent of the six usability lanes; reuses closed
+- **`.5c`'s pass B (`--diff-sim`) is blocked by finding F5**, measured at `.5a`
+  (`2026-08-14`). `src/diff_sim/mod.rs::normalize_trace` keeps only lines whose every
+  whitespace token is *entirely* ASCII hex, so a 4-state simulator's `xx` line is
+  **dropped** while the 2-state simulator's `00` line is **kept**; the survivors are then
+  compared **positionally**, manufacturing both a length and a content mismatch. Any DUT
+  that reads uninitialized state — i.e. every inferrable memory — therefore reports a false
+  `cross_sim_mismatch`. **Unblock condition:** F5 is fixed by whatever leaf `.5b` homes it
+  under, and a `--diff-sim` run over `motif-max` seed 1 comes back clean. Pass A
+  (acceptance + divergence) is **not** blocked and `.5c` may run it alone.
+- Otherwise none. (Independent of the six usability lanes; reuses closed
   `SV-VERSION-TARGETING` + Phase-6 surfaces.)
 
 ## Verification Log
@@ -383,6 +414,7 @@ control. Point 3 was withdrawn, above.
 | `2026-08-01` | `CAPABILITY-BREADTH-EXPANSION.4b.3` | `book/src/structured-emission.md "A different kind of thing: case qualifiers" (NOT "the tenth surface", and placed AFTER "Combining the surfaces" so the projection/decoration boundary shows in the ToC) + book/src/knobs.md "Case-qualifier knobs" + USER_GUIDE prose entry and two CLI-table rows + the new KM card docs/knowledge/case-qualifiers-unique-priority.md (reverify measured: prints 9). Every claim re-measured against real output first, and ONE WAS WRONG: the draft cited .4b.1'"'"'s "8 modules / 30 blocks" beside a DIFFERENT command that actually yields 176 — corrected, and the strip-the-token diff re-run at that shape (empty diff). Digest commit backfilled c1cc6a1ff1f9 → 955e387 with a note recording why. mdbook build clean; cargo test --test book_examples 4/4; KM 113 → 114 facts; check_doctrines.sh 9/9` | `done` (docs-only; book in sync; DUT byte-identical) — **`.4b`, `.4` and the whole case-qualifier strand `.3`/`.4` are closed** |
 | `2026-08-01` | `CAPABILITY-BREADTH-EXPANSION.4b.2b` | `cargo check --all-targets + clippy --all-targets -D warnings + fmt --all --check clean; full cargo test green; tool_matrix bin 115 → 125 proofs; snapshots 6/6 byte-identical. BANKED: docs/evidence/anvil-case-qualifier-gate-r1.md — 13 scenarios / 52 modules / 359 qualified statements (173 unique, 186 priority) / coverage_gaps = [] with saw_unique_case_qualifier + saw_priority_case_qualifier + saw_case_qualifier_beside_if_chain all lit / Verilator 52/0 / Yosys 52/0 BOTH modes / Icarus 28/0 = exactly the seven non-unique scenarios x 4. Co-occurrence scenario: 3 chains beside 23 qualifiers. Non-vacuity proven over the REAL run plan (4 modules/scenario from one Generator), which is how the 2-of-4 co-occurrence rate — and hence the load-bearing unit floor — was found; a claim about vocabulary collision was probed FALSE and retracted before the commit` | `done` (gate; default-off DUT byte-identical) — the lane's only **non-vacuous** exclusion is now exercised end-to-end |
 | `2026-08-01` | `CAPABILITY-BREADTH-EXPANSION.4a` | `impl design-detail written to DEVELOPMENT_NOTES.md, grounded in a fresh read of current HEAD (src/ir/case_mux_if_emit.rs, src/emit/sv.rs:667-809, src/gen/cone/motifs.rs:832-841, src/gen/mod.rs:257/274/564/580, src/ir/types.rs:166/576, src/ir/knob_id.rs:220-253, src/config.rs:126/1084/1335/1720/1955/2082/2197-2204/2303-2364/2401/2806/2901, src/main.rs:555-557/1157, src/metrics.rs:398-411/1031, src/introspect/mod.rs:70, src/bin/tool_matrix.rs:1083/1677/4288/4326/5498/5550/6141/6432/6469/6475/7235-7244/8794); all five decision-0044 Open Questions resolved; the .4b impl points and the FULL/PARALLEL property-test shape pinned; tree + docs/TASK_TREE.md updated; mem-arch + KM + doctrine self-checks` | `done` (docs-only; no code; DUT byte-identical) — **two non-obvious findings**: the knob names force an explicit `knob_group` arm, and the `*_emit_prob` alternative would have silently conscripted the qualifiers into `--profile structured-emission-max`; and the `unique` tool plan needs a second pure-function-of-config predicate, not a widening of `verilator_only` |
+| `2026-08-14` | `CAPABILITY-BREADTH-EXPANSION.5a` | `NEW INSTRUMENT: scripts/hunt_sweep.py, the multi-profile campaign driver over anvil hunt (10/10 --self-test rows, rung R1 throughout: in-process rebinding + fabricated arguments, so negative_control.sh's exit 9 cannot occur). NOT a fork of scripts/anvil_hunt_action.sh, which resolves a released binary and runs ONE hunt with no profile axis, no config derivation and no aggregation. THE FOUR CURATED PROFILES ARE DERIVED, NEVER COPIED — the driver runs `anvil --profile X --dump-config`, because config::presets() is already their authority (0033); the seven breadth profiles ARE authoritative, no set in the repo enumerating them. CHECKS: python3 scripts/hunt_sweep.py --self-test 10/10 PASS; full cargo test green; no src/ change ⇒ DUT byte-identical by construction. COST CALIBRATION (Verilator 5.046 / Yosys 0.64 / Icarus 13.0; 2 seeds x 11 profiles, verilator+yosys+iverilog, yosys without-abc, no minimize): 132 s total = 66 s per seed-across-all-profiles; per profile s/seed — default 1.0, sv2023-upopts 1.0, types-max 1.0, duplication 1.0, motif-max 0.0, qualifiers-max 2.0, structured-emission-max 3.5, dedup-identity 9.0, all-live 13.5, deep-hierarchy 14.5, arithmetic-heavy 19.5. ALL 22 RUNS CLEAN, 0 findings. ARTIFACT SIZE (8 seeds, mean/max bytes): default 73,365/108,771 … all-live 2,577,781/3,737,099. ABC IS NOT AFFORDABLE AT SCALE, measured rather than assumed: --yosys-mode both on arithmetic-heavy exceeded 3 MINUTES on a single seed with yosys-abc at 2.2 GB RSS, against 19.5 s/seed without it — so the wide pass runs without-abc and ABC gets its own bounded pass. DIFF-SIM IS A DIFFERENT ORDER OF COST: 2 seeds took 57 s on default (vs 2 s), 70 s motif-max, 87 s structured-emission-max, 114 s all-live — a ~28x multiplier on the CHEAPEST profile. FIRING CENSUS (20 seeds/profile, generation + --introspect only, no tool spawned): every breadth profile is non-vacuous; all-live fires 26 of 26 declared knobs at once — aggregates, FSM, Mealy, memory, multi-clock, width parameterization, all eight emit-projections and both case qualifiers in ONE design, a combination no gate covers. FIVE FINDINGS, none from a scale run — see the Changelog entry for each with its reproducer. ONE CORRECTION LANDED MID-LEAF: the census first reported operand_duplication_rate / mux_arm_duplication_rate as NEVER ROLLED, which is a false alarm — they have no KnobId row and are read as thresholds (m.operand_duplication_rate < 1.0), so their silence is correct. The fix DERIVES roll-capability from the binary (anvil --steer <name>=1.0 exits 1 on a non-knob) instead of pinning a list KnobId would falsify, and rows S8/S9 hold it: S8 requires a fabricated name rejected AND some real knob accepted (a phrasing that cannot go stale), S9 rebinds the probe to each constant and requires every declared knob to swap buckets — a leg returning a constant passes neither half.` | `done` (instrument + calibration + campaign design; docs/scripts only; no `src/` change; DUT byte-identical) — **`.5` split into `.5a` (done) / `.5b` (findings) / `.5c` (the campaign); pass B is BLOCKED by F5** |
 | `2026-06-22` | `CAPABILITY-BREADTH-EXPANSION.2b.3` | `book sequential.md "FSM outputs: Moore vs Mealy" + byte-verified runnable example (passing in tests/book_examples; emitted module Verilator -Wall 2012/2017/2023 + Yosys both + Icarus clean); knobs.md fsm_mealy_prob entry + metric-table row + corrected stale line; USER_GUIDE --fsm-mealy-prob row; README --fsm-mealy-prob bullet; new KM card docs/knowledge/fsm-mealy-outputs.md (working reverify, cross-linked to 0024); deferred schema 1.12→1.13 book-example refresh (api-tools/agent-mcp/api-introspection/api-reference; provenance kept at 1.12); mdbook build clean; KM regen+check green (60 facts)` | `done` (docs-only; book back in sync; DUT byte-identical) |
 
 ## Commit Log
@@ -400,6 +432,7 @@ control. Point 3 was withdrawn, above.
 | `CAPABILITY-BREADTH-EXPANSION.4b.2b` | `CAPABILITY-BREADTH-EXPANSION.4b.2b — the repo-owned --case-qualifier-gate` | `ScenarioSet::CaseQualifierSweep` + `--case-qualifier-gate`: 13 scenarios (`{unique, priority}` × `{case_mux, casez_mux}` × 3 strategies, plus the co-occurrence one), three coverage facts, metric-keyed detection, and per-qualifier tool plans via a new `scenario_emits_unique_case_qualifier` predicate gating the Icarus column alone. Banked clean at `anvil-case-qualifier-gate-r1` (52 modules, 359 qualified statements, `coverage_gaps = []`, Icarus 28/0 = the non-`unique` modules exactly). `.4b.2` **done**; frontier → `.4b.3`. |
 | `CAPABILITY-BREADTH-EXPANSION.4b.2a` | `CAPABILITY-BREADTH-EXPANSION.4b.2a — case-qualifier metrics + introspection schema 1.28` | The two `Metrics::num_emitted_{unique,priority}_cases` counts (one filter each over `Module::case_qualifiers`, `#[serde(default)]`, exact because the pass excludes statically-collapsed *and* chain-projected gates) + the additive schema bump `1.27 → 1.28` across every current-value reference in code, contract doc, live docs and book. **Two** metrics because `.4b.2b` picks a per-qualifier tool plan. Queryable per decision `0017`; default-off DUT byte-identical (snapshots 6/6, lib 764 → 765). `.4b.2` split into `.4b.2a` (done) + `.4b.2b` (the gate); frontier → `.4b.2b`. |
 | `CAPABILITY-BREADTH-EXPANSION.4a` | `CAPABILITY-BREADTH-EXPANSION.4a — case-qualifier impl design-detail (decision 0044's five Open Questions resolved)` | Docs-only. Resolves the carrier (`Module.case_qualifiers: BTreeMap<NodeId, CaseQualifier>`, the enum in a new `src/ir/case_qualifier.rs`), the `KnobId` category (`emission`), the metric names + schema `1.27 → 1.28`, the roll precedence (`unique` first, `priority` roll **skipped** on a hit so recorded fires equal the metric), and decision `0032`'s interaction gate (**no** — a qualifier replaces no rendering; the co-occurrence lands inside `--case-qualifier-gate` instead, so the one non-vacuous exclusion is not left unexercised). Pins every `.4b` impl point and the FULL/PARALLEL property-test shape. `.4` split into `.4a` (done) + `.4b` (impl); frontier → `.4b.1`. |
+| `CAPABILITY-BREADTH-EXPANSION.5a` | `CAPABILITY-BREADTH-EXPANSION.5a — the hunt campaign harness, its calibration, and five findings` | Splits `.5` into `.5a`/`.5b`/`.5c`. Adds `scripts/hunt_sweep.py` (11-profile campaign driver over `anvil hunt`; 10/10 `--self-test`). Derives the budget from measurement (**66 s per seed across all 11 profiles**; ABC **>3 min/seed** on `arithmetic-heavy`; `--diff-sim` a **~28×** multiplier) and the axis from it. **Calibration produced five findings and one blocker before the scale run started** — above all **F5**, a manufactured `cross_sim_mismatch` from `normalize_trace` dropping a 4-state simulator's `x` lines, which would have poisoned the whole `--diff-sim` pass. Docs/scripts only; no `src/` change. |
 | `CAPABILITY-BREADTH-EXPANSION.2b.3` | `CAPABILITY-BREADTH-EXPANSION.2b.3 — Mealy user-facing docs (book + USER_GUIDE + README + KM card + schema 1.13 refresh)` | Docs-only: `book/src/sequential.md` "FSM outputs: Moore vs Mealy" + a byte-verified runnable example; `knobs.md` `fsm_mealy_prob` entry + table row + corrected stale line; `USER_GUIDE`/`README` `--fsm-mealy-prob`; new KM card `docs/knowledge/fsm-mealy-outputs.md`; the deferred introspection schema `1.12→1.13` book-example refresh. Closes `.2b` and the whole Mealy strand `.2`. Book back in sync; DUT byte-identical. Tree frontier → `.1` (SV up-opt, deferred). |
 
 ## Changelog
@@ -527,6 +560,77 @@ control. Point 3 was withdrawn, above.
   unit floor) surfaced; and a comment justifying metric-keying by a vocabulary collision was
   **probed false and retracted** before the commit. `.4b.2` done; frontier → `.4b.3`, which
   now also owns the book's gate section and the digest's `commit` backfill.
+- `2026-08-14`: `.5a` done — **the campaign harness, its calibration, and five findings the
+  scale run did not have to be started to produce.** `.5` was split (`.5a` design+instrument,
+  `.5b` findings, `.5c` the campaign) rather than run as one leaf, and the split paid for
+  itself immediately: one of the findings is a **blocker on the campaign's own second axis**.
+
+  **The design decisions, each with the measurement that decided it.**
+  *Profile axis first, seed axis second* — `anvil hunt` sweeps seeds at ONE knob profile, and
+  the seed axis at default knobs re-measures the corner every snapshot and every gate already
+  cover. So the driver owns an 11-profile axis: the control, the four `config::presets()`
+  presets (derived through the binary, never copied), and **seven breadth profiles for the
+  surfaces no preset raises** — motifs, types, qualifiers, dedup/identity, duplication, and
+  `all-live`, which fires **26 of 26** declared knobs in one design.
+  *Tools = `verilator,yosys,iverilog`, and `sv2v`/`slang` are excluded for a mechanical reason
+  rather than a preference*: `downstream::run_tool` maps a failed spawn to
+  `success=false, exit_code=None`, which `tool_verdict` classifies **Reject**, so an
+  uninstalled tool fabricates one finding per seed. Neither is on this host.
+  *Yosys `without-abc` for the wide pass* — `both` on `arithmetic-heavy` exceeded **3 minutes
+  for one seed** with `yosys-abc` at **2.2 GB RSS**, against 19.5 s/seed without.
+  *Axis: acceptance + divergence first, `--diff-sim` second.* `--divergence` is free — it is
+  pure classification over invocations `validate` already ran, and is only reached on a run
+  that already failed — so it is always on. `--diff-sim` is the only axis that can find
+  anything while every tool accepts, which is the state **22 of 22** calibration seeds are in.
+  *Minimize off for the census, on for what fires* — minimize spends up to `--budget` oracle
+  re-validations **per finding**, which is unbounded against an unknown finding count.
+  *Budget: 66 s per seed across all 11 profiles*, measured — so ~1 h 50 m at 100 seeds.
+
+  **F5 — `--diff-sim` MANUFACTURES a `cross_sim_mismatch` on any DUT that reads uninitialized
+  state, and this is the blocker.** `normalize_trace` (`src/diff_sim/mod.rs:340`) keeps only
+  lines whose every whitespace token is *entirely* ASCII hex. `x` is not a hex digit, so a
+  4-state simulator's `xx` line is **dropped** while the 2-state simulator's `00` line is
+  **kept** — and the survivors are then compared **positionally**. Detected as a real hunt
+  finding (`motif-max`, seed 1, `run_id 017fb61a6d99deec`) and then reproduced by hand on that
+  artifact — a 4×8 inferrable RAM: iverilog prints `xx xx xx xx 01 01 05 05`, Verilator prints
+  `00 00 00 00 01 01 05 05`. **The two simulators agree on every written location and differ
+  only where the LRM lets them**; the whole "mismatch" is the unequal filter. `anvil::diff_sim`
+  is the one implementation, so `tool_matrix --diff-sim` carries it too, and
+  `normalize_trace`'s own unit test has **no `x`/`z` case**.
+  **F2 — `aggregate_prob` / `aggregate_array_prob` are inert in the DEFAULT single-module
+  lane.** `--aggregate-prob 1.0 --aggregate-array-prob 1.0`, seeds 1–12, flat: **0/12** emit
+  `struct packed` and **0/12** record even a roll *attempt*, exit 0, no diagnostic. The same
+  knob at hierarchy depth 1: **10/12**. The roll lives only in `Generator::generate_design`
+  (`src/gen/mod.rs:430`); `Generator::generate_module` (`:126`) applies multi-clock, soft-union
+  and all eight emit-projections and never the aggregate pass. `book/src/knobs.md:1332`
+  documents the knob as *"per-module probability that a finalized **non-instantiated**
+  module's … ports are folded"* — which describes a single-module run exactly, so **the book
+  and the code disagree**.
+  **F1 — `anvil --config` silently ignores an unknown knob key.** A config whose `fsm_prob` was
+  renamed `fsm_probb` and set to `1.0` produced output **byte-identical** to the default
+  config, exit 0. The contrast is on the same binary: `--steer no_such_key=2.0` exits **1** and
+  names the nine valid categories. `Config` carries no `deny_unknown_fields`, so any
+  hand-written `--config` experiment is one typo away from measuring the default and reporting
+  it as coverage — which is why `hunt_sweep.py` floors on the key set rather than trusting it.
+  **F4 — a `HuntReport` cannot be banked as evidence.** `scripts/evidence_digest.sh` dies with
+  *"coverage_gaps not found … refusing to emit a digest that cannot state it"*; a `HuntReport`
+  has no such field. `EVIDENCE-CITATIONS` fails closed on any cited `anvil-<name>` that is not
+  digest-backed, and INVENTORY §2 (*not evidence*) would be a false statement for a real bank.
+  So `.5c`'s evidence disposition is constrained — known **before** the run, not after it.
+  **F3 — the fsm/memory/aggregate motifs have module-counting metrics in `DesignMetrics`
+  only.** `--fsm-prob 1.0 --count 1` emits a real FSM and `--memory-prob 1.0` a real
+  4×8 RAM, and `--introspect` reports **no** metric for either, a single-module run emitting no
+  `design_metrics` at all. Ranked last and stated with its mitigation: `coverage_readout` *does*
+  record the fire, so the construct is not wholly unobservable — the two surfaces simply
+  disagree about which lane reports a motif.
+
+  **One correction landed mid-leaf, and it is the reason the census is worth reading.** The
+  firing census first reported `operand_duplication_rate` / `mux_arm_duplication_rate` as
+  NEVER ROLLED beside `aggregate_prob`. That is a **false alarm**: neither has a `KnobId` row —
+  they are thresholds read directly (`m.operand_duplication_rate < 1.0`) — so their absence
+  from `coverage_readout` is correct. A census that cries wolf next to a real defect is a
+  census nobody reads. Roll-capability is now **derived from the binary** (`anvil --steer
+  <name>=1.0` exits 1 on a non-knob) rather than pinned in a list `KnobId` would falsify.
 - `2026-08-01`: `.4b.3` done — **the user docs, and with them `.4b`, `.4`, and the whole
   case-qualifier strand `.3`/`.4`**. `book/src/structured-emission.md` gained *"A different
   kind of thing: case qualifiers"* — not *"the tenth surface"*, and placed **after**

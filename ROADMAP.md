@@ -2883,7 +2883,13 @@ other five remain `active` with a design-first `.1` ADR frontier:
    **user docs** — the book's *"A different kind of thing: case qualifiers"* section, the
    `knobs.md` case-qualifier section, the `USER_GUIDE` rows, and a KM card — **closing `.4`
    and the whole case-qualifier strand**. The construct is live, queryable, gated and
-   documented; only `.1` (SV up-opt breadth) remains, deferred-not-retired. Each
+   documented. (`.5`) An owner-directed **hunt-at-scale** leaf opened `2026-08-14` — *run
+   `anvil hunt` at scale and let the findings nominate the work*, the evidence `.1` was
+   deferred twice for want of — and split at `.5a` (`2026-08-14`) into `.5a` (the campaign
+   harness `scripts/hunt_sweep.py` + the calibration that sized it, **done**), `.5b` (home
+   the five findings calibration produced) and `.5c` (the sweep). It produces **findings**,
+   not constructs: each is registered in the tree that owns its subject, never here.
+   Beyond it only `.1` (SV up-opt breadth) remains, deferred-not-retired. Each
    default-off / proven /
    API-selectable; the lane stays `active`. Default-off / DUT byte-identical.
 

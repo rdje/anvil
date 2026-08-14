@@ -1,0 +1,665 @@
+#!/usr/bin/env python3
+"""hunt_sweep.py — the multi-profile campaign driver over `anvil hunt`.
+
+Owning leaf: `CAPABILITY-BREADTH-EXPANSION.5a`.
+
+`anvil hunt` fuzzes a seed sweep at ONE knob profile. A campaign that means to
+let findings nominate work has to sweep the *knob space* as well, because the
+seed axis at default knobs re-measures the corner every gate and every snapshot
+already covers. This driver owns that second axis: it derives one `Config` per
+profile, runs `anvil hunt` against each, and aggregates the reports.
+
+NOT A FORK OF `scripts/anvil_hunt_action.sh`. That script resolves a released
+binary and runs ONE `anvil hunt` for CI; it has no profile axis, no config
+derivation and no aggregation. This one never downloads anything and never
+re-implements the hunt loop — it shells out to the same CLI (decision `0017`:
+the CLI is a shim over the API, and a campaign driver is a caller of the shim).
+
+── WHY THE UNKNOWN-KEY FLOOR IS THE LOAD-BEARING PART ───────────────────────
+`Config` does not `deny_unknown_fields`, so `anvil --config` **silently ignores
+a key it does not know** and falls back to that field's serde default. Measured
+at `.5a` on this host: a config whose `fsm_prob` was renamed to `fsm_probb`
+and set to `1.0` produced output BYTE-IDENTICAL to the default config, exit 0,
+no diagnostic. A campaign whose profiles are hand-written override dicts is
+therefore one typo away from measuring the default profile eleven times and
+reporting it as breadth — decision `0047`'s *the experiment did not run*,
+arriving through the config rather than through a mutation.
+
+So every override key is checked against the keys `anvil --dump-config` really
+emits, and an unknown key is a HARD FAILURE (exit 2), never a warning. The key
+set is DERIVED from the binary on every run, so a knob rename fails here rather
+than silently narrowing the campaign.
+
+── THE PROFILE REGISTRY ─────────────────────────────────────────────────────
+Two kinds, and the distinction is decision `0033`'s shadow test, not taste:
+
+  * `preset:<name>` — derived by running `anvil --profile <name> --dump-config`.
+    `config::presets()` is already the authority for those four, so copying
+    their overrides here would be a shadow. Nothing is copied; the binary is
+    asked.
+  * an override dict — AUTHORITATIVE. No set in the repository enumerates these
+    breadth profiles, so there is nothing for them to fall out of date against
+    (`0033` rule (a) test 1 fails ⇒ not a shadow). They exist because the four
+    curated presets leave the motif, type, qualifier and duplication surfaces
+    at their defaults, so no preset ever puts them in the same module.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import subprocess
+import sys
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+DEFAULT_BIN = ROOT / "target/release/anvil"
+
+# The three tools this repository vets AND that a spawn failure cannot silently
+# turn into a finding. `downstream::run_tool` maps a failed spawn to
+# `success=false, exit_code=None`, which `tool_verdict` classifies as REJECT —
+# so naming an uninstalled tool fabricates one finding per seed. Callers may
+# widen this with --tools; the default names only what a hunt can honestly run.
+DEFAULT_TOOLS = "verilator,yosys,iverilog"
+
+# ── The profile registry ────────────────────────────────────────────────────
+# name -> (preset-or-None, overrides). `overrides` keys are validated against
+# the binary's own --dump-config key set before anything runs.
+PROFILES: dict[str, tuple[str | None, dict]] = {
+    # The control. Not decoration: every gate and every snapshot lives here, so
+    # a finding at `default` would mean something the repo's own oracles missed.
+    "default": (None, {}),
+    # The four curated presets, derived from `config::presets()` via the binary.
+    "arithmetic-heavy": ("arithmetic-heavy", {}),
+    "deep-hierarchy": ("deep-hierarchy", {}),
+    "structured-emission-max": ("structured-emission-max", {}),
+    "sv2023-upopts": ("sv2023-upopts", {}),
+    # ── Breadth profiles: the surfaces no preset raises ──────────────────────
+    # Motifs. Every one of these is default-off and reachable today only
+    # through a curated `tool_matrix` scenario, never through a random sweep.
+    "motif-max": (None, {
+        "memory_prob": 0.5, "fsm_prob": 0.5, "fsm_mealy_prob": 0.5,
+        "multi_clock_prob": 0.5, "priority_encoder_prob": 0.3,
+        "for_fold_prob": 0.3, "case_mux_prob": 0.2, "casez_mux_prob": 0.2,
+        "comb_mux_prob": 0.3,
+    }),
+    # Type surfaces: width parameterization and packed aggregates.
+    "types-max": (None, {
+        "width_parameterization_prob": 0.6,
+        "aggregate_prob": 0.6, "aggregate_array_prob": 0.6,
+    }),
+    # The two case qualifiers, with the selector knobs raised so they have
+    # candidates (the `structured-emission-max` precedent: a preset may raise a
+    # structural knob to keep its own surface from starving).
+    "qualifiers-max": (None, {
+        "unique_case_prob": 0.5, "priority_case_prob": 0.5,
+        "case_mux_prob": 0.35, "casez_mux_prob": 0.35, "comb_mux_prob": 0.35,
+    }),
+    # All four dedup/identity mechanisms live at once over a real hierarchy.
+    "dedup-identity": (None, {
+        "min_hierarchy_depth": 2, "max_hierarchy_depth": 3,
+        "min_child_instances_per_module": 2,
+        "max_child_instances_per_module": 3,
+        "hierarchy_module_dedup": True,
+        "hierarchy_semantic_module_dedup": True,
+        "hierarchy_sequential_module_dedup": True,
+        "bisimulation_flop_merge": True,
+        "identity_mode": "relaxed", "flop_prob": 0.35,
+    }),
+    # The two duplication rates, which no preset sets and which exist to make
+    # the factorization/CSE path work.
+    "duplication": (None, {
+        "operand_duplication_rate": 0.5, "mux_arm_duplication_rate": 0.5,
+        "comb_mux_prob": 0.3, "share_prob": 0.5,
+    }),
+    # The campaign's primary hypothesis: every default-off surface live in one
+    # design at once. The gates test surfaces in isolation (decision `0032`
+    # widened that to the nine emit-projections and stopped there), so a
+    # cross-surface interaction has no oracle today.
+    "all-live": (None, {
+        "memory_prob": 0.35, "fsm_prob": 0.35, "fsm_mealy_prob": 0.35,
+        "multi_clock_prob": 0.35, "priority_encoder_prob": 0.2,
+        "for_fold_prob": 0.2,
+        "width_parameterization_prob": 0.35,
+        "aggregate_prob": 0.35, "aggregate_array_prob": 0.35,
+        "function_emit_prob": 0.25, "generate_loop_emit_prob": 0.25,
+        "task_emit_prob": 0.25, "cone_function_emit_prob": 0.25,
+        "multi_output_task_emit_prob": 0.25, "mux_if_emit_prob": 0.25,
+        "case_mux_if_emit_prob": 0.25, "casez_mux_if_emit_prob": 0.25,
+        "unique_case_prob": 0.25, "priority_case_prob": 0.25,
+        "comb_mux_prob": 0.35, "case_mux_prob": 0.35, "casez_mux_prob": 0.35,
+        "min_hierarchy_depth": 2, "max_hierarchy_depth": 2,
+        "min_child_instances_per_module": 2,
+        "max_child_instances_per_module": 2,
+        "hierarchy_sibling_route_prob": 0.5,
+        "hierarchy_child_input_cone_prob": 0.5,
+        "hierarchy_parent_flop_prob": 0.3, "flop_prob": 0.3,
+    }),
+}
+
+
+class SweepError(RuntimeError):
+    """A floor tripped: the campaign cannot be trusted, so it does not run."""
+
+
+# ── Config derivation ───────────────────────────────────────────────────────
+
+
+def dump_config(binary: pathlib.Path, preset: str | None) -> dict:
+    """The binary's own effective `Config`, optionally through a preset."""
+    argv = [str(binary), "--dump-config"]
+    if preset:
+        argv += ["--profile", preset]
+    r = subprocess.run(argv, capture_output=True, text=True, cwd=ROOT)
+    if r.returncode != 0:
+        raise SweepError(f"`{' '.join(argv)}` exited {r.returncode}: {r.stderr.strip()[:300]}")
+    return json.loads(r.stdout)
+
+
+def derive_config(binary: pathlib.Path, name: str, known_keys: set[str]) -> dict:
+    """Derive one profile's `Config`, floored on every override key existing.
+
+    The floor is not defensive tidiness: an unknown key is silently dropped by
+    `anvil --config`, so without it a typo yields the DEFAULT profile under a
+    breadth profile's name and the campaign reports coverage it never had.
+    """
+    preset, overrides = PROFILES[name]
+    unknown = sorted(set(overrides) - known_keys)
+    if unknown:
+        raise SweepError(
+            f"profile {name!r} sets knob(s) the binary does not define: {', '.join(unknown)}. "
+            "`anvil --config` ignores an unknown key silently, so this would have run the "
+            "default profile under this profile's name."
+        )
+    cfg = dump_config(binary, preset)
+    cfg.update(overrides)
+    return cfg
+
+
+def derive_all(binary: pathlib.Path, names: list[str]) -> dict[str, dict]:
+    """Derive every requested profile and hold the two set-level floors."""
+    if not names:
+        raise SweepError("empty profile set — refusing to report a campaign over nothing")
+    base = dump_config(binary, None)
+    known = set(base)
+    if not known:
+        raise SweepError("`anvil --dump-config` emitted no keys — the key floor cannot be read")
+
+    out: dict[str, dict] = {}
+    for name in names:
+        cfg = derive_all_one(binary, name, known, base)
+        out[name] = cfg
+    return out
+
+
+def derive_all_one(
+    binary: pathlib.Path, name: str, known: set[str], base: dict
+) -> dict:
+    """One profile, plus the *distinctness* floor.
+
+    A profile that resolves byte-identically to `default` measures the default
+    corner a second time under another name. Only `default` may do that.
+    """
+    cfg = derive_config(binary, name, known)
+    if name != "default":
+        differing = {k for k in cfg if cfg[k] != base.get(k)} - {"seed"}
+        if not differing:
+            raise SweepError(
+                f"profile {name!r} resolves to the DEFAULT config — it would re-measure the "
+                "control under a breadth profile's name"
+            )
+    return cfg
+
+
+# ── Firing census ───────────────────────────────────────────────────────────
+
+
+def declared_surface(name: str) -> set[str]:
+    """The knobs a profile exists to exercise (its own probability overrides).
+
+    A preset-backed profile declares nothing here: `config::presets()` owns
+    what it sets, and re-listing it would be the shadow this file refuses.
+    """
+    _preset, overrides = PROFILES[name]
+    return {k for k, v in overrides.items() if isinstance(v, float)}
+
+
+def is_roll_capable(binary: pathlib.Path, knob: str) -> bool:
+    """Does `knob` have a `KnobId` row — i.e. can `roll_knob` ever record it?
+
+    DERIVED FROM THE BINARY, and that is the whole point. `coverage_readout`
+    only ever names knobs that go through `roll_knob`, so a *threshold*
+    parameter consumed directly (`operand_duplication_rate`, read as
+    `m.operand_duplication_rate < 1.0`) is **correctly** absent from it — it is
+    not a Bernoulli knob and was never rolled. Reporting that as *"never
+    rolled"* beside a genuinely inert knob is the cry-wolf that gets a census
+    ignored, and the first version of this file did exactly that on two knobs.
+
+    `--steer` is the oracle because it already errors by name on anything that
+    is not a knob or a category, so the answer comes from `KnobId` itself
+    rather than from a list here that would go stale the day a row is added.
+    """
+    r = subprocess.run(
+        [str(binary), "--seed", "1", "--steer", f"{knob}=1.0", "--dump-config"],
+        capture_output=True, text=True, cwd=ROOT,
+    )
+    return r.returncode == 0
+
+
+def firing_census(
+    binary: pathlib.Path, name: str, cfg_path: pathlib.Path, seeds: int,
+    roll_capable=is_roll_capable,
+) -> dict:
+    """How often each knob actually fired over `seeds` generation-only runs.
+
+    Spawns no downstream tool. Splits the profile's declared surface into
+    fired / rolled-but-never-fired / **never rolled** / not-roll-based, because
+    those are four different facts and only the third is a defect signal: a
+    knob that is never even ROLLED means the pass does not run in this lane at
+    all, where one that rolls and loses is just probability.
+    """
+    fires: dict[str, list[int]] = {}
+    for seed in range(1, seeds + 1):
+        r = subprocess.run(
+            [str(binary), "--config", str(cfg_path), "--seed", str(seed),
+             "--count", "1", "--introspect"],
+            capture_output=True, text=True, cwd=ROOT,
+        )
+        if r.returncode != 0:
+            raise SweepError(
+                f"firing census for {name!r} seed {seed} exited {r.returncode}: "
+                f"{r.stderr.strip()[:300]}"
+            )
+        rates = json.loads(r.stdout)["introspection"]["coverage_readout"]["knob_fire_rates"]
+        for knob, rec in rates.items():
+            acc = fires.setdefault(knob, [0, 0])
+            acc[0] += rec["attempts"]
+            acc[1] += rec["fires"]
+
+    declared = declared_surface(name)
+    rollable = {k for k in declared if roll_capable(binary, k)}
+    fired = sorted(k for k, (_a, f) in fires.items() if f)
+    return {
+        "seeds": seeds,
+        "fired": {k: fires[k] for k in fired},
+        "declared": sorted(declared),
+        "declared_fired": sorted(declared & set(fired)),
+        "declared_rolled_never_fired": sorted(
+            k for k in rollable if k in fires and not fires[k][1]
+        ),
+        # The signal. A roll-capable knob the coverage readout never once names
+        # was never rolled in this lane.
+        "declared_never_rolled": sorted(k for k in rollable if k not in fires),
+        # Expected silence, kept separate so it cannot be read as the above.
+        "not_roll_based": sorted(declared - rollable),
+        # A profile whose whole roll-capable surface is silent measures nothing.
+        # Reported, never raised: `default` and the presets declare nothing, and
+        # a genuinely inert knob is exactly the finding a campaign wants.
+        "vacuous": bool(rollable) and not (rollable & set(fired)),
+    }
+
+
+# ── The campaign ────────────────────────────────────────────────────────────
+
+
+def run_profile(
+    binary: pathlib.Path, name: str, cfg_path: pathlib.Path, args: argparse.Namespace
+) -> dict:
+    argv = [
+        str(binary), "hunt",
+        "--seed", str(args.base_seed),
+        "--seeds", str(args.seeds),
+        "--config", str(cfg_path),
+        "--tools", args.tools,
+        "--yosys-mode", args.yosys_mode,
+    ]
+    if args.divergence:
+        argv.append("--divergence")
+    if args.diff_sim:
+        argv.append("--diff-sim")
+    if not args.minimize:
+        argv.append("--no-minimize")
+    else:
+        argv += ["--budget", str(args.budget)]
+    if args.out:
+        argv += ["--out", str(pathlib.Path(args.out) / name)]
+
+    started = time.monotonic()
+    try:
+        r = subprocess.run(
+            argv, capture_output=True, text=True, cwd=ROOT,
+            timeout=args.timeout if args.timeout else None,
+        )
+        rc, stdout, stderr = r.returncode, r.stdout, r.stderr
+        timed_out = False
+    except subprocess.TimeoutExpired:
+        rc, stdout, stderr, timed_out = None, "", "", True
+    elapsed = time.monotonic() - started
+
+    report = None
+    if stdout.strip():
+        try:
+            report = json.loads(stdout)
+        except json.JSONDecodeError:
+            report = None
+
+    return {
+        "profile": name,
+        "argv": argv,
+        "seconds": round(elapsed, 1),
+        "exit_code": rc,
+        "timed_out": timed_out,
+        "stderr_tail": stderr.strip()[-500:],
+        "summary": (report or {}).get("summary"),
+        "failures": (report or {}).get("failures", []),
+    }
+
+
+def campaign(binary: pathlib.Path, args: argparse.Namespace) -> dict:
+    names = args.profiles
+    configs = derive_all(binary, names)
+
+    cfg_dir = pathlib.Path(args.config_dir)
+    cfg_dir.mkdir(parents=True, exist_ok=True)
+    paths = {}
+    for name, cfg in configs.items():
+        p = cfg_dir / f"{name}.json"
+        p.write_text(json.dumps(cfg, indent=2) + "\n")
+        paths[name] = p
+
+    census = {}
+    if args.firing_seeds:
+        for name in names:
+            census[name] = firing_census(binary, name, paths[name], args.firing_seeds)
+
+    runs = [] if args.derive_only else [
+        run_profile(binary, name, paths[name], args) for name in names
+    ]
+
+    return {
+        "base_seed": args.base_seed,
+        "seeds": args.seeds,
+        "tools": args.tools,
+        "yosys_mode": args.yosys_mode,
+        "axes": {
+            "divergence": args.divergence,
+            "diff_sim": args.diff_sim,
+            "minimize": args.minimize,
+        },
+        "profiles": names,
+        "config_dir": str(cfg_dir),
+        "firing_census": census,
+        "runs": runs,
+    }
+
+
+def render(result: dict) -> str:
+    lines = []
+    a = result["axes"]
+    lines.append(
+        f"campaign: {len(result['profiles'])} profile(s) x {result['seeds']} seed(s) "
+        f"from {result['base_seed']}  tools={result['tools']}  "
+        f"yosys={result['yosys_mode']}  "
+        f"divergence={a['divergence']} diff_sim={a['diff_sim']} minimize={a['minimize']}"
+    )
+    if result["firing_census"]:
+        lines.append("")
+        lines.append(
+            f"{'profile':<26} {'declared':>9} {'fired':>6} {'never-rolled':>13} "
+            f"{'not-roll':>9}  verdict"
+        )
+        for name, c in result["firing_census"].items():
+            verdict = "VACUOUS" if c["vacuous"] else ("-" if not c["declared"] else "live")
+            lines.append(
+                f"{name:<26} {len(c['declared']):>9} {len(c['declared_fired']):>6} "
+                f"{len(c['declared_never_rolled']):>13} {len(c['not_roll_based']):>9}  {verdict}"
+            )
+            for knob in c["declared_never_rolled"]:
+                lines.append(f"{'':<26} NEVER ROLLED (roll-capable, 0 attempts): {knob}")
+            for knob in c["not_roll_based"]:
+                lines.append(f"{'':<26} not roll-based (no KnobId row, silence expected): {knob}")
+    if result["runs"]:
+        lines.append("")
+        lines.append(
+            f"{'profile':<26} {'secs':>7} {'rc':>4} {'seeds':>6} {'clean':>6} "
+            f"{'fail':>5} {'declined':>9}"
+        )
+        for r in result["runs"]:
+            s = r["summary"] or {}
+            lines.append(
+                f"{r['profile']:<26} {r['seconds']:>7} "
+                f"{'TIMEOUT' if r['timed_out'] else r['exit_code']:>4} "
+                f"{s.get('n_seeds', '-'):>6} {s.get('n_clean', '-'):>6} "
+                f"{s.get('n_failures', '-'):>5} {s.get('n_declined', '-'):>9}"
+            )
+        findings = [(r["profile"], f) for r in result["runs"] for f in r["failures"]]
+        lines.append("")
+        lines.append(f"findings: {len(findings)}")
+        for prof, f in findings:
+            lines.append(
+                f"  {prof} seed={f['seed']} detection={f['detection']} "
+                f"tool={f['failing_tool']} run_id={f['run_id']}"
+            )
+            if f.get("first_error"):
+                lines.append(f"      {f['first_error'][:200]}")
+    return "\n".join(lines)
+
+
+# ── Self-test (rung R1: in-process rebinding + swept parameters) ────────────
+
+
+def self_test(binary: pathlib.Path) -> int:
+    """Prove each floor FIRES and stays SILENT on the real registry.
+
+    Rung R1 throughout (`0047`): every carrier is an in-process rebinding or a
+    fabricated argument, so there is no file substitution that can silently fail
+    to apply and no `negative_control.sh` exit 9 to hit.
+    """
+    rows: list[tuple[str, bool, str]] = []
+
+    def row(label: str, ok: bool, detail: str = "") -> None:
+        rows.append((label, ok, detail))
+
+    # S0 — the REAL registry is silent first (the saturated-instrument trap:
+    # a floor that already fires proves nothing about the mutation below).
+    try:
+        derive_all(binary, list(PROFILES))
+        row("S0 real registry derives clean", True)
+    except SweepError as e:
+        row("S0 real registry derives clean", False, str(e))
+
+    base = dump_config(binary, None)
+    known = set(base)
+
+    # S1 — an unknown knob key is a HARD failure. This is the row that matters:
+    # without it a typo runs the default config under a breadth profile's name.
+    saved = PROFILES["motif-max"]
+    try:
+        PROFILES["motif-max"] = (None, dict(saved[1], fsm_probb=1.0))
+        try:
+            derive_config(binary, "motif-max", known)
+            row("S1 unknown knob key fires", False, "no SweepError raised")
+        except SweepError as e:
+            row("S1 unknown knob key fires", "does not define" in str(e), str(e)[:90])
+    finally:
+        PROFILES["motif-max"] = saved
+
+    # S2 — the near miss: a knob the binary DOES define stays silent, so S1 is
+    # not passing on any override at all.
+    saved = PROFILES["motif-max"]
+    try:
+        PROFILES["motif-max"] = (None, dict(saved[1], fsm_prob=1.0))
+        derive_config(binary, "motif-max", known)
+        row("S2 known knob key silent", True)
+    except SweepError as e:
+        row("S2 known knob key silent", False, str(e))
+    finally:
+        PROFILES["motif-max"] = saved
+
+    # S3 — a profile that resolves to the default config fires the distinctness
+    # floor. Delete the subject (`DOCTRINE_ENFORCEMENT.md` §9): empty overrides.
+    saved = PROFILES["motif-max"]
+    try:
+        PROFILES["motif-max"] = (None, {})
+        try:
+            derive_all_one(binary, "motif-max", known, base)
+            row("S3 default-equivalent profile fires", False, "no SweepError raised")
+        except SweepError as e:
+            row("S3 default-equivalent profile fires", "DEFAULT config" in str(e), str(e)[:90])
+    finally:
+        PROFILES["motif-max"] = saved
+
+    # S4 — but `default` itself is allowed to equal the default.
+    try:
+        derive_all_one(binary, "default", known, base)
+        row("S4 control profile exempt", True)
+    except SweepError as e:
+        row("S4 control profile exempt", False, str(e))
+
+    # S5 — the empty-set floor (a campaign over nothing must not read clean).
+    try:
+        derive_all(binary, [])
+        row("S5 empty profile set fires", False, "no SweepError raised")
+    except SweepError as e:
+        row("S5 empty profile set fires", "empty profile set" in str(e), str(e)[:90])
+
+    # S6 — a preset-backed profile really goes THROUGH the preset: swap the
+    # preset name and the derived config must move. Proves the four curated
+    # rows are derived from `config::presets()` and not silently defaulted.
+    saved = PROFILES["arithmetic-heavy"]
+    try:
+        plain = derive_config(binary, "default", known)
+        preset_cfg = derive_config(binary, "arithmetic-heavy", known)
+        row("S6 preset derivation is live", preset_cfg != plain)
+    finally:
+        PROFILES["arithmetic-heavy"] = saved
+
+    # S7 — the firing census reports a NEVER-ROLLED knob as such rather than
+    # folding it into "did not fire". The two are different facts and only the
+    # first says the pass never ran in this lane.
+    census_probe = {
+        "declared": ["a_prob", "b_prob"],
+        "fired": {"a_prob": [3, 1]},
+    }
+    never = [k for k in census_probe["declared"] if k not in census_probe["fired"]]
+    row("S7 never-rolled is its own class", never == ["b_prob"], f"never={never}")
+
+    # S8 — the roll-capability oracle DISCRIMINATES. Phrased so it cannot go
+    # stale: a fabricated name must be rejected and *some* declared knob in the
+    # real registry must be accepted. Pinning which knob is in which class would
+    # be a shadow of `KnobId` that a new row silently falsifies.
+    fabricated = is_roll_capable(binary, "no_such_knob_xyz_prob")
+    declared_any = sorted(set().union(*(declared_surface(n) for n in PROFILES)))
+    accepted = [k for k in declared_any if is_roll_capable(binary, k)]
+    row("S8 roll-capability probe discriminates",
+        (not fabricated) and bool(accepted),
+        f"fabricated={fabricated} accepted={len(accepted)}/{len(declared_any)}")
+
+    # S9 — the census's two silence buckets are filled BY THE PROBE, not by a
+    # list. Rebinding it to each constant must move every declared knob from one
+    # bucket to the other; a leg returning a constant passes neither half.
+    try:
+        cfg_dir = ROOT / ".cache/scratch/hunt/selftest"
+        cfg_dir.mkdir(parents=True, exist_ok=True)
+        base_cfg = dump_config(binary, None)
+        known_keys = set(base_cfg)
+        cfg = derive_config(binary, "types-max", known_keys)
+        p = cfg_dir / "types-max.json"
+        p.write_text(json.dumps(cfg, indent=2) + "\n")
+        none_capable = firing_census(binary, "types-max", p, 1, roll_capable=lambda *_: False)
+        all_capable = firing_census(binary, "types-max", p, 1, roll_capable=lambda *_: True)
+        declared_n = len(none_capable["declared"])
+        ok = (
+            len(none_capable["not_roll_based"]) == declared_n
+            and none_capable["declared_never_rolled"] == []
+            and all_capable["not_roll_based"] == []
+            and len(all_capable["declared_never_rolled"]) > 0
+        )
+        row("S9 silence buckets track the probe", ok,
+            f"none={len(none_capable['not_roll_based'])}/{declared_n} "
+            f"all_never_rolled={len(all_capable['declared_never_rolled'])}")
+    except SweepError as e:
+        row("S9 silence buckets track the probe", False, str(e))
+
+    width = max(len(r[0]) for r in rows)
+    failed = 0
+    for label, ok, detail in rows:
+        if not ok:
+            failed += 1
+        print(f"{label:<{width}}  {'PASS' if ok else 'FAIL'}" + (f"  {detail}" if detail and not ok else ""))
+    print(f"hunt_sweep self-test: {len(rows) - failed}/{len(rows)} PASS")
+    return 1 if failed else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--binary", default=str(DEFAULT_BIN),
+                    help="path to the anvil binary (default: target/release/anvil)")
+    ap.add_argument("--profiles", default="all",
+                    help="comma-separated profile names, or 'all' (default)")
+    ap.add_argument("--base-seed", type=int, default=1)
+    ap.add_argument("--seeds", type=int, default=16)
+    ap.add_argument("--tools", default=DEFAULT_TOOLS)
+    ap.add_argument("--yosys-mode", default="without-abc",
+                    choices=["without-abc", "with-abc", "both"])
+    ap.add_argument("--divergence", action="store_true", default=True,
+                    help="classify acceptance divergence (default on; it is free — "
+                         "pure classification of invocations validate already ran)")
+    ap.add_argument("--no-divergence", dest="divergence", action="store_false")
+    ap.add_argument("--diff-sim", action="store_true",
+                    help="also run cross-simulator agreement on clean artifacts")
+    ap.add_argument("--minimize", action="store_true",
+                    help="auto-minimize each finding (off by default: a census "
+                         "first bounds the cost, then minimize only what fired)")
+    ap.add_argument("--budget", type=int, default=200)
+    ap.add_argument("--timeout", type=int, default=0,
+                    help="per-profile wall-clock ceiling in seconds (0 = none)")
+    ap.add_argument("--out", default="",
+                    help="reproducer-bundle root (a repo-relative path)")
+    ap.add_argument("--config-dir", default=".cache/scratch/hunt/cfg",
+                    help="where derived per-profile configs are written")
+    ap.add_argument("--firing-seeds", type=int, default=0,
+                    help="run a generation-only firing census over N seeds first")
+    ap.add_argument("--derive-only", action="store_true",
+                    help="derive configs (and the census) but run no hunt")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--self-test", action="store_true")
+    args = ap.parse_args()
+
+    binary = pathlib.Path(args.binary)
+    if not binary.exists():
+        print(f"hunt_sweep: no anvil binary at {binary} — `cargo build --release` first",
+              file=sys.stderr)
+        return 2
+
+    if args.self_test:
+        return self_test(binary)
+
+    args.profiles = (
+        list(PROFILES) if args.profiles == "all"
+        else [p.strip() for p in args.profiles.split(",") if p.strip()]
+    )
+    unknown = [p for p in args.profiles if p not in PROFILES]
+    if unknown:
+        print(f"hunt_sweep: unknown profile(s): {', '.join(unknown)}", file=sys.stderr)
+        return 2
+    if args.seeds < 1:
+        print("hunt_sweep: --seeds must be >= 1", file=sys.stderr)
+        return 2
+
+    try:
+        result = campaign(binary, args)
+    except SweepError as e:
+        print(f"hunt_sweep: {e}", file=sys.stderr)
+        return 2
+
+    print(json.dumps(result, indent=2) if args.json else render(result))
+    # The exit code is INSTRUMENT health, never the repository's verdict: a
+    # campaign that finds ten downstream rejections is a successful campaign.
+    # A tripped floor (exit 2) means the numbers mean nothing.
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

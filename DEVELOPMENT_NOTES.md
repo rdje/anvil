@@ -5,6 +5,68 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-14 — **Calibrate the instrument before spending the budget — the calibration is where the campaign's own axis turned out to be broken** — `CAPABILITY-BREADTH-EXPANSION.5a`
+
+`.5` says *run `anvil hunt` at scale and let the findings nominate the work*, and the
+obvious reading is: pick a seed count, pick tools, start the sweep, triage what comes
+back. The budget that reading implies is real — the measured rate is **66 s per seed
+across the 11 profiles**, so a 100-seed pass is about **1 h 50 m**, and a `--diff-sim`
+pass is a **~28×** multiplier on top of that, on the *cheapest* profile.
+
+What a calibration pass costs, by contrast, is minutes. It produced **five findings and
+one blocker**, and the blocker is against the campaign's own second axis:
+
+> `--diff-sim` reports a `cross_sim_mismatch` on any DUT that reads uninitialized state.
+> `normalize_trace` keeps only lines whose every token is *entirely* ASCII hex, so a
+> 4-state simulator's `xx` line is **dropped** and a 2-state simulator's `00` line is
+> **kept**, and the survivors are then compared **positionally**.
+
+Reproduced by hand on the artifact the hunt actually flagged — a 4×8 inferrable RAM:
+iverilog emits `xx xx xx xx 01 01 05 05`, Verilator emits `00 00 00 00 01 01 05 05`. The
+two simulators **agree on every written location** and differ only where the LRM lets
+them. The entire "mismatch" is the unequal filter.
+
+Had the scale pass run first, it would have spent hours producing a directory of
+confident, reproducible, self-consistent findings — every one an artifact of the harness,
+every one attributed to a downstream tool. **The generalizable rule is not "calibrate
+first" but its sharper form: before spending a budget on an oracle, spend a little of it
+asking whether the oracle can be wrong in a direction that looks like a result.** A
+detector whose false positives are indistinguishable from its true positives does not
+degrade gracefully with scale — it gets *more* convincing.
+
+### The correction that made the census worth reading
+
+The firing census first reported `operand_duplication_rate` / `mux_arm_duplication_rate`
+as **NEVER ROLLED**, immediately beside the two knobs where that verdict is a real defect
+(`aggregate_prob` / `aggregate_array_prob`, inert in the flat lane). It was a false alarm:
+neither has a `KnobId` row — both are thresholds read directly (`m.operand_duplication_rate
+< 1.0`) — so their absence from `coverage_readout` is *correct*.
+
+Two cheap alternatives were rejected. Listing the non-knob names in the script is the
+shadow `0033` classifies: `KnobId` is the authority, and a new row there would falsify the
+list silently. Dropping the verdict entirely would have thrown away the finding it was
+built to catch. What the script does instead is **ask the binary**: `anvil --steer
+<name>=1.0` already errors by name on anything that is not a knob or a category, so
+roll-capability is derived from `KnobId` itself. **A census that cries wolf next to a real
+defect is a census nobody reads** — and the fix is usually to find the existing surface
+that already knows the answer, not to encode the answer again.
+
+### The floor that had to exist before any profile could be trusted
+
+`Config` carries no `deny_unknown_fields`, so `anvil --config` **silently drops a key it
+does not recognise**. Measured: a config with `fsm_prob` typed `fsm_probb` at `1.0` emits
+output *byte-identical* to the default and exits `0`. Every profile in a hand-written
+sweep is one typo away from being the default profile wearing another name — and the sweep
+would report the coverage it believed it had. `hunt_sweep.py` therefore checks every
+override key against the key set `--dump-config` really emits and **hard-fails** on an
+unknown one.
+
+The asymmetry is the interesting part, and it is on the same binary: `--steer
+no_such_key=2.0` exits `1` and names the nine valid categories. The project already decided
+that an unknown key from the user is an error worth naming — on the sibling surface. That
+is what makes the config case a defect rather than a design choice, and it is filed as such
+rather than worked around here.
+
 ## 2026-08-14 — **A proof of duplication is half a proof of deletion** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.26`
 
 Registration slice, opened by reviewing the five that preceded it rather than by picking the
