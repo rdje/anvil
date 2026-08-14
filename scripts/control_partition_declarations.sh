@@ -118,7 +118,14 @@ row H "$REG" 's/"target": 13,/"target": 17,/' fires \
     "the one derived file count moved without its aggregate following it"
 row J "$REG" 's/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.19"/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999"/g' fires \
     "an unmet limit deferred to an owner that resolves against no task-tree node"
-row K "$REG" 's/"bounding_operation": "an archive transition for digests whose claim[^"]*"/"bounding_operation": ""/' fires \
+# THE CARRIER FOR ROWS K AND K4 MOVES EVERY TIME A RULING IS EXECUTED, and both rows have
+# now caught their own staleness TWICE — at `-2.4a` (docs/decisions/ migrated) and at
+# `-2.4c` (docs/evidence/ migrated), each time as negative_control.sh `exit 9`, THE
+# MUTATION NEVER LANDED, rather than as a false verdict. `docs/knowledge/` is the LAST
+# live `unmet` collection: when `-2.4b` lands, these two rows have no live carrier left
+# and must move to a CONSTRUCTED one (`0047` rung R1) rather than be deleted — the
+# predicate they hold does not stop mattering just because nothing currently violates it.
+row K "$REG" 's/"bounding_operation": "an archive transition for [^"]*cards"/"bounding_operation": ""/' fires \
     "'unmet' left as an omission instead of a named missing operation"
 
 # THE MAINTAINED-REFERENCE REPLACEMENT (.16b2). The doctrine lets this ONE contract retire
@@ -128,7 +135,7 @@ row K2 "$REG" 's/"replaced_by": "aggregate_change_authority",\n          "author
     "an 'inapplicable' limit that names no mechanism replacing it"
 row K3 "$REG" 's/"aggregate_change_authority": \{\n          "mechanism": "derived_from_git",\n          "authority_token": "the commit.s own work-unit id: shape-gated by \.githooks\/commit-msg and RESOLVED against a node declared in docs\/tasks\/",\n          "signed_delta": "net byte delta for this surface in that same commit — git log --raw \+ git cat-file --batch-check, the walk scripts\/live_doc_inventory\.py --update-profile already performs",\n          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either\. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden\.",\n          "why_this_surface_qualifies_most"/"aggregate_change_authority_gone": {\n          "mechanism": "derived_from_git",\n          "why_this_surface_qualifies_most"/s' fires \
     "the replacement points at an aggregate_change_authority the record does not declare"
-row K4 "$REG" 's/"status": "unmet",\n          "bounding_operation": "an archive transition for digests/"status": "inapplicable",\n          "bounding_operation": "an archive transition for digests/s' fires \
+row K4 "$REG" 's/"status": "unmet",\n(          "bounding_operation": "an archive transition for [^"]*cards")/"status": "inapplicable",\n$1/s' fires \
     "a PARTITIONED collection borrowing the maintained-reference replacement"
 row K5 "$REG" 's/"file_count": \{\n          "unit": "files",\n          "status": "inapplicable",/"file_count": {\n          "unit": "files",\n          "status": "unmet",/s' fires \
     "a maintained_reference collection declaring anything but 'inapplicable'"

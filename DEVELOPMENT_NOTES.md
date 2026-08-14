@@ -5,6 +5,58 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-14 — **When a floor fires, ask whether the document is wrong or the QUESTION is** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4c`
+
+`index_shape()` refused `docs/evidence/README.md` with a floor whose message says *"the index
+extractor is broken, not the repository."* Both halves of that sentence were false, and the
+useful thing here is how the third possibility is easy to miss.
+
+The extractor works. The document is correct. What was wrong was the **question**: the
+`maintained_reference` class asks every front door for a member count, and this door's
+completeness contract is a **query contract** — the doctrine's own third proof — which
+states an expansion *rule* and names no member **by design**. `.16b1` adopted it on a
+measurement (the door was naming **1 of 3** banks, and a row-per-bank index would have been
+a second copy of a set the filesystem already enumerates). So there was never a count to
+extract.
+
+**Two repairs were available and only one of them is honest.** Loosening the floor — let it
+return 0 and move on — is the tempting one, and it is exactly wrong: that floor exists so an
+extractor matching nothing cannot make every navigation leg pass vacuously, which is
+`DOCTRINE_ENFORCEMENT.md` §9's failure in the leg meant to prevent it. The repair belongs
+**upstream** of the floor: stop asking. `index_entries` is now declarable as
+**`inapplicable`**, and — the half that keeps it from being an exemption — the record must
+then name `index_entries_replaced_by` and `index_entries_authority`. That is the *explicitly
+inapplicable rather than silently unlimited* obligation `file_count` already carries on this
+class, applied one level down.
+
+**Depth 1 is derived, not fitted.** With a query contract the reader applies the rule and is
+*at* the member; there is no intermediate list to descend. That is a property of the **kind**
+rather than of any document, and it is the class **minimum**, so it can never be a route to
+come in under a target an enumerating door would meet — which is the objection to answer
+before anyone accepts a shape that reports a smaller number.
+
+**`unmet` is not a neutral resting place, and that is what actually decided the leaf.** For a
+3-file, 22 KB collection the obvious move is to leave the limit unmet and revisit it later.
+But `--partitions` requires that status to **name** a bounding operation and an owner — so
+leaving it would keep pointing at an operation `0068` had just proved unavailable. **An
+operation known to be unavailable is worse than one merely unbuilt**: the first is a promise
+nobody can keep, and it is the shape `.4b2b` refused when it declined to mint a number
+against a mechanism nobody had built.
+
+**Finally, a defect I introduced and the reason it is worth writing down.** A scripted edit
+to this tree's own frontier table consumed a row's leading `| — ` cell. `TABLE-RENDER-FIDELITY`
+stayed silent — correctly, it is deliberately silent on **short** rows — and
+`frontier_integrity.py` skipped the row rather than reading a shifted Status. So a row in the
+one table whose single-valuedness is *gated* lost a cell with nothing observing it, and only
+an ad-hoc per-row cell count found it. That is `-2.25`'s subject reproduced live, with a
+sharper edge than the instance that registered it: there the missing cells were **trailing**
+and rendered as blanks; here the missing cell was **leading**, so every later cell shifted
+one column left and rendered under the **wrong heading**. Same predicate catches both — *a
+data row has exactly as many cells as its header* — and only the second can silently
+reassign meaning.
+
+---
+
 ## 2026-08-14 — **A selector that narrows as its ruling is executed makes the ruling unfalsifiable** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4a`
 
 The reclassification itself is registry data and an amendment on

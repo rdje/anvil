@@ -497,7 +497,7 @@
       "surface_id": "evidence-digests",
       "path": "docs/evidence/",
       "kind": "collection",
-      "lifecycle": "partitioned_canonical",
+      "lifecycle": "maintained_reference",
       "canonical_source": "self",
       "front_door": "docs/evidence/README.md",
       "owner": "repo-local workflow",
@@ -505,9 +505,43 @@
         "EVIDENCE-CITATIONS"
       ],
       "role": "One digest record per banked gate run — small canonical evidence, addressed by bank name. The bulk corpora themselves are untracked by design and are NOT this surface. INVENTORY.md §1 is content-pinned by entry count and membership SHA-256, so a frozen sub-part already exists inside a partitioned collection and is enforced rather than declared.",
+      "reclassification": {
+        "from": "partitioned_canonical",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4c, 2026-08-14",
+        "candidates_rejected": {
+          "superseded_digest_archive_transition": "REJECTED AT -2.4 ON MEASUREMENT (0068), and this collection carries the STRONGEST form of that finding. The retirement state is not empty -- it is UNREPRESENTABLE: a digest carries the 8 fields EVIDENCE-CITATIONS leg 2 enforces (bank, claim, owning_leaf, commit, date, command, report_sha256, coverage_gaps) and NONE of them is a status, supersedes or retired field, so `a digest whose claim has been superseded by a later banked run` cannot be written down, let alone counted. REMOVAL is 0 over all history. AND A SECOND, INDEPENDENT BLOCKER NO OTHER COLLECTION HAS: removal is forbidden by a REGISTERED DOCTRINE. EVIDENCE-CITATIONS fails CLOSED on an unclassified anvil-<name> token, and its three buckets are digest-backed, INVENTORY.md section 1 and section 2. Archiving a digest moves its bank out of bucket 1 into nothing: section 2 is for material that is NOT evidence, and section 1 is PINNED IN THE CHECK SCRIPT ITSELF by GRANDFATHERED_COUNT=72 plus a membership SHA-256 and cannot grow. So building this operation would mean widening a frozen historical set -- the escape hatch 0030's pin exists to close.",
+          "archive_terminal_for_the_whole_collection": "TESTED AND REJECTED IN WRITING rather than left unsaid, because it is superficially the most attractive option here: that class takes identity bounds and NO growth bound, so it would make the member count inapplicable by construction. It is wrong. archive_terminal requires content that has LEFT the live collection and is retained elsewhere -- `exact historical evidence not needed in ordinary reading`, with an immutable locator and a retrieval procedure. These digests are a LIVE surface that EVIDENCE-CITATIONS reads on EVERY commit; they are the tracked half of the bank, deliberately kept when the corpus was not (0030). Reclassifying a live, gate-read collection as a terminal to escape a limit is precisely the doctrine's own `renaming an append-only blob is not a new lifecycle`.",
+          "standing_exemption": "REJECTED AS DOMINATED, on 0060 (a)'s precedent and .19's prohibition, exactly as at -2.4a. An exemption bounds nothing; this classification binds per-part limits, a bounded front door, bounded navigation depth and exact per-change authority.",
+          "leaving_it_unmet": "REJECTED, and it is the option a reader would expect a small collection to keep. `unmet` is not neutral: --partitions requires it to name a bounding_operation and an owner, so leaving it there would go on POINTING AT an operation 0068 proved unavailable -- a promise nobody can keep, which is the exact shape .4b2b was avoiding when it refused to mint a number against a mechanism nobody had built. An operation known to be unavailable is worse than one merely unbuilt."
+        },
+        "why_this_collection_qualifies": "A member is one banked closure-evidence digest that a live claim cites, so the member count is HOW MUCH EVIDENCE HAS BEEN BANKED. A fixed cap says `this project may bank N gate runs and no more`, which is 0060 (b)'s dishonesty in the dimension this repository most wants to grow. Decision 0030 exists BECAUSE 73 citations outlived their corpora: the digest is the durable half, and capping it re-creates the problem 0030 solved.",
+        "one_leg_not_two": "ONE, like docs/decisions/ and unlike docs/tasks/: the work-unit id in the commit subject, shape-gated by .githooks/commit-msg and RESOLVED by --authority. Stated rather than left to silence.",
+        "checker_mode_migration_paid": "0060 (c), enumerated before the edit and each leg proved by RUNNING the mode: (1) --partitions selects on the PART SELECTOR, untouched, so the per-part arithmetic, member accounting, the other_members declaration for INVENTORY.md and the query_contract front-door clause all still run; (2) debt_dimension() reads the BLOCK, so the .5b debt stays on per_part with its baseline byte for byte and -2.20 still its owner; (3) --authority adds four navigation legs, of which index_entries is the one this class had never met -- see navigation.index_entries below; (4) era_unresolvable() is ERA-wide, so the pinned 17-commit residue is untouched.",
+        "debt_is_not_waived": "The doctrine's `classification alone never waives a monolith's existing debt` binds here as at -2.4a. The transition_debt block keeps its .5b baseline unchanged -- 3 parts, worst 2,960 B, worst max-line 517 B against a 384 B target -- with -2.20 still its remediation owner. The max-line breach is untouched by this move and nothing here claims otherwise."
+      },
       "limits": {
-        "kind": "partitioned",
-        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4c, 2026-08-14",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either — which makes stale, inexact, reused and banked authority unrepresentable rather than merely forbidden.",
+          "legs": "ONE — see reclassification.one_leg_not_two. --authority re-measures it every run and fails closed on the first residue outside the pinned historical set.",
+          "why_not_a_registry_ledger": "A hand-kept authority ledger here would be derivable from git, growth-coupled to it and silent when it fell behind — 0033's three-part shadow test on all three counts, and feedback_full_factorization's second mechanism.",
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by --authority and deliberately absent (.20): a commit tally is a property of history and the commit that writes it is one of the commits it counts (0051)."
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "docs/evidence/README.md",
+          "index_depth": 1,
+          "index_entries": "inapplicable",
+          "index_entries_replaced_by": "the query contract itself, held EXACTLY by --partitions' front-door clause, plus this door's own header/row limits below. The class bounds `a bounded complete mandatory index`, and this door proves completeness with a RULE rather than a list (.16b1): expansion_text must appear VERBATIM in the document and expansion_glob must EQUAL the part selector, so the stated contract and the mechanical selection cannot drift apart in either direction. That is a strictly stronger completeness proof than a count -- a count can be right while the list is wrong, and the rule cannot be.",
+          "index_entries_authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4c, 2026-08-14",
+          "why_a_count_is_the_wrong_question_here": "A QUERY CONTRACT NAMES NO MEMBER BY DESIGN, and that design is a measurement rather than a preference: .16b1's clause found this front door naming 1 OF 3 BANKS, and a digest index growing a row per bank would be a second copy of a set the filesystem already enumerates -- the shadow 0033 repairs by deletion. So index_shape() FLOORING on this document was CORRECT rather than a bug, and the repair was to stop asking for a count the contract does not produce. The depth is 1 BY CONSTRUCTION: the reader applies the rule and is at the member, with no intermediate list to descend, which is the class MINIMUM and therefore cannot be a way to come in under a target an enumerating door would miss.",
+          "observer_effect": "NONE, and that is the point of the shape: entry_hops and index_depth are properties of the ROUTE and of the contract kind, neither of which moves when a digest is banked. Unlike docs/decisions/'s index_entries, no ordinary update to this collection touches these numbers."
+        },
         "part_unit": "one banked closure-evidence digest",
         "part_selector": {
           "kind": "files",
@@ -537,6 +571,9 @@
           }
         },
         "per_part": {
+          "status": "derived",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
+          "unchanged_by_reclassification": "EVERY NUMBER BELOW IS .4b2b's, BYTE FOR BYTE, including the fact that this is the ONLY surface of the five whose ceiling is NOT debt-sized — which is what makes the method's failures elsewhere findings rather than an artifact of a target set too low to pass. maintained_reference replaces the fixed AGGREGATE cap and nothing else. The one field -2.4c adds is this status, which --authority reads.",
           "derivation": "Contract (docs/evidence/README.md): a digest is GENERATED by scripts/evidence_digest.sh in a fixed shape -- a 4-line provenance preamble, the 8 fields EVIDENCE-CITATIONS leg 2 enforces, and 3 sections (Run shape, Tool columns, Coverage facts lit). Target lines = 3 x 26 + 12 = 90; bytes = 90 x 65 = 5850 to the nearest KiB = 6144; max content line 384 B. THE ONLY SURFACE OF THE FIVE WHOSE CEILING IS NOT DEBT-SIZED, which is what makes the method's failures elsewhere findings rather than an artifact of a target set too low to pass. Its one breach is on the max-line axis: the free-prose `claim:` field runs to 517 B against the 384 B reviewed line.",
           "contract_source": "docs/evidence/README.md `What a digest is` + scripts/evidence_digest.sh",
           "contract_sections": 3,
@@ -558,17 +595,16 @@
         },
         "file_count": {
           "unit": "files",
-          "status": "unmet",
-          "bounding_operation": "an archive transition for digests whose claim has been superseded by a later banked run",
-          "operation_exists": false,
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19",
-          "derivation": "One digest per banked run that a live claim cites, and a bank is never un-cited: decision 0030 exists precisely because 73 citations outlived their corpora. So members accumulate with claims and nothing removes them. The collection is small today (3 digests, 7 KB) and that is a fact about ANVIL's banking rate, not a bound -- which is why the limit is unmet rather than declared met by a comfortable measurement."
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4c, 2026-08-14",
+          "derivation": "It stood `unmet` from .4b2b to -2.4c naming a superseded-digest archive transition as the operation that would bound it. That operation was TESTED at -2.4 and rejected (0068), and here it is not merely empty but UNREPRESENTABLE — the digest schema has no status field — and additionally FORBIDDEN by EVIDENCE-CITATIONS, whose only absorbing bucket is pinned by GRANDFATHERED_COUNT=72 plus a SHA-256 and cannot grow. A member count here counts BANKED GATE RUNS A LIVE CLAIM CITES, and a cap on that is a cap on how much closure evidence the project may keep — which re-creates the problem decision 0030 was written to solve. Leaving it `unmet` was rejected too: that status must name a bounding_operation and an owner, so it would go on pointing at an operation known to be unavailable."
         },
         "aggregate": {
-          "status": "unmet",
-          "derivation": "file_count x per_part.bytes; underivable while file_count is unmet.",
-          "bounding_operation": "the same superseded-digest archive transition",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19"
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4c, 2026-08-14",
+          "derivation": "file_count x per_part.bytes was the arithmetic, inapplicable for the reason its first factor is. WHAT IS NOT WAIVED: the per-part bound still holds every digest individually — and this collection's per-part ceiling is the one DERIVED rather than debt-sized, so that bound is real rather than a quarantine boundary drawn around what already existed."
         }
       },
       "transition_debt": {

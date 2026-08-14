@@ -936,9 +936,14 @@ def navigation_state(path: str, rec: dict, hops: dict) -> tuple[str, dict, dict]
     # -- the same field --partitions' front-door clause reads, so the document a reader is
     # promised is the document this measures. No second declaration to keep in step.
     comp = ((rec.get("limits") or {}).get("front_door") or {}).get("completeness") or {}
-    shape = index_shape(path, rec.get("front_door"), comp.get("index"))
+    shape = index_shape(path, rec.get("front_door"), comp.get("index"), comp.get("kind"))
+    # A `query_contract` door produces no member count, so the measurement says so in the
+    # registry's own vocabulary rather than in a sentinel a reader has to decode -- the same
+    # word `file_count` uses on this class, for the same reason: an absent bound must be
+    # DECLARED inapplicable, never left as silence.
+    entries = "inapplicable" if shape["entries"] is None else shape["entries"]
     measured = {"entry_hops": hops.get(path), "index_depth": shape["depth"],
-                "index_entries": shape["entries"], "index": shape["index"]}
+                "index_entries": entries, "index": shape["index"]}
     label, past = nav_state(measured)
     return label, measured, past
 
@@ -1591,8 +1596,17 @@ def era_unresolvable(ids: set[str]) -> dict[str, str]:
     return out
 
 
+# A QUERY CONTRACT NAMES NO MEMBER BY DESIGN, so a member is exactly ONE step below the
+# door: the reader applies the rule and is at the member, with no intermediate list to
+# descend. That is a property of the KIND rather than of any document -- and it is the class
+# MINIMUM, so it can never be a way to come in under a depth target an enumerating door
+# would miss.
+QUERY_CONTRACT_DEPTH = 1
+
+
 def index_shape(path: str, front_door: str | None,
-                complete_index: str | None = None) -> dict:
+                complete_index: str | None = None,
+                completeness_kind: str | None = None) -> dict:
     """Steps below the front door, and the size of the COMPLETE mandatory index.
 
     Fence-masked, for the reason strip_fences() already gives: a heading or a link inside
@@ -1610,6 +1624,18 @@ def index_shape(path: str, front_door: str | None,
     hop = 1 if (front_door and complete_index and complete_index != front_door) else 0
     with open(os.path.join(ROOT, target), encoding="utf-8") as fh:
         text = strip_fences(fh.read())
+
+    # THE THIRD FRONT-DOOR SHAPE (`-2.4c`). The doctrine admits three completeness proofs
+    # and the entry-counting branch below can only read two of them: a `query_contract`
+    # door states an EXPANSION RULE and names no member, deliberately -- `docs/evidence/`
+    # adopted one at `.16b1` precisely because a row per bank would be a second copy of a
+    # set the filesystem already enumerates. So the floor below was CORRECT to fire on it,
+    # and the repair is not to loosen the floor: it is to stop asking for a count that the
+    # contract does not produce. `entries` is None here, which `authority_report()` renders
+    # as `inapplicable` and requires the record to declare -- never silence, and never a
+    # number, which would be the enumeration this contract exists to avoid.
+    if front_door and completeness_kind == "query_contract":
+        return {"index": target, "depth": hop + QUERY_CONTRACT_DEPTH, "entries": None}
 
     if front_door:
         # A collection's index: every entry line is one entry, and its nesting is the
@@ -1791,6 +1817,28 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
                       f"the tree measures {exp!r}", file=sys.stderr)
                 bad = 1
 
+        # AN INAPPLICABLE MEMBER COUNT MUST NAME WHAT BOUNDS THE INDEX INSTEAD (`-2.4c`).
+        # The comparison above already stops a record having it both ways -- a query-contract
+        # door with a declared number fails, and an enumerating door declaring
+        # `inapplicable` fails too, because both sides come from the measurement. What it
+        # cannot catch is the record that declares the right word and then says nothing
+        # about the bound, which is the doctrine's "explicitly inapplicable rather than
+        # silently unlimited" failing one level down from where `file_count` meets it.
+        if nav_dec.get("index_entries") == "inapplicable":
+            if not nav_dec.get("index_entries_replaced_by"):
+                print(f"live-doc-authority: FAIL: {p} declares index_entries "
+                      "'inapplicable' and names nothing in its place — the class bounds a "
+                      "COMPLETE MANDATORY INDEX, so a door that enumerates no member owes "
+                      "the rule and the door's own limits that bound it instead",
+                      file=sys.stderr)
+                bad = 1
+            if not nav_dec.get("index_entries_authority"):
+                print(f"live-doc-authority: FAIL: {p} declares index_entries "
+                      "'inapplicable' with no authority — an absent bound is a decision "
+                      "with an owner, never a shape a record can adopt for itself",
+                      file=sys.stderr)
+                bad = 1
+
         # (2)/(3) PER-PART LIMITS. book/src/ has real parts and an index two doctrines
         # already hold; every other member is a monolith whose parts do not exist yet, so
         # the doctrine's "semantic partition and complete navigation land first" makes the
@@ -1899,11 +1947,14 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
     print(f"work-unit-id pattern, read from {COMMIT_MSG_HOOK}: {ere}")
     print(f"depth target {INDEX_DEPTH_TARGET} re-derived from {INDEX_DEPTH_ANCHOR}: "
           f"{anchor['entries']} entries nesting to {anchor['depth']}")
-    print(f"\n{'SURFACE':<44}{'HOPS':>5}{'DEPTH':>6}{'ENTRIES':>8}{'COMMITS':>8}"
+    # ENTRIES is 14 wide because a query-contract door reports `inapplicable` (13 chars) and
+    # the old 8 ran it into its neighbour — the same squeeze `-2.4a` fixed in --partitions,
+    # arriving here for the same reason: a word replaced a number.
+    print(f"\n{'SURFACE':<44}{'HOPS':>5}{'DEPTH':>6}{'ENTRIES':>14}{'COMMITS':>8}"
           f"{'AUTH':>6}{'RESID':>6}{'PINNED':>7}{'PER-PART':>10}{'STATE':>10}")
     for r in rows:
         print(f"{r['path']:<44}{('-' if r['entry_hops'] is None else r['entry_hops']):>5}"
-              f"{r['index_depth']:>6}{r['index_entries']:>8}{r['governed_commits']:>8}"
+              f"{r['index_depth']:>6}{str(r['index_entries']):>14}{r['governed_commits']:>8}"
               f"{r['authorized']:>6}{len(r['unresolved']):>6}{r['grandfathered']:>7}"
               f"{str(r['per_part']):>10}{r['state']:>10}")
 

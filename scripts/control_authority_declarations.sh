@@ -131,6 +131,20 @@ row G2 "$REG" 's/"index": "docs\/TASK_TREE_INDEX\.md",\n          "index_depth":
 # re-derives it from docs/decisions/INDEX.md on every run and must not follow a declaration.
 row G2b "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "index_entries": 68,/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "index_entries": 67,/s' fires \
     "docs/decisions/ declaring an index_entries the tree does not measure"
+
+# THE THIRD FRONT-DOOR SHAPE (`-2.4c`). A `query_contract` door names no member, so this
+# class asks it for a RULE instead of a count. Both directions must fire, because the
+# failure that matters is a record having it BOTH ways: claiming the shape without the
+# bound, or claiming a count the contract cannot produce. G2e is the silent half — the
+# same block, edited length-preservingly, must move nothing.
+row G2c "$REG" 's/"index_entries": "inapplicable",\n          "index_entries_replaced_by"/"index_entries": 3,\n          "index_entries_replaced_by"/s' fires \
+    "a query-contract door declaring a member COUNT the contract does not produce"
+row G2d "$REG" 's/"index_entries_replaced_by": "the query contract itself/"index_entries_replaced_by_gone": "the query contract itself/' fires \
+    "index_entries 'inapplicable' with nothing named in its place"
+row G2e "$REG" 's/"index_entries_authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2\.4c, 2026-08-14"/"index_entries_authority_gone": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4c, 2026-08-14"/' fires \
+    "an absent bound adopted by the record itself, with no authority"
+row G2f "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "index_entries": 68,/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "index_entries": "inapplicable",/s' fires \
+    "an ENUMERATING door borrowing the query-contract shape — the leg must be silent on the other doors"
 row G3 "$REG" 's/"status": "derived",\n          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.4b2b/"status": "declared",\n          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b/s' fires \
     "'declared' per-part limits naming no reused doctrine — the numeric block is not reuse"
 
