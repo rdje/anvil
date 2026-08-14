@@ -371,6 +371,17 @@ only handled if a task-tree owns it* makes registration the disposal.
   registry is a different question, it is not answerable in a boundary move, and it is pushed
   into every adopted node's own acceptance as a re-confirmation step — which is where the
   predecessor's own leaves kept finding their premises false.
+- **Should `-2.12` be promoted above its inherited frontier order?** *Open, and deliberately
+  not answered inside `-2.3`.* Measured after `-2.3` landed: `MEMORY.md` has sat between
+  **5,997 B and 6,124 B against its 6,144 B cap for the last six commits** — never breaching,
+  never leaving the final 2 %, and now at **63 B of headroom**. The blocker `MEMORY.md` itself
+  records (*one ordinary update is 1,860 B and does not fit*) is therefore not a future
+  hazard but the **current operating condition**, on a gate that is fail-closed and on the
+  path `0051` measured **97.6 %** of commits taking. `-2.12` owns it and sits at order **9**.
+  Promoting it is a **re-ordering**, which this tree's own note says must be argued for
+  explicitly in its own slice rather than taken in passing — so it is registered here as the
+  argument, not performed. The counter-argument is real: the cap has held for six commits and
+  the oscillation is bounded, so this may be a stable equilibrium rather than a slope.
 - ~~Does the adopted `-2.3` merge with `UNGATED-PRACTICE-AUDIT.10`?~~ **Answered: explicitly
   NOT one leaf, but one HOST** ⇒ [`0065`](../decisions/0065-a-shared-host-is-not-a-shared-leaf.md).
   `-2.3` is fully specified and deadlock-free; `.10` still owns an open design question, so
@@ -406,6 +417,9 @@ only handled if a task-tree owns it* makes registration the disposal.
 
 ## Changelog
 
+- `2026-08-14`: Open question added — whether `-2.12` should be promoted, on a measurement
+  taken after `-2.3`: `MEMORY.md` has spent six consecutive commits inside the last 2 % of
+  its byte cap, now at **63 B**. Registered as an argument to be had, not acted on.
 - `2026-08-14`: `-2.3` gated the `- Last updated:` growth rule ⇒ `0067` — a **fourth**
   assertion inside `MEMORY-ARCH`, no twelfth doctrine, and the per-part change harness
   `UNGATED-PRACTICE-AUDIT.10` attaches to. Premise corrected in three particulars; the
