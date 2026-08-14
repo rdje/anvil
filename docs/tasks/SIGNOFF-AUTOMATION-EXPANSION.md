@@ -60,7 +60,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 - ID: `SIGNOFF-AUTOMATION-EXPANSION`
   Status: `active`
   Goal: `Broaden downstream signoff automation (sweeps, columns, artifact families).`
-  Children: `SIGNOFF-AUTOMATION-EXPANSION.1`, `SIGNOFF-AUTOMATION-EXPANSION.2`, `SIGNOFF-AUTOMATION-EXPANSION.3`
+  Children: `SIGNOFF-AUTOMATION-EXPANSION.1`, `SIGNOFF-AUTOMATION-EXPANSION.2`, `SIGNOFF-AUTOMATION-EXPANSION.3`, `SIGNOFF-AUTOMATION-EXPANSION.4`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.1`
   Status: `done`
@@ -99,11 +99,19 @@ lanes; it is opened `proposed` and promoted to `active` after
   Verification: `pending`
   Commit: `pending`
 
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.4`
+  Status: `pending`
+  Goal: `THE ACCEPTANCE HARNESS PANICS INSTEAD OF REPORTING, and it classifies an optimization HINT as a failure. Two defects in the same surface, both measured at CAPABILITY-BREADTH-EXPANSION.5c (2026-08-15) over a 960-artifact campaign. (F7) downstream::generate_dut_artifact (src/downstream/mod.rs:1233) emits with NO validate_design call, while src/emit/sv.rs:857 does .expect("child input is bound by validated design") -- an assertion about a precondition its own caller never establishes. PROVEN BY AN A/B ON ONE SEED: anvil --config all-live --seed 47 --count 1 exits 1 with the named DesignValidateError because src/main.rs validates first; anvil hunt --seed 47 --seeds 1 --config all-live on the SAME seed exits 101 with the panic. Same input, two behaviours, one of them a crash -- and the crash is on the path anvil hunt, tool_matrix and the MCP validate tool all take. (F8b) first_tool_warning matches ANY Yosys line starting with `Warning:`, so `candiate for shiftadd optimization` -- Yosys telling you it COULD optimize -- is reported as an acceptance divergence. Measured: 1 of the campaign's 3 findings is that message.`
+  Acceptance: `F7: the unvalidated path cannot panic. DECIDE WHICH IS THE CONTRACT rather than patching the symptom -- either generate_dut_artifact validates and returns Result (every caller then handles a generator defect as data, which is what a hunt harness wants: an invalid design is a FINDING, not a crash), or the emitter stops asserting and returns Result itself. The first is preferred on the evidence -- the emitter's expect names validation as the precondition, so establishing it is the smaller change -- but the caller set (hunt, tool_matrix, MCP validate, the bundle writer) must be walked, because a panic today is an exit-101 that a campaign reports as a dead profile and a Result tomorrow is a finding it can carry. Prove it with the seed-47 A/B above: BOTH paths must report the same defect, neither may panic, and a #[test] must FAIL if the validate call is deleted (DOCTRINE_ENFORCEMENT.md section 9). F8b: an optimization hint is not a warning-as-failure. DO NOT WIDEN first_tool_warning INTO A SHARED CLASSIFIER -- .4b.2b already refused that shape for iverilog's `sorry:` and split the tool plan instead; the same reasoning applies, and this tree's Non-Goals bind "no weakening of the warning-as-failure discipline", so whatever is done must NARROW by evidence rather than by taste. Measure the Yosys message population over the banked corpus first: which `Warning:` lines are advisory and which are real. DUT output byte-identical throughout -- neither defect is in the generator.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `SIGNOFF-AUTOMATION-EXPANSION.3` | `pending` | **The `--diff-sim` column reports a mismatch the DUT does not have** — `normalize_trace` drops a 4-state simulator's `x` lines and keeps the 2-state simulator's, then compares positionally. Measured at `CAPABILITY-BREADTH-EXPANSION.5a`; it **blocks** that tree's `.5c` pass B. |
+| 2 | `SIGNOFF-AUTOMATION-EXPANSION.4` | `pending` | **The harness panics instead of reporting** — the same seed exits 1 through the CLI and **101** through `anvil hunt`, because `generate_dut_artifact` emits without validating. Plus an optimization *hint* classified as a failure. Measured at `CAPABILITY-BREADTH-EXPANSION.5c` over 960 artifacts. |
 | — | (none active) | — | First increment delivered (`.1` decision + `.2a`/`.2b` knob-sweep gate, banked clean). The tree stays `active` because decision `0006` preserves higher-ceiling future leaves (a new acceptance column; non-DUT lanes under the acceptance columns; remaining unswept knobs/axes) — each to be scoped as its own design+impl pair when this lane is next picked. Per the lane order (`2 → 3 → 1`), the next lane is `IDENTITY-DEEPENING` (Lane 1, `proposed` → promote to `active`). |
 
 ## Decisions
@@ -204,6 +212,17 @@ lanes; it is opened `proposed` and promoted to `active` after
   (snapshots 6/6). `.2` container done. The tree stays `active` with
   higher-ceiling future leaves preserved (decision `0006`); per the lane order
   the next lane is `IDENTITY-DEEPENING`.
+- `2026-08-15`: `.4` registered — **the acceptance harness panics instead of reporting.** Measured at
+  [`CAPABILITY-BREADTH-EXPANSION.5c`](CAPABILITY-BREADTH-EXPANSION.md) over a 960-artifact campaign, and
+  proven by an A/B on one seed: `anvil --seed 47 --count 1` exits **1** with a named
+  `DesignValidateError`, while `anvil hunt` on the **same seed** exits **101** with a panic at
+  `src/emit/sv.rs:857` — because `downstream::generate_dut_artifact` emits with no `validate_design` call
+  while the emitter asserts exactly that precondition. The crash is on the path `anvil hunt`,
+  `tool_matrix` and the MCP `validate` tool all take, so a generator defect reads as a dead profile rather
+  than as a finding. Registered here with `.3` because both are defects in the **acceptance surface** this
+  tree's Goal names, not in the generator. It also carries **F8b**: `first_tool_warning` matches any Yosys
+  line starting with `Warning:`, so `candiate for shiftadd optimization` — an optimization *hint* — was
+  reported as an acceptance divergence, 1 of the campaign's 3 findings.
 - `2026-08-14`: `.3` registered — **the `--diff-sim` acceptance column manufactures a
   `cross_sim_mismatch` on any DUT that reads uninitialized state.** `normalize_trace` keeps
   only all-hex lines, so a 4-state simulator's `xx` is dropped while a 2-state simulator's
