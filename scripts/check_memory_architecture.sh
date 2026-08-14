@@ -172,6 +172,36 @@ else
   printf '%s\n' "${frontier_out}" >&2
 fi
 
+# A FOURTH ASSERTION, leaf LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.3: a task file's
+# `- Last updated:` field may not GROW. docs/TASK_TREE.md "Required Task File Sections" asks
+# Metadata for a last updated DATE, "overwritten in place and never grown"; decision 0063
+# could only write that as prose and named its own gap in §(f) — "the next author who appends
+# a `Previously` link gets a green commit". Replayed through the predicate: 248 growth events
+# over 44 parts, +72,360 B, the last of them the commit immediately BEFORE the prose rule.
+#
+# WHY HERE, AND WHY NOT A TWELFTH DOCTRINE. Decision 0065 §(b) binds this leg AND
+# UNGATED-PRACTICE-AUDIT.10 to this host on the .26 precedent above, for the same measured
+# reasons: check_task_tree_ownership.sh exits 0 early on a no-code commit — the exact commit
+# class that edits these fields — and no existing reader of docs/tasks/ is in the driver. A
+# twelfth doctrine carrying this subject FALSIFIES 0065 rather than implementing it.
+#
+# THE BASIS IS THE INDEX AGAINST HEAD, falling back to HEAD against HEAD~1 on a clean tree.
+# That second half is not a convenience: after the commit — every CI checkout — worktree,
+# index and HEAD are one object, so a worktree-vs-HEAD comparison is identically empty and
+# would report green forever at the one layer that cannot be bypassed. Grandfathered by
+# construction: the baseline is whatever landed, so the two frozen chains are never a breach.
+if part_out="$(python3 scripts/part_change_gate.py 2>&1)"; then
+  ok "no task file's \`- Last updated:\` field grew in this change"
+else
+  part_rc=$?
+  if [[ "${part_rc}" -eq 2 ]]; then
+    note "part-change gate could not read its own universe (exit 2) — an instrument failure, never a clean tree"
+  else
+    note "a task file's \`- Last updated:\` field GREW — docs/TASK_TREE.md asks Metadata for a date, overwritten in place (decision 0063)"
+  fi
+  printf '%s\n' "${part_out}" >&2
+fi
+
 if [[ -d "${DECISIONS_DIR}" && -f "${DECISIONS_DIR}/INDEX.md" ]]; then
   ok "${DECISIONS_DIR}/INDEX.md present"
   shopt -s nullglob

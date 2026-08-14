@@ -5,6 +5,49 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-14 — **A check about a CHANGE has three possible bases and they all collapse into one the moment the commit lands** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.3`
+
+The ruling is [`0067`](docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md).
+What belongs here is the trap, because it is invisible and it generalises to any gate anyone
+writes here from now on.
+
+Every doctrine in the registry before this one asserts a property of **the tree**: a file's
+size, a link's target, a document's parseability. Such a check has exactly one thing it can
+read, so the question "against what?" never comes up. The `- Last updated:` growth rule is the
+first assertion about a **change**, and it has three candidates — the worktree, the index, and
+`HEAD`.
+
+The obvious pick is *the worktree against `HEAD`*. It is correct at pre-commit and it is
+**completely vacuous everywhere else**, because after the commit the worktree, the index and
+`HEAD` are the same object. Every CI checkout is "everywhere else". So the check would have
+reported green, for every part, forever, at the one layer that cannot be bypassed — and
+[`0057`](docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) already
+established that layer is the one nothing in the repository can observe. There is no gate that
+would have found it and no output that would have looked wrong.
+
+The fix is small once seen: read **the index against `HEAD`** when something is staged (the
+index is what lands, so an unstaged edit is correctly ignored), and fall back to **`HEAD`
+against `HEAD~1`** on a clean tree, which asks the same question about the same change one
+commit later. What is worth keeping is the *class*: **when a check's subject is a diff rather
+than a state, name the basis explicitly and make sure a post-commit basis exists** — otherwise
+the local hook does all the work and the backstop is decoration.
+
+A second, smaller gotcha from the same slice, worth its own line because it cost a
+re-measurement: `.16b3d` specified the predicate as *"the byte length of its `- Last updated:`
+line"*. One task file carries **two** of those lines. A per-line predicate is therefore not
+just ambiguous there — it is **escapable**, because appending a whole new line grows the field
+without growing any line. Summing the region costs nothing and closes it. This is the third
+distinct syntax for the same accretion, and [`0063`](docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md)
+§(a) had already written the lesson for the first two: aim at the contract, not at the shape
+of the instance you happened to notice.
+
+And the one that would have made the gate obnoxious: history holds **66** events where the
+field got *shorter*. They are not retro-edits — they are the contract's own *overwrite in
+place* producing a shorter value. A two-sided "the field may not change size" predicate would
+have fired on people following the rule. Measure the class before choosing the direction.
+
+---
+
 ## 2026-08-14 — **Bound the derivation space before you re-derive: if the floor sits above the ceiling, the number was never the problem** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.2`
 
 The ruling is [`0066`](docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md).

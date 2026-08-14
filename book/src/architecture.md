@@ -481,7 +481,15 @@ Knowledge Map. The live registry:
 
 - <!--enum:doctrine-ids-->**`MEMORY-ARCH`** — the durable memory-architecture invariants (the
   resume pointer's size cap and required fields, the bootstrap pointers,
-  the decisions index).
+  the decisions index). It also hosts two assertions about **layer B**, the
+  task trees, because it already owns their structural well-formedness and a
+  separate doctrine for each would be a second mechanism for one job: every
+  tree's `## Current Frontier` is single-valued and agrees with its own node
+  records, and a task file's `- Last updated:` field — a *date*, overwritten
+  in place — **may not grow**. That second one is the registry's only
+  assertion about a **change** rather than about the tree, so it has to name
+  what it compares against: the git index against `HEAD`, falling back to
+  `HEAD` against `HEAD~1` once the commit has landed.
 - **`KNOWLEDGE-MAP`** — the generated `KNOWLEDGE_MAP.md` is in sync with
   its fact cards (regenerate-and-diff).
 - **`TASK-TREE-OWNERSHIP`** — a code change co-stages an owning
