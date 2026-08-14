@@ -35,8 +35,8 @@ use crate::diff_sim::{run_agreement, DiffSimReport};
 use crate::divergence::{classify_report, DivergenceReport};
 use crate::downstream::{
     generate_dut_artifact, introspect_dut_artifact, minimize, tool_verdict, validate,
-    KnobReduction, MinimizeOptions, MinimizeReport, ToolInvocation, ToolVerdict, ValidateOptions,
-    ValidateReport,
+    InvalidGeneratedArtifact, KnobReduction, MinimizeOptions, MinimizeReport, ToolInvocation,
+    ToolVerdict, ValidateOptions, ValidateReport,
 };
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
@@ -289,7 +289,10 @@ fn seed_config(req: &HuntRequest, seed: u64) -> Config {
 /// a per-run sandbox under the caller-set `sandbox_root` (never agent-supplied,
 /// decision `0004`), removed after the run unless `keep_sandbox`.
 fn cross_sim_mismatch(req: &HuntRequest, cfg: &Config, run_id: &str) -> Option<DiffSimReport> {
-    let (_kind, top, sv) = generate_dut_artifact(cfg);
+    // A validate-clean artifact reached this point, so regeneration cannot fail —
+    // but it is handled rather than unwrapped: `None` means "no cross-sim verdict",
+    // which is exactly what a generator defect should yield here.
+    let (_kind, top, sv) = generate_dut_artifact(cfg).ok()?;
     let work_dir = req
         .validate
         .sandbox_root
@@ -431,7 +434,7 @@ fn write_bundle(
 
     // repro.sv — the exact artifact `validate` ran (same `generate_dut_artifact`
     // path, deterministic from `repro_cfg`).
-    let (_kind, _top, sv) = generate_dut_artifact(repro_cfg);
+    let (_kind, _top, sv) = generate_dut_artifact(repro_cfg)?;
     let sv_path = dir.join("repro.sv");
     std::fs::write(&sv_path, &sv).with_context(|| format!("write {}", sv_path.display()))?;
 
@@ -502,7 +505,45 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
         // the request config unchanged would regenerate the *same* artifact for
         // every seed under different run_ids.
         let cfg = seed_config(req, seed);
-        let report = validate(seed, &cfg, &req.validate)?;
+        // `SIGNOFF-AUTOMATION-EXPANSION.4` — A GENERATOR DEFECT IS A FINDING, NOT AN
+        // ABORT. `generate_dut_artifact` now validates before emitting, so an
+        // invalid design surfaces here as a typed error instead of panicking inside
+        // the emitter (exit 101, which a campaign reads as a dead profile). It is
+        // recorded as a per-seed finding and the sweep CONTINUES: the point of a
+        // sweep is the other seeds. Any other error is still fatal — a full disk is
+        // not a finding, and treating it as one would report nonsense for every
+        // remaining seed.
+        let report = match validate(seed, &cfg, &req.validate) {
+            Ok(report) => report,
+            Err(e) => {
+                let Some(invalid) = e.downcast_ref::<InvalidGeneratedArtifact>() else {
+                    return Err(e);
+                };
+                let run_id = crate::introspect::content_run_id("dut", seed, &cfg);
+                verdicts.push(HuntVerdict {
+                    seed,
+                    run_id: run_id.clone(),
+                    ok: false,
+                    declined: None,
+                });
+                failures.push(HuntFailure {
+                    seed,
+                    run_id,
+                    failing_tool: "anvil".to_string(),
+                    failing_argv: Vec::new(),
+                    first_error: Some(invalid.to_string()),
+                    detection: "generator_invalid_artifact".to_string(),
+                    // Not minimized and not bundled: both regenerate the artifact,
+                    // and the artifact is exactly what cannot be produced. The
+                    // reproducer is the (seed, knobs) pair already in the report.
+                    minimized: None,
+                    diff_sim: None,
+                    divergence: None,
+                    bundle: None,
+                });
+                continue;
+            }
+        };
         let run_id = report.run_id.clone();
 
         if let Some(reason) = &report.declined {
@@ -701,6 +742,53 @@ mod tests {
     /// the sweep records all-clean verdicts, zero failures, and a summary whose
     /// counts add up. This proves the loop sweeps seeds + aggregates correctly
     /// without any real downstream tool (cargo-portable).
+    /// `SIGNOFF-AUTOMATION-EXPANSION.4` — the acceptance harness returns a typed
+    /// error instead of panicking, and the hunt loop can classify it.
+    ///
+    /// `generate_dut_artifact` used to emit with NO `validate_design` call while
+    /// `src/emit/sv.rs` asserted that very precondition, so a generator defect
+    /// PANICKED the process (exit 101) on the path `anvil hunt`, `tool_matrix` and
+    /// the MCP `validate` tool all take — a campaign read it as a dead profile
+    /// rather than as a finding.
+    ///
+    /// HONEST LIMIT, STATED RATHER THAN PAPERED OVER: this asserts the *contract*
+    /// (the function is `Result`-typed, a valid config yields `Ok`, and
+    /// `InvalidGeneratedArtifact` is distinguishable by downcast so the sweep can
+    /// tell a generator defect from a full disk) — it does NOT reproduce an invalid
+    /// artifact, because `PHASE-4-HIERARCHY.4` fixed the only known config that
+    /// produced one. A permanent regression test for the error path would require
+    /// deliberately keeping a defect alive. The end-to-end proof is therefore a
+    /// RECORDED CARRIER EXPERIMENT, re-runnable: delete that leaf's
+    /// `instantiated.contains(..)` guard, rebuild, and run
+    /// `anvil hunt --seed 47 --seeds 1 --config <all-live>` — before this fix it
+    /// exits 101 with a panic; after it, exit 0 with one
+    /// `detection: generator_invalid_artifact` finding naming the unbound port.
+    #[test]
+    fn an_invalid_artifact_is_a_typed_error_not_a_panic() {
+        let cfg = Config::default();
+        let (kind, _top, sv) = generate_dut_artifact(&cfg).expect("default config is valid");
+        assert_eq!(kind, "module");
+        assert!(!sv.is_empty());
+
+        // The classification the sweep depends on: a generator defect is
+        // distinguishable from any other failure WITHOUT matching on message text.
+        let err = anyhow::Error::new(InvalidGeneratedArtifact {
+            kind: "design".to_string(),
+            detail: "instance `u_0` is missing child input port 8".to_string(),
+        });
+        assert!(
+            err.downcast_ref::<InvalidGeneratedArtifact>().is_some(),
+            "hunt::run classifies on the TYPE; string-matching the message would be \
+             the second source of truth 0033 removes everywhere else"
+        );
+        let other = anyhow::anyhow!("disk full");
+        assert!(
+            other.downcast_ref::<InvalidGeneratedArtifact>().is_none(),
+            "a genuine I/O failure must stay fatal — reporting it as a finding would \
+             emit nonsense for every remaining seed"
+        );
+    }
+
     #[test]
     fn run_no_tool_smoke_is_all_clean() {
         let req = HuntRequest {
@@ -929,7 +1017,7 @@ mod tests {
     fn write_bundle_emits_a_self_contained_reproducer_directory() {
         let seed = 1u64;
         let cfg = Config::default();
-        let (kind, top, _sv) = generate_dut_artifact(&cfg);
+        let (kind, top, _sv) = generate_dut_artifact(&cfg).expect("valid artifact");
         assert_eq!(kind, "module"); // default config is a combinational leaf
         let run_id = crate::introspect::content_run_id("dut", seed, &cfg);
         // A plausible (now-deleted) sandbox SV path the captured argv references.
@@ -1004,7 +1092,10 @@ mod tests {
         // repro.sv is the real regenerated artifact (deterministic from cfg):
         // byte-identical to `generate_dut_artifact` and a well-formed module.
         let repro_sv = std::fs::read_to_string(dir.join("repro.sv")).unwrap();
-        assert_eq!(repro_sv, generate_dut_artifact(&cfg).2);
+        assert_eq!(
+            repro_sv,
+            generate_dut_artifact(&cfg).expect("valid artifact").2
+        );
         assert!(repro_sv.contains(&format!("module {top}")));
         assert!(repro_sv.contains("endmodule"));
 

@@ -60,7 +60,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 - ID: `SIGNOFF-AUTOMATION-EXPANSION`
   Status: `active`
   Goal: `Broaden downstream signoff automation (sweeps, columns, artifact families).`
-  Children: `SIGNOFF-AUTOMATION-EXPANSION.1`, `SIGNOFF-AUTOMATION-EXPANSION.2`, `SIGNOFF-AUTOMATION-EXPANSION.3`, `SIGNOFF-AUTOMATION-EXPANSION.4`
+  Children: `SIGNOFF-AUTOMATION-EXPANSION.1`, `SIGNOFF-AUTOMATION-EXPANSION.2`, `SIGNOFF-AUTOMATION-EXPANSION.3`, `SIGNOFF-AUTOMATION-EXPANSION.4` (itself `.4a` + `.4b`)
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.1`
   Status: `done`
@@ -100,9 +100,22 @@ lanes; it is opened `proposed` and promoted to `active` after
   Commit: `SIGNOFF-AUTOMATION-EXPANSION.3`
 
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4`
-  Status: `pending`
+  Status: `active` (container — split `2026-08-15`: `.4a` the panic (done), `.4b` the warning classifier. They arrived together from one campaign but are different defects in different functions, and only one of them has an answer yet)
   Goal: `THE ACCEPTANCE HARNESS PANICS INSTEAD OF REPORTING, and it classifies an optimization HINT as a failure. Two defects in the same surface, both measured at CAPABILITY-BREADTH-EXPANSION.5c (2026-08-15) over a 960-artifact campaign. (F7) downstream::generate_dut_artifact (src/downstream/mod.rs:1233) emits with NO validate_design call, while src/emit/sv.rs:857 does .expect("child input is bound by validated design") -- an assertion about a precondition its own caller never establishes. PROVEN BY AN A/B ON ONE SEED: anvil --config all-live --seed 47 --count 1 exits 1 with the named DesignValidateError because src/main.rs validates first; anvil hunt --seed 47 --seeds 1 --config all-live on the SAME seed exits 101 with the panic. Same input, two behaviours, one of them a crash -- and the crash is on the path anvil hunt, tool_matrix and the MCP validate tool all take. (F8b) first_tool_warning matches ANY Yosys line starting with `Warning:`, so `candiate for shiftadd optimization` -- Yosys telling you it COULD optimize -- is reported as an acceptance divergence. Measured: 1 of the campaign's 3 findings is that message.`
   Acceptance: `F7: the unvalidated path cannot panic. DECIDE WHICH IS THE CONTRACT rather than patching the symptom -- either generate_dut_artifact validates and returns Result (every caller then handles a generator defect as data, which is what a hunt harness wants: an invalid design is a FINDING, not a crash), or the emitter stops asserting and returns Result itself. The first is preferred on the evidence -- the emitter's expect names validation as the precondition, so establishing it is the smaller change -- but the caller set (hunt, tool_matrix, MCP validate, the bundle writer) must be walked, because a panic today is an exit-101 that a campaign reports as a dead profile and a Result tomorrow is a finding it can carry. Prove it with the seed-47 A/B above: BOTH paths must report the same defect, neither may panic, and a #[test] must FAIL if the validate call is deleted (DOCTRINE_ENFORCEMENT.md section 9). F8b: an optimization hint is not a warning-as-failure. DO NOT WIDEN first_tool_warning INTO A SHARED CLASSIFIER -- .4b.2b already refused that shape for iverilog's `sorry:` and split the tool plan instead; the same reasoning applies, and this tree's Non-Goals bind "no weakening of the warning-as-failure discipline", so whatever is done must NARROW by evidence rather than by taste. Measure the Yosys message population over the banked corpus first: which `Warning:` lines are advisory and which are real. DUT output byte-identical throughout -- neither defect is in the generator.`
+  Children: `SIGNOFF-AUTOMATION-EXPANSION.4a`, `SIGNOFF-AUTOMATION-EXPANSION.4b`
+
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.4a`
+  Status: `done`
+  Goal: `F7 -- the acceptance harness PANICS instead of reporting. downstream::generate_dut_artifact emitted with NO validate_design call while src/emit/sv.rs asserted that very precondition (.expect("child input is bound by validated design")), so a generator defect exited 101 on the path anvil hunt, tool_matrix and the MCP validate tool all take.`
+  Acceptance: `As .4's, for the F7 half: the unvalidated path cannot panic, the contract is DECIDED rather than the symptom patched, and the caller set is walked.`
+  Verification: `done 2026-08-15. CONTRACT DECIDED: generate_dut_artifact VALIDATES and returns Result, the first of the acceptance's two options -- the emitter names validation as its precondition, so ESTABLISHING it is the smaller and more honest change than teaching the emitter to doubt it. Callers walked: write_dut_sandbox already returned Result (?), write_bundle already returned Result (?), cross_sim_mismatch returns Option and now uses .ok()? -- handled rather than unwrapped, because "no cross-sim verdict" is exactly what a generator defect should yield there -- and two lib tests take .expect(). AND THE SECOND HALF, WHICH IS WHAT THE ACCEPTANCE ACTUALLY ASKED FOR: a Result alone would still have aborted the whole sweep on one bad seed, which is no better for a campaign than a crash. hunt::run now RECORDS the defect as a per-seed finding (detection: generator_invalid_artifact) and CONTINUES -- the point of a sweep is the other 95 seeds. Any other error stays fatal: a full disk is not a finding, and reporting it as one would emit nonsense for every remaining seed. THE CLASSIFICATION IS TYPED, NOT TEXTUAL: a new InvalidGeneratedArtifact error carries kind + detail and hunt downcasts on it, because matching the error MESSAGE would couple the hunt loop to a sentence -- the second source of truth 0033 removes everywhere else. PROVEN END-TO-END ON THE REAL DEFECT, using PHASE-4-HIERARCHY.4's now-fixed bug as a deliberate carrier: delete that leaf's instantiated guard, rebuild, and anvil hunt --seed 47 --seeds 1 --config <all-live> goes from EXIT 101 WITH A PANIC to EXIT 0 with exactly one finding, detection generator_invalid_artifact, first_error "generated design failed IR validation: module mod_47_0003 instance u_0 is missing child input port 8". Carrier restored byte-identical against a digest. HONEST LIMIT, STATED: there is no longer a config that produces an invalid artifact, because PHASE-4-HIERARCHY.4 fixed the only known one -- so a PERMANENT regression test for the error path would require keeping a defect alive. The lib test therefore pins the CONTRACT (Result-typed, valid config Ok, InvalidGeneratedArtifact distinguishable by downcast from an ordinary error) and the end-to-end proof is the recorded, re-runnable carrier experiment above. CHECKS: cargo check --all-targets, clippy --all-targets -D warnings, fmt --all --check clean; full cargo test green; snapshots 6/6 BYTE-IDENTICAL (no generator change).`
+  Commit: `SIGNOFF-AUTOMATION-EXPANSION.4a`
+
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.4b`
+  Status: `pending`
+  Goal: `F8b -- first_tool_warning matches ANY Yosys line starting with "Warning:", so "candiate for shiftadd optimization" (Yosys's own typo) -- an OPTIMIZATION HINT, not a defect report -- is classified as an acceptance divergence. Measured at CAPABILITY-BREADTH-EXPANSION.5c: 1 of the campaign's 3 findings over 960 artifacts is that message.`
+  Acceptance: `MEASURE THE POPULATION BEFORE NARROWING ANYTHING. Sweep the Yosys message space over a real corpus and classify which "Warning:" lines report a defect in the RTL and which are advisory (shiftadd/opt candidates, "result of shift operation is always constant", resource notes). A narrowing chosen from ONE observed message is a rule fitted to a sample of one. DO NOT WIDEN first_tool_warning INTO A SHARED CLASSIFIER: .4b.2b already refused that shape for iverilog's "sorry:" and split the tool plan instead, and this tree's Non-Goals bind "no weakening of the warning-as-failure discipline" -- so whatever lands must narrow BY EVIDENCE and keep every real warning a failure. NOTE THE SIBLING FINDING: the other two campaign divergences are "result of shift operation is always constant", which is a NON-TRIVIALITY signal about generated RTL rather than a classifier defect, and has no live lane -- deciding whether it is in scope here or belongs to a generator tree is part of this leaf.`
   Verification: `pending`
   Commit: `pending`
 
@@ -111,7 +124,7 @@ lanes; it is opened `proposed` and promoted to `active` after
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | — | `SIGNOFF-AUTOMATION-EXPANSION.3` | `done` | **The `--diff-sim` column reports a mismatch the DUT does not have** — `normalize_trace` drops a 4-state simulator's `x` lines and keeps the 2-state simulator's, then compares positionally. Measured at `CAPABILITY-BREADTH-EXPANSION.5a`; it **blocks** that tree's `.5c` pass B. |
-| 1 | `SIGNOFF-AUTOMATION-EXPANSION.4` | `pending` | **The harness panics instead of reporting** — the same seed exits 1 through the CLI and **101** through `anvil hunt`, because `generate_dut_artifact` emits without validating. Plus an optimization *hint* classified as a failure. Measured at `CAPABILITY-BREADTH-EXPANSION.5c` over 960 artifacts. |
+| 1 | `SIGNOFF-AUTOMATION-EXPANSION.4b` | `pending` | **An optimization *hint* is classified as a failure** — `first_tool_warning` matches any Yosys `Warning:` line, so *"candiate for shiftadd optimization"* was 1 of the campaign's 3 findings. Measure the message population before narrowing. |
 | — | (none active) | — | First increment delivered (`.1` decision + `.2a`/`.2b` knob-sweep gate, banked clean). The tree stays `active` because decision `0006` preserves higher-ceiling future leaves (a new acceptance column; non-DUT lanes under the acceptance columns; remaining unswept knobs/axes) — each to be scoped as its own design+impl pair when this lane is next picked. Per the lane order (`2 → 3 → 1`), the next lane is `IDENTITY-DEEPENING` (Lane 1, `proposed` → promote to `active`). |
 
 ## Decisions
@@ -223,6 +236,18 @@ lanes; it is opened `proposed` and promoted to `active` after
   tree's Goal names, not in the generator. It also carries **F8b**: `first_tool_warning` matches any Yosys
   line starting with `Warning:`, so `candiate for shiftadd optimization` — an optimization *hint* — was
   reported as an acceptance divergence, 1 of the campaign's 3 findings.
+- `2026-08-15`: `.4` **split into `.4a` (done) and `.4b`**, because the two defects arrived from one
+  campaign but live in different functions and only one has an answer. **`.4a` — the harness no longer
+  panics.** `generate_dut_artifact` now validates and returns `Result`, and — the half that actually
+  mattered — `hunt::run` records a generator defect as a per-seed finding
+  (`detection: generator_invalid_artifact`) and **continues**, because a `Result` that still aborted the
+  sweep is no better for a campaign than a crash. The classification is **typed**
+  (`InvalidGeneratedArtifact` + downcast), never a message match, so a full disk stays fatal while a
+  generator defect stays data. **Proven on the real defect** by using `PHASE-4-HIERARCHY.4`'s now-fixed
+  bug as a deliberate carrier: with that guard removed, `anvil hunt` on the same seed goes from **exit
+  101 with a panic** to **exit 0 with one finding** naming the unbound port. **Honest limit**: no config
+  produces an invalid artifact any more, so a permanent regression test would need a live defect kept
+  alive — the lib test pins the contract and the carrier experiment is recorded and re-runnable.
 - `2026-08-15`: `.3` **done — the `--diff-sim` column no longer manufactures findings.**
   `normalize_trace` kept only all-hex lines, so a 4-state simulator's `xx` sample was
   **dropped** while the 2-state simulator's `00` for the same sample was **kept**, and the

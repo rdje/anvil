@@ -2420,8 +2420,18 @@ against the struct, so a new hunt flag cannot ship undocumented. clap's built-in
 <!--/enum:hunt-flags-->
 
 Because ANVIL output is valid by construction, a clean sweep (`n_failures = 0`)
-is the **expected** result — a finding is a candidate **downstream-tool** bug
-(file it with the seed + knobs), never an ANVIL bug. The whole sweep is
+is the **expected** result — a finding is normally a candidate **downstream-tool**
+bug (file it with the seed + knobs).
+**One detection is the exception, and it is an ANVIL bug by definition**:
+`detection = "generator_invalid_artifact"` means the generator produced an
+artifact that fails ANVIL's *own* IR validation
+(`SIGNOFF-AUTOMATION-EXPANSION.4a`). Before that leaf the harness **panicked**
+on such an artifact — exit `101`, which a campaign reads as a dead profile
+rather than as a finding — because `generate_dut_artifact` emitted without
+validating while the emitter asserted exactly that precondition. It is now
+reported as a per-seed finding and **the sweep continues**, since the point of a
+sweep is the other seeds. Any other error remains fatal: a full disk is not a
+finding. The whole sweep is
 reproducible from its arguments (seeded, no wall-clock); every tool runs through
 the hardened `verilator`/`yosys`/`iverilog`/`sv2v`/`slang` allow-list in an auto-removed
 sandbox. Omit `--out` and findings are reported in the JSON without on-disk

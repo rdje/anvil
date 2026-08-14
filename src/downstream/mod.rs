@@ -1230,22 +1230,65 @@ pub struct ValidateReport {
 /// `BUG-HUNT-ORCHESTRATION.2b.2a`) so the branch is not copied a third time
 /// (full-factorization). The generator seeds from `cfg.seed`; callers that
 /// sweep seeds stamp `cfg.seed` accordingly (the `config_from_args` convention).
-pub fn generate_dut_artifact(cfg: &Config) -> (String, String, String) {
+/// The generator produced an artifact that fails ANVIL's own IR validation.
+///
+/// `SIGNOFF-AUTOMATION-EXPANSION.4` — a TYPED marker rather than a message, so a
+/// sweep can tell a **generator defect** (report it, keep going: the other seeds
+/// still have something to say) from a genuine **I/O failure** (abort: the disk is
+/// full and nothing further is trustworthy). Classifying on the error *text* would
+/// couple the hunt loop to a sentence, which is the second-source-of-truth
+/// `0033` removes everywhere else.
+#[derive(Debug, thiserror::Error)]
+#[error("generated {kind} failed IR validation: {detail}")]
+pub struct InvalidGeneratedArtifact {
+    pub kind: String,
+    pub detail: String,
+}
+
+pub fn generate_dut_artifact(cfg: &Config) -> Result<(String, String, String)> {
     let mut generator = Generator::new(cfg.clone());
     if cfg.effective_hierarchy_depth_range().is_some() {
         let design = generator.generate_design();
-        (
+        // `SIGNOFF-AUTOMATION-EXPANSION.4` — VALIDATE BEFORE EMITTING. The emitter
+        // asserts this precondition in its own words (`src/emit/sv.rs`:
+        // `.expect("child input is bound by validated design")`), and this function
+        // did not establish it — so a generator defect reached the emitter and
+        // PANICKED the process with exit 101 instead of being reported.
+        //
+        // Measured at `CAPABILITY-BREADTH-EXPANSION.5c` by an A/B on ONE seed: the
+        // CLI exits 1 with the named `DesignValidateError` because `src/main.rs`
+        // validates first, while `anvil hunt` on the SAME seed exits 101. Same
+        // input, two behaviours, one of them a crash — on the path `anvil hunt`,
+        // `tool_matrix --diff-sim` and the MCP `validate` tool all take, where it
+        // read as a dead profile rather than as a finding.
+        //
+        // The error is returned rather than panicked so a sweep can carry it as
+        // DATA: an invalid design is a finding about the generator, and a harness
+        // that aborts on one cannot report the other 95 seeds.
+        crate::ir::validate::validate_design(&design).map_err(|e| {
+            anyhow::Error::new(InvalidGeneratedArtifact {
+                kind: "design".to_string(),
+                detail: e.to_string(),
+            })
+        })?;
+        Ok((
             "design".to_string(),
             design.top.clone(),
             emit::to_sv_design(&design),
-        )
+        ))
     } else {
         let module = generator.generate_module();
-        (
+        crate::ir::validate::validate(&module).map_err(|e| {
+            anyhow::Error::new(InvalidGeneratedArtifact {
+                kind: "module".to_string(),
+                detail: e.to_string(),
+            })
+        })?;
+        Ok((
             "module".to_string(),
             module.name.clone(),
             emit::to_sv(&module),
-        )
+        ))
     }
 }
 
@@ -1315,7 +1358,7 @@ pub fn prepare_dut_sandbox(
     let run_id = content_run_id("dut", seed, cfg);
     // Generate deterministically. Mirrors the CLI / MCP single-artifact
     // dispatch: a hierarchy range ⇒ a design, else a leaf module.
-    let (kind, top, sv) = generate_dut_artifact(cfg);
+    let (kind, top, sv) = generate_dut_artifact(cfg)?;
     let dir = root.join(format!("{prefix}-{run_id}"));
     std::fs::create_dir_all(&dir).with_context(|| format!("create sandbox {}", dir.display()))?;
     let sv_path = dir.join(format!("{top}.sv"));

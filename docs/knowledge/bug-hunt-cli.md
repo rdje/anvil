@@ -46,8 +46,12 @@ decision [`0017`](../decisions/0017-api-first-everything-mcp-accessible.md)):
   populated for every finding); the sweep is recorded in `anvil://audit/log`.
 
 **A clean sweep (`n_failures = 0`) is the expected result** — ANVIL output is
-valid by construction, so a finding is a candidate **downstream-tool** bug (file
-it with the seed + knobs), never an ANVIL bug. The whole sweep is reproducible
+valid by construction, so a finding is normally a candidate **downstream-tool**
+bug (file it with the seed + knobs). **One detection is the exception and is an
+ANVIL bug by definition**: `generator_invalid_artifact` means the generator built
+an artifact failing ANVIL's own IR validation. Before
+`SIGNOFF-AUTOMATION-EXPANSION.4a` the harness **panicked** on that (exit `101`)
+instead of reporting it; it is now a per-seed finding and the sweep continues. The whole sweep is reproducible
 from its arguments (seeded, no wall-clock); every tool runs through the hardened
 `verilator`/`yosys`/`iverilog` allow-list in an auto-removed sandbox.
 

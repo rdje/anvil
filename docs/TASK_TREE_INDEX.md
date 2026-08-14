@@ -116,7 +116,7 @@ the domain is held here and not only in the files.
 | `SEQUENTIAL-COINDUCTIVE-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 6 | [live](tasks/SEQUENTIAL-COINDUCTIVE-IDENTITY.md) | — |
 | `SEQUENTIAL-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 2 | [live](tasks/SEQUENTIAL-IDENTITY.md) | — |
 | `SHADOW-ENUMERATION-SWEEP` | `closed` | Quality / defect-class elimination (cross-cutting; no phase reopened) | 8 | [live](tasks/SHADOW-ENUMERATION-SWEEP.md) | — |
-| `SIGNOFF-AUTOMATION-EXPANSION` | `active` | Quality — downstream signoff automation breadth | 7 | [live](tasks/SIGNOFF-AUTOMATION-EXPANSION.md) | — |
+| `SIGNOFF-AUTOMATION-EXPANSION` | `active` | Quality — downstream signoff automation breadth | 9 | [live](tasks/SIGNOFF-AUTOMATION-EXPANSION.md) | — |
 | `SIGNOFF-SURFACE-EXPANSION` | `done` | Quality / signoff-level downstream confidence | 5 | [live](tasks/SIGNOFF-SURFACE-EXPANSION.md) | — |
 | `STRUCTURED-EMISSION-EXPANSION-2` | `active` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 1 | [live](tasks/STRUCTURED-EMISSION-EXPANSION-2.md) | continues `STRUCTURED-EMISSION-EXPANSION` |
 | `STRUCTURED-EMISSION-EXPANSION` | `sealed` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 76 | [live](tasks/STRUCTURED-EMISSION-EXPANSION.md) | successor `STRUCTURED-EMISSION-EXPANSION-2` |
@@ -130,7 +130,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (781)
+## Node id domain (783)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -776,6 +776,8 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.2b`
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.3`
 - ID: `SIGNOFF-AUTOMATION-EXPANSION.4`
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.4a`
+- ID: `SIGNOFF-AUTOMATION-EXPANSION.4b`
 - ID: `SIGNOFF-SURFACE-EXPANSION`
 - ID: `SIGNOFF-SURFACE-EXPANSION.1`
 - ID: `SIGNOFF-SURFACE-EXPANSION.2`

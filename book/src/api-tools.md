@@ -249,8 +249,12 @@ All four run real downstream tools through the **fixed allow-list**
 dir (the agent never supplies a path), let the **RAM guard** decline to start
 more work under memory pressure, expose **no arbitrary shell**, and **audit-log**
 every call to `anvil://audit/log`. On ANVIL's valid-by-construction RTL the
-steady state is *acceptance*; a rejection is a candidate **downstream-tool bug**,
-never an ANVIL bug — and these tools never mutate or repair RTL.
+steady state is *acceptance*; a rejection is normally a candidate
+**downstream-tool bug** — and these tools never mutate or repair RTL. **The one
+finding that IS an ANVIL bug** is `generator_invalid_artifact`, raised when the
+generator builds an artifact that fails ANVIL's own IR validation; before
+`SIGNOFF-AUTOMATION-EXPANSION.4a` that panicked the harness instead of being
+reported.
 
 ### `validate`
 

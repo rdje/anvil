@@ -361,3 +361,28 @@ byte-identical, each carrying the decision-`0017` API-completeness gate):
 - Synergistic lanes: `ACCEPTANCE-DIVERGENCE-HUNTING`,
   `DOWNSTREAM-ADAPTER-EXPANSION`, `KNOB-ERGONOMICS-AND-PRESETS`,
   `CI-PACKAGING-DISTRIBUTION` (the CI wrapper around this engine).
+
+---
+
+# Amendment — `2026-08-15`, `SIGNOFF-AUTOMATION-EXPANSION.4a`
+
+**§4's parenthetical *"never an ANVIL bug, because the output is legal by
+construction"* is superseded, and the original is kept rather than rewritten
+(`MEMORY_ARCHITECTURE.md` §10).** It was a statement about what the detection
+*policy* could observe, and it was true of the three detections this record
+defines. It stopped being true when a fourth was added.
+
+`CAPABILITY-BREADTH-EXPANSION.5c` measured the generator producing an artifact
+that fails ANVIL's **own** IR validation. The harness did not report it — it
+**panicked**, exit `101`, because `generate_dut_artifact` emitted without
+validating while the emitter asserted exactly that precondition. A campaign read
+that as a dead profile rather than as a finding.
+
+There is now a fourth detection, **`generator_invalid_artifact`**, and it is an
+**ANVIL bug by definition**. The premise it violates is not this record's
+detection policy but the *valid-by-construction* claim itself: when construction
+fails, the honest thing is to say so, per seed, and let the sweep continue.
+
+Any other error remains fatal — a full disk is not a finding — and the two are
+told apart by a **typed** marker (`InvalidGeneratedArtifact` + downcast), never
+by matching the error message.
