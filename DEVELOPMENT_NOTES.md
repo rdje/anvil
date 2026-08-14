@@ -5,6 +5,53 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-14 — **Test the named operation before ranking the alternatives** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4`
+
+The decision is [`0068`](docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md).
+What belongs here is the *shape* of the mistake it avoided, because it is one an
+acceptance criterion can walk you straight into.
+
+`.19` was written as a **choice between three dispositions** for a limit: build the archive
+transition, reclassify, or take a standing exemption — with a rule forbidding the laziest
+one. Read literally, that is an invitation to weigh three options and argue for one, and the
+argument would have been perfectly reasonable prose either way. What it never asks is
+whether **the first option is real**.
+
+It is not. The operation named as the bound for all three collections has a subject class of
+**0 of 67**, **0 of 92**, and — in the third — one that **cannot be written down at all**,
+because the digest schema has no status field. And **zero** members have ever left any of the
+three in the entire history of the repository. So the "choice" had two live options, not
+three, and one measurement settles it more firmly than any amount of weighing.
+
+**The transferable rule is one line: before choosing between an operation and its
+alternatives, ask what the operation's subject class is and whether it has ever been
+non-empty.** It is the same move [`0066`](docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md)
+made against a *target* — bound the derivation space instead of picking a number inside it —
+arriving one level over, against an *operation*.
+
+Two smaller things worth carrying.
+
+**Measure the effect, not the marker, when you want a leg that generalises.** The SUBJECT leg
+needs a per-collection vocabulary (a front-matter field here, a table column there) and can
+therefore go stale against a schema change. The REMOVAL leg — *has any member ever been
+deleted or renamed out?* — needs none, works on any collection, and answers the question a
+file-count limit actually asks. It was added second and is the stronger of the two.
+
+**`unrepresentable` is not zero, and giving them one label is a bug waiting to be published.**
+`-2.24` existed because a byte-neutral edit and a contract-prescribed edit had been given one
+name; the same trap sat here one leaf later, and the probe reports the two verdicts
+separately for exactly that reason. A collection that *has* a retirement state and never uses
+it, and one that *cannot express* a retirement state, invite opposite repairs.
+
+**And the split was earned rather than chosen.** `.19` said *"split it if they diverge"* —
+which makes the divergence a **measurement**, not a judgement call about leaf size. All three
+converge on the common half and diverge on what it takes to land the replacement: one is
+clean today, one is **blocked** behind a 1 MB unsharded index another leaf owns, and one has a
+front door that names no member **by design**. Splitting before measuring would have produced
+three children with no way to tell whether two of them were the same leaf.
+
+---
+
 ## 2026-08-14 — **Publish a rate, never a count: a numerator with no population let me read an empty window as a clean one** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.24`
 
 The amendment is on [`0067`](docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md).
