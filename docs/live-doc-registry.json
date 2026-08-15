@@ -1319,6 +1319,42 @@
       }
     },
     {
+      "surface_id": "claim-verification-standard",
+      "path": "CLAIM_VERIFICATION.md",
+      "kind": "singleton",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "owner": "repo-local workflow",
+      "role": "ANVIL's SIXTH portable architecture and the definition of \"checked\" before a number is published: a neutral body proved byte-identical to its owner-named source plus a fenced ANVIL adoption note. The fence is what keeps local metadata out of neutral prose, so the two halves have different change authorities inside one file — the size-containment sibling's shape, reused rather than re-invented. Vendored at CLAIM-VERIFICATION-ADOPTION.1e because the adoption's OWN leg 3 was open: every other portable architecture here is a tracked file, and this one was a path on one machine, so a clone of ANVIL could not read the standard it is governed by (0071 (e)). The neutral body's own section 0 table calls this the FIFTH architecture, which is correct for the roster that table describes and wrong for ANVIL's; the ordinal is corrected in the fenced note and at 0071 (d), never in the body.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "CLAIM-VERIFICATION-ADOPTION.1e, 2026-08-15",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden.",
+          "why_not_a_registry_ledger": "A second, hand-kept authority ledger inside this file would be derivable from git, growth-coupled to it, and silent when it fell behind — decision 0033's three-part shadow test passed on all three counts — and a second mechanism for a job git already does (feedback_full_factorization).",
+          "derived_not_declared": "governed_commits, authorized_commits and unresolved_authority are DERIVED by scripts/live_doc_inventory.py --authority from git and are deliberately absent here (.20). A commit tally is a property of history, and the commit that writes it is one of the commits it counts, so no written value is ever right at the moment it is written — 0051's ruling on a hand-copied hash, in a second instrument. The mode REPORTS what git measures and FAILS on any of the three reappearing."
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "CLAIM_VERIFICATION.md",
+          "index_depth": 2,
+          "index_entries": 9,
+          "measured_before_declared": "ALL THREE FIGURES WERE READ FROM scripts/live_doc_inventory.py's own index_shape() BEFORE THIS RECORD WAS WRITTEN, not declared and then checked -- the order the sibling record states and the only one that can find a class the surface does not fit. entry_hops is 1 by construction: README.md is the entrypoint at hops 0 and gained ONE navigation row for this file in the same commit, which README_POLICY.md permits exactly when canonical navigation changes.",
+          "observer_effect": "index_entries and index_depth MOVE WITH THE NEUTRAL BODY, which ANVIL does not edit -- the body is byte-identical to its source and a local revision would be a deliberate re-adoption, not an ordinary update. So unlike docs/decisions/, whose index_entries moves on every landed record, no ordinary commit here touches these numbers. If one ever does, --authority fails on the drift and that is the intended signal."
+        },
+        "per_part": {
+          "status": "pending",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.10",
+          "why_pending": "A monolith has no parts to limit, and at 14,630 B this one is under no size pressure; the doctrine is explicit that classification alone never waives a monolith's debt, so a per-part number minted before any partition exists would be a limit on nothing.",
+          "why_the_owner_is_the_SUCCESSOR_id": "Its 14 sibling singletons name LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11, a pending leaf in a SEALED tree. Those 14 are exactly the class -2.22 exists to repay -- 42 owner fields naming an id in a file closed to writes, where COMMIT.md step 2 requires a completing leaf to write its Verification into the file that owns it, so the remediation is unexecutable while --debt reports it green. A NEW record must not be written into a known debt class, so this one names the live successor -2.1 adopted .11 as. The difference from its siblings is deliberate and is stated here rather than left to read as an inconsistency; repairing the other 42 is -2.22's work, not this record's."
+        }
+      }
+    },
+    {
       "surface_id": "commit-workflow",
       "path": "COMMIT.md",
       "kind": "singleton",

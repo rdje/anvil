@@ -5,6 +5,39 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — "Byte-identical" is a digest or it is a promise — `CLAIM-VERIFICATION-ADOPTION.1e`
+
+Vendoring a portable standard is mostly copying a file, and the one part that is not is the
+sentence *"the neutral body is unedited."* `0052` describes its sibling as *"a neutral body
+proved byte-identical to its template plus a fenced adoption note"*, and the operative word is
+**proved**: the adoption note and the body have different change authorities inside one file,
+so a reader needs to know where one ends and whether the other moved. A fence marks the
+boundary; only a digest settles the question. `sha256` of the source and of everything after
+the `:END` marker are the same value over 11,327 B, printed both ways, and anyone with the
+source can redo it in one command. Without that, *byte-identical* is exactly the class of
+claim this whole tree exists to distrust.
+
+The fence then earns its keep immediately. The body's own §0 table calls this standard the
+**fifth** portable architecture. That is correct for the roster that table describes and wrong
+for ANVIL's, where it is the sixth. The tempting fix — change the number — would have been an
+edit to neutral prose to make another project's roster agree with ours, and it would have
+broken the digest. The correction goes in the note.
+
+**Measuring before declaring is a real ordering, not a slogan, and it is cheap.**
+`index_shape()` is importable, so the record's `index_depth: 2` and `index_entries: 9` were
+read off the file *before* the record existed; `--authority` then re-derived them and printed
+`1 / 2 / 9`. That run is a **confirmation**. Had the record been written first, the same green
+line would have been a *fit* — and nothing in the output distinguishes the two, which is
+precisely why the order has to be a habit rather than a check.
+
+One thing worth copying: **a new record must not be written into a known debt class.** Every
+one of the 14 sibling singletons names `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11` as its
+per-part owner — a `pending` leaf in a *sealed* tree, which is exactly the 42-field class
+`-2.22` exists to repay. Copying it was the consistent-looking move, would have grown that
+debt by one, and every gate would have stayed green. The record names the live successor
+instead and states why in the record itself, so the deviation reads as a decision rather than
+as an inconsistency.
+
 ## 2026-08-15 — Ask what a sweep's universe is derived FROM — `CLAIM-VERIFICATION-ADOPTION.1f`
 
 `.1c` fired *"every control this repository tracks"* and reported 13 `control_*` scripts. The

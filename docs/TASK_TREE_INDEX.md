@@ -55,7 +55,7 @@ the domain is held here and not only in the files.
 | `CHANGES-ENTRY-PLACEMENT` | `closed` | Live-doc hygiene / evidence findability | 6 | [live](tasks/CHANGES-ENTRY-PLACEMENT.md) | — |
 | `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | 11 | [live](tasks/CI-GATE-HEALTH.md) | — |
 | `CI-PACKAGING-DISTRIBUTION` | `active` | Usability — drop-in CI packaging (north star, idea 5) | 6 | [live](tasks/CI-PACKAGING-DISTRIBUTION.md) | — |
-| `CLAIM-VERIFICATION-ADOPTION` | `active` | Workflow / claim verification — the fifth portable architecture | 8 | [live](tasks/CLAIM-VERIFICATION-ADOPTION.md) | — |
+| `CLAIM-VERIFICATION-ADOPTION` | `done` | Workflow / claim verification — the fifth portable architecture | 8 | [live](tasks/CLAIM-VERIFICATION-ADOPTION.md) | — |
 | `COMBINATIONAL-SEMANTIC-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 4 | [live](tasks/COMBINATIONAL-SEMANTIC-IDENTITY.md) | — |
 | `CONE-DECOMPOSITION` | `done` | Code quality / maintainability — generator core readability | 8 | [live](tasks/CONE-DECOMPOSITION.md) | — |
 | `COVERAGE-INSTRUMENTATION` | `done` | Quality — test-discipline visibility | 4 | [live](tasks/COVERAGE-INSTRUMENTATION.md) | — |

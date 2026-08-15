@@ -88,7 +88,6 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `CLAIM-VERIFICATION-ADOPTION` | **`.1e` next** — vendor the standard; the tree's last leaf. `.1f` closed: four candidates, four verdicts, and **`BOOK-LINK-TARGETS` had no tracked control** — a `git ls-files` universe cannot contain an untracked member ⇒ [`0074`](decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md). |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.5b1` next** — rule the shard boundary, bound and split operation; `-2.5b2` then implements and unblocks `-2.4b`. (`.29`/`.30` closed; `.5b` split.) |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. |

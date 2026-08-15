@@ -7,7 +7,7 @@
 - **Where you are in history is DERIVED, never written here:** `git log -1 --oneline` for HEAD, `ls docs/decisions/` for the decision set. A hand-copied `latest_commit` is stale on arrival — it can only name the commit *before* the one that writes it ⇒ [`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md).
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
-- active_work_unit: **`CLAIM-VERIFICATION-ADOPTION`** → frontier **`.1f`** (owner directive `§17`; the standard is **adopted** at [`0071`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md), ANVIL's **sixth** architecture). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — `CLAIM-VERIFICATION-ADOPTION.1e`: vendor `CLAIM_VERIFICATION.md` (`0071` §(e)) — the tree's **last** leaf. `.1f` found `BOOK-LINK-TARGETS` had **no tracked control** ⇒ [`0074`](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md).
+- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`** → frontier **`-2.5b1`** (`CLAIM-VERIFICATION-ADOPTION` closed `2026-08-15`). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
+- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b1`: rule the shard boundary, bound and split operation; `-2.5b2` then implements it and unblocks `-2.4b`.
 - in_flight_uncommitted: none.
 - blockers: `TASK-LEAF-COMMIT-SHADOW.2`; `-2.4b`; `-2.5b2` (on `-2.5b1`'s ruling) — each stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d). The tree-registration blocker (`-2.27`) and `.5c`'s pass-B blocker (F5) are both **cleared**.
