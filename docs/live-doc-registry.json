@@ -242,7 +242,7 @@
           "entry_hops": 1,
           "index": "docs/decisions/INDEX.md",
           "index_depth": 1,
-          "index_entries": 72,
+          "index_entries": 73,
           "measured_before_declared": "EVERY FIGURE HERE WAS READ FROM navigation_state() BEFORE THIS RECORD WAS EDITED, not declared and then checked — which is the only order that can find a class the surface does not fit. It measured 1 / 1 / 67 while -2.4 was choosing the split, and 68 against the RESULTING tree of that commit once 0068 landed.",
           "why_the_index_IS_the_front_door_here": "Unlike docs/tasks/, this collection's front door and its complete index are ONE file: docs/decisions/INDEX.md is a literal table of contents proving every member (front_door.completeness below), so no hop is added and the depth is a top-level table row — 1 step below the door against a class target of 2. It is the shallowest instance in the class, with a full step of slack.",
           "observer_effect": "index_entries MOVES WITH THE COLLECTION and is meant to: --authority re-derives it every run and fails on drift, exactly as docs/tasks/'s does. A commit that lands a decision record must therefore refresh this number against the RESULTING tree — the fixpoint TOOLBOX.md section 10 states in advance. This is not a debt baseline and is not frozen."

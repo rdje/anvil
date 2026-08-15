@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **163** facts · **1595** question keys.
+> **164** facts · **1602** question keys.
 
 ## Questions → fact
 
@@ -134,6 +134,7 @@
 - "did ANVIL adopt the claim-verification standard" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "did ANVIL find a parser bug" -> [pgen-first-contact-parser-gap](docs/knowledge/pgen-first-contact-parser-gap.md) · 2026-07-29
 - "did retiring CHANGES.md fix the five-section template erosion" -> [ungated-practice-treatments-and-the-prose-gate-limit](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
+- "did the two seeded leg-3 breaches get promoted or re-labelled" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "difference between ERE and BRE interval syntax in this repo" -> [never-parse-a-formatter-for-a-semantic-set](docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
 - "do ANVIL's two routing tables disagree and is that a bug" -> [overflow-destination-classification-and-the-unmeasured-axis](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
 - "do CARGO_HOME and RUSTUP_HOME move to the SSD" -> [ssd-volume-exclusivity](docs/decisions/0031-ssd-volume-exclusivity.md) · 2026-07-29
@@ -344,6 +345,7 @@
 - "how do I confirm the anvil hunt loop works end to end" -> [bug-hunt-cli](docs/knowledge/bug-hunt-cli.md) · 2026-06-17
 - "how do I confirm the divergence detector works end to end" -> [acceptance-divergence](docs/knowledge/acceptance-divergence.md) · 2026-06-17
 - "how do I continuously fuzz my downstream tool against ANVIL" -> [ci-packaging-prebuilt-binaries-and-github-action](docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
+- "how do I correct a landed number without rewriting it" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "how do I count CHANGES.md provenance lines correctly" -> [changes-entry-placement-authoring-path-check](docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
 - "how do I count the CLI flags of a clap app" -> [cli-flag-audit-must-be-command-scoped](docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
 - "how do I decide between a gate, a redesign, and a recorded acceptance" -> [ungated-practice-treatments-and-the-prose-gate-limit](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
@@ -633,6 +635,7 @@
 - "how many published claims in docs/tasks name a producer a reader can re-run" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "how many roll sites does an emit-projection knob have" -> [steering-width-motif-and-emission-knobs](docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
 - "how many structured-emission surfaces can one ANVIL module carry at once" -> [emit-surface-interaction-gate](docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
+- "how many tracked scripts write scratch off the repository volume" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "how many unpushed commits are acceptable" -> [owner-standing-directives-recorded-in-layer-c](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "how much does running tests in parallel distort a timing measurement" -> [a-test-name-can-encode-the-wrong-variable](docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
 - "how much headroom is left in MEMORY.md before something load-bearing must go" -> [gate-frequency-is-not-evidence](docs/knowledge/gate-frequency-is-not-evidence.md) · 2026-08-01
@@ -995,6 +998,7 @@
 - "what happens to open leaves when the tree that owns them is rolled over" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
 - "what happens to per-part limits when a surface changes lifecycle class" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
 - "what happens when a table row has more cells than the header" -> [gfm-table-unescaped-pipe-drops-content](docs/knowledge/gfm-table-unescaped-pipe-drops-content.md) · 2026-07-31
+- "what happens when re-running a published claim disagrees with it" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "what happens when slang is not installed" -> [slang-adapter](docs/knowledge/slang-adapter.md) · 2026-06-21
 - "what happens when sv2v is not installed" -> [sv2v-adapter](docs/knowledge/sv2v-adapter.md) · 2026-06-18
 - "what immediately drives an ANVIL IR node" -> [semantic-introspection-node-drivers](docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
@@ -1030,6 +1034,7 @@
 - "what is a historical evidence breadcrumb" -> [durable-closure-evidence-citations](docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
 - "what is a lazy continuation in mdbook" -> [matched-mutation-is-not-the-intended-mutation](docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
 - "what is a mixed surface and how is it repaired" -> [overflow-destination-classification-and-the-unmeasured-axis](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
+- "what is a number taken from a different surface than the one being reported" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "what is a pointer stub in CHANGES.md and where does it go" -> [changes-md-position-repair-by-pointer](docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
 - "what is a resolution domain and where should it live" -> [a-projection-that-must-outlive-its-source](docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
 - "what is a saturated instrument" -> [saturated-instrument-cannot-discriminate](docs/knowledge/saturated-instrument-cannot-discriminate.md) · 2026-08-07
@@ -1071,6 +1076,7 @@
 - "what is saw_sv_version_targeted_acceptance" -> [sv-version-targeted-acceptance-gate](docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
 - "what is scripts/check_doctrines.sh" -> [doctrine-enforcement](docs/knowledge/doctrine-enforcement.md) · 2026-06-22
 - "what is scripts/claim_leg_census.py" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
+- "what is scripts/offvolume_scratch_census.py" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "what is scripts/sweep_controls.py" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "what is sel_support" -> [semantic-introspection-fsm-provenance](docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
 - "what is sequential_module_proof_signatures" -> [sequential-module-dedup](docs/knowledge/sequential-module-dedup.md) · 2026-06-16
@@ -1596,6 +1602,7 @@
 - "why was my file truncated when it is under the size limit" -> [a-capacity-ceiling-is-rarely-one-number](docs/knowledge/a-capacity-ceiling-is-rarely-one-number.md) · 2026-08-08
 - "why was my recorded baseline wrong by a few lines" -> [baseline-from-git-show-not-the-worktree](docs/knowledge/baseline-from-git-show-not-the-worktree.md) · 2026-07-30
 - "why was the KnobId index() guard deleted" -> [steering-width-motif-and-emission-knobs](docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
+- "why was the corruption archaeology count wrong" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "why was the docs/tasks per-part target not re-derived from the evidence contract" -> [a-target-no-admissible-derivation-can-reach](docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
 - "why was the mixed-surface category left with no detector" -> [task-tree-index-is-a-mixed-surface](docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
 - "why would a source-level link check miss a dead book link" -> [mdbook-md-to-html-rewrite-trap](docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
@@ -1694,6 +1701,15 @@ _A duplicate list that must **outlive** the set it mirrors is the one shadow you
 - **evidence:** `scripts/gen_task_index.py (the generator and its `--check`); docs/TASK_TREE_INDEX.md (the artefact); scripts/check_enumeration_parity.sh pairs 8 and 9 (the gate); scripts/live_doc_inventory.py `front_door_completeness()` and `task_leaf_ids()`; scripts/control_task_index.py (24 rows) and scripts/control_task_collection_seal_probe.py (19 rows, L4 the discriminating one); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md `.16b1`; LIVE_DOCUMENT_SIZE_CONTAINMENT.md *Core invariant* (the front-door completeness clause); docs/decisions/0033-shadow-enumeration-classification.md (rule (a) and rung R1); docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md`
 - **reverify:** `python3 scripts/task_collection_seal_probe.py --seal-set terminal   # the AUTHORITY leg is 0 of 479 where 0058 measured 222; then prove the zero is caused by the artefact rather than by a dead leg: python3 scripts/control_task_collection_seal_probe.py   # row L4 starves the index of the terminal trees' ids and the 222 comes straight back. python3 scripts/control_task_index.py   # 24 rows: the floors, the clause's eight failure modes, and rows L1-L5 mutating the real tracked index and restoring it under a SHA-256 proof.`
 - **source:** [`docs/decisions/0059-a-projection-that-must-outlive-its-source.md`](docs/decisions/0059-a-projection-that-must-outlive-its-source.md)
+
+### a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve
+_A promoted producer falsified the claim it was promoted to preserve — the count was wrong, the pointer and the conclusion held, and the correction is additive_
+
+- **answers:** what happens when re-running a published claim disagrees with it | how do I correct a landed number without rewriting it | how many tracked scripts write scratch off the repository volume | what is scripts/offvolume_scratch_census.py | did the two seeded leg-3 breaches get promoted or re-labelled | why was the corruption archaeology count wrong | what is a number taken from a different surface than the one being reported
+- **date:** 2026-08-15 · **status:** accepted
+- **evidence:** `scripts/offvolume_scratch_census.py (the promoted producer, 15 rung-R1 --self-test rows); docs/tasks/CLAIM-VERIFICATION-ADOPTION.md (the owning tree, leaf .1d); docs/tasks/UNGATED-PRACTICE-AUDIT.md (leaf .11, whose VERIFY WITH demanded a re-runnable floored census); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md (leaf -2.31, the corrected claim); docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md (pointer repair vs claim rewrite — the rule this applies); docs/decisions/0071-a-provenance-tag-is-a-self-tick.md §(d) (a number from a different surface, named); docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md (the sibling finding, same day); docs/decisions/0031-ssd-volume-exclusivity.md; TOOLBOX.md §9`
+- **reverify:** `python3 scripts/offvolume_scratch_census.py --self-test   # expect 15/15, S0 first. Then python3 scripts/offvolume_scratch_census.py — expect 5 off-volume calls at 4 SITES and 2 on-volume, with 3 calls at 2 sites inside registered checks. THE SITE COUNT IS THE FIGURE `UNGATED-PRACTICE-AUDIT.11` PUBLISHED; do not compare it to the call count. It falls to 0 when .11 lands its repairs, which is success and not a broken instrument — the floor that fires then is F4 on the ON-VOLUME class, and that class only grows. The archaeology leg re-derives with: git show 0d44612:docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md | grep -c '## Current Frontier'   # expect 5, NOT the 2 that -2.31 published; git rev-parse --short 7322157^ must print 0d44612, which is the leg that DID hold. The map-size leg: git show 604250b:KNOWLEDGE_MAP.md | wc -c   # expect exactly 568414. This record is falsified if a re-run reproduces -2.31's 2 under any predicate that also names lines 18 and 308.`
+- **source:** [`docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md`](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md)
 
 ### a-provenance-tag-is-a-self-tick
 _A provenance TAG is a self-tick — where a leg has a structural oracle, MEASURE it instead; and a gate that catches the rare form of a defect while staying blind to the common one is not worth minting_

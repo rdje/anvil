@@ -744,6 +744,28 @@ append-never-insert rule — argued in its own slice, on a measured rate, in the
 
 ## Changelog
 
+- `2026-08-15`: **CORRECTION, ADDITIVE — `-2.31`'s archaeology count is wrong: the string occurs
+  FIVE times at `0d44612`, not two.** Recorded from
+  [`CLAIM-VERIFICATION-ADOPTION.1d`](CLAIM-VERIFICATION-ADOPTION.md), which promoted that claim's
+  producer to a one-command re-derivation and had the re-run disagree with it ⇒
+  [`0073`](../decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md).
+  **Three checkable legs, and only one moved.** The **pointer HOLDS**: `git rev-parse 7322157^` *is*
+  `0d44612`, so the cited commit really is the pre-corruption file. The **landing HOLDS exactly**:
+  line 18's code span splits mid-token and its tail resumes at post-line 27, and the corrupted file
+  carries **2** lines *beginning* `## Current Frontier` where the original carried 1. The **count is
+  wrong**: `## Current Frontier` occurs at lines **18, 80, 81, 304 and 308** — the three unnamed ones
+  sitting inside long `Acceptance`/`Verification` prose. **The conclusion survives and is
+  strengthened**, which is why this is a correction and not a retraction: a first-match substring
+  anchor choosing 1 of **five** candidates is a stronger instance of that signature than 1 of two.
+  Leading hypothesis for the `2`, named as a hypothesis because no session can observe a past
+  session's commands: the **backticked** form occurs exactly twice — at lines **18 and 80**, not the
+  18 and 308 the claim names — so the number came from one predicate and the named pair from
+  another, which is the *number from a different surface* defect the entry below records, arriving a
+  fourth time. **No landed byte of `-2.31` is rewritten** ([`0038`](../decisions/0038-changes-md-position-repair-by-pointer.md),
+  [`0031`](../decisions/0031-ssd-volume-exclusivity.md), the
+  [`0056`](../decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) treatment), **no leaf
+  of this tree is completed or re-statused**, and `-2.31` keeps its own acceptance in full — it asks
+  for the repair ruling and a class census, neither of which this touches.
 - `2026-08-15`: **`-2.30`'s surfaced findings audited — one arithmetic error and two over-claims,
   corrected additively.** *"All eleven `Phase` families"* is **eight** (nine trees); the eleven is
   `ROADMAP.md`'s count of phase *headings*, and Phases 0–3 have no tree — a number taken from a

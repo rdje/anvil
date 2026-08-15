@@ -240,6 +240,15 @@ evidence, not scratch, and belongs in `scripts/` — `UNGATED-PRACTICE-AUDIT.2` 
 census out of `.cache/scratch/` one commit after landing it, because a claim whose only leg is prose
 is a claim nobody can re-check.
 
+**The paragraph above is about the scratch an AUTHOR chooses. This instrument is about the scratch
+TRACKED SOURCE creates**, which is the half a pre-commit check *can* see and which
+`NO-BOOT-VOLUME-REFS` structurally cannot: that doctrine matches absolute-path **shapes**, and
+`mktemp` names no path — its destination is resolved from the environment at runtime.
+
+| Instrument | Pinpoints | Invocation | Output |
+|---|---|---|---|
+| `scripts/offvolume_scratch_census.py` | **a tracked script that creates scratch off the repository volume** — `0031` §1 at runtime, under a green driver. Universe **derived** (`git ls-files '*.sh' '*.py'`, the published claim's own denominator), never listed. **A MENTION IS NOT A CALL, and the false positive is live**: `scripts/claim_leg_census.py` names `mktemp` inside a docstring describing this very breach, so a hit counts only in **command position** and never on a comment line — `0071`'s *mention vs invocation* on a second axis. **The classifier's bias runs AGAINST the comfortable reading**: a site is ON-VOLUME only when its own call text names a repo-derived destination (`ROOT`, `.cache`, `BACKUP_DIR`), so anything ambiguous is reported as a breach. **The severity leg is the REACH**, derived from the driver's own `DOCTRINES` array: a site inside a registered check runs at **E3 and E4 — every commit, no exceptions**. **TWO UNITS, NEVER CONFLATED**: measured `2026-08-15` at `CLAIM-VERIFICATION-ADOPTION.1d` as **5 off-volume calls at 4 sites** (one line carries two `mktemp`s) against **2** on-volume, and `UNGATED-PRACTICE-AUDIT.11` published **four SITES** — so the finer count is disclosed rather than published as a contradiction. Its first cut used a greedy argument capture that swallowed the second call on that line and looked correct. **NOT A GATE**, and the disposition is `UNGATED-PRACTICE-AUDIT.11`'s: it owns the four repairs, the ruling on whether the doctrine gains a leg, and the control that must fire on a bare `mktemp` while staying silent on both compliant forms | `python3 scripts/offvolume_scratch_census.py` · `--json` · `--self-test` | the two units with their reach, then every off-volume call with its source line and gate state, then the on-volume repair pattern. **15 rung-R1 `--self-test` rows**; `S0` clears the live floors first, `S1b` is the two-calls-on-one-line row the first cut failed, `S3` replays the live docstring false positive, `S6` asserts the bias direction, and `F4` floors on an empty ON-VOLUME class because this repository's two compliant sites are `.11`'s own named repair pattern |
+
 ---
 
 ### 10. Live-document containment — *"is this document governed, and by what?"*

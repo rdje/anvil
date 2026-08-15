@@ -5,6 +5,53 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — Promoting a claim is how you find out it was wrong — `CLAIM-VERIFICATION-ADOPTION.1d`
+
+Two published numbers had no producer a reader could run. The plan was the obvious one:
+**promote** the one a later leaf will re-measure, **re-label not-durable** the one that is
+one-time archaeology. The second turned out to be neither, and the way it turned out is the
+part worth keeping.
+
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.31` states that a file at one commit holds *exactly
+two* occurrences of a heading string. That reads like archaeology — a fact about a single past
+commit, which no future leaf re-measures, so the standard's §4 permits shipping it with a
+named gap. But "no producer" and "no *possible* producer" are different claims, and only the
+first was true: `git show <rev>:<path> | grep -c` re-derives it in one command. Running it
+returns **5**.
+
+**What saved this from being reported as "the claim is wrong" was separating the legs before
+separating the verdict.** The claim has three checkable parts, and they do not fail together:
+
+- the **pointer** — is `0d44612` really the pre-corruption file? `git rev-parse 7322157^` says
+  yes. **Holds.**
+- the **count** — *exactly two*? Five: lines 18, 80, 81, 304, 308, the three unnamed ones
+  buried inside long `Acceptance` prose. **Wrong.**
+- the **landing** — did the insertion split the *first* occurrence? Line 18's code span breaks
+  mid-token and its tail resumes nine lines later. **Holds, exactly.**
+
+And the conclusion drawn from all three — *this is the signature of a first-match substring
+anchor* — is **strengthened** by the correction, because an anchor that picked 1 of five is a
+better instance than one that picked 1 of two. A leg-by-leg table is the difference between a
+retraction and a correction, and here it was the correction.
+
+Two things follow that are worth doing again. First, the **hypothesis for the wrong number is
+labelled a hypothesis**: the *backticked* form does occur exactly twice — at lines 18 and 80,
+not the 18 and 308 the claim names — so the count plausibly came from one predicate while the
+named pair came from another. That is *a number taken from a different surface than the one
+being reported*, now the fourth instance and the third in one session; but no session can
+observe what command a past session ran, so it stays a hypothesis, which is the same
+discipline `-2.31` applied to its own cause inference. Second, the **correction is additive**
+— a Changelog entry in the tree that owns the claim, not an edit to the landed sentence.
+
+The other promotion is the quieter half and it has its own trap. The census reproduced the
+published **4** on its first run, which felt like confirmation and was partly luck: a greedy
+argument capture was swallowing a second `mktemp` on the same line, and 4 was also the right
+answer under the published unit (*sites*, not *calls*). **A number that matches what you
+expected is the one a broken extractor gets away with** — the same shape as `.1b`'s
+`0 of 464`, one slice later, in a different mechanism. Bounding the capture found the fifth
+call, changed no verdict, and turned a coincidence into a measurement. Both units are now
+printed and neither is called the answer.
+
 ## 2026-08-15 — A control can be rung R1 and still be pinned — `CLAIM-VERIFICATION-ADOPTION.1c`
 
 Firing all **31** tracked control executables (`CLAIM_VERIFICATION.md` §7 item 4), **4** went
