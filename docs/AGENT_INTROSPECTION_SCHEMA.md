@@ -234,7 +234,30 @@ telemetry (`fold_identities_applied`, `peephole_rewrites_applied`,
 `bisimulation_flops_merged`, `fsms_merged`, `semantic_gates_merged`,
 `nested_associative_operand_count`);
 per-knob probability-roll counters (`knob_roll_attempts`, `knob_roll_fires`);
-block-build counters.
+block-build counters; **motif presence** (`num_fsms`, `num_mealy_fsms`,
+`num_memories`, `num_packed_aggregate_groups`,
+`num_array_packed_aggregate_groups` — schema `1.29`,
+`SEMANTIC-INTROSPECTION-EXPANSION.16`).
+
+**Motif presence is per-module, and that is what makes the default lane
+queryable.** The three richer motifs used to be counted only by the
+`DesignMetrics` fields in §6.3, which count *modules*. A non-hierarchical run
+produces a `Module`, not a `Design`, so it emits no `design_metrics` section
+at all (§5) and the motif it really contained went unreported — measured at
+`CAPABILITY-BREADTH-EXPANSION.5a` (`2026-08-14`): a flat `--fsm-prob 1.0` run
+emits a real FSM and `--introspect` named no metric for it. The one
+`fsm`-shaped field that existed, `fsms_merged`, is a **dedup statistic** (FSM
+blocks merged *away* by state sharing) and reads `0` on a module carrying a
+real FSM, so a search of this struct looked satisfied while the fact was
+absent. The five fields close that against decision `0017`'s *queryable via
+`--introspect`* clause.
+
+The two levels are **two facts, not two copies**: a per-module count answers
+*how many does this module carry*, a per-design count answers *how many
+modules carry at least one*. Neither can go stale — both are recomputed from
+the IR on every run through one shared predicate (`metrics::motif_counts`),
+and an in-crate proof asserts each `num_*_modules` equals the number of
+modules whose per-module count is non-zero.
 
 ### 6.3 `design_metrics` — per-design composition facts
 
@@ -676,7 +699,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.28"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.29"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -686,7 +709,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.28"`**.
+This document defines **`schema_version = "1.29"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -898,6 +921,55 @@ This document defines **`schema_version = "1.28"`**.
   documents and the default-`dut` **artifact** (`.sv`) stay byte-identical; a `1.21`
   consumer ignores the new query kind. MINOR is an integer, so this is `1.21 → 1.22`
   (twenty-two), not a decimal.
+- **`1.28` → `1.29` (`SEMANTIC-INTROSPECTION-EXPANSION.16`).** Additive MINOR bump:
+  surfaced five new `Metrics` fields — `num_fsms`, `num_mealy_fsms`, `num_memories`,
+  `num_packed_aggregate_groups`, `num_array_packed_aggregate_groups`, the **per-module**
+  motif-presence counts. **What it repairs:** the three richer motifs
+  (generated-encoding FSM, inferrable memory, packed-aggregate interface) were counted
+  **only** by the `DesignMetrics` fields in §6.3, which count *modules* — and a
+  non-hierarchical run produces a `Module`, not a `Design`, so it emits no
+  `design_metrics` section at all (§5). Measured at `CAPABILITY-BREADTH-EXPANSION.5a`
+  (`2026-08-14`): `anvil --seed 3 --count 1 --fsm-prob 1.0` emits a real FSM
+  (`fsm_state_0` / `fsm_next_0`, the nested `case(state)` next-state block, the
+  `localparam` encoding) and `--memory-prob 1.0` a real 4×8 inferrable RAM, and
+  `--introspect` reported **no metric for either** — so decision `0017`'s *queryable via
+  `--introspect`* clause did not hold in the **default** lane. The finding's premise was
+  re-derived before the fix with a brace-balanced parse of the struct body (the first
+  method truncated at a fixed line window and under-counted): of `Metrics`' **69** fields
+  the only one matching `fsm|mem|aggregate|union|param|packed` was `fsms_merged` — a
+  **dedup** statistic counting FSM blocks merged *away* by the state-sharing pass, which
+  reads `0` on a module carrying a real FSM. **Honest mitigation, stated because it bounds
+  the severity:** `coverage_readout` did record the fire (`fsm_prob` attempts 1 / fires 1
+  on that run), so the construct was not unobservable — the metrics surface and the
+  steering surface simply disagreed about which lane reports a motif, and that
+  disagreement was the defect. **Shape:** per-module counts on `Metrics`, the shape the
+  rest of the surface already uses (`num_flops`, `num_instances`, `num_clock_domains`, the
+  nine `num_emitted_*`). The rejected alternative was emitting `design_metrics` for a
+  one-module run: the artifact *is* a `Module`, so `artifact.kind` would have to lie, and
+  `DesignMetrics`' hierarchy and composition families are meaningless for a leaf — a
+  section of near-total zeros is noise, not queryability. The aggregate count is a
+  **side** count (`0`/`1`/`2`) rather than a presence bit, because a module carries at
+  most one `AggregateLayout` whose `inputs`/`outputs` groups are independently optional —
+  so it says *which half* of the interface was projected, which the per-design field
+  cannot. **The per-design fields are NOT thereby a `0033` shadow, and the test was
+  applied rather than waved through:** rule (a) requires *derivable ∧ growth-coupled ∧
+  **silent***, and the third fails — both levels are recomputed from the IR on every run,
+  so neither is a hand-maintained copy that can fall out of date, and they answer
+  different questions (*how many in this module* vs *how many modules carry at least
+  one*). What **would** have been a second mechanism is the *predicate*, so the five
+  counts are factored into one `metrics::motif_counts` helper that `compute` and
+  `compute_design` both call (`feedback_full_factorization`), with an in-crate proof
+  asserting each `num_*_modules` equals the count of modules whose per-module count is
+  non-zero. That proof is negative-controlled on all five legs; the control **found a real
+  defect in the proof itself** — the first version raised `memory_prob` and `fsm_prob`
+  together, and because the generator rolls memory first and returns early on a hit it
+  built **zero** FSMs, leaving the FSM leg comparing `0 == 0`. Each leg now configures the
+  motif it tests and asserts its own non-vacuity. SCHEMA-DERIVED (pure reads of
+  `Module::fsms` / `::memories` / `::aggregate_layout`); all five `#[serde(default)]`, so
+  a `1.28` consumer ignores five new integer keys; all five read `0` under the default
+  knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
+  determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
+  not a decimal.
 - **`1.27` → `1.28` (`CAPABILITY-BREADTH-EXPANSION.4b.2a`).** Additive MINOR bump:
   surfaced two new `Metrics` fields — `num_emitted_unique_cases` and
   `num_emitted_priority_cases`, the counts of emitted `case` / `casez` statements carrying
@@ -1118,5 +1190,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.28"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.29"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

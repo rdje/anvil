@@ -325,8 +325,21 @@ src/
 │                     counters (`fold_identities_applied`,
 │                     `peephole_rewrites_applied`,
 │                     `flatten_associative_applied`,
-│                     `nodes_compacted`), per-knob roll counters, and
-│                     block-build counters. `nested_associative_
+│                     `nodes_compacted`), per-knob roll counters,
+│                     block-build counters, and MOTIF PRESENCE
+│                     (`num_fsms`, `num_mealy_fsms`, `num_memories`,
+│                     `num_packed_aggregate_groups`,
+│                     `num_array_packed_aggregate_groups`, schema 1.29,
+│                     `SEMANTIC-INTROSPECTION-EXPANSION.16`). Those five
+│                     and the `DesignMetrics` `num_*_modules` family read
+│                     presence through ONE private helper, `motif_counts`
+│                     — `compute` copies its counts, `compute_design`
+│                     tests them for non-zero — so the two levels cannot
+│                     fork; they are two facts (how many in this module
+│                     vs how many modules carry one), not two copies, and
+│                     `motif_counts_agree_with_design_module_counts_for_*`
+│                     holds the join on all five legs.
+│                     `nested_associative_
 │                     operand_count` now counts only same-op nested
 │                     slots that remain flattenable under the current
 │                     duplicate policy, so preserved Add/Mul duplicate
@@ -1437,7 +1450,16 @@ src/
 │                     `num_emitted_priority_cases` case-qualifier counts —
 │                     the first metric bump for a construct that DECORATES a
 │                     rendering instead of replacing one
-│                     (`CAPABILITY-BREADTH-EXPANSION.4b.2a`);
+│                     (`CAPABILITY-BREADTH-EXPANSION.4b.2a`), and
+│                     1.28→1.29 the five `Metrics` MOTIF-PRESENCE counts
+│                     `num_fsms` / `num_mealy_fsms` / `num_memories` /
+│                     `num_packed_aggregate_groups` /
+│                     `num_array_packed_aggregate_groups` — the first bump
+│                     that repairs a LANE gap rather than publishing a new
+│                     construct: the three motifs were counted only by
+│                     `DesignMetrics` fields that count MODULES, and a flat
+│                     run emits no `design_metrics` at all
+│                     (`SEMANTIC-INTROSPECTION-EXPANSION.16`);
 │                     the default introspection-document shape now carries
 │                     `coverage_readout` on DUT module/design documents.
 │                     The sibling `DerivedAnalysisDocument` +

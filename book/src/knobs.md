@@ -1535,17 +1535,60 @@ which are bugs worth investigating.
 | `max_parent_cone_instances_per_module` | `max_parent_cone_instances_per_internal_module`, `top_parent_cone_instances`, `hierarchy_parent_cone_instances` |
 | `hierarchy_parent_flop_prob` | `hierarchy_parent_local_flops`, `internal_module_occurrences_with_local_flops`, `top_local_flops`, `child_input_bindings_from_parent_flops`, `parent_flop_child_input_binding_fraction`, `top_parent_flop_child_input_binding_fraction`, `child_input_bindings_from_parent_cone_instances_through_parent_flops`, `top_child_input_bindings_from_parent_cone_instances_through_parent_flops`, `parent_cone_instance_flop_child_input_binding_fraction`, `top_parent_cone_instance_flop_child_input_binding_fraction`, `top_outputs_reaching_parent_cone_instances_through_parent_flops`, `hierarchy_outputs_reaching_parent_cone_instances_through_parent_flops`, `top_parent_cone_instance_flop_output_fraction`, `hierarchy_parent_cone_instance_flop_output_fraction` |
 | `width_parameterization_prob` | `num_width_parameterized_modules`, `num_param_override_instances` (per-design metrics); matrix `saw_width_parameterized_design` |
-| `aggregate_prob`              | `num_packed_aggregate_modules` (per-design metric); matrix `saw_packed_aggregate_design` |
-| `aggregate_array_prob`        | `num_array_packed_aggregate_modules` (per-design metric; subset of `num_packed_aggregate_modules`); matrix `saw_array_packed_aggregate_design` (`--signoff-knob-sweep-gate`) |
+| `aggregate_prob`              | `num_packed_aggregate_groups` (per-**module** metric — the number of projected interface sides, `0`/`1`/`2`; introspection schema `1.29`) and `num_packed_aggregate_modules` (per-design metric); matrix `saw_packed_aggregate_design` |
+| `aggregate_array_prob`        | `num_array_packed_aggregate_groups` (per-**module** metric; introspection schema `1.29`) and `num_array_packed_aggregate_modules` (per-design metric; subset of `num_packed_aggregate_modules`); matrix `saw_array_packed_aggregate_design` (`--signoff-knob-sweep-gate`). Needs **uniform widths** to fire — set `min_width == max_width`, or the array projection has no same-width group to pack |
 | `soft_union_slice_prob`       | the emitted `union soft` overlay text (only with `sv_version = 2023`); proven by `tests/sv_version_downstream.rs` (Verilator `--language 1800-2023`); matrix `saw_sv_version_2023_soft_union_upopt` (`--sv-version-gate`, `SV-VERSION-TARGETING.3b.2b`) |
-| `memory_prob`                 | `num_memory_modules` (per-design metric); matrix `saw_inferrable_memory_design`; with `fsm_prob`, the combined `saw_memory_fsm_interplay_design` (`--signoff-knob-sweep-gate`) |
-| `fsm_prob`                    | `num_fsm_modules` (per-design metric); matrix `saw_fsm_design`; with `memory_prob`, the combined `saw_memory_fsm_interplay_design` (`--signoff-knob-sweep-gate`) |
-| `fsm_mealy_prob`              | `num_mealy_fsm_modules` (per-design metric, `<= num_fsm_modules`; introspection schema `1.13`); matrix `saw_mealy_fsm_design` (the `phase6_mealy_fsm` scenario under `--phase4-hierarchy-gate`) |
+| `memory_prob`                 | `num_memories` (per-**module** metric; introspection schema `1.29`) and `num_memory_modules` (per-design metric); matrix `saw_inferrable_memory_design`; with `fsm_prob`, the combined `saw_memory_fsm_interplay_design` (`--signoff-knob-sweep-gate`) |
+| `fsm_prob`                    | `num_fsms` (per-**module** metric; introspection schema `1.29`) and `num_fsm_modules` (per-design metric); matrix `saw_fsm_design`; with `memory_prob`, the combined `saw_memory_fsm_interplay_design` (`--signoff-knob-sweep-gate`). Note the roll order: the generator rolls `memory_prob` **before** `fsm_prob` and returns early on a hit, so `memory_prob = 1.0` suppresses the FSM entirely — use a fractional `memory_prob` to see both |
+| `fsm_mealy_prob`              | `num_mealy_fsms` (per-**module** metric, `<= num_fsms`; introspection schema `1.29`) and `num_mealy_fsm_modules` (per-design metric, `<= num_fsm_modules`; introspection schema `1.13`); matrix `saw_mealy_fsm_design` (the `phase6_mealy_fsm` scenario under `--phase4-hierarchy-gate`) |
 
 All knobs now have a concrete metric (or metric ratio) that
 measures their effect. No *pending* entries remain. Future
 additions will extend this table, not shrink its
 pending-coverage.
+
+### Per-module and per-design motif metrics are different questions
+
+The five motif rows above name **two** metrics each, and the pairing is
+deliberate rather than redundant:
+
+- a **per-module** count (`num_fsms`, `num_mealy_fsms`, `num_memories`,
+  `num_packed_aggregate_groups`, `num_array_packed_aggregate_groups`) answers
+  *how many does this module carry*, and lives on `Metrics`;
+- a **per-design** count (`num_fsm_modules`, … , `num_array_packed_aggregate_modules`)
+  answers *how many modules carry at least one*, and lives on `DesignMetrics`.
+
+Before introspection schema `1.29` only the per-design half existed, and that
+left a real hole in the **default** lane. A non-hierarchical run — the plain
+`--seed N` path — produces a `Module`, not a `Design`, so its introspection
+document carries **no `design_metrics` section at all**. A flat run with
+`--fsm-prob 1.0` therefore emitted a genuine FSM and reported no metric for
+it, and the one `fsm`-shaped field on `Metrics` was a trap: `fsms_merged`
+counts duplicate FSM blocks the state-sharing pass merged **away**, so it
+reads `0` on a module carrying a perfectly real FSM. It looks like an answer
+and is not one.
+
+Since `1.29` the flat lane reports what it built:
+
+```bash
+# A real FSM in the RTL, and now a metric that says so.
+cargo run --release -- --seed 3 --count 1 --fsm-prob 1.0 --introspect
+#   "num_fsms": 1, "num_mealy_fsms": 0, "num_memories": 0, ...
+cargo run --release -- --seed 3 --count 1 --memory-prob 1.0 --introspect
+#   "num_memories": 1
+cargo run --release -- --seed 3 --count 1 --aggregate-prob 1.0 --introspect
+#   "num_packed_aggregate_groups": 2      <- both interface sides projected
+```
+
+The aggregate count is a **side** count (`0`, `1` or `2`), not a presence bit:
+a module carries at most one packed-aggregate layout, whose input and output
+groups are independently optional, so the number says *which half* of the
+interface was projected — strictly more than the per-design field can.
+
+Both halves are recomputed from the IR on every run through one shared
+predicate, so they cannot disagree: an in-crate proof asserts each
+`num_*_modules` equals the number of modules whose per-module count is
+non-zero.
 
 ### Per-knob roll-rate validation
 

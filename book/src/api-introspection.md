@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.28",
+  "schema_version": "1.29",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -58,7 +58,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.28`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.29`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -71,6 +71,8 @@ Every document is a thin, versioned envelope:
 - a **module** carries `module_metrics` — exactly `metrics::compute(&module)`, the
   same metrics the manifest carries, re-projected under a stable key;
 - a **design** carries `design_metrics` plus a per-child `modules` list;
+  the per-child entries are `module_metrics` objects too, so every fact below
+  is available at both levels of a hierarchical run;
 - the **microdesign / frontend** lanes carry the expected-facts manifest
   (`microdesign_manifest` / `frontend_manifest`), also served as the
   `anvil://artifact/<run_id>/manifest` resource.
@@ -82,6 +84,38 @@ Since schema `1.12`, a DUT **module** or **design** also carries
 lone module cannot prove a `saw_*` coverage fact; that coverage is a property of a
 `tool_matrix` sweep, and the document says so in `warnings`. It is **distinct**
 from the per-run `coverage_readout`, which every DUT artifact carries.
+
+### Motif presence is on `module_metrics` (schema `1.29`)
+
+`design_metrics` is **absent** from a `module` document — a flat run generates
+no `Design` — so any fact that lives only there is unreachable in the default
+lane. That used to include the three richer motifs, whose only counters were
+the `design_metrics` fields `num_fsm_modules`, `num_mealy_fsm_modules`,
+`num_memory_modules`, `num_packed_aggregate_modules` and
+`num_array_packed_aggregate_modules`, each of which counts **modules**.
+
+Since `1.29`, `module_metrics` carries the per-module counts directly:
+
+| key | what it counts |
+| --- | --- |
+| `num_fsms` | generated-encoding FSM blocks in this module |
+| `num_mealy_fsms` | of those, how many are Mealy (`<= num_fsms`) |
+| `num_memories` | inferrable memory blocks in this module |
+| `num_packed_aggregate_groups` | packed-aggregate interface **sides** projected: `0`, `1` or `2` |
+| `num_array_packed_aggregate_groups` | of those, how many are `ArrayPacked` rather than `StructPacked` |
+
+All five read `0` under the default knobs, so a consumer diffing a default
+`1.29` document against a `1.28` one sees five new keys and no changed value.
+
+Two reading notes worth carrying:
+
+- **`fsms_merged` is not a presence count.** It counts FSM blocks the
+  state-sharing pass merged *away*, so it reads `0` on a module carrying a real
+  FSM. Use `num_fsms`.
+- **The aggregate counts are sides, not a presence bit.** A module carries at
+  most one packed-aggregate layout whose input and output groups are
+  independently optional, so `2` means both halves of the interface were
+  projected and `1` means one was.
 
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
@@ -216,7 +250,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.28`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.29`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

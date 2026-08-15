@@ -552,6 +552,23 @@ new capability lanes, each now task-tree-owned (`docs/TASK_TREE.md`):
    book/USER_GUIDE/schema-doc/README/TOOLBOX/KM + an e2e `anvil-mcp` smoke; the live smoke
    cross-checked `node_reach == input_reach` for every primary input — no spec-vs-reality bug),
    DUT byte-identical.
+   `.15` **done** (`2026-06-24`) adds a **fourteenth** derived query, `reach_path` — the
+   **forward-transitive witness**: for a start node `"node:<id>"`, one representative longest
+   combinational fan-OUT path to a boundary sink (an output port, or a flop `D` as
+   `"flop:<id>"`); the forward complement to `longest_path` (`.13`) and the path-witness for
+   `node_reach` (`.14`), reusing `PathStep` + a new `ReachPath` payload, at schema `1.27`.
+   `.16` **done** (`2026-08-15`) is the lane's first **metrics** leaf rather than a relation
+   leaf, and it repairs a gap rather than adding breadth: the `fsm` / `memory` /
+   packed-aggregate motifs were counted **only** by `DesignMetrics` fields that count
+   *modules*, and a non-hierarchical run produces a `Module`, not a `Design`, so it emits no
+   `design_metrics` at all — a flat `--fsm-prob 1.0` run emitted a real FSM and
+   `--introspect` reported no metric for it (measured at `CAPABILITY-BREADTH-EXPANSION.5a`).
+   Five per-module counts on `Metrics` (`num_fsms`, `num_mealy_fsms`, `num_memories`,
+   `num_packed_aggregate_groups`, `num_array_packed_aggregate_groups`) at schema
+   `1.28 → 1.29` close it, so decision `0017`'s *queryable via `--introspect`* clause now
+   holds in the **default** lane. Both levels read one shared `motif_counts` predicate
+   (`feedback_full_factorization`), with a per-family agreement proof holding the join; DUT
+   byte-identical (snapshots 6/6).
    **No active frontier** — further derived-query kinds (recursive multi-level instance descent; a
    two-endpoint witness-path; instance-input reach sinks) remain
    open-ended breadth, not a blocker, none retired. Extends

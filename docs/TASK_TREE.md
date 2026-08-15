@@ -100,7 +100,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — the first increment is delivered; decision `0006` preserves higher-ceiling future leaves, each scoped as its own design+impl pair when the lane is picked. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
 | `STRUCTURED-EMISSION-EXPANSION-2` | **None active** — continues the sealed predecessor; `.20+` picks open here. |
-| `SEMANTIC-INTROSPECTION-EXPANSION` | **None active** — fourteen derived queries delivered at introspection schema `1.27`; further kinds remain open-ended breadth, none retired. |
+| `SEMANTIC-INTROSPECTION-EXPANSION` | **None active** — `.16` closed the flat-lane motif-metrics hole at schema `1.29`; fourteen derived queries delivered; further kinds remain open-ended breadth, none retired. |
 | `LOCAL-REFERENCE-CACHE` | **None active** — `.1` landed the SV LRM cache; further reference caches would open as new `.N` leaves, and none is queued. |
 | `USABILITY-LANE-OWNERSHIP` | **None active** — `.1` registered the seven owner-directed lanes; those lanes are themselves the live frontiers, picked per PNT. |
 | `DOWNSTREAM-ADAPTER-EXPANSION` | **None active** — `.2` is complete (registry + catalog, `sv2v`, `slang`); `surelog`/UHDM and a generic commercial wrapper are open-ended `.2d+` picks. |

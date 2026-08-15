@@ -157,7 +157,21 @@ AST-instance saturation (`max_gate_ast_multiplicity`,
 `max_ast_instances` cap), and operand-arity distribution
 (`gate_operand_count_histogram`, `max_gate_operand_count`,
 `max_operand_count_by_kind`), and combinational-depth distribution
-(`max_gate_depth`, `gate_depth_histogram`).
+(`max_gate_depth`, `gate_depth_histogram`), and **per-module motif presence**
+(`num_fsms`, `num_mealy_fsms`, `num_memories`,
+`num_packed_aggregate_groups`, `num_array_packed_aggregate_groups` —
+introspection schema `1.29`).
+
+**Motif presence is on the per-module block, and reading `fsms_merged` for it
+is a trap.** `fsms_merged` counts FSM blocks the state-sharing pass merged
+*away*; it reads `0` on a module carrying a perfectly real FSM. Until schema
+`1.29` the only motif counters were the *per-design* `num_fsm_modules` /
+`num_memory_modules` / `num_packed_aggregate_modules` family, which count
+**modules** and therefore live on `DesignMetrics` — absent from a
+non-hierarchical run, which generates a `Module` and no `Design`. So a flat
+`--fsm-prob 1.0` run emitted an FSM that no metric reported. The five
+per-module counts close that; the aggregate pair counts projected interface
+**sides** (`0`/`1`/`2`), not a presence bit.
 
 ```bash
 # Dump metrics to stderr alongside the SV to stdout.
@@ -192,6 +206,15 @@ shift. Examples:
   policy. At the default strict `operand_duplication_rate`, it should
   be 0 once the live Associative layer has done its work.
 - Raising `flop_prob` should raise `num_flops` / `num_nodes`.
+- `fsm_prob=1.0` → `num_fsms > 0`; `memory_prob=1.0` → `num_memories > 0`;
+  `aggregate_prob=1.0` → `num_packed_aggregate_groups > 0`. All three work on
+  a **flat** `--count 1` run, which is the point of them.
+- `aggregate_array_prob=1.0` raises `num_array_packed_aggregate_groups` only
+  when the group is **uniform-width** — set `min_width == max_width`, or the
+  array projection has nothing to pack.
+- `memory_prob` rolls **before** `fsm_prob` and returns early on a hit, so
+  `memory_prob=1.0` together with `fsm_prob=1.0` yields `num_fsms == 0`. Use a
+  fractional `memory_prob` to observe both in one run.
 - `identity_mode=relaxed` → gate count and AST multiplicity jump because
   the NodeId-identity ladder is disabled entirely.
 - Under `identity_mode=node-id`, the live bounded `e-graph` fragment can
@@ -350,7 +373,7 @@ separate flag namespace; its flags are tabled under
 | `--max-ast-instances`   | 1        | Max times one AST (gate expression / constant) may be materialised as a named node in one module. `1` = strict uniqueness (CSE); higher N permits N copies; `u32::MAX` effectively disables dedup |
 | `--operand-duplication-rate` | 0.0 | Probability an operator gate's operand list may repeat a `NodeId`. `0.0` = strict operand uniqueness for Add/Mul (And/Or/Xor are always strict regardless); `1.0` = unrestricted, exercising `x + x` / `x * x` shapes downstream |
 | `--mux-arm-duplication-rate` | 0.0 | Probability the arms of an N-to-1 mux may share the same data signal. `0.0` = every arm distinct; `1.0` = no constraint |
-| `--sv-version`          | 2012     | Target IEEE 1800 standard (`2012` / `2017` / `2023`). Default `2012` is the honest floor — the current default emitted subset is 1800-2012-valid, so the default (and, with every up-opt knob off, all three targets) reproduce current output byte-for-byte. A **down-gating guarantee**: the emitter never emits a construct newer than the target. Surfaced in `--dump-config` / `--introspect` (schema `1.28`). The first **up-opt** now ships — see `--soft-union-slice-prob`. |
+| `--sv-version`          | 2012     | Target IEEE 1800 standard (`2012` / `2017` / `2023`). Default `2012` is the honest floor — the current default emitted subset is 1800-2012-valid, so the default (and, with every up-opt knob off, all three targets) reproduce current output byte-for-byte. A **down-gating guarantee**: the emitter never emits a construct newer than the target. Surfaced in `--dump-config` / `--introspect` (schema `1.29`). The first **up-opt** now ships — see `--soft-union-slice-prob`. |
 | `--profile`             | none     | Apply a curated knob preset *before* explicit flags: `arithmetic-heavy` / `deep-hierarchy` / `structured-emission-max` / `sv2023-upopts`. Explicit flags override the preset. See "Presets" below |
 | `--steer`               | none     | Bias construction-time coverage steering: repeatable `--steer <key>=<weight>` (knob name or category → a non-negative probability multiplier). Layers after `--profile`. See "Coverage steering" below |
 | `--function-emit-prob`  | 0.0      | Per-qualifying-gate probability of the `function automatic` emit-projection |

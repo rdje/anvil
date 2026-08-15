@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **160** facts · **1565** question keys.
+> **161** facts · **1578** question keys.
 
 ## Questions → fact
 
@@ -475,6 +475,9 @@
 - "how do I tell a cap that is too small from a cap measuring the wrong thing" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "how do I tell an authoritative enumeration from a shadow one" -> [shadow-enumeration-classification](docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
 - "how do I tell whether a coverage check is vacuous" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
+- "how do I tell whether a generated module contains a memory" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
+- "how do I tell whether a generated module contains an FSM" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
+- "how do I tell whether a module used a packed aggregate interface" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "how do I tell whether a sweep had good recall or just got lucky" -> [sweep-exemption-past-vs-present-and-recorded-recall](docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
 - "how do I tell whether an archive transition would actually bound a collection" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
 - "how do I test a script that reads git diff --cached" -> [test-seam-bypassing-the-extraction-under-test](docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01
@@ -1047,8 +1050,11 @@
 - "what is num_emitted_mux_if_blocks" -> [mux-if-emit](docs/knowledge/mux-if-emit.md) · 2026-06-22
 - "what is num_emitted_priority_cases" -> [case-qualifiers-unique-priority](docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
 - "what is num_emitted_unique_cases" -> [case-qualifiers-unique-priority](docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
+- "what is num_fsms" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "what is num_mealy_fsm_modules" -> [fsm-mealy-outputs](docs/knowledge/fsm-mealy-outputs.md) · 2026-06-22
+- "what is num_memories" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "what is num_operator_gates_with_duplicate_operands" -> [signoff-knob-sweep-gate](docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
+- "what is num_packed_aggregate_groups" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "what is num_sequentially_duplicate_module_pairs" -> [sequential-module-dedup](docs/knowledge/sequential-module-dedup.md) · 2026-06-16
 - "what is read_addr_support / write_addr_support / write_data_support / write_enable_support" -> [semantic-introspection-memory-provenance](docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
 - "what is saw_mealy_fsm_design" -> [fsm-mealy-outputs](docs/knowledge/fsm-mealy-outputs.md) · 2026-06-22
@@ -1100,6 +1106,7 @@
 - "what is the difference between an empty retirement class and an unrepresentable one" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
 - "what is the difference between an eroding practice and a stale specification" -> [practice-survives-as-a-by-product-not-by-a-gate](docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
 - "what is the difference between an unreachable limit and a transition debt" -> [a-target-no-admissible-derivation-can-reach](docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
+- "what is the difference between num_fsms and num_fsm_modules" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "what is the doctrine-enforcement architecture" -> [doctrine-enforcement-adoption](docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "what is the downstream adapter interface" -> [downstream-adapter-interface](docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
 - "what is the dual of the output support cone" -> [semantic-introspection-input-reach](docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
@@ -1301,6 +1308,7 @@
 - "which generator knobs does the signoff knob-sweep gate cover" -> [signoff-knob-sweep-gate](docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
 - "which half of a hand-maintained list should I audit first" -> [exemption-list-asserts-absence](docs/knowledge/exemption-list-asserts-absence.md) · 2026-08-01
 - "which hand-maintained lists in anvil are silent when they fall behind" -> [shadow-enumeration-classification](docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
+- "which introspection schema added the motif presence metrics" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "which introspection schema version adds flop_dependencies" -> [semantic-introspection-flop-dependencies](docs/knowledge/semantic-introspection-flop-dependencies.md) · 2026-06-23
 - "which introspection schema version adds flop_reset_provenance" -> [semantic-introspection-flop-reset-provenance](docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
 - "which introspection schema version adds fsm_provenance" -> [semantic-introspection-fsm-provenance](docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
@@ -1413,6 +1421,7 @@
 - "why do static case muxes lower to assign" -> [iverilog-compile-matrix-axis](docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
 - "why do the CHANGES-ENTRY-PLACEMENT controls run in a throwaway git repo" -> [test-seam-bypassing-the-extraction-under-test](docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01
 - "why do the harness bootstrap pointers and SESSION_BOOTSTRAP.md name different files" -> [bootstrap-read-is-scoped-to-the-work](docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md) · 2026-08-07
+- "why does --introspect report no FSM metric on a single-module run" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "why does --profile structured-emission-max emit only combinational functions" -> [emit-surface-interaction-gate](docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
 - "why does --steer hierarchy do nothing" -> [one-steering-aware-knob-roll-primitive](docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
 - "why does --steer hierarchy_sibling_route_prob not change anvil output" -> [one-steering-aware-knob-roll-primitive](docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
@@ -1440,6 +1449,7 @@
 - "why does a sealed member constrain other trees' mechanical sweeps" -> [a-shared-host-is-not-a-shared-leaf](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) · 2026-08-13
 - "why does a sealed part report a quantum of zero" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
 - "why does a sealed tree keep node statuses that are no longer live claims" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
+- "why does aggregate_array_prob not raise the array-packed count" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "why does an additive split leave the per-part debt baseline unchanged" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
 - "why does an audit need a total partition" -> [cli-flag-audit-must-be-command-scoped](docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
 - "why does an untracked CHANGES.md fail the placement check" -> [test-seam-bypassing-the-extraction-under-test](docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01
@@ -1448,6 +1458,7 @@
 - "why does covers_set grep the whole file and why is that wrong" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
 - "why does docs/TASK_TREE_INDEX.md exist" -> [a-projection-that-must-outlive-its-source](docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
 - "why does exact D equals own Q prove flop equality" -> [reset-defined-self-hold-flop-identity](docs/knowledge/reset-defined-self-hold-flop-identity.md) · 2026-06-05
+- "why does fsm_prob=1.0 with memory_prob=1.0 build no FSM" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "why does live_doc_inventory --authority fail on a registration commit" -> [a-registration-commit-cannot-name-a-resolvable-id](docs/knowledge/a-registration-commit-cannot-name-a-resolvable-id.md) · 2026-08-13
 - "why does my change-scoped check pass vacuously in CI" -> [a-change-scoped-gate-must-name-its-comparison-basis](docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
 - "why does my citation still land in UNEXPLAINED" -> [citation-pointer-repair-versus-claim-rewrite](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
@@ -1508,6 +1519,7 @@
 - "why is docs/tasks/ not bounded by a file count" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
 - "why is docs/tasks/ not rarely-read evidence" -> [a-resolution-table-cannot-be-archived-by-removal](docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
 - "why is emission a separate steering category from motifs" -> [steering-width-motif-and-emission-knobs](docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
+- "why is fsms_merged zero when my module has an FSM" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "why is grepping the whole file for every id a weak check" -> [coverage-check-vacuity](docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
 - "why is half of the doctrine registry table not a table" -> [gfm-table-ends-at-the-first-non-row-line](docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
 - "why is instance_provenance design-only" -> [semantic-introspection-instance-provenance](docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24
@@ -1544,6 +1556,7 @@
 - "why is the widest line in docs/tasks/ not an Acceptance line" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
 - "why is there no __cv passthrough for the CaseMux priority chain" -> [case-mux-if-emit](docs/knowledge/case-mux-if-emit.md) · 2026-06-23
 - "why is there no check that a negative control asserted its mutation" -> [negative-control-carrier-is-the-mutation](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
+- "why is there no design_metrics section in my introspection document" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "why is there no gate that next_action is up to date" -> [ungated-practice-treatments-and-the-prose-gate-limit](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
 - "why is there still an old schema version in the repo after a bump" -> [introspection-schema-bump-classification](docs/knowledge/introspection-schema-bump-classification.md) · 2026-08-01
 - "why is unique casez safe in ANVIL" -> [capability-breadth-unique-priority-case-qualifiers](docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
@@ -2151,6 +2164,15 @@ _A parity check also passes vacuously from the OTHER side — when the extractor
 - **evidence:** `docs/tasks/PARITY-EXTRACTOR-CHARSET-GAP.md (the measurement — a `case_qualifier` steering category reported `ok` at all 7 fenced sites, 0 FAILs, and 7 FAILs after the widening); scripts/check_enumeration_parity.sh (`extract_steering_categories`, `extract_adapter_ids`, and the recorded charset lesson beside the arm-shape one); DEVELOPMENT_NOTES.md `2026-08-01` `PARITY-EXTRACTOR-CHARSET-GAP.1` and `.2` (the latter records the two rungs `.1` skipped and the four controls)`
 - **reverify:** `grep -n 'total_or_fail' scripts/check_enumeration_parity.sh   # the standing guard: an extractor must account for every item it walks. To RE-EARN the claim rather than read it, reproduce the historic bug: narrow the category capture back to \"([a-z]+)\" AND rename a knob_ids! category to contain an underscore, then run bash scripts/check_enumeration_parity.sh — it must FAIL with 'walked N item(s) but produced N-2 — it SILENTLY SKIPPED 2' (before PARITY-EXTRACTOR-CHARSET-GAP it printed ok at all seven sites). Restore both files afterwards; verify with git diff --stat.`
 - **source:** [`docs/knowledge/extractor-charset-narrower-than-source.md`](docs/knowledge/extractor-charset-narrower-than-source.md)
+
+### flat-lane-motif-metrics
+_A flat run reports its own FSM / memory / packed-aggregate motifs — and `fsms_merged` is not a presence count_
+
+- **answers:** how do I tell whether a generated module contains an FSM | how do I tell whether a generated module contains a memory | how do I tell whether a module used a packed aggregate interface | why does --introspect report no FSM metric on a single-module run | why is there no design_metrics section in my introspection document | what is num_fsms | what is num_memories | what is num_packed_aggregate_groups | what is the difference between num_fsms and num_fsm_modules | why is fsms_merged zero when my module has an FSM | why does fsm_prob=1.0 with memory_prob=1.0 build no FSM | why does aggregate_array_prob not raise the array-packed count | which introspection schema added the motif presence metrics
+- **date:** 2026-08-15 · **status:** current
+- **evidence:** `src/metrics.rs (Metrics::num_fsms / num_mealy_fsms / num_memories / num_packed_aggregate_groups / num_array_packed_aggregate_groups; the private motif_counts helper both compute and compute_design read; the motif_counts_agree_with_design_module_counts_for_* proofs); src/introspect/mod.rs (SCHEMA_VERSION); docs/AGENT_INTROSPECTION_SCHEMA.md (section 6.2 + the per-bump changelog); book/src/knobs.md "Per-module and per-design motif metrics are different questions"; book/src/api-introspection.md "Motif presence is on module_metrics"; docs/tasks/SEMANTIC-INTROSPECTION-EXPANSION.md (the .16 leaf); docs/tasks/CAPABILITY-BREADTH-EXPANSION.md (the .5a measurement that found it)`
+- **reverify:** `'cargo run --quiet -- --seed 3 --count 1 --fsm-prob 1.0 --introspect > .cache/scratch/km-fsm.json && python3 -c "import json;m=json.load(open(\".cache/scratch/km-fsm.json\"))[\"introspection\"][\"module_metrics\"];assert m[\"num_fsms\"]>0, m[\"num_fsms\"];assert m[\"fsms_merged\"]==0;print(\"num_fsms\",m[\"num_fsms\"],\"fsms_merged\",m[\"fsms_merged\"])"'`
+- **source:** [`docs/knowledge/flat-lane-motif-metrics.md`](docs/knowledge/flat-lane-motif-metrics.md)
 
 ### fsm-identity-merge
 _Deterministic generated FSM blocks can merge under node-id identity_

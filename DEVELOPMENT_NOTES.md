@@ -5,6 +5,100 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — Motif presence belongs at the level the artifact HAS — `SEMANTIC-INTROSPECTION-EXPANSION.16`
+
+### The gap, and why a `grep` over `Metrics` looked satisfied
+
+The FSM, inferrable-memory and packed-aggregate motifs were counted **only** by
+`DesignMetrics` fields that count *modules* — `num_fsm_modules`, `num_mealy_fsm_modules`,
+`num_memory_modules`, `num_packed_aggregate_modules`,
+`num_array_packed_aggregate_modules`. A non-hierarchical run produces a `Module`, not a
+`Design`, so its introspection document carries **no `design_metrics` section at all**, and
+the motif it really contained went unreported. Decision `0017` asks each construct to be
+queryable via `--introspect`; in the default lane, three were not.
+
+The reason this survived so long is worth recording, because it is a **search** failure and
+not an omission anyone would spot by reading. `Metrics` has exactly one `fsm`-shaped field —
+`fsms_merged` — and it is a **dedup statistic**: the count of duplicate FSM blocks the
+state-sharing pass merged *away*. On a module carrying a real FSM it reads `0`. So a grep
+for `fsm` over the struct returns a hit, the hit returns a plausible number, and the fact is
+still absent. **A field that matches your search and answers a different question is worse
+than no field**, because it terminates the search.
+
+### The shape, and the alternative that was rejected
+
+Chosen: **per-module counts on `Metrics`** — `num_fsms`, `num_mealy_fsms`, `num_memories`,
+`num_packed_aggregate_groups`, `num_array_packed_aggregate_groups`. This is the shape the
+rest of the surface already uses: `num_flops`, `num_instances`, `num_clock_domains` and the
+nine `num_emitted_*` projections are all per-module counts of an IR carrier.
+
+Rejected: **synthesising a one-module `Design` so a flat run could emit `design_metrics`.**
+Two independent reasons. The artifact genuinely *is* a `Module`, so `artifact.kind` would
+have to claim otherwise — the envelope would lie about what was generated. And
+`DesignMetrics` carries the whole hierarchy / composition / child-interface-load family,
+every field of which is meaningless for a leaf: the section would be almost entirely zeros.
+A payload of near-total zeros is noise, not queryability.
+
+The aggregate pair counts **sides**, not presence, and that was a deliberate choice rather
+than a convenience. A module carries at most one `AggregateLayout`, whose `inputs` and
+`outputs` groups are *independently* optional. A presence bit would mirror the per-design
+field exactly and add nothing; a side count (`0`/`1`/`2`) says *which half* of the interface
+was projected — information the design level cannot express. The `ArrayPacked` companion is
+then `0` or the whole side count, because `kind` belongs to the layout rather than the side.
+
+### The `0033` question, asked and answered rather than deferred
+
+Registering `.16` flagged "whether the existing per-design fields become derived sums or
+stay independent" as a `0033` shadow question. **They are not a shadow, and the test decides
+it rather than taste.** Rule (a) requires *derivable ∧ growth-coupled ∧ **silent***. The
+third fails: both levels are recomputed from the IR on every run, so neither is a
+hand-maintained copy that can fall out of date. They also answer different questions — *how
+many does this module carry* versus *how many modules carry at least one* — so the design
+field is not a **sum** of the module field but a count of its non-zero instances.
+
+What *would* have been a second mechanism is the **predicate**: "does this module carry an
+FSM?", written once in `compute` and again in `compute_design`. That is
+`feedback_full_factorization`'s subject, so the five counts are factored into one private
+`motif_counts(&Module)` helper; `compute` copies its fields, `compute_design` tests them for
+non-zero. Note what was *not* done: `compute_design` does **not** call `compute` per module,
+which would have been the naive factorization and would have paid the full per-module metric
+walk a second time on every design.
+
+### The negative control found a defect in the proof, not in the code
+
+The consistency proof — each `num_*_modules` equals the count of modules with a non-zero
+per-module count — was first written over **one** config with every motif knob at `1.0`, and
+it passed. `scripts/negative_control.sh` then zeroed `num_fsm_modules` in `compute_design`
+and the proof **stayed silent**: `expected fires, observed silent`.
+
+The cause is a generator fact the repository already knew and I had not joined up:
+`src/gen/module.rs` rolls `memory_prob` **before** `fsm_prob` and returns early on a hit, so
+`memory_prob = 1.0` suppresses the FSM entirely. The census confirmed it across six seeds —
+`fsm_mods=0` every time, while `mem_mods` was 2–4. The FSM leg had been comparing `0 == 0`.
+The array-packed leg was vacuous for a second, unrelated reason: `ArrayPacked` requires a
+**uniform-width** group, so `aggregate_array_prob = 1.0` at the default mixed widths yields
+zero array-packed modules. Both facts are recorded in `SIGNOFF-AUTOMATION-EXPANSION`'s
+inventory; neither reached the test that needed them.
+
+The repair is one proof per motif family, each configuring the motif it tests and asserting
+its **own** non-vacuity, rather than one proof with a disjunctive `any(fsm || mem || agg)`
+guard — that guard passed precisely because a *sibling* motif fired. All five legs are now
+negative-controlled and all five fire.
+
+### The rule to carry
+
+**A single non-vacuity assertion over N legs proves the weakest leg, not all of them.** An
+`any(...)` guard across several families is satisfied by whichever family happens to fire, so
+the others can be silently dead. Budget one non-vacuity assertion **per assertion**.
+
+And the corollary about where the knowledge lives: both vacuity causes here were already
+written down in another tree's design notes. **Recorded-but-unjoined is the same as unknown**
+at the moment you write a test — which is exactly why the mechanical control, not the
+reading, is what caught it. This is the same class as
+`PHASE-4-HIERARCHY.4` below, one day later and in a different tree; the difference worth
+noting is that there a human found it after a wasted 40-minute probe, and here a tracked
+instrument found it in one command.
+
 ## 2026-08-15 — **A vacuous test and a vacuous experiment, from the same root: I never asked what makes the defect POSSIBLE** — `PHASE-4-HIERARCHY.4`
 
 The fix was small — skip an instantiated module in one pass. Proving it took three

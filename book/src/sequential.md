@@ -245,6 +245,15 @@ counted by `num_mealy_fsm_modules` (introspection schema `1.13`,
 `phase6_mealy_fsm` `tool_matrix` scenario (`saw_mealy_fsm_design`). See
 [Knobs](knobs.md) `fsm_mealy_prob` and decision `0024`.
 
+Both of those count **modules**, so they live on `DesignMetrics` and a
+non-hierarchical run — which produces a `Module`, not a `Design` — carries
+neither. Since introspection schema `1.29` the per-module counterparts
+`num_fsms` and `num_mealy_fsms` sit on `Metrics`, so a flat
+`--seed N --fsm-prob 1.0` run reports the FSM it actually built. Do not read
+`fsms_merged` as a presence count: it counts FSM blocks the state-sharing
+pass merged **away**, and reads `0` on a module carrying a real FSM. See
+[Knobs](knobs.md#per-module-and-per-design-motif-metrics-are-different-questions).
+
 ## K=1 clock and reset shape
 
 The default K=1 path declares one clock and one reset as ports of the

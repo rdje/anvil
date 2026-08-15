@@ -448,6 +448,64 @@ pub struct Metrics {
     /// introspection projection additive (schema `1.28`).
     #[serde(default)]
     pub num_emitted_priority_cases: usize,
+
+    // --- Motif presence (`SEMANTIC-INTROSPECTION-EXPANSION.16`) ---
+    //
+    // The three richer motifs — generated-encoding FSMs, inferrable
+    // memories, packed-aggregate interfaces — were counted **only** by the
+    // `DesignMetrics::num_*_modules` fields below, which count *modules*.
+    // A non-hierarchical run produces a `Module`, not a `Design`, so it
+    // emits no `design_metrics` section at all and the motif it really
+    // contains went unreported. These five fields close that hole at the
+    // level the artifact actually has, so decision `0017`'s *queryable via
+    // `--introspect`* clause holds in the default lane too.
+    //
+    // All five are post-hoc structural reads of an existing IR carrier —
+    // no new computed truth (invariant SCHEMA-DERIVED) — and adding them
+    // changes no emitted RTL. `#[serde(default)]` keeps the introspection
+    // projection additive (schema `1.29`).
+    /// Number of generated-encoding FSM blocks in this module
+    /// (`Module::fsms.len()`). `0` for every module built with
+    /// `fsm_prob == 0.0`.
+    ///
+    /// Distinct from [`Metrics::fsms_merged`], which counts duplicate FSM
+    /// blocks the state-sharing pass merged **away** — a dedup statistic
+    /// that reads `0` on a module carrying a real FSM, and the reason a
+    /// grep for `fsm` over this struct used to look satisfied.
+    #[serde(default)]
+    pub num_fsms: usize,
+
+    /// Of [`Metrics::num_fsms`], how many are **Mealy** — an `Fsm` with
+    /// `mealy_outputs.is_some()`, i.e. an output decoded over the current
+    /// state *and* the input (decision `0024`). `<= num_fsms`; `0` unless
+    /// `fsm_mealy_prob > 0.0`. The per-module counterpart of
+    /// [`DesignMetrics::num_mealy_fsm_modules`].
+    #[serde(default)]
+    pub num_mealy_fsms: usize,
+
+    /// Number of inferrable `Memory` blocks in this module
+    /// (`Module::memories.len()`). `0` for every module built with
+    /// `memory_prob == 0.0`.
+    #[serde(default)]
+    pub num_memories: usize,
+
+    /// Number of **interface sides** this module projects as a packed
+    /// aggregate: `0`, `1`, or `2` (inputs and/or outputs). A module carries
+    /// at most one `AggregateLayout`, whose `inputs` / `outputs` groups are
+    /// independently optional — so a side count says strictly more than a
+    /// presence bit, namely *which* half of the interface was projected.
+    /// `0` for every module built with `aggregate_prob == 0.0`.
+    #[serde(default)]
+    pub num_packed_aggregate_groups: usize,
+
+    /// Of [`Metrics::num_packed_aggregate_groups`], how many belong to an
+    /// `AggregateKind::ArrayPacked` layout (`typedef logic [N-1:0][W-1:0]`,
+    /// the uniform-width projection) rather than `StructPacked`. Because the
+    /// kind is a property of the one layout, this is either `0` or equal to
+    /// `num_packed_aggregate_groups`. `0` unless `aggregate_array_prob > 0.0`
+    /// selected a uniform-width array projection.
+    #[serde(default)]
+    pub num_array_packed_aggregate_groups: usize,
 }
 
 /// Structural summary of a generated multi-module `Design`.
@@ -772,6 +830,61 @@ pub struct DesignMetrics {
     pub instantiated_module_histogram: BTreeMap<String, usize>,
 }
 
+/// The five per-module motif counts, read straight off the `Module`'s own
+/// carriers (`SEMANTIC-INTROSPECTION-EXPANSION.16`).
+///
+/// This is the **single** implementation of "what motifs does this module
+/// contain": [`compute`] copies the counts into [`Metrics`], and
+/// [`compute_design`] tests them for non-zero to derive its `num_*_modules`
+/// module counts. The two levels therefore cannot disagree about presence —
+/// the alternative, a second filter written out per level, is the duplicated
+/// mechanism `feedback_full_factorization` forbids, and the
+/// `motif_counts_agree_with_design_module_counts` proof holds the join.
+///
+/// The two levels are **not** copies of one another and neither is a `0033`
+/// shadow: a per-module count answers *how many* a module carries, while a
+/// design field answers *how many modules* carry at least one. Both are
+/// recomputed from the IR on every run, so neither can fall silently stale.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct MotifCounts {
+    num_fsms: usize,
+    num_mealy_fsms: usize,
+    num_memories: usize,
+    num_packed_aggregate_groups: usize,
+    num_array_packed_aggregate_groups: usize,
+}
+
+/// Read the motif counts of one module. Pure, allocation-free, O(fsms).
+fn motif_counts(m: &Module) -> MotifCounts {
+    // A module carries at most one `AggregateLayout`; its `inputs` /
+    // `outputs` groups are independently optional, so the side count is
+    // 0, 1 or 2. The `kind` belongs to the layout, so every projected side
+    // of an `ArrayPacked` layout is array-packed and none of a `StructPacked`
+    // one is — hence the array count is 0 or the whole side count.
+    let (num_packed_aggregate_groups, num_array_packed_aggregate_groups) = m
+        .aggregate_layout
+        .as_ref()
+        .map(|layout| {
+            let sides =
+                usize::from(layout.inputs.is_some()) + usize::from(layout.outputs.is_some());
+            let array_sides = if layout.kind == crate::ir::AggregateKind::ArrayPacked {
+                sides
+            } else {
+                0
+            };
+            (sides, array_sides)
+        })
+        .unwrap_or((0, 0));
+
+    MotifCounts {
+        num_fsms: m.fsms.len(),
+        num_mealy_fsms: m.fsms.iter().filter(|f| f.is_mealy()).count(),
+        num_memories: m.memories.len(),
+        num_packed_aggregate_groups,
+        num_array_packed_aggregate_groups,
+    }
+}
+
 /// Compute metrics from a generated `Module`. Pure function — does
 /// not modify the module.
 /// Structural CDC synchronizer chain lengths. A chain is two or more
@@ -1086,6 +1199,19 @@ pub fn compute(m: &Module) -> Metrics {
         .filter(|q| **q == crate::ir::case_qualifier::CaseQualifier::Priority)
         .count();
 
+    // `SEMANTIC-INTROSPECTION-EXPANSION.16` — motif presence at the level
+    // the artifact has. A flat (non-hierarchical) run emits no
+    // `design_metrics`, so before these the FSM / memory / packed-aggregate
+    // motifs a single module really contained were unreported. Read through
+    // the shared `motif_counts` so this and `compute_design`'s module counts
+    // cannot disagree.
+    let motifs = motif_counts(m);
+    out.num_fsms = motifs.num_fsms;
+    out.num_mealy_fsms = motifs.num_mealy_fsms;
+    out.num_memories = motifs.num_memories;
+    out.num_packed_aggregate_groups = motifs.num_packed_aggregate_groups;
+    out.num_array_packed_aggregate_groups = motifs.num_array_packed_aggregate_groups;
+
     // ConstantFold factorization layer: counter sourced live from
     // `intern_gate`. Zero at levels below `ConstantFold`.
     out.fold_identities_applied = m.fold_identities_applied;
@@ -1264,36 +1390,25 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         .flat_map(|m| m.instances.iter())
         .filter(|i| !i.param_bindings.is_empty())
         .count();
+    // The five motif module counts. Each is "how many modules carry at least
+    // one", derived from the same `motif_counts` read that `compute` copies
+    // into the per-module `Metrics` (`SEMANTIC-INTROSPECTION-EXPANSION.16`) —
+    // one predicate, two levels, so presence cannot disagree between them.
+    let motifs_per_module: Vec<MotifCounts> = design.modules.iter().map(motif_counts).collect();
+    let count_modules_with = |field: fn(&MotifCounts) -> usize| {
+        motifs_per_module.iter().filter(|c| field(c) > 0).count()
+    };
     // Phase 5b (PHASE-5B-AGGREGATES.2.3) coverage input.
-    let num_packed_aggregate_modules = design
-        .modules
-        .iter()
-        .filter(|m| m.aggregate_layout.is_some())
-        .count();
+    let num_packed_aggregate_modules = count_modules_with(|c| c.num_packed_aggregate_groups);
     // AGGREGATE-ARRAY-PACKING: how many of those use the packed-array kind.
-    let num_array_packed_aggregate_modules = design
-        .modules
-        .iter()
-        .filter(|m| {
-            m.aggregate_layout
-                .as_ref()
-                .is_some_and(|l| l.kind == crate::ir::AggregateKind::ArrayPacked)
-        })
-        .count();
+    let num_array_packed_aggregate_modules =
+        count_modules_with(|c| c.num_array_packed_aggregate_groups);
     // Phase 6 (PHASE-6-ADVANCED-MOTIFS.2.3) coverage input.
-    let num_memory_modules = design
-        .modules
-        .iter()
-        .filter(|m| !m.memories.is_empty())
-        .count();
+    let num_memory_modules = count_modules_with(|c| c.num_memories);
     // Phase 6 (PHASE-6-ADVANCED-MOTIFS.3.4a) coverage input.
-    let num_fsm_modules = design.modules.iter().filter(|m| !m.fsms.is_empty()).count();
+    let num_fsm_modules = count_modules_with(|c| c.num_fsms);
     // CAPABILITY-BREADTH-EXPANSION.2b (decision 0024): modules carrying a Mealy FSM.
-    let num_mealy_fsm_modules = design
-        .modules
-        .iter()
-        .filter(|m| m.fsms.iter().any(|f| f.is_mealy()))
-        .count();
+    let num_mealy_fsm_modules = count_modules_with(|c| c.num_mealy_fsms);
 
     let mut out = DesignMetrics {
         design: design.top.clone(),
@@ -4551,5 +4666,309 @@ mod tests {
         assert_eq!(met.leaf_module_occurrences_by_depth.get(&3), Some(&4));
         assert_eq!(met.module_occurrences_by_depth.get(&0), Some(&1));
         assert_eq!(met.module_occurrences_by_depth.get(&1), Some(&2));
+    }
+
+    // --- Motif presence (`SEMANTIC-INTROSPECTION-EXPANSION.16`) -----------
+
+    /// Build an `Fsm` of the given Moore/Mealy flavour. Only the fields the
+    /// motif counts read are meaningful; the tables are minimal-but-shaped.
+    fn fsm_fixture(id: crate::ir::FsmId, mealy: bool) -> crate::ir::Fsm {
+        crate::ir::Fsm {
+            id,
+            num_states: 2,
+            encoding: crate::ir::FsmEncoding::Binary,
+            sel: 0,
+            sel_width: 1,
+            transitions: vec![vec![1, 0], vec![0, 1]],
+            outputs: vec![0, 1],
+            out_width: 1,
+            mealy_outputs: if mealy {
+                Some(vec![vec![0, 1], vec![1, 0]])
+            } else {
+                None
+            },
+        }
+    }
+
+    fn aggregate_group_fixture(port_name: &str) -> crate::ir::AggregateGroup {
+        crate::ir::AggregateGroup {
+            type_name: format!("{port_name}_t"),
+            port_name: port_name.into(),
+            fields: vec![("f0".into(), 0)],
+        }
+    }
+
+    #[test]
+    fn metrics_count_fsms_split_by_moore_and_mealy() {
+        // The gap `.16` closes: before these fields the only `fsm`-shaped
+        // entry on `Metrics` was `fsms_merged`, a dedup statistic that reads
+        // 0 on a module carrying real FSMs. Assert both here so the two can
+        // never again be mistaken for one another.
+        let mut m = Module {
+            name: "fsm_mod".into(),
+            ..Module::default()
+        };
+        assert_eq!(compute(&m).num_fsms, 0);
+        assert_eq!(compute(&m).num_mealy_fsms, 0);
+
+        m.fsms.push(fsm_fixture(0, false)); // Moore
+        m.fsms.push(fsm_fixture(1, true)); // Mealy
+        m.fsms.push(fsm_fixture(2, false)); // Moore
+
+        let met = compute(&m);
+        assert_eq!(met.num_fsms, 3);
+        assert_eq!(met.num_mealy_fsms, 1);
+        assert!(met.num_mealy_fsms <= met.num_fsms);
+        // The dedup counter is a different fact and stays 0.
+        assert_eq!(met.fsms_merged, 0);
+    }
+
+    #[test]
+    fn metrics_count_memories() {
+        let mut m = Module {
+            name: "mem_mod".into(),
+            ..Module::default()
+        };
+        assert_eq!(compute(&m).num_memories, 0);
+
+        for id in 0..2u32 {
+            m.memories.push(crate::ir::Memory {
+                id,
+                addr_width: 2,
+                data_width: 8,
+                kind: crate::ir::MemKind::SimpleDualPort,
+                we: 0,
+                waddr: 0,
+                wdata: 0,
+                raddr: 0,
+            });
+        }
+        assert_eq!(compute(&m).num_memories, 2);
+    }
+
+    #[test]
+    fn metrics_count_packed_aggregate_groups_per_projected_side() {
+        // The side count says which half of the interface was projected —
+        // strictly more than the presence bit the design-level field carries.
+        let mut m = Module {
+            name: "agg_mod".into(),
+            ..Module::default()
+        };
+        assert_eq!(compute(&m).num_packed_aggregate_groups, 0);
+        assert_eq!(compute(&m).num_array_packed_aggregate_groups, 0);
+
+        // Input side only, struct-packed ⇒ 1 group, 0 of them array-packed.
+        m.aggregate_layout = Some(crate::ir::AggregateLayout {
+            kind: crate::ir::AggregateKind::StructPacked,
+            inputs: Some(aggregate_group_fixture("in")),
+            outputs: None,
+        });
+        let met = compute(&m);
+        assert_eq!(met.num_packed_aggregate_groups, 1);
+        assert_eq!(met.num_array_packed_aggregate_groups, 0);
+
+        // Both sides, array-packed ⇒ 2 groups, both array-packed.
+        m.aggregate_layout = Some(crate::ir::AggregateLayout {
+            kind: crate::ir::AggregateKind::ArrayPacked,
+            inputs: Some(aggregate_group_fixture("in")),
+            outputs: Some(aggregate_group_fixture("out")),
+        });
+        let met = compute(&m);
+        assert_eq!(met.num_packed_aggregate_groups, 2);
+        assert_eq!(met.num_array_packed_aggregate_groups, 2);
+
+        // A layout may exist with neither side projected ⇒ 0, not a
+        // presence bit. This is why the field counts sides rather than
+        // mirroring `aggregate_layout.is_some()`.
+        m.aggregate_layout = Some(crate::ir::AggregateLayout {
+            kind: crate::ir::AggregateKind::ArrayPacked,
+            inputs: None,
+            outputs: None,
+        });
+        let met = compute(&m);
+        assert_eq!(met.num_packed_aggregate_groups, 0);
+        assert_eq!(met.num_array_packed_aggregate_groups, 0);
+    }
+
+    #[test]
+    fn flat_module_reports_the_fsm_motif_it_contains() {
+        // The regression guard for the defect `.16` fixes: a single-module
+        // run emits no `design_metrics`, so before this field a real emitted
+        // FSM was reported by no metric at all. Measured at
+        // `CAPABILITY-BREADTH-EXPANSION.5a` on exactly this configuration.
+        let cfg = Config {
+            seed: 3,
+            fsm_prob: 1.0,
+            ..Config::default()
+        };
+        cfg.validate().expect("fsm_prob=1.0 config should be valid");
+        let mut g = Generator::new(cfg);
+        let m = g.generate_module();
+
+        assert!(
+            !m.fsms.is_empty(),
+            "seed 3 with fsm_prob=1.0 is the measured carrier; it must build an FSM"
+        );
+        assert_eq!(compute(&m).num_fsms, m.fsms.len());
+        assert!(compute(&m).num_fsms > 0);
+    }
+
+    #[test]
+    fn flat_module_reports_the_memory_motif_it_contains() {
+        // The memory half of the same measurement.
+        let cfg = Config {
+            seed: 3,
+            memory_prob: 1.0,
+            ..Config::default()
+        };
+        cfg.validate()
+            .expect("memory_prob=1.0 config should be valid");
+        let mut g = Generator::new(cfg);
+        let m = g.generate_module();
+
+        assert!(
+            !m.memories.is_empty(),
+            "seed 3 with memory_prob=1.0 is the measured carrier; it must build a memory"
+        );
+        assert_eq!(compute(&m).num_memories, m.memories.len());
+        assert!(compute(&m).num_memories > 0);
+    }
+
+    /// Assert the five-way agreement between the per-module counts and the
+    /// design-level module counts on one generated design, and return the
+    /// per-module metrics so the caller can assert its own leg non-vacuous.
+    ///
+    /// Each design-level `num_*_modules` must equal the number of modules
+    /// whose per-module count is non-zero. `compute` and `compute_design`
+    /// read presence through the one `motif_counts` helper; this is the join
+    /// that holds them together, so a fork fails here.
+    fn assert_motif_counts_agree(cfg: Config) -> Vec<Metrics> {
+        cfg.validate().expect("motif config should be valid");
+        let mut g = Generator::new(cfg);
+        let design = g.generate_design();
+        let design_met = compute_design(&design);
+        let per_module: Vec<Metrics> = design.modules.iter().map(compute).collect();
+
+        let modules_with =
+            |f: fn(&Metrics) -> usize| per_module.iter().filter(|m| f(m) > 0).count();
+
+        assert_eq!(design_met.num_fsm_modules, modules_with(|m| m.num_fsms));
+        assert_eq!(
+            design_met.num_mealy_fsm_modules,
+            modules_with(|m| m.num_mealy_fsms)
+        );
+        assert_eq!(
+            design_met.num_memory_modules,
+            modules_with(|m| m.num_memories)
+        );
+        assert_eq!(
+            design_met.num_packed_aggregate_modules,
+            modules_with(|m| m.num_packed_aggregate_groups)
+        );
+        assert_eq!(
+            design_met.num_array_packed_aggregate_modules,
+            modules_with(|m| m.num_array_packed_aggregate_groups)
+        );
+
+        per_module
+    }
+
+    /// A depth-2 hierarchy base for the agreement proofs below. Each caller
+    /// raises exactly the motif knobs its leg needs.
+    fn motif_agreement_base(seed: u64) -> Config {
+        Config {
+            seed,
+            min_hierarchy_depth: 1,
+            max_hierarchy_depth: 2,
+            min_child_instances_per_module: 2,
+            max_child_instances_per_module: 3,
+            ..Config::default()
+        }
+    }
+
+    #[test]
+    fn motif_counts_agree_with_design_module_counts_for_fsms() {
+        // `memory_prob` MUST stay 0.0 here: `src/gen/module.rs` rolls memory
+        // before FSM and returns early on a hit, so a config raising both to
+        // 1.0 builds memories and **no FSM at all** — which would leave this
+        // leg comparing 0 == 0. That is not hypothetical: it is how this
+        // proof was first written, and `scripts/negative_control.sh` caught
+        // it by zeroing `num_fsm_modules` and observing the test stay silent.
+        let per_module = assert_motif_counts_agree(Config {
+            fsm_prob: 1.0,
+            fsm_mealy_prob: 1.0,
+            memory_prob: 0.0,
+            ..motif_agreement_base(11)
+        });
+        assert!(
+            per_module.iter().any(|m| m.num_fsms > 0),
+            "the FSM leg must build at least one FSM-bearing module, \
+             or its agreement assertion is vacuous"
+        );
+        assert!(
+            per_module.iter().any(|m| m.num_mealy_fsms > 0),
+            "the Mealy leg must build at least one Mealy-FSM-bearing module, \
+             or its agreement assertion is vacuous"
+        );
+    }
+
+    #[test]
+    fn motif_counts_agree_with_design_module_counts_for_memories() {
+        let per_module = assert_motif_counts_agree(Config {
+            memory_prob: 1.0,
+            ..motif_agreement_base(11)
+        });
+        assert!(
+            per_module.iter().any(|m| m.num_memories > 0),
+            "the memory leg must build at least one memory-bearing module, \
+             or its agreement assertion is vacuous"
+        );
+    }
+
+    #[test]
+    fn motif_counts_agree_with_design_module_counts_for_packed_aggregates() {
+        // `min_width == max_width` is load-bearing, not tidiness: the
+        // `ArrayPacked` projection requires a uniform-width group, so at
+        // mixed widths `aggregate_array_prob = 1.0` still yields zero
+        // array-packed modules and the array leg would read 0 == 0.
+        let per_module = assert_motif_counts_agree(Config {
+            aggregate_prob: 1.0,
+            aggregate_array_prob: 1.0,
+            min_width: 8,
+            max_width: 8,
+            ..motif_agreement_base(11)
+        });
+        assert!(
+            per_module.iter().any(|m| m.num_packed_aggregate_groups > 0),
+            "the aggregate leg must build at least one packed-aggregate module, \
+             or its agreement assertion is vacuous"
+        );
+        assert!(
+            per_module
+                .iter()
+                .any(|m| m.num_array_packed_aggregate_groups > 0),
+            "the array-packed leg must build at least one array-packed module, \
+             or its agreement assertion is vacuous"
+        );
+    }
+
+    #[test]
+    fn motif_counts_are_zero_under_default_knobs() {
+        // The default lane is unchanged: every one of the five reads 0, so a
+        // consumer diffing a default run against a `1.28` document sees five
+        // new keys and no changed value.
+        let cfg = Config {
+            seed: 42,
+            ..Config::default()
+        };
+        cfg.validate().expect("default config should be valid");
+        let mut g = Generator::new(cfg);
+        let met = compute(&g.generate_module());
+
+        assert_eq!(met.num_fsms, 0);
+        assert_eq!(met.num_mealy_fsms, 0);
+        assert_eq!(met.num_memories, 0);
+        assert_eq!(met.num_packed_aggregate_groups, 0);
+        assert_eq!(met.num_array_packed_aggregate_groups, 0);
     }
 }
