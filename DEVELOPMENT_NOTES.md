@@ -5,6 +5,51 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — Registering a task tree re-prices the registry — `CLAIM-VERIFICATION-ADOPTION`
+
+The owner's startup prompt `§17` asked for `CLAIM_VERIFICATION.md` to be adopted *"if not
+already adopted"*. `git grep -i` returns **0** tracked files mentioning it, so the answer had
+never been given. Registered as a tree; nothing is claimed adopted yet.
+
+Two things fell out of the registration that are worth more than the registration.
+
+### A tree registration moves a measured number, which moves four control rows
+
+`docs/tasks/`'s per-part target is derived from a **p90 nodes-per-tree multiplicand**, which is
+a statistic over the **tree count**. So adding the 92nd tree re-priced it, and `--partitions`
+walked me through a three-step fixpoint, naming the expected value each time:
+
+| declaration | was | now |
+|---|---|---|
+| `multiplicand` | 15 | **14** |
+| `health_target` lines / bytes | 358 / 23,552 | **348 / 22,528** |
+| `implied_density_bytes_per_line` | 65.8 | **64.7** |
+| `derivation_upper_bound_bytes` | 137,472 | **133,632** (`348 × 384`) |
+
+That took **four rows** of `control_partition_declarations.sh` with it — `A`, `B`, `E`, `V1` —
+each reporting `negative_control.sh` **exit 9: the mutation never landed**, because their
+`perl` carriers name literals that no longer exist. Not a false verdict: the loud failure.
+
+**This is the second time the same carrier has moved** (`-2.1`'s rollover took it 14 → 15 and
+`-2.2` repointed rows `A`/`B`). Twice on the same structural cause means repointing is a
+treatment, not a repair — the durable fix is to **derive** the carrier, which is exactly what
+`-2.26` was registered to do. It now has two instances instead of one.
+
+### A control was already RED at HEAD, and nothing had noticed
+
+`control_authority_declarations.sh` measured **26 passed / 2 failed** on the *unmutated* tree
+at `814e182`, before this session touched the registry — rows `G2b`/`G2f` pin `docs/decisions/`
+`index_entries` at **68** while the tree measures **70**, stale since `0069` and `0070` landed
+after `-2.4c` banked that suite at 28/0.
+
+`TOOLBOX.md` §10 already warns that *a red mode disables its own negative control*. This is the
+same shape one level up: **a red control disables the evidence for the mode it controls**, and
+because these controls are deliberately outside `scripts/check_doctrines.sh`, it stays red for
+as many commits as nobody runs it. Both repointed; the suite is **31/0** and **28/0**.
+
+The question that now owes an answer — added to `-2.26` — is not *"are the rows correct?"* but
+**what runs the control suite, and how would anyone know it had gone red?**
+
 ## 2026-08-15 — Sharding relocates growth; bounding it is a ruling — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b`
 
 `-2.5b` was registered to land the `generated_projection` class's two unmet requirements for

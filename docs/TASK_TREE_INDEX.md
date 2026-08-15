@@ -32,7 +32,7 @@ id resolves (`MEMORY_ARCHITECTURE.md` §8), and in which four registry checks re
 owner ids. A member that ever leaves this collection must not take that domain with it, so
 the domain is held here and not only in the files.
 
-## Members (91)
+## Members (92)
 
 <!--enum:task-tree-identity-->
 | Tree | Status | Roadmap lane | Nodes | Locator | Continuation |
@@ -55,6 +55,7 @@ the domain is held here and not only in the files.
 | `CHANGES-ENTRY-PLACEMENT` | `closed` | Live-doc hygiene / evidence findability | 6 | [live](tasks/CHANGES-ENTRY-PLACEMENT.md) | — |
 | `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | 11 | [live](tasks/CI-GATE-HEALTH.md) | — |
 | `CI-PACKAGING-DISTRIBUTION` | `active` | Usability — drop-in CI packaging (north star, idea 5) | 6 | [live](tasks/CI-PACKAGING-DISTRIBUTION.md) | — |
+| `CLAIM-VERIFICATION-ADOPTION` | `active` | Workflow / claim verification — the fifth portable architecture | 2 | [live](tasks/CLAIM-VERIFICATION-ADOPTION.md) | — |
 | `COMBINATIONAL-SEMANTIC-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 4 | [live](tasks/COMBINATIONAL-SEMANTIC-IDENTITY.md) | — |
 | `CONE-DECOMPOSITION` | `done` | Code quality / maintainability — generator core readability | 8 | [live](tasks/CONE-DECOMPOSITION.md) | — |
 | `COVERAGE-INSTRUMENTATION` | `done` | Quality — test-discipline visibility | 4 | [live](tasks/COVERAGE-INSTRUMENTATION.md) | — |
@@ -130,7 +131,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (795)
+## Node id domain (797)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -270,6 +271,8 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `CI-PACKAGING-DISTRIBUTION.2a`
 - ID: `CI-PACKAGING-DISTRIBUTION.2b`
 - ID: `CI-PACKAGING-DISTRIBUTION.2c`
+- ID: `CLAIM-VERIFICATION-ADOPTION`
+- ID: `CLAIM-VERIFICATION-ADOPTION.1`
 - ID: `COMBINATIONAL-SEMANTIC-IDENTITY`
 - ID: `COMBINATIONAL-SEMANTIC-IDENTITY.1`
 - ID: `COMBINATIONAL-SEMANTIC-IDENTITY.2`

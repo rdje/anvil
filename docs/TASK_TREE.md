@@ -88,6 +88,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
+| `CLAIM-VERIFICATION-ADOPTION` | **`.1` next** — measure this repo against the standard's three legs and its §7 checklist; the seed measurement found **2 leg-3 breaches** in already-published work. |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.5b1` next** — rule the shard boundary, bound and split operation; `-2.5b2` then implements and unblocks `-2.4b`. (`.29`/`.30` closed; `.5b` split.) |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. |

@@ -88,12 +88,21 @@ echo "  PRE  PASS  silent  the unmutated tree is clean, so every row below is re
 echo
 
 echo "the PER-PART arithmetic — a declared number that stops reproducing:"
-# ANCHORED ON THE LINE AXIS, not on the byte value alone: since `-2.2` re-measured the
-# multiplicand the target is 23552, and that value ALSO appears as SESSION_BOOTSTRAP.md's
+# ANCHORED ON THE LINE AXIS, not on the byte value alone: the target is a FUNCTION of the
+# measured multiplicand, and byte values of that magnitude ALSO appear as SESSION_BOOTSTRAP.md's
 # ceiling. A substitution that matches two records mutates a surface the row does not name.
-row A "$REG" 's/"lines": 358,\n            "bytes": 23552,/"lines": 358,\n            "bytes": 22528,/s' fires \
+#
+# THIS ROW'S CARRIER HAS NOW MOVED TWICE, and the reason is structural rather than careless:
+# the multiplicand is a p90 over the tree count, so REGISTERING A TASK TREE re-prices it. It
+# went 14 -> 15 at `-2.1`'s rollover (`-2.2` repointed rows A/B) and 15 -> 14 when
+# `CLAIM-VERIFICATION-ADOPTION` was registered, taking rows A/B/E/V1 with it. Each time
+# `negative_control.sh` reported `exit 9` — THE MUTATION NEVER LANDED — rather than a false
+# verdict, which is the only reason it was noticed. That is `-2.26`'s subject: a row pinned to
+# a number the repository moves is stale-by-construction, and the durable repair is to derive
+# the carrier rather than to keep repointing it.
+row A "$REG" 's/"lines": 348,\n            "bytes": 22528,/"lines": 348,\n            "bytes": 23552,/s' fires \
     "a per-part byte target that no longer follows from its own contract inputs"
-row B "$REG" 's/"implied_density_bytes_per_line": 65\.8/"implied_density_bytes_per_line": 60.0/' fires \
+row B "$REG" 's/"implied_density_bytes_per_line": 64\.7/"implied_density_bytes_per_line": 60.0/' fires \
     "an implied density that no longer divides out of the declared pair"
 row C "$REG" 's/"contract_sections": 8,/"contract_sections": 9,/' fires \
     "the contract section count moved without the target following it"
@@ -102,7 +111,7 @@ row D "$REG" 's/"milestones": "inapplicable"/"milestones": {"warning": 1}/g' fir
 
 echo
 echo "the MEASURED multiplicand — re-measured, never trusted:"
-row E "$REG" 's/"multiplicand": 15,/"multiplicand": 30,/' fires \
+row E "$REG" 's/"multiplicand": 14,/"multiplicand": 30,/' fires \
     "a p90 nodes-per-tree declaration drifted from the tree (.4b1's provisional_input)"
 
 echo
@@ -154,7 +163,7 @@ echo
 # claiming unreachability without carrying it must fire — including deleting the block,
 # which is the §9 test this leg would have failed had presence stayed conditional.
 echo "the UNREACHABLE declaration — a rule, a re-derived bound, and no stored set:"
-row V1 "$REG" 's/"derivation_upper_bound_bytes": 137472,/"derivation_upper_bound_bytes": 133632,/' fires \
+row V1 "$REG" 's/"derivation_upper_bound_bytes": 133632,/"derivation_upper_bound_bytes": 137472,/' fires \
     "the bound forked from lines x max_line_bytes, the two factors it is the product of"
 row V2 "$REG" 's/"membership": "derived",/"members": ["docs\/tasks\/SOME-TREE.md"],\n            "membership": "derived",/' fires \
     "the floored set STORED — the shadow .20 already deleted once, re-added"
