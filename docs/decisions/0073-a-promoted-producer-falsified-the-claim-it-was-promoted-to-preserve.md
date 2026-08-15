@@ -114,3 +114,42 @@ one-dot defect arriving in a different extractor.
   `*.sh`/`*.py`. A tracked file with a shebang and no suffix is out of scope, and no lexical
   instrument can see every off-volume write a script could make — `TMPDIR` is an environment
   fact the repository cannot read.
+
+---
+
+# CORRECTION, ADDITIVE — `2026-08-16`: "eight days" was a number with no producer
+
+**The claim.** This record and its owning leaf state that `-2.31`'s count *"was wrong for the
+eight days nobody could check it."* **There were no eight days.** `-2.31` was registered on
+`2026-08-15` (`c15bc00`), and `CLAIM-VERIFICATION-ADOPTION.1d` re-derived it on `2026-08-15`.
+The interval is **hours on the same day**, and the commit it describes (`7322157`) landed
+`2026-08-14`. Re-derive with:
+`git log --format='%ad' --date=short -S'LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.31' --reverse -- docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md`
+
+**Where it came from: nowhere.** This is not a number taken from the wrong surface — the
+defect `0071` §(d) names and this session met four times. It was taken from **no surface at
+all**. No command produced it, no record contains it, and nothing in the working set implies
+it. It is the single defect class this record exists to condemn, committed **inside** the
+record, in the sentence that condemns it — and it reached a decision record, `INDEX.md`, two
+task-leaf fields and a **commit subject** under a fully green driver, because **no gate reads
+prose and no instrument checks a duration**.
+
+**What survives, stated precisely rather than defensively.** The substantive claim is
+unharmed and does not depend on the interval: `-2.31`'s count was **5, not 2**; its pointer
+and landing legs reproduce exactly; the conclusion is strengthened. What is retracted is only
+*how long* it stood unfalsifiable. The rule stands and reads better without the number: **a
+claim nobody can re-run is unfalsifiable for as long as it stands, and the interval is not the
+point** — one hour of an unfalsifiable claim in a decision record is the same defect as eight
+days of it.
+
+**The transferable half, and it is worth more than the correction.** Legs 1 and 2 of the
+standard are about *numbers a command produces*. This number was **prose that looked like a
+measurement** — a duration, in a narrative clause, of exactly the kind no census sweeps. The
+`Verification:` census (`claim_leg_census.py`) scores whether a field **names a producer**; it
+cannot see a figure asserted mid-sentence in a decision record's prose. **That population is
+unmeasured here, and this record is now its first known member.**
+
+**Landed bytes are not rewritten** (`0038`, `0031`, the `0056` treatment): the original
+sentences stay where they are, in this file, in `docs/decisions/INDEX.md`, in
+`docs/tasks/CLAIM-VERIFICATION-ADOPTION.md`, and in commit `cb97a90`'s subject — which is
+permanent and cannot be corrected at all, only annotated here.

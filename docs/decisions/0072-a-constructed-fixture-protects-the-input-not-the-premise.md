@@ -143,3 +143,47 @@ all; it re-found it.
   exactly as it did before.
 - **Nothing re-runs this sweep either.** It is the class it exists to find, one level up, and
   saying so is the point rather than an apology.
+
+---
+
+# CORRECTION, ADDITIVE — `2026-08-16`: it is THREE of four, not four of four
+
+**The claim.** This record's §(a) presents four RED controls as one class, and the finding was
+reported to the owner as *"all four failed for one reason — and none of them for the reason it
+was written to fail."* **That is false for `control_authority_declarations.sh`, and the
+correction is a distinction rather than a hedge.**
+
+**What that control actually reported**, re-read from the run rather than from memory:
+
+```
+PRE  FAIL  the check is already nonzero (exit 1) on an unmutated tree —
+           every row below would 'fire' for a reason unrelated to its mutation
+```
+
+It exited at its **PRE row — the saturated-instrument guard — which is exactly what that row
+is written to do** when its subject is already red. So it failed *precisely* for the reason it
+was written to fail. Its subject was red because `docs/live-doc-registry.json` declared
+`index_entries: 70` while the collection measured **71**, `0071` having landed without
+refreshing it: **a stale declaration, caught by the mode that owns it.** That is a gate
+working, not a blind spot — the opposite of the class the other three belong to.
+
+**The pinned literal in that control was real but LATENT.** Rows `G2b`/`G2f` did carry
+`"index_entries": 70`, and it would have returned `negative_control.sh`'s **exit 9**. The sweep
+never reached those rows, because PRE aborted first. That leg was demonstrated **afterwards,
+by a hand-run probe**, and §(a)'s table leads with it — presenting a leg that did not fire as
+though it were the observed failure.
+
+**So the accurate scoreboard is: 3 of 4 pinned premises, 1 stale declaration its own gate
+caught.** Everything downstream is unaffected: all four repairs are correct, all four are
+negative-controlled, and the transferable rule — **assert the invariant, never the value** —
+governs the stale declaration exactly as it governs the three premises.
+
+**Why the error is worth recording rather than quietly narrowing.** *Four of four* is a
+rounder number than *three of four*, and the fourth case was folded in by describing it with
+the leg that matched the pattern instead of the leg that fired. **A sweep's headline must be
+derived from what each member REPORTED, not from what its subject turned out to share** —
+which is `0071` §(d)'s *number from a different surface*, arriving as a **cause** rather than
+as a count.
+
+**Landed bytes are not rewritten** (`0038`, `0031`, the `0056` treatment); §(a) and its table
+stay as written, and this section is the correction.
