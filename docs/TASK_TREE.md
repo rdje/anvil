@@ -88,7 +88,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.5b` next** — the bounded `KNOWLEDGE_MAP.md` root view + shards; unblocks `-2.4b`. (`.25`/`.27`/`.28` closed; `.29` registered.) |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.5b` next** — the bounded `KNOWLEDGE_MAP.md` root view + shards; unblocks `-2.4b`. (`.27`/`.28`/`.29` closed; `.31` registered.) |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
@@ -97,7 +97,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `BOOK-PARAGRAPH-BLOBS` | **`.2` next** — decide what, if anything, watches paragraph size, against `.3c`'s fully repaired baseline. |
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | **`.4` next** — carry the corrected rule into the portable policy. `.9` **superseded** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2`, which executed it. |
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
-| `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — the first increment is delivered; decision `0006` preserves higher-ceiling future leaves, each scoped as its own design+impl pair when the lane is picked. |
+| `SIGNOFF-AUTOMATION-EXPANSION` | **`.4b` next** — a Yosys optimization *hint* is classified as an acceptance failure; `0006`'s higher-ceiling leaves stay behind it, each its own design+impl pair. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
 | `STRUCTURED-EMISSION-EXPANSION-2` | **`.1b` next** — implement the tenth surface (nested `generate`), picked at `.1a` on the probe; `interface`/`modport` lost on an Icarus rejection. |
 | `SEMANTIC-INTROSPECTION-EXPANSION` | **None active** — `.16` closed the flat-lane motif-metrics hole at schema `1.29`; fourteen derived queries delivered; further kinds remain open-ended breadth, none retired. |
@@ -106,7 +106,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `DOWNSTREAM-ADAPTER-EXPANSION` | **None active** — `.2` is complete (registry + catalog, `sv2v`, `slang`); `surelog`/UHDM and a generic commercial wrapper are open-ended `.2d+` picks. |
 | `KNOB-ERGONOMICS-AND-PRESETS` | **None active** — the lane API is complete (CLI promotion, `--profile` presets, shared resolver, MCP preset + knob-catalog surfaces); further picks are optional. |
 | `CI-PACKAGING-DISTRIBUTION` | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. |
-| `PHASE-4-HIERARCHY` | **`.4` next** — reopened: the generator builds a design that fails its own validator, 1 of 96 seeds under `all-live`. |
+| `PHASE-4-HIERARCHY` | **None active** — `.4` closed `2026-08-15`: multi-clock promotion appended ports to children the planner had already bound. **1 of 96 → 0 of 96**. |
 | `CAPABILITY-BREADTH-EXPANSION` | **`.1` only** — `.5` closed: 960 artifacts, 3 divergences, 1 ANVIL panic. `.1` stays deferred-not-retired. |
 
 ## Directory Layout

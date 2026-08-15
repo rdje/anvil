@@ -5,6 +5,66 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — An index row is a claim, and a claim can be checked — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.29`
+
+`frontier_integrity.py` has held every task tree's `## Current Frontier` against **its own**
+node records since `.26`. It has never held it against the `docs/TASK_TREE.md` row that
+*advertises* that tree — which is correct scoping for that check, and is exactly why this
+class had no owner. Measured: **3 of 20** rows disagreed with the tree they index, and **2**
+by the time this leaf ran, because `-2.28` repaired this tree's own row in the commit that
+registered the leaf.
+
+Both directions occur, and they are not equally expensive:
+
+| tree | the row said | the tree said | cost |
+|---|---|---|---|
+| `PHASE-4-HIERARCHY` | `` `.4` next — reopened `` | `.4` `done`, no ordered frontier | a session re-opens closed work |
+| `SIGNOFF-AUTOMATION-EXPANSION` | **None active** | `.4b` ordered, `pending` | **the leaf is never picked** |
+
+The second is the one that matters. `docs/TASK_TREE.md` *PNT Selection Rules* send a session
+to the index **first**, so a row reading *"None active"* makes it skip the tree entirely —
+`MEMORY_ARCHITECTURE.md` §5's resume path failing silently, not untidiness.
+
+### Generating the cell was the obvious repair, and the contract forbids it
+
+`-2.27` measured the index cells at **0.0 % residue** — every word recoverable from
+`docs/tasks/` — which reads as a licence to derive them. It is not. The row contract is
+*"the leaf that is NEXT, **plus at most one clause saying why**"*, and that clause is
+authored prose no generator can produce: `CI-GATE-HEALTH`'s *"and it cannot be executed"* is
+a fact about a push cadence, not about a node. A generator would delete it.
+
+So the **claim** is gated and the **clause** is left alone. Assert the property; never copy
+the data (`0033`).
+
+### Only the head is read — and that is the whole cry-wolf defence
+
+The tempting predicate is *"every leaf named in the cell must be open"*. It fires on **6 of
+20** live rows **for being correct**: a row legitimately names closed leaves in its clause,
+and this tree's own names three. That is `-2.28`'s dropped fifth assertion arriving on a
+different axis, and it was measured before the check shipped rather than after it cried wolf.
+
+### The tree's answer is the first open *ordered* leaf, never order-1
+
+**32** trees keep a closed leaf's order number (`frontier_integrity.py`'s convention B), so
+`OVERFLOW-DESTINATION-INSTRUMENTATION` correctly advertises `.4` at **order 9** with orders
+1–8 `done`. An order-1 comparison would have cried wolf on every one of them. Control row
+`S1` holds that shape silent.
+
+### The extractor is reused, never forked
+
+The tree side of every comparison is `frontier_integrity.parse` — the same code the
+`MEMORY-ARCH` frontier leg runs. Forking it would let two legs drift into parsing one
+document two ways, which is *precisely* the defect `-2.28` found inside that module, where
+the row filter and `NODE_ID` read different depths. One mechanism, never two.
+
+### A control that did not test what it claimed
+
+`F6` — *a cell stating neither a leaf nor `None` FIRES* — **failed on its first run**. Its
+fixture was `` the frontier is `.1` ``, and the fallback head parser found the backticked
+`.1` and read it as a perfectly good claim, so the row exercised nothing it named. Caught by
+running the control, not by reading it. The general shape is `TOOLBOX.md` §6's: a row's
+description and a row's fixture are two different artifacts, and only one of them executes.
+
 ## 2026-08-15 — The tenth structured surface, picked on a probe — `STRUCTURED-EMISSION-EXPANSION-2.1a`
 
 The lane had two recorded candidates and no registered work: nested / multi-level `generate`,

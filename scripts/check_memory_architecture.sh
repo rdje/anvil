@@ -327,6 +327,36 @@ else
   printf '%s\n' "${frontier_out}" >&2
 fi
 
+# A SEVENTH ASSERTION, leaf LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.29, and the sibling of
+# the one directly above: the leg above holds a tree against ITS OWN nodes and never against
+# the docs/TASK_TREE.md row that advertises it, which is correct scoping for that check and
+# is exactly why this class had no owner. Measured 3 of 20 rows adrift, in BOTH directions —
+# two advertising leaves that had closed, one reading "None active" over an ordered PENDING
+# leaf. The second direction is the one that costs work: PNT Selection Rules send a session
+# to the index FIRST, so that row makes it skip the tree and the leaf is never picked.
+#
+# ONLY THE HEAD OF THE CELL IS READ. The row contract is "the leaf that is NEXT, plus at most
+# one clause saying why", and rows legitimately name CLOSED leaves in that clause — so
+# "every leaf named in the cell must be open" would fire on 6 of 20 live rows for being
+# correct. Generating the cell instead was rejected on the same measurement: the clause is
+# authored prose no generator can derive (CI-GATE-HEALTH's is a fact about a push cadence),
+# so the CLAIM is gated and the CLAUSE is left alone.
+#
+# WHY HERE AND NOT A TWELFTH DOCTRINE: 0065 §(b) on the .26 precedent above, for the same
+# measured reasons — this is the resume read path, which MEMORY-ARCH already owns, and a
+# twelfth doctrine carrying this subject falsifies 0065 rather than implementing it.
+if index_out="$(python3 scripts/index_frontier_agreement.py 2>&1)"; then
+  ok "every docs/TASK_TREE.md index row agrees with the tree it advertises"
+else
+  index_rc=$?
+  if [[ "${index_rc}" -eq 2 ]]; then
+    note "index-frontier could not read its own universe (exit 2) — an instrument failure, never a clean tree"
+  else
+    note "a docs/TASK_TREE.md index row contradicts its own tree's Current Frontier — PNT Selection Rules read that row first"
+  fi
+  printf '%s\n' "${index_out}" >&2
+fi
+
 # A FOURTH ASSERTION, leaf LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.3: a task file's
 # `- Last updated:` field may not GROW. docs/TASK_TREE.md "Required Task File Sections" asks
 # Metadata for a last updated DATE, "overwritten in place and never grown"; decision 0063
