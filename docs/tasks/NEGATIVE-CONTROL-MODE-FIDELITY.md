@@ -145,6 +145,22 @@ without asking what else `cmp` cannot see would repeat the error at the next axi
 
 ## Changelog
 
+- `2026-08-15`: **SECOND OCCURRENCE, in flight again, and this one landed in a commit.**
+  `CLAIM-VERIFICATION-ADOPTION.1c` ran four apply/restore cycles to prove its control repairs
+  load-bearing, and took **three** files `100755` → `100644`:
+  `scripts/control_pointer_staleness.sh`, `scripts/control_task_collection_seal_probe.py`,
+  `scripts/control_task_part_pressure_probe.py`. Every `restore` printed *"verified
+  byte-identical to the backup"* and every gate stayed green — `check_doctrines.sh`'s
+  meta-check covers **registered checks**, and none of these is one, so leg 1's defense did
+  **not** apply. Nothing observed it; it was read off `git commit`'s own
+  `mode change 100755 => 100644` lines *after* the commit landed, which is a report from
+  outside the enforcement architecture. **Two facts this adds to `.0`'s statement.** The
+  blast radius is not *"a registered check or a hook"* — it is **any executable the
+  instrument is pointed at**, and the observed population is three controls, i.e. exactly
+  the artifacts `0072` has just recorded as the class with **no watcher**. And the leg-1
+  defense is narrower than `.0` reads: it is not *"the driver catches it"* but *"the driver
+  catches it **for the 11 registered checks**"*. Restored by `chmod 755` in the commit that
+  records this; the tree's own `.1` and `.2` are untouched and stay `pending`.
 - `2026-08-08`: Created from a defect **observed in flight**, not from a review. The
   instrument built to prove that a control's silent leg was asserted
   ([`0047`](../decisions/0047-negative-control-carrier-is-the-mutation.md)) asserts the leg
