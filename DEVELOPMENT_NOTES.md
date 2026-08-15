@@ -5,6 +5,81 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — Sharding relocates growth; bounding it is a ruling — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b`
+
+`-2.5b` was registered to land the `generated_projection` class's two unmet requirements for
+`KNOWLEDGE_MAP.md` — *bounded root view* and *shards*. Its acceptance required the design to
+be derived from the surface `-2.5a` had already repaired, so the candidate boundaries were
+measured before anything was designed. The measurement split the leaf.
+
+Over the post-`-2.5a` root view (**1,578 rows / 271,715 B**, all 1,578 parsed):
+
+| candidate boundary | buckets | worst bucket |
+|---|---|---|
+| first **word** of the question | 45 (30 of them single-row) | 60,320 B — `how`, 355 rows |
+| first **letter** of the question | 16 | **122,561 B** — `w`, 45.1 % of the view |
+| source **collection** | 2 | 138,095 B — almost perfectly even |
+
+### The finding: no content-derived partition of a complete index bounds a shard
+
+A shard's extent is the number of questions that fall in it, and that grows with the fact
+count **exactly as the root view does**. Sharding *relocates* the growth; it does not stop
+it. So the class's two requirements are not one implementation step:
+
+- the **root view** becomes bounded the moment it lists shards instead of keys — genuinely
+  `O(1)` in the fact count, and the easy half;
+- *"each shard bounded"* needs a declared per-shard limit **and** a deterministic **split
+  operation** for a shard that outgrows it. That is the `rolling_ledger`'s *"deterministic
+  seal/rotation boundary"* arriving in a class that mints no such thing today.
+
+`LIVE_DOCUMENT_SIZE_CONTAINMENT.md` already forbids the lazy answer — *"Do not shard
+mechanically by arbitrary line count. Classify the information first"*, its point 2 asking
+for **semantic, navigable** partitions. So the 16-bucket first-letter split is disqualified
+by the doctrine, not merely by its skew.
+
+That is an unresolved policy choice, which is one of the *Splitting Rules*' named triggers in
+its own words. `-2.5b1` rules; `-2.5b2` implements, `blocked` until it does.
+
+### Three constraints handed to the implementation rather than left to be rediscovered
+
+1. **The generator is a portable bundle.** `knowledge-map/` declares itself project-agnostic,
+   so a shard scheme changes a *standard other repositories replay* —
+   `KNOWLEDGE_MAP_ARCHITECTURE.md` §5 (*"a `Questions → fact` lookup plus a `Facts (by id)`
+   catalog"*) and §7 (*"scan `Questions → fact`"*) both go false with it.
+2. **Derive-and-diff must become a set comparison, in both directions.**
+   `check_knowledge_map.sh` regenerates to one path and runs `diff -q` against one file. A
+   scheme emitting N files under a check that compares 1 leaves N−1 ungated — the §9 vacuous
+   pass, inside the check all three of this class's containment requirements *reuse*. And a
+   one-directional comparison is silent on a **stale shard** left behind by a boundary change.
+3. **The regeneration target has to move on-volume anyway** — see below.
+
+### A live `0031` breach inside the doctrine driver, under a green gate
+
+Reading that check turned up something separate and worse. Bare `mktemp` resolves `$TMPDIR`,
+which here resolves onto `/dev/disk3s1s1` — **the boot volume**, path deliberately
+not quoted — while the
+repository is on `/dev/disk5s1`. Four tracked sites, censused over every tracked `.sh`/`.py`:
+
+| site | when it runs |
+|---|---|
+| `knowledge-map/scripts/check_knowledge_map.sh` | **registered doctrine** — every commit + CI. Regenerates the whole **568,414 B** map there to diff it |
+| `scripts/check_evidence_citations.sh` | **registered doctrine** — every commit + CI |
+| `scripts/control_memory_sections.sh` | the `MEMORY-ARCH` control |
+| `scripts/anvil_hunt_action.sh` | the **shipped GitHub Action** — off-volume in every consumer's CI too |
+
+`NO-BOOT-VOLUME-REFS` is green **and is not at fault**: it matches literal absolute-path
+shapes in tracked files, and `mktemp` resolves at *runtime*. This is §9's vacuity reached
+through the **subject** rather than through the predicate.
+
+It is a different subject from `UNGATED-PRACTICE-AUDIT.9` — that one owns *untracked agent
+scratch*, an event with no repository trace, which is why its escalation target is a harness
+hook. This is **tracked source**, so a pre-commit check can read it and `0054` §(d)'s
+structural decline does not apply. Registered as `UNGATED-PRACTICE-AUDIT.11`. Two call sites
+in this repository are already compliant (`collection_bound_operation_probe.py` passes
+`dir=…/.cache`; `negative_control.sh` templates under `$BACKUP_DIR`) and are the repair
+pattern — with a portability trap attached, since BSD `mktemp` has no `-p` and the bundle
+must not acquire a GNU dependency.
+
 ## 2026-08-15 — A lane that has run dry, measured — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.30`
 
 `docs/TASK_TREE.md` *PNT Selection Rules* say: pick the first eligible leaf in the first

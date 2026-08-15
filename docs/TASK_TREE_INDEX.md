@@ -86,7 +86,7 @@ the domain is held here and not only in the files.
 | `LIVE-DOC-ROADMAP-ALIGNMENT` | `done` | Live docs / roadmap follow-up status | 2 | [live](tasks/LIVE-DOC-ROADMAP-ALIGNMENT.md) | — |
 | `LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT` | `done` | Live docs / roadmap owner-directed-lane status | 2 | [live](tasks/LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT.md) | — |
 | `LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT` | `done` | Live docs / task-tree index ↔ tree-file status alignment | 2 | [live](tasks/LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT.md) | — |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | `active` | Workflow / doctrine adoption — live-document containment | 39 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | `active` | Workflow / doctrine adoption — live-document containment | 41 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `sealed` | Workflow / doctrine adoption — live-document containment | 67 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) | successor `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` |
 | `LOCAL-REFERENCE-CACHE` | `active` | Workflow / tooling — local LRM grounding material | 3 | [live](tasks/LOCAL-REFERENCE-CACHE.md) | — |
 | `MARKDOWN-TABLE-CONTINUITY` | `done` | Workflow / live-doc rendering fidelity | 5 | [live](tasks/MARKDOWN-TABLE-CONTINUITY.md) | — |
@@ -122,7 +122,7 @@ the domain is held here and not only in the files.
 | `STRUCTURED-EMISSION-EXPANSION` | `sealed` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 76 | [live](tasks/STRUCTURED-EMISSION-EXPANSION.md) | successor `STRUCTURED-EMISSION-EXPANSION-2` |
 | `SV-VERSION-TARGETING` | `done` | Capability / breadth — version-targeted synthesizable RTL (ROADMAP steering gaps 1 + 3) | 16 | [live](tasks/SV-VERSION-TARGETING.md) | — |
 | `TASK-LEAF-COMMIT-SHADOW` | `active` | Live-doc hygiene / task-tree record integrity | 5 | [live](tasks/TASK-LEAF-COMMIT-SHADOW.md) | — |
-| `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | 11 | [live](tasks/UNGATED-PRACTICE-AUDIT.md) | — |
+| `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | 12 | [live](tasks/UNGATED-PRACTICE-AUDIT.md) | — |
 | `USABILITY-LANE-OWNERSHIP` | `active` | Workflow — task-tree ownership of the owner-directed usability/capability lanes | 2 | [live](tasks/USABILITY-LANE-OWNERSHIP.md) | — |
 | `USER-GUIDE-CLI-TABLE-SHADOW` | `closed` | Live-doc hygiene / shadow-enumeration residue | 8 | [live](tasks/USER-GUIDE-CLI-TABLE-SHADOW.md) | — |
 | `VOLUME-DATA-LOCALITY` | `done` | Quality / data locality + path portability (cross-cutting; no phase reopened) | 9 | [live](tasks/VOLUME-DATA-LOCALITY.md) | — |
@@ -130,7 +130,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (792)
+## Node id domain (795)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -473,6 +473,8 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5a`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b1`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7`
@@ -893,6 +895,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `UNGATED-PRACTICE-AUDIT`
 - ID: `UNGATED-PRACTICE-AUDIT.1`
 - ID: `UNGATED-PRACTICE-AUDIT.10`
+- ID: `UNGATED-PRACTICE-AUDIT.11`
 - ID: `UNGATED-PRACTICE-AUDIT.2`
 - ID: `UNGATED-PRACTICE-AUDIT.3`
 - ID: `UNGATED-PRACTICE-AUDIT.4`
