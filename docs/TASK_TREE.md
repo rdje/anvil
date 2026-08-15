@@ -108,7 +108,6 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `CI-PACKAGING-DISTRIBUTION` | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. |
 | `PHASE-4-HIERARCHY` | **`.4` next** — reopened: the generator builds a design that fails its own validator, 1 of 96 seeds under `all-live`. |
 | `CAPABILITY-BREADTH-EXPANSION` | **`.1` only** — `.5` closed: 960 artifacts, 3 divergences, 1 ANVIL panic. `.1` stays deferred-not-retired. |
-| `PHASE-5B-AGGREGATES` | **`.3` next** — reopened: `aggregate_prob` is inert in the default single-module lane. |
 
 ## Directory Layout
 

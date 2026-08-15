@@ -141,6 +141,41 @@ impl Generator {
                 self.cfg.cdc_synchronizer_stages,
             );
         }
+        // `PHASE-5B-AGGREGATES.3` — THE PACKED-AGGREGATE PROJECTION IN THE
+        // SINGLE-MODULE LANE, which it never reached before.
+        //
+        // The roll existed only in `generate_design`, so `--aggregate-prob 1.0`
+        // was INERT for a non-hierarchical run: measured at
+        // `CAPABILITY-BREADTH-EXPANSION.5a` over seeds 1..12, **0 of 12** emitted
+        // a `struct packed` and **0 of 12** even recorded a roll ATTEMPT in the
+        // `--introspect` coverage readout — exit 0, no diagnostic. The same knob
+        // with hierarchy on fired in 10 of 12. `book/src/knobs.md` documents the
+        // knob as the per-module probability that a finalized **non-instantiated**
+        // module's ports are folded, and a single-module run is exactly that case,
+        // so the documentation and the code disagreed rather than the scope being
+        // narrow.
+        //
+        // `.2.1`'s scaffold scoping is PRESERVED, not bypassed: the design-lane
+        // call site skips modules some other module instantiates, because a
+        // projected child changes its port surface while the parent-side
+        // connection still uses the flat names. A module generated here has no
+        // instantiator BY CONSTRUCTION, so that guard has nothing to exclude —
+        // and the pass's other two guards (idempotence, and skipping Phase 5
+        // parameterized modules) live INSIDE `annotate_aggregate_with_kind`, so
+        // this lane inherits them rather than restating them.
+        //
+        // Ordered before `soft_union` to match `generate_design`'s pass order.
+        // Default `aggregate_prob = 0.0` ⇒ no roll ⇒ byte-identical stream +
+        // output, so `tests/snapshots.rs` is untouched.
+        if self.cfg.aggregate_prob > 0.0 {
+            let p = self.cfg.aggregate_prob;
+            let array_p = self.cfg.aggregate_array_prob;
+            if self.roll_knob(&mut m, KnobId::AggregateProb, p) {
+                let prefer_array =
+                    array_p > 0.0 && self.roll_knob(&mut m, KnobId::AggregateArrayProb, array_p);
+                crate::ir::aggregate::annotate_aggregate_with_kind(&mut m, prefer_array);
+            }
+        }
         // `SV-VERSION-TARGETING.3b.2` — opt-in: mark proper low-bits `Slice`
         // gates for the IEEE-1800-2023 `union soft` overlay (the emitter only
         // realizes it when the target also permits 2023). Default
@@ -747,6 +782,58 @@ mod tests {
              validate_design assertion proved nothing — the vacuity that let the first \
              two versions of this test pass with the guard deleted"
         );
+    }
+
+    /// `PHASE-5B-AGGREGATES.3` — the packed-aggregate projection reaches the
+    /// DEFAULT single-module lane, which it never did before.
+    ///
+    /// The roll lived only in `generate_design`, so `--aggregate-prob 1.0` was
+    /// INERT for a non-hierarchical run. Measured at
+    /// `CAPABILITY-BREADTH-EXPANSION.5a` over seeds 1..12: **0 of 12** emitted a
+    /// `struct packed` and **0 of 12** even recorded a roll ATTEMPT, exit 0, no
+    /// diagnostic — while `book/src/knobs.md` documented the knob as firing on a
+    /// finalized **non-instantiated** module, which is exactly a single-module run.
+    /// After the repair: **9 of 12** emit and **12 of 12** roll.
+    ///
+    /// DELETE-THE-SUBJECT (`DOCTRINE_ENFORCEMENT.md` §9): remove the
+    /// `aggregate_prob` block from `generate_module` and this FAILS — no seed
+    /// produces a layout.
+    #[test]
+    fn aggregate_projection_reaches_the_single_module_lane() {
+        let fired = (1..=12u64)
+            .filter(|&seed| {
+                let cfg = Config {
+                    seed,
+                    aggregate_prob: 1.0,
+                    ..Config::default()
+                };
+                Generator::new(cfg)
+                    .generate_module()
+                    .aggregate_layout
+                    .is_some()
+            })
+            .count();
+        assert!(
+            fired > 0,
+            "aggregate_prob = 1.0 produced no packed aggregate in the single-module \
+             lane; the projection is not reaching it (PHASE-5B-AGGREGATES.3)"
+        );
+
+        // The default-off half: the knob at 0.0 must leave every module untouched,
+        // which is what keeps `tests/snapshots.rs` byte-identical.
+        let off = (1..=12u64)
+            .filter(|&seed| {
+                let cfg = Config {
+                    seed,
+                    ..Config::default()
+                };
+                Generator::new(cfg)
+                    .generate_module()
+                    .aggregate_layout
+                    .is_some()
+            })
+            .count();
+        assert_eq!(off, 0, "default-off must project nothing");
     }
 
     #[test]

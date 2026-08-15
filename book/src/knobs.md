@@ -1338,7 +1338,14 @@ that set is exactly the drift this section just paid for.
   untouched (a module and its projected twin dedup-collapse).
   Default-off is byte-identical for fixed seeds. Selects `struct packed`
   by default; see `aggregate_array_prob` for the uniform-width
-  packed-array variant. Skips Phase 5 parameterized modules. See
+  packed-array variant. Skips Phase 5 parameterized modules. **It fires in the single-module lane too** — that is what this entry always
+  described (*a finalized **non-instantiated** module*), but until
+  `PHASE-5B-AGGREGATES.3` the roll existed only on the hierarchical path, so
+  `--aggregate-prob 1.0` on a plain `--seed N --count 1` run emitted nothing
+  and recorded no attempt. Measured before: **0 of 12** seeds; after: **9 of
+  12** emit and **12 of 12** roll. Hierarchy *children* are still left flat —
+  a projected child would change its port surface while the parent-side
+  connection still uses the flat names. See
   `book/src/ir.md` "Synthesizable aggregates".
 - `aggregate_array_prob` (default `0.0`) — conditional on a module
   being aggregate-projected (the `aggregate_prob` roll fired), the

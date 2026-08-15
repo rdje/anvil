@@ -101,7 +101,7 @@ the domain is held here and not only in the files.
 | `PARITY-EXTRACTOR-CHARSET-GAP` | `closed` | Doctrine enforcement — a gate that under-verifies | 3 | [live](tasks/PARITY-EXTRACTOR-CHARSET-GAP.md) | — |
 | `PHASE-4-HIERARCHY` | `active` | Phase 4 — Hierarchy | 5 | [live](tasks/PHASE-4-HIERARCHY.md) | — |
 | `PHASE-5-PARAMETERIZATION` | `done` | Phase 5 — Parameterization | 14 | [live](tasks/PHASE-5-PARAMETERIZATION.md) | — |
-| `PHASE-5B-AGGREGATES` | `active` | Phase 5b — Synthesizable aggregates | 8 | [live](tasks/PHASE-5B-AGGREGATES.md) | — |
+| `PHASE-5B-AGGREGATES` | `done` | Phase 5b — Synthesizable aggregates | 8 | [live](tasks/PHASE-5B-AGGREGATES.md) | — |
 | `PHASE-6-ADVANCED-MOTIFS` | `done` | Phase 6 — Advanced motifs | 18 | [live](tasks/PHASE-6-ADVANCED-MOTIFS.md) | — |
 | `PHASE-7-ORACLE-MICRODESIGN` | `done` | Phase 7 — Oracle-backed micro-design artifacts | 12 | [live](tasks/PHASE-7-ORACLE-MICRODESIGN.md) | — |
 | `PHASE-8-FRONTEND-ACCEPT` | `done` | Phase 8 — Frontend/elaboration accept corpora | 10 | [live](tasks/PHASE-8-FRONTEND-ACCEPT.md) | — |
