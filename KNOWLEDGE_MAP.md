@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **166** facts · **1618** question keys.
+> **167** facts · **1627** question keys.
 
 ## Questions → fact
 
@@ -275,6 +275,7 @@
 - "does routed-out MEMORY.md content come back" -> [gate-frequency-is-not-evidence](docs/knowledge/gate-frequency-is-not-evidence.md) · 2026-08-01
 - "does semantic gate merge ignore endpoint identity" -> [endpoint-identity-boundary](docs/knowledge/endpoint-identity-boundary.md) · 2026-06-05
 - "does sequential module dedup merge modules with memories or FSMs" -> [identity-deepening-whole-module-sequential-equivalence](docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
+- "does sharding stop a generated projection from growing" -> [a-bounded-shard-set-must-be-allowed-to-grow](docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "does supersede-never-rewrite forbid repairing a broken pointer" -> [citation-pointer-repair-versus-claim-rewrite](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
 - "does task emission change the emitted RTL behaviour" -> [combinational-task-emit](docs/knowledge/combinational-task-emit.md) · 2026-06-16
 - "does the ANVIL Action fail my CI on a finding" -> [ci-github-action](docs/knowledge/ci-github-action.md) · 2026-06-21
@@ -565,6 +566,7 @@
 - "how does ANVIL target a chosen SystemVerilog standard" -> [sv-version-targeting](docs/decisions/0009-sv-version-targeting.md) · 2026-06-15
 - "how does SESSION_BOOTSTRAP.md relate to MEMORY_ARCHITECTURE.md section 5" -> [bootstrap-read-is-scoped-to-the-work](docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md) · 2026-08-07
 - "how does a knob get added to a --profile automatically" -> [knob-name-suffix-enrolls-a-preset](docs/knowledge/knob-name-suffix-enrolls-a-preset.md) · 2026-08-01
+- "how does a reader navigate a sharded knowledge map" -> [a-bounded-shard-set-must-be-allowed-to-grow](docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "how does a sealed task tree keep its work-unit ids resolvable" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
 - "how does an ANVIL agent ask what coverage is not yet exercised" -> [agent-mcp-expansion-surface](docs/decisions/0005-agent-mcp-expansion-surface.md) · 2026-06-15
 - "how does an agent ask what drives output Y over MCP" -> [semantic-introspection-analyze-tool](docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
@@ -652,6 +654,7 @@
 - "how severe is a forgotten merge_coverage line" -> [shadow-enumeration-classification](docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
 - "how should I rank which duplicated list to fix first" -> [defect-class-audit-rules](docs/knowledge/defect-class-audit-rules.md) · 2026-07-30
 - "how should I read the anatomy of a duplicate proof" -> [an-exact-token-residue-cannot-see-its-own-prefix](docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
+- "how should KNOWLEDGE_MAP.md be sharded" -> [a-bounded-shard-set-must-be-allowed-to-grow](docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "how should a book chapter reference USER_GUIDE.md or another repo-root file" -> [book-never-links-outside-book-src](docs/decisions/0046-book-never-links-outside-book-src.md) · 2026-08-01
 - "how should a docs-side enumeration be marked for checking" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
 - "how should a fact card cite a constant" -> [introspection-schema-bump-classification](docs/knowledge/introspection-schema-bump-classification.md) · 2026-08-01
@@ -756,6 +759,7 @@
 - "is the emit-projection mutual-exclusion invariant tested end to end" -> [emit-surface-interaction-gate](docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
 - "is the function emit surface rules-first or generate-then-filter" -> [structured-emission-first-surface-combinational-function](docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
 - "is the human CLI a shim over the same API" -> [api-first-everything-mcp-accessible](docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
+- "is the knowledge map root view O(1) in the fact count" -> [a-bounded-shard-set-must-be-allowed-to-grow](docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "is the push cadence mechanically enforced" -> [owner-standing-directives-recorded-in-layer-c](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "is the sequential module dedup default-off" -> [identity-deepening-whole-module-sequential-equivalence](docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
 - "is the shadow-enumeration defect class mechanizable as a registered doctrine" -> [shadow-enumeration-classification](docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
@@ -901,6 +905,7 @@
 - "what belongs in a task-tree index row and what does not" -> [task-tree-index-is-a-mixed-surface](docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
 - "what belongs in the ANVIL README" -> [readme-landing-page-restoration](docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30
 - "what blocks archiving an evidence digest" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
+- "what bounds a knowledge-map shard" -> [a-bounded-shard-set-must-be-allowed-to-grow](docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "what breaks if a task file leaves the repository" -> [a-resolution-table-cannot-be-archived-by-removal](docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
 - "what budget bounds whole-module sequential equivalence" -> [identity-deepening-whole-module-sequential-equivalence](docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
 - "what charset should an extractor capture" -> [extractor-charset-narrower-than-source](docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
@@ -1086,6 +1091,7 @@
 - "what is scripts/check_doctrines.sh" -> [doctrine-enforcement](docs/knowledge/doctrine-enforcement.md) · 2026-06-22
 - "what is scripts/claim_leg_census.py" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "what is scripts/control_book_link_targets.sh" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
+- "what is scripts/km_shard_boundary_probe.py" -> [a-bounded-shard-set-must-be-allowed-to-grow](docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "what is scripts/offvolume_scratch_census.py" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "what is scripts/prose_interval_census.py" -> [a-proximity-predicate-is-not-an-endpoint-binding](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "what is scripts/sweep_controls.py" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
@@ -1190,6 +1196,7 @@
 - "what is the seventh STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-seventh-surface-procedural-if-else](docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
 - "what is the seventh structured emission surface" -> [mux-if-emit](docs/knowledge/mux-if-emit.md) · 2026-06-22
 - "what is the sixth STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-sixth-surface-multi-output-task](docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
+- "what is the split operation when a shard outgrows its bound" -> [a-bounded-shard-set-must-be-allowed-to-grow](docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "what is the standard repair for a list that mirrors a growing set" -> [shadow-enumeration-classification](docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
 - "what is the support of output Y / what drives output Y" -> [semantic-introspection-derived-query-surface](docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
 - "what is the third CAPABILITY-BREADTH-EXPANSION strand" -> [capability-breadth-unique-priority-case-qualifiers](docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
@@ -1396,6 +1403,7 @@
 - "why can a task file over its per-part target never come back under it" -> [a-target-no-admissible-derivation-can-reach](docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
 - "why can docs/TASK_TREE.md not be opened by an agent read tool" -> [live-document-size-containment-adoption](docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
 - "why can docs/decisions, docs/knowledge and docs/evidence not have a file-count limit" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
+- "why can no fixed partition bound a generated index" -> [a-bounded-shard-set-must-be-allowed-to-grow](docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "why can no new task tree be registered in docs/TASK_TREE.md" -> [a-standard-and-a-view-under-one-cap](docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "why can omitting a gate flag from tool_matrix produce a gate that cannot fail" -> [shadow-enumeration-classification](docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
 - "why can omitting a gate flag produce a gate that cannot fail" -> [defect-class-audit-rules](docs/knowledge/defect-class-audit-rules.md) · 2026-07-30
@@ -1580,6 +1588,7 @@
 - "why is the case-mux-if gate metric-keyed instead of text-keyed" -> [case-mux-if-emit](docs/knowledge/case-mux-if-emit.md) · 2026-06-23
 - "why is the casez-mux-if gate metric-keyed instead of text-keyed" -> [casez-mux-if-emit](docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
 - "why is the depth-5 hierarchy test slower than the depth-7 one" -> [a-test-name-can-encode-the-wrong-variable](docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
+- "why is the fact id part of the shard key" -> [a-bounded-shard-set-must-be-allowed-to-grow](docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "why is the first ANVIL up-opt a 2023 construct and not a 2017 construct" -> [sv-version-first-upopt-soft-packed-union](docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
 - "why is the grandfathered evidence list frozen" -> [durable-closure-evidence-citations](docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
 - "why is the instance_input_bindings module variant non-degenerate" -> [semantic-introspection-instance-input-bindings](docs/knowledge/semantic-introspection-instance-input-bindings.md) · 2026-06-24
@@ -1627,6 +1636,15 @@
 - "will splitting a task tree in two make the file smaller" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
 
 ## Facts (by id)
+
+### a-bounded-shard-set-must-be-allowed-to-grow
+_A bounded shard set must be allowed to GROW — a fixed partition cannot bound a shard, a recursive one can, and the root is just its top node_
+
+- **answers:** how should KNOWLEDGE_MAP.md be sharded | what bounds a knowledge-map shard | why can no fixed partition bound a generated index | what is the split operation when a shard outgrows its bound | how does a reader navigate a sharded knowledge map | what is scripts/km_shard_boundary_probe.py | is the knowledge map root view O(1) in the fact count | why is the fact id part of the shard key | does sharding stop a generated projection from growing
+- **date:** 2026-08-16 · **status:** accepted
+- **evidence:** `scripts/km_shard_boundary_probe.py (the tracked producer, 17 rung-R1 --self-test rows); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md (the owning tree, leaves -2.5b and -2.5b1); docs/live-doc-registry.json (the `knowledge-map` surface — `root_view` and `shards` both `unmet`, owner `.21`); LIVE_DOCUMENT_SIZE_CONTAINMENT.md (the `generated_projection` row: reproducible generation, freshness proof, bounded root view AND shards, no unique facts); knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md §5 and §7 (the two sentences this ruling makes false); docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md (the one-call-readability derivation this REUSES rather than mints); docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md and LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19 (why a bound may not be minted from today's member count); docs/decisions/0036-readme-landing-page-restoration.md §(c) (a cap is not fitted to current size)`
+- **reverify:** `python3 scripts/km_shard_boundary_probe.py --self-test   # expect 17/17, S0 first. The load-bearing pairs are S4/S4b (the fact id makes the discriminator TOTAL — drop it and the SAME rows are UNSPLITTABLE), F4/F4b and F5/F5b (two oracles the GENERATOR wrote — the header's key count and its source-directory list — each proved live rather than inert). Then python3 scripts/km_shard_boundary_probe.py — expect 0 nodes over the bound and 0 unsplittable. THE COUNTS DRIFT BY CONSTRUCTION: every fact card added moves the row count, the bucket bytes and the file count, so do NOT pin 1627, 281,689, 45 or 230. READ THE STABLE CLAIMS: the letter partition's worst bucket stays far above the word partition's; the discriminator is total only WITH the fact id; and `over_bound` and `unsplittable` are both 0 at every bound. Sweep to prove the design is live at more than one value: for b in 16384 32768 65536 131072; do python3 scripts/km_shard_boundary_probe.py --bound $b --json; done   # expect the file count to fall monotonically as the bound rises, and over/stuck to stay 0 at every value. This record is FALSIFIED if any bound at or above the widest single row yields a node that cannot be split.`
+- **source:** [`docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md`](docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md)
 
 ### a-capacity-ceiling-is-rarely-one-number
 _A capacity limit is rarely one number, and the ceiling that **announces itself** is rarely the one that **binds** — modelling only the loud one under-reported unreadable task trees by 8x_

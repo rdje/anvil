@@ -5,6 +5,75 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-16 — A fixed partition cannot bound a shard; a set allowed to grow can — and the root is just the top node — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b1`
+
+`-2.5b` split rather than implement, on a finding worth restating because it is right:
+**sharding relocates growth; it does not stop it.** A shard's extent is the questions falling
+in it, and that grows with the fact count exactly as the whole root view does. I re-measured
+and it reproduces *as a rate* rather than as an argument — between `-2.5b` and this leaf the
+root view grew **+3.1 %** and its worst first-word bucket grew **+2.6 %**. The bucket tracks
+the whole.
+
+The trap that finding sets is to conclude the requirement is unmeetable. It is not; the
+statement is just incomplete. **A *fixed* shard set cannot bound a shard. A shard set allowed
+to *grow* can.** Once the split can recurse, every file is bounded and what grows instead is
+the *number* of files — which is the only thing that can grow when the information does. The
+requirement was never that the map stop growing; it is that no single file grow without bound,
+because that is what a read path can actually be held to.
+
+**The prettiest part is that the root stops being a special case.** The class asks for a
+bounded root view *and* bounded shards, and I spent a while treating those as two designs. They
+are one: the root is the top node of the trie and takes the same bound as every other node. If
+it has too many children to fit, it splits like anything else. One rule, both requirements —
+and strictly stronger than meeting them separately, which the registry explicitly allows.
+
+**Three things I got wrong while building the probe, all of them instructive.**
+
+1. **The splitter called a node unsplittable whenever *one* level failed to discriminate.**
+   Every question beginning *"how do I …"* agrees for three tokens. Without path compression
+   the trie reports the design **unbounded** when it is merely **deep** — the opposite of the
+   error that matters, and just as wrong. Path compression here is correctness, not
+   optimization.
+2. **The discriminator was not total, and I nearly shipped it assuming it was.** Question text
+   alone does not separate every row: **6** question texts are published *twice*, by two
+   different facts. A trie keyed on the question reaches a node it cannot divide — and **an
+   undividable node is an unbounded file wearing a bound.** Appending the fact id makes it
+   total (1,618 distinct sequences over 1,618 rows). The self-test holds it in both directions:
+   with the id the twins divide; drop the id in-process and the same rows go `UNSPLITTABLE`.
+3. **A partition key function read the wrong field and reported nothing, plausibly.** The
+   `collection` key read the fact *id* instead of the path, so every row landed in one bucket
+   and the probe printed *"1 bucket, worst 100.0 %"* beside two partitions that worked. A
+   decision record's id is a slug indistinguishable from a knowledge card's; only the path
+   says where a row came from. Nothing looked broken — a 100 % bucket is exactly what a
+   *useless* boundary would report, so the output was consistent with the conclusion I was
+   already drawing.
+
+That third one is the transferable half, and the fix is cheaper than the bug: **the map header
+states its own key count *and* the directories the generator scanned.** Both are facts the
+artifact asserts about itself, written by a producer I did not build — so both are free
+floors. Wire them and the class dies: the key-count floor catches a drifted row extractor, the
+directory floor catches exactly the collapse above. **When an artifact states a fact about
+itself, that fact is a free floor, and an instrument that skips it is choosing to be
+unfalsifiable.** Each is paired with a passing twin (`F4`/`F4b`, `F5`/`F5b`) so the floor is
+proved live rather than inert — a floor that fires on everything is not a floor.
+
+**On the bound: I reused rather than minted, and the reason generalizes.** `.19` and `0068`
+forbid deriving a bound from today's member count, and `0036` §(c) forbids fitting one to
+current size, so most of the obvious derivations are closed. What is open is
+[`0070`](docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md)'s: **32,768 B
+from one-call readability** — the token read ceiling with a safety factor of 2. `MEMORY.md` and
+a knowledge-map shard have nothing in common as documents, but they have the same *contract* —
+a reader opens this and reads it in one call — and that is what makes the number transfer.
+**A bound is reused when the contract property matches, not when the subject does.** That is
+`feedback_full_factorization` applied to numbers instead of mechanisms, and it is the
+alternative to minting a fresh constant every time a surface needs one.
+
+Ruled at `0076`. Nothing is bounded yet — a ruling is not a bound, `-2.5b2` emits — and the
+`Facts (by id)` catalog is 52.6 % of the surface and stays `-2.5c`'s, so the map as a whole is
+still unbounded and the record says so.
+
+---
+
 ## 2026-08-16 — Find the same claim published twice; if the two copies get different verdicts, your predicate is reading their neighbours — `CLAIM-PROSE-UNMEASURED.1`
 
 The question was whether to gate claims published in decision-record prose. The whole class
