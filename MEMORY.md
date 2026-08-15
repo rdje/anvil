@@ -7,7 +7,7 @@
 - **Where you are in history is DERIVED, never written here:** `git log -1 --oneline` for HEAD, `ls docs/decisions/` for the decision set. A hand-copied `latest_commit` is stale on arrival — it can only name the commit *before* the one that writes it ⇒ [`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md).
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
-- active_work_unit: **`CLAIM-VERIFICATION-ADOPTION`** → frontier **`.1`** (owner directive `§17`, missed at ramp-up `2026-08-15` and registered the same day; it outranks my own PNT pick). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — `CLAIM-VERIFICATION-ADOPTION.1`: measure this repo against the standard's three legs and its §7 checklist. **Then `STRUCTURED-EMISSION-EXPANSION-2.1b`** — the one workable capability leaf, already picked on evidence at `.1a`; **92.3 %** of open work is governance.
+- active_work_unit: **`CLAIM-VERIFICATION-ADOPTION`** → frontier **`.1a`** (owner directive `§17`, missed at ramp-up `2026-08-15`; it outranks my own PNT pick). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
+- next_action: **ONE action, never a queue** — `CLAIM-VERIFICATION-ADOPTION.1a`: measure the three-leg overlap, then rule §7 items 1 and 5. `.1` split into `.1a`–`.1d` on sized breadth. Governance is **93.0 %** of open work (re-derived `2026-08-15`; **+4** of that is this split's own leaves).
 - in_flight_uncommitted: none.
 - blockers: `TASK-LEAF-COMMIT-SHADOW.2`; `-2.4b`; `-2.5b2` (on `-2.5b1`'s ruling) — each stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d). The tree-registration blocker (`-2.27`) and `.5c`'s pass-B blocker (F5) are both **cleared**.
