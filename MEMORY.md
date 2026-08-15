@@ -8,6 +8,6 @@
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
 - active_work_unit: **`CLAIM-VERIFICATION-ADOPTION`** → frontier **`.1b`** (owner directive `§17`; the standard is **adopted** at [`0071`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md), ANVIL's **sixth** architecture). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — `CLAIM-VERIFICATION-ADOPTION.1b`: the two §7 census sweeps, item 2 owing a scope decision before a number. Governance is **93.0 %** of open work (re-derived `2026-08-15`, 40 of 43 workable).
+- next_action: **ONE action, never a queue** — `CLAIM-VERIFICATION-ADOPTION.1c`: fire all **27** controls (§7 item 4); **0 of 27** control modes run at any gate, so this sweep is the only thing that has. Governance is **93.0 %** of open work (re-derived `2026-08-15`).
 - in_flight_uncommitted: none.
 - blockers: `TASK-LEAF-COMMIT-SHADOW.2`; `-2.4b`; `-2.5b2` (on `-2.5b1`'s ruling) — each stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d). The tree-registration blocker (`-2.27`) and `.5c`'s pass-B blocker (F5) are both **cleared**.

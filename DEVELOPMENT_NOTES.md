@@ -5,6 +5,33 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — A result that confirms what you already believe — `CLAIM-VERIFICATION-ADOPTION.1b`
+
+Sizing how many constants `docs/live-doc-registry.json` carries, an ad-hoc walk printed
+**0 numeric leaves**. The sentence *"the registry stores no numbers at all — by design and by
+repair"* was drafted from it, and it was about to become a finding. The walk had **defined its
+recursion and never called it**; it printed the accumulator. The real figure is **464**.
+
+The transferable part is not the slip — it is **why the slip survived being read**.
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.20` really did delete every stored tally from all 14
+records and make those fields fail closed, so `0` was exactly the number this repository's own
+history made expectable. The output agreed with a belief that was independently well-founded,
+and agreement is where a broken instrument is safest. `CLAIM_VERIFICATION.md` §2 puts the same
+point structurally: *a check and the thing it checks must not share a parent* — here the
+"check" was a reading of `.20` and so was the expectation.
+
+What caught it was **promoting the measurement into a floored instrument**, which is the
+standard's own leg 3, paying for itself inside the leaf that adopted it.
+`scripts/published_constant_census.py` reports *strings visited* beside its result, so a zero
+over a zero denominator is loud rather than clean; row `S1b` nests a constant two levels deep,
+so a walk that never recurses **fails** rather than reassures.
+
+**The operational rule: a number that lands exactly where you expected deserves the extra
+check, not less of one** — and if the producer will outlive the sentence, write it into
+`scripts/` where a floor can watch it, rather than into a shell heredoc where nothing can.
+That is `TOOLBOX.md` §9's *promote anything that outlives the slice*, arriving from the
+direction of a wrong answer instead of a missing one.
+
 ## 2026-08-15 — A mention is not an invocation — `CLAIM-VERIFICATION-ADOPTION.1a`
 
 Three numbers in this one leaf were wrong in the same way before they were published, and

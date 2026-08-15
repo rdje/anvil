@@ -699,6 +699,37 @@ minted either: a gate on the narrow breach would catch 0.8 % of the class
 while being blind to the 55.7 %, which is manufacturing confidence rather
 than earning it.
 
+The standard's adoption checklist then asks two sweeps, and both were run
+from tracked instruments rather than from a transcript. Sweeping the
+**ignored-file listing** for producers a published claim depends on
+(`scripts/untracked_producer_census.py`) found **4** real cases sitting in
+scratch directories — plus three false positives that are ANVIL's own
+`repro.sh` product output, which the instrument declares as the expected
+cost of matching by basename. Sweeping **published constants**
+(`scripts/published_constant_census.py`) first had to rule what the
+question even covers: dated historical measurements are claims about a
+*past* tree, and policy caps are deliberately *not* functions of the tree —
+fitting a cap to current size is exactly what ANVIL's own cap decisions
+refuse. What is left is **464** declared registry constants and **6**
+carried in the scripts that gate a commit.
+
+That sweep produced the honest residue worth repeating here, because it is
+the shape of gap this whole standard exists to make sayable rather than to
+make disappear:
+
+> §5B asks that such a constant be **derived or gated**. ANVIL satisfies
+> *derived* — every one of the 464 is recomputed by a named tool that fails
+> when it does not reproduce. It does not satisfy *gated*: **none of those
+> tools runs in the commit gate**, so re-derivation happens when a person
+> asks for it and at no other time.
+
+The same leaf caught one of its own claims mid-flight — an ad-hoc walk
+reported `0` of those 464 constants because it had defined its recursion
+and never called it, and `0` was precisely the plausible answer. It was
+caught by promoting the measurement into an instrument with a floor. That
+is leg 3 paying for itself inside the leaf that adopted it, and it is the
+best short argument for the standard that this repository can offer.
+
 ## Testing strategy
 
 Three layers:

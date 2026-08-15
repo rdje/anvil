@@ -88,7 +88,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `CLAIM-VERIFICATION-ADOPTION` | **`.1b` next** — the two census sweeps (§7 items 2–3). `.1a` closed ⇒ [`0071`](decisions/0071-a-provenance-tag-is-a-self-tick.md): tag declined, no twelfth doctrine, **267 of 479** published claims name no re-runnable producer. |
+| `CLAIM-VERIFICATION-ADOPTION` | **`.1c` next** — fire all 27 controls (§7 item 4); `0 of 27` control modes run at any gate. `.1b` closed: **4** cited scratch producers located, **464** declared constants, **0 of 4** re-derivers in the driver. `.1f` registered. |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.5b1` next** — rule the shard boundary, bound and split operation; `-2.5b2` then implements and unblocks `-2.4b`. (`.29`/`.30` closed; `.5b` split.) |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. |
