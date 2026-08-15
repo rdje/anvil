@@ -99,6 +99,19 @@ leaves:**
 | `Usability` | 6 | 3 | **0** |
 | all eleven `Phase …` | 11 | 1 | 0 |
 
+> **Correction (`2026-08-15`, additive — the row above stands as written, per `0038`/`0031`
+> and the `0064` §(f) treatment).** *"All eleven"* is **wrong: there are eight `Phase`
+> families**, covering **nine** trees — `Phase 4` (2 trees), `Phase 5`, `Phase 5b`,
+> `Phase 5b follow-on`, `Phase 6`, `Phase 7`, `Phase 8`, `Phase 9`. The **eleven** came from
+> `ROADMAP.md`'s eleven phase *headings* (`Phase 0`–`Phase 9` plus `5b`), and Phases 0–3 have
+> no task tree, so they cannot be census families. **The figures that matter are unaffected**
+> — that row's `live 1 / workable 0` is correct, and so is every other row. The error is a
+> **count of families**, and it entered by taking a number from a different surface than the
+> one being reported, which is the shadow `0033` classifies arriving inside a single sentence.
+> Re-derive with `python3 scripts/lane_frontier_census.py`. **Also expected drift, not error:**
+> the census reads **39** workable / `Workflow` **31** / **92.3 %** at `604250b`, because the
+> three commits of `2026-08-15` closed two leaves and registered four.
+
 **92.1 % of open work sits in two governance families.** `Usability` is a live family — three
 non-terminal trees, six lanes — with nothing registered in it at all.
 
