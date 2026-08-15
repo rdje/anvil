@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **164** facts · **1602** question keys.
+> **165** facts · **1609** question keys.
 
 ## Questions → fact
 
@@ -210,6 +210,7 @@
 - "does ANVIL ship a GitHub Action to fuzz my parser or elaborator" -> [ci-packaging-prebuilt-binaries-and-github-action](docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
 - "does ANVIL support IEEE 1800-2017 or 1800-2023" -> [sv-version-targeting](docs/decisions/0009-sv-version-targeting.md) · 2026-06-15
 - "does ANVIL wrap a combinational cone as a function" -> [structured-emission-first-surface-combinational-function](docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
+- "does BOOK-LINK-TARGETS have a control" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
 - "does DECIDE DONT ASK apply to how I report as well as what I choose" -> [owner-standing-directives-recorded-in-layer-c](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "does Verilator expose frontend top localparams and package constants" -> [verilator-json-frontend-parity](docs/knowledge/verilator-json-frontend-parity.md) · 2026-06-05
 - "does WORKFLOW-PARSE mean CI is now watched" -> [the-un-bypassable-layer-is-unobserved-by-construction](docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
@@ -428,6 +429,7 @@
 - "how do I pick the denominator for a practice audit" -> [practice-survives-as-a-by-product-not-by-a-gate](docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
 - "how do I pin the ANVIL Action to a release" -> [ci-github-action](docs/knowledge/ci-github-action.md) · 2026-06-21
 - "how do I point at a section of a repo-root doc from the book" -> [book-never-links-outside-book-src](docs/decisions/0046-book-never-links-outside-book-src.md) · 2026-08-01
+- "how do I promote a scratch producer without changing its measurement" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
 - "how do I prove a GFM table cell was lifted into a list correctly" -> [clause-boundary-is-destroyed-by-the-list-conversion](docs/knowledge/clause-boundary-is-destroyed-by-the-list-conversion.md) · 2026-08-02
 - "how do I prove a documentation deletion lost nothing" -> [deleting-a-live-doc-safely](docs/knowledge/deleting-a-live-doc-safely.md) · 2026-07-30
 - "how do I prove a full/parallel case claim over a real corpus" -> [capability-breadth-unique-priority-case-qualifiers](docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
@@ -885,6 +887,7 @@
 - "what acceptance columns does tool_matrix run today" -> [signoff-automation-first-increment](docs/decisions/0006-signoff-automation-first-increment.md) · 2026-06-15
 - "what anvil:// resource URIs are there" -> [api-reference](docs/knowledge/api-reference.md) · 2026-06-17
 - "what are ANVIL's own diagnostic tools" -> [doctrine-enforcement-adoption](docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
+- "what are scripts/book_link_scan.py and book_link_source.py" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
 - "what are the ANVIL steering categories" -> [steering-width-motif-and-emission-knobs](docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
 - "what are the README line and byte caps" -> [readme-landing-page-restoration](docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30
 - "what are the anvil-mcp JSON-RPC methods" -> [api-reference](docs/knowledge/api-reference.md) · 2026-06-17
@@ -992,6 +995,7 @@
 - "what happens after module dedup rewrites instances" -> [hierarchy-dedup-prune](docs/knowledge/hierarchy-dedup-prune.md) · 2026-06-05
 - "what happens if a derived site list includes CHANGES.md" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
 - "what happens to a gate that produces false positives" -> [doctrine-check-must-classify-not-guess](docs/knowledge/doctrine-check-must-classify-not-guess.md) · 2026-07-30
+- "what happens to a recorded reason that expires" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
 - "what happens to a relative ../../X.md link in an mdBook chapter" -> [book-links-to-the-file-it-stopped-duplicating](docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02
 - "what happens to flop_domains when flops are merged or compacted" -> [domain-aware-flop-identity](docs/knowledge/domain-aware-flop-identity.md) · 2026-06-05
 - "what happens to helper endpoints that cancel out" -> [combinational-semantic-endpoint-fold](docs/knowledge/combinational-semantic-endpoint-fold.md) · 2026-06-05
@@ -1076,6 +1080,7 @@
 - "what is saw_sv_version_targeted_acceptance" -> [sv-version-targeted-acceptance-gate](docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
 - "what is scripts/check_doctrines.sh" -> [doctrine-enforcement](docs/knowledge/doctrine-enforcement.md) · 2026-06-22
 - "what is scripts/claim_leg_census.py" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
+- "what is scripts/control_book_link_targets.sh" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
 - "what is scripts/offvolume_scratch_census.py" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "what is scripts/sweep_controls.py" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "what is sel_support" -> [semantic-introspection-fsm-provenance](docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
@@ -1432,6 +1437,7 @@
 - "why did sealing the closed trees turn --authority red" -> [a-resolution-table-cannot-be-archived-by-removal](docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
 - "why did setting every emit probability to 1.0 reduce diversity" -> [probability-is-priority-under-mutual-exclusion](docs/knowledge/probability-is-priority-under-mutual-exclusion.md) · 2026-07-30
 - "why did the census say the file was fine when I had to page through it" -> [a-capacity-ceiling-is-rarely-one-number](docs/knowledge/a-capacity-ceiling-is-rarely-one-number.md) · 2026-08-08
+- "why did the control sweep miss a control" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
 - "why did the coverage-steering survey miss the hierarchy rolls" -> [one-steering-aware-knob-roll-primitive](docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
 - "why did the end of my table row disappear when rendered" -> [gfm-table-unescaped-pipe-drops-content](docs/knowledge/gfm-table-unescaped-pipe-drops-content.md) · 2026-07-31
 - "why did the prose census not catch a bad paragraph break" -> [paragraph-split-can-cut-a-sentence-in-half](docs/knowledge/paragraph-split-can-cut-a-sentence-in-half.md) · 2026-08-02
@@ -1505,6 +1511,7 @@
 - "why does the semantic proof stop at 12 bits" -> [semantic-proof-budget](docs/knowledge/semantic-proof-budget.md) · 2026-06-05
 - "why does the soft union up-opt record yosys and icarus as no-ops" -> [sv-version-first-upopt-soft-packed-union](docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
 - "why does the union soft matrix scenario run Verilator-only" -> [sv-version-soft-union-upopt](docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "why does the untracked-producer census still flag a promoted file" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
 - "why does verilator -Wall report DECLFILENAME on generated RTL" -> [verilator-declfilename-on-fixed-filename-dumps](docs/knowledge/verilator-declfilename-on-fixed-filename-dumps.md) · 2026-07-30
 - "why doesn't ANVIL merge duplicate memories" -> [memory-identity-boundary](docs/knowledge/memory-identity-boundary.md) · 2026-06-05
 - "why doesn't ANVIL need a stateful simulator-style session API" -> [agent-introspection-mcp-lane](docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -1782,6 +1789,15 @@ _`recursive_hierarchy_…_at_depth_5` costs **2.31×** `…_at_depth_7` — the 
 - **evidence:** `docs/tasks/CI-GATE-HEALTH.md (`.5a`'s baseline, per-test sweep, serial re-run and the `--introspect` verification of the module counts); scripts/measure_test_cost.sh`
 - **reverify:** `scripts/measure_test_cost.sh pipeline 8   # expect recursive_hierarchy_* to dominate. Then, WITHOUT timing: ./target/release/anvil --seed 42 --min-hierarchy-depth 5 --max-hierarchy-depth 5 --min-child-instances-per-module 4 --max-child-instances-per-module 4 --introspect   # num_internal_module_occurrences = 341, against 127 for the depth-7/branching-2 config`
 - **source:** [`docs/knowledge/a-test-name-can-encode-the-wrong-variable.md`](docs/knowledge/a-test-name-can-encode-the-wrong-variable.md)
+
+### a-tracked-universe-derivation-is-blind-to-an-untracked-member
+_A tracked-universe derivation is blind to an untracked member — a registered doctrine had no tracked control, and the sweep of "every control this repository tracks" could not have said so_
+
+- **answers:** does BOOK-LINK-TARGETS have a control | why did the control sweep miss a control | what happens to a recorded reason that expires | how do I promote a scratch producer without changing its measurement | what is scripts/control_book_link_targets.sh | what are scripts/book_link_scan.py and book_link_source.py | why does the untracked-producer census still flag a promoted file
+- **date:** 2026-08-15 · **status:** accepted
+- **evidence:** `scripts/control_book_link_targets.sh, scripts/book_link_scan.py, scripts/book_link_source.py (the three promotions); scripts/untracked_producer_census.py (the sweep that located them, .1b); scripts/sweep_controls.py (the sweep that could not see them, .1c); docs/tasks/CLAIM-VERIFICATION-ADOPTION.md (leaf .1f); docs/tasks/BOOK-LINK-INTEGRITY.md (the closed tree whose stated reason expired); docs/tasks/BOOK-PARAGRAPH-BLOBS.md leaf .4 (the promotion that already happened); docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md (the sweep this corrects additively); docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md; docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md; TOOLBOX.md §6 and §7`
+- **reverify:** `bash scripts/control_book_link_targets.sh   # expect 10 rows, 0 failed, and the tree clean after (its trap restores the victim chapter). Then mdbook build book && python3 scripts/book_link_scan.py && python3 scripts/book_link_source.py — expect 0 dead in every class. DO NOT PIN THE DENOMINATORS: 1,146 rendered and 72 authored here against 1,136 and 71 at BOOK-LINK-INTEGRITY.1, the same quantity in a larger book. What is pinned is the ZERO. Then python3 scripts/sweep_controls.py — expect 33 executables, control 14, and every class empty; the 14 is derived and grows. And python3 scripts/untracked_producer_census.py — expect 5 cited, not 7, with the three repro.sh rows unchanged: two promotions cleared by basename collision and two rows REMAIN by design, which §(d) explains. This record is falsified if a control for a registered doctrine is ever found outside scripts/ again without the sweep reporting it — that would mean the class recurs rather than having been closed.`
+- **source:** [`docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md`](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md)
 
 ### acceptance-divergence
 _How to detect cross-tool acceptance divergence — the `tool_matrix --divergence` column, the `anvil hunt --divergence` axis, and the MCP `divergence` tool_

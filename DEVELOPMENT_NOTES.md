@@ -5,6 +5,39 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — Ask what a sweep's universe is derived FROM — `CLAIM-VERIFICATION-ADOPTION.1f`
+
+`.1c` fired *"every control this repository tracks"* and reported 13 `control_*` scripts. The
+sentence is exactly true. It is also materially incomplete, and the reason is not an oversight
+that better care would have caught: **the universe comes from `git ls-files`, so it cannot
+contain a member that is not tracked.** `BOOK-LINK-TARGETS` — a *registered* doctrine — had its
+only control sitting in `.cache/`, cited from two decision records and a dozen places besides,
+and no sweep over tracked files could ever have said so.
+
+The instrument that *could* see it is `.1b`'s, which walks the **ignored** listing. Neither
+alone closes the class; the pairing does. That is the second time in this tree that a verdict
+needed two censuses looking from opposite sides — the first was `census2.py`, *cited, absent
+from git, still recoverable*, which one census calls never-existing and the other finds on
+disk. **Before trusting a sweep, ask what its universe is derived from, and name the
+complement.** Tracked, ignored and registry-derived universes each have one.
+
+Two smaller things worth carrying.
+
+**A recorded "we can't yet, because X" needs an owner.** `BOOK-LINK-INTEGRITY.1` kept two
+instruments untracked *by design*, with the reason written down: `.3` and not `.1` was to
+decide whether a mechanism was warranted. `.3` decided — it produced the doctrine — and the
+tree closed. The retention outlived its reason and nothing re-examined it, because nothing
+watches a *reason*, only a rule. Meanwhile `DOCTRINE_ENFORCEMENT.md` §10 went on resting the
+*anchors are out of scope* ruling on a measurement no reader could re-run.
+
+**Promotion is a rename decision, and the tidy option was the wrong one.** Promoting the
+control under its original basename would have made the untracked-producer census read clean,
+because that census excludes a candidate whose basename collides with a tracked file — a proxy
+for *"this was promoted"*. Renaming it to `control_book_link_targets.sh` keeps the census
+flagging the old path forever (twelve landed citations name it, and those may not be
+rewritten) but puts it **in the control sweep**, where it now fires on every run. A control
+that runs beats a census that reads clean; the residue gets named instead of removed.
+
 ## 2026-08-15 — Promoting a claim is how you find out it was wrong — `CLAIM-VERIFICATION-ADOPTION.1d`
 
 Two published numbers had no producer a reader could run. The plan was the obvious one:

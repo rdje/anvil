@@ -110,10 +110,19 @@ VERDICTS = {0: "GREEN", 1: "RED", 2: "BROKEN", 9: "NO-RUN"}
 # `PASS=34 FAIL=0` contains the token `FAIL`. A fallback that fires because the authority
 # was not consulted is the vacuity trap one level up — so the summary now decides whenever
 # one exists, and `fail_lines` is reached only in its absence.
+#
+# IT HAPPENED A SECOND TIME, AND THAT IS A PROPERTY RATHER THAN A BUG. This list is derived
+# from the population as it stands, so a NEW member can bring a shape it does not carry:
+# `CLAIM-VERIFICATION-ADOPTION.1f` promoted a control printing `passed=10 failed=0`, the
+# parse missed it, and the fallback matched the word `FAIL` inside the section header *"a
+# broken extractor must FAIL, not pass"*. The sweep reported it **DISAGREEING** — loudly, in
+# its own report, in the direction that over-states a problem rather than hiding one. An
+# unknown shape must always fail that way round; the repair is to add the shape here.
 SUMMARY_RES = (
     (re.compile(r"(\d+)\s+row(?:s|\(s\))?[,;]\s+(\d+)\s+failed"), lambda a, b: (a, b)),
     (re.compile(r"(\d+)\s+passed\s*[,/]\s*(\d+)\s+failed"), lambda a, b: (a + b, b)),
     (re.compile(r"PASS=(\d+)\s+FAIL=(\d+)"), lambda a, b: (a + b, b)),
+    (re.compile(r"passed=(\d+)\s+failed=(\d+)"), lambda a, b: (a + b, b)),
     (re.compile(r"(\d+)\s*/\s*(\d+)\s+PASS"), lambda a, b: (b, b - a)),
 )
 
@@ -427,9 +436,19 @@ def self_test() -> int:
         and parse_rows("14 rows, 0 failed") == (14, 0)
         and parse_rows("control_debt: 20 passed, 0 failed") == (20, 0)
         and parse_rows("PASS=34 FAIL=0") == (34, 0)
+        and parse_rows("passed=10 failed=0") == (10, 0)
         and parse_rows("hunt_sweep self-test: 8/10 PASS") == (10, 2)
         and parse_rows("nothing summary-shaped here") is None,
-        "the summary parse reads all six live shapes and returns None otherwise")
+        "the summary parse reads all seven live shapes and returns None otherwise")
+
+    # S7c — THE SHAPE THAT ARRIVED WITH A NEW MEMBER (`.1f`), asserted end-to-end: the
+    # summary must outrank the word `FAIL` sitting in this control's own section header.
+    row("S7c", not disagrees({"exit": 0, **dict(zip(("rows", "failed"),
+                                                    parse_rows("passed=10 failed=0"))),
+                              "fail_lines": fail_lines(
+                                  "=== a broken extractor must FAIL, not pass ===\n"
+                                  "passed=10 failed=0")}),
+        "`passed=n failed=0` beside the word FAIL in a header ⇒ not DISAGREEING")
 
     # S7b — the LAST summary anywhere wins, across shapes rather than shape-by-shape: a row
     # line that is itself summary-shaped must not outrank the totals line that follows it.
