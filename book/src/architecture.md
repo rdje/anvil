@@ -649,6 +649,56 @@ same driver in CI (E4) — which a `--no-verify` cannot reach. When a
 generated artifact misbehaves, the instruments to reach for are
 catalogued in `TOOLBOX.md`.
 
+## Claim verification: what "checked" means before a number is published
+
+Doctrine enforcement asks *"is this rule enforced?"*. A sixth portable
+architecture asks the question that comes first — ***"is this number
+earned?"*** — because a gate built on an unverified measurement enforces
+the wrong thing precisely and forever. ANVIL adopted `CLAIM_VERIFICATION.md`
+on `2026-08-15` (owner directive; decision
+`docs/decisions/0071-a-provenance-tag-is-a-self-tick.md`), which makes it
+ANVIL's sixth such standard alongside task-trees, the memory architecture,
+the Knowledge Map, doctrine enforcement, and live-document size
+containment.
+
+Its thesis is that **checking a claim twice does not make it twice as
+verified — a repeated pass repeats its own blind spot.** Verification has
+to be *dimensionally different*, so a published number is earned by three
+legs, in order:
+
+1. **Re-derive** — does it reproduce, *by command*, from the source?
+   Consistency across three documents is not evidence; consistency
+   propagates errors faithfully.
+2. **Falsify** — name the competing hypothesis and find evidence that
+   separates the two. Prefer an oracle you did not build, and make the
+   control go **red** on purpose: a control never observed failing is not
+   known to work.
+3. **Durability** — can a *reader* re-run it, and does anything fail when
+   it goes stale? This is the leg that gets skipped, and it is what
+   separates signoff-grade from true-today.
+
+The publishing contract is the practical half: state the claim, then the
+legs that earn it, and **when a leg is missing, name it**. *"Re-derived
+and falsified; not durable — the instrument is untracked"* is a
+signoff-grade sentence. A claim with a named gap is usable; a claim with a
+hidden gap is the defect.
+
+**What ANVIL added, and what it deliberately did not.** Measured over the
+479 published `Verification:` records in `docs/tasks/`, legs 1 and 2 were
+already house convention — but only *lexically* measurable, since a record
+that names a command is indistinguishable from one that ran it. Leg 3 is
+different: *"is the producer tracked?"* is a fact about the tree, so
+`scripts/claim_leg_census.py` answers it with `git ls-files` and
+`git log` rather than with prose, and found **267 of 479 (55.7 %)**
+published claims naming no producer a reader could run. The standard's
+optional inline provenance *tag* was **declined** on that measurement: it
+would be a second mechanism where a convention exists, and — for the leg
+that matters — an author's own assertion where an oracle is already
+available. **A measurement beats a declaration.** No twelfth doctrine was
+minted either: a gate on the narrow breach would catch 0.8 % of the class
+while being blind to the 55.7 %, which is manufacturing confidence rather
+than earning it.
+
 ## Testing strategy
 
 Three layers:

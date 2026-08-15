@@ -5,6 +5,50 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — A mention is not an invocation — `CLAIM-VERIFICATION-ADOPTION.1a`
+
+Three numbers in this one leaf were wrong in the same way before they were published, and
+the shape is worth more than any of them: **a number taken from a surface other than the one
+being reported.**
+
+**1. Reach measured by substring, 11 vs 3.** The question was *"how much of the 27-executable
+control surface does `scripts/check_doctrines.sh` reach?"* Transitive substring — does a
+control's basename appear in the driver or in any of its 11 registered checks? — answers
+**11 of 27**. It is wrong, and the error is systematic rather than a slip:
+`check_markdown_tables.sh` names `control_markdown_tables.sh` in a comment describing the
+control that was *written for it*. A check citing its own control is the normal, correct
+state; the predicate reads that citation as execution. Re-derived with an invocation
+predicate (an interpreter token immediately before the path, comment lines excluded):
+**3 of 27**, all three running in their **check** mode. `grep -- '--self-test'` over the
+driver and all 11 checks returns nothing, so **0 of 27 control modes execute at E3 or E4**.
+
+The lesson generalises past this repository: **when the claim is about execution, the
+predicate must be about execution.** `TOOLBOX.md` §9's mention-shaped rules are discovery;
+they are not measurements of behaviour.
+
+**2. A breach count that was 56 % compliance.** `scripts/claim_leg_census.py`'s first cut
+had three leg-3 buckets — `tracked` / `untracked` / `none` — and reported **9** untracked
+producer citations. Five of the nine cite checks this repository **deliberately retired**
+(`check_diagnosis_evidence.sh` with `CODE-CHANGE-EVIDENCE` at `0053`;
+`markdown_table_continuity_census.py` folded into `check_markdown_tables.sh`), which
+[`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) already rules
+legitimate and which `git show` still recovers. A `retired` bucket was added, discriminated
+by `git log --diff-filter=A` — an oracle the census did not build — and the real breach count
+is **4**. Publishing 9 would have cried wolf on compliance, in the leaf whose whole subject
+is not doing that.
+
+**3. An ordinal borrowed from another repository.** `CLAIM_VERIFICATION.md` calls itself
+*"the 5th portable architecture"*, counting from four. ANVIL has five —
+[`0052`](docs/decisions/0052-live-document-size-containment-adoption.md) took *fifth* on
+`2026-08-08` — so ANVIL's is the **sixth**, and the tree inherited the standard's number
+without re-deriving it against its own roster.
+
+**Why all three surfaced here and not later:** each was checked *before* the number reached a
+committed record, and in every case the thing that caught it was asking *"what surface is
+this number actually a property of?"* — which is the question `CLAIM_VERIFICATION.md` §2 asks
+as *"what class of bug does this check still permit?"*. Written down because the
+`--self-test` rows can hold the predicate but nothing can hold the habit.
+
 ## 2026-08-15 — Registering a task tree re-prices the registry — `CLAIM-VERIFICATION-ADOPTION`
 
 The owner's startup prompt `§17` asked for `CLAIM_VERIFICATION.md` to be adopted *"if not

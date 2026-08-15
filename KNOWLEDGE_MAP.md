@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **161** facts · **1578** question keys.
+> **162** facts · **1587** question keys.
 
 ## Questions → fact
 
@@ -131,6 +131,7 @@
 - "cross-references in a fenced list break my coverage check" -> [coverage-check-vacuity](docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
 - "decision 0033 says delete the copy, when does that not apply" -> [a-projection-that-must-outlive-its-source](docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
 - "did .10's seal shrink the task-tree collection" -> [a-delegated-bound-expires-when-its-owner-closes](docs/knowledge/a-delegated-bound-expires-when-its-owner-closes.md) · 2026-08-12
+- "did ANVIL adopt the claim-verification standard" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "did ANVIL find a parser bug" -> [pgen-first-contact-parser-gap](docs/knowledge/pgen-first-contact-parser-gap.md) · 2026-07-29
 - "did retiring CHANGES.md fix the five-section template erosion" -> [ungated-practice-treatments-and-the-prose-gate-limit](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
 - "difference between ERE and BRE interval syntax in this repo" -> [never-parse-a-formatter-for-a-semantic-set](docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
@@ -627,6 +628,7 @@
 - "how many modules does a depth-5 branching-4 design have" -> [a-test-name-can-encode-the-wrong-variable](docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
 - "how many ordering defects does CHANGES.md actually have" -> [changes-md-position-repair-by-pointer](docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
 - "how many outputs can a multi-output task have" -> [multi-output-task-emit](docs/knowledge/multi-output-task-emit.md) · 2026-06-22
+- "how many published claims in docs/tasks name a producer a reader can re-run" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "how many roll sites does an emit-projection knob have" -> [steering-width-motif-and-emission-knobs](docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
 - "how many structured-emission surfaces can one ANVIL module carry at once" -> [emit-surface-interaction-gate](docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
 - "how many unpushed commits are acceptable" -> [owner-standing-directives-recorded-in-layer-c](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
@@ -739,6 +741,7 @@
 - "is the boot volume allowed" -> [ssd-volume-exclusivity](docs/decisions/0031-ssd-volume-exclusivity.md) · 2026-07-29
 - "is the case qualifier one of the structured emission surfaces" -> [case-qualifiers-unique-priority](docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
 - "is the casez ==? wildcard-equality operator accepted by yosys" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
+- "is the claim-verification standard itself in this repository" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "is the cone function default-off and byte-identical" -> [structured-emission-fifth-surface-cone-function](docs/decisions/0016-structured-emission-fifth-surface-cone-function.md) · 2026-06-17
 - "is the divergence version axis exposed over MCP or the CLI" -> [acceptance-divergence](docs/knowledge/acceptance-divergence.md) · 2026-06-17
 - "is the emit-projection mutual-exclusion invariant tested end to end" -> [emit-surface-interaction-gate](docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
@@ -815,6 +818,7 @@
 - "should I run the full cargo test suite for memory architecture docs" -> [resource-safe-validation](docs/decisions/0003-resource-safe-validation.md) · 2026-06-04
 - "should I trust a tool that only ran against a fixture" -> [run-a-new-tool-against-real-output](docs/knowledge/run-a-new-tool-against-real-output.md) · 2026-07-30
 - "should I update 1.26 to 1.27 in the schema changelog" -> [introspection-schema-bump-classification](docs/knowledge/introspection-schema-bump-classification.md) · 2026-08-01
+- "should I write a claim tag next to a published number" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "should I write an archive descriptor for a retired script" -> [citation-pointer-repair-versus-claim-rewrite](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
 - "should MEMORY.md carry a queue of what to do after the next action" -> [the-resume-pointer-is-updated-when-resumable-state-changes](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md) · 2026-08-08
 - "should MEMORY.md have a freshness or currency check" -> [ungated-practice-treatments-and-the-prose-gate-limit](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
@@ -927,6 +931,7 @@
 - "what does case_mux_if_emit_prob do" -> [structured-emission-eighth-surface-case-mux-priority-chain](docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md) · 2026-06-22
 - "what does casez_mux_if_emit_prob do" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
 - "what does cdc_synchronizer_stages do" -> [n-flop-cdc-synchronizer](docs/knowledge/n-flop-cdc-synchronizer.md) · 2026-06-05
+- "what does checked mean in this repository" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "what does dedup_sequential_modules do" -> [sequential-module-dedup](docs/knowledge/sequential-module-dedup.md) · 2026-06-16
 - "what does default_behavior zero vs hold mean for a flop" -> [semantic-introspection-flop-reset-provenance](docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
 - "what does endpoint-preserving identity mean" -> [endpoint-identity-boundary](docs/knowledge/endpoint-identity-boundary.md) · 2026-06-05
@@ -1061,6 +1066,7 @@
 - "what is saw_sv_version_2023_soft_union_upopt" -> [sv-version-soft-union-upopt](docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
 - "what is saw_sv_version_targeted_acceptance" -> [sv-version-targeted-acceptance-gate](docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
 - "what is scripts/check_doctrines.sh" -> [doctrine-enforcement](docs/knowledge/doctrine-enforcement.md) · 2026-06-22
+- "what is scripts/claim_leg_census.py" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "what is sel_support" -> [semantic-introspection-fsm-provenance](docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
 - "what is sequential_module_proof_signatures" -> [sequential-module-dedup](docs/knowledge/sequential-module-dedup.md) · 2026-06-16
 - "what is soft_union_slice_prob" -> [sv-version-soft-union-upopt](docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
@@ -1331,8 +1337,10 @@
 - "which modules in an ANVIL design are reachable from the top" -> [semantic-introspection-module-reachability](docs/knowledge/semantic-introspection-module-reachability.md) · 2026-06-16
 - "which mutation forms do not need a landing assertion" -> [negative-control-carrier-is-the-mutation](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
 - "which new downstream tool does ANVIL integrate first" -> [downstream-adapter-interface](docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
+- "which of the three claim-verification legs does ANVIL already own" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "which outputs and flops does a node reach" -> [semantic-introspection-node-reach](docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24
 - "which part of a collection will breach its ceiling first" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
+- "which portable architecture number is claim verification in ANVIL" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "which qualifier is safe on a casez" -> [capability-breadth-unique-priority-case-qualifiers](docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
 - "which replications qualify for generate-loop emission" -> [generate-loop-emit](docs/knowledge/generate-loop-emit.md) · 2026-06-17
 - "which saw_* facts does the signoff knob-sweep gate require" -> [signoff-knob-sweep-gate](docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
@@ -1558,6 +1566,7 @@
 - "why is there no check that a negative control asserted its mutation" -> [negative-control-carrier-is-the-mutation](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
 - "why is there no design_metrics section in my introspection document" -> [flat-lane-motif-metrics](docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "why is there no gate that next_action is up to date" -> [ungated-practice-treatments-and-the-prose-gate-limit](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
+- "why is there no twelfth doctrine for claim verification" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "why is there still an old schema version in the repo after a bump" -> [introspection-schema-bump-classification](docs/knowledge/introspection-schema-bump-classification.md) · 2026-08-01
 - "why is unique casez safe in ANVIL" -> [capability-breadth-unique-priority-case-qualifiers](docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
 - "why is unique_case_prob not in the emission steering category" -> [case-qualifiers-unique-priority](docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
@@ -1668,6 +1677,15 @@ _A duplicate list that must **outlive** the set it mirrors is the one shadow you
 - **evidence:** `scripts/gen_task_index.py (the generator and its `--check`); docs/TASK_TREE_INDEX.md (the artefact); scripts/check_enumeration_parity.sh pairs 8 and 9 (the gate); scripts/live_doc_inventory.py `front_door_completeness()` and `task_leaf_ids()`; scripts/control_task_index.py (24 rows) and scripts/control_task_collection_seal_probe.py (19 rows, L4 the discriminating one); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md `.16b1`; LIVE_DOCUMENT_SIZE_CONTAINMENT.md *Core invariant* (the front-door completeness clause); docs/decisions/0033-shadow-enumeration-classification.md (rule (a) and rung R1); docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md`
 - **reverify:** `python3 scripts/task_collection_seal_probe.py --seal-set terminal   # the AUTHORITY leg is 0 of 479 where 0058 measured 222; then prove the zero is caused by the artefact rather than by a dead leg: python3 scripts/control_task_collection_seal_probe.py   # row L4 starves the index of the terminal trees' ids and the 222 comes straight back. python3 scripts/control_task_index.py   # 24 rows: the floors, the clause's eight failure modes, and rows L1-L5 mutating the real tracked index and restoring it under a SHA-256 proof.`
 - **source:** [`docs/decisions/0059-a-projection-that-must-outlive-its-source.md`](docs/decisions/0059-a-projection-that-must-outlive-its-source.md)
+
+### a-provenance-tag-is-a-self-tick
+_A provenance TAG is a self-tick — where a leg has a structural oracle, MEASURE it instead; and a gate that catches the rare form of a defect while staying blind to the common one is not worth minting_
+
+- **answers:** did ANVIL adopt the claim-verification standard | what does checked mean in this repository | should I write a claim tag next to a published number | which of the three claim-verification legs does ANVIL already own | how many published claims in docs/tasks name a producer a reader can re-run | why is there no twelfth doctrine for claim verification | what is scripts/claim_leg_census.py | which portable architecture number is claim verification in ANVIL | is the claim-verification standard itself in this repository
+- **date:** 2026-08-15 · **status:** accepted
+- **evidence:** `scripts/claim_leg_census.py (the instrument, 18 rung-R1 --self-test rows); docs/tasks/CLAIM-VERIFICATION-ADOPTION.md (the owning tree, leaf .1a); docs/decisions/0052-live-document-size-containment-adoption.md (the FIFTH portable architecture — the ordinal this record corrects); docs/decisions/0033-shadow-enumeration-classification.md (the shadow test, and why an external standard is not one); docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md (the RETIRED class, which the census's first cut got wrong); docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md §(c) (a prose predicate that passes the case it was built for measures nothing — why leg 3 is structural here); DOCTRINE_ENFORCEMENT.md §6.1 (a box is EARNED, not ticked) and §9 (the vacuity acceptance test); TOOLBOX.md §11`
+- **reverify:** `python3 scripts/claim_leg_census.py --self-test   # expect 18/18, and read S0 FIRST — it asserts the real repository clears every floor before any row runs (TOOLBOX.md §7's saturated-instrument trap). Rows S3/S3b/S3c are the load-bearing trio: never-existing ⇒ breach, retired-but-recoverable ⇒ NOT a breach, and the SAME field flipping between them when only the history is swept — a leg returning a constant passes none of the three. Then python3 scripts/claim_leg_census.py. THE PERCENTAGES DRIFT BY CONSTRUCTION — every leaf that lands writes another Verification field — so do not pin them. READ THE STABLE CLAIMS: legs 1 and 2 are UPPER BOUNDS and say so in their own output; leg 3 is structural; and the `none` bucket is far larger than the `untracked` one, which is the whole basis for declining the twelfth doctrine. This record is FALSIFIED the day the `none` bucket falls below the `untracked` one — a narrow gate would then catch the common form rather than the rare one, and the decline would have to be re-argued. Cross-check the ordinal with: grep -rn 'portable architecture' docs/decisions/0052*.md DOCTRINE_ENFORCEMENT.md`
+- **source:** [`docs/decisions/0071-a-provenance-tag-is-a-self-tick.md`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md)
 
 ### a-registration-commit-cannot-name-a-resolvable-id
 _A tree-**registration** commit can only name `<TREE>.0`, and the ID Rules guarantee that id resolves against nothing_

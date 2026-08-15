@@ -521,6 +521,34 @@ figure stopped being a line in a report and **decided where a sibling leaf's pro
 vocabulary row stayed, the contract moved to `docs/tasks/TEMPLATE.md`, the argument to layer C, and
 the departing sealed row paid for the rest). Raising the number was the one repair not available.
 
+### 11. Claim quality — *"is this published number earned, and can a reader re-run it?"*
+
+`CLAIM_VERIFICATION.md` (owner directive `§17`, `2026-08-15`; adopted at
+[`0071`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md)) defines *"checked"* as
+**three dimensionally different questions** — re-derive · falsify · make durable — on the
+thesis that *checking a claim twice does not make it twice as verified, because a repeated
+pass repeats its own blind spot.* §9 above is the local half of leg 3 (*promote anything
+that outlives the slice*); this instrument is the measurement of how far that actually holds.
+
+| Instrument | Pinpoints | Invocation | Output |
+|---|---|---|---|
+| `scripts/claim_leg_census.py` | **a published claim whose producer no reader can run** — measured over this repository's dominant publishing surface, the `Verification:` field of every node in `docs/tasks/` (**479 published of 546**, `2026-08-15`). **The three legs are measured at DIFFERENT STRENGTHS and the report says so rather than averaging them.** Legs 1 and 2 are **lexical and therefore UPPER BOUNDS** — *"names a runnable producer or a canonical toolchain command"* (**≤ 78.3 %**) and *"names a control"* (**≤ 10.9 %**) — because a field that MENTIONS `scripts/foo.py` matches identically to one that ran it, and the bias runs **toward** the flattering reading, which is the direction that must never be published as a count. **Leg 3 is STRUCTURAL, and that is the whole design.** Its own first question is *"is the producer tracked?"*, which is a fact about the tree, so every producer-shaped token is resolved against `git ls-files` **and** against `git log --diff-filter=A` — four buckets: `tracked` **203** · `retired` **5** (absent at `HEAD`, recoverable with `git show`, and NOT a breach — [`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) already rules them legitimate) · `untracked` **4**, the breach proper · `none` **267 — 55.7 %**, naming no producer at all. **THE `retired` BUCKET IS A CORRECTION THIS CENSUS SHIPPED WITH, and it is the transferable half:** a three-bucket first cut reported **9** breaches, five of them citing checks this repository *deliberately* retired (`check_diagnosis_evidence.sh` with `CODE-CHANGE-EVIDENCE`, `markdown_table_continuity_census.py` into `check_markdown_tables.sh`), so publishing 9 would have cried wolf on compliance — caught because the number was hand-checked against the repository's own vocabulary before it was written down. **The lexical form of leg 3 was designed and REFUSED**, in advance rather than after: *"does the field say whether the claim is watched?"* is prose over prose, and [`0055`](docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) §(c) already measured what that is worth here — a predicate that passes the one case it was built for is measuring nothing. The leg-2 vocabulary's `control_*` half is **derived from `git ls-files`**, so a control added tomorrow enters it without an edit. **NOT a gate**, and that is a ruling with a number behind it (`0071` §(c)): the narrow predicate fires on **0.8 %** and is blind to the **267** where both motivating breaches live, while the wide one cries wolf on 55.7 % of fields correct by the convention in force when they were written | `python3 scripts/claim_leg_census.py` · `--json` · `--worst N` · `--self-test` | the three legs with their strengths, then every never-existing citation by node, every retired one, and the longest `none`-bucket claims. **18 rung-R1 `--self-test` rows** (constructed text + in-process rebinding, so `negative_control.sh`'s `exit 9` cannot occur). **`S3`/`S3b`/`S3c` are the trio to read, not `S1`**: never-existing ⇒ breach, retired-but-recoverable ⇒ **not** a breach, and the **same field** flipping between them when only the *history* is swept — a leg returning a constant passes none of the three. `S0` asserts the real repository clears every floor **first** (§7's saturated-instrument trap); `S2` is §9's *delete the subject*; `S10` holds worst-case-wins on a field citing one live and one ghost producer; and `F1`–`F5` are five floors at **exit 2**, of which `F4` refuses an all-`pending` population as **vacuous** rather than reporting a clean `0/0` |
+
+**A MENTION IS NOT AN INVOCATION, and the naive derivation over-counted by 3.7× in the
+direction that flattered the conclusion.** Asking *"how much of the control surface does
+`scripts/check_doctrines.sh` reach?"* by transitive **substring** — does a control's name
+appear in the driver or in any registered check? — returns **11 of 27**. It is wrong:
+`check_markdown_tables.sh` names `control_markdown_tables.sh` in a comment describing the
+control written *for* it, which is a citation, not an execution. Re-derived with an
+invocation predicate (an interpreter token immediately before the path, comment lines
+excluded): **3 of 27**, and all three — `frontier_integrity.py`,
+`index_frontier_agreement.py`, `part_change_gate.py` — run in their **check** mode as legs
+of `MEMORY-ARCH`. `grep -- '--self-test'` over the driver and all 11 registered checks
+returns **nothing**, so **0 of 27 control modes execute at E3 or E4**. The general form is
+the one `0071` §(d) names on a third axis the same day: **a number taken from a surface
+other than the one being reported.** When a claim is about *execution*, the predicate must
+be about execution.
+
 ## Part 2 — The acceptance checklist a code change must satisfy
 
 Mirror of the `COMMIT.md` non-negotiable checklist, expressed as **earned, not ticked**
