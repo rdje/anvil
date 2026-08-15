@@ -437,6 +437,25 @@ append-never-insert rule — argued in its own slice, on a measured rate, in the
 
 ## Decisions
 
+- `2026-08-16`: **OWNER-DELEGATED RULING on `-2.22` — the debt is repaid by a GATE, not only by a
+  pass, and the ruling its acceptance left open is taken here.** Surfaced at
+  `CLAIM-VERIFICATION-ADOPTION.1e`, which had to write a **new** `maintained_reference` record and
+  found that copying the class's convention would have made the debt **43**: all 14 sibling
+  singletons name `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11`, a `pending` leaf in a **sealed**
+  tree. **(a) The class is GROWING, which changes its priority rather than its content** — every
+  new record and every future rollover adds to it by default, because the default is *"do what the
+  neighbours do"*. **(b) `.1e` set the precedent a repair pass should follow**: a record names the
+  **live successor** (`-2.10`), and the deviation is stated **inside the record** so it reads as a
+  decision rather than an inconsistency. **(c) `-2.22`'s own open question — should `--debt` FAIL
+  on an owner whose declaring tree is `sealed`? — is answered YES.** The property is derivable
+  (the tree's own `- Status:` field, which `frontier_integrity.py` already parses), and asserting
+  it directly is the `.20` treatment; without it the pass is a one-time cleanup of a class that
+  regrows silently, which is the *rule-nothing-checks* anti-pattern this repository was built to
+  remove. **(d) The discrimination `-2.22` already names is upheld and is not weakened by (c):**
+  an `authority` or `pinned_by_leaf` field naming a sealed-part id records **who decided**
+  something and must not move; only `owner`/`remediation_owner` — someone who must still **act** —
+  is in scope. The gate must therefore key on the FIELD, never on the id.
+
 - `2026-08-13`: **The successor owns the rollover, not the predecessor.** A seal is a write to
   the part being sealed, and the part being sealed is by definition the one with no room — so
   the leaf that performs it must be able to write its own `Verification:` somewhere else. This

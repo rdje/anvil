@@ -153,3 +153,35 @@ unmeasured here, and this record is now its first known member.**
 sentences stay where they are, in this file, in `docs/decisions/INDEX.md`, in
 `docs/tasks/CLAIM-VERIFICATION-ADOPTION.md`, and in commit `cb97a90`'s subject — which is
 permanent and cannot be corrected at all, only annotated here.
+
+## The correction's OWN legs — named `2026-08-16`, because the first pass shipped without them
+
+The section above was published on **one command and no falsification leg**, which is the
+defect it corrects, committed while correcting it. The owner challenged it rather than
+accepting it, and the challenge was right. The legs, run afterwards:
+
+- **Leg 1 — RE-DERIVE, and by two predicates rather than one.** The node record and the bare
+  id are independently swept, and they agree:
+  `git log --format='%h %ad' --date=short -S'- ID: \`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.31\`' --reverse -- docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md`
+  and the same with the bare id. **Both return exactly `c15bc00`, `2026-08-15`** — one commit,
+  no earlier introduction, so the registration date is not an artefact of which string was
+  searched.
+- **Leg 2 — FALSIFY, and the hypothesis that mattered was that "eight" came from a NEARBY
+  interval rather than from nowhere.** That is the difference between *a number from a
+  different surface* (`0071` §(d), four instances) and *a number from no surface*, and
+  asserting the second without testing the first would have been pattern-matching. The
+  candidate: `-2.31`'s own text says the rule that would have prevented the corruption was
+  written at `.16b3`, **before** the occurrence — so `.16b3` → corruption is the one interval
+  the record itself invites. Measured: `.16b3` landed `2026-08-13` (`f36c181`), the corruption
+  `2026-08-14` (`7322157`) — **one day, not eight.** Every other date the record names is
+  `2026-08-14`. **No candidate interval yields 8, so the stronger reading survives**: the
+  number has no source in the working set at all.
+- **Leg 3 — DURABILITY.** Every command above is one line over `git` and tracked files; nothing
+  cited here lives in `.cache/` or `target/`. **This is the leg the first pass failed on the
+  other correction** — see the same block in `0072`.
+
+**What this does NOT claim.** It does not claim the number's origin is *known* — only that no
+surface in the working set produces it, which is a statement about the search, not about the
+author's mind. And it does not claim the interval matters: **one hour of an unfalsifiable
+claim in a decision record is the same defect as eight days of it**, which is why the retracted
+figure is not replaced with a smaller one.

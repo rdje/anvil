@@ -187,3 +187,30 @@ as a count.
 
 **Landed bytes are not rewritten** (`0038`, `0031`, the `0056` treatment); §(a) and its table
 stay as written, and this section is the correction.
+
+## The correction's OWN legs — named `2026-08-16`, and leg 3 had to be repaired
+
+The correction above quoted the sweep's transcript as its evidence. **That transcript lives in
+`.cache/sweep-controls/`, an ignored directory** — which is `CLAIM_VERIFICATION.md` §7 item 3's
+breach class verbatim, in a correction written days after `CLAIM-VERIFICATION-ADOPTION.1f`
+disposed of four instances of it. Re-grounded on **tracked** sources only:
+
+- **Leg 1 — RE-DERIVE, from the tree rather than from a log.** *(a)* The PRE guard aborts
+  before any row can run: `scripts/control_authority_declarations.sh:124-126` prints
+  `PRE FAIL … already nonzero` and then `exit 1`. *(b)* Its subject was genuinely nonzero at
+  that commit, and both sides are recoverable:
+  `git show b84554d^:docs/live-doc-registry.json` declares `"index_entries": 70` while
+  `git show b84554d^:docs/decisions/INDEX.md | grep -c '^| \[00'` returns **71**. A declared
+  70 against a measured 71 is exactly what `--authority` fails on. **Together (a) and (b)
+  establish the PRE abort without reading any untracked file.**
+- **Leg 2 — FALSIFY.** The competing reading is that the control failed on its *pinned literal*
+  after all — that `G2b`/`G2f` exit-9'd and PRE was incidental. It is refuted by (a): PRE
+  `exit 1`s **before** the first `row` call, so no row could have run. The pinned literal was
+  therefore latent, not fired, which is precisely the distinction the correction turns on.
+- **Leg 3 — DURABILITY.** Every command above reads tracked blobs through `git show`. The
+  original transcript remains in `.cache/` and is now **evidence of nothing**, correctly.
+
+**What this does NOT claim.** It does not claim the other three diagnoses moved — they were
+each negative-controlled in-slice at `.1c` and are untouched. And it does not claim the
+scoreboard *3 of 4* is itself gated: no instrument here counts failure causes, so that figure
+is prose, and prose is the population both of this record's corrections landed in.

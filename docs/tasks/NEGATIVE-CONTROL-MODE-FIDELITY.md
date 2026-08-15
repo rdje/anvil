@@ -108,6 +108,30 @@ without asking what else `cmp` cannot see would repeat the error at the next axi
 
 ## Decisions
 
+- `2026-08-16`: **OWNER-DELEGATED RULING — both `.1` and `.2` are accepted for execution, and
+  `.2`'s question is decided in advance so whoever picks it implements rather than re-argues.**
+  Surfaced at `CLAIM-VERIFICATION-ADOPTION.1f` after this defect took **three** executable bits
+  in flight and **landed them in a commit** — its second occurrence and the first to reach
+  history (see this file's `2026-08-15` Changelog entry). The owner's response was *"these
+  decisions are yours to make"*, so they are taken here rather than deferred again.
+  **(a) `.1`: the repair belongs at APPLY, not at restore.** `apply_mutation` writes its result
+  through `mv "$tmp" "$file"`, and `$tmp` is created by shell redirection at `0644`, so the mode
+  is destroyed there; `restore_mutation`'s `cp` onto an existing file then faithfully preserves
+  the wrong mode and `cmp` — a byte comparison — cannot see it. The portable fix is to write
+  **into** the existing file (`cat "$tmp" > "$file"`) rather than replacing its inode, which
+  preserves mode on BSD and GNU alike with no `stat` dependency, and to add a mode assertion to
+  the restore verification so the leg is checked rather than merely fixed. **(b) `.2`: YES —
+  assert that every tracked `.githooks/*` is executable.** The class is not hypothetical and its
+  cost is asymmetric: git **silently skips** a non-executable hook, so one control run against a
+  hook turns the entire E3 gate off with no signal, while the check costs one `test -x` per file.
+  Place it as a leg of an existing doctrine rather than as a twelfth — `feedback_full_factorization`
+  — and `MEMORY-ARCH` is the wrong host (it owns memory layers): the natural owner is
+  `check_doctrines.sh`'s own **meta-check**, which already asserts every *registered check* exists
+  and is executable and is exactly one file-set short of this. **(c) The honest limit to state when
+  it lands:** this closes the *hook* half of the blast radius, not the general one — any executable
+  the instrument is pointed at still loses its bit until `.1` lands, and `.1` is therefore the
+  ordering constraint, not `.2`.
+
 - `2026-08-08` (`.0`): **Registered rather than patched in flight.** The finding arrived
   mid-slice on another tree, and the pivot rule forbids switching trees with a dirty
   worktree. The observing slice committed clean first, then registered this. A one-line
