@@ -99,7 +99,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — the first increment is delivered; decision `0006` preserves higher-ceiling future leaves, each scoped as its own design+impl pair when the lane is picked. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
-| `STRUCTURED-EMISSION-EXPANSION-2` | **None active** — continues the sealed predecessor; `.20+` picks open here. |
+| `STRUCTURED-EMISSION-EXPANSION-2` | **`.1b` next** — implement the tenth surface (nested `generate`), picked at `.1a` on the probe; `interface`/`modport` lost on an Icarus rejection. |
 | `SEMANTIC-INTROSPECTION-EXPANSION` | **None active** — `.16` closed the flat-lane motif-metrics hole at schema `1.29`; fourteen derived queries delivered; further kinds remain open-ended breadth, none retired. |
 | `LOCAL-REFERENCE-CACHE` | **None active** — `.1` landed the SV LRM cache; further reference caches would open as new `.N` leaves, and none is queued. |
 | `USABILITY-LANE-OWNERSHIP` | **None active** — `.1` registered the seven owner-directed lanes; those lanes are themselves the live frontiers, picked per PNT. |

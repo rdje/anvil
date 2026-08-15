@@ -7,7 +7,7 @@
 - **Where you are in history is DERIVED, never written here:** `git log -1 --oneline` for HEAD, `ls docs/decisions/` for the decision set. A hand-copied `latest_commit` is stale on arrival — it can only name the commit *before* the one that writes it ⇒ [`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md).
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
-- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`** → frontier **`.25`**. **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b`: the bounded `KNOWLEDGE_MAP.md` root view + shards; unblocks `-2.4b`.
+- active_work_unit: **`STRUCTURED-EMISSION-EXPANSION-2`** → frontier **`.1b`**. **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
+- next_action: **ONE action, never a queue** — `STRUCTURED-EMISSION-EXPANSION-2.1b.1`: the live nested `generate` surface (new `src/ir/nested_generate_loop.rs`, knob, rolls, emitter branch, proofs).
 - in_flight_uncommitted: none.
 - blockers: `TASK-LEAF-COMMIT-SHADOW.2`; `-2.4b` — each stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d). The tree-registration blocker (`-2.27`) and `.5c`'s pass-B blocker (F5) are both **cleared**.

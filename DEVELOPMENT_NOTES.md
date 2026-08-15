@@ -5,6 +5,89 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — The tenth structured surface, picked on a probe — `STRUCTURED-EMISSION-EXPANSION-2.1a`
+
+The lane had two recorded candidates and no registered work: nested / multi-level `generate`,
+and `interface` / `modport`. Both were probed before either was designed.
+
+### `interface`/`modport` lost, and it lost on a hard rejection
+
+`interface`/`modport` was the a-priori more interesting candidate — it is a genuinely
+different *structural* shape, it bundles ports, and tools handle it inconsistently, which is
+exactly the kind of surface that stresses a toolchain. The probe killed it:
+
+| candidate | Verilator 5.046 (`-Wall`, ×3 modes) | Yosys 0.64 (both modes) | Icarus |
+|---|---|---|---|
+| nested `generate` | clean, **0** warning lines | clean, **0** warning lines | `-g2012` clean |
+| `interface`/`modport` | clean, 0 warning lines | clean | **syntax error** |
+
+Icarus rejects the modport port declaration outright — `syntax error` /
+`Errors in port declarations` on `probe_bus.src bus` — at **both** `-g2012` and `-g2005-sv`.
+`README.md`'s own rule is that *a downstream tool rejecting a generated file is a generator
+bug*, so shipping interfaces in the DUT lane would manufacture guaranteed failures against an
+installed tool.
+
+It is **deferred, not retired**, and the distinction is the interesting part: this is *legal
+SystemVerilog that one installed tool cannot parse*. That is not a DUT-lane defect — it is
+precisely what the **divergence** lane exists to find (`anvil hunt --divergence`, decision
+`0019`). The candidate unblocks if Icarus gains modport-port support, and the evidence is in
+the leaf so nobody re-probes it blind.
+
+### The first probe run was discarded, and saying so is the point
+
+Every Verilator leg initially **failed** — on `DECLFILENAME`, because the probe *filename*
+did not match the module name. That is a property of my experiment, not of either construct.
+Read as a verdict it would have disqualified **both** candidates and the pick would have been
+made on noise. Renaming the files and re-running produced the clean table above.
+
+This is `0047`'s *the experiment did not run* arriving through the **verdict** rather than
+through a mutation, and the general rule it earns is small and cheap: **before trusting a
+tool's failure, check whether the failure is about your harness.** A warning naming your own
+filename is the tell.
+
+### Probe the shape you will actually emit, not a representative of it
+
+The first winning probe was a generic nested loop over an unpacked array. ANVIL does not emit
+that. Its existing `generate for` surface (`src/ir/generate_loop.rs`) projects a `{N{x}}`
+replication `Concat`, so the natural nested form is a **replication of a replication** —
+`{N{{M{x}}}}` — rendered as:
+
+```systemverilog
+genvar gi, gj;
+generate
+    for (gi = 0; gi < N; gi = gi + 1) begin : g_outer
+        for (gj = 0; gj < M; gj = gj + 1) begin : g_inner
+            assign w[gi*(M*LW) + gj*LW +: LW] = x;
+        end
+    end
+endgenerate
+```
+
+Re-probed in *that* shape (`{3{{4{x}}}}`, lane width 2, result width 24): clean on all six
+tool legs with zero warnings, and — the leg that matters for a re-rendering —
+**exhaustively sim-equivalent to the inline concat under Icarus: 4/4 vectors over the 2-bit
+lane, 0 mismatches**, with `$fatal` on any difference. A structured-emission surface is a
+*re-expression*, never a semantic change, so equivalence is the acceptance rather than a
+nicety.
+
+### The design, grounded in the code it extends
+
+`gate_qualifies` in `src/ir/generate_loop.rs` already answers *"is this a `{N{x}}`
+replication?"*. The nested candidate is the same question **one level down**: a `Concat`
+whose ≥ 2 operands are all the same `NodeId`, and whose replicated lane is *itself* such a
+`Concat`, with the result width exactly `N*(M*LW)`. So the predicate is **reused**, not
+re-implemented — `feedback_full_factorization` — and the byte-equivalence argument composes
+from the single-level one rather than being re-derived.
+
+The rest is the nine-surface pattern the predecessor established and this tree inherits: its
+own `nested_generate_loop_emit_prob` knob rolled through `knob_roll::roll_knob_into` with its
+own `KnobId` (default `0.0`, so the default RNG stream and output stay byte-identical), its
+own `num_emitted_nested_generate_loops` metric, an additive schema bump, a repo-owned
+`tool_matrix` gate, and a book section. The pass runs **after**
+`annotate_generate_loop_gates` and excludes all nine existing marks — the established
+*later pass excludes earlier marks* ordering — and skips `param_env` modules exactly as every
+sibling pass does.
+
 ## 2026-08-15 — A control that builds its own input is blind to the extractor — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.28`
 
 `frontier_integrity.py` is a leg of the `MEMORY-ARCH` doctrine: it runs on every commit and
