@@ -88,7 +88,6 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `CLAIM-PROSE-UNMEASURED` | **`.1` next** — rule on enforcement for claims published in layer-C prose, on THIS population's number (**17 across 9 of 74**), never the `Verification`-field one `.1a` declined on. |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.5b1` next** — rule the shard boundary, bound and split operation; `-2.5b2` then implements and unblocks `-2.4b`. (`.29`/`.30` closed; `.5b` split.) |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. |

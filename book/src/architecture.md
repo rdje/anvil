@@ -730,6 +730,50 @@ caught by promoting the measurement into an instrument with a floor. That
 is leg 3 paying for itself inside the leaf that adopted it, and it is the
 best short argument for the standard that this repository can offer.
 
+### The part that is adopted but *not* enforced — stated, because silence would be the defect
+
+Everything above is measured over a **field**: the `Verification:` record of a
+task-tree node. Adoption is otherwise prose, and **no gate in ANVIL reads a
+claim published in a sentence.** That is not a hypothetical gap. In the very
+session that adopted the standard, three of its own rules were broken — an
+interval with no source anywhere in the working set, an *"all four…"*
+over-claim that was false for one member, and a correction whose evidence sat
+in an ignored directory — **all three in decision-record prose, and every one
+caught by a human asking rather than by a mechanism.**
+
+The narrowest of those classes was then measured and **deliberately left
+ungated** (decision
+`docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md`).
+`scripts/prose_interval_census.py` reads every duration published in
+`docs/decisions/` — **18** claims across **8 of 74** records — and scores each
+by the obvious discriminator: *does the surrounding text name an endpoint a
+command can resolve?* It behaves exactly as designed on the two exemplars,
+staying silent on a correct seven-week claim whose start date is right beside
+it and firing on the unsourced one. It was still declined, on four numbers:
+
+- **Precision is 1 in 3.** Of three firings, one is a real defect; the other
+  two are the sentence that *retracts* it.
+- **The class covers 1 of the 3 violations** that opened the question, so even
+  a perfect gate here is blind to two thirds of its own defect class — the
+  same test that declined the twelfth doctrine, returning a worse ratio.
+- **6 of 15 silences are coincidence** — an interval quieted by a token that
+  is not its endpoint at all.
+- **And the number that needs no judgement:** one clause is published
+  *verbatim twice* in the same record, and the predicate calls one copy
+  sourced and the other unsourced. Only their neighbours differ.
+
+That last result is the general lesson, and it is cheap enough to be worth
+running before trusting any text predicate: **find a claim published twice
+and check both copies get the same verdict.** If they disagree, the predicate
+is measuring proximity, not the claim — and no amount of vocabulary tuning
+fixes it, because the property it needs is not in the text.
+
+So the registry stays at eleven, the census ships as an instrument rather than
+a gate, and the residue is written where a reader meets it — in
+`CLAIM_VERIFICATION.md`'s own adoption note, in `DOCTRINE_ENFORCEMENT.md`'s
+honest-limits list, and in `TOOLBOX.md`. **Read the three legs as a discipline
+you owe, not as one this repository will catch you failing.**
+
 ## Testing strategy
 
 Three layers:

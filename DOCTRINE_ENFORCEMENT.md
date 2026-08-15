@@ -296,6 +296,21 @@ from a clone.
   enumeration and nothing that merely mentions its ids** — commentary inside a fence re-imports the
   vacuity at fence scale, which is how this repo's own honest-limit paragraph produced the single
   wrong pass in a 98-control sweep.
+- **NOTHING HERE READS A CLAIM PUBLISHED IN PROSE, and that is where this repository's own
+  standard was actually breached.** Every registered check above is structural or oracle-backed
+  over *files, fields, paths and parses*; none reads an assertion inside a sentence. Measured
+  rather than conceded in the abstract: after `CLAIM_VERIFICATION.md` was adopted (`0071`),
+  **three** violations of it landed inside one session, **all** in layer-C decision prose, and
+  **zero** were caught by a mechanism — each was caught by the owner asking whether the claim
+  was stood behind, which is §1's *"trust me"* compliance arriving through the one surface the
+  registry cannot see. The narrowest class was then measured and **deliberately left ungated**
+  ([`0075`](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md)): a
+  candidate discriminator over **18** interval claims fires **3** times — **1** real defect,
+  **2** cries — and gives **opposite verdicts to two verbatim copies of one sentence**, so it
+  is reading a claim's neighbours rather than the claim. The general form, and the cheap test
+  for any predicate over prose: **find a claim published twice and check both copies get the
+  same verdict.** `scripts/prose_interval_census.py` makes the class visible; it is an
+  instrument, not a gate, and nothing re-runs it.
 - **Goal is expensive-and-visible non-compliance, not literal impossibility** — defense in depth,
   not a single unbreakable wall.
 

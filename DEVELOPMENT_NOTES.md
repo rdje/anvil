@@ -5,6 +5,78 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-16 — Find the same claim published twice; if the two copies get different verdicts, your predicate is reading their neighbours — `CLAIM-PROSE-UNMEASURED.1`
+
+The question was whether to gate claims published in decision-record prose. The whole class
+was opened because the standard was adopted and then violated three times in one session, all
+in layer-C prose, **none caught by a mechanism**. So the pressure to mint something was real,
+and the honest answer turned out to be *no* — reached by measuring rather than by taste.
+
+**The candidate predicate was obvious and it survived the obvious tests.** *"Does the text
+carrying an interval also name an endpoint a command can resolve?"* — a commit, a date, a
+work-unit id, a record reference, a `git` call. It stays silent on `0057`'s *"Seven weeks"*
+(whose endpoint `2026-06-24` is right there) and fires on `0073`'s *"wrong for the eight days
+nobody could check it"* (which names nothing). Both directions demonstrated, which is exactly
+what the acceptance asked for, and at that point it looks mintable.
+
+**The test that killed it costs nothing and I should have run it first.** `0073` publishes one
+clause **verbatim twice** — *"one hour of an unfalsifiable claim in a decision record is the
+same defect as eight days of it"* — at lines 137 and 183. The predicate calls the first
+`sourced` and the second `unsourced`. Same words; different neighbours. Line 137's paragraph
+happens to mention `` `-2.31` `` in an unrelated clause, and that is the entire difference.
+
+A predicate that gives two copies of one claim opposite verdicts is not measuring the claim.
+No vocabulary tuning repairs that, because the property it needs — *is this token THIS
+interval's endpoint?* — is a semantic binding and simply is not in the text. Every other
+figure in the ruling (precision 1 of 3; 6 of 15 coincidental silences) required me to classify
+prose by hand and is labelled as judgement; **this one requires nothing but a duplicate**. It
+is the cheapest possible falsification leg for any lexical predicate over prose, and it
+generalizes: *before trusting a text predicate, find a repeated claim and check both copies
+agree.*
+
+**Scope was a measurement too, and the phrasing I was handed lost.** The leaf named the
+predicate over *the sentence*. Under sentence scope 13 of 18 claims fire — including `0057`'s
+correct one, because its endpoint sits one sentence back. A sentence-scoped gate cries wolf on
+day one. But loosening is not free either: `0073`'s Consequences bullets carry **no blank line
+between them**, so a blank-line-only splitter merges four bullets and the seeded defect
+inherits a work-unit id from a *neighbouring* bullet. The window has a floor and a ceiling and
+both are one commit apart in the same file. Kept as a swept `--scope` parameter so the choice
+stays falsifiable instead of becoming folklore.
+
+**And the population figure I inherited was wrong three ways at once.** `.0` published *"17
+occurrences across 9 of 74"*, floored by asserting its known member had hits — which catches a
+**dead** extractor (its first attempt returned `0`, because `git grep -E` is POSIX ERE where
+`\b` is not a word boundary) and is blind to a **miscalibrated** one. The repaired pattern was
+unanchored and case-sensitive and line-wise, so it read `writ`+`ten days` as an interval, missed
+sentence-initial `Seven weeks`, and missed `eight`+`days` wrapped across two lines. Three
+defects, nearly cancelling, both patterns printing 17; the truth is 18 across 8. The missed
+member is **the very record `.0`'s argument rests on**.
+
+The transferable repair is one line: a floor that asks *"is the result non-zero?"* must become
+a floor that asks *"does each declared exemplar contribute a hit?"* Count floors catch dead
+instruments. **Only a membership floor catches a live instrument pointed slightly wrong** — and
+a wrong-but-plausible number is the one nobody re-checks. The line-wise miss is also
+`BOOK-LINK-TARGETS`' lesson arriving in a third extractor: a markdown link's text can wrap
+across a newline, and so can a duration.
+
+**Rejected alternatives.** (1) *Widen `claim_leg_census.py` to `docs/decisions/`* — cheap, and
+wrong: a `Verification:` field is *expected* to name a producer, so silence there is a finding,
+while decision prose is argument where most sentences carry no number at all. One predicate
+over both surfaces measures two things under one name. `feedback_full_factorization` forbids
+two mechanisms for one job, not one mechanism per job. (2) *Mint it anyway and pin the existing
+members* — the single true positive is a landed layer-C record `0038`/`0031` forbid rewriting
+and `0073` has already corrected additively, so the gate would need a count + SHA-256 pin on
+the day it landed and would thereafter only ever watch the future. (3) *Accept the cry-wolf
+rate as a cost of coverage* — `DOCTRINE_ENFORCEMENT.md` §9 is explicit that a gate which cries
+wolf gets deleted, taking its real coverage with it, and this one would fire twice on the
+sentence that **retracts** the defect it caught once.
+
+Ruled at `0075`; registry stays at 11. `scripts/prose_interval_census.py` ships as an
+instrument, and the residue — *nothing here reads a claim published in prose* — is written on
+the three surfaces a reader actually arrives at rather than only in the decision record.
+
+---
+
 ## 2026-08-15 — "Byte-identical" is a digest or it is a promise — `CLAIM-VERIFICATION-ADOPTION.1e`
 
 Vendoring a portable standard is mostly copying a file, and the one part that is not is the

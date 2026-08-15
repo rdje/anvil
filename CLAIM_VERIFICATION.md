@@ -40,6 +40,20 @@
   (`0071`), its §7 checklist is **run** — item 1 ruled, items 2, 3 and 4 swept with tracked
   floored producers, item 5 declined on measurement — and the residue is published in the
   standard's own §4 format in `0071` through `0074` rather than left for a reader to hit.
+- **WHAT IS NOT ENFORCED, and it is where this standard's own violations landed.** Adoption
+  is prose; **no gate reads a claim published in prose.** All three breaches of this standard
+  committed after it was adopted landed in layer-C decision prose and **every one was caught
+  by a human asking, not by a mechanism** (`CLAIM-PROSE-UNMEASURED.0`). The narrowest class
+  of them was then measured and deliberately left ungated
+  ([`0075`](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md)):
+  **18** interval claims across **8 of 74** records, of which a candidate discriminator fires
+  on **3** — **1** a real defect, **2** the sentence that retracts it — while assigning
+  **opposite verdicts to two verbatim copies of one sentence**, because a lexical predicate
+  over prose reads proximity and not binding. Re-derive with
+  `python3 scripts/prose_interval_census.py`. The remaining classes — a quantifier
+  over-claim, a citation to an ignored directory, every non-duration number in prose — are
+  **not measured at all**. Read §3 and §4 as a discipline you owe, not as one the repository
+  will catch you failing.
 <!-- CLAIM-VERIFICATION-LOCAL-ADOPTION:END -->
 
 # Claim Verification — verify a claim three ways before you publish it

@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **165** facts · **1609** question keys.
+> **166** facts · **1618** question keys.
 
 ## Questions → fact
 
@@ -106,6 +106,7 @@
 - "can a forgotten merge_coverage line make a tool_matrix gate report false coverage" -> [shadow-enumeration-classification](docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
 - "can a helper script make people run negative controls correctly" -> [negative-control-carrier-is-the-mutation](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
 - "can a landed CHANGES.md entry be moved to its correct position" -> [changes-md-position-repair-by-pointer](docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
+- "can a lexical predicate tell whether a duration names its endpoints" -> [a-proximity-predicate-is-not-an-endpoint-binding](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "can a multi-output task have more than two outputs" -> [multi-output-task-emit](docs/knowledge/multi-output-task-emit.md) · 2026-06-22
 - "can a per-part target be unreachable by construction" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
 - "can a reverify leg catch an error in its own denominator" -> [km-evidence-citations-measured-and-the-blind-universe](docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
@@ -628,6 +629,7 @@
 - "how many anvil knobs are config-file-only" -> [exemption-list-asserts-absence](docs/knowledge/exemption-list-asserts-absence.md) · 2026-08-01
 - "how many endpoint bits can semantic gate merge prove" -> [semantic-proof-budget](docs/knowledge/semantic-proof-budget.md) · 2026-06-05
 - "how many fact cards have evidence but no reverify" -> [km-evidence-citations-measured-and-the-blind-universe](docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
+- "how many interval claims are published in ANVIL's decision records" -> [a-proximity-predicate-is-not-an-endpoint-binding](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "how many knowledge map evidence citations are broken" -> [km-evidence-citations-measured-and-the-blind-universe](docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
 - "how many knowledge map facts are there" -> [km-evidence-citations-measured-and-the-blind-universe](docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
 - "how many links does the anvil book have" -> [mdbook-md-to-html-rewrite-trap](docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
@@ -762,6 +764,7 @@
 - "is the version-distinctive up-opt seam exhausted" -> [capability-breadth-unique-priority-case-qualifiers](docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
 - "is the wider-lane generate loop default-off and byte-identical" -> [structured-emission-fourth-surface-wide-lane-generate-loop](docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generate-loop.md) · 2026-06-17
 - "is there a deep semantic introspection query API" -> [semantic-introspection-derived-query-surface](docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
+- "is there a gate on claims published in decision-record prose" -> [a-proximity-predicate-is-not-an-endpoint-binding](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "is there a tool_matrix divergence column" -> [acceptance-divergence-hunting](docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
 - "is there an ANVIL GitHub Action" -> [ci-packaging-prebuilt-binaries-and-github-action](docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
 - "is there an API reference for anvil" -> [api-reference](docs/knowledge/api-reference.md) · 2026-06-17
@@ -840,6 +843,7 @@
 - "should a pre-commit check read the worktree, the index, or git diff --cached" -> [a-change-scoped-gate-must-name-its-comparison-basis](docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
 - "should a staleness instrument be shared between an inline dated claim and a file freshness field" -> [sweep-exemption-past-vs-present-and-recorded-recall](docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
 - "should check_no_boot_volume_refs.sh be widened to untracked files" -> [ungated-practice-treatments-and-the-prose-gate-limit](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
+- "should claim_leg_census.py be widened to docs/decisions" -> [a-proximity-predicate-is-not-an-endpoint-binding](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "should my check script have an env seam for its self-test" -> [test-seam-bypassing-the-extraction-under-test](docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01
 - "should proving the sabotage landed be a doctrine check" -> [negative-control-carrier-is-the-mutation](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
 - "should the 181 'this commit' provenance lines be backfilled" -> [changes-entry-placement-authoring-path-check](docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
@@ -990,6 +994,7 @@
 - "what drives an ANVIL memory's read or write address" -> [semantic-introspection-memory-provenance](docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
 - "what fields does the ANVIL introspection schema expose" -> [agent-introspection-schema](docs/knowledge/agent-introspection-schema.md) · 2026-06-14
 - "what flags does anvil hunt take" -> [bug-hunt-cli](docs/knowledge/bug-hunt-cli.md) · 2026-06-17
+- "what fraction of the claim-verification violations does an interval gate catch" -> [a-proximity-predicate-is-not-an-endpoint-binding](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "what goes in docs/evidence" -> [durable-closure-evidence-citations](docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
 - "what guards Config::apply_cli_overrides against a forgotten knob" -> [shadow-enumeration-classification](docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
 - "what happens after module dedup rewrites instances" -> [hierarchy-dedup-prune](docs/knowledge/hierarchy-dedup-prune.md) · 2026-06-05
@@ -1082,6 +1087,7 @@
 - "what is scripts/claim_leg_census.py" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "what is scripts/control_book_link_targets.sh" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
 - "what is scripts/offvolume_scratch_census.py" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
+- "what is scripts/prose_interval_census.py" -> [a-proximity-predicate-is-not-an-endpoint-binding](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "what is scripts/sweep_controls.py" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "what is sel_support" -> [semantic-introspection-fsm-provenance](docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
 - "what is sequential_module_proof_signatures" -> [sequential-module-dedup](docs/knowledge/sequential-module-dedup.md) · 2026-06-16
@@ -1191,6 +1197,7 @@
 - "what is the transitive combinational fan-out of an IR node in ANVIL" -> [semantic-introspection-node-reach](docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24
 - "what is the working read budget for a session" -> [bootstrap-read-is-scoped-to-the-work](docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md) · 2026-08-07
 - "what is total_or_fail" -> [extractor-charset-narrower-than-source](docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
+- "what is unenforced about CLAIM_VERIFICATION.md in this repository" -> [a-proximity-predicate-is-not-an-endpoint-binding](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "what is whole-module sequential equivalence in ANVIL" -> [identity-deepening-whole-module-sequential-equivalence](docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
 - "what knob controls how big a generated hierarchy design is" -> [a-test-name-can-encode-the-wrong-variable](docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
 - "what knob enables Mealy FSM outputs" -> [mealy-fsm-outputs](docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22
@@ -1440,6 +1447,7 @@
 - "why did the control sweep miss a control" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
 - "why did the coverage-steering survey miss the hierarchy rolls" -> [one-steering-aware-knob-roll-primitive](docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
 - "why did the end of my table row disappear when rendered" -> [gfm-table-unescaped-pipe-drops-content](docs/knowledge/gfm-table-unescaped-pipe-drops-content.md) · 2026-07-31
+- "why did the first population count of prose intervals have three defects" -> [a-proximity-predicate-is-not-an-endpoint-binding](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "why did the prose census not catch a bad paragraph break" -> [paragraph-split-can-cut-a-sentence-in-half](docs/knowledge/paragraph-split-can-cut-a-sentence-in-half.md) · 2026-08-02
 - "why did this checklist item decay when that one did not" -> [practice-survives-as-a-by-product-not-by-a-gate](docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
 - "why do larger semantic cones fall back to structural proof" -> [semantic-proof-budget](docs/knowledge/semantic-proof-budget.md) · 2026-06-05
@@ -1589,6 +1597,7 @@
 - "why is there no gate that next_action is up to date" -> [ungated-practice-treatments-and-the-prose-gate-limit](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
 - "why is there no twelfth doctrine for claim verification" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "why is there still an old schema version in the repo after a bump" -> [introspection-schema-bump-classification](docs/knowledge/introspection-schema-bump-classification.md) · 2026-08-01
+- "why is there still no twelfth doctrine after the claim-verification adoption" -> [a-proximity-predicate-is-not-an-endpoint-binding](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "why is unique casez safe in ANVIL" -> [capability-breadth-unique-priority-case-qualifiers](docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
 - "why is unique_case_prob not in the emission steering category" -> [case-qualifiers-unique-priority](docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
 - "why multi-output task after the cone function" -> [structured-emission-sixth-surface-multi-output-task](docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
@@ -1726,6 +1735,15 @@ _A provenance TAG is a self-tick — where a leg has a structural oracle, MEASUR
 - **evidence:** `scripts/claim_leg_census.py (the instrument, 18 rung-R1 --self-test rows); docs/tasks/CLAIM-VERIFICATION-ADOPTION.md (the owning tree, leaf .1a); docs/decisions/0052-live-document-size-containment-adoption.md (the FIFTH portable architecture — the ordinal this record corrects); docs/decisions/0033-shadow-enumeration-classification.md (the shadow test, and why an external standard is not one); docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md (the RETIRED class, which the census's first cut got wrong); docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md §(c) (a prose predicate that passes the case it was built for measures nothing — why leg 3 is structural here); DOCTRINE_ENFORCEMENT.md §6.1 (a box is EARNED, not ticked) and §9 (the vacuity acceptance test); TOOLBOX.md §11`
 - **reverify:** `python3 scripts/claim_leg_census.py --self-test   # expect 18/18, and read S0 FIRST — it asserts the real repository clears every floor before any row runs (TOOLBOX.md §7's saturated-instrument trap). Rows S3/S3b/S3c are the load-bearing trio: never-existing ⇒ breach, retired-but-recoverable ⇒ NOT a breach, and the SAME field flipping between them when only the history is swept — a leg returning a constant passes none of the three. Then python3 scripts/claim_leg_census.py. THE PERCENTAGES DRIFT BY CONSTRUCTION — every leaf that lands writes another Verification field — so do not pin them. READ THE STABLE CLAIMS: legs 1 and 2 are UPPER BOUNDS and say so in their own output; leg 3 is structural; and the `none` bucket is far larger than the `untracked` one, which is the whole basis for declining the twelfth doctrine. This record is FALSIFIED the day the `none` bucket falls below the `untracked` one — a narrow gate would then catch the common form rather than the rare one, and the decline would have to be re-argued. Cross-check the ordinal with: grep -rn 'portable architecture' docs/decisions/0052*.md DOCTRINE_ENFORCEMENT.md`
 - **source:** [`docs/decisions/0071-a-provenance-tag-is-a-self-tick.md`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md)
+
+### a-proximity-predicate-is-not-an-endpoint-binding
+_A proximity predicate is not an endpoint binding — one sentence, published twice, gets two opposite verdicts; the interval class is DECLINED on its own population's number, and the residue is published where a reader meets it_
+
+- **answers:** is there a gate on claims published in decision-record prose | why is there still no twelfth doctrine after the claim-verification adoption | how many interval claims are published in ANVIL's decision records | what is scripts/prose_interval_census.py | can a lexical predicate tell whether a duration names its endpoints | what fraction of the claim-verification violations does an interval gate catch | should claim_leg_census.py be widened to docs/decisions | what is unenforced about CLAIM_VERIFICATION.md in this repository | why did the first population count of prose intervals have three defects
+- **date:** 2026-08-16 · **status:** accepted
+- **evidence:** `scripts/prose_interval_census.py (the tracked floored producer, 24 rung-R1 --self-test rows); docs/tasks/CLAIM-PROSE-UNMEASURED.md (the owning tree, leaves .0 and .1); docs/decisions/0071-a-provenance-tag-is-a-self-tick.md §(c) (the blindness-ratio test this record applies to a second population, and §(d)'s a-number-from-another-surface); docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md (the seeded defect, its additive correction, and the sentence that named this population unmeasured); docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md (the correct interval the discriminator must stay silent on); docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md §(c) (what a prose predicate is worth here); docs/decisions/0047-negative-control-carrier-is-the-mutation.md (rung R1); DOCTRINE_ENFORCEMENT.md §9 (a gate that cries wolf gets deleted, and the vacuity acceptance test); CLAIM_VERIFICATION.md §3-§4`
+- **reverify:** `python3 scripts/prose_interval_census.py --self-test   # expect 24/24, and read S0 FIRST (TOOLBOX.md §7's saturated-instrument trap). The load-bearing rows are S1/S1b/S1c — `.0`'s own pattern rebound in-process, proving BOTH halves of the extractor correction live — S9 (paragraph silent / sentence FIRES on the same correct claim) and S10/S10b (list items must not merge). Then python3 scripts/prose_interval_census.py — expect 18 claims across 8 records, 15 sourced / 3 unsourced, and the three firings all in 0073. THE POPULATION DRIFTS BY CONSTRUCTION: every new decision record may add intervals, so do NOT pin 18. READ THE STABLE CLAIMS instead: the same sentence at 0073:137 and 0073:183 must still receive OPPOSITE verdicts — that is the whole argument and it needs no hand-classification. This record is FALSIFIED the day a predicate silences 0073:183 and fires on 0073:101 while binding an endpoint to its interval rather than to its paragraph. Cross-check the scope ruling with: python3 scripts/prose_interval_census.py --scope sentence   # expect 0057 among the firings, i.e. cry-wolf on a correct claim.`
+- **source:** [`docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md`](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md)
 
 ### a-registration-commit-cannot-name-a-resolvable-id
 _A tree-**registration** commit can only name `<TREE>.0`, and the ID Rules guarantee that id resolves against nothing_
