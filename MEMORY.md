@@ -7,7 +7,7 @@
 - **Where you are in history is DERIVED, never written here:** `git log -1 --oneline` for HEAD, `ls docs/decisions/` for the decision set. A hand-copied `latest_commit` is stale on arrival — it can only name the commit *before* the one that writes it ⇒ [`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md).
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
-- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`** → frontier **`.30`**, last of the three (owner directive `2026-08-15`: take the three surfaced findings to signoff — track, instrument, FIX — before new feature work). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.30`: a tracked probe reporting open leaves per **roadmap lane**, so a dry capability lane is visible rather than inferred.
+- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`** → frontier **`.5b`** (the owner's `2026-08-15` directive is discharged: `.28`/`.29`/`.30`, the three surfaced findings, are all closed). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
+- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b`: the bounded `KNOWLEDGE_MAP.md` root view + shards; unblocks `-2.4b`. (`-2.32` would refill the capability frontier — **92.1 % of open work is governance** — but promoting it is a re-ordering only the owner may call.)
 - in_flight_uncommitted: none.
 - blockers: `TASK-LEAF-COMMIT-SHADOW.2`; `-2.4b` — each stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d). The tree-registration blocker (`-2.27`) and `.5c`'s pass-B blocker (F5) are both **cleared**.

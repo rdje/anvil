@@ -5,6 +5,66 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — A lane that has run dry, measured — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.30`
+
+`docs/TASK_TREE.md` *PNT Selection Rules* say: pick the first eligible leaf in the first
+active tree. Nothing in the repository reported what that instruction was choosing **from**,
+so a lane could run dry and PNT would keep landing wherever the leaves happen to be — which
+is what the owner observed on `2026-08-15`.
+
+`scripts/lane_frontier_census.py` measures it. **91 trees, 73 lanes, 20 families, 38 workable
+leaves:**
+
+| family | trees | live | workable |
+|---|---|---|---|
+| `Workflow` | 21 | 8 | **30** |
+| `Live-doc hygiene` | 11 | 3 | **5** |
+| `Capability` | 7 | 3 | **2** (one `deferred` on external tooling) |
+| `Quality` | 15 | 1 | 1 |
+| `Usability` | 6 | 3 | **0** |
+| all eleven `Phase …` | 11 | 1 | 0 |
+
+**92.1 % of open work sits in two governance families.** `Usability` is a live family — three
+non-terminal trees, six lanes — with nothing registered in it at all.
+
+### The premise was falsified by a commit that landed while it waited
+
+The registering acceptance said *"the workable capability count is ZERO"*. It is **one**:
+`STRUCTURED-EMISSION-EXPANSION-2.1b` was registered at `.1a` **the same day**, after the
+acceptance was written and before it was executed. This tree keeps recording that adopted
+premises go stale; here one went stale inside a single day, in the same session.
+
+### A sealed tree's open nodes are not work — and this is the trap the census had to dodge
+
+`docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` is `sealed` and still carries **20**
+`pending` leaves. That is **correct**: `-2.1` adopted them under successor ids, and `0062` /
+`0064` forbid re-statusing a sealed record, so they are frozen boundary facts. A census
+reading **node** status alone counts every one as available work — reporting this lane at
+**42** instead of 22, and the repository at **58** instead of 38.
+
+So the filter is on **tree** status, not node status. `deferred` is deliberately *not*
+filtered: `docs/TASK_TREE.md` says in its own words that a parked tree still has unfinished
+work. And the stranded nodes are **reported**, not dropped — a silent exclusion is
+indistinguishable from a parser bug, which is what control rows `B1`/`B2` hold in both
+directions.
+
+### "Lane" is not a partition, and that reframes the question
+
+**73 distinct lane strings over 91 trees.** The field is nearly a second title, so most lanes
+are one tree and *"this lane is dry"* is the **normal end state** of finished work. The
+question is only well-posed at the **family** prefix — the segment before the first ` — ` or
+` / ` — which is derived from the field's own punctuation rather than mapped through a table.
+Near-synonyms (`Docs` / `Documentation`, `Live docs` / `Live-doc hygiene`) are reported as
+they are: normalizing them would be exactly the hardcoded list the leaf was forbidden.
+
+### Why it is an instrument and not a gate
+
+**16 of 20 families have no workable leaf, and nearly all of them should** — the work
+finished. A gate on dryness would fire on the majority of its subject for the *correct*
+reason, which is the cry-wolf failure this repository keeps recording and which `-2.28`
+refused once already on a different axis. The exit code is instrument health: a dry family
+prints at exit `0`, a tripped floor at `2`.
+
 ## 2026-08-15 — An index row is a claim, and a claim can be checked — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.29`
 
 `frontier_integrity.py` has held every task tree's `## Current Frontier` against **its own**
