@@ -127,6 +127,33 @@
 
 ## Decisions
 
+- `2026-08-16`: **OWNER-DELEGATED RULING — CI runs the control sweep (E4); pre-commit does not
+  (E3).** Surfaced at `CLAIM-VERIFICATION-ADOPTION.1c`, which measured **0 of 33** control modes
+  executing at either layer and found **4 RED controls** that nothing had observed, one of them
+  stale since `0069`/`0070` landed. The owner's response was *"these decisions are yours to
+  make"*, so it is taken here rather than deferred a second time — this tree owns CI health, and
+  `CLAIM-VERIFICATION-ADOPTION` is `done`.
+  **(a) NOT pre-commit, on `DOCTRINE_ENFORCEMENT.md` §4's own contract:** `sweep_controls.py`
+  reports a wall-clock column, which §4(3) forbids in a gated check, and one member costs **162 s**
+  against a ~270 s total, which §4(7) explicitly defers. A gate that adds four minutes to every
+  commit gets bypassed, and a bypassed gate is `§9`'s honest limit arriving by choice.
+  **(b) YES to CI**, because the failure class is *a control that is RED on an unmutated tree and
+  that nothing re-runs* — a property of the **tree**, not of a change, so it can arrive by revert,
+  by merge, or by a decision record landing elsewhere, exactly like `README-GROWTH` and
+  `BOOK-LINK-TARGETS`, both of which are deliberately not scope-aware for the same reason.
+  **(c) It is a CI JOB, not a twelfth doctrine.** `feedback_full_factorization`: the driver's
+  contract is that every registered check is deterministic and fast enough for E3, and this one is
+  neither. Registering it would either break that contract or force the timing column out of the
+  report, which is the instrument's own evidence.
+  **(d) The honest limit, which must be stated when it lands:** `0057` records that nothing in the
+  repository can read CI's verdict, so *"CI runs it"* moves the class from **unobserved** to
+  **observed-by-a-layer-the-clone-cannot-read**. That is a real improvement and it is not
+  enforcement; the residue stays named.
+  **(e) It needs a leaf.** This tree's only open node is `.6`, which *cannot be executed* until the
+  push cadence fires, so a new leaf is required rather than an extension — registered by whoever
+  picks this up, with the CI wall-clock budget re-measured first (`.4`/`.5b` moved it 45 → 90 → 30
+  min, so a ~5 min addition is material and must be checked, not assumed).
+
 - **`2026-08-11` — a red CI is a defect of the enforcement architecture, not of a workflow file.**
   `DOCTRINE_ENFORCEMENT.md` layers E1→E4 and calls E4 the layer that "cannot be defeated from a
   clone". Its §9 already concedes the limit — *"only as strong as CI actually running"* — and this
