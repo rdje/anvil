@@ -5,6 +5,71 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — A control that builds its own input is blind to the extractor — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.28`
+
+`frontier_integrity.py` is a leg of the `MEMORY-ARCH` doctrine: it runs on every commit and
+in CI, and `MEMORY_ARCHITECTURE.md` §5 makes the frontier row it guards *the* load-bearing
+read of the whole resume path. It filtered frontier rows with
+`[A-Z0-9-]+\.[0-9A-Za-z]+` — **exactly one dot** — while `NODE_ID` six lines above reads a
+node id of **any** depth and `docs/TASK_TREE.md` *ID Rules* define `<TREE>.1.1.1` unbounded.
+
+So the two sides of every comparison were parsed at different depths. A row the pattern
+rejected was not *reported*; it was dropped by a bare `continue`, and all four assertions —
+`duplicate-row`, `duplicate-order`, `status-drift`, `container-ordered` — passed over it in
+silence. **47 of 317 rows, 14.8 %, across 8 trees**, the deepest being
+`IDENTITY-DEEPENING.3b.2b.2a`.
+
+### The report is what hid it, and that is the generalizable part
+
+The check prints `270 row(s); 0 violation(s)`. That `270` is the **accepted** count. There is
+no denominator, so a seventh of the subject going missing renders *identically* to a clean
+repository. This is `DOCTRINE_ENFORCEMENT.md` §9's vacuous pass, but arriving by a route §9's
+own acceptance test cannot take: **"delete the subject and re-run"** presumes the check
+*reads* the subject. Here the subject was never deleted — it was never read. You cannot
+delete your way to a failure in code that already ignores the input.
+
+### Why eleven green control rows never saw it
+
+`F1`–`F11` construct `rows` dicts in memory and hand them straight to `violations()`. They
+are good rows — they cover both frontier conventions and the near-misses — and they are
+**structurally incapable** of catching this, because they never execute `parse()` at all.
+
+> **A control that builds its own input is blind to any defect in the code that would have
+> produced that input.**
+
+This is the exact complement of the vacuity lesson from `SEMANTIC-INTROSPECTION-EXPANSION.16`
+below. There, the *fixture* was fine and the *configuration* made the assertion vacuous.
+Here, the *assertion* is fine and the *fixture bypasses the extractor*. Both produce a green
+control over an untested code path; neither is visible by reading the control.
+
+The repair is structural, not a bigger regex: `parse()` is split into `parse_text(text)` plus
+a thin file wrapper, so the extractor is reachable, and rows `P1`–`P5` **parse text**. They
+are proved load-bearing by rebinding `ROW_LEAF` to its pre-fix value in-process — rung R1, no
+file touched, so `negative_control.sh`'s `exit 9` cannot occur — which shows `P2` (two dots),
+`P3` (four levels) and `P5` (mixed depths) failing against the old pattern while `P1` and
+`P4` do not move.
+
+### The fifth assertion that was designed, measured, and dropped
+
+The obvious follow-on is to convert silent drops into loud reports: *every backticked leaf
+cell in a frontier table must match the id grammar*. It was written and run before being
+judged, and it flags **56 of 373** live cells — because frontier table **shape** is not
+uniform. One tree's `## Current Frontier` is prose with no `Order | Leaf | Status` table at
+all; two others use suffix-only `` `.1` `` references. The check's own docstring already
+documents two *order* conventions; shape is a third axis nobody had enumerated.
+
+It was dropped rather than shipped. A gate that cries wolf gets deleted, and it takes its
+real coverage with it — the repository has already recorded that reasoning for
+`ENUMERATION-PARITY`'s refusal to be a shadow *detector*. The measurement is written into
+`-2.29`'s acceptance so the next author does not re-attempt it blind.
+
+### The honest headline
+
+Widening the pattern found **0** new violations. Nothing was being masked on the day it was
+fixed. Stated that way deliberately: the flattering claim — *"this caught a hidden defect"* —
+would be unfalsifiable, and what actually went wrong is narrower and worse. For a seventh of
+its subject, the gate was not passing; it was not looking.
+
 ## 2026-08-15 — Motif presence belongs at the level the artifact HAS — `SEMANTIC-INTROSPECTION-EXPANSION.16`
 
 ### The gap, and why a `grep` over `Metrics` looked satisfied

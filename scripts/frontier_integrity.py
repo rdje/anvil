@@ -65,6 +65,20 @@ NODE_CHILDREN = re.compile(r"^  Children:\s*(.+?)\s*$")
 VOCABULARY = ("proposed", "active", "pending", "in_progress", "blocked", "done",
               "deferred", "superseded", "sealed")
 FRONTIER = re.compile(r"^## Current Frontier$(.*?)^## ", re.S | re.M)
+# THE FRONTIER-ROW LEAF GRAMMAR, AND IT MUST ADMIT EVERY DEPTH `docs/TASK_TREE.md` DOES.
+# `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.28`: this was `[A-Z0-9-]+\.[0-9A-Za-z]+` —
+# exactly ONE dot — while *ID Rules* define `<TREE>.1.1.1` to arbitrary depth and `NODE_ID`
+# above reads a node id of any depth. The two sides of the comparison were therefore parsed
+# at different depths, and a row the pattern rejected was not reported: it was silently
+# dropped, so all four assertions below said NOTHING about it. Measured before the widening:
+# **47 of 317** frontier rows (14.8 %) across 8 trees were invisible, and the check's own
+# report — `270 row(s); 0 violation(s)` — printed the accepted count with no hint that a
+# seventh of its subject was missing. Widening found **0** new violations, so nothing was
+# being masked on the day it was fixed; what was wrong is that nothing *could* have been.
+# The self-test could not have caught it by construction — its fixtures are `rows` dicts fed
+# straight to `violations()`, so they bypass this extractor entirely, which is why `P1`–`P5`
+# below exercise `parse_text` itself.
+ROW_LEAF = re.compile(r"[A-Z0-9-]+(?:\.[0-9A-Za-z]+)+")
 # A GFM row splits on every UNESCAPED pipe — a code span gives a pipe no protection, which
 # is the whole subject of the TABLE-RENDER-FIDELITY doctrine. Same split that doctrine uses.
 CELL_SPLIT = re.compile(r"(?<!\\)\|")
@@ -85,8 +99,14 @@ def tree_files() -> list[str]:
 
 def parse(path: str) -> tuple[dict[str, dict[str, str]], list[dict]]:
     with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
-        text = fh.read()
+        return parse_text(fh.read())
 
+
+def parse_text(text: str) -> tuple[dict[str, dict[str, str]], list[dict]]:
+    """The extractor, split out from the file read so the self-test can reach it.
+
+    `parse()` used to do both, which is exactly why the `ROW_LEAF` defect above survived
+    eleven control rows: a fixture built as `rows` dicts never runs this code."""
     nodes: dict[str, dict[str, str]] = {}
     current = None
     for line in text.split("\n"):
@@ -115,7 +135,7 @@ def parse(path: str) -> tuple[dict[str, dict[str, str]], list[dict]]:
             if len(cells) < 3:
                 continue
             order, leaf, status = cells[0], cells[1].strip("`"), cells[2].strip("`")
-            if not re.fullmatch(r"[A-Z0-9-]+\.[0-9A-Za-z]+", leaf):
+            if not ROW_LEAF.fullmatch(leaf):
                 continue          # the header row, the `---` rule, and any prose line
             rows.append({"order": None if order in DASH else order,
                          "leaf": leaf, "status": status})
@@ -247,6 +267,42 @@ def self_test() -> int:
          {"unknown-leaf"}, "an ordered row naming a node that does not exist FIRES")
     case("F11", {"T.1": done}, [r(None, "T.1", "pending")],
          {"status-drift"}, "drift is caught in a `—` record row too, not only an ordered one")
+
+    # --- The EXTRACTOR, not the predicate (`-2.28`) ---------------------------
+    #
+    # F1–F11 hand a `rows` list straight to `violations()`, so they never execute
+    # `parse_text` — which is how a one-dot `ROW_LEAF` dropped 47 of 317 live rows under
+    # eleven green control rows. A control that constructs its input cannot see a defect
+    # in the code that would have produced it. These rows close that by parsing TEXT.
+
+    def parsed(rid: str, body: str, want_leaves: list[str], desc: str) -> None:
+        text = ("- ID: `T.1`\n  Status: `pending`\n\n"
+                "## Current Frontier\n\n"
+                "| Order | Leaf | Status | Why next |\n| --- | --- | --- | --- |\n"
+                + body + "\n## Decisions\n")
+        _, rows = parse_text(text)
+        got = [row["leaf"] for row in rows]
+        ok = got == want_leaves
+        rows_out.append((rid, ok))
+        print("  [%s] %-4s %s" % ("PASS" if ok else "FAIL", rid, desc))
+        if not ok:
+            print("        expected %s, observed %s" % (want_leaves, got))
+
+    parsed("P1", "| 1 | `T.1` | `pending` | one dot |\n", ["T.1"],
+           "a one-dot leaf id parses — the depth that always worked")
+    parsed("P2", "| 1 | `T.15b.2` | `pending` | two dots |\n", ["T.15b.2"],
+           "a TWO-dot leaf id parses — FAILS against `git show HEAD~1:`, and is the "
+           "live shape of 47 rows across 8 trees")
+    parsed("P3", "| 1 | `T.3b.2b.2a` | `pending` | four levels |\n", ["T.3b.2b.2a"],
+           "a FOUR-level leaf id parses — `IDENTITY-DEEPENING` runs this deep, and "
+           "`docs/TASK_TREE.md` *ID Rules* put no bound on depth")
+    parsed("P4", "| — | (none active) | — | prose, not a leaf |\n", [],
+           "a prose leaf cell is still REJECTED — widening the depth must not start "
+           "admitting non-ids, which is the cry-wolf half")
+    parsed("P5", "| 1 | `T.1` | `pending` | a |\n| 2 | `T.2.3` | `pending` | b |\n",
+           ["T.1", "T.2.3"],
+           "mixed depths in ONE table both parse, in order — the live shape, since a "
+           "tree splits some leaves and not others")
 
     failed = [rid for rid, ok in rows_out if not ok]
     print()
