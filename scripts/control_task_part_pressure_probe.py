@@ -297,19 +297,37 @@ def main() -> int:
     finally:
         probe.registry_record = real_record
 
-    # U8 — DELETE THE SUBJECT. Make the seal declaration invisible and the part it protects
+    # U8 — DELETE THE SUBJECT. Make the seal declaration invisible and the parts it protects
     # must come straight back as rollover-required. This is what proves the reported zero
     # tracks the artefact rather than having gone dead; it is `control_task_collection_seal_
     # probe.py`'s row L4 applied to a seal instead of to an index.
+    #
+    # THE DELTA WAS PINNED AT `+1 / -1` AND WENT RED (`CLAIM-VERIFICATION-ADOPTION.1c`).
+    # It encoded *"exactly one part is sealed"*, which was true when it was written and is
+    # not now — a second tree has since been sealed, so the real move is 2 → 0 sealed and
+    # 0 → 2 triggered, and the row reported `expect (2, 0) observe (1, 1)`. The measurement
+    # was right; the assertion was a fact about the collection wearing the shape of a
+    # property of the leg. Nor is the exact identity *"triggered rises by exactly the sealed
+    # count"* the repair: it holds today only because both sealed parts happen to be over
+    # the trigger, so re-pinning it would swap one coincidence for another.
+    #
+    # What the row exists to prove is the DIRECTION plus the landing, and both are stated
+    # separately so a failure says which half broke: the neutering really removed every
+    # seal, the freeze was load-bearing (strictly more parts trigger without it), and the
+    # base state is non-vacuous (something was sealed at all).
     saved_seal_re = probe.SEAL_RE
     try:
         probe.SEAL_RE = re.compile(r"^- Status: `this-token-appears-in-no-member`", re.M)
         blind_seal = snapshot([])
     finally:
         probe.SEAL_RE = saved_seal_re
-    assert_eq("U8", (base["parts_sealed"], base["parts_rollover_required"]),
-              (blind_seal["parts_sealed"] + 1, blind_seal["parts_rollover_required"] - 1),
-              "neuter the seal declaration and the part it freezes is triggered again")
+    assert_eq("U8", (True, True, True),
+              (base["parts_sealed"] > 0,
+               blind_seal["parts_sealed"] == 0,
+               blind_seal["parts_rollover_required"] > base["parts_rollover_required"]),
+              f"neuter the seal and the parts it freezes are triggered again: sealed "
+              f"{base['parts_sealed']}→{blind_seal['parts_sealed']}, rollover-required "
+              f"{base['parts_rollover_required']}→{blind_seal['parts_rollover_required']}")
 
     # U9 — the post-seal-write leg, on a FABRICATED touch. It reads 0 by construction in the
     # sealing commit itself, so a control that only observed the real tree would prove nothing.

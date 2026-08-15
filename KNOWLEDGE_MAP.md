@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **162** facts · **1587** question keys.
+> **163** facts · **1595** question keys.
 
 ## Questions → fact
 
@@ -366,6 +366,7 @@
 - "how do I find self-feedback registers (counters/accumulators) over MCP" -> [semantic-introspection-flop-dependencies](docs/knowledge/semantic-introspection-flop-dependencies.md) · 2026-06-23
 - "how do I find the expensive tests in a cargo test target" -> [a-test-name-can-encode-the-wrong-variable](docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
 - "how do I find verilator-vs-yosys acceptance disagreements" -> [acceptance-divergence](docs/knowledge/acceptance-divergence.md) · 2026-06-17
+- "how do I fire every control in this repository" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "how do I fix an entry that was appended to the bottom of a newest-first file" -> [changes-md-position-repair-by-pointer](docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
 - "how do I free space in MEMORY.md without trimming prose" -> [resume-pointer-holds-one-work-unit-not-a-roster](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md) · 2026-08-07
 - "how do I fuzz a downstream tool with the anvil CLI" -> [bug-hunt-cli](docs/knowledge/bug-hunt-cli.md) · 2026-06-17
@@ -505,6 +506,7 @@
 - "how do I walk the ANVIL construction DAG in either direction" -> [semantic-introspection-node-readers](docs/knowledge/semantic-introspection-node-readers.md) · 2026-06-24
 - "how do I walk the ANVIL gate graph fan-out one hop at a time over MCP" -> [semantic-introspection-node-readers](docs/knowledge/semantic-introspection-node-readers.md) · 2026-06-24
 - "how do I walk the ANVIL gate graph one hop at a time over MCP" -> [semantic-introspection-node-drivers](docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
+- "how do I write a control row that will not go stale" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "how do I write a gate for a path rule without inheriting the sweep's blind spot" -> [sweep-must-not-rewrite-its-own-subject](docs/knowledge/sweep-must-not-rewrite-its-own-subject.md) · 2026-07-30
 - "how do I write a one-sided size assertion without firing on compliance" -> [a-change-scoped-gate-must-name-its-comparison-basis](docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
 - "how do I write a shell echo with a colon in a workflow step" -> [plain-yaml-scalar-cannot-hold-colon-space](docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
@@ -827,6 +829,7 @@
 - "should USER_GUIDE's knob table list --seed and --out" -> [cli-flag-audit-must-be-command-scoped](docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
 - "should USER_GUIDE.md be included into the book as a chapter" -> [book-never-links-outside-book-src](docs/decisions/0046-book-never-links-outside-book-src.md) · 2026-08-01
 - "should a book link pin main or a commit SHA" -> [book-links-to-the-file-it-stopped-duplicating](docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02
+- "should a control assert a measured value or an invariant" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "should a doctrine check use a heuristic or an explicit classification" -> [doctrine-check-must-classify-not-guess](docs/knowledge/doctrine-check-must-classify-not-guess.md) · 2026-07-30
 - "should a new gate be a new doctrine or a pair in an existing one" -> [a-projection-that-must-outlive-its-source](docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
 - "should a pre-commit check read the worktree, the index, or git diff --cached" -> [a-change-scoped-gate-must-name-its-comparison-basis](docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
@@ -948,6 +951,7 @@
 - "what does mux_if_emit_prob do" -> [structured-emission-seventh-surface-procedural-if-else](docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
 - "what does parity_against_real_verilator_json_frontend_ast verify" -> [verilator-json-frontend-parity](docs/knowledge/verilator-json-frontend-parity.md) · 2026-06-05
 - "what does priority_case_prob do" -> [capability-breadth-unique-priority-case-qualifiers](docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
+- "what does rung R1 actually protect a control from" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "what does saw_acceptance_divergence mean" -> [acceptance-divergence](docs/knowledge/acceptance-divergence.md) · 2026-06-17
 - "what does scripts/check_doctrines.sh do" -> [doctrine-enforcement-adoption](docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "what does soft_union_slice_prob do" -> [sv-version-soft-union-upopt](docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
@@ -1067,6 +1071,7 @@
 - "what is saw_sv_version_targeted_acceptance" -> [sv-version-targeted-acceptance-gate](docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
 - "what is scripts/check_doctrines.sh" -> [doctrine-enforcement](docs/knowledge/doctrine-enforcement.md) · 2026-06-22
 - "what is scripts/claim_leg_census.py" -> [a-provenance-tag-is-a-self-tick](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
+- "what is scripts/sweep_controls.py" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "what is sel_support" -> [semantic-introspection-fsm-provenance](docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
 - "what is sequential_module_proof_signatures" -> [sequential-module-dedup](docs/knowledge/sequential-module-dedup.md) · 2026-06-16
 - "what is soft_union_slice_prob" -> [sv-version-soft-union-upopt](docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
@@ -1219,6 +1224,7 @@
 - "what value maximises the least represented emission surface" -> [probability-is-priority-under-mutual-exclusion](docs/knowledge/probability-is-priority-under-mutual-exclusion.md) · 2026-07-30
 - "what verilator flags should a fixed-filename dump use" -> [verilator-declfilename-on-fixed-filename-dumps](docs/knowledge/verilator-declfilename-on-fixed-filename-dumps.md) · 2026-07-30
 - "what volume must project data live on" -> [ssd-volume-exclusivity](docs/decisions/0031-ssd-volume-exclusivity.md) · 2026-07-29
+- "what watches the negative controls" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "what work-unit id do I use when registering a NEW task tree" -> [a-registration-commit-cannot-name-a-resolvable-id](docs/knowledge/a-registration-commit-cannot-name-a-resolvable-id.md) · 2026-08-13
 - "when am I allowed to stop and ask the owner a question" -> [owner-standing-directives-recorded-in-layer-c](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "when are unused module definitions pruned" -> [hierarchy-dedup-prune](docs/knowledge/hierarchy-dedup-prune.md) · 2026-06-05
@@ -1405,6 +1411,7 @@
 - "why did cargo test appear to pass when it failed" -> [gated-workflow-shell-gotchas](docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
 - "why did dedenting a markdown list continuation not break the list" -> [matched-mutation-is-not-the-intended-mutation](docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
 - "why did every gate stay green while half a table was invisible" -> [gfm-table-ends-at-the-first-non-row-line](docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
+- "why did four negative controls go red at once" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "why did my control fire before I mutated anything" -> [saturated-instrument-cannot-discriminate](docs/knowledge/saturated-instrument-cannot-discriminate.md) · 2026-08-07
 - "why did my extractor miss a file that obviously exists" -> [a-clean-residual-only-covers-its-own-universe](docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
 - "why did my extractor silently miss one enum variant" -> [never-parse-a-formatter-for-a-semantic-set](docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
@@ -1505,6 +1512,7 @@
 - "why is Slice excluded from function emission" -> [combinational-function-emit](docs/knowledge/combinational-function-emit.md) · 2026-06-16
 - "why is a check weakest in the document that documents its ids" -> [coverage-check-vacuity](docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
 - "why is a commit-hash-keyed ordering check on CHANGES.md vacuous" -> [changes-md-position-repair-by-pointer](docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
+- "why is a control allowed to be red for weeks without anyone noticing" -> [a-constructed-fixture-protects-the-input-not-the-premise](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "why is a count floor blind to a new id" -> [extractor-charset-narrower-than-source](docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
 - "why is a count floor not enough for a census" -> [a-clean-residual-only-covers-its-own-universe](docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
 - "why is a dangling evidence citation not gated" -> [km-evidence-citations-measured-and-the-blind-universe](docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
@@ -1623,6 +1631,15 @@ _A residual of **0** proves an extractor covered **its** universe — never that
 - **evidence:** `docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md §(a) (instance 1 — a denominator of 80 taken over `docs/knowledge` alone where the governed set is 133 across two directories, and the record's own `reverify:` leg reproduced the error faithfully); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md `.2` (instance 2 — `residual 0` over tracked `*.md` while two tracked bootstrap pointers carry no extension); scripts/live_doc_inventory.py (the repaired universe, derived from `scripts/check_memory_architecture.sh`'s own `BOOTSTRAP_FILES` array rather than hand-listed); scripts/measure_km_evidence.py (instance 1's instrument); LIVE_DOCUMENT_SIZE_CONTAINMENT.md (the doctrine whose checklist says *inventory every live document*, not every `*.md`)`
 - **reverify:** `python3 scripts/live_doc_inventory.py | tail -3   # 289 tracked live docs = 287 *.md + 2 extension-less bootstrap pointers, residual 0. Now run the PRE-REPAIR extractor and read its residual: git show <the commit before this card>:scripts/live_doc_inventory.py > scripts/.baseline.py && python3 scripts/.baseline.py | tail -3 && rm scripts/.baseline.py   # 287 *.md, 33 surfaces, residual 0 — A CLEAN ZERO WITH TWO LIVE DOCUMENTS MISSING. COPY IT INTO scripts/, NOT INTO .cache/scratch/: that script resolves its repository root from its own __file__, so run from a scratch directory it reports 0 surfaces / 0 bytes and the control passes vacuously. That happened on the first attempt at this very probe.`
 - **source:** [`docs/knowledge/a-clean-residual-only-covers-its-own-universe.md`](docs/knowledge/a-clean-residual-only-covers-its-own-universe.md)
+
+### a-constructed-fixture-protects-the-input-not-the-premise
+_A constructed fixture protects the INPUT, not the PREMISE — every control that went RED was pinned to a live fact about the repository, and a control is the one artifact here with no watcher_
+
+- **answers:** why did four negative controls go red at once | what does rung R1 actually protect a control from | how do I write a control row that will not go stale | what is scripts/sweep_controls.py | how do I fire every control in this repository | should a control assert a measured value or an invariant | what watches the negative controls | why is a control allowed to be red for weeks without anyone noticing
+- **date:** 2026-08-15 · **status:** accepted
+- **evidence:** `scripts/sweep_controls.py (the instrument, 19 rung-R1 --self-test rows); docs/tasks/CLAIM-VERIFICATION-ADOPTION.md (the owning tree, leaf .1c); docs/decisions/0047-negative-control-carrier-is-the-mutation.md (the rung table this record refines); docs/decisions/0071-a-provenance-tag-is-a-self-tick.md (the 0-of-27 reach measurement this record explains the cost of); docs/decisions/0033-shadow-enumeration-classification.md (a pinned literal that mirrors a derivable set); docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md (the unobserved-layer shape, one level down); docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md (the seal that moved two of the four premises); TOOLBOX.md §6`
+- **reverify:** `python3 scripts/sweep_controls.py --self-test   # expect 19/19, and read S0 FIRST — it asserts the live derivation clears every floor before any other row runs (TOOLBOX.md §7's saturated-instrument trap). Rows S2 (delete the subject), S3 (class precedence, so the three counts still sum) and F6 (the recursion guard) are the load-bearing ones. Then python3 scripts/sweep_controls.py — expect every executable GREEN and all five finding classes empty. DO NOT PIN THE EXECUTABLE COUNT: the universe is derived from git ls-files and grows with every control added (27 when this leaf was picked, 31 when it ran). What this record claims is not a number but a SHAPE, and it is falsified the day a control goes RED for a reason that is a defect in its subject rather than a moved premise — that would mean the class below is not the dominant one. Cross-check the reach claim with: grep -rn -- '--self-test' scripts/check_doctrines.sh $(grep -oE 'scripts/check_[a-z_]+\\.sh' scripts/check_doctrines.sh | sort -u)   # expect no match: no control mode runs at E3 or E4`
+- **source:** [`docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md`](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md)
 
 ### a-delegated-bound-expires-when-its-owner-closes
 _A declaration that delegates its bound to another work unit — *"bounded by the transition owned by `.10`"* — becomes false the moment that unit closes without delivering it, and no gate re-reads it_

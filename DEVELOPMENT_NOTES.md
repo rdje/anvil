@@ -5,6 +5,57 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-15 — A control can be rung R1 and still be pinned — `CLAIM-VERIFICATION-ADOPTION.1c`
+
+Firing all **31** tracked control executables (`CLAIM_VERIFICATION.md` §7 item 4), **4** went
+RED. None was BROKEN, none hit `negative_control.sh`'s *exit 9*, none left the tree dirty —
+and **all four failed for one reason, which is not the reason any of them was written to
+fail.** The full statement is
+[`0072`](docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md); what
+belongs here is the working distinction, because it is easy to read `0047` and think it covers
+this.
+
+`0047` ranks a **constructed fixture** above a file mutation because a constructed input has
+no *match* step, so *the mutation never landed* cannot occur. True — and it is a claim about
+the **input**. A control also carries **premises**: facts about the repository its rows assert
+against. `control_pointer_staleness.sh` states in its own header that it uses a constructed
+fixture *"built from nothing, so there is no match step"* — and its row B named
+`UNGATED-PRACTICE-AUDIT.5` as an example of a `pending` leaf. The `next_action` text was
+indeed constructed. The **status it was asserting against was read off the live tree**, and
+that leaf closed. The fixture was never the problem.
+
+Three shapes a premise hides in, all four instances being one of them:
+
+- a **literal** copied from a file the control mutates (`"index_entries": 70`);
+- a **name** used as an example of a category (`UNGATED-PRACTICE-AUDIT.5` as *"a pending
+  leaf"*);
+- a **delta or a zero** that encodes a count nobody stated (`+1/−1` meaning *exactly one part
+  is sealed*; an OWNER cost of `0` meaning *no registry owner lives in a terminal tree*).
+
+The third is the dangerous one, and the seal-probe row is the case worth remembering: `.16b1`
+had already de-pinned the **open**-set figure in that very assertion, with a comment calling a
+hardcoded count *"a shadow of the registry's owner set on all three of `0033`'s tests"* — and
+left the **terminal `0`** sitting beside it, untouched, because a zero does not look like a
+tally. **A premise is hardest to see when it currently reads `0`.**
+
+The repair that worked in all four cases is one sentence: **assert the invariant, never the
+value.** Derive the literal from the file it mirrors; derive the example from the tree; replace
+a pinned pair with a **partition** (`terminal + open == universe` — which a leg constant at `0`
+fails *and* a leg constant at the universe fails, so it is strictly stronger than the
+`0/nonzero` pair it replaced); replace a delta with **direction + landing + non-vacuity**.
+Twice an exact identity was available and refused, because it holds only by arithmetic on
+today's tree — *"triggered rises by exactly the sealed count"* is true right now purely because
+both sealed parts happen to exceed the trigger.
+
+Two things this cost that are worth budgeting for next time. The sweep instrument found
+**itself** in the universe it derives — named `control_sweep.py`, it landed in the `control`
+class and would have run its own live mode forever; the `--list` output showed it before
+anything executed. And its first report flagged two green probes as DISAGREEING, because a
+missing `PASS=n FAIL=m` summary shape sent it to a token-counting fallback that matched
+`FAIL=0`. Both are the same lesson from opposite ends: **an instrument that classifies a
+population must say where it sits in it, and a fallback must never run while its authority is
+merely unparsed.**
+
 ## 2026-08-15 — A result that confirms what you already believe — `CLAIM-VERIFICATION-ADOPTION.1b`
 
 Sizing how many constants `docs/live-doc-registry.json` carries, an ad-hoc walk printed

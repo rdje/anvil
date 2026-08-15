@@ -52,6 +52,31 @@ LOG="${CONTROL_LOG:-.cache/scratch/control_authority.log}"
 mkdir -p "$(dirname "$LOG")"
 : > "$LOG"
 
+# `docs/decisions/` `index_entries` is DERIVED FROM THE REGISTRY, never written here — rows
+# G2b/G2f below mutate it, so they need the value the file currently declares, and a literal
+# is wrong for the same reason `pinned_git_tally_census.py` exists: this number moves with
+# the collection (its own record says so under `observer_effect`), so a pinned copy in a
+# control is stale the next time a decision record lands. It has gone stale TWICE — 68 → 70
+# at `CLAIM-VERIFICATION-ADOPTION` registration, 70 → 71 when `0071` landed — and both times
+# the substitution simply stopped matching, which `negative_control.sh` reports as **exit 9,
+# the mutation never landed**: loud, but only to whoever runs the control, and nothing does.
+DEC_ENTRIES="$(python3 - "$REG" <<'PY'
+import json, sys
+reg = json.load(open(sys.argv[1]))
+for surface in reg["surfaces"]:
+    nav = surface.get("limits", {}).get("navigation", {})
+    if nav.get("index") == "docs/decisions/INDEX.md":
+        print(nav["index_entries"])
+        break
+PY
+)"
+case "$DEC_ENTRIES" in
+  ''|*[!0-9]*)
+    echo "control_authority_declarations: BROKEN — no numeric index_entries for" \
+         "docs/decisions/INDEX.md in $REG (read '$DEC_ENTRIES')" >&2
+    exit 2 ;;
+esac
+
 pass=0 fail=0
 
 row() {
@@ -129,7 +154,7 @@ row G2 "$REG" 's/"index": "docs\/TASK_TREE_INDEX\.md",\n          "index_depth":
 # arriving in the direction nobody checks: assertions GAINED are as unproven as assertions
 # lost until something fires on them. Move the declared member count by one; the mode
 # re-derives it from docs/decisions/INDEX.md on every run and must not follow a declaration.
-row G2b "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "index_entries": 70,/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "index_entries": 69,/s' fires \
+row G2b "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "index_entries": '"$DEC_ENTRIES"',/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "index_entries": '"$((DEC_ENTRIES - 1))"',/s' fires \
     "docs/decisions/ declaring an index_entries the tree does not measure"
 
 # THE THIRD FRONT-DOOR SHAPE (`-2.4c`). A `query_contract` door names no member, so this
@@ -143,7 +168,7 @@ row G2d "$REG" 's/"index_entries_replaced_by": "the query contract itself/"index
     "index_entries 'inapplicable' with nothing named in its place"
 row G2e "$REG" 's/"index_entries_authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2\.4c, 2026-08-14"/"index_entries_authority_gone": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4c, 2026-08-14"/' fires \
     "an absent bound adopted by the record itself, with no authority"
-row G2f "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "index_entries": 70,/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "index_entries": "inapplicable",/s' fires \
+row G2f "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "index_entries": '"$DEC_ENTRIES"',/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "index_entries": "inapplicable",/s' fires \
     "an ENUMERATING door borrowing the query-contract shape — the leg must be silent on the other doors"
 row G3 "$REG" 's/"status": "derived",\n          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.4b2b/"status": "declared",\n          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b/s' fires \
     "'declared' per-part limits naming no reused doctrine — the numeric block is not reuse"

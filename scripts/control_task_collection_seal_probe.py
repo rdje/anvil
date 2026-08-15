@@ -288,16 +288,33 @@ def main() -> int:
               "predicate False — the carrier is what produces L4's reading, so the row "
               "cannot survive a refactor that disconnects it")
 
-    # --- M. the owner leg is the one that is legitimately zero, and it MOVES --------
+    # --- M. the owner leg PARTITIONS, which is what "not a dead leg" actually means ---
     # THE OPEN-SET FIGURE IS NOT PINNED, and that is a repair rather than a weakening.
     # It was `18` until `.16b1` registered one more registry owner and read 19 — a
     # hardcoded count here is a shadow of the registry's owner set on all three of
     # decision `0033`'s tests, and it would fail on the next leaf that registers an owner
-    # while proving nothing this row is about. What the row asserts is the DISCRIMINATION:
-    # zero on one selection, nonzero on its complement.
-    assert_eq("M", (0, True), (term["owner"], open_["owner"] > 0),
-              f"OWNER is 0 for the terminal set and {open_['owner']} for the open set — "
-              "a real zero, not a dead leg")
+    # while proving nothing this row is about.
+    #
+    # THE TERMINAL FIGURE WAS PINNED TOO, AT `0`, AND IT WENT RED (`CLAIM-VERIFICATION-
+    # ADOPTION.1c`). Half the repair above was applied to the open set and not to its
+    # complement, and the zero survived only because every registry owner then lived in an
+    # OPEN tree. `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` has since been sealed with 17
+    # registry owners naming its leaves, so the terminal cost is 17 — a correct measurement
+    # of a changed repository, not a regression in the probe. The row was asserting a fact
+    # about the trees while claiming to assert a property of the leg.
+    #
+    # What the leg must actually satisfy is a PARTITION: terminal and open are complementary
+    # selections over one collection, so their two costs sum to the shared universe. That is
+    # strictly stronger than the old `0 / nonzero` pair as an anti-dead-leg test — a leg
+    # returning `0` for both fails it unless the universe is empty (which the floor rejects),
+    # and a leg returning the universe for both fails it too — and it cannot go stale,
+    # because every term moves together. Measured here at 17 + 5 = 22.
+    assert_eq("M", (True, True, True),
+              (term["owner"] + open_["owner"] == term["owner_universe"],
+               term["owner_universe"] == open_["owner_universe"],
+               term["owner_universe"] > 0),
+              f"OWNER partitions: {term['owner']} terminal + {open_['owner']} open = "
+              f"{term['owner_universe']} — one universe, no leg constant, floor positive")
 
     # --- N. determinism -------------------------------------------------------------
     rc1, out1, _ = run(["--json"])
