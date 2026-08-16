@@ -5,6 +5,88 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-16 — A first-match classifier names the right member for the wrong reason — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c`
+
+`-2.5c`'s acceptance requires a consumer census **before a byte moves**, with the hazard class
+*"reader of a SECTION"* empty or every member repaired first. The census existed
+(`km_consumer_census.py`, built at `-2.5b2`) and it was green. It also could not answer the
+question, and the reason generalizes well past this surface.
+
+`classify()` walks an ordered token table and **returns on the first hit**. That is right for the
+*class* — precedence is what stops the generator, which writes every heading it emits, from being
+reported as the loudest structure reader in its own census. But the same `return` fixes the
+**evidence**, and the evidence is the part a downstream leaf acts on. The map has two sections;
+`Facts (by id)` is the **last** token in the table; so every member naming both was attributed
+wholly to the root view.
+
+Measured at `163c789`, by direct execution in a throwaway worktree at that commit rather than by
+inference:
+
+| | readers | machine-read |
+|---|---|---|
+| catalog, as the census reported it | 3 | 0 |
+| catalog, resolved by section | 10 | 4 |
+
+Two of those four parse the heading *structurally*: `km_projection_profile.py`, whose composition
+leg partitions the file into three sections and whose control row `S1` asserts they reproduce it
+byte for byte, and `km_shard_boundary_probe.py`, which uses the catalog heading as its root-view
+delimiter. **A leaf reading the old report would have seen three prose readers — all landed history
+`0038`/`0031` forbid editing anyway — and concluded the class was effectively empty.**
+
+> **A category label and the evidence for it have different arities.** Precedence gives one
+> answer; membership can have several. When a downstream decision keys on *which* category was
+> matched rather than on *that one was*, first-match is silently lossy — and it is lossy in the
+> direction of whatever the author listed first, which is never a considered choice.
+
+The fix keeps both properties: the class stays first-match, the sections became a set, reported
+overlapping and **never summed**. A second correction fell out of the same read — the row-shape
+evidence still called the question rows *the root view*, which `-2.5b2` falsified when it moved
+every row into the shards, so that class went **1 → 7** readers. Nobody had re-read the string
+after the layout changed under it.
+
+## 2026-08-16 — The residue was 134 words and every one of them was my tokenizer — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c`
+
+The duplicate proof's second leg subtracts a corpus's vocabulary from the catalog's and reports
+what survives. First run: **134 survivors** against every tracked file — a small but non-zero
+number, exactly the shape a real finding takes. The survivor list is what killed it: `_an`,
+`_anvil`, `_api`, `8x_`.
+
+The catalog renders a title as markdown emphasis (`_A title_`); the card carries the bare scalar
+(`title: A title`). With `_` treated as a word character throughout, the marker glues onto the
+first and last word of every title and reports as content existing nowhere.
+
+The repair is not "drop `_`" — that splits `km_output` into two words the corpus then matches for
+the wrong reason, which is the same error pointing the other way. `_` is a word character **inside**
+a token and markup **at its edge**, so the tokens are trimmed at the edges only. Residue went
+**134 → 0** against the cards, and the 7 survivors against a card's *own* file turned out to be the
+`source:` pointer — which is the actual result the leaf needed.
+
+A second artifact hid behind the first, and it is a **basis** error rather than a tokenizer one.
+The widest corpus was `git ls-files` — the tree as it stood *before* the slice — so the fact card
+added by this very commit reported its own vocabulary as residue, and the widest corpus came out
+**less** covering than the narrower one it contains. It now reads tracked **plus**
+untracked-not-ignored (scratch stays out by `--exclude-standard`), and the nesting is asserted as
+a floor: residue that **grows** as the corpus widens does not mean more unique content was found,
+it means the layers are not comparable and no figure may be read against another.
+
+> **A census taken while you are editing measures the tree you started from.** Both of this
+> leaf's artifacts are that one fact in different clothes — and the same fixpoint applies to the
+> *findings* as to a pinned size: the census counts moved because the write-up joined the class
+> it was counting, so the figures are published **dated to `163c789`** and labelled as readings
+> of a past tree, not as live counts.
+
+> **A percentage cannot tell you it is measuring an artifact; a survivor list can.** `TOOLBOX.md`
+> already prescribes reading the anatomy rather than the number, and this is the second time it has
+> paid — `.8a` concluded *seal* from a percentage and `.8a2` reversed it from the buckets. The
+> procedural rule is cheap and worth keeping: **before publishing a residue, read the survivors by
+> name.** No floor catches this, because the count was non-zero and plausible.
+
+One design choice worth recording because the obvious alternative is worse: the reproduction leg is
+an **independent re-implementation** of the front-matter parse, not an import of the generator's
+awk. Comparing a projection against the code that produced it establishes only that the code is
+deterministic. Two parses written from the same *specification* agreeing on 168 entries establishes
+what rule 5 actually asks — that the catalog carries no field the card does not.
+
 ## 2026-08-16 — Two numbers I published were wrong, and nothing but being asked found them — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b`
 
 Correction to the entry below, appended rather than edited in it.

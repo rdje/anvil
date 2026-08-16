@@ -1,10 +1,11 @@
 # Knowledge Map — questions under “my”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **19** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **20** question keys.
 
 - "my atomic content reduction raised the line count" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
 - "my clause-multiset proof reports clauses removed on an edit I know is correct" -> [clause-boundary-is-destroyed-by-the-list-conversion](../docs/knowledge/clause-boundary-is-destroyed-by-the-list-conversion.md) · 2026-08-02
+- "my consumer census says nothing machine-reads the thing I am about to delete" -> [a-first-match-classifier-loses-every-category-but-the-first](../docs/knowledge/a-first-match-classifier-loses-every-category-but-the-first.md) · 2026-08-16
 - "my control passed but I changed the wrong whitespace" -> [matched-mutation-is-not-the-intended-mutation](../docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
 - "my control passed on the first try is that suspicious" -> [negative-control-must-be-able-to-fail](../docs/knowledge/negative-control-must-be-able-to-fail.md) · 2026-07-31
 - "my control passes but proves nothing" -> [test-seam-bypassing-the-extraction-under-test](../docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01

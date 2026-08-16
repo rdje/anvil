@@ -71,16 +71,41 @@ GEN_CALL_RE = re.compile(r'bash "\$SCRIPT_DIR/([A-Za-z0-9_.-]+)"')
 # A section heading of the map, or the shape of one of its rows. Held as patterns over the
 # CONSUMER's text: a file that writes `## Questions` or matches `- "…" -> [` is reading the
 # map's internal layout, whatever it does with the result.
+#
+# EACH TOKEN CARRIES THE SECTION IT REACHES, and that third column is what makes the class
+# actionable rather than merely populated (`-2.5c`). The map has TWO sections with different
+# owners and different futures, so *"this file is a structure reader"* does not say whether a
+# change to one of them touches it. A leaf removing ONE section needs the members of THAT
+# section; the union is the wrong set in both directions — it over-states the blast radius
+# and it hides which member is actually reached.
+SECTION_ROOT_VIEW = "root_view"
+SECTION_CATALOG = "catalog"
 STRUCTURE_TOKENS = (
-    ("## Questions", "the root-view section heading"),
-    ("Questions → fact", "the root-view section name"),
-    ("Questions -> fact", "the root-view section name (ascii)"),
-    ("Facts (by id)", "the catalog section name"),
+    ("## Questions", SECTION_ROOT_VIEW, "the root-view section heading"),
+    ("Questions → fact", SECTION_ROOT_VIEW, "the root-view section name"),
+    ("Questions -> fact", SECTION_ROOT_VIEW, "the root-view section name (ascii)"),
+    ("Questions → shards", SECTION_ROOT_VIEW, "the sharded root-view section name"),
+    ("Questions -> shards", SECTION_ROOT_VIEW, "the sharded root-view section name (ascii)"),
+    ("Facts (by id)", SECTION_CATALOG, "the catalog section name"),
 )
-# The rendered grammar of one root-view row, `- "question" -> [id](path)`, in either plain
-# or regex-escaped form. Kept narrow deliberately: a loose row pattern would match ordinary
+# The rendered grammar of one QUESTION row, `- "question" -> [id](path)`, in either plain or
+# regex-escaped form. Kept narrow deliberately: a loose row pattern would match ordinary
 # arrow-bearing prose and drown the class it exists to isolate.
+#
+# IT IS NOT A ROOT-VIEW PATTERN ANY MORE, and the evidence string said it was until `-2.5c`.
+# `-2.5b2` moved every question row out of the root view and into the shards, so a file
+# carrying this grammar is reading a SHARD's rows — the root view now renders index entries
+# (`- **label** → [path](target) · N question keys`), a different shape entirely. The token
+# was left describing the pre-shard layout, which is the stale-evidence half of the same
+# defect this repair fixes: a census can name the right member for the wrong section.
+SECTION_QUESTION_ROW = "question_row"
 ROW_SHAPE_RE = re.compile(r'"\s*->\s*\\?\[')
+ROW_SHAPE_WHY = "the question-row grammar, which `-2.5b2` moved into the shards"
+
+# Every section key the classifier can attribute, in report order. Authoritative, not a
+# shadow (`0033` test 1): nothing else in the repository enumerates the map's sections, so
+# there is no set this can silently fall out of date against.
+SECTION_ORDER = (SECTION_ROOT_VIEW, SECTION_CATALOG, SECTION_QUESTION_ROW)
 
 # A sweep's own exclusion pattern, by the variable names this repository's checks use for
 # one. Matching the ASSIGNMENT rather than the word `skip` keeps a prose sentence about
@@ -167,8 +192,34 @@ def read(path: str) -> str:
         return fh.read()
 
 
+def sections_read(text: str) -> list[tuple[str, str]]:
+    """EVERY `(section, evidence)` this text reaches, deduplicated, in `SECTION_ORDER`.
+
+    THE FIRST MATCH IS NOT THE ANSWER, and that is the `-2.5c` repair. `classify()` returns
+    on its first hit — correct for the CLASS, whose precedence is load-bearing — and the
+    evidence string it hands back is therefore whichever token happened to be listed first.
+    Over a two-section surface that silently attributes every member to `## Questions`:
+    measured on the live tree, **two machine readers that parse the catalog heading**
+    (`km_projection_profile.py`'s composition partition and `km_shard_boundary_probe.py`'s
+    root-view delimiter) were reported as root-view readers and nothing else.
+
+    A leaf removing one section cannot act on that. So the class stays first-match and the
+    SECTIONS are a set: a member may reach both, and the report says which.
+    """
+    seen: dict[str, str] = {}
+    for token, section, why in STRUCTURE_TOKENS:
+        if token in text and section not in seen:
+            seen[section] = why
+    if ROW_SHAPE_RE.search(text) and SECTION_QUESTION_ROW not in seen:
+        seen[SECTION_QUESTION_ROW] = ROW_SHAPE_WHY
+    return [(s, seen[s]) for s in SECTION_ORDER if s in seen]
+
+
 def classify(path: str, text: str, mp: str, gen: str, chk: str) -> tuple[str, str]:
-    """`(class, the evidence for it)` — precedence order, most authoritative first."""
+    """`(class, the evidence for it)` — precedence order, most authoritative first.
+
+    The evidence is the FIRST section reached; `sections_read()` returns all of them.
+    """
     if path == gen:
         return "generator", "emits the surface"
     if path == chk:
@@ -177,11 +228,9 @@ def classify(path: str, text: str, mp: str, gen: str, chk: str) -> tuple[str, st
     for line in text.split("\n"):
         if SKIP_ASSIGN_RE.match(line) and pat.search(line):
             return "explicit_skip", f"excluded by {line.split('=', 1)[0].strip()}"
-    for token, why in STRUCTURE_TOKENS:
-        if token in text:
-            return "structure_reader", why
-    if ROW_SHAPE_RE.search(text):
-        return "structure_reader", "a row-shaped pattern over the root view"
+    reached = sections_read(text)
+    if reached:
+        return "structure_reader", reached[0][1]
     return "mention", "names the map without reading its shape"
 
 
@@ -205,7 +254,10 @@ def census() -> dict:
         if not pat.search(text):
             continue
         cls, why = classify(p, text, mp, gen, chk)
+        reached = sections_read(text) if cls == "structure_reader" else []
         members.append({"path": p, "class": cls, "evidence": why,
+                        "sections": [s for s, _ in reached],
+                        "section_evidence": dict(reached),
                         "read_by": "machine" if p.endswith(MACHINE_SUFFIXES) else "human"})
 
     if not members:
@@ -271,6 +323,19 @@ def report(res: dict) -> None:
           "retro-editing:")
     for m in human:
         print(f"    {m['path']:<52} {m['evidence']}")
+
+    # PER SECTION, BECAUSE THE UNION IS THE WRONG SET FOR A LEAF REMOVING ONE OF THEM.
+    # A member reaching both sections appears under both: these are overlapping products
+    # and the doctrine's step 4 forbids forcing disjoint arithmetic onto them, so they are
+    # never summed and the totals below do not add up to the class size.
+    print(f"\n== THE SAME CLASS, RESOLVED BY SECTION == overlapping; never summed")
+    for section in SECTION_ORDER:
+        rows = [m for m in hazard if section in m.get("sections", [])]
+        mach = [m for m in rows if m["read_by"] == "machine"]
+        print(f"  {section:<14}{len(rows):>4} reader(s), {len(mach)} machine")
+        for m in rows:
+            mark = "M" if m["read_by"] == "machine" else "·"
+            print(f"    {mark} {m['path']:<50} {m['section_evidence'][section]}")
     skips = res["by_class"].get("explicit_skip", [])
     print(f"\n== SWEEPS THAT EXCLUDE THE MAP BY NAME == {len(skips)}; a shard set needs the "
           "same exclusion extended")
@@ -312,6 +377,30 @@ def self_test() -> int:
     row("S2b", classify("y.json", '"file": "KNOWLEDGE_MAP.md", "section": "Facts (by id)"',
                         mp, gen, chk)[0] == "structure_reader",
         "a file naming the catalog section is a structure reader")
+
+    # S2c — THE `-2.5c` REPAIR, AND IT IS HELD IN BOTH DIRECTIONS. One text naming BOTH
+    # sections must report both; the pre-repair first-match predicate, rebound in-process,
+    # reports only the one that happens to be listed first. That is not a hypothetical
+    # ordering worry — it is how two live machine readers of the CATALOG were filed under
+    # the root view, in the census a leaf removing the catalog was required to run first.
+    both = "MAP='KNOWLEDGE_MAP.md'\nH='## Questions'\nC='Facts (by id)'"
+    row("S2c", [s for s, _ in sections_read(both)] == [SECTION_ROOT_VIEW, SECTION_CATALOG],
+        "a text naming BOTH sections reports both, in section order")
+    row("S2d", classify("x.py", both, mp, gen, chk)[1] == "the root-view section heading",
+        "and the pre-repair evidence string is unchanged — the CLASS stays first-match")
+    row("S2e", [s for s, _ in sections_read("C='Facts (by id)'")] == [SECTION_CATALOG],
+        "a catalog-only reader reports the catalog alone, never the root view")
+
+    # S2f — THE QUESTION-ROW GRAMMAR IS ITS OWN SECTION, and calling it the root view was
+    # true until `-2.5b2` moved every row into the shards. A file carrying only that grammar
+    # must not be reported as a root-view reader, or a leaf changing the root view would
+    # inherit members it does not touch.
+    rendered_row = '- "how do I bound a shard" -> [some-fact](docs/knowledge/some-fact.md)'
+    row("S2f", [s for s, _ in sections_read(rendered_row)] == [SECTION_QUESTION_ROW],
+        "the question-row grammar is attributed to the rows, not to the root view")
+    row("S2g", [s for s, _ in sections_read('- **a** → [a](m-shards/a.md) · 2 keys')]
+        == [], "and a rendered ROOT-VIEW entry matches no row grammar — the two shapes "
+               "differ since `-2.5b2`, which is why one token cannot stand for both")
 
     # S3 — AND THE NEAR MISS THAT MUST NOT JOIN IT. Prose that merely points at the map
     # survives any layout change, and a census that called it a hazard would cry wolf on

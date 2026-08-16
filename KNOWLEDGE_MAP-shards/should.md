@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “should”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **38** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **39** question keys.
 
 - "should ANVIL docs use absolute paths" -> [live-doc-path-portability](../docs/decisions/0002-live-doc-path-portability.md) · 2026-06-04
 - "should ANVIL expose an MCP server for AI agents" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -29,6 +29,7 @@
 - "should USER_GUIDE's knob table list --seed and --out" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
 - "should USER_GUIDE.md be included into the book as a chapter" -> [book-never-links-outside-book-src](../docs/decisions/0046-book-never-links-outside-book-src.md) · 2026-08-01
 - "should a book link pin main or a commit SHA" -> [book-links-to-the-file-it-stopped-duplicating](../docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02
+- "should a classify function return one category or a set" -> [a-first-match-classifier-loses-every-category-but-the-first](../docs/knowledge/a-first-match-classifier-loses-every-category-but-the-first.md) · 2026-08-16
 - "should a control assert a measured value or an invariant" -> [a-constructed-fixture-protects-the-input-not-the-premise](../docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "should a doctrine check use a heuristic or an explicit classification" -> [doctrine-check-must-classify-not-guess](../docs/knowledge/doctrine-check-must-classify-not-guess.md) · 2026-07-30
 - "should a new gate be a new doctrine or a pair in an existing one" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13

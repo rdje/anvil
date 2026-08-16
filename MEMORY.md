@@ -7,7 +7,7 @@
 - **Where you are in history is DERIVED, never written here:** `git log -1 --oneline` for HEAD, `ls docs/decisions/` for the decision set. A hand-copied `latest_commit` is stale on arrival — it can only name the commit *before* the one that writes it ⇒ [`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md).
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
-- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`** → frontier **`.5c`** (`.4b` ruled `2026-08-16` ⇒ [`0077`](docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md) and re-blocked). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c`: rule on the `Facts (by id)` catalog, **98.7 %** of `KNOWLEDGE_MAP.md`, running the floored consumer census **before** a byte moves (`-2.26`'s rule for this surface).
+- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`** → frontier **`.5c1`** (`.5c` split `2026-08-16`; `.5c2` blocked on the ruling). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
+- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c1`: the catalog duplicate is **proved**, so rule what rule 5's *removed with a link* owes an **id-keyed** route — a decision record, no generator change.
 - in_flight_uncommitted: none.
 - blockers: `TASK-LEAF-COMMIT-SHADOW.2` — stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d). `-2.4b` is blocked on a **condition**, not a leaf id: its index file must fit the single-read ceiling.

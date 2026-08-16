@@ -65,14 +65,14 @@
 - **run** → [how do i run](how__do__i__run.md) · 9 question keys
 - **safely** → [how do i safely](how__do__i__safely.md) · 1 question key
 - **satisfy** → [how do i satisfy](how__do__i__satisfy.md) · 1 question key
-- **scope** → [how do i scope](how__do__i__scope.md) · 1 question key
+- **scope** → [how do i scope](how__do__i__scope.md) · 2 question keys
 - **see** → [how do i see](how__do__i__see.md) · 7 question keys
 - **set** → [how do i set](how__do__i__set.md) · 3 question keys
 - **state** → [how do i state](how__do__i__state.md) · 1 question key
 - **steer** → [how do i steer](how__do__i__steer.md) · 1 question key
 - **stop** → [how do i stop](how__do__i__stop.md) · 5 question keys
 - **surface** → [how do i surface](how__do__i__surface.md) · 1 question key
-- **tell** → [how do i tell](how__do__i__tell.md) · 9 question keys
+- **tell** → [how do i tell](how__do__i__tell.md) · 10 question keys
 - **test** → [how do i test](how__do__i__test.md) · 4 question keys
 - **trace** → [how do i trace](how__do__i__trace.md) · 1 question key
 - **turn** → [how do i turn](how__do__i__turn.md) · 13 question keys

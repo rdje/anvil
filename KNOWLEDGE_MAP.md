@@ -3,13 +3,13 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **168** facts · **1636** question keys · **230** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
+> **169** facts · **1646** question keys · **231** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
 
 ## Questions → shards
 
 Follow the entry your question's first words fall under, repeat until a leaf, then scan.
 
-- **a** → [a](KNOWLEDGE_MAP-shards/a.md) · 11 question keys
+- **a** → [a](KNOWLEDGE_MAP-shards/a.md) · 13 question keys
 - **always_comb** → [always_comb](KNOWLEDGE_MAP-shards/always-comb.md) · 1 question key
 - **am** → [am](KNOWLEDGE_MAP-shards/am.md) · 1 question key
 - **anvil** → [anvil](KNOWLEDGE_MAP-shards/anvil.md) · 1 question key
@@ -35,12 +35,13 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **mdbook** → [mdbook](KNOWLEDGE_MAP-shards/mdbook.md) · 1 question key
 - **memory.md** → [memory.md](KNOWLEDGE_MAP-shards/memory-md.md) · 2 question keys
 - **must** → [must](KNOWLEDGE_MAP-shards/must.md) · 3 question keys
-- **my** → [my](KNOWLEDGE_MAP-shards/my.md) · 19 question keys
+- **my** → [my](KNOWLEDGE_MAP-shards/my.md) · 20 question keys
 - **negative_control.sh** → [negative_control.sh](KNOWLEDGE_MAP-shards/negative-control-sh.md) · 1 question key
 - **one** → [one](KNOWLEDGE_MAP-shards/one.md) · 1 question key
+- **precedence** → [precedence](KNOWLEDGE_MAP-shards/precedence.md) · 1 question key
 - **python3** → [python3](KNOWLEDGE_MAP-shards/python3.md) · 1 question key
 - **repo-root-relative** → [repo-root-relative](KNOWLEDGE_MAP-shards/repo-root-relative.md) · 1 question key
-- **should** → [should](KNOWLEDGE_MAP-shards/should.md) · 38 question keys
+- **should** → [should](KNOWLEDGE_MAP-shards/should.md) · 39 question keys
 - **show** → [show](KNOWLEDGE_MAP-shards/show.md) · 1 question key
 - **shrink-coupled** → [shrink-coupled](KNOWLEDGE_MAP-shards/shrink-coupled.md) · 1 question key
 - **surface** → [surface](KNOWLEDGE_MAP-shards/surface.md) · 1 question key
@@ -119,6 +120,15 @@ _A declaration that delegates its bound to another work unit — *"bounded by th
 - **evidence:** `docs/live-doc-registry.json (the `task-trees` record's `role`, which still reads *"bounded by the CLOSED-TREE ARCHIVE TRANSITION owned by .10"*); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md `.10` Closure (which repeats the claim at the moment of closing) and `.4b2`'s split (which measured it false, and registered `.16`); LIVE_DOCUMENT_SIZE_CONTAINMENT.md *Registry and mechanical enforcement* (the minimum fail list has no clause for a bound whose operation never ran); DOCTRINE_ENFORCEMENT.md §9 (a deterministic check reads the tree, and a promise about a future commit is not in it)`
 - **reverify:** `git ls-files --with-tree=8928e05 docs/tasks/ | wc -l; git ls-files docs/tasks/ | wc -l; git log --oneline --diff-filter=D -- docs/tasks/   # 89, 89, and EMPTY: .10b's seal removed 70 rows from docs/TASK_TREE.md and zero files from the collection that index names. Then: python3 -c \"import json;d=json.load(open('docs/live-doc-registry.json'));print([s['role'][:80] for s in d['surfaces'] if s['path']=='docs/tasks/'])\"`
 - **source:** [`docs/knowledge/a-delegated-bound-expires-when-its-owner-closes.md`](docs/knowledge/a-delegated-bound-expires-when-its-owner-closes.md)
+
+### a-first-match-classifier-loses-every-category-but-the-first
+_A first-match classifier gives the right CLASS and the wrong EVIDENCE — over an ordered token table it silently attributes every member to whichever token the author listed first_
+
+- **answers:** why does my census report the wrong reason for the right file | a classifier returns on its first match and I need all the matches | how do I tell which section of a file a consumer actually reads | my consumer census says nothing machine-reads the thing I am about to delete | should a classify function return one category or a set | why did a green census fail to answer the question it was built for | precedence order in a classifier hid a member I needed | how do I scope a blast radius when one file reads two sections | what is scripts/km_consumer_census.py | a category label and its evidence have different arities
+- **date:** 2026-08-16 · **status:** current
+- **evidence:** `scripts/km_consumer_census.py (`classify()` returns on its first hit over `STRUCTURE_TOKENS`; `sections_read()` is the repair, and rows `S2c`/`S2d`/`S2g` hold it in both directions); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md `-2.5c` (the leaf that needed the answer and could not get it, and `-2.5c2`, which inherits the four repairs); scripts/km_catalog_duplication_probe.py (the sibling proof the census was gating); DEVELOPMENT_NOTES.md `2026-08-16` (the general form, and the table of the two readings); LIVE_DOCUMENT_SIZE_CONTAINMENT.md (rule 5, whose *proved duplicate* the census was the precondition for); DOCTRINE_ENFORCEMENT.md §9 (a check that passes with its subject deleted — the same failure reached through evidence rather than through coverage)`
+- **reverify:** `python3 scripts/km_consumer_census.py   # read the two blocks against each other: the flat class listing, then `THE SAME CLASS, RESOLVED BY SECTION`. The catalog line must show materially MORE readers than the flat listing's catalog-evidence rows do, and some of them machine-read. DO NOT PIN THE COUNTS — they move with every card and every record added (3 -> 10 readers, 0 -> 4 machine when this was found). The STABLE claim is that the two views disagree, and that the flat one is the optimistic direction. Then: python3 scripts/km_consumer_census.py --self-test   # expect 21/21 with S0 first. Read S2c and S2d as a PAIR: one text naming both sections must report BOTH, while the class evidence stays exactly what first-match produced — the repair adds a set, it does not change the class. S2g is the anti-conflation row (a root-view entry and a question row are different shapes since -2.5b2). This card is FALSIFIED if a classifier over an ordered token table is shown to publish per-member evidence that does not depend on table order.`
+- **source:** [`docs/knowledge/a-first-match-classifier-loses-every-category-but-the-first.md`](docs/knowledge/a-first-match-classifier-loses-every-category-but-the-first.md)
 
 ### a-fixpoint-converges-for-content-not-for-history
 _A "measure, write, re-measure" fixpoint converges for a size and never for a commit count_

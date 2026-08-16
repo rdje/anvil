@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why did”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **47** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **48** question keys.
 
 - "why did --debt fail after I made the file smaller" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
 - "why did --partitions start selecting maintained_reference records" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
@@ -19,6 +19,7 @@
 - "why did a deriver report thousands of gaps for an empty array" -> [run-a-new-tool-against-real-output](../docs/knowledge/run-a-new-tool-against-real-output.md) · 2026-07-30
 - "why did a docs-only deletion fail a doctrine check" -> [deleting-a-live-doc-safely](../docs/knowledge/deleting-a-live-doc-safely.md) · 2026-07-30
 - "why did a doctrine check pass while a category was missing" -> [never-parse-a-formatter-for-a-semantic-set](../docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
+- "why did a green census fail to answer the question it was built for" -> [a-first-match-classifier-loses-every-category-but-the-first](../docs/knowledge/a-first-match-classifier-loses-every-category-but-the-first.md) · 2026-08-16
 - "why did a knowledge card go stale after a schema bump" -> [introspection-schema-bump-classification](../docs/knowledge/introspection-schema-bump-classification.md) · 2026-08-01
 - "why did a path rewrite fire inside target/tmp" -> [sweep-must-not-rewrite-its-own-subject](../docs/knowledge/sweep-must-not-rewrite-its-own-subject.md) · 2026-07-30
 - "why did a registry role claim a bound that never happened" -> [a-delegated-bound-expires-when-its-owner-closes](../docs/knowledge/a-delegated-bound-expires-when-its-owner-closes.md) · 2026-08-12
