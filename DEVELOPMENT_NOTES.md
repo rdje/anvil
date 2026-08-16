@@ -5,6 +5,31 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-16 — `raise SystemExit("string")` exits 1, and I called it a floor at 2 — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c`
+
+Correction to the entry below, appended rather than edited into it.
+
+I published that both catalog-parsing readers **floor at exit 2** if the `## Facts (by id)` heading
+is removed. Re-derived by execution — a worktree with the section deleted, the mutation asserted to
+have landed — `km_shard_boundary_probe.py` exits **2** and `km_projection_profile.py` exits **1**.
+
+The mechanism is worth more than the correction. In Python, `raise SystemExit(x)` sets the exit
+code **only when `x` is an int**; with a string it prints the string to stderr and exits **1**. Both
+call sites read as floors in the source, and I compared them by *reading* rather than by *running*.
+
+That distinction is not cosmetic here. `TOOLBOX.md` §6 makes exit `1` a **breach** and anything else
+**the check is broken** — so an instrument whose floor exits 1 cannot be told apart from one
+reporting a finding. It is the same conflation §6 records costing `control_markdown_tables.sh` four
+unearned PASSes, reached from the opposite direction: there a crash was read as a verdict, here a
+floor is *indistinguishable* from one. Registered into `-2.5c2`, which has to touch that instrument
+anyway.
+
+> **A claim about code is still a measurement.** `CLAIM_VERIFICATION.md` §3 leg 1 says *run the
+> command, do not remember having measured it* — and the claims that slip past it are the ones that
+> never look like measurements. `-2.4b`'s were numbers phrased as ordinary vocabulary; this one is
+> an exit code phrased as a fact about a `raise` statement. Both were caught the same way: the owner
+> asked whether the finding was stood behind. **Still no mechanism.**
+
 ## 2026-08-16 — A first-match classifier names the right member for the wrong reason — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c`
 
 `-2.5c`'s acceptance requires a consumer census **before a byte moves**, with the hazard class
