@@ -5,6 +5,45 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-17 — a trie nests in files, and an extractor that models nesting as indentation cannot see it — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b1`
+
+`docs/knowledge/` was blocked for weeks on *"the class requires a bounded complete mandatory
+index"*. `-2.5c2` discharged that. The next step looked mechanical — repeat `-2.4a`'s
+migration — and the first measurement showed the tool **cannot compute the numbers the class
+would be adopted against**.
+
+`index_shape()` reads a table of contents: entry lines, with **indentation** as the reader's
+descent. That is right for a hand-written index and wrong for a **generated** one, because a
+trie expresses its nesting as **separate files**. Every root entry sits at column 0, so the
+model reports `depth 1` while the reader descends 2 or 3 — and it counts trie **nodes** where
+the class wants **members**. Both errors flatter. A migration done on them would have been
+green and false.
+
+**The general shape: when a surface changes its topology, the measurement that governs it does
+not follow automatically, and its failure mode is a comfortable number rather than an error.**
+`0076` bought a bounded index by making it recursive; the class's depth target was written for
+flat ones. Nothing connected the two.
+
+**The two corrections to the page predicate are the transferable part, because neither was
+caught by reading the code.** Both were caught by one requirement: *the change must be inert on
+every surface it does not apply to*, diffed rather than asserted.
+
+1. Following any tracked non-member link follows a **citation**, not a page. `docs/TASK_TREE_INDEX.md`
+   cites the containment doctrine and several decision records; walking them moved `docs/tasks/`
+   to depth 3 / 94 entries — **a debt manufactured out of a bibliography.**
+2. Asking whether the linked file *contains the generator path* let through a decision record
+   that names `scripts/gen_task_index.py` in its `evidence:` front matter. **A mention is not a
+   declaration** — `0071`'s rule arriving on a third axis. The test is the generated artifact's
+   own banner **and** the generator path together, a conjunction only a generator writes about
+   its own output.
+
+**Inertness is a stronger check than review here, and cheap.** A measurement repair that
+silently moves a neighbour is a worse defect than the one it fixes, and it is invisible in a
+diff of the code — it is only visible in a diff of the *output*. Take the report before, take
+it after, require byte-identity everywhere the change does not apply.
+
+---
+
 ## 2026-08-17 — a removal is a measuring instrument: four defects the deleted catalog was hiding — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c2`
 
 Executing [`0078`](docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md)

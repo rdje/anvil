@@ -942,7 +942,8 @@ def navigation_state(path: str, rec: dict, hops: dict) -> tuple[str, dict, dict]
     # -- the same field --partitions' front-door clause reads, so the document a reader is
     # promised is the document this measures. No second declaration to keep in step.
     comp = ((rec.get("limits") or {}).get("front_door") or {}).get("completeness") or {}
-    shape = index_shape(path, rec.get("front_door"), comp.get("index"), comp.get("kind"))
+    shape = index_shape(path, rec.get("front_door"), comp.get("index"), comp.get("kind"),
+                        comp.get("generator"))
     # A `query_contract` door produces no member count, so the measurement says so in the
     # registry's own vocabulary rather than in a sentinel a reader has to decode -- the same
     # word `file_count` uses on this class, for the same reason: an absent bound must be
@@ -1610,9 +1611,81 @@ def era_unresolvable(ids: set[str]) -> dict[str, str]:
 QUERY_CONTRACT_DEPTH = 1
 
 
+def _paged_index_shape(path: str, index: str, hop: int,
+                       generator: str | None) -> dict | None:
+    """`{entries, depth}` for an index that pages, or `None` when it does not page.
+
+    THE UNIT IS THE MEMBER, WHICH IS THE WHOLE POINT. `-2.4b`'s acceptance names the trap in
+    advance: the map is keyed by QUESTION, so counting its rows measures neither members nor
+    anything the class bounds. Here `entries` is *how many members the door names across all
+    its pages* and `depth` is *the most steps below the door any member takes to reach* —
+    both in the reader's units, so the class targets mean what they say.
+
+    MEMBERSHIP IS DERIVED FROM THE COLLECTION PATH, never from a second declaration: a link
+    under `path` is a member. That also keeps the walk out of members, without which a member
+    linked from another member would shorten its own measured depth.
+
+    A PAGE IS A FILE THAT DECLARES ITSELF GENERATED *BY THIS GENERATOR*, and that predicate
+    took two corrections, both in the flattering direction and both caught by requiring the
+    change to be INERT on every existing surface.
+
+    The first cut followed *any* tracked non-member link — but that is not "a page of this
+    index", it is a CITATION. `docs/TASK_TREE_INDEX.md` cites `LIVE_DOCUMENT_SIZE_CONTAINMENT.md`
+    and decision records; following them widened `docs/tasks/` to depth 3 / 94 entries and
+    manufactured a debt out of a document's bibliography.
+
+    The second cut asked whether the linked file *contains the generator path*. It does not
+    discriminate either: a decision record naming `scripts/gen_task_index.py` in its
+    `evidence:` front matter passed, and `docs/tasks/` moved again. **A MENTION IS NOT A
+    DECLARATION** — `0071`'s rule arriving on a third axis. So the test is the generated
+    artifact's own banner (`AUTO-GENERATED` / `GENERATED FILE`) **and** the generator path
+    together, which is a thing only a generator writes about its own output.
+
+    Returns `None` when no page beyond the index is reachable — i.e. the index does not page —
+    so every flat front door keeps the existing model untouched.
+    """
+    if not generator:
+        return None
+    trackedset = set(tracked())
+    seen = {index}
+    frontier = [(index, 0)]
+    pages = 0
+    members: dict[str, int] = {}
+    while frontier:
+        cur, d = frontier.pop()
+        try:
+            with open(os.path.join(ROOT, cur), encoding="utf-8") as fh:
+                body = strip_fences(fh.read())
+        except OSError:
+            continue
+        for m in re.finditer(r"\]\(([^)#]+)", body):
+            tgt = os.path.normpath(os.path.join(os.path.dirname(cur), m.group(1)))
+            if tgt not in trackedset or tgt == index:
+                continue
+            if tgt.startswith(path):
+                if tgt not in members or d + 1 < members[tgt]:
+                    members[tgt] = d + 1
+            elif tgt not in seen:
+                seen.add(tgt)
+                try:
+                    with open(os.path.join(ROOT, tgt), encoding="utf-8") as fh:
+                        head = fh.read(2048)
+                except OSError:
+                    continue
+                if generator in head and ("AUTO-GENERATED" in head
+                                          or "GENERATED FILE" in head):
+                    pages += 1
+                    frontier.append((tgt, d + 1))
+    if not pages or not members:
+        return None
+    return {"index": index, "depth": hop + max(members.values()),
+            "entries": len(members)}
+
+
 def index_shape(path: str, front_door: str | None,
                 complete_index: str | None = None,
-                completeness_kind: str | None = None) -> dict:
+                completeness_kind: str | None = None,
+                generator: str | None = None) -> dict:
     """Steps below the front door, and the size of the COMPLETE mandatory index.
 
     Fence-masked, for the reason strip_fences() already gives: a heading or a link inside
@@ -1642,6 +1715,25 @@ def index_shape(path: str, front_door: str | None,
     # number, which would be the enumeration this contract exists to avoid.
     if front_door and completeness_kind == "query_contract":
         return {"index": target, "depth": hop + QUERY_CONTRACT_DEPTH, "entries": None}
+
+    # THE FOURTH SHAPE: AN INDEX THAT PAGES. The branch below models nesting as INDENTATION
+    # inside one file, which is what a hand-written table of contents does. A generated index
+    # may instead express its nesting as SEPARATE FILES — a trie of shards, each linking to
+    # the next — and against that shape the indent model is not merely imprecise, it is
+    # confidently wrong in both fields at once: every entry sits at column 0, so it reports
+    # `depth 1` while the reader descends 2 or 3; and the entries it counts are trie NODES
+    # where the class wants MEMBERS. Both errors flatter, and both would pass a target the
+    # surface does not meet — the classification-ahead-of-measurement `DOCTRINE_ENFORCEMENT.md`
+    # §6.1 disqualifies.
+    #
+    # SCOPED SO IT IS INERT WHERE IT DOES NOT APPLY: it engages only when the walk finds a
+    # page beyond the index itself. `docs/decisions/INDEX.md` links only to records, so it
+    # pages nowhere and keeps the flat model; so do `book/src/SUMMARY.md` and
+    # `docs/TASK_TREE_INDEX.md`. Measured: not one other surface's HOPS/DEPTH/ENTRIES moves.
+    if front_door and completeness_kind == "generated_index":
+        paged = _paged_index_shape(path, target, hop, generator)
+        if paged is not None:
+            return paged
 
     if front_door:
         # A collection's index: every entry line is one entry, and its nesting is the
