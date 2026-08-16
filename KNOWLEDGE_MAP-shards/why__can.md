@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why can”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **17** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **18** question keys.
 
 - "why can FSMs merge but memories stay opaque" -> [fsm-identity-merge](../docs/knowledge/fsm-identity-merge.md) · 2026-06-05
 - "why can FSMs merge but memories stay separate" -> [memory-identity-boundary](../docs/knowledge/memory-identity-boundary.md) · 2026-06-05
@@ -14,6 +14,7 @@
 - "why can a task file over its per-part target never come back under it" -> [a-target-no-admissible-derivation-can-reach](../docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
 - "why can docs/TASK_TREE.md not be opened by an agent read tool" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
 - "why can docs/decisions, docs/knowledge and docs/evidence not have a file-count limit" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](../docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
+- "why can docs/knowledge/ still not be maintained_reference after the map was sharded" -> [a-bounded-index-inside-an-unbounded-file-is-not-bounded](../docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md) · 2026-08-16
 - "why can no fixed partition bound a generated index" -> [a-bounded-shard-set-must-be-allowed-to-grow](../docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "why can no new task tree be registered in docs/TASK_TREE.md" -> [a-standard-and-a-view-under-one-cap](../docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "why can omitting a gate flag from tool_matrix produce a gate that cannot fail" -> [shadow-enumeration-classification](../docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30

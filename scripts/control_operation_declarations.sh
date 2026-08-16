@@ -131,9 +131,16 @@ row H "$REG" 's/"milestones": "inapplicable"/"milestones": {"warning": 1}/g' fir
 
 echo
 echo "an UNMET requirement is a finding only when it names an operation and an owner:"
-row J "$REG" 's/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.21/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.221/g' fires \
+# J/K REPOINTED AT `-2.4b`, THE SECOND TIME THIS PAIR HAS GONE STALE ON THE SAME CAUSE.
+# Their carriers were `KNOWLEDGE_MAP.md`'s `unmet` root_view/shards requirements, and `-2.5b2`
+# met both -- so the owner id `.21` and the `SHARD THE GENERATED MAP` operation string left the
+# registry and `negative_control.sh` reported `exit 9`, THE MUTATION NEVER LANDED, rather than a
+# false verdict. That is the LOUD half of `-2.26`'s class and the only reason it was noticed.
+# Repointed at `docs/TASK_TREE_INDEX.md`, the last surface whose sharding is still `unmet`, and
+# the durable repair -- DERIVE the carrier instead of naming it -- is `-2.26`'s, not a deletion.
+row J "$REG" 's/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.24/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.224/g' fires \
     "unmet deferred to an owner that resolves against no task-tree node"
-row K "$REG" 's/"bounding_operation": "SHARD THE GENERATED MAP[^"]*"/"bounding_operation": ""/' fires \
+row K "$REG" 's/"bounding_operation": "SHARD THE GENERATED INDEX[^"]*"/"bounding_operation": ""/' fires \
     "'unmet' left as an omission instead of a named missing operation"
 
 echo
@@ -173,7 +180,15 @@ row U "$DOCTRINE" 's/^\| `rolling_ledger`/| rolling_ledger/m' fires \
     "the anchor extractor finds no row for a class in use: broken parser, not a drift"
 row V "$DRIVER" 's/\n  "([A-Z])/\n  #"$1/g' fires \
     "0 doctrine ids parsed from the driver: the registry extractor is broken"
-row W "$REG" 's/"section": "Questions → fact"/"section": "Questions -> nothing"/' fires \
+# W REPOINTED AT `-2.4b`, AND ITS FIRST REPOINT WAS STILL WRONG -- BOTH HALVES OF `-2.26`'s
+# CLASS IN ONE ROW. `-2.5b2` gave this selector TWO carriers (`file`+`section` for a small map
+# that keeps its rows inline, `dir` for the shard set). Breaking the section string first
+# reported `exit 9` (the LOUD half: the old `Questions → fact` text was gone); repointing it to
+# the new section name then applied cleanly and the mode stayed SILENT (the QUIET half: that
+# carrier now yields ZERO rows, because the row predicate is the generator's grammar
+# `- "question" -> …` and a trie index entry is not one). The carrier that actually produces
+# every row today is `dir`, so that is what a "selector matches nothing" row must break.
+row W "$REG" 's/"dir": "KNOWLEDGE_MAP-shards"/"dir": "KNOWLEDGE_MAP-nothing"/' fires \
     "a part selector that matches nothing: the selector is broken, not the repository"
 
 echo

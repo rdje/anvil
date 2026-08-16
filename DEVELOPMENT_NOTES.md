@@ -5,6 +5,125 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-16 — A bound on a REGION is not a bound on the DOCUMENT, and the adjective nobody mechanized — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b`
+
+`-2.5b2` bounded the Knowledge Map's root view to **3,708 B** and `--operations` went green on
+both `generated_projection` requirements. `-2.4b` was blocked on exactly that condition, so the
+obvious reading is that it is now unblocked. It is not, and the reason generalises well past
+this map.
+
+**The unit a size clause binds is the unit a reader loads.** The bounded root index sits at the
+top of `KNOWLEDGE_MAP.md`, and that file is **321,286 B** because **98.7 %** of it is the
+`Facts (by id)` catalog. At that size the file is **refused outright** by the hard single-read
+ceiling — 262,144 B, the *observed* one, not the extrapolated token ceiling — so nothing at its
+top is reachable in one call. A reader cannot spend a bound they cannot open. The doctrine says
+this itself, one level up, in a sentence about **surfaces** rather than regions: *"No surface
+may be both an indefinitely growing history and a mandatory current read."*
+
+The transferable form: **when a clause bounds a thing, ask what artifact a reader has to
+acquire to use that thing.** A section bound is a real and useful property — it is what makes
+the map's growth relocatable — but it is not the property the class's read path is asking for.
+
+**And the adjective was mechanized nowhere, which is why the question had never been forced.**
+`authority_report()` compares four navigation fields per `maintained_reference` record — `index`,
+`index_depth`, `index_entries`, `entry_hops` — and **not one of them is a size**. So *"bounded
+complete mandatory index"* had three adjectives and two mechanisms, and the missing one had been
+serving as this very leaf's blocker for two days. The cost is not hypothetical: `docs/decisions/`
+entered the class four commits ago, in this same tree, with every declared leg measured before it
+was declared — and its index is **135,813 B**, already past the truncation ceiling. Nothing was
+skipped; the leg does not exist.
+
+> **Before trusting a written requirement to be holding something, grep for the code that reads
+> it.** A clause split across adjectives can be two-thirds enforced and read as fully enforced,
+> because the green report is per *record* and not per *adjective*.
+
+**The sibling defect, on the adjective that IS mechanized.** `front_door_completeness()` accepts a
+member as named when its path **or its basename** occurs in the index text. That fallback is
+load-bearing — an index beside its members links *relatively*, so the repo-relative path never
+appears, and **170 of 263** checked members are proved only through it — and it is also what
+passed `docs/knowledge/README.md`, a 91-byte authoring note that the map named **nowhere**, on
+**13** occurrences of an ordinary filename in unrelated prose. `DOCTRINE_ENFORCEMENT.md` §9's
+acceptance test is *delete the subject and re-run it*; there the subject was already deleted and
+the clause still passed.
+
+**And then the decision record satisfied that predicate by describing the defect.** One of `0077`'s
+`answers:` keys names `docs/knowledge/README.md`, the generator renders every question key into the
+catalog and into a shard, and `--partitions` now reads that member as *named by path*. Nothing about
+the collection changed, and **no link resolves to it** — the `link` verdict is unmoved. That is the
+argument for the stronger predicate in one line: **a completeness test a record can satisfy by
+writing *about* a member is not a completeness test.** The key was left in place rather than edited
+out; the masking is the evidence.
+
+The repair was **measured before it was registered**, so `-2.33` inherits a candidate rather than a
+complaint: require a markdown link whose target *resolves* to the member relative to the index's
+own directory. **93/93 · 77/77 · 92/93** — every relative link kept, zero cry-wolf, exactly one
+real case isolated. Rejected alternative: delete the fallback. It reads 0/93 and 0/77 and would
+fire on every correct sibling index — the cry-wolf failure that gets a gate deleted along with its
+real coverage.
+
+**A control row failed and was kept rather than fixed.** `S7b` was written asserting that an
+external link cannot name a member; it FAILED, because a URL *ending* in the member's basename
+puts that basename in the text and the fallback matches it. The row was rewritten as the true
+statement instead of deleted — the finding arriving inside its own control, which is worth more
+than the row it replaced.
+
+**Repairing a claim inside a TABLE ROW can only widen one line, and that is a size axis.**
+The falsified sentence lived in a `SESSION_BOOTSTRAP.md` Tier-3 table cell. A table row cannot be
+wrapped, so the correction went straight onto the file's **maximum content line**: 584 → **787 B**
+against a declared **768 B** ceiling. That is *actual usage above an inclusive ceiling* — on the
+containment doctrine's own minimum fail list — and **`--debt` exited 0**, correctly: its verdict is
+**declaration** health (an unowned debt, a rewritten baseline, a raised ceiling), never compliance
+with the numbers. The compliance checker is still unbuilt, so nothing in the repository could have
+caught it; it was found by measuring the axis by hand before committing.
+
+Two things follow. First, **the prose axis nobody thinks about is line width**, and it is exactly
+the axis a one-line correction lands on. Second, **a green mode is not a green tree**: know which
+question each mode is answering before reading its exit code as reassurance.
+
+**A control can go stale LOUDLY and then QUIETLY, and this slice hit both in one row.**
+`control_operation_declarations.sh` was **21 passed / 3 FAILED on the unmutated tree at `HEAD`**,
+before this slice touched anything — rows `J`, `K` and `W` reporting `negative_control.sh`
+**exit 9**, *the mutation never landed*, because the previous commit met the requirements and
+renamed the section their carriers pointed at. That is the loud half, and the only reason anyone
+noticed: these controls are deliberately absent from the doctrine driver, so a red control is
+invisible to every gate.
+
+Repointing `W` then exposed the quiet half. Its second form applied **cleanly** and the mode
+stayed **silent** — because the selector it breaks now has **two** carriers, and the one it was
+editing yields **zero** rows (the row predicate is the generator's grammar `- "question" -> …`,
+and a trie index entry is not one). A row that reports the wrong verdict leaves no `exit 9`
+behind; you find it only by asking what the mutation is supposed to *do*, not whether it applied.
+
+> **A repointed control row is not a repaired one until you re-derive what its mutation is
+> supposed to break.** Rows go stale on their *carrier* (loud) and on their *premise* (silent),
+> and repointing fixes only the first.
+
+**A floor whose two sides come from one value is a tautology, and it reads exactly like a
+floor.** Running `sweep_controls.py` — because one control had already been found red by
+accident — turned up a second: `km_consumer_census.py` row `F2`, *a mis-derived generator ⇒
+floor did NOT fire*, red on the tree that shipped it. The floor asks whether the derived
+generator was classified `generator`; the classifier assigns that class by `path == gen`. Both
+sides descend from the same value, so **no classifier drift can reach it** — `CLAIM_VERIFICATION.md`
+§2's *"a check and the thing it checks must not share a parent"*, arriving inside an
+anti-vacuity floor written to prevent exactly that.
+
+The surviving property is **membership**: an oracle file that does not appear in the universe
+reads `None`, and that is a real event — the checker or the generator ceasing to name the
+surface, i.e. a derive-and-diff leg going missing. The row was **repaired rather than deleted**
+(its carrier is now a script that never names the map), and the prose claiming the stronger
+property was corrected where it was published rather than left standing beside a green row.
+
+> **When a control row fails, ask whether the row is wrong or whether the thing it tests cannot
+> fail.** The two look identical from the report.
+
+**Why the probe is not a gate, decided rather than deferred.** The BOUND verdict moves with an
+*environment* fact: a tool's read ceiling is not a property of this repository, and the truncation
+half of it is extrapolated from a handful of samples. A gate whose verdict changes when a vendor
+changes a limit fires on work that did not change. So the disposition — assert only the observed
+ceiling, assert a repository-derived bound instead, or report rather than gate — is `-2.33`'s to
+make with a controlled predicate, and `0075`'s precedent applies: **a decline recorded with its
+number is an outcome, not a gap.**
+
 ## 2026-08-16 — Three things that only show up when you actually emit the set — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2`
 
 `0076` ruled the design; emitting it surfaced three things the ruling could not have, and all

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **67** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **68** question keys.
 
 - "what does 'mapping values are not allowed in this context' mean" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
 - "what does --iverilog-compile do" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
@@ -23,6 +23,7 @@
 - "what does analyze return for an unknown query or target" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
 - "what does anvil hunt print" -> [bug-hunt-cli](../docs/knowledge/bug-hunt-cli.md) · 2026-06-17
 - "what does bisimulation_flop_merge do" -> [bisimulation-flop-merge](../docs/knowledge/bisimulation-flop-merge.md) · 2026-06-15
+- "what does bounded mean in the maintained_reference containment clause" -> [a-bounded-index-inside-an-unbounded-file-is-not-bounded](../docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md) · 2026-08-16
 - "what does case_mux_if_emit_prob do" -> [structured-emission-eighth-surface-case-mux-priority-chain](../docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md) · 2026-06-22
 - "what does casez_mux_if_emit_prob do" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](../docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
 - "what does cdc_synchronizer_stages do" -> [n-flop-cdc-synchronizer](../docs/knowledge/n-flop-cdc-synchronizer.md) · 2026-06-05

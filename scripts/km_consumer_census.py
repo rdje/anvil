@@ -216,8 +216,15 @@ def census() -> dict:
     for m in members:
         by_class.setdefault(m["class"], []).append(m)
 
-    # THE TWO ORACLE FLOORS. Both files are named by the enforcement surface, so a
-    # classifier that has drifted lands one of them in the wrong class and says so.
+    # THE TWO ORACLE FLOORS, AND WHAT THEY ACTUALLY ASSERT (corrected at `-2.4b`, on the
+    # control's own row `F2` failing). `classify()` returns "generator" for `path == gen`
+    # by IDENTITY, so comparing that back against "generator" cannot detect a drifted
+    # CLASSIFIER — both sides come from the same value, and the sweep caught the tautology.
+    # What the comparison can still decide, and what these floors are for, is MEMBERSHIP:
+    # a derived oracle file that does not appear in the universe reads `None` here. That is
+    # a real and falsifiable event — the checker or the generator ceasing to name the map,
+    # which is exactly how a derive-and-diff leg goes missing — and `F2` now mis-derives to
+    # a NON-member so it fires, where mis-deriving to a member could never.
     got_gen = next((m["class"] for m in members if m["path"] == gen), None)
     got_chk = next((m["class"] for m in members if m["path"] == chk), None)
     if got_gen != "generator":
@@ -358,11 +365,18 @@ def self_test() -> int:
     finally:
         globals()["map_path"] = real_map_path
 
-    # F2 — THE ORACLE FLOOR, proved live rather than inert: mis-name the generator the
+    # F2 — THE ORACLE FLOOR, proved live rather than inert: mis-derive the generator the
     # driver's own registry resolves to, and the census must refuse its own numbers.
+    # THE CARRIER MUST BE A NON-MEMBER, corrected at `-2.4b` after this row FAILED on the
+    # tree that shipped it: the first form named `scripts/km_consumer_census.py`, which
+    # names the map and is therefore a member, so `classify()` labelled it "generator" by
+    # identity and the floor stayed silent. `check_readme_growth.sh` never names the map,
+    # so mis-deriving to it makes the oracle absent from the universe — the event this
+    # floor can actually decide. The row was repaired rather than deleted: a predicate does
+    # not stop mattering because the first carrier chosen for it was the wrong one.
     real_bundle = bundle_scripts
     try:
-        globals()["bundle_scripts"] = lambda: ("scripts/km_consumer_census.py",
+        globals()["bundle_scripts"] = lambda: ("scripts/check_readme_growth.sh",
                                                real_bundle()[1])
         try:
             census()

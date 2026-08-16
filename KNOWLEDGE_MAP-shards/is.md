@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **112** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **113** question keys.
 
 - "is 'only as strong as CI actually running' a real limit or a formality" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
 - "is --divergence a stale row in USER_GUIDE" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
@@ -25,6 +25,7 @@
 - "is a DECLFILENAME warning a generator bug" -> [verilator-declfilename-on-fixed-filename-dumps](../docs/knowledge/verilator-declfilename-on-fixed-filename-dumps.md) · 2026-07-30
 - "is a Mealy output a behaviour-preserving emit-projection like the structured surfaces" -> [mealy-fsm-outputs](../docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22
 - "is a TOOLBOX entry enough to enforce a control practice" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
+- "is a bounded section inside a big file a bounded index" -> [a-bounded-index-inside-an-unbounded-file-is-not-bounded](../docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md) · 2026-08-16
 - "is a byte limit enough to model a read path" -> [a-capacity-ceiling-is-rarely-one-number](../docs/knowledge/a-capacity-ceiling-is-rarely-one-number.md) · 2026-08-08
 - "is a dated claim history and therefore exempt from a sweep" -> [sweep-exemption-past-vs-present-and-recorded-recall](../docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
 - "is a heterogeneous-width packed union legal before SystemVerilog 2023" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16

@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **167** facts · **1627** question keys · **229** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
+> **168** facts · **1636** question keys · **230** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
 
 ## Questions → shards
 
@@ -24,11 +24,11 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **difference** → [difference](KNOWLEDGE_MAP-shards/difference.md) · 1 question key
 - **do** → [do](KNOWLEDGE_MAP-shards/do.md) · 15 question keys
 - **docs/tasks/** → [docs/tasks/](KNOWLEDGE_MAP-shards/docs-tasks.md) · 1 question key
-- **does** → [does](KNOWLEDGE_MAP-shards/does.md) · 147 question keys
+- **does** → [does](KNOWLEDGE_MAP-shards/does.md) · 148 question keys
 - **enumeration-parity** → [enumeration-parity](KNOWLEDGE_MAP-shards/enumeration-parity.md) · 1 question key
 - **has** → [has](KNOWLEDGE_MAP-shards/has.md) · 1 question key
 - **how** → [how](KNOWLEDGE_MAP-shards/how.md) · 16 entries
-- **is** → [is](KNOWLEDGE_MAP-shards/is.md) · 112 question keys
+- **is** → [is](KNOWLEDGE_MAP-shards/is.md) · 113 question keys
 - **knob_catalog_classifies_every_field** → [knob_catalog_classifies_every_field](KNOWLEDGE_MAP-shards/knob-catalog-classifies-every-fi.md) · 1 question key
 - **live-doc-authority:** → [live-doc-authority:](KNOWLEDGE_MAP-shards/live-doc-authority.md) · 1 question key
 - **may** → [may](KNOWLEDGE_MAP-shards/may.md) · 9 question keys
@@ -50,12 +50,21 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **what** → [what](KNOWLEDGE_MAP-shards/what.md) · 67 entries
 - **when** → [when](KNOWLEDGE_MAP-shards/when.md) · 19 question keys
 - **where** → [where](KNOWLEDGE_MAP-shards/where.md) · 47 question keys
-- **which** → [which](KNOWLEDGE_MAP-shards/which.md) · 64 question keys
+- **which** → [which](KNOWLEDGE_MAP-shards/which.md) · 65 question keys
 - **who** → [who](KNOWLEDGE_MAP-shards/who.md) · 3 question keys
 - **why** → [why](KNOWLEDGE_MAP-shards/why.md) · 21 entries
 - **will** → [will](KNOWLEDGE_MAP-shards/will.md) · 2 question keys
 
 ## Facts (by id)
+
+### a-bounded-index-inside-an-unbounded-file-is-not-bounded
+_A bounded index inside an unbounded file is not a bounded index — the maintained_reference clause binds the artifact a reader OPENS, and this repository measures that adjective nowhere_
+
+- **answers:** which file is a collection's bounded complete mandatory index | is a bounded section inside a big file a bounded index | why can docs/knowledge/ still not be maintained_reference after the map was sharded | what does bounded mean in the maintained_reference containment clause | does anything check that a collection's index is readable in one call | why is docs/knowledge/README.md not really named by the knowledge map | how do I tell whether a front door NAMES a member or merely mentions its filename | what is scripts/mandatory_index_bound_probe.py | how do I state a blocker as a condition instead of as a leaf id
+- **date:** 2026-08-16 · **status:** accepted
+- **evidence:** `scripts/mandatory_index_bound_probe.py (the tracked producer, 16 rung-R1 --self-test rows); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md `-2.4b` (the owning leaf) and `-2.33` (the registered residue); docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md §(d) (the blocker this record re-states as a condition); docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md §(5) (`KNOWLEDGE_MAP.md` AS A WHOLE is not bounded, said by the record that bounded its root view); docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md §(c) (the checker-mode migration trap); LIVE_DOCUMENT_SIZE_CONTAINMENT.md (the `maintained_reference` row and the *Core invariant*); scripts/live_doc_inventory.py `authority_report()` / `navigation_state()` / `front_door_completeness()` (the four navigation legs, none of them a size, and the naming predicate); docs/live-doc-registry.json → the `knowledge-map` surface's own `root_view.honest_limit``
+- **reverify:** `python3 scripts/mandatory_index_bound_probe.py   # expect FOUR collections selected FROM THE REGISTRY's front-door completeness declarations, never a list. READ THE STABLE CLAIMS, not the byte counts, which drift with every record and every card: KNOWLEDGE_MAP.md is the ONLY declared complete index over the hard refusal ceiling, docs/decisions/INDEX.md is over the estimated truncation ceiling, and exactly ONE member of one collection is reached by no resolving link — docs/knowledge/README.md, which is not a fact card. This record is FALSIFIED the day scripts/live_doc_inventory.py --authority grows a leg that measures a declared index's SIZE: the whole ruling is that the adjective is unmechanized, so a mechanism for it retires the finding. Then: python3 scripts/mandatory_index_bound_probe.py --self-test   # expect 16/16 with S0 first, and read S3/S3b and S7/S7b as PAIRS rather than singly — the first pair proves the link resolver live in both directions on ONE member, and the second records that a foreign URL ENDING in a member's basename still satisfies `--partitions`' fallback, which is the finding arriving inside its own control. S1/S1b sweep both ceilings so a leg returning a constant passes neither.`
+- **source:** [`docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md`](docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md)
 
 ### a-bounded-shard-set-must-be-allowed-to-grow
 _A bounded shard set must be allowed to GROW — a fixed partition cannot bound a shard, a recursive one can, and the root is just its top node_
