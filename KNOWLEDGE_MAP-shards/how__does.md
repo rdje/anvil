@@ -1,0 +1,63 @@
+# Knowledge Map — questions under “how does”
+
+> **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **58** question keys.
+
+- "how does ANVIL add a new downstream tool" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
+- "how does ANVIL address a flop D cone in analyze" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
+- "how does ANVIL classify a tool verdict accept warn reject" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "how does ANVIL compute flop dependencies" -> [semantic-introspection-flop-dependencies](../docs/knowledge/semantic-introspection-flop-dependencies.md) · 2026-06-23
+- "how does ANVIL compute input_reach" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
+- "how does ANVIL compute module reachability" -> [semantic-introspection-module-reachability](../docs/knowledge/semantic-introspection-module-reachability.md) · 2026-06-16
+- "how does ANVIL detect when one tool accepts and another rejects" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "how does ANVIL differ from --diff-sim for finding tool bugs" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "how does ANVIL discover which downstream tools are installed" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
+- "how does ANVIL down-gate a union soft slice below 2023" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "how does ANVIL emit a co-supported-sink task" -> [structured-emission-sixth-surface-multi-output-task](../docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
+- "how does ANVIL emit a combinational task as an emit-projection" -> [structured-emission-third-surface-combinational-task](../docs/decisions/0014-structured-emission-third-surface-combinational-task.md) · 2026-06-16
+- "how does ANVIL emit a generate-for as an emit-projection" -> [structured-emission-second-surface-generate-loop](../docs/decisions/0013-structured-emission-second-surface-generate-loop.md) · 2026-06-16
+- "how does ANVIL emit a heterogeneous-width packed union" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "how does ANVIL emit a procedural conditional mux" -> [structured-emission-seventh-surface-procedural-if-else](../docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
+- "how does ANVIL emit a wildcard casez priority mux" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](../docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
+- "how does ANVIL emit an N-way priority mux" -> [structured-emission-eighth-surface-case-mux-priority-chain](../docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md) · 2026-06-22
+- "how does ANVIL emit richer structured SystemVerilog" -> [structured-emission-first-surface-combinational-function](../docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
+- "how does ANVIL extend the Phase-6 FSM motif with input-dependent outputs" -> [mealy-fsm-outputs](../docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22
+- "how does ANVIL extract facts from slang --ast-json" -> [slang-adapter](../docs/knowledge/slang-adapter.md) · 2026-06-21
+- "how does ANVIL generalize run_verilator run_yosys run_iverilog" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
+- "how does ANVIL handle duplicate operands in an emitted function" -> [combinational-function-emit](../docs/knowledge/combinational-function-emit.md) · 2026-06-16
+- "how does ANVIL know the case statement is full and parallel" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
+- "how does ANVIL merge sequentially equivalent flops beyond exact self-hold" -> [bisimulation-flop-merge](../docs/knowledge/bisimulation-flop-merge.md) · 2026-06-15
+- "how does ANVIL open the opaque FsmOut leaf boundary" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
+- "how does ANVIL open the opaque MemRead leaf boundary" -> [semantic-introspection-memory-provenance](../docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
+- "how does ANVIL prove a memory module and an FSM module in one design" -> [signoff-knob-sweep-gate](../docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
+- "how does ANVIL prove aggregate_array_prob selected an array-packed aggregate" -> [signoff-knob-sweep-gate](../docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
+- "how does ANVIL prove an up-opted 2023 construct is downstream-accepted" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
+- "how does ANVIL prove operand_duplication_rate fired" -> [signoff-knob-sweep-gate](../docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
+- "how does ANVIL prove two whole stateful leaf modules sequentially equivalent in code" -> [sequential-module-dedup](../docs/knowledge/sequential-module-dedup.md) · 2026-06-16
+- "how does ANVIL prove version-targeted RTL is accepted by downstream tools" -> [sv-version-targeted-acceptance-gate](../docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
+- "how does ANVIL prove version-targeted RTL is accepted by downstream tools" -> [sv-version-targeting](../docs/decisions/0009-sv-version-targeting.md) · 2026-06-15
+- "how does ANVIL remove hidden bias from the adversarial knob sweep" -> [signoff-automation-first-increment](../docs/decisions/0006-signoff-automation-first-increment.md) · 2026-06-15
+- "how does ANVIL render a W-bit replication as a generate for loop" -> [structured-emission-fourth-surface-wide-lane-generate-loop](../docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generate-loop.md) · 2026-06-17
+- "how does ANVIL render a combinational cone as a function automatic" -> [structured-emission-fifth-surface-cone-function](../docs/decisions/0016-structured-emission-fifth-surface-cone-function.md) · 2026-06-17
+- "how does ANVIL render a multi-bit lane replication as a generate loop" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
+- "how does ANVIL render a multi-statement cone function body" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
+- "how does ANVIL render an emitted combinational task" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
+- "how does ANVIL render an emitted function automatic" -> [combinational-function-emit](../docs/knowledge/combinational-function-emit.md) · 2026-06-16
+- "how does ANVIL render an emitted generate for loop" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
+- "how does ANVIL report a flop's mux kind or default behavior" -> [semantic-introspection-flop-reset-provenance](../docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
+- "how does ANVIL run Verilator in a specific SystemVerilog language mode" -> [sv-version-targeted-acceptance-gate](../docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
+- "how does ANVIL steer generation without generate-then-filter" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
+- "how does ANVIL target a chosen SystemVerilog standard" -> [sv-version-targeting](../docs/decisions/0009-sv-version-targeting.md) · 2026-06-15
+- "how does SESSION_BOOTSTRAP.md relate to MEMORY_ARCHITECTURE.md section 5" -> [bootstrap-read-is-scoped-to-the-work](../docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md) · 2026-08-07
+- "how does a knob get added to a --profile automatically" -> [knob-name-suffix-enrolls-a-preset](../docs/knowledge/knob-name-suffix-enrolls-a-preset.md) · 2026-08-01
+- "how does a reader navigate a sharded knowledge map" -> [a-bounded-shard-set-must-be-allowed-to-grow](../docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
+- "how does a sealed task tree keep its work-unit ids resolvable" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
+- "how does an ANVIL agent ask what coverage is not yet exercised" -> [agent-mcp-expansion-surface](../docs/decisions/0005-agent-mcp-expansion-surface.md) · 2026-06-15
+- "how does an agent ask what drives output Y over MCP" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
+- "how does an agent query a generated module's structure semantically" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
+- "how does an agent query a generated module's support cone over MCP" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
+- "how does anvil stop a second knob-roll primitive from being written" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
+- "how does the ANVIL Action find its release binary" -> [ci-github-action](../docs/knowledge/ci-github-action.md) · 2026-06-21
+- "how does the bug-hunt loop compose validate and minimize" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
+- "how does the matrix run Verilator --language 1800-2017 or 1800-2023" -> [sv-version-targeted-acceptance-gate](../docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
+- "how does the sv-version gate prove the union soft up-opt" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16

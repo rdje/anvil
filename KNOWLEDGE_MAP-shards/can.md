@@ -1,0 +1,91 @@
+# Knowledge Map — questions under “can”
+
+> **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **86** question keys.
+
+- "can ANVIL answer derived queries about a generated artifact" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
+- "can ANVIL bias generation toward under-exercised constructs" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
+- "can ANVIL check frontend manifests with Verilator JSON" -> [verilator-json-frontend-parity](../docs/knowledge/verilator-json-frontend-parity.md) · 2026-06-05
+- "can ANVIL co-emit two gates that share an input into one task" -> [structured-emission-sixth-surface-multi-output-task](../docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
+- "can ANVIL compare verilator and yosys accept reject verdicts" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "can ANVIL emit 2023-only or 2017-only constructs" -> [sv-version-targeting](../docs/decisions/0009-sv-version-targeting.md) · 2026-06-15
+- "can ANVIL emit a 2:1 mux as an if/else statement instead of a ternary" -> [structured-emission-seventh-surface-procedural-if-else](../docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
+- "can ANVIL emit a 2:1 mux as an if/else statement" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
+- "can ANVIL emit a SystemVerilog function" -> [structured-emission-first-surface-combinational-function](../docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
+- "can ANVIL emit a SystemVerilog generate construct in the DUT lane" -> [structured-emission-second-surface-generate-loop](../docs/decisions/0013-structured-emission-second-surface-generate-loop.md) · 2026-06-16
+- "can ANVIL emit a SystemVerilog task in the DUT lane" -> [structured-emission-third-surface-combinational-task](../docs/decisions/0014-structured-emission-third-surface-combinational-task.md) · 2026-06-16
+- "can ANVIL emit a case statement as a chain of if else if" -> [structured-emission-eighth-surface-case-mux-priority-chain](../docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md) · 2026-06-22
+- "can ANVIL emit a casez statement as a chain of if else if with a mask" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](../docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
+- "can ANVIL emit a generate for loop with a part-select body" -> [structured-emission-fourth-surface-wide-lane-generate-loop](../docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generate-loop.md) · 2026-06-17
+- "can ANVIL emit a task with multiple output arguments" -> [structured-emission-sixth-surface-multi-output-task](../docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
+- "can ANVIL emit a unique case or a priority case" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
+- "can ANVIL emit a wildcard casez as an if else if chain with a mask" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
+- "can ANVIL emit an N-way mux as an if else if chain" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
+- "can ANVIL emit an always_comb if else block" -> [structured-emission-seventh-surface-procedural-if-else](../docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
+- "can ANVIL fold a gate to an input under egraph" -> [combinational-semantic-endpoint-fold](../docs/knowledge/combinational-semantic-endpoint-fold.md) · 2026-06-05
+- "can ANVIL generate Mealy state-machine outputs" -> [mealy-fsm-outputs](../docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22
+- "can ANVIL generate N-flop CDC synchronizers" -> [n-flop-cdc-synchronizer](../docs/knowledge/n-flop-cdc-synchronizer.md) · 2026-06-05
+- "can ANVIL merge duplicate FSM blocks" -> [fsm-identity-merge](../docs/knowledge/fsm-identity-merge.md) · 2026-06-05
+- "can ANVIL merge mutually-recursive registers" -> [bisimulation-flop-merge](../docs/knowledge/bisimulation-flop-merge.md) · 2026-06-15
+- "can ANVIL merge non-exact feedback flops" -> [identity-deepening-first-extension](../docs/decisions/0007-identity-deepening-first-extension.md) · 2026-06-15
+- "can ANVIL merge semantically equivalent modules" -> [bounded-semantic-module-identity](../docs/knowledge/bounded-semantic-module-identity.md) · 2026-06-05
+- "can ANVIL merge whole stateful modules by sequential equivalence" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
+- "can ANVIL render a casez as an if/else if chain" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](../docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
+- "can ANVIL render an N-way case as an if/else if chain" -> [structured-emission-eighth-surface-case-mux-priority-chain](../docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md) · 2026-06-22
+- "can ANVIL target a specific SystemVerilog version" -> [sv-version-targeting](../docs/decisions/0009-sv-version-targeting.md) · 2026-06-15
+- "can ANVIL wrap a whole combinational cone as one function" -> [structured-emission-fifth-surface-cone-function](../docs/decisions/0016-structured-emission-fifth-surface-cone-function.md) · 2026-06-17
+- "can ANVIL write to /tmp" -> [ssd-volume-exclusivity](../docs/decisions/0031-ssd-volume-exclusivity.md) · 2026-07-29
+- "can ENUMERATION-PARITY's declared documentation sites be derived instead of hand-listed" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
+- "can I add a bank to the grandfathered list" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
+- "can I apply an ANVIL preset over MCP" -> [knob-presets-and-cli-flags](../docs/knowledge/knob-presets-and-cli-flags.md) · 2026-06-18
+- "can I archive closed task trees out of docs/tasks/" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
+- "can I archive closed task trees to shrink docs/tasks/" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
+- "can I count links to decide whether an archive is safe" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
+- "can I discover ANVIL presets over the API" -> [knob-presets-and-cli-flags](../docs/knowledge/knob-presets-and-cli-flags.md) · 2026-06-18
+- "can I fix a citation that points at a file that was deleted" -> [citation-pointer-repair-versus-claim-rewrite](../docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
+- "can I git add -f the reference cache" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
+- "can I grep -- --x out of --help to get the flag set" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
+- "can I link from an mdBook chapter to a file outside book/src" -> [book-never-links-outside-book-src](../docs/decisions/0046-book-never-links-outside-book-src.md) · 2026-08-01
+- "can I list ANVIL's presets over the API" -> [knob-ergonomics-presets-and-queryable-catalog](../docs/decisions/0021-knob-ergonomics-presets-and-queryable-catalog.md) · 2026-06-18
+- "can I pin a number that counts commits" -> [a-fixpoint-converges-for-content-not-for-history](../docs/knowledge/a-fixpoint-converges-for-content-not-for-history.md) · 2026-08-12
+- "can I plug a new SystemVerilog tool into ANVIL as an acceptance column" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
+- "can I put a blank line between markdown table rows" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
+- "can I put a note or blockquote in the middle of a markdown table" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
+- "can I reuse DOCTRINE_STAGED_OVERRIDE in a new check" -> [test-seam-bypassing-the-extraction-under-test](../docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01
+- "can I say retired in an evidence field and have a check believe me" -> [citation-pointer-repair-versus-claim-rewrite](../docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
+- "can I sed the old schema version to the new one" -> [introspection-schema-bump-classification](../docs/knowledge/introspection-schema-bump-classification.md) · 2026-08-01
+- "can I select slang over the MCP tools arg" -> [slang-adapter](../docs/knowledge/slang-adapter.md) · 2026-06-21
+- "can I select sv2v over the MCP tools arg" -> [sv2v-adapter](../docs/knowledge/sv2v-adapter.md) · 2026-06-18
+- "can I set a coverage target over the ANVIL API" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
+- "can I use --report-time on stable rust" -> [a-test-name-can-encode-the-wrong-variable](../docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
+- "can I use the complement of the doctrine registry as a candidate set" -> [practice-survives-as-a-by-product-not-by-a-gate](../docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
+- "can a check tell whether a cited file supports the card that cites it" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
+- "can a check verify a promise about a future commit" -> [a-delegated-bound-expires-when-its-owner-closes](../docs/knowledge/a-delegated-bound-expires-when-its-owner-closes.md) · 2026-08-12
+- "can a debt baseline increase on one axis and fall on another" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
+- "can a doctrine check call the github api" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
+- "can a doctrine check pass because it never read the value" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
+- "can a feature ship CLI-only without an API" -> [api-first-everything-mcp-accessible](../docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
+- "can a forgotten merge_coverage line make a tool_matrix gate report false coverage" -> [shadow-enumeration-classification](../docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
+- "can a helper script make people run negative controls correctly" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
+- "can a landed CHANGES.md entry be moved to its correct position" -> [changes-md-position-repair-by-pointer](../docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
+- "can a lexical predicate tell whether a duration names its endpoints" -> [a-proximity-predicate-is-not-an-endpoint-binding](../docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
+- "can a multi-output task have more than two outputs" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
+- "can a per-part target be unreachable by construction" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](../docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
+- "can a reverify leg catch an error in its own denominator" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
+- "can a rollover move open work out of a sealed file" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
+- "can a source comment depend on a documentation file" -> [deleting-a-live-doc-safely](../docs/knowledge/deleting-a-live-doc-safely.md) · 2026-07-30
+- "can a task file declare zero nodes" -> [a-registration-commit-cannot-name-a-resolvable-id](../docs/knowledge/a-registration-commit-cannot-name-a-resolvable-id.md) · 2026-08-13
+- "can a yaml run: step contain a colon" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
+- "can an AI agent drive ANVIL to find downstream tool bugs" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
+- "can an agent drive the whole bug-hunt loop over MCP" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
+- "can an agent supply an arbitrary downstream tool binary" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
+- "can an id contain an underscore or a hyphen in check_enumeration_parity" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
+- "can equivalent flops merge across clock domains" -> [domain-aware-flop-identity](../docs/knowledge/domain-aware-flop-identity.md) · 2026-06-05
+- "can hierarchy_module_dedup merge structurally different modules" -> [hierarchy-identity-boundary](../docs/knowledge/hierarchy-identity-boundary.md) · 2026-06-05
+- "can same-shape cones over different inputs merge" -> [endpoint-identity-boundary](../docs/knowledge/endpoint-identity-boundary.md) · 2026-06-05
+- "can self-holding flops merge" -> [reset-defined-self-hold-flop-identity](../docs/knowledge/reset-defined-self-hold-flop-identity.md) · 2026-06-05
+- "can semantic gate merge target non-gate nodes" -> [combinational-semantic-endpoint-fold](../docs/knowledge/combinational-semantic-endpoint-fold.md) · 2026-06-05
+- "can the ANVIL MCP server generate microdesign or frontend artifacts" -> [agent-mcp-expansion-surface](../docs/decisions/0005-agent-mcp-expansion-surface.md) · 2026-06-15
+- "can the MEMORY.md cap squeeze out the next-frontier pointer itself" -> [gate-frequency-is-not-evidence](../docs/knowledge/gate-frequency-is-not-evidence.md) · 2026-08-01
+- "can the project reference Macintosh HD" -> [ssd-volume-exclusivity](../docs/decisions/0031-ssd-volume-exclusivity.md) · 2026-07-29
+- "can two casez arms overlap in anvil output" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01

@@ -1,0 +1,152 @@
+# Knowledge Map — questions under “does”
+
+> **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **147** question keys.
+
+- "does && protect a cleanup command from a failed commit" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
+- "does .cursorrules count as a live document" -> [a-clean-residual-only-covers-its-own-universe](../docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
+- "does .githooks/commit-msg prove a work-unit id exists" -> [a-registration-commit-cannot-name-a-resolvable-id](../docs/knowledge/a-registration-commit-cannot-name-a-resolvable-id.md) · 2026-08-13
+- "does 0031's append-only rule cover entry POSITION or only entry CONTENT" -> [changes-md-position-repair-by-pointer](../docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
+- "does ANVIL call a task from always_comb" -> [structured-emission-third-surface-combinational-task](../docs/decisions/0014-structured-emission-third-surface-combinational-task.md) · 2026-06-16
+- "does ANVIL detect tool-version-vs-version divergence" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "does ANVIL emit a Mealy FSM" -> [mealy-fsm-outputs](../docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22
+- "does ANVIL emit a SystemVerilog 2023 soft packed union" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
+- "does ANVIL emit a SystemVerilog 2023 union soft" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "does ANVIL emit a function body with more than one statement" -> [structured-emission-fifth-surface-cone-function](../docs/decisions/0016-structured-emission-fifth-surface-cone-function.md) · 2026-06-17
+- "does ANVIL emit a function with local variables" -> [structured-emission-fifth-surface-cone-function](../docs/decisions/0016-structured-emission-fifth-surface-cone-function.md) · 2026-06-17
+- "does ANVIL emit a generate block or genvar" -> [structured-emission-second-surface-generate-loop](../docs/decisions/0013-structured-emission-second-surface-generate-loop.md) · 2026-06-16
+- "does ANVIL emit a generate for loop" -> [structured-emission-second-surface-generate-loop](../docs/decisions/0013-structured-emission-second-surface-generate-loop.md) · 2026-06-16
+- "does ANVIL emit a masked if else if priority chain" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](../docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
+- "does ANVIL emit a multi-output task" -> [structured-emission-sixth-surface-multi-output-task](../docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
+- "does ANVIL emit a multi-statement function automatic" -> [structured-emission-fifth-surface-cone-function](../docs/decisions/0016-structured-emission-fifth-surface-cone-function.md) · 2026-06-17
+- "does ANVIL emit a procedural if/else" -> [structured-emission-seventh-surface-procedural-if-else](../docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
+- "does ANVIL emit a task automatic with more than one output" -> [structured-emission-sixth-surface-multi-output-task](../docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
+- "does ANVIL emit a task automatic" -> [structured-emission-third-surface-combinational-task](../docs/decisions/0014-structured-emission-third-surface-combinational-task.md) · 2026-06-16
+- "does ANVIL emit a wider-lane generate for loop" -> [structured-emission-fourth-surface-wide-lane-generate-loop](../docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generate-loop.md) · 2026-06-17
+- "does ANVIL emit a wider-lane generate-for part-select" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
+- "does ANVIL emit an if else if priority chain" -> [structured-emission-eighth-surface-case-mux-priority-chain](../docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md) · 2026-06-22
+- "does ANVIL emit an indexed part-select inside a generate loop" -> [structured-emission-fourth-surface-wide-lane-generate-loop](../docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generate-loop.md) · 2026-06-17
+- "does ANVIL emit function automatic or task bodies" -> [structured-emission-first-surface-combinational-function](../docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
+- "does ANVIL expose FSM provenance" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
+- "does ANVIL expose a node's GateOp over introspection" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
+- "does ANVIL expose dependency cones over MCP" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
+- "does ANVIL expose memory port provenance" -> [semantic-introspection-memory-provenance](../docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
+- "does ANVIL expose per-flop reset provenance" -> [semantic-introspection-flop-reset-provenance](../docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
+- "does ANVIL expose the design module / instance graph" -> [semantic-introspection-module-reachability](../docs/knowledge/semantic-introspection-module-reachability.md) · 2026-06-16
+- "does ANVIL expose the flop / register dependency graph" -> [semantic-introspection-flop-dependencies](../docs/knowledge/semantic-introspection-flop-dependencies.md) · 2026-06-23
+- "does ANVIL generate async FIFOs or pulse synchronizers" -> [n-flop-cdc-synchronizer](../docs/knowledge/n-flop-cdc-synchronizer.md) · 2026-06-05
+- "does ANVIL handle a multi-bit lane replication as a generate loop" -> [structured-emission-fourth-surface-wide-lane-generate-loop](../docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generate-loop.md) · 2026-06-17
+- "does ANVIL have a --profile preset" -> [knob-presets-and-cli-flags](../docs/knowledge/knob-presets-and-cli-flags.md) · 2026-06-18
+- "does ANVIL have a behavioral oracle or shadow simulator" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
+- "does ANVIL have a fuzz minimize reproducer loop" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
+- "does ANVIL have a mixed surface" -> [task-tree-index-is-a-mixed-surface](../docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
+- "does ANVIL have a slang column" -> [slang-adapter](../docs/knowledge/slang-adapter.md) · 2026-06-21
+- "does ANVIL have an acceptance divergence finder" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "does ANVIL have an sv2v column" -> [sv2v-adapter](../docs/knowledge/sv2v-adapter.md) · 2026-06-18
+- "does ANVIL have coverage-steered or coverage-feedback generation" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
+- "does ANVIL have presets or profiles" -> [knob-ergonomics-presets-and-queryable-catalog](../docs/decisions/0021-knob-ergonomics-presets-and-queryable-catalog.md) · 2026-06-18
+- "does ANVIL merge mutually-recursive registers" -> [identity-deepening-first-extension](../docs/decisions/0007-identity-deepening-first-extension.md) · 2026-06-15
+- "does ANVIL merge resetless self-hold flops" -> [reset-defined-self-hold-flop-identity](../docs/knowledge/reset-defined-self-hold-flop-identity.md) · 2026-06-05
+- "does ANVIL merge retimed state" -> [identity-deepening-first-extension](../docs/decisions/0007-identity-deepening-first-extension.md) · 2026-06-15
+- "does ANVIL merge sequentially-equivalent modules" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
+- "does ANVIL merge stateful modules by semantic equivalence" -> [bounded-semantic-module-identity](../docs/knowledge/bounded-semantic-module-identity.md) · 2026-06-05
+- "does ANVIL merge swapped-feedback flops" -> [bisimulation-flop-merge](../docs/knowledge/bisimulation-flop-merge.md) · 2026-06-15
+- "does ANVIL project a CaseMux to a procedural priority chain" -> [structured-emission-eighth-surface-case-mux-priority-chain](../docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md) · 2026-06-22
+- "does ANVIL project a CasezMux to a procedural masked priority chain" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](../docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
+- "does ANVIL re-render a replication as a generate loop" -> [structured-emission-second-surface-generate-loop](../docs/decisions/0013-structured-emission-second-surface-generate-loop.md) · 2026-06-16
+- "does ANVIL recurse through flops or child instances in a support cone" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
+- "does ANVIL render a mux as a procedural conditional" -> [structured-emission-seventh-surface-procedural-if-else](../docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
+- "does ANVIL report a memory's addr_width / data_width / kind / single_port" -> [semantic-introspection-memory-provenance](../docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
+- "does ANVIL report whether an FSM is Moore or Mealy over introspection" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
+- "does ANVIL ship a GitHub Action to fuzz my parser or elaborator" -> [ci-packaging-prebuilt-binaries-and-github-action](../docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
+- "does ANVIL support IEEE 1800-2017 or 1800-2023" -> [sv-version-targeting](../docs/decisions/0009-sv-version-targeting.md) · 2026-06-15
+- "does ANVIL wrap a combinational cone as a function" -> [structured-emission-first-surface-combinational-function](../docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
+- "does BOOK-LINK-TARGETS have a control" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](../docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
+- "does DECIDE DONT ASK apply to how I report as well as what I choose" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
+- "does Verilator expose frontend top localparams and package constants" -> [verilator-json-frontend-parity](../docs/knowledge/verilator-json-frontend-parity.md) · 2026-06-05
+- "does WORKFLOW-PARSE mean CI is now watched" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
+- "does a and b or not b simplify to a" -> [combinational-semantic-endpoint-fold](../docs/knowledge/combinational-semantic-endpoint-fold.md) · 2026-06-05
+- "does a cross-reference in prose count as a list entry" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
+- "does a gate made only of exemptions need a floor" -> [test-seam-bypassing-the-extraction-under-test](../docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01
+- "does a knob name ending in _emit_prob mean anything" -> [knob-name-suffix-enrolls-a-preset](../docs/knowledge/knob-name-suffix-enrolls-a-preset.md) · 2026-08-01
+- "does a practice erode when no gate watches it" -> [practice-survives-as-a-by-product-not-by-a-gate](../docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
+- "does a reverify field prove a card is correct" -> [ungated-practice-treatments-and-the-prose-gate-limit](../docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
+- "does a self-declared Last updated field detect a stale standing claim" -> [sweep-exemption-past-vs-present-and-recorded-recall](../docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
+- "does a table row after a blockquote still render" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
+- "does adding a KnobId change the introspection schema version" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
+- "does adding a tool break the allow-list or sandbox discipline" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
+- "does an ANVIL FSM output depend on the current input" -> [mealy-fsm-outputs](../docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22
+- "does anvil count memory and fsm ports when deciding cone absorption" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
+- "does anvil-mcp support an HTTP transport" -> [agent-mcp-expansion-surface](../docs/decisions/0005-agent-mcp-expansion-surface.md) · 2026-06-15
+- "does anything in this repo parse .github/workflows" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
+- "does cone function emission change the emitted RTL behaviour" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
+- "does cone_function absorption interact safely with the other emit surfaces" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
+- "does cone_function_emit_prob change the default output" -> [structured-emission-fifth-surface-cone-function](../docs/decisions/0016-structured-emission-fifth-surface-cone-function.md) · 2026-06-17
+- "does counting distinct dates in a file tell you whether it is a log or a status view" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
+- "does coverage steering stay reproducible and byte-stable" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
+- "does decision 0040 already cover document size containment" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
+- "does docs/TASK_TREE.md index every task tree" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
+- "does every anvil case block have a default arm" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
+- "does every queryable fact have to be exposed via introspect or analyze" -> [api-first-everything-mcp-accessible](../docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
+- "does flop merge key on Module::flop_domain" -> [domain-aware-flop-identity](../docs/knowledge/domain-aware-flop-identity.md) · 2026-06-05
+- "does flop_dependencies keep the other analyze queries byte-identical" -> [semantic-introspection-flop-dependencies](../docs/knowledge/semantic-introspection-flop-dependencies.md) · 2026-06-23
+- "does fsm_provenance keep the other analyze queries byte-identical" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
+- "does fsm_provenance report num_states / encoding / state_width / is_mealy" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
+- "does full factorization include FSM state" -> [fsm-identity-merge](../docs/knowledge/fsm-identity-merge.md) · 2026-06-05
+- "does full factorization merge memories" -> [memory-identity-boundary](../docs/knowledge/memory-identity-boundary.md) · 2026-06-05
+- "does function emission change the emitted RTL behaviour" -> [combinational-function-emit](../docs/knowledge/combinational-function-emit.md) · 2026-06-16
+- "does generate-loop emission change the emitted RTL behaviour" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
+- "does generated mean fresh" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
+- "does grep -E want {0,1} or escaped braces" -> [never-parse-a-formatter-for-a-semantic-set](../docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
+- "does hashing stdout capture --metrics or --trace output" -> [negative-control-must-be-able-to-fail](../docs/knowledge/negative-control-must-be-able-to-fail.md) · 2026-07-31
+- "does hierarchy module dedup prove semantic equivalence" -> [hierarchy-identity-boundary](../docs/knowledge/hierarchy-identity-boundary.md) · 2026-06-05
+- "does hierarchy module dedup remove unreachable modules" -> [hierarchy-dedup-prune](../docs/knowledge/hierarchy-dedup-prune.md) · 2026-06-05
+- "does hierarchy_module_dedup change under-instantiation" -> [hierarchy-dedup-prune](../docs/knowledge/hierarchy-dedup-prune.md) · 2026-06-05
+- "does if/else if priority-chain emission change the emitted RTL behaviour" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
+- "does instance_input_bindings keep the other analyze queries byte-identical" -> [semantic-introspection-instance-input-bindings](../docs/knowledge/semantic-introspection-instance-input-bindings.md) · 2026-06-24
+- "does instance_provenance keep the other analyze queries byte-identical" -> [semantic-introspection-instance-provenance](../docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24
+- "does iverilog support unique case" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
+- "does longest_path keep the other analyze queries byte-identical" -> [semantic-introspection-longest-path](../docs/knowledge/semantic-introspection-longest-path.md) · 2026-06-24
+- "does masked if/else if priority-chain emission change the emitted RTL behaviour" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
+- "does mdbook build check links" -> [mdbook-md-to-html-rewrite-trap](../docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
+- "does mdbook build fail on a broken markdown table" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
+- "does mdbook build fail on a dead link" -> [mdbook-md-to-html-rewrite-trap](../docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
+- "does memory_provenance keep the other analyze queries byte-identical" -> [semantic-introspection-memory-provenance](../docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
+- "does module_reachability keep the other analyze queries byte-identical" -> [semantic-introspection-module-reachability](../docs/knowledge/semantic-introspection-module-reachability.md) · 2026-06-16
+- "does multi-output task emission change the emitted RTL behaviour" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
+- "does node_drivers keep the operand order" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
+- "does node_drivers keep the other analyze queries byte-identical" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
+- "does node_reach keep the other analyze queries byte-identical" -> [semantic-introspection-node-reach](../docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24
+- "does node_readers keep the other analyze queries byte-identical" -> [semantic-introspection-node-readers](../docs/knowledge/semantic-introspection-node-readers.md) · 2026-06-24
+- "does piping to tail hide a command's exit status" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
+- "does print.html double-count a bad book link" -> [mdbook-md-to-html-rewrite-trap](../docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
+- "does procedural if/else emission change the emitted RTL behaviour" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
+- "does reach_path keep the other analyze queries byte-identical" -> [semantic-introspection-reach-path](../docs/knowledge/semantic-introspection-reach-path.md) · 2026-06-24
+- "does routed-out MEMORY.md content come back" -> [gate-frequency-is-not-evidence](../docs/knowledge/gate-frequency-is-not-evidence.md) · 2026-08-01
+- "does semantic gate merge ignore endpoint identity" -> [endpoint-identity-boundary](../docs/knowledge/endpoint-identity-boundary.md) · 2026-06-05
+- "does sequential module dedup merge modules with memories or FSMs" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
+- "does sharding stop a generated projection from growing" -> [a-bounded-shard-set-must-be-allowed-to-grow](../docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
+- "does supersede-never-rewrite forbid repairing a broken pointer" -> [citation-pointer-repair-versus-claim-rewrite](../docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
+- "does task emission change the emitted RTL behaviour" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
+- "does the ANVIL Action fail my CI on a finding" -> [ci-github-action](../docs/knowledge/ci-github-action.md) · 2026-06-21
+- "does the ANVIL Action vendor the downstream tools" -> [ci-packaging-prebuilt-binaries-and-github-action](../docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
+- "does the ANVIL FSM output decode read the transition-select cone" -> [mealy-fsm-outputs](../docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22
+- "does the ANVIL introspection adapter compute new truth" -> [agent-introspection-schema](../docs/knowledge/agent-introspection-schema.md) · 2026-06-14
+- "does the adapter allow-list pair actually check anything" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
+- "does the count floor catch a missing id" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
+- "does the coverage_gaps MCP tool recompute coverage" -> [agent-mcp-expansion-surface](../docs/decisions/0005-agent-mcp-expansion-surface.md) · 2026-06-15
+- "does the divergence detector reuse run_verilator run_yosys run_iverilog" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "does the downstream adapter allow-list pair check anything" -> [coverage-check-vacuity](../docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
+- "does the flop_reset_provenance surface keep the other queries byte-identical" -> [semantic-introspection-flop-reset-provenance](../docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
+- "does the hunt detect warnings and rejects and cross-sim mismatches" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
+- "does the input_reach surface keep output_support byte-identical" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
+- "does the knowledge map check that an evidence path exists" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
+- "does the knowledge map scan docs/decisions as well as docs/knowledge" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
+- "does the sv-version matrix gate change emitted RTL" -> [sv-version-targeted-acceptance-gate](../docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
+- "does the union soft overlay change behaviour" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "does tool_matrix support Icarus Verilog compile checks" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
+- "does tool_matrix support slang" -> [slang-adapter](../docs/knowledge/slang-adapter.md) · 2026-06-21
+- "does tool_matrix support sv2v" -> [sv2v-adapter](../docs/knowledge/sv2v-adapter.md) · 2026-06-18
+- "does verilator --language reject newer SystemVerilog constructs" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
+- "does verilator 5.046 differentiate 1800-2012 1800-2017 1800-2023" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
+- "does whole-module sequential equivalence retire the combinational module dedup" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15

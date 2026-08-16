@@ -21,7 +21,9 @@ git config core.hooksPath .githooks             # if not already set
 
 The only per-project knobs (env, or a repo-root `.knowledge_map.conf`):
 `KM_SCAN_DIRS` (default `docs/knowledge docs/decisions`), `KM_OUTPUT`
-(default `KNOWLEDGE_MAP.md`), `KM_TITLE`.
+(default `KNOWLEDGE_MAP.md`), `KM_TITLE`, `KM_SHARD_BOUND` (the per-file byte bound,
+default 32,768 — reused from one-call readability, never fitted to a fact count). The
+shard directory is **derived** from `KM_OUTPUT` and is deliberately not a separate knob.
 
 ## What's in the bundle
 
@@ -29,8 +31,8 @@ The only per-project knobs (env, or a repo-root `.knowledge_map.conf`):
 |---|---|
 | `KNOWLEDGE_MAP_ARCHITECTURE.md` | the standard: the model, the fact format, what to index / what NEVER to convert, enforcement, the read path |
 | `FAQ.md` | plain-language explainer (no conversion, the ceiling, costs, sizing) |
-| `scripts/gen_knowledge_map.sh` | derives the deterministic map from fact front-matter |
-| `scripts/check_knowledge_map.sh` | validates facts + asserts the map is in sync (hook + CI) |
+| `scripts/gen_knowledge_map.sh` | derives the deterministic map — a bounded root index, a trie of bounded question shards, and the catalog — from fact front-matter |
+| `scripts/check_knowledge_map.sh` | validates facts + asserts the whole emitted **set** is in sync, in both directions, and within the per-shard bound (hook + CI) |
 | `scripts/knowledge_map.conf` | bundle-default config (`:=`, so env / repo override win) |
 | `templates/FACT_TEMPLATE.md` | copy this to author a fact |
 | `hooks/pre-commit.snippet` | lines to add to `.githooks/pre-commit` |
@@ -41,16 +43,23 @@ The only per-project knobs (env, or a repo-root `.knowledge_map.conf`):
 
 A **fact** is one `.md` with a non-empty `answers:` list in its YAML front-matter (the
 questions an agent would search for) plus `id`/`title`/`date` and `evidence`/`reverify`. The
-generator harvests those into a deterministic `Questions → fact` map. The pre-commit hook
-regenerates + stages it (zero agent cost), CI checks it (no drift). A fact card is a
+generator harvests those into a deterministic question index — one bounded root index over
+a trie of bounded shards, so **every emitted file** can be read in a single call however
+many facts the repo accumulates. The pre-commit hook regenerates + stages the whole set
+(zero agent cost), CI checks it (no drift). A fact card is a
 **signpost** that points at the canonical home (book/code/decision record) — it does not copy
 it. Facts are added **lazily**, one at a time, whenever you establish a durable fact or catch
 yourself re-deriving one. **No migration project.**
 
 ## How a future agent uses it
 
-1. Open `KNOWLEDGE_MAP.md`. 2. Find the question. 3. Follow the one pointer; trust the dated
-fact or run its `reverify` command. 4. Only investigate if the fact genuinely is not there —
-then write a card so it never has to be investigated again.
+1. Open `KNOWLEDGE_MAP.md` — the root index. 2. Follow the entry your question's first words
+fall under, repeat until a leaf shard, then find the question. (In a small repo the root
+*is* the leaf and this is one scan.) 3. Follow the one pointer; trust the dated fact or run
+its `reverify` command. 4. Only investigate if the fact genuinely is not there — then write
+a card so it never has to be investigated again.
+
+Enter from the root each time: a shard's path is a function of the current fact set and
+moves when a node splits, so it is not a thing to bookmark.
 
 > Read `KNOWLEDGE_MAP_ARCHITECTURE.md` and `FAQ.md` before authoring facts.

@@ -1,0 +1,8 @@
+# Knowledge Map — questions under “why are”
+
+> **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **3** question keys.
+
+- "why are check_no_boot_volume_refs's allow-list and the EVIDENCE-CITATIONS §1 pin not shadow enumerations" -> [shadow-enumeration-classification](../docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
+- "why are cross-domain duplicate flops kept distinct" -> [domain-aware-flop-identity](../docs/knowledge/domain-aware-flop-identity.md) · 2026-06-05
+- "why are resetless flops excluded from bisimulation merge" -> [bisimulation-flop-merge](../docs/knowledge/bisimulation-flop-merge.md) · 2026-06-15

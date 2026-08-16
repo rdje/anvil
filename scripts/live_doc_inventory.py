@@ -54,6 +54,12 @@ COLLECTIONS = (
     "docs/knowledge/",
     "book/src/",
     "docs/evidence/",
+    # The Knowledge Map's shard set (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2`). It
+    # is a collection by this tuple's own test -- one unit per file, reached by lookup from
+    # the map's root index rather than read through -- and grouping it matters: without it
+    # every one of the 200-odd generated shards derives as its own singleton surface and
+    # the registry would owe a record per shard for an artifact that is regenerated whole.
+    "KNOWLEDGE_MAP-shards/",
 )
 
 # Files that emit author-overflow guidance. Derived from the enforcement surface rather
@@ -3024,21 +3030,43 @@ MULTIPLICAND_MEASURES = {
 
 
 def _row_parts(sel: dict) -> list[dict]:
-    """The rows of a generated root view, optionally grouped by the fact they point at.
+    """The rows of a generated question index, optionally grouped by the fact they point at.
 
     A projection's parts are neither files nor heading sections: they are the rows the
     read path scans. Grouping by fact answers the question a budget is actually about --
     what does one card cost the view a session loads -- and the ungrouped rows stay
     available to the caller through the same measurement.
+
+    THE ROWS MAY LIVE IN A SET OF FILES RATHER THAN IN ONE SECTION, and the selector says
+    which. When a generated index is bounded by sharding, its front door holds ENTRIES and
+    the rows move into the shard set; a selector that only read the section would then
+    measure a projection with no parts -- a surface reporting itself perfectly contained
+    because its subject moved. `dir` is read in addition to `file`, so both shapes work and
+    the small-map case needs no second selector.
+
+    THE ROW PREDICATE IS THE GENERATOR'S OWN GRAMMAR (`- "question" -> [id](path)`), not
+    `- `: a shard index entry is also a list item, and admitting it would count navigation
+    furniture as content and group it under the shard name instead of the fact.
     """
-    inside, rows = False, []
-    with open(os.path.join(ROOT, sel["file"]), encoding="utf-8") as fh:
-        for line in strip_fences(fh.read()).split("\n"):
-            if line.startswith("## "):
-                inside = line[3:].strip() == sel["section"]
-                continue
-            if inside and line.startswith("- "):
-                rows.append(line)
+    rows = []
+    files = []
+    if sel.get("file"):
+        files.append((sel["file"], sel.get("section")))
+    for name in sorted(os.listdir(os.path.join(ROOT, sel["dir"]))) \
+            if sel.get("dir") and os.path.isdir(os.path.join(ROOT, sel["dir"])) else []:
+        if name.endswith(".md"):
+            files.append((os.path.join(sel["dir"], name), None))
+    for path, section in files:
+        inside = section is None
+        with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+            for line in strip_fences(fh.read()).split("\n"):
+                if line.startswith("## "):
+                    inside = section is None or line[3:].strip() == section
+                    continue
+                if inside and line.startswith('- "'):
+                    # A shard renders the link one level down; normalized so a row reads
+                    # identically whichever file holds it and groups under the same fact.
+                    rows.append(re.sub(r"\]\((?:\.\./)+", "](", line))
     if sel.get("group_by") != "fact":
         return [{"name": r[:60], "lines": 1, "bytes": len(r.encode()) + 1,
                  "max_line_bytes": len(r.encode())} for r in rows]

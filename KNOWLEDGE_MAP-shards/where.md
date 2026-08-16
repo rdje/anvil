@@ -1,0 +1,52 @@
+# Knowledge Map — questions under “where”
+
+> **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **47** question keys.
+
+- "where are ANVIL's own diagnostic tools listed" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
+- "where did Current CLI truth go" -> [readme-landing-page-restoration](../docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30
+- "where did the growth go after README.md was capped" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
+- "where do ANVIL evidence digests live" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
+- "where do I find the current commit if MEMORY.md does not say" -> [the-resume-pointer-is-updated-when-resumable-state-changes](../docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md) · 2026-08-08
+- "where do I put a scratch git repo for a shell control" -> [test-seam-bypassing-the-extraction-under-test](../docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01
+- "where do What Why Validation Impact live now that CHANGES.md is gone" -> [ungated-practice-treatments-and-the-prose-gate-limit](../docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
+- "where do hunt reproducer bundles get written" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
+- "where do standing directives, gotchas and lane invariants belong" -> [a-pointer-file-is-bounded-by-its-section-set](../docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
+- "where do the standing directives live now that MEMORY.md points at them" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
+- "where does ANVIL retain a divergent artifact reproducer" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "where does ANVIL scratch actually live" -> [sandbox-clear-during-test-run](../docs/knowledge/sandbox-clear-during-test-run.md) · 2026-07-30
+- "where does ANVIL store its working data" -> [ssd-volume-exclusivity](../docs/decisions/0031-ssd-volume-exclusivity.md) · 2026-07-29
+- "where does a markdown table actually end for an extractor" -> [an-anti-vacuity-floor-must-be-scoped-to-its-construct](../docs/knowledge/an-anti-vacuity-floor-must-be-scoped-to-its-construct.md) · 2026-08-12
+- "where does a task-collection change predicate belong" -> [a-shared-host-is-not-a-shared-leaf](../docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) · 2026-08-13
+- "where does anvil apply the coverage steering multiplier" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
+- "where does cross-tree status go when README overflows" -> [task-tree-index-is-a-mixed-surface](../docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
+- "where does the ANVIL Action upload reproducer bundles" -> [ci-github-action](../docs/knowledge/ci-github-action.md) · 2026-06-21
+- "where does the coverage_gaps MCP tool get its data" -> [agent-mcp-expansion-surface](../docs/decisions/0005-agent-mcp-expansion-surface.md) · 2026-06-15
+- "where does the predecessor/successor link between two task trees live" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
+- "where does the record of re-homed work live, the sealed file or the successor" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
+- "where is ANVIL's API documented" -> [api-reference](../docs/knowledge/api-reference.md) · 2026-06-17
+- "where is ANVIL's knob-roll primitive" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
+- "where is Mealy FSM output emission implemented" -> [fsm-mealy-outputs](../docs/knowledge/fsm-mealy-outputs.md) · 2026-06-22
+- "where is combinational function emission implemented" -> [combinational-function-emit](../docs/knowledge/combinational-function-emit.md) · 2026-06-16
+- "where is cone function emission implemented" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
+- "where is generate-loop emission implemented" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
+- "where is if/else if priority-chain emission implemented" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
+- "where is masked if/else if priority-chain emission implemented" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
+- "where is multi-output task emission implemented" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
+- "where is procedural if/else emission implemented" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
+- "where is task emission implemented" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
+- "where is the ANVIL introspection schema spec" -> [agent-introspection-schema](../docs/knowledge/agent-introspection-schema.md) · 2026-06-14
+- "where is the ANVIL support-cone analysis implemented" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
+- "where is the authoritative list of ANVIL steerable knobs" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
+- "where is the banked signoff knob-sweep report" -> [signoff-knob-sweep-gate](../docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
+- "where is the banked sv-version gate report" -> [sv-version-targeted-acceptance-gate](../docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
+- "where is the doctrine registry and driver" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
+- "where is the doctrine registry and driver" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
+- "where is the list of all active task trees" -> [resume-pointer-holds-one-work-unit-not-a-roster](../docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md) · 2026-08-07
+- "where is the owner directive that a defect is only handled if a task-tree owns it" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
+- "where is the union soft up-opt implemented" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "where may an over-cap file route its overflow" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
+- "where should a negative-control mutation helper live" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
+- "where should a tool_matrix bank be written" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
+- "where should an agent write scratch files in this repo" -> [ungated-practice-treatments-and-the-prose-gate-limit](../docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
+- "where should new CLI documentation go" -> [readme-landing-page-restoration](../docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30

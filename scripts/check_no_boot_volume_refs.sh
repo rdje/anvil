@@ -56,7 +56,15 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
 
 # Paths whose boot-volume strings are deliberate (see the rationale above).
-ALLOW_RE='^(DEVELOPMENT_NOTES\.md|MEMORY\.md|KNOWLEDGE_MAP\.md|DOCTRINE_ENFORCEMENT\.md|scripts/check_(no_boot_volume_refs|evidence_citations)\.sh|docs/evidence/|docs/decisions/(0002|0030|0031)-|docs/decisions/INDEX\.md|docs/tasks/(EVIDENCE-BANK-DURABILITY|VOLUME-DATA-LOCALITY|CARGO-TMPDIR-SWEEP-REGRESSION)\.md|docs/TASK_TREE\.md|\.github/workflows/)'
+#
+# A THIRD CATEGORY, and it is the same artifact as the first entry rather than a new
+# exemption: `KNOWLEDGE_MAP-shards/` is the map's own question rows, one level down, since
+# `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2` made the root a bounded index over a trie
+# of shards. Both are generated projections of `docs/knowledge/` and `docs/decisions/`,
+# where a policy record legitimately quotes the string this check bans; flagging the
+# projection would pressure an author to edit a file whose own header says DO NOT EDIT, and
+# the repair would have to happen in the source anyway.
+ALLOW_RE='^(DEVELOPMENT_NOTES\.md|MEMORY\.md|KNOWLEDGE_MAP\.md|KNOWLEDGE_MAP-shards/|DOCTRINE_ENFORCEMENT\.md|scripts/check_(no_boot_volume_refs|evidence_citations)\.sh|docs/evidence/|docs/decisions/(0002|0030|0031)-|docs/decisions/INDEX\.md|docs/tasks/(EVIDENCE-BANK-DURABILITY|VOLUME-DATA-LOCALITY|CARGO-TMPDIR-SWEEP-REGRESSION)\.md|docs/TASK_TREE\.md|\.github/workflows/)'
 
 # The banned shapes: OS temp dirs on every platform this repo runs on.
 #   /tmp/…            Unix temp

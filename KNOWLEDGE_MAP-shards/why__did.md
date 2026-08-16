@@ -1,0 +1,52 @@
+# Knowledge Map — questions under “why did”
+
+> **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **47** question keys.
+
+- "why did --debt fail after I made the file smaller" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
+- "why did --partitions start selecting maintained_reference records" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
+- "why did 0054 say 22 of 80 fact cards" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
+- "why did ANVIL adopt LIVE_DOCUMENT_SIZE_CONTAINMENT.md" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
+- "why did CODE-CHANGE-EVIDENCE stop requiring MEMORY.md" -> [the-resume-pointer-is-updated-when-resumable-state-changes](../docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md) · 2026-08-08
+- "why did ENUMERATION-PARITY pass while a doc was missing an entry" -> [coverage-check-vacuity](../docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
+- "why did IDENTITY-DEEPENING pick sequential over module equivalence first" -> [identity-deepening-first-extension](../docs/decisions/0007-identity-deepening-first-extension.md) · 2026-06-15
+- "why did Icarus warn always_comb process has no sensitivities" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
+- "why did USER-GUIDE-CLI-TABLE-SHADOW.4 delete the book section instead of fixing it" -> [exemption-list-asserts-absence](../docs/knowledge/exemption-list-asserts-absence.md) · 2026-08-01
+- "why did a byte-identity check pass when the run had errored" -> [negative-control-must-be-able-to-fail](../docs/knowledge/negative-control-must-be-able-to-fail.md) · 2026-07-31
+- "why did a commit message claim something that was not in the diff" -> [baseline-from-git-show-not-the-worktree](../docs/knowledge/baseline-from-git-show-not-the-worktree.md) · 2026-07-30
+- "why did a commit subject starting with MEMORY.md pass the commit hook" -> [a-registration-commit-cannot-name-a-resolvable-id](../docs/knowledge/a-registration-commit-cannot-name-a-resolvable-id.md) · 2026-08-13
+- "why did a dated test count survive the sweep built to catch it" -> [sweep-exemption-past-vs-present-and-recorded-recall](../docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
+- "why did a deriver report thousands of gaps for an empty array" -> [run-a-new-tool-against-real-output](../docs/knowledge/run-a-new-tool-against-real-output.md) · 2026-07-30
+- "why did a docs-only deletion fail a doctrine check" -> [deleting-a-live-doc-safely](../docs/knowledge/deleting-a-live-doc-safely.md) · 2026-07-30
+- "why did a doctrine check pass while a category was missing" -> [never-parse-a-formatter-for-a-semantic-set](../docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
+- "why did a knowledge card go stale after a schema bump" -> [introspection-schema-bump-classification](../docs/knowledge/introspection-schema-bump-classification.md) · 2026-08-01
+- "why did a path rewrite fire inside target/tmp" -> [sweep-must-not-rewrite-its-own-subject](../docs/knowledge/sweep-must-not-rewrite-its-own-subject.md) · 2026-07-30
+- "why did a registry role claim a bound that never happened" -> [a-delegated-bound-expires-when-its-owner-closes](../docs/knowledge/a-delegated-bound-expires-when-its-owner-closes.md) · 2026-08-12
+- "why did a sweep break a decision record's reverify command" -> [sweep-must-not-rewrite-its-own-subject](../docs/knowledge/sweep-must-not-rewrite-its-own-subject.md) · 2026-07-30
+- "why did adding a knob category not fail the enumeration gate" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
+- "why did adding a note under a heading break the parser" -> [an-anti-vacuity-floor-must-be-scoped-to-its-construct](../docs/knowledge/an-anti-vacuity-floor-must-be-scoped-to-its-construct.md) · 2026-08-12
+- "why did book_examples fail with empty output" -> [sandbox-clear-during-test-run](../docs/knowledge/sandbox-clear-during-test-run.md) · 2026-07-30
+- "why did cargo test appear to pass when it failed" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
+- "why did dedenting a markdown list continuation not break the list" -> [matched-mutation-is-not-the-intended-mutation](../docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
+- "why did every gate stay green while half a table was invisible" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
+- "why did four negative controls go red at once" -> [a-constructed-fixture-protects-the-input-not-the-premise](../docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
+- "why did my control fire before I mutated anything" -> [saturated-instrument-cannot-discriminate](../docs/knowledge/saturated-instrument-cannot-discriminate.md) · 2026-08-07
+- "why did my extractor miss a file that obviously exists" -> [a-clean-residual-only-covers-its-own-universe](../docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
+- "why did my extractor silently miss one enum variant" -> [never-parse-a-formatter-for-a-semantic-set](../docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
+- "why did my flag audit say a live flag no longer exists" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
+- "why did my negative control fire on everything" -> [clause-boundary-is-destroyed-by-the-list-conversion](../docs/knowledge/clause-boundary-is-destroyed-by-the-list-conversion.md) · 2026-08-02
+- "why did my new checker pass on fixtures and fail on real data" -> [run-a-new-tool-against-real-output](../docs/knowledge/run-a-new-tool-against-real-output.md) · 2026-07-30
+- "why did my new knob land in the other catalog group" -> [knob-name-suffix-enrolls-a-preset](../docs/knowledge/knob-name-suffix-enrolls-a-preset.md) · 2026-08-01
+- "why did my per-test timing script report one row" -> [a-test-name-can-encode-the-wrong-variable](../docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
+- "why did my workflow never run" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
+- "why did only some rows of my table render as a table" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
+- "why did removing a file turn a green check red" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
+- "why did sealing the closed trees turn --authority red" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
+- "why did setting every emit probability to 1.0 reduce diversity" -> [probability-is-priority-under-mutual-exclusion](../docs/knowledge/probability-is-priority-under-mutual-exclusion.md) · 2026-07-30
+- "why did the census say the file was fine when I had to page through it" -> [a-capacity-ceiling-is-rarely-one-number](../docs/knowledge/a-capacity-ceiling-is-rarely-one-number.md) · 2026-08-08
+- "why did the control sweep miss a control" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](../docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
+- "why did the coverage-steering survey miss the hierarchy rolls" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
+- "why did the end of my table row disappear when rendered" -> [gfm-table-unescaped-pipe-drops-content](../docs/knowledge/gfm-table-unescaped-pipe-drops-content.md) · 2026-07-31
+- "why did the first population count of prose intervals have three defects" -> [a-proximity-predicate-is-not-an-endpoint-binding](../docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
+- "why did the prose census not catch a bad paragraph break" -> [paragraph-split-can-cut-a-sentence-in-half](../docs/knowledge/paragraph-split-can-cut-a-sentence-in-half.md) · 2026-08-02
+- "why did this checklist item decay when that one did not" -> [practice-survives-as-a-by-product-not-by-a-gate](../docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02

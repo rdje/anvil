@@ -49,8 +49,8 @@
           "entry_hops": 1,
           "index": "docs/TASK_TREE_INDEX.md",
           "index_depth": 2,
-          "index_entries": 92,
-          "observer_effect": "91 SINCE LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1, which added the successor member ITS rollover created -- the second time this field moved for that reason, and the second time nothing observed it: -2.1 landed with --authority red, because no mode of live_doc_inventory.py is registered in scripts/check_doctrines.sh until -2.8. Refreshed at -2.2, which was already editing this record. 90 SINCE .16b3a, which added the successor member its rollover created; the note below is left standing because the reasoning is what generalizes. 89, not the 88 this leaf measured before it began. The commit that declares this number REGISTERS A MEMBER — docs/tasks/WORK-UNIT-ID-DOMAIN-GAP.md, the owner of the defect the reclassification exposed — so the declaration is written against the RESULTING tree, the fixpoint TOOLBOX.md §10 states in advance for a debt baseline, arriving here on a navigation declaration. Unlike a debt baseline this one is LIVE: --authority re-derives it every run and fails on drift, so it is meant to move with the collection.",
+          "index_entries": 93,
+          "observer_effect": "93 SINCE LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2, WHICH FOUND THIS FIELD AND docs/decisions/'s BOTH ALREADY RED AT HEAD — 92 declared against 93 measured, and 74 against 76 — neither caused by that leaf and neither observed by anything, because no mode of live_doc_inventory.py runs in scripts/check_doctrines.sh until -2.8. That is the THIRD time this field has drifted for the same structural reason, which is the finding: the note below has predicted it twice and prediction is not observation. 91 SINCE LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.1, which added the successor member ITS rollover created -- the second time this field moved for that reason, and the second time nothing observed it: -2.1 landed with --authority red, because no mode of live_doc_inventory.py is registered in scripts/check_doctrines.sh until -2.8. Refreshed at -2.2, which was already editing this record. 90 SINCE .16b3a, which added the successor member its rollover created; the note below is left standing because the reasoning is what generalizes. 89, not the 88 this leaf measured before it began. The commit that declares this number REGISTERS A MEMBER — docs/tasks/WORK-UNIT-ID-DOMAIN-GAP.md, the owner of the defect the reclassification exposed — so the declaration is written against the RESULTING tree, the fixpoint TOOLBOX.md §10 states in advance for a debt baseline, arriving here on a navigation declaration. Unlike a debt baseline this one is LIVE: --authority re-derives it every run and fails on drift, so it is meant to move with the collection.",
           "why_the_index_is_not_the_front_door": "The class bounds the COMPLETE mandatory index, and this collection's front door delegates completeness to a generated one a step away (front_door.completeness below). So the entries counted are the index's member rows and the hop into it is part of the depth: README.md -> docs/TASK_TREE.md (1 hop) -> docs/TASK_TREE_INDEX.md -> a member = 2 steps below the front door, the same scale on which book/src/SUMMARY.md — itself complete — measures 2. THE DEPTH SITS EXACTLY ON THE CLASS TARGET WITH NO SLACK, stated rather than left to be discovered: any further indirection between the front door and a member breaches it.",
           "extractor_note": "index_entries was measurable only after .16b2 taught index_shape() to read a TABLE-shaped index. The bullet-only reader scored this index at 1 entry for 88 members, and the declaration check would have passed on that number, because both sides came from the same broken measurement."
         },
@@ -242,10 +242,10 @@
           "entry_hops": 1,
           "index": "docs/decisions/INDEX.md",
           "index_depth": 1,
-          "index_entries": 74,
+          "index_entries": 76,
           "measured_before_declared": "EVERY FIGURE HERE WAS READ FROM navigation_state() BEFORE THIS RECORD WAS EDITED, not declared and then checked — which is the only order that can find a class the surface does not fit. It measured 1 / 1 / 67 while -2.4 was choosing the split, and 68 against the RESULTING tree of that commit once 0068 landed.",
           "why_the_index_IS_the_front_door_here": "Unlike docs/tasks/, this collection's front door and its complete index are ONE file: docs/decisions/INDEX.md is a literal table of contents proving every member (front_door.completeness below), so no hop is added and the depth is a top-level table row — 1 step below the door against a class target of 2. It is the shallowest instance in the class, with a full step of slack.",
-          "observer_effect": "index_entries MOVES WITH THE COLLECTION and is meant to: --authority re-derives it every run and fails on drift, exactly as docs/tasks/'s does. A commit that lands a decision record must therefore refresh this number against the RESULTING tree — the fixpoint TOOLBOX.md section 10 states in advance. This is not a debt baseline and is not frozen."
+          "observer_effect": "index_entries MOVES WITH THE COLLECTION and is meant to: --authority re-derives it every run and fails on drift, exactly as docs/tasks/'s does. A commit that lands a decision record must therefore refresh this number against the RESULTING tree — the fixpoint TOOLBOX.md section 10 states in advance. This is not a debt baseline and is not frozen. 76 SINCE LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2: it was declared 74 against a measured 76 at that leaf's HEAD, having gone stale when 0075 and 0076 landed in the two commits before it, and NOTHING OBSERVED IT — which is the point rather than the arithmetic. The sentence above already said a commit landing a record must refresh this number; two commits then landed records without doing so. An instruction no gate re-runs is a suggestion, and -2.8 is the leaf that ends it."
         },
         "part_unit": "one durable decision record",
         "part_selector": {
@@ -740,6 +740,54 @@
       }
     },
     {
+      "surface_id": "knowledge-map-shards",
+      "path": "KNOWLEDGE_MAP-shards/",
+      "kind": "collection",
+      "lifecycle": "generated_projection",
+      "canonical_source": "docs/knowledge/ + docs/decisions/",
+      "owner": "repo-local workflow",
+      "generation_or_retrieval_checks": [
+        "KNOWLEDGE-MAP"
+      ],
+      "role": "The Knowledge Map's question rows, as a trie of BOUNDED shards. Registered at LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2 executing decision 0076. Every member is a node of one trie over the question tokens (then the fact id, which is what makes the discriminator TOTAL — 6 question texts are published twice, and a node keyed on the question alone cannot divide); an internal node lists its children, a leaf carries the rows. It is a SECOND surface rather than part of the map's record because the derivation says so: a tracked *.md that is not inside a declared collection derives as its own singleton surface, so without this grouping the registry would owe one record per shard for an artifact that is regenerated whole. It holds NO unique fact — every row is re-derived from the front matter of docs/knowledge/ and docs/decisions/, and the whole set is compared against a fresh regeneration in both directions on every commit.",
+      "limits": {
+        "kind": "operation_bounded",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2, 2026-08-16",
+        "per_member_bound_bytes": 32768,
+        "per_member_bound_source": "REUSED from decision 0070, never minted: that record sized MEMORY.md at 32,768 B from ONE-CALL READABILITY (the observed token read ceiling ≈ 60,609 B, safety factor 2). A shard exists to be read in one call — knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md §7's read path is `descend to a leaf, then scan` — so it is the same contract property and the number transfers with it. It is a function of a READER and not of the fact count, which is what .19 and 0068 require of any bound minted here, and what 0036 §(c) requires of a cap generally. Read from knowledge-map/scripts/knowledge_map.conf (KM_SHARD_BOUND) by the check that enforces it, never re-typed there.",
+        "no_aggregate_bound": "DELIBERATE, AND STATED RATHER THAN OMITTED. The number of shards and their total bytes are linear in the fact count, because the information is; sharding RELOCATES growth and does not stop it (-2.5b's finding, which 0076 §5 restates rather than weakens). A fixed aggregate here would be the dishonest bound the doctrine warns about — it could only be met by refusing to record facts. What is bounded is EVERY EMITTED FILE, which is the property a read path can actually be held to.",
+        "containment": {
+          "reproducible_generation": {
+            "status": "reused",
+            "check": "KNOWLEDGE-MAP",
+            "why_no_new_check": "knowledge-map/scripts/check_knowledge_map.sh regenerates the whole set from the fact files and compares it against the committed one on every commit (E3) and in CI (E4). The split is a PURE RECOMPUTATION — no incremental split, no rotation, no state carried between runs and therefore no merge rule to get wrong — which is exactly what keeps a derive-and-diff able to cover every emitted file. A second mechanism over the same predicate is what feedback_full_factorization forbids."
+          },
+          "freshness_proof": {
+            "status": "reused",
+            "check": "KNOWLEDGE-MAP",
+            "why_no_new_check": "The same comparison IS the freshness proof, and here it must run in BOTH DIRECTIONS or it proves less than it appears to. Shard paths are not stable: adding a fact can split a node and move a file, so a comparison that only checked the files the generator emits would be silent on the stale one left behind. The check therefore reports a missing shard, a stale shard and a differing shard as three separate breaches."
+          },
+          "no_unique_facts": {
+            "status": "reused",
+            "check": "KNOWLEDGE-MAP",
+            "why_no_new_check": "The generator reads ONLY the fact files' front matter, and derive-and-diff proves the committed set equals what that generator emits — so a unique fact in a shard would have to survive a regeneration that never read it. Each shard's own header says the same to a human (`AUTO-GENERATED — DO NOT EDIT`), but the header is prose and the diff is the proof."
+          },
+          "root_view": {
+            "status": "reused",
+            "check": "KNOWLEDGE-MAP",
+            "met_by": "This collection's root view is the `Questions → shards` index in KNOWLEDGE_MAP.md — its front door, and a node of the SAME trie under the SAME bound, which is what lets one rule meet two requirements. The check measures that section between the two headings and fails if it exceeds KM_SHARD_BOUND; it measured 3,708 B over 45 entries when this record landed.",
+            "why_no_new_check": "The bound is asserted over actual bytes by the check already registered for this surface, on the same run that compares the set. Declaring a second mechanism for the root of a trie whose other nodes the first mechanism already bounds is the duplication feedback_full_factorization forbids."
+          },
+          "shards": {
+            "status": "reused",
+            "check": "KNOWLEDGE-MAP",
+            "met_by": "Every member of this collection is a shard, and the check measures every one of them against KM_SHARD_BOUND after the set comparison. Measured at registration: 229 files, largest 30,510 B, 0 over the bound, 0 nodes the split operation could not divide.",
+            "why_no_new_check": "Same check, same run, and the assertion is over ACTUAL BYTES rather than over the generator's model — so a splitter that stopped working fails here rather than being trusted because it ran. The independent model lives in scripts/km_shard_boundary_probe.py, which is an instrument and deliberately not a gate."
+          }
+        }
+      }
+    },
+    {
       "surface_id": "knowledge-map",
       "path": "KNOWLEDGE_MAP.md",
       "kind": "singleton",
@@ -749,16 +797,18 @@
       "generation_or_retrieval_checks": [
         "KNOWLEDGE-MAP"
       ],
-      "role": "A question-keyed index derived from smaller canonical units, regenerated by knowledge-map/scripts/gen_knowledge_map.sh and proved fresh by a derive-and-diff gate. It holds NO unique fact — the class's defining requirement — which is what makes its 822,422 bytes a read-path problem rather than an information-loss risk: bounded shards are a pure win here.",
+      "role": "A question-keyed index derived from smaller canonical units, regenerated by knowledge-map/scripts/gen_knowledge_map.sh and proved fresh by a derive-and-diff gate over the whole emitted SET. It holds NO unique fact — the class's defining requirement — which is what made its size a read-path problem rather than an information-loss risk, and is why sharding it costs nothing. Since -2.5b2 this file is the BOUNDED ROOT INDEX of a trie of question shards (KNOWLEDGE_MAP-shards/, its own record) plus the `Facts (by id)` catalog, which is a separate containment question owned by -2.5c. The file AS A WHOLE is therefore not bounded and is not claimed to be; what is bounded is the root index and every shard, by one rule.",
       "limits": {
         "kind": "operation_bounded",
         "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
-        "part_unit": "one fact's contribution to the root view — its question-key rows",
+        "part_unit": "one fact's contribution to the question index — its question-key rows",
         "part_selector": {
           "kind": "rows",
           "file": "KNOWLEDGE_MAP.md",
-          "section": "Questions → fact",
-          "group_by": "fact"
+          "section": "Questions → shards",
+          "dir": "KNOWLEDGE_MAP-shards",
+          "group_by": "fact",
+          "why_two_carriers": "A part is one fact's question rows, and since -2.5b2 those rows live in the SHARD SET while the named section holds the trie's root entries. Both carriers are read because the generator emits both shapes: a map small enough for its whole question index to fit one bounded file still carries the rows inline under `Questions → fact`, and a selector naming only the directory would measure such a repository as a projection with no parts. The row predicate is the generator's own grammar (`- \"question\" -> [id](path)`), never `- `, because a shard index entry is also a list item and admitting it would count navigation furniture as content."
         },
         "containment": {
           "reproducible_generation": {
@@ -777,10 +827,12 @@
             "why_no_new_check": "The strongest of the three reuses and the least obvious, so it is stated rather than assumed: the generator reads ONLY the fact files' front matter, and derive-and-diff proves the committed map equals what that generator emits. A unique fact in the map would therefore have to survive a regeneration that never read it, which it cannot. The map's own header says the same thing to a human — 'AUTO-GENERATED — DO NOT EDIT … Edit the fact files, never this map' — but the header is prose and the diff is the proof."
           },
           "root_view": {
-            "status": "unmet",
-            "bounding_operation": "SHARDING. The root view is one row per question key, so its extent is the key count; the key count is the fact count times the keys per fact; and the fact count is bounded by nothing — docs/knowledge/ and docs/decisions/ are two of the three collections .4b2b recorded with no operation that removes a member (owner .19), a superseded record and a deprecated card both being marked and KEPT. So the only operation that can bound this view is the one the doctrine names beside it: a root view that lists SHARDS instead of keys.",
-            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.21",
-            "why_unmet": "The extent is unmet; the UNIT is derived below and is what makes the gap measurable rather than rhetorical. Registered as .21 rather than declared compliant — 0041 §(f), the route that produced .14, .15, .16, .17 and .19 — because no leaf of this tree owned sharding this map: .8 was CHANGES.md, .9 is DEVELOPMENT_NOTES.md, .10 was the index, .11 is the book and USER_GUIDE.md, .12 is the re-audit.",
+            "status": "reused",
+            "check": "KNOWLEDGE-MAP",
+            "met_by": "SHARDING, landed at LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2 under decision 0076. The root view is now one entry per top-level trie node instead of one row per question key: 3,708 B over 45 entries where it was 266,856 B over 1,627 rows. It is O(1) in the fact count in the sense that matters — the entry count is the number of distinct first question tokens, and a bucket that outgrows the bound SPLITS rather than widening the root.",
+            "why_no_new_check": "knowledge-map/scripts/check_knowledge_map.sh asserts the bound over ACTUAL BYTES on every commit (E3) and in CI (E4): it regenerates, then measures the root index between the two headings and fails if it exceeds KM_SHARD_BOUND. The root is a node of the same trie and takes the same number, so this is the same predicate the shard assertion decides, on the same run — a second mechanism over it is what feedback_full_factorization forbids. What --operations adds is the assertion the reuse depends on: that KNOWLEDGE-MAP is REGISTERED in scripts/check_doctrines.sh.",
+            "bound_source": "REUSED from decision 0070, never minted: 32,768 B is the one-call readability derivation (token read ceiling ≈ 60,609 B, safety factor 2) that record made for MEMORY.md. A shard exists to be read in one call, which is the same contract property, so the number transfers with the property rather than being fitted to the fact count — which .19 and 0068 forbid, and 0036 §(c) forbids for caps generally.",
+            "honest_limit": "This bounds the root INDEX, not the file that carries it: KNOWLEDGE_MAP.md also holds the `Facts (by id)` catalog, 313,797 B, which is -2.5c's subject. Stated here rather than left to be inferred from a green check.",
             "per_fact": {
               "cost_model": "row",
               "derivation": "Contract: knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md §5 says the generator emits 'a Questions -> fact lookup plus a Facts (by id) catalog', and §7 makes the lookup the read path — 'scan Questions -> fact for the question at hand, follow the ONE pointer to the canonical home'. One question key renders as exactly ONE row, so a root-view row is costed as a ROW at ANVIL's reviewed content line (384 B) rather than at prose density, the same way .4b1 costed docs/TASK_TREE.md's index table. Target lines = 1 x 14 = 14; bytes = 14 x 384 = 5,376; max content line = 384 B.",
@@ -818,10 +870,11 @@
             }
           },
           "shards": {
-            "status": "unmet",
-            "bounding_operation": "SHARD THE GENERATED MAP: a bounded root view that lists shards, each shard bounded and regenerated by the same deterministic generator. ZERO shards exist today — KNOWLEDGE_MAP.md is one 901,510-byte file carrying a 651,356-byte root view and a 249,808-byte catalog.",
-            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.21",
-            "why_unmet": "The same operation as root_view's and deliberately not folded into it: the doctrine names 'bounded root view AND shards' as two requirements because a sharded map can still have an unbounded root view (one row per key, plus shards) and a bounded root view can be reached without shards (by dropping content, which for a projection would drop a canonical pointer). .21 owes both. WHAT .21 SHOULD KNOW BEFORE IT CHOOSES: the `Facts (by id)` catalog is 27.7 % of the surface and holds no unique fact by this class's own definition, so the doctrine's rule 5 — 'content already present in a richer canonical source is proved duplicate, then removed with a link' — may retire it outright without any sharding at all. That is a generator change and is .21's to weigh, not this leaf's to assume."
+            "status": "reused",
+            "check": "KNOWLEDGE-MAP",
+            "met_by": "The shard set emitted alongside this file and recorded as its own surface, KNOWLEDGE_MAP-shards/. Kept as a requirement DISTINCT from root_view for the reason the doctrine names two: a sharded map can still carry an unbounded root view, and a bounded root view can be reached without shards by dropping content — which for a projection would drop a canonical pointer. Meeting both with ONE uniform rule (the root is a node of the same trie under the same bound) is strictly stronger than meeting them with two.",
+            "why_no_new_check": "The same run of knowledge-map/scripts/check_knowledge_map.sh compares the emitted SET in BOTH directions — a shard the generator emits that the tree lacks, a shard the tree carries that the generator no longer emits, and any shard whose bytes differ — and then measures every emitted file against KM_SHARD_BOUND. The second direction is the load-bearing one: the split is a pure recomputation, so a boundary change MOVES files and a one-sided diff is silent on the leftovers.",
+            "honest_limit": "The number of shards and their total bytes are NOT bounded and are not claimed to be — both are linear in the fact count, because the information is. What is bounded is every emitted file. A fixed shard set could not have done this; a shard set allowed to GROW can (0076 §5)."
           }
         }
       },
@@ -841,12 +894,12 @@
         "parts_past_target": {
           "lines": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c",
         "ordered_frontier_position": 2,
         "allowance_bytes": 10723,
         "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
         "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2c, 2026-08-12",
-        "note": "THE DEBT IS NOT DISCHARGED AND THE AXIS THAT SURVIVES IS THE POINT. After -2.5a, 0 of 158 facts exceed the 5,376 B per-fact budget and the worst max content line is 258 B against 384 -- both axes now OK. The LINES axis is not: the worst fact carries 21 answer keys and therefore 21 rows against a p90-derived target of 14, and NO de-duplication can change that, because a question index owes one row per question. That is the residue -2.5b inherits, and it is a bound-and-shard problem rather than a duplication one -- which is exactly what -2.5's split separated. WHAT MOVED AND WHAT DID NOT: the whole map went 1,085,719 -> 555,072 B (-48.9 percent) and the root view 797,503 -> 266,856 B (-66.5 percent), from removing a per-FACT field emitted once per per-QUESTION row; the `Facts (by id)` catalog is byte-for-byte unchanged at 287,869 B and is now 51.9 percent of the file, which is -2.5c's subject and is stated here so the next reader does not misread the share as growth. THE CEILING IS LEFT FROZEN AT 34,816 B AND THAT IS DELIBERATE, NOT AN OVERSIGHT: it now sits materially above both actual use (3,992 B) and the health target (5,376 B), which the doctrine's ratchet-band clause says a declared band must reject. Lowering it is FREE and it is -2.5b's to do, together with the bound it mints -- this leaf removes a duplicate and may not re-derive a ceiling on the way past. Registered here rather than left for the next reader to notice."
+        "note": "THE DEBT IS NOT DISCHARGED AND THE AXIS THAT SURVIVES IS THE POINT. After -2.5a, 0 of 158 facts exceed the 5,376 B per-fact budget and the worst max content line is 258 B against 384 -- both axes now OK. The LINES axis is not: the worst fact carries 21 answer keys and therefore 21 rows against a p90-derived target of 14, and NO de-duplication can change that, because a question index owes one row per question. That is the residue -2.5b inherits, and it is a bound-and-shard problem rather than a duplication one -- which is exactly what -2.5's split separated. WHAT MOVED AND WHAT DID NOT: the whole map went 1,085,719 -> 555,072 B (-48.9 percent) and the root view 797,503 -> 266,856 B (-66.5 percent), from removing a per-FACT field emitted once per per-QUESTION row; the `Facts (by id)` catalog is byte-for-byte unchanged at 287,869 B and is now 51.9 percent of the file, which is -2.5c's subject and is stated here so the next reader does not misread the share as growth. THE CEILING IS LEFT FROZEN AT 34,816 B AND THAT IS DELIBERATE, NOT AN OVERSIGHT: it now sits materially above both actual use (3,992 B) and the health target (5,376 B), which the doctrine's ratchet-band clause says a declared band must reject. Lowering it is FREE and it is -2.5b's to do, together with the bound it mints -- this leaf removes a duplicate and may not re-derive a ceiling on the way past. Registered here rather than left for the next reader to notice. LOWERING WAS ATTEMPTED AT -2.5b2 AND IS NOT AVAILABLE IN THIS SHAPE, which is a measurement rather than a deferral: a debt-sized ceiling is re-derived from a FROZEN basis, and --operations rejects a basis whose worst_part_bytes does not exceed the health target -- `then it is not debt`. The worst fact now costs 3,992 B against a 5,376 B target, so the BYTES axis is no longer in debt at all and no lower frozen basis is admissible. The surviving debt is on LINES (21 answer keys against a p90-derived 14), which sharding cannot move because a question index owes one row per question. The honest repair is to drop debt_sized_ceiling and let the ceiling derive as target + one contract section -- and that is -2.5c's, not this leaf's, because -2.5c changes this surface's composition again (287 KB of catalog) and would have to re-derive it a second time. remediation_owner is repointed there rather than left on a container this leaf closes. THE SHARDING ITSELF IS DONE AND IS NOT WHAT THIS RECORD IS WAITING ON: the map went 595,857 -> 317,916 B, its root view 266,856 -> 3,708 B, and 229 bounded shards now carry the rows."
       }
     },
     {
@@ -1475,8 +1528,9 @@
         "navigation": {
           "entry_hops": 1,
           "index": "knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md",
-          "index_depth": 1,
-          "index_entries": 10
+          "index_depth": 2,
+          "index_entries": 10,
+          "observer_effect": "1 UNTIL LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2, which gave the sharding design its own §5.1 under the section describing what the scripts emit — this document's first sub-heading. --authority re-derives depth from the tree and FAILED on the same commit that wrote that heading, which is the leg working rather than a problem with it. 2 is the class TARGET and not an exception to it: MEMORY_ARCHITECTURE.md, DOCTRINE_ENFORCEMENT.md and TOOLBOX.md already sit there. The TARGET is untouched — raising it to make a breach disappear is the move .17 forbids, and it is the first thing a reader should check for here."
         },
         "per_part": {
           "status": "pending",

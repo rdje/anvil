@@ -140,20 +140,67 @@ permanently retires one future archaeology.
 
 ---
 
-## 5. The scripts
+## 5. The scripts, and what they emit
 
 Two portable scripts (POSIX shell + awk; work on BSD/macOS and GNU/Linux):
 
 - **`scripts/gen_knowledge_map.sh`** — scans `KM_SCAN_DIRS`, parses each fact's
-  front-matter, emits the deterministic `KM_OUTPUT` map (a `Questions → fact` lookup plus a
-  `Facts (by id)` catalog). `--print-map-path` prints the resolved output path.
+  front-matter, and emits a deterministic **set** of files: a bounded root index at
+  `KM_OUTPUT`, a **trie of bounded question shards** under `KM_SHARD_DIR`, and a
+  `Facts (by id)` catalog. `--print-map-path` and `--print-shard-dir` print the resolved
+  paths.
 - **`scripts/check_knowledge_map.sh`** — fails nonzero if any fact is missing a required
-  field, if two facts share an `id`, or if the committed map differs from a fresh
-  regeneration (derive-and-diff). This is what the hook and CI run.
+  field, if two facts share an `id`, if the committed **set** differs from a fresh
+  regeneration in **either direction**, or if any emitted file exceeds the per-shard bound.
+  This is what the hook and CI run.
 
 Config precedence (`scripts/knowledge_map.conf`, all `:=` assignments): **environment >
 repo-root `.knowledge_map.conf` > bundle default**. Knobs: `KM_SCAN_DIRS`, `KM_OUTPUT`,
-`KM_TITLE`.
+`KM_TITLE`, `KM_SHARD_BOUND`. (`KM_SHARD_DIR` is *derived* from `KM_OUTPUT` and should not
+be set independently — the generator deletes its own previous output there, so a shard
+directory that did not follow `KM_OUTPUT` would let a regeneration into a scratch path
+erase the committed set.)
+
+### 5.1 Why a trie, and what is actually bounded
+
+A question index owes **one row per question key**, so its extent is the fact count. That
+makes it the one shape a *fixed* partition cannot bound: whatever you partition on — the
+first word, the first letter, the source directory — a bucket's extent is the questions
+falling in it, and that grows exactly as the whole does. **Sharding relocates growth; it
+does not stop it.**
+
+What bounds every file is a partition **allowed to grow**:
+
+- The **boundary** is the question's tokens, taken as successive levels of a **trie**, with
+  **path compression** — a level that fails to separate is skipped rather than treated as a
+  dead end. This matters: every question beginning *"how do I …"* agrees for three tokens
+  and differs at the fourth, and a splitter without compression declares the node
+  unsplittable and reports the design unbounded when it is merely deep.
+- The **discriminator must be TOTAL**, and question text alone is not: two different facts
+  may publish the same question. The **fact id** is therefore appended to the key sequence.
+  A trie keyed on the question alone reaches a node it cannot divide, and *an undividable
+  node is an unbounded file wearing a bound.*
+- The **root is a node of the same trie**, held to the same bound. That is what lets one
+  rule bound the entry point and the shards together, rather than two rules that can
+  disagree.
+- The **split operation is pure recomputation** — the whole tree is a function of the fact
+  set, rebuilt from scratch on every generation. No incremental split, no rotation, no
+  state carried between runs, and therefore **no merge rule to get wrong**, which is what
+  keeps derive-and-diff able to cover every emitted file.
+
+State the limit rather than over-claiming it:
+
+> **Bounded: every emitted file, the root included, by one rule.**
+> **Not bounded, and not boundable: the total bytes, and the number of files.** Both grow
+> with the fact count, because the information does.
+
+Two honest consequences follow, and both are stated here rather than discovered later.
+**Shard paths are not stable** — adding a fact can split a node and move a file — which is
+why the checker compares the emitted set in *both* directions and why a hook that stages
+the set must stage deletions too. And the split divides a node whose **rows** exceed the
+bound; it has no branch for an index node that is too **wide**, so a very large fanout is
+*reported* by the checker rather than paginated. Where the fanout is the vocabulary of
+question first-words, that headroom is large — but it is a limit, not an absence of one.
 
 ---
 
@@ -162,26 +209,42 @@ repo-root `.knowledge_map.conf` > bundle default**. Knobs: `KM_SCAN_DIRS`, `KM_O
 Mirror the four-layer defense from `MEMORY_ARCHITECTURE.md` §9 (a rule nothing checks is a
 rule nothing follows):
 
-- **Pre-commit hook** regenerates the map, `git add`s it, then runs the check — so the
-  agent spends **zero** time indexing and the map is always in sync. See
-  `hooks/pre-commit.snippet`.
+- **Pre-commit hook** regenerates the map **and its shard set**, stages both — the shard
+  directory with `git add -A`, so a shard the split no longer emits is *removed* rather
+  than left behind — then runs the check. The agent spends **zero** time indexing and the
+  set is always in sync. See `hooks/pre-commit.snippet`.
 - **CI** runs `check_knowledge_map.sh` (same script) — catches a bypassed hook; a stale map
   or invalid fact **fails the build**. See `ci/knowledge-map-gate.yml`.
 
 Because generation is deterministic, the hook's "regenerate + stage" makes drift
-structurally impossible: the committed map always equals what the facts produce.
+structurally impossible: the committed set always equals what the facts produce.
+
+**A set is not a file, and the difference decides what the gate is worth.** A checker that
+compares one path while the generator emits *N* leaves *N−1* files ungated — and reports
+the same reassuring line while doing it. It must therefore compare the whole set, **in both
+directions**: a file the generator emits and the tree lacks, and a file the tree carries
+that the generator no longer emits. The second is the one a one-sided diff cannot see, and
+it is not hypothetical — a pure-recomputation split *moves* files whenever the fact set
+changes shape.
 
 ---
 
 ## 7. Read path — how a future agent uses it (no archaeology)
 
-1. From the bootstrap entrypoint → open `KNOWLEDGE_MAP.md` (your window + the agent's
-   index).
-2. Scan `Questions → fact` for the question at hand → follow the one pointer to the
-   canonical home.
+1. From the bootstrap entrypoint → open the map's **root index** (`KM_OUTPUT`) — your
+   window and the agent's entry point.
+2. **Descend.** Follow the entry your question's first words fall under, repeat until a
+   leaf shard, then scan its rows for the question at hand and follow the one pointer to
+   the canonical home. (While the whole question index still fits one bounded file, the
+   root *is* that leaf and step 2 is a single scan — the small-repository case, unchanged.)
 3. Trust the fact (it is dated + evidenced), or run its one `reverify` command.
 4. Only if the fact is genuinely **not** in the map is new investigation warranted — and
    its conclusion becomes a new card before the turn ends.
+
+The descent is what a bounded read path costs: each step is one file you can take in a
+single read, which is the property the per-shard bound is derived from. **Do not bookmark a
+shard** — its path is a function of the current fact set and moves when a node splits;
+enter from the root every time, or grep the fact files directly (§1).
 
 ---
 

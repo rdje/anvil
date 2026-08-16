@@ -1,0 +1,51 @@
+# Knowledge Map — questions under “how is”
+
+> **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **46** question keys.
+
+- "how is CODE-CHANGE-EVIDENCE enforced" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
+- "how is a child instance addressed in instance_input_bindings" -> [semantic-introspection-instance-input-bindings](../docs/knowledge/semantic-introspection-instance-input-bindings.md) · 2026-06-24
+- "how is a child instance addressed in the analyze tool" -> [semantic-introspection-instance-provenance](../docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24
+- "how is a child-instance output addressed as a reach source" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
+- "how is a closure claim re-verified when its banked artifact is gone" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
+- "how is a flop addressed in the analyze tool" -> [semantic-introspection-flop-dependencies](../docs/knowledge/semantic-introspection-flop-dependencies.md) · 2026-06-23
+- "how is a flop addressed in the analyze tool" -> [semantic-introspection-flop-reset-provenance](../docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
+- "how is a longest_path target addressed" -> [semantic-introspection-longest-path](../docs/knowledge/semantic-introspection-longest-path.md) · 2026-06-24
+- "how is a memory addressed in the analyze tool" -> [semantic-introspection-memory-provenance](../docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
+- "how is a module addressed in the analyze tool" -> [semantic-introspection-module-reachability](../docs/knowledge/semantic-introspection-module-reachability.md) · 2026-06-16
+- "how is a node_reach target addressed" -> [semantic-introspection-node-reach](../docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24
+- "how is a reach_path sink addressed" -> [semantic-introspection-reach-path](../docs/knowledge/semantic-introspection-reach-path.md) · 2026-06-24
+- "how is a sealed file proved immutable" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
+- "how is acceptance divergence different from --diff-sim" -> [acceptance-divergence](../docs/knowledge/acceptance-divergence.md) · 2026-06-17
+- "how is acceptance divergence surfaced over MCP" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "how is an ANVIL FSM output Moore vs Mealy" -> [fsm-mealy-outputs](../docs/knowledge/fsm-mealy-outputs.md) · 2026-06-22
+- "how is an FSM addressed in the analyze tool" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
+- "how is an IR node addressed in the analyze tool" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
+- "how is an IR node's fan-out addressed in the analyze tool" -> [semantic-introspection-node-readers](../docs/knowledge/semantic-introspection-node-readers.md) · 2026-06-24
+- "how is deep semantic introspection kept SCHEMA-DERIVED" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
+- "how is emit-surface co-occurrence proven without a new identifier token" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
+- "how is longest_path's path made deterministic / unique" -> [semantic-introspection-longest-path](../docs/knowledge/semantic-introspection-longest-path.md) · 2026-06-24
+- "how is node_drivers different from output_support" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
+- "how is node_readers different from node_drivers" -> [semantic-introspection-node-readers](../docs/knowledge/semantic-introspection-node-readers.md) · 2026-06-24
+- "how is task emission different from function emission" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
+- "how is the ANVIL introspection schema kept from drifting" -> [agent-introspection-schema](../docs/knowledge/agent-introspection-schema.md) · 2026-06-14
+- "how is the README growth guard enforced" -> [readme-landing-page-restoration](../docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30
+- "how is the bisimulation flop merge proven sound and downstream-clean" -> [bisimulation-flop-merge](../docs/knowledge/bisimulation-flop-merge.md) · 2026-06-15
+- "how is the bisimulation flop merge proven sound" -> [identity-deepening-first-extension](../docs/decisions/0007-identity-deepening-first-extension.md) · 2026-06-15
+- "how is the bug-hunt loop sandboxed and reproducible" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
+- "how is the case-mux-if emit surface proven downstream-clean" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
+- "how is the casez-mux-if emit surface proven downstream-clean" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
+- "how is the combinational function emit surface proven downstream-clean" -> [combinational-function-emit](../docs/knowledge/combinational-function-emit.md) · 2026-06-16
+- "how is the combinational task emit surface proven downstream-clean" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
+- "how is the cone function different from the single-gate function_emit surface" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
+- "how is the cone function emit surface proven downstream-clean" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
+- "how is the generate for loop emit surface proven downstream-clean" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
+- "how is the if/else if priority chain different from the case render or the 2:1 mux if/else" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
+- "how is the masked if/else if chain different from the casez render or the bare-equality case-mux chain" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
+- "how is the multi-output task different from the single-gate task_emit surface" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
+- "how is the multi-output task emit surface proven downstream-clean" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
+- "how is the mux-if emit surface proven downstream-clean" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
+- "how is the procedural if/else different from CaseMux / casez" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
+- "how is the union soft overlay rendered" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "how is this different from TABLE-RENDER-FIDELITY" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
+- "how is whole-module sequential equivalence proven sound" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15

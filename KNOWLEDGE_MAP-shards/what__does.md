@@ -1,0 +1,72 @@
+# Knowledge Map — questions under “what does”
+
+> **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **67** question keys.
+
+- "what does 'mapping values are not allowed in this context' mean" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
+- "what does --iverilog-compile do" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
+- "what does --profile do in ANVIL" -> [knob-ergonomics-presets-and-queryable-catalog](../docs/decisions/0021-knob-ergonomics-presets-and-queryable-catalog.md) · 2026-06-18
+- "what does --sv-version do" -> [sv-version-targeting](../docs/decisions/0009-sv-version-targeting.md) · 2026-06-15
+- "what does DECIDE DON'T ASK mean and when do I escalate anyway" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
+- "what does a clean anvil hunt sweep look like" -> [bug-hunt-cli](../docs/knowledge/bug-hunt-cli.md) · 2026-06-17
+- "what does a flop Q reach in an ANVIL design" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
+- "what does a minimal seal actually cost in the part it seals" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
+- "what does a partial view mean when reading a file" -> [a-capacity-ceiling-is-rarely-one-number](../docs/knowledge/a-capacity-ceiling-is-rarely-one-number.md) · 2026-08-08
+- "what does a per-axis monotonicity check miss" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
+- "what does a task file's Last updated field cost across the collection" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
+- "what does a zero residual actually prove" -> [a-clean-residual-only-covers-its-own-universe](../docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
+- "what does an exact-token word set miss" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
+- "what does an unresolvable evidence path mean in this repo" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
+- "what does analyze flop_reset_provenance return for a flopless module" -> [semantic-introspection-flop-reset-provenance](../docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
+- "what does analyze input_reach return for an unknown source" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
+- "what does analyze module_reachability return for a combinational DUT" -> [semantic-introspection-module-reachability](../docs/knowledge/semantic-introspection-module-reachability.md) · 2026-06-16
+- "what does analyze return for an unknown query or target" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
+- "what does anvil hunt print" -> [bug-hunt-cli](../docs/knowledge/bug-hunt-cli.md) · 2026-06-17
+- "what does bisimulation_flop_merge do" -> [bisimulation-flop-merge](../docs/knowledge/bisimulation-flop-merge.md) · 2026-06-15
+- "what does case_mux_if_emit_prob do" -> [structured-emission-eighth-surface-case-mux-priority-chain](../docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md) · 2026-06-22
+- "what does casez_mux_if_emit_prob do" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](../docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
+- "what does cdc_synchronizer_stages do" -> [n-flop-cdc-synchronizer](../docs/knowledge/n-flop-cdc-synchronizer.md) · 2026-06-05
+- "what does checked mean in this repository" -> [a-provenance-tag-is-a-self-tick](../docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
+- "what does dedup_sequential_modules do" -> [sequential-module-dedup](../docs/knowledge/sequential-module-dedup.md) · 2026-06-16
+- "what does default_behavior zero vs hold mean for a flop" -> [semantic-introspection-flop-reset-provenance](../docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
+- "what does endpoint-preserving identity mean" -> [endpoint-identity-boundary](../docs/knowledge/endpoint-identity-boundary.md) · 2026-06-05
+- "what does fsms_merged measure" -> [fsm-identity-merge](../docs/knowledge/fsm-identity-merge.md) · 2026-06-05
+- "what does function_emit_prob do" -> [structured-emission-first-surface-combinational-function](../docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
+- "what does generate_loop_emit_prob do" -> [structured-emission-second-surface-generate-loop](../docs/decisions/0013-structured-emission-second-surface-generate-loop.md) · 2026-06-16
+- "what does headroom measured in transactions mean" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](../docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
+- "what does hierarchy_semantic_module_dedup do" -> [bounded-semantic-module-identity](../docs/knowledge/bounded-semantic-module-identity.md) · 2026-06-05
+- "what does hierarchy_sequential_module_dedup do" -> [sequential-module-dedup](../docs/knowledge/sequential-module-dedup.md) · 2026-06-16
+- "what does input X reach in an ANVIL module" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
+- "what does knob_rolls.record mean and who may call it" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
+- "what does modules_sequentially_equivalent do" -> [sequential-module-dedup](../docs/knowledge/sequential-module-dedup.md) · 2026-06-16
+- "what does multi_output_task_emit_prob do" -> [structured-emission-sixth-surface-multi-output-task](../docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
+- "what does mux_if_emit_prob do" -> [structured-emission-seventh-surface-procedural-if-else](../docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
+- "what does parity_against_real_verilator_json_frontend_ast verify" -> [verilator-json-frontend-parity](../docs/knowledge/verilator-json-frontend-parity.md) · 2026-06-05
+- "what does priority_case_prob do" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
+- "what does rung R1 actually protect a control from" -> [a-constructed-fixture-protects-the-input-not-the-premise](../docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
+- "what does saw_acceptance_divergence mean" -> [acceptance-divergence](../docs/knowledge/acceptance-divergence.md) · 2026-06-17
+- "what does scripts/check_doctrines.sh do" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
+- "what does soft_union_slice_prob do" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "what does task_emit_prob do" -> [structured-emission-third-surface-combinational-task](../docs/decisions/0014-structured-emission-third-surface-combinational-task.md) · 2026-06-16
+- "what does the --profile flag do in ANVIL" -> [knob-presets-and-cli-flags](../docs/knowledge/knob-presets-and-cli-flags.md) · 2026-06-18
+- "what does the CLI flag table in USER_GUIDE contain" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
+- "what does the Last updated field in a task tree hold" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
+- "what does the anvil analyze MCP tool return" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
+- "what does the archive_terminal class require of its candidates" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
+- "what does the case-qualifier-gate prove" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
+- "what does the emit-surface interaction gate prove" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
+- "what does the phase6_mealy_fsm tool_matrix scenario prove" -> [fsm-mealy-outputs](../docs/knowledge/fsm-mealy-outputs.md) · 2026-06-22
+- "what does the residue of a good deletion sweep look like" -> [deleting-a-live-doc-safely](../docs/knowledge/deleting-a-live-doc-safely.md) · 2026-07-30
+- "what does tool_matrix --case-mux-if-gate prove" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
+- "what does tool_matrix --casez-mux-if-gate prove" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
+- "what does tool_matrix --cone-function-gate prove" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
+- "what does tool_matrix --function-emit-gate prove" -> [combinational-function-emit](../docs/knowledge/combinational-function-emit.md) · 2026-06-16
+- "what does tool_matrix --generate-loop-gate prove" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
+- "what does tool_matrix --multi-output-task-gate prove" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
+- "what does tool_matrix --mux-if-gate prove" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
+- "what does tool_matrix --signoff-knob-sweep-gate do" -> [signoff-knob-sweep-gate](../docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
+- "what does tool_matrix --sv-version-gate do" -> [sv-version-targeted-acceptance-gate](../docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
+- "what does tool_matrix --task-emit-gate prove" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
+- "what does unique_case_prob do" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
+- "what does vvp.tgt sorry Case unique/unique0 qualities are ignored mean" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
+- "what does vvp.tgt sorry: Case unique/unique0 qualities are ignored mean" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01

@@ -65,8 +65,15 @@ EXIT_FLOOR = 2
 # the registry rather than typed -- the same constant `--partitions` derives its targets with.
 REGISTRY = "docs/live-doc-registry.json"
 
-ROOT_HEADING = "## Questions → fact"
+# THE ROOT SECTION IS LOCATED BY PREFIX, NOT BY ITS FULL NAME, and that is a consequence of
+# the surface rather than looseness: the generator writes `## Questions → fact` while the
+# whole root view still fits one bounded file, and `## Questions → shards` once it does not.
+# Both are the same section, and a probe pinned to one of the two names reads a ghost on the
+# other — which is precisely what happened to this file when the map was sharded.
+ROOT_HEADING_PREFIX = "## Questions"
+ROOT_HEADING = "## Questions → shards"
 CATALOG_HEADING = "## Facts (by id)"
+SHARD_DIR = MAP[:-3] + "-shards"
 Q_ROW_RE = re.compile(r'^- "')
 LINK_RE = re.compile(r"\]\(([^)]+)\)")
 CATALOG_ID_RE = re.compile(r"^### (.+?)\s*$")
@@ -108,15 +115,44 @@ def reviewed_row_bytes() -> int:
 
 def sections(lines: list[str]) -> dict:
     """Header / root view / catalog, located by the document's own `## ` headings."""
+    r = next((i for i, l in enumerate(lines) if l.startswith(ROOT_HEADING_PREFIX)), None)
     idx = {l: i for i, l in enumerate(lines) if l.startswith("## ")}
-    if ROOT_HEADING not in idx or CATALOG_HEADING not in idx:
-        raise SystemExit(f"km-profile: FLOOR: {MAP} carries no {ROOT_HEADING!r} and/or "
-                         f"{CATALOG_HEADING!r} heading — the section reader is broken, or "
-                         "the generator's shape changed and this probe must follow it")
-    r, c = idx[ROOT_HEADING], idx[CATALOG_HEADING]
+    if r is None or CATALOG_HEADING not in idx:
+        raise SystemExit(f"km-profile: FLOOR: {MAP} carries no {ROOT_HEADING_PREFIX!r} "
+                         f"and/or {CATALOG_HEADING!r} heading — the section reader is "
+                         "broken, or the generator's shape changed and this probe must "
+                         "follow it")
+    c = idx[CATALOG_HEADING]
     if not 0 < r < c:
         raise SystemExit("km-profile: FLOOR: the two section headings are out of order")
     return {"header": lines[:r], "root": lines[r:c], "catalog": lines[c:]}
+
+
+def shard_files() -> list[tuple[str, str]]:
+    """`(name, text)` for every emitted shard, sorted. Empty while the root is still a
+    leaf — the shape this probe was originally written against, and still a legal one."""
+    d = os.path.join(ROOT, SHARD_DIR)
+    if not os.path.isdir(d):
+        return []
+    return [(n, read(os.path.join(SHARD_DIR, n)))
+            for n in sorted(os.listdir(d)) if n.endswith(".md")]
+
+
+def question_rows(sec: dict, shards: list[tuple[str, str]]) -> list[str]:
+    """Every question-key row, wherever the generator currently puts them.
+
+    A shard writes the row one level down, so its link carries a `../` the map's does not.
+    That prefix is normalized away here so a row reads identically whichever file holds it
+    — which is what lets the per-fact accounting below join against the catalog's own
+    `source` links, and what keeps the figures comparable with the pre-shard readings.
+    """
+    rows = [l for l in sec["root"] if Q_ROW_RE.match(l)]
+    if rows:
+        return rows
+    for _, text in shards:
+        rows += [re.sub(r"\]\((?:\.\./)+", "](", l)
+                 for l in text.split("\n") if Q_ROW_RE.match(l)]
+    return rows
 
 
 def generator_fields() -> set[str]:
@@ -206,9 +242,12 @@ def profile() -> dict:
             "ROW_FIELDS describes none of them — an undescribed field is an unmeasured one, "
             "which is exactly how a per-fact copy goes unnoticed")
 
-    rows = [l for l in sec["root"] if Q_ROW_RE.match(l)]
+    shards = shard_files()
+    rows = question_rows(sec, shards)
     if not rows:
-        raise SystemExit("km-profile: FLOOR: 0 question rows extracted from the root view")
+        raise SystemExit("km-profile: FLOOR: 0 question rows extracted from the root view "
+                         f"or from {SHARD_DIR}/ — the row reader is broken, and an empty "
+                         "projection profiles as a perfectly contained one")
 
     cat = catalog_facts(sec["catalog"])
     if not cat:
@@ -232,9 +271,16 @@ def profile() -> dict:
     weight = {p: blen(ls) for p, ls in per_fact_rows.items()}
     over = sorted(((b, p) for p, b in weight.items() if b > target), reverse=True)
 
+    shard_bytes = [len(t.encode()) for _, t in shards]
     return {
         "total_bytes": total,
         "composition": {k: blen(v) for k, v in sec.items()},
+        # REPORTED BESIDE THE COMPOSITION AND DELIBERATELY NOT INSIDE IT: the composition is
+        # a partition of the MAP FILE and a control row asserts it reproduces that file byte
+        # for byte, so folding a sibling surface into it would break an identity that is
+        # doing real work.
+        "shard_set": {"files": len(shards), "bytes": sum(shard_bytes),
+                      "largest": max(shard_bytes) if shard_bytes else 0},
         "root_rows": len(rows),
         "question_bytes": sum(
             len(m.group(1).encode()) for m in
@@ -259,8 +305,13 @@ def report(d: dict) -> int:
         b = d["composition"][key]
         print(f"  {name:<26}{b:>10,} B   {b / t:6.1%}")
     qb = d["question_bytes"]
-    print(f"  {'of the root view, the':<26}{qb:>10,} B   {qb / t:6.1%}  "
-          "← the question text a question index exists to hold")
+    print(f"  {'question text (all rows)':<26}{qb:>10,} B   {qb / t:6.1%}  "
+          "← the content a question index exists to hold")
+    ss = d["shard_set"]
+    if ss["files"]:
+        print(f"  {'+ shard set (sibling)':<26}{ss['bytes']:>10,} B   "
+              f"{ss['files']} file(s), largest {ss['largest']:,} B — a separate surface, "
+              "not part of the partition above")
 
     print("\nDUPLICATION — a per-FACT field emitted once per per-QUESTION row")
     for name, x in sorted(d["duplication"].items()):
@@ -403,12 +454,26 @@ def self_test() -> int:
         # fails here, which is the regression this probe exists to prevent.
         grammar = re.compile(r'^- ".*" -> \[[^\]]+\]\([^)]+\)( · \d{4}-\d{2}-\d{2})?$')
         lines = read(MAP).split("\n")
-        rows_now = [l for l in sections(lines)["root"] if Q_ROW_RE.match(l)]
+        rows_now = question_rows(sections(lines), shard_files())
         odd = [l for l in rows_now if not grammar.match(l)]
-        row("S4 every root-view row matches the declared row grammar",
+        row("S4 every question row matches the declared row grammar",
             bool(rows_now) and not odd,
             f"{len(rows_now)} row(s), {len(odd)} off-grammar"
             + (f" — first: {odd[0][:70]}" if odd else ""))
+
+        # S5 -- THE ROW SOURCE IS PROVED LIVE IN BOTH DIRECTIONS. Once the map is sharded
+        # the root section carries index entries and no rows at all, so a leg that still
+        # read only that section would report a comfortable zero over the whole surface.
+        # Held on constructed text, rung R1: with a shard the rows are found and the `../`
+        # is normalized away; with none, the same map yields nothing.
+        sharded = ["## Questions → shards", "", "- **a** → [a](m-shards/a.md) · 1 key", ""]
+        sec_fab = {"root": sharded}
+        shard_fab = [("a.md", '- "a b" -> [f](../docs/knowledge/a.md) · 2026-01-01\n')]
+        got = question_rows(sec_fab, shard_fab)
+        row("S5 rows are read from the shard set, `../` normalized",
+            got == ['- "a b" -> [f](docs/knowledge/a.md) · 2026-01-01'], str(got))
+        row("S5b and the same root section with NO shards yields nothing",
+            question_rows(sec_fab, []) == [], "the shard source is load-bearing")
 
     width = max(len(n) for n, _, _ in rows)
     failed = sum(0 if ok else 1 for _, _, ok in rows)

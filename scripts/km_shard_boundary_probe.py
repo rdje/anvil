@@ -93,8 +93,48 @@ def read_map(path: str = MAP) -> str:
         return fh.read()
 
 
-def rows_of(text: str) -> list[dict]:
-    """Every root-view row, with its question, fact id and rendered byte cost."""
+def shard_dir(path: str = MAP) -> str:
+    """Where the emitted shards live, derived from the map path exactly as the generator
+    derives it — never a second copy of the name."""
+    return path[:-3] + "-shards" if path.endswith(".md") else path + "-shards"
+
+
+def read_shards(path: str = MAP) -> list[str]:
+    """Every emitted shard, in sorted order. Empty when the map is small enough that the
+    root is still a leaf, which is the shape this probe was first written against."""
+    d = os.path.join(ROOT, shard_dir(path))
+    if not os.path.isdir(d):
+        return []
+    return [open(os.path.join(d, n), encoding="utf-8").read()
+            for n in sorted(os.listdir(d)) if n.endswith(".md")]
+
+
+def _rows_in(lines: list[str]) -> list[dict]:
+    out = []
+    for line in lines:
+        m = ROW.match(line)
+        if m:
+            # A shard writes the row one level down, so its link carries a `../` the map's
+            # does not. Normalized here because the source COLLECTION partition reads the
+            # path, and `../docs` is not a collection.
+            path = re.sub(r"^(?:\.\./)+", "", m.group(3))
+            out.append({"question": m.group(1), "fact": m.group(2), "path": path,
+                        "bytes": len(line.encode("utf-8")) + 1})
+    return out
+
+
+def rows_of(text: str, shards: list[str] | None = None) -> list[dict]:
+    """Every question-key row, wherever the generator currently puts them.
+
+    THE ROWS MOVED AND THIS EXTRACTOR FOLLOWS THEM RATHER THAN READING A GHOST. Since
+    `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2` the root view is a bounded INDEX over a
+    trie of shards, so the section between the two headings holds shard entries and no
+    question rows at all. A small map — one whose whole root view fits the bound — still
+    carries them inline, and both shapes are read here because the generator emits both.
+
+    `shards` is passed explicitly rather than discovered, so a constructed-text self-test
+    cannot silently fall back onto the live repository and report a floor that did not fire.
+    """
     lines = text.split("\n")
     try:
         start = next(i for i, l in enumerate(lines) if l.startswith(ROOT_VIEW_START))
@@ -102,12 +142,11 @@ def rows_of(text: str) -> list[dict]:
     except StopIteration:
         raise Floor(f"{ROOT_VIEW_START!r} / {CATALOG_START!r} not both found — the map's "
                     "section shape changed and this extractor reads a ghost")
-    out = []
-    for line in lines[start:end]:
-        m = ROW.match(line)
-        if m:
-            out.append({"question": m.group(1), "fact": m.group(2), "path": m.group(3),
-                        "bytes": len(line.encode("utf-8")) + 1})
+    out = _rows_in(lines[start:end])
+    if out:
+        return out
+    for shard in (shards or []):
+        out += _rows_in(shard.split("\n"))
     return out
 
 
@@ -173,6 +212,20 @@ def keys_of(r: dict) -> list[str]:
     return [t.lower() for t in r["question"].split()] + [r["fact"].lower()]
 
 
+def index_entry_bytes(path: tuple[str, ...]) -> int:
+    """One rendered index entry, as `- **<label>** → [<full path>](<file>) · N unit`.
+
+    A shard file's own name is the path labels slugified and joined, which is what makes an
+    entry's cost grow with DEPTH as well as with the label — the property a flat `len(key)
+    + constant` model cannot show.
+    """
+    label = path[-1]
+    full = " ".join(path)
+    fname = "__".join(re.sub(r"[^a-z0-9]+", "-", p.lower()).strip("-")[:32] or "_"
+                      for p in path) + ".md"
+    return len(f"- **{label}** → [{full}]({fname}) · 000 question keys\n".encode("utf-8"))
+
+
 def build_trie(rows: list[dict], bound: int) -> dict:
     """Split any node over `bound` by the next discriminator, recursively.
 
@@ -224,10 +277,17 @@ def build_trie(rows: list[dict], bound: int) -> dict:
             d += 1
 
         # An internal node holds one entry per child. Sorted, so no dict order escapes.
+        #
+        # THE ENTRY IS MODELLED AS THE GENERATOR RENDERS IT, not as a token plus a constant.
+        # The first version costed a child at `len(key) + 8` and reported the root at a
+        # fraction of its real size — which is how an INDEX node wide enough to exceed the
+        # bound could be emitted while this probe said nothing. It is still a LOWER BOUND
+        # (the file's own header is not modelled), but it is now the same shape as the
+        # bytes the check measures.
         entry = 0
         for key in sorted(groups):
             visit(groups[key], d + 1, path + (key,))
-            entry += len(key.encode("utf-8")) + 8      # the child's own index line, modelled
+            entry += index_entry_bytes(path + (key,))
         nodes.append({"path": path, "kind": "index", "rows": len(groups), "bytes": entry})
         return entry
 
@@ -257,8 +317,9 @@ def audit_totality(rows: list[dict]) -> dict:
     }
 
 
-def census(text: str, bound: int = DEFAULT_BOUND) -> dict:
-    rows = rows_of(text)
+def census(text: str, bound: int = DEFAULT_BOUND,
+           shards: list[str] | None = None) -> dict:
+    rows = rows_of(text, shards)
     if not rows:
         raise Floor("zero root-view rows parsed — the row extractor is broken, and an empty "
                     "map reads exactly like a bounded one")
@@ -337,7 +398,7 @@ def self_test() -> int:
 
     # S0 — THE REAL MAP FIRST (`TOOLBOX.md` §7's saturated-instrument trap).
     try:
-        live = census(read_map())
+        live = census(read_map(), shards=read_shards())
         row("S0", live["rows"] > 0, "the live map clears every floor")
     except Floor as exc:
         live = None
@@ -389,12 +450,17 @@ def self_test() -> int:
     row("S5", (a["files"], a["depth"], a["largest"]) == (b["files"], b["depth"], b["largest"]),
         "row order does not reach the output (sorted grouping)")
 
-    # S6 — THE ROOT IS A NODE UNDER THE SAME BOUND, which is the whole reason one rule meets
-    # both class requirements: a root with too many children is itself split.
+    # S6 — THE ROOT IS A NODE HELD TO THE SAME BOUND, which is why one rule meets both class
+    # requirements. THIS ROW USED TO READ `at a tight bound` AND ASSERTED MORE THAN IS TRUE:
+    # it passed only because the index cost model under-counted a child at `len(key) + 8`.
+    # Corrected, 20 children cost ~780 B and the row is stated at a bound the index actually
+    # fits. The reversal is recorded here rather than quietly re-tuned, and its other half
+    # is `S9`: the split operation divides a node whose ROWS are too big and has no branch
+    # for an index that is too WIDE (owner `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b3`).
     wide = [mk(f"{chr(97 + i)} q", f"f{i}", 200) for i in range(20)]
-    t6 = build_trie(wide, bound=300)
-    row("S6", t6["files"] > 1 and t6["largest"] <= 300 and not t6["over_bound"],
-        "20 distinct first words at a tight bound ⇒ NO node exceeds the bound, root included")
+    t6 = build_trie(wide, bound=1000)
+    row("S6", t6["files"] > 1 and t6["largest"] <= 1000 and not t6["over_bound"],
+        "20 distinct first words ⇒ NO node exceeds a bound its index fits, root included")
 
     # S7 — THE PARTITION LEG IS LIVE, and this row records the finding that disqualifies the
     # letter boundary: `what` and `why` are different questions and the same letter, so the
@@ -406,6 +472,48 @@ def self_test() -> int:
         "three interrogatives ⇒ 3 word buckets but only 2 letter buckets (`what`/`why` merge)")
     row("S7b", partition(many, first_word)["buckets"] == 1,
         "16 rows sharing a first word ⇒ one bucket (the head is all the partition reads)")
+
+    # S9 — AN INDEX NODE IS COSTED AS THE GENERATOR RENDERS IT, and this row exists because
+    # the first model did not: it costed a child at `len(key) + 8`, so a node with enough
+    # children to blow the bound was reported comfortably inside it. The split operation
+    # divides a node whose ROWS are too big and has NO branch for an index that is too
+    # WIDE — a residue owned by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b3` — so the
+    # least this instrument can do is show it. 60 distinct first words, each cheap on its
+    # own, must produce a root index the probe reports as OVER a small bound.
+    fanout = [mk(f"w{i:03d} q", f"f{i}", 60) for i in range(60)]
+    t9 = build_trie(fanout, bound=400)
+    root9 = [n for n in t9["over_bound"] if n["path"] == ()]
+    row("S9", bool(root9) and not t9["unsplittable"],
+        "a wide INDEX node is reported over the bound (the split has no branch for fanout)")
+    row("S9b", index_entry_bytes(("how", "do")) > index_entry_bytes(("how",)),
+        "and an entry costs more the deeper it sits — the flat model could not show that")
+
+    # S8 / S8b — THE ROWS MOVED, AND THIS PAIR HOLDS THE NEW SOURCE IN BOTH DIRECTIONS.
+    # A sharded map's root view carries index ENTRIES and no question rows, so an extractor
+    # that only read the section between the two headings would report a zero over the
+    # surface it exists to measure. `S8b` passes the same map with NO shards and requires
+    # the floor to fire — without it, `S8` would pass for an extractor that had quietly
+    # found the rows somewhere else.
+    sharded_map = ('# Knowledge Map\n\n> Source of truth = YAML front-matter in: '
+                   '`docs/knowledge docs/decisions`\n> **2** facts · **2** question keys.'
+                   '\n\n## Questions → shards\n\n'
+                   '- **a** → [a](m-shards/a.md) · 2 question keys\n\n## Facts (by id)\n')
+    shard_text = ('# Knowledge Map — questions under “a”\n\n> A shard.\n\n'
+                  '- "a b" -> [f](../docs/knowledge/a.md) · 2026-01-01\n'
+                  '- "a c" -> [g](../docs/decisions/b.md) · 2026-01-01\n')
+    try:
+        s8 = census(sharded_map, shards=[shard_text])
+        row("S8", s8["rows"] == 2
+            and s8["partitions"]["source COLLECTION"]["buckets"] == 2,
+            "rows read from the SHARD set, with the `../` stripped so a collection is one")
+    except Floor as exc:
+        row("S8", False, f"the sharded shape trips a floor: {exc}")
+    try:
+        census(sharded_map, shards=None)
+        row("S8b", False, "the same map with NO shards ⇒ floor did NOT fire")
+    except Floor:
+        row("S8b", True, "the same map with NO shards ⇒ floor fires (the shard source is "
+                         "load-bearing, not incidental)")
 
     # F1..F4 — every floor, each by name, at exit 2 rather than a verdict.
     for rid, fn, why in (
@@ -477,7 +585,7 @@ def main() -> int:
         return self_test()
 
     try:
-        res = census(read_map(), bound=args.bound)
+        res = census(read_map(), bound=args.bound, shards=read_shards())
     except Floor as exc:
         print(f"km-shard: FLOOR: {exc}", file=sys.stderr)
         return 2

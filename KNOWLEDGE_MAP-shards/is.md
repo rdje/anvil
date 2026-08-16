@@ -1,0 +1,117 @@
+# Knowledge Map — questions under “is”
+
+> **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **112** question keys.
+
+- "is 'only as strong as CI actually running' a real limit or a formality" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
+- "is --divergence a stale row in USER_GUIDE" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
+- "is --sv-version default-off / byte-identical" -> [sv-version-targeting](../docs/decisions/0009-sv-version-targeting.md) · 2026-06-15
+- "is ANVIL case-mux priority-chain emission default-off and byte-identical" -> [structured-emission-eighth-surface-case-mux-priority-chain](../docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md) · 2026-06-22
+- "is ANVIL casez-mux priority-chain emission default-off and byte-identical" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](../docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
+- "is ANVIL fully automatable via API" -> [api-first-everything-mcp-accessible](../docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
+- "is ANVIL function emission combinational only" -> [combinational-function-emit](../docs/knowledge/combinational-function-emit.md) · 2026-06-16
+- "is ANVIL function emission default-off and byte-identical" -> [structured-emission-first-surface-combinational-function](../docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
+- "is ANVIL generate emission default-off and byte-identical" -> [structured-emission-second-surface-generate-loop](../docs/decisions/0013-structured-emission-second-surface-generate-loop.md) · 2026-06-16
+- "is ANVIL generate-loop emission combinational only" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
+- "is ANVIL multi-output task emission default-off and byte-identical" -> [structured-emission-sixth-surface-multi-output-task](../docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
+- "is ANVIL procedural if/else emission default-off and byte-identical" -> [structured-emission-seventh-surface-procedural-if-else](../docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
+- "is ANVIL task emission combinational only" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
+- "is ANVIL task emission default-off and byte-identical" -> [structured-emission-third-surface-combinational-task](../docs/decisions/0014-structured-emission-third-surface-combinational-task.md) · 2026-06-16
+- "is CODEBASE_ANALYSIS.md a substitute for reading the source" -> [bootstrap-read-is-scoped-to-the-work](../docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md) · 2026-08-07
+- "is MEMORY.md a rotating log with entries to overwrite" -> [gate-frequency-is-not-evidence](../docs/knowledge/gate-frequency-is-not-evidence.md) · 2026-08-01
+- "is MEMORY.md within its size limit" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
+- "is SIGNOFF-SURFACE-EXPANSION closed" -> [post-phase-followup-frontier-closed](../docs/knowledge/post-phase-followup-frontier-closed.md) · 2026-06-05
+- "is `assert needle in text` enough before a scripted replace" -> [matched-mutation-is-not-the-intended-mutation](../docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
+- "is a DECLFILENAME warning a generator bug" -> [verilator-declfilename-on-fixed-filename-dumps](../docs/knowledge/verilator-declfilename-on-fixed-filename-dumps.md) · 2026-07-30
+- "is a Mealy output a behaviour-preserving emit-projection like the structured surfaces" -> [mealy-fsm-outputs](../docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22
+- "is a TOOLBOX entry enough to enforce a control practice" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
+- "is a byte limit enough to model a read path" -> [a-capacity-ceiling-is-rarely-one-number](../docs/knowledge/a-capacity-ceiling-is-rarely-one-number.md) · 2026-08-08
+- "is a dated claim history and therefore exempt from a sweep" -> [sweep-exemption-past-vs-present-and-recorded-recall](../docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
+- "is a heterogeneous-width packed union legal before SystemVerilog 2023" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
+- "is a line count a safe axis to pin a baseline on" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
+- "is a long hand-maintained list more dangerous than a short one" -> [defect-class-audit-rules](../docs/knowledge/defect-class-audit-rules.md) · 2026-07-30
+- "is a low residue percentage safe to delete on" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
+- "is a negative control valid on a file the check already fails" -> [saturated-instrument-cannot-discriminate](../docs/knowledge/saturated-instrument-cannot-discriminate.md) · 2026-08-07
+- "is a not-yet-exposed-via-CLI list a shadow enumeration" -> [exemption-list-asserts-absence](../docs/knowledge/exemption-list-asserts-absence.md) · 2026-08-01
+- "is a per-part rollover trigger the same thing as a milestone" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
+- "is a residue word that survives the widest corpus really unrecoverable" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
+- "is a self-ticked checklist box observed" -> [practice-survives-as-a-by-product-not-by-a-gate](../docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
+- "is a smaller worst-block number always an improvement" -> [paragraph-split-can-cut-a-sentence-in-half](../docs/knowledge/paragraph-split-can-cut-a-sentence-in-half.md) · 2026-08-02
+- "is a substitution count of 1 enough to trust a control" -> [matched-mutation-is-not-the-intended-mutation](../docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
+- "is a task tree's Last updated field's growth gated, or still only prose" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
+- "is a unique case qualifier valid by construction in ANVIL" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
+- "is acceptance divergence a hunt detection axis" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "is an archive transition safe for docs/decisions or docs/knowledge" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
+- "is anvil's test suite dominated by one test or uniformly slow" -> [a-test-name-can-encode-the-wrong-variable](../docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
+- "is asserting the length of a hash a real assertion" -> [negative-control-must-be-able-to-fail](../docs/knowledge/negative-control-must-be-able-to-fail.md) · 2026-07-31
+- "is coverage steering rules-first or post-hoc filtering" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
+- "is cross-volume access ever allowed" -> [ssd-volume-exclusivity](../docs/decisions/0031-ssd-volume-exclusivity.md) · 2026-07-29
+- "is decision 0046 still in force" -> [book-links-to-the-file-it-stopped-duplicating](../docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02
+- "is deep semantic introspection first-class in ANVIL" -> [api-first-everything-mcp-accessible](../docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
+- "is docs/TASK_TREE.md a bounded surface or an append-only record" -> [task-tree-index-is-a-mixed-surface](../docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
+- "is docs/TASK_TREE.md still a mixed surface after 0042 was executed" -> [a-standard-and-a-view-under-one-cap](../docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
+- "is editing front matter the same as rewriting history" -> [citation-pointer-repair-versus-claim-rewrite](../docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
+- "is every KnobId roll steered by SteeringConfig" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
+- "is git commit -F brief && truncate safe" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
+- "is glob *.md a safe universe for live documents" -> [a-clean-residual-only-covers-its-own-universe](../docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
+- "is hierarchy_parent_flop_prob steerable" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
+- "is hierarchy_sequential_module_dedup default-off" -> [sequential-module-dedup](../docs/knowledge/sequential-module-dedup.md) · 2026-06-16
+- "is high gate-firing frequency a defect" -> [gate-frequency-is-not-evidence](../docs/knowledge/gate-frequency-is-not-evidence.md) · 2026-08-01
+- "is it enough to cap README.md and MEMORY.md" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
+- "is it enough to record a finding in MEMORY.md" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
+- "is it safe for ANVIL to emit a unique case" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
+- "is it safe to clear the anvil sandbox during a test run" -> [sandbox-clear-during-test-run](../docs/knowledge/sandbox-clear-during-test-run.md) · 2026-07-30
+- "is it safe to git checkout a file during a negative-control sweep" -> [baseline-from-git-show-not-the-worktree](../docs/knowledge/baseline-from-git-show-not-the-worktree.md) · 2026-07-30
+- "is it safe to grep rustfmt output for a match arm" -> [never-parse-a-formatter-for-a-semantic-set](../docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
+- "is it safe to mass-rewrite /tmp references" -> [sweep-must-not-rewrite-its-own-subject](../docs/knowledge/sweep-must-not-rewrite-its-own-subject.md) · 2026-07-30
+- "is longest_path a timing critical path" -> [semantic-introspection-longest-path](../docs/knowledge/semantic-introspection-longest-path.md) · 2026-06-24
+- "is node_reach consistent with input_reach" -> [semantic-introspection-node-reach](../docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24
+- "is node_readers the transpose of node_drivers" -> [semantic-introspection-node-readers](../docs/knowledge/semantic-introspection-node-readers.md) · 2026-06-24
+- "is reach_path a timing critical path" -> [semantic-introspection-reach-path](../docs/knowledge/semantic-introspection-reach-path.md) · 2026-06-24
+- "is reach_path consistent with node_reach" -> [semantic-introspection-reach-path](../docs/knowledge/semantic-introspection-reach-path.md) · 2026-06-24
+- "is renaming my id to fit the regex a valid fix" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
+- "is slang a downstream tool in ANVIL" -> [slang-adapter](../docs/knowledge/slang-adapter.md) · 2026-06-21
+- "is sv2v a downstream tool in ANVIL" -> [sv2v-adapter](../docs/knowledge/sv2v-adapter.md) · 2026-06-18
+- "is task-tree ownership of code changes mechanically enforced" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
+- "is task-tree ownership of code mechanically gated" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
+- "is the 1,735 B of the first rollover a structural minimum" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
+- "is the ANVIL FSM output Moore or Mealy by default" -> [fsm-mealy-outputs](../docs/knowledge/fsm-mealy-outputs.md) · 2026-06-22
+- "is the ANVIL FSM output Moore or Mealy" -> [mealy-fsm-outputs](../docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22
+- "is the ANVIL MCP server inside the generator core" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
+- "is the ANVIL introspection schema versioned" -> [agent-introspection-schema](../docs/knowledge/agent-introspection-schema.md) · 2026-06-14
+- "is the ANVIL knob catalog API-queryable" -> [knob-ergonomics-presets-and-queryable-catalog](../docs/decisions/0021-knob-ergonomics-presets-and-queryable-catalog.md) · 2026-06-18
+- "is the Mealy FSM extension default-off and byte-identical" -> [fsm-mealy-outputs](../docs/knowledge/fsm-mealy-outputs.md) · 2026-06-22
+- "is the active_work_unit field a shadow enumeration" -> [resume-pointer-holds-one-work-unit-not-a-roster](../docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md) · 2026-08-07
+- "is the analyze MCP tool default-off and DUT byte-identical" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
+- "is the anvil hunt CLI a shim over the MCP hunt tool" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
+- "is the anvil repository public or private" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
+- "is the anvil-mcp HTTP transport on by default" -> [agent-mcp-expansion-surface](../docs/decisions/0005-agent-mcp-expansion-surface.md) · 2026-06-15
+- "is the bisimulation flop merge default-off" -> [identity-deepening-first-extension](../docs/decisions/0007-identity-deepening-first-extension.md) · 2026-06-15
+- "is the bisimulation flop merge on by default" -> [bisimulation-flop-merge](../docs/knowledge/bisimulation-flop-merge.md) · 2026-06-15
+- "is the boot volume allowed" -> [ssd-volume-exclusivity](../docs/decisions/0031-ssd-volume-exclusivity.md) · 2026-07-29
+- "is the case qualifier one of the structured emission surfaces" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
+- "is the casez ==? wildcard-equality operator accepted by yosys" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](../docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
+- "is the claim-verification standard itself in this repository" -> [a-provenance-tag-is-a-self-tick](../docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
+- "is the cone function default-off and byte-identical" -> [structured-emission-fifth-surface-cone-function](../docs/decisions/0016-structured-emission-fifth-surface-cone-function.md) · 2026-06-17
+- "is the divergence version axis exposed over MCP or the CLI" -> [acceptance-divergence](../docs/knowledge/acceptance-divergence.md) · 2026-06-17
+- "is the emit-projection mutual-exclusion invariant tested end to end" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
+- "is the function emit surface rules-first or generate-then-filter" -> [structured-emission-first-surface-combinational-function](../docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
+- "is the human CLI a shim over the same API" -> [api-first-everything-mcp-accessible](../docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
+- "is the knowledge map root view O(1) in the fact count" -> [a-bounded-shard-set-must-be-allowed-to-grow](../docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
+- "is the push cadence mechanically enforced" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
+- "is the sequential module dedup default-off" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
+- "is the shadow-enumeration defect class mechanizable as a registered doctrine" -> [shadow-enumeration-classification](../docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
+- "is the union soft overlay byte-identical by default" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "is the union soft up-opt enforced by a repo-owned matrix gate" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "is the version-distinctive up-opt seam exhausted" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
+- "is the wider-lane generate loop default-off and byte-identical" -> [structured-emission-fourth-surface-wide-lane-generate-loop](../docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generate-loop.md) · 2026-06-17
+- "is there a deep semantic introspection query API" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
+- "is there a gate on claims published in decision-record prose" -> [a-proximity-predicate-is-not-an-endpoint-binding](../docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
+- "is there a tool_matrix divergence column" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "is there an ANVIL GitHub Action" -> [ci-packaging-prebuilt-binaries-and-github-action](../docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
+- "is there an API reference for anvil" -> [api-reference](../docs/knowledge/api-reference.md) · 2026-06-17
+- "is there an MCP hunt tool" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
+- "is there an adapter trait or registry for downstream tools" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
+- "is there evidence ANVIL exposes real tool gaps" -> [pgen-first-contact-parser-gap](../docs/knowledge/pgen-first-contact-parser-gap.md) · 2026-07-29
+- "is widening a regex enough to fix a vacuous check" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
+- "is your call a valid callout label" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31

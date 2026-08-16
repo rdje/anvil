@@ -1,0 +1,70 @@
+# Knowledge Map — questions under “why does”
+
+> **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **65** question keys.
+
+- "why does --introspect report no FSM metric on a single-module run" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
+- "why does --profile structured-emission-max emit only combinational functions" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
+- "why does --steer hierarchy do nothing" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
+- "why does --steer hierarchy_sibling_route_prob not change anvil output" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
+- "why does .githooks/commit-msg accept an id docs/TASK_TREE.md forbids" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
+- "why does ANVIL always emit a default arm" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
+- "why does ANVIL not add a new downstream tool column as the first signoff increment" -> [signoff-automation-first-increment](../docs/decisions/0006-signoff-automation-first-increment.md) · 2026-06-15
+- "why does ANVIL not emit interfaces or modports first" -> [structured-emission-first-surface-combinational-function](../docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
+- "why does ANVIL ship the masked-AND form instead of sel ==? pattern" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
+- "why does EVIDENCE-CITATIONS fail on an unclassified token" -> [doctrine-check-must-classify-not-guess](../docs/knowledge/doctrine-check-must-classify-not-guess.md) · 2026-07-30
+- "why does MEMORY.md keep running out of headroom if it is overwrite-only" -> [a-pointer-file-is-bounded-by-its-section-set](../docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
+- "why does MEMORY.md name only one work unit" -> [resume-pointer-holds-one-work-unit-not-a-roster](../docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md) · 2026-08-07
+- "why does MEMORY.md no longer record latest_commit" -> [the-resume-pointer-is-updated-when-resumable-state-changes](../docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md) · 2026-08-08
+- "why does a Landed as line say this commit" -> [changes-entry-placement-authoring-path-check](../docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
+- "why does a book link work on GitHub but 404 in the rendered book" -> [mdbook-md-to-html-rewrite-trap](../docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
+- "why does a card cite a file that does not exist" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
+- "why does a cited /tmp/anvil path not exist" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
+- "why does a commit subject like FOO.0 resolve against nothing" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
+- "why does a date-keyed ordering check on CHANGES.md cry wolf" -> [changes-md-position-repair-by-pointer](../docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
+- "why does a default-off knob record zero attempts instead of zero fires" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
+- "why does a doctrine check not see my new file" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
+- "why does a doctrine check only read tracked files" -> [ungated-practice-treatments-and-the-prose-gate-limit](../docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
+- "why does a live knob name show up as unique content" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
+- "why does a long table row render only partway" -> [gfm-table-unescaped-pipe-drops-content](../docs/knowledge/gfm-table-unescaped-pipe-drops-content.md) · 2026-07-31
+- "why does a one-row status edit produce a 37 KB git diff" -> [task-tree-index-is-a-mixed-surface](../docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
+- "why does a sealed member constrain other trees' mechanical sweeps" -> [a-shared-host-is-not-a-shared-leaf](../docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) · 2026-08-13
+- "why does a sealed part report a quantum of zero" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
+- "why does a sealed tree keep node statuses that are no longer live claims" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
+- "why does aggregate_array_prob not raise the array-packed count" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
+- "why does an additive split leave the per-part debt baseline unchanged" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](../docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
+- "why does an audit need a total partition" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
+- "why does an untracked CHANGES.md fail the placement check" -> [test-seam-bypassing-the-extraction-under-test](../docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01
+- "why does anvil not add a doctrine check that finds shadow enumerations" -> [shadow-enumeration-classification](../docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
+- "why does archiving a superseded decision record not reduce anything" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](../docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
+- "why does covers_set grep the whole file and why is that wrong" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
+- "why does docs/TASK_TREE_INDEX.md exist" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
+- "why does exact D equals own Q prove flop equality" -> [reset-defined-self-hold-flop-identity](../docs/knowledge/reset-defined-self-hold-flop-identity.md) · 2026-06-05
+- "why does fsm_prob=1.0 with memory_prob=1.0 build no FSM" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
+- "why does live_doc_inventory --authority fail on a registration commit" -> [a-registration-commit-cannot-name-a-resolvable-id](../docs/knowledge/a-registration-commit-cannot-name-a-resolvable-id.md) · 2026-08-13
+- "why does my change-scoped check pass vacuously in CI" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
+- "why does my citation still land in UNEXPLAINED" -> [citation-pointer-repair-versus-claim-rewrite](../docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
+- "why does my commit subject FOO.0 resolve against no task-tree node" -> [a-registration-commit-cannot-name-a-resolvable-id](../docs/knowledge/a-registration-commit-cannot-name-a-resolvable-id.md) · 2026-08-13
+- "why does my github actions workflow show zero jobs" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
+- "why does my markdown table row render with visible pipes" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
+- "why does my table parser report prose as unparsed rows" -> [an-anti-vacuity-floor-must-be-scoped-to-its-construct](../docs/knowledge/an-anti-vacuity-floor-must-be-scoped-to-its-construct.md) · 2026-08-12
+- "why does no doctrine check catch a stale role field" -> [a-delegated-bound-expires-when-its-owner-closes](../docs/knowledge/a-delegated-bound-expires-when-its-owner-closes.md) · 2026-08-12
+- "why does no doctrine check whether CI is green" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
+- "why does node_reach stop at the register boundary" -> [semantic-introspection-node-reach](../docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24
+- "why does prove_clauses_unchanged.py fire when I move a paragraph" -> [clause-boundary-is-destroyed-by-the-list-conversion](../docs/knowledge/clause-boundary-is-destroyed-by-the-list-conversion.md) · 2026-08-02
+- "why does reach_path stop at the register boundary" -> [semantic-introspection-reach-path](../docs/knowledge/semantic-introspection-reach-path.md) · 2026-06-24
+- "why does sed exit 0 when the pattern did not match" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
+- "why does semantic module dedup require matching port ids" -> [bounded-semantic-module-identity](../docs/knowledge/bounded-semantic-module-identity.md) · 2026-06-05
+- "why does setting every emit_prob to 1.0 emit only one surface" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
+- "why does splitting one huge line make a surface look worse" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
+- "why does structured-emission-max emit only one surface" -> [probability-is-priority-under-mutual-exclusion](../docs/knowledge/probability-is-priority-under-mutual-exclusion.md) · 2026-07-30
+- "why does the book link check ignore anchors" -> [mdbook-md-to-html-rewrite-trap](../docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
+- "why does the case-mux-if gate bias case_mux_prob and zero comb_mux_prob" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
+- "why does the case-qualifier gate skip Icarus for unique" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
+- "why does the casez-mux-if gate bias casez_mux_prob and zero both comb_mux_prob and case_mux_prob" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
+- "why does the mux-if gate force comb_mux_encoding_prob" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
+- "why does the semantic proof stop at 12 bits" -> [semantic-proof-budget](../docs/knowledge/semantic-proof-budget.md) · 2026-06-05
+- "why does the soft union up-opt record yosys and icarus as no-ops" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
+- "why does the union soft matrix scenario run Verilator-only" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "why does the untracked-producer census still flag a promoted file" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](../docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
+- "why does verilator -Wall report DECLFILENAME on generated RTL" -> [verilator-declfilename-on-fixed-filename-dumps](../docs/knowledge/verilator-declfilename-on-fixed-filename-dumps.md) · 2026-07-30

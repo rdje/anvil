@@ -5,8 +5,15 @@ ROOT="$(git rev-parse --show-toplevel)"
 
 # Derive-and-stage the Knowledge Map (idempotent) BEFORE the driver checks sync,
 # so a forgotten regen never blocks the commit. (DOCTRINE_ENFORCEMENT.md §4(4).)
+# THE SHARD SET IS STAGED WITH `-A`, and both halves of that matter: the map is now a
+# bounded root index over a trie of shards, so staging only the front door would commit a
+# fresh index over a stale set — and the split is a pure recomputation, so a boundary
+# change DELETES files as well as adding them. `git add <dir>` without `-A` would leave
+# the deletion unstaged and the committed tree would keep a shard the generator no longer
+# emits, which is exactly the direction the check was widened to catch.
 "${ROOT}/knowledge-map/scripts/gen_knowledge_map.sh" >/dev/null
 git add "$("${ROOT}/knowledge-map/scripts/gen_knowledge_map.sh" --print-map-path)" 2>/dev/null || true
+git add -A -- "$("${ROOT}/knowledge-map/scripts/gen_knowledge_map.sh" --print-shard-dir)" 2>/dev/null || true
 
 # Run the doctrine-enforcement driver (E3): MEMORY-ARCH + KNOWLEDGE-MAP today, plus
 # the code-scoped checks (CODE-CHANGE-EVIDENCE, TASK-TREE-OWNERSHIP) once registered.

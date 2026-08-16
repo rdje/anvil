@@ -490,8 +490,16 @@ Knowledge Map. The live registry:
   assertion about a **change** rather than about the tree, so it has to name
   what it compares against: the git index against `HEAD`, falling back to
   `HEAD` against `HEAD~1` once the commit has landed.
-- **`KNOWLEDGE-MAP`** — the generated `KNOWLEDGE_MAP.md` is in sync with
-  its fact cards (regenerate-and-diff).
+- **`KNOWLEDGE-MAP`** — the generated question index is in sync with its
+  fact cards (regenerate-and-diff). Since
+  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2` that index is a *set*:
+  a bounded root index in `KNOWLEDGE_MAP.md` over a trie of bounded
+  shards in `KNOWLEDGE_MAP-shards/`. The check therefore compares the
+  whole set **in both directions** — a shard the generator emits that
+  the tree lacks, and a shard the tree carries that the generator no
+  longer emits — and measures every emitted file against the per-shard
+  bound. Comparing one path while the generator emits many would leave
+  the rest ungated while printing the same reassuring line.
 - **`TASK-TREE-OWNERSHIP`** — a code change co-stages an owning
   `docs/tasks/*.md`, mechanizing the doctrine above. **Since decision `0053`
   this is also the only live-doc evidence leg.** A sibling doctrine,

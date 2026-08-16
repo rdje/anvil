@@ -5,6 +5,51 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-16 — Three things that only show up when you actually emit the set — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2`
+
+`0076` ruled the design; emitting it surfaced three things the ruling could not have, and all
+three generalise past the Knowledge Map.
+
+**A derived artifact that records WHERE it was generated cannot be derive-and-diffed.** The
+first working generator wrote the shard directory's full path into the map header and computed
+each row's `../` prefix from that directory's *depth*. Both are the obvious thing to do and
+both are fatal to the gate: the checker regenerates into a scratch path, so every run would
+have reported drift that is a property of the comparison rather than of the tree — and the
+usual reaction to a gate that always fires is to weaken it. The repair is to make the emitted
+bytes a function of the *content* only: print the directory's basename, and fix the prefix at
+one level because the shard directory is always one level below the map. Proved by generating
+at two different depths and diffing the trees byte for byte. **Before trusting a
+regenerate-and-diff, ask what in the output is a function of the output's location.**
+
+**A literal search for a path does not find its regex-escaped form, and the miss lands exactly
+where it hurts.** The consumer census — the instrument whose whole job was to enumerate
+everything that would break — reported 48 members and missed `check_no_boot_volume_refs.sh`,
+because that file writes `KNOWLEDGE_MAP\.md` inside an allow-list pattern. The one class that
+most needed repairing is the class most likely to spell the path as a regex, so a literal
+predicate is biased *against* finding what it is for. The universe predicate now allows every
+`.` to be escaped, and two self-test rows hold the repair by rebinding the predicate to its
+pre-repair value in-process.
+
+**Correcting a cost model can falsify a control row, and the row is what should move.** The
+shard probe costed an index entry at `len(key) + 8`; the generator renders it as
+`- **label** → [full path](file.md) · N question keys`. With the truthful model, a self-test
+row asserting *no node exceeds the bound* at a bound the index does not fit went **red** — and
+it was right to. The temptation is to loosen the model back until the row passes; the correct
+move is to rewrite the row against the invariant that survives (*no node exceeds a bound its
+index fits*) and register the residue the correction exposes. Here the residue is real: the
+split divides a node whose **rows** are too big and has no branch for an index that is too
+**wide**, so a large fanout is reported by the check rather than paginated. That is a limit
+with 10× headroom, an owner (`-2.5b3`) and an executable statement (control row `J`) — which
+is a different thing from a claim nobody tested.
+
+**And the boring one, which cost nothing only because it was noticed:** the pre-commit hook
+stages the generated artifact. With a *set*, `git add <dir>` is not enough — a
+pure-recomputation split deletes files as well as adding them, so the hook needs `-A` or the
+commit keeps a shard the generator no longer emits. That is the same stale-shard direction the
+checker was widened to catch, arriving through the staging step instead of through the author.
+
+---
+
 ## 2026-08-16 — A fixed partition cannot bound a shard; a set allowed to grow can — and the root is just the top node — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b1`
 
 `-2.5b` split rather than implement, on a finding worth restating because it is right:
