@@ -31,7 +31,7 @@ shard directory is **derived** from `KM_OUTPUT` and is deliberately not a separa
 |---|---|
 | `KNOWLEDGE_MAP_ARCHITECTURE.md` | the standard: the model, the fact format, what to index / what NEVER to convert, enforcement, the read path |
 | `FAQ.md` | plain-language explainer (no conversion, the ceiling, costs, sizing) |
-| `scripts/gen_knowledge_map.sh` | derives the deterministic map — a bounded root index, a trie of bounded question shards, and the catalog — from fact front-matter |
+| `scripts/gen_knowledge_map.sh` | derives the deterministic map — a bounded root index and a trie of bounded question shards — from fact front-matter. No id-keyed catalog: an id resolves by the rule in `KNOWLEDGE_MAP_ARCHITECTURE.md` §5.2 |
 | `scripts/check_knowledge_map.sh` | validates facts + asserts the whole emitted **set** is in sync, in both directions, and within the per-shard bound (hook + CI) |
 | `scripts/knowledge_map.conf` | bundle-default config (`:=`, so env / repo override win) |
 | `templates/FACT_TEMPLATE.md` | copy this to author a fact |

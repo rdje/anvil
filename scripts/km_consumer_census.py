@@ -86,7 +86,20 @@ STRUCTURE_TOKENS = (
     ("Questions -> fact", SECTION_ROOT_VIEW, "the root-view section name (ascii)"),
     ("Questions → shards", SECTION_ROOT_VIEW, "the sharded root-view section name"),
     ("Questions -> shards", SECTION_ROOT_VIEW, "the sharded root-view section name (ascii)"),
-    ("Facts (by id)", SECTION_CATALOG, "the catalog section name"),
+    # THE CATALOG SECTION NO LONGER EXISTS, AND THIS TOKEN IS KEPT ON PURPOSE. It was
+    # removed as a proved duplicate of the cards, so from that commit on a file naming it is
+    # not reaching a section — it is reaching a GHOST. The token therefore changed job
+    # rather than retiring: it now finds stragglers. Read the class the way the report
+    # already splits it — a `machine` member here is a live defect (an extractor parsing a
+    # heading the generator does not emit), while a `prose` member is ordinary history and
+    # is expected, this repository's own decision records and task files among them.
+    #
+    # Deleting the token was the other option and it is the worse one: it would make the
+    # census silent about exactly the class the removal created, which is the shape
+    # `-2.26` keeps finding — a control or instrument whose subject dies with the defect it
+    # described. What survives a repair is the question, not the defect.
+    ("Facts (by id)", SECTION_CATALOG, "the REMOVED catalog section name (a ghost since "
+                                       "the section was deleted as a proved duplicate)"),
 )
 # The rendered grammar of one QUESTION row, `- "question" -> [id](path)`, in either plain or
 # regex-escaped form. Kept narrow deliberately: a loose row pattern would match ordinary

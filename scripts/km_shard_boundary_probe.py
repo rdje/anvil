@@ -64,7 +64,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = "KNOWLEDGE_MAP.md"
 
 ROOT_VIEW_START = "## Questions"
-CATALOG_START = "## Facts (by id)"
+# THE ROOT VIEW NOW RUNS TO END OF FILE. It used to be delimited by a `## Facts (by id)`
+# catalog heading, which this extractor STOPPED at — so this probe was one of the four
+# machine readers of a section that has since been removed as a proved duplicate. The
+# terminator is deliberately not replaced by another heading: the map emits exactly one
+# `## ` section now, and inventing a sentinel for a section that no longer exists is how an
+# extractor comes to read a ghost. The floor below moved with it — an absent ROOT VIEW is
+# still a hard failure, because a probe reading no rows must not report a comfortable zero.
 ROW = re.compile(r'^- "(.*?)" -> \[(.*?)\]\((.*?)\)')
 # The map header states its own key count. Using it as the row floor is an ORACLE THIS PROBE
 # DID NOT BUILD (`CLAIM_VERIFICATION.md` §3 leg 2): the generator wrote it, so a row extractor
@@ -128,8 +134,8 @@ def rows_of(text: str, shards: list[str] | None = None) -> list[dict]:
 
     THE ROWS MOVED AND THIS EXTRACTOR FOLLOWS THEM RATHER THAN READING A GHOST. Since
     `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2` the root view is a bounded INDEX over a
-    trie of shards, so the section between the two headings holds shard entries and no
-    question rows at all. A small map — one whose whole root view fits the bound — still
+    trie of shards, so the root view holds shard entries and no question
+    rows at all. A small map — one whose whole root view fits the bound — still
     carries them inline, and both shapes are read here because the generator emits both.
 
     `shards` is passed explicitly rather than discovered, so a constructed-text self-test
@@ -138,11 +144,10 @@ def rows_of(text: str, shards: list[str] | None = None) -> list[dict]:
     lines = text.split("\n")
     try:
         start = next(i for i, l in enumerate(lines) if l.startswith(ROOT_VIEW_START))
-        end = next(i for i, l in enumerate(lines) if l.startswith(CATALOG_START))
     except StopIteration:
-        raise Floor(f"{ROOT_VIEW_START!r} / {CATALOG_START!r} not both found — the map's "
-                    "section shape changed and this extractor reads a ghost")
-    out = _rows_in(lines[start:end])
+        raise Floor(f"{ROOT_VIEW_START!r} not found — the map's section shape changed and "
+                    "this extractor reads a ghost")
+    out = _rows_in(lines[start:])
     if out:
         return out
     for shard in (shards or []):
@@ -497,7 +502,7 @@ def self_test() -> int:
     sharded_map = ('# Knowledge Map\n\n> Source of truth = YAML front-matter in: '
                    '`docs/knowledge docs/decisions`\n> **2** facts · **2** question keys.'
                    '\n\n## Questions → shards\n\n'
-                   '- **a** → [a](m-shards/a.md) · 2 question keys\n\n## Facts (by id)\n')
+                   '- **a** → [a](m-shards/a.md) · 2 question keys\n')
     shard_text = ('# Knowledge Map — questions under “a”\n\n> A shard.\n\n'
                   '- "a b" -> [f](../docs/knowledge/a.md) · 2026-01-01\n'
                   '- "a c" -> [g](../docs/decisions/b.md) · 2026-01-01\n')
@@ -517,7 +522,7 @@ def self_test() -> int:
 
     # F1..F4 — every floor, each by name, at exit 2 rather than a verdict.
     for rid, fn, why in (
-        ("F1", lambda: census("# Knowledge Map\n\n## Questions → fact\n\n## Facts (by id)\n"),
+        ("F1", lambda: census("# Knowledge Map\n\n## Questions → fact\n"),
          "zero root-view rows"),
         ("F2", lambda: census("# Knowledge Map\n\nno sections at all\n"),
          "the map's section shape changed"),
@@ -525,7 +530,7 @@ def self_test() -> int:
          "a bound below the widest single row"),
         ("F4", lambda: census(
             '# Knowledge Map\n\n> **9** facts · **99** question keys.\n\n'
-            '## Questions → fact\n\n- "a b" -> [f](p.md) · 2026-01-01\n\n## Facts (by id)\n'),
+            '## Questions → fact\n\n- "a b" -> [f](p.md) · 2026-01-01\n'),
          "the header's declared key count disagrees with the extractor"),
     ):
         try:
@@ -538,7 +543,7 @@ def self_test() -> int:
     try:
         census('# Knowledge Map\n\n> **9** facts · **1** question keys.\n\n'
                '## Questions → fact\n\n- "a b" -> [f](p.md) · 2026-01-01\n\n'
-               '## Facts (by id)\n')
+               '')
         row("F4b", True, "an agreeing header count ⇒ no floor (the oracle is live, not inert)")
     except Floor as exc:
         row("F4b", False, f"agreeing count still fired: {exc}")
@@ -550,7 +555,7 @@ def self_test() -> int:
                '`docs/knowledge docs/decisions`\n> **2** facts · **2** question keys.\n\n'
                '## Questions → fact\n\n'
                '- "a b" -> [f](docs/knowledge/a.md) · 2026-01-01\n'
-               '- "c d" -> [g](docs/knowledge/b.md) · 2026-01-01\n\n## Facts (by id)\n')
+               '- "c d" -> [g](docs/knowledge/b.md) · 2026-01-01\n')
     try:
         census(one_dir)
         row("F5", False, "one collection under a two-collection header ⇒ floor did NOT fire")

@@ -46,6 +46,14 @@ row() {  # row <id> <expected: fires|silent|broken> <observed-rc> <description>
 # `bound` is a swept parameter rather than a constant: a fixture at the production 32,768 B
 # would need hundreds of cards to shard at all, and a control whose subject never appears
 # proves nothing. The DESIGN is what is under test, not the number.
+#
+# THE SILENT ROWS MOVED 1,500 -> 2,500 WHEN THE BOUND'S SUBJECT WIDENED, and that is recorded
+# rather than quietly re-tuned. Check 4 used to measure the root SECTION and now measures the
+# root FILE, which is ~450 B larger because the generated header counts — so the same fixture
+# that passed at 1,500 legitimately failed. Raising it restores the headroom the rows were
+# written with; it does not weaken anything, and row J still fires at 700 on the same file.
+# The distinction worth keeping: a control's parameter may follow its subject, never its
+# verdict.
 build_fixture() {  # build_fixture <bound> <n-facts> <answers-per-fact> [question-padding]
   local bound="$1" n="$2" k="$3" pad="${4:-}"
   rm -rf "$SANDBOX"
@@ -71,7 +79,7 @@ build_fixture() {  # build_fixture <bound> <n-facts> <answers-per-fact> [questio
         printf '  - "how do i reach topic %s in case %s%s"\n' "$i" "$j" "$pad"
       done
       printf -- '---\n\nBody.\n'
-    } > "$SANDBOX/facts/f$i.md"
+    } > "$SANDBOX/facts/fact-$i.md"
   done
   ( cd "$SANDBOX" && git init -q . && git add -A && \
     git -c user.email=c@x -c user.name=c commit -qm "fixture" ) >/dev/null 2>&1
@@ -88,7 +96,7 @@ printf 'control_knowledge_map_shards: constructed fixture under .cache/scratch/\
 
 # A — THE UNMUTATED FIXTURE MUST BE SILENT FIRST. `TOOLBOX.md` §7's saturated-instrument
 # trap: a check already firing would make every row below meaningless.
-build_fixture 1500 12 4
+build_fixture 2500 12 4
 nsh=$(find "$SHARDS" -name '*.md' 2>/dev/null | wc -l | tr -d ' ')
 row A silent "$(check)" "the freshly generated fixture is in sync ($nsh shard(s))"
 if [ "${nsh:-0}" -lt 2 ]; then
@@ -99,12 +107,12 @@ fi
 # B — A HAND-EDITED SHARD. The commonest way a derived artifact goes wrong is somebody
 # editing it, and before this leaf the shards did not exist for anyone to edit.
 victim="$(find "$SHARDS" -name '*.md' | LC_ALL=C sort | head -1)"
-printf '\n- "hand written row" -> [x](../facts/f1.md)\n' >> "$victim"
+printf '\n- "hand written row" -> [x](../facts/fact-1.md)\n' >> "$victim"
 row B fires "$(check)" "a hand-edited shard is OUT OF SYNC"
 grep -q 'OUT OF SYNC' "$SANDBOX/.out" || { printf '  B2   FAIL  fired without naming the shard\n'; fail=$((fail+1)); }
 
 # C — A DELETED SHARD (direction 1: the generator emits it, the tree lacks it).
-build_fixture 1500 12 4
+build_fixture 2500 12 4
 rm -f "$(find "$SHARDS" -name '*.md' | LC_ALL=C sort | head -1)"
 row C fires "$(check)" "a DELETED shard is missing from the tree"
 grep -q 'missing shard' "$SANDBOX/.out" || { printf '  C2   FAIL  fired without naming it missing\n'; fail=$((fail+1)); }
@@ -112,14 +120,14 @@ grep -q 'missing shard' "$SANDBOX/.out" || { printf '  C2   FAIL  fired without 
 # D — A STALE SHARD (direction 2: the tree carries it, the generator does not emit it).
 # THE ROW A ONE-SIDED COMPARISON PASSES. Without it the whole both-directions claim is
 # untested, and a boundary change would silently leave its predecessors behind.
-build_fixture 1500 12 4
+build_fixture 2500 12 4
 cp "$(find "$SHARDS" -name '*.md' | LC_ALL=C sort | head -1)" "$SHARDS/left-behind.md"
 row D fires "$(check)" "a STALE shard the generator no longer emits"
 grep -q 'stale shard' "$SANDBOX/.out" || { printf '  D2   FAIL  fired without naming it stale\n'; fail=$((fail+1)); }
 
 # E — the map itself, which is the assertion that existed before this leaf and must survive.
-build_fixture 1500 12 4
-printf '\n- "hand written" -> [x](facts/f1.md)\n' >> "$SANDBOX/KNOWLEDGE_MAP.md"
+build_fixture 2500 12 4
+printf '\n- "hand written" -> [x](facts/fact-1.md)\n' >> "$SANDBOX/KNOWLEDGE_MAP.md"
 row E fires "$(check)" "a hand-edited ROOT MAP is still caught"
 
 # F — THE BOUND, over ACTUAL BYTES. One row wider than the bound is a leaf that cannot be
@@ -141,16 +149,22 @@ grep -q '## Questions → fact' "$SANDBOX/KNOWLEDGE_MAP.md" \
 
 # H — and the SECOND near miss: an untracked, unrelated file in the shard directory's
 # parent must not read as a stale shard. The comparison is scoped to the emitted set.
-build_fixture 1500 12 4
+build_fixture 2500 12 4
 printf 'notes\n' > "$SANDBOX/scratch-note.md"
 row H silent "$(check)" "an unrelated file beside the map is not a stale shard"
 
 # I — DELETE THE SUBJECT (`DOCTRINE_ENFORCEMENT.md` §9): with no facts at all the sync
 # assertions are vacuously satisfiable, so the floor must fire instead of reporting OK.
-build_fixture 1500 12 4
+build_fixture 2500 12 4
 rm -f "$SANDBOX"/facts/*.md
 row I fires "$(check)" "no facts at all ⇒ the vacuity floor fires, not a clean report"
 grep -q 'no question keys' "$SANDBOX/.out" || { printf '  I2   FAIL  fired without naming the floor\n'; fail=$((fail+1)); }
+# I3 — CHECK 5's OWN FLOOR IS REACHABLE, and it is only reachable jointly. A fact missing an
+# `id` already fails check 1, so there is no tree with facts and no ids; the one input that
+# empties check 5's subject is the one that empties check 3's, and this row proves BOTH
+# floors speak rather than assuming the second from the first.
+grep -q 'examined 0 fact ids' "$SANDBOX/.out" \
+  || { printf '  I3   FAIL  the resolution-rule vacuity floor stayed silent on an empty set\n'; fail=$((fail+1)); }
 
 # J — THE RESIDUE, PINNED EXECUTABLY RATHER THAN DESCRIBED. The split operation divides a
 # node whose ROWS exceed the bound; an INDEX node's size is a function of how many children
@@ -162,10 +176,85 @@ grep -q 'no question keys' "$SANDBOX/.out" || { printf '  I2   FAIL  fired witho
 # shard. Live headroom when this was written: 3,281 B of 32,768 across 45 entries.
 build_fixture 700 12 4
 row J fires "$(check)" "an index node too wide for the bound is REPORTED, not emitted quietly"
-grep -q 'root index is .* over the' "$SANDBOX/.out" \
-  || { printf '  J2   FAIL  fired for some other reason than the root index\n'; fail=$((fail+1)); }
+grep -q 'KNOWLEDGE_MAP.md is .* over the' "$SANDBOX/.out" \
+  || { printf '  J2   FAIL  fired for some other reason than the root map file\n'; fail=$((fail+1)); }
 grep -q 'per-shard bound' "$SANDBOX/.out" \
   && { printf '  J3   FAIL  a shard was over the bound too; the row does not isolate the index\n'; fail=$((fail+1)); }
+
+# --------------------------------------------------- check 5: the id -> path RESOLUTION RULE
+# These rows exist because removing the `Facts (by id)` catalog removed a STORED table, and
+# a table gives uniqueness for FREE while a rule does not. Every one of them was silent
+# before check 5 landed, which is what makes them a control and not a restatement.
+#
+# A NOTE ON THE FIXTURE ITSELF, recorded because it was found rather than designed: it wrote
+# `facts/f$i.md` carrying `id: fact-$i`, so its own cards violated the convention the whole
+# bundle rests on, and check 5 fired on the UNMUTATED fixture the moment it was written.
+# The fixture was wrong and the check was right. A fixture that cannot satisfy the standard
+# it replays is not a neutral background.
+add_card() {  # add_card <basename-without-.md> <id> [extra-answer-suffix]
+  { printf -- '---\nid: %s\ntitle: T\ndate: 2026-01-01\nevidence: "constructed"\n' "$2"
+    printf 'answers:\n  - "how do i reach %s%s"\n---\n\nBody.\n' "$2" "${3:-}"
+  } > "$SANDBOX/facts/$1.md"
+}
+
+# REGENERATE AFTER ADDING CARDS, OR EVERY ROW BELOW FIRES ON STALENESS INSTEAD. Found by
+# row M, the one row here expected to be SILENT: adding a card leaves the committed map out
+# of sync, so check 3 fires and check 5 is never reached. The three FIRING rows passed
+# anyway — which is the point worth keeping. **A row that expects a failure cannot tell you
+# it fired for the wrong reason; only its silent sibling can.** That is why M exists, and it
+# earned its place before this control ever ran green.
+regen() { ( cd "$SANDBOX" && bash knowledge-map/scripts/gen_knowledge_map.sh ) >/dev/null 2>&1; }
+
+# K — TOTAL. An id that matches no basename at all: the rule has no answer for it, and
+# before the catalog was removed the catalog WAS the answer.
+build_fixture 2500 12 4
+add_card "unrelated-name" "an-id-matching-nothing"
+regen
+row K fires "$(check)" "an id matching NO filename ⇒ the rule is not total"
+grep -q 'resolves to NO file' "$SANDBOX/.out" \
+  || { printf '  K2   FAIL  fired without naming the totality failure\n'; fail=$((fail+1)); }
+
+# L — INJECTIVE. Two files end `-shared-tail.md` and neither is `shared-tail.md`, so the
+# suffix branch matches both and nothing separates them. This is the defect a stored table
+# structurally could not have.
+build_fixture 2500 12 4
+add_card "alpha-shared-tail" "shared-tail"
+add_card "beta-shared-tail" "beta-shared-tail" " beta"
+regen
+row L fires "$(check)" "an id matching TWO filenames ⇒ the rule is not injective"
+grep -q 'is not injective' "$SANDBOX/.out" \
+  || { printf '  L2   FAIL  fired without naming the injectivity failure\n'; fail=$((fail+1)); }
+
+# M — PRECEDENCE, AND THIS IS THE LOAD-BEARING NEAR MISS. Same nesting as row L, except the
+# short id now HAS its own exact file. The real repository is in exactly this state
+# (`mux-if-emit` beside `case-mux-if-emit` and `casez-mux-if-emit`), so a check that
+# consulted both branches at once would fire on a compliant tree — the cry-wolf failure that
+# gets a gate deleted. L and M differ by one file and must give opposite verdicts.
+build_fixture 2500 12 4
+add_card "shared-tail" "shared-tail"
+add_card "alpha-shared-tail" "alpha-shared-tail" " alpha"
+add_card "beta-shared-tail" "beta-shared-tail" " beta"
+regen
+row M silent "$(check)" "an id that is a hyphen-suffix of others but HAS its own file is fine"
+
+# N — THE THIRD CLAUSE, which (i)+(ii) do not imply. The scan dir holds a NON-FACT `.md`
+# whose basename ends in a fact's id, so the rule resolves uniquely — to the wrong file. A
+# stored table could not land here; only a rule can.
+build_fixture 2500 12 4
+add_card "real" "lands-elsewhere"
+printf 'not a fact, no front matter at all\n' > "$SANDBOX/facts/decoy-lands-elsewhere.md"
+regen
+row N fires "$(check)" "a rule resolving uniquely to a NON-FACT file is caught"
+grep -q 'but its own file is' "$SANDBOX/.out" \
+  || { printf '  N2   FAIL  fired without naming the wrong-file failure\n'; fail=$((fail+1)); }
+
+# O — AND THE WHOLE OF CHECK 5 MUST BE SILENT ON A COMPLIANT TREE, stated as its own row
+# rather than inferred from row A, so that "these five rows can fire" is not mistaken for
+# "this check fires". The fixture is regenerated clean and the OK line must name the count.
+build_fixture 2500 12 4
+row O silent "$(check)" "a compliant fixture passes check 5 and the OK line reports the count"
+grep -q 'id(s) resolve uniquely' "$SANDBOX/.out" \
+  || { printf '  O2   FAIL  the OK line does not report how many ids were examined\n'; fail=$((fail+1)); }
 
 rm -rf "$SANDBOX"
 printf '\ncontrol_knowledge_map_shards: %s passed, %s failed\n' "$pass" "$fail"

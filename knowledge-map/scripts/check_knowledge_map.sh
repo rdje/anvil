@@ -8,7 +8,8 @@
 #   2. fact ids are unique;
 #   3. the committed map AND ITS WHOLE SHARD SET equal a fresh regeneration
 #      (derive-and-diff over a SET — no drift possible);
-#   4. every emitted file is within the per-shard bound, the root index included.
+#   4. every emitted file is within the per-shard bound, the root index included;
+#   5. the id -> path RESOLUTION RULE is total and injective (§5.2).
 # Portable: POSIX shell + awk (BSD or GNU).
 #
 # CHECK 3 COMPARES THE SET IN **BOTH DIRECTIONS**, and that is the load-bearing half. The
@@ -21,9 +22,21 @@
 # CHECK 4 IS THE ONE THE DOCTRINE ASKS FOR, and it is asserted over ACTUAL BYTES rather
 # than over the generator's own model: the bound is what the class requires of every
 # emitted file, so it is measured, never assumed from the fact that a splitter ran.
-# HONEST LIMIT, stated rather than discovered: the map file as a whole is NOT bounded here.
-# It carries the `Facts (by id)` catalog, which is a separate containment question with its
-# own owner; what this check bounds is the ROOT INDEX and every shard.
+# IT NOW BOUNDS THE MAP FILE ITSELF, not a section of it. Until the `Facts (by id)` catalog
+# was removed, this comment carried an honest limit — "the map file as a whole is NOT
+# bounded here" — because the file held an unbounded region beside the bounded root index.
+# That is the shape a decision record ruled is not a bound at all: the clause binds the
+# ARTIFACT A READER OPENS. With the catalog gone the root index runs to end of file, so
+# bounding the file and bounding the root index are the same assertion, and the weaker one
+# is not kept beside it.
+#
+# CHECK 5 IS THE PRICE OF REMOVING THE CATALOG, and it is not optional. A stored id -> path
+# table gives UNIQUENESS FOR FREE — one row, one path — so nothing ever had to assert it.
+# The rule that replaces it does not: measured on the tree that adopted it, the same rule
+# WITHOUT exact-match precedence resolved one live id to THREE files, while the metric in
+# use ("every id matches some filename") read a clean total. TOTALITY IS NOT SUFFICIENCY.
+# So the rule is asserted here, every run, in the only form that cannot be satisfied by
+# resolving to the wrong file: exactly one candidate, AND it is the fact's own file.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -157,14 +170,13 @@ if KM_OUTPUT="$FRESH_MAP" KM_SHARD_DIR="" bash "$SCRIPT_DIR/gen_knowledge_map.sh
       || note "shard $w is $sz B, over the $KM_SHARD_BOUND B per-shard bound — the split operation did not divide it"
   done < "$WORK/want"
 
-  root_bytes="$(awk '
-    /^## Questions/ { inside=1 }
-    /^## Facts \(by id\)/ { inside=0 }
-    inside { n += length($0) + 1 }
-    END { print n+0 }
-  ' "$FRESH_MAP")"
+  # THE WHOLE FILE, not a section of it. The root index runs to end of file, so the file IS
+  # the root node plus its generated header — and the clause binds the artifact a reader
+  # opens. Measuring the section instead would re-admit exactly the shape that was removed:
+  # a bounded region reported green inside a file nothing bounds.
+  root_bytes="$(wc -c < "$FRESH_MAP" | tr -d ' ')"
   [ "$root_bytes" -le "$KM_SHARD_BOUND" ] \
-    || note "the root index is $root_bytes B, over the $KM_SHARD_BOUND B bound — the root is a node of the same trie and takes the same bound"
+    || note "$KM_OUTPUT is $root_bytes B, over the $KM_SHARD_BOUND B bound — the root is a node of the same trie and takes the same bound, and the bound is on the FILE a reader opens"
 
   # FLOOR: a generation that produced no question rows anywhere means the extractor broke,
   # and an empty comparison passes every assertion above vacuously.
@@ -176,5 +188,58 @@ else
   note "gen_knowledge_map.sh failed to run"
 fi
 
-[ "$fail" -eq 0 ] && printf 'knowledge-map: OK (facts valid, ids unique, map + %s shard(s) in sync and within %s B)\n' "${nshards:-0}" "$KM_SHARD_BOUND" >&2
+# --- 5: the id -> path RESOLUTION RULE is total and injective ---
+# The rule (§5.2): a fact's file is the `.md` under KM_SCAN_DIRS whose basename is
+# `<id>.md`; failing that, the one whose basename ends `-<id>.md`. EXACT MATCH FIRST.
+#
+# Three properties are asserted, and the third is the one a weaker check would omit:
+#   (i)  every id resolves to at least one candidate  — TOTAL;
+#   (ii) to at most one                               — INJECTIVE;
+#   (iii) and that one is the FACT'S OWN FILE.
+# (iii) is not implied by (i)+(ii): the scan dirs also hold `.md` that are NOT facts (an
+# index, a README, a record with no `answers:`), so a rule can land on a non-fact where a
+# stored table could not. Written this way the assertion cannot be satisfied by resolving
+# correctly-but-elsewhere.
+#
+# PRECEDENCE IS PART OF THE RULE. Where one id is a hyphen-suffix of another — permitted,
+# and live on the tree that adopted this — the suffix branch alone matches several files
+# and only the exact branch separates them. A check that consulted both branches at once
+# would fire on a compliant repository; one that consulted only the suffix branch would
+# miss the case entirely.
+nres=0
+while IFS="$(printf '\t')" read -r vid vpath; do
+  [ -n "$vid" ] || continue
+  nres=$((nres + 1))
+  hits=""
+  for d in $KM_SCAN_DIRS; do
+    [ -d "$d" ] || continue
+    [ -f "$d/$vid.md" ] && hits="$hits$d/$vid.md
+"
+  done
+  if [ -z "$hits" ]; then
+    for d in $KM_SCAN_DIRS; do
+      [ -d "$d" ] || continue
+      while IFS= read -r cand; do
+        [ -n "$cand" ] && hits="$hits$cand
+"
+      done < <(find "$d" -maxdepth 1 -type f -name "*-$vid.md" 2>/dev/null | LC_ALL=C sort)
+    done
+  fi
+  nhits="$(printf '%s' "$hits" | grep -c . || true)"
+  if [ "$nhits" -eq 0 ]; then
+    note "fact id '$vid' ($vpath) resolves to NO file under '$KM_SCAN_DIRS' — the id -> path rule is not total, so the map's removed id catalog has no replacement for it"
+  elif [ "$nhits" -gt 1 ]; then
+    note "fact id '$vid' resolves to $nhits files ($(printf '%s' "$hits" | tr '\n' ' ')) — the id -> path rule is not injective; rename so the id matches exactly one basename"
+  elif [ "$(printf '%s' "$hits" | head -1)" != "$vpath" ]; then
+    note "fact id '$vid' resolves to $(printf '%s' "$hits" | head -1) but its own file is $vpath — the rule lands on the wrong file"
+  fi
+done < "$ids_file"
+
+# FLOOR: no ids means the collector above matched nothing, and every assertion in check 5
+# passed over an empty set. That is the vacuous pass this bundle refuses everywhere else.
+if [ "$nres" -eq 0 ]; then
+  note "check 5 examined 0 fact ids — the id collector is broken, and an empty set satisfies the resolution rule vacuously"
+fi
+
+[ "$fail" -eq 0 ] && printf 'knowledge-map: OK (facts valid, ids unique, map + %s shard(s) in sync and within %s B, %s id(s) resolve uniquely)\n' "${nshards:-0}" "$KM_SHARD_BOUND" "$nres" >&2
 exit "$fail"

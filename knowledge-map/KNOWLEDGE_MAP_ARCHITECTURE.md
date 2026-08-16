@@ -146,13 +146,13 @@ Two portable scripts (POSIX shell + awk; work on BSD/macOS and GNU/Linux):
 
 - **`scripts/gen_knowledge_map.sh`** — scans `KM_SCAN_DIRS`, parses each fact's
   front-matter, and emits a deterministic **set** of files: a bounded root index at
-  `KM_OUTPUT`, a **trie of bounded question shards** under `KM_SHARD_DIR`, and a
-  `Facts (by id)` catalog. `--print-map-path` and `--print-shard-dir` print the resolved
-  paths.
+  `KM_OUTPUT` and a **trie of bounded question shards** under `KM_SHARD_DIR`.
+  `--print-map-path` and `--print-shard-dir` print the resolved paths. It emits **no
+  id-keyed catalog**; an id resolves to its file by the rule in §5.2.
 - **`scripts/check_knowledge_map.sh`** — fails nonzero if any fact is missing a required
   field, if two facts share an `id`, if the committed **set** differs from a fresh
-  regeneration in **either direction**, or if any emitted file exceeds the per-shard bound.
-  This is what the hook and CI run.
+  regeneration in **either direction**, if any emitted file exceeds the per-shard bound, or
+  if §5.2's resolution rule is not total and injective. This is what the hook and CI run.
 
 Config precedence (`scripts/knowledge_map.conf`, all `:=` assignments): **environment >
 repo-root `.knowledge_map.conf` > bundle default**. Knobs: `KM_SCAN_DIRS`, `KM_OUTPUT`,
@@ -202,6 +202,38 @@ bound; it has no branch for an index node that is too **wide**, so a very large 
 *reported* by the checker rather than paginated. Where the fanout is the vocabulary of
 question first-words, that headroom is large — but it is a limit, not an absence of one.
 
+### 5.2 Resolving an id without an index
+
+The `id` is a stable anchor (§3), and cross-links are written `[[other-id]]` — so *something*
+has to turn an id into a path. A generated **catalog**, one row per fact, is the obvious
+answer and it is the wrong one. It is a stored copy of a function of the filename; it grows
+one entry per fact without bound; and it grows **inside the file the read path enters**,
+which is the one thing §5.1 exists to prevent. So the generator emits a rule instead:
+
+> **A fact's file is the tracked `.md` under `KM_SCAN_DIRS` whose basename is `<id>.md`; if
+> there is none, the one whose basename ends `-<id>.md`.** Exact match takes precedence.
+
+Three properties make that a *replacement* for the table rather than a hope about filenames,
+and the checker asserts all three on every run:
+
+1. **Total** — every id resolves to at least one candidate.
+2. **Injective** — to at most one.
+3. **And that one is the fact's own file** — which (1) and (2) do not imply, because the
+   scan directories also hold `.md` that are not facts (an index, a README, a record with no
+   `answers:`). A rule can land on one of those; a stored table could not.
+
+**Precedence is part of the rule, not a detail.** Nothing forbids one id from being a
+hyphen-suffix of another — `foo` beside `bar-foo` and `baz-foo` — and where that happens the
+suffix branch alone matches several files while only the exact branch separates them. A
+checker consulting both branches at once would fire on a compliant repository.
+
+**Why the assertion is not optional.** A stored table gives uniqueness away for free: one
+row, one path. Nothing ever has to ask for it, so nothing ever measures it — which means the
+metric you already have (*"does every id match some filename?"*) answers a **weaker**
+question and answers it *yes* even when a lookup returns three files. **Totality is not
+sufficiency.** Withdraw the table without the assertion and a checked fact quietly becomes a
+convention.
+
 ---
 
 ## 6. Enforcement — so the map cannot rot
@@ -246,6 +278,11 @@ single read, which is the property the per-shard bound is derived from. **Do not
 shard** — its path is a function of the current fact set and moves when a node splits;
 enter from the root every time, or grep the fact files directly (§1).
 
+**Holding an `id` rather than a question** — following an `[[other-id]]` cross-link — apply
+§5.2's rule and open the file directly. The map is not consulted at all, and that is the
+point: §1 and §9 already say the map is a convenience cache and that facts must stay
+findable without it, and this is what that means in the id direction.
+
 ---
 
 ## 8. Adoption checklist (any repo already using task-trees + MEMORY_ARCHITECTURE)
@@ -272,6 +309,8 @@ enter from the root every time, or grep the fact files directly (§1).
 - ❌ Cards with no `evidence`/`reverify` (agent re-derives anyway).
 - ❌ Nondeterministic map output (breaks the sync gate).
 - ❌ Treating the map as load-bearing — facts must stay greppable without it.
+- ❌ Emitting an id-keyed catalog beside the question index — it is a stored copy of a
+  resolution rule (§5.2), and it grows without bound inside the file the read path enters.
 - ❌ An index with no enforcement — it rots.
 
 ---

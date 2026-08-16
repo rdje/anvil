@@ -24,13 +24,16 @@ in future. A byte comparison of today's rendered output would only establish tod
 
 Three legs, reported separately and never summed:
 
-  * **COMPOSITION** — bytes per section (header / root view / `Facts (by id)` catalog),
-    against the whole file. Section boundaries come from the document's own `## ` headings,
-    never from line numbers.
+  * **COMPOSITION** — bytes per section (header / root view) against the whole file.
+    Section boundaries come from the document's own `## ` heading, never from line
+    numbers. It was a three-way split until the `Facts (by id)` catalog was removed as a
+    proved duplicate; the partition IDENTITY survived that, the arity did not.
   * **DUPLICATION** — for each field the root view repeats, the bytes in the FIRST copy per
-    fact and the bytes in every copy after it, plus what the catalog holds for the same
-    fact. This is the doctrine's rule 5 made measurable: *content already present in a
-    richer canonical source is proved duplicate, then removed with a link.*
+    fact and the bytes in every copy after it, and whether the fact's own CARD still
+    carries the field. This is the doctrine's rule 5 made measurable: *content already
+    present in a richer canonical source is proved duplicate, then removed with a link* —
+    and the richer canonical source is the card, which is why the counterparty moved there
+    when the catalog went. Asking the catalog was asking a copy whether a copy existed.
   * **PER-FACT** — the class's own per-fact unit (p90 answer keys x the reviewed content
     line), the facts over it, and the worst. Re-derived every run, never typed: `.21`
     quoted p90 **14** and it is still 14 while every other figure it quoted has moved.
@@ -61,6 +64,19 @@ GENERATOR = "knowledge-map/scripts/gen_knowledge_map.sh"
 EXIT_OK = 0
 EXIT_FLOOR = 2
 
+
+class Floor(Exception):
+    """A floor tripped: the instrument is broken, so its numbers mean nothing (exit 2).
+
+    THIS EXCEPTION EXISTS BECAUSE THE FLOORS USED TO EXIT 1. They were written as
+    `raise SystemExit("…FLOOR: …")`, which reads like an exit-2 abort in the source and is
+    not one: Python sets the code from `SystemExit`'s argument only when that argument is an
+    **int**, so a string prints and exits **1**. `TOOLBOX.md` §6 makes `1` a breach and
+    anything else *the check is broken*, so every floor here was indistinguishable from a
+    verdict — and the claim that they aborted at 2 was published, from reading the source
+    rather than running it. Caught by execution on a worktree with the catalog deleted.
+    """
+
 # The reviewed content line every per-part target in this repository is stated on, read from
 # the registry rather than typed -- the same constant `--partitions` derives its targets with.
 REGISTRY = "docs/live-doc-registry.json"
@@ -72,12 +88,9 @@ REGISTRY = "docs/live-doc-registry.json"
 # other — which is precisely what happened to this file when the map was sharded.
 ROOT_HEADING_PREFIX = "## Questions"
 ROOT_HEADING = "## Questions → shards"
-CATALOG_HEADING = "## Facts (by id)"
 SHARD_DIR = MAP[:-3] + "-shards"
 Q_ROW_RE = re.compile(r'^- "')
 LINK_RE = re.compile(r"\]\(([^)]+)\)")
-CATALOG_ID_RE = re.compile(r"^### (.+?)\s*$")
-CATALOG_FIELD_RE = re.compile(r"^- \*\*([a-z_]+):\*\* (.*)$")
 
 # The fields a root-view row may carry after its `-> [id](path)` link. Each is declared with
 # whether it is a property of the FACT (one value per fact, so a per-question row repeats it)
@@ -107,25 +120,30 @@ def reviewed_row_bytes() -> int:
     const = (reg.get("class_limits", {}).get("partitioned_canonical") or {})
     val = const.get("reviewed_row_bytes")
     if not isinstance(val, int) or val <= 0:
-        raise SystemExit("km-profile: FLOOR: no reviewed_row_bytes in the registry's "
-                         "partitioned_canonical class block — the constant is READ, never "
-                         "typed, so its absence is a broken read rather than a default")
+        raise Floor("no reviewed_row_bytes in the registry's "
+                    "partitioned_canonical class block — the constant is READ, never "
+                    "typed, so its absence is a broken read rather than a default")
     return val
 
 
 def sections(lines: list[str]) -> dict:
-    """Header / root view / catalog, located by the document's own `## ` headings."""
+    """Header / root view, located by the document's own `## ` heading.
+
+    THIS WAS A THREE-WAY SPLIT UNTIL THE `Facts (by id)` CATALOG WAS REMOVED. That section
+    was proved a byte-for-byte duplicate of the cards and deleted, so the map now emits one
+    `## ` section and the root view runs to end of file. The partition is still a partition
+    of the WHOLE FILE — control row `S1` asserts the parts reproduce it byte for byte — and
+    that identity is what had to be rewritten rather than loosened when a part left.
+    """
     r = next((i for i, l in enumerate(lines) if l.startswith(ROOT_HEADING_PREFIX)), None)
-    idx = {l: i for i, l in enumerate(lines) if l.startswith("## ")}
-    if r is None or CATALOG_HEADING not in idx:
-        raise SystemExit(f"km-profile: FLOOR: {MAP} carries no {ROOT_HEADING_PREFIX!r} "
-                         f"and/or {CATALOG_HEADING!r} heading — the section reader is "
-                         "broken, or the generator's shape changed and this probe must "
-                         "follow it")
-    c = idx[CATALOG_HEADING]
-    if not 0 < r < c:
-        raise SystemExit("km-profile: FLOOR: the two section headings are out of order")
-    return {"header": lines[:r], "root": lines[r:c], "catalog": lines[c:]}
+    if r is None:
+        raise Floor(f"{MAP} carries no {ROOT_HEADING_PREFIX!r} heading — the section reader "
+                    "is broken, or the generator's shape changed and this probe must "
+                    "follow it")
+    if r <= 0:
+        raise Floor("the root-view heading is the first line — there is no header section, "
+                    "so the partition below is not a partition of the file")
+    return {"header": lines[:r], "root": lines[r:]}
 
 
 def shard_files() -> list[tuple[str, str]]:
@@ -172,28 +190,44 @@ def generator_fields() -> set[str]:
             names = [x.strip().split()[0] if x.strip() else ""
                      for x in spec.split("<TAB>")]
             return {n for n in names[1:] if re.fullmatch(r"[a-z_]+", n)}
-    raise SystemExit(f"km-profile: FLOOR: no `Emits:` Q-record contract found in "
+    raise Floor(f"no `Emits:` Q-record contract found in "
                      f"{GENERATOR} — the field floor cannot be derived")
 
 
-def catalog_facts(cat: list[str]) -> dict:
-    """id -> {field: value, 'source': path} for every `### <id>` block."""
-    out: dict[str, dict] = {}
-    cur = None
-    for l in cat:
-        m = CATALOG_ID_RE.match(l)
-        if m:
-            cur = m.group(1)
-            out[cur] = {}
+def card_fields(paths) -> dict:
+    """`path -> {front-matter keys}` for each fact card the rows link to.
+
+    THE COUNTERPARTY MOVED FROM THE CATALOG TO THE CARD, and the new one is the correct one
+    rather than merely the surviving one. This leg answers *"if the root copy went, would
+    anything still hold this field?"* — and the doctrine's rule 5 asks that of the **richer
+    canonical source**, which is the card. The catalog was only ever a projection of it, so
+    asking the catalog was asking a copy whether a copy existed.
+
+    A path that does not resolve yields an empty set, which reports as an orphan. That is
+    the honest reading: a row pointing at no readable card has no canonical home to fall
+    back on.
+    """
+    out: dict[str, set[str]] = {}
+    for p in paths:
+        try:
+            text = read(p)
+        except OSError:
+            out[p] = set()
             continue
-        f = CATALOG_FIELD_RE.match(l) if cur else None
-        if f:
-            out[cur][f.group(1)] = f.group(2).strip().strip("`")
+        keys: set[str] = set()
+        if text.startswith("---"):
+            end = text.find("\n---", 3)
+            if end > 0:
+                for ln in text[3:end].split("\n"):
+                    m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*):", ln)
+                    if m:
+                        keys.add(m.group(1))
+        out[p] = keys
     return out
 
 
-def duplication_of(per_fact_rows: dict, by_source: dict, cat: dict) -> dict:
-    """Per-FACT fields the root view repeats, and whether the catalog covers them.
+def duplication_of(per_fact_rows: dict, cards: dict) -> dict:
+    """Per-FACT fields the root view repeats, and whether the CARD still carries them.
 
     SPLIT OUT SO A CONSTRUCTED INPUT CAN DRIVE IT (`0047` rung R1). The control used to
     assert this leg against the live tree — and every one of those rows DIED the moment
@@ -216,8 +250,7 @@ def duplication_of(per_fact_rows: dict, by_source: dict, cat: dict) -> dict:
             carrying += 1
             first += sizes[0]
             repeat += sum(sizes[1:])
-            cid = by_source.get(path)
-            if cid is None or name not in cat.get(cid, {}):
+            if name not in cards.get(path, set()):
                 orphans.append(path)
         dup[name] = {"facts_carrying": carrying, "first_copy_bytes": first,
                      "repeat_bytes": repeat, "removable_bytes": first + repeat,
@@ -232,38 +265,35 @@ def profile() -> dict:
     sec = sections(lines)
     total = blen(lines)
     if total <= 0:
-        raise SystemExit(f"km-profile: FLOOR: {MAP} measured 0 bytes")
+        raise Floor(f"{MAP} measured 0 bytes")
 
     declared, emitted = set(ROW_FIELDS), generator_fields()
     unknown = sorted(emitted - declared - {"question", "id", "relpath"})
     if unknown:
-        raise SystemExit(
-            f"km-profile: FLOOR: the generator emits {unknown} into every root-view row and "
+        raise Floor(
+            f"the generator emits {unknown} into every root-view row and "
             "ROW_FIELDS describes none of them — an undescribed field is an unmeasured one, "
             "which is exactly how a per-fact copy goes unnoticed")
 
     shards = shard_files()
     rows = question_rows(sec, shards)
     if not rows:
-        raise SystemExit("km-profile: FLOOR: 0 question rows extracted from the root view "
+        raise Floor("0 question rows extracted from the root view "
                          f"or from {SHARD_DIR}/ — the row reader is broken, and an empty "
                          "projection profiles as a perfectly contained one")
-
-    cat = catalog_facts(sec["catalog"])
-    if not cat:
-        raise SystemExit("km-profile: FLOOR: 0 facts extracted from the catalog")
-    by_source = {v.get("source_path"): k for k, v in cat.items()}
-    for cid, fields in cat.items():
-        m = LINK_RE.search(fields.get("source", ""))
-        if m:
-            by_source[m.group(1)] = cid
 
     per_fact_rows: dict[str, list[str]] = collections.defaultdict(list)
     for l in rows:
         m = LINK_RE.search(l)
         per_fact_rows[m.group(1) if m else "?"].append(l)
 
-    dup = duplication_of(per_fact_rows, by_source, cat)
+    cards = card_fields(per_fact_rows)
+    if not any(cards.values()):
+        raise Floor("no row's link resolved to a card carrying front matter — the "
+                    "counterparty reader is broken, and every field would then report as "
+                    "an orphan for a reason that has nothing to do with the map")
+
+    dup = duplication_of(per_fact_rows, cards)
 
     keys = sorted(len(v) for v in per_fact_rows.values())
     p90 = keys[int(0.9 * len(keys)) - 1]
@@ -281,12 +311,19 @@ def profile() -> dict:
         # doing real work.
         "shard_set": {"files": len(shards), "bytes": sum(shard_bytes),
                       "largest": max(shard_bytes) if shard_bytes else 0},
+        # THE DENOMINATOR FOR ANYTHING MEASURED OVER THE *ROWS*, and it is not the map file.
+        # Since the rows moved into the shards, question text and repeat copies live almost
+        # entirely OUTSIDE `KNOWLEDGE_MAP.md` — so dividing them by the file's bytes is a
+        # category error. It was already wrong before the `Facts (by id)` catalog was
+        # removed; the catalog's 320 KB simply made the quotient look plausible. With the
+        # catalog gone the same arithmetic printed **2051.5 %**, which is how it was found.
+        # A ratio is only a ratio when both sides measure the same surface.
+        "surface_bytes": total + sum(shard_bytes),
         "root_rows": len(rows),
         "question_bytes": sum(
             len(m.group(1).encode()) for m in
             (re.match(r'- "(.*?)" -> ', l) for l in rows) if m),
         "facts": len(per_fact_rows),
-        "catalog_facts": len(cat),
         "duplication": dup,
         "per_fact": {"p90_keys": p90, "median_keys": statistics.median(keys),
                      "max_keys": max(keys), "reviewed_row_bytes": reviewed_row_bytes(),
@@ -300,28 +337,31 @@ def report(d: dict) -> int:
     t = d["total_bytes"]
     print(f"{MAP}: {t:,} B, {d['root_rows']} question row(s) over {d['facts']} fact(s)\n")
     print("COMPOSITION")
-    for name, key in (("header", "header"), ("root view", "root"),
-                      ("`Facts (by id)` catalog", "catalog")):
+    for name, key in (("header", "header"), ("root view", "root")):
         b = d["composition"][key]
         print(f"  {name:<26}{b:>10,} B   {b / t:6.1%}")
-    qb = d["question_bytes"]
-    print(f"  {'question text (all rows)':<26}{qb:>10,} B   {qb / t:6.1%}  "
-          "← the content a question index exists to hold")
     ss = d["shard_set"]
     if ss["files"]:
         print(f"  {'+ shard set (sibling)':<26}{ss['bytes']:>10,} B   "
               f"{ss['files']} file(s), largest {ss['largest']:,} B — a separate surface, "
               "not part of the partition above")
+    surf = d["surface_bytes"]
+    qb = d["question_bytes"]
+    print(f"\nOVER THE WHOLE SURFACE (map + shard set = {surf:,} B) — the rows live in the "
+          "shards,\nso this is the denominator they belong to, never the map file's")
+    print(f"  {'question text (all rows)':<26}{qb:>10,} B   {qb / surf:6.1%}  "
+          "← the content a question index exists to hold")
 
     print("\nDUPLICATION — a per-FACT field emitted once per per-QUESTION row")
     for name, x in sorted(d["duplication"].items()):
         print(f"  {name}: {x['facts_carrying']} fact(s) carry it")
         print(f"    first copy per fact   {x['first_copy_bytes']:>10,} B")
         print(f"    REPEAT copies         {x['repeat_bytes']:>10,} B   "
-              f"{x['repeat_bytes'] / t:.1%} of the whole file")
+              f"{x['repeat_bytes'] / d['surface_bytes']:.1%} of the whole surface")
         print(f"    removable in total    {x['removable_bytes']:>10,} B   "
-              f"{x['removable_bytes'] / t:.1%}   (the catalog keeps one copy per fact)")
-        print(f"    facts with NO catalog counterpart: {len(x['orphans'])}"
+              f"{x['removable_bytes'] / d['surface_bytes']:.1%}   "
+              "(the CARD keeps the canonical copy)")
+        print(f"    facts whose CARD does not carry it: {len(x['orphans'])}"
               + ("  ← removing the root copy WOULD lose these" if x["orphans"] else
                  "  ← the duplicate is total"))
 
@@ -352,7 +392,7 @@ def self_test() -> int:
         live = profile()
         row("S0 real repository profiles clean", True,
             f"{live['total_bytes']:,} B, {live['facts']} facts")
-    except SystemExit as e:
+    except Floor as e:
         row("S0 real repository profiles clean", False, str(e))
         live = None
 
@@ -360,14 +400,18 @@ def self_test() -> int:
         try:
             fn()
             return False
-        except SystemExit:
+        except Floor:
             return True
 
     # F1/F2 -- §9's delete the subject, on each of the two structural readers.
     row("F1 no section headings ⇒ floor",
         floors(lambda: sections(["# Knowledge Map", "- a line"])))
-    row("F2 sections out of order ⇒ floor",
-        floors(lambda: sections([CATALOG_HEADING, "x", ROOT_HEADING])))
+    # F2 WAS "sections out of order" AND THAT SUBJECT NO LONGER EXISTS — with the catalog
+    # gone there is one `## ` heading, so there is no order to get wrong. Rewritten against
+    # the SURVIVING invariant rather than deleted or loosened: the partition still has to
+    # have a header part, so a map whose first line IS the root heading must floor.
+    row("F2 no header section ⇒ floor",
+        floors(lambda: sections([ROOT_HEADING, "- a line"])))
 
     # F3 -- the FIELD floor: a field the generator emits and ROW_FIELDS does not describe
     # must FAIL, because an undescribed field is an unmeasured one and that is exactly how
@@ -403,9 +447,12 @@ def self_test() -> int:
         REGISTRY = keep
 
     if live:
-        # S1 -- the composition is a PARTITION: the three sections must reproduce the file.
-        # An identity three independently-measured products have to satisfy, which an
-        # author cannot fake by choosing a convenient number.
+        # S1 -- the composition is a PARTITION: the sections must reproduce the file.
+        # An identity independently-measured products have to satisfy, which an author
+        # cannot fake by choosing a convenient number. IT WAS THREE PARTS AND IS NOW TWO;
+        # the row is written against the IDENTITY, not against the arity, so removing the
+        # catalog did not falsify it — which is what a row surviving its own repair looks
+        # like, and the whole point of the `-2.26` class.
         s = sum(live["composition"].values())
         row("S1 composition partitions the file exactly",
             s == live["total_bytes"], f"{s:,} == {live['total_bytes']:,}")
@@ -427,17 +474,28 @@ def self_test() -> int:
             '- "q1" -> [x](docs/knowledge/x.md) · reverify: `CMD`',
             '- "q2" -> [x](docs/knowledge/x.md) · reverify: `CMD`',
             '- "q3" -> [x](docs/knowledge/x.md) · reverify: `CMD`']}
-        fab = duplication_of(fab_rows, {"docs/knowledge/x.md": "x"},
-                             {"x": {"reverify": "CMD"}})["reverify"]
+        fab = duplication_of(fab_rows,
+                             {"docs/knowledge/x.md": {"reverify", "date"}})["reverify"]
         row("S2b the duplication leg fires on a fabricated repeat",
             fab["facts_carrying"] == 1 and fab["repeat_bytes"] > 0 and not fab["orphans"],
             f"repeat {fab['repeat_bytes']} B over {fab['facts_carrying']} fact")
 
         # S2c -- and the ORPHAN half fires too, which is what makes "lossless" a finding
-        # rather than a default: the same rows with no catalog counterpart must report one.
-        orph = duplication_of(fab_rows, {"docs/knowledge/x.md": "x"}, {"x": {}})["reverify"]
-        row("S2c a field with no catalog counterpart reports an orphan",
+        # rather than a default: the same rows whose CARD does not carry the field must
+        # report one. THE COUNTERPARTY MOVED from the catalog to the card when the catalog
+        # was removed, so this row now asks the canonical source rather than a projection of
+        # it — a strengthening, and the reason it survived a removal that deleted its old
+        # subject outright.
+        orph = duplication_of(fab_rows, {"docs/knowledge/x.md": set()})["reverify"]
+        row("S2c a field the fact's own CARD does not carry reports an orphan",
             orph["orphans"] == ["docs/knowledge/x.md"], str(orph["orphans"]))
+
+        # S2d -- AND AN UNRESOLVABLE LINK IS AN ORPHAN, not a silent pass. A row pointing at
+        # a card that cannot be read has no canonical home to fall back on, and reading that
+        # as "covered" is exactly the flattering direction an instrument may not take.
+        miss = duplication_of(fab_rows, {})["reverify"]
+        row("S2d a row whose card does not resolve is an orphan too",
+            miss["orphans"] == ["docs/knowledge/x.md"], str(miss["orphans"]))
 
         # S3 -- the per-fact unit is DERIVED. Sweep the reviewed constant and the target
         # must move with it; a leg returning a constant cannot pass.
@@ -490,7 +548,11 @@ def main() -> int:
     args = ap.parse_args()
     if args.self_test:
         return self_test()
-    d = profile()
+    try:
+        d = profile()
+    except Floor as exc:
+        print(f"km-profile: FLOOR: {exc}", file=sys.stderr)
+        return EXIT_FLOOR
     if args.json:
         json.dump(d, sys.stdout, indent=2, sort_keys=True, default=str)
         print()

@@ -2391,6 +2391,47 @@ def unreachable_declaration(path: str, pp: dict, parts: list[dict], tracked_path
 FRONT_DOOR_PROOFS = ("literal_toc", "generated_index", "query_contract")
 
 
+def generated_index_pages(index: str, trackedset, member_paths) -> list:
+    """`(path, text)` for a generated index AND every generated page reachable from it.
+
+    A GENERATED INDEX MAY PAGE ITS CONTENT, AND ANY READER ASKING *"does the front door name
+    every member?"* HAS TO FOLLOW IT. `KNOWLEDGE_MAP.md` names its members in the shards it
+    links to, not in itself, so a one-file reader reports `names 0 of 94` — a broken reader,
+    not a broken front door.
+
+    TRANSITIVE, because the paging is a trie: one hop reached 92 of 94, the two stragglers
+    sitting four levels down behind index nodes that link to further index nodes.
+
+    AND IT NEVER STEPS INTO A MEMBER, which is what keeps this a completeness proof rather
+    than a weakening: if the walk could enter a part, a member named only by ANOTHER MEMBER
+    would count as named by the door. Under this rule `docs/decisions/`'s index — whose links
+    all go to records — is followed exactly nowhere, so its verdict is unchanged.
+
+    DERIVED, NEVER DECLARED: a page list in the registry would be the shadow `0033` repairs
+    by deletion, and it would go stale on the very event this exists to survive — the
+    generator changing how it pages.
+
+    Returned as `(path, text)` PAIRS rather than one concatenation, because a link resolves
+    relative to the file that carries it: a shard writes `../docs/knowledge/x.md`, which
+    means nothing from the map's directory. A caller that only counts names may join them;
+    one that resolves links must not.
+    """
+    seen = {index}
+    frontier = [index]
+    out = []
+    while frontier:
+        cur = frontier.pop()
+        with open(os.path.join(ROOT, cur), encoding="utf-8") as fh:
+            body = fh.read()
+        out.append((cur, body))
+        for m in re.finditer(r"\]\(([^)#]+)", body):
+            tgt = os.path.normpath(os.path.join(os.path.dirname(cur), m.group(1)))
+            if tgt in trackedset and tgt not in seen and tgt not in member_paths:
+                seen.add(tgt)
+                frontier.append(tgt)
+    return sorted(out)
+
+
 def front_door_completeness(p: str, lim: dict, fd: dict, parts: list[dict],
                             trackedset: list[str]) -> int:
     """Prove one collection front door states — and keeps — a completeness contract."""
@@ -2470,6 +2511,21 @@ def front_door_completeness(p: str, lim: dict, fd: dict, parts: list[dict],
                       "'incomplete direct navigation' fail item, one hop up",
                       file=sys.stderr)
                 bad = 1
+
+    if kind == "generated_index":
+        # THE FRONT DOOR IS THE GENERATED SET, NOT THE INDEX FILE. Reused, never forked
+        # (`feedback_full_factorization`): `mandatory_index_bound_probe.py` walks the same
+        # pages through the same helper, so the two cannot come to disagree about what the
+        # door is. Names are location-insensitive here, so the pages may be joined; the
+        # probe resolves LINKS and therefore keeps them apart.
+        #
+        # WHY THIS READER WAS INVISIBLE TO THE CONSUMER CENSUS: that instrument classifies a
+        # reader by the SECTION NAME it mentions, and this one parses the map's member names
+        # without naming a section at all. A census keyed on section names cannot see a
+        # reader that never says one.
+        member_paths = {m["name"] for m in parts}
+        text = "\n".join(body for _, body in
+                         generated_index_pages(index, trackedset, member_paths))
 
     named = {m["name"] for m in parts
              if m["name"] in text or os.path.basename(m["name"]) in text}

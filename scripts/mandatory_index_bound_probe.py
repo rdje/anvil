@@ -171,15 +171,32 @@ def profile(reg: dict, trackedset: set[str],
                 "member(s) — the selector is broken, not the collection"
             )
         size = L.measure(index)
-        text = open(os.path.join(L.ROOT, index), encoding="utf-8").read()
 
         if kind == QUERY_CONTRACT:
             naming = {"kind": kind, "verdict": "inapplicable", "members": len(members)}
         else:
+            # THE DOOR IS THE GENERATED SET, AND EACH PAGE IS SCORED FROM ITS OWN DIRECTORY.
+            # `KNOWLEDGE_MAP.md` names its members in the shards it links to, so a one-file
+            # read reported `0/0/94` the moment the catalog left — a broken reader, not a
+            # broken front door, and the same defect `--partitions` carried. The page walk is
+            # IMPORTED from `live_doc_inventory` rather than re-written here
+            # (`feedback_full_factorization`), so the two cannot drift about what the door is.
+            #
+            # PER PAGE, NOT CONCATENATED, because `naming_strength` RESOLVES a link relative
+            # to the file carrying it: a shard writes `../docs/knowledge/x.md`, which resolves
+            # to nothing from the map's directory. Joining the pages would silently demote
+            # every `link` to `name` — a weaker verdict reported as if it were measured.
+            member_paths = {m["name"] for m in members}
+            pages = L.generated_index_pages(index, trackedset, member_paths) \
+                if kind == "generated_index" else \
+                [(index, open(os.path.join(L.ROOT, index), encoding="utf-8").read())]
             by = {"link": [], "name": [], "absent": []}
+            rank = {"link": 0, "name": 1, "absent": 2}
             for m in members:
-                by[naming_strength(index, text, m["name"])].append(m["name"])
-            naming = {"kind": kind, "members": len(members),
+                best = min((naming_strength(pg, txt, m["name"]) for pg, txt in pages),
+                           key=lambda v: rank[v])
+                by[best].append(m["name"])
+            naming = {"kind": kind, "members": len(members), "pages": len(pages),
                       "link": by["link"], "name": by["name"], "absent": by["absent"]}
 
         rows.append({

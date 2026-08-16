@@ -75,6 +75,14 @@ Whether anything *should* watch this class is the owning tree's registered Open 
 Deterministic in its derivation and its verdicts; the timing column is not, and is labelled.
 Reads the repository and git, and executes the controls — which mutate only their own
 sandboxes under `.cache/`. Paths are repository-root-relative.
+
+QUIESCE THE TREE FIRST. Every member here reads the live repository, so an edit landing while
+the sweep runs contaminates whichever control was reading that file at that moment — and the
+contamination does not look like noise, it looks like a FINDING. Measured at
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c2`: a sweep started before a slice's live-doc
+edits reported **2 RED** and **4 LEFT THE TREE DIRTY**, and all six passed on re-run against a
+quiescent tree. The `git status` leg is the one that misreports hardest, because it cannot tell
+a control that failed to restore its own mutation from an author who saved a file mid-run.
 """
 
 from __future__ import annotations

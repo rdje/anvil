@@ -379,16 +379,15 @@ mkdir -p "$(dirname "$KM_OUTPUT")" 2>/dev/null || true
   else
     printf '_(no facts yet — add front-mattered fact files under `%s`)_\n' "$KM_SCAN_DIRS"
   fi
-  printf '\n## Facts (by id)\n'
-  printf '%s\n' "$rows" | awk -F'\t' '$1=="F"' | LC_ALL=C sort -t"$TAB" -k2,2 | awk -F'\t' '{
-    printf "\n### %s\n", $2
-    if ($3!="") printf "_%s_\n\n", $3
-    printf "- **answers:** %s\n", $4
-    printf "- **date:** %s · **status:** %s\n", ($5!=""?$5:"—"), ($6!=""?$6:"current")
-    if ($7!="") printf "- **evidence:** `%s`\n", $7
-    if ($8!="") printf "- **reverify:** `%s`\n", $8
-    printf "- **source:** [`%s`](%s)\n", $9, $9
-  }'
+  # NO id-KEYED CATALOG IS EMITTED, and its absence is a ruling rather than an omission.
+  # A `Facts (by id)` section — one entry per fact, mirroring its front matter and carrying
+  # a `source:` link — was emitted here until it was proved a byte-for-byte duplicate of the
+  # cards and removed. It grew one section per fact with no bound, INSIDE the file the read
+  # path enters, which is the one thing the class may not do. The `- **source:**` link it
+  # held is what a removal must preserve, and a RULE preserves it without storing it: see
+  # `KNOWLEDGE_MAP_ARCHITECTURE.md` §5.2. `check_knowledge_map.sh` asserts that rule TOTAL
+  # and INJECTIVE on every run, because a table gives uniqueness for free and a rule does
+  # not.
 } > "$KM_OUTPUT"
 
 printf 'knowledge-map: wrote %s (%s facts, %s question keys, %s shards)\n' \

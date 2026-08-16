@@ -5,6 +5,53 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-17 — a removal is a measuring instrument: four defects the deleted catalog was hiding — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c2`
+
+Executing [`0078`](docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md)
+took `KNOWLEDGE_MAP.md` from **328,295 B to 4,206 B**. The ruling predicted the size and the
+gate; it predicted none of what follows, and each item is a defect the removal **exposed**
+rather than caused. That is the transferable part: **deleting 98.7 % of a file is an
+experiment, and everything that had been calibrated against its bulk reports differently
+afterwards.** Budget for that when you plan a large deletion — the diff is the small half.
+
+**1. A ratio whose two sides measured different surfaces.** `km_projection_profile.py`
+divided question-text bytes by the **map file**, while `-2.5b2` had already moved every
+question row into the shards. At 328 KB the quotient read a plausible **26 %**. At 4 KB the
+same arithmetic printed **2051.5 %** — the identical error, now impossible to miss. The
+denominator is the surface that holds the thing being measured; if you cannot say which
+surface that is, the percentage is decoration.
+
+**2. A census that cannot see the readers that matter most.** `km_consumer_census.py`
+classifies a consumer by the **section name** it mentions, and `-2.5c` used it to enumerate
+who would break. Two readers broke that it had never listed — `live_doc_inventory.py
+--partitions` and `mandatory_index_bound_probe.py` — because they parse the map for **member
+names** and name no section at all. **A census keyed on the vocabulary of a thing cannot see
+a consumer that uses the thing without naming it.** The general form is `DOCTRINE_ENFORCEMENT.md`
+§9's vacuity one level up: the census was not wrong about its members, it was wrong about its
+universe, and nothing in its output said so.
+
+**3. A front door that had become a set while its completeness reader still read one file.**
+`check_knowledge_map.sh` learned *"a set is not a file"* at `-2.5b2` for its sync gate. The
+**completeness** leg one module over did not, and reported `names 0 of 94` the moment members
+stopped being named in the index itself. The repair is a transitive page walk that **never
+steps into a member** — without that clause a member named only by *another member* would
+count as named by the door, which is the opposite of what completeness means. One hop reached
+92 of 94; the stragglers sat four levels down. **A depth-1 follow is the same mistake one
+level in.**
+
+**4. A control fixture that violated the standard it replays.** `build_fixture` wrote
+`facts/f1.md` carrying `id: fact-1`. The new check fired on the *unmutated* fixture — row A,
+the saturated-instrument guard, doing exactly its job. The fixture was wrong and the check was
+right. **A fixture is not neutral background; it is an assertion about what compliant looks
+like**, and one that cannot satisfy the standard will quietly calibrate every row around it.
+
+And a fifth, which is the one that generalizes furthest: **`raise SystemExit("string")` exits
+1, not 2.** That was already recorded as a correction below; here it was *repaired*, and
+repaired the only way worth trusting — by running the deleted-heading experiment and reading
+the code. A claim about what code does is a measurement whether or not it looks like one.
+
+---
+
 ## 2026-08-17 — totality is not sufficiency: what a stored table was giving away for free — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c1`
 
 `-2.5c` proved the `Facts (by id)` catalog a byte-for-byte duplicate and left one question: rule 5

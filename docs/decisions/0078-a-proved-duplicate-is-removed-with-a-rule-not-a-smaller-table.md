@@ -252,3 +252,55 @@ independent, and one is not a precondition of the other.
   nesting siblings behind — reintroduces the ambiguity, and the gate is what catches it, on
   that commit. This ruling does not make the filename convention safe; it makes its failure
   **loud**.
+
+## Amendment, `2026-08-17` (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c2`, executing this ruling)
+
+Additive; no clause above is rewritten (`0038`, `0031`).
+
+**The prediction in §(h) was measured and is right to the byte, against the tree it was
+predicted on.** `KNOWLEDGE_MAP.md` went **328,295 → 4,206 B (−98.7 %)** — §(h) said 4,207 B
+from a 169-fact tree and the executed tree carries 170, one card larger, this record itself.
+`-2.4b`'s condition is therefore **discharged on the bound axis**, re-measured rather than
+inherited: `scripts/mandatory_index_bound_probe.py` reads the index **`ok`** where it read
+**REFUSED**, and `check_knowledge_map.sh` now bounds the FILE rather than a section of it —
+the honest limit that check carried in a comment is deleted, not restated.
+
+**§(c)'s gate landed as check 5** of `check_knowledge_map.sh`, asserting total + injective +
+own-file every run, with five new rows in `scripts/control_knowledge_map_shards.sh`. Row `M`
+is the one to read: the same nesting as the firing row `L`, plus the exact file, must stay
+**silent** — the live `mux-if-emit` shape, so a check consulting both branches at once would
+fire on a compliant repository.
+
+**Executing this ruling found FOUR things the ruling did not predict, and they are recorded
+because each is a defect the removal exposed rather than caused.**
+
+1. **The control's own fixture violated the convention it replays.** `build_fixture` wrote
+   `facts/f1.md` carrying `id: fact-1`, so check 5 fired on the *unmutated* fixture the
+   moment it existed. The fixture was wrong and the check was right. A fixture that cannot
+   satisfy the standard it replays is not a neutral background.
+2. **A percentage was being computed against the wrong surface, and the catalog's bulk was
+   hiding it.** `km_projection_profile.py` divided question-text and repeat-copy bytes by the
+   MAP FILE while `-2.5b2` had already moved the rows into the shards. At 328 KB that read a
+   plausible 26 %; at 4 KB the same arithmetic printed **2051.5 %**. A ratio is only a ratio
+   when both sides measure the same surface — the denominator is now map + shard set.
+3. **Two more machine readers of the map existed than the census could see, and the reason
+   generalizes.** `km_consumer_census.py` classifies a reader by the **section name** it
+   mentions; `live_doc_inventory.py --partitions` and `mandatory_index_bound_probe.py` both
+   parse the map for member names **without naming a section**, so they were invisible to it
+   and reported `names 0 of 94` and `0/0/94` respectively when the catalog left. **A census
+   keyed on section names cannot see a reader that never says one.** Both are repaired
+   through one imported page walk, never a fork.
+4. **The front door had become a SET and its completeness reader had not followed** — the
+   same lesson `check_knowledge_map.sh` learned for its sync gate at `-2.5b2`, arriving one
+   leaf later on a different leg. The walk is transitive (one hop reached **92 of 94**; the
+   stragglers sat four levels down) and **never steps into a member**, so a member named only
+   by another member still cannot count. `docs/knowledge/` now reads **93 link / 1 name / 0
+   absent of 94**, reproducing `0077` §(d)'s finding exactly.
+
+**And two of this ruling's own instruments' legs retired with the section they licensed the
+removal of.** `km_catalog_duplication_probe.py`'s REPRODUCTION and RESIDUE legs have no
+subject; their last readings are in §Context above and in the module docstring, and the code
+is in git history. Its ROUTE leg — the one this record rests on — survives, so
+every citation in the `reverify` above still runs. Keeping the dead legs as a `0` was the
+alternative and it is the worse one: an extractor with nothing to extract reports exactly
+what a clean surface reports.
