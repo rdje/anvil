@@ -5,6 +5,46 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-17 — totality is not sufficiency: what a stored table was giving away for free — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c1`
+
+`-2.5c` proved the `Facts (by id)` catalog a byte-for-byte duplicate and left one question: rule 5
+removes a proved duplicate **with a link**, so what does the link become? The obvious answers are
+*delete*, *relocate as a smaller bounded index*, or *keep*. The ruling is delete
+([`0078`](docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md)),
+and the reasoning is not the interesting part. **What the re-confirmation step found is.**
+
+**The metric that looked like a green light was measuring the weaker property.** The ROUTE leg
+reported `93 ids equal their filename + 76 are a suffix + 0 match nothing = 169 of 169`, i.e. *the
+filename convention is total*. Read as a licence to replace the table with a glob, that number is
+**not sufficient and cannot be**: it answers *"does each id match some file?"*, and a lookup
+returning **three** files answers it **yes**. Measured — `mux-if-emit` is a hyphen-suffix of
+`case-mux-if-emit` and of `casez-mux-if-emit`, all three live cards, so the precedence-free glob is
+ambiguous on 1 of 169 while the leg printed a clean total.
+
+**The transferable form: when you withdraw a stored table, ask what the table was giving away for
+free.** A table is *one row, one path* — uniqueness is structural, so nothing ever had to assert
+it, so nothing ever measured it, so the measurement that exists is about the property the table did
+*not* provide. That is why the rule that replaces it is **exact-match-first** and why a
+**totality-plus-injectivity gate** is part of the ruling rather than an implementation detail: a
+rule replaces a *checked* table only once the rule is checked, otherwise a checked fact silently
+becomes a convention.
+
+Two smaller things worth keeping:
+
+- **A suffix match is not a prefix strip.** Both `-2.5c` and `TOOLBOX.md` recorded the 76 as sitting
+  *"behind a `NNNN-` prefix"*, which licenses the cheaper *"drop four digits and a hyphen"*. It is
+  false for one of them — `bootstrap-read-is-scoped-to-the-work` sits behind `0049-the-` — and one
+  counter-example settles it: anchor at the **end** of the basename, nowhere else. A convention
+  described by its *typical* shape will be implemented as that shape.
+- **The catalog looked like an id-keyed route and never was one.** It is generated from front matter
+  and enumerates the ids that *exist*; it has never read an `[[id]]` **occurrence**. Two genuinely
+  dangling cross-links have been sitting in the cards the whole time it stood. **A surface that
+  makes a class of defect look watched, while watching nothing in that class, is worse than its
+  absence** — its removal reads as a loss of coverage that was never there. Measure what an index
+  *reads*, not what it *lists*.
+
+---
+
 ## 2026-08-16 — `raise SystemExit("string")` exits 1, and I called it a floor at 2 — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5c`
 
 Correction to the entry below, appended rather than edited into it.

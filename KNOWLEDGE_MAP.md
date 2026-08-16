@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **169** facts · **1646** question keys · **231** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
+> **170** facts · **1656** question keys · **232** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
 
 ## Questions → shards
 
@@ -22,13 +22,13 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **decision** → [decision](KNOWLEDGE_MAP-shards/decision.md) · 1 question key
 - **did** → [did](KNOWLEDGE_MAP-shards/did.md) · 5 question keys
 - **difference** → [difference](KNOWLEDGE_MAP-shards/difference.md) · 1 question key
-- **do** → [do](KNOWLEDGE_MAP-shards/do.md) · 15 question keys
+- **do** → [do](KNOWLEDGE_MAP-shards/do.md) · 16 question keys
 - **docs/tasks/** → [docs/tasks/](KNOWLEDGE_MAP-shards/docs-tasks.md) · 1 question key
 - **does** → [does](KNOWLEDGE_MAP-shards/does.md) · 148 question keys
 - **enumeration-parity** → [enumeration-parity](KNOWLEDGE_MAP-shards/enumeration-parity.md) · 1 question key
 - **has** → [has](KNOWLEDGE_MAP-shards/has.md) · 1 question key
 - **how** → [how](KNOWLEDGE_MAP-shards/how.md) · 16 entries
-- **is** → [is](KNOWLEDGE_MAP-shards/is.md) · 113 question keys
+- **is** → [is](KNOWLEDGE_MAP-shards/is.md) · 114 question keys
 - **knob_catalog_classifies_every_field** → [knob_catalog_classifies_every_field](KNOWLEDGE_MAP-shards/knob-catalog-classifies-every-fi.md) · 1 question key
 - **live-doc-authority:** → [live-doc-authority:](KNOWLEDGE_MAP-shards/live-doc-authority.md) · 1 question key
 - **may** → [may](KNOWLEDGE_MAP-shards/may.md) · 9 question keys
@@ -41,15 +41,15 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **precedence** → [precedence](KNOWLEDGE_MAP-shards/precedence.md) · 1 question key
 - **python3** → [python3](KNOWLEDGE_MAP-shards/python3.md) · 1 question key
 - **repo-root-relative** → [repo-root-relative](KNOWLEDGE_MAP-shards/repo-root-relative.md) · 1 question key
-- **should** → [should](KNOWLEDGE_MAP-shards/should.md) · 39 question keys
+- **should** → [should](KNOWLEDGE_MAP-shards/should.md) · 40 question keys
 - **show** → [show](KNOWLEDGE_MAP-shards/show.md) · 1 question key
 - **shrink-coupled** → [shrink-coupled](KNOWLEDGE_MAP-shards/shrink-coupled.md) · 1 question key
 - **surface** → [surface](KNOWLEDGE_MAP-shards/surface.md) · 1 question key
 - **the** → [the](KNOWLEDGE_MAP-shards/the.md) · 27 question keys
 - **token** → [token](KNOWLEDGE_MAP-shards/token.md) · 1 question key
 - **two** → [two](KNOWLEDGE_MAP-shards/two.md) · 2 question keys
-- **what** → [what](KNOWLEDGE_MAP-shards/what.md) · 67 entries
-- **when** → [when](KNOWLEDGE_MAP-shards/when.md) · 19 question keys
+- **what** → [what](KNOWLEDGE_MAP-shards/what.md) · 68 entries
+- **when** → [when](KNOWLEDGE_MAP-shards/when.md) · 20 question keys
 - **where** → [where](KNOWLEDGE_MAP-shards/where.md) · 47 question keys
 - **which** → [which](KNOWLEDGE_MAP-shards/which.md) · 65 question keys
 - **who** → [who](KNOWLEDGE_MAP-shards/who.md) · 3 question keys
@@ -183,6 +183,15 @@ _A promoted producer falsified the claim it was promoted to preserve — the cou
 - **evidence:** `scripts/offvolume_scratch_census.py (the promoted producer, 15 rung-R1 --self-test rows); docs/tasks/CLAIM-VERIFICATION-ADOPTION.md (the owning tree, leaf .1d); docs/tasks/UNGATED-PRACTICE-AUDIT.md (leaf .11, whose VERIFY WITH demanded a re-runnable floored census); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md (leaf -2.31, the corrected claim); docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md (pointer repair vs claim rewrite — the rule this applies); docs/decisions/0071-a-provenance-tag-is-a-self-tick.md §(d) (a number from a different surface, named); docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md (the sibling finding, same day); docs/decisions/0031-ssd-volume-exclusivity.md; TOOLBOX.md §9`
 - **reverify:** `python3 scripts/offvolume_scratch_census.py --self-test   # expect 15/15, S0 first. Then python3 scripts/offvolume_scratch_census.py — expect 5 off-volume calls at 4 SITES and 2 on-volume, with 3 calls at 2 sites inside registered checks. THE SITE COUNT IS THE FIGURE `UNGATED-PRACTICE-AUDIT.11` PUBLISHED; do not compare it to the call count. It falls to 0 when .11 lands its repairs, which is success and not a broken instrument — the floor that fires then is F4 on the ON-VOLUME class, and that class only grows. The archaeology leg re-derives with: git show 0d44612:docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md | grep -c '## Current Frontier'   # expect 5, NOT the 2 that -2.31 published; git rev-parse --short 7322157^ must print 0d44612, which is the leg that DID hold. The map-size leg: git show 604250b:KNOWLEDGE_MAP.md | wc -c   # expect exactly 568414. This record is falsified if a re-run reproduces -2.31's 2 under any predicate that also names lines 18 and 308.`
 - **source:** [`docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md`](docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md)
+
+### a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table
+_A proved-duplicate id-keyed catalog is removed with a RULE, not with a smaller table — and a rule replaces a table only once precedence and a totality-plus-injectivity gate are part of it_
+
+- **answers:** should the Facts (by id) catalog be deleted from the knowledge map | what does rule 5's removed with a link actually owe | how does a reader resolve a fact id to a file without an id-keyed index | why is the knowledge map's id catalog not replaced by a smaller id to path table | when may a generated index be replaced by a resolution rule instead of a bounded shard set | why is exact match precedence part of the id to path rule | is a total filename convention enough to resolve an id | what checks that a fact id resolves to exactly one file | do the dangling double-bracket cross-links block removing the catalog | why does 0059's outlive argument not apply to the fact-id catalog
+- **date:** 2026-08-17 · **status:** accepted
+- **evidence:** `scripts/km_catalog_duplication_probe.py (the tracked producer, 25 rung-R1 --self-test rows; `-2.5c1` added the resolution-rule block and rows S9/S9b/S9c/S9d/S9e); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md `-2.5c` (the two-leg duplicate proof this record rests on), `-2.5c1` (the owning leaf), `-2.5c2` (the executor) and `-2.36` (the registered cross-link residue); LIVE_DOCUMENT_SIZE_CONTAINMENT.md (rule 5, and the `generated_projection` row's *bounded root view and shards* / *no unique facts* pair); docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md (the trie a relocation would have to inherit, and the §5/§7 rewrite requirement); docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md (the clause binds the artifact a reader OPENS); docs/decisions/0059-a-projection-that-must-outlive-its-source.md (the outlive test that licenses a materialized projection, and that fails here); docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md (the resolution obligation 0059 answers); docs/decisions/0033-shadow-enumeration-classification.md (repair by deletion); docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md and LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19 (a bound may not be minted from today's member count); knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md §1/§3/§5/§7/§9 (the read path this ruling changes)`
+- **reverify:** `python3 scripts/km_catalog_duplication_probe.py   # READ THE STABLE CLAIMS, never the byte counts — every figure below drifts with each card added, and this record was itself one of them. Stable: LEG 1 reproduces EVERY entry byte-for-byte with 0 orphans; LEG 2's only survivors against a card's own file are the `source:` pointer; and LEG 3's rule block resolves every id to EXACTLY ONE file that is the fact's own — 0 to nothing, 0 to more than one, 0 to the wrong file — while the precedence-free glob is ambiguous wherever one id is a hyphen-suffix of another. Then: python3 scripts/km_catalog_duplication_probe.py --self-test   # expect 25/25 with S0 first, and read S9/S9b as a PAIR: S9 asserts the live rule total and injective, S9b pins the MECHANISM on constructed input because the live naive-glob figure is a statement about a defect and would expire the day the two nesting ids are renamed (the `-2.26` class). Prove S9 live rather than inert by rebinding `resolve` to the precedence-free form in-process: S9 must go PASS -> FAIL on the real tree. This record is FALSIFIED if the rule ever resolves a live id to zero or to more than one file without the ruling being amended, or if a reader is found that needs a mirrored front-matter field the catalog was the only in-file home of.`
+- **source:** [`docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md`](docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md)
 
 ### a-provenance-tag-is-a-self-tick
 _A provenance TAG is a self-tick — where a leg has a structural oracle, MEASURE it instead; and a gate that catches the rare form of a defect while staying blind to the common one is not worth minting_

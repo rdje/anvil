@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “should”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **39** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **40** question keys.
 
 - "should ANVIL docs use absolute paths" -> [live-doc-path-portability](../docs/decisions/0002-live-doc-path-portability.md) · 2026-06-04
 - "should ANVIL expose an MCP server for AI agents" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -40,5 +40,6 @@
 - "should my check script have an env seam for its self-test" -> [test-seam-bypassing-the-extraction-under-test](../docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01
 - "should proving the sabotage landed be a doctrine check" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
 - "should the 181 'this commit' provenance lines be backfilled" -> [changes-entry-placement-authoring-path-check](../docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
+- "should the Facts (by id) catalog be deleted from the knowledge map" -> [a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table](../docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md) · 2026-08-17
 - "should the Last-updated growth gate and the rollover-trigger gate be built together" -> [a-shared-host-is-not-a-shared-leaf](../docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) · 2026-08-13
 - "should the book link to GitHub with an absolute URL" -> [book-never-links-outside-book-src](../docs/decisions/0046-book-never-links-outside-book-src.md) · 2026-08-01

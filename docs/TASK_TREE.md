@@ -88,7 +88,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.5c1` next** — the catalog is a **proved** duplicate (169/169 byte-identical to its card), so `.5c` split: what rule 5's *removed with a link* owes is an **id-keyed** route the question shards do not carry. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.5c2` next** — `.5c1` ruled **DELETE** (`0078`): the link is discharged by a **rule**, exact `<id>.md` else hyphen-suffix, gated total and injective. Execute it. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |

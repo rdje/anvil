@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “do”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **15** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **16** question keys.
 
 - "do ANVIL's two routing tables disagree and is that a bug" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
 - "do CARGO_HOME and RUSTUP_HOME move to the SSD" -> [ssd-volume-exclusivity](../docs/decisions/0031-ssd-volume-exclusivity.md) · 2026-07-29
@@ -18,3 +18,4 @@
 - "do explicit knobs override a preset" -> [knob-ergonomics-presets-and-queryable-catalog](../docs/decisions/0021-knob-ergonomics-presets-and-queryable-catalog.md) · 2026-06-18
 - "do new actions have to be invocable via an MCP tool" -> [api-first-everything-mcp-accessible](../docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
 - "do new knobs have to be settable via the MCP/config API" -> [api-first-everything-mcp-accessible](../docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
+- "do the dangling double-bracket cross-links block removing the catalog" -> [a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table](../docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md) · 2026-08-17

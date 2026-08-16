@@ -31,7 +31,19 @@ questions and the last one is the one a reproduction proof is silent about.
                   **id-keyed** lookup costs once the only id-keyed surface is gone. The
                   question shards are keyed by QUESTION; the catalog is the one place a
                   fact id resolves to a path. This leg measures whether the filename
-                  convention is total, and how many `[[id]]` cross-links depend on it.
+                  convention is total, whether the RULE that replaces the table is
+                  **injective**, and how many `[[id]]` cross-links depend on it.
+
+                  TOTALITY IS NOT SUFFICIENCY, and reporting only the first cost this leg
+                  its own finding (`-2.5c1`). *"Every id matches some filename"* is what
+                  `id_is_basename` + `id_is_basename_suffix` answer, and a lookup that
+                  returns THREE files satisfies it while resolving nothing: `mux-if-emit`
+                  is a hyphen-suffix of `case-mux-if-emit` and of `casez-mux-if-emit`, all
+                  three live cards. So the rule that replaces a stored table is
+                  **exact-match-first**, and the leg asserts what a table gives for free —
+                  that each id resolves to EXACTLY ONE file and that file is the fact's
+                  own. The naive, precedence-free glob is measured beside it, because the
+                  gap between the two IS the reason precedence is part of the rule.
 
 FLOORS, because an extractor that matches nothing reads exactly like a repository whose
 catalog is already pure duplicate (`TOOLBOX.md` §7). Two are ORACLES THIS PROBE DID NOT
@@ -326,9 +338,61 @@ def residue(bundle: dict) -> dict:
     return per_layer
 
 
+def resolve(fid: str, candidates: list[str]) -> tuple[str, list[str]]:
+    """The RULE that replaces a stored id→path table: EXACT basename first, then a
+    hyphen-separated suffix. Returns the branch taken and every file it matched — the
+    caller decides, because *how many* it matched is the whole question (`-2.5c1`)."""
+    exact = [p for p in candidates if os.path.basename(p) == f"{fid}.md"]
+    if exact:
+        return "exact", exact
+    return "suffix", [p for p in candidates if os.path.basename(p).endswith(f"-{fid}.md")]
+
+
 def route(bundle: dict) -> dict:
     """What an ID-KEYED lookup costs once the only id-keyed surface is gone."""
     facts = bundle["facts"]
+
+    # The candidate universe is every `.md` the GENERATOR scans — not the fact set, because
+    # the rule resolves INTO a directory that also holds non-facts (an index, a README, a
+    # record carrying no `answers:`), and a rule that can land on one of those is not a
+    # replacement for a table that could not.
+    candidates: list[str] = []
+    for d in bundle["scan_dirs"]:
+        candidates += [os.path.relpath(p, ROOT)
+                       for p in sorted(glob.glob(os.path.join(ROOT, d, "*.md")))]
+    if not candidates:
+        raise Floor("no `.md` candidates under the scan dirs — the resolution rule below "
+                    "would report a comfortable zero over an empty universe")
+
+    rule_exact = rule_suffix = 0
+    rule_none: list[str] = []
+    rule_ambiguous: list[str] = []
+    rule_wrong: list[str] = []
+    naive_ambiguous: list[str] = []
+    for fid, (_v, _a, rel) in sorted(facts.items()):
+        branch, hits = resolve(fid, candidates)
+        if not hits:
+            rule_none.append(fid)
+        elif len(hits) > 1:
+            rule_ambiguous.append(f"{fid} -> {', '.join(hits)}")
+        elif hits[0] != rel:
+            rule_wrong.append(f"{fid} -> {hits[0]} (own file is {rel})")
+        elif branch == "exact":
+            rule_exact += 1
+        else:
+            rule_suffix += 1
+        # The same rule WITHOUT precedence — one glob, both branches consulted at once.
+        flat = [p for p in candidates
+                if os.path.basename(p) in (f"{fid}.md",) or
+                os.path.basename(p).endswith(f"-{fid}.md")]
+        if len(flat) != 1:
+            naive_ambiguous.append(f"{fid} -> {', '.join(flat) if flat else '(nothing)'}")
+
+    # The structural cause, reported beside the symptom so a reader is not left to infer it.
+    ids = sorted(facts)
+    suffix_pairs = [f"'{a}' is a hyphen-suffix of '{b}'"
+                    for a in ids for b in ids if a != b and b.endswith("-" + a)]
+
     by_convention = by_prefix = unresolvable = 0
     odd: list[str] = []
     for fid, (_v, _a, rel) in sorted(facts.items()):
@@ -357,9 +421,18 @@ def route(bundle: dict) -> dict:
     resolved = [t for t in targets if t in facts]
     dangling = [t for t in targets if t not in facts]
     return {"facts": len(facts),
+            "candidates": len(candidates),
+            "non_fact_candidates": len(candidates) - len(facts),
             "id_is_basename": by_convention,
             "id_is_basename_suffix": by_prefix,
             "id_resolves_to_no_filename": unresolvable,
+            "rule_exact": rule_exact,
+            "rule_suffix": rule_suffix,
+            "rule_resolves_none": rule_none,
+            "rule_ambiguous": rule_ambiguous,
+            "rule_wrong_file": rule_wrong,
+            "naive_ambiguous": naive_ambiguous,
+            "hyphen_suffix_id_pairs": suffix_pairs,
             "odd": odd[:10],
             "xlink_occurrences": len(out.split()),
             "xlink_targets": len(targets),
@@ -423,6 +496,37 @@ def report(res: dict) -> None:
     print(f"  fact id matches no filename at all         : {t['id_resolves_to_no_filename']}")
     for o in t["odd"]:
         print(f"      {o}")
+
+    print("  THE RULE (exact basename `<id>.md`, ELSE hyphen-suffix `*-<id>.md`) over "
+          f"{t['candidates']} candidate\n  `.md` under the scan dirs, of which "
+          f"{t['non_fact_candidates']} carry no `answers:` and are reachable by mistake:")
+    print(f"    resolves to EXACTLY ONE, and it is the fact's OWN file "
+          f": {t['rule_exact'] + t['rule_suffix']} of {t['facts']} "
+          f"(exact {t['rule_exact']} / suffix {t['rule_suffix']})")
+    print(f"    resolves to NOTHING                                    "
+          f": {len(t['rule_resolves_none'])}"
+          + (f"  ({', '.join(t['rule_resolves_none'][:5])})" if t["rule_resolves_none"] else ""))
+    print(f"    resolves to MORE THAN ONE                              "
+          f": {len(t['rule_ambiguous'])}")
+    for a in t["rule_ambiguous"][:5]:
+        print(f"        {a}")
+    print(f"    resolves to the WRONG file                             "
+          f": {len(t['rule_wrong_file'])}")
+    for w in t["rule_wrong_file"][:5]:
+        print(f"        {w}")
+    print("    WITHOUT precedence — one glob, both branches at once    "
+          f": {len(t['naive_ambiguous'])} not exactly one")
+    for n in t["naive_ambiguous"][:5]:
+        print(f"        {n}")
+    print(f"    ids that are a hyphen-suffix of another id (the cause) "
+          f": {len(t['hyphen_suffix_id_pairs'])}")
+    for p in t["hyphen_suffix_id_pairs"][:5]:
+        print(f"        {p}")
+    print("      PRECEDENCE IS PART OF THE RULE, NOT A DETAIL: the suffix branch alone is "
+          "ambiguous\n      wherever one id is a hyphen-suffix of another, and it is the "
+          "exact branch that\n      separates them. A table gave uniqueness for free; a rule "
+          "has to assert it.")
+
     print(f"  `[[id]]` cross-links                       : {t['xlink_occurrences']} "
           f"occurrence(s) over {t['xlink_targets']} distinct target(s)")
     print(f"    resolve to a fact                        : {t['xlink_resolved']}")
@@ -578,6 +682,49 @@ def self_test() -> int:
     else:
         row("S8", False, "no live measurement for the route leg")
         row("S8b", False, "no live measurement for the route partition")
+
+    # S9 — THE RESOLUTION RULE IS TOTAL *AND* INJECTIVE on the live tree. This is the
+    # property `-2.5c1` rules on: a stored table gives uniqueness for free, so a rule that
+    # replaces one has to be checked for it or the removal swaps a checked fact for an
+    # unchecked convention.
+    if live:
+        t = live["route"]
+        row("S9", t["rule_exact"] + t["rule_suffix"] == t["facts"]
+            and not t["rule_resolves_none"] and not t["rule_ambiguous"]
+            and not t["rule_wrong_file"],
+            "every id resolves to EXACTLY ONE file and it is the fact's own")
+    else:
+        row("S9", False, "no live measurement for the resolution rule")
+
+    # S9b — PRECEDENCE IS LOAD-BEARING, held on CONSTRUCTED input rather than on the live
+    # tree. The live naive-glob figure is REPORTED and deliberately not asserted: it is a
+    # statement about a defect (two cards whose ids nest), and a row asserting a defect
+    # expires the day the defect is repaired — the `-2.26` class this tree has now hit five
+    # times. What cannot expire is the mechanism, so that is what is pinned here.
+    cand = ["docs/knowledge/mux-if-emit.md",
+            "docs/knowledge/case-mux-if-emit.md",
+            "docs/knowledge/casez-mux-if-emit.md"]
+    flat = [p for p in cand if os.path.basename(p) == "mux-if-emit.md"
+            or os.path.basename(p).endswith("-mux-if-emit.md")]
+    row("S9b", len(flat) == 3 and resolve("mux-if-emit", cand) == ("exact", cand[:1]),
+        "the precedence-free glob is AMBIGUOUS where exact-first resolves uniquely")
+
+    # S9c — AND THE EXACT BRANCH IS NOT MERELY PREFERRED, IT IS EXCLUSIVE: with no exact
+    # file the suffix branch is consulted and reports every match, so an ambiguity there is
+    # visible rather than silently resolved by ordering.
+    row("S9c", resolve("emit", ["docs/knowledge/a-emit.md", "docs/knowledge/b-emit.md"])
+        == ("suffix", ["docs/knowledge/a-emit.md", "docs/knowledge/b-emit.md"]),
+        "a suffix-branch ambiguity is REPORTED, never resolved by ordering")
+    row("S9d", resolve("nowhere", ["docs/knowledge/other.md"]) == ("suffix", []),
+        "an id matching nothing resolves to nothing, not to a nearest neighbour")
+
+    # S9e — THE CANDIDATE UNIVERSE FLOOR. The rule resolves into a directory, so an empty
+    # candidate list would make every verdict above vacuous rather than clean.
+    try:
+        route({"facts": {}, "scan_dirs": ["no/such/dir"]})
+        row("S9e", False, "an empty candidate universe ⇒ floor did NOT fire")
+    except Floor:
+        row("S9e", True, "an empty candidate universe ⇒ floor fires")
 
     # F1 — AN EMPTY FACT SET IS A BROKEN EXTRACTOR, NOT A CLEAN CATALOG.
     real_parse = parse_front_matter

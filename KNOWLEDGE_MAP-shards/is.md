@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **113** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **114** question keys.
 
 - "is 'only as strong as CI actually running' a real limit or a formality" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
 - "is --divergence a stale row in USER_GUIDE" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
@@ -40,6 +40,7 @@
 - "is a smaller worst-block number always an improvement" -> [paragraph-split-can-cut-a-sentence-in-half](../docs/knowledge/paragraph-split-can-cut-a-sentence-in-half.md) · 2026-08-02
 - "is a substitution count of 1 enough to trust a control" -> [matched-mutation-is-not-the-intended-mutation](../docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
 - "is a task tree's Last updated field's growth gated, or still only prose" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
+- "is a total filename convention enough to resolve an id" -> [a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table](../docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md) · 2026-08-17
 - "is a unique case qualifier valid by construction in ANVIL" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
 - "is acceptance divergence a hunt detection axis" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
 - "is an archive transition safe for docs/decisions or docs/knowledge" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
