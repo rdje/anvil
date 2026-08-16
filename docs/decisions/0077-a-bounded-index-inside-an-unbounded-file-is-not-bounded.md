@@ -179,3 +179,48 @@ selector.
   — a resolving link inside a fenced example would count. The class is measured empty
   today (all **262** resolving links survive a `strip_fences()` mask), and closing it needs
   that mask wired in, which is `-2.33`'s rather than this probe's to half-do.
+
+---
+
+## Amendment, `2026-08-16` (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b`, audit of this record's own numbers)
+
+**Additive. Not one byte above is rewritten** (`0038`, `0031`; the `0064` §(f) treatment `-2.24`
+used on `0067` and `-2.4a` on `0068`). Two published figures are wrong, both found by re-deriving
+them on request rather than by any mechanism — which is `CLAIM_VERIFICATION.md`'s local note in
+one line: *no gate reads a claim published in prose.*
+
+### (i) *"four commits ago"* is **44 commits ago**
+
+§(c) says `docs/decisions/` entered the class *"at `-2.4a`, in this tree, four commits ago"*.
+Re-derived: `-2.4a` is `ade0345`, `2026-08-14`, and `git rev-list --count ade0345..4824830`
+returns **44**. The cause is transcription, not arithmetic — the leaf id `-2.4a` was read as
+*four* — and it is exactly the class `CLAIM_VERIFICATION.md` §3 leg 1 exists for: a number
+quoted from the project's own vocabulary rather than run.
+
+**The finding is unaffected and is in fact stronger.** §(c)'s point is that a class member sat
+past the truncation ceiling with no leg able to see it; **44** commits of that is a longer
+unobserved window than **four**, not a shorter one. Nothing else in §(c) moves: the four
+compared navigation fields are still `index` / `index_depth` / `index_entries` / `entry_hops`,
+and `nav_state()` contains the string `bytes` **zero** times.
+
+### (ii) *"13 occurrences"* describes the tree AFTER this record landed, not the tree the defect was measured on
+
+§(d) attributes **13** occurrences of the string `README.md` to `HEAD`. Measured: **11** at
+`1d688f0`, the parent — the commit where the defect was found — and **13** at `4824830`, this
+record's own. The two added occurrences are the **full path**, introduced by this record's
+`answers:` and `reverify:` fields, which is the masking §(d) already reports.
+
+So the honest split, and it sharpens the point rather than softening it: the clause passed on
+**11 foreign occurrences of a bare basename**, and then this record's own text supplied **2**
+occurrences of the **full path** — which is why `--partitions` moved from *named by basename* to
+*named by path* while the collection did not change. The `link` verdict is unmoved at both
+commits: **no link in the map or in any shard resolves to that member.**
+
+### What was re-derived and HELD
+
+`--authority`'s four fields, none a size (structural, read from the source); the probe's naming
+figures **93/93 · 77/77 · 92/93** with one `name`-only member; **170 of 263** members carried by
+the basename fallback; `SESSION_BOOTSTRAP.md`'s declared `max_line_bytes` ceiling of **768** and
+the **787 B** breach; and both red controls, re-run **by direct execution at `HEAD~1`** rather
+than inferred — `control_operation_declarations.sh` **21 passed / 3 failed**,
+`km_consumer_census.py` **16 rows / 1 failed**.

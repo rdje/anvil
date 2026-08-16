@@ -5,6 +5,32 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-16 — Two numbers I published were wrong, and nothing but being asked found them — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b`
+
+Correction to the entry below, appended rather than edited in it.
+
+**"four commits ago" is 44 commits ago.** `-2.4a` is `ade0345`, `2026-08-14`;
+`git rev-list --count ade0345..4824830` returns **44**. The cause is not arithmetic — it is
+**transcription**: the leaf id `-2.4a` was read as the word *four*. The finding is
+**strengthened**, since 44 commits of a breach nothing could see is a longer window than four.
+
+**"13 occurrences" is the count AFTER the record landed.** At the parent it was **11**; the
+record's own `answers:` and `reverify:` added the **2** full-path occurrences. So the clause
+passed on **11 foreign basenames**, and then this record supplied **2 full paths** — which is
+precisely why `--partitions` moved from *named by basename* to *named by path*.
+
+**The transferable half is where they were caught.** Both survived the doctrine driver, six
+registry modes, four registry controls, the frontier and index-agreement legs, and `cargo`'s
+four — every one of which was green — and were found only when someone asked *"do you stand by
+this?"* and the numbers were re-run. `CLAIM_VERIFICATION.md`'s local note says exactly this:
+**no gate reads a claim published in prose**, and leg 1 is *run the command, do not remember
+having measured it*. A number quoted from the project's own vocabulary (`-2.4a` → *four*) is the
+sharpest instance, because it never looked like a measurement at all.
+
+> **Re-derive the numbers before publishing, not after being challenged.** A figure that reads
+> as a fact about the repository and was never run is indistinguishable, on the page, from one
+> that was.
+
 ## 2026-08-16 — A bound on a REGION is not a bound on the DOCUMENT, and the adjective nobody mechanized — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b`
 
 `-2.5b2` bounded the Knowledge Map's root view to **3,708 B** and `--operations` went green on
