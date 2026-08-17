@@ -134,6 +134,22 @@ predicate over prose is worth), and it is classified here rather than by the ins
 property of two statements' relation — which is §(d) arriving as an instance rather than as a
 worry.
 
+> **AMENDMENT, `2026-08-17`, additive — the distance above is wrong and the correction is
+> measured** ([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)'s form; the landed
+> sentence is left standing and the new figure is written beside it with its derivation).
+> **The two claims are 1,389 lines apart, not 666.** Re-derive with
+> `git show 8f4a1b3~1:ROADMAP.md`: `## Phase 4 — Hierarchy (done)` is line **724**,
+> `**Status:** \`done\` as of \`2026-05-16\`` is line **726**, and
+> `**Phase 4 still remains in progress**` is line **2115** — a distance of **1,389** from the
+> Status line and **1,391** from the heading. **666 passed through no tool.** It is the failure
+> `CLAIM_VERIFICATION.md` §3 leg 1 names in its own words — *not "do I remember measuring
+> this"* — and it presented itself as ordinary vocabulary rather than as a measurement, which
+> is exactly why it was walked past. **Nothing else in §(e) moves:** the two statements existed,
+> both were in this file, the tree agreed the phase was closed, and `-3.11b` removed the stale
+> one. The correction makes the distance **larger**, so it does not soften the finding — and
+> that it does not is not a reason the error was harmless. Audited and corrected at
+> `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.35`.
+
 ### (f) Three alternatives, each tested and each rejected on a stated ground
 
 | Alternative | Rejected because |
