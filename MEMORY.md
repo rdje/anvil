@@ -9,5 +9,5 @@
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
 - active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`** → frontier **`.6`** (`.40` closed `2026-08-17`, correcting `0079`'s pre-commit basis). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
 - next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6`: classify `docs/TASK_TREE_INDEX.md`, the front door `.16b1` minted — itself a monotone projection with zero shards.
-- in_flight_uncommitted: none. The owner's `2026-08-17` push-monitoring directive is routed ⇒ [`0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(g), owned by `CI-GATE-HEALTH.9`; it binds the **next** push, and none is due.
+- in_flight_uncommitted: none. The owner's `2026-08-17` push-monitoring directive is routed ⇒ [`0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(g) and executed at **`COMMIT.md` step 11**; it binds the next push, and none is due.
 - blockers: `TASK-LEAF-COMMIT-SHADOW.2` — stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d).

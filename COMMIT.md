@@ -200,6 +200,34 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
       survive a machine loss — so the cadence is a deliberate, owner-set risk appetite, not an
       oversight.
 
+11. **A push is not finished until its CI result has been read.**
+    - **Owner directive, `2026-08-17`**, recorded at
+      [`docs/decisions/0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(g):
+      *"whenever you push you should always monitor that the ensuing CI passes, if fails you
+      should investigate and fix any issue."* It binds **every** push, and only a push — it
+      asks for no scheduled run and no retrospective archaeology.
+    - Follow the run to a **conclusion**, then act on it:
+      ```bash
+      git --no-pager push origin main                       # step 10 decided whether to
+      gh run watch --exit-status                            # blocks until the run concludes
+      gh run view --log-failed                              # on failure: the failing step's log
+      ```
+      `gh run watch --exit-status` exits nonzero on a failed run, so the verdict survives being
+      scripted. Without `gh`, read it at
+      `https://github.com/rdje/anvil/actions` — the obligation is to read it, not to read it a
+      particular way.
+    - **A red run is a defect and takes a task-tree leaf**, like any other
+      ([`0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(a)):
+      diagnose it, own it, fix it. Reporting it and moving on is the disposal §(f) forbids.
+    - **This is the one obligation in this file that nothing in the repository can check, and
+      that is structural rather than an oversight** —
+      [`0057`](docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md):
+      `DOCTRINE_ENFORCEMENT.md` §4(3) requires every check to be deterministic and
+      network-free, while CI's verdict is a property of a *run*, lives behind an API, and does
+      not exist for an unpushed commit. `WORKFLOW-PARSE` narrowed the *"CI cannot start"* class
+      to empty; this step is the whole treatment for *"CI runs and its verdict is never read"*,
+      which is the class that had gone **seven weeks** unobserved. Owned by `CI-GATE-HEALTH.9`.
+
 ## Task-tree-managed commits
 
 When a commit completes a leaf of an active task tree
