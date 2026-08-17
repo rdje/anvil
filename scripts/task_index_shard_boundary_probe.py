@@ -155,18 +155,35 @@ def head_rev() -> str:
         return "unknown"
 
 
-def fenced(text: str, setid: str) -> list[str]:
+def fenced(text: str, setid: str, required: bool = True) -> list[str]:
     """The lines inside one declared fence, exclusive of the markers.
 
     Reads the same region `check_enumeration_parity.sh`'s `fenced_region` reads, so the two
     cannot come to disagree about what a declared set is. A MISSING fence is a hard failure
-    there and a floor here, for the same reason.
+    there and a floor here, for the same reason — except where the caller says the fence may
+    legitimately live elsewhere, which is the shape `-2.6b2` emitted.
     """
     m = re.search(rf"<!--enum:{setid}-->\n(.*?)\n<!--/enum:{setid}-->", text, re.S)
     if not m:
+        if not required:
+            return []
         raise Floor(f"the fence {setid!r} is absent — the artifact's section shape changed and "
                     "this extractor reads a ghost")
     return m.group(1).split("\n")
+
+
+def read_shards(path: str = INDEX) -> list[str]:
+    """Every emitted shard, in sorted order.
+
+    Empty when the domain is small enough that the root still carries it inline, which is the
+    shape this probe was first written against and which the generator still emits — so both
+    are read, the same choice `km_shard_boundary_probe.rows_of` makes for the map.
+    """
+    d = os.path.join(ROOT, shard_dir(path))
+    if not os.path.isdir(d):
+        return []
+    return [open(os.path.join(d, n), encoding="utf-8").read()
+            for n in sorted(os.listdir(d)) if n.endswith(".md")]
 
 
 def raw_bytes(line: str) -> int:
@@ -179,12 +196,16 @@ def raw_bytes(line: str) -> int:
     return len(line.encode("utf-8")) + 1
 
 
-def parse_text(text: str) -> dict:
-    """Both declared sets, from TEXT.
+def parse_text(text: str, shards: list[str] | None = None) -> dict:
+    """Both declared sets, from TEXT — and from the SHARD SET where the generator now puts one.
 
     Split out from the file reader deliberately: `-2.28` measured a live gate whose eleven
     control rows constructed their own input and therefore never executed the extractor at all,
     so every self-test row below that can parse text does.
+
+    `shards` IS PASSED EXPLICITLY RATHER THAN DISCOVERED, so a constructed self-test cannot
+    silently fall back onto the live repository and report a floor that did not fire — the
+    guard `km_shard_boundary_probe.rows_of` carries for the same reason.
     """
     members = []
     for line in fenced(text, IDENTITY_SET):
@@ -202,7 +223,10 @@ def parse_text(text: str) -> dict:
                 "content_bytes": len(line.encode("utf-8")),
             })
     ids = []
-    for line in fenced(text, ID_DOMAIN_SET):
+    id_lines = fenced(text, ID_DOMAIN_SET, required=not shards)
+    for shard in (shards or []):
+        id_lines += fenced(shard, ID_DOMAIN_SET, required=False)
+    for line in id_lines:
         m = ID_ROW.match(line)
         if m:
             ids.append({"id": m.group(1), "bytes": raw_bytes(line),
@@ -390,7 +414,8 @@ def build_trie(rows: list[dict], bound: int = DEFAULT_BOUND,
 # ------------------------------------------------------------------ leg 5: the root file
 
 
-def root_model(text: str, parsed: dict, trie: dict, bound: int = DEFAULT_BOUND) -> dict:
+def root_model(text: str, parsed: dict, trie: dict, bound: int = DEFAULT_BOUND,
+               shards: list[str] | None = None) -> dict:
     """The root file under the ruled shape, and the member capacity it leaves.
 
     Composition is MEASURED from the committed artifact rather than assumed: the remainder is
@@ -402,8 +427,16 @@ def root_model(text: str, parsed: dict, trie: dict, bound: int = DEFAULT_BOUND) 
         else sum(raw_bytes(l) for l in text.split("\n")) - 1
     ident = sum(raw_bytes(l) for l in fenced(text, IDENTITY_SET)) + \
         raw_bytes(f"<!--enum:{IDENTITY_SET}-->") + raw_bytes(f"<!--/enum:{IDENTITY_SET}-->")
-    domain = sum(raw_bytes(l) for l in fenced(text, ID_DOMAIN_SET)) + \
-        raw_bytes(f"<!--enum:{ID_DOMAIN_SET}-->") + raw_bytes(f"<!--/enum:{ID_DOMAIN_SET}-->")
+    # THE DOMAIN'S BYTES ARE WHEREVER THE GENERATOR PUT THEM. Inline in the root before
+    # `-2.6b2`, and the shard set after it — so this reads both and the `remainder` stays the
+    # part no sharding operation can move. Reading only the root would report the domain at 0
+    # and the remainder at the whole file, which is the flattering direction.
+    inline = fenced(text, ID_DOMAIN_SET, required=not shards)
+    domain = sum(raw_bytes(l) for l in inline)
+    if inline:
+        domain += (raw_bytes(f"<!--enum:{ID_DOMAIN_SET}-->")
+                   + raw_bytes(f"<!--/enum:{ID_DOMAIN_SET}-->"))
+    shard_bytes = sum(len(sd.encode("utf-8")) for sd in (shards or []))
     remainder = total - ident - domain
     # The root keeps the preamble and the identity table and gains one entry per TOP-LEVEL
     # id-domain node. It is a node of the identity trie under the same bound, so it splits if
@@ -411,12 +444,23 @@ def root_model(text: str, parsed: dict, trie: dict, bound: int = DEFAULT_BOUND) 
     # than hypothetical (`0068`).
     idx = sum(index_entry_bytes((f"k{i}",)) for i in range(trie["top_level"])) or \
         index_entry_bytes(("k",))
-    projected = remainder + ident + idx
+    # ONCE THE DOMAIN HAS LEFT, THE PROJECTION IS THE MEASUREMENT — and saying so is not
+    # cosmetic. The emitted root's own prose ALREADY contains the index entries, so adding a
+    # modelled index to it counts them twice and over-states the root by exactly that much
+    # (measured at 24,156 B against an actual 21,810 B on the first run after the emission).
+    # A projection that survives the thing it projected is a stale model wearing a figure.
+    sharded = not inline
+    projected = total if sharded else remainder + ident + idx
     per_member = (ident / len(parsed["members"])) if parsed["members"] else 0.0
     return {
         "file_bytes": total,
         "identity_bytes": ident,
         "domain_bytes": domain,
+        "shard_files": len(shards or []),
+        "shard_bytes": shard_bytes,
+        "largest_shard": max((len(sd.encode("utf-8")) for sd in (shards or [])), default=0),
+        "sharded": sharded,
+        "index_bytes_modelled": idx,
         "remainder_bytes": remainder,
         "index_bytes": idx,
         "projected_bytes": projected,
@@ -433,8 +477,9 @@ def root_model(text: str, parsed: dict, trie: dict, bound: int = DEFAULT_BOUND) 
 
 
 def census(text: str, bound: int = DEFAULT_BOUND,
-           header: int = DEFAULT_SHARD_HEADER) -> dict:
-    parsed = parse_text(text)
+           header: int = DEFAULT_SHARD_HEADER,
+           shards: list[str] | None = None) -> dict:
+    parsed = parse_text(text, shards)
     members, ids = parsed["members"], parsed["ids"]
     if not members:
         raise Floor("zero identity rows parsed — the row extractor is broken, and an empty "
@@ -472,7 +517,7 @@ def census(text: str, bound: int = DEFAULT_BOUND,
         },
         "totality": audit_totality(ids),
         "trie": trie,
-        "root": root_model(text, parsed, trie, bound),
+        "root": root_model(text, parsed, trie, bound, shards),
         "named_boundaries": named_boundaries(members),
     }
 
@@ -547,11 +592,20 @@ def report(res: dict, rev: str) -> None:
     print("== LEG 5 · THE ROOT FILE under the ruled shape ==")
     print(f"  committed file      {r['file_bytes']:>7,} B raw = remainder {r['remainder_bytes']:,}"
           f" + identity {r['identity_bytes']:,} + id domain {r['domain_bytes']:,}")
-    print(f"  id domain alone     {r['domain_bytes']:>7,} B = "
-          f"{r['domain_share_of_bound']:.2f} % of the bound TODAY, in the root")
-    print(f"  projected root      {r['projected_bytes']:>7,} B = remainder + identity + "
-          f"{r['index_bytes']:,} B of index ⇒ {r['share_of_bound']:.1f} % of the bound, "
-          f"headroom {r['headroom']:,} B")
+    if r["sharded"]:
+        print(f"  MEASURED, not projected: the domain has left, so the root's own prose already"
+              f" carries its {r['index_bytes_modelled']:,} B of index")
+        print(f"  emitted shard set   {r['shard_files']:>7} file(s) · {r['shard_bytes']:,} B "
+              f"total · largest {r['largest_shard']:,} B "
+              f"({100.0 * r['largest_shard'] / r['bound']:.1f} % of the bound)")
+        print(f"  root                {r['projected_bytes']:>7,} B ⇒ "
+              f"{r['share_of_bound']:.1f} % of the bound, headroom {r['headroom']:,} B")
+    else:
+        print(f"  id domain alone     {r['domain_bytes']:>7,} B = "
+              f"{r['domain_share_of_bound']:.2f} % of the bound TODAY, in the root")
+        print(f"  projected root      {r['projected_bytes']:>7,} B = remainder + identity + "
+              f"{r['index_bytes']:,} B of index ⇒ {r['share_of_bound']:.1f} % of the bound, "
+              f"headroom {r['headroom']:,} B")
     print(f"  member CAPACITY     {r['member_capacity']:>7} more member(s) at "
           f"{r['per_member_bytes']:.1f} B each — A CAPACITY IS NOT A BOUND; the root is a node "
           "of the identity trie and splits when it crosses the bound")
@@ -595,7 +649,7 @@ def self_test() -> int:
     # S0 — THE LIVE ARTIFACT FIRST (`TOOLBOX.md` §7's saturated-instrument trap: a control on a
     # surface the instrument is already failing on proves nothing).
     try:
-        live = census(read_index())
+        live = census(read_index(), shards=read_shards())
         row("S0", live["members"] > 0 and live["ids"] > 0,
             f"the live artifact clears every floor ({live['members']} members, {live['ids']} ids)")
     except Floor as exc:
@@ -612,6 +666,28 @@ def self_test() -> int:
         "the Nodes cell is read per member, not summed")
     row("P4", declared(fx) == {"members": 2, "ids": 5},
         "the artifact's own declared counts are read from its headings")
+
+    # P5 / P5b — THE DOMAIN MOVED AND THIS EXTRACTOR FOLLOWS IT, held in BOTH directions.
+    # `-2.6b2` emitted the ids into a shard set, so a root that carries only the index has no
+    # `task-node-ids` fence of its own; `P5b` passes that same root with NO shards and requires
+    # the floor to fire — without it, `P5` would also pass for an extractor that had quietly
+    # found the ids somewhere else.
+    sharded_root = _fixture([("ALPHA-ONE", "done")], [], declare=(1, 2)).replace(
+        f"<!--enum:{ID_DOMAIN_SET}-->\n<!--/enum:{ID_DOMAIN_SET}-->\n", "")
+    shard_text = (f"# shard\n\n<!--enum:{ID_DOMAIN_SET}-->\n- ID: `ALPHA-ONE`\n"
+                  f"- ID: `ALPHA-ONE.1`\n<!--/enum:{ID_DOMAIN_SET}-->\n")
+    try:
+        s5 = census(sharded_root, shards=[shard_text])
+        row("P5", s5["ids"] == 2 and s5["members"] == 1,
+            "ids read from the SHARD SET when the root carries only the index")
+    except Floor as exc:
+        row("P5", False, f"the sharded shape trips a floor: {exc}")
+    try:
+        census(sharded_root, shards=None)
+        row("P5b", False, "the same root with NO shards ⇒ floor did NOT fire")
+    except Floor:
+        row("P5b", True, "the same root with NO shards ⇒ floor fires (the shard source is "
+                         "load-bearing, not incidental)")
 
     # S1 — a node whose FILE would exceed the bound splits on the next discriminator.
     ids2 = [{"id": "ALPHA-ONE.1", "bytes": 200}, {"id": "BETA-TWO.1", "bytes": 200}]
@@ -798,7 +874,8 @@ def main() -> int:
         return self_test()
 
     try:
-        res = census(read_index(), bound=args.bound, header=args.shard_header)
+        res = census(read_index(), bound=args.bound, header=args.shard_header,
+                     shards=read_shards())
     except Floor as exc:
         print(f"task-index-shard: FLOOR: {exc}", file=sys.stderr)
         return 2

@@ -1052,11 +1052,33 @@ extract_task_collection_node_ids() {
     | xargs sed -nE 's/^- ID: `([A-Z][A-Z0-9-]+(\.[0-9A-Za-z-]+)*)`.*/\1/p' | sort -u
 }
 
-# Shadow: the same domain, from the index's fenced id section. It is emitted in
-# the declaring files' own `- ID: ` syntax, so ONE pattern reads both sides.
+# Shadow: the same domain, from the index's fenced id section — WHEREVER THE
+# GENERATOR CURRENTLY PUTS IT. It is emitted in the declaring files' own
+# `- ID: ` syntax, so ONE pattern reads both sides.
+#
+# THE SET IS NOW A UNION OVER THE EMITTED SET, and reading it as one set is a
+# requirement rather than a convenience: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.24`'s
+# acceptance forbids sharding by anything these pairs cannot still read as ONE
+# set, "or the completeness proof degrades to a per-shard claim nobody joins."
+# Decision `0080` moved the domain into a trie of bounded shards under
+# `docs/TASK_TREE_INDEX-shards/`; the ROOT still carries the fence inline when a
+# repository's whole domain fits one file, so BOTH shapes are read — the same
+# choice `km_shard_boundary_probe.rows_of` makes for the map, and for the same
+# reason: a generator that emits two shapes must not be read by an extractor
+# that knows only the current one.
+#
+# `git ls-files` rather than a glob over the directory, because an untracked
+# stray is not part of the committed set (`0074`'s universe rule). The extractor
+# needs no floor of its own: the existing `floor_or_fail` below already refuses
+# an empty read, and the pair's own `equal_sets` catches a shard whose fence went
+# missing — its ids stop appearing on this side while the collection still
+# declares them, which is a NAMED difference rather than a silent zero.
 extract_task_index_node_ids() {
-  fenced_region docs/TASK_TREE_INDEX.md 'task-node-ids' \
-    | sed -nE 's/^- ID: `([A-Z][A-Z0-9-]+(\.[0-9A-Za-z-]+)*)`.*/\1/p' | sort -u
+  local f
+  for f in docs/TASK_TREE_INDEX.md \
+    $(git ls-files docs/TASK_TREE_INDEX-shards 2>/dev/null | grep '\.md$'); do
+    [ -f "${f}" ] && fenced_region "${f}" 'task-node-ids'
+  done | sed -nE 's/^- ID: `([A-Z][A-Z0-9-]+(\.[0-9A-Za-z-]+)*)`.*/\1/p' | sort -u
 }
 
 # Both floors are DERIVED and shrink-coupled, so neither is itself a shadow (the

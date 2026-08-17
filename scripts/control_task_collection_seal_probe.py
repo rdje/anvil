@@ -199,10 +199,16 @@ def main() -> int:
     # one. Rebind the index to a file that declares no node ids and the same run FLOORS
     # by name; rebind `declared_ids` so the index contributes nothing and the pre-`.16b1`
     # cost comes straight back. Rung R1 throughout — no file is touched.
+    # THE CARRIER MOVED AT `-2.6b2` AND THIS ROW FOLLOWS IT RATHER THAN EXPIRING. The probe
+    # used to read the domain out of `probe.TASK_INDEX`; decision `0080` made the front door a
+    # SET, so it now reads `task_index_paths()` — the imported list — and rebinding the old
+    # constant would leave this row asserting nothing about the code that runs. Rebinding the
+    # PATH LIST keeps the row's exact subject: an index that declares no node id must FLOOR.
     saved_index = probe.TASK_INDEX
-    probe.TASK_INDEX = "docs/TASK_TREE.md"  # a real tracked file that declares no `- ID:`
+    saved_paths_fn = probe.task_index_paths
+    probe.task_index_paths = lambda: ["docs/TASK_TREE.md"]  # tracked, declares no `- ID:`
     rc, _, err = run(["--seal-set", "terminal", "--top", "1"])
-    probe.TASK_INDEX = saved_index
+    probe.task_index_paths = saved_paths_fn
     row("L3", "fires", "an index carrying no node id → the domain floor", rc, err,
         "carries the id domain")
 
@@ -212,8 +218,15 @@ def main() -> int:
     open_paths = [r["path"] for r in probe.members()
                   if r["status"] not in probe.TERMINAL_STATUSES]
     stand_in = saved_declared(open_paths)
+    # THE MATCH IS ON THE PATH LIST THE PROBE ACTUALLY PASSES, and at `-2.6b2` that stopped
+    # being `[saved_index]`: decision `0080` made the front door a SET, so the probe now hands
+    # `task_index_paths()` — the root plus 54 shards — to this function. Matching the old
+    # one-element list left the stand-in unreachable and took the cost to 0, which failed row
+    # `L4`'s `neutered > 0` leg LOUDLY rather than passing as a comfortable zero. That is the
+    # discrimination `L4` was rebuilt for, catching its own carrier moving.
+    index_paths_now = probe.task_index_paths()
     probe.declared_ids = lambda paths: (
-        stand_in if paths == [saved_index] else saved_declared(paths))
+        stand_in if paths == index_paths_now else saved_declared(paths))
     without_index = leg_costs("terminal")
     probe.declared_ids = saved_declared
     restored = leg_costs("terminal")
@@ -278,7 +291,9 @@ def main() -> int:
     # to everything else (`DOCTRINE_ENFORCEMENT.md` §6.1), applied one level up to itself:
     # a break-attempt that is not repeatable is a recollection, not a control.
     # Rung R1 (`0047`): an in-process rebinding, no file touched, nothing to restore.
-    probe.declared_ids = lambda paths: saved_declared([saved_index])
+    # Always the FULL front-door domain, ignoring the argument — which is what disables the
+    # stand-in. Reads the path LIST since `-2.6b2`, for row `L3`'s reason: the domain is a set.
+    probe.declared_ids = lambda paths: saved_declared(probe.task_index_paths())
     no_op = leg_costs("terminal")
     probe.declared_ids = saved_declared
     assert_eq("L4c", (0, False),
@@ -338,8 +353,12 @@ def main() -> int:
     # a claim about the measurement, so it is measured: the scan must cover every tracked
     # file except the collection's own members and that single named file.
     all_tracked = probe.sh("git", "ls-files").splitlines()
+    # THE EXCLUSION IS A SET SINCE `-2.6b2`: the root AND every emitted shard, for the same
+    # stated reason — their pointers are re-derived by the departure being costed, so counting
+    # them would measure the generator. Read from the probe's own list, never re-derived here.
+    index_set = set(probe.task_index_paths())
     expected = len([p for p in all_tracked
-                    if p and not p.startswith("docs/tasks/") and p != probe.TASK_INDEX])
+                    if p and not p.startswith("docs/tasks/") and p not in index_set])
     scanned = probe.citation_legs(set(), {r["tree"] for r in probe.members()})["scanned"]
     assert_eq("P", expected, scanned,
               "the citation scan covers every tracked file outside the collection except "

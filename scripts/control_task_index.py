@@ -149,9 +149,13 @@ def main() -> int:
     row("A", "silent", "--check on the committed index", rc)
 
     # --- B. determinism -------------------------------------------------------------
-    first, _ = gen.build()
-    second, _ = gen.build()
-    assert_eq("B", True, first == second, "two renders are byte-identical")
+    # `build()` RETURNS THREE VALUES SINCE `-2.6b2`: the root, the emitted shard set and the
+    # rows. Determinism is asserted over the WHOLE set, not the root alone — a splitter whose
+    # grouping depended on dict order would agree on the root and differ in the shards.
+    first, first_files, _ = gen.build()
+    second, second_files, _ = gen.build()
+    assert_eq("B", True, first == second and first_files == second_files,
+              "two renders are byte-identical, root AND every shard")
 
     # --- C, D. the floors, neutered in-process (rung R1) ----------------------------
     saved_members = gen.members
@@ -181,7 +185,7 @@ def main() -> int:
               "one more registry exclusion removes exactly one member and its row")
 
     # --- F, G. the id domain is complete, and the union is a no-op TODAY ------------
-    _, rows_now = gen.build()
+    _, _, rows_now = gen.build()
     rendered = {i for r in rows_now for i in r["ids"]}
     saved_index_const = inv.TASK_INDEX
     from_files: set[str] = set()
@@ -214,18 +218,32 @@ def main() -> int:
     saved_gen_index = gen.INDEX
     fixture = os.path.join(SCRATCH, "index-fixture.md")
     gen.INDEX = os.path.relpath(fixture, ROOT)
-    text, _ = gen.build()
+    text, _, _ = gen.build()
     with open(fixture, "w", encoding="utf-8") as fh:
         fh.write(text)
-    rc_fresh, _, _ = run_gen(["--check"])
+    rc_fresh, _, err_fresh = run_gen(["--check"])
     with open(fixture, "w", encoding="utf-8") as fh:
         fh.write(text.replace("| `active` |", "| `done` |", 1))
     rc_stale, _, err = run_gen(["--check"])
     gen.INDEX = "docs/no-such-index.md"
     rc_missing, _, err_missing = run_gen(["--check"])
     gen.INDEX = saved_gen_index
-    assert_eq("I", (0, 1), (rc_fresh, rc_stale),
-              "--check is silent on a byte-identical copy and fires on one flipped status")
+    # ROW I WAS REWRITTEN AGAINST THE SURVIVING INVARIANT AT `-2.6b2`, AND THE REVERSAL IS
+    # RECORDED RATHER THAN QUIETLY RE-TUNED. It asserted `--check` SILENT on a byte-identical
+    # copy of the index. `--check`'s subject is now a SET — the root plus the emitted shards —
+    # and `shard_dir()` is derived from the index path, so a fixture root under `.cache/`
+    # points at a shard directory `git ls-files` reports as empty and every emitted shard is
+    # correctly MISSING. The silent case cannot be constructed in scratch without staging
+    # gitignored files, and row `A` already asserts it on the real tree, where the set is real.
+    #
+    # What replaces it is STRONGER than what it asserted: the two failure classes must be
+    # DISTINGUISHABLE. `I1` fires for the SET reason and says MISSING; `I2` fires for the ROOT
+    # reason and says so on a line diff. A check that reported one message for both would pass
+    # the old row and fail these.
+    assert_eq("I1", (1, True), (rc_fresh, "MISSING" in err_fresh),
+              "a fixture root with no shard set fires, and names the SET direction")
+    assert_eq("I2", (1, True), (rc_stale, "line" in err),
+              "a flipped status fires, and names the ROOT direction (a line diff)")
     row("J", "fires", "--check on an absent index names the absence", rc_missing,
         err_missing, "does not exist")
 
@@ -326,9 +344,16 @@ def main() -> int:
     try:
         for rid, needle, mutated in (
             ("L1", "member rows", original.replace(b"| `active` |", b"| `done` |", 1)),
-            ("L2", "node id domain",
-             b"\n".join(ln for ln in original.split(b"\n")
-                        if not ln.startswith(b"- ID: `CI-GATE-HEALTH.6`"))),
+            # L2 RETIRED, NOT DELETED, AND ITS SUBJECT MOVED RATHER THAN EXPIRED. It deleted
+            # one `- ID:` line from THIS file to prove pair 9 fires. `-2.6b2` moved the id
+            # domain into `docs/TASK_TREE_INDEX-shards/` (decision `0080`), so the needle is no
+            # longer here and `negative_control`-style no-op detection reported it correctly as
+            # proving nothing. The predicate did NOT stop mattering (`-2.26`): it is asserted on
+            # the surface that now carries it, by
+            # `scripts/control_task_index_shards.py` rows `A2` (an edited shard), `B2` (a
+            # deleted one) and `C2` (a STALE one, the reverse direction) — three rows where this
+            # was one. Keeping a copy here would be two implementations of one predicate, which
+            # is `0033`'s repair-by-deletion and `feedback_full_factorization` in one.
             ("L6", "member rows", strip_continuation(original)),
         ):
             if mutated == original:

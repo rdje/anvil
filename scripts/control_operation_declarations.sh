@@ -147,6 +147,25 @@ echo "an UNMET requirement is a finding only when it names an operation and an o
 # everything or nothing, and both read as a verdict (`0047`, and TOOLBOX.md §6's exit-code
 # discrimination). `-2.26` still owns the SWEEP for this class across the whole suite; this is
 # one row's repair, in the commit that broke it, on `-2.37`'s precedent.
+unmet_operation_prefix() {          # $1 = registry path; an escaped, quote-free prefix
+  python3 - "$1" <<'PY'
+import json
+import re
+import sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+for rec in d.get("surfaces", []):
+    for blk in (((rec.get("limits") or {}).get("containment")) or {}).values():
+        if (isinstance(blk, dict) and blk.get("status") == "unmet"
+                and blk.get("bounding_operation")):
+            head = blk["bounding_operation"][:40]
+            if '"' in head or "\\" in head:
+                continue
+            print(re.escape(head))
+            raise SystemExit(0)
+raise SystemExit(1)
+PY
+}
+
 unmet_owner() {                     # $1 = registry path, so the floor is provable on a copy
   python3 - "$1" <<'PY'
 import json
@@ -169,8 +188,30 @@ else
   row J "$REG" "s/${J_OWNER}/${J_OWNER}-nonesuch/g" fires \
       "unmet deferred to an owner that resolves against no task-tree node"
 fi
-row K "$REG" 's/"bounding_operation": "SHARD THE GENERATED INDEX[^"]*"/"bounding_operation": ""/' fires \
-    "'unmet' left as an omission instead of a named missing operation"
+# ROW K'S CARRIER IS DERIVED TOO, AND IT WENT STALE IN THE COMMIT THAT MET ITS SUBJECT.
+# It named the literal `SHARD THE GENERATED INDEX`, which was `docs/TASK_TREE_INDEX.md`'s
+# `unmet` bounding_operation -- and `-2.6b2` emitted the shards, so that requirement became
+# `derived` and the string left the registry. `negative_control.sh` reported it the loud way
+# (exit 9, THE MUTATION NEVER LANDED), which is `-2.26`'s class working; the durable repair is
+# row J's, one commit earlier: read the carrier from whichever requirement is CURRENTLY unmet.
+#
+# `-2.6b2`'s acceptance asked for a CONSTRUCTED fixture instead. A derived carrier is taken
+# here as strictly stronger, and the deviation is RECORDED rather than quiet: a fixture would
+# need `--operations` to accept a non-canonical registry path, which is a knob that lets a
+# checker read something other than the authority, and the derivation removes the staleness
+# class outright -- which is what the fixture was asked for.
+#
+# THE PREFIX IS ESCAPED AND LENGTH-BOUNDED, and the derivation REFUSES a text carrying a quote
+# or a backslash: the substitution's `[^"]*` tail would stop early on one, and a mutation that
+# lands on the wrong bytes is worse than one that does not land at all (`0047`).
+K_PREFIX="$(unmet_operation_prefix "$REG")" || K_PREFIX=""
+if [ -z "$K_PREFIX" ]; then
+  printf '  %-3s FAIL  no usable `unmet` bounding_operation to carry row K — the DERIVATION is broken, not the registry\n' K
+  fail=$((fail + 1))
+else
+  row K "$REG" "s/\"bounding_operation\": \"${K_PREFIX}[^\"]*\"/\"bounding_operation\": \"\"/" fires \
+      "'unmet' left as an omission instead of a named missing operation"
+fi
 
 echo
 echo "REUSE-BY-NAME must resolve, and the driver is READ rather than hardcoded:"

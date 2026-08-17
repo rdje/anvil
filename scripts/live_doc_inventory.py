@@ -60,6 +60,13 @@ COLLECTIONS = (
     # every one of the 200-odd generated shards derives as its own singleton surface and
     # the registry would owe a record per shard for an artifact that is regenerated whole.
     "KNOWLEDGE_MAP-shards/",
+    # The task-tree collection index's node-id shard set
+    # (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6b2`, decision `0080`). The same test and
+    # the same reason as the line above, measured rather than assumed: `--classify` reported
+    # **54 undeclared surfaces** the moment the set landed, one per shard, for an artifact the
+    # generator emits whole. A reader reaches one shard by descending the front door's index
+    # with the id they hold — a lookup, never a read-through.
+    "docs/TASK_TREE_INDEX-shards/",
 )
 
 # Files that emit author-overflow guidance. Derived from the enforcement surface rather
@@ -1088,6 +1095,26 @@ def per_part_state(path: str, lim: dict) -> dict | None:
     return state
 
 
+def task_index_paths() -> list[str]:
+    """Every file the collection's front-door id domain is spread across, root first.
+
+    THE DOMAIN IS A SET OF FILES SINCE `-2.6b2` (decision `0080`), AND EVERY READER FOLLOWS IT
+    THROUGH THIS ONE FUNCTION rather than each deriving the shard directory for itself. The
+    root still carries the ids inline when a repository's whole domain fits one file, so BOTH
+    shapes are covered — the same choice the widened `ENUMERATION-PARITY` pair makes, and for
+    the reason `-2.5c2` recorded on the sibling surface: a generator that emits two shapes must
+    not be read by an extractor that knows only the current one.
+
+    `git ls-files` rather than a directory walk, because an untracked stray is not part of the
+    committed set (`0074`'s universe rule), and the directory is DERIVED from the index path so
+    the convention is not written down twice. `scripts/task_collection_seal_probe.py` imports
+    this rather than forking it — the two measured the same domain and would otherwise drift.
+    """
+    d = (TASK_INDEX[:-3] if TASK_INDEX.endswith(".md") else TASK_INDEX) + "-shards"
+    return [TASK_INDEX] + [p for p in sh("git", "ls-files", d).splitlines()
+                           if p.endswith(".md")]
+
+
 def task_leaf_ids() -> tuple[set[str], int]:
     """Every task-tree node id in the domain — the collection's files AND its index.
 
@@ -1119,13 +1146,19 @@ def task_leaf_ids() -> tuple[set[str], int]:
             "file(s) — every tree declares at least its own root, so the extractor is "
             "broken, not the repository"
         )
-    with open(os.path.join(ROOT, TASK_INDEX), encoding="utf-8") as fh:
-        index_ids = set(LEAF_ID_RE.findall(fh.read()))
+    index_paths = task_index_paths()
+    index_ids: set[str] = set()
+    for p in index_paths:
+        try:
+            with open(os.path.join(ROOT, p), encoding="utf-8") as fh:
+                index_ids |= set(LEAF_ID_RE.findall(fh.read()))
+        except OSError:
+            continue
     if not index_ids:
         raise SystemExit(
-            f"live-doc-debt: FLOOR: parsed 0 node id(s) from {TASK_INDEX} — the "
-            "collection's front-door index carries the id domain, so an empty read is a "
-            "broken extractor, not an empty domain"
+            f"live-doc-debt: FLOOR: parsed 0 node id(s) from {TASK_INDEX} and its "
+            f"{len(index_paths) - 1} shard(s) — the collection's front-door index carries "
+            "the id domain, so an empty read is a broken extractor, not an empty domain"
         )
     return ids | index_ids, len(files)
 

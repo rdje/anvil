@@ -620,10 +620,42 @@ def self_test() -> int:
     # S8 -- the universe covers a collection that has already been RULED ON. Without this
     # the probe would shrink as `0068` was executed, and its own falsifier would stop being
     # watched for the collection the record was most about (see unmet_collections).
+    #
+    # REWRITTEN AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6b2` AGAINST THE SURVIVING
+    # INVARIANT, AND THE REVERSAL IS RECORDED RATHER THAN QUIETLY RE-TUNED. It asserted
+    # `seen == {"unmet", "inapplicable"}` over the LIVE population — that some collection is
+    # still un-ruled and some is ruled. Executing all three of `0068`'s children made the
+    # first half false: every selected collection now reads `inapplicable`, so the row went
+    # RED and stayed RED, unobserved, because these controls run in no gate. Found by
+    # `scripts/sweep_controls.py` and PROVED PRE-EXISTING by running this file in a `git
+    # worktree` at the previous commit, where it fails identically.
+    #
+    # That is exactly `-2.26`'s class — *a row asserting a DEFECT expires when the defect is
+    # repaired* — and `0068`'s own amendment created it while preventing a neighbouring one:
+    # the un-ruled state IS the defect, so a row that requires the population to still
+    # exhibit it cannot survive the rulings landing. The predicate did not stop mattering, so
+    # it is asserted where it cannot expire: over the SELECTOR, on constructed input, which
+    # is `-2.26`'s own prescription (assert a GRAMMAR or an IDENTITY, never a proportion).
+    fabricated_reg = {"surfaces": [
+        {"path": "x/", "lifecycle": "partitioned_canonical",
+         "limits": {"file_count": {"status": "unmet"}}},
+        {"path": "y/", "lifecycle": "maintained_reference",
+         "limits": {"file_count": {"status": "inapplicable"}}},
+        {"path": "z/", "lifecycle": "partitioned_canonical",
+         "limits": {"file_count": {"status": "derived", "target": 9}}},
+    ]}
+    picked = {c["path"]: c["file_count_status"] for c in unmet_collections(fabricated_reg)}
+    row("S8 the SELECTOR admits both un-ruled and ruled-on, and excludes a derived count",
+        picked == {"x/": "unmet", "y/": "inapplicable"},
+        f"selector picked {sorted(picked)} of 3 constructed records")
     if live:
-        seen = {c["file_count_status"] for c in live["collections"]}
-        row("S8 universe covers ruled-on collections, not only un-ruled ones",
-            seen == set(UNBOUNDED_MEMBER_COUNT), str(sorted(seen)))
+        # And the live population is REPORTED, never pinned: which statuses it exhibits is a
+        # property of how far the rulings have got, and a row that pinned it would go red on
+        # the next one either way.
+        seen = sorted({c["file_count_status"] for c in live["collections"]})
+        row("S8b the live universe is non-empty and its statuses are reported, not pinned",
+            bool(live["collections"]) and set(seen) <= set(UNBOUNDED_MEMBER_COUNT),
+            f"{len(live['collections'])} collection(s), statuses {seen}")
 
     width = max(len(n) for n, _, _ in rows)
     failed = 0

@@ -86,6 +86,7 @@ from live_doc_inventory import (  # noqa: E402
     _hook_era,
     _hook_subject_pattern,
     sh,
+    task_index_paths,
 )
 from task_tree_digest import parse_tree  # noqa: E402
 
@@ -199,12 +200,18 @@ def authority_leg(all_paths: list[str], staying: list[str]) -> dict:
         rec["path"] for rec in reg["surfaces"]
         if (rec.get("limits") or {}).get("kind") == "authority_governed"
     )
-    index_ids = declared_ids([TASK_INDEX])
+    # THE FRONT DOOR IS A SET SINCE `-2.6b2` (decision `0080`) — the root plus a trie of
+    # bounded id shards — and the path list is IMPORTED from the module that owns the domain
+    # rather than derived a second time here, so the two cannot drift. Reading the root alone
+    # floored loudly the moment the shards landed, which is the good failure mode and is what
+    # `-2.6b1`'s census listed this file for.
+    index_paths = task_index_paths()
+    index_ids = declared_ids(index_paths)
     if not index_ids:
         raise SystemExit(
-            f"task-collection-seal: FLOOR: 0 node ids parsed from {TASK_INDEX} — the "
-            "front-door index carries the id domain, so an empty read is a broken "
-            "extractor, not an empty domain"
+            f"task-collection-seal: FLOOR: 0 node ids parsed from {TASK_INDEX} and its "
+            f"{len(index_paths) - 1} shard(s) — the front-door index carries the id domain, "
+            "so an empty read is a broken extractor, not an empty domain"
         )
     ids_all = declared_ids(all_paths) | index_ids
     ids_stay = declared_ids(staying) | index_ids
@@ -269,8 +276,9 @@ def citation_legs(departing: set[str], every_tree: set[str]) -> dict:
     only exclusion, it is named rather than pattern-matched, and control row `P` proves
     the scan still counts every other tracked file.
     """
+    index_set = set(task_index_paths())
     tracked = sorted(p for p in sh("git", "ls-files").splitlines()
-                     if not p.startswith(TASKS + "/") and p != TASK_INDEX)
+                     if not p.startswith(TASKS + "/") and p not in index_set)
     path_all = path_hit = id_all = id_hit = 0
     path_trees: collections.Counter = collections.Counter()
     id_trees: collections.Counter = collections.Counter()

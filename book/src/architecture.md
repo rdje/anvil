@@ -523,15 +523,29 @@ Knowledge Map. The live registry:
   and the exception is worth knowing.** `0033` prefers deleting a
   duplicated list over gating it, because a gated copy is frozen in
   place. `docs/TASK_TREE_INDEX.md` — the complete front door of
-  `docs/tasks/`, one identity row per task tree plus every declared node
-  id — may **not** be deleted, because it has to *outlive* the files it
-  mirrors: a commit subject's work-unit id goes on resolving in a closed
-  tree's ids forever, so removing the copy would make the collection
-  impossible to seal (decisions `0058`, `0059`). It is therefore
-  generated rather than hand-kept, and gated rather than trusted —
-  **being generated is not being fresh**, since a file nobody
-  regenerates drifts with no compile error, no failing test and no
-  runtime error, which is exactly `0033`'s own definition of a shadow.
+  `docs/tasks/`, one identity row per task tree, plus every declared node
+  id in a trie of bounded shards beside it — may **not** be deleted,
+  because it has to *outlive* the files it mirrors: a commit subject's
+  work-unit id goes on resolving in a closed tree's ids forever, so
+  removing the copy would make the collection impossible to seal
+  (decisions `0058`, `0059`). It is therefore generated rather than
+  hand-kept, and gated rather than trusted — **being generated is not
+  being fresh**, since a file nobody regenerates drifts with no compile
+  error, no failing test and no runtime error, which is exactly `0033`'s
+  own definition of a shadow.
+
+  **The id domain moved out of that file, and which half moved is the
+  interesting part** (decision `0080`). The front door had grown past
+  what one read can hold, and it carried two sets with two different
+  read paths: the identity table, which a reader wants *whole*, and the
+  id domain, which a reader consults *one id at a time*. So the domain
+  is what left — into a trie keyed on each id's own tokens, every
+  emitted file inside the same one-call bound the Knowledge Map's shards
+  take — and the table stayed. The parity pair follows it: the
+  authoritative side is unchanged, and the mirrored side is now the
+  **union** of every shard's declared set, held exact in both
+  directions, so sharding cannot quietly turn one completeness proof
+  into a per-shard claim nobody joins.
 - **`README-GROWTH`** — `README.md` stays a landing page, within its
   reviewed line **and** byte caps, with the project-owned
   `README_POLICY.md` beside it (decision `0036`; owner directive
