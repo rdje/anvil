@@ -169,6 +169,28 @@ not by predicate.
   ordinary commit, and every commit writes a Verification Log into `docs/tasks/`. That is
   reading 2's collision again at a larger radius. Declined **on the measurement**, with the
   number, so a later leaf can re-take it rather than rediscover it.
+
+  > **CORRECTED AT `-3.37`, `2026-08-17`, on an owner challenge — additive, no landed byte
+  > rewritten** ([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md);
+  > [`0064`](0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) §(f) is the worked
+  > precedent). **The bullet above states the right conclusion for the wrong reason, and the
+  > reason was inferred rather than run.** Re-derived by executing the predicate over every
+  > debt record: it fires on **0 of 15** today, and it would *not* block the next ordinary
+  > commit. The 205 B of room on `docs/tasks/` is against `worst_bytes`, which is a **max over
+  > parts** currently held by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md` at 585,505 B — a
+  > **`sealed`** file that cannot grow, as are the next two largest. A Verification Log is
+  > written into the **active** part, and the largest active part measures **431,714 B**,
+  > i.e. **153,791 B below** the 585,710 B threshold. So *"every commit writes a Verification
+  > Log into `docs/tasks/`"* is true and **irrelevant to this quantity**.
+  > **The decline still stands, on a better reason that the same run produced:** for
+  > `task-strees`' own record the threshold **585,710 B** sits **18 B below the per-part
+  > ceiling of 585,728 B**, so where the predicate binds tightest it is not an independent
+  > bound at all — it is the ceiling with rounding noise — while on the other twelve it is
+  > slack of 1,514 B to 25,613 B. A predicate that is redundant where it is tight and loose
+  > where it is not adds no coverage, which is the honest ground for declining it.
+  > **The first bullet above is unaffected and was measured, not argued:** `docs/tasks/`
+  > stands **14,107 B above its pin and 223 B below its ceiling** and this checker exits **0**,
+  > so *"no mechanical bound between pin and ceiling"* is a live execution result.
 - **A drift is now REPORTED even though it is not failed.** The pin, the subject, the live
   drift and the prior pin print on every run. A number nobody can see is how a debt stops being
   observed at all, and the deleted assertion was — whatever else was wrong with it — the only
