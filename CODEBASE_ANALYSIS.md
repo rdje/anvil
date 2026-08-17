@@ -2855,6 +2855,9 @@ In `ir::validate::validate_design`:
   `TABLE-RENDER-FIDELITY` → `scripts/check_markdown_tables.sh`;
   `BOOK-LINK-TARGETS` → `scripts/check_book_link_targets.sh`;
   `ARCHIVE-RETRIEVAL` → `scripts/verify_changes_archive.sh`;
+  `LIVE-DOC-CONTAINMENT` → `scripts/check_live_doc_containment.py` — **the first non-shell
+  check**, which is why the driver now *executes* a registered check rather than running it
+  under `bash`, with a shebang meta-check beside the existing `-x` one;
   `WORKFLOW-PARSE` → `scripts/check_workflow_parse.sh`<!--/enum:doctrine-ids-->). The driver
   collects all results, meta-checks each registered check exists+executable,
   and exits nonzero on any breach. `.githooks/pre-commit` (E3) and

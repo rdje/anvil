@@ -643,7 +643,35 @@ Knowledge Map. The live registry:
   parses perfectly into zero documents. A **missing parser is a hard
   failure, never a skip**, since a check that degrades to *"the file
   exists"* proves nothing exactly where a backstop matters
-  most.<!--/enum:doctrine-ids-->
+  most.
+- **`LIVE-DOC-CONTAINMENT`** — the live-document size-containment control
+  plane is **finite**, and every governed surface obeys it. ANVIL declares
+  each long-lived document in one data registry — its lifecycle, its owner,
+  its canonical source, and the operation that bounds it — and this check
+  reads that registry twice over. First as a **document**: does it
+  re-serialize to itself, are its identifier domains closed, does an
+  undeclared record key fail closed, are both limit tiers well-formed, does
+  every declared path exist? Only if all of that holds does it ask the
+  **compliance** question: is each surface inside its *inclusive ceiling*, is
+  every surface past a target owned by someone who can still act, and does
+  every control a record names actually run? The order is the point rather
+  than tidiness — asserting surfaces against a control plane nothing has
+  validated reports green over records whose limits may be missing or
+  meaningless, and nobody learns which.
+  It reports **three** outcomes, not two: compliant, a named breach, or *no
+  verdict was reached*. That third state exists because a sibling instrument
+  once crashed with the same exit code a real breach uses, which made "the
+  repository is non-compliant" and "the instrument fell over" indistinguishable
+  to anything reading the code.
+  Two of its properties are worth knowing because they generalize. Its
+  **transition-debt** leg holds the *declared* baseline across revisions of the
+  registry, never the measured size against that baseline: a debt's pin exists
+  so a ceiling can ratchet **down** as a document shrinks, and what bounds the
+  document itself is the ceiling, which a debt may never excuse. And it is the
+  first check here **not written in shell** — which turned out to be a fact
+  about the driver rather than about the check, since the driver had been
+  running every check under `bash` while this standard's own contract says a
+  check is *any executable, in any language*. The driver now executes them.<!--/enum:doctrine-ids-->
 
 **How that list is checked, and what it took to make the check real**
 (decision `0037`). Each site that publishes a registry marks its

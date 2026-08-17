@@ -98,7 +98,25 @@ beside a list is a second copy of it):
   skip.** The mapping half is anti-vacuity: an empty file parses into zero
   documents. Not scope-aware; count-floored; negative-controlled on a
   constructed fixture by `scripts/control_workflow_parse.sh`, 13
-  rows).<!--/enum:doctrine-ids-->
+  rows).
+- `LIVE-DOC-CONTAINMENT` → `scripts/check_live_doc_containment.py` (structural: the
+  live-document size-containment control plane is finite and every governed surface
+  obeys it — `LIVE_DOCUMENT_SIZE_CONTAINMENT.md`, decision `0052`, registered at
+  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.3`. Twelve legs in two halves, and the
+  ORDER is load-bearing: `L1`–`L9` validate the registry as a DOCUMENT, and only if all
+  nine hold do `C1`–`C3` assert compliance — asserting surfaces against a control plane
+  nothing validated is §9's vacuous pass arriving through the INPUT, the one direction
+  *delete the subject* cannot find. THREE exit codes, not two: `2` means no verdict was
+  reached, a named input from `.10d` where an unhandled `FileNotFoundError` exited `1`,
+  the code a real breach uses. Not scope-aware, like `README-GROWTH`. Its debt leg holds
+  the DECLARATION and not the measurement, ruled at `-3.33` ⇒ decision `0083`, with the
+  pin compared across revisions on `0067`'s basis imported from `part_change_gate.py`.
+  **THE FIRST NON-SHELL CHECK**, which is why the driver now executes a registered check
+  directly instead of under `bash`: §4(1) says *any executable* and §4 closes with *any
+  language*, so hardcoding an interpreter made a check's language a property of the
+  driver. A shebang meta-check was added beside the existing `-x` one, since direct
+  execution is what consults it. 49 rung-R1 `--self-test` rows on a constructed
+  registry; 0.35–0.46 s against the driver's 15.1 s).<!--/enum:doctrine-ids-->
 
 The two code-scoped checks exempt pure docs / workflow commits (they govern only
 `src/`/`tests/`/`examples/`/`build.rs`/`Cargo.toml`/`Cargo.lock`). `.githooks/pre-commit`

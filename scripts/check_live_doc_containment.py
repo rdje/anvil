@@ -61,14 +61,35 @@ that key at all** — `registered_doctrines()` had exactly two callers, neither 
 one. A reused check that is not registered is `DOCTRINE_ENFORCEMENT.md` §11's dangling
 promise, sitting on the very field the subtraction is computed from.
 
-THE VERDICT THIS FILE LANDS WITH IS RED, AND THAT IS ARGUED RATHER THAN INCIDENTAL
----------------------------------------------------------------------------------
+THE VERDICT THIS FILE LANDED WITH WAS RED, AND THAT WAS ARGUED RATHER THAN INCIDENTAL
+-------------------------------------------------------------------------------------
 Repairing a breach inside the leaf that first mechanized its detection erases the evidence
 in the same commit and leaves no later run able to reproduce the finding — the
-self-authorizing shape this repository refuses everywhere else. Each live breach is
-another leaf's declared subject, and the check is registered NOWHERE until
-`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.3`, so a red verdict blocks no commit today.
-`-3.3` sequences behind those repairs. That is the ratchet working, not a defect.
+self-authorizing shape this repository refuses everywhere else. Each live breach was
+another leaf's declared subject, and the check was registered NOWHERE until
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.3`, so a red verdict blocked no commit then.
+That is the ratchet working, not a defect.
+
+REGISTERED AT `-3.3` AS `LIVE-DOC-CONTAINMENT`, THE TWELFTH DOCTRINE
+--------------------------------------------------------------------
+It now runs at E3 (`.githooks/pre-commit`) and E4 (`.github/workflows/ci.yml`) through
+`scripts/check_doctrines.sh` on every commit, UNCONDITIONALLY — like `README-GROWTH` and
+`BOOK-LINK-TARGETS`, because containment is a property of the TREE and a breach can arrive
+by revert or merge in a commit that touches no registry byte. All five breaches it landed
+with were closed first, one per leaf: `-3.8a` (width), `-3.11b` (the `ROADMAP.md` aggregate
+ceiling), `-3.16` (both terminal owners) and `-3.33`'s ruling (decision `0083`).
+
+REGISTERING THIS CHECK REPAIRED THE DRIVER, AND THAT IS THE PART THAT GENERALIZES
+---------------------------------------------------------------------------------
+This is the first doctrine check in the registry that is not shell. The driver ran every
+check as `bash "${script}"`, so a check's LANGUAGE was a property of the driver — which
+contradicts `DOCTRINE_ENFORCEMENT.md` §4(1)'s opening (*"a doctrine check is ANY EXECUTABLE
+that obeys this contract"*) and §4's closing claim (*"any project, ANY LANGUAGE, can add
+doctrines that just work with the driver"*). `-2.7a` measured it and handed it forward as a
+named input rather than working around it. The repair is general: the driver EXECUTES a
+registered check, and a shebang meta-check now sits beside the `-x` one, because direct
+execution is what consults a shebang and a file with the bit but no shebang would otherwise
+fall back to `sh` — a wrong interpreter producing a verdict nobody chose.
 
 THE EXIT CODE IS THE VERDICT, AND IT DISCRIMINATES THREE STATES, NOT TWO
 ---------------------------------------------------------------------------
