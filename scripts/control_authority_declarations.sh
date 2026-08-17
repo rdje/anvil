@@ -77,6 +77,24 @@ case "$DEC_ENTRIES" in
     exit 2 ;;
 esac
 
+# The same treatment for the paged record row G2g mutates, and for the same reason.
+KM_DEPTH="$(python3 - "$REG" <<'KMD'
+import json, sys
+reg = json.load(open(sys.argv[1]))
+for surface in reg["surfaces"]:
+    nav = surface.get("limits", {}).get("navigation", {})
+    if nav.get("index") == "KNOWLEDGE_MAP.md":
+        print(nav["index_depth"])
+        break
+KMD
+)"
+case "$KM_DEPTH" in
+  ''|*[!0-9]*)
+    echo "control_authority_declarations: BROKEN — no numeric index_depth for" \
+         "KNOWLEDGE_MAP.md in $REG (read '$KM_DEPTH')" >&2
+    exit 2 ;;
+esac
+
 pass=0 fail=0
 
 row() {
@@ -156,6 +174,19 @@ row G2 "$REG" 's/"index": "docs\/TASK_TREE_INDEX\.md",\n          "index_depth":
 # re-derives it from docs/decisions/INDEX.md on every run and must not follow a declaration.
 row G2b "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "index_entries": '"$DEC_ENTRIES"',/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "index_entries": '"$((DEC_ENTRIES - 1))"',/s' fires \
     "docs/decisions/ declaring an index_entries the tree does not measure"
+
+# G2g — THE PAGED-INDEX RECORD, and the row that proves its FOUR GAINED LEGS are live.
+# `docs/knowledge/` entered this class at `-2.4b2` and had never been measured by any of
+# them; an assertion GAINED is as unproven as one lost until something fires on it — the
+# reasoning G2b already records for the record before it. Its `index_depth` is the field to
+# move, because it is the one carrying DECLARED DEBT (3 against a class target of 2), and a
+# debt nothing re-derives is a claim rather than a measurement.
+#
+# DERIVED, NEVER PINNED, for the reason stated above `DEC_ENTRIES`: this number moves the day
+# the trie's shape changes, and a literal here goes stale as `exit 9` in a control nothing runs.
+row G2g "$REG" \
+    's/"index": "KNOWLEDGE_MAP\.md",\n          "index_depth": '"$KM_DEPTH"',/"index": "KNOWLEDGE_MAP.md",\n          "index_depth": '"$((KM_DEPTH - 1))"',/s' \
+    fires "docs/knowledge/ declaring an index_depth the tree does not measure"
 
 # THE THIRD FRONT-DOOR SHAPE (`-2.4c`). A `query_contract` door names no member, so this
 # class asks it for a RULE instead of a count. Both directions must fire, because the

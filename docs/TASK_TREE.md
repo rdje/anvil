@@ -88,7 +88,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.4b2` next** — `.4b` unblocked, then split: the class's navigation legs could not be computed on a paged index. `.4b1` repaired that; `.4b2` classifies on it. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.37` next** — `docs/knowledge/` is `maintained_reference` since `.4b2`, carrying declared depth debt: a bounded index and a shallow one are two clauses of one class, and `0076`'s recursion bought the first with the second. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` only, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |

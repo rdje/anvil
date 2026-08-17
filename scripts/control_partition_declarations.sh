@@ -38,7 +38,59 @@ LOG="${CONTROL_LOG:-.cache/scratch/control_partitions.log}"
 mkdir -p "$(dirname "$LOG")"
 : > "$LOG"
 
+# ---------------------------------------------------------------- constructed carrier
+# ROWS J, K AND K4 HOLD A PREDICATE ABOUT AN `unmet` COLLECTION LIMIT, and as of `-2.4b2`
+# the repository has none: `docs/knowledge/` was the last one, and its migration to
+# `maintained_reference` took those rows' carriers with it — reported by
+# `negative_control.sh` as **exit 9, the mutation never landed**, which is the loud half of
+# the `-2.26` class rather than a false verdict.
+#
+# THE NOTE ABOVE ROW K PREDICTED THIS AND PRESCRIBED THE REPAIR: move to a CONSTRUCTED
+# carrier (`0047` rung R1), never delete — "the predicate they hold does not stop mattering
+# just because nothing currently violates it." So the fixture below re-creates the
+# pre-migration shape of that one record and the three rows mutate THAT, through the
+# `LIVE_DOC_REGISTRY` seam. They are now independent of whether the live tree still happens
+# to contain a violation, which is what makes them a control rather than a coincidence.
+FIXTURE=".cache/scratch/partition-carrier-registry.json"
+mkdir -p "$(dirname "$FIXTURE")"
+python3 - "$REG" "$FIXTURE" <<'FIX'
+import json, sys
+reg = json.load(open(sys.argv[1]))
+for s in reg["surfaces"]:
+    if s["path"] != "docs/knowledge/":
+        continue
+    lim = s["limits"]
+    s["lifecycle"] = "partitioned_canonical"
+    lim["kind"] = "partitioned"
+    for k in ("fixed_aggregate_target", "aggregate_change_authority", "navigation"):
+        lim.pop(k, None)
+    lim["per_part"].pop("status", None)
+    lim["file_count"] = {
+        "unit": "files", "status": "unmet",
+        "bounding_operation": "an archive transition for `status: superseded` / `status: deprecated` cards",
+        "operation_exists": False,
+        "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19",
+        "derivation": "CONSTRUCTED CARRIER for control rows J/K/K4 — the pre-migration shape, so the predicate survives its own leaf succeeding. It cannot supply a budget.",
+    }
+    lim["aggregate"] = {
+        "status": "unmet",
+        "derivation": "file_count x per_part.bytes; underivable while file_count is unmet.",
+        "bounding_operation": "the same superseded-card archive transition",
+        "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.19",
+    }
+json.dump(reg, open(sys.argv[2], "w"), indent=2, ensure_ascii=False)
+FIX
+if [ ! -s "$FIXTURE" ]; then
+  echo "control_partition_declarations: BROKEN — the constructed carrier was not built" >&2
+  exit 2
+fi
+CHECK_FIXTURE=(env "LIVE_DOC_REGISTRY=$FIXTURE" python3 scripts/live_doc_inventory.py --partitions)
+
 pass=0 fail=0
+
+# `frow` is `row` with the check pointed at the constructed carrier — same discrimination,
+# same mutation-landed leg, different subject file.
+frow() { CARRIER_CHECK=1 row "$@"; }
 
 row() {
   local id="$1" file="$2" subst="$3" want="$4" note="$5"
@@ -49,7 +101,11 @@ row() {
     return
   fi
 
-  "${CHECK[@]}" >>"$LOG" 2>&1
+  if [ "${CARRIER_CHECK:-0}" = 1 ]; then
+    "${CHECK_FIXTURE[@]}" >>"$LOG" 2>&1
+  else
+    "${CHECK[@]}" >>"$LOG" 2>&1
+  fi
   local rc=$?
 
   bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1 || true
@@ -125,7 +181,7 @@ echo
 echo "FILE COUNT and AGGREGATE — the traps this leaf exists to hold:"
 row H "$REG" 's/"target": 13,/"target": 17,/' fires \
     "the one derived file count moved without its aggregate following it"
-row J "$REG" 's/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.19"/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999"/g' fires \
+frow J "$FIXTURE" 's/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.19"/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999"/g' fires \
     "an unmet limit deferred to an owner that resolves against no task-tree node"
 # THE CARRIER FOR ROWS K AND K4 MOVES EVERY TIME A RULING IS EXECUTED, and both rows have
 # now caught their own staleness TWICE — at `-2.4a` (docs/decisions/ migrated) and at
@@ -134,7 +190,7 @@ row J "$REG" 's/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.19"/"owner": 
 # live `unmet` collection: when `-2.4b` lands, these two rows have no live carrier left
 # and must move to a CONSTRUCTED one (`0047` rung R1) rather than be deleted — the
 # predicate they hold does not stop mattering just because nothing currently violates it.
-row K "$REG" 's/"bounding_operation": "an archive transition for [^"]*cards"/"bounding_operation": ""/' fires \
+frow K "$FIXTURE" 's/"bounding_operation": "an archive transition for [^"]*cards"/"bounding_operation": ""/' fires \
     "'unmet' left as an omission instead of a named missing operation"
 
 # THE MAINTAINED-REFERENCE REPLACEMENT (.16b2). The doctrine lets this ONE contract retire
@@ -144,7 +200,7 @@ row K2 "$REG" 's/"replaced_by": "aggregate_change_authority",\n          "author
     "an 'inapplicable' limit that names no mechanism replacing it"
 row K3 "$REG" 's/"aggregate_change_authority": \{\n          "mechanism": "derived_from_git",\n          "authority_token": "the commit.s own work-unit id: shape-gated by \.githooks\/commit-msg and RESOLVED against a node declared in docs\/tasks\/",\n          "signed_delta": "net byte delta for this surface in that same commit — git log --raw \+ git cat-file --batch-check, the walk scripts\/live_doc_inventory\.py --update-profile already performs",\n          "revision_aware": "BY CONSTRUCTION, not by a rule anyone has to follow: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either\. That is what makes stale, inexact, reused and banked authority unrepresentable here rather than merely forbidden\.",\n          "why_this_surface_qualifies_most"/"aggregate_change_authority_gone": {\n          "mechanism": "derived_from_git",\n          "why_this_surface_qualifies_most"/s' fires \
     "the replacement points at an aggregate_change_authority the record does not declare"
-row K4 "$REG" 's/"status": "unmet",\n(          "bounding_operation": "an archive transition for [^"]*cards")/"status": "inapplicable",\n$1/s' fires \
+frow K4 "$FIXTURE" 's/"status": "unmet",\n(          "bounding_operation": "an archive transition for [^"]*cards")/"status": "inapplicable",\n$1/s' fires \
     "a PARTITIONED collection borrowing the maintained-reference replacement"
 row K5 "$REG" 's/"file_count": \{\n          "unit": "files",\n          "status": "inapplicable",/"file_count": {\n          "unit": "files",\n          "status": "unmet",/s' fires \
     "a maintained_reference collection declaring anything but 'inapplicable'"
@@ -156,6 +212,15 @@ row K5 "$REG" 's/"file_count": \{\n          "unit": "files",\n          "status
 # disagree, or a record could wear one class's label while borrowing the other's contract.
 row K6 "$REG" 's/"surface_id": "decision-records",\n      "path": "docs\/decisions\/",\n      "kind": "collection",\n      "lifecycle": "maintained_reference"/"surface_id": "decision-records",\n      "path": "docs\/decisions\/",\n      "kind": "collection",\n      "lifecycle": "partitioned_canonical"/s' fires \
     "docs/decisions/ wearing partitioned_canonical while its limits stay authority_governed"
+
+# K7 — THE SECOND COLLECTION TO MAKE THE SAME MIGRATION, held the same way. `-2.4b2` moved
+# `docs/knowledge/` to `maintained_reference` / `authority_governed`, and `--partitions`
+# selects on the PART SELECTOR rather than on the class precisely so that move changes no
+# arithmetic — proved by its row being byte-identical across the migration except the two
+# status columns the migration is about. This row is the other direction: the label and the
+# limits must not be allowed to disagree.
+row K7 "$REG" 's/"surface_id": "knowledge-cards",\n      "path": "docs\/knowledge\/",\n      "kind": "collection",\n      "lifecycle": "maintained_reference"/"surface_id": "knowledge-cards",\n      "path": "docs\/knowledge\/",\n      "kind": "collection",\n      "lifecycle": "partitioned_canonical"/s' fires \
+    "docs/knowledge/ wearing partitioned_canonical while its limits stay authority_governed"
 
 echo
 # A TARGET NO ADMISSIBLE DERIVATION CAN REACH (-2.2, decision 0066). The block declares a
@@ -211,7 +276,11 @@ echo
 echo "the half that matters more — a near miss must stay SILENT:"
 row T "$REG" 's/a number that looked derived/a figure that looked derived/' silent \
     "a length-preserving prose edit moves no declared number"
-row U "$REG" 's/it cannot supply a budget/it cannot afford a budget/' silent \
+# THE CARRIER MOVED AT `-2.4b2`, which rewrote the derivation this row used to edit. Its
+# replacement is LENGTH-PRESERVING (`card` -> `page`, four characters each), which
+# `TOOLBOX.md` §6 requires of a silent row against a measuring instrument: a byte change
+# could move a measured number for a reason that has nothing to do with the claim.
+row U "$REG" 's/one question, one card/one question, one page/' silent \
     "rationale prose is not a declaration"
 row V7 "$REG" 's/a stored member set would be derivable/a listed member set would be derivable/' silent \
     "a length-preserving edit inside the unreachable block moves no declared number"

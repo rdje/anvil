@@ -285,7 +285,26 @@ OBSERVED_TRUNCATION_TOKENS = 30_831
 READ_TOKEN_CAP = 25_000
 TRUNCATE_LIMIT_BYTES = int(READ_TOKEN_CAP * OBSERVED_TRUNCATION_BYTES / OBSERVED_TRUNCATION_TOKENS)
 
-REGISTRY = "docs/live-doc-registry.json"
+REGISTRY = os.environ.get("LIVE_DOC_REGISTRY", "docs/live-doc-registry.json")
+
+# THE OVERRIDE IS A TEST SEAM, AND IT ANNOUNCES ITSELF. `0047` rung R1 prefers a mutation
+# that cannot silently no-op, and a control whose carrier is a live *defect* expires the day
+# that defect is repaired — which is exactly what happened when `-2.4b2` migrated the last
+# `unmet` collection out of `partitioned_canonical` and took four rows of
+# `control_partition_declarations.sh` with it. Those rows must move to a CONSTRUCTED
+# registry rather than be deleted (the predicate does not stop mattering because nothing
+# currently violates it), and a constructed registry needs a way in.
+#
+# THE HAZARD IS OBVIOUS AND IS CLOSED BY DISCLOSURE RATHER THAN BY TRUST: a run pointed at
+# another registry could report green about a file nobody meant to check. So whenever the
+# override is in effect every mode prints the path it actually read, on its first line — a
+# green verdict under an override is then self-identifying rather than indistinguishable
+# from a green verdict about the repository. No mode of this script is in
+# `scripts/check_doctrines.sh`, so the seam cannot reach a gate.
+if REGISTRY != "docs/live-doc-registry.json":
+    print(f"live-doc: READING AN OVERRIDDEN REGISTRY: {REGISTRY} "
+          "(LIVE_DOC_REGISTRY is set — this verdict is NOT about docs/live-doc-registry.json)",
+          file=sys.stderr)
 # The doctrine's eight classes. Copied from the neutral body's own table, which is the
 # authority; a local adoption may ADD a class, and one would be added here.
 LIFECYCLES = {

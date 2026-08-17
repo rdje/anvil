@@ -5,6 +5,40 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-17 — two clauses of one class can buy each other, and nothing connects them — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b2`
+
+`maintained_reference` asks a collection for **a bounded complete mandatory index** and for
+**navigation depth ≤ 2**. `docs/knowledge/` failed the first for months. `0076` fixed it by
+making the index **recursive** — a trie of shards, each file bounded, the root just its top
+node. That is the only shape that bounds an index which grows with its members.
+
+It also has depth by construction. Measured: **91 of 93** members sit 2 steps below the front
+door, exactly on target; **2** sit at 3. So satisfying one clause moved the surface past the
+other, and **no mechanism noticed, because nothing relates the two clauses** — they are
+separate fields, checked separately, both stated as if independent.
+
+**The transferable form: when a class states two requirements, ask which of them the fix for
+the other one spends.** A bound and a shallow path are not independent; buying the first with
+recursion buys depth. That is not a defect in either clause. It is a gap between them, and a
+registry of independent fields cannot express it.
+
+Two smaller things worth keeping:
+
+- **A target met by a repair is worth more than one met by a declaration.** `entry_hops`
+  measured 2 against a target of 1 — README reached the collection only through a neighbour.
+  One link in README's canonical-navigation row made it 1. The class exists to make the
+  collection reachable, so reaching it beats recording that it isn't.
+- **Write the expiry into the control.** Four rows of `control_partition_declarations.sh` lost
+  their carrier to this migration, and the note above one of them had already said so, one
+  leaf in advance, by name: `docs/knowledge/` is the last live `unmet` collection; when
+  `-2.4b` lands these rows must move to a **constructed** carrier rather than be deleted,
+  *because the predicate does not stop mattering just because nothing currently violates it.*
+  All three duly reported `exit 9`. This is the `-2.26` class **seen coming** — the failure
+  still arrives, but it arrives loudly with its own repair beside it. When a leaf removes the
+  last instance of something a control asserts about, say so *in the control*.
+
+---
+
 ## 2026-08-17 — a trie nests in files, and an extractor that models nesting as indentation cannot see it — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b1`
 
 `docs/knowledge/` was blocked for weeks on *"the class requires a bounded complete mandatory
