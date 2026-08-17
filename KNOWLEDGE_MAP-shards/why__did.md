@@ -1,8 +1,9 @@
 # Knowledge Map — questions under “why did”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **49** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **50** question keys.
 
+- "why did --debt and check_live_doc_containment.py disagree about one event" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "why did --debt fail after I made the file smaller" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
 - "why did --partitions start selecting maintained_reference records" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
 - "why did 0054 say 22 of 80 fact cards" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08

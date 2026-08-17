@@ -1,9 +1,10 @@
 # Knowledge Map — questions under “why was”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **12** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **13** question keys.
 
 - "why was CAPABILITY-BREADTH-EXPANSION.1 not reframed to synthesizable breadth" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
+- "why was L5's actual-versus-baseline assertion removed" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "why was Mealy FSM picked before the next SV up-opt" -> [mealy-fsm-outputs](../docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22
 - "why was a generated CLI reference rejected" -> [readme-landing-page-restoration](../docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30
 - "why was my commit message file emptied after a rejected commit" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30

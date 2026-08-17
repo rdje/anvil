@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **193** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **194** question keys.
 
 - "what is ANVIL's agent / MCP interface architecture" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
 - "what is ANVIL's first up-opted SystemVerilog construct" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
@@ -37,6 +37,7 @@
 - "what is a resolution domain and where should it live" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
 - "what is a saturated instrument" -> [saturated-instrument-cannot-discriminate](../docs/knowledge/saturated-instrument-cannot-discriminate.md) · 2026-08-07
 - "what is acceptance divergence hunting" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
+- "what is allowance_bytes in the live-doc registry for" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "what is an FsmProvenance" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
 - "what is an InstanceInputBindings" -> [semantic-introspection-instance-input-bindings](../docs/knowledge/semantic-introspection-instance-input-bindings.md) · 2026-06-24
 - "what is an InstanceProvenance" -> [semantic-introspection-instance-provenance](../docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24

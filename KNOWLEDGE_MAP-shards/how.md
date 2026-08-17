@@ -10,7 +10,7 @@
 - **deep** → [how deep](how__deep.md) · 2 question keys
 - **did** → [how did](how__did.md) · 1 question key
 - **do** → [how do](how__do.md) · 4 entries
-- **does** → [how does](how__does.md) · 60 question keys
+- **does** → [how does](how__does.md) · 61 question keys
 - **is** → [how is](how__is.md) · 47 question keys
 - **long** → [how long](how__long.md) · 3 question keys
 - **many** → [how many](how__many.md) · 17 question keys

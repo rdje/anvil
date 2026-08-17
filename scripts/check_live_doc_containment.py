@@ -38,8 +38,22 @@ forbids. The subtraction, re-derived rather than trusted:
     a version object with no retention owner          -> `ARCHIVE-RETRIEVAL` + `--operations`
     ACTUAL USAGE ABOVE AN INCLUSIVE CEILING           -> **`C1`, here**
     warning without an OWNED remediation              -> **`C2`, here**
-    an unauthorized ceiling increase / rewritten debt  -> `--debt`'s across-time clauses
+    an unauthorized ceiling increase / rewritten debt  -> `--debt` for the 15 SURFACE debts;
+                                                         **`L5`, here**, for the control
+                                                         plane's own, which lives outside
+                                                         `surfaces` and which `--debt` has
+                                                         never read (`-3.33`, `0083`)
     an oversized part, index or aggregate mismatch    -> `--partitions` / `--authority`
+
+THAT ROW READ `--debt`'s across-time clauses` ALONE UNTIL `-3.33`, AND THE GAP IT HID IS THE
+POINT. `--debt` iterates `registry["surfaces"]`; the control plane's own transition debt is a
+key of `control_plane.tighter_limit`, so no across-time clause reached it and its pinned
+baseline could be rewritten upward with nothing to say so. Meanwhile `L5` was comparing the
+ACTUAL against that pin and reporting the difference under the ratchet sentence's own words —
+so the registry appeared to have two opinions about one clause while in fact it had one
+mechanism pointed at the wrong quantity and no mechanism pointed at the right one. The split
+above is by SUBJECT (surfaces / control plane), not by predicate, so `feedback_full_factorization`
+is satisfied by scope rather than by assertion.
 
 `C3` is what makes that table checkable rather than a reading exercise: 22 of 40 records
 name a doctrine in `generation_or_retrieval_checks`, and **before this leaf nothing read
@@ -113,6 +127,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import frontier_integrity as fi  # noqa: E402  (path set above, deliberately)
 import live_doc_inventory as inv  # noqa: E402  (path set above, deliberately)
+import part_change_gate as pcg  # noqa: E402  (path set above, deliberately)
 
 ROOT = inv.ROOT
 
@@ -518,11 +533,75 @@ def check_compliance(doc: dict, statuses: dict[str, str]) -> tuple[list[str], di
     return breaches, stats
 
 
-def check_registry(doc: dict, raw: bytes, leaf_ids: set[str], tracked: set[str]) -> list[str]:
+def previous_registry() -> tuple[dict, str]:
+    """The registry as the comparison basis names it, plus the label naming that basis.
+
+    THE BASIS IS `0067`'s RULING, IMPORTED RATHER THAN RE-DERIVED. A change-scoped
+    assertion has three candidate bases — worktree, index, `HEAD` — and they COINCIDE the
+    moment the commit lands, so the obvious *worktree vs `HEAD`* is identically empty at
+    every CI checkout: the leg would read green forever at the one layer
+    [`0057`](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md)
+    says nothing in the repository can observe. `part_change_gate.py` already resolved
+    this — the INDEX against `HEAD` when something is staged, `HEAD` against `HEAD~1` on a
+    clean tree — and it is a tracked sibling in this directory, so the resolver is
+    imported (`feedback_full_factorization`, one mechanism and never two).
+
+    `--debt`'s own across-time clause keeps its `HEAD:`-only basis DELIBERATELY, and the
+    difference is not an inconsistency: that mode is a hand-run instrument whose exit code
+    is declaration health, it is registered in no gate, and its subject is precisely the
+    edit sitting in the worktree that has not been staged yet. `0067` is a ruling about a
+    GATE, and this leg is the one that becomes one at `-3.3`.
+
+    The "after" side is the document under validation, never a git blob: this checker
+    asserts about the tree it was handed, and reading a second copy of it from git would
+    let the two disagree. On a clean tree that document IS `HEAD`; with unstaged edits it
+    is `HEAD` plus them, so the comparison spans a little more than the basis names and
+    can only fire more readily, never less.
+
+    An absent, unreadable or unparseable prior revision returns `({}, "<label> (absent)")`
+    — GRANDFATHERING BY CONSTRUCTION, the shape `part_change_gate.py` uses: the commit
+    that first enters a debt may not fail the gate that registers it, and a revision that
+    predates the registry is not this commit's defect. The label is printed on every run
+    so the vacuous case announces itself rather than passing quietly.
+    """
+    basis = pcg.resolve_basis()
+    revs = pcg.revs_for(basis)
+    before_rev = revs[0] if revs else ""
+    if not before_rev:
+        return {}, f"basis {basis} — no prior revision to compare against"
+    spec = f"{before_rev}:{REGISTRY}"
+    blob = pcg.blob(spec)
+    if blob is None:
+        return {}, f"basis {basis} — {spec} (absent)"
+    try:
+        loaded = json.loads(blob.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return {}, f"basis {basis} — {spec} (unparseable)"
+    return (loaded if isinstance(loaded, dict) else {}), f"basis {basis} — {spec}"
+
+
+def _pinned_baseline(doc: dict, dim: str) -> int | None:
+    """The control plane's own pinned transition-debt baseline on `dim`, or None."""
+    entry = ((doc.get("control_plane") or {}).get("tighter_limit") or {}).get(dim)
+    if not isinstance(entry, dict):
+        return None
+    debt = entry.get("transition_debt")
+    if not isinstance(debt, dict):
+        return None
+    pinned = (debt.get("baseline") or {}).get(dim)
+    return pinned if isinstance(pinned, int) and not isinstance(pinned, bool) else None
+
+
+def check_registry(doc: dict, raw: bytes, leaf_ids: set[str], tracked: set[str],
+                   prev: dict | None = None) -> list[str]:
     """Every registry-validity leg. Returns the list of NAMED breaches (may be empty).
+
+    `prev` is the registry as the comparison basis names it — see `previous_registry()`.
+    `None` means no prior revision was resolvable, which silences the ratchet leg alone.
 
     Raises `Fault` for anything that is not a verdict about the repository.
     """
+    prev = prev if isinstance(prev, dict) else {}
     breaches: list[str] = []
     surfaces = doc.get("surfaces")
     if not isinstance(surfaces, list) or not surfaces:
@@ -617,7 +696,38 @@ def check_registry(doc: dict, raw: bytes, leaf_ids: set[str], tracked: set[str])
             )
 
     # L5 TIGHTER LIMIT — a `derived` bound binds unless an entered transition debt covers
-    # the overage with an exact baseline and an owner that RESOLVES to a task-tree leaf.
+    # the overage with an exact baseline, a NAMED subject, and an owner that RESOLVES to a
+    # task-tree leaf. The pin is then held against the previous revision, not against the
+    # measurement.
+    #
+    # WHAT THIS LEG STOPPED ASSERTING AT `-3.33`, AND WHY — decision `0083`.
+    # It used to add a breach whenever `actual > pinned`, wording it in the doctrine's own
+    # sentence: *"a debt baseline may fall and may never rise."* That sentence reads
+    # "Its baseline cannot increase across revisions, but an atomic content reduction may
+    # lower it so the ceiling can ratchet down" — and every clause of it is about the
+    # DECLARATION: a pinned number is what has revisions, what an author lowers, and whose
+    # whole purpose is to let a ceiling follow a surface down. The measurement's bound is
+    # the inclusive ceiling, which the doctrine says a debt "can never excuse" (`L4` here,
+    # `C1` for a surface) — and growth below it is not merely unpunished but NAMED:
+    # "Only records required to complete the containment transition may extend a
+    # rollover-debt surface."
+    #
+    # THE READING WAS RULED ON A MEASUREMENT, NOT ON A PREFERENCE. Handed `--debt`'s own
+    # inputs, the deleted predicate fires on 5 of 15 live surface debts while `--debt`
+    # exits 0. The largest is `docs/tasks/` at +14,107 B — where the pinned worst part
+    # (`STRUCTURED-EMISSION-EXPANSION.md`) and the measured one
+    # (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md`) are BOTH `sealed` files that `0038`
+    # and `0031` forbid editing, so that "breach" had no legal repair in either direction.
+    # The event that actually fired it here was a 1 B rise from repointing a remediation
+    # owner onto a successor that can act: the transition-required record the sentence
+    # above names, refused by the leg meant to enforce the sentence.
+    #
+    # AND IT IS NOT A LOOSENING, WHICH THE RULING'S OWN ACCEPTANCE FORBADE. Two assertions
+    # replace it and both are coverage the leg did not have: the debt must NAME the record
+    # it was entered for and cover every record over the limit — until now a second record
+    # crossing the tighter limit was absorbed in silence as long as it stayed under the
+    # pin — and the pin itself is now held against the previous revision, which is the
+    # clause the message was quoting and the code was not running.
     for dim in DIMENSIONS:
         entry = tighter.get(dim)
         if not isinstance(entry, dict) or entry.get("status") != "derived":
@@ -642,11 +752,39 @@ def check_registry(doc: dict, raw: bytes, leaf_ids: set[str], tracked: set[str])
         owner = str(debt.get("remediation_owner", "")).strip()
         if not isinstance(pinned, int) or isinstance(pinned, bool):
             breaches.append(f"transition_debt for {dim} carries no exact measured baseline")
-        elif max(over.values()) > pinned:
+
+        # (a) THE DEBT NAMES ITS SUBJECT AND COVERS EVERY RECORD OVER THE LIMIT. The
+        #     doctrine admits "a surface already beyond warning or rollover" — one named
+        #     thing, with its own exact measured baseline — so a debt entered for record X
+        #     says nothing about record Y crossing the same limit later.
+        if dim == "record_bytes":
+            named = str(baseline.get("surface_id", "")).strip()
+            if not named:
+                breaches.append(
+                    f"transition_debt for {dim} names no record — `baseline.surface_id` "
+                    "is what says WHICH surface was admitted past the limit, and a debt "
+                    "without it covers whatever happens to be over it today"
+                )
+            else:
+                uncovered = sorted(set(over) - {named})
+                if uncovered:
+                    breaches.append(
+                        f"tighter limit: {dim} exceeds {limit} for "
+                        f"{', '.join(uncovered)}, which the entered transition_debt "
+                        f"does not cover — it was entered for {named!r} alone"
+                    )
+
+        # (b) THE DECLARATION RATCHET, across revisions, against a basis this commit's
+        #     author did not write. This is the doctrine sentence the deleted assertion
+        #     was quoting; the quantity it governs is the pinned number.
+        was = _pinned_baseline(prev, dim)
+        if isinstance(was, int) and isinstance(pinned, int) and pinned > was:
             breaches.append(
-                f"transition_debt BASELINE for {dim} is {pinned} and actual is "
-                f"{max(over.values())} — a debt baseline may fall and may never rise"
+                f"transition_debt BASELINE for {dim} moved {was} → {pinned} against the "
+                "prior revision — a debt baseline may fall and may never rise; only an "
+                "atomic content reduction may move it, and only downwards"
             )
+
         if not owner:
             breaches.append(f"transition_debt for {dim} names no remediation owner")
         elif owner not in leaf_ids:
@@ -754,7 +892,8 @@ def run() -> int:
     except SystemExit as exc:  # the helper's own derived floors
         raise Fault(f"task-tree node id domain unavailable: {exc}") from None
 
-    breaches = check_registry(doc, raw, leaf_ids, tracked)
+    prev, prev_label = previous_registry()
+    breaches = check_registry(doc, raw, leaf_ids, tracked, prev=prev)
     # THE COMPLIANCE LEGS RUN ONLY OVER A REGISTRY THAT VALIDATED, and the skip is
     # REPORTED rather than silent. Asserting surfaces against a control plane that just
     # failed is `DOCTRINE_ENFORCEMENT.md` §9's vacuous pass arriving through the input —
@@ -788,6 +927,23 @@ def run() -> int:
         tight_txt = f"tighter {tight}" if isinstance(tight, int) else f"tighter {status}"
         print(f"live-doc-containment:   {dim:<13} actual {actual[dim]:>9}  "
               f"fail-safe {str(cap):>9} ({pct})  {tight_txt}")
+
+    # THE ACROSS-TIME BASIS IS NAMED ON EVERY RUN (`0067`), and every entered debt prints
+    # its pin beside the live drift. `-3.33` removed the assertion that a positive drift
+    # is a breach; REPORTING it is the other half of that ruling, because a number nobody
+    # can see is how a debt stops being observed at all. The basis label announces its own
+    # vacuous case — "(absent)" — rather than letting a silenced ratchet read as a held one.
+    print(f"live-doc-containment: across-time {prev_label}")
+    for dim in DIMENSIONS:
+        pinned = _pinned_baseline(doc, dim)
+        if pinned is None:
+            continue
+        was = _pinned_baseline(prev, dim)
+        drift = actual[dim] - pinned
+        subject = ((tighter.get(dim) or {}).get("transition_debt") or {}) \
+            .get("baseline", {}).get("surface_id", "<registry>")
+        print(f"live-doc-containment:   debt {dim:<13} pinned {pinned:>9} for {subject!r}; "
+              f"actual drift {drift:+d}; prior pin {was if was is not None else '—'}")
 
     # THE COMPLIANCE SET IS PRINTED BESIDE ITS VERDICT, for the reason the registry set
     # above is: a leg that examined nothing and a leg that found nothing print the same
@@ -950,16 +1106,21 @@ def _fixture() -> dict:
 
 
 def _run_fixture(doc: dict, leaf_ids: set[str], tracked: set[str],
-                 statuses: dict[str, str]) -> tuple[int, list[str]]:
+                 statuses: dict[str, str], prev: dict | None = None) -> tuple[int, list[str]]:
     """Run BOTH halves over a constructed registry, returning (exit code, breaches).
 
     The compliance legs run only when the registry legs hold, exactly as `run()` sequences
     them — so a row that breaks the control plane is asserted against the same ordering the
     live check uses, not against a more permissive one.
+
+    `prev` stands in for the comparison basis, so the across-time ratchet leg is exercised
+    on CONSTRUCTED input (`0047` rung R1) rather than against real git history — which
+    would make every such row expire the next time the live registry moved, the `-2.26`
+    class this tree has now met five times.
     """
     raw = canonical_bytes(doc)
     try:
-        breaches = check_registry(doc, raw, leaf_ids, tracked)
+        breaches = check_registry(doc, raw, leaf_ids, tracked, prev=prev)
         if not breaches:
             breaches, _ = check_compliance(doc, statuses)
         return EXIT_OK, breaches
@@ -979,9 +1140,15 @@ def self_test() -> int:
                 "FIXTURE-TREE.8": "deferred"}
 
     def mutate(fn):
+        """Apply one mutation. A mutation MAY return the prior-revision document.
+
+        Everything that returns `None` — which is every row predating `-3.33` — leaves the
+        across-time basis unresolved, which is exactly the state those rows were written
+        under, so none of them changes meaning.
+        """
         doc = _fixture()
-        fn(doc)
-        return doc
+        prev = fn(doc)
+        return doc, (prev if isinstance(prev, dict) else None)
 
     def add_unknown(d):
         d["surfaces"][0]["surprise"] = "x"
@@ -1032,25 +1199,86 @@ def self_test() -> int:
     def fail_safe_breach(d):
         d["control_plane"]["fail_safe"]["max_scalar_bytes"] = 4
 
-    def over_tighter_no_debt(d):
-        d["control_plane"]["tighter_limit"]["record_bytes"]["value"] = 8
+    def _rank_records(d):
+        """The fixture's records by size, largest first — the DERIVED carrier.
 
-    def over_tighter_with_debt(d):
+        `-3.34` had to repair three sibling controls whose rows pinned a literal a later
+        leaf moved, and the repair it landed was to derive the carrier from the artifact
+        rather than to repoint it. These rows need "a limit exactly one record is over",
+        which is a property of the fixture and not a number: computing it means no row
+        here expires when a key is added to a fixture record.
+        """
+        ranked = sorted(((record_bytes(r), r["surface_id"]) for r in d["surfaces"]),
+                        reverse=True)
+        if len(ranked) < 3 or ranked[0][0] <= ranked[1][0] or ranked[1][0] <= ranked[2][0]:
+            raise Fault(
+                "FLOOR: the fixture's three largest records are not strictly ordered, so "
+                "the derived carrier for the L5 rows is dead — fix the fixture, do not "
+                "pin a literal"
+            )
+        return ranked
+
+    def _debt_for_worst(d):
+        """Put exactly the largest record over the tighter limit, with a covering debt."""
+        ranked = _rank_records(d)
+        (worst_bytes, worst_id), (second_bytes, _second_id) = ranked[0], ranked[1]
         d["control_plane"]["tighter_limit"]["record_bytes"].update(
-            {"value": 8, "transition_debt": {
-                "baseline": {"record_bytes": 100000},
+            {"value": second_bytes, "transition_debt": {
+                "baseline": {"surface_id": worst_id, "record_bytes": worst_bytes},
                 "remediation_owner": "FIXTURE-TREE.1"}}
         )
+        return worst_bytes, worst_id
+
+    def over_tighter_no_debt(d):
+        d["control_plane"]["tighter_limit"]["record_bytes"]["value"] = _rank_records(d)[1][0]
+
+    def over_tighter_with_debt(d):
+        _debt_for_worst(d)
 
     def debt_owner_unresolvable(d):
         over_tighter_with_debt(d)
         d["control_plane"]["tighter_limit"]["record_bytes"]["transition_debt"][
             "remediation_owner"] = "NO-SUCH-TREE.9"
 
-    def debt_baseline_too_low(d):
-        over_tighter_with_debt(d)
+    def actual_above_pin(d):
+        """The `-3.33` ruling, as a row: the measurement rises above the standing pin.
+
+        THIS ROW IS A REVERSAL AND IS WRITTEN AS ONE. Until `-3.33` it was `F19 debt
+        baseline below actual`, asserting EXIT_BREACH on this exact input. Decision `0083`
+        ruled the ratchet governs the DECLARATION, so the same input is now silent and the
+        row that fires moved to `F21` below. Recorded here rather than quietly flipped —
+        `control_markdown_tables.sh`'s `-2.25` reversal set the form.
+        """
+        worst_bytes, worst_id = _debt_for_worst(d)
         d["control_plane"]["tighter_limit"]["record_bytes"]["transition_debt"][
-            "baseline"] = {"record_bytes": 1}
+            "baseline"] = {"surface_id": worst_id, "record_bytes": worst_bytes - 1}
+
+    def debt_names_no_record(d):
+        over_tighter_with_debt(d)
+        del d["control_plane"]["tighter_limit"]["record_bytes"][
+            "transition_debt"]["baseline"]["surface_id"]
+
+    def debt_covers_only_one(d):
+        """A SECOND record crosses the limit; the entered debt names only the first."""
+        ranked = _rank_records(d)
+        _debt_for_worst(d)
+        d["control_plane"]["tighter_limit"]["record_bytes"]["value"] = ranked[2][0]
+
+    def pin_rose(d):
+        """The pin is HIGHER than the prior revision's — the ratchet running backwards."""
+        worst_bytes, worst_id = _debt_for_worst(d)
+        prev = copy.deepcopy(d)
+        prev["control_plane"]["tighter_limit"]["record_bytes"]["transition_debt"][
+            "baseline"] = {"surface_id": worst_id, "record_bytes": worst_bytes - 1}
+        return prev
+
+    def pin_fell(d):
+        """The pin is LOWER than the prior revision's — the only move the doctrine allows."""
+        worst_bytes, worst_id = _debt_for_worst(d)
+        prev = copy.deepcopy(d)
+        prev["control_plane"]["tighter_limit"]["record_bytes"]["transition_debt"][
+            "baseline"] = {"surface_id": worst_id, "record_bytes": worst_bytes + 1}
+        return prev
 
     def no_surfaces(d):
         d["surfaces"] = []
@@ -1157,7 +1385,15 @@ def self_test() -> int:
         ("F16 fail-safe actually breached", fail_safe_breach, EXIT_BREACH, "FAIL-SAFE: scalar_bytes"),
         ("F17 over tighter limit, no debt", over_tighter_no_debt, EXIT_BREACH, "no transition_debt"),
         ("F18 debt owner resolves to nothing", debt_owner_unresolvable, EXIT_BREACH, "resolves to no task-tree"),
-        ("F19 debt baseline below actual", debt_baseline_too_low, EXIT_BREACH, "may never rise"),
+        # ---- L5's TRANSITION-DEBT RATCHET (`-3.33`, decision `0083`). `F19` is a RECORDED
+        # REVERSAL: it asserted EXIT_BREACH on this input until the ruling, and the row that
+        # fires moved to `F21`, which holds the DECLARATION rather than the measurement.
+        ("F19 actual ABOVE the pin is silent", actual_above_pin, EXIT_OK, ""),
+        ("F21 the PIN rose against the prior revision", pin_rose, EXIT_BREACH, "may never rise"),
+        ("T2  the PIN fell against the prior revision", pin_fell, EXIT_OK, ""),
+        ("F22 a debt naming no record at all", debt_names_no_record, EXIT_BREACH, "names no record"),
+        ("F23 a second record the debt does not cover", debt_covers_only_one,
+         EXIT_BREACH, "does not cover"),
         ("F20 owner present but blank", owner_blank, EXIT_BREACH, "names no owner"),
         ("T1  over tighter limit WITH debt is silent", over_tighter_with_debt, EXIT_OK, ""),
         ("E1  empty surfaces is a FAULT, not a pass", no_surfaces, EXIT_FAULT, "FLOOR"),
@@ -1202,8 +1438,8 @@ def self_test() -> int:
           "exit-code discriminated")
     failed = 0
     for name, fn, want_exit, want_text in rows:
-        doc = _fixture() if fn is None else mutate(fn)
-        code, breaches = _run_fixture(copy.deepcopy(doc), leaf_ids, tracked, statuses)
+        doc, prev = (_fixture(), None) if fn is None else mutate(fn)
+        code, breaches = _run_fixture(copy.deepcopy(doc), leaf_ids, tracked, statuses, prev)
         got_exit = code if code == EXIT_FAULT else (EXIT_BREACH if breaches else EXIT_OK)
         blob = " || ".join(breaches)
         ok = got_exit == want_exit and (want_text in blob if want_text else not breaches)
@@ -1236,8 +1472,9 @@ def self_test() -> int:
     # a row that passes for a predicate narrowed to a constant proves nothing.
     def verdict(fn) -> int:
         case = _fixture()
-        fn(case)
-        code, found = _run_fixture(copy.deepcopy(case), leaf_ids, tracked, statuses)
+        prev = fn(case)
+        code, found = _run_fixture(copy.deepcopy(case), leaf_ids, tracked, statuses,
+                                   prev if isinstance(prev, dict) else None)
         return code if code == EXIT_FAULT else (EXIT_BREACH if found else EXIT_OK)
 
     global TERMINAL_STATUSES  # noqa: PLW0603 — the rebind IS the control
@@ -1300,7 +1537,22 @@ def self_test() -> int:
     print(f"  {'PASS' if s2_ok else 'FAIL'}  "
           f"{'S2  the LIVE tree clears every compliance floor':<44} {s2_why}")
 
-    print(f"live-doc-containment --self-test: {len(rows) + 5} row(s), {failed} failed")
+    # S3 IS THE ROW THE CONSTRUCTED ONES CANNOT BE: `F21`/`T2` prove the ratchet leg fires
+    # and stays silent when a prior revision is HANDED to it, and both would still pass if
+    # `previous_registry()` resolved to nothing in service — a leg silenced at its input,
+    # which is `DOCTRINE_ENFORCEMENT.md` §9's vacuous pass arriving the one way the *delete
+    # the subject* test cannot see. So the live basis is required to RESOLVE to a real
+    # registry. It asserts nothing about what that registry says: a row pinned to today's
+    # pin would expire the moment `-3.28` pays the debt down (the `-2.26` class).
+    live_prev, live_label = previous_registry()
+    s3_ok = bool(live_prev.get("surfaces")) and "(absent)" not in live_label \
+        and "(unparseable)" not in live_label
+    if not s3_ok:
+        failed += 1
+    print(f"  {'PASS' if s3_ok else 'FAIL'}  "
+          f"{'S3  the LIVE across-time basis resolves':<44} {live_label}")
+
+    print(f"live-doc-containment --self-test: {len(rows) + 6} row(s), {failed} failed")
     return EXIT_OK if failed == 0 else EXIT_BREACH
 
 

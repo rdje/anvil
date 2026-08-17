@@ -5,6 +5,39 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-17 — a check can quote the rule and implement a different quantity — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.33`
+
+The gotcha worth carrying out of this leaf is not the ruling ([`0083`](docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md)
+holds that) but the **shape of the defect**, because it is invisible to every technique this
+repository already uses.
+
+`check_live_doc_containment.py`'s `L5` leg compared a surface's **measured** size against its
+pinned transition-debt **baseline** and, on a breach, printed the doctrine's own sentence:
+*"a debt baseline may fall and may never rise."* The sentence is real, it is quoted correctly,
+and it is about a **different quantity** — the declared number, across revisions of the registry
+file. Nothing catches that. The message reads as a citation, so a reviewer checks whether the
+sentence exists rather than whether the code implements it; the predicate is simple enough that
+there is nothing to review; and the leg had a green self-test, because its rows were written
+from the same reading as the code — `CLAIM_VERIFICATION.md` §2's *"tests written from the spec,
+over an implementation written from the same spec"*, which permits **every misreading of the
+spec**.
+
+**What did find it was a second implementation of the same sentence disagreeing.**
+`live_doc_inventory.py --debt` holds the *declaration* against a prior revision and exits 0 with
+five surface debts standing above their pins; `L5` failed a **one-byte** rise. Two mechanisms,
+one sentence, opposite verdicts — `DOCTRINE_ENFORCEMENT.md` §9's *same-claim-twice* test failing
+at the level of implementations rather than of copies. **The duplication that
+`feedback_full_factorization` normally tells you to delete is what made this legible**, and that
+is worth stating plainly: had `L5` been the only reader of that sentence, the wrong quantity
+would have been the repository's definition of the rule, and the first thing anyone learned
+about it would have been a correctness repair blocked by a size ratchet.
+
+**The transferable test is cheap.** When a check's failure message quotes a rule, read the
+sentence for its **subject** and ask which quantity the code compares. Here: *revisions* are
+something a tracked file has and a measurement does not; *lowering* is something an author does
+to a number; and the purpose clause — *"so the ceiling can ratchet down"* — is inert under a
+reading that already forbids growth. Three tells, all in the sentence the code was quoting.
+
 ## 2026-08-17 — a number printed next to a green word is not a checked number — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.2`
 
 The containment checker's compliance half landed and its verdict on the tree it landed in is
