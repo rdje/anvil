@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **16** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **17** entries.
 
 - **are** → [how are](how__are.md) · 4 question keys
 - **bad** → [how bad](how__bad.md) · 1 question key
@@ -14,8 +14,9 @@
 - **is** → [how is](how__is.md) · 47 question keys
 - **long** → [how long](how__long.md) · 3 question keys
 - **many** → [how many](how__many.md) · 17 question keys
-- **much** → [how much](how__much.md) · 6 question keys
+- **much** → [how much](how__much.md) · 7 question keys
 - **often** → [how often](how__often.md) · 1 question key
 - **severe** → [how severe](how__severe.md) · 2 question keys
 - **should** → [how should](how__should.md) · 13 question keys
+- **was** → [how was](how__was.md) · 1 question key
 - **would** → [how would](how__would.md) · 1 question key
