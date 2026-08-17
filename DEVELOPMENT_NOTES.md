@@ -5,6 +5,41 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-17 — the rollover trigger fired one commit after it was crossed — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.1`
+
+Second rollover of the containment lane in five days. `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md`
+reached **568,902 B** against a frozen **585,728 B** per-part ceiling — **16,826 B** of headroom
+against that part's own **23,327 B** quantum, i.e. **0.72 transactions** where the
+rollover-required threshold is **1**. Sealed at **569,053 B** (+151 B, mandatory write 59 B);
+27 open leaves adopted into `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3`; 0 closed.
+
+**The transferable half is not the seal, it is when the trigger was crossed.** `-2.7a` — the
+commit immediately before — took the part 545,132 → 568,902 B and moved it from **1.74** to
+**0.72** transactions. All eleven registered doctrines passed on that commit, and correctly:
+`limits.per_part.rollover` is an *instrument*, and the registry says so in its own words
+(`not_gated`: *"The unconditional checker that FAILS on them is `.6b`/`.7`'s"*). So the state a
+rollover exists to prevent was reached, published and pushed past with every gate green. That is
+`0064`'s stated *"there is still no gate"* arriving as an event rather than as a caveat, and it
+is why the two leaves that follow this one are the compliance legs and their registration.
+
+**A seal decides open questions inside the file it closes, and that must be written down.** The
+adopted `-3.19` (ex `-2.31`) asked *first* whether a byte repair inside that file was permitted
+at all, weighing `0038`/`0031` against the argument that the damaged bytes were prose an
+insertion had broken. The seal answers it: a sealed unit is immutable and the containment
+doctrine's minimum fail list names a mutable sealed unit outright. The byte-repair half is now
+**decided (forbidden)** and the two damaged sites are frozen boundary facts; the class census
+survives. Adopting the leaf unchanged would have left a session re-opening a closed question.
+
+**Two premise findings fell out of re-measuring before picking the frontier leaf**, and both are
+registered against the surface that already owns them rather than as new leaves (`0065` §(b)).
+`ROADMAP.md` is **188,054 B against a 187,392 B inclusive aggregate ceiling** — live since
+`5dfb344` and invisible because `--debt` derives its dimension from `limits.kind` and maps
+`partitioned` to `per_part`, so a partitioned surface's *aggregate* ceiling has no dimension at
+all, while `--partitions` prints `188054` beside a `derived` verdict about the **target**. *A
+number printed next to a green word is not a checked number.* And **2 of 15** `transition_debt`
+records name a `remediation_owner` whose node has already reached `done` while the surface is
+still in the pinned state — an owner's **status** is read by nothing today.
+
 ## 2026-08-17 — an instrument over a generated artifact must print the BASIS its figures are a function of — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.40`
 
 The entry below records a ruling. This one records the fact that its **numbers were wrong**,

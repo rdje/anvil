@@ -88,7 +88,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.7b` next** — `.7a` closed `2026-08-17` ⇒ [`0081`](decisions/0081-a-refused-bound-carries-its-measurement.md): the registry has a control plane and `check_live_doc_containment.py` exits 0 over it. `.7b` adds the compliance legs, against **1** measured over-ceiling breach owned by `.14`. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.2` next** — `-2` sealed `2026-08-17` at **0.7** updates of headroom, 27 leaves adopted ⇒ [`0064`](decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md). `.2` adds the compliance legs, against **2** live over-ceiling breaches (`.8`, `.11`) that then block `.3`. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |

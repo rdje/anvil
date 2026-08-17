@@ -3,9 +3,10 @@
 ## Metadata
 
 - Tree ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`
-- Status: `active`
+- Status: `sealed`
 - Roadmap lane: Workflow / doctrine adoption — live-document containment
 - Created: `2026-08-13`
+- Successor: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` — CLOSED TO WRITES; the frontier below is frozen and its 27 open leaves were adopted there.
 - Last updated: `2026-08-17`
 - Owner: repo-local workflow — opened under decision
   [`0064`](../decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md), which
