@@ -5,6 +5,46 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-17 — an instrument over a generated artifact must print the BASIS its figures are a function of — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.40`
+
+The entry below records a ruling. This one records the fact that its **numbers were wrong**,
+how that happened after the trap had already been written down once, and why the repair is a
+line of output rather than a resolution.
+
+`KNOWLEDGE_MAP.md` is generated from the `answers:` front matter of every record under
+`docs/decisions/`. A decision record therefore **changes the artifact it is measuring** the
+moment it is written. `0079` carries ten keys; its figures were taken at **170 facts / 1,656
+question keys** and published into a commit already regenerated to **171 / 1,666**. They
+reproduce at **no commit** — not the one before, not the one that publishes them.
+
+**The uncomfortable part is that this was already on the record.** `0076` §Context hit exactly
+this hazard, named it, and repaired it by re-taking its figures *after* the record existed. I
+read that section while writing `0079` and still took the measurement first and wrote the
+record second. **A hazard you have read is not a hazard you have handled** — which is
+`0041` §(f)'s finding, arriving on measurement instead of on a `cmd | tail`.
+
+**Every correction moved the cost up, and that is not exculpatory.** 1.89× → 1.91×, so the
+ruling is strengthened. But a figure nobody can reproduce is unusable in whichever direction it
+errs, and the same mistake pointing the other way would have put a conclusion on a number that
+never existed. *"It came out fine"* is a property of this instance, not of the method.
+
+**So the repair is output, not discipline** (`0047`'s R1 over R2): the probe reads
+facts/keys/shards from the map's own header and prints them **above** every figure, with the
+one-of-its-own-inputs warning attached, and cross-checks the declared shard count against its
+own walk so a basis that does not describe the tree is a floor. The general form is worth
+carrying past this repository: **the author most likely to quote a stale basis is the author
+who is moving that basis in the same commit.**
+
+**A second lesson, from the repair commit itself.** The scripted edit that inserted the Commit
+Log row anchored on a backticked leaf id, which matched *inside* the frontier row first and
+spliced the new row into the middle of it. That is `-2.31`'s class — an insertion landing
+inside the text it was anchored to — recurring while its own tree was open. `frontier_integrity.py`
+caught it immediately with two violations naming the line. **Anchor a scripted insertion on
+something that can only match where you mean it**, and note that the gate which caught it is
+one this tree widened at `-2.28` for a different reason.
+
+---
+
 ## 2026-08-17 — check whether meeting a missed target is EQUIVALENT to a design you already rejected — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.37`
 
 The entry below registered the tension; this one settles it, and the settlement generalizes

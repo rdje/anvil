@@ -88,7 +88,7 @@ the domain is held here and not only in the files.
 | `LIVE-DOC-ROADMAP-ALIGNMENT` | `done` | Live docs / roadmap follow-up status | 2 | [live](tasks/LIVE-DOC-ROADMAP-ALIGNMENT.md) | — |
 | `LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT` | `done` | Live docs / roadmap owner-directed-lane status | 2 | [live](tasks/LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT.md) | — |
 | `LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT` | `done` | Live docs / task-tree index ↔ tree-file status alignment | 2 | [live](tasks/LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT.md) | — |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | `active` | Workflow / doctrine adoption — live-document containment | 53 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | `active` | Workflow / doctrine adoption — live-document containment | 54 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `sealed` | Workflow / doctrine adoption — live-document containment | 67 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) | successor `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` |
 | `LOCAL-REFERENCE-CACHE` | `active` | Workflow / tooling — local LRM grounding material | 3 | [live](tasks/LOCAL-REFERENCE-CACHE.md) | — |
 | `MARKDOWN-TABLE-CONTINUITY` | `done` | Workflow / live-doc rendering fidelity | 5 | [live](tasks/MARKDOWN-TABLE-CONTINUITY.md) | — |
@@ -132,7 +132,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (819)
+## Node id domain (820)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -488,6 +488,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.38`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.39`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.40`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4a`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b1`

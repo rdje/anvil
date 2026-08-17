@@ -15,8 +15,8 @@ answers:
 date: 2026-08-17
 status: accepted
 tags: [live-document-containment, knowledge-map, navigation, measurement, honest-limits, portable-standard]
-evidence: "scripts/km_navigation_depth_probe.py (the tracked producer, 11 rung-R1 --self-test rows); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md leaf -2.37 (the owning leaf and its own first measurement, corrected here); docs/live-doc-registry.json (the `knowledge-cards` record's `navigation` block and `class_limits.maintained_reference.index_depth_target_scope`); scripts/live_doc_inventory.py (`nav_state`, `navigation_state`, `index_shape`, `authority_report` — the measurement and the four gated legs); scripts/control_authority_declarations.sh rows H0/H1/H1b/H2/H3/H4 (the control, of which H2 and H3 are the FLAT case); docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md §(1) and §(5) (the ruling this is a consequence of); docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md (the unreachable-target precedent, and the test applied here); docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md (the same finding on the aggregate axis); LIVE_DOCUMENT_SIZE_CONTAINMENT.md (the `maintained_reference` row: 'bounded complete mandatory index and navigation depth')"
-reverify: "python3 scripts/km_navigation_depth_probe.py --self-test   # expect 11/11 with S0 first. The load-bearing rows are S6 (a split node carrying a member of its own BREAKS the equivalence, so that leg is measured rather than a restatement of its own definition) and S3 (min and max are different quantities — a leg returning one number passes neither half). Then python3 scripts/km_navigation_depth_probe.py — expect IDENTICAL: True and flatten AVAILABLE: False. Then bash scripts/control_authority_declarations.sh — expect 36/36, and read H2 and H3, the FLAT case in both directions: they are what prove a record cannot adopt the route this record opens. THE COUNTS DRIFT BY CONSTRUCTION: every fact card added moves the member count, the bucket bytes and the shard set, so do NOT pin 93, 61852 or 232. READ THE STABLE CLAIMS: the equivalence holds; the minimal flatten exceeds the bound; the reported depth is a minimum and the worst route exceeds it. This record is FALSIFIED the day a flatten set fits inside the bound, or the day the equivalence leg reads False."
+evidence: "scripts/km_navigation_depth_probe.py (the tracked producer, 14 rung-R1 --self-test rows since the 2026-08-17 amendment); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md leaf -2.37 (the owning leaf and its own first measurement, corrected here); docs/live-doc-registry.json (the `knowledge-cards` record's `navigation` block and `class_limits.maintained_reference.index_depth_target_scope`); scripts/live_doc_inventory.py (`nav_state`, `navigation_state`, `index_shape`, `authority_report` — the measurement and the four gated legs); scripts/control_authority_declarations.sh rows H0/H1/H1b/H2/H3/H4 (the control, of which H2 and H3 are the FLAT case); docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md §(1) and §(5) (the ruling this is a consequence of); docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md (the unreachable-target precedent, and the test applied here); docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md (the same finding on the aggregate axis); LIVE_DOCUMENT_SIZE_CONTAINMENT.md (the `maintained_reference` row: 'bounded complete mandatory index and navigation depth')"
+reverify: "python3 scripts/km_navigation_depth_probe.py --self-test   # expect 14/14 with S0 first. The load-bearing rows are F6/F7 (the BASIS cross-check, in both directions and against the live tree — the leg the amendment adds) and S6 (a split node carrying a member of its own BREAKS the equivalence, so that leg is measured rather than a restatement of its own definition) and S3 (min and max are different quantities — a leg returning one number passes neither half). Then python3 scripts/km_navigation_depth_probe.py — expect IDENTICAL: True and flatten AVAILABLE: False. Then bash scripts/control_authority_declarations.sh — expect 36/36, and read H2 and H3, the FLAT case in both directions: they are what prove a record cannot adopt the route this record opens. THE COUNTS DRIFT BY CONSTRUCTION, AND THIS RECORD IS ONE OF THEIR INPUTS: every fact card AND every decision record's `answers:` keys move the member count, the bucket bytes and the shard set, so do NOT pin 93, 62667 or 232 — and QUOTE THE BASIS LINE the probe now prints above every figure. See the 2026-08-17 amendment, where four figures published here were measured before this record existed and reproduced at no commit. READ THE STABLE CLAIMS: the equivalence holds; the minimal flatten exceeds the bound; the reported depth is a minimum and the worst route exceeds it. This record is FALSIFIED the day a flatten set fits inside the bound, or the day the equivalence leg reads False."
 ---
 
 # 0079 - `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.37`: a fixed depth target does not bind a recursive index
@@ -204,6 +204,52 @@ Re-derived: reported depth **3**, worst actual route **5**, and **68 of 93** mem
   `scripts/check_doctrines.sh`: no mode of `live_doc_inventory.py` is registered in the driver
   until `-2.8`, so these five legs run when someone runs them. That is `0066`'s own conceded
   limit, unchanged.
+
+## Amendment `2026-08-17` — the byte figures above were taken BEFORE this record existed, and this record is one of its own inputs
+
+**Additive, per [`0038`](0038-changes-md-position-repair-by-pointer.md) / [`0031`](0031-ssd-volume-exclusivity.md): nothing above is rewritten.** Raised by the owner asking
+whether the published findings were signoff-grade; re-derived rather than defended, and the
+answer is that **four figures were not**. `-2.40` owns the repair.
+
+**What went wrong.** The Knowledge Map is generated from the `answers:` front matter of every
+record under `docs/decisions/` — *including this one*, which carries ten keys. So writing this
+record **moves the basis every figure in it is a function of**. The figures in §(a)/§(b)/§(e)
+were measured at **170 facts / 1,656 question keys**, and the commit that publishes them
+(`20abc0c`) had already regenerated the map to **171 / 1,666**. They therefore reproduce **at
+no commit at all** — [`0051`](0051-the-resume-pointer-is-updated-when-resumable-state-changes.md)'s
+*stale on arrival*, arriving through a generated artifact.
+
+**This trap was already on the record and was not heeded.** [`0076`](0076-a-bounded-shard-set-must-be-allowed-to-grow.md)
+§Context hit exactly this — *"this record has nine keys … so the figures were first taken at
+1,618 rows, before this file existed, and then re-taken after it did"* — and its `reverify:`
+names the stable claims for the same reason. Reading that and repeating the mistake is the
+finding, not the arithmetic.
+
+| figure | published | at `20abc0c`, the publishing commit | at `9c1fb5a` |
+| --- | ---: | ---: | ---: |
+| `how.md` subtree row bytes | 64,121 | **64,334** | **64,334** |
+| `what.md` subtree row bytes | 61,852 | **62,479** | **62,667** |
+| `why.md` subtree row bytes | 47,770 | **48,386** | **48,386** |
+| minimal flatten, × the bound | 1.89 | **1.91** | **1.91** |
+| question keys (§(e)) | 1,656 | **1,666** | **1,669** |
+
+**Every correction moves the cost UP, so the ruling is strengthened rather than weakened** —
+flattening was already unavailable at 1.89× and is unavailable at 1.91×. **That is not a reason
+the error was harmless.** A figure nobody can reproduce is unusable whichever way it errs, and
+had it moved the other way the conclusion would have been reached on a number that never
+existed. Unchanged and re-confirmed at both commits: **93** members, **91** at the target,
+**2** past it, **46** top-level nodes, **3** split, the equivalence **91 = 91**, and the token
+distribution min **3** / median **9** / max **19**.
+
+**The repair is mechanical, not a resolution to be careful.** `km_navigation_depth_probe.py`
+now reads the basis out of the map's own header and **prints it above every figure**, with the
+one-of-its-own-inputs warning beside it; and it **cross-checks** the declared shard count
+against the walk, so a basis that does not describe the tree is a floor rather than a footnote.
+Rows `F5`/`F6`/`F7` hold all three, `F6` in both directions and `F7` against the live tree.
+
+**Transferable rule, and it is the sharper half of this record: an instrument that measures a
+generated artifact must print the basis its figures are a function of, because the author most
+likely to quote a stale one is the author who is changing that basis in the same commit.**
 
 **Transferable rule: when two clauses of one contract cannot both be satisfied, check whether
 satisfying one is *equivalent* to a design the project has already rejected — if it is, the

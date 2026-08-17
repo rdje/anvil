@@ -58,6 +58,8 @@ MEMBER_DIR = "docs/knowledge/"
 LINK_RE = re.compile(r"\]\(([^)#]+)")
 # The generator writes `… (bound 32768 B).` into the map it emits. Read, never typed.
 BOUND_RE = re.compile(r"\(bound\s+(\d+)\s*B\)")
+# And it writes the basis every figure here is a function of, in the same header line.
+BASIS_RE = re.compile(r"\*\*(\d+)\*\* facts · \*\*(\d+)\*\* question keys · \*\*(\d+)\*\* shards")
 # A row is what a leaf shard would have to carry if its parent absorbed it.
 ROW_PREFIXES = ("- ", "| ")
 
@@ -94,6 +96,26 @@ def declared_bound(front_door: str, reader) -> int:
         raise Floor(f"{front_door} states no `(bound N B)` in its header — the generator's "
                     "own oracle is gone, so the flatten leg has nothing to compare against")
     return int(m.group(1))
+
+
+def declared_basis(front_door: str, reader) -> dict:
+    """The fact/key/shard counts the generator wrote into its own output.
+
+    EVERY FIGURE THIS PROBE PRINTS IS A FUNCTION OF THAT BASIS, and a quoted figure without
+    it is unreproducible — `0051`'s *stale on arrival* arriving through a generated artifact.
+    It is not hypothetical: `-2.37` measured at **170 facts / 1,656 keys** and published into
+    a commit that had already regenerated the map to **171 / 1,666**, because the decision
+    record it was writing carries `answers:` keys of its own and is therefore one of its own
+    inputs. `0076` §Context had already hit exactly this and repaired it by re-taking the
+    figures after the record existed; the repair `-2.40` adds is to make the basis
+    **unmissable in the output** rather than a discipline each author has to remember.
+    """
+    m = BASIS_RE.search(reader(front_door))
+    if not m:
+        raise Floor(f"{front_door} states no `N facts · N question keys · N shards` header — "
+                    "so no figure below can name the basis it was taken at")
+    return {"facts": int(m.group(1)), "question_keys": int(m.group(2)),
+            "shards": int(m.group(3))}
 
 
 def walk(front_door: str, links, is_page, is_member) -> dict:
@@ -144,10 +166,18 @@ def _subtree_rows(node: str, kids, reader) -> int:
 
 
 def measure(front_door: str, links, is_page, is_member, reader,
-            bound: int, target: int) -> dict:
+            bound: int, target: int, basis: dict | None = None) -> dict:
     """The four legs. Floors before verdicts, so a broken read never reads as a clean tree."""
     w = walk(front_door, links, is_page, is_member)
     pages = len(w["page_depth"]) - 1
+    # THE BASIS IS CROSS-CHECKED AGAINST THE WALK, not merely reprinted: the generator says
+    # how many shards it emitted, and this probe counts how many the root actually reaches.
+    # A disagreement means one of them is wrong, and either way no figure below is safe.
+    # An oracle the instrument did not build (`0076`'s consequence) costs one comparison.
+    if basis and basis["shards"] != pages:
+        raise Floor(f"{front_door} declares {basis['shards']} shards, the walk reaches "
+                    f"{pages} — the basis and the traversal disagree, so no figure below "
+                    "names a state that exists")
     if not pages:
         raise Floor(f"{front_door} reaches 0 pages — this index does not page at all, so "
                     "there is no recursive descent to measure")
@@ -187,7 +217,7 @@ def measure(front_door: str, links, is_page, is_member, reader,
 
     costs = {n: _subtree_rows(n, w["kids"], reader) for n in split}
     return {
-        "pages": pages, "bound": bound, "target": target,
+        "pages": pages, "bound": bound, "target": target, "basis": basis,
         "members": len(w["lo"]),
         "depth_hist": dict(sorted(collections.Counter(w["lo"].values()).items())),
         "depth": max(w["lo"].values()),
@@ -223,6 +253,7 @@ def live(target: int, bound: int | None = None) -> dict:
         reader,
         bound if bound is not None else declared_bound(FRONT_DOOR, reader),
         target,
+        declared_basis(FRONT_DOOR, reader),
     )
 
 
@@ -233,6 +264,13 @@ def report(r: dict, as_json: bool) -> int:
         return 0
     print(f"front door {FRONT_DOOR} · {r['pages']} page(s) · {r['members']} member(s) · "
           f"bound {r['bound']} B (read from the map's own header) · target {r['target']}")
+    if r.get("basis"):
+        b = r["basis"]
+        print(f"BASIS — every figure below is a function of it, so QUOTE IT WITH THEM: "
+              f"{b['facts']} facts · {b['question_keys']} question keys · {b['shards']} "
+              f"shards.\n  A record carrying `answers:` keys is ONE OF ITS OWN INPUTS: "
+              f"writing it moves this basis, so figures\n  taken before it exists reproduce "
+              f"at NO commit. Re-run AFTER the record lands (`0076` §Context, `-2.40`).")
 
     print(f"\nDEPTH — the MINIMUM route, which is what --authority reports")
     for d, n in r["depth_hist"].items():
@@ -399,6 +437,42 @@ def self_test() -> int:
               "the map's declared bound equals the one its own generator config sets")
     except (OSError, Floor) as exc:
         check("F4", False, f"the live bound oracle could not be read: {exc}")
+
+    # F5 — THE BASIS LEG (`-2.40`). A header stating no basis is a floor, not a shrug: every
+    # figure this probe prints is a function of it, so a run that cannot name it produces
+    # numbers no reader can reproduce.
+    try:
+        declared_basis("F", lambda _p: "> some prose with no counts in it\n")
+        check("F5", False, "a header stating no basis returned one")
+    except Floor:
+        check("F5", True, "a header stating no basis trips a floor — a figure with no basis "
+                          "is unreproducible, which is what this leg exists to prevent")
+
+    # F6 — and the basis is CROSS-CHECKED against the walk rather than reprinted. This is the
+    # oracle the instrument did not build: the generator declares a shard count, the walk
+    # counts what the root reaches, and a disagreement invalidates every figure below.
+    links, isp, ism, rd = _fixture({"F": ["S/a", "S/b"],
+                                    "S/a": ["M/1"], "S/b": ["M/2"]}, {"S/a": 3, "S/b": 3})
+    ok_basis = measure("F", links, isp, ism, rd, bound=1000, target=2,
+                       basis={"facts": 2, "question_keys": 6, "shards": 2})
+    try:
+        measure("F", links, isp, ism, rd, bound=1000, target=2,
+                basis={"facts": 2, "question_keys": 6, "shards": 99})
+        check("F6", False, "a declared shard count the walk contradicts returned a verdict")
+    except Floor:
+        check("F6", ok_basis["basis"]["shards"] == 2,
+              "a declared shard count the walk contradicts trips a floor, and the agreeing "
+              "one passes — proved in both directions, so the leg is live rather than inert")
+
+    # F7 — the LIVE basis agrees with the live walk. Without this, F6 proves only that a
+    # fabricated mismatch fires; it says nothing about the repository the probe reports on.
+    try:
+        lr = live(target=2)
+        check("F7", lr["basis"]["shards"] == lr["pages"],
+              f"the live map's declared shard count ({lr['basis']['shards']}) equals what "
+              f"the root actually reaches ({lr['pages']})")
+    except Floor as exc:
+        check("F7", False, f"the live basis cross-check tripped: {exc}")
 
     print("km_navigation_depth_probe --self-test  (rung R1: constructed graphs and swept "
           "parameters)")
