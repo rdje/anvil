@@ -15,12 +15,12 @@
 - **doesn't** → [why doesn't](why__doesn-t.md) · 2 question keys
 - **don't** → [why don't](why__don-t.md) · 1 question key
 - **generate** → [why generate](why__generate.md) · 1 question key
-- **is** → [why is](why__is.md) · 79 question keys
+- **is** → [why is](why__is.md) · 81 question keys
 - **multi-output** → [why multi-output](why__multi-output.md) · 1 question key
 - **must** → [why must](why__must.md) · 2 question keys
 - **not** → [why not](why__not.md) · 6 question keys
 - **procedural** → [why procedural](why__procedural.md) · 1 question key
 - **task** → [why task](why__task.md) · 1 question key
-- **was** → [why was](why__was.md) · 10 question keys
+- **was** → [why was](why__was.md) · 11 question keys
 - **would** → [why would](why__would.md) · 1 question key
 - **write** → [why write](why__write.md) · 1 question key

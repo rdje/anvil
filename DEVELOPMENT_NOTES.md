@@ -5,6 +5,47 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-17 — check whether meeting a missed target is EQUIVALENT to a design you already rejected — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.37`
+
+The entry below registered the tension; this one settles it, and the settlement generalizes
+past its own subject.
+
+When a target is being missed, the reflex is to sort it into one of three bins: *repair it*,
+*raise it*, or *carry it as debt*. There is a fourth question that comes before all three, and
+it is cheap: **is meeting the target equivalent to something the project has already ruled
+out?** Here it was. *Every member at depth ≤ 2* means *no bucket had to split* means *the trie
+is one level deep* means **the flat partition** `-2.5b` refuted and `0076` §(1) rejected — so
+the depth target and the per-file bound are not in tension, they are **jointly unsatisfiable**,
+and no amount of repair effort was ever going to help.
+
+**The equivalence has to be measured, not reasoned, and the difference is the whole safeguard.**
+*"The target does not apply to this artifact"* and *"the target is inconvenient"* are one
+keystroke apart, and only the first is legitimate. So the probe reports the two sets side by
+side (**91 = 91, identical**) and carries a row (`S6`) that **breaks** the identity on
+constructed input — because a leg that merely restates its own definition would agree with
+itself forever. Without that row the ruling would rest on an argument; with it, on a
+measurement that could have come out the other way.
+
+**Two smaller lessons, both about errors that did not change the answer.** This leaf's own
+first measurement got the repair set wrong (it read *one* minimal parent per deep member where
+there are 2 and 4, so the repair looked like two nodes when it is one) and got the byte figures
+wrong (it counted the LF the doctrine excludes — exactly one byte per row). Both errors made
+the cost look **larger**, i.e. both flattered the conclusion, and neither would ever have been
+caught by re-checking the conclusion. They were caught by re-running the measurement because
+the acceptance said to. **An error that does not change the answer is the one nobody goes
+looking for**, which is why *re-derive* is leg 1 of `CLAIM_VERIFICATION.md` and not an
+afterthought.
+
+**And a third, on the author rather than the repository.** This slice nearly published a
+comparison against a token read ceiling of ≈ 60,609 B recalled from memory. The real figure has
+been ≈ 71,227 B since `-2.12` refined it; the recalled one was the repository's *own* stale
+copy in `DOCTRINE_ENFORCEMENT.md` §10, which nothing has re-read in two months. The claim that
+would have been published was false, and it would have been *consistent with a tracked live
+doc* — which is precisely §1's *"consistency propagates errors faithfully"*. Registered as
+`-2.39`.
+
+---
+
 ## 2026-08-17 — two clauses of one class can buy each other, and nothing connects them — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4b2`
 
 `maintained_reference` asks a collection for **a bounded complete mandatory index** and for

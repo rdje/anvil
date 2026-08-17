@@ -936,13 +936,26 @@ def nav_state(measured: dict) -> tuple[str, dict]:
     Returns the label plus the per-target verdict, exactly as milestone_state() does for
     the aggregate axes -- collapsing to one word would drop the fact that a surface can be
     both unreachable AND indexed too deep, which is two repairs and not one.
+
+    THE DEPTH COMPARISON IS MADE ONLY WHERE THE FIXED TARGET APPLIES (`-2.37`, decision
+    `0079`). It does not apply to a RECURSIVE index, and that is a statement about the
+    ARTIFACT rather than a licence any record can grant itself: `index_shape()` reports
+    `paged` from the tree, so the eligibility is measured, never declared. The number is
+    still measured, still declared and still drift-checked -- what changes is what it is
+    compared against, which is why nothing is hidden by this branch.
     """
     past: dict[str, str] = {}
     if measured["entry_hops"] is None:
         past["entry_hops"] = "unreachable"
     elif measured["entry_hops"] > ENTRY_HOPS_TARGET:
         past["entry_hops"] = "over-target"
-    if measured["index_depth"] > INDEX_DEPTH_TARGET:
+    # ABSENT MEANS THE TARGET APPLIED, and that default is the ratchet rather than a
+    # convenience: --debt calls this on a PINNED baseline, which is a historical
+    # measurement it may not rewrite, and a baseline carrying no such field necessarily
+    # predates `0079` — under which contract the target applied to every shape. Defaulting
+    # the other way would retire a pinned breach by adding a key nobody wrote.
+    if (measured.get("fixed_index_depth_target", INDEX_DEPTH_TARGET) != "inapplicable"
+            and measured["index_depth"] > INDEX_DEPTH_TARGET):
         past["index_depth"] = "over-target"
     if not past:
         return "ok", past
@@ -968,8 +981,14 @@ def navigation_state(path: str, rec: dict, hops: dict) -> tuple[str, dict, dict]
     # word `file_count` uses on this class, for the same reason: an absent bound must be
     # DECLARED inapplicable, never left as silence.
     entries = "inapplicable" if shape["entries"] is None else shape["entries"]
+    # A RECURSIVE INDEX TAKES NO FIXED DEPTH TARGET, and the eligibility is read from the
+    # TREE (`-2.37`, decision `0079`). Same word `index_entries` and `file_count` already
+    # use on this class, for the same doctrine sentence -- an absent fixed target must be
+    # DECLARED inapplicable, never left as silence and never softened into a bigger number.
+    depth_target = "inapplicable" if shape["paged"] else INDEX_DEPTH_TARGET
     measured = {"entry_hops": hops.get(path), "index_depth": shape["depth"],
-                "index_entries": entries, "index": shape["index"]}
+                "index_entries": entries, "index": shape["index"],
+                "fixed_index_depth_target": depth_target}
     label, past = nav_state(measured)
     return label, measured, past
 
@@ -1698,7 +1717,7 @@ def _paged_index_shape(path: str, index: str, hop: int,
     if not pages or not members:
         return None
     return {"index": index, "depth": hop + max(members.values()),
-            "entries": len(members)}
+            "entries": len(members), "paged": True}
 
 
 def index_shape(path: str, front_door: str | None,
@@ -1733,7 +1752,8 @@ def index_shape(path: str, front_door: str | None,
     # as `inapplicable` and requires the record to declare -- never silence, and never a
     # number, which would be the enumeration this contract exists to avoid.
     if front_door and completeness_kind == "query_contract":
-        return {"index": target, "depth": hop + QUERY_CONTRACT_DEPTH, "entries": None}
+        return {"index": target, "depth": hop + QUERY_CONTRACT_DEPTH, "entries": None,
+                "paged": False}
 
     # THE FOURTH SHAPE: AN INDEX THAT PAGES. The branch below models nesting as INDENTATION
     # inside one file, which is what a hand-written table of contents does. A generated index
@@ -1773,7 +1793,8 @@ def index_shape(path: str, front_door: str | None,
         # A top-level entry is already ONE step below the front door, so the level IS the
         # depth here -- unlike the heading branch, where the front door is itself a heading
         # and must be subtracted off. Same unit, two carriers.
-        return {"index": target, "depth": hop + max(levels), "entries": len(levels)}
+        return {"index": target, "depth": hop + max(levels), "entries": len(levels),
+                "paged": False}
 
     heads = [len(m.group(1)) for m in
              (HEADING_RE.match(ln) for ln in text.split("\n")) if m]
@@ -1782,10 +1803,10 @@ def index_shape(path: str, front_door: str | None,
         # heading at all (a one-section template), which is depth 0 and an EMPTY index.
         # The collection floor above cannot take that reading, because a front door with
         # no entries means the extractor missed, not that the collection is empty.
-        return {"index": target, "depth": 0, "entries": 0}
+        return {"index": target, "depth": 0, "entries": 0, "paged": False}
     top = min(heads)
     return {"index": target, "depth": max(heads) - top,
-            "entries": sum(1 for h in heads if h == top + 1)}
+            "entries": sum(1 for h in heads if h == top + 1), "paged": False}
 
 
 def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
@@ -1825,6 +1846,16 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
         print(f"live-doc-authority: FAIL: class_limits.{MAINTAINED_REFERENCE} declares no "
               "fixed_aggregate_reason — 'explicitly inapplicable rather than silently "
               "unlimited' is a statement, not an omission", file=sys.stderr)
+        bad = 1
+    # THE SCOPE OF THE DEPTH TARGET IS CLASS POLICY, so it is declared ONCE beside the
+    # derivation rather than in each record that takes the route (`-2.37`). Held the same
+    # way `fixed_aggregate_reason` is, and for the doctrine's same sentence: a target that
+    # does not apply to every shape in its class must say so, not go quiet on one of them.
+    if not policy.get("index_depth_target_scope"):
+        print(f"live-doc-authority: FAIL: class_limits.{MAINTAINED_REFERENCE} declares no "
+              "index_depth_target_scope — the target is derived from a FLAT anchor and a "
+              "recursive index takes no fixed target (decision 0079), so which shapes it "
+              "binds is a statement, not an omission", file=sys.stderr)
         bad = 1
     for field, exp in (("entry_hops_target", ENTRY_HOPS_TARGET),
                        ("index_depth_target", INDEX_DEPTH_TARGET),
@@ -1928,6 +1959,12 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
             ("index", nav_dec.get("index"), nav_meas["index"]),
             ("index_depth", nav_dec.get("index_depth"), nav_meas["index_depth"]),
             ("index_entries", nav_dec.get("index_entries"), nav_meas["index_entries"]),
+            # THE ROUTE OUT OF THE FIXED DEPTH TARGET IS DRIFT-CHECKED LIKE EVERY OTHER
+            # FIGURE, which is what stops a record adopting it (`-2.37`). Both sides come
+            # from the measurement: a flat index declaring `inapplicable` fails, and a
+            # recursive one declaring the number fails too.
+            ("fixed_index_depth_target", nav_dec.get("fixed_index_depth_target"),
+             nav_meas["fixed_index_depth_target"]),
         ):
             if got != exp:
                 print(f"live-doc-authority: FAIL: {p} declares {field} {got!r}, "
@@ -1954,6 +1991,29 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
                       "'inapplicable' with no authority — an absent bound is a decision "
                       "with an owner, never a shape a record can adopt for itself",
                       file=sys.stderr)
+                bad = 1
+
+        # AN INAPPLICABLE DEPTH TARGET OWES THE SAME TWO THINGS (`-2.37`, decision `0079`),
+        # and the obligation runs BOTH WAYS so the route cannot leak. A recursive index
+        # names what governs its depth instead; a flat one may not carry the fields at all,
+        # because a replacement named where the target still applies reads as a waiver the
+        # record does not have -- and that half is what a control can fire on.
+        depth_inapplicable = nav_dec.get("fixed_index_depth_target") == "inapplicable"
+        for field, need in (("index_depth_governed_by", "names nothing in its place — the "
+                             "class bounds NAVIGATION DEPTH, so an index that takes no "
+                             "fixed target owes the rule that bounds it instead"),
+                            ("index_depth_authority", "has no authority — an inapplicable "
+                             "target is a decision with an owner, never a shape a record "
+                             "can adopt for itself")):
+            if depth_inapplicable and not nav_dec.get(field):
+                print(f"live-doc-authority: FAIL: {p} declares fixed_index_depth_target "
+                      f"'inapplicable' and {need}", file=sys.stderr)
+                bad = 1
+            elif not depth_inapplicable and nav_dec.get(field):
+                print(f"live-doc-authority: FAIL: {p} carries {field} while the tree "
+                      f"measures its index as FLAT, so the fixed depth target "
+                      f"{INDEX_DEPTH_TARGET} applies — a replacement may not be named "
+                      "where nothing was replaced", file=sys.stderr)
                 bad = 1
 
         # (2)/(3) PER-PART LIMITS. book/src/ has real parts and an index two doctrines
@@ -2049,6 +2109,7 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
             "path": p, "entry_hops": measured_hops,
             "index_depth": nav_meas["index_depth"],
             "index_entries": nav_meas["index_entries"], "state": nav_label,
+            "fixed_index_depth_target": nav_meas["fixed_index_depth_target"],
             "governed_commits": r["governed_commits"], "authorized": r["resolved"],
             "unresolved": [list(u) for u in live], "grandfathered": pinned,
             "per_part": pp.get("status"),
@@ -2089,7 +2150,14 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
     pinned_total = sum(r["grandfathered"] for r in rows)
     unres = sum(len(r["unresolved"]) for r in rows)
     unreached = [r["path"] for r in rows if r["state"] == "UNREACHED"]
-    deep = [r["path"] for r in rows if r["index_depth"] > INDEX_DEPTH_TARGET]
+    # SCOPED TO THE RECORDS THE TARGET APPLIES TO (`-2.37`), and the ones it does not are
+    # printed WITH THEIR MEASURED DEPTH rather than dropped: an inapplicable target
+    # reclassifies a number, it does not retire it.
+    deep = [r["path"] for r in rows
+            if r["fixed_index_depth_target"] != "inapplicable"
+            and r["index_depth"] > INDEX_DEPTH_TARGET]
+    recursive = [f"{r['path']} (depth {r['index_depth']})" for r in rows
+                 if r["fixed_index_depth_target"] == "inapplicable"]
     print(f"\n{len(rows)} maintained_reference surface(s); NO fixed aggregate target on any "
           "of them —")
     print("the doctrine calls one dishonest here, so each declares it INAPPLICABLE with a "
@@ -2111,8 +2179,17 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
           + (", ".join(unreached) if unreached else "none"))
     print(f"  index deeper than the target ({len(deep)}): "
           + (", ".join(deep) if deep else "none"))
-    print("Both classes are pinned transition debt since .5b (owners .17 and .11), not "
-          "compliance. Every other")
+    print(f"  RECURSIVE index, fixed target inapplicable ({len(recursive)}): "
+          + (", ".join(recursive) if recursive else "none"))
+    print("    ⇒ decision 0079: depth <= 2 over a trie IS the flat partition 0076 refuted, "
+          "so the")
+    print("      bound and the fixed target cannot both hold. Each such record names what "
+          "governs")
+    print("      its depth instead, and its measured depth stays declared and drift-checked "
+          "above.")
+    print("The first two classes are pinned transition debt since .5b (owners .17 and .11), "
+          "not")
+    print("compliance. Every other")
     print("leg of this mode's exit code is DECLARATION health — a drifted declaration, a "
           "missing reason, an")
     print("unresolvable owner — never compliance with the targets, which is .6b/.7's "

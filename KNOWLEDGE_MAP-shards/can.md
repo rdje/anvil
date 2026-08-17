@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “can”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **86** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **87** question keys.
 
 - "can ANVIL answer derived queries about a generated artifact" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
 - "can ANVIL bias generation toward under-exercised constructs" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
@@ -87,5 +87,6 @@
 - "can semantic gate merge target non-gate nodes" -> [combinational-semantic-endpoint-fold](../docs/knowledge/combinational-semantic-endpoint-fold.md) · 2026-06-05
 - "can the ANVIL MCP server generate microdesign or frontend artifacts" -> [agent-mcp-expansion-surface](../docs/decisions/0005-agent-mcp-expansion-surface.md) · 2026-06-15
 - "can the MEMORY.md cap squeeze out the next-frontier pointer itself" -> [gate-frequency-is-not-evidence](../docs/knowledge/gate-frequency-is-not-evidence.md) · 2026-08-01
+- "can the knowledge map be flattened to depth 2" -> [a-fixed-depth-target-does-not-bind-a-recursive-index](../docs/decisions/0079-a-fixed-depth-target-does-not-bind-a-recursive-index.md) · 2026-08-17
 - "can the project reference Macintosh HD" -> [ssd-volume-exclusivity](../docs/decisions/0031-ssd-volume-exclusivity.md) · 2026-07-29
 - "can two casez arms overlap in anvil output" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01

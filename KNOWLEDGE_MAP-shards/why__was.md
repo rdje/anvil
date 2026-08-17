@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why was”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **10** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **11** question keys.
 
 - "why was CAPABILITY-BREADTH-EXPANSION.1 not reframed to synthesizable breadth" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
 - "why was Mealy FSM picked before the next SV up-opt" -> [mealy-fsm-outputs](../docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22
@@ -13,3 +13,4 @@
 - "why was the corruption archaeology count wrong" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](../docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "why was the docs/tasks per-part target not re-derived from the evidence contract" -> [a-target-no-admissible-derivation-can-reach](../docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
 - "why was the mixed-surface category left with no detector" -> [task-tree-index-is-a-mixed-surface](../docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
+- "why was the navigation depth target not raised" -> [a-fixed-depth-target-does-not-bind-a-recursive-index](../docs/decisions/0079-a-fixed-depth-target-does-not-bind-a-recursive-index.md) · 2026-08-17

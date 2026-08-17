@@ -7,7 +7,7 @@
 - **bad** → [how bad](how__bad.md) · 1 question key
 - **big** → [how big](how__big.md) · 3 question keys
 - **can** → [how can](how__can.md) · 2 question keys
-- **deep** → [how deep](how__deep.md) · 1 question key
+- **deep** → [how deep](how__deep.md) · 2 question keys
 - **did** → [how did](how__did.md) · 1 question key
 - **do** → [how do](how__do.md) · 4 entries
 - **does** → [how does](how__does.md) · 59 question keys

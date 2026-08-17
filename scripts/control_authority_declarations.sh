@@ -149,7 +149,7 @@ echo
 echo "declarations that must FIRE — each is a number that drifted from the tree:"
 row A "$REG" 's/"entry_hops": 1,/"entry_hops": 4,/' fires \
     "a navigation hop count that no longer matches the link graph"
-row B "$REG" 's/"index_depth": 2,\n          "index_entries": 29/"index_depth": 9,\n          "index_entries": 29/s' fires \
+row B "$REG" 's/"index_depth": 2,\n          "fixed_index_depth_target": 2,\n          "index_entries": 29/"index_depth": 9,\n          "fixed_index_depth_target": 2,\n          "index_entries": 29/s' fires \
     "an index depth that no longer matches the front door"
 row C "$REG" 's/"derived_not_declared": "governed_commits/"authorized_commits": 154,\n          "derived_not_declared": "governed_commits/' fires \
     "a DERIVED tally re-declared in the registry — .20 removed all three because a commit"
@@ -172,7 +172,7 @@ row G2 "$REG" 's/"index": "docs\/TASK_TREE_INDEX\.md",\n          "index_depth":
 # arriving in the direction nobody checks: assertions GAINED are as unproven as assertions
 # lost until something fires on them. Move the declared member count by one; the mode
 # re-derives it from docs/decisions/INDEX.md on every run and must not follow a declaration.
-row G2b "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "index_entries": '"$DEC_ENTRIES"',/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "index_entries": '"$((DEC_ENTRIES - 1))"',/s' fires \
+row G2b "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "fixed_index_depth_target": 2,\n          "index_entries": '"$DEC_ENTRIES"',/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "fixed_index_depth_target": 2,\n          "index_entries": '"$((DEC_ENTRIES - 1))"',/s' fires \
     "docs/decisions/ declaring an index_entries the tree does not measure"
 
 # G2g — THE PAGED-INDEX RECORD, and the row that proves its FOUR GAINED LEGS are live.
@@ -199,10 +199,30 @@ row G2d "$REG" 's/"index_entries_replaced_by": "the query contract itself/"index
     "index_entries 'inapplicable' with nothing named in its place"
 row G2e "$REG" 's/"index_entries_authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2\.4c, 2026-08-14"/"index_entries_authority_gone": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.4c, 2026-08-14"/' fires \
     "an absent bound adopted by the record itself, with no authority"
-row G2f "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "index_entries": '"$DEC_ENTRIES"',/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "index_entries": "inapplicable",/s' fires \
+row G2f "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "fixed_index_depth_target": 2,\n          "index_entries": '"$DEC_ENTRIES"',/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "fixed_index_depth_target": 2,\n          "index_entries": "inapplicable",/s' fires \
     "an ENUMERATING door borrowing the query-contract shape — the leg must be silent on the other doors"
 row G3 "$REG" 's/"status": "derived",\n          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.4b2b/"status": "declared",\n          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b/s' fires \
     "'declared' per-part limits naming no reused doctrine — the numeric block is not reuse"
+
+echo
+echo "the RECURSIVE-INDEX route (-2.37 ⇒ 0079) — and the FLAT case is the half that matters:"
+# THE ROUTE OUT OF THE FIXED DEPTH TARGET IS THE MOST DANGEROUS THING THIS MODE NOW HOLDS,
+# because one keystroke separates it from the move `.17` forbids. Four rows hold it shut and
+# TWO OF THEM ARE THE FLAT DIRECTION, which is the direction a record would take to escape:
+# the eligibility is `index_shape()`'s `paged`, read from the TREE, so a record cannot claim
+# the route by declaring it — H2/H3 are what prove that rather than assert it.
+row H0 "$REG" 's/"index_depth": '"$KM_DEPTH"',\n          "fixed_index_depth_target": "inapplicable",/"index_depth": '"$KM_DEPTH"',\n          "fixed_index_depth_target": 2,/s' fires \
+    "the PAGED record declaring the fixed target — the tree measures it inapplicable"
+row H1 "$REG" 's/"index_depth_governed_by":/"index_depth_governed_by_gone":/' fires \
+    "an inapplicable depth target naming nothing in its place — the class bounds NAVIGATION DEPTH"
+row H1b "$REG" 's/"index_depth_authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2\.37/"index_depth_authority_gone": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.37/' fires \
+    "an inapplicable target adopted by the record itself, with no authority"
+row H2 "$REG" 's/"index": "docs\/decisions\/INDEX\.md",\n          "index_depth": 1,\n          "fixed_index_depth_target": 2,/"index": "docs\/decisions\/INDEX.md",\n          "index_depth": 1,\n          "fixed_index_depth_target": "inapplicable",/s' fires \
+    "THE FLAT CASE: a non-paging door claiming the recursive route — the target still binds it"
+row H3 "$REG" 's/"index": "book\/src\/SUMMARY\.md",\n          "index_depth": 2,\n          "fixed_index_depth_target": 2,/"index": "book\/src\/SUMMARY.md",\n          "index_depth": 2,\n          "fixed_index_depth_target": 2,\n          "index_depth_governed_by": "a replacement named where nothing was replaced",/s' fires \
+    "THE FLAT CASE, second direction: a governing rule named while the fixed target applies"
+row H4 "$REG" 's/"index_depth_target_scope": "THE TARGET BINDS[^"]*"/"index_depth_target_scope": ""/' fires \
+    "the class scope left as an omission — which shapes a target binds is a statement"
 
 echo
 echo "the GRANDFATHERED historical residue — pinned, and it can only shrink (.16b2):"
@@ -250,6 +270,11 @@ row N "$REG" 's/a limit on nothing/a bound on nothing/' silent \
     "a length-preserving prose edit moves no declared number"
 row P "$REG" 's/"why_pending": "A monolith has no parts/"why_pending": "A monolith has no piece/' silent \
     "rationale prose is not a declaration"
+# LENGTH-PRESERVING BY NECESSITY, not by tidiness (TOOLBOX.md §6): the registry is read by
+# byte-sized modes, so a shorter word is a change any size leg can fire on and the row would
+# report "the control fired" having proved only that the file got smaller.
+row Q "$REG" 's/A constant says how deep the index may be/A constant says how deep the index can be/' silent \
+    "the governing RULE's prose is rationale — moving a word must not move a verdict"
 
 echo
 echo "control_authority_declarations: ${pass} passed, ${fail} failed  (full log: $LOG)"
