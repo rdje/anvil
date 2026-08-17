@@ -88,7 +88,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.6b` next** — unblocked `2026-08-17`: `.6a` ruled the boundary, the bound and the byte assertion's home for `docs/TASK_TREE_INDEX.md` (`0080`), so what remains is emitting the sharded set and re-declaring the two `unmet` requirements. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | **`.6b1` next** — `.6b` split on a measured divergence: the paged-index predicate fires on *"has a page"* where `0079` needs *"distributes its members"*, so emitting first would declare a reachable depth target inapplicable. `.6b2` emits, blocked on that condition. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
