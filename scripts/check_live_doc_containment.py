@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""The live-document containment checker — REGISTRY-VALIDITY legs.
+"""The live-document containment checker — REGISTRY-VALIDITY and COMPLIANCE legs.
 
 `LIVE_DOCUMENT_SIZE_CONTAINMENT.md` *Registry and mechanical enforcement* asks for
 **one** deterministic checker over a data-only registry, run on the resulting tree for
-every commit and CI build. This is that checker. It lands in two leaves and this file
-is the first half:
+every commit and CI build. This is that checker. It landed in two leaves, both of which
+are now in this file:
 
-  * `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7a` — **this file**: the registry read as
-    a DOCUMENT. Is the control plane there, well-formed and honoured? Are the identifier
-    domains closed? Does an undeclared record key fail closed? Do the declared paths
-    exist?
-  * `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7b` — the COMPLIANCE legs: does each
-    surface actually sit inside the limits its record declares?
+  * `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7a` — the registry read as a DOCUMENT
+    (legs `L1`–`L9`). Is the control plane there, well-formed and honoured? Are the
+    identifier domains closed? Does an undeclared record key fail closed? Do the declared
+    paths exist?
+  * `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.2` — the COMPLIANCE legs (`C1`–`C3`): does
+    each surface actually sit inside the limits its record declares, is every surface past
+    a target owned by someone who can still act, and does every named check exist?
 
 **WHY THAT ORDER, AND WHY IT IS NOT MERELY TIDINESS.** A compliance leg asserts surfaces
 against *declarations*. Run over a control plane nothing has validated, it reports green
@@ -20,6 +21,40 @@ learns which. That is `DOCTRINE_ENFORCEMENT.md` §9's vacuous pass arriving thro
 **input** rather than through the predicate, which is the one direction its *delete the
 subject* test cannot find: the subject is still there, and it is the *authority over the
 subject* that is missing. So the registry is proved finite first.
+
+THE CLASS SUBTRACTION — WHAT THESE LEGS ASSERT, AND WHAT IS DELIBERATELY ELSEWHERE
+---------------------------------------------------------------------------------
+The doctrine's *At minimum, fail on* list has eleven bullets. Several already have an
+owner, and re-asserting one here is the second mechanism `feedback_full_factorization`
+forbids. The subtraction, re-derived rather than trusted:
+
+    an undeclared live surface / routing destination  -> `live_doc_inventory.py --classify`
+    malformed control-plane metadata / record / array -> `L1`-`L7` above (`-2.7a`)
+    an absolute or escaping persisted path            -> `L8`, and `NO-BOOT-VOLUME-REFS`
+    a missing owner, lifecycle or limit               -> `L9` (presence half)
+    a stale generated projection / broken link        -> `KNOWLEDGE-MAP`, `ENUMERATION-PARITY`,
+                                                         `BOOK-LINK-TARGETS`
+    a mutable sealed unit / failed archive digest     -> `ARCHIVE-RETRIEVAL`
+    a version object with no retention owner          -> `ARCHIVE-RETRIEVAL` + `--operations`
+    ACTUAL USAGE ABOVE AN INCLUSIVE CEILING           -> **`C1`, here**
+    warning without an OWNED remediation              -> **`C2`, here**
+    an unauthorized ceiling increase / rewritten debt  -> `--debt`'s across-time clauses
+    an oversized part, index or aggregate mismatch    -> `--partitions` / `--authority`
+
+`C3` is what makes that table checkable rather than a reading exercise: 22 of 40 records
+name a doctrine in `generation_or_retrieval_checks`, and **before this leaf nothing read
+that key at all** — `registered_doctrines()` had exactly two callers, neither of them this
+one. A reused check that is not registered is `DOCTRINE_ENFORCEMENT.md` §11's dangling
+promise, sitting on the very field the subtraction is computed from.
+
+THE VERDICT THIS FILE LANDS WITH IS RED, AND THAT IS ARGUED RATHER THAN INCIDENTAL
+---------------------------------------------------------------------------------
+Repairing a breach inside the leaf that first mechanized its detection erases the evidence
+in the same commit and leaves no later run able to reproduce the finding — the
+self-authorizing shape this repository refuses everywhere else. Each live breach is
+another leaf's declared subject, and the check is registered NOWHERE until
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.3`, so a red verdict blocks no commit today.
+`-3.3` sequences behind those repairs. That is the ratchet working, not a defect.
 
 THE EXIT CODE IS THE VERDICT, AND IT DISCRIMINATES THREE STATES, NOT TWO
 ---------------------------------------------------------------------------
@@ -76,6 +111,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import frontier_integrity as fi  # noqa: E402  (path set above, deliberately)
 import live_doc_inventory as inv  # noqa: E402  (path set above, deliberately)
 
 ROOT = inv.ROOT
@@ -100,6 +136,36 @@ DIMENSIONS = ("records", "record_bytes", "file_bytes", "array_items", "scalar_by
 TIGHTER_STATUSES = ("derived", "inapplicable", "refused_on_measurement")
 
 LEAF_ID_RE = re.compile(r"\b[A-Z][A-Z0-9-]{2,}(?:\.[0-9A-Za-z]+)+\b")
+
+# WHERE A RECORD'S AGGREGATE (whole-surface) INCLUSIVE CEILING LIVES, PER `limits.kind`.
+# `None` means the class mints no aggregate ceiling at all, which is a property of the
+# class rather than an omission: `maintained_reference` is forbidden a fixed aggregate cap
+# by the doctrine's own sentence and bounds each PART instead, and the three
+# operation-bounded classes bound an operation plus a per-part cost model.
+#
+# THIS TABLE IS THE LEAF'S CENTRAL TRAP MADE ENUMERABLE, and the registry says so in its
+# own `limits.kind` domain reason: *"ceiling semantics differ per value ... a leg that reads
+# one path checks a third of the registry while printing a confident zero"*. A `limits.kind`
+# value with no entry here is therefore an INSTRUMENT FAULT (exit 2), never a silent skip —
+# the day a fifth kind is declared, this check stops rather than under-reports.
+AGGREGATE_CEILING = {
+    "fixed_aggregate": ("ceiling",),
+    "partitioned": ("aggregate", "ceiling"),
+    "authority_governed": None,
+    "operation_bounded": None,
+}
+
+# A node that has reached one of these can take no further action, so naming it as the
+# owner of an open remediation is the self-tick `DOCTRINE_ENFORCEMENT.md` §6.1
+# disqualifies. `deferred` is deliberately NOT here: a parked node still has unfinished
+# work, which is exactly what an owner is for (`docs/TASK_TREE.md` *Status Vocabulary*).
+TERMINAL_STATUSES = ("done", "superseded")
+
+# The fixture's "no bound here" value. Deliberately far above anything this repository can
+# hold, so a self-test row's verdict is a property of the PREDICATE and never of what
+# `README.md` happens to measure on the day it runs — the `-2.26` class (a row written
+# against a live figure expires when the figure moves).
+HUGE = 1_000_000_000
 
 
 class Fault(Exception):
@@ -201,7 +267,255 @@ def lifecycle_domain() -> set[str]:
     return names
 
 
+def node_statuses() -> dict[str, str]:
+    """Every task-tree node id → the `Status` its own record declares.
+
+    `frontier_integrity.parse` is REUSED rather than forked, on the precedent
+    `index_frontier_agreement.py` set: two modules parsing one document two ways is the
+    exact defect `-2.28` found INSIDE `frontier_integrity.py` itself, where the frontier
+    row filter admitted one dot and the node pattern admitted any.
+
+    Floored on a derived fact rather than a pinned count: `git ls-files docs/tasks` must
+    return files, and those files must declare at least one node — every tree declares its
+    own root. An empty map would make every owner verdict below pass over nothing.
+    """
+    try:
+        files = fi.tree_files()
+    except SystemExit as exc:
+        raise Fault(f"task-tree files unavailable: {exc}") from None
+    if not files:
+        raise Fault("FLOOR: git ls-files docs/tasks returned no task file")
+    out: dict[str, str] = {}
+    for path in files:
+        try:
+            nodes, _ = fi.parse(path)
+        except OSError as exc:
+            raise Fault(f"cannot read {path} (a task file): {exc.strerror}") from None
+        for nid, rec in nodes.items():
+            out.setdefault(nid, str(rec.get("Status", "")))
+    if not out:
+        raise Fault(
+            f"FLOOR: parsed 0 node id(s) from {len(files)} task file(s) — every tree "
+            "declares at least its own root, so the extractor is broken, not the tree"
+        )
+    return out
+
+
+def measure_surface(path: str, sid: str) -> dict:
+    """One surface's three axes, via `live_doc_inventory.measure` — never re-implemented."""
+    try:
+        return inv.measure(path)
+    except OSError as exc:
+        raise Fault(f"cannot measure {sid}'s path {path} ({exc.strerror})") from None
+
+
+def measure_parts(lim: dict, sid: str) -> list[dict]:
+    """One surface's parts, via the selector dispatch `--partitions` and `--debt` share."""
+    try:
+        parts = inv._measure_parts(lim)
+    except OSError as exc:
+        raise Fault(f"cannot measure {sid}'s parts ({exc.strerror})") from None
+    if not parts:
+        raise Fault(
+            f"FLOOR: {sid}'s part selector matched 0 parts — the selector is broken, not "
+            "the repository"
+        )
+    return parts
+
+
+def compliance_state(record: dict, lim: dict, sid: str) -> tuple[str, str | None]:
+    """`(dimension, worst state)` for one record, or `(dimension, None)` where not computed.
+
+    THE DIMENSION IS DERIVED, NEVER DECLARED — `live_doc_inventory.debt_dimension` reads the
+    limits block's own shape, which is the same function `--debt` dispatches on, so the two
+    cannot disagree about which target a surface is measured against.
+
+    **`navigation` returns `None` deliberately, and the limit is stated rather than left to
+    be discovered.** That dimension's state is a property of the reader-navigation GRAPH over
+    every tracked document, which `--authority` owns and re-derives; recomputing it here
+    would be a second walk of one graph. What binds those records instead is the owner clause
+    below, which needs no measurement: a declared `transition_debt` is itself the claim that a
+    gap remains, so an owner who has finished is wrong whether or not this file re-measures
+    the gap. No `navigation` record mints a CEILING at all, so `C1` loses nothing.
+    """
+    dim = inv.debt_dimension(lim)
+    if dim == "aggregate_axes":
+        return dim, inv.milestone_state(measure_surface(record["path"], sid), lim)[0]
+    if dim == "per_part":
+        try:
+            st = inv.per_part_state(record["path"], lim)
+        except SystemExit as exc:
+            raise Fault(f"{sid}: per-part measurement floored ({exc})") from None
+        if st is None:
+            return dim, None
+        return dim, inv.part_state(st, st["target"], st["ceiling"])[0]
+    return dim, None
+
+
+def owner_verdict(owner: str, statuses: dict[str, str]) -> str | None:
+    """Why this owner cannot act, or `None`.
+
+    ONLY THE STATUS IS JUDGED HERE. That the id RESOLVES is already asserted — by `--debt`
+    for a record's `transition_debt`, by `--operations` for an `unmet` requirement's owner,
+    and by `L5` for the control plane's own debt — so re-asserting it would be the second
+    mechanism `feedback_full_factorization` forbids. An unresolvable owner therefore reads
+    as `None` here and fails there.
+
+    **A deliberate non-assertion, measured before it was left out:** an owner living in a
+    `sealed` tree resolves and is non-terminal, yet cannot be completed either, because the
+    file that would record its `Verification:` is closed to writes. That class is
+    `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.16`'s and covers 42+ fields — asserting it
+    here would fire on a majority of the registry's owner fields for a reason this leaf did
+    not measure, which is the cry-wolf rate that got `frontier_integrity.py`'s fifth
+    assertion dropped at `-2.28`.
+    """
+    status = statuses.get(owner)
+    if status in TERMINAL_STATUSES:
+        return (f"remediation owner {owner!r} is `{status}` — a node that has finished "
+                "cannot act, so the remediation is unowned")
+    return None
+
+
 # ---------------------------------------------------------------------------- checks
+
+
+def check_compliance(doc: dict, statuses: dict[str, str]) -> tuple[list[str], dict]:
+    """The COMPLIANCE legs (`C1`–`C3`). Returns (named breaches, printable stats)."""
+    breaches: list[str] = []
+    surfaces = doc["surfaces"]
+    stats = {"limited": 0, "per_kind": {}, "aggregate_ceilings": 0,
+             "per_part_ceilings": 0, "parts": 0, "past_target": 0, "named_checks": 0}
+
+    limited = [r for r in surfaces if isinstance(r.get("limits"), dict) and r["limits"]]
+    if not limited:
+        raise Fault("FLOOR: 0 records carry a limits block — nothing to hold to anything")
+
+    # ---- C1 ACTUAL USAGE ABOVE AN INCLUSIVE CEILING, dispatched per `limits.kind`.
+    for record in limited:
+        sid = record.get("surface_id", "<unnamed>")
+        lim = record["limits"]
+        kind = lim.get("kind")
+        if kind not in AGGREGATE_CEILING:
+            raise Fault(
+                f"FLOOR: {sid} declares limits.kind {kind!r}, which this check has no "
+                f"ceiling handler for (known: {sorted(AGGREGATE_CEILING)}). A new limit "
+                "kind must say where its inclusive ceiling lives before it can be checked"
+            )
+        stats["limited"] += 1
+        stats["per_kind"][kind] = stats["per_kind"].get(kind, 0) + 1
+
+        where = AGGREGATE_CEILING[kind]
+        node: object = lim
+        for key in where or ():
+            node = node.get(key) if isinstance(node, dict) else None
+        ceiling = node if isinstance(node, dict) else None
+        if where and ceiling:
+            if record.get("kind") == "collection":
+                raise Fault(
+                    f"FLOOR: {sid} is a collection carrying an AGGREGATE ceiling. Every "
+                    "such ceiling in this registry governs one file, so the measurement "
+                    "here would silently be the front door's rather than the collection's"
+                )
+            path = record.get("path")
+            if not isinstance(path, str) or not path:
+                continue  # L8 already names a record with no path
+            actual = measure_surface(path, sid)
+            stats["aggregate_ceilings"] += 1
+            for axis in inv.AXES:
+                cap = ceiling.get(axis)
+                if isinstance(cap, int) and not isinstance(cap, bool) and actual[axis] > cap:
+                    # The percentage is a reading aid, not the verdict, so a ceiling of 0
+                    # must not turn a real breach into a ZeroDivisionError the fault
+                    # handler would then report as exit 2 — a breach dressed as a broken
+                    # instrument, which is the `.10d` conflation arriving from the other
+                    # side. Found by the in-process liveness probe, not by review.
+                    pct = f"{actual[axis] / cap * 100:.1f} %" if cap else "unbounded ratio"
+                    breaches.append(
+                        f"CEILING: {sid} ({path}) {axis} is {actual[axis]} against an "
+                        f"inclusive ceiling of {cap} ({pct}) — the doctrine's debt "
+                        "exception can never excuse ceiling overflow, and raising the "
+                        "ceiling is not a repair"
+                    )
+
+        block = inv._per_part_block(lim) or {}
+        part_ceiling = block.get("ceiling")
+        if isinstance(part_ceiling, dict) and part_ceiling and lim.get("part_selector"):
+            parts = measure_parts(lim, sid)
+            stats["per_part_ceilings"] += 1
+            stats["parts"] += len(parts)
+            for axis in inv.AXES:
+                cap = part_ceiling.get(axis)
+                if not isinstance(cap, int) or isinstance(cap, bool):
+                    continue
+                over = [p for p in parts if p[axis] > cap]
+                if not over:
+                    continue
+                worst = max(over, key=lambda p: p[axis])
+                # ONE LINE PER AXIS, naming the count and the worst member. A line per part
+                # would bury the verdict on a collection with hundreds of members; a bare
+                # count would not say where to look.
+                breaches.append(
+                    f"CEILING: {sid} has {len(over)} of {len(parts)} part(s) over the "
+                    f"per-part {axis} ceiling of {cap}; worst is {worst['name']} at "
+                    f"{worst[axis]}"
+                )
+
+    # ---- C2 A SURFACE PAST A TARGET NEEDS AN OWNED REMEDIATION, and an owner who has
+    # finished is not an owner. The doctrine's "warning without an owned remediation".
+    for record in limited:
+        sid = record.get("surface_id", "<unnamed>")
+        lim = record["limits"]
+        dim, state = compliance_state(record, lim, sid)
+        debt = record.get("transition_debt")
+        if state not in (None, "ok"):
+            stats["past_target"] += 1
+            if not isinstance(debt, dict):
+                breaches.append(
+                    f"UNOWNED: {sid} measures `{state}` on its {dim} dimension and enters "
+                    "no transition_debt — the doctrine admits a surface past a milestone "
+                    "only with an exact baseline and a named remediation owner"
+                )
+        if isinstance(debt, dict):
+            why = owner_verdict(str(debt.get("remediation_owner", "")).strip(), statuses)
+            if why:
+                breaches.append(f"UNOWNED: {sid}'s transition_debt {why}")
+
+        for req, blk in sorted((lim.get("containment") or {}).items()):
+            if not isinstance(blk, dict) or blk.get("status") != "unmet":
+                continue
+            if not blk.get("bounding_operation"):
+                continue  # --operations already fails on an unmet block naming no operation
+            why = owner_verdict(str(blk.get("owner", "")).strip(), statuses)
+            if why:
+                breaches.append(
+                    f"UNOWNED: {sid}'s `{req}` requirement is still unmet and its {why}"
+                )
+
+    # ---- C3 A NAMED CHECK MUST ACTUALLY BE REGISTERED. Nothing read this key before
+    # `-3.2`: `registered_doctrines()` had two callers, the front-door `generated_index`
+    # leg and the `reused` verdict leg, and neither touches `generation_or_retrieval_checks`.
+    registered = inv.registered_doctrines()
+    if not registered:
+        raise Fault("FLOOR: the doctrine driver registers no doctrine — the reader is broken")
+    for record in surfaces:
+        sid = record.get("surface_id", "<unnamed>")
+        named = record.get("generation_or_retrieval_checks")
+        if not isinstance(named, list):
+            continue
+        for check in named:
+            stats["named_checks"] += 1
+            if check not in registered:
+                breaches.append(
+                    f"DANGLING: {sid} names {check!r} as its generation/retrieval control, "
+                    "which is not registered in the doctrine driver — reuse-by-name is a "
+                    "promise unless the named check actually runs"
+                )
+    if not stats["named_checks"]:
+        raise Fault(
+            "FLOOR: no record names a generation_or_retrieval_check — the key this leg "
+            "reads is absent everywhere, so the leg proves nothing"
+        )
+    return breaches, stats
 
 
 def check_registry(doc: dict, raw: bytes, leaf_ids: set[str], tracked: set[str]) -> list[str]:
@@ -441,6 +755,13 @@ def run() -> int:
         raise Fault(f"task-tree node id domain unavailable: {exc}") from None
 
     breaches = check_registry(doc, raw, leaf_ids, tracked)
+    # THE COMPLIANCE LEGS RUN ONLY OVER A REGISTRY THAT VALIDATED, and the skip is
+    # REPORTED rather than silent. Asserting surfaces against a control plane that just
+    # failed is `DOCTRINE_ENFORCEMENT.md` §9's vacuous pass arriving through the input —
+    # the whole reason `-2.7a` landed before `-3.2`.
+    stats = None
+    if not breaches:
+        breaches, stats = check_compliance(doc, node_statuses())
 
     surfaces = doc["surfaces"]
     scalars, arrays = walk(doc)
@@ -468,6 +789,24 @@ def run() -> int:
         print(f"live-doc-containment:   {dim:<13} actual {actual[dim]:>9}  "
               f"fail-safe {str(cap):>9} ({pct})  {tight_txt}")
 
+    # THE COMPLIANCE SET IS PRINTED BESIDE ITS VERDICT, for the reason the registry set
+    # above is: a leg that examined nothing and a leg that found nothing print the same
+    # word, and only the count separates them (`DOCTRINE_ENFORCEMENT.md` §9).
+    if stats is None:
+        print("live-doc-containment: compliance: NOT RUN — the registry legs above did "
+              "not hold, and asserting surfaces against a control plane that just failed "
+              "is a vacuous pass, not a green one")
+    else:
+        kinds = ", ".join(f"{k}={n}" for k, n in sorted(stats["per_kind"].items()))
+        print(f"live-doc-containment: compliance: {stats['limited']} limited record(s) "
+              f"({kinds})")
+        print(f"live-doc-containment:   ceilings compared — {stats['aggregate_ceilings']} "
+              f"aggregate, {stats['per_part_ceilings']} per-part over "
+              f"{stats['parts']} part(s)")
+        print(f"live-doc-containment:   {stats['past_target']} surface(s) past a declared "
+              f"target; {stats['named_checks']} named generation/retrieval check(s) "
+              "resolved against the doctrine driver")
+
     # FLUSH BEFORE SWITCHING STREAMS, and this is a correctness detail rather than a
     # nicety. The measured set above is written to stdout, which is block-buffered the
     # moment the driver captures it, while stderr is not -- so without this the breach
@@ -481,7 +820,8 @@ def run() -> int:
         print(f"live-doc-containment: {len(breaches)} breach(es) — commit blocked.", file=sys.stderr)
         return EXIT_BREACH
     print("live-doc-containment: ok: the control plane is declared, honoured and closed; "
-          "every record's domains, keys and paths hold")
+          "every record's domains, keys and paths hold; every governed surface sits inside "
+          "its declared ceilings, with an owned remediation and a registered control")
     return EXIT_OK
 
 
@@ -515,12 +855,16 @@ def _fixture() -> dict:
             "identifier_domains": {
                 "schema": {"known_schema_versions": ["fixture/1"]},
                 "kind": {"values": ["collection", "singleton"]},
-                "limits.kind": {"values": ["fixed_aggregate"]},
+                # ALL FOUR LIVE VALUES, so `-3.2`'s central trap is exercised rather than
+                # asserted: every `limits.kind` the domain admits is carried by a record
+                # below, and each takes a different path to its inclusive ceiling.
+                "limits.kind": {"values": ["fixed_aggregate", "partitioned",
+                                           "authority_governed", "operation_bounded"]},
             },
             "record_keys": {
                 "unknown": "fail_closed",
                 "required": ["surface_id", "path", "kind", "lifecycle", "owner", "limits"],
-                "optional": ["transition_debt"],
+                "optional": ["transition_debt", "generation_or_retrieval_checks"],
             },
         },
         "surfaces": [
@@ -530,17 +874,95 @@ def _fixture() -> dict:
                 "kind": "singleton",
                 "lifecycle": "bounded_snapshot",
                 "owner": "fixture",
-                "limits": {"kind": "fixed_aggregate"},
-            }
+                # HUGE ceilings and TINY milestones, so no row's verdict depends on what
+                # README.md actually measures — only on the predicate. The one row that
+                # does read a real size computes it at fixture time and pins the INCLUSIVE
+                # boundary (`actual == ceiling` is silent), which is the property the
+                # doctrine states and which a `>=` typo would flip.
+                "limits": {
+                    "kind": "fixed_aggregate",
+                    "health_target": {"lines": 1, "bytes": 1, "max_line_bytes": HUGE},
+                    "milestones": {"warning": {"lines": HUGE, "bytes": HUGE},
+                                   "rollover_required": {"lines": HUGE, "bytes": HUGE}},
+                    "ceiling": {"lines": HUGE, "bytes": HUGE, "max_line_bytes": HUGE},
+                },
+                "generation_or_retrieval_checks": ["MEMORY-ARCH"],
+            },
+            {
+                "surface_id": "fixture-partitioned",
+                "path": "README.md",
+                "kind": "singleton",
+                "lifecycle": "partitioned_canonical",
+                "owner": "fixture",
+                "limits": {
+                    "kind": "partitioned",
+                    "part_selector": {"kind": "sections", "file": "README.md",
+                                      "heading_level": 2},
+                    "per_part": {
+                        "health_target": {"lines": HUGE, "bytes": HUGE,
+                                          "max_line_bytes": HUGE},
+                        "ceiling": {"lines": HUGE, "bytes": HUGE, "max_line_bytes": HUGE},
+                    },
+                    "aggregate": {"ceiling": {"lines": HUGE, "bytes": HUGE,
+                                              "max_line_bytes": HUGE}},
+                },
+            },
+            {
+                "surface_id": "fixture-collection",
+                "path": "docs/tasks/",
+                "kind": "collection",
+                "lifecycle": "maintained_reference",
+                "owner": "fixture",
+                # Status-only per-part, which is the shape most live records of this class
+                # carry: no arithmetic, so no per-part ceiling and — the point of the row —
+                # NO aggregate ceiling either, because the class is forbidden one.
+                "limits": {"kind": "authority_governed",
+                           "per_part": {"status": "derived"}},
+            },
+            {
+                "surface_id": "fixture-operation",
+                "path": "README.md",
+                "kind": "singleton",
+                "lifecycle": "rolling_ledger",
+                "owner": "fixture",
+                "limits": {
+                    "kind": "operation_bounded",
+                    "part_selector": {"kind": "sections", "file": "README.md",
+                                      "heading_level": 2},
+                    "containment": {
+                        "current_window": {
+                            "status": "unmet",
+                            "bounding_operation": "SEAL",
+                            "owner": "FIXTURE-TREE.1",
+                            "per_entry": {
+                                "cost_model": "prose",
+                                "health_target": {"lines": HUGE, "bytes": HUGE,
+                                                  "max_line_bytes": HUGE},
+                                "ceiling": {"lines": HUGE, "bytes": HUGE,
+                                            "max_line_bytes": HUGE},
+                            },
+                        }
+                    },
+                },
+            },
         ],
     }
 
 
-def _run_fixture(doc: dict, leaf_ids: set[str], tracked: set[str]) -> tuple[int, list[str]]:
-    """Run the legs over a constructed registry, returning (exit code, breaches)."""
+def _run_fixture(doc: dict, leaf_ids: set[str], tracked: set[str],
+                 statuses: dict[str, str]) -> tuple[int, list[str]]:
+    """Run BOTH halves over a constructed registry, returning (exit code, breaches).
+
+    The compliance legs run only when the registry legs hold, exactly as `run()` sequences
+    them — so a row that breaks the control plane is asserted against the same ordering the
+    live check uses, not against a more permissive one.
+    """
     raw = canonical_bytes(doc)
     try:
-        return EXIT_OK, check_registry(doc, raw, leaf_ids, tracked)
+        breaches = check_registry(doc, raw, leaf_ids, tracked)
+        if not breaches:
+            breaches, _ = check_compliance(doc, statuses)
+        return EXIT_OK, breaches
     except Fault as exc:
         return EXIT_FAULT, [str(exc)]
 
@@ -550,6 +972,11 @@ def self_test() -> int:
 
     leaf_ids = {"FIXTURE-TREE.1"}
     tracked = {"README.md", "docs/tasks/FIXTURE-TREE.md"}
+    # CONSTRUCTED node statuses, so no owner row expires when a real leaf closes — the
+    # `-2.26` failure this tree has now met five times. One of each verdict the predicate
+    # discriminates: open, finished, and parked-but-not-finished.
+    statuses = {"FIXTURE-TREE.1": "pending", "FIXTURE-TREE.9": "done",
+                "FIXTURE-TREE.8": "deferred"}
 
     def mutate(fn):
         doc = _fixture()
@@ -631,6 +1058,81 @@ def self_test() -> int:
     def owner_blank(d):
         d["surfaces"][0]["owner"] = "   "
 
+    # ---- the COMPLIANCE mutations (`-3.2`). Index 0 is `fixed_aggregate`, 1 is
+    # `partitioned`, 2 is the `authority_governed` collection, 3 is `operation_bounded`.
+
+    def aggregate_ceiling_breached(d):
+        d["surfaces"][0]["limits"]["ceiling"]["bytes"] = 1
+
+    def partitioned_aggregate_breached(d):
+        d["surfaces"][1]["limits"]["aggregate"]["ceiling"]["bytes"] = 1
+
+    def per_part_ceiling_breached(d):
+        d["surfaces"][1]["limits"]["per_part"]["ceiling"]["bytes"] = 1
+
+    def operation_per_part_breached(d):
+        blk = d["surfaces"][3]["limits"]["containment"]["current_window"]["per_entry"]
+        blk["ceiling"]["bytes"] = 1
+
+    def ceiling_exactly_at_actual(d):
+        # THE INCLUSIVE BOUNDARY. `actual == ceiling` must stay silent — the doctrine's
+        # ceiling "rejects only `actual > ceiling`" — and a `>=` typo flips exactly this row.
+        m = inv.measure("README.md")
+        d["surfaces"][0]["limits"]["ceiling"] = dict(m)
+
+    def ceiling_one_byte_under_actual(d):
+        # THE OTHER HALF OF THE BOUNDARY PAIR. With `C5` this pins the comparison exactly:
+        # equal is silent, one byte more fires. A rung-R1 sweep of the constant rather than
+        # a mutation of the code, so `negative_control.sh`'s exit-9 class cannot occur.
+        m = inv.measure("README.md")
+        d["surfaces"][0]["limits"]["ceiling"] = dict(m)
+        d["surfaces"][0]["limits"]["ceiling"]["bytes"] = m["bytes"] - 1
+
+    def unknown_limits_kind(d):
+        d["control_plane"]["identifier_domains"]["limits.kind"]["values"].append("improvised")
+        d["surfaces"][0]["limits"]["kind"] = "improvised"
+
+    def aggregate_ceiling_on_collection(d):
+        d["surfaces"][2]["limits"]["kind"] = "fixed_aggregate"
+        d["surfaces"][2]["limits"]["ceiling"] = {"lines": HUGE, "bytes": HUGE,
+                                                 "max_line_bytes": HUGE}
+
+    def selector_matches_nothing(d):
+        d["surfaces"][1]["limits"]["part_selector"]["heading_level"] = 6
+
+    def past_target_no_debt(d):
+        d["surfaces"][0]["limits"]["milestones"]["warning"] = {"lines": 1, "bytes": 1}
+        d["surfaces"][0]["limits"]["milestones"]["rollover_required"] = {"lines": 1, "bytes": 1}
+
+    def past_target_with_debt(d):
+        past_target_no_debt(d)
+        d["surfaces"][0]["transition_debt"] = {"remediation_owner": "FIXTURE-TREE.1"}
+
+    def debt_owner_done(d):
+        past_target_with_debt(d)
+        d["surfaces"][0]["transition_debt"]["remediation_owner"] = "FIXTURE-TREE.9"
+
+    def debt_owner_deferred(d):
+        past_target_with_debt(d)
+        d["surfaces"][0]["transition_debt"]["remediation_owner"] = "FIXTURE-TREE.8"
+
+    def unmet_owner_done(d):
+        d["surfaces"][3]["limits"]["containment"]["current_window"]["owner"] = "FIXTURE-TREE.9"
+
+    def unregistered_check(d):
+        d["surfaces"][0]["generation_or_retrieval_checks"] = ["NOT-A-DOCTRINE"]
+
+    def no_named_checks(d):
+        del d["surfaces"][0]["generation_or_retrieval_checks"]
+
+    def no_limits_anywhere(d):
+        # Reached by a DIRECT call below, not through `_run_fixture`: an empty `limits`
+        # block is `L9`'s breach, so the registry legs stop the run before the compliance
+        # floor could ever be observed. A floor nothing can reach is a floor nobody has
+        # tested, which is the shape `DOCTRINE_ENFORCEMENT.md` §9 is about.
+        for record in d["surfaces"]:
+            record["limits"] = {}
+
     # (id, mutation, expected exit, substring that must appear) — `None` mutation means
     # the untouched fixture, which must be SILENT. Exit-code discriminated throughout:
     # `TOOLBOX.md` §6 records that "nonzero means it fired" read a broken check as a
@@ -659,6 +1161,41 @@ def self_test() -> int:
         ("F20 owner present but blank", owner_blank, EXIT_BREACH, "names no owner"),
         ("T1  over tighter limit WITH debt is silent", over_tighter_with_debt, EXIT_OK, ""),
         ("E1  empty surfaces is a FAULT, not a pass", no_surfaces, EXIT_FAULT, "FLOOR"),
+        # ---- C1 INCLUSIVE CEILINGS, one row per `limits.kind` path to a ceiling.
+        ("C1  fixed_aggregate over its ceiling", aggregate_ceiling_breached,
+         EXIT_BREACH, "CEILING: fixture-readme"),
+        ("C2  partitioned over its AGGREGATE ceiling", partitioned_aggregate_breached,
+         EXIT_BREACH, "CEILING: fixture-partitioned"),
+        ("C3  partitioned over its PER-PART ceiling", per_part_ceiling_breached,
+         EXIT_BREACH, "part(s) over the per-part bytes ceiling"),
+        ("C4  operation_bounded over its per-part ceiling", operation_per_part_breached,
+         EXIT_BREACH, "CEILING: fixture-operation"),
+        ("C5  actual EXACTLY AT the ceiling is silent", ceiling_exactly_at_actual,
+         EXIT_OK, ""),
+        ("C5b actual ONE BYTE over the ceiling fires", ceiling_one_byte_under_actual,
+         EXIT_BREACH, "CEILING: fixture-readme"),
+        ("C6  a limits.kind with no ceiling handler FAULTS", unknown_limits_kind,
+         EXIT_FAULT, "no ceiling handler"),
+        ("C7  an aggregate ceiling on a COLLECTION FAULTS", aggregate_ceiling_on_collection,
+         EXIT_FAULT, "collection carrying an AGGREGATE ceiling"),
+        ("C8  a selector matching 0 parts FAULTS", selector_matches_nothing,
+         EXIT_FAULT, "matched 0 parts"),
+        # ---- C2 AN OWNED REMEDIATION.
+        ("C9  past a target with NO transition_debt", past_target_no_debt,
+         EXIT_BREACH, "enters no transition_debt"),
+        ("C10 past a target WITH a live owner is silent", past_target_with_debt,
+         EXIT_OK, ""),
+        ("C11 debt owner has FINISHED", debt_owner_done,
+         EXIT_BREACH, "is `done` — a node that has finished"),
+        ("C12 a DEFERRED owner is silent (still has work)", debt_owner_deferred,
+         EXIT_OK, ""),
+        ("C13 an unmet requirement whose owner has finished", unmet_owner_done,
+         EXIT_BREACH, "`current_window` requirement is still unmet"),
+        # ---- C3 A NAMED CHECK MUST BE REGISTERED.
+        ("C14 a named check that is not registered", unregistered_check,
+         EXIT_BREACH, "DANGLING: fixture-readme"),
+        ("C15 no record names any check at all", no_named_checks,
+         EXIT_FAULT, "reads is absent everywhere"),
     ]
 
     print("live-doc-containment --self-test: constructed fixture (0047 rung R1), "
@@ -666,7 +1203,7 @@ def self_test() -> int:
     failed = 0
     for name, fn, want_exit, want_text in rows:
         doc = _fixture() if fn is None else mutate(fn)
-        code, breaches = _run_fixture(copy.deepcopy(doc), leaf_ids, tracked)
+        code, breaches = _run_fixture(copy.deepcopy(doc), leaf_ids, tracked, statuses)
         got_exit = code if code == EXIT_FAULT else (EXIT_BREACH if breaches else EXIT_OK)
         blob = " || ".join(breaches)
         ok = got_exit == want_exit and (want_text in blob if want_text else not breaches)
@@ -692,7 +1229,78 @@ def self_test() -> int:
           f"{'S1  the LIVE registry clears every floor':<44} "
           f"records/scalars/arrays/classes non-empty")
 
-    print(f"live-doc-containment --self-test: {len(rows) + 1} row(s), {failed} failed")
+    # L1/L2 PROVE THE ROWS ABOVE ARE LIVE RATHER THAN INERT, by rebinding the constant each
+    # one turns on IN PROCESS and requiring its verdict to FLIP (`0047` rung R1 — no file is
+    # touched, so *the mutation never landed* cannot occur). This is the discipline
+    # `km_catalog_duplication_probe.py`'s `S9` and `frontier_integrity.py`'s `P1`-`P5` apply:
+    # a row that passes for a predicate narrowed to a constant proves nothing.
+    def verdict(fn) -> int:
+        case = _fixture()
+        fn(case)
+        code, found = _run_fixture(copy.deepcopy(case), leaf_ids, tracked, statuses)
+        return code if code == EXIT_FAULT else (EXIT_BREACH if found else EXIT_OK)
+
+    global TERMINAL_STATUSES  # noqa: PLW0603 — the rebind IS the control
+    keep_terminal, TERMINAL_STATUSES = TERMINAL_STATUSES, ()
+    try:
+        l1_ok = verdict(debt_owner_done) == EXIT_OK and verdict(unmet_owner_done) == EXIT_OK
+    finally:
+        TERMINAL_STATUSES = keep_terminal
+    l1_ok = l1_ok and verdict(debt_owner_done) == EXIT_BREACH
+    failed += 0 if l1_ok else 1
+    print(f"  {'PASS' if l1_ok else 'FAIL'}  "
+          f"{'L1  emptying TERMINAL_STATUSES silences C11/C13':<44} and restoring it fires again")
+
+    keep_entry = AGGREGATE_CEILING["partitioned"]
+    AGGREGATE_CEILING["partitioned"] = None
+    try:
+        l2_ok = (verdict(partitioned_aggregate_breached) == EXIT_OK
+                 and verdict(aggregate_ceiling_breached) == EXIT_BREACH)
+    finally:
+        AGGREGATE_CEILING["partitioned"] = keep_entry
+    l2_ok = l2_ok and verdict(partitioned_aggregate_breached) == EXIT_BREACH
+    failed += 0 if l2_ok else 1
+    print(f"  {'PASS' if l2_ok else 'FAIL'}  "
+          f"{'L2  blanking the partitioned entry silences C2':<44} while C1 keeps firing")
+
+    # C16 IS CALLED DIRECTLY, and the reason is the row itself: an empty `limits` block is
+    # `L9`'s breach, so the registry legs stop the run and this floor is UNREACHABLE through
+    # the normal path. A floor no row can reach is a floor nobody has tested.
+    empty = _fixture()
+    no_limits_anywhere(empty)
+    try:
+        check_compliance(empty, statuses)
+        c16_ok, c16_why = False, "no Fault raised"
+    except Fault as exc:
+        c16_ok, c16_why = "FLOOR" in str(exc), str(exc)[:90]
+    if not c16_ok:
+        failed += 1
+    print(f"  {'PASS' if c16_ok else 'FAIL'}  "
+          f"{'C16 0 limited records FAULTS (direct call)':<44} exit 2 (want 2)"
+          f"{'' if c16_ok else '  <= ' + c16_why}")
+
+    # S2 IS THE COMPLIANCE HALF OF S1, and it is the row that keeps the fixture honest: a
+    # constructed registry can satisfy a predicate the LIVE one never exercises. It asserts
+    # only that the legs reach a verdict over the real tree with every counter non-zero —
+    # never that the verdict is green, because it is not, and a row asserting today's
+    # breach set would expire the day those breaches are repaired (the `-2.26` class).
+    try:
+        live_doc, _ = load_registry()
+        _, live_stats = check_compliance(live_doc, node_statuses())
+        s2_ok = (live_stats["limited"] > 0 and live_stats["aggregate_ceilings"] > 0
+                 and live_stats["per_part_ceilings"] > 0 and live_stats["parts"] > 0
+                 and live_stats["named_checks"] > 0
+                 and set(live_stats["per_kind"]) <= set(AGGREGATE_CEILING))
+        s2_why = ", ".join(f"{k}={v}" for k, v in sorted(live_stats.items())
+                           if k != "per_kind")
+    except Fault as exc:
+        s2_ok, s2_why = False, str(exc)[:90]
+    if not s2_ok:
+        failed += 1
+    print(f"  {'PASS' if s2_ok else 'FAIL'}  "
+          f"{'S2  the LIVE tree clears every compliance floor':<44} {s2_why}")
+
+    print(f"live-doc-containment --self-test: {len(rows) + 5} row(s), {failed} failed")
     return EXIT_OK if failed == 0 else EXIT_BREACH
 
 

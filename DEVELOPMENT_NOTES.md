@@ -5,6 +5,53 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-17 — a number printed next to a green word is not a checked number — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.2`
+
+The containment checker's compliance half landed and its verdict on the tree it landed in is
+**RED, with four named breaches, none of them repaired in the same commit**. That is the
+decision worth recording, not the code.
+
+**Why a checker may land red.** Repairing a breach inside the leaf that first mechanized its
+detection erases the evidence in the same commit: no later run can reproduce the finding, and
+the only remaining record is the author's own prose. That is the self-authorizing shape this
+repository refuses everywhere else. Each breach here is another leaf's declared subject, and the
+check is registered in no gate until `-3.3`, so a red verdict blocks nothing today — `-3.3`
+sequences behind the repairs. **The ratchet working is not the same as the ratchet failing.**
+
+**The finding the leg exists for, and how it hid.** `ROADMAP.md` has been **662 B past its
+inclusive aggregate ceiling since `5dfb344`** — 188,054 B against 187,392 — with every gate
+green. The reason generalizes past this surface: `--debt` derives its dimension from
+`limits.kind` and maps `partitioned` to `per_part`, so a partitioned surface's **aggregate**
+ceiling had no dimension in any mode; and `--partitions` printed the figure `188054` in its
+report, beside a `derived` verdict about the **target**. A reader scanning that row sees a real
+number and a green word and has no way to know the two are about different limits.
+
+*A number printed next to a green word is not a checked number.* The general form: an
+instrument that **reports** a quantity and an instrument that **asserts** it are different
+things, and a report is the more dangerous of the two precisely because it looks like coverage.
+
+**Ceiling semantics are per `limits.kind`, and the dispatch is declared rather than inferred.**
+`fixed_aggregate` puts its ceiling at `limits.ceiling`, `partitioned` at
+`limits.aggregate.ceiling`, and `authority_governed` / `operation_bounded` mint none at all by
+class, bounding each part instead. A leg reading one path would check a third of the registry
+while printing a confident zero. A `limits.kind` absent from the table is therefore an
+**instrument fault (exit 2)**, never a silent skip — the day a fifth kind is declared, the check
+stops rather than quietly shrinking its own subject.
+
+**An owner who has finished is not an owner.** `--operations` and `--debt` already require a
+named owner to *resolve*; nothing read its **status**. Over 15 live `transition_debt` records,
+**2** name a node that is `done` while the surface is still in the state the debt was pinned
+for. `deferred` is deliberately excluded — a parked node still has work — and an owner living in
+a **sealed** tree is deliberately unasserted, because that class is 42+ fields and a gate that
+cries wolf gets deleted.
+
+**One defect in the new code was found by an in-process liveness probe and not by review**: the
+breach message divided by the ceiling to print a percentage, so a declared ceiling of `0` raised
+`ZeroDivisionError`, which the fault handler would have reported as exit 2 — a real breach
+dressed as a broken instrument, the `.10d` conflation arriving from the opposite side. The probe
+became rows `L1`/`L2`, which rebind the two constants the legs turn on and require the affected
+self-test rows to flip.
+
 ## 2026-08-17 — the rollover trigger fired one commit after it was crossed — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.1`
 
 Second rollover of the containment lane in five days. `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md`

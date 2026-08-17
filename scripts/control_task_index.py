@@ -311,15 +311,33 @@ def main() -> int:
     # treatment as every other cell: an IDENTITY an author cannot satisfy by choosing a
     # convenient value. Exactly one member may name a successor for each member that names a
     # predecessor, and the two must name EACH OTHER — three independently-read files agreeing.
+    # THE EXTRACTOR READS EACH DIRECTION FROM ITS OWN LABELLED PART, and that is a repair
+    # rather than a style choice: a member in the MIDDLE of a chain names both, so its cell
+    # is `continues \`X\`; successor \`Y\`` and a `split("`")[1]` returns the FIRST token for
+    # both directions — the predecessor, read as if it were the successor. This row was green
+    # for as long as every chain had exactly two members, i.e. for as long as no member was
+    # both a head and a tail, and it went red on the first three-member chain
+    # (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` → `-2` → `-3`). That is `-2.28`'s defect —
+    # one extractor reading its two sides at different depths — arriving inside a control.
+    def link(cell: str, label: str) -> str | None:
+        for part in cell.split("; "):
+            if part.startswith(f"{label} `"):
+                return part.split("`")[1]
+        return None
+
     links = {r["tree"]: r["continuation"] for r in gen.collect()}
-    fwd = {t: c.split("`")[1] for t, c in links.items() if "successor `" in c}
-    back = {t: c.split("`")[1] for t, c in links.items() if "continues `" in c}
-    assert_eq("M1", (True, True, len(links) - len(fwd) - len(back)),
+    fwd = {t: s for t, c in links.items() if (s := link(c, "successor"))}
+    back = {t: p for t, c in links.items() if (p := link(c, "continues"))}
+    # …and the third element is a SET union, not a sum, for the same reason: a middle member
+    # appears in both maps, so `len(fwd) + len(back)` double-counts it and the identity would
+    # under-report the members carrying no link at all by exactly the chain count minus one.
+    linked = set(fwd) | set(back)
+    assert_eq("M1", (True, True, len(links) - len(linked)),
               (all(back.get(s) == t for t, s in fwd.items()),
                all(fwd.get(p) == t for t, p in back.items()),
                sum(1 for c in links.values() if c == gen.NO_CONTINUATION)),
-              f"every rollover link resolves in BOTH directions ({len(fwd)} chain(s)), and "
-              "every other member reports none")
+              f"every rollover link resolves in BOTH directions ({len(fwd)} chain link(s), "
+              f"{len(linked)} member(s) in a chain), and every other member reports none")
 
     # --- L. the ENUMERATION-PARITY pairs, on the real file (rung R2) ----------------
     with open(index_path, "rb") as fh:
