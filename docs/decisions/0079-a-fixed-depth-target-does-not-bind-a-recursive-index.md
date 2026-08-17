@@ -15,8 +15,8 @@ answers:
 date: 2026-08-17
 status: accepted
 tags: [live-document-containment, knowledge-map, navigation, measurement, honest-limits, portable-standard]
-evidence: "scripts/km_navigation_depth_probe.py (the tracked producer, 14 rung-R1 --self-test rows since the 2026-08-17 amendment); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md leaf -2.37 (the owning leaf and its own first measurement, corrected here); docs/live-doc-registry.json (the `knowledge-cards` record's `navigation` block and `class_limits.maintained_reference.index_depth_target_scope`); scripts/live_doc_inventory.py (`nav_state`, `navigation_state`, `index_shape`, `authority_report` — the measurement and the four gated legs); scripts/control_authority_declarations.sh rows H0/H1/H1b/H2/H3/H4 (the control, of which H2 and H3 are the FLAT case); docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md §(1) and §(5) (the ruling this is a consequence of); docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md (the unreachable-target precedent, and the test applied here); docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md (the same finding on the aggregate axis); LIVE_DOCUMENT_SIZE_CONTAINMENT.md (the `maintained_reference` row: 'bounded complete mandatory index and navigation depth')"
-reverify: "python3 scripts/km_navigation_depth_probe.py --self-test   # expect 14/14 with S0 first. The load-bearing rows are F6/F7 (the BASIS cross-check, in both directions and against the live tree — the leg the amendment adds) and S6 (a split node carrying a member of its own BREAKS the equivalence, so that leg is measured rather than a restatement of its own definition) and S3 (min and max are different quantities — a leg returning one number passes neither half). Then python3 scripts/km_navigation_depth_probe.py — expect IDENTICAL: True and flatten AVAILABLE: False. Then bash scripts/control_authority_declarations.sh — expect 36/36, and read H2 and H3, the FLAT case in both directions: they are what prove a record cannot adopt the route this record opens. THE COUNTS DRIFT BY CONSTRUCTION, AND THIS RECORD IS ONE OF THEIR INPUTS: every fact card AND every decision record's `answers:` keys move the member count, the bucket bytes and the shard set, so do NOT pin 93, 62667 or 232 — and QUOTE THE BASIS LINE the probe now prints above every figure. See the 2026-08-17 amendment, where four figures published here were measured before this record existed and reproduced at no commit. READ THE STABLE CLAIMS: the equivalence holds; the minimal flatten exceeds the bound; the reported depth is a minimum and the worst route exceeds it. This record is FALSIFIED the day a flatten set fits inside the bound, or the day the equivalence leg reads False."
+evidence: "scripts/km_navigation_depth_probe.py (the tracked producer, 14 rung-R1 --self-test rows since the 2026-08-17 amendment); scripts/control_paged_index_shape.py (11 rows, the negative control for the ELIGIBILITY narrowing the 2026-08-17 amendment makes; M1/M2 are its anti-vacuity pair); docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md leaf -2.37 (the owning leaf and its own first measurement, corrected here); docs/live-doc-registry.json (the `knowledge-cards` record's `navigation` block and `class_limits.maintained_reference.index_depth_target_scope`); scripts/live_doc_inventory.py (`nav_state`, `navigation_state`, `index_shape`, `authority_report` — the measurement and the four gated legs); scripts/control_authority_declarations.sh rows H0/H1/H1b/H2/H3/H4 (the control, of which H2 and H3 are the FLAT case); docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md §(1) and §(5) (the ruling this is a consequence of); docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md (the unreachable-target precedent, and the test applied here); docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md (the same finding on the aggregate axis); LIVE_DOCUMENT_SIZE_CONTAINMENT.md (the `maintained_reference` row: 'bounded complete mandatory index and navigation depth')"
+reverify: "READ THE 2026-08-17 ELIGIBILITY AMENDMENT FIRST: §(d)'s predicate was narrowed from `paged` to `distributes_members`, so `python3 scripts/control_paged_index_shape.py` (11 rows, `M1`/`M2` the anti-vacuity pair) is part of re-verifying this record. Then python3 scripts/km_navigation_depth_probe.py --self-test   # expect 14/14 with S0 first. The load-bearing rows are F6/F7 (the BASIS cross-check, in both directions and against the live tree — the leg the amendment adds) and S6 (a split node carrying a member of its own BREAKS the equivalence, so that leg is measured rather than a restatement of its own definition) and S3 (min and max are different quantities — a leg returning one number passes neither half). Then python3 scripts/km_navigation_depth_probe.py — expect IDENTICAL: True and flatten AVAILABLE: False. Then bash scripts/control_authority_declarations.sh — expect 36/36, and read H2 and H3, the FLAT case in both directions: they are what prove a record cannot adopt the route this record opens. THE COUNTS DRIFT BY CONSTRUCTION, AND THIS RECORD IS ONE OF THEIR INPUTS: every fact card AND every decision record's `answers:` keys move the member count, the bucket bytes and the shard set, so do NOT pin 93, 62667 or 232 — and QUOTE THE BASIS LINE the probe now prints above every figure. See the 2026-08-17 amendment, where four figures published here were measured before this record existed and reproduced at no commit. READ THE STABLE CLAIMS: the equivalence holds; the minimal flatten exceeds the bound; the reported depth is a minimum and the worst route exceeds it. This record is FALSIFIED the day a flatten set fits inside the bound, or the day the equivalence leg reads False."
 ---
 
 # 0079 - `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.37`: a fixed depth target does not bind a recursive index
@@ -256,3 +256,74 @@ satisfying one is *equivalent* to a design the project has already rejected — 
 missed clause is not a debt and not a target to raise, but a measurement that does not apply
 to the artifact, and the honest repair is to say which shapes it binds and name what governs
 the rest.**
+
+---
+
+## Amendment `2026-08-17` — the eligibility read the wrong bit, and the second paged shape is what exposed it (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6b1`)
+
+**Additive. Not one byte above is rewritten** (`0038`, `0031`; the `0064` §(f) treatment
+`-2.24` used on `0067` and `-2.40` used on this record). The **ruling is unchanged** — a fixed
+depth target does not bind an index that distributes its members across a recursive shard set,
+and `docs/knowledge/` is exactly that. What is narrowed is the **predicate** §(d) made the
+eligibility test.
+
+### The bit §(d) chose could not tell two paged shapes apart
+
+§(d) reads *"`fixed_index_depth_target` is 2 or `inapplicable`, **MEASURED FROM THE TREE** by
+`index_shape()`'s new `paged` bit"*, and that was sound while the only paged surface in the
+repository was the one this record is about. `_paged_index_shape` answers **"is a generated page
+reachable from this index?"** — and `-2.6b` measured, by execution on constructed input, that two
+different shapes answer it the same way:
+
+| constructed case | `paged` | member depth | what §(d) would declare |
+|---|---|---:|---|
+| every member named in the **ROOT**, plus a generated page carrying only a **lookup** set | `True` | **1** | `inapplicable` — **wrong** |
+| the members themselves live **on the pages** (`docs/knowledge/`'s shape) | `True` | **2** | `inapplicable` — correct |
+| a flat index, no page at all | `False` | 1 | `2` — correct |
+
+**The first row is the defect, and it is `0080`'s subject arriving here.** That record rules
+`docs/TASK_TREE_INDEX.md` into exactly that shape: the id domain leaves the root for a trie of
+bounded shards while **every member stays named in the root**. Under §(d)'s predicate that
+surface would have declared a depth target it plainly **reaches** `inapplicable` — which is the
+move §(f) of this record forbids by name, and `DOCTRINE_ENFORCEMENT.md` §6.1's classification
+asserted ahead of its measurement.
+
+### The narrowing, and why it is the property this record actually argued
+
+`_paged_index_shape` now derives a **second** bit in the **same walk over the same data** —
+`distributes_members`, true when some member is reachable only *through* a page — and
+`navigation_state()` reads **that** for the eligibility. Two facts from one derivation, so there
+is no step to keep in sync.
+
+It is the property §(c) argued rather than a new one: the per-file bound and the fixed target
+*cannot both hold* precisely when bounding the shards **moves a member**. An index that pages a
+lookup set moves nothing, so both clauses hold and the target binds.
+
+**The alternative was measured and rejected.** Making `_paged_index_shape` return `None` for that
+shape (so the flat model applies) reads `entries` **93** and `depth` **2** for a sharded task
+index — the declared values — but only because the flat branch counts `INDEX_ENTRY_RE` lines and
+a shard entry rendered `- **label** → [link](…)` is not one. Render it `- [label](…)` and the
+same branch reads **147**. That is a pass on an accident of the render, which is the vacuity
+class [`0037`](0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) measured; the
+paged branch counts **members** and is render-independent.
+
+### What did not change, and how that is known
+
+`python3 scripts/live_doc_inventory.py --authority` is **byte-identical** either side of the
+narrowing — the requirement `-2.4b1` imposed when it added the branch. On the live tree
+`docs/knowledge/` reads `paged: True` / `distributes_members: True` and keeps `inapplicable`;
+`docs/tasks/`, `docs/decisions/` and `docs/evidence/` read both bits `False` and keep the fixed
+target. **Every figure in this record stands**, including §(g)'s honest limit and `-2.40`'s
+corrected byte figures, none of which the eligibility bit feeds.
+
+**Negative-controlled, and the pair to read is `M1`/`M2`.**
+`scripts/control_paged_index_shape.py` (11 rows, rung R1 throughout — constructed fixtures and an
+**in-process** rebind, so `0047`'s *the mutation never landed* cannot occur) rebinds the
+eligibility to the **old** bit and requires case A's verdict to **flip**, while case B's stays
+put. Every other row would pass for a predicate narrowed to a constant; only that pair would not.
+
+**Transferable rule: a flag that selects WHICH MODEL measures a surface is a classification, so
+it must be scoped to the case it actually changes — and a predicate written while one shape
+existed cannot be assumed to discriminate the second. Before emitting a new artifact shape, ask
+which of the checker's branches it selects, and whether that branch's ruling is about your
+shape.**

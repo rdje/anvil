@@ -56,6 +56,7 @@ import os
 import re
 import subprocess
 import sys
+import typing
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -205,8 +206,31 @@ def read(path: str) -> str:
         return fh.read()
 
 
-def sections_read(text: str) -> list[tuple[str, str]]:
-    """EVERY `(section, evidence)` this text reaches, deduplicated, in `SECTION_ORDER`.
+class Shape(typing.NamedTuple):
+    """One generated surface's STRUCTURE vocabulary — the only KM-specific input the
+    classification engine below has.
+
+    FACTORED OUT AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6b1` SO A SECOND SUBJECT CAN
+    REUSE THE ENGINE RATHER THAN FORK IT. `scripts/task_index_consumer_census.py` censuses
+    `docs/TASK_TREE_INDEX.md` and needs the same five classes in the same precedence, the same
+    machine/human split and the same first-match-for-the-class / set-for-the-sections repair
+    `-2.5c` paid for. A copy would have to be re-taught each of those one at a time, which is
+    what `feedback_full_factorization` forbids and what `ENUMERATION-PARITY`'s pairs 6 and 7
+    already refused for two clap registries.
+
+    Every default below is the KM's, so every existing call site and every self-test row is
+    UNCHANGED by construction — the parameterization is additive, not a rewrite.
+    """
+
+    tokens: tuple
+    row_re: typing.Any
+    row_why: str
+    row_section: str
+    order: tuple
+
+
+def sections_read(text: str, shape=None) -> list[tuple[str, str]]:
+    """EVERY `(section, evidence)` this text reaches, deduplicated, in the shape's order.
 
     THE FIRST MATCH IS NOT THE ANSWER, and that is the `-2.5c` repair. `classify()` returns
     on its first hit — correct for the CLASS, whose precedence is load-bearing — and the
@@ -219,16 +243,24 @@ def sections_read(text: str) -> list[tuple[str, str]]:
     A leaf removing one section cannot act on that. So the class stays first-match and the
     SECTIONS are a set: a member may reach both, and the report says which.
     """
+    sh = shape or km_shape()
     seen: dict[str, str] = {}
-    for token, section, why in STRUCTURE_TOKENS:
+    for token, section, why in sh.tokens:
         if token in text and section not in seen:
             seen[section] = why
-    if ROW_SHAPE_RE.search(text) and SECTION_QUESTION_ROW not in seen:
-        seen[SECTION_QUESTION_ROW] = ROW_SHAPE_WHY
-    return [(s, seen[s]) for s in SECTION_ORDER if s in seen]
+    if sh.row_re.search(text) and sh.row_section not in seen:
+        seen[sh.row_section] = sh.row_why
+    return [(s, seen[s]) for s in sh.order if s in seen]
 
 
-def classify(path: str, text: str, mp: str, gen: str, chk: str) -> tuple[str, str]:
+def km_shape() -> Shape:
+    """The Knowledge Map's own structure vocabulary — this module's default subject."""
+    return Shape(tokens=STRUCTURE_TOKENS, row_re=ROW_SHAPE_RE, row_why=ROW_SHAPE_WHY,
+                 row_section=SECTION_QUESTION_ROW, order=SECTION_ORDER)
+
+
+def classify(path: str, text: str, mp: str, gen: str, chk: str,
+             shape=None) -> tuple[str, str]:
     """`(class, the evidence for it)` — precedence order, most authoritative first.
 
     The evidence is the FIRST section reached; `sections_read()` returns all of them.
@@ -241,7 +273,7 @@ def classify(path: str, text: str, mp: str, gen: str, chk: str) -> tuple[str, st
     for line in text.split("\n"):
         if SKIP_ASSIGN_RE.match(line) and pat.search(line):
             return "explicit_skip", f"excluded by {line.split('=', 1)[0].strip()}"
-    reached = sections_read(text)
+    reached = sections_read(text, shape)
     if reached:
         return "structure_reader", reached[0][1]
     return "mention", "names the map without reading its shape"

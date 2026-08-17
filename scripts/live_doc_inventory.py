@@ -985,7 +985,16 @@ def navigation_state(path: str, rec: dict, hops: dict) -> tuple[str, dict, dict]
     # TREE (`-2.37`, decision `0079`). Same word `index_entries` and `file_count` already
     # use on this class, for the same doctrine sentence -- an absent fixed target must be
     # DECLARED inapplicable, never left as silence and never softened into a bigger number.
-    depth_target = "inapplicable" if shape["paged"] else INDEX_DEPTH_TARGET
+    #
+    # THE BIT READ HERE IS `distributes_members`, NOT `paged`, AND THE NARROWING IS MEASURED
+    # (`-2.6b1`, amending `0079`). `0079`'s argument is that the per-file bound and a fixed
+    # depth target cannot BOTH hold -- which is true when the paging carries the MEMBERS, and
+    # false when an index pages only a lookup set while still naming every member in its root.
+    # Reading `paged` here would let a surface of the second shape declare a target it plainly
+    # reaches `inapplicable`, which is the move `0079` itself forbids and §6.1's classification
+    # asserted ahead of its measurement. `_paged_index_shape` derives both bits in one walk.
+    depth_target = ("inapplicable" if shape["distributes_members"]
+                    else INDEX_DEPTH_TARGET)
     measured = {"entry_hops": hops.get(path), "index_depth": shape["depth"],
                 "index_entries": entries, "index": shape["index"],
                 "fixed_index_depth_target": depth_target}
@@ -1716,8 +1725,25 @@ def _paged_index_shape(path: str, index: str, hop: int,
                     frontier.append((tgt, d + 1))
     if not pages or not members:
         return None
+    # `paged` SAYS THE INDEX HAS PAGES; `distributes_members` SAYS THE PAGING MOVED A MEMBER,
+    # AND ONLY THE SECOND IS WHAT `0079`'s DEPTH-TARGET ELIGIBILITY MEANS. Measured at
+    # `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6b1` on two constructed cases: an index that
+    # names every member in its ROOT and pages only a LOOKUP set returns `paged: True` at member
+    # depth 1, exactly as `docs/knowledge/` — whose pages carry the members themselves — returns
+    # `paged: True` at depth 2. The flag could not tell them apart, and `0079` read it as
+    # *"the fixed target is unreachable"*, which is true of the second shape and false of the
+    # first. Both bits come from THIS walk over THIS data, so they are one derivation reporting
+    # two facts rather than two mechanisms with a step to keep.
+    #
+    # THE ALTERNATIVE WAS MEASURED AND REJECTED: returning `None` here (so the flat model
+    # applies) reads `entries` 93 and `depth` 2 for a sharded task index — the declared values —
+    # but only because the flat branch counts `INDEX_ENTRY_RE` lines and a shard entry rendered
+    # `- **label** → [link](…)` is not one. Render it `- [label](…)` and the same branch reads
+    # 147. That is a pass on an accident of the render, which is the vacuity class `0037`
+    # measured; the paged branch counts MEMBERS and is render-independent.
     return {"index": index, "depth": hop + max(members.values()),
-            "entries": len(members), "paged": True}
+            "entries": len(members), "paged": True,
+            "distributes_members": max(members.values()) > 1}
 
 
 def index_shape(path: str, front_door: str | None,
@@ -1753,7 +1779,7 @@ def index_shape(path: str, front_door: str | None,
     # number, which would be the enumeration this contract exists to avoid.
     if front_door and completeness_kind == "query_contract":
         return {"index": target, "depth": hop + QUERY_CONTRACT_DEPTH, "entries": None,
-                "paged": False}
+                "paged": False, "distributes_members": False}
 
     # THE FOURTH SHAPE: AN INDEX THAT PAGES. The branch below models nesting as INDENTATION
     # inside one file, which is what a hand-written table of contents does. A generated index
@@ -1794,7 +1820,7 @@ def index_shape(path: str, front_door: str | None,
         # depth here -- unlike the heading branch, where the front door is itself a heading
         # and must be subtracted off. Same unit, two carriers.
         return {"index": target, "depth": hop + max(levels), "entries": len(levels),
-                "paged": False}
+                "paged": False, "distributes_members": False}
 
     heads = [len(m.group(1)) for m in
              (HEADING_RE.match(ln) for ln in text.split("\n")) if m]
@@ -1803,10 +1829,12 @@ def index_shape(path: str, front_door: str | None,
         # heading at all (a one-section template), which is depth 0 and an EMPTY index.
         # The collection floor above cannot take that reading, because a front door with
         # no entries means the extractor missed, not that the collection is empty.
-        return {"index": target, "depth": 0, "entries": 0, "paged": False}
+        return {"index": target, "depth": 0, "entries": 0, "paged": False,
+                "distributes_members": False}
     top = min(heads)
     return {"index": target, "depth": max(heads) - top,
-            "entries": sum(1 for h in heads if h == top + 1), "paged": False}
+            "entries": sum(1 for h in heads if h == top + 1), "paged": False,
+            "distributes_members": False}
 
 
 def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
