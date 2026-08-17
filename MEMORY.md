@@ -7,7 +7,7 @@
 - **Where you are in history is DERIVED, never written here:** `git log -1 --oneline` for HEAD, `ls docs/decisions/` for the decision set. A hand-copied `latest_commit` is stale on arrival — it can only name the commit *before* the one that writes it ⇒ [`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md).
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
-- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`** → frontier **`.7a`** (`.7` split `2026-08-17`; `.7b` is `blocked` on a validated control plane). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7a`: give `docs/live-doc-registry.json` a schema-versioned control plane with derived bounds, and land the one checker's registry-validity legs.
+- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`** → frontier **`.7b`** (`.7a` closed `2026-08-17` ⇒ [`0081`](docs/decisions/0081-a-refused-bound-carries-its-measurement.md); its unblock condition was run, not credited). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
+- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7b`: add the compliance legs to `scripts/check_live_doc_containment.py`, per `limits.kind` and floored on having examined every value that domain admits.
 - in_flight_uncommitted: none. The owner's `2026-08-17` push-monitoring directive is routed ⇒ [`0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(g) and executed at **`COMMIT.md` step 11**; it binds the next push, and none is due.
 - blockers: `TASK-LEAF-COMMIT-SHADOW.2` — stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d).

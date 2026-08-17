@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **46** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **47** question keys.
 
 - "how is CODE-CHANGE-EVIDENCE enforced" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "how is a child instance addressed in instance_input_bindings" -> [semantic-introspection-instance-input-bindings](../docs/knowledge/semantic-introspection-instance-input-bindings.md) · 2026-06-24
@@ -23,6 +23,7 @@
 - "how is an IR node addressed in the analyze tool" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
 - "how is an IR node's fan-out addressed in the analyze tool" -> [semantic-introspection-node-readers](../docs/knowledge/semantic-introspection-node-readers.md) · 2026-06-24
 - "how is deep semantic introspection kept SCHEMA-DERIVED" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
+- "how is docs/live-doc-registry.json itself bounded" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
 - "how is emit-surface co-occurrence proven without a new identifier token" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
 - "how is longest_path's path made deterministic / unique" -> [semantic-introspection-longest-path](../docs/knowledge/semantic-introspection-longest-path.md) · 2026-06-24
 - "how is node_drivers different from output_support" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **68** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **69** question keys.
 
 - "why does --introspect report no FSM metric on a single-module run" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "why does --profile structured-emission-max emit only combinational functions" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
@@ -65,6 +65,7 @@
 - "why does the case-mux-if gate bias case_mux_prob and zero comb_mux_prob" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
 - "why does the case-qualifier gate skip Icarus for unique" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
 - "why does the casez-mux-if gate bias casez_mux_prob and zero both comb_mux_prob and case_mux_prob" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
+- "why does the live-doc registry declare no maximum record count" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
 - "why does the mux-if gate force comb_mux_encoding_prob" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
 - "why does the semantic proof stop at 12 bits" -> [semantic-proof-budget](../docs/knowledge/semantic-proof-budget.md) · 2026-06-05
 - "why does the soft union up-opt record yosys and icarus as no-ops" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
