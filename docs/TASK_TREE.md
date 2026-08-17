@@ -88,7 +88,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.11b` next** — `.11a` ruled ⇒ [`0082`](decisions/0082-a-closed-phase-keeps-its-verdict-and-sheds-its-evidence.md): a closed phase keeps its verdict and sheds its working, residue **0.0 %** but the link is **per-section**. `.11b` executes; `.16` is the other open breach. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.16` next** — `.11b` executed [`0082`](decisions/0082-a-closed-phase-keeps-its-verdict-and-sheds-its-evidence.md): `ROADMAP.md` **188,054 → 104,556 B**, breach cleared, checker **3 → 2**. `.16` is the last breach before `.3` can register the check. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |

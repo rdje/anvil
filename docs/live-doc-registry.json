@@ -1318,29 +1318,28 @@
         }
       },
       "transition_debt": {
-        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
-        "pinned_date": "2026-08-13",
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.11b",
+        "pinned_date": "2026-08-17",
         "baseline": {
           "parts": 18,
           "parts_over_target": 13,
-          "worst_part": "Phase 4 — Hierarchy (done)",
-          "worst_lines": 1413,
-          "worst_bytes": 88824,
-          "worst_max_line_bytes": 3653
+          "worst_part": "Owner-directed capability lanes (2026-06-15)",
+          "worst_lines": 404,
+          "worst_bytes": 32562,
+          "worst_max_line_bytes": 102
         },
-        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — every figure re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md §10 states in advance: this commit extends docs/tasks/ (its own tree file) and DEVELOPMENT_NOTES.md (a rationale entry it earns), so a reading taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt, re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the re-pinning commit. RE-PINNED DOWNWARD ON THREE AXES BY AN ATOMIC CONTENT REDUCTION, which is the one direction the doctrine allows: -3.11b executed 0082 on the closed phase sections and the surface went 188,054 -> 104,556 B, so the previous baseline (worst part 88,824 B / 1,413 lines / 3,653 B widest line) preserved headroom the migration had already paid for -- the ratchet running backwards, which --debt named by refusing the old figure. parts_over_target is UNCHANGED at 13 and that is reported rather than smoothed: the shed removed working, not sections, and eight closed phases now hold ONLY the kept class and still exceed a 2,048 B target.",
         "state_at_pin": "over-target",
         "parts_past_target": {
           "lines": "over-target",
-          "bytes": "over-target",
-          "max_line_bytes": "over-target"
+          "bytes": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.22a",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.30",
         "ordered_frontier_position": 15,
         "allowance_bytes": 1667,
         "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
         "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2b, 2026-08-12",
-        "note": "13 of 18 top-level sections are over the 2,048 B one-section contract, and the worst is `Phase 4 — Hierarchy (done)` at 88,824 B — 43x the target. THE ANATOMY IS THE FINDING AND .22a NEEDS IT: the worst part is a CLOSED phase, so what overruns here is closure history retained inside the surface a session reads to CHOOSE its next lane. That is chronology in a current-state read path, which is the same defect .10b removed from docs/TASK_TREE.md and .14 owns inside docs/coverage-baseline.md — a third instance, and the largest. The ceiling is frozen at 91,136 B, so the worst part has 2,312 B of room: less than two ordinary updates to this surface before the quarantine boundary."
+        "note": "13 of 18 sections are over the 2,048 B one-section contract and the worst is now `Owner-directed capability lanes (2026-06-15)` at 32,562 B -- 15.9x the target. THE ANATOMY MOVED WITH THE REPAIR AND IS THE REASON THE OWNER MOVED: before -3.11b the worst part was a CLOSED PHASE carrying its own closure history, which 0082 ruled and -3.11b shed; what remains over target is five non-phase sections (52,689 B in two owner-directed lane registers alone) and eight closed phases holding nothing but the kept class. The first group is -3.30's, which is why it owns this record. The second is a TARGET question rather than a shed question -- a phase verdict plus its exit criteria does not fit 26 lines -- and is registered as -3.31 rather than answered here. The ceiling is frozen at 91,136 B and the worst part now sits 58,574 B under it."
       }
     },
     {
