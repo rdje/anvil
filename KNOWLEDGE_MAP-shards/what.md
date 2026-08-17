@@ -22,7 +22,7 @@
 - **cross-cutting** → [what cross-cutting](what__cross-cutting.md) · 1 question key
 - **depends** → [what depends](what__depends.md) · 1 question key
 - **did** → [what did](what__did.md) · 3 question keys
-- **do** → [what do](what__do.md) · 3 question keys
+- **do** → [what do](what__do.md) · 4 question keys
 - **doctrines** → [what doctrines](what__doctrines.md) · 2 question keys
 - **does** → [what does](what__does.md) · 70 question keys
 - **drives** → [what drives](what__drives.md) · 4 question keys

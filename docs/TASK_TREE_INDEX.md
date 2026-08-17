@@ -53,7 +53,7 @@ the domain is held here and not only in the files.
 | `CAPABILITY-LANE-OWNERSHIP` | `done` | Workflow / capability-lane task-tree ownership | 2 | [live](tasks/CAPABILITY-LANE-OWNERSHIP.md) | — |
 | `CARGO-TMPDIR-SWEEP-REGRESSION` | `done` | Quality / live-doc + doctrine-check precision (no phase reopened) | 3 | [live](tasks/CARGO-TMPDIR-SWEEP-REGRESSION.md) | — |
 | `CHANGES-ENTRY-PLACEMENT` | `closed` | Live-doc hygiene / evidence findability | 6 | [live](tasks/CHANGES-ENTRY-PLACEMENT.md) | — |
-| `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | 11 | [live](tasks/CI-GATE-HEALTH.md) | — |
+| `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | 12 | [live](tasks/CI-GATE-HEALTH.md) | — |
 | `CI-PACKAGING-DISTRIBUTION` | `active` | Usability — drop-in CI packaging (north star, idea 5) | 6 | [live](tasks/CI-PACKAGING-DISTRIBUTION.md) | — |
 | `CLAIM-PROSE-UNMEASURED` | `done` | Workflow / claim verification — the enforcement residue | 3 | [live](tasks/CLAIM-PROSE-UNMEASURED.md) | — |
 | `CLAIM-VERIFICATION-ADOPTION` | `done` | Workflow / claim verification — the fifth portable architecture | 8 | [live](tasks/CLAIM-VERIFICATION-ADOPTION.md) | — |
@@ -132,7 +132,7 @@ the domain is held here and not only in the files.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (818)
+## Node id domain (819)
 
 Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 `live_doc_inventory.LEAF_ID_RE` reads this projection and its sources alike.
@@ -266,6 +266,7 @@ Emitted in the declaring files' own `- ID: ` syntax, so the single pattern
 - ID: `CI-GATE-HEALTH.6`
 - ID: `CI-GATE-HEALTH.7`
 - ID: `CI-GATE-HEALTH.8`
+- ID: `CI-GATE-HEALTH.9`
 - ID: `CI-PACKAGING-DISTRIBUTION`
 - ID: `CI-PACKAGING-DISTRIBUTION.1`
 - ID: `CI-PACKAGING-DISTRIBUTION.2`

@@ -18,6 +18,9 @@ answers:
   - "how many unpushed commits are acceptable"
   - "should I push after every commit or after a batch"
   - "is the push cadence mechanically enforced"
+  - "must I check that CI passed after pushing"
+  - "what do I do when GitHub CI fails after a push"
+  - "is a push finished when the commits land"
   - "how do I surface a decision I have already made"
   - "should I offer to reverse a decision I already decided"
   - "is your call a valid callout label"
@@ -322,6 +325,45 @@ still ranks the treatments: prefer removing the need over watching harder.
 taking its real coverage with it. Route (2) is a **first-class** outcome, not a lesser one: a leaf
 that names the failure mode and its owner has handled the finding. What is forbidden is the third
 option of writing it down and walking on.
+
+### (g) Amendment `2026-08-17` — A PUSH IS NOT FINISHED UNTIL ITS CI RESULT HAS BEEN READ
+
+**Owner directive, verbatim:** *"I didn't report it earlier, but the push you did a few days
+ago failed its GitHub CI. From now on, whenever you push you should always monitor that the
+ensuing CI passes, if fails you should investigate and fix any issue."* And, on when it takes
+effect: *"Do not do any now, wait until your new push which is not now I guess."*
+
+**The rule.** A push is the *start* of an obligation, not the end of one. Whoever pushes
+follows the run it triggers to a conclusion, and a non-green conclusion is investigated and
+repaired — not reported and left. The obligation attaches to **every** push, not to the next
+one only, and it is **forward-going**: no retrospective CI archaeology was requested, and none
+is owed until the next push exists.
+
+**This does not change §(d).** The cadence still decides *when* to push; nothing here asks for
+a push, and *"neither push nor re-raise it"* below the threshold stands unchanged. What is
+added is what happens **after** one.
+
+**Why this needed recording rather than being obvious, and why it lands here rather than in a
+check.** [`0057`](0057-the-un-bypassable-layer-is-unobserved-by-construction.md) measured the
+exact hole this closes: E4 had been red for **seven weeks** with **three unrelated defects**
+stacked behind it, and *"none was found by a gate"* — it was found because a human asked. That
+record also proves no gate **can** find it: `DOCTRINE_ENFORCEMENT.md` §4(3) requires every
+check to be deterministic and network-free, while CI's verdict is a property of a *run*, lives
+behind an API, and does not exist for an unpushed commit. `WORKFLOW-PARSE` narrowed the *"CI
+cannot start"* class to empty; the *"CI runs and its verdict is never read"* class was left
+**untouched and unowned**.
+
+**So the treatment for that class is a directive rather than a mechanism, and that is a
+deliberate ranking rather than a shortfall.** §(f) requires a surfaced finding to reach a
+treatment or an owned leaf; `0047` prefers R1 over R2. Here the R1 move — *remove the need* —
+is unavailable, because the thing to be observed is outside the clone by construction. A
+standing obligation carried by whoever pushes is the strongest instrument that exists for this
+class, and saying so is the honest limit rather than an apology for it. It is owned by
+`CI-GATE-HEALTH.9`.
+
+**The measured instance this arrives with is the directive's own evidence:** a push a few days
+before `2026-08-17` failed CI, and the failure reached the owner rather than the agent — which
+is `0057`'s finding recurring in exactly the shape it predicted, one push later.
 
 ## Decisive test applied
 

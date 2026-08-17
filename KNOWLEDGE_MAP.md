@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **171** facts · **1666** question keys · **232** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
+> **171** facts · **1669** question keys · **232** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
 
 ## Questions → shards
 
@@ -28,13 +28,13 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **enumeration-parity** → [enumeration-parity](KNOWLEDGE_MAP-shards/enumeration-parity.md) · 1 question key
 - **has** → [has](KNOWLEDGE_MAP-shards/has.md) · 1 question key
 - **how** → [how](KNOWLEDGE_MAP-shards/how.md) · 16 entries
-- **is** → [is](KNOWLEDGE_MAP-shards/is.md) · 116 question keys
+- **is** → [is](KNOWLEDGE_MAP-shards/is.md) · 117 question keys
 - **knob_catalog_classifies_every_field** → [knob_catalog_classifies_every_field](KNOWLEDGE_MAP-shards/knob-catalog-classifies-every-fi.md) · 1 question key
 - **live-doc-authority:** → [live-doc-authority:](KNOWLEDGE_MAP-shards/live-doc-authority.md) · 1 question key
 - **may** → [may](KNOWLEDGE_MAP-shards/may.md) · 9 question keys
 - **mdbook** → [mdbook](KNOWLEDGE_MAP-shards/mdbook.md) · 1 question key
 - **memory.md** → [memory.md](KNOWLEDGE_MAP-shards/memory-md.md) · 2 question keys
-- **must** → [must](KNOWLEDGE_MAP-shards/must.md) · 3 question keys
+- **must** → [must](KNOWLEDGE_MAP-shards/must.md) · 4 question keys
 - **my** → [my](KNOWLEDGE_MAP-shards/my.md) · 20 question keys
 - **negative_control.sh** → [negative_control.sh](KNOWLEDGE_MAP-shards/negative-control-sh.md) · 1 question key
 - **one** → [one](KNOWLEDGE_MAP-shards/one.md) · 1 question key
