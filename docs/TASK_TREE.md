@@ -88,7 +88,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.8a` next** — `.8` split: a ceiling breach with no escape and a warning that is compliant while owned are not one leaf. The checker is **RED with 4 named breaches**, so `.8a` / `.11` / `.16` lead and `.3` (registration) is `blocked` until all three land. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.11` next** — `.8a` cleared `SESSION_BOOTSTRAP.md`'s over-ceiling line by a **lift** (1,039 → 489 B), taking the checker **4 → 3** breaches. `.11` and `.16` are the remaining two; `.3` (registration) stays `blocked` behind them. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
