@@ -31,6 +31,51 @@ cd "$ROOT"
 
 REG="docs/live-doc-registry.json"
 CHECK=(python3 scripts/live_doc_inventory.py --debt)
+# ------------------------------------------------------------------- DERIVED carriers
+# FOUR ROWS BELOW USED TO PIN LITERALS OUT OF THE REGISTRY, and every one of them went
+# stale the moment a leaf did the work the row exists to protect: `-3.11b` re-pinned the
+# `roadmap` baseline downward (worst part 88,824 -> 32,562 B, widest line 3,653 -> 102 B)
+# and rewrote its note, and `-3.16` repointed 33 owner fields onto their adopted
+# successors. `negative_control.sh` reported all four as **exit 9, the mutation never
+# landed**, which is the loud half of the `-2.26` class rather than a false verdict.
+#
+# `-3.34` applies the repair `-3.2` already made to `control_partition_declarations.sh`:
+# DERIVE the carrier, so a row's subject is *this declaration, whatever it currently says*
+# rather than *this number*. The mutated value is a delta from the derived one, so the two
+# cannot collide.
+reg_get() {
+  python3 - "$REG" "$1" "$2" <<'GET'
+import json, sys
+node = json.load(open(sys.argv[1]))
+node = next(r for r in node["surfaces"] if r["surface_id"] == sys.argv[2])
+for key in sys.argv[3].split("."):
+    node = node[key]
+print(node)
+GET
+}
+DR_OWNER="$(reg_get decision-records transition_debt.remediation_owner)"
+RM_WORST_PART="$(reg_get roadmap transition_debt.baseline.worst_part)"
+RM_WORST_BYTES="$(reg_get roadmap transition_debt.baseline.worst_bytes)"
+# Row U needs a LENGTH-PRESERVING edit inside a debt note. The word is derived and required
+# to be unique in the whole file, so the swap cannot touch a declaration by accident; the
+# replacement is that word reversed, which is the same length by construction.
+U_PAIR="$(python3 - "$REG" <<'UPAIR'
+import collections, json, re, sys
+raw = open(sys.argv[1], encoding="utf-8").read()
+note = next(r for r in json.loads(raw)["surfaces"]
+            if r["surface_id"] == "roadmap")["transition_debt"]["note"]
+counts = collections.Counter(re.findall(r"[A-Za-z]{6,}", raw))
+for w in re.findall(r"[A-Za-z]{6,}", note):
+    if counts[w] == 1 and w != w[::-1]:
+        print(w, w[::-1])
+        break
+UPAIR
+)"
+if [ -z "${DR_OWNER}" ] || [ -z "${RM_WORST_PART}" ] || [ -z "${RM_WORST_BYTES}" ] || [ -z "${U_PAIR}" ]; then
+  echo "control_debt_declarations: BROKEN — a derived carrier came back empty" >&2
+  exit 2
+fi
+U_OLD="${U_PAIR%% *}"; U_NEW="${U_PAIR##* }"
 LOG="${CONTROL_LOG:-.cache/scratch/control_debt.log}"
 PRIORS="${CONTROL_PRIORS:-.cache/scratch/control_debt_priors}"
 mkdir -p "$(dirname "$LOG")" "$PRIORS"
@@ -158,9 +203,9 @@ prior_row C "$PRIORS/lower_nav_target.json" fires \
 
 echo
 echo "declarations that must FIRE — the record contradicts the tree or itself:"
-row D "$REG" 's/"remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.22b"/"remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999"/' fires \
+row D "$REG" "s/\"remediation_owner\": \"\\Q${DR_OWNER}\\E\"/\"remediation_owner\": \"LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999\"/" fires \
     "a remediation owner that resolves against no task-tree node"
-row F "$REG" 's/"state_at_pin": "over-target",\n        "parts_past_target": \{\n          "lines": "over-target",\n          "bytes": "over-target",\n          "max_line_bytes": "over-target"\n        \},\n        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.22a"/"state_at_pin": "ok",\n        "parts_past_target": {\n          "lines": "over-target",\n          "bytes": "over-target",\n          "max_line_bytes": "over-target"\n        },\n        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.22a"/s' fires \
+row F "$REG" "s/(\"worst_part\": \"\\Q${RM_WORST_PART}\\E\".*?\"state_at_pin\": \")over-target/\${1}ok/s" fires \
     "a hand-typed state label contradicting its own pinned baseline"
 row G "$REG" 's/"targets_past": \{\n          "index_depth": "over-target"\n        \}/"targets_past": {\n          "entry_hops": "over-target"\n        }/s' fires \
     "a navigation verdict naming an axis the pinned baseline does not breach"
@@ -171,7 +216,7 @@ row H "$REG" 's/"allowance_source": "the frozen ceiling basis/"allowance_note": 
     "a required clause omitted — a dimension with four clauses has four silent exits"
 row J "$REG" 's/"ordered_frontier_position": 15,/"ordered_frontier_position": 15,\n        "invented_ceiling_waiver": true,/' fires \
     "an invented clause nobody reviewed, inside the record the ratchet protects"
-row K "$REG" 's/"worst_max_line_bytes": 3653/"worst_max_line": 3653/' fires \
+row K "$REG" "s/(\"worst_part\": \"\\Q${RM_WORST_PART}\\E\".*?)\"worst_max_line_bytes\":/\${1}\"worst_max_line\":/s" fires \
     "a baseline that omits one of its dimension's axes — not an EXACT measured baseline"
 
 echo
@@ -201,9 +246,9 @@ echo
 echo "the half that matters more — a near miss must stay SILENT:"
 prior_row T "$PRIORS/identical.json" silent \
     "a prior IDENTICAL to the working tree — without this row, 'fires' also passes for a comparator that fires on everything"
-row U "$REG" 's/CHOOSE its next lane/CHOOSE its next task/' silent \
+row U "$REG" "s/\\Q${U_OLD}\\E/${U_NEW}/" silent \
     "a length-preserving prose edit inside a debt note moves no declared number"
-row_isolated E "$REG" 's/"worst_bytes": 88824,/"worst_bytes": 90000,/' silent \
+row_isolated E "$REG" "s/\"worst_bytes\": ${RM_WORST_BYTES},/\"worst_bytes\": $((RM_WORST_BYTES + 1000)),/" silent \
     "a baseline inflated by LESS than one owned allowance (88,824 -> 90,000, allowance 1,667) — the tolerance .5a designed, because a surface legitimately moves between commits; row N is the same edit past that width and it FIRES"
 row V "$REG" 's/"pinned_date": "2026-08-13",/"pinned_date": "2026-08-14",/' silent \
     "the pin DATE is a record, not a derivation — this mode must not invent a schedule"

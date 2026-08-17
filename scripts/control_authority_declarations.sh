@@ -48,6 +48,28 @@ REG="docs/live-doc-registry.json"
 HOOK=".githooks/commit-msg"
 ANCHOR="book/src/SUMMARY.md"
 CHECK=(python3 scripts/live_doc_inventory.py --authority)
+# ------------------------------------------------------------------- DERIVED carrier
+# ROW `E` PINNED A LITERAL OWNER ID and went stale the moment `-3.16` repointed 33
+# forward-looking owner fields onto their adopted successors — reported by
+# `negative_control.sh` as **exit 9, the mutation never landed**, the loud half of the
+# `-2.26` class. `-3.34` derives it, on the repair `-3.2` made to
+# `control_partition_declarations.sh` and `-3.34` made to the debt control: the row's
+# subject is *this declaration, whatever it currently says* rather than *this id*.
+reg_get() {
+  python3 - "$REG" "$1" "$2" <<'GET'
+import json, sys
+node = json.load(open(sys.argv[1]))
+node = next(r for r in node["surfaces"] if r["surface_id"] == sys.argv[2])
+for key in sys.argv[3].split("."):
+    node = node[key]
+print(node)
+GET
+}
+PP_OWNER="$(reg_get codebase-analysis limits.per_part.owner)"
+if [ -z "${PP_OWNER}" ]; then
+  echo "control_authority_declarations: BROKEN — the derived carrier came back empty" >&2
+  exit 2
+fi
 LOG="${CONTROL_LOG:-.cache/scratch/control_authority.log}"
 mkdir -p "$(dirname "$LOG")"
 : > "$LOG"
@@ -157,7 +179,7 @@ row C2 "$HOOK" 's/^unit_id=/unit_id_renamed=/m' fires \
     "the git walk is live: neuter the pattern the residue is measured with and 477 of 477"
 row D "$REG" 's/"fixed_aggregate_target": "inapplicable",\n        "aggregate_change_authority"/"fixed_aggregate_target": 900000,\n        "aggregate_change_authority"/s' fires \
     "a fixed aggregate NUMBER on the one class the doctrine forbids one on"
-row E "$REG" 's/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.11"/"owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999"/' fires \
+row E "$REG" "s/\"owner\": \"\\Q${PP_OWNER}\\E\"/\"owner\": \"LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.999\"/" fires \
     "a pending per-part owner that resolves against no task-tree node"
 row F "$REG" 's/"fixed_aggregate_reason": "The doctrine forbids[^"]*"/"fixed_aggregate_reason": ""/' fires \
     "'explicitly inapplicable' left as an omission instead of a statement"
