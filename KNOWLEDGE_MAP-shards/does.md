@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **148** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **149** question keys.
 
 - "does && protect a cleanup command from a failed commit" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
 - "does .cursorrules count as a live document" -> [a-clean-residual-only-covers-its-own-universe](../docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
@@ -127,6 +127,7 @@
 - "does semantic gate merge ignore endpoint identity" -> [endpoint-identity-boundary](../docs/knowledge/endpoint-identity-boundary.md) · 2026-06-05
 - "does sequential module dedup merge modules with memories or FSMs" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
 - "does sharding stop a generated projection from growing" -> [a-bounded-shard-set-must-be-allowed-to-grow](../docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
+- "does sharding the task index break the front-door completeness clause" -> [a-monotone-front-door-sheds-its-lookup-set-first](../docs/decisions/0080-a-monotone-front-door-sheds-its-lookup-set-first.md) · 2026-08-17
 - "does supersede-never-rewrite forbid repairing a broken pointer" -> [citation-pointer-repair-versus-claim-rewrite](../docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
 - "does task emission change the emitted RTL behaviour" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
 - "does the ANVIL Action fail my CI on a finding" -> [ci-github-action](../docs/knowledge/ci-github-action.md) · 2026-06-21

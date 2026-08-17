@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **67** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **68** question keys.
 
 - "why does --introspect report no FSM metric on a single-module run" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "why does --profile structured-emission-max emit only combinational functions" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
@@ -32,6 +32,7 @@
 - "why does a sealed member constrain other trees' mechanical sweeps" -> [a-shared-host-is-not-a-shared-leaf](../docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) · 2026-08-13
 - "why does a sealed part report a quantum of zero" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
 - "why does a sealed tree keep node statuses that are no longer live claims" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
+- "why does a successor tree id collide with a node id" -> [a-monotone-front-door-sheds-its-lookup-set-first](../docs/decisions/0080-a-monotone-front-door-sheds-its-lookup-set-first.md) · 2026-08-17
 - "why does aggregate_array_prob not raise the array-packed count" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "why does an additive split leave the per-part debt baseline unchanged" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](../docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
 - "why does an audit need a total partition" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01

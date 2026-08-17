@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **189** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **190** question keys.
 
 - "what is ANVIL's agent / MCP interface architecture" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
 - "what is ANVIL's first up-opted SystemVerilog construct" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
@@ -81,6 +81,7 @@
 - "what is scripts/offvolume_scratch_census.py" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](../docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "what is scripts/prose_interval_census.py" -> [a-proximity-predicate-is-not-an-endpoint-binding](../docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "what is scripts/sweep_controls.py" -> [a-constructed-fixture-protects-the-input-not-the-premise](../docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
+- "what is scripts/task_index_shard_boundary_probe.py" -> [a-monotone-front-door-sheds-its-lookup-set-first](../docs/decisions/0080-a-monotone-front-door-sheds-its-lookup-set-first.md) · 2026-08-17
 - "what is sel_support" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
 - "what is sequential_module_proof_signatures" -> [sequential-module-dedup](../docs/knowledge/sequential-module-dedup.md) · 2026-06-16
 - "what is soft_union_slice_prob" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16

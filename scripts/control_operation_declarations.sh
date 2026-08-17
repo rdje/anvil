@@ -131,15 +131,44 @@ row H "$REG" 's/"milestones": "inapplicable"/"milestones": {"warning": 1}/g' fir
 
 echo
 echo "an UNMET requirement is a finding only when it names an operation and an owner:"
-# J/K REPOINTED AT `-2.4b`, THE SECOND TIME THIS PAIR HAS GONE STALE ON THE SAME CAUSE.
-# Their carriers were `KNOWLEDGE_MAP.md`'s `unmet` root_view/shards requirements, and `-2.5b2`
-# met both -- so the owner id `.21` and the `SHARD THE GENERATED MAP` operation string left the
-# registry and `negative_control.sh` reported `exit 9`, THE MUTATION NEVER LANDED, rather than a
-# false verdict. That is the LOUD half of `-2.26`'s class and the only reason it was noticed.
-# Repointed at `docs/TASK_TREE_INDEX.md`, the last surface whose sharding is still `unmet`, and
-# the durable repair -- DERIVE the carrier instead of naming it -- is `-2.26`'s, not a deletion.
-row J "$REG" 's/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION\.24/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.224/g' fires \
-    "unmet deferred to an owner that resolves against no task-tree node"
+# J/K WENT STALE AT `-2.4b` AND AGAIN AT `-2.6a` — THREE TIMES ON ONE CAUSE, so row J's
+# carrier is now DERIVED rather than named, which is the durable repair the previous note only
+# pointed at. History: the carriers were `KNOWLEDGE_MAP.md`'s `unmet` root_view/shards
+# requirements; `-2.5b2` met both, so the owner id `.21` left the registry and
+# `negative_control.sh` reported `exit 9`, THE MUTATION NEVER LANDED, rather than a false verdict
+# — the LOUD half of `-2.26`'s class, and the only reason it was noticed. They were repointed at
+# `docs/TASK_TREE_INDEX.md`'s `.24`, and `-2.6a` then repointed that owner to `-2.6b` while
+# ruling the sharding (decision `0080`), breaking row J a third time in the same way.
+#
+# THE CARRIER IS NOW READ FROM THE REGISTRY: whichever requirement is currently `unmet` supplies
+# it, so a leaf that meets one, repoints one or mints one cannot make this row unrunnable. The
+# derivation is FLOORED — an empty result is reported as a broken derivation and never as a
+# silent pass — because a carrier that resolves to nothing would make the substitution match
+# everything or nothing, and both read as a verdict (`0047`, and TOOLBOX.md §6's exit-code
+# discrimination). `-2.26` still owns the SWEEP for this class across the whole suite; this is
+# one row's repair, in the commit that broke it, on `-2.37`'s precedent.
+unmet_owner() {                     # $1 = registry path, so the floor is provable on a copy
+  python3 - "$1" <<'PY'
+import json
+import sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+for rec in d.get("surfaces", []):
+    for blk in (((rec.get("limits") or {}).get("containment")) or {}).values():
+        if isinstance(blk, dict) and blk.get("status") == "unmet" and blk.get("owner"):
+            print(blk["owner"])
+            raise SystemExit(0)
+raise SystemExit(1)
+PY
+}
+J_OWNER="$(unmet_owner "$REG")" || J_OWNER=""
+if [ -z "$J_OWNER" ]; then
+  printf '  %-3s FAIL  the carrier derivation found no `unmet` owner in %s — the DERIVATION is broken, not the registry\n' \
+    J "$REG"
+  fail=$((fail + 1))
+else
+  row J "$REG" "s/${J_OWNER}/${J_OWNER}-nonesuch/g" fires \
+      "unmet deferred to an owner that resolves against no task-tree node"
+fi
 row K "$REG" 's/"bounding_operation": "SHARD THE GENERATED INDEX[^"]*"/"bounding_operation": ""/' fires \
     "'unmet' left as an omission instead of a named missing operation"
 

@@ -17,5 +17,5 @@
 - **much** → [how much](how__much.md) · 6 question keys
 - **often** → [how often](how__often.md) · 1 question key
 - **severe** → [how severe](how__severe.md) · 2 question keys
-- **should** → [how should](how__should.md) · 12 question keys
+- **should** → [how should](how__should.md) · 13 question keys
 - **would** → [how would](how__would.md) · 1 question key
