@@ -88,7 +88,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.32` next** — four containment debts whose pinned owner cannot act; ask whether each debt is still live *before* naming anyone. `.3` closed the tree's central goal: `LIVE-DOC-CONTAINMENT` is the **12th** doctrine, gated at E3 and E4. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.38` next** — `README.md` has **0.56** of an ordinary update of headroom under two doctrines that gate its ceiling on every commit. `.32` closed: four live debts, four owners, **none retired**. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
