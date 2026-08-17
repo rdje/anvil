@@ -124,7 +124,7 @@ a digest instead.
 
 ---
 
-## 2. Not evidence — ANVIL's own vocabulary (21)
+## 2. Not evidence — ANVIL's own vocabulary (22)
 
 Tokens that match the `anvil-<name>` shape but are **not** citations of a
 banked artifact: binary names, directory names, Action inputs, negative-control
@@ -147,6 +147,13 @@ closed historical fact, §2 describes a living vocabulary.
   (`USER-GUIDE-CLI-TABLE-SHADOW.2`). A *third* collision class for the citation shape, after
   binaries and directories — any heading whose text begins "anvil …" slugifies into it
 - `anvil-hunt` — the CLI subcommand and the Action step id
+- `anvil-live-doc-registry` — the **schema identifier** of `docs/live-doc-registry.json`, whose
+  first field reads `"schema": "anvil-live-doc-registry/1"`. A *fourth* collision class for the
+  citation shape, after binaries, directories and heading slugs: **a data file's schema version
+  string**. Note when it becomes visible — the scan set is tracked `*.md` **by exclusion**, so this
+  token sat inside the registry from `.6` onward and tripped nothing; it surfaced only when
+  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.7` **quoted** the field in prose, and `-2.7a`/`-2.7b`
+  will quote it again. Classified once, here, rather than worked around in each record
 - `anvil-mcp-http` — a rejected separate-binary name, kept in the `AGENT-MCP-EXPANSION.4a` design record
 - `anvil-mcp` — the MCP server binary (`src/bin/anvil_mcp.rs`)
 - `anvil-negctl` — the `CARGO-TMPDIR-SWEEP-REGRESSION.1` negative-control fixture token
