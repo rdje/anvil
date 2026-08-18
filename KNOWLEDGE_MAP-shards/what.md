@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **69** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **70** entries.
 
 - **acceptance** → [what acceptance](what__acceptance.md) · 1 question key
 - **anvil** → [what anvil](what__anvil.md) · 1 question key
@@ -22,10 +22,11 @@
 - **cross-cutting** → [what cross-cutting](what__cross-cutting.md) · 1 question key
 - **depends** → [what depends](what__depends.md) · 1 question key
 - **did** → [what did](what__did.md) · 3 question keys
+- **dimension** → [what dimension](what__dimension.md) · 1 question key
 - **discharges** → [what discharges](what__discharges.md) · 1 question key
 - **do** → [what do](what__do.md) · 4 question keys
 - **doctrines** → [what doctrines](what__doctrines.md) · 2 question keys
-- **does** → [what does](what__does.md) · 72 question keys
+- **does** → [what does](what__does.md) · 73 question keys
 - **drives** → [what drives](what__drives.md) · 4 question keys
 - **fields** → [what fields](what__fields.md) · 1 question key
 - **flags** → [what flags](what__flags.md) · 1 question key
@@ -37,7 +38,7 @@
 - **inputs** → [what inputs](what__inputs.md) · 1 question key
 - **introspection** → [what introspection](what__introspection.md) · 1 question key
 - **invariants** → [what invariants](what__invariants.md) · 1 question key
-- **is** → [what is](what__is.md) · 195 question keys
+- **is** → [what is](what__is.md) · 196 question keys
 - **json-rpc** → [what json-rpc](what__json-rpc.md) · 1 question key
 - **knob** → [what knob](what__knob.md) · 2 question keys
 - **lifecycle** → [what lifecycle](what__lifecycle.md) · 1 question key

@@ -6,4 +6,4 @@
 - **an** → [how do an](how__do__an.md) · 1 question key
 - **i** → [how do i](how__do__i.md) · 77 entries
 - **non-dut** → [how do non-dut](how__do__non-dut.md) · 1 question key
-- **you** → [how do you](how__do__you.md) · 1 question key
+- **you** → [how do you](how__do__you.md) · 2 question keys

@@ -1,13 +1,14 @@
 # Knowledge Map — questions under “what does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **72** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **73** question keys.
 
 - "what does 'mapping values are not allowed in this context' mean" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
 - "what does --iverilog-compile do" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
 - "what does --profile do in ANVIL" -> [knob-ergonomics-presets-and-queryable-catalog](../docs/decisions/0021-knob-ergonomics-presets-and-queryable-catalog.md) · 2026-06-18
 - "what does --sv-version do" -> [sv-version-targeting](../docs/decisions/0009-sv-version-targeting.md) · 2026-06-15
 - "what does DECIDE DON'T ASK mean and when do I escalate anyway" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
+- "what does `p90=MAX by construction` mean in --update-profile" -> [an-allowance-is-measured-on-the-dimension-its-ceiling-bounds](../docs/decisions/0085-an-allowance-is-measured-on-the-dimension-its-ceiling-bounds.md) · 2026-08-18
 - "what does a clean anvil hunt sweep look like" -> [bug-hunt-cli](../docs/knowledge/bug-hunt-cli.md) · 2026-06-17
 - "what does a flop Q reach in an ANVIL design" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
 - "what does a minimal seal actually cost in the part it seals" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13

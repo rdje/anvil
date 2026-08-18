@@ -3800,6 +3800,33 @@ def _percentile(sorted_vals: list[int], q: float) -> int:
     return sorted_vals[idx]
 
 
+def _percentile_floor(q: float) -> int:
+    """The smallest sample size at which this estimator's q-percentile can differ from the max.
+
+    A PERCENTILE BELOW THIS IS A MAXIMUM WEARING A PERCENTILE'S NAME, and that is a property of
+    the estimator rather than of the data: nearest-rank picks index `ceil(q*n)-1`, which is the
+    last index for every n small enough that `ceil(q*n) == n`. For q=0.9 the answer is 10 --
+    at n=9 the index is 8, the ninth of nine.
+
+    It matters because the registry FREEZES a p90 as a surface's "largest normal update": a
+    figure pinned from a young surface pins an outlier and can never be raised again. Measured
+    at `-3.46a`: 19 of 40 surfaces sit below this floor, and ZERO of the 21 above it have
+    p90 == max, so the degeneracy this marks is entirely explained by sample size and never by
+    a tie in the data.
+
+    Derived by search rather than by a closed form, so the answer follows THIS implementation
+    and cannot drift from it if `_percentile` changes.
+    """
+    import math
+
+    n = 1
+    while n < 1000:
+        if math.ceil(q * n) - 1 < n - 1:
+            return n
+        n += 1
+    return n
+
+
 def update_profile(path: str) -> dict:
     """Per-commit NET byte delta for one surface, over its whole tracked history.
 
@@ -3845,12 +3872,18 @@ def update_profile(path: str) -> dict:
 
     deltas = [sum(sizes.get(new, 0) - sizes.get(old, 0) for old, new in ch) for ch in commits]
     growth = sorted(d for d in deltas if d > 0)
+    floor = _percentile_floor(0.9)
     return {
         "commits": len(deltas),
         "growth_commits": len(growth),
         "max": _percentile(growth, 1.0),
         "p90": _percentile(growth, 0.9),
         "median": _percentile(growth, 0.5),
+        # DEGENERATE means the p90 above IS the max, by construction rather than by data.
+        # Carried in the record so a consumer that FREEZES this number cannot quote it as
+        # "the largest normal update" without the caveat travelling with it (`-3.46a`).
+        "p90_sample_floor": floor,
+        "p90_degenerate": bool(growth) and len(growth) < floor,
     }
 
 
@@ -3866,7 +3899,8 @@ def update_profile_report(surfaces: dict, as_json: bool) -> int:
     for name, p in prof.items():
         ratio = (p["max"] / p["p90"]) if p["p90"] else 0.0
         print(f"{name:<44}{p['commits']:>9}{p['growth_commits']:>8}{p['median']:>9}"
-              f"{p['p90']:>9}{p['max']:>9}{ratio:>9.1f}")
+              f"{p['p90']:>9}{p['max']:>9}{ratio:>9.1f}"
+              f"{'  p90=MAX by construction' if p['p90_degenerate'] else ''}")
     total = sum(p["commits"] for p in prof.values())
     if total < len(surfaces):
         print(f"live-doc-updates: FLOOR: {total} post-creation commits across "
@@ -3879,6 +3913,17 @@ def update_profile_report(surfaces: dict, as_json: bool) -> int:
     print("and a singleton's creation commit excluded — it is not an update to the file.")
     print("p90 is the declared transaction quantum: max is the migration tail, and on")
     print("MEMORY.md it exceeds the whole file's byte cap, so it is not an ordinary update.")
+    floor = _percentile_floor(0.9)
+    degen = [n for n, p in prof.items() if p["p90_degenerate"]]
+    below = [n for n, p in prof.items() if p["growth_commits"] < floor]
+    print(f"BELOW THE p90 SAMPLE FLOOR OF {floor}: {len(below)} surface(s) = {len(degen)} MARKED "
+          f"`p90=MAX by construction` + {len(below) - len(degen)} with no measurement at all.")
+    print(f"Nearest-rank picks index ceil(0.9*n)-1, which IS the last index for every n < "
+          f"{floor}, for ANY data,")
+    print("so a marked p90 is a maximum wearing a percentile's name. The two states are kept")
+    print("apart deliberately: an unmeasured surface is declared unmeasured (line below), while")
+    print("a marked one HAS a number that a record may freeze — and freezing it pins an outlier")
+    print("that can never be raised again. Name it a max, or measure more (`-3.46a`).")
     print(f"never updated since creation: {len(unmeasured)}"
           + (f" — {', '.join(unmeasured)}" if unmeasured else "")
           + "  (declared unmeasured, never given a number)")
