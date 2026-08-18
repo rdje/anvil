@@ -206,6 +206,21 @@ the defect.** Two riders:
   compel its own use — so it changes what a correct claim *looks like*, never whether a wrong one is
   made. **Reversal trigger, named rather than left to judgement:** a fourth audit finding a defect
   in a claim that carried a command **and** a basis falsifies this and it is withdrawn, not tightened.
+  **NARROWED AND DISCLOSED AT `-3.43`, on this repository's own record rather than on review:**
+  [`0071`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) §(b) DECLINED an inline claim
+  tag on three measured grounds, and two of them reach this rider. **(1) The `command` half is a
+  duplicate.** The `CHECKS: <named commands>` convention already carries one — measured over this
+  tree's live records at **14 of 14** — so requiring a command is *"a second mechanism for a job
+  that has one"*. **The operative half is the BASIS, which only 1 of those 14 carries**, and a
+  stale basis is exactly `-3.35`'s measured defect (*"49 commits"*, which is **50**). Read the rider
+  as *name your basis*; the command was already convention. **(2) It is a SELF-TICK and that is
+  admitted, not glossed** — `DOCTRINE_ENFORCEMENT.md` §6.1: *a checklist `[x]` an author writes is a
+  claim, not proof.* Nothing verifies I ran anything at the basis I name. It is admissible **only**
+  because `-3.42` measured that no oracle exists for this subject (three refusals), so unlike
+  `0071`'s case — where `git ls-files` could simply be asked — it **displaces no measurement**. That
+  is the whole of the difference, and it is narrow. **(3) `0071`'s third ground bites too:** *"or
+  says it is an inference"* is satisfiable by labelling everything an inference, which is *"a tag
+  that documents the absence"* changing nothing. What it buys is reader calibration, not proof.
 - **Gating the prose itself is REFUSED, and the refusal is now three independent measurements.**
   [`0075`](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md): a proximity
   predicate over 18 interval claims fires **3** times — 1 real, 2 cries — and gives **opposite
