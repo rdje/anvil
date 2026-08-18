@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “may”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **16** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **17** question keys.
 
 - "may I append a Previously entry to a task tree's Last updated field" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
 - "may I append a Previously link to a task tree's Last updated field" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
@@ -12,6 +12,7 @@
 - "may a closed roadmap phase be archived or sharded" -> [a-closed-phase-keeps-its-verdict-and-sheds-its-evidence](../docs/decisions/0082-a-closed-phase-keeps-its-verdict-and-sheds-its-evidence.md) · 2026-08-17
 - "may a correctness repair be blocked by a size ratchet" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "may a debt baseline be lowered in the same commit as the reduction that licenses it" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
+- "may a health target be corrected when its derivation omitted a component" -> [a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete](../docs/decisions/0086-a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete.md) · 2026-08-18
 - "may a live document with an entered transition debt grow" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "may a per-part ceiling be compared against a collection-level quantum" -> [an-allowance-is-measured-on-the-dimension-its-ceiling-bounds](../docs/decisions/0085-an-allowance-is-measured-on-the-dimension-its-ceiling-bounds.md) · 2026-08-18
 - "may a registry record key be added without declaring it" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17

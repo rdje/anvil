@@ -1,201 +1,69 @@
 # Knowledge Map — questions under “what is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **196** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **64** entries.
 
-- "what is ANVIL's agent / MCP interface architecture" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
-- "what is ANVIL's first up-opted SystemVerilog construct" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
-- "what is ANVIL's task-tree doctrine" -> [task-tree-and-commit-doctrine](../docs/decisions/0001-task-tree-and-commit-doctrine.md) · 2026-06-04
-- "what is CODE-CHANGE-EVIDENCE / TASK-TREE-OWNERSHIP" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
-- "what is GFM lazy continuation and how does it eat a table row" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
-- "what is ROADMAP steering gap 3 about adversarial axis coverage" -> [signoff-automation-first-increment](../docs/decisions/0006-signoff-automation-first-increment.md) · 2026-06-15
-- "what is TOOLBOX.md for" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
-- "what is TOOLBOX.md" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
-- "what is WORKFLOW-PARSE" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
-- "what is a DerivedAnalysisDocument" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
-- "what is a DivergenceReport and what fields does it have" -> [acceptance-divergence](../docs/knowledge/acceptance-divergence.md) · 2026-06-17
-- "what is a DivergenceReport" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
-- "what is a FlopDependencies" -> [semantic-introspection-flop-dependencies](../docs/knowledge/semantic-introspection-flop-dependencies.md) · 2026-06-23
-- "what is a FlopProvenance" -> [semantic-introspection-flop-reset-provenance](../docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
-- "what is a LongestPath / PathStep" -> [semantic-introspection-longest-path](../docs/knowledge/semantic-introspection-longest-path.md) · 2026-06-24
-- "what is a MINOR vs MAJOR introspection schema bump" -> [introspection-schema-bump-classification](../docs/knowledge/introspection-schema-bump-classification.md) · 2026-08-01
-- "what is a MemoryProvenance" -> [semantic-introspection-memory-provenance](../docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
-- "what is a ModuleReachability" -> [semantic-introspection-module-reachability](../docs/knowledge/semantic-introspection-module-reachability.md) · 2026-06-16
-- "what is a NodeDrivers / NodeRef" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
-- "what is a NodeReach" -> [semantic-introspection-node-reach](../docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24
-- "what is a NodeReaders" -> [semantic-introspection-node-readers](../docs/knowledge/semantic-introspection-node-readers.md) · 2026-06-24
-- "what is a ReachPath" -> [semantic-introspection-reach-path](../docs/knowledge/semantic-introspection-reach-path.md) · 2026-06-24
-- "what is a ReachResult" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
-- "what is a SupportCone" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
-- "what is a bounded-in-kind surface" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
-- "what is a historical evidence breadcrumb" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
-- "what is a lazy continuation in mdbook" -> [matched-mutation-is-not-the-intended-mutation](../docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
-- "what is a mixed surface and how is it repaired" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
-- "what is a number taken from a different surface than the one being reported" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](../docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
-- "what is a pointer stub in CHANGES.md and where does it go" -> [changes-md-position-repair-by-pointer](../docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
-- "what is a portable fail-safe ceiling versus an adopter's tighter limit" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
-- "what is a resolution domain and where should it live" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
-- "what is a saturated instrument" -> [saturated-instrument-cannot-discriminate](../docs/knowledge/saturated-instrument-cannot-discriminate.md) · 2026-08-07
-- "what is acceptance divergence hunting" -> [acceptance-divergence-hunting](../docs/decisions/0019-acceptance-divergence-hunting.md) · 2026-06-17
-- "what is allowance_bytes in the live-doc registry for" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
-- "what is an FsmProvenance" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
-- "what is an InstanceInputBindings" -> [semantic-introspection-instance-input-bindings](../docs/knowledge/semantic-introspection-instance-input-bindings.md) · 2026-06-24
-- "what is an InstanceProvenance" -> [semantic-introspection-instance-provenance](../docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24
-- "what is anvil schema_version" -> [agent-introspection-schema](../docs/knowledge/agent-introspection-schema.md) · 2026-06-14
-- "what is anvil://catalog/knob-schema" -> [knob-presets-and-cli-flags](../docs/knowledge/knob-presets-and-cli-flags.md) · 2026-06-18
-- "what is anvil://catalog/presets" -> [knob-presets-and-cli-flags](../docs/knowledge/knob-presets-and-cli-flags.md) · 2026-06-18
-- "what is connected co-support" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
-- "what is depends_on_flops / driven_flops / self_dependent" -> [semantic-introspection-flop-dependencies](../docs/knowledge/semantic-introspection-flop-dependencies.md) · 2026-06-23
-- "what is e3b0c44298fc" -> [negative-control-must-be-able-to-fail](../docs/knowledge/negative-control-must-be-able-to-fail.md) · 2026-07-31
-- "what is exact per-change authority and what makes it real" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
-- "what is exempt from a shadow-enumeration sweep" -> [sweep-exemption-past-vs-present-and-recorded-recall](../docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
-- "what is invariant SCHEMA-DERIVED" -> [agent-introspection-schema](../docs/knowledge/agent-introspection-schema.md) · 2026-06-14
-- "what is knob_group and where does a knob's group come from" -> [knob-name-suffix-enrolls-a-preset](../docs/knowledge/knob-name-suffix-enrolls-a-preset.md) · 2026-08-01
-- "what is library_prob" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
-- "what is merge_bisimilar_flops" -> [bisimulation-flop-merge](../docs/knowledge/bisimulation-flop-merge.md) · 2026-06-15
-- "what is num_emitted_case_mux_if_chains" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
-- "what is num_emitted_casez_mux_if_chains" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
-- "what is num_emitted_combinational_functions" -> [combinational-function-emit](../docs/knowledge/combinational-function-emit.md) · 2026-06-16
-- "what is num_emitted_combinational_tasks" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
-- "what is num_emitted_cone_functions" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
-- "what is num_emitted_generate_loops" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
-- "what is num_emitted_multi_output_tasks" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
-- "what is num_emitted_mux_if_blocks" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
-- "what is num_emitted_priority_cases" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
-- "what is num_emitted_unique_cases" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
-- "what is num_fsms" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
-- "what is num_mealy_fsm_modules" -> [fsm-mealy-outputs](../docs/knowledge/fsm-mealy-outputs.md) · 2026-06-22
-- "what is num_memories" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
-- "what is num_operator_gates_with_duplicate_operands" -> [signoff-knob-sweep-gate](../docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
-- "what is num_packed_aggregate_groups" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
-- "what is num_sequentially_duplicate_module_pairs" -> [sequential-module-dedup](../docs/knowledge/sequential-module-dedup.md) · 2026-06-16
-- "what is read_addr_support / write_addr_support / write_data_support / write_enable_support" -> [semantic-introspection-memory-provenance](../docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
-- "what is saw_mealy_fsm_design" -> [fsm-mealy-outputs](../docs/knowledge/fsm-mealy-outputs.md) · 2026-06-22
-- "what is saw_sv_version_2023_soft_union_upopt" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
-- "what is saw_sv_version_targeted_acceptance" -> [sv-version-targeted-acceptance-gate](../docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
-- "what is scripts/check_doctrines.sh" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
-- "what is scripts/check_live_doc_containment.py" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
-- "what is scripts/claim_leg_census.py" -> [a-provenance-tag-is-a-self-tick](../docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
-- "what is scripts/control_book_link_targets.sh" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](../docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
-- "what is scripts/km_consumer_census.py" -> [a-first-match-classifier-loses-every-category-but-the-first](../docs/knowledge/a-first-match-classifier-loses-every-category-but-the-first.md) · 2026-08-16
-- "what is scripts/km_navigation_depth_probe.py" -> [a-fixed-depth-target-does-not-bind-a-recursive-index](../docs/decisions/0079-a-fixed-depth-target-does-not-bind-a-recursive-index.md) · 2026-08-17
-- "what is scripts/km_shard_boundary_probe.py" -> [a-bounded-shard-set-must-be-allowed-to-grow](../docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
-- "what is scripts/mandatory_index_bound_probe.py" -> [a-bounded-index-inside-an-unbounded-file-is-not-bounded](../docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md) · 2026-08-16
-- "what is scripts/offvolume_scratch_census.py" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](../docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
-- "what is scripts/prose_interval_census.py" -> [a-proximity-predicate-is-not-an-endpoint-binding](../docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
-- "what is scripts/roadmap_section_residue_probe.py" -> [a-closed-phase-keeps-its-verdict-and-sheds-its-evidence](../docs/decisions/0082-a-closed-phase-keeps-its-verdict-and-sheds-its-evidence.md) · 2026-08-17
-- "what is scripts/sweep_controls.py" -> [a-constructed-fixture-protects-the-input-not-the-premise](../docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
-- "what is scripts/task_index_shard_boundary_probe.py" -> [a-monotone-front-door-sheds-its-lookup-set-first](../docs/decisions/0080-a-monotone-front-door-sheds-its-lookup-set-first.md) · 2026-08-17
-- "what is sel_support" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
-- "what is sequential_module_proof_signatures" -> [sequential-module-dedup](../docs/knowledge/sequential-module-dedup.md) · 2026-06-16
-- "what is soft_union_slice_prob" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
-- "what is the ANVIL CI packaging plan" -> [ci-packaging-prebuilt-binaries-and-github-action](../docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
-- "what is the ANVIL introspection API" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
-- "what is the ANVIL introspection envelope" -> [agent-introspection-schema](../docs/knowledge/agent-introspection-schema.md) · 2026-06-14
-- "what is the ANVIL knob resolution order" -> [knob-presets-and-cli-flags](../docs/knowledge/knob-presets-and-cli-flags.md) · 2026-06-18
-- "what is the ANVIL steering-config" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
-- "what is the API-completeness gate for a new lane" -> [api-first-everything-mcp-accessible](../docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
-- "what is the API-first mandate" -> [api-first-everything-mcp-accessible](../docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
-- "what is the CLI vs config-file vs profile vs default resolution order" -> [knob-ergonomics-presets-and-queryable-catalog](../docs/decisions/0021-knob-ergonomics-presets-and-queryable-catalog.md) · 2026-06-18
-- "what is the E4 honest limit in practice" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
-- "what is the EVIDENCE-CITATIONS doctrine" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
-- "what is the RETIRED class in measure_km_evidence.py" -> [citation-pointer-repair-versus-claim-rewrite](../docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
-- "what is the SEMANTIC-INTROSPECTION-EXPANSION first query" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
-- "what is the __cf detection token" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
-- "what is the __cv detection token" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
-- "what is the __mt detection token" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
-- "what is the acceptance test for a new coverage-shaped check" -> [coverage-check-vacuity](../docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
-- "what is the adapter catalog query" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
-- "what is the anvil action.yml uses snippet" -> [ci-github-action](../docs/knowledge/ci-github-action.md) · 2026-06-21
-- "what is the anvil analyze MCP tool" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
-- "what is the anvil coverage MCP tool" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
-- "what is the anvil hunt command" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
-- "what is the anvil introspection schema_version" -> [api-reference](../docs/knowledge/api-reference.md) · 2026-06-17
-- "what is the anvil-mcp protocolVersion" -> [api-reference](../docs/knowledge/api-reference.md) · 2026-06-17
-- "what is the atomic node-level primitive under the support cone" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
-- "what is the authoring-path check for CHANGES.md" -> [changes-entry-placement-authoring-path-check](../docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
-- "what is the authoritative ordering oracle for CHANGES.md" -> [changes-md-position-repair-by-pointer](../docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
-- "what is the authority for the knob set" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
-- "what is the bisimulation flop merge bucket cap" -> [bisimulation-flop-merge](../docs/knowledge/bisimulation-flop-merge.md) · 2026-06-15
-- "what is the bisimulation flop merge budget" -> [identity-deepening-first-extension](../docs/decisions/0007-identity-deepening-first-extension.md) · 2026-06-15
-- "what is the care_mask / value_masked idiom in the casez chain" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
-- "what is the checkable rule for book link integrity" -> [book-never-links-outside-book-src](../docs/decisions/0046-book-never-links-outside-book-src.md) · 2026-08-01
-- "what is the co-supported sink" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
-- "what is the commit workflow" -> [task-tree-and-commit-doctrine](../docs/decisions/0001-task-tree-and-commit-doctrine.md) · 2026-06-04
-- "what is the coverage_readout in anvil --introspect" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
-- "what is the cross-module bisimulation state correspondence" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
-- "what is the current post-phase frontier" -> [post-phase-followup-frontier-closed](../docs/knowledge/post-phase-followup-frontier-closed.md) · 2026-06-05
-- "what is the derived-analysis introspection section" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
-- "what is the difference between MEMORY_ARCHITECTURE.md and LIVE_DOCUMENT_SIZE_CONTAINMENT.md" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
-- "what is the difference between a protocol error and an isError tool result" -> [api-reference](../docs/knowledge/api-reference.md) · 2026-06-17
-- "what is the difference between an empty retirement class and an unrepresentable one" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](../docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
-- "what is the difference between an eroding practice and a stale specification" -> [practice-survives-as-a-by-product-not-by-a-gate](../docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
-- "what is the difference between an unreachable limit and a transition debt" -> [a-target-no-admissible-derivation-can-reach](../docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
-- "what is the difference between num_fsms and num_fsm_modules" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
-- "what is the doctrine-enforcement architecture" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
-- "what is the downstream adapter interface" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
-- "what is the dual of the output support cone" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
-- "what is the egraph truth table budget" -> [semantic-proof-budget](../docs/knowledge/semantic-proof-budget.md) · 2026-06-05
-- "what is the eighth STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-eighth-surface-case-mux-priority-chain](../docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md) · 2026-06-22
-- "what is the eighth structured emission surface" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
-- "what is the exact-token bias in a recoverability residue figure" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
-- "what is the fifth STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-fifth-surface-cone-function](../docs/decisions/0016-structured-emission-fifth-surface-cone-function.md) · 2026-06-17
-- "what is the file size limit for reading a document" -> [a-capacity-ceiling-is-rarely-one-number](../docs/knowledge/a-capacity-ceiling-is-rarely-one-number.md) · 2026-08-08
-- "what is the first ANVIL up-opted construct that ships" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
-- "what is the first IDENTITY-DEEPENING extension" -> [identity-deepening-first-extension](../docs/decisions/0007-identity-deepening-first-extension.md) · 2026-06-15
-- "what is the first SIGNOFF-AUTOMATION-EXPANSION increment" -> [signoff-automation-first-increment](../docs/decisions/0006-signoff-automation-first-increment.md) · 2026-06-15
-- "what is the first STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-first-surface-combinational-function](../docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
-- "what is the first SV-VERSION-TARGETING up-opt" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
-- "what is the first fact-bearing downstream adapter in ANVIL" -> [slang-adapter](../docs/knowledge/slang-adapter.md) · 2026-06-21
-- "what is the first new downstream adapter in ANVIL" -> [sv2v-adapter](../docs/knowledge/sv2v-adapter.md) · 2026-06-18
-- "what is the floor under a per-part size target" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](../docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
-- "what is the flop_dependencies query" -> [semantic-introspection-flop-dependencies](../docs/knowledge/semantic-introspection-flop-dependencies.md) · 2026-06-23
-- "what is the flop_reset_provenance query" -> [semantic-introspection-flop-reset-provenance](../docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
-- "what is the fourth STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-fourth-surface-wide-lane-generate-loop](../docs/decisions/0015-structured-emission-fourth-surface-wide-lane-generate-loop.md) · 2026-06-17
-- "what is the fourth portable architecture" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
-- "what is the fourth portable architecture" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
-- "what is the fsm_provenance query" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
-- "what is the genvar increment form in an emitted generate loop" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
-- "what is the input_reach query" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
-- "what is the instance_input_bindings query" -> [semantic-introspection-instance-input-bindings](../docs/knowledge/semantic-introspection-instance-input-bindings.md) · 2026-06-24
-- "what is the instance_provenance query" -> [semantic-introspection-instance-provenance](../docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24
-- "what is the longest combinational fan-in path of a target in ANVIL" -> [semantic-introspection-longest-path](../docs/knowledge/semantic-introspection-longest-path.md) · 2026-06-24
-- "what is the longest combinational fan-out path of an IR node in ANVIL" -> [semantic-introspection-reach-path](../docs/knowledge/semantic-introspection-reach-path.md) · 2026-06-24
-- "what is the longest_path query" -> [semantic-introspection-longest-path](../docs/knowledge/semantic-introspection-longest-path.md) · 2026-06-24
-- "what is the memory_provenance query" -> [semantic-introspection-memory-provenance](../docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
-- "what is the model derived-expectation test in anvil" -> [shadow-enumeration-classification](../docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
-- "what is the module dedup proof boundary" -> [hierarchy-identity-boundary](../docs/knowledge/hierarchy-identity-boundary.md) · 2026-06-05
-- "what is the module_reachability query" -> [semantic-introspection-module-reachability](../docs/knowledge/semantic-introspection-module-reachability.md) · 2026-06-16
-- "what is the multi-output task group size cap" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
-- "what is the ninth STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-ninth-surface-casez-mux-masked-priority-chain](../docs/decisions/0029-structured-emission-ninth-surface-casez-mux-masked-priority-chain.md) · 2026-06-23
-- "what is the ninth structured emission surface" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
-- "what is the node_drivers query" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
-- "what is the node_reach query" -> [semantic-introspection-node-reach](../docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24
-- "what is the node_readers query" -> [semantic-introspection-node-readers](../docs/knowledge/semantic-introspection-node-readers.md) · 2026-06-24
-- "what is the offline cost of linking the book to GitHub" -> [book-links-to-the-file-it-stopped-duplicating](../docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02
-- "what is the output-var passthrough form in an emitted task" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
-- "what is the output_support query" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
-- "what is the p90 sample floor and where does it come from" -> [an-allowance-is-measured-on-the-dimension-its-ceiling-bounds](../docs/decisions/0085-an-allowance-is-measured-on-the-dimension-its-ceiling-bounds.md) · 2026-08-18
-- "what is the pinned grandfathered authority residue and may I add to it" -> [a-registration-commit-cannot-name-a-resolvable-id](../docs/knowledge/a-registration-commit-cannot-name-a-resolvable-id.md) · 2026-08-13
-- "what is the pinned grandfathered authority residue" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
-- "what is the push cadence for this project" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
-- "what is the reach_path query" -> [semantic-introspection-reach-path](../docs/knowledge/semantic-introspection-reach-path.md) · 2026-06-24
-- "what is the register-to-register dependency graph in ANVIL" -> [semantic-introspection-flop-dependencies](../docs/knowledge/semantic-introspection-flop-dependencies.md) · 2026-06-23
-- "what is the reproducer bundle format" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
-- "what is the right way to sabotage a file for a negative control" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
-- "what is the second IDENTITY-DEEPENING extension" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
-- "what is the second STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-second-surface-generate-loop](../docs/decisions/0013-structured-emission-second-surface-generate-loop.md) · 2026-06-16
-- "what is the seventh STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-seventh-surface-procedural-if-else](../docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
-- "what is the seventh structured emission surface" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
-- "what is the sixth STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-sixth-surface-multi-output-task](../docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
-- "what is the split operation when a shard outgrows its bound" -> [a-bounded-shard-set-must-be-allowed-to-grow](../docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
-- "what is the standard repair for a list that mirrors a growing set" -> [shadow-enumeration-classification](../docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
-- "what is the support of output Y / what drives output Y" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
-- "what is the third CAPABILITY-BREADTH-EXPANSION strand" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
-- "what is the third STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-third-surface-combinational-task](../docs/decisions/0014-structured-emission-third-surface-combinational-task.md) · 2026-06-16
-- "what is the transitive combinational fan-out of an IR node in ANVIL" -> [semantic-introspection-node-reach](../docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24
-- "what is the working read budget for a session" -> [bootstrap-read-is-scoped-to-the-work](../docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md) · 2026-08-07
-- "what is total_or_fail" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
-- "what is unenforced about CLAIM_VERIFICATION.md in this repository" -> [a-proximity-predicate-is-not-an-endpoint-binding](../docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
-- "what is whole-module sequential equivalence in ANVIL" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
-- "what is wrong with a transaction quantum measured over a young surface" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
+- **a** → [what is a](what__is__a.md) · 24 question keys
+- **acceptance** → [what is acceptance](what__is__acceptance.md) · 1 question key
+- **allowance_bytes** → [what is allowance_bytes](what__is__allowance-bytes.md) · 1 question key
+- **an** → [what is an](what__is__an.md) · 3 question keys
+- **anvil** → [what is anvil](what__is__anvil.md) · 1 question key
+- **anvil's** → [what is anvil's](what__is__anvil-s.md) · 3 question keys
+- **anvil://catalog/knob-schema** → [what is anvil://catalog/knob-schema](what__is__anvil-catalog-knob-schema.md) · 1 question key
+- **anvil://catalog/presets** → [what is anvil://catalog/presets](what__is__anvil-catalog-presets.md) · 1 question key
+- **code-change-evidence** → [what is code-change-evidence](what__is__code-change-evidence.md) · 1 question key
+- **connected** → [what is connected](what__is__connected.md) · 1 question key
+- **depends_on_flops** → [what is depends_on_flops](what__is__depends-on-flops.md) · 1 question key
+- **e3b0c44298fc** → [what is e3b0c44298fc](what__is__e3b0c44298fc.md) · 1 question key
+- **exact** → [what is exact](what__is__exact.md) · 1 question key
+- **exempt** → [what is exempt](what__is__exempt.md) · 1 question key
+- **fixed_lines** → [what is fixed_lines](what__is__fixed-lines.md) · 1 question key
+- **gfm** → [what is gfm](what__is__gfm.md) · 1 question key
+- **invariant** → [what is invariant](what__is__invariant.md) · 1 question key
+- **knob_group** → [what is knob_group](what__is__knob-group.md) · 1 question key
+- **library_prob** → [what is library_prob](what__is__library-prob.md) · 1 question key
+- **merge_bisimilar_flops** → [what is merge_bisimilar_flops](what__is__merge-bisimilar-flops.md) · 1 question key
+- **num_emitted_case_mux_if_chains** → [what is num_emitted_case_mux_if_chains](what__is__num-emitted-case-mux-if-chains.md) · 1 question key
+- **num_emitted_casez_mux_if_chains** → [what is num_emitted_casez_mux_if_chains](what__is__num-emitted-casez-mux-if-chains.md) · 1 question key
+- **num_emitted_combinational_functions** → [what is num_emitted_combinational_functions](what__is__num-emitted-combinational-functi.md) · 1 question key
+- **num_emitted_combinational_tasks** → [what is num_emitted_combinational_tasks](what__is__num-emitted-combinational-tasks.md) · 1 question key
+- **num_emitted_cone_functions** → [what is num_emitted_cone_functions](what__is__num-emitted-cone-functions.md) · 1 question key
+- **num_emitted_generate_loops** → [what is num_emitted_generate_loops](what__is__num-emitted-generate-loops.md) · 1 question key
+- **num_emitted_multi_output_tasks** → [what is num_emitted_multi_output_tasks](what__is__num-emitted-multi-output-tasks.md) · 1 question key
+- **num_emitted_mux_if_blocks** → [what is num_emitted_mux_if_blocks](what__is__num-emitted-mux-if-blocks.md) · 1 question key
+- **num_emitted_priority_cases** → [what is num_emitted_priority_cases](what__is__num-emitted-priority-cases.md) · 1 question key
+- **num_emitted_unique_cases** → [what is num_emitted_unique_cases](what__is__num-emitted-unique-cases.md) · 1 question key
+- **num_fsms** → [what is num_fsms](what__is__num-fsms.md) · 1 question key
+- **num_mealy_fsm_modules** → [what is num_mealy_fsm_modules](what__is__num-mealy-fsm-modules.md) · 1 question key
+- **num_memories** → [what is num_memories](what__is__num-memories.md) · 1 question key
+- **num_operator_gates_with_duplicate_operands** → [what is num_operator_gates_with_duplicate_operands](what__is__num-operator-gates-with-duplicat.md) · 1 question key
+- **num_packed_aggregate_groups** → [what is num_packed_aggregate_groups](what__is__num-packed-aggregate-groups.md) · 1 question key
+- **num_sequentially_duplicate_module_pairs** → [what is num_sequentially_duplicate_module_pairs](what__is__num-sequentially-duplicate-modul.md) · 1 question key
+- **read_addr_support** → [what is read_addr_support](what__is__read-addr-support.md) · 1 question key
+- **roadmap** → [what is roadmap](what__is__roadmap.md) · 1 question key
+- **saw_mealy_fsm_design** → [what is saw_mealy_fsm_design](what__is__saw-mealy-fsm-design.md) · 1 question key
+- **saw_sv_version_2023_soft_union_upopt** → [what is saw_sv_version_2023_soft_union_upopt](what__is__saw-sv-version-2023-soft-union-u.md) · 1 question key
+- **saw_sv_version_targeted_acceptance** → [what is saw_sv_version_targeted_acceptance](what__is__saw-sv-version-targeted-acceptan.md) · 1 question key
+- **scripts/check_doctrines.sh** → [what is scripts/check_doctrines.sh](what__is__scripts-check-doctrines-sh.md) · 1 question key
+- **scripts/check_live_doc_containment.py** → [what is scripts/check_live_doc_containment.py](what__is__scripts-check-live-doc-containme.md) · 1 question key
+- **scripts/claim_leg_census.py** → [what is scripts/claim_leg_census.py](what__is__scripts-claim-leg-census-py.md) · 1 question key
+- **scripts/control_book_link_targets.sh** → [what is scripts/control_book_link_targets.sh](what__is__scripts-control-book-link-target.md) · 1 question key
+- **scripts/km_consumer_census.py** → [what is scripts/km_consumer_census.py](what__is__scripts-km-consumer-census-py.md) · 1 question key
+- **scripts/km_navigation_depth_probe.py** → [what is scripts/km_navigation_depth_probe.py](what__is__scripts-km-navigation-depth-prob.md) · 1 question key
+- **scripts/km_shard_boundary_probe.py** → [what is scripts/km_shard_boundary_probe.py](what__is__scripts-km-shard-boundary-probe-.md) · 1 question key
+- **scripts/mandatory_index_bound_probe.py** → [what is scripts/mandatory_index_bound_probe.py](what__is__scripts-mandatory-index-bound-pr.md) · 1 question key
+- **scripts/offvolume_scratch_census.py** → [what is scripts/offvolume_scratch_census.py](what__is__scripts-offvolume-scratch-census.md) · 1 question key
+- **scripts/prose_interval_census.py** → [what is scripts/prose_interval_census.py](what__is__scripts-prose-interval-census-py.md) · 1 question key
+- **scripts/roadmap_section_residue_probe.py** → [what is scripts/roadmap_section_residue_probe.py](what__is__scripts-roadmap-section-residue-.md) · 1 question key
+- **scripts/sweep_controls.py** → [what is scripts/sweep_controls.py](what__is__scripts-sweep-controls-py.md) · 1 question key
+- **scripts/task_index_shard_boundary_probe.py** → [what is scripts/task_index_shard_boundary_probe.py](what__is__scripts-task-index-shard-boundar.md) · 1 question key
+- **sel_support** → [what is sel_support](what__is__sel-support.md) · 1 question key
+- **sequential_module_proof_signatures** → [what is sequential_module_proof_signatures](what__is__sequential-module-proof-signatur.md) · 1 question key
+- **soft_union_slice_prob** → [what is soft_union_slice_prob](what__is__soft-union-slice-prob.md) · 1 question key
+- **the** → [what is the](what__is__the.md) · 106 question keys
+- **toolbox.md** → [what is toolbox.md](what__is__toolbox-md.md) · 2 question keys
+- **total_or_fail** → [what is total_or_fail](what__is__total-or-fail.md) · 1 question key
+- **unenforced** → [what is unenforced](what__is__unenforced.md) · 1 question key
+- **whole-module** → [what is whole-module](what__is__whole-module.md) · 1 question key
+- **workflow-parse** → [what is workflow-parse](what__is__workflow-parse.md) · 1 question key
+- **wrong** → [what is wrong](what__is__wrong.md) · 1 question key

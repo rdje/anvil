@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **86** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **88** question keys.
 
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "why is 0.1 % residue still an over-count" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
@@ -33,6 +33,7 @@
 - "why is an interior gate only absorbed when used once" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
 - "why is an inventory of inbound links not enough before a seal" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
 - "why is docs/TASK_TREE.md not classified by decision 0040" -> [task-tree-index-is-a-mixed-surface](../docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
+- "why is docs/TASK_TREE.md permanently over its line target" -> [a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete](../docs/decisions/0086-a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete.md) · 2026-08-18
 - "why is docs/evidence/ +ALLOW OVER when its drift is zero" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
 - "why is docs/knowledge/ index_depth 3 against a target of 2" -> [a-fixed-depth-target-does-not-bind-a-recursive-index](../docs/decisions/0079-a-fixed-depth-target-does-not-bind-a-recursive-index.md) · 2026-08-17
 - "why is docs/knowledge/README.md not really named by the knowledge map" -> [a-bounded-index-inside-an-unbounded-file-is-not-bounded](../docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md) · 2026-08-16
@@ -79,6 +80,7 @@
 - "why is the rollover trigger measured in transactions rather than bytes" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
 - "why is the seal write O(1) in the sealed part" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
 - "why is the session bootstrap read tiered" -> [bootstrap-read-is-scoped-to-the-work](../docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md) · 2026-08-07
+- "why is the warning milestone one transaction quantum below the health target" -> [a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete](../docs/decisions/0086-a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete.md) · 2026-08-18
 - "why is the widest line in docs/tasks/ not an Acceptance line" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](../docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
 - "why is there no __cv passthrough for the CaseMux priority chain" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
 - "why is there no check that a negative control asserted its mutation" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01

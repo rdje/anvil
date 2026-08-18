@@ -179,6 +179,32 @@ build_shards() {
     # `up` is: `up` counts the hops to the repository root, which is what a ROW link needs.
     printf("> A shard of [%s](../%s) · **%d** %s.\n\n", title, map_out, count, unit) > f
   }
+  # THE SAME BYTES `header()` WRITES, COUNTED RATHER THAN EMITTED, so the split test budgets
+  # the file the check will `stat` and not just its rows.
+  #
+  # WHY THIS EXISTS: the split test compared ROW cost against the bound while
+  # `check_knowledge_map.sh` leg 4 compares the emitted FILE size, and the two models differed
+  # by exactly this header. Measured when the defect fired: `what__is.md` held 32,702 B of rows
+  # (66 B UNDER the 32,768 bound, so the generator split correctly by its own model) and emitted
+  # a 32,930 B file (162 B OVER, so the check failed). The cost comment two functions below
+  # claimed the bound "is never under-stated for the files it actually governs" — it was, by the
+  # header, for every node. Latent until rows landed within the width of the header of the bound.
+  #
+  # DELIBERATELY OVER-STATED FOR AN INTERIOR NODE, which is the safe direction: header() writes
+  # nkids/`entries` there while this counts cnt/`question keys`, a longer unit, so an interior
+  # node splits a few bytes earlier than strictly required and never later.
+  # Counted for the NODE rather than assumed constant: `what` carries the label path of the node itself
+  # and `count`/`unit` the tallies of that node, so a deeper node has a longer header and a fixed
+  # allowance would be wrong in one direction or the other. `length()` is bytes here because
+  # the file is written with LC_ALL=C (see the invocation), which is also why the em dash and
+  # the curly quotes are counted at their UTF-8 width rather than as one character each.
+  function header_cost(what, count, unit,   c) {
+    c  = length("# ") + length(title) + length(" — ") + length(what) + 2
+    c += length("> **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.") + 1
+    c += length("> A shard of [") + length(title) + length("](../") + length(map_out) \
+         + length(") · **") + length(count "") + length("** ") + length(unit) + length(".") + 2
+    return c
+  }
   BEGIN { SEP = sprintf("%c", 1); n = 0 }
   {
     n++
@@ -186,6 +212,8 @@ build_shards() {
     # Cost is measured as the row would render INSIDE A SHARD — the `../` prefix included —
     # so the bound is never under-stated for the files it actually governs. For the root
     # leaf this over-states by length(up) per row, which is the safe direction.
+    # THE ROWS ARE NOT THE FILE: `header_cost()` above is added to this total in the split
+    # test, because the check measures what is written and not what is modelled.
     cost[n] = length($1) + length(up) + 1
     m = split(tolower($2), tok, /[ \t]+/)
     k = 0
@@ -208,7 +236,11 @@ build_shards() {
       ssort(order, nn)
       for (o = 1; o <= nn; o++) {
         nd = order[o]
-        if (tot[nd] <= bound || cnt[nd] <= 1 || (nd in stuck)) continue
+        # THE FILE, NOT THE ROWS. header_cost() is the same bytes header() will write for
+        # THIS node, so the test budgets what check_knowledge_map.sh leg 4 will stat.
+        hc = header_cost("questions under \342\200\234" label_path(nd, SEP, label) "\342\200\235",
+                         cnt[nd], plural(cnt[nd], "question key", "question keys"))
+        if (tot[nd] + hc <= bound || cnt[nd] <= 1 || (nd in stuck)) continue
         d = ndepth[nd]
         while (1) {
           allex = 1
