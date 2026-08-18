@@ -101,7 +101,7 @@ node divides.
 | `LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT` | `done` | Live docs / roadmap owner-directed-lane status | 2 | [live](tasks/LIVE-DOC-ROADMAP-LANE-STATUS-ALIGNMENT.md) | — |
 | `LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT` | `done` | Live docs / task-tree index ↔ tree-file status alignment | 2 | [live](tasks/LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT.md) | — |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | `sealed` | Workflow / doctrine adoption — live-document containment | 61 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION`; successor `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | `active` | Workflow / doctrine adoption — live-document containment | 48 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | `active` | Workflow / doctrine adoption — live-document containment | 50 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `sealed` | Workflow / doctrine adoption — live-document containment | 67 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) | successor `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` |
 | `LOCAL-REFERENCE-CACHE` | `active` | Workflow / tooling — local LRM grounding material | 3 | [live](tasks/LOCAL-REFERENCE-CACHE.md) | — |
 | `MARKDOWN-TABLE-CONTINUITY` | `done` | Workflow / live-doc rendering fidelity | 5 | [live](tasks/MARKDOWN-TABLE-CONTINUITY.md) | — |
@@ -145,7 +145,7 @@ node divides.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (875)
+## Node id domain (877)
 
 One entry per top-level trie node. The ids themselves are in the shards; the pattern
 `live_doc_inventory.LEAF_ID_RE` reads them there in the declaring files' own `- ID: `
@@ -180,7 +180,7 @@ collection at exact parity in both directions.
 - **knob** → [knob](TASK_TREE_INDEX-shards/knob.md) · 10 node ids
 - **knowledge** → [knowledge](TASK_TREE_INDEX-shards/knowledge.md) · 4 node ids
 - **lane** → [lane](TASK_TREE_INDEX-shards/lane.md) · 2 node ids
-- **live** → [live](TASK_TREE_INDEX-shards/live.md) · 201 node ids
+- **live** → [live](TASK_TREE_INDEX-shards/live.md) · 203 node ids
 - **local** → [local](TASK_TREE_INDEX-shards/local.md) · 3 node ids
 - **markdown** → [markdown](TASK_TREE_INDEX-shards/markdown.md) · 5 node ids
 - **memory** → [memory](TASK_TREE_INDEX-shards/memory.md) · 12 node ids

@@ -63,35 +63,19 @@ and the [book](book/src/SUMMARY.md). This file deliberately does not
 mirror them; see [Where content goes](#where-content-goes).
 
 ## Architecture at a glance
-### Crate layout
-- `src/main.rs` — CLI entry point; `src/lib.rs` — library root
-- `src/config.rs` — knobs, CLI overlay, validation
-- `src/ir/types.rs` — `Module`, `Node`, `GateOp`, `Flop`, `DepSet`
-- `src/ir/validate.rs` — IR invariant checker (safety net)
-- `src/ir/knob_id.rs` — `KnobId`: the steering taxonomy (what is steerable, and
-  in which coverage family)
-- `src/ir/knob_roll.rs` — the crate's single steering-aware knob-roll primitive
-- `src/ir/soft_union.rs`, `src/ir/function_emit.rs`, … — emit-projection
-  annotation passes (one per structured-emission surface)
-- `src/gen/mod.rs` — `Generator` entry points; `src/gen/cone.rs` — fanin-cone recursion
-- `src/gen/module.rs` — leaf-module generator; `src/gen/pool.rs` — `SignalPool` terminal selection
-- `src/gen/hierarchy.rs` — hierarchy planner (legacy depth-1 wrapper lane +
-  bounded recursive lane, child sourcing, parent-side composition, child-input
-  routing, parent-cone helper instances, optional parent-local state)
-- `src/emit/sv.rs` — IR → SystemVerilog pretty-printer
-- `src/introspect/mod.rs` — versioned introspection document builder (`--introspect`)
-- `src/downstream/mod.rs` — hardened downstream-tool surface
-  (verilator/yosys/iverilog/sv2v/slang) + `validate` / `minimize`
-- `src/microdesign/`, `src/frontend/`, `src/umbrella/` — the non-DUT artifact
-  lanes and the `--artifact` selector plumbing
-- `src/mcp/mod.rs` — read-mostly MCP server (tools / resources / prompts)
+One library crate and three binaries. The default `--artifact dut` run is a
+straight pipeline: `config` resolves the knobs, `gen` grows a typed circuit graph
+by fanin-cone recursion, `ir` validates it, `emit` prints SystemVerilog;
+`downstream` wraps the external tools that check the result, and `introspect` /
+`mcp` expose the same construction facts to an agent. The `microdesign` and
+`frontend` lanes short-circuit *ahead* of that pipeline through
+`umbrella::ArtifactLane`, which is what keeps their generators decoupled from the
+DUT path. `anvil` is the generator CLI, `anvil-mcp` the MCP server, and
+`tool_matrix` the curated downstream scenario-matrix harness whose gates close
+phases.
 
-### Binaries, tests, and examples
-- `src/bin/tool_matrix.rs` — curated downstream scenario-matrix harness and gates
-- `src/bin/anvil_mcp.rs` — `anvil-mcp`, the stdio/HTTP transport over `src/mcp`
-- `tests/pipeline.rs` — end-to-end: generate → validate → emit
-- `tests/snapshots.rs` — the `insta` byte-identical-reproducibility guard
-- `examples/generate_one.rs` — minimal library usage
+The per-file map — every module, what it owns, what it enforces, and the whole
+testing surface — is [`CODEBASE_ANALYSIS.md`](CODEBASE_ANALYSIS.md).
 
 ## Canonical documentation
 Only the documents below are status authority. The mdBook is explicitly

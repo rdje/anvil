@@ -5,6 +5,41 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-18 — a route-graph predicate that compares strings finds the wrong answer, confidently — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.38`
+
+The instrument this leaf built to *prove* a duplicate before removing it (rule 5's first act)
+had a leg that measured **link custody**: for every target `README.md` links to, how many other
+tracked documents also link to it. A target with no other custodian is one this file is the sole
+route to, so removing its line trades a size breach for a reachability defect. The leg matters
+because a residue percentage is structurally blind to it — reachability is a property of the
+link *graph* and of no word.
+
+Its first cut asked `if target in other_file_text`, with `target` the repo-root-relative path.
+It reported **34 sole routes**, all `docs/tasks/*.md`. Every one was wrong.
+`docs/TASK_TREE_INDEX.md` routes to each of them — as `tasks/<TREE>.md`, because a link is
+written relative to **the file that contains it**, and that index lives in `docs/`. The
+predicate was reading a *string*, and a link is a *path plus a base*.
+
+**Why it is worth carrying.** The failure is not "I forgot a case". It is that the wrong answer
+was **plausible and alarming**: 34 unreferenced task files is exactly the kind of finding this
+repository's leaves go looking for, it points at a class that genuinely exists (`-3.9` owns it),
+and a session in a hurry publishes it. What caught it was spending one command on the *first*
+row of a surprising census — `grep -n 'BOOK-API-REFERENCE' docs/TASK_TREE_INDEX.md` — rather
+than on the report. The general form: **a census whose result would change what you do next is
+worth one spot-check of its most-cited member before it is written down.** The repaired leg
+resolves every link with `os.path.normpath(os.path.join(dirname(linking_file), target))` and
+carries two self-test rows that pin it — one proving the relative resolution, one proving that
+the naive string comparison would have missed it, so the repair cannot silently regress.
+
+**The second gotcha, cheaper to state.** The same probe classifies each block of the landing
+page as `inventory` / `navigation` / `prose` **from the block's own content lines** — the share
+of lines naming a path `git ls-files` resolves, the share that are table rows carrying a link —
+rather than from a list of section headings kept in the script. That is what let the measurement
+*reject* the candidate the leaf's own acceptance had named: `Canonical documentation` is 36.9 %
+of the file and the obvious thing to cut, and it classified `navigation` with nine sole-route
+targets, so cutting it deletes routes rather than routing content. **A classifier that reads a
+list you wrote can only ever agree with you.**
+
 ## 2026-08-17 — a check can quote the rule and implement a different quantity — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.33`
 
 The gotcha worth carrying out of this leaf is not the ruling ([`0083`](docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md)

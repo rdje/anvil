@@ -1823,12 +1823,12 @@
           "lines": "rollover",
           "bytes": "rollover"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.38",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.44",
         "ordered_frontier_position": 1,
         "allowance_bytes": 1810,
         "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
         "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
-        "note": "PAST ROLLOVER ON BOTH AXES, against a ceiling this doctrine does not own: 12,288 B / 250 lines are README-GROWTH's, read from scripts/check_readme_growth.sh rather than re-minted here, and actual sits inside both. So the debt is against the HEALTH TARGET, which is what a target is for — a ceiling below which content is not thereby healthy. .12's own acceptance already carries the repair in the doctrine's words: \"lower limits to the retained steady-state surface rather than preserving legacy headroom\", after re-running the census against .3's baseline."
+        "note": "PAST ROLLOVER ON BOTH AXES, against a ceiling this doctrine does not own: 12,288 B / 250 lines are README-GROWTH's, read from scripts/check_readme_growth.sh rather than re-minted here, and actual sits inside both. So the debt is against the HEALTH TARGET, which is what a target is for — a ceiling below which content is not thereby healthy. .12's own acceptance already carries the repair in the doctrine's words: \"lower limits to the retained steady-state surface rather than preserving legacy headroom\", after re-running the census against .3's baseline. [-3.38, 2026-08-18: THE REMEDIATION LANDED AND THE DEBT DID NOT END. Routing the two inventory blocks to CODEBASE_ANALYSIS.md took the surface 164 -> 148 lines / 11,269 -> 10,218 B, INSIDE the health target on both axes, so the live state fell rollover -> warning and the drift fell +296 -> -755 against an unchanged baseline. The doctrine admits a debt for a surface already beyond warning OR rollover and ends the exception when the migration lands; beyond-warning is still true at 10,218 against a warning of 8,430, so this record stays and its owner moves to -3.44 rather than being discharged. -3.44 holds what is left of it: the 'current baseline plus owned allowance must fit below the ceiling' clause reads the PIN, so it still says OVER (10,973+1,810=12,783 > 12,288) after a repair that makes the MEASUREMENT fit (10,218+1,810=12,028). This slice is the atomic content reduction that clause's own sentence says MAY lower a baseline, and nothing mechanical demands it -- the stale-headroom clause fires below 9,163.]"
       }
     },
     {
