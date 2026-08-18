@@ -76,7 +76,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.8b` next** — `SESSION_BOOTSTRAP.md` is one ordinary update from rollover. `.48` ruled `docs/TASK_TREE.md`'s two axes apart: bytes reachable, lines **`0066`'s class**. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.46a` next** — an allowance compared against a ceiling of a different dimension, and a p90 that **is** the max for every `n < 10`. `.46` split on the kind of claim: measurement vs doctrine reading. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
