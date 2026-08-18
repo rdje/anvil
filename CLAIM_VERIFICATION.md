@@ -191,6 +191,36 @@ the defect.** Two riders:
 - **Intervals, not point estimates, for anything stochastic.** A single run per arm produced *"these
   agree within 0.6 points"* — when the within-arm spread alone was **3.1 points**. The agreement was
   luck, and it read as precision.
+- **Every claim carries `command @ basis`, or says it is an inference — measured across three
+  audits, not proposed.** Over `-3.35` (16 figures), `-3.37` (5 mechanism claims) and `-3.41`
+  (18 claims), **no defect occurred in a claim that had been executed at the basis the claim is
+  about.** All three failure modes stop one step short of that: **never executed** (`-3.35`'s
+  *"666 lines later"*, which passed through no tool and measured **1,389**), **read instead of
+  run** (`-3.37`'s five, every one a claim about *which caller runs a file* or *what a predicate
+  would do*), and **executed at a stale basis** (`-3.35`'s *"49 commits"*, taken before the commit
+  that registered the leaf counting it — **50**). This is
+  [`0067`](docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md)'s ruling —
+  *a change-scoped gate must name its comparison basis* — lifted from a **gate** to a **sentence**,
+  and it is the same rule because it fails the same way. **Honest limit:** it is E1 discovery, and
+  [`0047`](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) holds — a helper cannot
+  compel its own use — so it changes what a correct claim *looks like*, never whether a wrong one is
+  made. **Reversal trigger, named rather than left to judgement:** a fourth audit finding a defect
+  in a claim that carried a command **and** a basis falsifies this and it is withdrawn, not tightened.
+- **Gating the prose itself is REFUSED, and the refusal is now three independent measurements.**
+  [`0075`](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md): a proximity
+  predicate over 18 interval claims fires **3** times — 1 real, 2 cries — and gives **opposite
+  verdicts to two verbatim copies of one sentence**.
+  [`0071`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) §(c): the narrow producer
+  predicate fires on **0.8 %**, the wide one cries wolf on **55.7 %**. `-3.42`: a
+  citation-must-quote-its-record predicate over the live tree leaves **79.6 %** unresolved
+  (43 of 54 at a 160-char attribution window), and hand-classifying the sample finds them dominated
+  by **scare-quotes and self-quotes** — correct prose. Three subjects, three shapes, one failure:
+  a predicate over prose reads the claim's **neighbours**, never the claim. **Do not propose a
+  fourth without new evidence.** `scripts/verify_reported_claim.py` is what survives, and it is
+  deliberately **not** a gate: it decides whether a reported sentence was *committed* or *composed
+  at output time*, which is a fact about **process**. Scored against `-3.41`'s five real defects it
+  catches **0 of 5** — all five were written to a leaf, passed twelve doctrines and committed — and
+  it prints that limit itself so `IN TREE` can never be read as corroboration.
 - ⛔ **The auditor's asymmetry.** When a re-derivation disagrees with a published number, **the
   re-derivation is the newer instrument and carries the heavier burden of proof.** It has been run
   once; the thing it contradicts has at least been read. A reviewer who forgets this writes *"your
