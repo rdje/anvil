@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **88** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **89** question keys.
 
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "why is 0.1 % residue still an over-count" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
@@ -29,6 +29,7 @@
 - "why is a proximity window not enough to fix covers_set" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
 - "why is a proximity window not enough to scope a doc check" -> [coverage-check-vacuity](../docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
 - "why is a rollover the wrong repair for docs/TASK_TREE.md" -> [a-standard-and-a-view-under-one-cap](../docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
+- "why is a section that argues for its own presence still reducible" -> [a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it](../docs/decisions/0087-a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it.md) · 2026-08-18
 - "why is a section whitelist better than a smaller byte cap" -> [a-pointer-file-is-bounded-by-its-section-set](../docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "why is an interior gate only absorbed when used once" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
 - "why is an inventory of inbound links not enough before a seal" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13

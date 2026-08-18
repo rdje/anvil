@@ -1,10 +1,11 @@
 # Knowledge Map — questions under “how do i”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **77** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **78** entries.
 
 - **add** → [how do i add](how__do__i__add.md) · 9 question keys
 - **amend** → [how do i amend](how__do__i__amend.md) · 1 question key
+- **answer** → [how do i answer](how__do__i__answer.md) · 1 question key
 - **ask** → [how do i ask](how__do__i__ask.md) · 4 question keys
 - **audit** → [how do i audit](how__do__i__audit.md) · 1 question key
 - **bank** → [how do i bank](how__do__i__bank.md) · 1 question key
@@ -20,7 +21,7 @@
 - **continuously** → [how do i continuously](how__do__i__continuously.md) · 1 question key
 - **correct** → [how do i correct](how__do__i__correct.md) · 1 question key
 - **count** → [how do i count](how__do__i__count.md) · 2 question keys
-- **decide** → [how do i decide](how__do__i__decide.md) · 4 question keys
+- **decide** → [how do i decide](how__do__i__decide.md) · 5 question keys
 - **declare** → [how do i declare](how__do__i__declare.md) · 1 question key
 - **delete** → [how do i delete](how__do__i__delete.md) · 1 question key
 - **derive** → [how do i derive](how__do__i__derive.md) · 4 question keys

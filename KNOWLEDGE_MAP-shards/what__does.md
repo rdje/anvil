@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **73** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **74** question keys.
 
 - "what does 'mapping values are not allowed in this context' mean" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
 - "what does --iverilog-compile do" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
@@ -46,6 +46,7 @@
 - "what does modules_sequentially_equivalent do" -> [sequential-module-dedup](../docs/knowledge/sequential-module-dedup.md) · 2026-06-16
 - "what does multi_output_task_emit_prob do" -> [structured-emission-sixth-surface-multi-output-task](../docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
 - "what does mux_if_emit_prob do" -> [structured-emission-seventh-surface-procedural-if-else](../docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
+- "what does no embedded chronology mean in the containment doctrine" -> [a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it](../docs/decisions/0087-a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it.md) · 2026-08-18
 - "what does parity_against_real_verilator_json_frontend_ast verify" -> [verilator-json-frontend-parity](../docs/knowledge/verilator-json-frontend-parity.md) · 2026-06-05
 - "what does priority_case_prob do" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
 - "what does rule 5's removed with a link actually owe" -> [a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table](../docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md) · 2026-08-17

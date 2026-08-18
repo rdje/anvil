@@ -1,12 +1,13 @@
 # Knowledge Map — questions under “may”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **17** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **18** question keys.
 
 - "may I append a Previously entry to a task tree's Last updated field" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
 - "may I append a Previously link to a task tree's Last updated field" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
 - "may I commit the SystemVerilog LRM into the repo" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "may I edit a landed decision record's evidence field" -> [citation-pointer-repair-versus-claim-rewrite](../docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
+- "may I put a measured figure in SESSION_BOOTSTRAP.md" -> [a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it](../docs/decisions/0087-a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it.md) · 2026-08-18
 - "may I re-publish a CHANGES.md entry at the top instead of moving it" -> [changes-md-position-repair-by-pointer](../docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
 - "may a book chapter link to a repo file with an absolute GitHub URL" -> [book-links-to-the-file-it-stopped-duplicating](../docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02
 - "may a closed roadmap phase be archived or sharded" -> [a-closed-phase-keeps-its-verdict-and-sheds-its-evidence](../docs/decisions/0082-a-closed-phase-keeps-its-verdict-and-sheds-its-evidence.md) · 2026-08-17

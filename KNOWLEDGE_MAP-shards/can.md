@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “can”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **87** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **88** question keys.
 
 - "can ANVIL answer derived queries about a generated artifact" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
 - "can ANVIL bias generation toward under-exercised constructs" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
@@ -79,6 +79,7 @@
 - "can an AI agent drive ANVIL to find downstream tool bugs" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
 - "can an agent drive the whole bug-hunt loop over MCP" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
 - "can an agent supply an arbitrary downstream tool binary" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
+- "can an edit script introduce an invisible character into a tracked file" -> [a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it](../docs/decisions/0087-a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it.md) · 2026-08-18
 - "can an id contain an underscore or a hyphen in check_enumeration_parity" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
 - "can equivalent flops merge across clock domains" -> [domain-aware-flop-identity](../docs/knowledge/domain-aware-flop-identity.md) · 2026-06-05
 - "can hierarchy_module_dedup merge structurally different modules" -> [hierarchy-identity-boundary](../docs/knowledge/hierarchy-identity-boundary.md) · 2026-06-05

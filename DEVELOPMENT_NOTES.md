@@ -5,6 +5,44 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-18 — an invisible character can enter a Tier-1 read through a bulk edit, and nothing looks — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.8b`
+
+`-3.8b` removed embedded chronology from `SESSION_BOOTSTRAP.md` with a Python script holding 14
+exact old→new pairs, each asserting it matched **exactly once** — the discipline that stops a
+substitution silently failing to apply (`0047`'s *the experiment did not run*, arriving through an
+edit rather than through a control). All 14 matched. The script still corrupted the file.
+
+One replacement string, typed into a heredoc, carried a **U+200B zero-width space** and a dropped
+`s`: `add<U+200B>~0 unique fact` where `adds ~0 unique fact` was meant (the character is written as
+its codepoint here rather than literally, so this note does not seed the class it is about). The match assertion cannot see
+this — it validates the *needle*, never the *replacement*. Nor can anything downstream:
+
+- `git diff` renders it as an ordinary line;
+- `mdbook build`, `check_markdown_tables.sh` and `check_doctrines.sh` all pass on it;
+- a human reading the rendered page sees `add~0`, which reads as a typo rather than as a
+  character;
+- and the file is a **Tier-1 mandatory read re-injected verbatim on every compaction**, so the
+  corruption is paid repeatedly inside every session that follows.
+
+It was caught by a non-ASCII inventory the author happened to run — not by any gate. The general
+form: **an assertion that a substitution applied says nothing about what it applied.** If a bulk
+prose edit is worth an exactness check on its inputs, it is worth a character-class check on its
+output, and one line does it:
+
+```bash
+python3 -c "import sys;t=open(sys.argv[1],encoding='utf-8').read();print(sorted({hex(ord(c)) for c in t if ord(c)>127}))" FILE
+```
+
+Run over the whole tree it is also a **census**: 871 tracked files carry exactly 2 sites, and both
+are legal — a U+00A0 inside `scripts/verify_reported_claim.py`'s own normalizer table (the
+character is there *because the file is the repair*, `0071`'s *mention is not an invocation* on a
+fourth axis) and a U+200B in landed layer-B prose `0038`/`0031` forbid retro-editing. So the naive
+gate fires on **2 of 2** sites and is wrong on both, which is why `-3.53` owns the ruling rather
+than a patch: the character set has to be derived from what actually *breaks* something — an
+identifier, a path, a shell word, a link target — and not from a Unicode category.
+
+---
+
 ## 2026-08-18 — a p90 over a small sample IS the max, and freezing it freezes an outlier — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.44`
 
 The live-document registry pins each surface a **transaction quantum**: *"the largest normal

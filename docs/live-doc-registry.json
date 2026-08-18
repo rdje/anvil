@@ -1705,26 +1705,26 @@
         }
       },
       "transition_debt": {
-        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5a",
-        "pinned_date": "2026-08-11",
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.8b",
+        "pinned_date": "2026-08-18",
         "baseline": {
-          "lines": 193,
-          "bytes": 13843,
-          "max_line_bytes": 489
+          "lines": 189,
+          "bytes": 12944,
+          "max_line_bytes": 479
         },
-        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — raw content bytes, LF and an optional preceding CR excluded per the neutral body, measured on the RESULTING tree of the pinning commit rather than before it. That distinction is the whole reason this is a fixpoint and not a reading: this commit extends two of the surfaces it pins (docs/TASK_TREE.md gains this tree's index row, MEMORY.md is amended because resumable state moved), so a baseline taken beforehand would be understated the moment it landed — and a debt baseline may never be raised again.",
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt on the RESULTING tree of the pinning commit. RE-PINNED DOWNWARD ON ALL THREE AXES by -3.8b from 193 / 13843 / 489, which is the doctrine's own ratchet — \"an atomic content reduction may lower it so the ceiling can ratchet down\" — and was REQUIRED rather than optional once the reduction landed: --debt names \"a shrunk surface whose baseline was left standing\" as the ratchet running backwards. Unlike the .5a pin this is NOT a fixpoint: the commit that lowers it makes no further edit to SESSION_BOOTSTRAP.md, so the value is a reading rather than a projection.",
         "state_at_pin": "warning",
         "axes_past_milestone": {
           "lines": "warning",
           "bytes": "warning",
           "max_line_bytes": "warning"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.8b",
-        "ordered_frontier_position": 10,
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.52",
+        "ordered_frontier_position": 37,
         "allowance_bytes": 5880,
         "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
         "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
-        "note": "AT WARNING ON ALL THREE AXES — inside the target on lines and bytes, past the warning milestone on both, and past the TARGET on maximum content line. The doctrine's fail list names \"warning without an owned remediation\", so the owner IS what the milestone means. Arithmetic urgency rather than alarm: rollover sits 3,565 B away against a measured 5,880 B quantum, so one ordinary update crosses it — while that quantum is itself the weakest in its class (8 growth commits). Owner leaf REGISTERED BY THIS PIN."
+        "note": "STILL AT WARNING ON ALL THREE AXES AFTER A 15.2 % REDUCTION, and the residual is the finding rather than an omission. -3.8b removed every run of embedded chronology the bounded_snapshot class forbids (0087) — 211 -> 189 lines, 15,256 -> 12,944 B, widest line 489 -> 479 — and the operation is EXHAUSTED: no published figure and no incident narrative survives, and the only remaining dates are owner-directive dates 0041 requires. Warning still sits 1,416 B and 17 lines below, so the debt is re-pinned rather than retired. WHAT -3.52 OWNS, AND WHY THIS LEAF MAY NOT DO IT: the warning milestone is health_target minus this surface's transaction_quantum, and that quantum's update_p90_bytes of 5,496 was pinned at .4b1 over EIGHT growth commits — inside the degenerate zone 0085 derived, where nearest-rank p90 IS the maximum for every n below 10. Re-measured today at THIRTEEN growth commits (above the floor) the live p90 is 2,112 while 5,496 is exactly the live MAX, so the declared quantum is a maximum wearing a percentile's name. Of the ten registry records declaring a measured quantum this is the ONLY one whose declared p90 equals its live max; docs/TASK_TREE.md's 1,889-vs-1,772 is ordinary drift over 457 observations and not this class. Correcting it would move warning 11,528 -> 14,912 B and discharge this record, which is precisely the reach 0086 (c) reserves for a reviewed act and which -3.8b's own acceptance forbids in the words \"may not raise the health target or any milestone\". Derived here, applied there. Rollover now sits 4,464 B away — 1.79 honestly-measured quanta, against 0.37 before this leaf."
       }
     },
     {

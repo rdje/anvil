@@ -102,6 +102,7 @@ Decision records may also carry Knowledge Map front matter. A non-empty
 | [0084](0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) | A landed reduction MOVES the pin, and a `warning` state HOLDS the record — when a debt baseline ratchets down, and what actually discharges a record | 2026-08-18 | accepted | live-document-containment, transition-debt, ratchet, discharge, measurement |
 | [0085](0085-an-allowance-is-measured-on-the-dimension-its-ceiling-bounds.md) | An allowance is measured on the dimension its ceiling bounds, and a percentile below its estimator's sample floor is a maximum | 2026-08-18 | accepted | live-document-containment, transition-debt, measurement, estimator, honest-limits |
 | [0086](0086-a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete.md) | A health target IS the rollover trigger, and a derivation that omits a mandated component is incomplete — correctable only with the actual as no input | 2026-08-18 | accepted | live-document-containment, health-target, milestones, derivation, doctrine-reading |
+| [0087](0087-a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it.md) | A bounded snapshot carries the instruction and the pointer, never the measurement that produced it — "no embedded chronology" is a content class | 2026-08-18 | accepted | live-document-containment, bounded-snapshot, session-bootstrap, chronology, editorial-rule |
 
 ## How To Add A Record
 
