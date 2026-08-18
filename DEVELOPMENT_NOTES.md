@@ -5,6 +5,35 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-18 — a shrink smaller than one quantum leaves the baseline legally standing — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.55`
+
+`--debt`'s stale-headroom leg is easy to read as *"the surface shrank, so re-pin"*. Its predicate
+is `actual + quantum < baseline`, and the tolerance is **one transaction quantum**, deliberately:
+the doctrine's unit there is *"an atomic content reduction"*, and a shrink below one quantum is
+noise. So a reduction can be real, landed and measured and still leave the old baseline entirely
+legal.
+
+`-3.8b` published the opposite — that `--debt` made its own re-pin **REQUIRED**, quoting the leg's
+comment *a shrunk surface whose baseline was left standing*. The quote is accurate; the predicate
+does not fire on that input. Re-derived at the basis the claim is about (`git worktree --detach
+047ab1c`, so the across-time comparison sees the pre-`-3.8b` registry, carrying `0f00f9a`'s
+`SESSION_BOOTSTRAP.md` with the baseline left at 193 / 13,843 / 489): `--debt` **exits 0**, drift
+`−899`, `+ALLOW fits`. 899 B is **0.15** of that surface's 5,880 B quantum.
+
+Three things follow, and the third is the one that costs something later:
+
+- **A re-pin below one quantum is permitted, never demanded.** Its authority is the doctrine's
+  own permission — *"an atomic content reduction may lower it so the ceiling can ratchet down"* —
+  plus whatever the leaf's acceptance asks for. Citing the mechanism is citing the wrong thing.
+- **Quoting a check's comment is not running the check.** `CLAIM_VERIFICATION.md` §4's *read
+  instead of run*, arriving through a source that looks maximally authoritative: the checker's own
+  words, about the checker's own behaviour, applied to an input nobody fed it.
+- **`0084` §(a) says a pin moves in a LATER commit than the reduction it measures**, and two
+  landed pins (`-3.8b`, `-3.55`) moved in their own. `-3.55`'s ground is that `0084` §(a) re-pins
+  late to protect the slice's reported **drift**, which `--debt` computes on bytes alone — an axis
+  a *lift* raises rather than lowers. Whether that narrows `0084` or breaks it is `-3.57`'s.
+
+
 ## 2026-08-18 — an invisible character can enter a Tier-1 read through a bulk edit, and nothing looks — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.8b`
 
 `-3.8b` removed embedded chronology from `SESSION_BOOTSTRAP.md` with a Python script holding 14

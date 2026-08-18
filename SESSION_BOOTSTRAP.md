@@ -103,7 +103,7 @@ Reached by **lookup on the question you have**, not by reading through:
 | Surface | How to reach it | Why never in full |
 | --- | --- | --- |
 | `KNOWLEDGE_MAP.md` + `KNOWLEDGE_MAP-shards/` + `docs/knowledge/` | **the descent, immediately below this table** | a derived index; `knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md` §7 prescribes the descent, §1 allows grepping the fact files instead. A shard is one-call readable; never bookmark one, its path moves when a node splits |
-| `git log` | `git log --grep '<LEAF-ID>'`, `git log -S'<phrase>'` | layer D, which `MEMORY_ARCHITECTURE.md` §3 already says is *queried, not loaded*. It is now the **only** per-commit change record: `CHANGES.md` was retired at [`0053`](docs/decisions/0053-changes-md-retirement.md) and is reachable through [`docs/archive/changes-md.md`](docs/archive/changes-md.md). Do not read that archive on bootstrap — an `archive_terminal` is excluded from mandatory reads by contract |
+| `git log` | `git log --grep '<LEAF-ID>'`, `git log -S'<phrase>'` | layer D, which `MEMORY_ARCHITECTURE.md` §3 already says is *queried, not loaded*. **The rest — what it replaced, and the instruction that carries — is below this table** |
 | `DEVELOPMENT_NOTES.md` | grep by topic | append-only rationale, same class |
 | `USER_GUIDE.md` | grep by flag, knob, or preset | a reference whose length tracks the product surface — [`0040`](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) class **B2** |
 | `ROADMAP.md` | read the lane when **choosing** the next tree | executing a leaf needs only its lane, and every tree file carries its own `- Roadmap lane:` field |
@@ -119,6 +119,13 @@ Then follow the entry your question's first words fall under
 to a leaf shard, scan, follow the pointer, run its `reverify`. **Holding an `id` instead of a
 question, skip the map entirely** and apply the resolution rule (`KNOWLEDGE_MAP_ARCHITECTURE.md`
 §5.2): the fact's file is `<id>.md` under the scan dirs, else the basename ending `-<id>.md`
+
+**`git log` — what it replaced, and the instruction that carries, lifted out of its row** (`-3.55`):
+
+It is now the **only** per-commit change record: `CHANGES.md` was retired at
+[`0053`](docs/decisions/0053-changes-md-retirement.md) and is reachable through
+[`docs/archive/changes-md.md`](docs/archive/changes-md.md). Do not read that archive on
+bootstrap — an `archive_terminal` is excluded from mandatory reads by contract
 
 ## Where this session writes scratch: `.cache/scratch/`
 
