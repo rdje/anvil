@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **71** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **73** entries.
 
 - **acceptance** → [what acceptance](what__acceptance.md) · 1 question key
 - **anvil** → [what anvil](what__anvil.md) · 1 question key
@@ -23,10 +23,11 @@
 - **depends** → [what depends](what__depends.md) · 1 question key
 - **did** → [what did](what__did.md) · 3 question keys
 - **dimension** → [what dimension](what__dimension.md) · 1 question key
+- **discharged** → [what discharged](what__discharged.md) · 1 question key
 - **discharges** → [what discharges](what__discharges.md) · 1 question key
 - **do** → [what do](what__do.md) · 4 question keys
 - **doctrines** → [what doctrines](what__doctrines.md) · 2 question keys
-- **does** → [what does](what__does.md) · 74 question keys
+- **does** → [what does](what__does.md) · 75 question keys
 - **drives** → [what drives](what__drives.md) · 4 question keys
 - **fields** → [what fields](what__fields.md) · 1 question key
 - **flags** → [what flags](what__flags.md) · 1 question key
@@ -53,6 +54,7 @@
 - **proof** → [what proof](what__proof.md) · 1 question key
 - **proves** → [what proves](what__proves.md) · 1 question key
 - **ram** → [what ram](what__ram.md) · 1 question key
+- **re-examines** → [what re-examines](what__re-examines.md) · 1 question key
 - **realizes** → [what realizes](what__realizes.md) · 1 question key
 - **region** → [what region](what__region.md) · 1 question key
 - **release** → [what release](what__release.md) · 1 question key

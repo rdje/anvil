@@ -383,10 +383,10 @@
           "index": "docs/decisions/INDEX.md",
           "index_depth": 1,
           "fixed_index_depth_target": 2,
-          "index_entries": 83,
+          "index_entries": 88,
           "measured_before_declared": "EVERY FIGURE HERE WAS READ FROM navigation_state() BEFORE THIS RECORD WAS EDITED, not declared and then checked — which is the only order that can find a class the surface does not fit. It measured 1 / 1 / 67 while -2.4 was choosing the split, and 68 against the RESULTING tree of that commit once 0068 landed.",
           "why_the_index_IS_the_front_door_here": "Unlike docs/tasks/, this collection's front door and its complete index are ONE file: docs/decisions/INDEX.md is a literal table of contents proving every member (front_door.completeness below), so no hop is added and the depth is a top-level table row — 1 step below the door against a class target of 2. It is the shallowest instance in the class, with a full step of slack.",
-          "observer_effect": "index_entries MOVES WITH THE COLLECTION and is meant to: --authority re-derives it every run and fails on drift, exactly as docs/tasks/'s does. A commit that lands a decision record must therefore refresh this number against the RESULTING tree — the fixpoint TOOLBOX.md section 10 states in advance. This is not a debt baseline and is not frozen. 76 SINCE LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2: it was declared 74 against a measured 76 at that leaf's HEAD, having gone stale when 0075 and 0076 landed in the two commits before it, and NOTHING OBSERVED IT — which is the point rather than the arithmetic. The sentence above already said a commit landing a record must refresh this number; two commits then landed records without doing so. An instruction no gate re-runs is a suggestion, and -2.8 is the leaf that ends it. CURRENT VALUE, OVERWRITTEN IN PLACE AND DELIBERATELY NOT GROWN INTO A PER-RECORD JOURNAL (0063's shape on a second field): 78 since -2.5c1, which lands 0078 and refreshes this in the same commit, as -2.4b did for 0077 before it. The record of WHICH commit paid is git's; what belongs here is the number and the rule."
+          "observer_effect": "index_entries MOVES WITH THE COLLECTION and is meant to: --authority re-derives it every run and fails on drift, exactly as docs/tasks/'s does. A commit that lands a decision record must therefore refresh this number against the RESULTING tree — the fixpoint TOOLBOX.md section 10 states in advance. This is not a debt baseline and is not frozen. 76 SINCE LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2: it was declared 74 against a measured 76 at that leaf's HEAD, having gone stale when 0075 and 0076 landed in the two commits before it, and NOTHING OBSERVED IT — which is the point rather than the arithmetic. The sentence above already said a commit landing a record must refresh this number; two commits then landed records without doing so. An instruction no gate re-runs is a suggestion, and -2.8 is the leaf that ends it. CURRENT VALUE, OVERWRITTEN IN PLACE AND DELIBERATELY NOT GROWN INTO A PER-RECORD JOURNAL (0063's shape on a second field): 88 since -3.52, which lands 0088 and refreshes this in the same commit. The record of WHICH commit paid is git's; what belongs here is the number and the rule. THE FIXPOINT FAILED AGAIN AND LONGER, MEASURED RATHER THAN SUSPECTED: 83 stood against a tree measuring 84, 84, 84, 85, 87, 87 and 87 across the SEVEN commits 5b03ad16..f947dda8, every one of them green on all twelve registered doctrines, because no gate reads this field. -3.60 owns that class; this refresh pays the arrears and does not close it."
         },
         "part_unit": "one durable decision record",
         "part_selector": {
@@ -1682,16 +1682,17 @@
         },
         "implied_density_bytes_per_line": 67.0,
         "transaction_quantum": {
-          "bytes": 5880,
-          "update_p90_bytes": 5496,
+          "bytes": 2496,
+          "update_p90_bytes": 2112,
           "rollover_allowance_bytes": 384,
           "source": "measured",
-          "derivation": "p90 net positive byte delta over 8 growth commits. HONEST LIMIT, and the weakest quantum in this class: 8 observations, so the p90 sits one 0049-sized rewrite away from the median of 339 B, which buys this surface the widest transaction headroom in the class on the thinnest evidence. Re-measure with `--update-profile` as history accumulates; the milestone is a declaration and does not move on its own."
+          "derivation": "p90 net positive byte delta over 14 growth commits, plus the 384 B rollover allowance. RE-DERIVED AND APPLIED AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.52 as the REVIEWED ACT 0086 (c) reserves, correcting .4b1's 5,880 (p90 5,496 over EIGHT growth commits). That pin sat inside the degenerate zone 0085 derived -- below a sample of 10 the nearest-rank index ceil(0.9n)-1 IS the last index for any data -- and its own honest limit said so and named this remedy: \"8 observations ... the widest transaction headroom in the class on the thinnest evidence. Re-measure with --update-profile as history accumulates; the milestone is a declaration and does not move on its own.\" TODAY THE SAMPLE HAS LEFT THE ZONE: --update-profile reads 15 commits / 14 growth / median 331 / p90 2,112 / max 5,496 / MAX-over-p90 2.6, unmarked. The 5,496 is f9e1c61b (BOOTSTRAP-READ-CONTRACT.1), the restructure decision 0049 records -- the migration tail this instrument names in its own footer, never an ordinary update. THE ACTUAL IS NO INPUT (0086 (b)'s separating test): 2,112 comes from git log, not from this file's 13,141 B / 196 lines, so the term is corrected rather than fitted. The rule this instance is an instance of, the two field-free triggers measured and rejected, and what may NOT be re-derived, are decision 0088. sample_growth_commits above is the derivation's INPUT declared beside its output, so the sample-size trigger can be read rather than excavated -- docs/evidence/'s fixed_lines shape on a second subject; -3.58 backfills the other nine records and lands the assertion.",
+          "sample_growth_commits": 14
         },
         "milestones": {
           "warning": {
-            "lines": 172,
-            "bytes": 11528
+            "lines": 222,
+            "bytes": 14912
           },
           "rollover_required": {
             "lines": 260,
@@ -1699,31 +1700,10 @@
           }
         },
         "ceiling": {
-          "lines": 352,
-          "bytes": 23552,
+          "lines": 304,
+          "bytes": 20480,
           "max_line_bytes": 768
         }
-      },
-      "transition_debt": {
-        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.55",
-        "pinned_date": "2026-08-18",
-        "baseline": {
-          "lines": 189,
-          "bytes": 12944,
-          "max_line_bytes": 337
-        },
-        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt on the RESULTING tree of the pinning commit. RE-PINNED DOWNWARD ON ALL THREE AXES by -3.8b from 193 / 13843 / 489, which is the doctrine's own ratchet — \"an atomic content reduction may lower it so the ceiling can ratchet down\" — and was REQUIRED rather than optional once the reduction landed: --debt names \"a shrunk surface whose baseline was left standing\" as the ratchet running backwards. Unlike the .5a pin this is NOT a fixpoint: the commit that lowers it makes no further edit to SESSION_BOOTSTRAP.md, so the value is a reading rather than a projection. RE-PINNED AGAIN AT -3.55, ON max_line_bytes ALONE: 479 -> 337, read from the RESULTING tree of that commit -- the widest line is now SESSION_BOOTSTRAP.md:105, the Knowledge-Map row that -3.8a's own lift left behind. lines and bytes are deliberately NOT re-read and NOT raised: a LIFT moves a run out of a cell that cannot hold it, and it always costs lines and bytes (189 -> 196 / 12,944 -> 13,141 here; -3.8a paid 196 -> 211 / 14,833 -> 15,256 for the same operation), while the ratchet is monotonic NON-INCREASING -- so those two axes HOLD their -3.8b reading and only the axis the reduction actually moved ratchets down. 0084 (a)'s two-commit shape does not bind this pin, and the reason is its own ground rather than an exemption: it re-pins later so that re-pinning cannot drive the slice's reported DRIFT to zero and destroy its evidence, and --debt computes drift on BYTES only -- an axis this slice raised rather than lowered. The evidence that moved is max_line_bytes, and it is stated in -3.55's Verification Log with both proofs. AND ONE CLAUSE ABOVE IS FALSE, CORRECTED HERE ADDITIVELY WITH THE ORIGINAL LEFT INTACT (0056): -3.8b's re-pin was PERMITTED, not REQUIRED, and `--debt` did not name it. Leg (g)'s predicate is `actual + quantum < baseline` and its tolerance is ONE transaction quantum by design, so at 12,944 + 5,880 against 13,843 it never fired -- the shrink was 899 B, i.e. 0.15 of this surface's own quantum. RE-DERIVED BY EXECUTION rather than read: a worktree at 047ab1c (the pre--3.8b registry, so the across-time basis is the right one) carrying 0f00f9a's SESSION_BOOTSTRAP.md and the baseline left standing at 193 / 13,843 / 489 runs `--debt` to EXIT 0, printing the row with drift -899 and +ALLOW `fits`. The quoted phrase `a shrunk surface whose baseline was left standing` is leg (g)'s own comment text, quoted accurately and applied to an input it does not fire on -- CLAIM_VERIFICATION.md section 4's read-instead-of-run, the same class -3.54 measured twice in this record. What survives is the doctrine clause, which is a PERMISSION: `an atomic content reduction may lower it so the ceiling can ratchet down`. -3.55's own pin therefore rests on that permission plus its leaf acceptance, never on a mechanism that demands it.",
-        "state_at_pin": "warning",
-        "axes_past_milestone": {
-          "lines": "warning",
-          "bytes": "warning"
-        },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.52",
-        "ordered_frontier_position": 37,
-        "allowance_bytes": 5880,
-        "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
-        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
-        "note": "FORWARD POINTER ADDED AT -3.54, ORIGINAL TEXT INTACT (0056): the clause below calling this the ONLY record of ten whose declared p90 equals its live max is FALSE as stated -- 8 of 10 are in that state, and the property that is unique (declared == live max AND != live p90, i.e. re-measurement has REVEALED the frozen value to be a max) is 1 of 10. And correcting the quantum does NOT discharge this record: compliance_state() called directly returns warning under the re-derived quantum too, because max_line_bytes 479 against a 384 target takes the worst axis. -3.55 owns that second blocker; whichever of -3.52 and -3.55 lands second performs the discharge. STILL AT WARNING ON ALL THREE AXES AFTER A 15.2 % REDUCTION, and the residual is the finding rather than an omission. -3.8b removed every run of embedded chronology the bounded_snapshot class forbids (0087) — 211 -> 189 lines, 15,256 -> 12,944 B, widest line 489 -> 479 — and the operation is EXHAUSTED: no published figure and no incident narrative survives, and the only remaining dates are owner-directive dates 0041 requires. Warning still sits 1,416 B and 17 lines below, so the debt is re-pinned rather than retired. WHAT -3.52 OWNS, AND WHY THIS LEAF MAY NOT DO IT: the warning milestone is health_target minus this surface's transaction_quantum, and that quantum's update_p90_bytes of 5,496 was pinned at .4b1 over EIGHT growth commits — inside the degenerate zone 0085 derived, where nearest-rank p90 IS the maximum for every n below 10. Re-measured today at THIRTEEN growth commits (above the floor) the live p90 is 2,112 while 5,496 is exactly the live MAX, so the declared quantum is a maximum wearing a percentile's name. Of the ten registry records declaring a measured quantum this is the ONLY one whose declared p90 equals its live max; docs/TASK_TREE.md's 1,889-vs-1,772 is ordinary drift over 457 observations and not this class. Correcting it would move warning 11,528 -> 14,912 B and discharge this record, which is precisely the reach 0086 (c) reserves for a reviewed act and which -3.8b's own acceptance forbids in the words \"may not raise the health target or any milestone\". Derived here, applied there. Rollover now sits 4,464 B away — 1.79 honestly-measured quanta, against 0.37 before this leaf. THE SECOND BLOCKER IS CLEARED AT -3.55, AND THE DEBT IS RE-PINNED RATHER THAN DISCHARGED. max_line_bytes now reads `ok` (337 against the 384 health target) and leaves axes_past_milestone, so the record is past its milestone on lines and bytes alone. compliance_state() CALLED returns ('aggregate_axes', 'warning') still, because those two axes are exactly what -3.52's corrected quantum moves: `--state session-bootstrap --assume-quantum 2496` printed VERDICT warning / max_line_bytes=warning at 94ce74e and prints VERDICT ok / lines=ok bytes=ok max_line_bytes=ok on this tree. So the two leaves are jointly sufficient and individually not, and -3.52 lands second and performs the discharge."
       }
     },
     {

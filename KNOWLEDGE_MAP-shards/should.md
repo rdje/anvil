@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “should”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **40** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **41** question keys.
 
 - "should ANVIL docs use absolute paths" -> [live-doc-path-portability](../docs/decisions/0002-live-doc-path-portability.md) · 2026-06-04
 - "should ANVIL expose an MCP server for AI agents" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -35,6 +35,7 @@
 - "should a new gate be a new doctrine or a pair in an existing one" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
 - "should a pre-commit check read the worktree, the index, or git diff --cached" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
 - "should a staleness instrument be shared between an inline dated claim and a file freshness field" -> [sweep-exemption-past-vs-present-and-recorded-recall](../docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
+- "should a transaction quantum be re-measured on a schedule" -> [a-frozen-quantum-is-re-derived-on-a-sample-size-trigger](../docs/decisions/0088-a-frozen-quantum-is-re-derived-on-a-sample-size-trigger.md) · 2026-08-18
 - "should check_no_boot_volume_refs.sh be widened to untracked files" -> [ungated-practice-treatments-and-the-prose-gate-limit](../docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
 - "should claim_leg_census.py be widened to docs/decisions" -> [a-proximity-predicate-is-not-an-endpoint-binding](../docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "should my check script have an env seam for its self-test" -> [test-seam-bypassing-the-extraction-under-test](../docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01

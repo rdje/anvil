@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **74** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **75** question keys.
 
 - "what does 'mapping values are not allowed in this context' mean" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
 - "what does --iverilog-compile do" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
@@ -51,6 +51,7 @@
 - "what does priority_case_prob do" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
 - "what does rule 5's removed with a link actually owe" -> [a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table](../docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md) · 2026-08-17
 - "what does rung R1 actually protect a control from" -> [a-constructed-fixture-protects-the-input-not-the-premise](../docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
+- "what does sample_growth_commits declare in the live-doc registry" -> [a-frozen-quantum-is-re-derived-on-a-sample-size-trigger](../docs/decisions/0088-a-frozen-quantum-is-re-derived-on-a-sample-size-trigger.md) · 2026-08-18
 - "what does saw_acceptance_divergence mean" -> [acceptance-divergence](../docs/knowledge/acceptance-divergence.md) · 2026-06-17
 - "what does scripts/check_doctrines.sh do" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "what does soft_union_slice_prob do" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16

@@ -5,6 +5,45 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-18 — correcting a transaction quantum moves the CEILING too, and one milestone has two roundings — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.52`
+
+`0086` §(c) reserves a milestone-moving derivation correction for a reviewed act, and it enumerates
+the reach as *"moving `health_target` moves `warning` and `rollover_required` with it."* Applying a
+corrected **quantum** reaches one declaration further, and `declared_limits_report` says so by
+failing rather than by documenting:
+
+- `warning = target − quantum` (both axes) — the reach `0086` names.
+- `ceiling.bytes = roundup(target.bytes + quantum, 1024)` — the reach it does not. Correcting
+  `session-bootstrap`'s quantum `5,880 → 2,496 B` fired `ceiling.bytes is 23552, target + quantum
+  rounded up gives 20480` on an otherwise clean edit.
+
+`ceiling.lines` is **not** asserted by anything, and it was moved anyway (`352 → 304`) because the
+original pair reproduces exactly under one rule — `roundup(260 + 88, 16) = 352` at the old quantum,
+`roundup(260 + 38, 16) = 304` at the corrected one. Leaving it would have left one record carrying
+two ceilings derived from two different quanta, which is worse than either consistent answer. The
+guard against this becoming a habit is in the code beside it: *"lowering a cap as a side effect of a
+tidiness rule is exactly what `0036` §(c) and `0040` §(c) refused."* That comment is about
+`enforced_by` ceilings — ones this doctrine does **not** mint — so it does not bite here, and
+checking which kind you are holding is the whole test.
+
+**The second gotcha is sharper because it hands you a wrong number that looks authoritative.** Two
+places derive `warning.lines` from a quantum, and they do not agree:
+
+| where | arithmetic | at `q = 2,496` |
+| --- | --- | --- |
+| `declared_limits_report` (the assertion `--axis-liveness` runs) | `target.lines − ceil(q / (target.bytes / target.lines))` | **222** |
+| `state_report`'s `--assume-quantum` (the hypothetical a leaf is told to run) | `target.lines − round(q / the DECLARED implied density)` | **223** |
+
+Two divergences, not one — the rounding *and* the density, since `--partitions` deliberately accepts
+a declared `implied_density_bytes_per_line` within `0.05` of the arithmetic. They disagree on **3 of
+13** `fixed_aggregate` records, and in all three the landed declaration matches the **assertion**, so
+nothing in the registry is wrong today; only the reader is misled. It already cost something:
+`-3.52`'s own acceptance published `223`, and writing it fails `--axis-liveness` by name.
+
+**The transferable rule:** when an instrument prints a number you are about to *declare*, declare the
+number the **assertion** produces, and get it by running the assertion — not by reading the
+instrument that is describing it. Owned as `-3.59`.
+
 ## 2026-08-18 — a shrink smaller than one quantum leaves the baseline legally standing — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.55`
 
 `--debt`'s stale-headroom leg is easy to read as *"the surface shrank, so re-pin"*. Its predicate
