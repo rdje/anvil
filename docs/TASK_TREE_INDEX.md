@@ -137,7 +137,7 @@ node divides.
 | `STRUCTURED-EMISSION-EXPANSION` | `sealed` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 76 | [live](tasks/STRUCTURED-EMISSION-EXPANSION.md) | successor `STRUCTURED-EMISSION-EXPANSION-2` |
 | `SV-VERSION-TARGETING` | `done` | Capability / breadth — version-targeted synthesizable RTL (ROADMAP steering gaps 1 + 3) | 16 | [live](tasks/SV-VERSION-TARGETING.md) | — |
 | `TASK-LEAF-COMMIT-SHADOW` | `active` | Live-doc hygiene / task-tree record integrity | 5 | [live](tasks/TASK-LEAF-COMMIT-SHADOW.md) | — |
-| `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | 12 | [live](tasks/UNGATED-PRACTICE-AUDIT.md) | — |
+| `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | 13 | [live](tasks/UNGATED-PRACTICE-AUDIT.md) | — |
 | `USABILITY-LANE-OWNERSHIP` | `active` | Workflow — task-tree ownership of the owner-directed usability/capability lanes | 2 | [live](tasks/USABILITY-LANE-OWNERSHIP.md) | — |
 | `USER-GUIDE-CLI-TABLE-SHADOW` | `closed` | Live-doc hygiene / shadow-enumeration residue | 8 | [live](tasks/USER-GUIDE-CLI-TABLE-SHADOW.md) | — |
 | `VOLUME-DATA-LOCALITY` | `done` | Quality / data locality + path portability (cross-cutting; no phase reopened) | 9 | [live](tasks/VOLUME-DATA-LOCALITY.md) | — |
@@ -145,7 +145,7 @@ node divides.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (879)
+## Node id domain (880)
 
 One entry per top-level trie node. The ids themselves are in the shards; the pattern
 `live_doc_inventory.LEAF_ID_RE` reads them there in the declaring files' own `- ID: `
@@ -200,7 +200,7 @@ collection at exact parity in both directions.
 - **structured** → [structured](TASK_TREE_INDEX-shards/structured.md) · 81 node ids
 - **sv** → [sv](TASK_TREE_INDEX-shards/sv.md) · 16 node ids
 - **task** → [task](TASK_TREE_INDEX-shards/task.md) · 5 node ids
-- **ungated** → [ungated](TASK_TREE_INDEX-shards/ungated.md) · 12 node ids
+- **ungated** → [ungated](TASK_TREE_INDEX-shards/ungated.md) · 13 node ids
 - **usability** → [usability](TASK_TREE_INDEX-shards/usability.md) · 2 node ids
 - **user** → [user](TASK_TREE_INDEX-shards/user.md) · 8 node ids
 - **volume** → [volume](TASK_TREE_INDEX-shards/volume.md) · 9 node ids
