@@ -4056,6 +4056,143 @@ def census_report(surfaces: dict, members: dict, nav: list,
     return 0
 
 
+def state_report(sid_or_path: str, assume_quantum: int | None, as_json: bool) -> int:
+    """One surface's compliance state, EVERY axis printed, from the functions the gate calls.
+
+    WHY THIS MODE EXISTS, and it is a defect this repository committed rather than a
+    convenience. `-3.8b` published *"correcting the quantum discharges this debt"*, derived by
+    reconstructing the milestone comparison in prose arithmetic over TWO axes. The record's
+    state is decided by `compliance_state()`, which takes the WORST of THREE -- and the third,
+    `max_line_bytes`, was the one that held the surface at `warning`. The claim was false and
+    would have deleted a record leg `C2` still requires (`-3.54`).
+
+    `0047` prefers REMOVING THE NEED over watching harder, and a prose predicate over the
+    claim is refused three times already (`0075`, `0071` §(c), `-3.42`) -- so the treatment is
+    neither a gate nor a reminder: it is making the real predicate trivially callable, for the
+    hypothetical as well as for today. THREE landed acceptances (`-3.47`, `-3.52`, `-3.55`)
+    already require the verdict to be *"called directly and quoted"*; until now nothing made
+    that cheaper than reconstructing it.
+
+    IT RE-IMPLEMENTS NOTHING (`feedback_full_factorization`). The verdict is
+    `check_live_doc_containment.compliance_state` -- imported lazily, since that module imports
+    this one -- and the per-axis detail is `milestone_state` / `part_state`. A fork here would
+    reproduce the very defect the mode exists to remove.
+
+    EVERY AXIS IS PRINTED, WHICH IS THE MECHANISM. The failure was not a miscalculation; it
+    was an axis never brought into view. A reader of this output cannot miss one.
+
+    NOT A GATE: any state exits 0. A floor -- unknown surface, no limits block, an empty axis
+    set -- exits 2, distinct from a breach, per this repository's exit-code convention.
+    """
+    import copy
+    from importlib import import_module
+
+    path = os.path.join(ROOT, REGISTRY)
+    with open(path, encoding="utf-8") as fh:
+        reg = json.load(fh)
+    records = reg.get("surfaces", [])
+    if not records:
+        print("live-doc-state: FLOOR: the registry declares no surfaces", file=sys.stderr)
+        return 2
+
+    hits = [r for r in records
+            if r.get("surface_id") == sid_or_path or r.get("path") == sid_or_path]
+    if len(hits) != 1:
+        print(f"live-doc-state: FLOOR: {sid_or_path!r} matches {len(hits)} record(s); "
+              f"name a surface_id or a path", file=sys.stderr)
+        return 2
+    rec = hits[0]
+    lim = rec.get("limits")
+    if not lim:
+        print(f"live-doc-state: FLOOR: {rec['surface_id']} declares no limits — "
+              f"a record with no limit is UNMEASURED, never compliant", file=sys.stderr)
+        return 2
+
+    C = import_module("check_live_doc_containment")
+    sid = rec["surface_id"]
+
+    def verdict(limits: dict) -> tuple[str, str | None, dict]:
+        dim, state = C.compliance_state(rec, limits, sid)
+        per: dict[str, str] = {}
+        if dim == "aggregate_axes":
+            per = milestone_state(C.measure_surface(rec["path"], sid), limits)[1]
+        elif dim == "per_part":
+            st = per_part_state(rec["path"], limits)
+            if st is not None:
+                per = part_state(st, st["target"], st["ceiling"])[1]
+        return dim, state, per
+
+    dim, state, per = verdict(lim)
+    # THE FLOOR IS SCOPED TO A CONTRADICTION, NOT TO AN ABSENCE, and it was NARROWED on its
+    # own first run across the population. `compliance_state` documents `(dim, None)` as a
+    # legitimate *not computed* -- `navigation` by design, and a per-part block declaring no
+    # numeric target -- which is 5 of 40 live records. A floor on `not per` fired on all five
+    # for being CORRECT, which is the cry-wolf rate that got `frontier_integrity.py`'s fifth
+    # assertion dropped. What is genuinely broken is a verdict WITH no axes behind it.
+    if state is not None and dim in ("aggregate_axes", "per_part") and not per:
+        print(f"live-doc-state: FLOOR: {sid} returned state {state!r} on dimension {dim!r} "
+              f"with NO per-axis verdict behind it — the measurement is broken, not the "
+              f"surface", file=sys.stderr)
+        return 2
+
+    out = {"surface_id": sid, "path": rec["path"], "dimension": dim,
+           "state": state, "axes": per, "hypothetical": None}
+
+    hyp = None
+    if assume_quantum is not None:
+        tgt = lim.get("health_target") or {}
+        dens = lim.get("implied_density_bytes_per_line")
+        if dim != "aggregate_axes" or not tgt.get("bytes") or not dens:
+            print(f"live-doc-state: FLOOR: --assume-quantum needs an aggregate_axes record "
+                  f"with a byte target and an implied density; {sid} has neither",
+                  file=sys.stderr)
+            return 2
+        lim2 = copy.deepcopy(lim)
+        lim2["milestones"]["warning"] = {"lines": tgt["lines"] - round(assume_quantum / dens),
+                                         "bytes": tgt["bytes"] - assume_quantum}
+        hdim, hstate, hper = verdict(lim2)
+        hyp = {"quantum": assume_quantum, "warning": lim2["milestones"]["warning"],
+               "dimension": hdim, "state": hstate, "axes": hper}
+        out["hypothetical"] = hyp
+
+    if as_json:
+        json.dump(out, sys.stdout, indent=2, sort_keys=True)
+        print()
+        return 0
+
+    print(f"live-doc-state: {sid}  ({rec['path']})")
+    print(f"  dimension  {dim}")
+    shown = state if state is not None else (
+        "(not computed) — compliance_state declares this dimension's state elsewhere: "
+        "`navigation` is --authority's, and a per-part block with no numeric target has no "
+        "arithmetic to compare. NOT a pass.")
+    print(f"  VERDICT    {shown}   <- check_live_doc_containment.compliance_state(), "
+          f"the function leg C2 reads")
+    print("  per axis   " + ("  ".join(f"{a}={v}" for a, v in per.items()) or "(none)"))
+    if dim == "aggregate_axes":
+        m = C.measure_surface(rec["path"], sid)
+        tgt, mile, ceil_ = lim["health_target"], lim["milestones"], lim["ceiling"]
+        print(f"  {'axis':<16}{'actual':>10}{'warning':>10}{'rollover':>10}"
+              f"{'target':>10}{'ceiling':>10}")
+        for a in AXES:
+            print(f"  {a:<16}{m[a]:>10}{mile['warning'].get(a, '—'):>10}"
+                  f"{mile['rollover_required'].get(a, '—'):>10}"
+                  f"{tgt.get(a, '—'):>10}{ceil_.get(a, '—'):>10}")
+        print("  max_line_bytes mints NO milestones — over its TARGET reads `warning`, and "
+              "the record takes the WORST axis.")
+    if hyp:
+        print(f"  --- HYPOTHETICAL, declared nothing: quantum {hyp['quantum']} B "
+              f"=> warning {hyp['warning']} ---")
+        print(f"  VERDICT    {hyp['state']}")
+        print("  per axis   " + "  ".join(f"{a}={v}" for a, v in hyp['axes'].items()))
+        if hyp["state"] == state:
+            print(f"  the verdict does NOT move: still {state}. An axis outside the "
+                  f"hypothesis is holding it.")
+    print("NOT A GATE: exit 0 is instrument health. The verdict above is the gate's own, "
+          "reused rather than reconstructed.")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", action="store_true", help="emit the full inventory as JSON")
@@ -4081,6 +4218,12 @@ def main() -> int:
                     help="re-derive every verdict the three operation-bounded classes "
                          "declare — rolling_ledger, generated_projection, "
                          "archive_terminal (leaf .4b2c)")
+    ap.add_argument("--state", metavar="SURFACE",
+                    help="one surface's compliance state with EVERY axis printed, from "
+                         "compliance_state() itself — never reconstructed (leaf -3.56)")
+    ap.add_argument("--assume-quantum", type=int, metavar="BYTES",
+                    help="re-run --state against a HYPOTHETICAL transaction quantum, "
+                         "deriving warning = target - quantum; declares nothing")
     ap.add_argument("--prev-registry", metavar="PATH",
                     help="repo-relative file to use as the PRIOR registry revision for "
                          f"--debt's across-time clauses (default: git show HEAD:{REGISTRY})")
@@ -4118,6 +4261,14 @@ def main() -> int:
             "max_line_bytes": max(x["max_line_bytes"] for x in per),
             "largest_member": max(members, key=lambda m: measure(m)["bytes"]),
         }
+
+    if args.state:
+        return state_report(args.state, args.assume_quantum, args.json)
+
+    if args.assume_quantum is not None:
+        print("live-doc-state: FLOOR: --assume-quantum is meaningless without --state",
+              file=sys.stderr)
+        return 2
 
     if args.classify:
         return classify_report(surfaces)
