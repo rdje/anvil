@@ -76,7 +76,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.59` next at order `2`** — one milestone, two roundings, disagreeing on 3 of 13 records. `.60` gated the six delegated modes. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.62` next at order `1`** — a control whose corpus holds its own counterexamples, red since the commit that landed it. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |

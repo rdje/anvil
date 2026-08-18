@@ -648,6 +648,45 @@ def _roundup(value: float, unit: int) -> int:
     return int(math.ceil(value / unit) * unit)
 
 
+def warning_milestone(target: dict, quantum: int) -> dict:
+    """The `warning` milestone one surface's health target and quantum imply, on both axes.
+
+    ONE copy, shared by `--axis-liveness`'s `declared_limits_report`, `--partitions`'
+    aggregate leg and `--state --assume-quantum` (`feedback_full_factorization`). It was
+    **three** copies until `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.59`, and two of them
+    agreed: the hypothetical rounded `quantum / the DECLARED implied density` while the two
+    assertions took `ceil(quantum / the ARITHMETIC density)`. They disagreed on **3 of 13**
+    aggregate records — `task-tree-index` 273 vs 274, `session-bootstrap` 222 vs 223,
+    `archive-front-door` 93 vs 94 — and the landed declaration matched the **assertion** on
+    all three, so no record was ever wrong and only the reader was misled. It misled one:
+    `-3.52`'s acceptance published the hypothetical's **223**, which fails `--axis-liveness`
+    by name.
+
+    THE LINE FORM IS DERIVED, NOT CHOSEN, and the derivation is an identity rather than a
+    preference. Writing `d = target.bytes / target.lines`, the largest line count whose
+    implied size still fits under the byte warning is
+
+        floor((target.bytes - quantum) / d) = floor(target.lines - quantum/d)
+                                            = target.lines - ceil(quantum/d)
+
+    exactly, for integral `target.lines`. So `ceil` **is** *"the last line that still fits
+    below the byte warning"*, and `round` is not: at `quantum = 2496` it returns 223 for
+    `session-bootstrap`, whose implied 14,931 B already exceeds that surface's 14,912 B byte
+    warning — the line axis would read `ok` while the byte axis read `warning`, which is the
+    two axes disagreeing about when one ordinary update stops fitting.
+
+    The ARITHMETIC density is used rather than the declared one for the same reason:
+    `--partitions` accepts a declared `implied_density_bytes_per_line` within `0.05` of the
+    arithmetic, so a consumer that divides by the declared value inherits a tolerance the
+    assertion does not have.
+    """
+    import math
+
+    density = target["bytes"] / target["lines"]
+    return {"lines": target["lines"] - math.ceil(quantum / density),
+            "bytes": target["bytes"] - quantum}
+
+
 def milestone_state(m: dict, lim: dict) -> tuple[str, dict]:
     """Where a measurement sits against one surface's declared limits.
 
@@ -716,10 +755,9 @@ def declared_limits_report(surfaces: dict) -> int:
                   f"{lim['implied_density_bytes_per_line']}, arithmetic gives {implied:.1f}",
                   file=sys.stderr)
             bad = 1
-        exp_warn_bytes = tgt["bytes"] - quantum
-        exp_warn_lines = tgt["lines"] - math.ceil(quantum / implied)
-        for axis, got, exp in (("bytes", mile["warning"]["bytes"], exp_warn_bytes),
-                               ("lines", mile["warning"]["lines"], exp_warn_lines)):
+        exp_warn = warning_milestone(tgt, quantum)
+        for axis, got, exp in (("bytes", mile["warning"]["bytes"], exp_warn["bytes"]),
+                               ("lines", mile["warning"]["lines"], exp_warn["lines"])):
             if got != exp:
                 print(f"live-doc-limits: FAIL: {p} warning.{axis} is {got}, "
                       f"target - quantum gives {exp}", file=sys.stderr)
@@ -3100,11 +3138,10 @@ def partitions_report(surfaces: dict, as_json: bool) -> int:
                       "measured (--update-profile), never chosen", file=sys.stderr)
                 bad = 1
             elif agg_t.get("lines"):
-                dens = agg_t["bytes"] / agg_t["lines"]
+                exp_warn = warning_milestone(agg_t, quantum)
                 for axis, got, exp in (
-                    ("bytes", mile.get("warning", {}).get("bytes"), agg_t["bytes"] - quantum),
-                    ("lines", mile.get("warning", {}).get("lines"),
-                     agg_t["lines"] - math.ceil(quantum / dens)),
+                    ("bytes", mile.get("warning", {}).get("bytes"), exp_warn["bytes"]),
+                    ("lines", mile.get("warning", {}).get("lines"), exp_warn["lines"]),
                 ):
                     if got != exp:
                         print(f"live-doc-partitions: FAIL: {p} aggregate warning.{axis} is "
@@ -4148,8 +4185,10 @@ def state_report(sid_or_path: str, assume_quantum: int | None, as_json: bool) ->
                   file=sys.stderr)
             return 2
         lim2 = copy.deepcopy(lim)
-        lim2["milestones"]["warning"] = {"lines": tgt["lines"] - round(assume_quantum / dens),
-                                         "bytes": tgt["bytes"] - assume_quantum}
+        # THE HYPOTHETICAL USES THE ASSERTION'S OWN ARITHMETIC (`-3.59`). It computed its
+        # own until then, and the number it printed was the one an author would DECLARE —
+        # so a divergence here does not mislead a reader, it lands a failing registry.
+        lim2["milestones"]["warning"] = warning_milestone(tgt, assume_quantum)
         hdim, hstate, hper = verdict(lim2)
         hyp = {"quantum": assume_quantum, "warning": lim2["milestones"]["warning"],
                "dimension": hdim, "state": hstate, "axes": hper}

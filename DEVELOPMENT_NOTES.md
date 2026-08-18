@@ -5,6 +5,38 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-19 — find every copy before repairing one, and two of the three agreed — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.59`
+
+The leaf was registered against **two** derivations of the `warning` milestone that disagreed.
+Reading for the divergence found a **third** — `--partitions`' aggregate leg — which happens to
+agree with the assertion. That changes the diagnosis rather than the size of the fix: the
+population is *two agree, one differs*, and the odd one out is the **hypothetical**
+(`--state --assume-quantum`), i.e. the one surface whose number an author copies into a
+declaration. A divergence there does not mislead a reader; it lands a registry that fails
+`--axis-liveness` by name, which is exactly what `-3.52`'s acceptance did with its **223**.
+
+**The rounding is an identity, not a preference, and that is worth writing down because it looks
+like taste.** With `d = target.bytes / target.lines`:
+
+```
+floor((target.bytes − quantum) / d) = floor(target.lines − quantum/d)
+                                    = target.lines − ceil(quantum/d)
+```
+
+exactly, for integral `target.lines`. So `ceil` **is** *the last line whose implied size still
+fits below the byte warning*. `round` is not: at `q = 2496` it returns 223 for
+`SESSION_BOOTSTRAP.md`, and 223 lines at that surface's density is 14,931 B against a 14,912 B
+byte warning — the line axis would read `ok` while the byte axis read `warning`. Two axes
+disagreeing about when one ordinary update stops fitting is the failure a milestone exists to
+prevent.
+
+**The second divergence was quieter and is the more general trap:** the hypothetical divided by
+the **declared** `implied_density_bytes_per_line` while the assertions divided by the arithmetic
+`bytes/lines`. `--partitions` deliberately accepts a declared density within `0.05` of the
+arithmetic, so anything that computes against the declared value silently inherits a tolerance
+the assertion does not have. **If a declared field is allowed to be approximately right, do not
+compute anything exact from it.**
+
 ## 2026-08-19 — a class-subtraction table is a registry nothing meta-checks, and two smaller traps beside it — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.60`
 
 The rule is in [`0089`](docs/decisions/0089-a-class-subtraction-must-run-the-owner-it-names.md).
