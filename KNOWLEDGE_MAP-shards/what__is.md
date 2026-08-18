@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **194** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **195** question keys.
 
 - "what is ANVIL's agent / MCP interface architecture" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
 - "what is ANVIL's first up-opted SystemVerilog construct" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
@@ -197,3 +197,4 @@
 - "what is total_or_fail" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
 - "what is unenforced about CLAIM_VERIFICATION.md in this repository" -> [a-proximity-predicate-is-not-an-endpoint-binding](../docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "what is whole-module sequential equivalence in ANVIL" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
+- "what is wrong with a transaction quantum measured over a young surface" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18

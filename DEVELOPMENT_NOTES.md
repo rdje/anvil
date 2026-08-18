@@ -5,6 +5,39 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-18 — a p90 over a small sample IS the max, and freezing it freezes an outlier — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.44`
+
+The live-document registry pins each surface a **transaction quantum**: *"the largest normal
+update"*, measured as the p90 net positive byte delta over that surface's own growth commits.
+It is the unit almost every containment number is expressed in — headroom is quoted in quanta,
+the warning milestone is `health_target − quantum`, and the ceiling is `health_target + quantum`.
+
+`docs/evidence/` declares an allowance of **11,861 B** against a per-part ceiling of **8,192**,
+so the *"current baseline plus owned allowance must fit below the ceiling"* clause reports `OVER`
+and would report `OVER` at an actual of zero. The obvious suspicion — that someone read the wrong
+column — is **wrong**, and checking it was worth the one command it cost: a `git worktree` at the
+pinning commit re-ran `--update-profile` and found **8 growth commits, p90 = MAX = 11,861,
+MAX/p90 = 1.0**. The record quoted its own instrument faithfully.
+
+**With 8 samples the p90 *is* the maximum.** Two growth commits later the same surface reads
+p90 **2,332** against a max of 11,861 — a 5.1× spread — and `2,960 + 2,332` fits comfortably. So
+the pinned "largest normal update" for this surface is not a normal update at all; it is the
+largest thing that ever happened to it, frozen at the moment the sample was too small to tell
+the difference.
+
+**The class is not one record.** Measured across the registry today, **13 of 40** surfaces have
+`p90 == MAX`, every one of them with four or fewer growth commits. Any of them pinned now would
+freeze an outlier the same way.
+
+**The engineering point, which generalizes past this repository.** A percentile is a statement
+about a distribution, and a distribution needs enough samples to have a shape. Below roughly
+`1/(1−p)` samples a p-percentile degenerates to the maximum by construction — for p90 that is
+ten. An instrument that reports a percentile should therefore **report its sample size beside
+it**, and a consumer that *freezes* a percentile should refuse to freeze one taken below that
+threshold. `--update-profile` already prints `GROWTH` and `MAX/p90` in adjacent columns, which
+is why this was findable at all; what it does not do is refuse, and the leaf that decides
+whether it should is `-3.46`.
+
 ## 2026-08-18 — a route-graph predicate that compares strings finds the wrong answer, confidently — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.38`
 
 The instrument this leaf built to *prove* a duplicate before removing it (rule 5's first act)

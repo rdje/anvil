@@ -88,7 +88,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.44` next** — `--debt` still reads `OVER` for `README.md` because that clause reads the **pin**, after `.38` moved the measurement to **10,218 B** (headroom **0.56 → 1.14** quanta, both axes under target). |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.39` next** — `docs/TASK_TREE.md` has **0.93** of a quantum of ceiling headroom on the surface every frontier move writes to. `.44` ruled the ratchet ⇒ [`0084`](decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md). |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |

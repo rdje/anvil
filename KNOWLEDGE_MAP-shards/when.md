@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “when”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **20** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **21** question keys.
 
 - "when am I allowed to stop and ask the owner a question" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "when are unused module definitions pruned" -> [hierarchy-dedup-prune](../docs/knowledge/hierarchy-dedup-prune.md) · 2026-06-05
@@ -22,4 +22,5 @@
 - "when should a doctrine check assert that a file was co-staged" -> [the-resume-pointer-is-updated-when-resumable-state-changes](../docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md) · 2026-08-08
 - "when should a guard be removed instead of reinforced" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
 - "when should a task tree be split into two trees" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
+- "when should a transition debt's baseline be re-pinned downward" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
 - "when should git_message_brief.txt be cleared" -> [task-tree-and-commit-doctrine](../docs/decisions/0001-task-tree-and-commit-doctrine.md) · 2026-06-04
