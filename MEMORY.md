@@ -8,6 +8,6 @@
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
 - active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3`** → frontier **`.38`** (`.32` closed: four live containment debts, four owners, **none retired**). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.38`: `README.md` sits **0.56** of an ordinary update below a ceiling `README-GROWTH` *and* `LIVE-DOC-CONTAINMENT` both gate on every commit. Route content to its canonical home; raising a cap is not a repair.
+- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.38`: `README.md` sits **0.56** of a p90 update (≈3.2 median) below a ceiling `README-GROWTH` *and* `LIVE-DOC-CONTAINMENT` both gate at **E3**. Route content to its canonical home; raising a cap is not a repair.
 - in_flight_uncommitted: none. The owner's `2026-08-17` push-monitoring directive is routed ⇒ [`0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(g) and executed at **`COMMIT.md` step 11**; it binds the next push, and none is due.
 - blockers: none of this tree's own. `TASK-LEAF-COMMIT-SHADOW.2` stays stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d).
