@@ -159,23 +159,22 @@ def classify(body: str, paths: set[str], dirs: set[str]) -> tuple[str, dict]:
     return "prose", shape
 
 
-def link_targets(body: str, paths: set[str], dirs: set[str]) -> list[str]:
+def link_targets(body: str, paths: set[str], dirs: set[str], rel: str = "") -> list[str]:
     """The tracked paths a body links to — the block's OWN declared pointers.
 
     Read from the block rather than from a mapping table here, so a block that names a
     different home tomorrow is measured against that home without an edit (`0033`: the block
     is the authority for what it points at).
+
+    RESOLVED AGAINST `base`, THE SUBJECT'S OWN DIRECTORY. Delegated to `resolved_links` so
+    there is ONE resolver and not two: the root-relative comparison was already wrong once, in
+    the custody leg, and it was wrong here too — silently, and only for a subject that does not
+    sit at the repository root. Run over `docs/TASK_TREE.md` the `linked` rung read **identical
+    to `none` on all 17 blocks**, which reads as *"nothing is duplicated"* and is in fact
+    *"no link resolved"*. A subject at the root cannot show the defect, which is why the first
+    run of this probe did not.
     """
-    out = set()
-    for raw in MD_LINK_RE.findall(body):
-        t = raw.split("#", 1)[0].strip().rstrip("/")
-        if not t or "://" in t:
-            continue
-        if t in paths:
-            out.add(t)
-        elif t in dirs:
-            out.update(p for p in paths if p.startswith(t + "/"))
-    return sorted(out)
+    return sorted(resolved_links(rel, body, paths, dirs))
 
 
 def corpus_words(paths: list[str]) -> set[str]:
@@ -188,7 +187,8 @@ def corpus_words(paths: list[str]) -> set[str]:
     return out
 
 
-def routed_homes(subject_text: str, paths: set[str], dirs: set[str]) -> list[str]:
+def routed_homes(subject_text: str, paths: set[str], dirs: set[str],
+                 rel: str = "") -> list[str]:
     """The destinations the subject's own routing table names.
 
     `README.md`'s *Where content goes* table IS the contract for where each content kind
@@ -202,14 +202,7 @@ def routed_homes(subject_text: str, paths: set[str], dirs: set[str]) -> list[str
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) < 2:
             continue
-        for raw in MD_LINK_RE.findall(cells[-1]):
-            t = raw.split("#", 1)[0].strip().rstrip("/")
-            if not t or "://" in t:
-                continue
-            if t in paths:
-                out.add(t)
-            elif t in dirs:
-                out.update(p for p in paths if p.startswith(t + "/"))
+        out |= resolved_links(rel, cells[-1], paths, dirs)
     return sorted(out)
 
 
@@ -254,7 +247,7 @@ def resolved_links(rel: str, text: str, paths: set[str], dirs: set[str]) -> set[
 def custody(subject_text: str, subject: str, all_tracked: list[str],
             paths: set[str], dirs: set[str]) -> list[dict]:
     """For every tracked target this file links to, how many OTHER tracked files link to it."""
-    targets = link_targets(subject_text, paths, dirs)
+    targets = link_targets(subject_text, paths, dirs, subject)
     holders_of: dict[str, list[str]] = {}
     for p in all_tracked:
         if p == subject or not p.endswith(".md"):
@@ -289,7 +282,7 @@ def profile(subject: str = SUBJECT) -> dict:
     if rebuild(preamble, sections) != text:
         raise Floor(f"{subject}'s sections do not reproduce the file — the split is lossy")
 
-    routed = routed_homes(text, paths, dirs)
+    routed = routed_homes(text, paths, dirs, subject)
     book = [p for p in all_tracked if p.startswith("book/src/") and p.endswith(".md")]
     everything = [p for p in all_tracked
                   if p != subject and p.endswith((".md", ".rs", ".py", ".sh", ".json", ".toml"))]
@@ -304,7 +297,7 @@ def profile(subject: str = SUBJECT) -> dict:
             [(heading, b, h) for h, b in blocks]
         for sec_head, unit_body, block_head in units:
             rows.append(_row(sec_head, block_head, unit_body, paths, dirs,
-                             routed, book, everything))
+                             routed, book, everything, subject))
     return {"subject": subject, "file": measure(text),
             "preamble_bytes": len(preamble.encode()),
             "routed_homes": routed, "blocks": rows,
@@ -320,12 +313,13 @@ def _ancestors(p: str) -> list[str]:
 
 
 def _row(section: str, block: str | None, body: str, paths: set[str], dirs: set[str],
-         routed: list[str], book: list[str], everything: list[str]) -> dict:
+         routed: list[str], book: list[str], everything: list[str],
+         rel: str = "") -> dict:
     kind, shape = classify(body, paths, dirs)
     w = words(body)
     if not w:
         raise Floor(f"block {section!r}/{block!r} yielded 0 words — the tokenizer is broken")
-    linked = link_targets(body, paths, dirs)
+    linked = link_targets(body, paths, dirs, rel)
     corpora = build_corpora(linked, routed, book, everything)
     per = {name: len(w - corpus_words(ps)) for name, ps in corpora.items()}
     if per["none"] != len(w):

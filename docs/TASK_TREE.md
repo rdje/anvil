@@ -46,30 +46,18 @@ code — no compromise, no exceptions.
 - **Do not migrate finished work** retroactively. Closed `rN` slices
   stay where they are; the mandate is forward-going.
 
-**Project-wide tracking directive (2026-05-16):** by explicit owner
-directive, *every remaining roadmap phase* now has a registered
-top-level task tree (`PHASE-4-HIERARCHY`, `PHASE-5-PARAMETERIZATION`,
-`PHASE-5B-AGGREGATES`, `PHASE-6-ADVANCED-MOTIFS`,
-`PHASE-7-ORACLE-MICRODESIGN`, `PHASE-8-FRONTEND-ACCEPT`,
-`PHASE-9-MULTI-ARTIFACT-UMBRELLA`) so the whole roadmap is trackable
-through task trees. This **does not retire `rN`**: `rN` remains the
-within-leaf slice cadence. Each phase tree owns the sub-objective
-decomposition, frontier, blockers, and completion evidence; individual
-linear coverage slices inside a leaf still land under the `rN` naming, with
-their record in the tree file and the commit message, exactly as the closed
-`HIERARCHY-AWARE-IDENTITY` tree's leaves landed as r85/r86/r87. (`CHANGES.md`
-was the second half of that pair until decision
-[`0053`](decisions/0053-changes-md-retirement.md) retired it.) Closed
-`rN` slices are still not migrated retroactively.
+**Project-wide tracking directive (2026-05-16):** by explicit owner directive,
+*every remaining roadmap phase* has a registered top-level task tree, so the
+whole roadmap is trackable through task trees. Each phase tree owns the
+sub-objective decomposition, frontier, blockers and completion evidence. The
+tree set is not listed here — it is [`TASK_TREE_INDEX.md`](TASK_TREE_INDEX.md),
+generated and held at exact parity with `docs/tasks/` by `ENUMERATION-PARITY`;
+the `rN` clauses are the two bullets above.
 
-> **Evidence-bank citations in `docs/tasks/*.md`.** The verification logs below and in every
-> tree file cite banks by a bare `anvil-<name>`. Those name the **run**, not a directory you
-> can open: banks predating decision [`0030`](decisions/0030-durable-closure-evidence-citations.md)
-> lived under the OS temp dir and are gone, and are listed as historical breadcrumbs in
-> [`docs/evidence/INVENTORY.md`](evidence/INVENTORY.md) §1. Task files are **layer-B history**
-> (`MEMORY_ARCHITECTURE.md` §3) and are not retro-edited, so this one note covers all of them;
-> re-verify a claim by re-running its named gate command at the commit it was made.
-> Banks recorded since `0030` carry a committed digest in [`docs/evidence/`](evidence/README.md).
+> **A bare `anvil-<name>` in a tree file names a RUN, not a directory you can open.** Task
+> files are layer-B history and are not retro-edited, so the citations stay as written;
+> [`docs/evidence/INVENTORY.md`](evidence/INVENTORY.md) §1 classifies every one and states
+> how to re-verify a claim backed by it.
 
 ## Active Task Trees
 
@@ -88,7 +76,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.39` next** — `docs/TASK_TREE.md` has **0.93** of a quantum of ceiling headroom on the surface every frontier move writes to. `.44` ruled the ratchet ⇒ [`0084`](decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md). |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | **`.48` next** — this file is **172 B** over target with nothing left to route: break-even is **19.1** open trees and **20** are open. `.39` routed **907 B**; the portable twin's *"Keep these sections"* refused the rest. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
