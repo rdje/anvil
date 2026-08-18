@@ -109,6 +109,33 @@ a claim published in prose (`DOCTRINE_ENFORCEMENT.md` §9's last honest limit).
 figure in a decision record has all three. That is an independent reason for the rule, and it
 is about correctness rather than size.
 
+### Amendment `2026-08-18` (`-3.54`) — one incidental in §(c) is wrong, and the duration is now measured
+
+Added on an owner challenge that sent all four of this record's parent findings back through
+`CLAIM_VERIFICATION.md`'s legs. §(c)'s sentence is **left exactly as written**
+([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md): the pointer is repaired
+additively, the claim is not rewritten) and corrected here:
+
+- **"the block sitting three sections above it" is wrong — it is ONE section above.** Re-derived
+  at `853ba4d`: the block heading is line 32, the figure line 58, and exactly one heading
+  (`## Tier 1`, line 55) lies between them. The error is incidental — it changes no part of the
+  argument, since the load-bearing fact is that **one commit** both superseded the figure and left
+  it standing — but a wrong locator in a decision record is a wrong locator.
+- **What §(c) asserted without measuring, now measured:** the superseded figure stood **161 commits
+  across 10 days** (`80d5930`, `2026-08-08` → `0f00f9a`, `2026-08-18`). The record previously said
+  only *"for as long as the block that superseded it"*, which is true and unquantified.
+- **The rest of §(c) reproduces exactly:** `git show 853ba4d:SESSION_BOOTSTRAP.md` carries
+  `120,178 B` / `45.8 %`; `BOOTSTRAP-READ-CONTRACT.4` records `120,178 -> 121,931` and
+  `46.5 %, up from 45.8 %`; commit `80d5930` is **+23/−0** on that file and the figure is present
+  both before and after it.
+
+**And the honest note this amendment owes about itself:** the sibling finding published in the same
+breath as §(c) — that correcting the surface's transaction quantum would *discharge* its transition
+debt — **was false**, caught by the same challenge and recorded at
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.54`. It is named here because a reader of this record
+will meet that claim in the registry note and in `-3.52`, and because it failed the way this record's
+own §(c) warns about: a figure computed rather than a function called.
+
 ## Consequences
 
 - **Measured, on the surface this record was derived from:** `SESSION_BOOTSTRAP.md` goes
