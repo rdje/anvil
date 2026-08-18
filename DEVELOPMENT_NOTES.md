@@ -5,6 +5,44 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-19 — a class-subtraction table is a registry nothing meta-checks, and two smaller traps beside it — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.60`
+
+The rule is in [`0089`](docs/decisions/0089-a-class-subtraction-must-run-the-owner-it-names.md).
+What belongs here is the three things that cost time on the way to it.
+
+**1. `str.replace(needle, block, 1)` targets the first occurrence in the FILE, not the first
+heading.** `-3.52` inserted three node records by replacing `"## Current Frontier"`, and the first
+occurrence in `docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md` is a **backticked mention**
+inside the Metadata `- Continues:` sentence that happens to begin a line. Three records landed in
+the wrong section and split a sentence — and **every gate stayed green**, because
+`frontier_integrity.py` and `gen_task_index.py` both scan for `- ID:` lines *anywhere* in the file
+and are silent about which section holds them. Anchoring on `"\n## Current Frontier\n"` (both
+newlines) distinguishes the heading from the mention; asserting the count *before* replacing is what
+actually catches it, and the assertion that passed the first time was asserting a different string
+than the one being replaced.
+
+**2. Binding `print` anywhere in a function makes every `print` in it local — including the line
+that captures the original.** Replacing a hand-maintained `len(rows) + 6` self-test total with a
+derived count needs a counting shim, and the obvious form raises `UnboundLocalError` **on its own
+capture line**:
+
+```python
+_out = print                 # UnboundLocalError: `print` is local from here on
+def print(*a, **k): ...      # ...because of THIS line, below it
+```
+
+The fix is `import builtins; _out = builtins.print`, and the shim has to be the first thing in the
+function or every earlier `print` breaks too. Worth the trouble: the offset had been under-reporting
+the moment rows were added — 49 printed against 54 emitted — which is the shadow `0033` repairs by
+deriving.
+
+**3. A sample of the revisions that *touched the file* is not a sample of the revisions.** `-3.52`
+measured a red run by re-running the instrument at the commits that touched the registry, found
+seven, and published *"seven consecutive commits"*. Walking **every** landed commit gives **twelve**,
+and the span it had already named contained twelve — so the sentence was internally inconsistent as
+well as under-counted. When the question is *"how long was this red?"*, the denominator is **commits**,
+and any cheaper sampling frame has to be justified rather than assumed.
+
 ## 2026-08-18 — correcting a transaction quantum moves the CEILING too, and one milestone has two roundings — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.52`
 
 `0086` §(c) reserves a milestone-moving derivation correction for a reviewed act, and it enumerates

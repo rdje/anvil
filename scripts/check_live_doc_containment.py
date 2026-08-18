@@ -13,6 +13,9 @@ are now in this file:
   * `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.2` — the COMPLIANCE legs (`C1`–`C3`): does
     each surface actually sit inside the limits its record declares, is every surface past
     a target owned by someone who can still act, and does every named check exist?
+  * `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.60` — the DELEGATED leg (`D`): run the
+    declaration re-derivations the class subtraction below routes OUT of this file, because
+    routing them out is only half an enforcement if nothing runs the owner.
 
 **WHY THAT ORDER, AND WHY IT IS NOT MERELY TIDINESS.** A compliance leg asserts surfaces
 against *declarations*. Run over a control plane nothing has validated, it reports green
@@ -44,6 +47,15 @@ forbids. The subtraction, re-derived rather than trusted:
                                                          `surfaces` and which `--debt` has
                                                          never read (`-3.33`, `0083`)
     an oversized part, index or aggregate mismatch    -> `--partitions` / `--authority`
+
+**EVERY ROW ABOVE THAT ROUTES TO A `live_doc_inventory.py` MODE IS NOW RUN BY LEG `D`, HERE**
+(`-3.60`). The routing was right and the enforcement was missing: the driver runs registered
+check scripts, so until that leaf **no gate invoked any of those modes**, and four of the
+eleven bullets were subtracted to an owner nobody executed. Measured before it was closed —
+`--authority` was RED at **12 of the last 40 landed commits**, one unbroken run, while all
+twelve registered doctrines PASSED on every one of them. `D` does not duplicate a single
+predicate: it executes the mode the table already names and adopts its exit code, so the
+subtraction stays a subtraction and stops being a promise.
 
 THAT ROW READ `--debt`'s across-time clauses` ALONE UNTIL `-3.33`, AND THE GAP IT HID IS THE
 POINT. `--debt` iterates `registry["surfaces"]`; the control plane's own transition debt is a
@@ -142,6 +154,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -410,6 +423,91 @@ def owner_verdict(owner: str, statuses: dict[str, str]) -> str | None:
         return (f"remediation owner {owner!r} is `{status}` — a node that has finished "
                 "cannot act, so the remediation is unowned")
     return None
+
+
+# ------------------------------------------------------------ delegated declarations
+
+INVENTORY = os.path.relpath(os.path.abspath(inv.__file__), ROOT)
+
+# THE CLASS-SUBTRACTION TABLE AT THE TOP OF THIS FILE IS A PROMISE, AND UNTIL `-3.60`
+# NOTHING KEPT IT. Four of the doctrine's eleven *At minimum, fail on* bullets are routed
+# out of this checker and into a `live_doc_inventory.py` mode — correctly, because that is
+# where each declaration's re-derivation lives and duplicating one here is the second
+# mechanism `feedback_full_factorization` forbids. What was missing is the other half: the
+# driver runs `check_*.sh` scripts, so **no gate ever invoked any of these modes**, and a
+# subtraction that names an owner nobody runs is `DOCTRINE_ENFORCEMENT.md` §11's dangling
+# promise one level down from the registry the driver meta-checks.
+#
+# MEASURED BEFORE IT WAS CLOSED (`-3.60`), by re-running every mode in a `git worktree` at
+# each of the last 40 landed commits: `--authority` was RED at **12** of them — one unbroken
+# run, `5b03ad16`…`f947dda8`, bounded by measured green on both sides — while all twelve
+# registered doctrines PASSED on every one. `--classify`, `--axis-liveness`, `--debt`,
+# `--partitions` and `--operations` were green throughout that window.
+#
+# HONEST LIMIT, stated rather than discovered: that probe reads LANDED revisions, so a
+# declaration drifted and repaired inside one commit is invisible to it — `-3.1`'s
+# Verification records exactly such a `--partitions` event. The count is a floor, not a total.
+#
+# Each entry pairs the mode with the doctrine bullet the subtraction table routes to it, so
+# a breach message says which minimum-fail bullet just fired rather than only which flag.
+DELEGATED_MODES: tuple[tuple[str, str], ...] = (
+    ("--classify", "an undeclared live surface / routing destination"),
+    ("--axis-liveness", "a fixed_aggregate milestone or ceiling that no longer re-derives"),
+    ("--debt", "an unauthorized ceiling increase / rewritten debt (the SURFACE debts)"),
+    ("--authority", "an oversized part, index or aggregate mismatch (maintained_reference)"),
+    ("--partitions", "an oversized part, index or aggregate mismatch (partitioned_canonical)"),
+    ("--operations", "a version object with no retention owner (operation_bounded)"),
+)
+
+# `--update-profile` and `--census` are DELIBERATELY ABSENT and the reason is the same one
+# that keeps `C1` from re-deriving `--partitions`: neither re-derives a DECLARATION. The
+# first measures this repository's own history to produce a quantum; the second reports a
+# five-axis census. A mode that cannot disagree with the registry cannot fail this leg, and
+# adding it would spend 4.4 s of every commit on a number nobody declared.
+
+
+def check_delegated() -> tuple[list[str], dict[str, int]]:
+    """Run the declaration re-derivations this file's subtraction table DELEGATES to.
+
+    Exit-code semantics are each mode's own, and the three-state discipline this checker
+    already keeps is preserved rather than flattened: `0` holds, `1` is a named breach, and
+    **`2` or above is an instrument fault** raised as a `Fault` — because a mode that fell
+    over and a repository that is non-compliant must not print the same verdict, which is
+    the conflation `-3.2` guarded against inside its own breach message.
+
+    SUBPROCESS RATHER THAN AN IN-PROCESS CALL, on the contract rather than on taste: the
+    modes' verdict *is* their exit code (`DOCTRINE_ENFORCEMENT.md` §4(1)), several raise
+    `SystemExit` on their own derived floors, and each expects a fresh read of the tree.
+    Importing and calling them would make this leg depend on their internal shape instead
+    of on the interface they publish. The cost is measured — six interpreter starts,
+    ~4 s against a ~28 s driver — and is stated here so it is not rediscovered as a
+    surprise.
+    """
+    if not DELEGATED_MODES:
+        raise Fault(
+            "FLOOR: DELEGATED_MODES is empty — this leg would report green having run "
+            "nothing, which is the vacuous pass DOCTRINE_ENFORCEMENT.md §9 measures"
+        )
+    breaches: list[str] = []
+    ran: dict[str, int] = {}
+    for mode, bullet in DELEGATED_MODES:
+        proc = subprocess.run([sys.executable, INVENTORY, mode], cwd=ROOT,
+                              capture_output=True, text=True)
+        ran[mode] = proc.returncode
+        if proc.returncode == 0:
+            continue
+        first = next((ln for ln in proc.stderr.splitlines() if ln.strip()), "(no message)")
+        if proc.returncode >= EXIT_FAULT:
+            raise Fault(
+                f"{INVENTORY} {mode} reached NO VERDICT (exit {proc.returncode}) — the "
+                f"instrument fell over, which is not a finding about the repository: {first}"
+            )
+        breaches.append(
+            f"DECLARATION: {INVENTORY} {mode} exits {proc.returncode} — {first.strip()} "
+            f"[the doctrine bullet this file subtracts to it: {bullet}]"
+        )
+    return breaches, ran
+
 
 
 # ---------------------------------------------------------------------------- checks
@@ -920,8 +1018,16 @@ def run() -> int:
     # failed is `DOCTRINE_ENFORCEMENT.md` §9's vacuous pass arriving through the input —
     # the whole reason `-2.7a` landed before `-3.2`.
     stats = None
+    delegated = None
     if not breaches:
         breaches, stats = check_compliance(doc, node_statuses())
+    # THE DELEGATED LEG RUNS UNDER THE SAME GATING, and for the same reason: a mode that
+    # re-derives a declaration against a control plane that just failed reports on numbers
+    # nothing has validated. It runs AFTER compliance so its ~4 s is not spent on a tree
+    # the cheap legs already rejected.
+    if not breaches:
+        delegated_breaches, delegated = check_delegated()
+        breaches += delegated_breaches
 
     surfaces = doc["surfaces"]
     scalars, arrays = walk(doc)
@@ -984,6 +1090,18 @@ def run() -> int:
               f"target; {stats['named_checks']} named generation/retrieval check(s) "
               "resolved against the doctrine driver")
 
+    # THE DELEGATED SET IS PRINTED WITH EVERY EXIT CODE, not with a count. A count would
+    # let "ran six, all green" and "ran six, read none of them" print the same line, which
+    # is the vacuity the two blocks above are written the way they are to avoid.
+    if delegated is None:
+        print("live-doc-containment: delegated: NOT RUN — an earlier leg already failed, "
+              "so re-deriving declarations against it would report on numbers nothing has "
+              "validated")
+    else:
+        codes = "  ".join(f"{m}={c}" for m, c in delegated.items())
+        print(f"live-doc-containment: delegated: {len(delegated)} declaration "
+              f"re-derivation(s) this file's class subtraction routes out — {codes}")
+
     # FLUSH BEFORE SWITCHING STREAMS, and this is a correctness detail rather than a
     # nicety. The measured set above is written to stdout, which is block-buffered the
     # moment the driver captures it, while stderr is not -- so without this the breach
@@ -998,7 +1116,8 @@ def run() -> int:
         return EXIT_BREACH
     print("live-doc-containment: ok: the control plane is declared, honoured and closed; "
           "every record's domains, keys and paths hold; every governed surface sits inside "
-          "its declared ceilings, with an owned remediation and a registered control")
+          "its declared ceilings, with an owned remediation and a registered control; and "
+          "every declaration this file subtracts to another mode re-derives there")
     return EXIT_OK
 
 
@@ -1151,6 +1270,26 @@ def _run_fixture(doc: dict, leaf_ids: set[str], tracked: set[str],
 
 def self_test() -> int:
     import copy
+
+    # THE TOTAL IS DERIVED FROM WHAT IS ACTUALLY EMITTED, and that is a repair rather than
+    # a flourish. It read `len(rows) + 6` — a hand-maintained offset for the rows that live
+    # outside the table — and `-3.60` added five without it, so the run printed **49** while
+    # emitting **54**. A count that under-reports its own coverage is the shadow `0033`
+    # repairs by deletion: the number has one authority, the rows themselves, so it is read
+    # from them. Shadowing `print` for the body of this function is the smallest form that
+    # cannot fall out of date; every row line, wherever it is printed, is counted once. It
+    # is defined FIRST because a local name binds the whole function body — placing it lower
+    # makes every earlier `print` an UnboundLocalError, which is how this was found.
+    import builtins
+
+    emitted = [0]
+    _out = builtins.print  # NOT bare `print`: the local binding below makes every `print`
+                           # in this function local, this line included.
+
+    def print(*args, **kwargs):  # noqa: A001 — deliberate, function-local, see above
+        if args and isinstance(args[0], str) and args[0].lstrip().startswith(("PASS", "FAIL")):
+            emitted[0] += 1
+        _out(*args, **kwargs)
 
     leaf_ids = {"FIXTURE-TREE.1"}
     tracked = {"README.md", "docs/tasks/FIXTURE-TREE.md"}
@@ -1537,6 +1676,66 @@ def self_test() -> int:
           f"{'C16 0 limited records FAULTS (direct call)':<44} exit 2 (want 2)"
           f"{'' if c16_ok else '  <= ' + c16_why}")
 
+    # ---- D1-D5 THE DELEGATED LEG. `0047` rung R1 in its purest form: `INVENTORY` is
+    # rebound to `-c`, so `[sys.executable, INVENTORY, mode]` becomes `python -c <program>`
+    # and each `mode` string IS the subprocess. NO FILE IS TOUCHED, so *the mutation never
+    # landed* — the one failure a control has that fails silently — cannot occur here at all.
+    # What these rows exercise is the RUNNER: its three-state discipline and its floor. The
+    # modes themselves carry their own controls, and that the HOST fails when a mode fails is
+    # proved live by `scripts/negative_control.sh probe`, not here.
+    global DELEGATED_MODES, INVENTORY  # noqa: PLW0603 — the rebind IS the control
+    keep_modes, keep_inv = DELEGATED_MODES, INVENTORY
+
+    def delegated_verdict(programs) -> tuple[int, list[str]]:
+        global DELEGATED_MODES, INVENTORY  # noqa: PLW0603
+        DELEGATED_MODES, INVENTORY = programs, "-c"
+        try:
+            found, _ = check_delegated()
+            return (EXIT_BREACH if found else EXIT_OK), found
+        except Fault as exc:
+            return EXIT_FAULT, [str(exc)]
+
+    drows = [
+        ("D1  an EMPTY delegated set FLOORS", (), EXIT_FAULT,
+         "would report green having run nothing"),
+        ("D2  a mode that exits 0 is silent", (("raise SystemExit(0)", "b"),), EXIT_OK, ""),
+        ("D3  a mode that exits 1 is a NAMED breach",
+         (("import sys; sys.stderr.write('seeded stale declaration\\n'); "
+           "raise SystemExit(1)", "the bullet it carries"),),
+         EXIT_BREACH, "seeded stale declaration [the doctrine bullet"),
+        ("D4  a mode that exits 2 is a FAULT, not a breach",
+         (("raise SystemExit(2)", "b"),), EXIT_FAULT, "reached NO VERDICT"),
+    ]
+    try:
+        for name, programs, want_exit, want_text in drows:
+            got_exit, found = delegated_verdict(programs)
+            blob = " || ".join(found)
+            ok = got_exit == want_exit and (want_text in blob if want_text else not found)
+            if not ok:
+                failed += 1
+            print(f"  {'PASS' if ok else 'FAIL'}  {name:<44} exit {got_exit} "
+                  f"(want {want_exit}){'' if ok else '  <= ' + (blob[:150] or '<silent>')}")
+    finally:
+        DELEGATED_MODES, INVENTORY = keep_modes, keep_inv
+
+    # D5 IS THE LIVE ROW, and it asserts REACH rather than GREEN. Every declared mode must
+    # come back with an exit code — a mode silently dropped from the run and a mode that
+    # passed are otherwise the same green line. It deliberately does NOT assert today's
+    # verdicts: a row written against the current tree expires the day the tree changes,
+    # which is the `-2.26` class this file has already met five times.
+    try:
+        _, live_ran = check_delegated()
+        d5_ok = (set(live_ran) == {m for m, _ in DELEGATED_MODES}
+                 and len(live_ran) == len(DELEGATED_MODES)
+                 and all(isinstance(c, int) for c in live_ran.values()))
+        d5_why = "  ".join(f"{m}={c}" for m, c in live_ran.items())
+    except Fault as exc:
+        d5_ok, d5_why = False, str(exc)[:110]
+    if not d5_ok:
+        failed += 1
+    print(f"  {'PASS' if d5_ok else 'FAIL'}  "
+          f"{'D5  every delegated mode REACHES a verdict live':<44} {d5_why}")
+
     # S2 IS THE COMPLIANCE HALF OF S1, and it is the row that keeps the fixture honest: a
     # constructed registry can satisfy a predicate the LIVE one never exercises. It asserts
     # only that the legs reach a verdict over the real tree with every counter non-zero —
@@ -1573,7 +1772,7 @@ def self_test() -> int:
     print(f"  {'PASS' if s3_ok else 'FAIL'}  "
           f"{'S3  the LIVE across-time basis resolves':<44} {live_label}")
 
-    print(f"live-doc-containment --self-test: {len(rows) + 6} row(s), {failed} failed")
+    print(f"live-doc-containment --self-test: {emitted[0]} row(s), {failed} failed")
     return EXIT_OK if failed == 0 else EXIT_BREACH
 
 

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **72** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **73** question keys.
 
 - "why does --debt still report OVER after a repair that makes the surface fit" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
 - "why does --introspect report no FSM metric on a single-module run" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
@@ -42,6 +42,7 @@
 - "why does an untracked CHANGES.md fail the placement check" -> [test-seam-bypassing-the-extraction-under-test](../docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01
 - "why does anvil not add a doctrine check that finds shadow enumerations" -> [shadow-enumeration-classification](../docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
 - "why does archiving a superseded decision record not reduce anything" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](../docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
+- "why does check_live_doc_containment run live_doc_inventory modes" -> [a-class-subtraction-must-run-the-owner-it-names](../docs/decisions/0089-a-class-subtraction-must-run-the-owner-it-names.md) · 2026-08-19
 - "why does covers_set grep the whole file and why is that wrong" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
 - "why does docs/TASK_TREE_INDEX.md exist" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
 - "why does exact D equals own Q prove flop equality" -> [reset-defined-self-hold-flop-identity](../docs/knowledge/reset-defined-self-hold-flop-identity.md) · 2026-06-05

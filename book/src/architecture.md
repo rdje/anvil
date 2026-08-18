@@ -663,6 +663,20 @@ Knowledge Map. The live registry:
   once crashed with the same exit code a real breach uses, which made "the
   repository is non-compliant" and "the instrument fell over" indistinguishable
   to anything reading the code.
+  A third leg was added later, and its subject is this chapter's own §5
+  sentence about dangling promises. The check does **not** re-implement every
+  rule the doctrine names; for several it says *"that one is owned over
+  there"* and routes to a mode of the live-document inventory tool — which is
+  right, because duplicating a predicate is the one thing this project
+  forbids everywhere. What was missing is the other half. The driver runs
+  registered check *scripts*, so **nothing ever ran those modes**: the
+  routing was honest and the enforcement was absent. Re-running each of them
+  at every one of the last forty landed commits found one of them red at
+  **twelve** of them, while all twelve registered doctrines passed on every
+  one. The check now **runs** the mode it names and adopts that mode's own
+  verdict, so the routing table stops being a promise without changing a word
+  of what it says. The general lesson generalises past this project: for
+  every rule a check hands off, ask *what runs the owner?*
   Two of its properties are worth knowing because they generalize. Its
   **transition-debt** leg holds the *declared* baseline across revisions of the
   registry, never the measured size against that baseline: a debt's pin exists

@@ -6,7 +6,7 @@
 - Status: `proposed`
 - Roadmap lane: `Workflow / gate quality — the work-unit id join key`
 - Created: `2026-08-13`
-- Last updated: `2026-08-13`
+- Last updated: `2026-08-19`
 - Owner: repo-local workflow
 
 ## Goal
@@ -37,6 +37,27 @@ Three root causes, each measured, and **every named tree exists** — the ids do
 
 Class 1 is the live one: the convention was last used `2026-08-08`, five days before this
 tree was registered, so it will re-fire on the **next** tree registration unless repaired.
+
+**[CORRECTED AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.60`, `2026-08-19`, ADDITIVELY
+([`0056`](../decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)) — THE PREDICTION
+ABOVE IS FALSIFIED BY EXECUTION, AND THE ORIGINAL TEXT STANDS.]** It did **not** re-fire. The
+convention was used again at `ec946e3` (`2026-08-16`, `CLAIM-PROSE-UNMEASURED.0`) — three days
+*after* this tree was registered — and `--authority` stayed green, because
+`docs/tasks/CLAIM-PROSE-UNMEASURED.md` **declares a `CLAIM-PROSE-UNMEASURED.0` node**, so the id
+resolves against a real record. Re-derived rather than read: `git log` over the whole governed era
+returns **19** `<TREE>.0` subjects, `ec946e3` is the most recent, and the pinned set is still
+**17** with its digest unchanged.
+
+**Two consequences, and neither retires this tree.** (1) The *practice* has repaired itself —
+declaring the `.0` node — while the *contract* has not: `docs/TASK_TREE.md`'s *ID Rules* still
+admit only **positive** integers as child segments, so every such node is outside the declared
+grammar and resolves only because `--authority` reads declared `- ID:` lines rather than the
+grammar. That gap is this tree's `.1`, unchanged. (2) `--authority` is now a **gate leg**
+(`-3.60`, [`0089`](../decisions/0089-a-class-subtraction-must-run-the-owner-it-names.md)), which
+delivers this tree's own Goal — *"the pinned set can only ever shrink, and the next tree
+registration does not add an eighteenth"* — mechanically rather than by discipline. The residual
+is stated rather than hidden: a registration commit that omits the `.0` node now **fails the
+gate**, and the repair is to declare it.
 
 ## Non-Goals
 
