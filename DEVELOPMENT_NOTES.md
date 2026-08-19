@@ -10,6 +10,37 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-19 — a route audit's hardest job is not finding the breach, it is not inventing one — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.4`
+
+Three things from joining the author-overflow edges against the registry for the first time.
+
+**An over-collecting extractor makes the *auditor* responsible for the false-positive taxonomy.**
+`live_doc_inventory.flow_edges()` deliberately over-collects — the doctrine makes an undeclared
+path-shaped hint fail closed, and deciding which candidates are genuine is a declaration. That is the
+right posture, and it means a probe that joins those edges against the registry will report
+uncontained destinations that are not routes at all. Six here; **five** have a parse cause: a `->`
+inside a `#` comment (which cannot print to anyone), a language's return arrow inside ordinary logic
+(`fn id(&self) -> &'static str`), and the **left** side of a hint arrow — the content *kind*, not the
+destination. The audit's product is therefore a taxonomy with quoted evidence, not a verdict; and
+tightening the extractor is a separate, reviewed act, because narrowing a fail-closed predicate can
+hide a real edge.
+
+**The classifier's near-miss was the leaf's real risk.** The first version reported *3 of 11
+hand-authored routes uncontained* — `docs/tasks` and `docs/decisions`, written without the trailing
+slash the registry declares. That would have been the headline finding and it would have been false:
+the destination is the same directory either way. A containment probe that cries wolf on a
+notational difference is worse than none, because the noise is indistinguishable from the signal it
+exists to carry. The verdict now resolves the path and **names** the mismatch.
+
+**Answer a transitive requirement with a property, not with a walk.** The acceptance said *routing is
+transitive, so follow every edge*. The honest answer is that there is nothing to follow:
+`flow_edges()` scans executables and emits `script → document`, and a document emits nothing, so the
+graph is bipartite and depth-1 **by construction**. Asserting that (0 destinations are also sources)
+is strictly stronger than walking the closure once, because it keeps holding — and a second hop
+appearing later becomes a reported event instead of a silent one. *How far I walked* is a claim about
+an author; *the graph has depth 1* is a claim about the repository.
+
+
 ## 2026-08-19 — mint the seven you can defend, and refuse the one whose measure is still open — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3c2`
 
 Three things from freezing eight ceilings and only freezing seven.

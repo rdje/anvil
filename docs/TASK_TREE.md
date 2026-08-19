@@ -76,7 +76,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4` | **`.4` next at order `4`** — the routing re-audit: prove no bounded surface routes overflow into an uncontained neighbour. The whole `-4.3` subtree closed at `-4.3b3c2`. Opened `2026-08-19` by the fourth `seal_and_continue`; `-3` is sealed and stays the authority for every `-3.*` id. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4` | **`.63` next at order `1`** — `TOOLBOX.md`'s frozen ceiling has half a transaction quantum of headroom; the next ordinary edit breaches the gate. Opened `2026-08-19` by the fourth `seal_and_continue`; `-3` is sealed and stays the authority for every `-3.*` id. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
