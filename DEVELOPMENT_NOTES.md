@@ -10,6 +10,47 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-19 — mint the seven you can defend, and refuse the one whose measure is still open — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3c2`
+
+Three things from freezing eight ceilings and only freezing seven.
+
+**Run the separating test in both directions before minting, not after.** `0093` §(e) had left the
+fence-masking measure open (`-4.44`): `_parts` masks fenced content, `measure()` does not, and on one
+surface that inverts the ordering. The cheap test is to compute each surface's worst part BOTH ways
+and compare. Seven of the eight came out at **1.00×–1.05×** — the measure choice moves their ceiling
+by less than a rounding unit, so minting is safe whichever way `-4.44` rules. `CODEBASE_ANALYSIS.md`
+came out at **3.72×** (masked names a 43,288 B section, raw names a 160,820 B one). A ceiling frozen
+on the masked reading would be breached by 3.65× *on the day the ruling lands*, and a ceiling may not
+be raised without a reviewed record — so the refusal costs one `pending` block and the mint would have
+cost an unpayable debt. **The asymmetry is the whole argument**: a premature freeze is expensive in
+exactly one direction.
+
+**One remediation owner for seven records, argued rather than assumed.** Each of the seven derives
+the *same* 2,048 B target from the same class constant, because `0093` §(a) says these singletons
+have no contract document to derive anything else from. So the debt is one question — is that target
+reachable for an authored singleton at all — not seven repairs. Seven per-surface leaves would have
+been seven promises against a ruling nobody has made, which is the bound-with-no-subject `0068`
+refuses. The leaf (`-4.59`) splits per surface the moment the ruling is per surface.
+
+**A control can go inert because the thing it guards was fixed correctly.** `-4.3b3c1` proved its
+unit resolution load-bearing by sweeping the *ruling* back to the flat default and requiring the
+number to move. Declaring `TOOLBOX.md`'s selector in the registry — the whole point of the mint —
+gave the declaration precedence, so the ruling stopped deciding that surface's unit and the sweep
+compared a number with itself: `3376 vs 3376`. Nothing was neglected and nothing regressed; the row
+was a **proxy** for the property, and the proxy's input moved. The repair is to assert the property
+directly (read the surface at its own unit against the flat default) and keep a second row for the
+proxy where the proxy is still what decides. `DOCTRINE_ENFORCEMENT.md` §9's *delete the subject and
+re-run it* usually arrives through neglect; this is the version that arrives through a correct
+change, and no author is watching for it.
+
+**A class sentence is not a per-record fact, and the axis proved it.** The class's standing note is
+that the line axis binds, because the implied density (78.8 B/line) exceeds the achievable one (65).
+Measured per surface, that holds on four, **inverts** on `TOOLBOX.md` (10 parts over bytes against 7
+over lines) and **ties** on two. Each record now states its own reading. The general lesson is the
+one this tree keeps re-learning: a true statement about a class is not evidence about a member, and
+the cost of checking is one derivation per record.
+
+
 ## 2026-08-19 — resolve the unit, then predict the number your own commit will move — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3c1`
 
 Two techniques worth carrying, both from repairing one instrument.

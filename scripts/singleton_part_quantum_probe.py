@@ -365,18 +365,34 @@ def self_test() -> int:
         bool(nondefault),
         ", ".join(f"{r['path']} at {r['unit']}" for r in nondefault) or
         "EMPTY — every surface reads at the flat default, so nothing here is falsifiable")
-    flat_all = {v: DEFAULT_SELECTOR for v in RULED_SELECTOR}
+    # S7 READS THE EFFECTIVE UNIT DIRECTLY RATHER THAN SWEEPING `unit()`'s RULING TABLE, and the
+    # reason is a defect this row caught on itself at `-4.3b3c2`: the moment TOOLBOX.md's selector
+    # was DECLARED in the registry, `unit()`'s precedence made the ruling irrelevant for that
+    # surface, so sweeping the ruling stopped changing anything and the row read `3376 vs 3376`.
+    # A proxy for the property is not the property. What must be load-bearing is the UNIT, so the
+    # comparison is between the surface's own unit and the flat default this probe used to hardcode.
+    # S7b keeps the ruling itself falsifiable, on a surface where the ruling is what decides.
     moved = []
     for r in nondefault:
-        sel, _s, _d = unit(r["path"], r["verdict"], flat_all)
-        swept = profile(r["path"], sel)
+        swept = profile(r["path"], DEFAULT_SELECTOR)
         moved.append((r["path"], r["part_p90"], r["observations"],
                       swept["part_p90"], swept["observations"]))
-    row("S7 sweep the ruling back to the flat default — the number MOVES",
+    row("S7 read a non-default unit at the flat default instead — the number MOVES",
         bool(moved) and all(a != c or b != d for _p, a, b, c, d in moved),
-        "; ".join(f"{p}: {a} B over {b} obs at its ruled unit vs {c} B over {d} obs at "
+        "; ".join(f"{p}: {a} B over {b} obs at its own unit vs {c} B over {d} obs at "
                   f"{unit_label(DEFAULT_SELECTOR)}" for p, a, b, c, d in moved)
         or "no subject to sweep")
+    # The RULING is what decides the unit wherever no selector is declared, so sweep it THERE.
+    undeclared = [r for r in probes if r["source"] == "ruled" and r["verdict"] != "inapplicable"]
+    down = {v: ({"heading_level": 3, "nested": True} if v != "inapplicable" else None)
+            for v in RULED_SELECTOR}
+    swept_units = [(r["path"], r["unit"], unit_label(unit(r["path"], r["verdict"], down)[0]))
+                   for r in undeclared]
+    row("S7b sweep the RULING where nothing is declared — the unit follows it",
+        bool(swept_units) and any(a != b for _p, a, b in swept_units),
+        "; ".join(f"{p}: {a}→{b}" for p, a, b in swept_units[:3])
+        + (f" (+{len(swept_units) - 3} more)" if len(swept_units) > 3 else "")
+        or "no undeclared surface to sweep")
     dec = [p for p in live if declared_selector(p)]
     contra = {v: ({"heading_level": 3, "nested": True} if v == "level_2"
                   else {"heading_level": 2}) for v in RULED_SELECTOR if v != "inapplicable"}
