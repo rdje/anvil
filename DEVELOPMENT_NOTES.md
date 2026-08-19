@@ -36,8 +36,11 @@ watches the check refuse **by name**, and touches nothing.
 > the control has to be able to construct.
 
 The generalization is uncomfortable in the useful way: the same argument applies to every
-`grep -q '<fixed string>'` in a check script, and this repository has many. It is stated here
-rather than swept, because sweeping it is a leaf and this was not that leaf.
+`grep -q '<fixed string>'` in a check script, and this repository has many. It is owned
+rather than merely stated: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.45` registers the literal census
+across the twelve registered checks, because two instances in one tree is a rate and not yet a
+class — and a leaf that measures 2 of 40 and says so is worth more than one that sweeps 40
+literals nobody could ever delete.
 
 **`awk`'s `length()` counts characters, not bytes, unless the locale says otherwise.** Every
 size limit in this project is denominated in **bytes** — the containment doctrine is explicit
