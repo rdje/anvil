@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “when”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **22** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **23** question keys.
 
 - "when am I allowed to stop and ask the owner a question" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "when are unused module definitions pruned" -> [hierarchy-dedup-prune](../docs/knowledge/hierarchy-dedup-prune.md) · 2026-06-05
@@ -15,6 +15,7 @@
 - "when is refreshing a duplicated list the wrong repair" -> [exemption-list-asserts-absence](../docs/knowledge/exemption-list-asserts-absence.md) · 2026-08-01
 - "when may I keep a list that duplicates an authoritative set" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
 - "when may a generated index be replaced by a resolution rule instead of a bounded shard set" -> [a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table](../docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md) · 2026-08-17
+- "when may a record leave its limit kind's default debt dimension" -> [a-second-debt-dimension-is-not-declarable-so-navigation-lands-first](../docs/decisions/0095-a-second-debt-dimension-is-not-declarable-so-navigation-lands-first.md) · 2026-08-19
 - "when may an accepted decision record be superseded" -> [book-links-to-the-file-it-stopped-duplicating](../docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02
 - "when must a declared transaction quantum be re-derived" -> [a-frozen-quantum-is-re-derived-on-a-sample-size-trigger](../docs/decisions/0088-a-frozen-quantum-is-re-derived-on-a-sample-size-trigger.md) · 2026-08-18
 - "when must a hand-maintained list in anvil be derived or guarded" -> [shadow-enumeration-classification](../docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30

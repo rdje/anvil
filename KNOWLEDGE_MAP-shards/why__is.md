@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **95** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **96** question keys.
 
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "why is 0.1 % residue still an over-count" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
@@ -30,6 +30,7 @@
 - "why is a missing row less serious than a wrong exemption" -> [exemption-list-asserts-absence](../docs/knowledge/exemption-list-asserts-absence.md) · 2026-08-01
 - "why is a one-directional coverage check a silent exemption" -> [never-parse-a-formatter-for-a-semantic-set](../docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
 - "why is a p90 over a young surface not the largest normal update" -> [an-allowance-is-measured-on-the-dimension-its-ceiling-bounds](../docs/decisions/0085-an-allowance-is-measured-on-the-dimension-its-ceiling-bounds.md) · 2026-08-18
+- "why is a per-part target deferred rather than refused on three surfaces" -> [a-second-debt-dimension-is-not-declarable-so-navigation-lands-first](../docs/decisions/0095-a-second-debt-dimension-is-not-declarable-so-navigation-lands-first.md) · 2026-08-19
 - "why is a proximity window not enough to fix covers_set" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
 - "why is a proximity window not enough to scope a doc check" -> [coverage-check-vacuity](../docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
 - "why is a rollover the wrong repair for docs/TASK_TREE.md" -> [a-standard-and-a-view-under-one-cap](../docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14

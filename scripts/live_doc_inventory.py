@@ -1245,6 +1245,66 @@ def _debt_measure(path: str, rec: dict, surfaces: dict, hops: dict) -> tuple:
     return dim, label, measured
 
 
+def departure_breach(path: str, rec: dict, nav_label: str, nav_past: dict) -> str | None:
+    """Why this record may not leave its kind's default debt dimension, or `None`.
+
+    `debt_dimension()` reads the declaration's shape so a class minting TWO dimensions can be
+    pinned against the right one; the risk that buys is a record drifting onto a dimension
+    nobody intended, so a departure is a CHECKED event (`.16b2`).
+
+    WHO MAY DEPART WAS NARROWED TO A `collection` BECAUSE THE SINGLETONS HAD NO PARTS, AND
+    DECISION 0093 ENDED THAT (`-4.3b2`, decision 0095). The guard's own stated reason -- the
+    doctrine requires this class to bound each part while replacing the fixed aggregate cap with
+    exact per-change authority -- is a fact about the CLASS and says nothing about the kind, so
+    the eligibility is the class. WHAT IT STILL BINDS IS ONE SHAPE, AND THE FIRST DRAFT OF THIS
+    SENTENCE GOT IT WRONG: it said `23 of 42 limited records, every one of another lifecycle`,
+    and the control refuted that -- `_per_part_block` reads `per_part` for `partitioned` and
+    `authority_governed` only, and `partitioned` already DEFAULTS to `per_part`, so
+    `authority_governed` is the only kind that can depart at all and the other 23 cannot reach
+    this branch. It binds a FOREIGN lifecycle wearing `authority_governed`, and it is that
+    shape's only observer: constructed in a worktree at `-4.3b2`, `--classify`, `--authority`,
+    `--partitions` and `--operations` all exit 0 on it. An incidental observer is not an owner,
+    which is `-4.51`'s subject.
+
+    WHAT REPLACES THE KIND TEST IS AN ORDERING ONE, AND IT IS THE HALF THAT MATTERS. A record
+    holds ONE `transition_debt` and `DEBT_REQUIRED_BY_DIMENSION` gives each dimension a DIFFERENT
+    required key set, so a record that departs onto `per_part` while its NAVIGATION dimension is
+    still past a target can declare only one of the two breaches it has -- and declaring the
+    per-part one silently retires the navigation baseline, which is the rewrite 0083 and 0084
+    forbid. The honest state for such a surface is the one the class already has:
+    `per_part.status: pending` naming the leaf that discharges the navigation debt.
+
+    MEASURED BEFORE IT WAS WRITTEN: silent on all 42 records today -- the four collections that
+    already depart read `ok` on navigation -- and it fires on exactly the 3 maintained_reference
+    singletons whose navigation is not `ok` and whose parts are over the class target. So it has
+    a subject (0068) without having one today, which is what a guard placed ahead of a mint is
+    for.
+
+    THE NAVIGATION VERDICT IS A PARAMETER, not something this function measures, so a control
+    sweeps it at rung R1 with no file to edit and no substitution to mis-apply (0047, and
+    TOOLBOX.md section 6's `prefer a parameter sweep`). Its producer is `navigation_state()`,
+    exercised live by that control's own `L2` row so the pair is not testing only itself.
+    """
+    lim = rec["limits"]
+    if debt_dimension(lim) == DEBT_DIMENSION[lim["kind"]]:
+        return None
+    if rec.get("lifecycle") != MAINTAINED_REFERENCE:
+        return (f"{path} is measured on the {debt_dimension(lim)!r} dimension, not the "
+                f"{DEBT_DIMENSION[lim['kind']]!r} its kind {lim['kind']!r} defaults to — "
+                "only a maintained_reference record may carry an arithmetic per-part block "
+                "beside its class navigation targets")
+    if nav_label != "ok":
+        owner = ((rec.get("transition_debt") or {}).get("remediation_owner")
+                 or "no navigation owner is declared")
+        past = ", ".join(f"{k}={v}" for k, v in sorted(nav_past.items())) or "no axis named"
+        return (f"{path} mints an arithmetic per-part target while its NAVIGATION dimension "
+                f"reads {nav_label!r} ({past}) — a record holds ONE transition_debt with ONE "
+                "dimension's key set, so this can only be declared by retiring the navigation "
+                "baseline, which 0083/0084 forbid. Leave per_part.status `pending` naming "
+                f"{owner}, and mint the target once that debt is discharged (0095)")
+    return None
+
+
 def debt_report(surfaces: dict, nav: list, prev_path: str | None, as_json: bool) -> int:
     """Verify every transition-debt declaration, and report the live gap it covers."""
     with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
@@ -1292,20 +1352,21 @@ def debt_report(surfaces: dict, nav: list, prev_path: str | None, as_json: bool)
     if unknown:
         return 1
 
-    # A DIMENSION THAT LEAVES ITS KIND'S DEFAULT IS A CHECKED EVENT (`.16b2`). debt_dimension()
-    # reads the declaration's shape so a class minting TWO dimensions can be pinned against the
-    # right one; the risk that buys is a record drifting onto a dimension nobody intended. Only
-    # one shape may depart: a maintained_reference COLLECTION, which the doctrine requires to
-    # bound each part while replacing the fixed aggregate cap with exact per-change authority.
+    # A DIMENSION THAT LEAVES ITS KIND'S DEFAULT IS A CHECKED EVENT (`.16b2`, widened at
+    # `-4.3b2`). The predicate is `departure_breach()` above, which takes the navigation verdict
+    # as an ARGUMENT so a control can sweep it without touching a file (rung R1); what is here
+    # is only the walk that supplies it.
     for p, r in sorted(limited.items()):
         lim = r["limits"]
         if debt_dimension(lim) == DEBT_DIMENSION[lim["kind"]]:
             continue
-        if not (r.get("lifecycle") == MAINTAINED_REFERENCE and r.get("kind") == "collection"):
-            fail(f"{p} is measured on the {debt_dimension(lim)!r} dimension, not the "
-                 f"{DEBT_DIMENSION[lim['kind']]!r} its kind {lim['kind']!r} defaults to — "
-                 "only a maintained_reference COLLECTION may carry an arithmetic per-part "
-                 "block beside its class navigation targets")
+        if r.get("lifecycle") == MAINTAINED_REFERENCE:
+            nav_label, _nav_measured, nav_past = navigation_state(p, r, hops)
+        else:
+            nav_label, nav_past = "ok", {}
+        breach = departure_breach(p, r, nav_label, nav_past)
+        if breach:
+            fail(breach)
 
     measured = {p: _debt_measure(p, r, surfaces, hops) for p, r in sorted(limited.items())}
 

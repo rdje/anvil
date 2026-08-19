@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “may”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **26** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **27** question keys.
 
 - "may I append a Previously entry to a task tree's Last updated field" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
 - "may I append a Previously link to a task tree's Last updated field" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
@@ -19,6 +19,7 @@
 - "may a health target be corrected when its derivation omitted a component" -> [a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete](../docs/decisions/0086-a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete.md) · 2026-08-18
 - "may a live document be frozen while a workflow step mandates appending to it" -> [rule-5s-three-choices-are-applied-per-class-not-per-file](../docs/decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) · 2026-08-19
 - "may a live document with an entered transition debt grow" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
+- "may a maintained_reference singleton carry an arithmetic per-part limit" -> [a-second-debt-dimension-is-not-declarable-so-navigation-lands-first](../docs/decisions/0095-a-second-debt-dimension-is-not-declarable-so-navigation-lands-first.md) · 2026-08-19
 - "may a milestone move when a derivation term is corrected" -> [a-frozen-quantum-is-re-derived-on-a-sample-size-trigger](../docs/decisions/0088-a-frozen-quantum-is-re-derived-on-a-sample-size-trigger.md) · 2026-08-18
 - "may a part selector be re-depthed to lower a worst part" -> [a-part-is-bounded-at-the-depth-its-own-structure-already-has](../docs/decisions/0091-a-part-is-bounded-at-the-depth-its-own-structure-already-has.md) · 2026-08-19
 - "may a per-part ceiling be compared against a collection-level quantum" -> [an-allowance-is-measured-on-the-dimension-its-ceiling-bounds](../docs/decisions/0085-an-allowance-is-measured-on-the-dimension-its-ceiling-bounds.md) · 2026-08-18

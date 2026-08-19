@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why can”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **18** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **19** question keys.
 
 - "why can FSMs merge but memories stay opaque" -> [fsm-identity-merge](../docs/knowledge/fsm-identity-merge.md) · 2026-06-05
 - "why can FSMs merge but memories stay separate" -> [memory-identity-boundary](../docs/knowledge/memory-identity-boundary.md) · 2026-06-05
@@ -10,6 +10,7 @@
 - "why can USER_GUIDE.md or the book not be given a size cap" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
 - "why can a doctrine check never require append-only history to stay current" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
 - "why can a mistaken commit not simply be removed from this repo" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
+- "why can a record not declare two transition_debt dimensions" -> [a-second-debt-dimension-is-not-declarable-so-navigation-lands-first](../docs/decisions/0095-a-second-debt-dimension-is-not-declarable-so-navigation-lands-first.md) · 2026-08-19
 - "why can a staleness check not be applied to a closed task tree" -> [sweep-exemption-past-vs-present-and-recorded-recall](../docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
 - "why can a task file over its per-part target never come back under it" -> [a-target-no-admissible-derivation-can-reach](../docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
 - "why can docs/TASK_TREE.md not be opened by an agent read tool" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08

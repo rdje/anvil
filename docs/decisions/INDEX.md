@@ -110,6 +110,7 @@ Decision records may also carry Knowledge Map front matter. A non-empty
 | [0092](0092-a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one.md) | A closed section set bounds the COUNT of parts, never the size of one — and a declared derivation input no assertion holds is not a bound | 2026-08-19 | accepted | live-document-containment, bounded-snapshot, layer-a, owner-directive, shadow-enumeration |
 | [0093](0093-a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by.md) | A part is the unit the surface's own readers already cite it BY — two legs that must agree, and a flat scan that is not a nesting | 2026-08-19 | accepted | live-document-containment, part-selector, maintained-reference, decomposition, honest-limits |
 | [0094](0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md) | The resume pointer holds the pointer and nothing else — its routing was a seventh copy, and "if it ever grows" is a ratchet rather than an observation | 2026-08-19 | accepted | live-document-containment, bounded-snapshot, layer-a, owner-directive, ratchet |
+| [0095](0095-a-second-debt-dimension-is-not-declarable-so-navigation-lands-first.md) | A record holds ONE transition_debt with ONE dimension's key set — so a per-part target waits for navigation, and the eligibility to depart is the CLASS rather than the kind | 2026-08-19 | accepted | live-document-containment, maintained-reference, transition-debt, debt-dimension, sequencing |
 
 ## How To Add A Record
 

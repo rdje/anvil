@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what happens”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **13** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **14** question keys.
 
 - "what happens after module dedup rewrites instances" -> [hierarchy-dedup-prune](../docs/knowledge/hierarchy-dedup-prune.md) · 2026-06-05
 - "what happens if a derived site list includes CHANGES.md" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
@@ -12,6 +12,7 @@
 - "what happens to helper endpoints that cancel out" -> [combinational-semantic-endpoint-fold](../docs/knowledge/combinational-semantic-endpoint-fold.md) · 2026-06-05
 - "what happens to open leaves when the tree that owns them is rolled over" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
 - "what happens to per-part limits when a surface changes lifecycle class" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
+- "what happens when a surface is past its navigation target and its per-part target" -> [a-second-debt-dimension-is-not-declarable-so-navigation-lands-first](../docs/decisions/0095-a-second-debt-dimension-is-not-declarable-so-navigation-lands-first.md) · 2026-08-19
 - "what happens when a table row has more cells than the header" -> [gfm-table-unescaped-pipe-drops-content](../docs/knowledge/gfm-table-unescaped-pipe-drops-content.md) · 2026-07-31
 - "what happens when re-running a published claim disagrees with it" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](../docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
 - "what happens when slang is not installed" -> [slang-adapter](../docs/knowledge/slang-adapter.md) · 2026-06-21
