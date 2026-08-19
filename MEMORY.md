@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4`
-- next_action: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b` — rule the transaction quantum measured over an empty sample.
+- next_action: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3c` — mint the eight ordinary per-part blocks.
 - in_flight_uncommitted: none
 - blockers: none

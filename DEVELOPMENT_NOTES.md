@@ -10,6 +10,38 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-19 — the number a missing measurement threatens is rarely the one you feared, and a borrowed denominator manufactures the breach — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b`
+
+Three `maintained_reference` singletons have never been edited since the commit that created
+them, so `--update-profile` gives them no transaction quantum at all. The leaf was registered
+around the arithmetic that fact appeared to break: a **debt-sized** ceiling is
+`roundup(worst part + quantum)`, so a zero quantum pins a ceiling with no headroom.
+
+**Running the mint against the live checkers falsified that before a byte was minted.** None of
+the three needs a debt-sized ceiling — all three sit inside the class's *derived* one (64 lines /
+4,096 B / 768 B) — and `docs/TASK_TREE_README.md` is *refused* one outright, because
+`--partitions` requires a debt-sized ceiling's frozen basis to be **above the health target** and
+that guard is keyed on **bytes** while this surface is over target only on **lines**. The
+quantum never reaches a ceiling. It reaches the `transition_debt`'s `allowance_bytes`, and that
+is a much narrower question with a much simpler answer: **0, declared as an empty sample**.
+
+Two things are worth carrying past this record.
+
+**A borrowed denominator does not merely mislead — it manufactures a breach.** Each of the eight
+ordinary quanta this class can offer (1,656–4,415 B) was borrowed onto both records in turn:
+`+ALLOW OVER` on **8 of 8** for one surface and **4 of 8** for the other, 12 of 16 pairings. The
+verdict depended on **which sibling the figure came from** and on nothing about the surface being
+measured. That is `0088`'s inflated-quantum finding arriving on a second clause.
+
+**The figure in the first draft of that sentence was wrong, and the control is what found it.**
+It read *"the class's smallest ordinary quantum (2,825 B) makes both read `+ALLOW OVER`"*. 2,825
+is a different surface's, the smallest is 1,656, and the verdict is not *both*. It was stated
+from recollection rather than derived — the move this repository refuses everywhere else — and
+what put the real number in front of it was writing the row that borrows a figure and watching
+which one it actually picked up. A control earns its keep by correcting the leaf that writes it,
+which is now the fourth time in this sub-tree.
+
+
 ## 2026-08-19 — a literal an extractor keys on is a rung-R2 trap, and `awk`'s `length()` is not a byte count — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.43`
 
 Two things surfaced while adding `MEMORY-ARCH`'s eighth assertion. Neither is about `MEMORY.md`;

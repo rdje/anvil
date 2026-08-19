@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “may”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **27** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **28** question keys.
 
 - "may I append a Previously entry to a task tree's Last updated field" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
 - "may I append a Previously link to a task tree's Last updated field" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
@@ -27,6 +27,7 @@
 - "may a registry record key be added without declaring it" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
 - "may a resume field cite a decision record" -> [a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical](../docs/decisions/0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md) · 2026-08-19
 - "may a task tree be sealed while it still has open nodes" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
+- "may a transition debt borrow another surface's transaction quantum" -> [an-empty-sample-reaches-the-allowance-not-the-ceiling](../docs/decisions/0097-an-empty-sample-reaches-the-allowance-not-the-ceiling.md) · 2026-08-19
 - "may an agent delete or migrate ~/Documents/github" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "may durable history grow without bound" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
 - "may the node id domain be deleted and replaced with a resolution rule" -> [a-monotone-front-door-sheds-its-lookup-set-first](../docs/decisions/0080-a-monotone-front-door-sheds-its-lookup-set-first.md) · 2026-08-17

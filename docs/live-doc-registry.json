@@ -383,7 +383,7 @@
           "index": "docs/decisions/INDEX.md",
           "index_depth": 1,
           "fixed_index_depth_target": 2,
-          "index_entries": 96,
+          "index_entries": 97,
           "measured_before_declared": "EVERY FIGURE HERE WAS READ FROM navigation_state() BEFORE THIS RECORD WAS EDITED, not declared and then checked — which is the only order that can find a class the surface does not fit. It measured 1 / 1 / 67 while -2.4 was choosing the split, and 68 against the RESULTING tree of that commit once 0068 landed.",
           "why_the_index_IS_the_front_door_here": "Unlike docs/tasks/, this collection's front door and its complete index are ONE file: docs/decisions/INDEX.md is a literal table of contents proving every member (front_door.completeness below), so no hop is added and the depth is a top-level table row — 1 step below the door against a class target of 2. It is the shallowest instance in the class, with a full step of slack.",
           "observer_effect": "index_entries MOVES WITH THE COLLECTION and is meant to: --authority re-derives it every run and fails on drift, exactly as docs/tasks/'s does. A commit that lands a decision record must therefore refresh this number against the RESULTING tree — the fixpoint TOOLBOX.md section 10 states in advance. This is not a debt baseline and is not frozen. 76 SINCE LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2: it was declared 74 against a measured 76 at that leaf's HEAD, having gone stale when 0075 and 0076 landed in the two commits before it, and NOTHING OBSERVED IT — which is the point rather than the arithmetic. The sentence above already said a commit landing a record must refresh this number; two commits then landed records without doing so. An instruction no gate re-runs is a suggestion, and -2.8 is the leaf that ends it. CURRENT VALUE, OVERWRITTEN IN PLACE AND DELIBERATELY NOT GROWN INTO A PER-RECORD JOURNAL (0063's shape on a second field): 91 since -3.4d, which lands 0091 and refreshes this in the same commit -- and this time the refresh was NOT optional: leg D of check_live_doc_containment.py now runs --authority, so the drift this record landed failed the driver before the commit could be written, exactly once, naming the mode and the bullet. The record of WHICH commit paid is git's; what belongs here is the number and the rule. THE FIXPOINT FAILED AGAIN AND LONGER, MEASURED RATHER THAN SUSPECTED: 83 stood against a stale-and-growing measurement across the run 5b03ad16..f947dda8, every commit in it green on all twelve registered doctrines, because no gate read this field. [CORRECTED AT -3.60, 2026-08-19, ADDITIVELY (0056): -3.52 published that run as SEVEN commits and it is TWELVE. Seven was the size of the SAMPLE -- the revisions that touched this file, plus a few -- and the run was reported as if the sample were the population, which is the biased-denominator class -3.35/-3.41/-3.54 each measured. Re-derived by walking EVERY landed commit in a git worktree: 12 red, bounded by measured green at 962ca61c before and 369701a6 after. It is now GATED: leg D runs --authority on every commit, and the arrears are paid.]"
@@ -1657,10 +1657,77 @@
           "index_entries": 11
         },
         "per_part": {
-          "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- forced -- no `###` exists. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
+          "status": "derived",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b, 2026-08-19",
+          "derivation": "Contract: 0093 (a) records that this class's singletons have NO contract document -- each authored its own section set -- so the part UNIT is derived from the surface's own structure, and here it is `level_2`, the verdict 0093 ruled for this surface. What sizes a part is therefore the class's reviewed section constant and nothing else: ONE part is ONE top-level section. Target lines = 1 x 26 = 26; bytes = 26 x 65 = 1690 to the nearest KiB = 2048; max content line 384 B. The three constants are READ from README.md's landed .4b1 record via class_limits.partitioned_canonical, never re-typed, so this class cannot fork from the snapshot class. The byte axis rounds slack (78.8 B/line implied against 65 achievable), so the LINE axis binds -- which is what this surface is over, and the same axis-liveness note ROADMAP.md and docs/knowledge/ already carry.",
+          "contract_source": "LIVE_DOCUMENT_SIZE_CONTAINMENT.md's own top-level section structure + decision 0093 (a) for the unit + class_limits.partitioned_canonical for the reviewed constants",
+          "contract_sections": 1,
+          "fixed_lines": 0,
+          "per_member_lines": 0,
+          "multiplicand": 0,
+          "health_target": {
+            "lines": 26,
+            "bytes": 2048,
+            "max_line_bytes": 384
+          },
+          "implied_density_bytes_per_line": 78.8,
+          "milestones": "inapplicable",
+          "ceiling": {
+            "lines": 64,
+            "bytes": 4096,
+            "max_line_bytes": 768
+          },
+          "ceiling_derivation": "DERIVED, NOT DEBT-SIZED, AND THE ZERO-SAMPLE QUANTUM NEVER REACHES IT -- decision 0097, ruled at LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b. --partitions re-derives it as target + one contract section: bytes = roundup(2048 + 26 x 65, 1024) = 4096; lines = roundup(26 + 26, 16) = 64; max content line = 2 x 384 = 768. This surface's worst part sits INSIDE all three, so a debt-sized ceiling would be a quarantine boundary the surface is already within -- and the ceiling is where the leaf's own premise placed the missing transaction quantum. It is not needed here. What the empty sample does reach is transition_debt.allowance_bytes below, because the LINE axis is over target."
+        },
+        "part_unit": "one top-level `##` section of the standard",
+        "part_selector": {
+          "kind": "sections",
+          "file": "LIVE_DOCUMENT_SIZE_CONTAINMENT.md",
+          "heading_level": 2
+        },
+        "part_measurement": "A PART HERE IS NOT A FILE, and how it is measured is stated before a number is minted on it: the part is a top-level `##` section, fence-masked, running to the next one -- the SAME unit --authority already uses for this singleton's navigation depth, so no second vocabulary and no second extractor appear. The mask is DECLARED rather than assumed and is measured at 0 B of 20,326 (0.00 %): this surface carries no fenced block at all, so masked and raw readings are byte-identical and the asymmetry 0093 (e) names cannot arise here. Level-2 coverage is 20,266 of 20,326 B (99.7 %), the 60 B difference being the HTML fence markers around the local adoption note.",
+        "front_door": {
+          "membership": "self",
+          "path": "LIVE_DOCUMENT_SIZE_CONTAINMENT.md",
+          "treatment": "ONE NUMBER, ONE FILE. A singleton's front door is its own top-level heading, so there is no index member to bound separately and no completeness clause to state -- that clause is a property of a COLLECTION front door, and --partitions asserts it only where kind is `collection`. Declared rather than left absent because --partitions reads front_door.membership unconditionally once a part selector exists, and silence there reads as an undeclared door rather than as a singleton."
+        },
+        "file_count": {
+          "unit": "top-level sections",
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b, 2026-08-19",
+          "derivation": "NOT A NUMBER, AND NOT A PROMISE OF ONE. A member count here would cap how many sections this document may carry, which is a cap on what it is allowed to say -- what the doctrine calls dishonest on this class. Nothing closes the section set: it gains a section when the standard it states gains one, which is exactly the legitimate scope change the class exists for. The doctrine's replacement applies unchanged -- every edit arrives in a commit whose subject carries a work-unit id that resolves, which --authority measures and fails closed on."
+        },
+        "aggregate": {
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b, 2026-08-19",
+          "derivation": "file_count x per_part.bytes was the arithmetic, and it is inapplicable for the reason its first factor is. WHAT IS NOT WAIVED: the per-part bound above holds every section individually, so the surface is bounded in the dimension a reader actually pays -- one lookup, one section -- while its total follows the standard it states. The measured total is reported by scripts/live_doc_inventory.py and is a fact, not a limit."
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b",
+        "pinned_date": "2026-08-19",
+        "baseline": {
+          "parts": 11,
+          "parts_over_target": 4,
+          "worst_part": "Local adoption note — ANVIL",
+          "worst_lines": 59,
+          "worst_bytes": 4050,
+          "worst_max_line_bytes": 308
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt -- every figure re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md section 10 states in advance, and it costs nothing here for a reason worth recording: this commit does not touch either surface, so the reading before and after are the same -- which is the same fact the allowance below is about.",
+        "state_at_pin": "over-target",
+        "parts_past_target": {
+          "lines": "over-target",
+          "bytes": "over-target"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.56",
+        "ordered_frontier_position": 52,
+        "allowance_bytes": 0,
+        "allowance_source": "ZERO, OVER AN EMPTY SAMPLE, AND SAID SO RATHER THAN CALLED A MEASUREMENT -- decision 0097. python3 scripts/live_doc_inventory.py --update-profile reports this surface at 0 commits and 0 growth commits and lists it under `never updated since creation (declared unmeasured, never given a number)`; the 0 in its p90 column is the ABSENCE of a measurement, not a measurement of zero, and the instrument's own footer keeps the two states apart. 0085 made the allowance's DIMENSION binding (it is measured on the dimension its ceiling bounds -- here the PART, not the file); this record is its DENOMINATOR, and there is none. A BORROWED CLASS FIGURE WAS MEASURED AND REFUSED, AND THE MEASUREMENT IS EXECUTED RATHER THAN REASONED: each of the eight ordinary quanta this class can offer (1,656-4,415 B, the --update-profile p90 of the eight surfaces -4.3b3c mints) was borrowed onto both zero-sample records in turn and --debt re-run. LIVE_DOCUMENT_SIZE_CONTAINMENT.md reads `+ALLOW OVER` on 8 of 8 and docs/TASK_TREE_README.md on 4 of 8 -- 12 of the 16 pairings -- a breach manufactured by the denominator rather than by any growth, which is 0088's inflated-quantum finding arriving on this clause instead of on the warning milestone, and which would regress 0085's landed `ZERO records reading +ALLOW OVER`. THE FOUR PAIRINGS THAT DO NOT FIRE ARE REPORTED TOO: docs/TASK_TREE_README.md has 2,108 B of true headroom, so the four smallest borrowed figures fit -- which makes the point sharper rather than weaker, since the verdict then depends on WHICH sibling the figure was taken from and on nothing about this surface at all. HONEST LIMIT: at an allowance of 0 the doctrine's `baseline + allowance must fit below the ceiling` clause coincides with the ceiling comparison C1 already makes, so it is live but carries no independent information until a sample exists. Re-derived when the sample first becomes non-empty -- 0088's sample-size trigger extended to the empty case, owned by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.34.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b, 2026-08-19",
+        "note": "5 of 11 sections exceed the 26-line target and 4 exceed the 2,048 B one; worst is `Local adoption note -- ANVIL` at 59 lines / 4,050 B. THE ANATOMY DECIDES WHAT THE REPAIR CAN BE, and it is unusual for this class: this record's own `role` field states that the ten neutral-body sections are proved byte-identical to the template they were adopted from, and the doctrine's `Authority and adoption` clause makes that body ANVIL's to re-adopt but not to re-word. So the only section carrying a local change authority is the worst one, and a per-part repair that partitions the neutral body would break the byte-identity the record rests on. That is a finding for the owner rather than a licence: the admissible operation is on the adoption note, which is ANVIL's own prose."
       }
     },
     {
@@ -1910,10 +1977,76 @@
           "index_entries": 12
         },
         "per_part": {
-          "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- forced -- no `###` exists. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
+          "status": "derived",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b, 2026-08-19",
+          "derivation": "Contract: 0093 (a) records that this class's singletons have NO contract document -- each authored its own section set -- so the part UNIT is derived from the surface's own structure, and here it is `level_2`, the verdict 0093 ruled for this surface. What sizes a part is therefore the class's reviewed section constant and nothing else: ONE part is ONE top-level section. Target lines = 1 x 26 = 26; bytes = 26 x 65 = 1690 to the nearest KiB = 2048; max content line 384 B. The three constants are READ from README.md's landed .4b1 record via class_limits.partitioned_canonical, never re-typed, so this class cannot fork from the snapshot class. The byte axis rounds slack (78.8 B/line implied against 65 achievable), so the LINE axis binds -- which is what this surface is over, and the same axis-liveness note ROADMAP.md and docs/knowledge/ already carry.",
+          "contract_source": "docs/TASK_TREE_README.md's own top-level section structure + decision 0093 (a) for the unit + class_limits.partitioned_canonical for the reviewed constants",
+          "contract_sections": 1,
+          "fixed_lines": 0,
+          "per_member_lines": 0,
+          "multiplicand": 0,
+          "health_target": {
+            "lines": 26,
+            "bytes": 2048,
+            "max_line_bytes": 384
+          },
+          "implied_density_bytes_per_line": 78.8,
+          "milestones": "inapplicable",
+          "ceiling": {
+            "lines": 64,
+            "bytes": 4096,
+            "max_line_bytes": 768
+          },
+          "ceiling_derivation": "DERIVED, NOT DEBT-SIZED, AND THE ZERO-SAMPLE QUANTUM NEVER REACHES IT -- decision 0097, ruled at LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b. --partitions re-derives it as target + one contract section: bytes = roundup(2048 + 26 x 65, 1024) = 4096; lines = roundup(26 + 26, 16) = 64; max content line = 2 x 384 = 768. This surface's worst part sits INSIDE all three, so a debt-sized ceiling would be a quarantine boundary the surface is already within -- and the ceiling is where the leaf's own premise placed the missing transaction quantum. It is not needed here. What the empty sample does reach is transition_debt.allowance_bytes below, because the LINE axis is over target."
+        },
+        "part_unit": "one top-level `##` setup-guide section",
+        "part_selector": {
+          "kind": "sections",
+          "file": "docs/TASK_TREE_README.md",
+          "heading_level": 2
+        },
+        "part_measurement": "A PART HERE IS NOT A FILE, and how it is measured is stated before a number is minted on it: the part is a top-level `##` section, fence-masked, running to the next one -- the SAME unit --authority already uses for this singleton's navigation depth. THE MASK IS 2,019 B OF 9,648 (20.93 %), WHICH IS OUTSIDE 0093 (e)'s MEASURED 0-5.0 % BAND FOR THIS CLASS, and it is declared here rather than left for a reader to find: a setup guide is mostly runnable commands. IT DOES NOT INVERT THE ORDERING, and that was measured rather than assumed -- the worst part is `Recommended Full Setup` on BOTH readings at 1,988 B, and it contains no fenced bytes at all, so masked and raw give the same worst part and the same byte verdict (no section reaches 2,048 B either way). The general question a large mask raises for a per-part bound is LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.44's; what is settled here is that it does not reach this surface's verdict. Level-2 coverage is 7,260 of 7,629 masked B (95.2 %).",
+        "front_door": {
+          "membership": "self",
+          "path": "docs/TASK_TREE_README.md",
+          "treatment": "ONE NUMBER, ONE FILE. A singleton's front door is its own top-level heading, so there is no index member to bound separately and no completeness clause to state -- that clause is a property of a COLLECTION front door, and --partitions asserts it only where kind is `collection`. Declared rather than left absent because --partitions reads front_door.membership unconditionally once a part selector exists, and silence there reads as an undeclared door rather than as a singleton."
+        },
+        "file_count": {
+          "unit": "top-level sections",
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b, 2026-08-19",
+          "derivation": "NOT A NUMBER, AND NOT A PROMISE OF ONE. A member count here would cap how many sections this document may carry, which is a cap on what it is allowed to say -- what the doctrine calls dishonest on this class. Nothing closes the section set: it gains a section when the standard it states gains one, which is exactly the legitimate scope change the class exists for. The doctrine's replacement applies unchanged -- every edit arrives in a commit whose subject carries a work-unit id that resolves, which --authority measures and fails closed on."
+        },
+        "aggregate": {
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b, 2026-08-19",
+          "derivation": "file_count x per_part.bytes was the arithmetic, and it is inapplicable for the reason its first factor is. WHAT IS NOT WAIVED: the per-part bound above holds every section individually, so the surface is bounded in the dimension a reader actually pays -- one lookup, one section -- while its total follows the standard it states. The measured total is reported by scripts/live_doc_inventory.py and is a fact, not a limit."
         }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b",
+        "pinned_date": "2026-08-19",
+        "baseline": {
+          "parts": 12,
+          "parts_over_target": 0,
+          "worst_part": "Recommended Full Setup",
+          "worst_lines": 42,
+          "worst_bytes": 1988,
+          "worst_max_line_bytes": 116
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt -- every figure re-derived by the same part_pressure()/part_state() pair --partitions and --operations read, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md section 10 states in advance, and it costs nothing here for a reason worth recording: this commit does not touch either surface, so the reading before and after are the same -- which is the same fact the allowance below is about.",
+        "state_at_pin": "over-target",
+        "parts_past_target": {
+          "lines": "over-target"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.56",
+        "ordered_frontier_position": 52,
+        "allowance_bytes": 0,
+        "allowance_source": "ZERO, OVER AN EMPTY SAMPLE, AND SAID SO RATHER THAN CALLED A MEASUREMENT -- decision 0097. python3 scripts/live_doc_inventory.py --update-profile reports this surface at 0 commits and 0 growth commits and lists it under `never updated since creation (declared unmeasured, never given a number)`; the 0 in its p90 column is the ABSENCE of a measurement, not a measurement of zero, and the instrument's own footer keeps the two states apart. 0085 made the allowance's DIMENSION binding (it is measured on the dimension its ceiling bounds -- here the PART, not the file); this record is its DENOMINATOR, and there is none. A BORROWED CLASS FIGURE WAS MEASURED AND REFUSED, AND THE MEASUREMENT IS EXECUTED RATHER THAN REASONED: each of the eight ordinary quanta this class can offer (1,656-4,415 B, the --update-profile p90 of the eight surfaces -4.3b3c mints) was borrowed onto both zero-sample records in turn and --debt re-run. LIVE_DOCUMENT_SIZE_CONTAINMENT.md reads `+ALLOW OVER` on 8 of 8 and docs/TASK_TREE_README.md on 4 of 8 -- 12 of the 16 pairings -- a breach manufactured by the denominator rather than by any growth, which is 0088's inflated-quantum finding arriving on this clause instead of on the warning milestone, and which would regress 0085's landed `ZERO records reading +ALLOW OVER`. THE FOUR PAIRINGS THAT DO NOT FIRE ARE REPORTED TOO: docs/TASK_TREE_README.md has 2,108 B of true headroom, so the four smallest borrowed figures fit -- which makes the point sharper rather than weaker, since the verdict then depends on WHICH sibling the figure was taken from and on nothing about this surface at all. HONEST LIMIT: at an allowance of 0 the doctrine's `baseline + allowance must fit below the ceiling` clause coincides with the ceiling comparison C1 already makes, so it is live but carries no independent information until a sample exists. Re-derived when the sample first becomes non-empty -- 0088's sample-size trigger extended to the empty case, owned by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.34.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b, 2026-08-19",
+        "note": "5 of 12 sections exceed the 26-line target and NONE exceeds the 2,048 B one -- worst is `Recommended Full Setup` at 42 lines / 1,988 B. THIS SURFACE IS STRUCTURALLY REFUSED A DEBT-SIZED CEILING, which is the measurement that settled decision 0097 rather than a note about it: --partitions fails a debt-sized ceiling `whose frozen basis 1988 is not above the health target -- then it is not debt`, because that guard is keyed on BYTES while this surface is over target only on LINES. So the zero-sample quantum could not have reached a ceiling here even if one had been wanted."
       }
     },
     {

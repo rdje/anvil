@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **76** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **79** entries.
 
 - **acceptance** → [what acceptance](what__acceptance.md) · 1 question key
 - **anvil** → [what anvil](what__anvil.md) · 1 question key
@@ -27,10 +27,11 @@
 - **discharges** → [what discharges](what__discharges.md) · 1 question key
 - **do** → [what do](what__do.md) · 4 question keys
 - **doctrines** → [what doctrines](what__doctrines.md) · 2 question keys
-- **does** → [what does](what__does.md) · 79 question keys
+- **does** → [what does](what__does.md) · 80 question keys
 - **drives** → [what drives](what__drives.md) · 4 question keys
 - **exactly** → [what exactly](what__exactly.md) · 1 question key
 - **fields** → [what fields](what__fields.md) · 1 question key
+- **fires** → [what fires](what__fires.md) · 1 question key
 - **flags** → [what flags](what__flags.md) · 1 question key
 - **fraction** → [what fraction](what__fraction.md) · 1 question key
 - **goes** → [what goes](what__goes.md) · 1 question key
@@ -55,7 +56,9 @@
 - **probability** → [what probability](what__probability.md) · 2 question keys
 - **proof** → [what proof](what__proof.md) · 1 question key
 - **proves** → [what proves](what__proves.md) · 1 question key
+- **quantum** → [what quantum](what__quantum.md) · 1 question key
 - **ram** → [what ram](what__ram.md) · 1 question key
+- **re-derives** → [what re-derives](what__re-derives.md) · 1 question key
 - **re-examines** → [what re-examines](what__re-examines.md) · 1 question key
 - **realizes** → [what realizes](what__realizes.md) · 1 question key
 - **refutes** → [what refutes](what__refutes.md) · 1 question key

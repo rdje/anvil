@@ -1425,6 +1425,32 @@ def debt_report(surfaces: dict, nav: list, prev_path: str | None, as_json: bool)
             fail(f"{p} names remediation owner {d['remediation_owner']}, which is not a "
                  f"task-tree node id in any of the {task_files} docs/tasks/ file(s)")
 
+        # (c2) A POSITIVE ALLOWANCE REQUIRES A NON-EMPTY SAMPLE (`-4.3b3b`, decision 0097).
+        #      0085 made the allowance's DIMENSION binding; this holds its DENOMINATOR.
+        #      `update_profile` reports a surface that has never grown as 0 growth commits
+        #      and declares it UNMEASURED in its own footer -- so a positive allowance on
+        #      such a surface cannot have been measured on it, and the only ways to get one
+        #      are to borrow another surface's figure or to invent one. Both are the fit
+        #      0036 (c) and 0086 (b) forbid, and the borrowed form is measurable: handed
+        #      the class's smallest ordinary quantum (2,825 B), both zero-sample surfaces
+        #      minted at `-4.3b3b` read `+ALLOW OVER` -- a breach manufactured by the
+        #      denominator rather than by any growth, which is 0088's inflated-quantum
+        #      finding arriving on this clause instead of on the warning milestone.
+        #      ONE-SIDED BY CONSTRUCTION, and that is what stops it crying wolf: an
+        #      allowance of 0 beside a large sample is conservative rather than wrong, so
+        #      only the direction that cannot be right is asserted -- the same choice
+        #      part_change_gate.py makes about a field that may shrink.
+        #      The profile is read ONLY when the allowance is positive, so a compliant
+        #      record costs nothing; measured, the mode goes 0.35 s -> ~1.2 s.
+        if d.get("allowance_bytes"):
+            sample = update_profile(p)["growth_commits"]
+            if sample == 0:
+                fail(f"{p} declares allowance_bytes {d['allowance_bytes']} on a surface "
+                     "with ZERO growth commits — an allowance measured over an empty "
+                     "sample is not a measurement, and a borrowed one manufactures a "
+                     "breach no growth justifies (0085 fixed the allowance's DIMENSION; "
+                     "this is its DENOMINATOR). Declare 0 and say so in allowance_source")
+
         # (d) THE RECORD IS INTERNALLY CONSISTENT: its declared state is arithmetic over
         #     its OWN baseline, so a hand-typed label cannot contradict its own numbers.
         if dim == "aggregate_axes":
