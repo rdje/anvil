@@ -2254,10 +2254,53 @@
           "fixed_index_depth_target": 2,
           "index_entries": 4
         },
+        "part_unit": "one top-level `##` policy clause",
+        "part_selector": {
+          "kind": "sections",
+          "file": "README_POLICY.md",
+          "heading_level": 2
+        },
+        "part_measurement": "A PART HERE IS NOT A FILE, and how it is measured is stated before a number is minted on it: the part is a top-level `##` section, fence-masked, running to the next one -- the SAME unit --authority already uses for this singleton's navigation depth, so no second vocabulary and no second extractor appear. The mask is DECLARED rather than assumed: 168 B of 5,507 (3.05 %) sit inside the one `sh` fence in `Mechanical growth guard`, which is inside 0093 (e)'s measured 0-5.0 % band for this class and far from the one surface that inverts. The asymmetry 0093 (e) names -- a collection's part is measured RAW and a singleton's is masked -- is unchanged here and is owned by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.44.",
+        "front_door": {
+          "membership": "self",
+          "path": "README_POLICY.md",
+          "treatment": "ONE NUMBER, ONE FILE. A singleton's front door is its own top-level heading, so there is no index member to bound separately and no completeness clause to state -- that clause is a property of a COLLECTION front door, and --partitions asserts it only where kind is `collection`. Declared rather than left absent because --partitions reads front_door.membership unconditionally once a part selector exists, and silence there reads as an undeclared door rather than as a singleton."
+        },
         "per_part": {
-          "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- forced -- no `###` exists. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
+          "status": "derived",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3a, 2026-08-19",
+          "derivation": "Contract: 0093 (a) records that this class's singletons have NO contract document -- each authored its own section set -- so the part UNIT is derived from the surface's own structure, and here it is `level_2`, FORCED: README_POLICY.md declares no `###` to descend into. What sizes a part is therefore the class's reviewed section constant and nothing else: ONE part is ONE top-level policy clause. Target lines = 1 x 26 = 26; bytes = 26 x 65 = 1690 to the nearest KiB = 2048; max content line 384 B. The three constants are READ from README.md's landed .4b1 record via class_limits.partitioned_canonical, never re-typed, so this class cannot fork from the snapshot class. The byte axis rounds slack (78.8 B/line implied against 65 achievable), so the LINE axis binds -- the same axis-liveness note ROADMAP.md and docs/knowledge/ already carry.",
+          "contract_source": "README_POLICY.md's own clause structure (`Storage location` / `Content contract` / `Mechanical growth guard` / `Adoption checklist`) + decision 0093 (a) for the unit + class_limits.partitioned_canonical for the reviewed constants",
+          "contract_sections": 1,
+          "fixed_lines": 0,
+          "per_member_lines": 0,
+          "multiplicand": 0,
+          "health_target": {
+            "lines": 26,
+            "bytes": 2048,
+            "max_line_bytes": 384
+          },
+          "implied_density_bytes_per_line": 78.8,
+          "milestones": "inapplicable",
+          "ceiling": {
+            "lines": 64,
+            "bytes": 4096,
+            "max_line_bytes": 768
+          },
+          "ceiling_derivation": "DERIVED, not debt-sized, and this is the ONE surface of the thirteen mintable ones that earns that: its 4 parts clear the health target on ALL THREE axes (worst 25 lines / 1,056 B / 89 B against 26 / 2,048 / 384), so there is no baseline to freeze and no transition_debt to enter. --partitions re-derives it as target + one contract section: bytes = roundup(2048 + 26 x 65, 1024) = 4096; lines = roundup(26 + 26, 16) = 64; max content line = 2 x 384 = 768. A debt-sized ceiling here would be a quarantine boundary around nothing."
+        },
+        "file_count": {
+          "unit": "top-level sections",
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3a, 2026-08-19",
+          "derivation": "NOT A NUMBER, AND NOT A PROMISE OF ONE. A member count here would cap the number of POLICY CLAUSES this document may carry, and a cap on that is a cap on what the policy is allowed to say -- which is what the doctrine calls dishonest on this class. Unlike ROADMAP.md, whose numbered phase set the file itself declares CLOSED, nothing closes this section set: the policy gains a clause when the landing-page contract gains one, which is exactly the legitimate scope change the class exists for. The doctrine's replacement applies unchanged -- every edit arrives in a commit whose subject carries a work-unit id that resolves, which --authority measures and fails closed on."
+        },
+        "aggregate": {
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3a, 2026-08-19",
+          "derivation": "file_count x per_part.bytes was the arithmetic, and it is inapplicable for the reason its first factor is. WHAT IS NOT WAIVED: the per-part bound above holds every clause individually, so the surface is bounded in the dimension a reader actually pays -- one lookup, one clause -- while its total follows the policy. README-GROWTH bounds README.md and not this file; the measured total is reported by scripts/live_doc_inventory.py and is a fact, not a limit."
         }
       }
     },
@@ -2332,9 +2375,9 @@
           "index_entries": 0
         },
         "per_part": {
-          "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `inapplicable` -- it declares NO `##` section at all, so a per-part limit has no subject. The honest verdict is `inapplicable` WITH THIS REASON rather than a number; -4.3b records it in this record rather than only in a task file. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
+          "status": "inapplicable",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3a, 2026-08-19 -- the verdict is decision 0093's, executed here",
+          "reason": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `inapplicable` -- it declares NO `##` section at all, so a per-part limit has no subject. The honest verdict is `inapplicable` WITH THIS REASON rather than a number; -4.3b records it in this record rather than only in a task file. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- everything above is left standing because it was TRUE while it was written and is the whole reason this block was pending. THE VERDICT IS NOW RECORDED RATHER THAN OWED, and the status is `inapplicable` rather than `pending`: 0093 (a) ruled the part unit for this surface `inapplicable` because it declares no `##` section at all, and a `pending` status names a leaf that will one day mint a number that is not owed. What replaces the owner is this reason and the authority above, on the registry's own established terms -- .4b2a's rule for a fixed aggregate target, and the three `_reason` fields class_limits already carries: an inapplicable limit is a STATEMENT with an authority and a reason, never an omission. `live_doc_inventory.py --authority` admits this as the FOURTH per_part.status and refuses it bare; scripts/control_per_part_inapplicable.py holds both halves. THIS WAIVES NOTHING ELSE: the navigation transition_debt below is untouched and still owned by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.6."
         }
       },
       "transition_debt": {

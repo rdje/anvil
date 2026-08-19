@@ -1977,6 +1977,86 @@ def index_shape(path: str, front_door: str | None,
             "distributes_members": False}
 
 
+# THE ADMISSIBLE `per_part.status` VALUES -- a CLOSED set, and a swept PARAMETER of the
+# predicate below so a control can prove any one of them load-bearing without editing a
+# file (rung R1, `0047`; the shape `departure_breach` already uses for the navigation
+# verdict). `inapplicable` is the FOURTH and arrived at
+# `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3a`, executing decision `0093`'s verdict for
+# `knowledge-map/templates/FACT_TEMPLATE.md`: a surface that declares no `##` section has no
+# part for a per-part limit to bound, so the honest record is the VERDICT rather than a
+# number. It is admitted on this registry's own established terms and mints no new rule --
+# `class_limits` already carries `fixed_aggregate_reason`, `per_part_milestones_reason` and
+# `growth_limits_reason`, and `.4b2a`'s rule for a fixed aggregate target is the precedent:
+# an inapplicable limit is a STATEMENT with an authority and a reason, never an omission.
+PER_PART_STATUSES = ("declared", "derived", "pending", "inapplicable")
+
+
+def per_part_status_breaches(path: str, pp: dict, lim: dict, owner_ids, task_files: int,
+                             admitted=None) -> list[str]:
+    """Why this record's `per_part` declaration is not admissible, or `[]`.
+
+    Lifted out of `authority_report` at `-4.3b3a` for the reason `departure_breach` was
+    written that way: a predicate wired inline into a 380-line report can only be exercised
+    by constructing a whole registry and re-running the mode, and a control that has to
+    build its own input is blind to a defect in the code that would have produced it.
+    Taking the admitted set as an ARGUMENT is what makes the fourth status falsifiable at
+    rung R1 -- sweep it back to the pre-`-4.3b3a` triple and a compliant `inapplicable`
+    record must go from silent to breaching, with no file edited and no substitution to
+    mis-apply.
+
+    THE FOUR SHAPES, and what each owes:
+
+    * `declared` -- limits reused from doctrines already gating the parts, NAMED, because
+      this class reuses gates and never re-implements them (`book/src/`).
+    * `derived` -- an arithmetic block `--partitions` owns. Nothing is re-derived here:
+      what is asserted is that the record is IN that selection (a `part_selector`) and that
+      the block is not empty (a `health_target.bytes`). Re-checking the arithmetic would be
+      the second mechanism `feedback_full_factorization` forbids.
+    * `pending` -- the partition does not exist yet, so the limit defers to a leaf that
+      RESOLVES against `docs/tasks/`, never to a string.
+    * `inapplicable` -- the surface has no part for a limit to bound. It owes an
+      `authority` and a `reason`, and it owes the ABSENCE of the arithmetic: a record
+      claiming no part while carrying a part selector or a health target asserts both
+      halves of a contradiction, and a bare status is the one thing a verdict cannot be.
+    """
+    admitted = PER_PART_STATUSES if admitted is None else tuple(admitted)
+    status = pp.get("status")
+    out: list[str] = []
+    if status not in admitted:
+        return [f"{path} declares per_part.status {status!r}; expected "
+                + ", ".join(repr(s) for s in admitted)]
+    if status == "declared":
+        if not (pp.get("reuses_doctrines") or []):
+            out.append(f"{path} declares per-part limits but names no reused doctrine -- "
+                       "this class reuses gates, never re-implements them")
+    elif status == "derived":
+        if not lim.get("part_selector"):
+            out.append(f"{path} declares per-part limits DERIVED but carries no "
+                       "part_selector -- the selector is what puts a record in "
+                       "--partitions' scope, so without it nothing re-derives the numbers")
+        if not (pp.get("health_target") or {}).get("bytes"):
+            out.append(f"{path} declares per-part limits DERIVED and no "
+                       "per_part.health_target.bytes -- 'derived' names an arithmetic "
+                       "block; an empty one is 'pending' with the owner left out")
+    elif status == "pending":
+        if pp.get("owner") not in owner_ids:
+            out.append(f"{path} defers per-part limits to owner {pp.get('owner')!r}, which "
+                       f"resolves against no node in {task_files} task file(s)")
+    elif status == "inapplicable":
+        for field in ("authority", "reason"):
+            if not str(pp.get(field) or "").strip():
+                out.append(f"{path} declares per-part limits INAPPLICABLE and names no "
+                           f"{field} -- on this registry's own terms an inapplicable limit "
+                           "is a statement with an authority and a reason (.4b2a), never "
+                           "an omission wearing a status")
+        if lim.get("part_selector") or (pp.get("health_target") or {}).get("bytes"):
+            out.append(f"{path} declares per-part limits INAPPLICABLE while carrying a "
+                       "part_selector or a health_target -- the verdict says the surface "
+                       "has no part to bound and the arithmetic says it has; a record may "
+                       "not assert both halves of that contradiction")
+    return out
+
+
 def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
     """Re-derive every number the maintained_reference class declares (leaf .4b2a)."""
     with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
@@ -2184,54 +2264,15 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
                       "where nothing was replaced", file=sys.stderr)
                 bad = 1
 
-        # (2)/(3) PER-PART LIMITS. book/src/ has real parts and an index two doctrines
-        # already hold; every other member is a monolith whose parts do not exist yet, so
-        # the doctrine's "semantic partition and complete navigation land first" makes the
-        # only honest declaration a PENDING one -- with an owner that RESOLVES, never a
-        # string. Reuse is asserted by name so nothing here re-implements a live gate.
+        # (2)/(3)/(4) PER-PART LIMITS, delegated to `per_part_status_breaches` since
+        # `-4.3b3a` so the predicate is reachable at rung R1 with its admitted set as a
+        # swept parameter. The four shapes and what each owes are that function's
+        # docstring; nothing was re-worded on the way out, and the fourth --
+        # `inapplicable`, decision `0093`'s verdict for a surface with no `##` at all --
+        # is the only addition.
         pp = lim.get("per_part", {})
-        if pp.get("status") == "declared":
-            reused = pp.get("reuses_doctrines") or []
-            if not reused:
-                print(f"live-doc-authority: FAIL: {p} declares per-part limits but names no "
-                      "reused doctrine — this class reuses gates, never re-implements them",
-                      file=sys.stderr)
-                bad = 1
-        elif pp.get("status") == "derived":
-            # THE THIRD PER-PART SHAPE (`.16b2`): numeric per-part limits on a
-            # maintained_reference COLLECTION. book/src/ reuses two doctrines and every
-            # other member is a monolith with no parts yet -- but docs/tasks/ arrives here
-            # carrying a landed arithmetic per-part block, and the doctrine requires this
-            # class to bound each part just as firmly as partitioned_canonical does.
-            #
-            # NOTHING IS RE-DERIVED HERE, AND THAT IS THE POINT: --partitions already owns
-            # that arithmetic and selects on the part selector rather than on the class, so
-            # re-checking it here would be feedback_full_factorization's second mechanism.
-            # What this asserts is that the record is IN that selection -- a structural
-            # fact about the declaration, never a name an author writes to promise it.
-            if not lim.get("part_selector"):
-                print(f"live-doc-authority: FAIL: {p} declares per-part limits DERIVED but "
-                      "carries no part_selector — the selector is what puts a record in "
-                      "--partitions' scope, so without it nothing re-derives the numbers",
-                      file=sys.stderr)
-                bad = 1
-            if not (pp.get("health_target") or {}).get("bytes"):
-                print(f"live-doc-authority: FAIL: {p} declares per-part limits DERIVED and "
-                      "no per_part.health_target.bytes — 'derived' names an arithmetic "
-                      "block; an empty one is 'pending' with the owner left out",
-                      file=sys.stderr)
-                bad = 1
-        elif pp.get("status") == "pending":
-            owner = pp.get("owner")
-            if owner not in ids:
-                print(f"live-doc-authority: FAIL: {p} defers per-part limits to owner "
-                      f"{owner!r}, which resolves against no node in {task_files} task "
-                      "file(s)", file=sys.stderr)
-                bad = 1
-        else:
-            print(f"live-doc-authority: FAIL: {p} declares per_part.status "
-                  f"{pp.get('status')!r}; expected 'declared', 'derived' or 'pending'",
-                  file=sys.stderr)
+        for note in per_part_status_breaches(p, pp, lim, ids, task_files):
+            print(f"live-doc-authority: FAIL: {note}", file=sys.stderr)
             bad = 1
 
         # (1) THE AUTHORITY RESIDUE IS MEASURED AND REPORTED — NEVER DECLARED (leaf .20).
@@ -2295,14 +2336,17 @@ def authority_report(surfaces: dict, nav: list, as_json: bool) -> int:
           f"{anchor['entries']} entries nesting to {anchor['depth']}")
     # ENTRIES is 14 wide because a query-contract door reports `inapplicable` (13 chars) and
     # the old 8 ran it into its neighbour — the same squeeze `-2.4a` fixed in --partitions,
-    # arriving here for the same reason: a word replaced a number.
+    # arriving here for the same reason: a word replaced a number. PER-PART is 14 for the
+    # THIRD instance of it, at `-4.3b3a`: the fourth per_part.status is `inapplicable` too,
+    # and at 10 it printed `0inapplicable` with no gap. The report degrades once per new
+    # word, which is why the column is sized to the vocabulary rather than to today's rows.
     print(f"\n{'SURFACE':<44}{'HOPS':>5}{'DEPTH':>6}{'ENTRIES':>14}{'COMMITS':>8}"
-          f"{'AUTH':>6}{'RESID':>6}{'PINNED':>7}{'PER-PART':>10}{'STATE':>10}")
+          f"{'AUTH':>6}{'RESID':>6}{'PINNED':>7}{'PER-PART':>14}{'STATE':>10}")
     for r in rows:
         print(f"{r['path']:<44}{('-' if r['entry_hops'] is None else r['entry_hops']):>5}"
               f"{r['index_depth']:>6}{str(r['index_entries']):>14}{r['governed_commits']:>8}"
               f"{r['authorized']:>6}{len(r['unresolved']):>6}{r['grandfathered']:>7}"
-              f"{str(r['per_part']):>10}{r['state']:>10}")
+              f"{str(r['per_part']):>14}{r['state']:>10}")
 
     # THE FLOOR IS SCOPED TO THE HISTORY WALK, NOT TO THE DECLARATIONS. Summing over `rows`
     # would make it fire whenever every record failed an earlier assertion -- reporting a
