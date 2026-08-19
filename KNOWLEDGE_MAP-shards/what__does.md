@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **76** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **77** question keys.
 
 - "what does 'mapping values are not allowed in this context' mean" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
 - "what does --iverilog-compile do" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
@@ -12,6 +12,7 @@
 - "what does a clean anvil hunt sweep look like" -> [bug-hunt-cli](../docs/knowledge/bug-hunt-cli.md) · 2026-06-17
 - "what does a flop Q reach in an ANVIL design" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
 - "what does a minimal seal actually cost in the part it seals" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
+- "what does a part_selector's heading_level decide" -> [a-part-is-bounded-at-the-depth-its-own-structure-already-has](../docs/decisions/0091-a-part-is-bounded-at-the-depth-its-own-structure-already-has.md) · 2026-08-19
 - "what does a partial view mean when reading a file" -> [a-capacity-ceiling-is-rarely-one-number](../docs/knowledge/a-capacity-ceiling-is-rarely-one-number.md) · 2026-08-08
 - "what does a per-axis monotonicity check miss" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
 - "what does a recursive index owe a navigation-depth target" -> [a-fixed-depth-target-does-not-bind-a-recursive-index](../docs/decisions/0079-a-fixed-depth-target-does-not-bind-a-recursive-index.md) · 2026-08-17

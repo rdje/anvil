@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **91** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **92** question keys.
 
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "why is 0.1 % residue still an over-count" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
@@ -80,6 +80,7 @@
 - "why is the node id domain duplicated outside docs/tasks" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
 - "why is the past-versus-present test not mechanizable as a gate" -> [sweep-exemption-past-vs-present-and-recorded-recall](../docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
 - "why is the per-record byte limit 32768" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
+- "why is the roadmap selector not re-depthed too" -> [a-part-is-bounded-at-the-depth-its-own-structure-already-has](../docs/decisions/0091-a-part-is-bounded-at-the-depth-its-own-structure-already-has.md) · 2026-08-19
 - "why is the rollover trigger measured in transactions rather than bytes" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
 - "why is the seal write O(1) in the sealed part" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
 - "why is the session bootstrap read tiered" -> [bootstrap-read-is-scoped-to-the-work](../docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md) · 2026-08-07

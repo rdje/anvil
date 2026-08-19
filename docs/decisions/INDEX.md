@@ -106,6 +106,7 @@ Decision records may also carry Knowledge Map front matter. A non-empty
 | [0088](0088-a-frozen-quantum-is-re-derived-on-a-sample-size-trigger.md) | A frozen transaction quantum is re-derived on a sample-size trigger, never on a schedule — and the trigger needs the sample declared | 2026-08-18 | accepted | live-document-containment, transaction-quantum, estimator, transition-debt, measurement |
 | [0089](0089-a-class-subtraction-must-run-the-owner-it-names.md) | A class subtraction that routes to an owner nobody runs is a dangling promise — the delegating check runs the mode it names | 2026-08-19 | accepted | doctrine-enforcement, live-document-containment, class-subtraction, dangling-promise |
 | [0090](0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) | Rule 5's three choices are applied per class, not per file — and a routing is refuted by a residue against the corpus it would route to | 2026-08-19 | accepted | live-document-containment, rolling-ledger, residue, routing, seal-boundary |
+| [0091](0091-a-part-is-bounded-at-the-depth-its-own-structure-already-has.md) | A part is bounded at the depth its own structure already has — an unpartitioned accumulator may be partitioned below the level its selector reads | 2026-08-19 | accepted | live-document-containment, part-selector, decomposition, honest-limits |
 
 ## How To Add A Record
 

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how should”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **13** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **14** question keys.
 
 - "how should I rank which duplicated list to fix first" -> [defect-class-audit-rules](../docs/knowledge/defect-class-audit-rules.md) · 2026-07-30
 - "how should I read the anatomy of a duplicate proof" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
@@ -16,3 +16,4 @@
 - "how should mutually exclusive emit probabilities be calibrated" -> [probability-is-priority-under-mutual-exclusion](../docs/knowledge/probability-is-priority-under-mutual-exclusion.md) · 2026-07-30
 - "how should project file paths be written in live docs" -> [live-doc-path-portability](../docs/decisions/0002-live-doc-path-portability.md) · 2026-06-04
 - "how should the book reference content it used to duplicate" -> [book-links-to-the-file-it-stopped-duplicating](../docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02
+- "how should the topical accumulators in DEVELOPMENT_NOTES.md be bounded" -> [a-part-is-bounded-at-the-depth-its-own-structure-already-has](../docs/decisions/0091-a-part-is-bounded-at-the-depth-its-own-structure-already-has.md) · 2026-08-19
