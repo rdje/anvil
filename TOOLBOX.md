@@ -367,8 +367,16 @@ an environment fact. The general lesson is a card:
 **A cap pair can have a dead axis, and stating the implied density is what makes it
 visible.** `README.md` runs 67.3 B/line against its pair's implied 49.2, so its byte cap
 binds at 182.5 lines and the 250-line cap is unreachable; `MEMORY.md` runs 194.5 against an
-implied 122.9. That is **both** of ANVIL's pairs, so it is a property of the method rather
-than a fact about one file — recorded in [`0040`](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md)
+implied 122.9. **Re-measured `2026-08-19` at `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.43`,
+and three of those four figures had gone stale — only one of them here.** `--axis-liveness`
+now reads `README.md` at **69.0** against an unchanged implied 49.2 (drift in the file, not
+caused by any leaf named on this page) and `MEMORY.md` at **147.6** against an implied
+**128.0**. The implied figure moved at `0070`, which raised that pair 6,144/50 → 32,768/256;
+the actual moved *here*, when `0092` cut the file 2,984 → 1,771 B. **The claim itself is
+unchanged and still measured:** both pairs still report `VESTIGIAL`, `README.md`'s byte cap
+binding at 178.0 lines and `MEMORY.md`'s at 222.0. Only the numbers were refreshed, and each
+is attributed to what moved it rather than to this leaf. That is **both** of ANVIL's pairs,
+so it is a property of the method rather than a fact about one file — recorded in [`0040`](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md)
 §(i). **It is not a reason to lower a line cap:** fitting a cap to current size is what
 `0036` §(c) and `0040` §(c) both refused, and a dead axis costs nothing and revives if
 density falls. It *is* a reason to stop claiming both axes are load-bearing.

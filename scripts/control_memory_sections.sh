@@ -1,8 +1,20 @@
 #!/usr/bin/env bash
 #
-# scripts/control_memory_sections.sh — the negative control for `MEMORY-ARCH`'s
-# FIFTH assertion: `MEMORY.md`'s section set is CLOSED (decision `0070`).
-# Owning leaf: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12`.
+# scripts/control_memory_sections.sh — the negative control for every `MEMORY-ARCH`
+# assertion about `MEMORY.md`'s own SHAPE. It began as the control for the FIFTH —
+# the section set is CLOSED (decision `0070`, leaf
+# `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.12`) — and grew with the assertions that
+# followed, which is why the name says `sections` and the rows say more:
+#
+#   S0–S5   assertion 5, the closed section set                        (`0070`)
+#   S6–S8   assertion 6, the 384 B per-field budget                    (`0070`)
+#   S9      the file byte cap, still able to fire after 6,144 → 32,768 (`0070`)
+#   S10–S13 assertion 8, the 1,536 B static-preamble budget            (`0092`,
+#           leaf `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.43`)
+#
+# One control per HOST rather than per assertion, deliberately: every row here sweeps a
+# parameter of the same script, so a second file would fork the `run` helper and the
+# exit-code discrimination below — the duplication `feedback_full_factorization` forbids.
 #
 # A gate nobody has watched fire is a self-tick (`DOCTRINE_ENFORCEMENT.md` §6.1). This
 # proves the assertion CAN fire, and — the half that matters more — that it stays SILENT
@@ -108,6 +120,38 @@ run "S8 a budget above the largest field is silent" silent \
 # a row that reports the wrong mechanism is worse than a row that fails.
 run "S9 the file byte cap still FIRES when swept" fires \
   "bytes (> cap 1000)" MEMORY_POINTER_BYTE_CAP=1000
+
+# ---- assertion 8: the STATIC PREAMBLE is budgeted (decision 0092, -4.43) -------------
+#
+# The half `0070` could not close. A closed section set stops a FIFTH section and says
+# nothing about the size of the two it permits — measured 2026-08-19, 64.8 % of layer A's
+# file was not layer A, and the registry's own health-target derivation named the preamble
+# as an INPUT that no check held. These four rows are the pair-per-floor discipline `-4.2`
+# established: every one is a FIRES paired with the near miss that must stay SILENT.
+
+# S10 — it fires. Swept below the real preamble: this is what an enumeration, a routing
+# table, or a paragraph explaining the file to itself looks like to the check.
+run "S10 an over-budget preamble FIRES" fires \
+  "static preamble is" MEMORY_POINTER_PREAMBLE_BUDGET=512
+
+# S11 — and it names the ROUTING repair, not a size. Same reason S2 exists: a budget that
+# only said "too big" would pressure an author into deleting a pointer, which is the
+# deletion 0040 §(c) and 0042 both refuse.
+run "S11 the breach names the pointer contract" fires \
+  "An ENUMERATION of destinations is not a pointer" MEMORY_POINTER_PREAMBLE_BUDGET=512
+
+# S12 — the near miss that must stay SILENT, so S10 is not passing for an unrelated reason.
+# Swept to one byte above the real preamble rather than to the live budget: a row that
+# passes because the default is generous proves nothing about the predicate.
+run "S12 a budget one byte above the preamble is silent" silent \
+  "-" MEMORY_POINTER_PREAMBLE_BUDGET=719
+
+# S13 — §9's DELETE THE SUBJECT, aimed at the EXTRACTOR rather than the predicate. The
+# measure is a SUBTRACTION, so a missing layer-A section would silently make the whole file
+# read as preamble — failing for the wrong reason, in a message that looks like S10. It
+# refuses by name instead.
+run "S13 a missing layer-A section floors the extractor" fires \
+  "the preamble extractor has no subject" MEMORY_POINTER_STATE_SECTION="Nope"
 
 printf '\ncontrol_memory_sections: %d/%d PASS\n' "${pass}" "$((pass + fail))"
 [[ "${fail}" -eq 0 ]] || exit 1

@@ -141,9 +141,22 @@ A resume reads A + one unit of B + a few C records — never a monolith.
   wrong.
 - **Budget each FIELD, not just the file.** A file-level cap can only say *"too big, trim
   something"*; a per-field budget says *which* field is carrying more than one value, and
-  its repair is local — shorten the sentence, the detail already lives in B or C. If the
-  file ever exceeds its cap and the section set is closed, the cause is necessarily a
-  field, so the diagnosis should name it. *(All three are mechanically enforced — §9.)*
+  its repair is local — shorten the sentence, the detail already lives in B or C.
+- **Budget the STATIC PREAMBLE too, because a closed set bounds the COUNT of parts and
+  never the size of one.** The sentence above used to end *"if the file ever exceeds its
+  cap and the section set is closed, the cause is necessarily a field"*. That is false, and
+  the file it was written for disproved it: the reference implementation folded four
+  deleted pointer sections into the one surviving non-field section **in the same commit
+  that closed the set**, and the preamble went ×2.53 — after which **64.8 %** of layer A's
+  file was not layer A, at a proportion barely changed from the 66.5 % the closure was
+  performed to fix. A container whose membership is fixed can still hold everything its
+  members could have held separately. So budget the non-field region as well, and derive it
+  by **reusing** the per-field budget rather than minting a constant: a pointer line is the
+  same shape as a resume field — one destination plus at most one clause saying why — so
+  `(1 title + N contract-declared pointer bullets) × the field budget` is the whole
+  derivation. Beware the softer form of this too: a *declared derivation input that no
+  assertion holds* is not a bound, however long it has sat still.
+  *(All four are mechanically enforced — §9.)*
 - **Overwrite, don't append** — it always describes *now*, never the journey.
 - **No history** — that's git (D) and the task-tree logs (B).
 - **Prefer derived over hand-written** — a small script can regenerate the

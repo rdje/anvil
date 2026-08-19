@@ -26,6 +26,8 @@ answers:
   - "is your call a valid callout label"
   - "does DECIDE DONT ASK apply to how I report as well as what I choose"
   - "am I qualified to make this scope call"
+  - "may MEMORY.md hold anything besides the resume pointer"
+  - "what did the owner direct about MEMORY.md size"
 date: 2026-07-31
 status: accepted
 tags: [owner-directive, workflow, task-tree, memory-architecture, provenance, autonomy, audit, north-star]
@@ -43,6 +45,8 @@ evidence: MEMORY.md (the pre-move text, verbatim below; measured 2,696 B across 
   told (`README-POLICY-PROVENANCE.1`).
 - **Amended `2026-08-01`** — see §(e): two new dated owner statements extending §(b)
   from decision time to **disclosure** time. The originals below are untouched.
+- **Amended `2026-08-19`** — see §(h): `MEMORY.md` holds the pointer and nothing else,
+  and that must be mechanical. The originals below are untouched.
 - Relocation authorised by the owner on `2026-07-31` (*"OK then to relocate"*), in response to the
   measurement in [`0040`](0040-overflow-destination-classification-and-the-unmeasured-axis.md) §4.
 
@@ -364,6 +368,37 @@ class, and saying so is the honest limit rather than an apology for it. It is ow
 **The measured instance this arrives with is the directive's own evidence:** a push a few days
 before `2026-08-17` failed CI, and the failure reached the owner rather than the agent — which
 is `0057`'s finding recurring in exactly the shape it predicted, one push later.
+
+### (h) Amendment `2026-08-19` — `MEMORY.md` HOLDS THE POINTER AND NOTHING ELSE, AND THAT MUST BE MECHANICAL
+
+**Owner directive, verbatim:** *"Also make sure `MEMORY.md` only contain the pointer to the
+next frontier and nothing else. Meaning it should not grow and explode its size limit, it
+shouldn't by design. `MEMORY.md` is overwrite and not append."*
+
+**The rule.** Layer A carries the four resume fields and, above them, the pointers a cold
+session needs to reach every other layer — nothing more. *"By design"* is the load-bearing
+half: the constraint is a mechanism, not a habit, so any part of the file that a check does
+not hold is unbounded regardless of how carefully it has been maintained.
+
+**The premise was measured before it was acted on, and half of it was already false — which
+is recorded rather than smoothed over, because the same thing happened the last time this
+file was the subject** (`-2.12`, where the owner made the objection first). `MEMORY.md` does
+not grow: **0 of 82** post-[`0070`](0070-a-pointer-file-is-bounded-by-its-section-set.md)
+revisions were over its health target, the section set is closed and every field is inside
+its budget. What was true is the other half — **64.8 %** of the file was not layer A, sitting
+in a section the closed set permits and no assertion bounded.
+
+**The treatment is a mechanism, and it exists**: `MEMORY-ARCH` assertion 8 budgets the static
+preamble at 1,536 B, derived by reusing the same 384 B row budget rather than minting a
+constant, negative-controlled in both directions, and it **fired on the tree that introduced
+it** before the reduction cleared it. The full measurement, the duplicate proof behind what
+was removed, and the honest limit are
+[`0092`](0092-a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one.md); owned
+by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.43`.
+
+**This does not reopen `0070`.** The section set stays closed and stays the thing that bounds
+*what* may live here; the preamble budget bounds *how much* the permitted sections may carry.
+The two are complementary, and `0092` §(a) states why the first cannot imply the second.
 
 ## Decisive test applied
 

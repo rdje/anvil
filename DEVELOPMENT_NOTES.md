@@ -10,6 +10,47 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-19 — a literal an extractor keys on is a rung-R2 trap, and `awk`'s `length()` is not a byte count — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.43`
+
+Two things surfaced while adding `MEMORY-ARCH`'s eighth assertion. Neither is about `MEMORY.md`;
+both are about writing a shell check that measures bytes and has to be negative-controlled.
+
+**A literal an extractor keys on cannot be deleted at rung R1, so §9's *delete the subject* test
+is unreachable until you parameterize it.** The new assertion measures the static preamble as a
+**subtraction** — the file's bytes minus the `## Current state` section's — which is the right
+shape, because it survives the two permitted sections being reordered where a "text above the
+heading" prefix would not. But it means the extractor has to *find* that heading, and the first
+version found it by matching a hardcoded string. That version is untestable in the direction
+that matters: if the heading is ever absent the subtraction silently reports the **whole file**
+as preamble, which fails for the wrong reason in a message that looks exactly like a real
+breach — and the only way to construct that state is to edit a tracked file, i.e. rung **R2**,
+with a `perl -i` that can silently fail to match and a `negative_control.sh` `exit 9` waiting.
+
+The repair is one line and belongs at the moment the extractor is written rather than at the
+moment its control fails: make the literal a **swept parameter**
+(`MEMORY_POINTER_STATE_SECTION`). The floor row then sweeps it to a name that is not there,
+watches the check refuse **by name**, and touches nothing.
+
+> **Every literal an extractor keys on is a rung-R2 trap.** Parameterize it as you write it —
+> not because the value will change, but because the *absence* of the thing it names is a state
+> the control has to be able to construct.
+
+The generalization is uncomfortable in the useful way: the same argument applies to every
+`grep -q '<fixed string>'` in a check script, and this repository has many. It is stated here
+rather than swept, because sweeping it is a leaf and this was not that leaf.
+
+**`awk`'s `length()` counts characters, not bytes, unless the locale says otherwise.** Every
+size limit in this project is denominated in **bytes** — the containment doctrine is explicit
+that raw content bytes are the measured unit — and the file being measured is dense with
+`—`, `≤` and `⇒`, each three bytes and one character. An `awk` measurement in the ambient
+locale therefore under-reads its subject by exactly the decoration a growing preamble
+accumulates: the very content the bound exists to catch is the content it cannot see.
+`LC_ALL=C` makes `length()` a byte count, and the fix is invisible in the output — the check
+just reads a smaller number and passes. That is the shape worth remembering rather than the
+flag.
+
+---
+
 ## 2026-08-19 — a seal makes work unownable without changing a single status, and a deferred check is registered by repairing its population — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.41`
 
 Sealing a task tree writes `sealed` into its **Metadata** and, by `0062` §(c), may touch **no

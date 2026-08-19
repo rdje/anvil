@@ -96,6 +96,50 @@ MEMORY_POINTER_BYTE_CAP="${MEMORY_POINTER_BYTE_CAP:-32768}"
 # takes the same number; minting a second one for one job is what
 # feedback_full_factorization forbids.
 MEMORY_POINTER_FIELD_BUDGET="${MEMORY_POINTER_FIELD_BUDGET:-384}"
+#
+# THE PREAMBLE BUDGET IS DERIVED FROM THE SAME 384 B, NOT MINTED (decision 0092,
+# LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.43; owner directive 2026-08-19).
+#
+# WHAT 0070 LEFT UNBOUNDED. Closing the section set stops a FIFTH section; it says
+# nothing about the size of the two it permits. Measured 2026-08-19, partition-floored:
+# of 2,984 B, the four overwrite-only fields' section was 1,050 B (35.2 %) and the
+# static preamble was 1,934 B (64.8 %) — and the preamble went 764 -> 1,934 B (x2.53)
+# in 921dc99, the very commit that closed the set, because the four deleted pointer
+# sections' routing content was folded into the surviving section instead of being
+# routed out. 0070 measured 66.5 % of the pre-repair file as not-layer-A; the ratio
+# was still 64.8 % five days later. A CLOSED SET BOUNDS THE COUNT OF PARTS, NEVER THE
+# SIZE OF ONE.
+#
+# AND IT WAS A DECLARED INPUT THAT NOTHING ASSERTED. docs/live-doc-registry.json
+# derives this file's 4,096 B health target as "static preamble (2,030 B measured) +
+# 4 x 384", so the preamble is load-bearing arithmetic — yet no assertion held it
+# there. It stayed byte-constant across all 82 post-0070 revisions, which is
+# discipline and not a mechanism.
+#
+# THE DERIVATION. MEMORY_ARCHITECTURE.md §6's resume-pointer template declares the
+# `## How to resume` section as exactly THREE pointer bullets. A pointer line is the
+# same shape as a resume field — one destination plus at most one clause saying why —
+# so it takes the SAME budget, which .4b1 derived from docs/TASK_TREE.md's row
+# contract and 0070 already reused once here:
+#
+#     (1 title + 3 contract-declared bullets) x 384 B  =  1,536 B
+#
+# Minting a second constant for one job is what feedback_full_factorization forbids.
+# NOT FITTED: it FIRED on the tree that introduced it (1,934 B = 1.26x), which is why
+# the reduction lands in the same commit as the assertion — a check registered on a
+# red tree is the shape -3.4 refuses.
+#
+# THE SUBJECT IS ORDER-INDEPENDENT BY CONSTRUCTION: preamble = the file's bytes MINUS
+# the `## Current state` section's bytes, i.e. everything in layer A's file that is
+# not layer A, whichever order the two permitted sections appear in.
+MEMORY_POINTER_PREAMBLE_BUDGET="${MEMORY_POINTER_PREAMBLE_BUDGET:-1536}"
+#
+# WHICH of the two permitted sections IS layer A — a fact MEMORY_POINTER_SECTIONS does not
+# carry, because a SET has no roles. The subtraction above needs it, so it is declared here
+# and, like the section list, it is a SWEPT PARAMETER: that is what lets the extractor floor
+# be proved at rung R1 (0047), with no `perl -i` substitution that can silently fail to match
+# and no `negative_control.sh` exit 9 to hit.
+MEMORY_POINTER_STATE_SECTION="${MEMORY_POINTER_STATE_SECTION:-Current state}"
 TASKS_DIR="docs/tasks"
 DECISIONS_DIR="docs/decisions"
 BOOTSTRAP_FILES=(
@@ -189,6 +233,50 @@ if [[ -f MEMORY.md ]]; then
       printf '[memory-arch]   Shorten the sentence and leave a POINTER — never a second copy (0033).\n' >&2
     fi
   done
+
+  # --- the static preamble is BUDGETED (decision 0092, -4.43; owner directive 2026-08-19) ---
+  #
+  # THE EIGHTH ASSERTION, and it closes what the fifth one could not. Assertion 5 forbids a
+  # fifth SECTION; nothing bounded the size of the two it permits, and the derivation of this
+  # file's health target names the preamble as an INPUT while no check held it there. Measured
+  # the day this landed: 1,934 B of 2,984 — 64.8 % of layer A's file was not layer A.
+  #
+  # THE SUBJECT IS EVERYTHING THAT IS NOT LAYER A, not "the text above ## Current state". The
+  # two are equal today and only one of them stays true if the sections are ever reordered, so
+  # the measure is a SUBTRACTION rather than a prefix: total bytes minus the `## Current state`
+  # section, whose name is the swept `MEMORY_POINTER_STATE_SECTION`. `awk` runs under LC_ALL=C
+  # so `length()` counts BYTES — this file carries em dashes and `⇒`, and a character count
+  # would under-read the subject by exactly the decoration a growing preamble accumulates. The
+  # heading match is a PREFIX, for the same reason assertion 5's is: the real heading carries
+  # its own instruction (`## Current state (OVERWRITE this block …)`).
+  #
+  # FLOORED, because §9's delete-the-subject applies to an extractor as much as to a predicate:
+  # if `## Current state` is absent the subtraction would silently report the WHOLE FILE as
+  # preamble, which fails for the wrong reason and reads as this assertion firing. It refuses
+  # by name instead. (Assertion 5 also fires in that case; two checks disagreeing about why is
+  # worse than one of them abstaining.)
+  cs_bytes="$(LC_ALL=C awk -v want="## ${MEMORY_POINTER_STATE_SECTION}" \
+    'index($0, "## ") == 1 { inside = (index($0, want) == 1) } inside { n += length($0) + 1 } END { print n + 0 }' \
+    MEMORY.md)"
+  total_bytes="$(wc -c < MEMORY.md | tr -d ' ')"
+  if [[ "${cs_bytes}" -eq 0 ]]; then
+    note "MEMORY.md has no '## ${MEMORY_POINTER_STATE_SECTION}' section — the preamble extractor has no subject, and a subtraction against nothing would report the whole file as preamble"
+  else
+    preamble_bytes=$(( total_bytes - cs_bytes ))
+    if [[ "${preamble_bytes}" -le "${MEMORY_POINTER_PREAMBLE_BUDGET}" ]]; then
+      ok "MEMORY.md static preamble is ${preamble_bytes} B (<= ${MEMORY_POINTER_PREAMBLE_BUDGET} B = 4 x the 384 B row budget)"
+    else
+      note "MEMORY.md static preamble is ${preamble_bytes} B (> ${MEMORY_POINTER_PREAMBLE_BUDGET} B) — layer A's file is mostly not layer A"
+      printf '[memory-arch]   This is NOT the file cap and trimming prose is not the repair. The preamble is a\n' >&2
+      printf '[memory-arch]   POINTER SET: one destination per line, at most one clause saying why. What it may hold:\n' >&2
+      printf '[memory-arch]     the tiered read       -> README.md, MEMORY_ARCHITECTURE.md, SESSION_BOOTSTRAP.md\n' >&2
+      printf '[memory-arch]     where work is tracked -> docs/tasks/ + docs/TASK_TREE.md, committed per COMMIT.md\n' >&2
+      printf '[memory-arch]     where anything else goes -> this check names the layer at the moment you breach it\n' >&2
+      printf '[memory-arch]   An ENUMERATION of destinations is not a pointer: `ls docs/decisions/` already resolves\n' >&2
+      printf '[memory-arch]   every record, so a hand-written list of them is derivable, growth-coupled and silent\n' >&2
+      printf '[memory-arch]   (0033). Route it and leave ONE link, never a second copy (0087, 0092).\n' >&2
+    fi
+  fi
 
   # --- the forbidden field (decision 0051, RESUME-POINTER-COMMIT-PATH-COUPLING.2) ---
   #

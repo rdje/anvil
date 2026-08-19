@@ -21,7 +21,7 @@
 - **counts** → [what counts](what__counts.md) · 2 question keys
 - **cross-cutting** → [what cross-cutting](what__cross-cutting.md) · 1 question key
 - **depends** → [what depends](what__depends.md) · 1 question key
-- **did** → [what did](what__did.md) · 3 question keys
+- **did** → [what did](what__did.md) · 4 question keys
 - **dimension** → [what dimension](what__dimension.md) · 1 question key
 - **discharged** → [what discharged](what__discharged.md) · 1 question key
 - **discharges** → [what discharges](what__discharges.md) · 1 question key
@@ -44,7 +44,7 @@
 - **knob** → [what knob](what__knob.md) · 2 question keys
 - **lifecycle** → [what lifecycle](what__lifecycle.md) · 1 question key
 - **makes** → [what makes](what__makes.md) · 1 question key
-- **may** → [what may](what__may.md) · 3 question keys
+- **may** → [what may](what__may.md) · 4 question keys
 - **mcp** → [what mcp](what__mcp.md) · 1 question key
 - **metric** → [what metric](what__metric.md) · 2 question keys
 - **modules** → [what modules](what__modules.md) · 1 question key
