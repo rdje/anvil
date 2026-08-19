@@ -55,7 +55,7 @@
 - **pin** → [how do i pin](how__do__i__pin.md) · 1 question key
 - **point** → [how do i point](how__do__i__point.md) · 1 question key
 - **promote** → [how do i promote](how__do__i__promote.md) · 1 question key
-- **prove** → [how do i prove](how__do__i__prove.md) · 9 question keys
+- **prove** → [how do i prove](how__do__i__prove.md) · 10 question keys
 - **put** → [how do i put](how__do__i__put.md) · 1 question key
 - **query** → [how do i query](how__do__i__query.md) · 3 question keys
 - **read** → [how do i read](how__do__i__read.md) · 1 question key

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “where”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **49** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **50** question keys.
 
 - "where are ANVIL's own diagnostic tools listed" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
 - "where did Current CLI truth go" -> [readme-landing-page-restoration](../docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30
@@ -22,6 +22,7 @@
 - "where does cross-tree status go when README overflows" -> [task-tree-index-is-a-mixed-surface](../docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
 - "where does per-slice gate evidence belong if not in the roadmap" -> [a-closed-phase-keeps-its-verdict-and-sheds-its-evidence](../docs/decisions/0082-a-closed-phase-keeps-its-verdict-and-sheds-its-evidence.md) · 2026-08-17
 - "where does the ANVIL Action upload reproducer bundles" -> [ci-github-action](../docs/knowledge/ci-github-action.md) · 2026-06-21
+- "where does the bootstrap routing live if not in MEMORY.md" -> [a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical](../docs/decisions/0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md) · 2026-08-19
 - "where does the coverage_gaps MCP tool get its data" -> [agent-mcp-expansion-surface](../docs/decisions/0005-agent-mcp-expansion-surface.md) · 2026-06-15
 - "where does the predecessor/successor link between two task trees live" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
 - "where does the record of re-homed work live, the sealed file or the successor" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13

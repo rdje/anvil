@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **94** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **95** question keys.
 
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "why is 0.1 % residue still an over-count" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
@@ -35,6 +35,7 @@
 - "why is a rollover the wrong repair for docs/TASK_TREE.md" -> [a-standard-and-a-view-under-one-cap](../docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14
 - "why is a section that argues for its own presence still reducible" -> [a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it](../docs/decisions/0087-a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it.md) · 2026-08-18
 - "why is a section whitelist better than a smaller byte cap" -> [a-pointer-file-is-bounded-by-its-section-set](../docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
+- "why is a smaller preamble budget not enough for layer A" -> [a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical](../docs/decisions/0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md) · 2026-08-19
 - "why is an interior gate only absorbed when used once" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
 - "why is an inventory of inbound links not enough before a seal" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
 - "why is docs/TASK_TREE.md not classified by decision 0040" -> [task-tree-index-is-a-mixed-surface](../docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31

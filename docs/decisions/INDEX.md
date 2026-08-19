@@ -109,6 +109,7 @@ Decision records may also carry Knowledge Map front matter. A non-empty
 | [0091](0091-a-part-is-bounded-at-the-depth-its-own-structure-already-has.md) | A part is bounded at the depth its own structure already has — an unpartitioned accumulator may be partitioned below the level its selector reads | 2026-08-19 | accepted | live-document-containment, part-selector, decomposition, honest-limits |
 | [0092](0092-a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one.md) | A closed section set bounds the COUNT of parts, never the size of one — and a declared derivation input no assertion holds is not a bound | 2026-08-19 | accepted | live-document-containment, bounded-snapshot, layer-a, owner-directive, shadow-enumeration |
 | [0093](0093-a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by.md) | A part is the unit the surface's own readers already cite it BY — two legs that must agree, and a flat scan that is not a nesting | 2026-08-19 | accepted | live-document-containment, part-selector, maintained-reference, decomposition, honest-limits |
+| [0094](0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md) | The resume pointer holds the pointer and nothing else — its routing was a seventh copy, and "if it ever grows" is a ratchet rather than an observation | 2026-08-19 | accepted | live-document-containment, bounded-snapshot, layer-a, owner-directive, ratchet |
 
 ## How To Add A Record
 

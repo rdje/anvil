@@ -156,7 +156,27 @@ A resume reads A + one unit of B + a few C records — never a monolith.
   `(1 title + N contract-declared pointer bullets) × the field budget` is the whole
   derivation. Beware the softer form of this too: a *declared derivation input that no
   assertion holds* is not a bound, however long it has sat still.
-  *(All four are mechanically enforced — §9.)*
+  *(All of these are mechanically enforced — §9.)*
+- **Delete the bootstrap routing from layer A entirely; §7 already owns it.** The template
+  below used to open with a *How to resume* section, and that contradicted this document's
+  own architecture: §7 assigns discovery to the tool-neutral entrypoint and to one
+  per-harness pointer file, every one of which is read **before** the resume pointer. In the
+  reference implementation those pointer files carried a **byte-identical** body across all
+  six harnesses, so the resume pointer's copy was a **seventh**, read after the other six —
+  and every destination it named survived its deletion with another custodian. Prove that
+  destination by destination before removing it; then layer A is the four fields and a
+  title, which is what *"only the pointer"* means once it is written down.
+- **Ratchet the file's size, do not merely cap it.** A cap says how big layer A *may* be; an
+  overwrite-only file also admits the stronger claim that it may not get **bigger than it
+  has been**. Pin the measured size plus one field's budget of headroom, enforce
+  `actual <= pin`, and let the pin move **down** only — raising it needs a reviewed record
+  saying the resume-pointer contract expanded. This is what makes *"if it ever grows,
+  something that is not the pointer is in it"* a mechanism instead of an observation.
+- **Forbid a field from explaining itself.** The rules *about* a resume field — one unit not
+  a roster, one action not a queue, why a blocker blocks — live in the records that own
+  them. A field that cites one is carrying the rule as well as the value; assert that a
+  field contains no link and no record identifier. It cannot cry wolf, because a legitimate
+  field names a work-unit id and a state. It does **not** bound wrongness, only those kinds.
 - **Overwrite, don't append** — it always describes *now*, never the journey.
 - **No history** — that's git (D) and the task-tree logs (B).
 - **Prefer derived over hand-written** — a small script can regenerate the
@@ -168,19 +188,19 @@ stop carrying it forward.
 **Resume-pointer template** (the entire contents of a demoted `MEMORY.md`):
 
 ```markdown
-# MEMORY — resume pointer (layer A; overwrite-only, keep ≤ ~50 lines)
+# MEMORY — resume pointer (layer A)
 
-## How to resume
-- Read `MEMORY_ARCHITECTURE.md` (the memory system) and `README.md` (the project).
-- Work is tracked in task-trees under `<tasks-dir>/`; follow `<commit-workflow-doc>`.
-- Durable facts/decisions live in `docs/decisions/`.
-
-## Current state (OVERWRITE this block each update — do not append)
-- active_work_unit: `<TASK-TREE-ID>`  →  frontier leaf: `<LEAF-ID>` (<status>)
-- next_action: <one concrete sentence>
-- in_flight_uncommitted: <none | what is staged/unsaved and how to finish it>
-- blockers: <none | what and who-owns>
+## Current state
+- active_work_unit: `<TASK-TREE-ID>`
+- next_action: `<LEAF-ID>` — <one short imperative clause>
+- in_flight_uncommitted: <none | what is unsaved and how to finish it>
+- blockers: <none | what, and the unit that owns it>
 ```
+
+**One section, four values, no citations.** A *How to resume* section stood here until the
+reference implementation measured what it was: a seventh copy of a routing body that §7's
+pointer files already carry byte-identically and that every harness reads first. The values
+carry no links and no record identifiers, because the rule *about* a field is not the field.
 
 **Write nothing here that the repository already derives.** Two fields belong in this template
 and neither is a hash: the commit you are on is `git log -1`, and the roster of *all* open work

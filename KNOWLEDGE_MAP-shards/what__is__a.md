@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is a”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **26** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **27** question keys.
 
 - "what is a DerivedAnalysisDocument" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
 - "what is a DivergenceReport and what fields does it have" -> [acceptance-divergence](../docs/knowledge/acceptance-divergence.md) · 2026-06-17
@@ -19,6 +19,7 @@
 - "what is a ReachResult" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
 - "what is a SupportCone" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
 - "what is a bounded-in-kind surface" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
+- "what is a high-water ratchet and when is one the right instrument" -> [a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical](../docs/decisions/0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md) · 2026-08-19
 - "what is a historical evidence breadcrumb" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
 - "what is a lazy continuation in mdbook" -> [matched-mutation-is-not-the-intended-mutation](../docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
 - "what is a mixed surface and how is it repaired" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31

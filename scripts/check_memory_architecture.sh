@@ -132,7 +132,34 @@ MEMORY_POINTER_FIELD_BUDGET="${MEMORY_POINTER_FIELD_BUDGET:-384}"
 # THE SUBJECT IS ORDER-INDEPENDENT BY CONSTRUCTION: preamble = the file's bytes MINUS
 # the `## Current state` section's bytes, i.e. everything in layer A's file that is
 # not layer A, whichever order the two permitted sections appear in.
-MEMORY_POINTER_PREAMBLE_BUDGET="${MEMORY_POINTER_PREAMBLE_BUDGET:-1536}"
+#
+# ── SUPERSEDED 2026-08-19 BY DECISION 0094, OWNER-DIRECTED AND REPEATED — THE
+#    PARAGRAPHS ABOVE ARE KEPT AS THE RECORD OF WHAT WAS BELIEVED (0033, 0038,
+#    0056: supersede, never silently rewrite). ─────────────────────────────────
+#
+# THE DERIVATION'S METHOD SURVIVES; ITS MULTIPLICAND DOES NOT. `(1 title + N
+# contract-declared bullets) x 384` is unchanged. What changed is N: `## How to
+# resume` is DELETED, not shrunk, so N = 0 and the budget is one title line.
+#
+#     (1 title + 0 bullets) x 384 B  =  384 B
+#
+# WHY THE BULLETS WENT, PROVED BEFORE THEY MOVED (rule 5). All SIX harness
+# bootstrap files carry a BYTE-IDENTICAL body and every one is read BEFORE this
+# file by construction — that is MEMORY_ARCHITECTURE.md section 7's entire
+# design. Of the destinations those bullets named, README.md,
+# MEMORY_ARCHITECTURE.md, docs/tasks/, COMMIT.md, docs/decisions/ and
+# scripts/check_doctrines.sh appear in 6 of 6; SESSION_BOOTSTRAP.md and
+# docs/TASK_TREE.md appear in README.md, which all six name first. Every route
+# survives and none had this file as sole custodian, so the section was a
+# SEVENTH copy read after the other six.
+#
+# THE OWNER'S SECOND SENTENCE IS THE MECHANISM, NOT A RESTATEMENT: "if it ever
+# grow it means you are storing and appending to it stuff that are different
+# from just a pointer". Growth is the DETECTOR, which is why 0094 adds a
+# high-water ratchet below rather than a smaller budget here — -4.43 already
+# tried a smaller budget and named its own gap: 1,536 B of the wrong thing
+# passes.
+MEMORY_POINTER_PREAMBLE_BUDGET="${MEMORY_POINTER_PREAMBLE_BUDGET:-384}"
 #
 # WHICH of the two permitted sections IS layer A — a fact MEMORY_POINTER_SECTIONS does not
 # carry, because a SET has no roles. The subtraction above needs it, so it is declared here
@@ -140,6 +167,26 @@ MEMORY_POINTER_PREAMBLE_BUDGET="${MEMORY_POINTER_PREAMBLE_BUDGET:-1536}"
 # be proved at rung R1 (0047), with no `perl -i` substitution that can silently fail to match
 # and no `negative_control.sh` exit 9 to hit.
 MEMORY_POINTER_STATE_SECTION="${MEMORY_POINTER_STATE_SECTION:-Current state}"
+#
+# The high-water pin assertion 10 enforces — derived at 0094 as the post-reduction size
+# (279 B) plus ONE per-field budget (384 B) of headroom, and swept so the control can reach
+# both sides of it without touching a file.
+MEMORY_POINTER_HIGH_WATER="${MEMORY_POINTER_HIGH_WATER:-663}"
+#
+# Assertion 9's predicate, SWEPT for the reason `-4.45` registers: a floor whose subject is
+# a hardcoded literal cannot be deleted at rung R1, so its control is unreachable without
+# editing a tracked file. Parameterised at the moment it was written rather than at the
+# moment its control failed — which is the same repair `MEMORY_POINTER_STATE_SECTION` above
+# received one leaf earlier, applied here before it was needed.
+# ASSIGNED IN TWO STEPS RATHER THAN WITH `:-`, and that is not style: a `${VAR:-default}`
+# default terminates at the first unescaped `}`, so an ERE containing `{3}` would silently
+# truncate to `0[0-9]{3` and match nothing — a swept parameter that reads as installed and
+# is inert. Found by sweeping it and getting 0 breaches where 2 were expected, which is why
+# the control rows below sweep it to a token that IS present rather than only to one that
+# is not.
+if [[ -z "${MEMORY_POINTER_FIELD_FORBIDDEN:-}" ]]; then
+  MEMORY_POINTER_FIELD_FORBIDDEN='\]\(|docs/decisions/|(^|[^0-9])0[0-9][0-9][0-9]([^0-9]|$)'
+fi
 TASKS_DIR="docs/tasks"
 DECISIONS_DIR="docs/decisions"
 BOOTSTRAP_FILES=(
@@ -264,7 +311,7 @@ if [[ -f MEMORY.md ]]; then
   else
     preamble_bytes=$(( total_bytes - cs_bytes ))
     if [[ "${preamble_bytes}" -le "${MEMORY_POINTER_PREAMBLE_BUDGET}" ]]; then
-      ok "MEMORY.md static preamble is ${preamble_bytes} B (<= ${MEMORY_POINTER_PREAMBLE_BUDGET} B = 4 x the 384 B row budget)"
+      ok "MEMORY.md static preamble is ${preamble_bytes} B (<= ${MEMORY_POINTER_PREAMBLE_BUDGET} B, the reused 384 B row budget x the contract's heading count)"
     else
       note "MEMORY.md static preamble is ${preamble_bytes} B (> ${MEMORY_POINTER_PREAMBLE_BUDGET} B) — layer A's file is mostly not layer A"
       printf '[memory-arch]   This is NOT the file cap and trimming prose is not the repair. The preamble is a\n' >&2
@@ -276,6 +323,77 @@ if [[ -f MEMORY.md ]]; then
       printf '[memory-arch]   every record, so a hand-written list of them is derivable, growth-coupled and silent\n' >&2
       printf '[memory-arch]   (0033). Route it and leave ONE link, never a second copy (0087, 0092).\n' >&2
     fi
+  fi
+
+  # --- a resume field is a POINTER, not an explanation (decision 0094, -4.47) ---
+  #
+  # THE NINTH ASSERTION, and it is the one the owner's directive is literally about:
+  # `MEMORY.md` holds the pointer to the next frontier and nothing else. -4.43 bounded the
+  # preamble's SIZE and said so in its own honest limit — "1,536 B of the wrong thing
+  # passes". This bounds the KIND.
+  #
+  # THE PREDICATE IS A MARKDOWN LINK OR A DECISION-RECORD ID, and both were measured in the
+  # live file before it was reduced: `active_work_unit` carried "ONE unit, never a roster =>
+  # 0050", `in_flight_uncommitted` carried a paragraph restating 0041 §(g), `blockers`
+  # pointed at 0065 §(d). Every one of those rules is already recorded where it is OWNED, so
+  # a resume field naming a record is EXPLAINING ITSELF — the enumeration 0092 §(d) removed
+  # one level up, arriving inside the fields instead of above them.
+  #
+  # IT CANNOT CRY WOLF, which is what earns it a place: a legitimate resume field names a
+  # WORK-UNIT ID and a state, and has no reason to cite a decision record. The id grammar is
+  # untouched by the pattern — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b` contains no
+  # four-digit record id and no link — so the near miss and the breach are far apart rather
+  # than adjacent.
+  #
+  # WHAT IT DOES NOT CLOSE, stated rather than discovered: a 384 B field of the wrong PROSE
+  # still passes. This bounds the two kinds that were actually there, not "wrongness".
+  for needle in "active_work_unit" "next_action" "in_flight_uncommitted" "blockers"; do
+    field_line="$(grep -E "^[-*[:space:]]*\`?${needle}\`?[[:space:]]*:" MEMORY.md || true)"
+    [[ -n "${field_line}" ]] || continue
+    if printf '%s' "${field_line}" | grep -qE "${MEMORY_POINTER_FIELD_FORBIDDEN}"; then
+      note "MEMORY.md ${needle} carries a link or a decision-record id — a resume field is a pointer, not an explanation"
+      printf '[memory-arch]   The RULE about a field is not the field. It is already recorded where it is owned:\n' >&2
+      printf '[memory-arch]     one unit, not a roster   -> decision 0050        one action, not a queue -> 0051\n' >&2
+      printf '[memory-arch]     why a blocker blocks     -> that tree'"'"'s ## Blockers (0065)\n' >&2
+      printf '[memory-arch]     a standing owner directive -> 0041, and COMMIT.md executes it\n' >&2
+      printf '[memory-arch]   Write the VALUE: a work-unit id and a state. Nothing cites itself here (0094).\n' >&2
+    else
+      ok "MEMORY.md ${needle} is a value, not an explanation (no link, no record id)"
+    fi
+  done
+
+  # --- the file may not GROW (decision 0094, -4.47; owner directive 2026-08-19) ---
+  #
+  # THE TENTH ASSERTION, and it is the owner's own sentence made mechanical: "it is an
+  # overwrite file … so if it ever grow it means you are storing and appending to it stuff
+  # that are different from just a pointer to the next frontier." GROWTH IS THE DETECTOR.
+  # Every other bound here says how big the file MAY be; this one says it may not get bigger
+  # than it has been, which is a different and stronger claim about an overwrite-only file.
+  #
+  # THE PIN IS DERIVED, NOT FITTED: the file measured 279 B after 0094's reduction, plus ONE
+  # existing per-field budget of headroom so a single field may reach its full allowance
+  # without a re-pin. 279 + 384 = 663. No new constant is minted (feedback_full_
+  # factorization) and the headroom is one transaction's worth by the same reasoning
+  # `transaction_quantum` already uses.
+  #
+  # IT RATCHETS DOWN ONLY. A landed reduction moves the pin down (0084); raising it needs a
+  # new reviewed decision record stating that the resume-pointer contract expanded, never an
+  # edit to this line — the same non-licence the byte cap above carries, and the reason
+  # 0040's "raising the cap is not a fix" has held for three months.
+  #
+  # HONEST LIMIT: this is a bound on the resulting tree, so it cannot see a file that grew
+  # and shrank within one commit, and it does not know WHY a byte arrived. Assertions 5, 6
+  # and 9 bound the kinds; this bounds the total.
+  actual_bytes="$(wc -c < MEMORY.md | tr -d ' ')"
+  if [[ "${actual_bytes}" -le "${MEMORY_POINTER_HIGH_WATER}" ]]; then
+    ok "MEMORY.md is ${actual_bytes} B (<= high-water ${MEMORY_POINTER_HIGH_WATER} B — an overwrite-only file may not grow)"
+  else
+    note "MEMORY.md is ${actual_bytes} B (> high-water ${MEMORY_POINTER_HIGH_WATER} B) — an overwrite-only file GREW"
+    printf '[memory-arch]   This file is the pointer to the next frontier and nothing else, so growth means\n' >&2
+    printf '[memory-arch]   something else is in it. Shorten the field that carries more than one value; the\n' >&2
+    printf '[memory-arch]   detail already lives in docs/tasks/ (layer B) or docs/decisions/ (layer C).\n' >&2
+    printf '[memory-arch]   The pin RATCHETS DOWN ONLY. Raising it needs a decision record stating that the\n' >&2
+    printf '[memory-arch]   resume-pointer contract expanded — never an edit to the constant (0040, 0094).\n' >&2
   fi
 
   # --- the forbidden field (decision 0051, RESUME-POINTER-COMMIT-PATH-COUPLING.2) ---
@@ -331,7 +449,11 @@ if [[ -f MEMORY.md ]]; then
   # expected section fails (DOCTRINE_ENFORCEMENT.md §9's delete-the-subject: a file with no
   # sections at all must not read as compliant). Matching is on a PREFIX, because
   # `## Current state (OVERWRITE this block …)` legitimately carries its own instruction.
-  IFS='|' read -r -a memory_sections <<< "${MEMORY_POINTER_SECTIONS:-How to resume|Current state}"
+  # CLOSED TO ONE AT 0094 (owner-directed, 2026-08-19). `How to resume` was a seventh copy
+  # of a routing body all six bootstrap files carry byte-identically and read FIRST; the
+  # proof is in the preamble-budget block above. Layer A is now the four resume fields and
+  # a title, which is what "only the pointer to the next frontier" means when written down.
+  IFS='|' read -r -a memory_sections <<< "${MEMORY_POINTER_SECTIONS:-Current state}"
   mapfile -t memory_headings < <(grep -E '^## ' MEMORY.md | sed -E 's/^## //')
   if [[ "${#memory_headings[@]}" -eq 0 ]]; then
     note "MEMORY.md declares no '## ' section at all — refusing to pass vacuously"

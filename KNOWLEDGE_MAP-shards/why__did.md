@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why did”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **53** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **54** question keys.
 
 - "why did --debt and check_live_doc_containment.py disagree about one event" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "why did --debt fail after I made the file smaller" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
@@ -27,6 +27,7 @@
 - "why did a path rewrite fire inside target/tmp" -> [sweep-must-not-rewrite-its-own-subject](../docs/knowledge/sweep-must-not-rewrite-its-own-subject.md) · 2026-07-30
 - "why did a registry role claim a bound that never happened" -> [a-delegated-bound-expires-when-its-owner-closes](../docs/knowledge/a-delegated-bound-expires-when-its-owner-closes.md) · 2026-08-12
 - "why did a sweep break a decision record's reverify command" -> [sweep-must-not-rewrite-its-own-subject](../docs/knowledge/sweep-must-not-rewrite-its-own-subject.md) · 2026-07-30
+- "why did a swept regex parameter silently match nothing" -> [a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical](../docs/decisions/0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md) · 2026-08-19
 - "why did adding a knob category not fail the enumeration gate" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
 - "why did adding a note under a heading break the parser" -> [an-anti-vacuity-floor-must-be-scoped-to-its-construct](../docs/knowledge/an-anti-vacuity-floor-must-be-scoped-to-its-construct.md) · 2026-08-12
 - "why did book_examples fail with empty output" -> [sandbox-clear-during-test-run](../docs/knowledge/sandbox-clear-during-test-run.md) · 2026-07-30
