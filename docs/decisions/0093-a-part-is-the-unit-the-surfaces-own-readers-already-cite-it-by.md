@@ -99,8 +99,14 @@ available twice, in opposite directions:
   worst part **71,983 → 43,428 B, 39.7 % better**. Its mass leg passes at 72.8 %. Its
   addressing leg says level 2, six citations to zero. It stays at level 2.
 - **`TOOLBOX.md` — the accepted re-depth does NOT fix anything.** Worst part **193,377 →
-  122,073 B**, still the largest part in the class by 2.2×, and it clears no target because
-  no target for this class exists yet. It is accepted anyway, because both legs point down.
+  122,073 B** *(measured at the parent commit; the commit publishing this record added its own
+  `TOOLBOX.md` row, so the pair reads **196,322 → 125,018 B** on the resulting tree — `-4.1`'s
+  drifted-by-its-own-commit shape, recorded beside the original rather than overwriting it)*, still the largest part in the class — **by 1.70×, corrected `2026-08-19` at
+  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.46`, where this record said 2.2×**: that multiplier compared
+  against `DOCTRINE_ENFORCEMENT.md`'s 54,700 B and skipped `USER_GUIDE.md`'s 71,983 B, which is second.
+  A skipped row is worse than an off-by-one, because the number still *looks* derived. The claim it
+  supports is unchanged — `TOOLBOX.md` is the largest ruled part either way — and it clears no target
+  because no target for this class exists yet. It is accepted anyway, because both legs point down.
 
 A rule that only ever picks the smaller number is a fit wearing a derivation.
 
@@ -145,7 +151,7 @@ Reported as a percentage this looks tolerable, and it is, for thirteen of fourte
 mass runs 0 – 5.0 % everywhere except one surface. The exception is not a percentage problem:
 
 > `CODEBASE_ANALYSIS.md`'s `## Module map` is **160,820 B raw** — the largest section in the
-> file by **3.7×** — and measures **2,162 B**, the third *smallest*. A per-part limit under
+> file by **3.7×** — and measures **2,162 B**, the **second** *smallest* — **corrected `2026-08-19` at `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.46`**, where this record first said *third*; ascending, the nine measured parts start 180 / 2,162 / 2,978 B. A per-part limit under
 > the current measure would rank the file's largest part as one of its smallest. Its level-2
 > partition accounts for **46.2 %** of the file because `strip_fences` blanks 158,796 B in
 > **two** fences, one of them 2,145 lines long.
