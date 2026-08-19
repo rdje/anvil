@@ -5,6 +5,44 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-19 — factoring a constant out of a module can disarm the control that rebinds it — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4c1`
+
+Two generated indexes now need the same path-compressed trie of bounded shards, so the ~70-line
+splitter moved out of `scripts/gen_task_index.py` into `scripts/shard_planner.py`. The obvious
+tidy version of that move — put `SHARD_BOUND` in the shared module and have the generator read
+it from there — is **wrong**, and nothing about the emitted output would have said so.
+
+`scripts/control_task_index_shards.py` proves the over-bound floor is live by **rebinding
+`G.SHARD_BOUND = 512` in process** and re-rendering (rows `E1`/`E2`). If `render()` reads the
+planner's global instead of its own module's, that rebinding becomes a no-op: the render
+succeeds, `E1` observes *no Floor*, and the row that exists to prove the floor can fire flips
+to reporting that it cannot. The generator would still be correct; the **control** would be
+inert, which is the worse of the two failures because it is the thing that would have caught
+the other.
+
+> **A constant that a control rebinds is part of the control's interface.** Factoring it out of
+> the namespace the control addresses breaks a contract that no output diff can see. Move the
+> *definition*, keep the *binding site*, and pass the value in.
+
+So `shard_planner` declares the number once and `gen_task_index` binds
+`SHARD_BOUND = shard_planner.SHARD_BOUND` as its own module-level name, passing the value into
+`plan()`. The proof is running the control, not reading the diff — and the whole factoring is
+held to a **byte-identical** oracle (`gen_task_index.py --check` plus `git status` over the
+emitted set), because a factoring that changed one byte would be a different artifact wearing
+the same name.
+
+**The same slice found a false statement of mechanism, and the shape is worth keeping.** Two
+live surfaces said `scripts/task_index_shard_boundary_probe.py` *reads* that constant. `git
+grep SHARD_BOUND` returns exactly one reader, and it is the control. The probe declares its own
+`DEFAULT_BOUND = 32768` **deliberately** — *"Swept, so no row of the control can pass by
+agreeing with it"* — which is a good reason, so the copy stays and the sentence was the defect.
+Written down twice, it read as a factoring nobody had to check. The cheap test is the one that
+found it: **before writing `X reads Y`, grep for `Y` and count the readers.** The sibling claim
+about `KNOWLEDGE_MAP-shards/` survived the same grep, because `check_knowledge_map.sh` really
+does source `knowledge_map.conf`.
+
+---
+
 ## 2026-08-19 — a must-be-absent needle is burned the moment it is written down — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.62`
 
 `scripts/verify_reported_claim.py` searches **every tracked file** for a reported sentence. Its
