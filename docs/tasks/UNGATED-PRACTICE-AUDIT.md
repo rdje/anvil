@@ -335,6 +335,48 @@ record. It is not a `COMMIT.md` checklist item, so it is reported outside the de
 > is exactly what `.9` proposes; a reminder in a bootstrap file is what already failed.
 > This note adds a case to `.9` and does not decide it.
 
+> **FOURTH OCCURRENCE, recorded `2026-08-19` by the session that measured it — and it is the
+> HARNESS half, which until now had no instance.** `.9`'s own design question is *"where
+> agent-chosen scratch ends and the harness's own runtime files begin"*, and the three
+> occurrences behind it are all the first kind: an author reaching for scratch, or a redirect
+> inside a one-liner. This one is the second kind and no author is involved at all.
+>
+> **THE MEASUREMENT.** This repository's `.git/worktrees/` registers **two** live worktrees whose
+> checkouts do not sit on the repository volume: each `gitdir` pointer resolves into a *second,
+> older clone* of this repository that lives on the **boot volume**, under that clone's own
+> `.claude/worktrees/` directory. `df` puts the repository on one filesystem and both checkouts
+> on another — the boot volume — and `du` puts **5.7 MB** and **4.9 MB**, **10.6 MB** of
+> checked-out project data, there. Neither was created by anything in `docs/tasks/`,
+> `scripts/`, or `src/`: both are harness session worktrees, named after harness sessions.
+> Found incidentally, by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3a` running
+> `git worktree list` after using two *on-volume* throwaway worktrees to bracket a control's
+> red window. **Nothing looks for this**, which is the point.
+>
+> **IT IS A THIRD BLIND SPOT, NOT A REPEAT OF THE FIRST TWO.** `.9` already carries two:
+> untracked scratch leaves no tree for a pre-commit check to read, and a shell redirect never
+> enters a tracked file at all. This one is different again — the boot-volume string lives in
+> `.git/worktrees/<name>/gitdir`, which is **git metadata rather than a tracked object**, so
+> `NO-BOOT-VOLUME-REFS` cannot reach it by construction and neither could any widening of it
+> that stayed inside `git ls-files`. `0054` §(d)'s structural decline therefore holds a third
+> time, and for a third distinct reason.
+>
+> **WHAT IT IS NOT.** It is not ANVIL writing off-volume. `VOLUME-DATA-LOCALITY` is `done` and
+> its claim — the program writes nothing off the repository volume, resolved at runtime by
+> `src/paths.rs` — is untouched and was re-checked here. What moved is the actor: the harness,
+> which that tree never claimed to cover.
+>
+> **RECORDED RATHER THAN REPAIRED, AND THE SAFETY IS MEASURED RATHER THAN ASSUMED.** Both
+> checkouts are clean (`git status --porcelain` empty in each). One
+> (`claude/distracted-sutherland-0ac170`) is an ancestor of `main` with **0** commits `main`
+> does not have; the other's branch, `claude/silly-tu-db6046`, carries **56** commits `main`
+> does not — a fact about the **branch**, whose refs and objects live in the repository's own
+> store on the repository volume, and which removing a *checkout* does not touch. That
+> distinction is stated so a later reader does not read *"clean"* as *"nothing to lose"*.
+> Whether a harness session worktree is project data under
+> [`0031`](../decisions/0031-ssd-volume-exclusivity.md) §1 at all — and therefore whether §13's
+> copy/verify/use/delete protocol applies to it — is exactly `.9`'s question, and this note
+> adds a case to it rather than deciding it.
+
 - ID: `UNGATED-PRACTICE-AUDIT.10`
   Status: `pending`
   Goal: `A size threshold whose whole purpose is to fire while the remedy is still affordable is REPORTED and not gated — and it has already been crossed past the point where the remedy fits.`
