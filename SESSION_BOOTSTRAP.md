@@ -104,7 +104,7 @@ Reached by **lookup on the question you have**, not by reading through:
 | --- | --- | --- |
 | `KNOWLEDGE_MAP.md` + `KNOWLEDGE_MAP-shards/` + `docs/knowledge/` | **the descent, immediately below this table** | a derived index; `knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md` §7 prescribes the descent, §1 allows grepping the fact files instead. A shard is one-call readable; never bookmark one, its path moves when a node splits |
 | `git log` | `git log --grep '<LEAF-ID>'`, `git log -S'<phrase>'` | layer D, which `MEMORY_ARCHITECTURE.md` §3 already says is *queried, not loaded*. **The rest — what it replaced, and the instruction that carries — is below this table** |
-| `DEVELOPMENT_NOTES.md` | grep by topic | append-only rationale, same class |
+| `DEVELOPMENT_NOTES.md` | [`DEVELOPMENT_NOTES_INDEX.md`](DEVELOPMENT_NOTES_INDEX.md) — its complete, generated section index — then grep by topic | append-only rationale, same class |
 | `USER_GUIDE.md` | grep by flag, knob, or preset | a reference whose length tracks the product surface — [`0040`](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) class **B2** |
 | `ROADMAP.md` | read the lane when **choosing** the next tree | executing a leaf needs only its lane, and every tree file carries its own `- Roadmap lane:` field |
 | `docs/decisions/`, `docs/evidence/` | by record number / bank name | records are cited, not swept |

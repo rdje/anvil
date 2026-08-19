@@ -67,6 +67,14 @@ COLLECTIONS = (
     # generator emits whole. A reader reaches one shard by descending the front door's index
     # with the id they hold — a lookup, never a read-through.
     "docs/TASK_TREE_INDEX-shards/",
+    # The rationale ledger's section shard set
+    # (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4c2`). The same test and the same reason
+    # again, and again measured rather than assumed: `--classify` reported **5 undeclared
+    # surfaces** the moment the set landed, one per shard, and `--operations` raised a
+    # `KeyError` on the collection path because a collection that is not grouped has no
+    # aggregate to report. A reader reaches one shard by descending the front door's index
+    # with the heading's own tokens — a lookup, never a read-through.
+    "DEVELOPMENT_NOTES_INDEX-shards/",
 )
 
 # Files that emit author-overflow guidance. Derived from the enforcement surface rather
