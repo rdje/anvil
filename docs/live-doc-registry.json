@@ -1458,7 +1458,7 @@
         "navigation": {
           "entry_hops": 1,
           "index": "USER_GUIDE.md",
-          "index_depth": 3,
+          "index_depth": 2,
           "fixed_index_depth_target": 2,
           "index_entries": 12
         },
@@ -1467,24 +1467,6 @@
           "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- the mass leg passes at 72.8 percent and the ADDRESSING leg refuses, 6 resolved citations to 0. The re-depth it declines would have been 39.7 percent better (71,983 -> 43,428 B), which is the separating test passed in the direction that costs something. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
-      },
-      "transition_debt": {
-        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.5b",
-        "pinned_date": "2026-08-13",
-        "baseline": {
-          "entry_hops": 1,
-          "index_depth": 3,
-          "index_entries": 12
-        },
-        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — entry hops over the reader-navigation graph from README.md, index depth and entry count from the surface's own front door, both through the one navigation_state() predicate --authority reads. Measured on the RESULTING tree of the pinning commit, per the fixpoint rule.",
-        "state_at_pin": "debt",
-        "targets_past": {
-          "index_depth": "over-target"
-        },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3c",
-        "ordered_frontier_position": 8,
-        "target_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12 — entry_hops_target 1 (the README.md entrypoint contract) and index_depth_target 2 (re-derived every run from book/src/SUMMARY.md). This class mints no ceiling, so these two numbers are what the doctrine's unchanged-ceiling clause binds, and --debt compares them against the previous registry revision.",
-        "note": "Index depth 3 against the class target of 2 — the only maintained_reference surface past the depth target, and the gap .4b2a refused to close by moving the number: the target is DERIVED from book/src/SUMMARY.md, the one complete mandatory index two doctrines hold on every commit, and fitting would have given exactly this surface's 3. .11 owns the semantic partition, and the doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\". THE CEILING CLAUSE HAS NOTHING TO BIND HERE: this class mints no ceiling at all, so what a debt entry holds unchanged is the class TARGET, and --debt now compares both class targets across revisions."
       }
     },
     {

@@ -2468,11 +2468,9 @@ sandbox. Omit `--out` and findings are reported in the JSON without on-disk
 bundles (the MCP `hunt` tool always omits the bundle and serves each reproducer
 as an `anvil://artifact/<run_id>/…` resource instead).
 
-#### Where ANVIL writes its working data
-
-Sandboxes and other ANVIL-owned scratch always land on **your project's own
-filesystem volume**, never in the OS temp directory. The location resolves in
-this order:
+**Where ANVIL writes its working data.** Sandboxes and other ANVIL-owned
+scratch always land on **your project's own filesystem volume**, never in the
+OS temp directory. The location resolves in this order:
 
 1. `$ANVIL_SANDBOX_ROOT`, if set — used verbatim;
 2. `<project root>/.cache/anvil-sandbox`, where the project root is the nearest
@@ -2666,13 +2664,11 @@ printf '%s\n' \
  | ./target/debug/anvil-mcp
 ```
 
-#### HTTP transport (opt-in)
-
-Besides stdio (the default), `anvil-mcp` can serve the same protocol over a
-minimal hand-rolled HTTP/1.1 POST transport with `--http <addr>` — one JSON-RPC
-request per `POST`, driving the exact same dispatcher (no extra dependencies).
-`<addr>` is a bare port (binds loopback, `127.0.0.1:<port>` — the safe default)
-or a full `IP:PORT`:
+**HTTP transport (opt-in).** Besides stdio (the default), `anvil-mcp` can serve
+the same protocol over a minimal hand-rolled HTTP/1.1 POST transport with
+`--http <addr>` — one JSON-RPC request per `POST`, driving the exact same
+dispatcher (no extra dependencies). `<addr>` is a bare port (binds loopback,
+`127.0.0.1:<port>` — the safe default) or a full `IP:PORT`:
 
 ```bash
 ./target/debug/anvil-mcp --http 8765          # binds 127.0.0.1:8765 (loopback)
