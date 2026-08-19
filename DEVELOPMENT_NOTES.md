@@ -10,6 +10,37 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-19 — resolve the unit, then predict the number your own commit will move — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3c1`
+
+Two techniques worth carrying, both from repairing one instrument.
+
+**Precedence beats a single source, and the order has to be argued.** The per-part quantum probe
+now takes its partition from the surface's own registry `part_selector` when one is declared, and
+from `part_depth_probe.rule()`'s verdict otherwise. That order is not a preference: a *declared*
+selector is literally the unit a minted ceiling bounds, so measuring an allowance at anything else
+breaks `0085` §(a) by construction; the ruling is what the declaration *will* be for a surface that
+has none yet. Where both exist and disagree, the declared one wins **and the disagreement is
+printed** — a drifted record is a finding about the record, and swallowing it would make the
+instrument quietly report a number for a unit nobody bounds. The divergence class is empty today,
+and the probe says so in its own footer instead of printing a clean bill (`DOCTRINE_ENFORCEMENT.md`
+§9's vacuous pass, named where it would otherwise be banked).
+
+**A ratio of exactly 1.00× is a smell, not a reassurance.** `TOOLBOX.md`'s per-part p90 equalled its
+file p90 to the byte. The cause was the hardcoded unit: at a flat level 2 that file has **two**
+sections, so almost every file delta landed inside one and the "per-part" figure was the file figure
+wearing another name. At its ruled nested level-3 unit it has thirteen, and the reading separates
+(3,445 over 109 observations against 3,527 over 101). When a derived quantity coincides exactly with
+the quantity it is supposed to be independent of, check the partition before believing it.
+
+**Predict the observer effect instead of discovering it.** This repair had to edit `TOOLBOX.md` — the
+instrument catalogue must stay true — and `TOOLBOX.md` is one of the surfaces the probe measures, so
+the commit publishing the figure changes the figure. The cheap move is to *replay the walk with this
+commit's content appended as one more revision*, which is exactly what the commit adds, and publish
+both readings with their arithmetic. Here it matters: the parent's pair freezes the same ceiling
+either way (137,216 B), while the resulting tree's does not (138,240 B). `0093` recorded this effect
+after the fact; predicting it costs one replay.
+
+
 ## 2026-08-19 — an instrument that measures *a* per-part dimension is not measuring *this surface's*, and one field has two treatments — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3c`
 
 Two gotchas, both found by running the instruments the plan named rather than reading them.
