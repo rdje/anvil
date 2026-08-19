@@ -822,7 +822,7 @@
           "current_window": {
             "status": "unmet",
             "bounding_operation": "SEAL — stop writes at a deterministic boundary and move the sealed segment out of the live ledger, the operation .10b performed on docs/TASK_TREE.md's closed rows. No such boundary exists for this surface today: every entry written since 2026-04-15 is still in the live file.",
-            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4b",
             "why_unmet": "A WINDOW'S EXTENT IS A FUNCTION OF THE OPERATION THAT EMPTIES IT, and that operation does not exist — the same finding .4b2b recorded for four file counts, reached from the other end. Minting an entry-count budget here would be a bound asserted against a mechanism nobody has built, and it would be worse than .4b1's `provisional_input` because a ledger has no self-limiting set the way an index of open trees does: nothing ever makes an entry stop being live. .9 owns the choice — partition, route new rationale to layer C, or freeze — and each choice implies a different window. What CAN be derived without that choice is the window's UNIT, and it is derived below.",
             "per_entry": {
               "cost_model": "section",
@@ -860,25 +860,25 @@
           "seal_boundary": {
             "status": "unmet",
             "bounding_operation": "A DETERMINISTIC BOUNDARY at which writes to the live segment stop. docs/TASK_TREE.md's is TERMINAL STATUS (.10b) — a property of the row, not a date — and this surface has no equivalent yet. Two candidates exist in the repository and neither is this leaf's to choose: a DATE boundary (every entry already carries one, so it is deterministic and free), or DISTILLATION — MEMORY_ARCHITECTURE.md §10 already directs transient notes to be distilled into decision records and the transcript dropped, which is a seal boundary stated as maintenance discipline and never mechanized.",
-            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4b",
             "why_unmet": "Choosing the boundary IS .9's acceptance — 'measure the overlap with docs/decisions/ first … then choose partitioning, routing new rationale to layer C, or freezing' — and the three choices imply three different boundaries. A registry that picked one would be deciding .9's question inside a data file, which is the self-authorizing move this doctrine refuses everywhere else."
           },
           "immutable_segments": {
             "status": "unmet",
             "bounding_operation": "The seal itself: once a segment is sealed it becomes an archive_terminal, and immutability is then ARCHIVE-RETRIEVAL's digest identity rather than a new mechanism. There are ZERO sealed segments today, so there is nothing for the requirement to hold.",
-            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4b",
             "why_unmet": "Recorded rather than marked satisfied, and the distinction matters: 'no segment has ever been mutated' is TRUE of this surface and proves nothing, because no segment exists. A requirement that passes vacuously is the failure DOCTRINE_ENFORCEMENT.md §9 measures — delete the subject and the check still passes — so it is declared unmet until a segment exists to be immutable."
           },
           "index": {
             "status": "unmet",
             "bounding_operation": "A COMPLETENESS CONTRACT for the ledger's front door. The doctrine admits three forms — a literal table of contents proving every member, a generated index naming its reproducible source, or an explicit query contract defining the complete target expansion — and this surface has none of the three. Its only declared reader route is SESSION_BOOTSTRAP.md's Tier-3 row, `grep by topic`, which is a route and not a completeness contract: it proves no member and defines no expansion, so a reader cannot know what the ledger contains without reading 1,190,935 bytes of it.",
-            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4c",
             "why_unmet": "Named as a distinct gap rather than folded into the window, because it is the one requirement that would still be owed if .9 chose FREEZING: a frozen ledger nobody can enumerate is as unnavigable as a live one. It is also the cheapest of the five — a generated index over the existing `##` headings names its reproducible source by construction."
           },
           "archive_transition": {
             "status": "unmet",
             "bounding_operation": "The transition that moves sealed segments to an archive_terminal under a retention contract, which is what bounds the AGGREGATE in place of a total cap. .8b performed exactly this transition for CHANGES.md and .10b for the index rows; both left a descriptor under docs/archive/ that ARCHIVE-RETRIEVAL re-proves on every commit.",
-            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4b",
             "why_unmet": "MEASURED, not suspected: the ledger is monotone. 394 post-creation commits, 393 of them growth commits — one commit in 394 has ever made this file smaller — and it stands at 1,190,935 B, the second-largest tracked surface in the repository. 'Before aggregate growth becomes unbounded' is the doctrine's own clause, and on this surface that moment has already passed."
           }
         }
@@ -901,7 +901,7 @@
           "bytes": "over-target",
           "max_line_bytes": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4b",
         "ordered_frontier_position": 7,
         "allowance_bytes": 6489,
         "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
