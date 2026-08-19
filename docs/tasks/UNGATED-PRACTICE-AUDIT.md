@@ -376,6 +376,52 @@ record. It is not a `COMMIT.md` checklist item, so it is reported outside the de
 > [`0031`](../decisions/0031-ssd-volume-exclusivity.md) §1 at all — and therefore whether §13's
 > copy/verify/use/delete protocol applies to it — is exactly `.9`'s question, and this note
 > adds a case to it rather than deciding it.
+>
+> ---
+>
+> **CORRECTION, `2026-08-19`, ADDITIVE PER [`0056`](../decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)
+> — THE NOTE ABOVE IS WITHDRAWN AS A FINDING, AND THE MISTAKE IS MINE.** Everything above is
+> left standing unrewritten because a landed layer-B claim is corrected beside, never in place
+> — the treatment `.12`'s own Verification applied to `a3c22ad` one day earlier, for the same
+> class of error.
+>
+> **IT WAS NOT NEW. `UNGATED-PRACTICE-AUDIT.12` MEASURED IT ON `2026-08-18` AND RULED ON IT,
+> in this same file, about fifty lines below.** Its Acceptance carries the same two
+> registrations with strictly more evidence than the note above: `st_dev` and inode proving the
+> two `.claude/worktrees` directories are different objects rather than a symlinked view (the
+> check I did not run), both HEADs resolving in **this** repository's object database, and the
+> observation that `git worktree prune` does **not** remove them because their paths still
+> exist. Its Verification records the ruling: **DECLINE a check** — the population is one,
+> transient and already scheduled for removal, so a predicate over `git worktree list
+> --porcelain` would fire once on a condition being resolved and never again — and one `git
+> worktree prune` clears both once the clone is gone, proved there by a constructed rung-R1
+> register/delete/prune control.
+>
+> **AND THE PATH IS EXCLUDED FROM EVERY AUDIT BY OWNER DIRECTIVE.**
+> [`0041`](../decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(c), owner-set,
+> verbatim: *"`~/Documents/github` is owner-owned. It holds the pre-move checkouts. No agent
+> deletes or migrates it; the owner removes it themselves. It is excluded from every audit."*
+> With the owner's `2026-08-18` statement that the boot-volume repository will be deleted, this
+> is **completed-migration residue with a scheduled deletion** — `0031` being executed rather
+> than violated. Surfacing it as news is the failure `0041` §(e) names, and `.12` names it
+> first, against itself.
+>
+> **THREE CLAIMS IN THE NOTE ABOVE ARE THEREFORE FALSE AND ARE WITHDRAWN BY NAME:** that the
+> harness half *"had no measured instance until now"* (`.12` is the instance); that it is
+> *"`.9`'s question"* (it is `.12`'s, and `.12` answered it); and that it is a **fourth
+> occurrence** of `.7`'s reversal-trigger class at all — it is not an occurrence of that class,
+> so **`.9`'s premise count is unchanged at THREE** and nothing about that leaf moves.
+>
+> **HOW IT HAPPENED, because the cause is cheaper to fix than the symptom:** the session ran
+> `scripts/task_tree_digest.py UNGATED-PRACTICE-AUDIT`, saw `` `.12` `` reported `done` in the
+> frontier digest, and did not open it. A digest names the node; only the node carries what it
+> decided. **Read the closed node before recording a finding in the tree that closed it.**
+>
+> **WHAT SURVIVES: an independent reproduction, and explicitly not a finding.** The figures
+> above (two registrations, 5.7 MB + 4.9 MB, `/dev/disk5s1` against `/dev/disk3s1s1`, both
+> checkouts clean, `claude/silly-tu-db6046` carrying 56 commits `main` does not) were taken
+> without reference to `.12` and agree with it, which is worth exactly as much as a second
+> derivation is worth and no more. Nothing here re-opens `.12`, and nothing was deleted.
 
 - ID: `UNGATED-PRACTICE-AUDIT.10`
   Status: `pending`
