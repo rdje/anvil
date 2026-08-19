@@ -1,8 +1,9 @@
 # Knowledge Map — questions under “why do”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **6** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **7** question keys.
 
+- "why do DEVELOPMENT_NOTES.md's current_window and seal_boundary have no answer" -> [rule-5s-three-choices-are-applied-per-class-not-per-file](../docs/decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) · 2026-08-19
 - "why do larger semantic cones fall back to structural proof" -> [semantic-proof-budget](../docs/knowledge/semantic-proof-budget.md) · 2026-06-05
 - "why do semantically equal modules stay separate" -> [hierarchy-identity-boundary](../docs/knowledge/hierarchy-identity-boundary.md) · 2026-06-05
 - "why do some unobserved practices stay at 100 percent" -> [practice-survives-as-a-by-product-not-by-a-gate](../docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02

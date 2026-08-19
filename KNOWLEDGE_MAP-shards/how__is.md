@@ -1,9 +1,10 @@
 # Knowledge Map — questions under “how is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **47** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **48** question keys.
 
 - "how is CODE-CHANGE-EVIDENCE enforced" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
+- "how is DEVELOPMENT_NOTES.md bounded" -> [rule-5s-three-choices-are-applied-per-class-not-per-file](../docs/decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) · 2026-08-19
 - "how is a child instance addressed in instance_input_bindings" -> [semantic-introspection-instance-input-bindings](../docs/knowledge/semantic-introspection-instance-input-bindings.md) · 2026-06-24
 - "how is a child instance addressed in the analyze tool" -> [semantic-introspection-instance-provenance](../docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24
 - "how is a child-instance output addressed as a reach source" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16

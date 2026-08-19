@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **150** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **151** question keys.
 
 - "does && protect a cleanup command from a failed commit" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
 - "does .cursorrules count as a live document" -> [a-clean-residual-only-covers-its-own-universe](../docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
@@ -87,6 +87,7 @@
 - "does coverage steering stay reproducible and byte-stable" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
 - "does decision 0040 already cover document size containment" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
 - "does docs/TASK_TREE.md index every task tree" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
+- "does docs/decisions/ already hold the development notes" -> [rule-5s-three-choices-are-applied-per-class-not-per-file](../docs/decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) · 2026-08-19
 - "does every anvil case block have a default arm" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
 - "does every queryable fact have to be exposed via introspect or analyze" -> [api-first-everything-mcp-accessible](../docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
 - "does flop merge key on Module::flop_domain" -> [domain-aware-flop-identity](../docs/knowledge/domain-aware-flop-identity.md) · 2026-06-05

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is a”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **24** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **25** question keys.
 
 - "what is a DerivedAnalysisDocument" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
 - "what is a DivergenceReport and what fields does it have" -> [acceptance-divergence](../docs/knowledge/acceptance-divergence.md) · 2026-06-17
@@ -27,3 +27,4 @@
 - "what is a portable fail-safe ceiling versus an adopter's tighter limit" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
 - "what is a resolution domain and where should it live" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13
 - "what is a saturated instrument" -> [saturated-instrument-cannot-discriminate](../docs/knowledge/saturated-instrument-cannot-discriminate.md) · 2026-08-07
+- "what is a topical accumulator in the development-notes ledger" -> [rule-5s-three-choices-are-applied-per-class-not-per-file](../docs/decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) · 2026-08-19
