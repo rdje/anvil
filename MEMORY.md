@@ -8,6 +8,6 @@
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
 - active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4`** → frontier **`.3`** at order `2` (`-3` sealed; its 39 open leaves adopted). **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3` (ex `-3.5`): classify the mdBook and `USER_GUIDE.md` in `docs/live-doc-registry.json`, most likely `maintained_reference`. Re-confirm the premise before inheriting it.
+- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3` (ex `-3.5`): the mdBook and `USER_GUIDE.md` are ALREADY classified `maintained_reference`; what is owed is `USER_GUIDE.md`'s per-part limit, which needs the semantic partition first.
 - in_flight_uncommitted: none. The owner's `2026-08-17` push-monitoring directive is routed ⇒ [`0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(g) and executed at **`COMMIT.md` step 11**; it binds the next push, and none is due.
 - blockers: none of this tree's own. `TASK-LEAF-COMMIT-SHADOW.2` stays stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d).

@@ -10,6 +10,44 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-19 — a seal makes work unownable without changing a single status, and a deferred check is registered by repairing its population — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.41`
+
+Sealing a task tree writes `sealed` into its **Metadata** and, by `0062` §(c), may touch **no
+node status inside the file**. Every node keeps whatever it had. So the moment a rollover
+lands, every registry field naming a node in that tree still *resolves*, still reads `pending`,
+and can no longer be acted on — because a leaf cannot be completed without writing its
+`Verification:` into the file that owns it, and that file is closed to writes.
+
+Measured after the fourth rollover: **34** of the registry's 35 forward-looking owner fields
+were in exactly that state, and every gate was green.
+
+> **A status is not a liveness signal once its container can be sealed.** Any check that reads
+> node status to decide whether work can proceed needs a second reader for the tree.
+
+Two things fall out of that, and the second is the more useful one.
+
+**A field that records a past act is not the same field.** `pinned_by_leaf` names who pinned a
+baseline; pointing into a sealed tree is *correct* there and always will be. The repointing
+therefore classified 50 id-valued fields into 35 forward-looking and 15 historical before it
+moved anything, and one preserved `owner` — a record of who owned a requirement *while it was
+unmet* — was deliberately left alone.
+
+**And a check deferred for cry-wolf is registered by repairing its population, not by arguing
+about it.** This exact assertion had been documented as a *deliberate* non-assertion for weeks,
+on a real ground: at 42+ live fields it would have fired on a majority of the registry and been
+deleted, which is what happened to another instrument's fifth assertion. The sequence that
+closes it is not a better argument:
+
+1. repair the population by hand (33 fields, from a mapping the tree itself carries — each
+   adopted node's `ADOPTED FROM …` line — so the repair is re-derivable, not scratch);
+2. **re-measure it at zero**;
+3. *then* register the leg, having shown it red on the live tree beforehand and green after.
+
+A check that lands red cannot be registered; one registered on an empty population cannot cry
+wolf. The deferral was never wrong — it was **early**.
+
+---
+
 ## 2026-08-19 — a floor can fire correctly and say something false, and only the control finds it — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.2`
 
 The trie that shards a generated index gives up when every key of every remaining item is

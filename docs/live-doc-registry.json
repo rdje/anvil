@@ -49,7 +49,7 @@
           },
           "baseline_measurement": "The `record_bytes` definition above, applied to the `task-trees` record as it stands in the commit that pins this. Measured on the RESULTING tree rather than before it, the distinction .5a records: this commit does not touch that record, so the two readings coincide, and saying so is cheaper than leaving a reader to check.",
           "state_at_pin": "over the derived tighter limit, under the fail-safe (13.5 % of it)",
-          "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.28",
+          "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.23",
           "note": "THE DEBT IS ENTERED, NOT WAIVED, AND IT MAY NOT BE PAID BY MOVING THE NUMBER. The doctrine admits a surface already past a target at first adoption \"only with its exact measured baseline, named remediation owner, deadline or ordered frontier, and unchanged ceiling\", and .17 forbids raising a limit to make a breach disappear. The baseline may fall and may never rise. What is over is the TIGHTER limit; the fail-safe is not breached and is not claimed to be a health reading. WHICH QUANTITY DOES THAT RATCHET GOVERN? THE DECLARATION -- ruled at LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.33, decision 0083. The pinned number above may not rise against the previous revision of this file; the MEASUREMENT it names is bounded by the inclusive ceiling, which for this dimension is the fail-safe tier and which a debt \"can never excuse\". The checker held the actual against this pin until that ruling, and refused the one act the doctrine names as permitted -- a record required to complete the transition, here an owner field repointed onto a successor that can act."
         }
       },
@@ -333,7 +333,7 @@
           "bytes": "over-target",
           "max_line_bytes": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.29",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.24",
         "ordered_frontier_position": 27,
         "allowance_bytes": 14312,
         "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
@@ -479,7 +479,7 @@
           "bytes": "over-target",
           "max_line_bytes": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.12",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.8",
         "ordered_frontier_position": 16,
         "allowance_bytes": 25613,
         "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
@@ -611,7 +611,7 @@
           "bytes": "over-target",
           "max_line_bytes": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.13",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.9",
         "ordered_frontier_position": 17,
         "allowance_bytes": 7437,
         "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
@@ -793,7 +793,7 @@
         "parts_past_target": {
           "max_line_bytes": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.14",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.10",
         "ordered_frontier_position": 18,
         "allowance_bytes": 637,
         "allowance_source": "THE SURFACE'S OWN PER-PART GROWTH QUANTUM -- the dimension its ceiling actually bounds -- measured as the MAXIMUM net positive byte delta over the 2 per-part growth observations that exist (453 B and 637 B, from the per-revision sizes of the three banked digests). DELIBERATELY NOT CALLED A p90: below 10 growth observations this repository's nearest-rank estimator returns the maximum by construction for ANY data (idx = ceil(0.9*n)-1 is the last index for every n < 10, re-derived by _percentile_floor and verified over n = 1..13), so `p90` here would be a maximum wearing a percentile's name. [REPLACED AT -3.46a, 2026-08-18. The previous figure was 11,861 and its source read `the surface's own measured transaction quantum (p90 net positive byte delta over its 8 growth commits, --update-profile)`. That number was faithfully quoted from the instrument and WRONG ON TWO COUNTS. (i) DIMENSION: --update-profile walks git log --raw and sizes a FILE, so 11,861 was a delta to the WHOLE COLLECTION being compared against an 8,192 B ceiling that bounds ONE banked digest -- incommensurable, and the proof is that 2,960 + 11,861 = 14,821 read OVER and would have read OVER at an actual of ZERO, so it was never measuring compliance. (ii) SAMPLE: n was 8, inside the degenerate zone, so that p90 WAS the collection max -- re-derived in a git worktree at the pinning commit 5d92644, which reads 8 growth commits with p90 = MAX = 11,861 and MAX/p90 = 1.0. THE VERDICT CHANGES FROM OVER TO fits AND THAT IS A REPAIR RATHER THAN A FIT: the old figure measured the wrong quantity, which is a category error independent of which verdict it produced, and the new one is derived by the same method at the correct dimension and is reported with its sample size. The ceiling is UNCHANGED at 8,192 and the baseline is UNCHANGED at 2,960.]",
@@ -822,7 +822,7 @@
           "current_window": {
             "status": "unmet",
             "bounding_operation": "SEAL — stop writes at a deterministic boundary and move the sealed segment out of the live ledger, the operation .10b performed on docs/TASK_TREE.md's closed rows. No such boundary exists for this surface today: every entry written since 2026-04-15 is still in the live file.",
-            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4b",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.40",
             "why_unmet": "A WINDOW'S EXTENT IS A FUNCTION OF THE OPERATION THAT EMPTIES IT, and that operation does not exist — the same finding .4b2b recorded for four file counts, reached from the other end. Minting an entry-count budget here would be a bound asserted against a mechanism nobody has built, and it would be worse than .4b1's `provisional_input` because a ledger has no self-limiting set the way an index of open trees does: nothing ever makes an entry stop being live. .9 owns the choice — partition, route new rationale to layer C, or freeze — and each choice implies a different window. What CAN be derived without that choice is the window's UNIT, and it is derived below.",
             "per_entry": {
               "cost_model": "section",
@@ -860,13 +860,13 @@
           "seal_boundary": {
             "status": "unmet",
             "bounding_operation": "A DETERMINISTIC BOUNDARY at which writes to the live segment stop. docs/TASK_TREE.md's is TERMINAL STATUS (.10b) — a property of the row, not a date — and this surface has no equivalent yet. Two candidates exist in the repository and neither is this leaf's to choose: a DATE boundary (every entry already carries one, so it is deterministic and free), or DISTILLATION — MEMORY_ARCHITECTURE.md §10 already directs transient notes to be distilled into decision records and the transcript dropped, which is a seal boundary stated as maintenance discipline and never mechanized.",
-            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4b",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.40",
             "why_unmet": "Choosing the boundary IS .9's acceptance — 'measure the overlap with docs/decisions/ first … then choose partitioning, routing new rationale to layer C, or freezing' — and the three choices imply three different boundaries. A registry that picked one would be deciding .9's question inside a data file, which is the self-authorizing move this doctrine refuses everywhere else."
           },
           "immutable_segments": {
             "status": "unmet",
             "bounding_operation": "The seal itself: once a segment is sealed it becomes an archive_terminal, and immutability is then ARCHIVE-RETRIEVAL's digest identity rather than a new mechanism. There are ZERO sealed segments today, so there is nothing for the requirement to hold.",
-            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4b",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.40",
             "why_unmet": "Recorded rather than marked satisfied, and the distinction matters: 'no segment has ever been mutated' is TRUE of this surface and proves nothing, because no segment exists. A requirement that passes vacuously is the failure DOCTRINE_ENFORCEMENT.md §9 measures — delete the subject and the check still passes — so it is declared unmet until a segment exists to be immutable."
           },
           "index": {
@@ -883,7 +883,7 @@
           "archive_transition": {
             "status": "unmet",
             "bounding_operation": "The transition that moves sealed segments to an archive_terminal under a retention contract, which is what bounds the AGGREGATE in place of a total cap. .8b performed exactly this transition for CHANGES.md and .10b for the index rows; both left a descriptor under docs/archive/ that ARCHIVE-RETRIEVAL re-proves on every commit.",
-            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4b",
+            "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.40",
             "why_unmet": "MEASURED, not suspected: the ledger is monotone. 394 post-creation commits, 393 of them growth commits — one commit in 394 has ever made this file smaller — and it stands at 1,190,935 B, the second-largest tracked surface in the repository. 'Before aggregate growth becomes unbounded' is the doctrine's own clause, and on this surface that moment has already passed. [CORRECTED AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.64, 2026-08-19, ADDITIVELY (0056): 1,190,935 B is the size at the PARENT of the commit that recorded it, not on the resulting tree -- git cat-file -s reads 3b629e1c~1 at 1,190,935 and 3b629e1c itself at 1,192,688. That is exactly the distinction .5a draws and -3.1 cites, arriving in the one place nothing re-derives, because these are PROSE figures and no mode reads them. The live size is 1,396,818 B; growth against the resulting-tree baseline is 17.1 percent over seven days, not the 17.3 percent -3.4 published against the stale one. The finding is unaffected in either direction and the number is corrected because it is published.]"
           }
         }
@@ -906,7 +906,7 @@
           "bytes": "over-target",
           "max_line_bytes": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4b",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.40",
         "ordered_frontier_position": 7,
         "allowance_bytes": 6489,
         "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
@@ -1157,7 +1157,7 @@
         "parts_past_target": {
           "lines": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.40",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.28",
         "ordered_frontier_position": 31,
         "allowance_bytes": 10723,
         "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
@@ -1264,7 +1264,7 @@
           "lines": "rollover",
           "bytes": "rollover"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.46",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.42",
         "ordered_frontier_position": 2,
         "allowance_bytes": 2273,
         "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
@@ -1301,7 +1301,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1424,7 +1424,7 @@
           "lines": "over-target",
           "bytes": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.30",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.25",
         "ordered_frontier_position": 15,
         "allowance_bytes": 1667,
         "allowance_source": "the frozen ceiling basis's own quantum — the number .4b2b/.4b2c derived this ceiling from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have. The clause it feeds is therefore satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed.",
@@ -1464,7 +1464,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       },
@@ -1481,7 +1481,7 @@
         "targets_past": {
           "index_depth": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
         "ordered_frontier_position": 8,
         "target_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12 — entry_hops_target 1 (the README.md entrypoint contract) and index_depth_target 2 (re-derived every run from book/src/SUMMARY.md). This class mints no ceiling, so these two numbers are what the doctrine's unchanged-ceiling clause binds, and --debt compares them against the previous registry revision.",
         "note": "Index depth 3 against the class target of 2 — the only maintained_reference surface past the depth target, and the gap .4b2a refused to close by moving the number: the target is DERIVED from book/src/SUMMARY.md, the one complete mandatory index two doctrines hold on every commit, and fitting would have given exactly this surface's 3. .11 owns the semantic partition, and the doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\". THE CEILING CLAUSE HAS NOTHING TO BIND HERE: this class mints no ceiling at all, so what a debt entry holds unchanged is the class TARGET, and --debt now compares both class targets across revisions."
@@ -1519,7 +1519,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       },
@@ -1536,7 +1536,7 @@
         "targets_past": {
           "entry_hops": "unreachable"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.9",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.6",
         "ordered_frontier_position": 13,
         "target_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12 — entry_hops_target 1 (the README.md entrypoint contract) and index_depth_target 2 (re-derived every run from book/src/SUMMARY.md). This class mints no ceiling, so these two numbers are what the doctrine's unchanged-ceiling clause binds, and --debt compares them against the previous registry revision.",
         "note": "NO ROUTE FROM README.md AT ALL — an infinite navigation distance, which is the class's own bounded-navigation clause failing rather than a tidiness point. The cause is diagnosed at .17 and is the same for all three: the surface is named only inside a CODE SPAN (TOOLBOX.md writes the path in a table cell), and a backticked path is not a link, so the reader graph is right and the repository genuinely has no route. Its index is fine at depth 2 — the breach is reachability, not shape."
@@ -1574,7 +1574,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1608,7 +1608,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1642,7 +1642,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1676,7 +1676,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1712,7 +1712,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit, and at 14,630 B this one is under no size pressure; the doctrine is explicit that classification alone never waives a monolith's debt, so a per-part number minted before any partition exists would be a limit on nothing.",
           "why_the_owner_is_the_SUCCESSOR_id": "Its 14 sibling singletons name LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11, a pending leaf in a SEALED tree. Those 14 are exactly the class -2.22 exists to repay -- 42 owner fields naming an id in a file closed to writes, where COMMIT.md step 2 requires a completing leaf to write its Verification into the file that owns it, so the remediation is unexecutable while --debt reports it green. A NEW record must not be written into a known debt class, so this one names the live successor -2.1 adopted .11 as. The difference from its siblings is deliberate and is stated here rather than left to read as an inconsistency; repairing the other 42 is -2.22's work, not this record's."
         }
@@ -1747,7 +1747,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1826,7 +1826,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1892,7 +1892,7 @@
           "lines": "warning",
           "bytes": "warning"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.47",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.31",
         "ordered_frontier_position": 1,
         "allowance_bytes": 1810,
         "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
@@ -1929,7 +1929,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1990,7 +1990,7 @@
           "lines": "rollover",
           "bytes": "warning"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.7",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.5",
         "ordered_frontier_position": 9,
         "allowance_bytes": 4002,
         "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
@@ -2160,7 +2160,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       },
@@ -2177,7 +2177,7 @@
         "targets_past": {
           "entry_hops": "unreachable"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.9",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.6",
         "ordered_frontier_position": 13,
         "target_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12 — entry_hops_target 1 (the README.md entrypoint contract) and index_depth_target 2 (re-derived every run from book/src/SUMMARY.md). This class mints no ceiling, so these two numbers are what the doctrine's unchanged-ceiling clause binds, and --debt compares them against the previous registry revision.",
         "note": "No route from README.md at all. Named three times by knowledge-map/README.md, which is itself unreachable — so this one is at distance 2 from a surface that is itself at infinity, and repairing the parent repairs it. Index depth 2, inside target."
@@ -2271,7 +2271,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -2348,7 +2348,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.5",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       },
@@ -2365,7 +2365,7 @@
         "targets_past": {
           "entry_hops": "unreachable"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.9",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.6",
         "ordered_frontier_position": 13,
         "target_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12 — entry_hops_target 1 (the README.md entrypoint contract) and index_depth_target 2 (re-derived every run from book/src/SUMMARY.md). This class mints no ceiling, so these two numbers are what the doctrine's unchanged-ceiling clause binds, and --debt compares them against the previous registry revision.",
         "note": "No route from README.md at all: knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md writes \"Copy `templates/FACT_TEMPLATE.md` to start\" inside a code span. Depth 0 and 0 index entries, which is correct for a one-section template and not a second breach — index_shape() returns 0 rather than failing for exactly this shape."

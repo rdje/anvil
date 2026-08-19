@@ -210,6 +210,12 @@ AGGREGATE_CEILING = {
 # work, which is exactly what an owner is for (`docs/TASK_TREE.md` *Status Vocabulary*).
 TERMINAL_STATUSES = ("done", "superseded")
 
+# A tree in one of these is closed to writes, so a leaf inside it cannot be completed however
+# open the leaf's own status looks: `COMMIT.md` step 2 requires the result to be written into
+# the file that owns it. `docs/TASK_TREE.md`'s *Status Vocabulary* defines `sealed` as a
+# property of a TREE and never of a node, which is exactly why this is read from Metadata.
+SEALED_TREE_STATUSES = ("sealed",)
+
 # The fixture's "no bound here" value. Deliberately far above anything this repository can
 # hold, so a self-test row's verdict is a property of the PREDICATE and never of what
 # `README.md` happens to measure on the day it runs — the `-2.26` class (a row written
@@ -350,6 +356,48 @@ def node_statuses() -> dict[str, str]:
     return out
 
 
+def sealed_trees() -> set[str]:
+    """Every tree id whose FILE declares a terminal `- Status:` in its Metadata.
+
+    A NODE STATUS CANNOT SEE THIS, which is why it is a second reader rather than a filter
+    over `node_statuses()`. A rollover writes `sealed` into the tree's **Metadata** and, by
+    [`0062`](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md)
+    §(c), may not touch any node status inside the file — so every node of a sealed tree still
+    reads `pending`, `blocked` or `active`, exactly as it did the moment before the seal.
+    Measured: both `…-ADOPTION-2` and `…-ADOPTION-3` declare `sealed` in Metadata while their
+    root node records still say `active`.
+
+    THE FIRST DOT-SEPARATED COMPONENT OF A NODE ID IS ITS TREE, which is `docs/TASK_TREE.md`'s
+    *ID Rules* and the same derivation `gen_task_index.tree_of` makes. Floored: a run that
+    finds no task file, or reads a status from none of them, is a broken reader.
+    """
+    try:
+        files = fi.tree_files()
+    except SystemExit as exc:
+        raise Fault(f"task-tree files unavailable: {exc}") from None
+    if not files:
+        raise Fault("FLOOR: git ls-files docs/tasks returned no task file")
+    out, read = set(), 0
+    for path in files:
+        tree = os.path.basename(path)[:-3]
+        try:
+            with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+                head = fh.read(4096)      # Metadata is the first section of every tree file
+        except OSError as exc:
+            raise Fault(f"cannot read {path} (a task file): {exc.strerror}") from None
+        m = re.search(r"^- Status: `([a-z_]+)`", head, re.M)
+        if m:
+            read += 1
+            if m.group(1) in SEALED_TREE_STATUSES:
+                out.add(tree)
+    if not read:
+        raise Fault(
+            f"FLOOR: read a `- Status:` from 0 of {len(files)} task file(s) — every tree "
+            "declares one in its Metadata, so the extractor is broken, not the collection"
+        )
+    return out
+
+
 def measure_surface(path: str, sid: str) -> dict:
     """One surface's three axes, via `live_doc_inventory.measure` — never re-implemented."""
     try:
@@ -401,7 +449,8 @@ def compliance_state(record: dict, lim: dict, sid: str) -> tuple[str, str | None
     return dim, None
 
 
-def owner_verdict(owner: str, statuses: dict[str, str]) -> str | None:
+def owner_verdict(owner: str, statuses: dict[str, str],
+                  sealed: set[str] | None = None) -> str | None:
     """Why this owner cannot act, or `None`.
 
     ONLY THE STATUS IS JUDGED HERE. That the id RESOLVES is already asserted — by `--debt`
@@ -410,18 +459,29 @@ def owner_verdict(owner: str, statuses: dict[str, str]) -> str | None:
     mechanism `feedback_full_factorization` forbids. An unresolvable owner therefore reads
     as `None` here and fails there.
 
-    **A deliberate non-assertion, measured before it was left out:** an owner living in a
-    `sealed` tree resolves and is non-terminal, yet cannot be completed either, because the
-    file that would record its `Verification:` is closed to writes. That class is
-    `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.16`'s and covers 42+ fields — asserting it
-    here would fire on a majority of the registry's owner fields for a reason this leaf did
-    not measure, which is the cry-wolf rate that got `frontier_integrity.py`'s fifth
-    assertion dropped at `-2.28`.
+    **THE SEALED-TREE LEG WAS A DELIBERATE NON-ASSERTION UNTIL
+    `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.41`, AND THE REASON IT COULD BE TURNED ON IS
+    THE ORDER, NOT A CHANGE OF MIND.** An owner living in a `sealed` tree resolves and is
+    non-terminal, yet cannot be completed either: the file that would record its
+    `Verification:` is closed to writes (`COMMIT.md` step 2). When this docstring first said
+    so, the class covered 42+ fields, and asserting it would have fired on a majority of the
+    registry's owner fields — the cry-wolf rate that got `frontier_integrity.py`'s fifth
+    assertion dropped at `-2.28`. `-3.16` repointed them; the fourth rollover (`-4.1`) re-made
+    the class at **34** fields; `-4.41` repointed those, **measured the live population at
+    zero**, and only then registered the leg. A check that lands red cannot be registered, and
+    one registered on an empty population cannot cry wolf.
     """
     status = statuses.get(owner)
     if status in TERMINAL_STATUSES:
         return (f"remediation owner {owner!r} is `{status}` — a node that has finished "
                 "cannot act, so the remediation is unowned")
+    tree = owner.split(".")[0]
+    if owner and sealed and tree in sealed:
+        return (f"remediation owner {owner!r} lives in the `sealed` tree {tree!r} — a sealed "
+                "file is closed to writes, and a leaf cannot be completed without writing "
+                "its `Verification:` into the file that owns it (COMMIT.md step 2), so the "
+                "remediation is unownable however open the node's own status looks. Repoint "
+                "it at the successor's adopted id")
     return None
 
 
@@ -516,7 +576,8 @@ def check_delegated() -> tuple[list[str], dict[str, int]]:
 # ---------------------------------------------------------------------------- checks
 
 
-def check_compliance(doc: dict, statuses: dict[str, str]) -> tuple[list[str], dict]:
+def check_compliance(doc: dict, statuses: dict[str, str],
+                     sealed: set[str] | None = None) -> tuple[list[str], dict]:
     """The COMPLIANCE legs (`C1`–`C3`). Returns (named breaches, printable stats)."""
     breaches: list[str] = []
     surfaces = doc["surfaces"]
@@ -613,7 +674,8 @@ def check_compliance(doc: dict, statuses: dict[str, str]) -> tuple[list[str], di
                     "only with an exact baseline and a named remediation owner"
                 )
         if isinstance(debt, dict):
-            why = owner_verdict(str(debt.get("remediation_owner", "")).strip(), statuses)
+            why = owner_verdict(str(debt.get("remediation_owner", "")).strip(), statuses,
+                                sealed)
             if why:
                 breaches.append(f"UNOWNED: {sid}'s transition_debt {why}")
 
@@ -622,10 +684,22 @@ def check_compliance(doc: dict, statuses: dict[str, str]) -> tuple[list[str], di
                 continue
             if not blk.get("bounding_operation"):
                 continue  # --operations already fails on an unmet block naming no operation
-            why = owner_verdict(str(blk.get("owner", "")).strip(), statuses)
+            why = owner_verdict(str(blk.get("owner", "")).strip(), statuses, sealed)
             if why:
                 breaches.append(
                     f"UNOWNED: {sid}'s `{req}` requirement is still unmet and its {why}"
+                )
+
+        # A `pending` per-part limit names the leaf that will mint it, and NOTHING read that
+        # field before `-4.41`: the two call sites above cover a debt and an unmet containment
+        # requirement, and a per-part limit is neither. Same predicate, same helper, one more
+        # place it applies — not a second mechanism.
+        pp = lim.get("per_part")
+        if isinstance(pp, dict) and pp.get("owner"):
+            why = owner_verdict(str(pp["owner"]).strip(), statuses, sealed)
+            if why:
+                breaches.append(
+                    f"UNOWNED: {sid}'s per_part limit is `{pp.get('status')}` and its {why}"
                 )
 
     # ---- C3 A NAMED CHECK MUST ACTUALLY BE REGISTERED. Nothing read this key before
@@ -715,7 +789,8 @@ def _pinned_baseline(doc: dict, dim: str) -> int | None:
 
 
 def check_registry(doc: dict, raw: bytes, leaf_ids: set[str], tracked: set[str],
-                   prev: dict | None = None) -> list[str]:
+                   prev: dict | None = None, statuses: dict[str, str] | None = None,
+                   sealed: set[str] | None = None) -> list[str]:
     """Every registry-validity leg. Returns the list of NAMED breaches (may be empty).
 
     `prev` is the registry as the comparison basis names it — see `previous_registry()`.
@@ -913,6 +988,16 @@ def check_registry(doc: dict, raw: bytes, leaf_ids: set[str], tracked: set[str],
             breaches.append(
                 f"transition_debt remediation_owner {owner!r} resolves to no task-tree node id"
             )
+        else:
+            # THE CONTROL PLANE'S OWN DEBT GOT ONLY THE RESOLUTION LEG UNTIL `-4.41`, WHICH IS
+            # AN ASYMMETRY RATHER THAN A DESIGN: a SURFACE debt has had `owner_verdict` since
+            # `-3.2` (terminal status) and gains the sealed-tree test here, while this one —
+            # governing the registry's own `record_bytes` limit — asked only *does the id
+            # exist*. Same helper, so the two cannot come to disagree about what an unownable
+            # owner is.
+            why = owner_verdict(owner, statuses or {}, sealed)
+            if why:
+                breaches.append(f"transition_debt for {dim}: {why}")
 
     # L6 CLOSED IDENTIFIER DOMAINS. `lifecycle` is DERIVED from the doctrine's own table;
     # `kind` and `limits.kind` are this registry's own vocabulary and are declared.
@@ -1015,7 +1100,12 @@ def run() -> int:
         raise Fault(f"task-tree node id domain unavailable: {exc}") from None
 
     prev, prev_label = previous_registry()
-    breaches = check_registry(doc, raw, leaf_ids, tracked, prev=prev)
+    # Read ONCE and passed to both halves: `check_registry`'s control-plane debt owner and
+    # `check_compliance`'s per-surface owners are the same predicate over the same two
+    # readers, so reading them twice would let the halves disagree.
+    statuses, sealed = node_statuses(), sealed_trees()
+    breaches = check_registry(doc, raw, leaf_ids, tracked, prev=prev, statuses=statuses,
+                              sealed=sealed)
     # THE COMPLIANCE LEGS RUN ONLY OVER A REGISTRY THAT VALIDATED, and the skip is
     # REPORTED rather than silent. Asserting surfaces against a control plane that just
     # failed is `DOCTRINE_ENFORCEMENT.md` §9's vacuous pass arriving through the input —
@@ -1023,7 +1113,7 @@ def run() -> int:
     stats = None
     delegated = None
     if not breaches:
-        breaches, stats = check_compliance(doc, node_statuses())
+        breaches, stats = check_compliance(doc, statuses, sealed)
     # THE DELEGATED LEG RUNS UNDER THE SAME GATING, and for the same reason: a mode that
     # re-derives a declaration against a control plane that just failed reports on numbers
     # nothing has validated. It runs AFTER compliance so its ~4 s is not spent on a tree
@@ -1249,7 +1339,8 @@ def _fixture() -> dict:
 
 
 def _run_fixture(doc: dict, leaf_ids: set[str], tracked: set[str],
-                 statuses: dict[str, str], prev: dict | None = None) -> tuple[int, list[str]]:
+                 statuses: dict[str, str], prev: dict | None = None,
+                 sealed: set[str] | None = None) -> tuple[int, list[str]]:
     """Run BOTH halves over a constructed registry, returning (exit code, breaches).
 
     The compliance legs run only when the registry legs hold, exactly as `run()` sequences
@@ -1263,9 +1354,10 @@ def _run_fixture(doc: dict, leaf_ids: set[str], tracked: set[str],
     """
     raw = canonical_bytes(doc)
     try:
-        breaches = check_registry(doc, raw, leaf_ids, tracked, prev=prev)
+        breaches = check_registry(doc, raw, leaf_ids, tracked, prev=prev,
+                                  statuses=statuses, sealed=sealed)
         if not breaches:
-            breaches, _ = check_compliance(doc, statuses)
+            breaches, _ = check_compliance(doc, statuses, sealed)
         return EXIT_OK, breaches
     except Fault as exc:
         return EXIT_FAULT, [str(exc)]
@@ -1294,13 +1386,18 @@ def self_test() -> int:
             emitted[0] += 1
         _out(*args, **kwargs)
 
-    leaf_ids = {"FIXTURE-TREE.1"}
+    leaf_ids = {"FIXTURE-TREE.1", "FIXTURE-SEALED.1"}
     tracked = {"README.md", "docs/tasks/FIXTURE-TREE.md"}
     # CONSTRUCTED node statuses, so no owner row expires when a real leaf closes — the
     # `-2.26` failure this tree has now met five times. One of each verdict the predicate
     # discriminates: open, finished, and parked-but-not-finished.
     statuses = {"FIXTURE-TREE.1": "pending", "FIXTURE-TREE.9": "done",
-                "FIXTURE-TREE.8": "deferred"}
+                "FIXTURE-TREE.8": "deferred", "FIXTURE-SEALED.1": "pending"}
+    # A CONSTRUCTED sealed-tree set, so the `-4.41` leg is exercised on a fixture and not on
+    # whichever real tree happens to be sealed today — the `-2.26` class again. Note the
+    # fixture node is `pending`: the whole point of the leg is an owner that looks OPEN and
+    # cannot act, so a row over a `done` one would be testing `TERMINAL_STATUSES` instead.
+    sealed_fixture = {"FIXTURE-SEALED"}
 
     def mutate(fn):
         """Apply one mutation. A mutation MAY return the prior-revision document.
@@ -1402,6 +1499,29 @@ def self_test() -> int:
         over_tighter_with_debt(d)
         d["control_plane"]["tighter_limit"]["record_bytes"]["transition_debt"][
             "remediation_owner"] = "NO-SUCH-TREE.9"
+
+    def cp_debt_owner_sealed(d):
+        """The CONTROL PLANE's own debt owner — resolution was all this leg ever asked."""
+        over_tighter_with_debt(d)
+        d["control_plane"]["tighter_limit"]["record_bytes"]["transition_debt"][
+            "remediation_owner"] = "FIXTURE-SEALED.1"
+
+    def debt_owner_sealed(d):
+        """The `-4.41` subject: an owner that RESOLVES and is `pending`, in a SEALED tree."""
+        past_target_with_debt(d)
+        d["surfaces"][0]["transition_debt"]["remediation_owner"] = "FIXTURE-SEALED.1"
+
+    def debt_owner_open(d):
+        """The near miss, and the row that stops `C13a` passing for the wrong reason: the SAME
+        shape with an open tree must be silent, so the verdict is the TREE and not the field."""
+        past_target_with_debt(d)
+        d["surfaces"][0]["transition_debt"]["remediation_owner"] = "FIXTURE-TREE.1"
+
+    def per_part_owner_sealed(d):
+        """The field NOTHING read before `-4.41` — a `pending` per-part limit's own owner."""
+        d["surfaces"][0]["limits"]["per_part"] = {"status": "pending",
+                                                 "owner": "FIXTURE-SEALED.1",
+                                                 "why_pending": "constructed"}
 
     def actual_above_pin(d):
         """The `-3.33` ruling, as a row: the measurement rises above the standing pin.
@@ -1590,6 +1710,15 @@ def self_test() -> int:
          EXIT_OK, ""),
         ("C13 an unmet requirement whose owner has finished", unmet_owner_done,
          EXIT_BREACH, "`current_window` requirement is still unmet"),
+        # ---- THE `-4.41` LEG: an owner that resolves, is non-terminal, and still cannot act.
+        ("C13a debt owner lives in a SEALED tree", debt_owner_sealed,
+         EXIT_BREACH, "lives in the `sealed` tree"),
+        ("C13b the same owner in an OPEN tree is silent", debt_owner_open,
+         EXIT_OK, ""),
+        ("C13c a per_part owner in a SEALED tree", per_part_owner_sealed,
+         EXIT_BREACH, "per_part limit is `pending`"),
+        ("C13d the CONTROL PLANE's own debt owner, sealed", cp_debt_owner_sealed,
+         EXIT_BREACH, "transition_debt for record_bytes:"),
         # ---- C3 A NAMED CHECK MUST BE REGISTERED.
         ("C14 a named check that is not registered", unregistered_check,
          EXIT_BREACH, "DANGLING: fixture-readme"),
@@ -1602,7 +1731,8 @@ def self_test() -> int:
     failed = 0
     for name, fn, want_exit, want_text in rows:
         doc, prev = (_fixture(), None) if fn is None else mutate(fn)
-        code, breaches = _run_fixture(copy.deepcopy(doc), leaf_ids, tracked, statuses, prev)
+        code, breaches = _run_fixture(copy.deepcopy(doc), leaf_ids, tracked, statuses,
+                                      prev, sealed_fixture)
         got_exit = code if code == EXIT_FAULT else (EXIT_BREACH if breaches else EXIT_OK)
         blob = " || ".join(breaches)
         ok = got_exit == want_exit and (want_text in blob if want_text else not breaches)
@@ -1746,7 +1876,7 @@ def self_test() -> int:
     # breach set would expire the day those breaches are repaired (the `-2.26` class).
     try:
         live_doc, _ = load_registry()
-        _, live_stats = check_compliance(live_doc, node_statuses())
+        _, live_stats = check_compliance(live_doc, node_statuses(), sealed_trees())
         s2_ok = (live_stats["limited"] > 0 and live_stats["aggregate_ceilings"] > 0
                  and live_stats["per_part_ceilings"] > 0 and live_stats["parts"] > 0
                  and live_stats["named_checks"] > 0
