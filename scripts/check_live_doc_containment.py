@@ -381,14 +381,16 @@ def sealed_trees() -> set[str]:
     for path in files:
         tree = os.path.basename(path)[:-3]
         try:
-            with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
-                head = fh.read(4096)      # Metadata is the first section of every tree file
+            # ONE READER, TWO CALLERS (`-4.52`). This measured the Metadata field with its own
+            # regex until `frontier_integrity.tree_status` was written for the blocker
+            # assertion; two readers of one field is what `feedback_full_factorization`
+            # forbids, and the extractor belongs in the lower module this one already imports.
+            status = fi.tree_status(path)
         except OSError as exc:
             raise Fault(f"cannot read {path} (a task file): {exc.strerror}") from None
-        m = re.search(r"^- Status: `([a-z_]+)`", head, re.M)
-        if m:
+        if status:
             read += 1
-            if m.group(1) in SEALED_TREE_STATUSES:
+            if status in SEALED_TREE_STATUSES:
                 out.add(tree)
     if not read:
         raise Fault(

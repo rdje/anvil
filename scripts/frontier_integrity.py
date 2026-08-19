@@ -31,6 +31,13 @@ What is asserted holds under both:
                           Current Frontier Rules). A `—` record row for a split container
                           is fine: `—` rows are the table's record half, the ordered rows
                           are its frontier — the mixed surface `0042` classified.
+  5. `blocker-*`          a `blocked` node declares a machine-readable unblock condition,
+                          and at least one id it names is still unsatisfied (`-4.52`,
+                          decision `0096`). THE FIRST NODE-DRIVEN ASSERTION: 1–4 reach a
+                          node only through the row that names it, and **472 of 970 node
+                          records (48.7 %) are named by no row**, so `status-vocabulary`
+                          reaches **0 of the 10** live nodes that breach it. A sealed tree
+                          is exempt — its nodes cannot be promoted at all.
 
 FLOORS, because a parser that matches nothing reads exactly like a clean repository
 (`TOOLBOX.md` §7). Zero tree files, zero frontier tables, zero node records or zero rows
@@ -61,6 +68,26 @@ NODE_ID = re.compile(r"^- ID: `([^`]+)`\s*$")
 # status `docs/TASK_TREE.md` does not define.
 NODE_STATUS = re.compile(r"^  Status:\s*`?([a-z_]+)`?")
 NODE_CHILDREN = re.compile(r"^  Children:\s*(.+?)\s*$")
+# THE MACHINE-READABLE HALF OF A BLOCKER (`-4.52`, decision `0096`). `docs/TASK_TREE.md`'s
+# *Blocker Rules* already require a blocked node to record its unblock CONDITION -- in prose,
+# which no gate can read, so `A blocked node stays out of the frontier until unblocked` named
+# an event with no actor and nothing observed a blocker that had already gone. This field is
+# the condition's SUBJECT, not a copy of the prose: the ids whose existence or closure
+# discharges the block, backticked, comma-separated.
+NODE_UNBLOCKED_BY = re.compile(r"^  Unblocked-by:\s*(.+?)\s*$")
+ID_TOKEN = re.compile(r"`([^`]+)`")
+# A four-digit token is a docs/decisions/ record; anything else must resolve as a node id.
+DECISION_ID = re.compile(r"^[0-9]{4}$")
+DECISIONS_DIR = "docs/decisions"
+# A blocker naming one of these is SATISFIED. `closed` is here and is NOT in VOCABULARY --
+# 7 tree roots carry it and `docs/TASK_TREE.md` names it terminal in its *Active Task Trees*
+# note while omitting it from the *Status Vocabulary* table. That gap is `-4.53`'s subject;
+# treating it as anything but terminal here would make this check wrong for the wrong reason.
+TERMINAL_NODE_STATUSES = ("done", "closed", "superseded", "sealed")
+# A tree whose METADATA declares one of these is closed to writes, so a blocked node inside it
+# cannot be promoted (`0062` §(c), `0038`, `0031`) and is exempt by contract, never by silence.
+SEALED_TREE_STATUSES = ("sealed",)
+TREE_STATUS = re.compile(r"^- Status: `([a-z_]+)`", re.M)
 # docs/TASK_TREE.md "Status Vocabulary" — the closed set, plus `sealed`, added at `.16b3a`.
 VOCABULARY = ("proposed", "active", "pending", "in_progress", "blocked", "done",
               "deferred", "superseded", "sealed")
@@ -122,6 +149,9 @@ def parse_text(text: str) -> tuple[dict[str, dict[str, str]], list[dict]]:
             c = NODE_CHILDREN.match(line)
             if c:
                 nodes[current].setdefault("Children", c.group(1))
+            u = NODE_UNBLOCKED_BY.match(line)
+            if u:
+                nodes[current].setdefault("Unblocked-by", u.group(1))
 
     rows: list[dict] = []
     sec = FRONTIER.search(text)
@@ -140,6 +170,105 @@ def parse_text(text: str) -> tuple[dict[str, dict[str, str]], list[dict]]:
             rows.append({"order": None if order in DASH else order,
                          "leaf": leaf, "status": status})
     return nodes, rows
+
+
+def tree_status_text(text: str) -> str | None:
+    """A tree's own `- Status:` from its Metadata block, or `None`.
+
+    A NODE STATUS CANNOT SEE THIS, and the difference is why the reader is separate rather
+    than a filter over the node map: a rollover writes `sealed` into the tree's Metadata and
+    `0062` §(c) forbids it touching any node status inside the file, so every node of a sealed
+    tree still reads `pending`, `blocked` or `active` exactly as it did before the seal.
+
+    ONE READER, TWO CALLERS. `check_live_doc_containment.sealed_trees()` measured the same
+    field with its own regex until `-4.52`; two readers of one field is what
+    `feedback_full_factorization` forbids, and this is the lower module, so the extractor
+    lives here and that check calls it.
+    """
+    m = TREE_STATUS.search(text)
+    return m.group(1) if m else None
+
+
+def tree_status(path: str) -> str | None:
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        return tree_status_text(fh.read(4096))   # Metadata is every tree file's first section
+
+
+def decision_ids() -> set[str]:
+    """Every `docs/decisions/` record number, derived from the tree rather than listed."""
+    out = set()
+    for line in sh("git", "ls-files", DECISIONS_DIR).splitlines():
+        base = os.path.basename(line)
+        if len(base) > 4 and base[:4].isdigit():
+            out.add(base[:4])
+    return out
+
+
+def blocker_violations(path: str, nodes: dict, sealed: bool,
+                       node_status: dict[str, str],
+                       decisions: set[str]) -> list[tuple[str, str]]:
+    """A blocked node whose blocker is UNDECLARED, or already GONE.
+
+    THE FIFTH ASSERTION, AND THE FIRST THAT IS NODE-DRIVEN RATHER THAN ROW-DRIVEN. The four
+    above walk `rows` and reach a node only through the row that names it -- measured at
+    `-4.52`: **472 of 970 node records (48.7 %) are named by no frontier row at all**, so all
+    four are structurally blind to half the collection, and the `status-vocabulary` assertion
+    reaches **0 of the 10** live nodes that breach it. A blocked node's problem is a property
+    of the NODE, so this one iterates nodes.
+
+    WHAT IT CATCHES, and why it is a resumability defect rather than tidiness:
+    `docs/TASK_TREE.md`'s *Current Frontier Rules* keep a blocked node out of the ordered
+    frontier `until unblocked`, and its *PNT Selection Rules* pick `the first eligible leaf in
+    that file's Current Frontier`. Together those make a blocked leaf unpickable, and nothing
+    promoted one when its blocker went -- so `until unblocked` named an event with no actor.
+    Measured live: `-4.40`'s two rulings had existed since `-3.4a` and it was still `blocked`
+    at order `—`, unreachable by every PNT pass in between.
+
+    A SEALED TREE IS EXEMPT BY CONTRACT, NOT BY SILENCE: its nodes cannot be promoted at all
+    (`0062` §(c)), so firing there would demand an edit the doctrine forbids.
+
+    AN UNEVALUABLE CONDITION IS A FAULT, NEVER A PASS. If a named id is neither a decision
+    record nor a node this collection declares, the check cannot say whether the block still
+    stands -- and defaulting to `still blocked` is exactly the comfortable reading that let
+    the class survive. It is reported as `blocker-unevaluable`, which `check()` maps to exit 2.
+    """
+    out: list[tuple[str, str]] = []
+    if sealed:
+        return out
+    for nid in sorted(nodes):
+        rec = nodes[nid]
+        if rec.get("Status") != "blocked":
+            continue
+        declared = ID_TOKEN.findall(rec.get("Unblocked-by") or "")
+        if not declared:
+            out.append(("blocker-undeclared",
+                        "%s is `blocked` and declares no `Unblocked-by:` — a blocker with no "
+                        "machine-readable condition can only be discharged by someone who "
+                        "reads it, and nothing sends a reader to a node that is out of the "
+                        "ordered frontier" % nid))
+            continue
+        standing = []
+        for token in declared:
+            if DECISION_ID.match(token):
+                if token not in decisions:
+                    standing.append(token)
+            elif token in node_status:
+                if node_status[token] not in TERMINAL_NODE_STATUSES:
+                    standing.append(token)
+            else:
+                out.append(("blocker-unevaluable",
+                            "%s declares `Unblocked-by: %s`, and %r resolves to neither a "
+                            "docs/decisions/ record nor a declared node — the condition cannot "
+                            "be evaluated, and an unevaluable blocker must not read as a "
+                            "standing one" % (nid, rec.get("Unblocked-by"), token)))
+                standing.append(token)      # do not also report it discharged
+        if not standing:
+            out.append(("blocker-discharged",
+                        "%s is still `blocked`, but every id its `Unblocked-by:` names is "
+                        "satisfied (%s) — promote it to `pending` and give it a frontier "
+                        "order, or the work is unreachable by PNT (`0096`)"
+                        % (nid, ", ".join("`%s`" % d for d in declared))))
+    return out
 
 
 def violations(path: str, nodes: dict, rows: list[dict]) -> list[tuple[str, str]]:
@@ -193,13 +322,30 @@ def check(verbose: bool = True) -> int:
         return 2
     tables = nodes_total = rows_total = 0
     findings: list[tuple[str, str, str]] = []
+    parsed_trees: list[tuple[str, dict]] = []
+    node_status: dict[str, str] = {}
     for path in files:
         nodes, rows = parse(path)
         nodes_total += len(nodes)
         if rows:
             tables += 1
             rows_total += len(rows)
+        parsed_trees.append((path, nodes))
+        for nid, rec in nodes.items():
+            if rec.get("Status"):
+                node_status.setdefault(nid, rec["Status"])
         for kind, msg in violations(path, nodes, rows):
+            findings.append((path, kind, msg))
+    # THE NODE-DRIVEN PASS IS SECOND BECAUSE IT IS CROSS-FILE: a blocker may name a leaf in
+    # ANOTHER tree, so every status has to be collected before any condition is evaluated.
+    decisions = decision_ids()
+    if not decisions:
+        print("frontier-integrity: FLOOR — 0 decision records found under %s; the blocker "
+              "resolver is broken, not the repository" % DECISIONS_DIR, file=sys.stderr)
+        return 2
+    for path, nodes in parsed_trees:
+        sealed = tree_status(path) in SEALED_TREE_STATUSES
+        for kind, msg in blocker_violations(path, nodes, sealed, node_status, decisions):
             findings.append((path, kind, msg))
     for label, value in (("frontier tables", tables), ("node records", nodes_total),
                          ("frontier rows", rows_total)):
@@ -216,6 +362,10 @@ def check(verbose: bool = True) -> int:
               % ("FAIL" if findings else "ok", len(files), tables, rows_total,
                  nodes_total, len(findings)),
               file=sys.stderr if findings else sys.stdout)
+    # An unevaluable blocker is the instrument failing to reach a verdict, not the repository
+    # being non-compliant — the `.10d` conflation, kept separate here by exit code.
+    if any(kind == "blocker-unevaluable" for _p, kind, _m in findings):
+        return 2
     return 1 if findings else 0
 
 
@@ -303,6 +453,86 @@ def self_test() -> int:
            ["T.1", "T.2.3"],
            "mixed depths in ONE table both parse, in order — the live shape, since a "
            "tree splits some leaves and not others")
+
+    # --- THE NODE-DRIVEN ASSERTION (`-4.52`, decision `0096`) ------------------
+    #
+    # Every row above is ROW-driven, which is exactly the blindness this assertion exists
+    # past: 472 of 970 live node records are named by no frontier row. `B*` therefore hands
+    # `blocker_violations` a node map directly, and `B11` parses TEXT so the new field's
+    # extractor is exercised rather than bypassed — `-2.28`'s lesson, applied as it is written.
+
+    def bcase(rid: str, nodes: dict, want: set[str], desc: str, sealed: bool = False,
+              status: dict | None = None, decisions: set | None = None) -> None:
+        got = {k for k, _ in blocker_violations(
+            "<fixture>", nodes, sealed,
+            status if status is not None else {},
+            decisions if decisions is not None else {"0090", "0091"})}
+        ok = got == want
+        rows_out.append((rid, ok))
+        print("  [%s] %-4s %s" % ("PASS" if ok else "FAIL", rid, desc))
+        if not ok:
+            print("        expected %s, observed %s" % (sorted(want), sorted(got)))
+
+    def blk(cond=None):
+        n = {"Status": "blocked"}
+        if cond is not None:
+            n["Unblocked-by"] = cond
+        return n
+
+    bcase("B1", {"T.1": blk()}, {"blocker-undeclared"},
+          "a `blocked` node with no `Unblocked-by:` FIRES — a condition only a human can read "
+          "is one no PNT pass will ever reach")
+    bcase("B2", {"T.1": blk("`0099`")}, set(),
+          "a blocker naming a decision record that does NOT exist is SILENT — the block stands")
+    bcase("B3", {"T.1": blk("`0091`")}, {"blocker-discharged"},
+          "…and FIRES the moment that record exists, which is the live `-4.40` case")
+    bcase("B4", {"T.1": blk("`T.9`")}, set(), "a blocker naming an OPEN leaf is SILENT",
+          status={"T.9": "pending"})
+    bcase("B5", {"T.1": blk("`T.9`")}, {"blocker-discharged"},
+          "…and FIRES once that leaf is `done` — a leaf id and a record id are both conditions",
+          status={"T.9": "done"})
+    bcase("B6", {"T.1": blk("`0091`, `T.9`")}, set(),
+          "TWO ids, one satisfied and one not, stays SILENT — a blocker is discharged only "
+          "when EVERY id it names is, which is the direction that cannot cry wolf",
+          status={"T.9": "pending"})
+    bcase("B7", {"T.1": blk("`not-an-id`")}, {"blocker-unevaluable"},
+          "an id resolving to neither a record nor a node is a FAULT, never a pass — an "
+          "unevaluable blocker must not read as a standing one")
+    bcase("B8", {"T.1": blk()}, set(),
+          "a `blocked` node in a SEALED tree is SILENT — `0062` §(c) forbids promoting it, so "
+          "firing would demand an edit the doctrine refuses", sealed=True)
+    bcase("B9", {"T.1": {"Status": "pending", "Unblocked-by": "`0091`"}}, set(),
+          "a node that is NOT blocked is SILENT whatever it declares — the assertion is scoped "
+          "to the status, not to the field")
+    bcase("B10", {"T.1": blk("`0091`"), "T.2": blk()},
+          {"blocker-discharged", "blocker-undeclared"},
+          "two blocked nodes in one tree reach BOTH branches in one run — a leg returning a "
+          "single verdict passes neither half")
+
+    def parsed_field(rid: str, body: str, want: str | None, desc: str) -> None:
+        nodes, _rows = parse_text(body)
+        got = (nodes.get("T.1") or {}).get("Unblocked-by")
+        ok = got == want
+        rows_out.append((rid, ok))
+        print("  [%s] %-4s %s" % ("PASS" if ok else "FAIL", rid, desc))
+        if not ok:
+            print("        expected %r, observed %r" % (want, got))
+
+    parsed_field("B11", "- ID: `T.1`\n  Status: `blocked`\n  Unblocked-by: `0090`, `0091`\n",
+                 "`0090`, `0091`",
+                 "the field's EXTRACTOR is exercised on TEXT, not bypassed by a constructed "
+                 "node map — the defect class `-2.28` measured at 47 of 317 rows")
+    parsed_field("B12", "- ID: `T.1`\n  Status: `blocked`\n", None,
+                 "…and its absence is absent, so `B1` fires on a real parse rather than on a "
+                 "key someone forgot to set")
+
+    # S0 — THE LIVE SUBJECT CLEARS EVERY FLOOR FIRST (`TOOLBOX.md` §7's saturated instrument).
+    live_ok = check(verbose=False) == 0
+    rows_out.append(("S0", live_ok))
+    print("  [%s] %-4s %s" % ("PASS" if live_ok else "FAIL", "S0",
+                              "the LIVE repository passes all five assertions BEFORE any "
+                              "fixture is read — a proof already failing reports whatever you "
+                              "do to it"))
 
     failed = [rid for rid, ok in rows_out if not ok]
     print()

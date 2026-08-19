@@ -35,7 +35,7 @@
 - **fraction** → [what fraction](what__fraction.md) · 1 question key
 - **goes** → [what goes](what__goes.md) · 1 question key
 - **guards** → [what guards](what__guards.md) · 1 question key
-- **happens** → [what happens](what__happens.md) · 14 question keys
+- **happens** → [what happens](what__happens.md) · 15 question keys
 - **immediately** → [what immediately](what__immediately.md) · 2 question keys
 - **inputs** → [what inputs](what__inputs.md) · 1 question key
 - **introspection** → [what introspection](what__introspection.md) · 1 question key

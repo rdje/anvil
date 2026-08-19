@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why did”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **54** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **55** question keys.
 
 - "why did --debt and check_live_doc_containment.py disagree about one event" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "why did --debt fail after I made the file smaller" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
@@ -15,6 +15,7 @@
 - "why did MEMORY.md's preamble grow in the commit that closed its section set" -> [a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one](../docs/decisions/0092-a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one.md) · 2026-08-19
 - "why did SESSION_BOOTSTRAP.md publish a superseded Tier-1 byte total" -> [a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it](../docs/decisions/0087-a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it.md) · 2026-08-18
 - "why did USER-GUIDE-CLI-TABLE-SHADOW.4 delete the book section instead of fixing it" -> [exemption-list-asserts-absence](../docs/knowledge/exemption-list-asserts-absence.md) · 2026-08-01
+- "why did a blocked leaf sit unpickable for days" -> [until-unblocked-names-an-actor](../docs/decisions/0096-until-unblocked-names-an-actor.md) · 2026-08-19
 - "why did a byte-identity check pass when the run had errored" -> [negative-control-must-be-able-to-fail](../docs/knowledge/negative-control-must-be-able-to-fail.md) · 2026-07-31
 - "why did a commit message claim something that was not in the diff" -> [baseline-from-git-show-not-the-worktree](../docs/knowledge/baseline-from-git-show-not-the-worktree.md) · 2026-07-30
 - "why did a commit subject starting with MEMORY.md pass the commit hook" -> [a-registration-commit-cannot-name-a-resolvable-id](../docs/knowledge/a-registration-commit-cannot-name-a-resolvable-id.md) · 2026-08-13

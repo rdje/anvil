@@ -285,8 +285,14 @@ A blocked node must record:
 
 - the exact blocker,
 - why it blocks the node,
-- the unblock condition,
+- the unblock condition, and on the node an `Unblocked-by:` field naming the record
+  or leaf ids that discharge it,
 - and the next task that should run instead, if any.
+
+**Unblocking is an act** ([`0096`](decisions/0096-until-unblocked-names-an-actor.md)): the
+change satisfying a blocker promotes the nodes it unblocks, in the same commit.
+`scripts/frontier_integrity.py` fails a blocked node declaring no ids, or whose ids are all
+satisfied.
 
 Do not leave a node as `blocked` only because it is large or unclear. Large or
 unclear work should be split until a real blocker is visible.
