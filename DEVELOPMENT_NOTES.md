@@ -10,6 +10,39 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-19 — an instrument that measures *a* per-part dimension is not measuring *this surface's*, and one field has two treatments — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3c`
+
+Two gotchas, both found by running the instruments the plan named rather than reading them.
+
+**A promoted producer can satisfy the letter of the correction that promoted it and still be
+wrong.** `-4.3b3b` ruled that a per-part ceiling may not be frozen from a *file* figure, and
+promoted `scripts/singleton_part_quantum_probe.py` to supply the per-part one. That probe
+partitions with `_flat_sections(masked, 2)` — a **hardcoded** level 2 — for every surface in its
+universe. So it does measure a per-part dimension; it does not measure the dimension each
+surface's own ceiling will bound. Twelve of the fourteen singletons are ruled `level_2`, so the
+hardcode is invisible on them; `TOOLBOX.md` is ruled `re_depth` by `0093` (d) and reads **3,445 B
+over 109 observations** at its own nested level-3 unit against **3,527 over 101** at the probe's.
+The lesson generalizes past this probe: when a rule says *measure X on dimension D*, an
+instrument that measures X on *some* D passes review by looking right, and only re-deriving the
+one member whose D differs shows it.
+
+**The number that did not move is the reason to believe the argument.** Both readings freeze the
+same ceiling — `roundup(133,221 + 3,445)` and `roundup(133,221 + 3,527)` are both **137,216 B**.
+Had they differed, the repair would have been justified by its consequence, which is the weaker
+argument and the one that stops working the moment the consequence is small. It is worth writing
+down that a correct-by-accident number is still a wrong derivation.
+
+**One field, two treatments, and the weaker one carries three of the four records.** A
+`debt_sized_ceiling` is *re-derived* from its own frozen basis by `--operations` (through
+`live_doc_inventory._derive_debt_ceiling`) and only *shape-checked* by `--partitions`. Applying
+the re-derivation to all six landed ceilings: the two `--operations` records reproduce exactly,
+and **3 of the 4** `--partitions` records differ — every one on the **lines** axis alone, two
+tighter than the rule gives and `docs/knowledge/` **looser** by 16 lines. A frozen basis is
+stored data, so re-deriving from it is reproducible and cannot ratchet with the live worst part —
+which is exactly why the stronger treatment exists and why nobody noticed the weaker one had
+never been upgraded. Owned by `-4.58`.
+
+
 ## 2026-08-19 — the number a missing measurement threatens is rarely the one you feared, and a borrowed denominator manufactures the breach — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3b`
 
 Three `maintained_reference` singletons have never been edited since the commit that created
