@@ -1301,7 +1301,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1464,7 +1464,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       },
@@ -1481,7 +1481,7 @@
         "targets_past": {
           "index_depth": "over-target"
         },
-        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3c",
         "ordered_frontier_position": 8,
         "target_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a, 2026-08-12 — entry_hops_target 1 (the README.md entrypoint contract) and index_depth_target 2 (re-derived every run from book/src/SUMMARY.md). This class mints no ceiling, so these two numbers are what the doctrine's unchanged-ceiling clause binds, and --debt compares them against the previous registry revision.",
         "note": "Index depth 3 against the class target of 2 — the only maintained_reference surface past the depth target, and the gap .4b2a refused to close by moving the number: the target is DERIVED from book/src/SUMMARY.md, the one complete mandatory index two doctrines hold on every commit, and fitting would have given exactly this surface's 3. .11 owns the semantic partition, and the doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\". THE CEILING CLAUSE HAS NOTHING TO BIND HERE: this class mints no ceiling at all, so what a debt entry holds unchanged is the class TARGET, and --debt now compares both class targets across revisions."
@@ -1519,7 +1519,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       },
@@ -1574,7 +1574,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1608,7 +1608,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1642,7 +1642,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1676,7 +1676,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1712,7 +1712,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit, and at 14,630 B this one is under no size pressure; the doctrine is explicit that classification alone never waives a monolith's debt, so a per-part number minted before any partition exists would be a limit on nothing.",
           "why_the_owner_is_the_SUCCESSOR_id": "Its 14 sibling singletons name LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11, a pending leaf in a SEALED tree. Those 14 are exactly the class -2.22 exists to repay -- 42 owner fields naming an id in a file closed to writes, where COMMIT.md step 2 requires a completing leaf to write its Verification into the file that owns it, so the remediation is unexecutable while --debt reports it green. A NEW record must not be written into a known debt class, so this one names the live successor -2.1 adopted .11 as. The difference from its siblings is deliberate and is stated here rather than left to read as an inconsistency; repairing the other 42 is -2.22's work, not this record's."
         }
@@ -1747,7 +1747,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1826,7 +1826,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -1929,7 +1929,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -2160,7 +2160,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       },
@@ -2271,7 +2271,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       }
@@ -2348,7 +2348,7 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
           "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
         }
       },
