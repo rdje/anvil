@@ -2435,6 +2435,87 @@ def class_constants(reg: dict) -> tuple[dict, list[str]]:
     return const, bad
 
 
+def _section_part(name: str, body: list[str], level: int) -> dict:
+    """One heading section, measured on the three axes.
+
+    The heading LINE is reconstructed rather than copied -- `name` + `level` hashes + one
+    space + one newline -- which is why a part's cost is the same whichever scan produced
+    it, and why the nested selector below degenerates to the flat one BYTE FOR BYTE where
+    there is nothing to descend into.
+    """
+    widths = [len(ln.encode()) for ln in body]
+    return {"name": name, "lines": len(body) + 1,
+            "bytes": sum(w + 1 for w in widths) + len(name.encode()) + level + 2,
+            "max_line_bytes": max(widths + [len(name.encode()) + level + 1])}
+
+
+def _flat_sections(text: str, level: int) -> list[tuple[str, list[str]]]:
+    """(name, body) per heading AT `level` -- a FLAT scan: a shallower heading is not a
+    boundary, and everything before the first heading at this level is dropped."""
+    head = HEADING_LEVEL_RE[level]
+    out: list[tuple[str, list[str]]] = []
+    name, body = None, []
+    for line in text.split("\n"):
+        if head.match(line):
+            if name is not None:
+                out.append((name, body))
+            name, body = line[level:].strip(), []
+        elif name is not None:
+            body.append(line)
+    if name is not None:
+        out.append((name, body))
+    return out
+
+
+def nested_sections(text: str, level: int) -> list[tuple[str, list[str], int]]:
+    """Level N WITHIN level N-1 -- the selector decision 0093 (d) specifies.
+
+    Partition at the PARENT level; within each parent section emit its pre-child preamble
+    (when non-empty) plus one part per child heading if it has any, otherwise the whole
+    section. Returns each part with the heading level it is costed at, so `_section_part`
+    charges a `###` part for three hashes and a whole `##` section for two.
+
+    THREE PROPERTIES, asserted on the live population by scripts/control_nested_parts.py:
+
+    1. NO BYTE IS DROPPED. A child heading LINE leaves the body and becomes the part's
+       NAME, which `_section_part` charges at `len(name) + level + 2` -- exactly that line's
+       own bytes plus its newline -- so the heading accounting is EXACTLY NEUTRAL and the
+       claim is a reconstruction one: each parent's body rebuilds from its parts byte for
+       byte. Costed coverage never FALLS, and the assertion is one-sided because it RISES,
+       by up to 4.53 pp. THE MECHANISM OF THE RISE IS THE PARENT'S NAME REPEATED INTO EVERY
+       CHILD PART'S NAME: a split section costs `len(" \u00abpreamble\u00bb")` plus
+       `k x (len(parent_name) + len(" / "))` more than the flat one -- derived, and exact on
+       119 of 119 sections of the live class. Decision 0093 (d) explains the rise as `k
+       heading lines instead of one`, which is the half that is neutral; the landed sites
+       carrying that clause are `-4.49`'s, registered rather than edited here. The PROPERTY
+       is unchanged either way, and asserting equality is the claim `-4.3a`'s own control
+       refuted.
+    2. NO PART SPANS A PARENT BOUNDARY -- which is exactly what the flat scan at `level`
+       cannot promise: there, a `##` line is not a boundary at all.
+    3. IT DEGENERATES TO THE PARENT PARTITION wherever no child heading exists -- 6 of the
+       14 maintained_reference singletons -- so ONE selector serves both admissible depths
+       and no record needs a second vocabulary.
+
+    ITS HONEST GAP, stated rather than discovered: this is NOT the class-conditional
+    selector decision 0091 (c) needs, which descends only inside DEVELOPMENT_NOTES.md's
+    accumulator sections because a dated entry may not be split. Unconditional nesting
+    would descend into both. Supplying that predicate is `-4.40`'s.
+    """
+    child = HEADING_LEVEL_RE[level]
+    out: list[tuple[str, list[str], int]] = []
+    for name, body in _flat_sections(text, level - 1):
+        idx = [i for i, line in enumerate(body) if child.match(line)]
+        if not idx:
+            out.append((name, body, level - 1))
+            continue
+        if idx[0] > 0:
+            out.append((f"{name} \u00abpreamble\u00bb", body[:idx[0]], level - 1))
+        for j, i in enumerate(idx):
+            end = idx[j + 1] if j + 1 < len(idx) else len(body)
+            out.append((f"{name} / {body[i][level:].strip()}", body[i + 1:end], level))
+    return out
+
+
 def _parts(sel: dict) -> list[dict]:
     """Every part of one surface, measured. Count-floored by the caller.
 
@@ -2443,6 +2524,11 @@ def _parts(sel: dict) -> list[dict]:
     singleton's navigation depth, so ROADMAP.md's "parts are phases, not files" needs no
     second vocabulary. Fence-masked for the reason strip_fences() gives: a `##` inside a
     fenced block is an example, not a partition.
+
+    A `sections` selector declaring `nested: true` reads `heading_level` as the level to
+    descend TO and partitions at its parent (decision 0093 (d), leaf `-4.3b1`). ABSENCE of
+    the key is the flat scan, unchanged byte for byte -- which is what the two landed
+    `sections` records rely on.
     """
     if sel.get("kind") == "files":
         exclude = set(sel.get("exclude", []))
@@ -2458,27 +2544,12 @@ def _parts(sel: dict) -> list[dict]:
         return sorted(out, key=lambda m: m["name"])
 
     level = sel["heading_level"]
-    head = HEADING_LEVEL_RE[level]
     with open(os.path.join(ROOT, sel["file"]), encoding="utf-8") as fh:
         text = strip_fences(fh.read())
-    out, name, body = [], None, []
-
-    def flush():
-        if name is None:
-            return
-        widths = [len(ln.encode()) for ln in body]
-        out.append({"name": name, "lines": len(body) + 1,
-                    "bytes": sum(w + 1 for w in widths) + len(name.encode()) + level + 2,
-                    "max_line_bytes": max(widths + [len(name.encode()) + level + 1])})
-
-    for line in text.split("\n"):
-        if head.match(line):
-            flush()
-            name, body = line[level:].strip(), []
-        elif name is not None:
-            body.append(line)
-    flush()
-    return out
+    if sel.get("nested"):
+        return [_section_part(name, body, lvl)
+                for name, body, lvl in nested_sections(text, level)]
+    return [_section_part(name, body, level) for name, body in _flat_sections(text, level)]
 
 
 def _derive_part_target(pp: dict, k: dict) -> dict:

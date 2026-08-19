@@ -113,45 +113,20 @@ def _bytes(lines: list[str]) -> int:
 
 
 def nested_parts(path: str) -> list[dict]:
-    """Level 3 WITHIN level 2 — the selector the ruling has to specify or refuse.
+    """Level 3 WITHIN level 2 — the selector the ruling had to specify or refuse.
 
-    A `##` section holding no `###` stays ONE part; a `##` section holding one or more
-    emits its pre-`###` preamble (when non-empty) plus one part per `###`. Two properties
-    follow, and they are what the flat scan lacks: no byte is dropped, and no part spans a
-    `##` boundary. It degenerates to the level-2 partition on a surface with no `###`, so
-    one selector serves both admissible depths.
+    IMPLEMENTED IN `live_doc_inventory`, CALLED HERE. It moved there at
+    `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b1`, which is where `--partitions`,
+    `--debt`, `per_part_state` and `check_live_doc_containment.measure_parts` all reach a
+    part; a second copy in this instrument would be the half that drifts
+    (`feedback_full_factorization`), and this probe's whole job is to be compared against
+    what the registry actually reads. What survives here is the probe's NAME for one
+    selector declaration, so every call site and every `--self-test` row is unchanged.
+
+    Its three properties, and its one honest gap, are stated at
+    `live_doc_inventory.nested_sections` — once, where the code is.
     """
-    lines = masked_lines(path)
-    secs, name, body = [], None, []
-    for ln in lines:
-        if H2.match(ln):
-            if name is not None:
-                secs.append((name, body))
-            name, body = ln[3:].strip(), []
-        elif name is not None:
-            body.append(ln)
-    if name is not None:
-        secs.append((name, body))
-
-    out = []
-    for nm, body in secs:
-        idx = [i for i, ln in enumerate(body) if H3.match(ln)]
-        if not idx:
-            out.append((nm, body, 2))
-            continue
-        if idx[0] > 0:
-            out.append((f"{nm} «preamble»", body[:idx[0]], 2))
-        for j, i in enumerate(idx):
-            end = idx[j + 1] if j + 1 < len(idx) else len(body)
-            out.append((f"{nm} / {body[i][4:].strip()}", body[i + 1:end], 3))
-
-    parts = []
-    for nm, body, lvl in out:
-        widths = [len(ln.encode()) for ln in body]
-        parts.append({"name": nm, "lines": len(body) + 1,
-                      "bytes": sum(w + 1 for w in widths) + len(nm.encode()) + lvl + 2,
-                      "max_line_bytes": max(widths + [len(nm.encode()) + lvl + 1])})
-    return parts
+    return L._parts({"kind": "sections", "file": path, "heading_level": 3, "nested": True})
 
 
 def anatomy(path: str) -> dict:
