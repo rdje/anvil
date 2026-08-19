@@ -166,3 +166,45 @@ rather than a coincidence.
   the ceiling comparison `C1` already makes, so it is live but carries **no independent
   information** until a sample exists. That is precisely what (d)'s trigger is for, and it is
   why the leg in (e) is a guard against a wrong number rather than a bound on a right one.
+
+## Amendment — `2026-08-19`, additive, on an owner re-run of this record's findings
+
+Nothing above is rewritten ([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)).
+**The ruling in §(a)–(e) stands unchanged and is unaffected.** What did not survive re-derivation
+are three claims in the *Consequences*, and the producer that settles them is now tracked:
+`scripts/singleton_part_quantum_probe.py` (6 `--self-test` rows).
+
+**1. *"A whole-file delta is an upper bound on any one section's delta"* is FALSE.** A file delta
+is the **sum** of that commit's part deltas, so one part growing while another shrinks makes the
+file figure smaller than a part it contains. Measured: **14 of 1,082** per-part growth
+observations (**1.3 %**) exceed their own commit's net file delta.
+
+**2. *"the same direction `0085` measured at 18.6×"* is FALSE as a general direction.** Over the
+nine `maintained_reference` singletons that have a per-part sample, the file figure **over-states
+on 6** (ratios 0.35× – 0.95×), sits at 1.00× on 2, and **UNDER-states on 1** —
+`MEMORY_ARCHITECTURE.md`, part p90 **2,152** against a file p90 of **1,813**, **1.19×**.
+
+**The under-stating case is the one that matters most, and it is the opposite failure mode to
+`0085`'s.** A ceiling frozen from a file figure *smaller* than the surface's own per-part update
+is **tighter** than an ordinary edit — and a ceiling may not be raised without a reviewed
+authority record. `0085`'s instance permitted too much; this one would **block legitimate work**.
+Three of the nine per-part samples are also below the estimator floor of 10 (n = 4, 5, 6), so
+`0085` §(b) applies to the replacement figure as much as to the one it replaces.
+
+The **18.6×** quoted for `docs/evidence/` is arithmetic over `0085`'s own two numbers (11,861 and
+637), not a phrase that record uses.
+
+**3. The `LIVE_DOCUMENT_SIZE_CONTAINMENT.md` bullet misreads the clause it cites.** *Authority and
+adoption* says **`After adoption, the adopting project owns its copy`**; its later-changes sentence
+governs what ANVIL adopts *from* elsewhere. **Nothing in the doctrine forbids re-wording the
+body.** The only constraint is the registry `role` field's byte-identity claim, which nothing
+re-derives — so `-4.56`'s choice is to keep that claim and partition elsewhere, or to partition
+the body and **withdraw the claim as a reviewed act**. The scope was also understated: **6 of 11**
+sections are over target and **5 of those 6 are in the neutral body**, so the adoption note is the
+worst part and not the whole subject.
+
+**Why this is recorded rather than quietly repaired.** All three were reasoned from code and from
+recollection instead of executed — the same failure §(c) already records about the 2,825 B figure,
+arriving twice more in the same record. The conclusion each supported is unchanged; only the
+asserted direction, the asserted bound, and the asserted authority were wrong, and each is now a
+number a reader can re-run.
