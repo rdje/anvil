@@ -434,7 +434,10 @@ INVENTORY = os.path.relpath(os.path.abspath(inv.__file__), ROOT)
 # out of this checker and into a `live_doc_inventory.py` mode — correctly, because that is
 # where each declaration's re-derivation lives and duplicating one here is the second
 # mechanism `feedback_full_factorization` forbids. What was missing is the other half: the
-# driver runs `check_*.sh` scripts, so **no gate ever invoked any of these modes**, and a
+# driver's `DOCTRINES` array names no `live_doc_inventory.py` mode, so **no gate ever invoked
+# any of them** — corrected at `-3.64` from *`the driver runs check_*.sh scripts`*, which is
+# false: `scripts/verify_changes_archive.sh` is a registered entry matching no such pattern.
+# The driver runs the paths its array names; a naming convention is not the mechanism. And a
 # subtraction that names an owner nobody runs is `DOCTRINE_ENFORCEMENT.md` §11's dangling
 # promise one level down from the registry the driver meta-checks.
 #

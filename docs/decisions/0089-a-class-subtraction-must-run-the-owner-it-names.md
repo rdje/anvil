@@ -35,6 +35,22 @@ mechanism `feedback_full_factorization` forbids.
 a `live_doc_inventory.py` mode. The driver runs registered `check_*` scripts, so **no gate has
 ever invoked any of them.**
 
+**[CORRECTED AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.64`, `2026-08-19`, ADDITIVELY
+([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)) — THE CONCLUSION HOLDS AND THE
+STATED REASON IS FALSE.]** *"The driver runs registered `check_*` scripts"* is not true of this
+driver: of its twelve registry entries, **`scripts/verify_changes_archive.sh` does not match
+`check_*` at all**, and `knowledge-map/scripts/check_knowledge_map.sh` sits outside `scripts/`.
+The driver runs **exactly the paths its `DOCTRINES` array names** — a naming convention has never
+been the mechanism. As published the sentence invites a rule that is false in both directions:
+naming a script `check_*` does not get it run, and not naming it that does not keep it out.
+**What survives is the fact, re-derived rather than re-read:** no `live_doc_inventory.py` mode
+appears anywhere in the `DOCTRINES` array, so no gate invoked one — which is what (a) repairs.
+The precision of *"four of the eleven"* is also worth stating: four bullets **name** an inventory
+mode, and **two of those four also name another owner** (`ARCHIVE-RETRIEVAL` alongside
+`--operations`; leg `L5` alongside `--debt`), while the modes named across them number **five** —
+`DELEGATED_MODES` carries a sixth, `--axis-liveness`, which the table does not name. That gap is
+`-3.61`'s subject and it is wider than that leaf's own acceptance says.
+
 Measured before it was closed, by re-running every delegated mode in a `git worktree` at each
 of the **last 40 landed commits**:
 
