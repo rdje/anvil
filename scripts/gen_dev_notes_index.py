@@ -160,7 +160,12 @@ def keys_of(name: str) -> list[str]:
     m = DATED.match(name)
     head = [m.group(1), m.group(2), m.group(3)] if m else [UNDATED_KEY]
     body = [t for t in re.split(r"[^0-9A-Za-z]+", name.lower()) if t]
-    return head + body + [name.lower()]
+    # TWO TERMINAL KEYS, and the second is not redundant: every key before it is
+    # case-folded, so two headings differing ONLY in case share the whole folded sequence
+    # and would reach the undividable floor with a message claiming they are equal. The
+    # EXACT name separates them. Reached only after the folded one, so grouping is
+    # unchanged wherever names already differ.
+    return head + body + [name.lower(), name]
 
 
 def rows_of(names) -> list[str]:

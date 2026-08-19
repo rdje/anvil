@@ -10,6 +10,37 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-19 — a floor can fire correctly and say something false, and only the control finds it — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.2`
+
+The trie that shards a generated index gives up when every key of every remaining item is
+exhausted, and it raises a floor saying *"the terminal key is the full name, so this means two
+names are equal."* That message is the diagnosis a future reader will act on.
+
+For `scripts/gen_dev_notes_index.py` it was **false**, and nothing about running the generator
+could have shown it. Every key in the sequence — the date components, the heading's word
+tokens, and the terminal full name — was case-folded. Two headings differing **only** in case
+therefore shared the entire sequence, would have reached the undividable floor once they landed
+in the same overflowing node, and would have been reported as *equal* when they are not. The
+floor fires correctly; its explanation is a lie.
+
+> **A floor's message is part of the floor.** "It fires on the defect" is half the acceptance;
+> the other half is that what it says about the defect is true.
+
+The repair is one extra terminal key — the **exact** name, reached only after the folded one, so
+grouping is unchanged wherever names already differ. The proof that it is a repair to an
+unreachable path and not a change of output is `--check` reporting **zero drift**: the emitted
+set is byte-identical.
+
+**And an assertion that cannot fail is not an assertion.** The same control checks that every
+emitted link resolves from the file that carries it. That row passes trivially if the trie
+happens to be one level deep, so it carries two companions: one asserting the live trie really
+does have an intermediate node, and one that re-renders with the *pre-repair* link spelling and
+asserts a link that resolves nowhere. This is `DOCTRINE_ENFORCEMENT.md` §9's acceptance test for
+any coverage-shaped check — **delete the subject and re-run it** — applied to a control's own
+rows rather than to a doctrine's.
+
+---
+
 ## 2026-08-19 — a link in a generated index is relative to the file that carries it, and the checker you expect may not run at all — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4c2`
 
 Two things surfaced while giving `DEVELOPMENT_NOTES.md` a generated, sharded front door. Neither
