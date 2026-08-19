@@ -383,7 +383,7 @@
           "index": "docs/decisions/INDEX.md",
           "index_depth": 1,
           "fixed_index_depth_target": 2,
-          "index_entries": 92,
+          "index_entries": 93,
           "measured_before_declared": "EVERY FIGURE HERE WAS READ FROM navigation_state() BEFORE THIS RECORD WAS EDITED, not declared and then checked — which is the only order that can find a class the surface does not fit. It measured 1 / 1 / 67 while -2.4 was choosing the split, and 68 against the RESULTING tree of that commit once 0068 landed.",
           "why_the_index_IS_the_front_door_here": "Unlike docs/tasks/, this collection's front door and its complete index are ONE file: docs/decisions/INDEX.md is a literal table of contents proving every member (front_door.completeness below), so no hop is added and the depth is a top-level table row — 1 step below the door against a class target of 2. It is the shallowest instance in the class, with a full step of slack.",
           "observer_effect": "index_entries MOVES WITH THE COLLECTION and is meant to: --authority re-derives it every run and fails on drift, exactly as docs/tasks/'s does. A commit that lands a decision record must therefore refresh this number against the RESULTING tree — the fixpoint TOOLBOX.md section 10 states in advance. This is not a debt baseline and is not frozen. 76 SINCE LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2: it was declared 74 against a measured 76 at that leaf's HEAD, having gone stale when 0075 and 0076 landed in the two commits before it, and NOTHING OBSERVED IT — which is the point rather than the arithmetic. The sentence above already said a commit landing a record must refresh this number; two commits then landed records without doing so. An instruction no gate re-runs is a suggestion, and -2.8 is the leaf that ends it. CURRENT VALUE, OVERWRITTEN IN PLACE AND DELIBERATELY NOT GROWN INTO A PER-RECORD JOURNAL (0063's shape on a second field): 91 since -3.4d, which lands 0091 and refreshes this in the same commit -- and this time the refresh was NOT optional: leg D of check_live_doc_containment.py now runs --authority, so the drift this record landed failed the driver before the commit could be written, exactly once, naming the mode and the bullet. The record of WHICH commit paid is git's; what belongs here is the number and the rule. THE FIXPOINT FAILED AGAIN AND LONGER, MEASURED RATHER THAN SUSPECTED: 83 stood against a stale-and-growing measurement across the run 5b03ad16..f947dda8, every commit in it green on all twelve registered doctrines, because no gate read this field. [CORRECTED AT -3.60, 2026-08-19, ADDITIVELY (0056): -3.52 published that run as SEVEN commits and it is TWELVE. Seven was the size of the SAMPLE -- the revisions that touched this file, plus a few -- and the run was reported as if the sample were the population, which is the biased-denominator class -3.35/-3.41/-3.54 each measured. Re-derived by walking EVERY landed commit in a git worktree: 12 red, bounded by measured green at 962ca61c before and 369701a6 after. It is now GATED: leg D runs --authority on every commit, and the arrears are paid.]"
@@ -1301,8 +1301,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- forced -- it declares no `###` at all, so no deeper unit exists to descend into. ALSO THE CLASS'S ONE ORDERING INVERSION: `## Module map` is 160,820 B raw and MEASURES 2,162 B, the third smallest, because strip_fences blanks 158,796 B in two fences. The unit is right and the METRIC is not; that is -4.44's. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       }
     },
@@ -1464,8 +1464,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- the mass leg passes at 72.8 percent and the ADDRESSING leg refuses, 6 resolved citations to 0. The re-depth it declines would have been 39.7 percent better (71,983 -> 43,428 B), which is the separating test passed in the direction that costs something. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       },
       "transition_debt": {
@@ -1519,8 +1519,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- both legs short: addressing is 3/2, below the five-citation minimum, and mass is 45.1 percent. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       },
       "transition_debt": {
@@ -1574,8 +1574,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- addressing lands at level 2, 130 to 20; mass is 5.5 percent. A flat re-depth would have made its worst part BIGGER, 51,466 -> 58,248 B. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       }
     },
@@ -1608,8 +1608,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `re_depth` -- THE CLASS'S ONLY re_depth, and both legs point down: 86 of 86 resolved citations land on its 11 `###` instrument sections, and 98.1 percent of level-2 mass is already inside one -- its two `##` sections are a binder. Needs the `nested: true` selector 0093 (d) specifies, since the flat scan drops 1,118 B and spans a `##` boundary even here. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       }
     },
@@ -1642,8 +1642,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- addressing lands at level 2, 41 to 0; mass is 8.7 percent. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       }
     },
@@ -1676,8 +1676,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- forced -- no `###` exists. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       }
     },
@@ -1712,8 +1712,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit, and at 14,630 B this one is under no size pressure; the doctrine is explicit that classification alone never waives a monolith's debt, so a per-part number minted before any partition exists would be a limit on nothing.",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit, and at 14,630 B this one is under no size pressure; the doctrine is explicit that classification alone never waives a monolith's debt, so a per-part number minted before any partition exists would be a limit on nothing. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- addressing lands at level 2, 9 to 0; mass is 12.6 percent. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none.",
           "why_the_owner_is_the_SUCCESSOR_id": "Its 14 sibling singletons name LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.11, a pending leaf in a SEALED tree. Those 14 are exactly the class -2.22 exists to repay -- 42 owner fields naming an id in a file closed to writes, where COMMIT.md step 2 requires a completing leaf to write its Verification into the file that owns it, so the remediation is unexecutable while --debt reports it green. A NEW record must not be written into a known debt class, so this one names the live successor -2.1 adopted .11 as. The difference from its siblings is deliberate and is stated here rather than left to read as an inconsistency; repairing the other 42 is -2.22's work, not this record's."
         }
       }
@@ -1747,8 +1747,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- forced -- no `###` exists. Its 39 `step N` citations resolve to NUMBERED LIST ITEMS rather than to any heading, so its addressable unit is finer than any unit its structure has; recorded because a reader will otherwise read the 0/0 as no citations. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       }
     },
@@ -1826,8 +1826,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- addressing lands at level 2, 15 to 1; mass is 27.2 percent. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       }
     },
@@ -1929,8 +1929,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- forced -- no `###` exists. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       }
     },
@@ -2160,8 +2160,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- BOTH legs silent and a `###` exists, so the verdict rests on the mass leg alone at 27.5 percent -- the weakest evidence any surface in this class has, named in 0093 rather than averaged away. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       },
       "transition_debt": {
@@ -2272,8 +2272,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `level_2` -- forced -- no `###` exists. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       }
     },
@@ -2349,8 +2349,8 @@
         },
         "per_part": {
           "status": "pending",
-          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a",
-          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent."
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b",
+          "why_pending": "A monolith has no parts to limit. The doctrine is explicit that \"classification alone never waives a monolith's existing debt; semantic partition and complete navigation land first\", so a per-part number minted before the partition exists would be a limit on nothing. .11 owns the partition; this record declares the limit PENDING against it rather than absent. AMENDED 2026-08-19 AT LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3a, ADDITIVELY AND NON-SILENTLY PER 0056 -- the sentence above is left standing because it was TRUE while it was written and is the reason this block is pending at all. THE PARTITION NOW EXISTS AS A RULING RATHER THAN AS A NUMBER (decision 0093): the part unit for this surface is ruled `inapplicable` -- it declares NO `##` section at all, so a per-part limit has no subject. The honest verdict is `inapplicable` WITH THIS REASON rather than a number; -4.3b records it in this record rather than only in a task file. The owner moves from the leaf that RULED to the leaf that MINTS, which is 0093's own two-act shape; this block stays `pending` because a ruling is not a limit, and -4.3a minted none."
         }
       },
       "transition_debt": {

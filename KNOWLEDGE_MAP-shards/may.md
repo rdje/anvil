@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “may”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **23** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **24** question keys.
 
 - "may I append a Previously entry to a task tree's Last updated field" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
 - "may I append a Previously link to a task tree's Last updated field" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
@@ -21,6 +21,7 @@
 - "may a milestone move when a derivation term is corrected" -> [a-frozen-quantum-is-re-derived-on-a-sample-size-trigger](../docs/decisions/0088-a-frozen-quantum-is-re-derived-on-a-sample-size-trigger.md) · 2026-08-18
 - "may a part selector be re-depthed to lower a worst part" -> [a-part-is-bounded-at-the-depth-its-own-structure-already-has](../docs/decisions/0091-a-part-is-bounded-at-the-depth-its-own-structure-already-has.md) · 2026-08-19
 - "may a per-part ceiling be compared against a collection-level quantum" -> [an-allowance-is-measured-on-the-dimension-its-ceiling-bounds](../docs/decisions/0085-an-allowance-is-measured-on-the-dimension-its-ceiling-bounds.md) · 2026-08-18
+- "may a per-part selector be re-depthed to lower a worst part" -> [a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by](../docs/decisions/0093-a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by.md) · 2026-08-19
 - "may a registry record key be added without declaring it" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
 - "may a task tree be sealed while it still has open nodes" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
 - "may an agent delete or migrate ~/Documents/github" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31

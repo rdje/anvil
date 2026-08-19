@@ -14,7 +14,7 @@
 - **call** → [how do i call](how__do__i__call.md) · 1 question key
 - **capture** → [how do i capture](how__do__i__capture.md) · 1 question key
 - **check** → [how do i check](how__do__i__check.md) · 7 question keys
-- **choose** → [how do i choose](how__do__i__choose.md) · 2 question keys
+- **choose** → [how do i choose](how__do__i__choose.md) · 3 question keys
 - **close** → [how do i close](how__do__i__close.md) · 1 question key
 - **commit** → [how do i commit](how__do__i__commit.md) · 1 question key
 - **confirm** → [how do i confirm](how__do__i__confirm.md) · 2 question keys

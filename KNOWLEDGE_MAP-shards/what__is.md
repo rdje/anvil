@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **64** entries.
 
-- **a** → [what is a](what__is__a.md) · 25 question keys
+- **a** → [what is a](what__is__a.md) · 26 question keys
 - **acceptance** → [what is acceptance](what__is__acceptance.md) · 1 question key
 - **allowance_bytes** → [what is allowance_bytes](what__is__allowance-bytes.md) · 1 question key
 - **an** → [what is an](what__is__an.md) · 3 question keys

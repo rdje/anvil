@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is a”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **25** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **26** question keys.
 
 - "what is a DerivedAnalysisDocument" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
 - "what is a DivergenceReport and what fields does it have" -> [acceptance-divergence](../docs/knowledge/acceptance-divergence.md) · 2026-06-17
@@ -23,6 +23,7 @@
 - "what is a lazy continuation in mdbook" -> [matched-mutation-is-not-the-intended-mutation](../docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
 - "what is a mixed surface and how is it repaired" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
 - "what is a number taken from a different surface than the one being reported" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](../docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15
+- "what is a part for a maintained_reference singleton" -> [a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by](../docs/decisions/0093-a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by.md) · 2026-08-19
 - "what is a pointer stub in CHANGES.md and where does it go" -> [changes-md-position-repair-by-pointer](../docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
 - "what is a portable fail-safe ceiling versus an adopter's tighter limit" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
 - "what is a resolution domain and where should it live" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13

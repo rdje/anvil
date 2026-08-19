@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how many”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **17** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **18** question keys.
 
 - "how many ANVIL knobs are config-file-only" -> [knob-ergonomics-presets-and-queryable-catalog](../docs/decisions/0021-knob-ergonomics-presets-and-queryable-catalog.md) · 2026-06-18
 - "how many CHANGES.md entries are misplaced" -> [changes-entry-placement-authoring-path-check](../docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
@@ -15,6 +15,7 @@
 - "how many modules does a depth-5 branching-4 design have" -> [a-test-name-can-encode-the-wrong-variable](../docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
 - "how many ordering defects does CHANGES.md actually have" -> [changes-md-position-repair-by-pointer](../docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
 - "how many outputs can a multi-output task have" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
+- "how many parts does the maintained_reference singleton class have" -> [a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by](../docs/decisions/0093-a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by.md) · 2026-08-19
 - "how many published claims in docs/tasks name a producer a reader can re-run" -> [a-provenance-tag-is-a-self-tick](../docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "how many roll sites does an emit-projection knob have" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
 - "how many structured-emission surfaces can one ANVIL module carry at once" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30

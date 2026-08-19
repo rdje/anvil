@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **73** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **74** question keys.
 
 - "why does --debt still report OVER after a repair that makes the surface fit" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
 - "why does --introspect report no FSM metric on a single-module run" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
@@ -18,6 +18,7 @@
 - "why does MEMORY.md keep running out of headroom if it is overwrite-only" -> [a-pointer-file-is-bounded-by-its-section-set](../docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "why does MEMORY.md name only one work unit" -> [resume-pointer-holds-one-work-unit-not-a-roster](../docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md) · 2026-08-07
 - "why does MEMORY.md no longer record latest_commit" -> [the-resume-pointer-is-updated-when-resumable-state-changes](../docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md) · 2026-08-08
+- "why does _parts at heading_level 3 make some worst parts bigger" -> [a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by](../docs/decisions/0093-a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by.md) · 2026-08-19
 - "why does a Landed as line say this commit" -> [changes-entry-placement-authoring-path-check](../docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
 - "why does a book link work on GitHub but 404 in the rendered book" -> [mdbook-md-to-html-rewrite-trap](../docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
 - "why does a card cite a file that does not exist" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
