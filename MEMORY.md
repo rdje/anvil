@@ -7,7 +7,7 @@
 - **Where you are in history is DERIVED, never written here:** `git log -1 --oneline` for HEAD, `ls docs/decisions/` for the decision set. A hand-copied `latest_commit` is stale on arrival — it can only name the commit *before* the one that writes it ⇒ [`0051`](docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md).
 
 ## Current state (OVERWRITE this block; do not append history — that is git + the task trees)
-- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3`** → frontier **`.62`** at order `1`, registered by `.59`'s own control sweep. **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
-- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.62`: `verify_reported_claim.py` reads itself into its own corpus, so its three negative rows have never passed; repair the reference set or delete them and state what is left provable.
+- active_work_unit: **`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3`** → frontier **`.4`** at order `5`, back to the queue adopted at `-3.1`. **ONE unit, never a roster** ⇒ [`0050`](docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md).
+- next_action: **ONE action, never a queue** — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4`: classify `DEVELOPMENT_NOTES.md`, the last unclassified `rolling_ledger` requirement set; its acceptance is the sealed predecessor's `-2.9` and is pointed at, never copied.
 - in_flight_uncommitted: none. The owner's `2026-08-17` push-monitoring directive is routed ⇒ [`0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(g) and executed at **`COMMIT.md` step 11**; it binds the next push, and none is due.
 - blockers: none of this tree's own. `TASK-LEAF-COMMIT-SHADOW.2` stays stated where owned ⇒ [`0065`](docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) §(d).

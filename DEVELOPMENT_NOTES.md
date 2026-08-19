@@ -5,6 +5,39 @@ For the canonical statement of the algorithm and load-bearing decisions, see `bo
 
 ---
 
+## 2026-08-19 — a must-be-absent needle is burned the moment it is written down — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.62`
+
+`scripts/verify_reported_claim.py` searches **every tracked file** for a reported sentence. Its
+self-test asserts that certain strings are *not* found. Those strings were written as literals in
+its own source — which is a tracked file. So each one was present **because the assertion that it
+was absent was written down**, and the three negative rows had never passed at any revision the
+file had ever had.
+
+The generalisation is the part worth keeping, because it applies to any control whose corpus is
+"the repository":
+
+> **A counterexample cannot live inside the corpus it is a counterexample to.** Writing it down
+> anywhere — the source, the task leaf, the decision record, the commit message — makes it true.
+
+Two things follow that are easy to get wrong.
+
+**Excluding the instrument's own file is the obvious repair and it is insufficient.** Measured
+per needle across all 879 readable tracked files: two had exactly one carrier (the instrument), but
+the third had two, the second being *the acceptance of the leaf registering the defect*. Layer B is
+not retro-edited, so that string is in the corpus permanently. Exclusion also has a worse property:
+it silently changes what the **live** predicate measures. "Every tracked file" is exactly what that
+predicate must mean — a claim carried by a task leaf *should* read `IN TREE`; that is the whole
+point. A repair that clears rows by narrowing the live reference set is not a repair.
+
+**So fix the needle, not the corpus:** assemble it at run time from fragments, or derive it in code
+from a phrase that is legitimately present. The fragments are in the file; their concatenation is
+not. The failure mode of *that* is a future editor tidying `f("a", "b")` into `"ab"` — so the
+helper says so in its own docstring, and a hit now prints **which files carry the needle**, turning
+the next recurrence into a one-line diagnosis instead of finding index 12,378,285 by hand.
+
+And when you write the record of all this, refer to the needles **by row id**. This entry does not
+quote one.
+
 ## 2026-08-19 — find every copy before repairing one, and two of the three agreed — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.59`
 
 The leaf was registered against **two** derivations of the `warning` milestone that disagreed.

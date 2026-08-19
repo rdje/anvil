@@ -235,7 +235,7 @@ the defect.** Two riders:
   deliberately **not** a gate: it decides whether a reported sentence was *committed* or *composed
   at output time*, which is a fact about **process**. Scored against `-3.41`'s five real defects it
   catches **0 of 5** — all five were written to a leaf, passed twelve doctrines and committed — and
-  it prints that limit itself so `IN TREE` can never be read as corroboration.
+  it prints that limit itself so `IN TREE` can never be read as corroboration. **It had never actually run green, and that is recorded here because this document is what offers it to a reader** (`-3.62`, `2026-08-19`): its three *must-be-absent* needles were written as literals in its own source, and its corpus is **every tracked file** — so each one was present *because the assertion that it was absent was written down*. Three of six rows had failed at the only revision the file had ever had. The needles are now assembled at run time, the corpus is searched **per file** (so a needle cannot be found straddling two), and a hit **names the carrying file** — which is what an owner checking a claim actually wants.
 - ⛔ **The auditor's asymmetry.** When a re-derivation disagrees with a published number, **the
   re-derivation is the newer instrument and carries the heavier burden of proof.** It has been run
   once; the thing it contradicts has at least been read. A reviewer who forgets this writes *"your
