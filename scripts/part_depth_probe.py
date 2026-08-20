@@ -290,6 +290,85 @@ def rule(a: dict, addr: dict, mass: float) -> tuple[str, str]:
     return "level_2", "; ".join(refused)
 
 
+# A catalogue row: a GFM table row whose FIRST cell is a backticked repository path. That shape
+# is what makes a part's members DERIVABLE, and derivable membership is the whole difference
+# between a collection and a section that happens to contain a table.
+ROW_MEMBER_RE = re.compile(r"^\|\s*`([A-Za-z0-9_./-]+\.(?:py|sh|md|rs|toml|json))`")
+# A strict majority, for the reason 0093 (b) gives for the mass leg: a partition of a thing covers
+# more of it than it leaves out. Not a tuned threshold -- a definition.
+COLLECTION_SHARE = 50.0
+
+
+def collection_parts(path: str) -> list[dict]:
+    """Which of a surface's parts are COLLECTIONS wearing a section, and by how much.
+
+    `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63a`. `0091` (c) fixes the method -- the depth is
+    derived from the contract, never from the number it produces -- and `0093` applied it once to
+    get from `##` to `###`. This leg applies the SAME method one level further, because a part
+    whose contract is *one row per member* has an addressable unit finer than any heading it owns.
+
+    TWO LEGS, BOTH REQUIRED, mirroring `0093` (b)'s refusal to let either descend alone:
+
+    * **SHARE** -- the fraction of the part's bytes that are member rows. A strict majority, so a
+      section that merely CONTAINS a table does not qualify.
+    * **RESOLUTION** -- every path a member row names must resolve to a tracked file. That is what
+      makes the member set DERIVABLE rather than declared, and it is the property a completeness
+      check needs. One unresolvable row and the set is hand-kept, whatever its share.
+
+    Reported per part, never summed: a surface can hold both kinds and TOOLBOX.md does.
+    """
+    trackedset = set(L.tracked())
+    out = []
+    for name, body, lvl in L.nested_sections(masked_text(path), 3):
+        total = _bytes(body)
+        members, unresolved, row_bytes = [], 0, 0
+        for line in body:
+            m = ROW_MEMBER_RE.match(line)
+            if not m:
+                continue
+            row_bytes += len(line.encode()) + 1
+            members.append(m.group(1))
+            if m.group(1) not in trackedset:
+                unresolved += 1
+        share = (row_bytes / total * 100) if total else 0.0
+        out.append({"part": name, "bytes": total, "members": len(members),
+                    "row_bytes": row_bytes, "share": round(share, 1),
+                    "unresolved": unresolved,
+                    "verdict": ("collection" if share > COLLECTION_SHARE and members
+                                and not unresolved else "prose")})
+    return out
+
+
+def masked_text(path: str) -> str:
+    return L.strip_fences(open(os.path.join(ROOT, path), encoding="utf-8").read())
+
+
+def member_addressing(path: str, texts: dict[str, str], members: list[str]) -> dict:
+    """How the repository cites this catalogue: by SECTION, or by MEMBER.
+
+    `0093` (a)'s addressing leg, one level down and with the same discipline -- the citations
+    resolve, and the count is what decides. A section citation is `TOOLBOX.md section N`; a member
+    citation is the member's own path, named anywhere outside the catalogue itself.
+    """
+    base = os.path.basename(path)
+    sec = re.compile(re.escape(base) + r"(?:'s)?\s*(?:\(\w+\)\s*)?(?:§|section |part )\s*\d",
+                     re.I)
+    s = m = 0
+    cited = set()
+    for p, text in texts.items():
+        s += len(sec.findall(text))
+        if p == path:
+            continue
+        for mem in members:
+            n = text.count(mem)
+            if n:
+                m += n
+                cited.add(mem)
+    return {"section": s, "member": m, "members_cited": len(cited),
+            "members_total": len(set(members)),
+            "ratio": (m / s) if s else None}
+
+
 def report(as_json: bool) -> int:
     pop = population()
     texts = corpus()
@@ -327,6 +406,36 @@ def report(as_json: bool) -> int:
           + f"   over {len(rows)} maintained_reference singleton(s), derived from {REGISTRY}")
     for r in rows:
         print(f"  {r['path']:44s} {r['verdict']:13s} {r['reason']}")
+
+    print()
+    print("COLLECTION PARTS — a part whose contract is one row per MEMBER has an addressable unit")
+    print("                   finer than any heading it owns (`-4.63a`); both legs must hold.")
+    total_coll = 0
+    for _sid, path in pop:
+        cps = [c for c in collection_parts(path) if c["members"]]
+        for c in cps:
+            if c["verdict"] != "collection" and c["share"] < 25.0:
+                continue
+            total_coll += c["verdict"] == "collection"
+            print(f"  {path:26s} {c['part'][-44:]:46s} {c['bytes']:8d} B  "
+                  f"{c['members']:3d} member(s)  {c['share']:5.1f}% rows  "
+                  f"{c['unresolved']:2d} unresolved  {c['verdict']}")
+    print(f"  => {total_coll} part(s) across the class are COLLECTIONS wearing a section: a strict")
+    print(f"     majority of their bytes are member rows AND every named path resolves, so the")
+    print(f"     member set is DERIVABLE rather than hand-declared.")
+    for _sid, path in pop:
+        cps = [c for c in collection_parts(path) if c["verdict"] == "collection"]
+        if not cps:
+            continue
+        allm = []
+        for name, body, lvl in L.nested_sections(masked_text(path), 3):
+            if name not in {c["part"] for c in cps}:
+                continue
+            allm += [m.group(1) for m in (ROW_MEMBER_RE.match(l) for l in body) if m]
+        ad = member_addressing(path, texts, allm)
+        r = f"{ad['ratio']:.0f}x" if ad["ratio"] else "—"
+        print(f"     {path}: cited BY MEMBER {ad['member']} times against {ad['section']} by "
+              f"section ({r}); {ad['members_cited']} of {ad['members_total']} members cited")
 
     print()
     print("FLAT-SCAN SOUNDNESS — what `_parts(heading_level=3)` costs, per surface:")
@@ -519,6 +628,50 @@ def self_test() -> int:
             fence_state(inv)["inverted"])
         row("I2 a subject with no fence does not", not fence_state(plain)["inverted"]
             and fence_state(plain)["masked"] == 0)
+
+        # --- C1..C5: the COLLECTION leg (`-4.63a`). Both its legs must be able to
+        # REFUSE, on constructed subjects, or the verdict is a constant wearing a
+        # predicate — and the live population must reach both verdicts too, or the
+        # ruling it feeds is about nothing.
+        coll = _fixture("coll.md", "# T\n## P\n### Cat\nintro\n"
+                        + "\n".join(f"| `scripts/live_doc_inventory.py` | row {i} |"
+                                    + "z" * 200 for i in range(8)) + "\n")
+        prose = _fixture("prose.md", "# T\n## P\n### Essay\n" + ("word " * 400) + "\n"
+                         "| `scripts/live_doc_inventory.py` | one row |\n")
+        unres = _fixture("unres.md", "# T\n## P\n### Cat\n"
+                         + "\n".join(f"| `scripts/does_not_exist_{i}.py` | row |" + "z" * 200
+                                     for i in range(8)) + "\n")
+        cv = {c["part"]: c for c in collection_parts(coll)}
+        pv = {c["part"]: c for c in collection_parts(prose)}
+        uv = {c["part"]: c for c in collection_parts(unres)}
+        row("C1 a majority-row part with resolving members is a COLLECTION",
+            any(c["verdict"] == "collection" for c in cv.values()),
+            f"share {max(c['share'] for c in cv.values()):.1f}%")
+        row("C2 a minority-row part is PROSE — the share leg can refuse",
+            all(c["verdict"] == "prose" for c in pv.values()),
+            f"share {max(c['share'] for c in pv.values()):.1f}% — a section containing a table "
+            "is not a collection")
+        row("C3 one unresolvable member refuses it — the set must be DERIVABLE",
+            all(c["verdict"] == "prose" for c in uv.values()),
+            f"{max(c['unresolved'] for c in uv.values())} unresolved of "
+            f"{max(c['members'] for c in uv.values())} at "
+            f"{max(c['share'] for c in uv.values()):.1f}% share")
+        livec = [c for _, p in pop for c in collection_parts(p) if c["members"]]
+        row("C4 the LIVE population reaches BOTH verdicts",
+            any(c["verdict"] == "collection" for c in livec)
+            and any(c["verdict"] == "prose" for c in livec),
+            f"{sum(1 for c in livec if c['verdict'] == 'collection')} collection, "
+            f"{sum(1 for c in livec if c['verdict'] == 'prose')} prose")
+        # DELETE THE SUBJECT (§9): with no member row recognised, nothing can qualify.
+        real_re = globals()["ROW_MEMBER_RE"]
+        try:
+            globals()["ROW_MEMBER_RE"] = re.compile(r"^(?!)")
+            row("C5 delete the subject — a blind row matcher finds NO collection",
+                not any(c["verdict"] == "collection"
+                        for _, p in pop for c in collection_parts(p)),
+                "the row predicate is load-bearing, not incidental")
+        finally:
+            globals()["ROW_MEMBER_RE"] = real_re
 
         # --- T1: the instrument left the tracked tree alone.
         after = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,

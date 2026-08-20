@@ -73,7 +73,7 @@
 - **steer** → [how do i steer](how__do__i__steer.md) · 1 question key
 - **stop** → [how do i stop](how__do__i__stop.md) · 5 question keys
 - **surface** → [how do i surface](how__do__i__surface.md) · 1 question key
-- **tell** → [how do i tell](how__do__i__tell.md) · 11 question keys
+- **tell** → [how do i tell](how__do__i__tell.md) · 12 question keys
 - **test** → [how do i test](how__do__i__test.md) · 4 question keys
 - **trace** → [how do i trace](how__do__i__trace.md) · 1 question key
 - **turn** → [how do i turn](how__do__i__turn.md) · 13 question keys

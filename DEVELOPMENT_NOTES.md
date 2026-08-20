@@ -10,6 +10,37 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-20 — a bound that caps how many instruments you may catalogue caps how many you may build — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63a`
+
+**The ruling, in one sentence.** A part whose contract is *one row per member* is bounded at the
+**member**, not at the part — so a per-part byte ceiling on a catalogue is the fixed aggregate cap
+that class already calls dishonest, arriving one level down under a different key. Full argument and
+its limits: [`0098`](docs/decisions/0098-a-part-whose-contract-is-one-row-per-member-is-bounded-at-the-member.md).
+
+**Descending to a smaller unit always produces a better number, so the justification must not be the
+number.** That is `0091` §(c)'s rule and it is easy to state and hard to obey, because the better
+number is right there. The discipline that works is to find a fact about how *other files* treat the
+part: here, whether the repository cites the section or its members. **2,364 : 96 — 25×** — with 72
+of 72 members cited, and **11×** on the second surface. Those are facts about the corpus, measured
+before the ruling, and they cannot be arranged by wanting a smaller part. The other half is refusing
+to descend where the legs do not hold: **7 of 13** parts did not qualify.
+
+**A vacuous leg is worth keeping if you say it is vacuous.** The resolution leg — every path a member
+row names must resolve to a tracked file — has **zero real subjects**: both unresolved rows are
+legitimate (`manifest.json`, a generated artifact; `ROADMAP_STATUS.md`, a member of a *portable*
+guide an adopting project would create). So *unresolved* means **this predicate cannot prove the set
+derivable**, never *the row is stale*. Keeping it and naming it beats deleting it, because it is the
+leg that makes completeness checkable the moment a hand-kept row appears — but it earns its keep at
+rung R1, on constructed subjects, not on the live tree.
+
+**The finding acted on its own author, inside the commit that ruled it.** Promoting this leg as a
+*new* probe costs a new catalogue row — the two added this session measure 1,770 and 1,800 B —
+against 1,771 B of remaining headroom. It was literally unaffordable, so the leg went into `0093`'s
+own producer at a spliced 688 B instead. When a containment regime starts deciding where your code
+lives, the regime and the growth law are the same problem, and that is more persuasive than any
+argument in the record.
+
+
 ## 2026-08-20 — a debt-sized ceiling admits one transaction, which is the wrong shape for a part that is appended to — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63`
 
 **The general form, worth more than the instance.** A debt-sized per-part ceiling is

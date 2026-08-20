@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **98** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **99** question keys.
 
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "why is 0.1 % residue still an over-count" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
@@ -20,6 +20,7 @@
 - "why is a count floor not enough for a census" -> [a-clean-residual-only-covers-its-own-universe](../docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
 - "why is a dangling evidence citation not gated" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
 - "why is a date-keyed CHANGES.md ordering check a bad idea" -> [changes-entry-placement-authoring-path-check](../docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
+- "why is a debt-sized ceiling the wrong instrument for an append-only part" -> [a-part-whose-contract-is-one-row-per-member-is-bounded-at-the-member](../docs/decisions/0098-a-part-whose-contract-is-one-row-per-member-is-bounded-at-the-member.md) · 2026-08-20
 - "why is a delegated declaration re-derivation not duplicated inside the checker" -> [a-class-subtraction-must-run-the-owner-it-names](../docs/decisions/0089-a-class-subtraction-must-run-the-owner-it-names.md) · 2026-08-19
 - "why is a directive not recorded in the resume pointer" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "why is a grandfathered list pinned by count and SHA" -> [doctrine-check-must-classify-not-guess](../docs/knowledge/doctrine-check-must-classify-not-guess.md) · 2026-07-30

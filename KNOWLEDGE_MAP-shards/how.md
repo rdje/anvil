@@ -12,7 +12,7 @@
 - **do** → [how do](how__do.md) · 4 entries
 - **does** → [how does](how__does.md) · 61 question keys
 - **few** → [how few](how__few.md) · 1 question key
-- **is** → [how is](how__is.md) · 49 question keys
+- **is** → [how is](how__is.md) · 50 question keys
 - **long** → [how long](how__long.md) · 4 question keys
 - **many** → [how many](how__many.md) · 18 question keys
 - **much** → [how much](how__much.md) · 7 question keys

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **49** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **50** question keys.
 
 - "how is CODE-CHANGE-EVIDENCE enforced" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "how is DEVELOPMENT_NOTES.md bounded" -> [rule-5s-three-choices-are-applied-per-class-not-per-file](../docs/decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) · 2026-08-19
@@ -10,6 +10,7 @@
 - "how is a child instance addressed in the analyze tool" -> [semantic-introspection-instance-provenance](../docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24
 - "how is a child-instance output addressed as a reach source" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
 - "how is a closure claim re-verified when its banked artifact is gone" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
+- "how is a collection part declared in the live-doc registry" -> [a-part-whose-contract-is-one-row-per-member-is-bounded-at-the-member](../docs/decisions/0098-a-part-whose-contract-is-one-row-per-member-is-bounded-at-the-member.md) · 2026-08-20
 - "how is a flop addressed in the analyze tool" -> [semantic-introspection-flop-dependencies](../docs/knowledge/semantic-introspection-flop-dependencies.md) · 2026-06-23
 - "how is a flop addressed in the analyze tool" -> [semantic-introspection-flop-reset-provenance](../docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
 - "how is a longest_path target addressed" -> [semantic-introspection-longest-path](../docs/knowledge/semantic-introspection-longest-path.md) · 2026-06-24
