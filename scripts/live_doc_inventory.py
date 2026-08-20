@@ -83,6 +83,14 @@ COLLECTIONS = (
     # measured reason — ungrouped, `--classify` owes the registry one record per instrument
     # for a set whose members are bounded, and governed, as one.
     "docs/toolbox/",
+    # The doctrine registry's member set
+    # (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.65`, decision `0101`). The second AUTHORED
+    # collection on this tuple and the same test: one doctrine per file, reached from the row
+    # a reader already found in `DOCTRINE_ENFORCEMENT.md` §10. Grouped for the reason every
+    # line above is — ungrouped, the registry owes one record per DOCTRINE for a set
+    # `ENUMERATION-PARITY` already holds as one, in two directions and against two
+    # authorities (pair 1 against the driver, pair 12 against these files).
+    "docs/doctrines/",
 )
 
 # Files that emit author-overflow guidance. Derived from the enforcement surface rather

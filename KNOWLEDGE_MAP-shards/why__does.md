@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **76** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **77** question keys.
 
 - "why does --debt still report OVER after a repair that makes the surface fit" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
 - "why does --introspect report no FSM metric on a single-module run" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
@@ -15,6 +15,7 @@
 - "why does ANVIL not add a new downstream tool column as the first signoff increment" -> [signoff-automation-first-increment](../docs/decisions/0006-signoff-automation-first-increment.md) · 2026-06-15
 - "why does ANVIL not emit interfaces or modports first" -> [structured-emission-first-surface-combinational-function](../docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
 - "why does ANVIL ship the masked-AND form instead of sel ==? pattern" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
+- "why does DOCTRINE_ENFORCEMENT.md section 10 link out" -> [a-portable-standards-local-instance-is-a-collection-and-the-neutral-body-is-proved-untouched](../docs/decisions/0101-a-portable-standards-local-instance-is-a-collection-and-the-neutral-body-is-proved-untouched.md) · 2026-08-20
 - "why does EVIDENCE-CITATIONS fail on an unclassified token" -> [doctrine-check-must-classify-not-guess](../docs/knowledge/doctrine-check-must-classify-not-guess.md) · 2026-07-30
 - "why does MEMORY.md keep running out of headroom if it is overwrite-only" -> [a-pointer-file-is-bounded-by-its-section-set](../docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "why does MEMORY.md name only one work unit" -> [resume-pointer-holds-one-work-unit-not-a-roster](../docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md) · 2026-08-07

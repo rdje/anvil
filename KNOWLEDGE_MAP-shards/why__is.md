@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **100** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **102** question keys.
 
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "why is 0.1 % residue still an over-count" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
@@ -45,6 +45,7 @@
 - "why is docs/TASK_TREE.md not classified by decision 0040" -> [task-tree-index-is-a-mixed-surface](../docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
 - "why is docs/TASK_TREE.md permanently over its line target" -> [a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete](../docs/decisions/0086-a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete.md) · 2026-08-18
 - "why is docs/TASK_TREE_README.md refused a debt-sized ceiling" -> [an-empty-sample-reaches-the-allowance-not-the-ceiling](../docs/decisions/0097-an-empty-sample-reaches-the-allowance-not-the-ceiling.md) · 2026-08-19
+- "why is docs/doctrines/ exempt from NO-BOOT-VOLUME-REFS" -> [a-portable-standards-local-instance-is-a-collection-and-the-neutral-body-is-proved-untouched](../docs/decisions/0101-a-portable-standards-local-instance-is-a-collection-and-the-neutral-body-is-proved-untouched.md) · 2026-08-20
 - "why is docs/evidence/ +ALLOW OVER when its drift is zero" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
 - "why is docs/knowledge/ index_depth 3 against a target of 2" -> [a-fixed-depth-target-does-not-bind-a-recursive-index](../docs/decisions/0079-a-fixed-depth-target-does-not-bind-a-recursive-index.md) · 2026-08-17
 - "why is docs/knowledge/README.md not really named by the knowledge map" -> [a-bounded-index-inside-an-unbounded-file-is-not-bounded](../docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md) · 2026-08-16
@@ -77,6 +78,7 @@
 - "why is the case-mux-if gate metric-keyed instead of text-keyed" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
 - "why is the casez-mux-if gate metric-keyed instead of text-keyed" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
 - "why is the depth-5 hierarchy test slower than the depth-7 one" -> [a-test-name-can-encode-the-wrong-variable](../docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
+- "why is the doctrine id not the link in section 10's table" -> [a-portable-standards-local-instance-is-a-collection-and-the-neutral-body-is-proved-untouched](../docs/decisions/0101-a-portable-standards-local-instance-is-a-collection-and-the-neutral-body-is-proved-untouched.md) · 2026-08-20
 - "why is the fact id part of the shard key" -> [a-bounded-shard-set-must-be-allowed-to-grow](../docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "why is the first ANVIL up-opt a 2023 construct and not a 2017 construct" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
 - "why is the grandfathered evidence list frozen" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29

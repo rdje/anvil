@@ -94,7 +94,7 @@ requires reading it.
 | [`docs/decisions/*.md`](docs/decisions) | durable decision records — the "why" behind every capability and boundary |
 | [`docs/knowledge/`](docs/knowledge) · [`KNOWLEDGE_MAP.md`](KNOWLEDGE_MAP.md) · [`knowledge-map/`](knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md) | the fact cards, the question-keyed retrieval index derived from them, and the standard behind it |
 | [`docs/evidence/`](docs/evidence/README.md) | committed closure-evidence digests — what a banked gate run actually reported (the corpora themselves are bulk and untracked; [`INVENTORY.md`](docs/evidence/INVENTORY.md) classifies every cited bank) |
-| [`DOCTRINE_ENFORCEMENT.md`](DOCTRINE_ENFORCEMENT.md) | every load-bearing doctrine paired with a deterministic check, run from one registry+driver |
+| [`DOCTRINE_ENFORCEMENT.md`](DOCTRINE_ENFORCEMENT.md) · [`docs/doctrines/`](docs/doctrines) | every load-bearing doctrine paired with a deterministic check, run from one registry+driver — the portable standard, and one record per registered doctrine |
 | [`LIVE_DOCUMENT_SIZE_CONTAINMENT.md`](LIVE_DOCUMENT_SIZE_CONTAINMENT.md) | how every long-lived document stays a bounded working set while its history stays recoverable ([`0052`](docs/decisions/0052-live-document-size-containment-adoption.md)) |
 | [`CLAIM_VERIFICATION.md`](CLAIM_VERIFICATION.md) | what *"checked"* means before a number is published — re-derive · falsify · make durable ([`0071`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md)) |
 | [`TOOLBOX.md`](TOOLBOX.md) · [`docs/toolbox/`](docs/toolbox) | the instrument catalogue — one bounded index row per instrument, one record per member — plus the acceptance checklist a code change must satisfy |

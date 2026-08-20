@@ -10,6 +10,38 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-20 — a link inside backticks is an EXAMPLE, and a move proof that resolves it calls a no-op a corruption — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.65`
+
+**What happened.** Moving `DOCTRINE_ENFORCEMENT.md` §10's 12 registry members into
+`docs/doctrines/` needed a proof that no word changed. Byte-identity was unavailable — the
+prose is re-wrapped and every link rebased two levels down — so the proof canonicalises each
+link target to a repository-root path on both sides and compares the rest literally. It
+reported a **word change** in `BOOK-LINK-TARGETS`' record. There is none.
+
+**The cell contains `` `[USER_GUIDE.md](../../USER_GUIDE.md#…)` `` as an *example of a broken
+link*** — the very defect that doctrine exists to catch. Its base is the *book chapter the
+example is about*, not the file the example is written in, so resolving it against the
+containing directory produces two different repository paths for one unchanged string. The
+raw bytes were identical the whole time.
+
+**The general shape, and it generalises past this proof.** *Any* transformation keyed on
+markdown syntax must mask code spans first, for the same reason `strip_fences()` exists:
+inside backticks, markdown is **data about markdown**, not markdown. The repository already
+knew this at fence granularity — `live_doc_inventory.strip_fences`, `part_depth_probe`'s
+FENCE leg, `check_enumeration_parity`'s `covers_fenced_set` — and did not know it at *span*
+granularity. The rewriter that produced the member files does not mask spans either; it was
+a no-op here by luck (`../../X` maps to `../../X` under its rule), and the proof is what
+established that rather than assuming it.
+
+**A second one from the same slice, and it is about where a predicate looks rather than what
+it decides.** `part_depth_probe.collection_parts()` reads a member path out of a row's
+**first** cell. §10 puts the doctrine **id** there and the check-script path **third**, so
+the class's *highest-share* collection part — **98.4 %**, against a 50 % line — reports as
+prose. The legs were run by hand and both hold decisively. Worth knowing: a predicate that
+reads a fixed **column** is making a claim about a table's *layout*, and the contract it is
+supposed to encode is about the *member*. Registered as `-4.73` rather than patched in
+passing, because widening it re-decides every part in the class.
+
 ## 2026-08-20 — a gate can forbid the shape a decision record states, and the reduction that proves it is the one large enough to reach the gate — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b`
 
 **What happened.** Moving `TOOLBOX.md`'s 82 catalogue members into `docs/toolbox/` took the

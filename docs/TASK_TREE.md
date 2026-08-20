@@ -76,7 +76,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4` | **`.65` next at order `2`** — move `DOCTRINE_ENFORCEMENT.md` §10, ANVIL's own registry instance, out of the portable standard: it is 73 % of that file and 31.2 % of the Tier-1 read budget, now the tier's largest member. `-4.63b` took the budget 141.8 % → 88.6 %. Opened `2026-08-19` by the fourth `seal_and_continue`; `-3` is sealed and stays the authority for every `-3.*` id. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4` | **`.64` next at order `3`** — the rollover trigger reads a **585,728 B** per-part ceiling against the **262,144 B** hard read refusal, so the active tree is unreadable at **302,936 B** while the regime reports no pressure. `-4.63b` and `-4.65` took the Tier-1 read budget 141.8 % → 67.4 %. Opened `2026-08-19` by the fourth `seal_and_continue`; `-3` is sealed and stays the authority for every `-3.*` id. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |

@@ -1255,6 +1255,57 @@ if floor_or_fail 'docs/toolbox/ member records' 40 "${tb_members}" &&
     'TOOLBOX.md (linked catalogue rows)' "${tb_rows}"
 fi
 
+# Pair 12 — DOCTRINE_ENFORCEMENT.md §10's registry table (shadow) mirrors
+# docs/doctrines/ (authoritative). Added by
+# LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.65, which moved §10's member records
+# out of the portable standard under decisions 0098, 0099 §(g) and 0100.
+#
+# ── WHY IT IS A SECOND PAIR AND NOT A WIDENING OF PAIR 1 ─────────────────────
+# Pair 1 holds the same table against the DOCTRINES registry array on the
+# DOCTRINE ID. This holds it against the member FILES on the record link. The
+# two sets are different objects with different authorities — the driver decides
+# which doctrines exist, the filesystem decides which records exist — and a
+# single pair could satisfy neither: an id with a row but no record passes pair
+# 1, and a record for an unregistered id passes nothing at all today.
+#
+# ── WHY IT IS A SHADOW, TEST BY TEST (decision 0033 rule (a)) ─────────────────
+# (1) derivable — `git ls-files docs/doctrines` enumerates the membership;
+# (2) growth-coupled — registering a doctrine REQUIRES a record and a row;
+# (3) silent — a record nothing links is a well-formed file no reader reaches,
+#     and a row naming a departed record renders as a dead link that
+#     BOOK-LINK-TARGETS does not reach (its subject is book/src).
+#
+# ── THE FIRST CELL IS DELIBERATELY NOT THE LINK ──────────────────────────────
+# `extract_doctrine_table_ids` above reads the id out of the row's FIRST cell as
+# a bare `­`ID`­` token, so wrapping it in a link would break pair 1 silently —
+# the extractor would match nothing and the FLOOR would fire, which is the loud
+# failure, but the repair would then be two extractors instead of one. The link
+# therefore lives at the END of the `Proves` cell, and this extractor reads it
+# there.
+
+# Authoritative: one file per registered doctrine.
+extract_doctrine_records() {
+  git ls-files docs/doctrines | grep '\.md$' | xargs -n1 basename | sort -u
+}
+
+# Shadow: the record each §10 row links.
+extract_doctrine_table_records() {
+  sed -nE 's@^\| `[A-Z][A-Z0-9-]*` \|.*\]\(docs/doctrines/([^)]+)\).*@\1@p' \
+    DOCTRINE_ENFORCEMENT.md | sort -u
+}
+
+# The floor is the same DERIVED, shrink-coupled 5 pair 1 uses: this repository has
+# never had fewer than five registered doctrines, and a new one never requires
+# touching the number.
+dr_records="$(extract_doctrine_records)"
+dr_rows="$(extract_doctrine_table_records)"
+if floor_or_fail 'docs/doctrines/ records' 5 "${dr_records}" &&
+  floor_or_fail 'DOCTRINE_ENFORCEMENT.md §10 record links' 5 "${dr_rows}"; then
+  equal_sets 'DOCTRINE_ENFORCEMENT.md §10 <-> docs/doctrines/' \
+    'docs/doctrines/ (git ls-files)' "${dr_records}" \
+    'DOCTRINE_ENFORCEMENT.md §10 (linked rows)' "${dr_rows}"
+fi
+
 # --- verdict ----------------------------------------------------------------
 if [ "${fail}" -ne 0 ]; then
   note "one or more declared enumeration pairs are out of parity — commit blocked."

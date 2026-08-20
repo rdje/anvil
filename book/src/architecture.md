@@ -703,8 +703,13 @@ shape is now: **delete the thing it guards and confirm it fails.**
 
 The driver collects every check's result, meta-checks that each
 registered check exists and is executable (so the registry can never
-point at a missing script), and exits nonzero on any breach. The two
-code-scoped checks are *scope-aware*: they govern only commits that
+point at a missing script), and exits nonzero on any breach. Since
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.65` the registry's §10 table is a
+front door rather than the whole record: each row carries the doctrine id, its
+archetype, its check and a one-line summary, and links to that doctrine's own
+record under `docs/doctrines/`, which holds what it proves in full. The portable
+sections of the standard are untouched by that move and proved so byte for byte.
+The two code-scoped checks are *scope-aware*: they govern only commits that
 stage `src/`/`tests/`/`examples/` or a behaviour-altering manifest, and
 exempt pure docs / workflow commits. Enforcement is layered exactly like
 the memory architecture: discovery in every harness's bootstrap pointer

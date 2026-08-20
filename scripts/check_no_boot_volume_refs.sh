@@ -64,7 +64,14 @@ cd "${ROOT}"
 # where a policy record legitimately quotes the string this check bans; flagging the
 # projection would pressure an author to edit a file whose own header says DO NOT EDIT, and
 # the repair would have to happen in the source anyway.
-ALLOW_RE='^(DEVELOPMENT_NOTES\.md|MEMORY\.md|KNOWLEDGE_MAP\.md|KNOWLEDGE_MAP-shards/|DOCTRINE_ENFORCEMENT\.md|scripts/check_(no_boot_volume_refs|evidence_citations)\.sh|docs/evidence/|docs/decisions/(0002|0030|0031)-|docs/decisions/INDEX\.md|docs/tasks/(EVIDENCE-BANK-DURABILITY|VOLUME-DATA-LOCALITY|CARGO-TMPDIR-SWEEP-REGRESSION)\.md|docs/TASK_TREE\.md|\.github/workflows/)'
+# A FOURTH CATEGORY, and it is the FIRST entry moved rather than added
+# (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.65`, decision `0101`): `docs/doctrines/` holds
+# what each registered doctrine PROVES, which for `NO-BOOT-VOLUME-REFS` and
+# `EVIDENCE-CITATIONS` means quoting the exact strings this check bans. Those bytes were
+# inside the already-exempt `DOCTRINE_ENFORCEMENT.md` until §10's members left it, so the
+# exemption follows the content rather than widening: measured at that leaf, the two records
+# carry 4 occurrences and every one of them was exempt the day before under the entry above.
+ALLOW_RE='^(DEVELOPMENT_NOTES\.md|MEMORY\.md|KNOWLEDGE_MAP\.md|KNOWLEDGE_MAP-shards/|DOCTRINE_ENFORCEMENT\.md|docs/doctrines/|scripts/check_(no_boot_volume_refs|evidence_citations)\.sh|docs/evidence/|docs/decisions/(0002|0030|0031)-|docs/decisions/INDEX\.md|docs/tasks/(EVIDENCE-BANK-DURABILITY|VOLUME-DATA-LOCALITY|CARGO-TMPDIR-SWEEP-REGRESSION)\.md|docs/TASK_TREE\.md|\.github/workflows/)'
 
 # The banned shapes: OS temp dirs on every platform this repo runs on.
 #   /tmp/…            Unix temp

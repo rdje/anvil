@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how do i”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **78** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **79** entries.
 
 - **add** → [how do i add](how__do__i__add.md) · 10 question keys
 - **amend** → [how do i amend](how__do__i__amend.md) · 1 question key
@@ -61,6 +61,7 @@
 - **read** → [how do i read](how__do__i__read.md) · 1 question key
 - **reclassify** → [how do i reclassify](how__do__i__reclassify.md) · 1 question key
 - **record** → [how do i record](how__do__i__record.md) · 1 question key
+- **register** → [how do i register](how__do__i__register.md) · 1 question key
 - **render** → [how do i render](how__do__i__render.md) · 3 question keys
 - **revert** → [how do i revert](how__do__i__revert.md) · 1 question key
 - **run** → [how do i run](how__do__i__run.md) · 9 question keys

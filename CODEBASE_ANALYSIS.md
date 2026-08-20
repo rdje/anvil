@@ -2869,7 +2869,11 @@ In `ir::validate::validate_design`:
   and exits nonzero on any breach. `.githooks/pre-commit` (E3) and
   `.github/workflows/ci.yml` (E4) both run it; the two code-scoped checks are
   scope-aware (non-code commits exempt). The standard + live registry is
-  `DOCTRINE_ENFORCEMENT.md`; ANVIL's own diagnostic toolbox + the
+  `DOCTRINE_ENFORCEMENT.md`, whose §10 rows have linked out to one record per
+  doctrine under `docs/doctrines/` since
+  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.65` (grouped in
+  `live_doc_inventory.COLLECTIONS`, held against the table by `ENUMERATION-PARITY`
+  pair 12 while pair 1 goes on holding the same table against the driver); ANVIL's own diagnostic toolbox + the
   acceptance-checklist is `TOOLBOX.md`, whose catalogue rows have linked out to
   one record per instrument under `docs/toolbox/` since
   `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b` (the collection is grouped in
