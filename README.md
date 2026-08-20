@@ -97,7 +97,7 @@ requires reading it.
 | [`DOCTRINE_ENFORCEMENT.md`](DOCTRINE_ENFORCEMENT.md) | every load-bearing doctrine paired with a deterministic check, run from one registry+driver |
 | [`LIVE_DOCUMENT_SIZE_CONTAINMENT.md`](LIVE_DOCUMENT_SIZE_CONTAINMENT.md) | how every long-lived document stays a bounded working set while its history stays recoverable ([`0052`](docs/decisions/0052-live-document-size-containment-adoption.md)) |
 | [`CLAIM_VERIFICATION.md`](CLAIM_VERIFICATION.md) | what *"checked"* means before a number is published — re-derive · falsify · make durable ([`0071`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md)) |
-| [`TOOLBOX.md`](TOOLBOX.md) | ANVIL's own diagnostic instruments, plus the acceptance checklist a code change must satisfy |
+| [`TOOLBOX.md`](TOOLBOX.md) · [`docs/toolbox/`](docs/toolbox) | the instrument catalogue — one bounded index row per instrument, one record per member — plus the acceptance checklist a code change must satisfy |
 | [`CODEBASE_ANALYSIS.md`](CODEBASE_ANALYSIS.md) | live Rust-workspace analysis, aligned to the roadmap and current code |
 | [`DEVELOPMENT_NOTES.md`](DEVELOPMENT_NOTES.md) | engineering rationale, rejected alternatives, and earned gotchas (append-only) |
 | [`docs/archive/`](docs/archive/README.md) | retention contracts for retired live documents — where they went, and proof they are still retrievable |

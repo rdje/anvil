@@ -10,6 +10,43 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-20 — a gate can forbid the shape a decision record states, and the reduction that proves it is the one large enough to reach the gate — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b`
+
+**What happened.** Moving `TOOLBOX.md`'s 82 catalogue members into `docs/toolbox/` took the
+surface's worst part from **137,157 → 36,011 B**. The commit would not land. `--debt`'s
+stale-headroom leg fails a surface measuring `actual + quantum < baseline`, and
+`36,011 + 3,376 < 134,698` — so the pin had to move in the **same** commit as the reduction.
+
+**That is not what [`0084`](docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md)
+§(a) says.** It states a two-commit shape as a rule — *the reduction lands and is measured against
+the standing pin; the pin moves afterwards* — on the ground that *"nothing is lost by doing it
+now"*. The gotcha worth keeping is **why both are right**: `0084`'s own instance shrank
+`README.md` by **755 B** against a **1,810 B** quantum, which never reaches the leg. Mine shrank a
+part by **98,687 B** against **3,376**. The rule was written from a sample of one, and the one was
+below the threshold that makes the rule impossible.
+
+**The general shape.** A rule derived from an instance that never exercised the gate is a rule
+about a case the gate does not see. Before restating a landed record's procedure as a rule, ask
+which of the gates would have fired on a *larger* instance of the same act — the answer is cheap
+(`grep` the predicate, do the arithmetic) and it is not the kind of thing a reader discovers by
+reading the record. The class question already had an owner (`-4.36`, *"which shape binds, and
+where the answer is written"*), so this is a third divergence recorded there rather than a fourth
+rule minted here.
+
+**Two smaller ones from the same slice, both about measurement artefacts:**
+
+- **`index_shape()` counts index-entry-SHAPED lines, not entries.** A wrapped prose line that
+  happens to be exactly one markdown link reads as a top-level index entry, so
+  `docs/toolbox/`'s declared `index_entries` is **83** over **82** members. The tempting repair is
+  to re-wrap the prose line. That is fitting the tree to the number; the record declares 83 and
+  says which line the extra one is. It also means a new paragraph in a front door can move a
+  registry figure, which is worth knowing before writing one.
+- **A markdown link written `../../X` from a repository-root file resolves OUTSIDE the
+  repository, and no doctrine looks.** `BOOK-LINK-TARGETS` owns `book/src` only. One catalogue row
+  carried such a link; the move repaired it without an edit, because the member record lives two
+  levels down and the same string now resolves. The string did not change — the file it lives in
+  did. The class outside `book/src` is unowned and is registered as `-4.68`.
+
 ## 2026-08-20 — run the record's `reverify`; do not re-derive its number yourself — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.62`
 
 **What happened.** `0099` published the Tier-1 read budget at **143.6 %**. The correct figure is

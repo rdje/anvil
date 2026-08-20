@@ -2870,7 +2870,11 @@ In `ir::validate::validate_design`:
   `.github/workflows/ci.yml` (E4) both run it; the two code-scoped checks are
   scope-aware (non-code commits exempt). The standard + live registry is
   `DOCTRINE_ENFORCEMENT.md`; ANVIL's own diagnostic toolbox + the
-  acceptance-checklist is `TOOLBOX.md`. This list is kept in parity with the
+  acceptance-checklist is `TOOLBOX.md`, whose catalogue rows have linked out to
+  one record per instrument under `docs/toolbox/` since
+  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b` (the collection is grouped in
+  `live_doc_inventory.COLLECTIONS` and held at exact parity with the front door's
+  rows by `ENUMERATION-PARITY` pair 11). This list is kept in parity with the
   driver by `ENUMERATION-PARITY` itself (`SHADOW-ENUMERATION-SWEEP.7`); it had
   gone two doctrines stale before that check existed, which is why it no longer
   carries a hand-written count. Since `LIVE-DOC-REGISTRY-SHADOWS.3` the check

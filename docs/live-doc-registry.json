@@ -383,7 +383,7 @@
           "index": "docs/decisions/INDEX.md",
           "index_depth": 1,
           "fixed_index_depth_target": 2,
-          "index_entries": 99,
+          "index_entries": 100,
           "measured_before_declared": "EVERY FIGURE HERE WAS READ FROM navigation_state() BEFORE THIS RECORD WAS EDITED, not declared and then checked — which is the only order that can find a class the surface does not fit. It measured 1 / 1 / 67 while -2.4 was choosing the split, and 68 against the RESULTING tree of that commit once 0068 landed.",
           "why_the_index_IS_the_front_door_here": "Unlike docs/tasks/, this collection's front door and its complete index are ONE file: docs/decisions/INDEX.md is a literal table of contents proving every member (front_door.completeness below), so no hop is added and the depth is a top-level table row — 1 step below the door against a class target of 2. It is the shallowest instance in the class, with a full step of slack.",
           "observer_effect": "index_entries MOVES WITH THE COLLECTION and is meant to: --authority re-derives it every run and fails on drift, exactly as docs/tasks/'s does. A commit that lands a decision record must therefore refresh this number against the RESULTING tree — the fixpoint TOOLBOX.md section 10 states in advance. This is not a debt baseline and is not frozen. 76 SINCE LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2: it was declared 74 against a measured 76 at that leaf's HEAD, having gone stale when 0075 and 0076 landed in the two commits before it, and NOTHING OBSERVED IT — which is the point rather than the arithmetic. The sentence above already said a commit landing a record must refresh this number; two commits then landed records without doing so. An instruction no gate re-runs is a suggestion, and -2.8 is the leaf that ends it. CURRENT VALUE, OVERWRITTEN IN PLACE AND DELIBERATELY NOT GROWN INTO A PER-RECORD JOURNAL (0063's shape on a second field): 91 since -3.4d, which lands 0091 and refreshes this in the same commit -- and this time the refresh was NOT optional: leg D of check_live_doc_containment.py now runs --authority, so the drift this record landed failed the driver before the commit could be written, exactly once, naming the mode and the bullet. The record of WHICH commit paid is git's; what belongs here is the number and the rule. THE FIXPOINT FAILED AGAIN AND LONGER, MEASURED RATHER THAN SUSPECTED: 83 stood against a stale-and-growing measurement across the run 5b03ad16..f947dda8, every commit in it green on all twelve registered doctrines, because no gate read this field. [CORRECTED AT -3.60, 2026-08-19, ADDITIVELY (0056): -3.52 published that run as SEVEN commits and it is TWELVE. Seven was the size of the SAMPLE -- the revisions that touched this file, plus a few -- and the run was reported as if the sample were the population, which is the biased-denominator class -3.35/-3.41/-3.54 each measured. Re-derived by walking EVERY landed commit in a git worktree: 12 red, bounded by measured green at 962ca61c before and 369701a6 after. It is now GATED: leg D runs --authority on every commit, and the arrears are paid.]"
@@ -1809,17 +1809,17 @@
         }
       },
       "transition_debt": {
-        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3c2",
-        "pinned_date": "2026-08-19",
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b",
+        "pinned_date": "2026-08-20",
         "baseline": {
           "parts": 13,
           "parts_over_target": 10,
           "worst_part": "Part 1 — ANVIL's diagnostic toolbox / 10. Live-document containment — *\"is this document governed, and by what?\"*",
           "worst_lines": 310,
-          "worst_bytes": 134698,
-          "worst_max_line_bytes": 12237
+          "worst_bytes": 36011,
+          "worst_max_line_bytes": 2469
         },
-        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt -- every figure re-derived by the same part_pressure()/part_state() pair --partitions reads, on the RESULTING tree of the pinning commit rather than before it. That is the fixpoint TOOLBOX.md section 10 states in advance, and THIS is the record where it costs something: the pinning commit edits this surface's own instrument-catalogue row, so the worst part reads 134,279 B before it and 134,698 after, and the quantum's sample goes 110 observations to 111 while its p90 holds at 3,376. The post-commit figures are the ones pinned; the pre-commit pair is named here so the difference is on the record rather than discovered by the next reader who re-runs the probe.",
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — every figure re-derived by the same part_pressure()/part_state() pair --partitions reads, on the RESULTING tree of the commit that moved the catalogue members out (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b). THE PIN MOVES IN THE COMMIT THAT PERFORMED THE REDUCTION, WHICH IS NOT THE TWO-COMMIT SHAPE 0084 (a) STATES, AND THE GATE IS WHY: --debt leg (g) fails a surface measuring more than one transaction quantum below its pin (`stale headroom`), so a reduction LARGER than one quantum cannot leave the pin standing for a later commit. 0084's instance was 755 B against a 1,810 B quantum and never reached that leg; this one is 98,687 B against 3,376. The evidence 0084 (a) ground 4 protects — the drift measured against the standing pin — is in the owning leaf's Verification Log rather than in a second commit: 134,698 -> 36,011 B worst part, 12,237 -> 2,469 B worst content line, ceiling UNCHANGED at 138,240. LINES DO NOT MOVE: the worst part measures 311 lines against a pinned 310, so the line axis did not fall and a baseline may never rise (0083).",
         "state_at_pin": "over-target",
         "parts_past_target": {
           "lines": "over-target",
@@ -1831,6 +1831,126 @@
         "allowance_bytes": 3376,
         "allowance_source": "MEASURED ON THE PER-PART DIMENSION, WHICH IS THE ONE THIS CEILING BOUNDS (0085 (a)): 3376 B is the p90 of 111 per-part growth observations at this surface's RULED nested level-3 unit, clearing the estimator floor of 10. The FILE figure --update-profile reports is 3,527 B, and it is named here so the difference is on the record rather than inferred: at a flat level 2 this file has TWO sections, so almost every file delta lands inside one and the file figure is the per-part figure wearing another name -- which is exactly the artefact -4.3b3c1 found when it stopped hardcoding the unit. A whole-file delta is the SUM of a commit's part deltas and is not an upper bound on any one of them.",
         "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3c2, 2026-08-19"
+      }
+    },
+    {
+      "surface_id": "toolbox-members",
+      "path": "docs/toolbox/",
+      "kind": "collection",
+      "lifecycle": "maintained_reference",
+      "canonical_source": "self",
+      "front_door": "TOOLBOX.md",
+      "owner": "repo-local workflow",
+      "role": "One catalogued instrument per file — what it pinpoints and what it emits. TOOLBOX.md keeps the bounded index row (the instrument, a one-line summary and its invocation) and this collection keeps the record; the aggregate follows the instrument set, because a new instrument earns a member, which is scope.",
+      "limits": {
+        "kind": "authority_governed",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b, 2026-08-20",
+        "fixed_aggregate_target": "inapplicable",
+        "aggregate_change_authority": {
+          "mechanism": "derived_from_git",
+          "authority_token": "the commit's own work-unit id: shape-gated by .githooks/commit-msg and RESOLVED against a node declared in docs/tasks/",
+          "signed_delta": "net byte delta for this surface in that same commit — git log --raw + git cat-file --batch-check, the walk scripts/live_doc_inventory.py --update-profile already performs",
+          "revision_aware": "BY CONSTRUCTION: a subject is part of the commit object it names, so the authority is bound to exactly one revision and one delta and cannot be detached from either.",
+          "legs": "ONE, the class's ordinary footing, the same as docs/decisions/ and docs/knowledge/. --authority re-measures it on every run.",
+          "why_this_class_at_all": "0098 (c): a per-part BYTE ceiling on a catalogue whose growth law is one row per instrument is the fixed aggregate cap this class already calls dishonest, arriving one level down — it caps how many instruments the project may catalogue, which caps how many it may build. What binds instead is the per-member bound below plus exact per-change authority."
+        },
+        "navigation": {
+          "entry_hops": 1,
+          "index": "TOOLBOX.md",
+          "index_depth": 1,
+          "fixed_index_depth_target": 2,
+          "index_entries": 83,
+          "measured_before_declared": "EVERY FIGURE HERE WAS READ FROM navigation_state() BEFORE THIS RECORD DECLARED IT, and two of the three came back different from the shape this collection was designed to: index_depth is 1, not 2, because the front door's catalogue rows ARE the index — there is no section level between a reader and a member — and entry_hops is 1 only because README.md's canonical-documentation table gained a direct link to this collection in the same commit.",
+          "why_index_entries_is_83_over_82_members": "index_shape() counts every INDEX-ENTRY-SHAPED line of TOOLBOX.md, and one line of section 10's prose is a wrapped continuation that happens to be exactly one markdown link — so it reads as a top-level entry. 82 of the 83 are member rows; the 83rd names no member and the front-door completeness clause is unaffected, because that clause asks whether every member is NAMED, never how many entries the index has. Recorded rather than repaired: the alternative is re-wrapping a prose line this leaf does not own to make a measurement tidier, which is fitting the tree to the number."
+        },
+        "part_unit": "one catalogued instrument record",
+        "part_selector": {
+          "kind": "files",
+          "glob": "docs/toolbox/*.md"
+        },
+        "front_door": {
+          "membership": "external",
+          "path": "TOOLBOX.md",
+          "treatment": "TWO NUMBERS ON TWO FILES. The front door is a registered maintained_reference singleton in its own right (`toolbox`), with its own per-part block over its own `###` sections, so nothing here applies to it. It is EXTERNAL rather than a member because it is not an instrument record: it holds Part 1's eleven section preambles, the product-CLI rows that name no repository file, and Part 2's acceptance checklist.",
+          "completeness": {
+            "kind": "literal_toc",
+            "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b, 2026-08-20",
+            "index": "TOOLBOX.md",
+            "contract": "A LITERAL TABLE OF CONTENTS — the doctrine's first of three proofs, and the one this front door already is: every member is named by a row of TOOLBOX.md Part 1 that LINKS it, so the index proves the set by containing it rather than by asserting a rule. Held at EXACT parity in both directions by ENUMERATION-PARITY pair 11, which re-derives the member set from `git ls-files docs/toolbox` and the row set from the front door's own links: a member with no row, or a row naming a member that is gone, fails the commit."
+          }
+        },
+        "per_part": {
+          "status": "derived",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b, 2026-08-20",
+          "derivation": "Contract: a member record is the instrument's name as its title, a one-line pointer back to the catalogue section that carries its summary and invocation, and TWO sections — `## What it pinpoints` and `## Output`, which are the two catalogue cells that moved. Target lines = 2 x 26 + 6 fixed (the H1, the pointer paragraph at its wrapped width, and their blank lines) = 58; bytes = 58 x 65 = 3770 to the nearest KiB = 4096; max content line 384 B. The three constants are READ from README.md's landed .4b1 record via class_limits.partitioned_canonical, never re-typed, so this collection cannot fork from the class.",
+          "contract_source": "the member-record shape this collection was created with at LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b + class_limits.partitioned_canonical for the reviewed constants",
+          "contract_sections": 2,
+          "fixed_lines": 6,
+          "per_member_lines": 0,
+          "multiplicand": 0,
+          "health_target": {
+            "lines": 58,
+            "bytes": 4096,
+            "max_line_bytes": 384
+          },
+          "implied_density_bytes_per_line": 70.6,
+          "milestones": "inapplicable",
+          "ceiling": {
+            "lines": 160,
+            "bytes": 13312,
+            "max_line_bytes": 512
+          },
+          "ceiling_derivation": "DEBT-SIZED, because the collection is created holding the catalogue rows as they were written: its worst member is 12,295 B against a 4,096 B target, and .4b constraint (2) puts that gap in a transition_debt rather than in a fitted target. Frozen at the reading below and re-derivable from it by live_doc_inventory._derive_debt_ceiling: roundup(12295 + 0, 1024) = 13312; roundup(147 + ceil(0 / 70.6), 16) = 160; roundup(96 + 384, 256) = 512. THE QUANTUM IS 0 BECAUSE THE SAMPLE IS EMPTY, not because the surface does not grow — 0097 (b) — and the headroom the ceiling has is the KiB rounding's 1,017 B, which is stated rather than left to be discovered.",
+          "debt_sized_ceiling": true,
+          "ceiling_basis": {
+            "worst_part": "docs/toolbox/check-live-doc-containment.md",
+            "worst_part_lines": 147,
+            "worst_part_bytes": 12295,
+            "worst_part_max_line_bytes": 96,
+            "quantum_bytes": 0,
+            "quantum_source": "THE SAMPLE IS EMPTY AND IS DECLARED SO (0097 (b)): this collection is created by the commit that pins this basis, so scripts/live_doc_inventory.py --update-profile has no growth observation to take a p90 over and reports the surface UNMEASURED. The 0 is the ABSENCE of a measurement, never a measurement of zero, and it is not called `measured`. Re-derive it once the surface has a sample; until then the ceiling's only headroom is the rounding.",
+            "frozen_at": "2026-08-20",
+            "frozen_reason": "FROZEN at this reading and never recomputed from the live worst member. A ceiling that tracked the collection would ratchet UP every time a record grew, which is the self-authorizing move the doctrine forbids. The transition_debt below pins the debt this quarantines; the ratchet runs DOWN only.",
+            "rule": "bytes = roundup(worst_part_bytes + quantum_bytes, 1024); lines = roundup(worst_part_lines + ceil(quantum_bytes / implied_density), 16); max_line_bytes = roundup(worst_part_max_line_bytes + reviewed_row_bytes, 256). This is live_doc_inventory._derive_debt_ceiling, quoted here because --partitions SHAPE-checks a debt-sized ceiling where --operations RE-DERIVES one: a basis with no rule beside it is a number nothing reproduces (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.58)."
+          }
+        },
+        "file_count": {
+          "unit": "instrument records",
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b, 2026-08-20",
+          "derivation": "NOT A NUMBER, AND NOT A PROMISE OF ONE. A member count here would cap how many diagnostic instruments this project may catalogue, which is a cap on how many it may build — 0098 (c), which is the ruling this collection exists to apply. The doctrine's replacement applies unchanged: every member arrives in a commit whose subject carries a work-unit id that resolves, which --authority measures and fails closed on."
+        },
+        "aggregate": {
+          "status": "inapplicable",
+          "replaced_by": "aggregate_change_authority",
+          "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b, 2026-08-20",
+          "derivation": "file_count x per_part.bytes was the arithmetic, and it is inapplicable for the reason its first factor is. WHAT IS NOT WAIVED: the per-part bound above holds every member individually, so the collection is bounded in the dimension a reader actually pays — one instrument, one file — while its total follows the instrument set. The measured total is reported by scripts/live_doc_inventory.py and is a fact, not a limit."
+        }
+      },
+      "transition_debt": {
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b",
+        "pinned_date": "2026-08-20",
+        "baseline": {
+          "parts": 82,
+          "parts_over_target": 7,
+          "worst_part": "docs/toolbox/check-live-doc-containment.md",
+          "worst_lines": 147,
+          "worst_bytes": 12295,
+          "worst_max_line_bytes": 96
+        },
+        "baseline_measurement": "python3 scripts/live_doc_inventory.py --debt — every figure re-derived by the same part_pressure()/part_state() pair --partitions reads, on the RESULTING tree of the commit that creates this collection. The members are the catalogue rows as they were written, re-wrapped at 92 columns and otherwise word-identical, so the baseline is the debt the catalogue already carried arriving at the unit that can actually hold it.",
+        "state_at_pin": "over-target",
+        "parts_past_target": {
+          "lines": "over-target",
+          "bytes": "over-target"
+        },
+        "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.59",
+        "ordered_frontier_position": 54,
+        "allowance_bytes": 0,
+        "allowance_source": "THE SAMPLE IS EMPTY AND IS DECLARED SO (0097 (b)). This collection has no growth history to take a quantum over: it is created by the commit that pins this debt, so --update-profile reports it unmeasured rather than reporting a p90 of 0. Declaring a borrowed class figure here would describe a ceiling this surface does not have.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b, 2026-08-20",
+        "note": "7 of 82 members are over the 4,096 B contract-derived target and 4 over 58 lines; NONE is over the 384 B content-line target, which is the axis 0098 (c) named as the collection part's real per-member bound and which the catalogue breached at 12,237 B while every row lived on one line. The remediation is a member-record question — the largest members describe instruments whose own description has outgrown one record — and not a re-targeting one."
       }
     },
     {

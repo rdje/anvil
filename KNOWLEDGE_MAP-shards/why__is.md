@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **99** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **100** question keys.
 
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "why is 0.1 % residue still an over-count" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
@@ -12,6 +12,7 @@
 - "why is ROADMAP.md over its inclusive aggregate ceiling" -> [a-closed-phase-keeps-its-verdict-and-sheds-its-evidence](../docs/decisions/0082-a-closed-phase-keeps-its-verdict-and-sheds-its-evidence.md) · 2026-08-17
 - "why is SESSION_BOOTSTRAP.md's transaction quantum 2496 bytes" -> [a-frozen-quantum-is-re-derived-on-a-sample-size-trigger](../docs/decisions/0088-a-frozen-quantum-is-re-derived-on-a-sample-size-trigger.md) · 2026-08-18
 - "why is Slice excluded from function emission" -> [combinational-function-emit](../docs/knowledge/combinational-function-emit.md) · 2026-06-16
+- "why is TOOLBOX.md a front door rather than the whole catalogue" -> [the-catalogue-members-leave-the-front-door-and-the-row-that-stays-is-the-index](../docs/decisions/0100-the-catalogue-members-leave-the-front-door-and-the-row-that-stays-is-the-index.md) · 2026-08-20
 - "why is TOOLBOX.md bounded at level 3 and USER_GUIDE.md at level 2" -> [a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by](../docs/decisions/0093-a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by.md) · 2026-08-19
 - "why is a check weakest in the document that documents its ids" -> [coverage-check-vacuity](../docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
 - "why is a commit-hash-keyed ordering check on CHANGES.md vacuous" -> [changes-md-position-repair-by-pointer](../docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31

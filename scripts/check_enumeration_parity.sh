@@ -1199,6 +1199,62 @@ if floor_or_fail 'DEVELOPMENT_NOTES.md top-level sections' 6 "${dn_sections}" &&
     'DEVELOPMENT_NOTES_INDEX.md + shards (fenced: dev-notes-sections)' "${dn_index_sections}"
 fi
 
+# Pair 11 — TOOLBOX.md's instrument catalogue (shadow) mirrors docs/toolbox/
+# (authoritative). Added by LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b, which
+# moved the catalogue's member records out of the front door under decisions 0098
+# and 0099.
+#
+# ── WHY IT IS A SHADOW, TEST BY TEST (decision 0033 rule (a)) ─────────────────
+# (1) derivable — `git ls-files docs/toolbox` enumerates the membership;
+# (2) growth-coupled — a new instrument REQUIRES a member record AND a catalogue
+#     row, and a retired one requires both to go, or the front door states
+#     something false;
+# (3) silent — a member with no row is invisible to every other check: it is a
+#     well-formed markdown file that nothing links, and a row naming a departed
+#     member renders as a dead link that `BOOK-LINK-TARGETS` does not reach
+#     (that doctrine's subject is book/src, stated in its own row of §10).
+#
+# ── WHY GATED AND NOT DELETED (decision 0033's preferred rung R1) ─────────────
+# R1 retires a copy rather than gating it, and it does not apply: this "copy" is
+# the collection's front door, and the containment doctrine requires one — "a
+# collection front door must state what completeness means", of which a LITERAL
+# TABLE OF CONTENTS is the first of the three proofs it names. Deleting the rows
+# would leave the members reachable only by listing a directory, which is the
+# doctrine's own "incomplete direct navigation" fail item. So the rows stay and
+# the parity is what makes the completeness claim checkable rather than asserted
+# — docs/live-doc-registry.json's `toolbox-members` record names this pair.
+#
+# ── WHY A PAIR HERE AND NOT A THIRTEENTH DOCTRINE ────────────────────────────
+# `feedback_full_factorization` — one mechanism, never two. The subject is a docs
+# list mirroring an already-authoritative set, which is exactly what
+# ENUMERATION-PARITY owns; pairs 8/9 and 10 are the same shape over two other
+# collections.
+
+# Authoritative: one file per catalogued instrument.
+extract_toolbox_members() {
+  git ls-files docs/toolbox | grep '\.md$' | xargs -n1 basename | sort -u
+}
+
+# Shadow: the member each catalogue row LINKS. A row's first cell is the whole
+# instrument label wrapped in ONE link, so a single pattern reads every row —
+# and a row that names an instrument WITHOUT linking it extracts nothing and
+# therefore fails parity rather than passing quietly.
+extract_toolbox_catalogue_rows() {
+  sed -nE 's@^\| \[[^]]*\]\(docs/toolbox/([^)]+)\).*@\1@p' TOOLBOX.md | sort -u
+}
+
+# The floor is DERIVED and shrink-coupled, so it is not itself a shadow: a new
+# instrument never requires touching it, only losing 42 of them would. 40 is
+# half the member count this collection was created with.
+tb_members="$(extract_toolbox_members)"
+tb_rows="$(extract_toolbox_catalogue_rows)"
+if floor_or_fail 'docs/toolbox/ member records' 40 "${tb_members}" &&
+  floor_or_fail "TOOLBOX.md catalogue rows" 40 "${tb_rows}"; then
+  equal_sets 'TOOLBOX.md catalogue <-> docs/toolbox/' \
+    'docs/toolbox/ (git ls-files)' "${tb_members}" \
+    'TOOLBOX.md (linked catalogue rows)' "${tb_rows}"
+fi
+
 # --- verdict ----------------------------------------------------------------
 if [ "${fail}" -ne 0 ]; then
   note "one or more declared enumeration pairs are out of parity — commit blocked."

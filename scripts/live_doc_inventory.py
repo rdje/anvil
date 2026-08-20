@@ -75,6 +75,14 @@ COLLECTIONS = (
     # aggregate to report. A reader reaches one shard by descending the front door's index
     # with the heading's own tokens — a lookup, never a read-through.
     "DEVELOPMENT_NOTES_INDEX-shards/",
+    # The instrument catalogue's member set
+    # (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b`, decisions `0098` and `0099`). The
+    # same test as every line above and, for the first time on this tuple, an AUTHORED
+    # collection rather than a generated one: one instrument per file, reached by following
+    # the row a reader already found in `TOOLBOX.md`'s catalogue. It is grouped for the same
+    # measured reason — ungrouped, `--classify` owes the registry one record per instrument
+    # for a set whose members are bounded, and governed, as one.
+    "docs/toolbox/",
 )
 
 # Files that emit author-overflow guidance. Derived from the enforcement surface rather

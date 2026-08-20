@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “which”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **69** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **70** question keys.
 
 - "which ANVIL knobs are actually reachable by coverage steering" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
 - "which ANVIL knobs are missing from the coverage readout" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
@@ -10,6 +10,7 @@
 - "which CHANGES.md entries lack a Landed as provenance line" -> [changes-md-position-repair-by-pointer](../docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31
 - "which ENUMERATION-PARITY pairs protect nothing" -> [coverage-check-vacuity](../docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
 - "which ENUMERATION-PARITY sites pass vacuously" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
+- "which TOOLBOX.md sections keep their full rows and why" -> [the-catalogue-members-leave-the-front-door-and-the-row-that-stays-is-the-index](../docs/decisions/0100-the-catalogue-members-leave-the-front-door-and-the-row-that-stays-is-the-index.md) · 2026-08-20
 - "which analyze query crosses the module boundary" -> [semantic-introspection-instance-provenance](../docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24
 - "which checks run in the pre-commit hook and CI" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "which collections in this repo are resolution tables" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13

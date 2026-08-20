@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **64** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **65** entries.
 
 - **a** → [what is a](what__is__a.md) · 27 question keys
 - **acceptance** → [what is acceptance](what__is__acceptance.md) · 1 question key
@@ -14,6 +14,7 @@
 - **code-change-evidence** → [what is code-change-evidence](what__is__code-change-evidence.md) · 1 question key
 - **connected** → [what is connected](what__is__connected.md) · 1 question key
 - **depends_on_flops** → [what is depends_on_flops](what__is__depends-on-flops.md) · 1 question key
+- **docs/toolbox/** → [what is docs/toolbox/](what__is__docs-toolbox.md) · 1 question key
 - **e3b0c44298fc** → [what is e3b0c44298fc](what__is__e3b0c44298fc.md) · 1 question key
 - **exact** → [what is exact](what__is__exact.md) · 1 question key
 - **exempt** → [what is exempt](what__is__exempt.md) · 1 question key

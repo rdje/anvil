@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **78** entries.
 
-- **add** → [how do i add](how__do__i__add.md) · 9 question keys
+- **add** → [how do i add](how__do__i__add.md) · 10 question keys
 - **amend** → [how do i amend](how__do__i__amend.md) · 1 question key
 - **answer** → [how do i answer](how__do__i__answer.md) · 1 question key
 - **ask** → [how do i ask](how__do__i__ask.md) · 4 question keys

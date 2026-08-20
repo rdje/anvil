@@ -711,7 +711,14 @@ the memory architecture: discovery in every harness's bootstrap pointer
 (E1), the per-doctrine checks (E2), `.githooks/pre-commit` (E3), and the
 same driver in CI (E4) — which a `--no-verify` cannot reach. When a
 generated artifact misbehaves, the instruments to reach for are
-catalogued in `TOOLBOX.md`.
+catalogued in `TOOLBOX.md`. Since
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b` that catalogue is a front
+door rather than the whole record: each row carries the instrument, a
+one-line summary and its invocation, and links to the instrument's own
+record under `docs/toolbox/`, which holds what it pinpoints in full and
+what it emits. `TOOLBOX.md` is a mandatory-in-full bootstrap read, and a
+read contract cannot carry a member list whose growth law is one row per
+instrument.
 
 ## Claim verification: what "checked" means before a number is published
 
