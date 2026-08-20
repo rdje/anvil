@@ -10,6 +10,39 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-20 — a debt-sized ceiling admits one transaction, which is the wrong shape for a part that is appended to — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63`
+
+**The general form, worth more than the instance.** A debt-sized per-part ceiling is
+`roundup(worst_part + one transaction quantum)`, so by construction it carries **exactly one
+ordinary transaction** of quarantine margin. For a part that is *edited* — prose revised in place —
+that is right: the margin renews because most edits are net-small. For a part that is *appended to*,
+it is structurally wrong, because every append spends the whole margin at once and the next one
+breaches. `TOOLBOX.md`'s instrument catalogue is the second kind and was declared as the first: its
+worst part is **48 table rows, 84.2 %** of the part's bytes and **62.6 %** of the file, with a history
+running **2,445 → 136,469 B**. Nothing in the registry says which kind of part a record holds, and the
+ceiling arithmetic cannot tell.
+
+**Compute the bound of what an offered outcome can produce, before choosing between the outcomes.**
+The leaf's own acceptance offered two: partition the section, or raise the ceiling under a reviewed
+record. Measuring the growth law collapsed both — partitioning buys headroom **once** and leaves one
+row per instrument untouched; raising moves the wall for the same reason. That is `0066` §(a)'s move
+applied to a repair rather than to a target, and it is cheaper than arguing: one replay of the file's
+own history answered a question two paragraphs of reasoning could not.
+
+**A derived universe wider than the catalogue's contract manufactures a completeness claim.** Deriving
+"every tracked instrument under `scripts/`" gives **95 tracked, 74 catalogued, 21 without a row** — and
+**11 of the 21 are the registered doctrine checks**, which reads as a large gap and is none:
+`DOCTRINE_ENFORCEMENT.md` §10 is the checks' own registry, one row per doctrine naming its check, and
+`TOOLBOX.md` Part 1 catalogues diagnostic instruments. Two registries, one set each, by design. The
+finding was withdrawn before it was registered; the lesson is that a universe has to come from the
+catalogue's contract, not from a glob that looks like it.
+
+**State a deadline as the probability it is.** *"The next ordinary edit breaches"* was written as a
+certainty. Replayed over 109 revisions: **53 of 112 (47.3 %)** per-part deltas exceed the remaining
+headroom, and **37 of 62 (59.7 %)** of that part's own growth events do. Still bad — worse than a coin
+flip — but a probability can be reasoned with and a certainty that is false cannot.
+
+
 ## 2026-08-19 — a route audit's hardest job is not finding the breach, it is not inventing one — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.4`
 
 Three things from joining the author-overflow edges against the registry for the first time.
