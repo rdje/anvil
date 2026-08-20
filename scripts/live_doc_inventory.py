@@ -301,21 +301,57 @@ PLACEHOLDER_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]*/[^/]*<[^>]+>[^/]*$")
 TIER_BUDGET_RECORD = "docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md"
 TIER_BUDGET_RE = re.compile(r"rounded up to the next binary round number:\s*\d+\s*KiB\s*=\s*"
                             r"([\d,]+)\s*B")
+# THE BUDGET'S SET, PARSED FROM THE SAME RECORD'S `reverify` LINE — and it is NOT the Tier-1 TABLE.
+# The first version of this leg summed the surfaces `read_tiers()` derives from
+# SESSION_BOOTSTRAP.md's Tier-1 table and compared them against this budget. That is a category
+# error and it is the one `0099` §(c) had just written up: two sets, one name. They differ for
+# principled reasons and in BOTH directions —
+#   * `SESSION_BOOTSTRAP.md` is in the BUDGET and not in the table: a contract does not list
+#     itself, but the `PostCompact` hook re-injects it, so a session pays for it every cycle.
+#   * `docs/TASK_TREE.md` is in the TABLE and not in the budget: Tier 1 reads only its *rule*
+#     sections, so `0049` §(a) excludes it as one of "the tree-specific items".
+# So the budget's set is read from the record that derived the budget, and the two sets are
+# reported side by side rather than silently substituted for one another.
+TIER_BUDGET_SET_RE = re.compile(r"F=\[([^\]]+)\]")
+
+
+def _budget_record_text() -> str:
+    try:
+        with open(os.path.join(ROOT, TIER_BUDGET_RECORD), encoding="utf-8") as fh:
+            return fh.read()
+    except OSError:
+        raise SystemExit(f"live-doc-census: FLOOR: {TIER_BUDGET_RECORD} is unreadable — the record "
+                         "that derived the Tier-1 budget is its authority, and a budget that reads "
+                         "as absent is a bound nobody is held to")
 
 
 def tier_budget_bytes() -> int:
     """`0049` §(a)'s derived Tier-1 budget, read from the record. Floors if it cannot be found."""
-    path = os.path.join(ROOT, TIER_BUDGET_RECORD)
-    try:
-        with open(path, encoding="utf-8") as fh:
-            m = TIER_BUDGET_RE.search(fh.read())
-    except OSError:
-        m = None
+    m = TIER_BUDGET_RE.search(_budget_record_text())
     if not m:
         raise SystemExit(f"live-doc-census: FLOOR: no Tier-1 budget parsed from "
                          f"{TIER_BUDGET_RECORD} — the record moved or was re-worded, and a budget "
                          "that reads as absent is a bound nobody is held to")
     return int(m.group(1).replace(",", ""))
+
+
+def tier_budget_set() -> list[str]:
+    """The paths `0049`'s own `reverify` sums — the budget's set, never the tier TABLE's.
+
+    Floors on absence AND on an untracked member: a set that silently loses a file under-counts
+    the tier, which is exactly how the first version of this leg published a wrong number.
+    """
+    m = TIER_BUDGET_SET_RE.search(_budget_record_text())
+    if not m:
+        raise SystemExit(f"live-doc-census: FLOOR: no fixed-tier file set parsed from "
+                         f"{TIER_BUDGET_RECORD}'s reverify — the budget's denominator is that set, "
+                         "and summing a different one is a category error, not an approximation")
+    paths = re.findall(r"'([^']+)'", m.group(1))
+    missing = [p for p in paths if not os.path.exists(os.path.join(ROOT, p))]
+    if not paths or missing:
+        raise SystemExit(f"live-doc-census: FLOOR: the Tier-1 budget set parses to {paths!r} and "
+                         f"{missing!r} do not exist — an under-counted tier reads as compliance")
+    return paths
 
 
 READ_LIMIT_BYTES = 262_144
@@ -4321,17 +4357,23 @@ def census_report(surfaces: dict, members: dict, nav: list,
     # openable while the SET a session must read every time is far past the budget that was
     # derived for it — and the compaction hook charges that set once per cycle, not once per
     # session (`0049` §(a)), so the ratio understates the cost.
-    budget = tier_budget_bytes()
-    tier_total = sum(r["bytes"] for n, r in rows.items() if r["tier"] in MANDATORY_IN_FULL
-                     and r["tier"] == "tier1")
+    budget, bset = tier_budget_bytes(), tier_budget_set()
+    sizes = {p: os.path.getsize(os.path.join(ROOT, p)) for p in bset}
+    tier_total = sum(sizes.values())
     share = tier_total / budget * 100 if budget else 0
     print(f"  TIER-1 READ BUDGET ({TIER_BUDGET_RECORD.split('/')[-1].split('-')[0]}, parsed): "
           f"{tier_total} B against {budget} B = {share:.1f} %"
           + ("  — OVER" if tier_total > budget else "  — within"))
-    for n, r in sorted(rows.items(), key=lambda kv: -kv[1]["bytes"]):
-        if r["tier"] != "tier1":
-            continue
-        print(f"      {n:<34}{r['bytes']:>9} B  {r['bytes'] / budget * 100:5.1f} % of budget")
+    for p, b in sorted(sizes.items(), key=lambda kv: -kv[1]):
+        print(f"      {p:<34}{b:>9} B  {b / budget * 100:5.1f} % of budget")
+    # THE TWO SETS, SIDE BY SIDE, because substituting one for the other is what produced this
+    # leg's first (wrong) number. Reported rather than reconciled: they differ on purpose.
+    table = {n for n, r in rows.items() if r["tier"] == "tier1"}
+    only_budget, only_table = sorted(set(bset) - table), sorted(table - set(bset))
+    print(f"      the BUDGET's set ({len(bset)}) is not the Tier-1 TABLE's ({len(table)}): "
+          f"budget-only {only_budget or 'none'}; table-only {only_table or 'none'}")
+    print("      table-only members are read in PART (rule sections), so the figure above is a "
+          "LOWER bound on what a session actually reads.")
     print(f"  READ-PATH BREACHES (mandatory in full AND not readable in one read): {len(breaches)}")
     for name in breaches:
         r = rows[name]

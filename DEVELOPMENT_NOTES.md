@@ -10,6 +10,38 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-20 — run the record's `reverify`; do not re-derive its number yourself — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.62`
+
+**What happened.** `0099` published the Tier-1 read budget at **143.6 %**. The correct figure is
+**141.8 %**. The number is a footnote; the *set* was wrong, and that is the part worth keeping.
+
+**The two sets differ on purpose, in both directions.** I summed the surfaces `read_tiers()` derives
+from `SESSION_BOOTSTRAP.md`'s Tier-1 **table** and compared them against a budget whose denominator
+is the set `0049`'s own `reverify` sums. `SESSION_BOOTSTRAP.md` is in the **budget** and not in the
+table — a contract does not list itself, but the `PostCompact` hook re-injects it every cycle, so a
+session pays for it. `docs/TASK_TREE.md` is in the **table** and not in the budget — Tier 1 reads
+only its *rule* sections, which is exactly what `0049` §(a) calls *"the tree-specific items"*. Two
+defensible sets, one name, and substituting one for the other looked like arithmetic.
+
+**It is the failure the same record had just written up.** `0099` §(c) says `262144` names two
+quantities here and that is how one bound hid behind another. §(a) then made the identical mistake
+one level up, in the same commit, about the *set* instead of the *number*. Writing a trap down does
+not make you immune to it; only running the check does.
+
+**The rule, and it is cheap.** A decision record that publishes a figure ships a `reverify` that
+recomputes it. **Run that command. Do not write your own derivation of its number** — a fresh
+derivation re-decides every definitional choice the record already made, silently, and agrees with
+it only by luck. This is what `CLAIM_VERIFICATION.md` means by *re-derive*: re-execute the
+producer, not the reasoning.
+
+**The mechanical half.** The census leg now parses the **set** out of the record too, and **floors
+on an untracked member**, because a set that quietly loses a file under-counts the tier and an
+under-counted tier reads as compliance. The floor is proved against the record's *other* list — the
+retired section-1 mandate, which still names `CHANGES.md`, gone since `0053` — so the refusal is
+demonstrated on a real set rather than a constructed one. Both sets are printed with their symmetric
+difference, so the substitution cannot be made silently again.
+
+
 ## 2026-08-20 — a per-file check cannot see a set breach, and the bound was already written down — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.62`
 
 **The finding, and it is embarrassing in the useful way.** Three documents were flagged as

@@ -1,6 +1,6 @@
 ---
 id: the-tier-1-read-budget-is-a-bound-nothing-summed-to
-title: The Tier-1 read budget is a reviewed bound that nothing ever summed to — measured at 143.6 % of it, with two files carrying 114 %, while the census asked only whether each file could be opened one at a time
+title: The Tier-1 read budget is a reviewed bound that nothing ever summed to — measured at 141.8 % of it, with two files carrying 114 %, while the census asked only whether each file could be opened one at a time
 answers:
   - "why are two tier-1 documents unreadable in one read"
   - "what is the Tier-1 read budget and who set it"
@@ -13,7 +13,7 @@ date: 2026-08-20
 status: accepted
 tags: [live-document-containment, read-path, bootstrap-contract, budget, honest-limits, measurement]
 evidence: "python3 scripts/live_doc_inventory.py --census — its new TIER-1 READ BUDGET leg, parsed from 0049 §(a) rather than typed; decisions 0049 §(a) (the derivation, the 55 % headroom and the PostCompact multiplier), 0036 §(c) and 0040 §(c) (a bound is not fitted to what exists), 0098 (the collection-part ruling TOOLBOX.md's repair rests on); LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.3's five-axis census and its single-observation truncation estimate."
-reverify: "python3 scripts/live_doc_inventory.py --census   # expect a TIER-1 READ BUDGET line reading 143.6 % (376,397 B against 262,144 B), TOOLBOX.md at 83.4 % of the budget and DOCTRINE_ENFORCEMENT.md at 30.9 %, and 3 READ-PATH BREACHES. The budget is PARSED from docs/decisions/0049; point TIER_BUDGET_RECORD at a missing file, or re-word the pattern, and the mode FLOORS rather than defaulting."
+reverify: "python3 scripts/live_doc_inventory.py --census   # expect a TIER-1 READ BUDGET line reading 141.8 % (371,793 B against 262,144 B) over the set 0049's own reverify sums — SESSION_BOOTSTRAP.md is IN it and docs/TASK_TREE.md is NOT, TOOLBOX.md at 83.4 % of the budget and DOCTRINE_ENFORCEMENT.md at 30.9 %, and 3 READ-PATH BREACHES. The budget is PARSED from docs/decisions/0049; point TIER_BUDGET_RECORD at a missing file, re-word either pattern, or aim the set pattern at the record's retired L=[...] list (it names CHANGES.md, retired at 0053), and the mode FLOORS rather than defaulting."
 ---
 
 # 0099 - `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.62`: the bound was already there, and nothing added the files up
@@ -45,12 +45,28 @@ Measured today, with the tier membership derived from `SESSION_BOOTSTRAP.md` by 
 | `DOCTRINE_ENFORCEMENT.md` | 81,098 | **30.9 %** |
 | `MEMORY_ARCHITECTURE.md` | 26,104 | 10.0 % |
 | `COMMIT.md` | 22,264 | 8.5 % |
-| `docs/TASK_TREE.md` | 17,832 | 6.8 % |
+| `SESSION_BOOTSTRAP.md` | 13,251 | 5.1 % |
 | `README.md` | 10,218 | 3.9 % |
-| `MEMORY.md` | 310 | 0.1 % |
-| **total** | **376,397** | **143.6 %** |
+| `MEMORY.md` | 287 | 0.1 % |
+| **total** | **371,793** | **141.8 %** |
 
-**+114,253 B over, and 3.13× what `0049` landed.** The census measured whether each file could be
+**+109,649 B over, and 3.09× what `0049` landed.**
+
+> **CORRECTED `2026-08-20` ON AN OWNER RE-RUN, ADDITIVELY PER [`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md).**
+> The table above is the corrected one; **the first version of this record published 376,397 B =
+> 143.6 %** and listed `docs/TASK_TREE.md` at 6.8 % instead of `SESSION_BOOTSTRAP.md` at 5.1 %.
+> **The set was wrong, which is worse than the number being wrong.** It summed the surfaces
+> `read_tiers()` derives from `SESSION_BOOTSTRAP.md`'s Tier-1 **table**, and compared them against a
+> budget whose denominator is the set `0049`'s own `reverify` sums. Those differ in **both**
+> directions and for principled reasons — `SESSION_BOOTSTRAP.md` is in the budget and not in the
+> table (a contract does not list itself, but the `PostCompact` hook re-injects it), and
+> `docs/TASK_TREE.md` is in the table and not in the budget (Tier 1 reads only its *rule* sections,
+> which is what `0049` §(a) calls *"the tree-specific items"*). **This is §(c)'s own failure mode,
+> committed one paragraph after §(c) was written:** two sets wearing one name. The verdict, the
+> direction, the apportionment and every consequence below are unchanged — `TOOLBOX.md` is still
+> 83.4 % of the budget and the tier is still past it by more than a third. What changed is that the
+> figure is now the one `0049`'s `reverify` produces when run, which is what should have been run
+> in the first place. The census measured whether each file could be
 *opened*; it never added the tier up. A per-file axis cannot see a set breach, and this one has been
 standing while every gate was green.
 
@@ -78,6 +94,16 @@ A constant in the checker would be a hand-maintained copy of an already-authorit
 `--census` reads it out of `0049` itself, and an unparseable or missing figure aborts by name
 instead of defaulting: **a budget that silently reads as absent is a bound nobody is held to.** Both
 refusals are proved at rung R1 by sweeping the record path and the pattern.
+
+**The SET is parsed from the same record too, and that is the correction above made mechanical.**
+The budget's denominator is the file list `0049`'s own `reverify` sums, so the leg reads `F=[…]` out
+of it rather than substituting the tier table — and it **floors on an untracked member**, because a
+set that silently loses a file under-counts the tier and an under-counted tier reads as compliance.
+That floor is proved at rung R1 against the record's *other* list, the retired section-1 mandate
+`L=[…]`, which still names `CHANGES.md` — gone since [`0053`](0053-changes-md-retirement.md) — so the
+refusal is demonstrated on a real set rather than a constructed one. **The two sets are now printed
+side by side with their symmetric difference**, so the substitution that produced the wrong figure
+cannot be made silently again.
 
 ### (f) What may not be done
 
