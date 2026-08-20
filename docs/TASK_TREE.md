@@ -76,7 +76,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4` | **`.62` next at order `1`** — two tier-1 mandatory-in-full reads cannot be taken in one read; `.63b` is blocked on it. Opened `2026-08-19` by the fourth `seal_and_continue`; `-3` is sealed and stays the authority for every `-3.*` id. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4` | **`.63b` next at order `1`** — move TOOLBOX.md's catalogue members out of the file; the Tier-1 read budget is at 143.6 % and that file is 83.4 % of it. Opened `2026-08-19` by the fourth `seal_and_continue`; `-3` is sealed and stays the authority for every `-3.*` id. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |

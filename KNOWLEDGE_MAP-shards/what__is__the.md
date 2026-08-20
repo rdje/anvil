@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is the”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **108** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **109** question keys.
 
 - "what is the ANVIL CI packaging plan" -> [ci-packaging-prebuilt-binaries-and-github-action](../docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
 - "what is the ANVIL introspection API" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -15,6 +15,7 @@
 - "what is the EVIDENCE-CITATIONS doctrine" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
 - "what is the RETIRED class in measure_km_evidence.py" -> [citation-pointer-repair-versus-claim-rewrite](../docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
 - "what is the SEMANTIC-INTROSPECTION-EXPANSION first query" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
+- "what is the Tier-1 read budget and who set it" -> [the-tier-1-read-budget-is-a-bound-nothing-summed-to](../docs/decisions/0099-the-tier-1-read-budget-is-a-bound-nothing-summed-to.md) · 2026-08-20
 - "what is the Unblocked-by field for" -> [until-unblocked-names-an-actor](../docs/decisions/0096-until-unblocked-names-an-actor.md) · 2026-08-19
 - "what is the __cf detection token" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
 - "what is the __cv detection token" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22

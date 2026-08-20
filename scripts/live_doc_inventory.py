@@ -284,6 +284,40 @@ BACKTICK_RE = re.compile(r"`([^`]+)`")
 # of this collection, chosen per leaf" -- e.g. `docs/tasks/<TREE>.md`.
 PLACEHOLDER_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]*/[^/]*<[^>]+>[^/]*$")
 
+# THE TIER-1 READ BUDGET, PARSED FROM THE RECORD THAT DERIVED IT (leaf `-4.62`).
+# `0049` §(a) derived a budget for the WHOLE Tier-1 set — "that, doubled, rounded up to the next
+# binary round number: 256 KiB = 262,144 B" — from a demonstrated-sufficient 114,689 B, explicitly
+# NOT fitted to the file set, and landed it with ~55 % headroom. Nothing has ever compared the tier
+# against it: this file measures whether each surface can be OPENED and never sums the tier.
+#
+# IT IS PARSED, NOT TYPED. A constant here would be a hand-maintained copy of an already-
+# authoritative number — decision 0033's three-part test on all three counts — and the record is
+# the authority for a bound it derived. A missing or unparseable figure is a FLOOR, not a default,
+# because a budget that silently reads as absent is a bound nobody is held to.
+#
+# AND IT IS NOT `READ_LIMIT_BYTES`, WHICH HAPPENS TO BE THE SAME INTEGER. That one is the observed
+# per-FILE hard refusal; this one is a budget for a SET. Two different quantities wearing one
+# number is how a reader who greps for it finds the wrong bound, so they are named apart here.
+TIER_BUDGET_RECORD = "docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md"
+TIER_BUDGET_RE = re.compile(r"rounded up to the next binary round number:\s*\d+\s*KiB\s*=\s*"
+                            r"([\d,]+)\s*B")
+
+
+def tier_budget_bytes() -> int:
+    """`0049` §(a)'s derived Tier-1 budget, read from the record. Floors if it cannot be found."""
+    path = os.path.join(ROOT, TIER_BUDGET_RECORD)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            m = TIER_BUDGET_RE.search(fh.read())
+    except OSError:
+        m = None
+    if not m:
+        raise SystemExit(f"live-doc-census: FLOOR: no Tier-1 budget parsed from "
+                         f"{TIER_BUDGET_RECORD} — the record moved or was re-worded, and a budget "
+                         "that reads as absent is a bound nobody is held to")
+    return int(m.group(1).replace(",", ""))
+
+
 READ_LIMIT_BYTES = 262_144
 
 # The truncation ceiling, stated as its measurement rather than as a bare constant so the
@@ -4283,6 +4317,21 @@ def census_report(surfaces: dict, members: dict, nav: list,
           f"{len(truncated)}" + (f" — {', '.join(truncated)}" if truncated else ""))
     print(f"  unreachable from {ENTRYPOINT}: {len(unreachable)}"
           + (f" — {', '.join(unreachable)}" if unreachable else ""))
+    # THE BOUND THE PER-FILE AXIS NEVER SUMMED TO (leaf `-4.62`). A surface can be individually
+    # openable while the SET a session must read every time is far past the budget that was
+    # derived for it — and the compaction hook charges that set once per cycle, not once per
+    # session (`0049` §(a)), so the ratio understates the cost.
+    budget = tier_budget_bytes()
+    tier_total = sum(r["bytes"] for n, r in rows.items() if r["tier"] in MANDATORY_IN_FULL
+                     and r["tier"] == "tier1")
+    share = tier_total / budget * 100 if budget else 0
+    print(f"  TIER-1 READ BUDGET ({TIER_BUDGET_RECORD.split('/')[-1].split('-')[0]}, parsed): "
+          f"{tier_total} B against {budget} B = {share:.1f} %"
+          + ("  — OVER" if tier_total > budget else "  — within"))
+    for n, r in sorted(rows.items(), key=lambda kv: -kv[1]["bytes"]):
+        if r["tier"] != "tier1":
+            continue
+        print(f"      {n:<34}{r['bytes']:>9} B  {r['bytes'] / budget * 100:5.1f} % of budget")
     print(f"  READ-PATH BREACHES (mandatory in full AND not readable in one read): {len(breaches)}")
     for name in breaches:
         r = rows[name]

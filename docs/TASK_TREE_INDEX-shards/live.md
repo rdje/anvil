@@ -6,7 +6,7 @@
      Front door: ../TASK_TREE_INDEX.md
      Gated by:   ENUMERATION-PARITY (scripts/check_enumeration_parity.sh) -->
 
-One node of the id-domain trie decision 0080 rules — 309 node ids. Reach it by
+One node of the id-domain trie decision 0080 rules — 312 node ids. Reach it by
 descending the front door's index with the id's own tokens; do not bookmark this path,
 which moves when a node splits.
 
@@ -251,6 +251,9 @@ which moves when a node splits.
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63a`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63b`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.64`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.65`
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.66`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.7`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.8`
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.9`

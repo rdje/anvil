@@ -10,6 +10,41 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-20 — a per-file check cannot see a set breach, and the bound was already written down — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.62`
+
+**The finding, and it is embarrassing in the useful way.** Three documents were flagged as
+unreadable-in-one-read. The instinct is to rule on each. Adding them up first says something better:
+`0049` §(a) had already derived a budget for the **whole Tier-1 set** — 262,144 B, from a
+demonstrated-sufficient 114,689 B doubled and rounded, landing with ~55 % headroom — and the tier
+now measures **376,397 B, 143.6 %**, with `TOOLBOX.md` alone at **83.4 %** of it. The census asked,
+per file, *can this be opened?* and never asked *what does the set cost?* A per-file axis is blind
+to a set breach by construction, and the bound it was blind to had been reviewed and written down a
+month earlier. Full argument: [`0099`](docs/decisions/0099-the-tier-1-read-budget-is-a-bound-nothing-summed-to.md).
+
+**Two quantities wearing one integer is how a bound hides.** `READ_LIMIT_BYTES = 262_144` is the
+observed per-*file* hard refusal. `0049`'s budget is 262,144 B for a *set of seven*. Same number,
+different subjects — so grepping for it finds the wrong one, and the coincidence made the missing
+comparison look like a comparison that already existed. They are named apart now. When two bounds
+share a value, say which is which at the definition site; the reader who needs the distinction is
+the one who will never suspect it.
+
+**Check the predicate's own contract before ruling on what it reports.** The census sets
+`MANDATORY_IN_FULL = ("tier1", "tier2_full")`, while `SESSION_BOOTSTRAP.md`'s Tier-1 heading says
+*read every time* and only Tier 2 says *in full* — and `0049` is the record that removed *"read
+every live doc, in full"*. That looked like the predicate over-reading its own contract, and it
+would have dissolved two of the three breaches. It is wrong: `0049` §(a) derives a **byte budget for
+the tier** and measures the tier's total against it, which is only meaningful for a read taken in
+full. The hypothesis cost one file read and buying it was worth it twice over — the predicate
+survived, and looking for the budget is what found it.
+
+**Parse a bound from the record that derived it, and floor when you cannot.** The budget is read out
+of `0049` by pattern rather than typed into the checker, because a constant would be a copy of an
+already-authoritative number. The part that matters is the failure mode: an unparseable figure
+**aborts by name** instead of defaulting to something. A budget that silently reads as absent is a
+bound nobody is held to, and that is strictly worse than having no budget at all, because the
+absence looks like compliance.
+
+
 ## 2026-08-20 — a bound that caps how many instruments you may catalogue caps how many you may build — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.63a`
 
 **The ruling, in one sentence.** A part whose contract is *one row per member* is bounded at the

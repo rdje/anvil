@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **129** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **130** question keys.
 
 - "is 'only as strong as CI actually running' a real limit or a formality" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
 - "is --divergence a stale row in USER_GUIDE" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
@@ -44,6 +44,7 @@
 - "is a negative control valid on a file the check already fails" -> [saturated-instrument-cannot-discriminate](../docs/knowledge/saturated-instrument-cannot-discriminate.md) · 2026-08-07
 - "is a not-yet-exposed-via-CLI list a shadow enumeration" -> [exemption-list-asserts-absence](../docs/knowledge/exemption-list-asserts-absence.md) · 2026-08-01
 - "is a p90 of 0 in --update-profile a measurement" -> [an-empty-sample-reaches-the-allowance-not-the-ceiling](../docs/decisions/0097-an-empty-sample-reaches-the-allowance-not-the-ceiling.md) · 2026-08-19
+- "is a per-file openability check enough for the read path" -> [the-tier-1-read-budget-is-a-bound-nothing-summed-to](../docs/decisions/0099-the-tier-1-read-budget-is-a-bound-nothing-summed-to.md) · 2026-08-20
 - "is a per-part rollover trigger the same thing as a milestone" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
 - "is a push finished when the commits land" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "is a residue word that survives the widest corpus really unrecoverable" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **80** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **81** question keys.
 
 - "what does 'mapping values are not allowed in this context' mean" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
 - "what does --iverilog-compile do" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
@@ -10,6 +10,7 @@
 - "what does DECIDE DON'T ASK mean and when do I escalate anyway" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "what does `p90=MAX by construction` mean in --update-profile" -> [an-allowance-is-measured-on-the-dimension-its-ceiling-bounds](../docs/decisions/0085-an-allowance-is-measured-on-the-dimension-its-ceiling-bounds.md) · 2026-08-18
 - "what does a clean anvil hunt sweep look like" -> [bug-hunt-cli](../docs/knowledge/bug-hunt-cli.md) · 2026-06-17
+- "what does a compaction cycle cost against the tier budget" -> [the-tier-1-read-budget-is-a-bound-nothing-summed-to](../docs/decisions/0099-the-tier-1-read-budget-is-a-bound-nothing-summed-to.md) · 2026-08-20
 - "what does a flop Q reach in an ANVIL design" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
 - "what does a minimal seal actually cost in the part it seals" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
 - "what does a nested part selector do that a flat one cannot" -> [a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by](../docs/decisions/0093-a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by.md) · 2026-08-19
