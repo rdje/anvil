@@ -7,7 +7,7 @@ corpus itself is not tracked (bulk), this digest is.
 - bank: `anvil-nested-generate-loop-gate-r1`
 - claim: The tenth structured-emission surface (the two-level nested `generate for`, decision 0105) fires by construction and is downstream-clean, with the coverage fact read METRIC-KEYED so the single-level sibling's `generate` keyword cannot light it.
 - owning_leaf: `STRUCTURED-EMISSION-EXPANSION-2.1b.2`
-- commit: `512d0b416818`
+- commit: `f9e9b59b234d`
 - date: `2026-08-27`
 - command: `cargo run --release --bin tool_matrix -- --nested-generate-loop-gate --yosys-mode both --iverilog-compile --out .cache/anvil-sandbox/anvil-nested-generate-loop-gate-r1`
 - report_sha256: `bdff31b3dd084c74d0481bc0a0771684097a52597ed8405bfec3e17e60e55442`
@@ -47,7 +47,7 @@ corpus itself is not tracked (bulk), this digest is.
 
 ## Re-verification
 
-Re-run `command` above at commit `512d0b416818`. The numbers here are what a clean
+Re-run `command` above at commit `f9e9b59b234d`. The numbers here are what a clean
 re-run must reproduce; a divergence is a finding, not a stale digest.
 Later commits may legitimately produce different numbers — that is why the
 commit is recorded alongside them.
