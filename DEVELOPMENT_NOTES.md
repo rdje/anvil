@@ -10,6 +10,60 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — a text predicate cannot separate two surfaces that share a keyword, and the tenth surface is what made that visible — `STRUCTURED-EMISSION-EXPANSION-2.1b.2`
+
+**What happened.** The leaf's acceptance already required the *new* surface's coverage fact to
+be metric-keyed, and gave the reason: the second surface's `emitted_generate_loop` is
+`sv_text.contains("generate")`, and a nested block contains that keyword too. Writing the gate
+made the other direction concrete. It is not symmetric, and only one half was specified:
+
+- the **new** fact being text-keyed would have been lit by the single-level surface's output —
+  the half the acceptance named, and the one a new predicate can simply avoid;
+- the **existing** fact was already being lit by the new surface's output — a defect this leaf
+  *creates* the moment the tenth surface can be forced, in a predicate written two months and
+  eight surfaces ago, in a file the leaf's acceptance does not mention.
+
+So the slice re-keys **both** off their exact metrics (`num_emitted_generate_loops > 0` /
+`num_emitted_nested_generate_loops > 0`) — the repair the eighth and ninth surfaces already
+shipped with, arriving late for the second because its token happened to be unambiguous until a
+tenth surface reused it.
+
+**Measured rather than argued, on the gate's own bank.** In
+`anvil-nested-generate-loop-gate-r1`, **7 of 12** emitted files contain the substring
+`generate` and exactly those 7 are the modules with `num_emitted_nested_generate_loops > 0`.
+Under the retired predicate `saw_generate_loop_emit` would have been **`true`** on a run in
+which the single-level surface emitted nothing at all — and `emitted_generate_loop` also feeds
+`distinct_emit_surfaces`, so the emit-surface interaction gate would have counted a surface
+that never fired. With the repair the fact reports **`false`**, and `--generate-loop-gate`
+re-runs clean (`coverage_gaps = []`, 12/0 on every column, 8 of 12 emitting, 48 loops).
+
+**The general rule, which is the part worth carrying.** A **re-rendering** surface is
+recognised by what it *emits* — that is decision
+[`0105`](docs/decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md),
+one leaf earlier. The corollary nobody wrote down is that two re-renderings can emit *overlapping
+text*, and then a text predicate is not a weaker proof of the right thing — it is a proof of the
+wrong thing, in both directions at once. **A surface's detector must key off a carrier that is
+disjoint by construction**, and for these ten that carrier already exists: the annotation marks,
+which the passes keep disjoint by ordering, counted exactly by the metric. The token test to
+apply to the *next* surface is not *"does this emit a distinctive token?"* but *"could any
+sibling's output contain my token, or mine theirs?"* — and note that this one **does** emit
+distinctive tokens (`__ngi` / `__ngj` / `__ngen`), so the naive test would have passed and the
+wrong predicate would still have shipped.
+
+**A rejected alternative, recorded because it looks cheaper than it is.** Making
+`emitted_generate_loop` `contains("generate") && !contains("__ngen")` keeps the text predicate
+and repairs the measured case. It is refused for the reason `0033` refuses shadows generally: it
+encodes *this* sibling's identifier into *that* surface's detector, so the eleventh surface must
+remember to extend it, and nothing fails when it does not. The metric carrier costs the same and
+has no such growth law.
+
+**Scope note.** The tenth surface is deliberately **not** enrolled in `distinct_emit_surfaces`
+in this slice. Enrolling it raises `ALL_EMIT_SURFACES` `8 → 9` and `ALL_NINE_EMIT_SURFACES`
+`9 → 10`, which raises the emit-surface interaction gate's two strong facts to a co-occurrence
+nobody has measured — and an unmeasured raise of a gate's bar is how a green gate goes red on
+ordinary progress. That measurement is the same experiment `.1b.4` runs for decision `0032`'s
+max-min, so the enrolment is registered behind it as `.1b.5` rather than guessed here.
+
 ## 2026-08-27 — three of four wrong claims were the same wrong claim: one notch stronger than the evidence — `STRUCTURED-EMISSION-EXPANSION-2.1b.1a`
 
 **What happened.** The owner asked whether the previous slice's findings were stood behind. Four

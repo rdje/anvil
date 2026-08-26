@@ -450,10 +450,18 @@ new capability lanes, each now task-tree-owned (`docs/TASK_TREE.md`):
    `--nested-generate-loop-emit-prob` flag + `KnobId::NestedGenerateLoopEmitProb` (the
    `emission` category becomes **ten**) + membership of `structured-emission-max` at the
    shared `STRUCTURED_EMISSION_MAX_PROB`. Default-off / DUT byte-identical (snapshots 6/6).
-   Still owed: `.1b.2` metric `num_emitted_nested_generate_loops` @ schema `1.29 → 1.30` +
-   metric-keyed `tool_matrix --nested-generate-loop-gate`; `.1b.3` user docs; `.1b.4` the
-   decision-`0032` max-min **recalibration** over nine non-version-gated surfaces, which the
-   tenth surface's arrival now owes.
+   `.1b.2` delivered the observability half (`2026-08-27`): the
+   `num_emitted_nested_generate_loops` metric @ schema **`1.29 → 1.30`** and the repo-owned
+   `tool_matrix --nested-generate-loop-gate`, clean on its first run — 3 scenarios / 12
+   modules / 7 emitting / 22 blocks / `coverage_gaps = []` / `12/0` Verilator + both Yosys
+   modes + Icarus, digest banked. Its coverage fact is **metric-keyed**, and that forced a
+   repair to the SECOND surface: `emitted_generate_loop` was
+   `sv_text.contains("generate")`, which a nested block also satisfies, so a nested-only
+   module lit the single-level surface's fact. Both are now read off their exact metrics —
+   measured on the new bank, 7 of 12 files contain `generate` and `saw_generate_loop_emit`
+   stays dark, while `--generate-loop-gate` re-runs clean.
+   Still owed: `.1b.3` user docs; `.1b.4` the decision-`0032` max-min **recalibration** over
+   nine non-version-gated surfaces, which the tenth surface's arrival now owes.
 3. **`SEMANTIC-INTROSPECTION-EXPANSION`** (`active` — **activated `2026-06-16`
    by explicit owner directive**: deep semantic introspection first-class +
    everything MCP-queryable via a top-notch API). A first-class, versioned,

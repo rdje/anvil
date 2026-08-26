@@ -87,7 +87,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **`.4b` next** — a Yosys optimization *hint* is classified as an acceptance failure; `0006`'s higher-ceiling leaves stay behind it, each its own design+impl pair. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
-| `STRUCTURED-EMISSION-EXPANSION-2` | **`.1b.2` next** — the metric + repo-owned gate; `.1b.1` shipped the tenth surface, `.1b.1a` audited its claims and corrected four ([`0105`](decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md)). |
+| `STRUCTURED-EMISSION-EXPANSION-2` | **`.1b.3` next** — user docs for the tenth surface; `.1b.2` banked its gate clean and re-keyed both `generate` facts off their metrics, opening `.1b.5`. |
 | `SEMANTIC-INTROSPECTION-EXPANSION` | **None active** — `.16` closed the flat-lane motif-metrics hole at schema `1.29`; fourteen derived queries delivered; further kinds remain open-ended breadth, none retired. |
 | `LOCAL-REFERENCE-CACHE` | **None active** — `.1` landed the SV LRM cache; further reference caches would open as new `.N` leaves, and none is queued. |
 | `USABILITY-LANE-OWNERSHIP` | **None active** — `.1` registered the seven owner-directed lanes; those lanes are themselves the live frontiers, picked per PNT. |

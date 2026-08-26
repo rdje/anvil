@@ -52,14 +52,27 @@ const CASE_MUX_IF_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
 const CASEZ_MUX_IF_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
 const CASE_QUALIFIER_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
 const EMIT_SURFACE_INTERACTION_MIN_UNITS_PER_SCENARIO: usize = 4;
+const NESTED_GENERATE_LOOP_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
 
 /// `EMIT-SURFACE-INTERACTION-GATE.3` (decision `0032`) — the number of
 /// distinct emit-projections that must co-occur in one accepted module for
-/// the **strong** interaction fact. Eight = every non-version-gated surface.
+/// the **strong** interaction fact.
+///
+/// Eight = every non-version-gated surface **that this gate covers**, which since
+/// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` is no longer every non-version-gated
+/// surface: the **tenth** (`nested_generate_loop_emit_prob`) is not a
+/// [`distinct_emit_surfaces`] member and `all_emit_surfaces_focus_config` does not
+/// set its knob, so this gate exercises 8 of 9. That exclusion is **stated rather
+/// than silent, and it is not yet a ruling** — enrolling the tenth would raise this
+/// constant to `9` and [`ALL_NINE_EMIT_SURFACES`] to `10`, i.e. raise a green gate's
+/// bar to a co-occurrence nobody has measured. `STRUCTURED-EMISSION-EXPANSION-2.1b.5`
+/// owns the measurement and the decision, behind `.1b.4`'s recalibration of the
+/// shared probability these scenarios run at.
 const ALL_EMIT_SURFACES: usize = 8;
 
 /// `EMIT-SURFACE-INTERACTION-GATE.3` — the ninth, version-gated surface
-/// (`soft_union`) on top of the eight, for the 2023 Verilator-only scenario.
+/// (`soft_union`) on top of the eight, for the 2023 Verilator-only scenario. Same
+/// pending-enrolment caveat as [`ALL_EMIT_SURFACES`].
 const ALL_NINE_EMIT_SURFACES: usize = 9;
 
 #[derive(Parser, Debug)]
@@ -236,6 +249,17 @@ struct Cli {
     /// `saw_all_nine_emit_surfaces_in_one_module`.
     #[arg(long)]
     emit_surface_interaction_gate: bool,
+
+    /// Elevate the run to the repo-owned **two-level (nested) `generate for`**
+    /// emit gate (`STRUCTURED-EMISSION-EXPANSION-2.1b.2`): force
+    /// `nested_generate_loop_emit_prob = 1.0` over comb-only DUTs across the three
+    /// construction strategies and require the `saw_nested_generate_loop_emit`
+    /// coverage fact, proving the tenth richer-structured emission surface (a
+    /// `{K{x}}` replication with a composite `K = A*B` rendered as a `for` inside a
+    /// `for`; decision `0105`) is accepted warning-clean by Verilator + both Yosys
+    /// modes (+ Icarus when `--iverilog-compile` is also set).
+    #[arg(long)]
+    nested_generate_loop_gate: bool,
 
     /// Print the built-in scenario list and exit.
     #[arg(long)]
@@ -516,6 +540,26 @@ struct ModuleReport {
     /// full Verilator + Yosys (+ Icarus) plan.
     #[serde(default)]
     emitted_casez_mux_if: bool,
+    /// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — `true` iff this module emitted at
+    /// least one **two-level (nested)** `generate for` loop emit-projection of a
+    /// `{K{x}}` replication whose count factors as `A*B`, `A, B >= 2` (the
+    /// `nested_generate_loop_emit_prob` rendering; decision `0105`).
+    ///
+    /// **Metric-keyed, and here that is forced rather than preferred.** This surface
+    /// does add tokens (`__ngi` / `__ngj` / `__ngen`), but the fact it must not be
+    /// confused with is its own sibling: the single-level surface is detected by the
+    /// `generate` keyword, which a nested block **also contains**. A text predicate
+    /// would therefore light each surface's fact from the other's output. So both
+    /// are read off their exact metrics instead —
+    /// `module_metrics.num_emitted_nested_generate_loops > 0` here, and
+    /// `num_emitted_generate_loops` for the sibling — and the two annotation passes
+    /// mark disjoint gate sets by construction (the nested pass runs last of the ten
+    /// and excludes every earlier mark). Lights the `saw_nested_generate_loop_emit`
+    /// coverage fact when the module is also accepted by the downstream tools. A
+    /// nested `generate` region is universally synthesizable, so such a module runs
+    /// the full Verilator + Yosys (+ Icarus) plan.
+    #[serde(default)]
+    emitted_nested_generate_loop: bool,
     /// `CAPABILITY-BREADTH-EXPANSION.4b.2b` — `true` iff this module emitted at
     /// least one `case` / `casez` statement carrying the IEEE 1800-2017 §12.5.3
     /// **`unique`** qualifier (the `unique_case_prob` decoration; decision `0044`).
@@ -929,6 +973,14 @@ struct CoverageSummary {
     /// wildcard `CasezMux` masked priority chain) fires by construction and is
     /// downstream-clean, not just that the knob was requested.
     saw_casez_mux_if_emit: bool,
+    /// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — at least one module emitted a
+    /// **two-level (nested)** `generate for` loop emit-projection
+    /// (`nested_generate_loop_emit_prob`; decision `0105`) **and** that module was
+    /// accepted by the downstream tools (Verilator success plus Yosys clean; Icarus
+    /// when enabled is enforced via the tool-summary bail). Proves the tenth
+    /// richer-structured surface fires by construction and is downstream-clean, not
+    /// just that the knob was requested.
+    saw_nested_generate_loop_emit: bool,
     /// `CAPABILITY-BREADTH-EXPANSION.4b.2b` — at least one module emitted a
     /// `case` / `casez` statement carrying the IEEE 1800-2017 §12.5.3 **`unique`**
     /// qualifier (`unique_case_prob`; decision `0044`) **and** that module was
@@ -1223,6 +1275,26 @@ enum ScenarioSet {
     /// `saw_all_nine_emit_surfaces_in_one_module`. Every surface stays default-off
     /// ⇒ DUT emission is byte-identical; the gate is the opt-in proof axis.
     EmitSurfaceInteraction,
+    /// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — the repo-owned **two-level
+    /// (nested) `generate for`** emit gate. Forces
+    /// `nested_generate_loop_emit_prob = 1.0` over a comb-only single-module DUT
+    /// across all three construction strategies, so every qualifying `{K{x}}`
+    /// replication whose count factors as `A*B` (`A, B >= 2`) is rendered as a
+    /// behaviour-preserving `for` inside a `for` over the same lane (decision
+    /// `0105`). Proves the tenth richer-structured emission surface — and the
+    /// first **nested generate region**, with two genvars and hierarchical block
+    /// names — is accepted warning-clean by Verilator + both Yosys modes (+ Icarus
+    /// when `--iverilog-compile` is set), gated on the
+    /// `saw_nested_generate_loop_emit` coverage fact.
+    ///
+    /// The single-level `generate_loop_emit_prob` stays at its `0.0` default here,
+    /// which is not decoration: the two surfaces share one candidate pool and the
+    /// nested pass excludes whatever the single-level pass already claimed, so
+    /// leaving it off is what keeps the composite-count replications available to
+    /// this surface. Default `nested_generate_loop_emit_prob = 0.0` emission stays
+    /// byte-identical; the gate is the opt-in proof axis for the non-default
+    /// surface.
+    NestedGenerateLoopSweep,
 }
 
 #[derive(Debug, Clone, Serialize, Default)]
@@ -1347,6 +1419,12 @@ struct MatrixReport {
     /// `coverage_gaps`.
     #[serde(default)]
     emit_surface_interaction_gate: bool,
+    /// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — whether
+    /// `--nested-generate-loop-gate` drove this run. When `true`, every scenario
+    /// forced `nested_generate_loop_emit_prob = 1.0` over comb-only DUTs and the
+    /// `saw_nested_generate_loop_emit` fact is enforced under `coverage_gaps`.
+    #[serde(default)]
+    nested_generate_loop_gate: bool,
     yosys_mode: String,
     coverage: CoverageSummary,
     coverage_gaps: Vec<String>,
@@ -1553,6 +1631,7 @@ fn main() -> Result<()> {
         casez_mux_if_gate: cli.casez_mux_if_gate,
         case_qualifier_gate: cli.case_qualifier_gate,
         emit_surface_interaction_gate: cli.emit_surface_interaction_gate,
+        nested_generate_loop_gate: cli.nested_generate_loop_gate,
         yosys_mode: yosys_mode_slug(cli.yosys_mode).to_string(),
         coverage: global_coverage,
         coverage_gaps,
@@ -1814,6 +1893,12 @@ static GATES: &[GateSpec] = &[
         scenario_set: ScenarioSet::EmitSurfaceInteraction,
         unit_floor: UnitFloor::PerScenario(EMIT_SURFACE_INTERACTION_MIN_UNITS_PER_SCENARIO),
     },
+    GateSpec {
+        flag: "--nested-generate-loop-gate",
+        enabled: |c| c.nested_generate_loop_gate,
+        scenario_set: ScenarioSet::NestedGenerateLoopSweep,
+        unit_floor: UnitFloor::PerScenario(NESTED_GENERATE_LOOP_SWEEP_MIN_UNITS_PER_SCENARIO),
+    },
 ];
 
 /// The registered gates this invocation enabled, in [`GATES`] order.
@@ -1876,6 +1961,9 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::CasezMuxIfSweep => build_casez_mux_if_sweep_scenarios(base_seed)?,
         ScenarioSet::CaseQualifierSweep => build_case_qualifier_sweep_scenarios(base_seed)?,
         ScenarioSet::EmitSurfaceInteraction => build_emit_surface_interaction_scenarios(base_seed)?,
+        ScenarioSet::NestedGenerateLoopSweep => {
+            build_nested_generate_loop_sweep_scenarios(base_seed)?
+        }
     };
 
     let mut seen = BTreeSet::new();
@@ -4475,6 +4563,86 @@ fn casez_mux_if_focus_config(strategy: ConstructionStrategy, seed: u64) -> Confi
     }
 }
 
+/// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` scenario builder for the **two-level
+/// (nested)** `generate for` emit-projection of a `{K{x}}` replication whose count
+/// factors as `A*B` with `A, B >= 2` (decision `0105`). One comb-only
+/// `nested_generate_loop_emit_prob = 1.0` DUT per construction strategy; the caller
+/// (`--nested-generate-loop-gate`) runs the full Verilator + both Yosys modes (+
+/// Icarus when `--iverilog-compile` is set) plan and requires the
+/// `saw_nested_generate_loop_emit` coverage fact, proving the tenth
+/// richer-structured emission surface — the first **nested generate region**, with
+/// two genvars and hierarchical block names — is accepted warning-clean.
+///
+/// Default `nested_generate_loop_emit_prob = 0.0` emission is byte-identical to
+/// today; the gate forces the non-default knob, exactly like the
+/// `--generate-loop-gate` template it is modelled on.
+fn build_nested_generate_loop_sweep_scenarios(base_seed: u64) -> Result<Vec<Scenario>> {
+    let mut scenarios = Vec::new();
+
+    for (index, strategy) in [
+        ConstructionStrategy::Sequential,
+        ConstructionStrategy::Shuffled,
+        ConstructionStrategy::Interleaved,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let seed = base_seed + index as u64;
+        let strategy_slug = strategy_slug(strategy);
+        let strategy_label = construction_strategy_name(strategy);
+        scenarios.push(make_scenario(
+            &format!("{strategy_slug}_nodeid_egraph_nested_generate_loop"),
+            &format!(
+                "{strategy_label} strategy, node-id + e-graph, comb-only DUT with nested_generate_loop_emit_prob = 1.0 — projects every qualifying {{K{{x}}}} replication whose count factors as A*B (A,B >= 2) to a behaviour-preserving TWO-LEVEL `generate for` loop over the same lane (decision 0105; lights saw_nested_generate_loop_emit)."
+            ),
+            nested_generate_loop_focus_config(strategy, seed),
+        )?);
+    }
+
+    Ok(scenarios)
+}
+
+/// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` anchor config for the two-level
+/// `generate for` emit-projection. The `generate_loop_focus_config` shape — a
+/// comb-only (`flop_prob = 0.0`), node-id + e-graph DUT with a rich combinational
+/// cone, which is what produces the `{K{x}}` broadcasts both `generate` surfaces
+/// feed on — with `nested_generate_loop_emit_prob = 1.0` so the gen-time
+/// `annotate_nested_generate_loop_gates` pass marks every qualifying replication
+/// with a **composite** count and the emitter renders each as a `for` inside a
+/// `for`.
+///
+/// **`generate_loop_emit_prob` is left at its `0.0` default, and that is the one
+/// deliberate deviation from the template.** The two surfaces share one candidate
+/// pool — a nested candidate is a single-level candidate whose `K` factors — and
+/// the nested pass runs last and excludes whatever the single-level pass already
+/// claimed. Raising both would hand most of the pool to the earlier pass and starve
+/// the surface under test. Every sibling single-surface gate zeroes its competitors
+/// for the same reason (`casez_mux_if_focus_config` zeroes two selector knobs).
+///
+/// Reach is measured, not assumed (`.1b.1`, re-runnable via
+/// `scripts/reverify_0105.sh` leg 2): **264 of 595** flat-lane replications carry a
+/// composite count and **10 of 12** default-config forced seeds already emit a
+/// nested block, so with 4 modules/scenario × 3 strategies the
+/// `saw_nested_generate_loop_emit` fact lights with margin.
+fn nested_generate_loop_focus_config(strategy: ConstructionStrategy, seed: u64) -> Config {
+    Config {
+        seed,
+        construction_strategy: strategy,
+        identity_mode: IdentityMode::NodeId,
+        factorization_level: FactorizationLevel::EGraph,
+        nested_generate_loop_emit_prob: 1.0,
+        flop_prob: 0.0,
+        terminal_reuse_prob: 0.9,
+        constant_prob: 0.05,
+        max_depth: 8,
+        min_inputs: 4,
+        max_inputs: 8,
+        min_outputs: 2,
+        max_outputs: 4,
+        ..Config::default()
+    }
+}
+
 /// `CAPABILITY-BREADTH-EXPANSION.4b.2b` — which case qualifier a scenario forces.
 /// A gate scenario turns on exactly one, because the annotation pass rolls
 /// `unique` first and **skips** the `priority` roll on a hit: with both at `1.0`
@@ -6458,12 +6626,21 @@ fn materialize_prepared_module(
     // seed produced no qualifying gate.
     let emitted_combinational_function = prepared.sv_text.contains("function automatic");
 
-    // `STRUCTURED-EMISSION-EXPANSION.4b.2b` — real evidence the `generate
-    // for` loop emit-projection was actually emitted (not just requested by
-    // `generate_loop_emit_prob`): the emitted SV text carries a `generate`
-    // region. Mirrors the `emitted_combinational_function` precedent and
-    // stays honest even if a seed produced no qualifying replication.
-    let emitted_generate_loop = prepared.sv_text.contains("generate");
+    // `STRUCTURED-EMISSION-EXPANSION.4b.2b`, **re-keyed at
+    // `STRUCTURED-EMISSION-EXPANSION-2.1b.2`** — real evidence the single-level
+    // `generate for` loop emit-projection was actually emitted (not just requested
+    // by `generate_loop_emit_prob`).
+    //
+    // This read `prepared.sv_text.contains("generate")` until the **tenth** surface
+    // landed, and that text predicate stopped being able to tell the two `generate`
+    // surfaces apart: a two-level block emits the same `generate` keyword, so a
+    // nested-only module lit this flag — and with it `saw_generate_loop_emit` and a
+    // `distinct_emit_surfaces` member — for a surface that never fired. Re-keyed off
+    // the exact `num_emitted_generate_loops` count (`= generate_loop_gates.len()`),
+    // the same repair the eighth and ninth surfaces shipped with. The two annotation
+    // passes mark disjoint gate sets (the nested pass runs last and excludes every
+    // earlier mark), so the two counts can never both be lit by one gate.
+    let emitted_generate_loop = prepared.metrics.num_emitted_generate_loops > 0;
 
     // `STRUCTURED-EMISSION-EXPANSION.6b.2b` — real evidence the combinational
     // `task automatic` emit-projection was actually emitted (not just requested
@@ -6516,6 +6693,18 @@ fn materialize_prepared_module(
     // over-reports). Stays honest even when the knob is off or a seed produced no
     // qualifying dynamic-selector `CasezMux`.
     let emitted_casez_mux_if = prepared.metrics.num_emitted_casez_mux_if_chains > 0;
+
+    // `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — real evidence the **two-level
+    // (nested)** `generate for` emit-projection was actually emitted (not just
+    // requested by `nested_generate_loop_emit_prob`). This surface *does* add
+    // identifier tokens (`__ngi` / `__ngj` / `__ngen`), so unlike the eighth and
+    // ninth a text scan would work against today's emitter — but it would be the
+    // wrong instrument for the same reason the metric exists: the fact it must not
+    // be confused with is its own sibling, and `generate` is common to both
+    // renderings. Keyed off the exact `num_emitted_nested_generate_loops` count
+    // (`= nested_generate_loop_gates.len()`), so the two `generate` facts are read
+    // from disjoint marks rather than from overlapping text.
+    let emitted_nested_generate_loop = prepared.metrics.num_emitted_nested_generate_loops > 0;
 
     // `CAPABILITY-BREADTH-EXPANSION.4b.2b` — real evidence a case **qualifier** was
     // actually emitted (not just requested by `unique_case_prob` /
@@ -6602,6 +6791,7 @@ fn materialize_prepared_module(
         emitted_mux_if,
         emitted_case_mux_if,
         emitted_casez_mux_if,
+        emitted_nested_generate_loop,
         emitted_unique_case_qualifier,
         emitted_priority_case_qualifier,
     };
@@ -7649,6 +7839,27 @@ fn summarize_coverage(
             coverage.saw_casez_mux_if_emit = true;
         }
 
+        // `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — a genuinely-emitted **two-level
+        // (nested)** `generate for` projection of a composite-count `{K{x}}`
+        // replication (proven from the exact `num_emitted_nested_generate_loops`
+        // metric, not the `generate` keyword its single-level sibling also emits)
+        // accepted by the downstream tools. Like a single-level `generate for`, a
+        // nested generate region is universally synthesizable, so this fact requires
+        // Verilator success **and** Yosys clean (`!yosys.is_empty()` guards the
+        // vacuous empty-vec case). Icarus acceptance, when `--iverilog-compile` is
+        // set, is enforced separately via the tool-summary `any_failed` bail.
+        if module.emitted_nested_generate_loop
+            && module
+                .verilator
+                .as_ref()
+                .map(|t| t.success)
+                .unwrap_or(false)
+            && !module.yosys.is_empty()
+            && all_yosys_invocations_ok(&module.yosys)
+        {
+            coverage.saw_nested_generate_loop_emit = true;
+        }
+
         // `CAPABILITY-BREADTH-EXPANSION.4b.2b` — a genuinely-emitted case
         // qualifier (proven from the exact `num_emitted_{unique,priority}_cases`
         // metrics, not a text token) on a module the downstream tools accepted.
@@ -7721,11 +7932,20 @@ fn summarize_coverage(
 /// `EMIT-SURFACE-INTERACTION-GATE.3` (decision `0032`) — how many distinct
 /// structured-emission surfaces this module actually emitted.
 ///
-/// A pure projection of the nine `emitted_*` booleans `ModuleReport` already
+/// A pure projection of nine of the `emitted_*` booleans `ModuleReport` already
 /// carries: **no new identifier token, no new metric, no new emitted truth.** Each
 /// of those booleans is itself either a text-token or a metric-keyed proof that the
 /// surface fired, so the count inherits their honesty — a knob that was requested
 /// but produced no qualifying gate contributes nothing.
+///
+/// **`emitted_nested_generate_loop` is deliberately NOT a member yet**
+/// (`STRUCTURED-EMISSION-EXPANSION-2.1b.2`), and saying so here is the point: adding
+/// it raises [`ALL_EMIT_SURFACES`] and [`ALL_NINE_EMIT_SURFACES`], which are gated
+/// thresholds, so the enrolment is a measurement rather than an edit —
+/// `STRUCTURED-EMISSION-EXPANSION-2.1b.5`. The two case-qualifier booleans are
+/// excluded for a different and already-settled reason: a qualifier *decorates* a
+/// rendering instead of replacing one, so it is not a surface
+/// (`CAPABILITY-BREADTH-EXPANSION.4a`).
 ///
 /// Deliberately computed here rather than stored on `ModuleReport`: that struct is
 /// also the `--resume` checkpoint payload, and a derived scalar has no business
@@ -9229,6 +9449,7 @@ fn merge_coverage(dst: &mut CoverageSummary, src: &CoverageSummary) {
     dst.saw_mux_if_emit |= src.saw_mux_if_emit;
     dst.saw_case_mux_if_emit |= src.saw_case_mux_if_emit;
     dst.saw_casez_mux_if_emit |= src.saw_casez_mux_if_emit;
+    dst.saw_nested_generate_loop_emit |= src.saw_nested_generate_loop_emit;
     dst.saw_unique_case_qualifier |= src.saw_unique_case_qualifier;
     dst.saw_priority_case_qualifier |= src.saw_priority_case_qualifier;
     dst.saw_case_qualifier_beside_if_chain |= src.saw_case_qualifier_beside_if_chain;
@@ -9682,6 +9903,21 @@ fn compute_coverage_gaps(
         return gaps;
     }
 
+    // `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — the two-level (nested) `generate for`
+    // emit gate's sole contract is to prove the tenth richer-structured emission
+    // surface fires by construction and is downstream-accepted. Like every
+    // single-surface gate above, the broad motif/identity/category richness the other
+    // sets enforce below is intentionally out of scope, so check exactly the one fact
+    // (plus the universal construction-strategy coverage above) and return.
+    if scenario_set == ScenarioSet::NestedGenerateLoopSweep {
+        if !coverage.saw_nested_generate_loop_emit {
+            gaps.push(
+                "matrix never proved nested_generate_loop_emit_prob (a two-level `generate for` loop emit-projection accepted by Verilator + Yosys)".to_string(),
+            );
+        }
+        return gaps;
+    }
+
     // `CAPABILITY-BREADTH-EXPANSION.4b.2b` (decision `0044`) — the case-qualifier
     // gate's sole contract is that both qualifiers fire by construction, are
     // downstream-accepted, and co-occur with the chain surfaces they exclude. The
@@ -9833,7 +10069,8 @@ fn compute_coverage_gaps(
         | ScenarioSet::CaseMuxIfSweep
         | ScenarioSet::CasezMuxIfSweep
         | ScenarioSet::CaseQualifierSweep
-        | ScenarioSet::EmitSurfaceInteraction => {}
+        | ScenarioSet::EmitSurfaceInteraction
+        | ScenarioSet::NestedGenerateLoopSweep => {}
     }
 
     let required_categories: &[&str] = match scenario_set {
@@ -9867,7 +10104,8 @@ fn compute_coverage_gaps(
         | ScenarioSet::CaseMuxIfSweep
         | ScenarioSet::CasezMuxIfSweep
         | ScenarioSet::CaseQualifierSweep
-        | ScenarioSet::EmitSurfaceInteraction => &[],
+        | ScenarioSet::EmitSurfaceInteraction
+        | ScenarioSet::NestedGenerateLoopSweep => &[],
     };
     for &category in required_categories {
         if !coverage.gate_categories.contains(category) {
@@ -10686,7 +10924,8 @@ fn compute_coverage_gaps(
         | ScenarioSet::CaseMuxIfSweep
         | ScenarioSet::CasezMuxIfSweep
         | ScenarioSet::CaseQualifierSweep
-        | ScenarioSet::EmitSurfaceInteraction => &[],
+        | ScenarioSet::EmitSurfaceInteraction
+        | ScenarioSet::NestedGenerateLoopSweep => &[],
     };
     for &knob in required_knobs {
         if !coverage.knob_attempts_seen.contains(knob) {
@@ -10831,6 +11070,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::CasezMuxIfSweep => "casez-mux-if-sweep",
         ScenarioSet::CaseQualifierSweep => "case-qualifier-sweep",
         ScenarioSet::EmitSurfaceInteraction => "emit-surface-interaction",
+        ScenarioSet::NestedGenerateLoopSweep => "nested-generate-loop-sweep",
     }
 }
 
@@ -10855,7 +11095,8 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::CaseMuxIfSweep
         | ScenarioSet::CasezMuxIfSweep
         | ScenarioSet::CaseQualifierSweep
-        | ScenarioSet::EmitSurfaceInteraction => "module",
+        | ScenarioSet::EmitSurfaceInteraction
+        | ScenarioSet::NestedGenerateLoopSweep => "module",
     }
 }
 
@@ -10906,6 +11147,7 @@ mod tests {
             casez_mux_if_gate: false,
             case_qualifier_gate: false,
             emit_surface_interaction_gate: false,
+            nested_generate_loop_gate: false,
             list_scenarios: false,
             skip_verilator: false,
             skip_yosys: false,
@@ -11148,6 +11390,7 @@ mod tests {
             saw_mux_if_emit: true,
             saw_case_mux_if_emit: true,
             saw_casez_mux_if_emit: true,
+            saw_nested_generate_loop_emit: true,
             saw_unique_case_qualifier: true,
             saw_priority_case_qualifier: true,
             saw_case_qualifier_beside_if_chain: true,
@@ -12549,6 +12792,202 @@ mod tests {
     }
 
     // ===============================================================
+    // STRUCTURED-EMISSION-EXPANSION-2.1b.2 — cargo-portable proofs of the
+    // repo-owned two-level (nested) `generate for` emit gate's wiring (CLI
+    // flag, scenario set, run plan, knob forcing, non-vacuity, gap
+    // requirement) plus the negative control for the metric-keyed detection
+    // this surface forced. The downstream-clean bank is the repo-owned
+    // report, run separately with real Verilator + Yosys.
+    // ===============================================================
+    #[test]
+    fn nested_generate_loop_gate_flag_defaults_false_and_parses() {
+        use clap::Parser;
+        let no_flag =
+            Cli::try_parse_from(["tool_matrix", "--out", ".cache/anvil-sandbox/x"]).expect("parse");
+        assert!(!no_flag.nested_generate_loop_gate);
+        let with_flag = Cli::try_parse_from([
+            "tool_matrix",
+            "--nested-generate-loop-gate",
+            "--out",
+            ".cache/anvil-sandbox/x",
+        ])
+        .expect("parse");
+        assert!(with_flag.nested_generate_loop_gate);
+    }
+
+    #[test]
+    fn nested_generate_loop_gate_selects_set_and_raises_units() {
+        let mut cli = test_cli();
+        cli.nested_generate_loop_gate = true;
+        assert_eq!(
+            select_scenario_set(&cli).expect("select"),
+            ScenarioSet::NestedGenerateLoopSweep
+        );
+        let scenarios = build_scenarios(0, ScenarioSet::NestedGenerateLoopSweep).expect("build");
+        // one comb-only focus config x three construction strategies.
+        assert_eq!(scenarios.len(), 3);
+        let plan = derive_run_plan(&cli, scenarios.len());
+        assert_eq!(
+            plan.modules_per_scenario,
+            NESTED_GENERATE_LOOP_SWEEP_MIN_UNITS_PER_SCENARIO
+        );
+        assert_eq!(
+            plan.total_modules,
+            3 * NESTED_GENERATE_LOOP_SWEEP_MIN_UNITS_PER_SCENARIO
+        );
+        assert!(plan.fail_on_coverage_gap);
+    }
+
+    #[test]
+    fn nested_generate_loop_gate_is_mutually_exclusive_with_other_gates() {
+        let mut cli = test_cli();
+        cli.nested_generate_loop_gate = true;
+        cli.generate_loop_gate = true;
+        assert!(select_scenario_set(&cli).is_err());
+    }
+
+    #[test]
+    fn nested_generate_loop_sweep_scenarios_force_the_knob() {
+        let scenarios = build_scenarios(0, ScenarioSet::NestedGenerateLoopSweep).expect("build");
+        let mut strategies = BTreeSet::new();
+        for scenario in &scenarios {
+            strategies.insert(construction_strategy_slug(
+                scenario.config.construction_strategy,
+            ));
+            let cfg = &scenario.config;
+            assert!(
+                scenario.name.ends_with("nested_generate_loop"),
+                "unexpected nested-generate-loop scenario {}",
+                scenario.name
+            );
+            // nested_generate_loop_emit_prob forced to 1.0 so every qualifying
+            // composite-count `{K{x}}` replication is re-rendered as a two-level
+            // `generate for`.
+            assert_eq!(cfg.nested_generate_loop_emit_prob, 1.0);
+            // ...and the SINGLE-LEVEL sibling stays off. The two surfaces share one
+            // candidate pool and the nested pass excludes whatever the single-level
+            // pass already claimed, so raising both would hand most of the pool to
+            // the earlier pass and starve the surface under test.
+            assert_eq!(cfg.generate_loop_emit_prob, 0.0);
+            // Comb-only single-module DUT (no flops, no hierarchy).
+            assert_eq!(cfg.flop_prob, 0.0);
+            assert!(cfg.effective_hierarchy_depth_range().is_none());
+        }
+        assert_eq!(scenarios.len(), 3);
+        assert_eq!(
+            strategies,
+            BTreeSet::from(["sequential", "shuffled", "interleaved"])
+        );
+    }
+
+    /// The gate's fact must be **reachable**, not merely required — a scenario set
+    /// that never emits the surface turns `saw_nested_generate_loop_emit` into a
+    /// permanent coverage gap and the gate into a red light nobody can clear. This
+    /// is the failure `.1b.1` was rewritten to avoid: the design `.1a` pinned reached
+    /// 0 of 595 flat-lane replications, and this gate is the lane it would have run
+    /// in.
+    ///
+    /// Proved without any downstream tool, so it is cargo-portable: generate every
+    /// scenario's full unit floor and require the exact metric the gate keys off to
+    /// fire. Whole floor, not the first module — a one-module probe cannot see a
+    /// dependency on the floor in either direction.
+    #[test]
+    fn nested_generate_loop_sweep_scenarios_are_non_vacuous() {
+        let scenarios = build_scenarios(0, ScenarioSet::NestedGenerateLoopSweep).expect("build");
+        assert_eq!(scenarios.len(), 3);
+
+        for scenario in &scenarios {
+            let mut generator = Generator::new(scenario.config.clone());
+            let mut emitting = 0usize;
+            for index in 0..NESTED_GENERATE_LOOP_SWEEP_MIN_UNITS_PER_SCENARIO {
+                let module = generator.generate_module();
+                anvil::ir::validate::validate(&module)
+                    .expect("nested-generate-loop anchor module must validate");
+                let m = anvil::metrics::compute(&module);
+                // The sibling knob is off, so its count must stay at zero in every
+                // module — a nonzero one would mean the focus config leaked.
+                assert_eq!(
+                    m.num_emitted_generate_loops, 0,
+                    "scenario {} module {index} marked a single-level loop",
+                    scenario.name
+                );
+                if m.num_emitted_nested_generate_loops > 0 {
+                    emitting += 1;
+                }
+            }
+            assert!(
+                emitting > 0,
+                "scenario {} emitted no two-level `generate for` in {} modules — \
+                 saw_nested_generate_loop_emit would be unreachable and the gate \
+                 would carry a permanent coverage gap",
+                scenario.name,
+                NESTED_GENERATE_LOOP_SWEEP_MIN_UNITS_PER_SCENARIO
+            );
+        }
+    }
+
+    /// **The negative control for the metric-keyed detection**, in-language so there
+    /// is no file mutation to mis-apply (decision `0047` rung R1).
+    ///
+    /// The retired predicate for the single-level surface was
+    /// `sv_text.contains("generate")`. A two-level block emits that same keyword, so
+    /// on this surface's own output the retired predicate **fires** while the shipped
+    /// metric predicate does **not** — which is exactly the cross-lighting `.1b.2`'s
+    /// acceptance forbids. Asserting both halves is what makes this a control rather
+    /// than a restatement: if the text ever stopped containing `generate` the first
+    /// assertion would fail and the test would stop being about anything.
+    #[test]
+    fn a_nested_block_must_not_light_the_single_level_generate_fact() {
+        let scenarios = build_scenarios(0, ScenarioSet::NestedGenerateLoopSweep).expect("build");
+        let mut checked = 0usize;
+        for scenario in &scenarios {
+            let mut generator = Generator::new(scenario.config.clone());
+            for _ in 0..NESTED_GENERATE_LOOP_SWEEP_MIN_UNITS_PER_SCENARIO {
+                let module = generator.generate_module();
+                let m = anvil::metrics::compute(&module);
+                if m.num_emitted_nested_generate_loops == 0 {
+                    continue;
+                }
+                let sv = anvil::emit::to_sv_versioned(&module, scenario.config.sv_version);
+                // The retired text predicate WOULD have fired here...
+                assert!(
+                    sv.contains("generate"),
+                    "a nested block must emit the `generate` keyword, or this control \
+                     is not about the cross-lighting it names"
+                );
+                // ...and the shipped metric predicate does not.
+                assert_eq!(
+                    m.num_emitted_generate_loops, 0,
+                    "a nested-only module lit the SINGLE-LEVEL surface's count"
+                );
+                checked += 1;
+            }
+        }
+        assert!(
+            checked > 0,
+            "no module emitted a nested block, so this control proved nothing"
+        );
+    }
+
+    #[test]
+    fn nested_generate_loop_sweep_gaps_require_the_fact() {
+        // All three strategies present, but the fact not lit → exactly the one
+        // nested-generate-loop gap (no broad-motif gaps leak in).
+        let mut coverage = CoverageSummary::default();
+        for s in ["sequential", "shuffled", "interleaved"] {
+            coverage.construction_strategies.insert(s.to_string());
+        }
+        let gaps = compute_coverage_gaps(ScenarioSet::NestedGenerateLoopSweep, &coverage, None);
+        assert_eq!(gaps.len(), 1, "unexpected gaps: {gaps:?}");
+        assert!(gaps[0].contains("nested_generate_loop_emit_prob"));
+
+        // Fact lit → no gaps.
+        coverage.saw_nested_generate_loop_emit = true;
+        let gaps = compute_coverage_gaps(ScenarioSet::NestedGenerateLoopSweep, &coverage, None);
+        assert!(gaps.is_empty(), "unexpected gaps: {gaps:?}");
+    }
+
+    // ===============================================================
     // CAPABILITY-BREADTH-EXPANSION.4b.2b (decision 0044) — cargo-portable
     // proofs of the repo-owned case-qualifier gate's wiring (CLI flag,
     // scenario set, run plan, per-qualifier knob forcing + selector
@@ -13165,6 +13604,7 @@ mod tests {
             emitted_mux_if: false,
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
+            emitted_nested_generate_loop: false,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         }
@@ -14395,6 +14835,7 @@ mod tests {
             emitted_mux_if: false,
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
+            emitted_nested_generate_loop: false,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         }];
@@ -14450,6 +14891,7 @@ mod tests {
             emitted_mux_if: false,
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
+            emitted_nested_generate_loop: false,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
             yosys: vec![],
@@ -14524,6 +14966,7 @@ mod tests {
             emitted_mux_if: false,
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
+            emitted_nested_generate_loop: false,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
             yosys: vec![],
@@ -14595,6 +15038,7 @@ mod tests {
                 emitted_mux_if: false,
                 emitted_case_mux_if: false,
                 emitted_casez_mux_if: false,
+                emitted_nested_generate_loop: false,
                 emitted_unique_case_qualifier: false,
                 emitted_priority_case_qualifier: false,
             };
@@ -15080,6 +15524,7 @@ mod tests {
                 emitted_mux_if: false,
                 emitted_case_mux_if: false,
                 emitted_casez_mux_if: false,
+                emitted_nested_generate_loop: false,
                 emitted_unique_case_qualifier: false,
                 emitted_priority_case_qualifier: false,
             })
@@ -15262,6 +15707,7 @@ mod tests {
                 emitted_mux_if: false,
                 emitted_case_mux_if: false,
                 emitted_casez_mux_if: false,
+                emitted_nested_generate_loop: false,
                 emitted_unique_case_qualifier: false,
                 emitted_priority_case_qualifier: false,
             })
@@ -15331,6 +15777,7 @@ mod tests {
             emitted_mux_if: false,
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
+            emitted_nested_generate_loop: false,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         };
@@ -15501,6 +15948,7 @@ mod tests {
             emitted_mux_if: false,
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
+            emitted_nested_generate_loop: false,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         }];

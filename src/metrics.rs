@@ -449,6 +449,34 @@ pub struct Metrics {
     #[serde(default)]
     pub num_emitted_priority_cases: usize,
 
+    /// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — the count of `{K{x}}`
+    /// replication gates this module emits as a **two-level (nested)**
+    /// `generate for` loop projection (decision `0105`; `=
+    /// m.nested_generate_loop_gates.len()`). Zero unless
+    /// `nested_generate_loop_emit_prob > 0.0` selected qualifying replications.
+    ///
+    /// Distinct from [`Metrics::num_emitted_generate_loops`], the single-level
+    /// surface: the two share one candidate pool — a nested candidate is a
+    /// single-level candidate whose replication count `K` factors as `A*B` with
+    /// `A, B >= 2` — and only the pass ordering (nested runs last of the ten and
+    /// excludes every earlier mark) keeps a gate from being claimed twice. So the
+    /// two counts are over **disjoint** gate sets and never double-count.
+    ///
+    /// Exact: the annotation only marks a gate the emitter's own defensive
+    /// re-check re-derives from the same
+    /// [`crate::ir::nested_generate_loop::nested_factors`] predicate, so every
+    /// counted gate emits exactly one nested block. That exactness is what
+    /// `tool_matrix --nested-generate-loop-gate` keys its
+    /// `saw_nested_generate_loop_emit` fact off: a **text** predicate cannot
+    /// separate the two `generate` surfaces, since a nested block contains the
+    /// `generate` keyword the single-level block is detected by.
+    ///
+    /// A post-hoc structural count of an emitter-surface annotation — adding it
+    /// changes no emitted RTL (default-off byte-identical). `#[serde(default)]`
+    /// keeps the introspection projection additive (schema `1.30`).
+    #[serde(default)]
+    pub num_emitted_nested_generate_loops: usize,
+
     // --- Motif presence (`SEMANTIC-INTROSPECTION-EXPANSION.16`) ---
     //
     // The three richer motifs — generated-encoding FSMs, inferrable
@@ -1198,6 +1226,14 @@ pub fn compute(m: &Module) -> Metrics {
         .values()
         .filter(|q| **q == crate::ir::case_qualifier::CaseQualifier::Priority)
         .count();
+
+    // `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — count of `{K{x}}` replication
+    // gates the emitter projects as a TWO-LEVEL `generate for` loop (decision
+    // `0105`; an emitter-surface annotation; structural, post-hoc,
+    // RTL-invisible). Disjoint from `num_emitted_generate_loops` by the pass
+    // ordering: this pass runs last of the ten and excludes every earlier mark,
+    // including the single-level surface whose candidate pool it shares.
+    out.num_emitted_nested_generate_loops = m.nested_generate_loop_gates.len();
 
     // `SEMANTIC-INTROSPECTION-EXPANSION.16` — motif presence at the level
     // the artifact has. A flat (non-hierarchical) run emits no
@@ -3522,6 +3558,37 @@ mod tests {
         // Marked ⇒ counted.
         m.generate_loop_gates.insert(g);
         assert_eq!(compute(&m).num_emitted_generate_loops, 1);
+    }
+
+    #[test]
+    fn metrics_count_emitted_nested_generate_loops() {
+        // `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — the metric is the count of
+        // `{K{x}}` replication gates marked for the TWO-LEVEL `generate for`
+        // loop emit-projection, and it is **disjoint** from the single-level
+        // count: the two surfaces share one candidate pool, so a proof that only
+        // showed "marked ⇒ 1" would not show the two cannot double-count.
+        let mut m = Module {
+            name: "ngl".into(),
+            ..Module::default()
+        };
+        m.inputs.push(Port {
+            id: 0,
+            name: "sel".into(),
+            width: 1,
+            dir: Direction::In,
+        });
+        m.nodes.push(Node::PrimaryInput { port: 0, width: 1 }); // id 0
+
+        // `K = 4 = 2*2` — a composite count, so the gate is a nested candidate.
+        let (g, _) = m.intern_gate(GateOp::Concat, vec![0, 0, 0, 0], 4, DepSet::from_port(0));
+        // Unmarked ⇒ zero, and the sibling count is zero too.
+        assert_eq!(compute(&m).num_emitted_nested_generate_loops, 0);
+        assert_eq!(compute(&m).num_emitted_generate_loops, 0);
+        // Marked nested ⇒ counted here, and NOT by the single-level metric.
+        m.nested_generate_loop_gates.insert(g);
+        let met = compute(&m);
+        assert_eq!(met.num_emitted_nested_generate_loops, 1);
+        assert_eq!(met.num_emitted_generate_loops, 0);
     }
 
     #[test]

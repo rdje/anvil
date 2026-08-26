@@ -174,6 +174,29 @@ into four explicit gaps:
    emitted functions, `coverage_gaps = []`, `12/0` Verilator + both Yosys
    modes + Icarus compile). Default `function_emit_prob = 0.0` emission
    stays byte-identical.
+   The TWO-LEVEL (nested) `generate for` emit gate landed the same way as
+   `STRUCTURED-EMISSION-EXPANSION-2.1b.2`: a new
+   `ScenarioSet::NestedGenerateLoopSweep` + the opt-in
+   `--nested-generate-loop-gate` flag + `build_nested_generate_loop_sweep_scenarios`
+   (one comb-only `nested_generate_loop_focus_config` DUT × three construction
+   strategies, all forcing `Config::nested_generate_loop_emit_prob = 1.0` and
+   LEAVING `generate_loop_emit_prob` at `0.0` — the two surfaces share one
+   candidate pool and the nested pass runs last and excludes what the
+   single-level pass claimed, so raising both would starve the surface under
+   test) + the `saw_nested_generate_loop_emit` coverage fact + a new
+   `ModuleReport.emitted_nested_generate_loop` field, METRIC-KEYED off
+   `num_emitted_nested_generate_loops > 0`. Metric-keying is FORCED here rather
+   than preferred: the surface does add tokens (`__ngi`/`__ngj`/`__ngen`), but a
+   nested block carries the same `generate` keyword the single-level surface was
+   detected by, so a text predicate lights each surface's fact from the other's
+   output — which is why the sibling's predicate was re-keyed in the same slice.
+   Banked downstream-clean with a committed digest
+   (`docs/evidence/anvil-nested-generate-loop-gate-r1.md`): 3 scenarios, 12
+   modules, 7 emitting, 22 nested blocks, `coverage_gaps = []`, `12/0` Verilator
+   + both Yosys modes + Icarus compile — and `saw_generate_loop_emit` DARK on a
+   run where 7 of 12 files contain `generate`, which is the repair measured on
+   real output. Default `nested_generate_loop_emit_prob = 0.0` emission stays
+   byte-identical.
    The `generate for` loop emit gate landed the same way as
    `STRUCTURED-EMISSION-EXPANSION.4b.2b`: a new
    `ScenarioSet::GenerateLoopSweep` + the opt-in `--generate-loop-gate` flag
@@ -182,7 +205,13 @@ into four explicit gaps:
    forcing `Config::generate_loop_emit_prob = 1.0`) + the
    `saw_generate_loop_emit` coverage fact + a new
    `ModuleReport.emitted_generate_loop` field (set from
-   `prepared.sv_text.contains("generate")`); `summarize_coverage` lights the
+   `prepared.metrics.num_emitted_generate_loops > 0` since
+   `STRUCTURED-EMISSION-EXPANSION-2.1b.2`; it read
+   `prepared.sv_text.contains("generate")` until the TENTH surface landed, and
+   that text predicate cannot separate the two `generate` surfaces — a nested
+   block carries the same keyword, so a nested-only module lit this flag, this
+   fact and a `distinct_emit_surfaces` member for a surface that never fired);
+   `summarize_coverage` lights the
    fact on Verilator + Yosys acceptance (a `generate for` is universally
    synthesizable, like a function), and `compute_coverage_gaps` early-returns
    after the one fact. `MatrixReport.generate_loop_gate` records the run.
@@ -969,9 +998,12 @@ src/
 │                     emit a block, Verilator `-Wall` Δ=0 over 36 legs, Yosys
 │                     cell counts identical 12/12, Icarus ON-vs-OFF 12/12 at
 │                     20 000 vectors with a negative control that must fail.
-│                     Metric (`num_emitted_nested_generate_loops`, schema
-│                     1.29→1.30) + repo-owned `tool_matrix
-│                     --nested-generate-loop-gate` = `.1b.2` (pending).
+│                     Metric (`num_emitted_nested_generate_loops` =
+│                     `nested_generate_loop_gates.len()`, schema 1.29→1.30) +
+│                     repo-owned `tool_matrix --nested-generate-loop-gate`
+│                     (metric-keyed `saw_nested_generate_loop_emit`) landed at
+│                     `.1b.2`, banked clean 12/12; book/USER_GUIDE prose + KM
+│                     card = `.1b.3`.
 ├── ir/case_qualifier.rs  CAPABILITY-BREADTH-EXPANSION.4b.1 — the first
 │                     **case-qualifier** surface (decision 0044), and the first
 │                     per-gate emit annotation that is NOT one of the ten
@@ -1431,7 +1463,7 @@ src/
 │                     `DesignMetrics`). Invariant SCHEMA-DERIVED: zero new
 │                     computed truth — every payload field is a serde
 │                     projection of an existing struct; the new fields are
-│                     only the envelope metadata (`schema_version` `"1.23"`
+│                     only the envelope metadata (`schema_version` `"1.30"`
 │                     — additive MINOR bumps: 1.2→1.3 derived-relation
 │                     analyze surface, 1.3→1.4 `DesignMetrics` sequential
 │                     proof-signature fields, 1.4→1.5/1.6/1.7 the
@@ -1509,7 +1541,15 @@ src/
 │                     construct: the three motifs were counted only by
 │                     `DesignMetrics` fields that count MODULES, and a flat
 │                     run emits no `design_metrics` at all
-│                     (`SEMANTIC-INTROSPECTION-EXPANSION.16`);
+│                     (`SEMANTIC-INTROSPECTION-EXPANSION.16`), and
+│                     1.29→1.30 the `Metrics::num_emitted_nested_generate_loops`
+│                     count — the TENTH structured-emission surface's, kept a
+│                     separate key from `num_emitted_generate_loops` because the
+│                     two share one candidate pool and are disjoint only by pass
+│                     order, so one count could not say WHICH fired, and the
+│                     emitted text cannot either (a nested block carries the same
+│                     `generate` keyword)
+│                     (`STRUCTURED-EMISSION-EXPANSION-2.1b.2`);
 │                     the default introspection-document shape now carries
 │                     `coverage_readout` on DUT module/design documents.
 │                     The sibling `DerivedAnalysisDocument` +

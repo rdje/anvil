@@ -373,7 +373,7 @@ separate flag namespace; its flags are tabled under
 | `--max-ast-instances`   | 1        | Max times one AST (gate expression / constant) may be materialised as a named node in one module. `1` = strict uniqueness (CSE); higher N permits N copies; `u32::MAX` effectively disables dedup |
 | `--operand-duplication-rate` | 0.0 | Probability an operator gate's operand list may repeat a `NodeId`. `0.0` = strict operand uniqueness for Add/Mul (And/Or/Xor are always strict regardless); `1.0` = unrestricted, exercising `x + x` / `x * x` shapes downstream |
 | `--mux-arm-duplication-rate` | 0.0 | Probability the arms of an N-to-1 mux may share the same data signal. `0.0` = every arm distinct; `1.0` = no constraint |
-| `--sv-version`          | 2012     | Target IEEE 1800 standard (`2012` / `2017` / `2023`). Default `2012` is the honest floor — the current default emitted subset is 1800-2012-valid, so the default (and, with every up-opt knob off, all three targets) reproduce current output byte-for-byte. A **down-gating guarantee**: the emitter never emits a construct newer than the target. Surfaced in `--dump-config` / `--introspect` (schema `1.29`). The first **up-opt** now ships — see `--soft-union-slice-prob`. |
+| `--sv-version`          | 2012     | Target IEEE 1800 standard (`2012` / `2017` / `2023`). Default `2012` is the honest floor — the current default emitted subset is 1800-2012-valid, so the default (and, with every up-opt knob off, all three targets) reproduce current output byte-for-byte. A **down-gating guarantee**: the emitter never emits a construct newer than the target. Surfaced in `--dump-config` / `--introspect` (schema `1.30`). The first **up-opt** now ships — see `--soft-union-slice-prob`. |
 | `--profile`             | none     | Apply a curated knob preset *before* explicit flags: `arithmetic-heavy` / `deep-hierarchy` / `structured-emission-max` / `sv2023-upopts`. Explicit flags override the preset. See "Presets" below |
 | `--steer`               | none     | Bias construction-time coverage steering: repeatable `--steer <key>=<weight>` (knob name or category → a non-negative probability multiplier). Layers after `--profile`. See "Coverage steering" below |
 | `--function-emit-prob`  | 0.0      | Per-qualifying-gate probability of the `function automatic` emit-projection |
@@ -1468,6 +1468,20 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   four `union soft` modules being the recorded Yosys/Icarus no-op. Measured shape:
   **8 surfaces in every module** of the three universal scenarios, **9** in the 2023
   scenario, **exactly 3** under saturation.
+- `--nested-generate-loop-gate` to run the repo-owned **two-level (nested) `generate for`**
+  emit gate (`STRUCTURED-EMISSION-EXPANSION-2.1b.2`) and fail unless the report proves the
+  tenth richer-structured emission surface (decision `0105`) fires **by construction** and is
+  downstream-accepted. It forces `nested_generate_loop_emit_prob = 1.0` over a comb-only DUT
+  across all three construction strategies — leaving `generate_loop_emit_prob` at `0.0`, since
+  the two surfaces share one candidate pool and the nested pass runs last — and requires
+  `saw_nested_generate_loop_emit`. Detection is **metric-keyed**
+  (`num_emitted_nested_generate_loops > 0`), and here that is forced rather than preferred: a
+  nested block emits the same `generate` keyword the single-level surface used to be detected
+  by, so a text predicate lights each surface's fact from the other's output. Full Verilator +
+  both Yosys modes (+ Icarus) plan. Banked clean with a committed digest
+  (`docs/evidence/anvil-nested-generate-loop-gate-r1.md`): 3 scenarios / 12 modules / 7
+  emitting / **22** nested blocks / `coverage_gaps = []` / Verilator 12/0 / Yosys 12/0 both
+  modes / Icarus compile 12/0.
 - `--yosys-mode <without-abc|with-abc|both>` to choose the current
   stable `synth -noabc` path, the explicit ABC-enabled
   `abc -fast` path, or both as separate sub-runs per generated file.
@@ -1592,6 +1606,7 @@ cargo run --bin tool_matrix -- --out ./tm-se6 --multi-output-task-gate
 cargo run --bin tool_matrix -- --out ./tm-se7 --mux-if-gate
 cargo run --bin tool_matrix -- --out ./tm-se8 --case-mux-if-gate
 cargo run --bin tool_matrix -- --out ./tm-se9 --casez-mux-if-gate
+cargo run --bin tool_matrix -- --out ./tm-se10 --nested-generate-loop-gate
 
 # The case QUALIFIER gate — an assertion, not a rendering (decision 0044).
 cargo run --bin tool_matrix -- --out ./tm-cq --case-qualifier-gate

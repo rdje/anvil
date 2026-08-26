@@ -135,7 +135,7 @@ node divides.
 | `SHADOW-ENUMERATION-SWEEP` | `closed` | Quality / defect-class elimination (cross-cutting; no phase reopened) | 8 | [live](tasks/SHADOW-ENUMERATION-SWEEP.md) | — |
 | `SIGNOFF-AUTOMATION-EXPANSION` | `active` | Quality — downstream signoff automation breadth | 9 | [live](tasks/SIGNOFF-AUTOMATION-EXPANSION.md) | — |
 | `SIGNOFF-SURFACE-EXPANSION` | `done` | Quality / signoff-level downstream confidence | 5 | [live](tasks/SIGNOFF-SURFACE-EXPANSION.md) | — |
-| `STRUCTURED-EMISSION-EXPANSION-2` | `active` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 10 | [live](tasks/STRUCTURED-EMISSION-EXPANSION-2.md) | continues `STRUCTURED-EMISSION-EXPANSION` |
+| `STRUCTURED-EMISSION-EXPANSION-2` | `active` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 11 | [live](tasks/STRUCTURED-EMISSION-EXPANSION-2.md) | continues `STRUCTURED-EMISSION-EXPANSION` |
 | `STRUCTURED-EMISSION-EXPANSION` | `sealed` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 76 | [live](tasks/STRUCTURED-EMISSION-EXPANSION.md) | successor `STRUCTURED-EMISSION-EXPANSION-2` |
 | `SV-VERSION-TARGETING` | `done` | Capability / breadth — version-targeted synthesizable RTL (ROADMAP steering gaps 1 + 3) | 16 | [live](tasks/SV-VERSION-TARGETING.md) | — |
 | `TASK-LEAF-COMMIT-SHADOW` | `active` | Live-doc hygiene / task-tree record integrity | 5 | [live](tasks/TASK-LEAF-COMMIT-SHADOW.md) | — |
@@ -147,7 +147,7 @@ node divides.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (1067)
+## Node id domain (1068)
 
 One entry per top-level trie node. The ids themselves are in the shards; the pattern
 `live_doc_inventory.LEAF_ID_RE` reads them there in the declaring files' own `- ID: `
@@ -199,7 +199,7 @@ collection at exact parity in both directions.
 - **sequential** → [sequential](TASK_TREE_INDEX-shards/sequential.md) · 8 node ids
 - **shadow** → [shadow](TASK_TREE_INDEX-shards/shadow.md) · 8 node ids
 - **signoff** → [signoff](TASK_TREE_INDEX-shards/signoff.md) · 14 node ids
-- **structured** → [structured](TASK_TREE_INDEX-shards/structured.md) · 86 node ids
+- **structured** → [structured](TASK_TREE_INDEX-shards/structured.md) · 87 node ids
 - **sv** → [sv](TASK_TREE_INDEX-shards/sv.md) · 16 node ids
 - **task** → [task](TASK_TREE_INDEX-shards/task.md) · 5 node ids
 - **ungated** → [ungated](TASK_TREE_INDEX-shards/ungated.md) · 13 node ids
