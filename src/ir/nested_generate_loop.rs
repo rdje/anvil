@@ -49,23 +49,31 @@
 //! — and `.1b.1` **superseded that on measurement**. Two facts decided it,
 //! both re-runnable:
 //!
-//! 1. **The pinned shape is unreachable.** Across 480 generated modules — 3
-//!    construction strategies x 4 configurations (generate-loop-focus, default,
-//!    wide, hierarchical) x 40 seeds — it occurs **6 times**, all 6 in the
-//!    hierarchy lane and **0** in 360 flat-lane builds, against ~90,000
-//!    replication gates. `.1b.2` owes this surface a `tool_matrix` gate whose
-//!    `saw_nested_generate_loop_emit` coverage fact must light robustly, and a
-//!    1-in-80 shape cannot carry one.
-//! 2. **The pinned shape rendered that way is a generator bug.** Reading the
-//!    *innermost* lane makes the outer gate stop referencing the inner `{M{x}}`
-//!    wire altogether, and if the outer was its only consumer the emitted
-//!    module carries a driven-but-unread wire:
-//!    `%Warning-UNUSEDSIGNAL: Signal is not used: 'concat_inner'`, measured on
-//!    Verilator 5.046 `-Wall`. Under `README.md`'s rule a downstream rejection
-//!    is a generator bug, so that rendering would have had to be guarded by a
-//!    use census it did not have.
+//! 1. **The pinned shape is unreachable.** Module-scoped over emitted RTL it is
+//!    **0 of 3,789** inline replications — **0 of 595 in the flat lane**, which
+//!    is the lane `.1b.2`'s gate must run in. A wider throwaway census (3
+//!    construction strategies x 4 configurations x 40 seeds = 480 generator
+//!    runs, 86,987 replication gates) found it **6 times**, all 6 in the
+//!    hierarchy lane and **0** in 360 flat-lane runs. `.1b.2` owes this surface
+//!    a `tool_matrix` gate whose `saw_nested_generate_loop_emit` fact must light
+//!    robustly, and a shape that rare cannot carry one.
+//! 2. **The pinned rendering adds a warning the default emission does not
+//!    have.** Reading the *innermost* lane makes the outer gate stop referencing
+//!    the inner `{M{x}}` wire altogether, and if the outer was its only consumer
+//!    the emitted module carries a driven-but-unread wire:
+//!    `%Warning-UNUSEDSIGNAL: Signal is not used: 'concat_inner'` under Verilator
+//!    5.046 `-Wall`. **Said precisely, because `.1b.1` first overstated it**
+//!    (`0105` Corrections 2 and 3): the repository's *shipped* acceptance adapter
+//!    is `verilator --lint-only` with **no** `-Wall`, and it **accepts** that
+//!    shape, so this is a nonzero `-Wall` **ON-vs-OFF delta** — this lane's own
+//!    defect criterion — and **not** a downstream rejection. It was demonstrated
+//!    on a **hand-written** carrier and never observed in ANVIL output, the shape
+//!    being absent there; the stranding itself is structural, whether a given
+//!    inner wire keeps another consumer is not.
 //!
-//! Factoring `K` produces the **same emitted construct** — the surface is a
+//! Factoring `K` produces the **same construct**, identical up to the genvar and
+//! block-label identifiers (`.1a` wrote `__gi`/`__gj`, the emitter writes
+//! `__ngi`/`__ngj`) — the surface is a
 //! re-rendering, so what matters is the RTL shape, not which IR shape it was
 //! recognised from — while inheriting the abundant single-level candidate pool:
 //! **~40 % of all replication gates** have a composite `K >= 4`, in every

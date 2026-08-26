@@ -437,13 +437,15 @@ new capability lanes, each now task-tree-owned (`docs/TASK_TREE.md`):
    port at both `-g2012` and `-g2005-sv`), deferred-not-retired with a testable unblock
    condition. `.1b.1` then shipped it **and superseded `.1a`'s candidate rule on measurement**
    (decision [`0105`](docs/decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md)):
-   the pinned *replication of a replication* is **2 of 3,789** emitted replications — 0 of 595
-   in the flat lane — and rendering it from the innermost lane strands the inner wire into a
-   `verilator -Wall` **UNUSEDSIGNAL rejection**, i.e. a generator bug under `README.md`'s own
-   rule. **This re-derived, from generated output, the reason the eighth-surface pick already
+   the pinned *replication of a replication* is **0 of 3,789** emitted replications,
+   module-scoped, 0 of them in the flat lane where the gate must run; and rendering it from the
+   innermost lane strands the inner wire into a new `-Wall` `UNUSEDSIGNAL`, i.e. a **nonzero
+   ON-vs-OFF delta**, which is this lane's own defect criterion. (Both figures are `.1b.1a`
+   corrections: `.1b.1` published *2 of 3,789* from a leg that grepped multi-module files
+   whole, and called the delta a *rejection* — the shipped `--lint-only` adapter accepts it.) **This re-derived, from generated output, the reason the eighth-surface pick already
    recorded in June** — *"no by-construction source"* — which `.1a` did not reconcile against.
    The shipped rule factors the replication count (`K = A*B`, `A,B >= 2`), emits
-   character-for-character the same construct, and reaches **44 %** of flat-lane replications
+   the same construct — identical up to the genvar names — and reaches **44 %** of flat-lane replications
    with 10 of 12 forced seeds emitting a block. Own `nested_generate_loop_emit_prob` knob +
    `--nested-generate-loop-emit-prob` flag + `KnobId::NestedGenerateLoopEmitProb` (the
    `emission` category becomes **ten**) + membership of `structured-emission-max` at the

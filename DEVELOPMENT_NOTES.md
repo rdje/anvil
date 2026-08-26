@@ -10,6 +10,45 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — three of four wrong claims were the same wrong claim: one notch stronger than the evidence — `STRUCTURED-EMISSION-EXPANSION-2.1b.1a`
+
+**What happened.** The owner asked whether the previous slice's findings were stood behind. Four
+published claims did not survive re-derivation. The decision they supported **stands** — one of
+them is now stronger — but the way they failed is the part worth keeping.
+
+**The one that was a number.** `2 of 3,789` is `0 of 3,789`. The reverify leg grepped each
+**file** whole, and a hierarchical emission holds many modules that re-use generated wire names,
+so an outer replication in one module matched an inner replication in **another**. Both hits
+were cross-module false positives. **A count floor cannot catch this** — it guards the
+denominator, not the predicate — and the leg was written *specifically* to be trustworthy.
+What it needed, and now has, is a **positive control**: a synthetic subject the predicate must
+find, or a zero over the corpus is indistinguishable from an inert extractor. The negative
+control (`delete the subject and re-run`) and the count floor were both present and both blind
+to it. **Three controls, three different blindnesses; a check needs the one that matches how it
+can fail.**
+
+**The three that were words, and they are the same mistake three times.**
+
+| published | measured | the gap |
+| --- | --- | --- |
+| *"verilator **rejects** it — a generator bug"* | the shipped adapter is `--lint-only` with **no** `-Wall` and **accepts** it; only `-Wall` flags it, and `-Wall` reports 10–37 warnings on ANVIL's *default* emission | **rejection** claimed for a **delta** |
+| *"measured on Verilator 5.046 `-Wall`"* | measured on a carrier **I wrote**; never observed in ANVIL output, and cannot be — the shape is 0 of 3,789 | **observed** claimed for **constructed** |
+| *"character-for-character the text `.1a` proved"* | identical **up to the genvar/label identifiers**, and the surrounding module differs | **same text** claimed for **same construct** |
+
+Each is one notch stronger than its evidence, in the direction that makes the argument land
+harder. None is a number, so **no floor, no parity check and no gate in this repository can see
+any of them** — `DOCTRINE_ENFORCEMENT.md` §9's *"nothing here reads a claim published in prose"*,
+arriving in a slice that quoted §9 approvingly the day before. What caught them was being asked.
+
+**The treatment, and why it is not "be more careful".** Where a corrected claim is itself
+measurable, it becomes a **leg**: leg 6 now runs the shipped adapter and the `-Wall` one against
+a stranded carrier and asserts *accepts* on one and *flags* on the other, so the weaker-but-true
+statement is the one that reproduces. Where a claim is about provenance (`constructed`, not
+`observed`), nothing can gate it and the record says so in the sentence itself. The cheap habit
+that would have caught all three: **read every published claim back asking which word would have
+to weaken if the evidence were exactly what it is** — `rejects`→`warns`, `measured`→`constructed`,
+`identical`→`equivalent`.
+
 ## 2026-08-26 — a design pinned the IR shape when the surface was defined by its rendering — `STRUCTURED-EMISSION-EXPANSION-2.1b.1`
 
 **What happened.** `.1a` picked the tenth structured-emission surface on a fresh six-leg tool

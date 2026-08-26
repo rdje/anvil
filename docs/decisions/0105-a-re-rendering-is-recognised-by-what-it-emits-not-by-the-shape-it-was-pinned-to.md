@@ -1,6 +1,6 @@
 ---
 id: a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to
-title: A re-rendering is recognised by what it EMITS, not by the IR shape a design pinned — the tenth surface factors a replication count instead of reading a replication of a replication, because the pinned shape was 2 in 3,789 and its rendering was a lint rejection
+title: A re-rendering is recognised by what it EMITS, not by the IR shape a design pinned — the tenth surface factors a replication count instead of reading a replication of a replication, because the pinned shape was 0 in 3,789 and its rendering added a -Wall warning the default emission does not have
 answers:
   - "why does the nested generate surface factor the replication count"
   - "why was the .1a nested-generate design superseded"
@@ -10,16 +10,20 @@ answers:
   - "may a .1b implementation change what its .1a design pinned"
   - "how rare is a replication of a replication in ANVIL output"
   - "why did emitting the innermost lane cause an UNUSEDSIGNAL warning"
+  - "is a verilator -Wall warning a downstream rejection in ANVIL"
+  - "what did the 0105 correction change"
   - "how is the tenth emission surface excluded against the ninth"
   - "what makes a structured-emission surface reachable enough to gate"
 date: 2026-08-26
 status: accepted
 tags: [structured-emission, emit-projection, generate-loop, measurement, design-supersession, honest-limits, downstream-acceptance]
-evidence: "scripts/reverify_0105.sh — five count-floored legs over a 12-seed flat corpus plus a 12-seed hierarchical corpus, re-derived from the EMITTED RTL rather than from a private probe: (1) the .1a candidate is 2 of 3,789 inline replications, 0 of 595 in the flat lane; (2) 264 of 595 flat-lane replications (44 %) carry a composite count and 10 of 12 forced seeds emit a nested block; (3) verilator -Wall ON-vs-OFF delta 0 across 36 legs and 36 plain --lint-only runs accept; (4) yosys synthesized cell counts identical ON and OFF for 12 of 12 modules; (5) icarus ON-vs-OFF equivalence on 12 of 12 modules at 20,000 vectors each, WITH a negative control that corrupts one inner loop bound and must fail. The UNUSEDSIGNAL rejection is `verilator --lint-only -Wall` on the .1a rendering, reproduced in the module docs of src/ir/nested_generate_loop.rs. Two vacuous passes were caught by this script's own floors while it was being written and are recorded in it: `yosys -q` suppresses the stat report, so an earlier hand-run compared two EMPTY cell reports and reported `identical 12/12`; and the hierarchical corpus contributed 0 replications until its child-instance range was set, which would have made half of leg 1 a comfortable zero."
-reverify: "bash scripts/reverify_0105.sh   # expect all five legs ok and `every leg reproduced`. THE STABLE CLAIMS ARE THE DIRECTIONS AND THE FLOORS, never the exact counts: leg 1 asserts <= 1 % (measured 0.053 %), leg 2 asserts >= 20 % (measured 44 %) and >= two thirds of seeds (measured 10 of 12), legs 3-5 assert EXACT zeros — a delta, a moved cell count and a mismatch are each a defect, not drift. Legs 3-5 SKIP loudly when their tool is absent; a skip is not a pass. Then the surface itself: cargo test --lib nested_generate_loop   # 13 proofs, including the tiling proof that the loop covers every bit of [0, K*LW) exactly once, and the exclusion proof against all nine siblings. Then: cargo test --test snapshots   # 6/6 byte-identical, the default path unmoved. Then: bash scripts/check_doctrines.sh   # all 12 PASS."
+evidence: "scripts/reverify_0105.sh — SIX count-floored legs over a 12-seed flat corpus plus a 12-seed hierarchical corpus, re-derived from the EMITTED RTL rather than from a private probe. FIGURES AS CORRECTED BY .1b.1a; the body below the Decision section is what was first published and the Correction section states what did not hold. (1) the .1a candidate is 0 of 3,789 inline replications, module-scoped, 0 of 595 in the flat lane, with a POSITIVE CONTROL proving the predicate fires when the shape is present — it read 2 before the repair, both cross-module false positives from a per-FILE grep; (2) 264 of 595 flat-lane replications (44 %) carry a composite count and 10 of 12 forced seeds emit a nested block; (3) verilator -Wall ON-vs-OFF delta 0 across 36 legs and 36 plain --lint-only runs accept; (4) yosys synthesized cell counts identical ON and OFF for 12 of 12 modules; (5) icarus ON-vs-OFF equivalence on 12 of 12 modules at 20,000 vectors each, WITH a negative control that corrupts one inner loop bound and must fail; (6) the repo SHIPPED adapter `verilator --lint-only` (no -Wall) ACCEPTS the stranded-wire carrier on 3/3 language modes while -Wall flags UNUSEDSIGNAL on 3/3, which is why the defect is a DELTA and not a rejection. That carrier is HAND-WRITTEN and the hazard was never observed in ANVIL output. Two vacuous passes were caught by this script's own floors while it was being written and are recorded in it: `yosys -q` suppresses the stat report, so an earlier hand-run compared two EMPTY cell reports and reported `identical 12/12`; and the hierarchical corpus contributed 0 replications until its child-instance range was set, which would have made half of leg 1 a comfortable zero."
+reverify: "bash scripts/reverify_0105.sh   # expect all SIX legs ok (five until the .1b.1a correction added leg 6) and `every leg reproduced`. THE STABLE CLAIMS ARE THE DIRECTIONS AND THE FLOORS, never the exact counts: leg 1 asserts <= 1 % (measured 0 of 3,789 once module-scoped; it reported 2 before the .1b.1a repair, both cross-module false positives) and carries a POSITIVE CONTROL, without which a zero proves nothing, leg 2 asserts >= 20 % (measured 44 %) and >= two thirds of seeds (measured 10 of 12), legs 3-5 assert EXACT zeros — a delta, a moved cell count and a mismatch are each a defect, not drift. Legs 3-5 SKIP loudly when their tool is absent; a skip is not a pass. Then the surface itself: cargo test --lib nested_generate_loop   # 13 proofs, including the tiling proof that the loop covers every bit of [0, K*LW) exactly once, and the exclusion proof against all nine siblings. Then: cargo test --test snapshots   # 6/6 byte-identical, the default path unmoved. Then: bash scripts/check_doctrines.sh   # all 12 PASS."
 ---
 
 # 0105 - STRUCTURED-EMISSION-EXPANSION-2.1b.1: the tenth surface is recognised by its rendering
+
+> **Read the [Correction](#correction--structured-emission-expansion-21b1a-2026-08-27) before acting on the two findings below.** Four of their claims did not hold as written — the population figure, the word *rejection*, the word *measured*, and *character-for-character*. The decision **stands** and finding (a) is stronger; the body is left exactly as published ([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)) and the Correction says what moved.
 
 ## Context
 
@@ -152,6 +156,67 @@ a gate from being claimed twice. `every_sibling_mark_excludes_the_gate` proves a
   honest* — is why. It records what was decided and measured on `2026-08-15`, which is
   true. This record supersedes its candidate rule and says why, which is the only shape a
   landed record is corrected in.
+
+## Correction — `STRUCTURED-EMISSION-EXPANSION-2.1b.1a`, `2026-08-27`
+
+Added rather than rewritten ([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)): the
+text above is what was published, and this is what did not hold. **The decision stands, and
+finding (a) is stronger on the corrected number.** The owner asked whether the findings were
+stood behind — the one surface no registered check can read
+(`DOCTRINE_ENFORCEMENT.md` §9) — and four claims did not survive the re-derivation.
+
+**1. The headline number was wrong: `2 of 3,789` is `0 of 3,789`.**
+`reverify_0105.sh` leg 1 grepped each **file** whole. A hierarchical emission holds many modules
+that re-use the same generated wire names, so `assign concat_14 = {2{concat_13}};` in one module
+matched `assign concat_13 = {16{xor_8}};` in **another** — the co-located `concat_13` is
+`{slice_4, i_6}`, not a replication at all. Both hits were cross-module false positives. **The
+`.1a` predicate is a property of one module and the extractor was not.** The count floor could
+not catch this: a floor guards the *denominator*, not the *predicate*. Repaired at
+[`scripts/reverify_0105_leg1.py`](../../scripts/reverify_0105_leg1.py) — module-scoped, sharing
+one walk with leg 2 so the two cannot disagree, and carrying a **positive control**: a synthetic
+module that does hold the shape must be found, or a zero over the corpus means nothing. The
+error *overstated* the shape's frequency, so §(a)'s conclusion holds a fortiori — but a published
+number was wrong, and it was wrong in a check written specifically to be trustworthy.
+
+**2. §(b)'s reason was overstated: it is a `-Wall` DELTA, not a rejection.**
+Published: *"a generator bug"*, because *"`verilator` rejects it"* under `README.md`'s rule. The
+repository's **shipped** acceptance adapter is `verilator --lint-only` with **no** `-Wall`
+([`src/downstream/mod.rs`](../../src/downstream/mod.rs)`::run_verilator`), and it **accepts** the
+stranded-wire carrier — exit 0, zero warnings, at all three language modes. Only `-Wall` flags
+it, and `-Wall` is not this project's bar: it reports 10–37 warnings on ANVIL's **default**
+emission in this same corpus. What the pinned rendering would actually have produced is a
+**nonzero `-Wall` ON-vs-OFF delta** — a new `UNUSEDSIGNAL` the default emission does not have.
+That is a real defect *by this lane's own criterion*: the ninth surface banked `Δ = 0` and said
+so explicitly (*"residual `-Wall` UNUSEDSIGNAL is pre-existing, identical ON and OFF"*). Real,
+and weaker than published. Now **leg 6**, so the correction is re-runnable rather than prose.
+
+**3. That carrier was hand-written, and §(b) did not say so.**
+The `UNUSEDSIGNAL` was demonstrated on a module written for the purpose, **never observed in
+ANVIL output** — and it cannot be in this corpus, since the shape is 0 of 3,789. What the
+fixture proves is the *tool's* behaviour on a stranded wire; that ANVIL would strand one is a
+structural argument (removing the outer assign removes all `N` references), and whether a given
+inner wire kept another consumer is **module-dependent and unmeasured**. Exactly
+[`0072`](0072-a-constructed-fixture-protects-the-input-not-the-premise.md)'s class, arriving in
+a record that cites `0072`'s sibling discipline elsewhere.
+
+**4. "Character-for-character" is false.**
+Diffed directly: the two renderings are identical only **up to the genvar and block-label
+identifiers** — `.1a` wrote `__gi`/`__gj`/`__gen`, the emitter writes `__ngi`/`__ngj`/`__ngen` —
+and the surrounding module differs, since the `.1a` shape also declares and drives the inner
+wire and the shipped one has none. The **construct** is the same; the text is not.
+
+**Also corrected:** *"480 module builds"* is 480 generator **runs** (360 flat single-module runs
++ 120 hierarchical designs); *"~90,000 replication gates"* is **86,987** measured. That census
+stays labelled not-re-runnable.
+
+**What is untouched, which is the whole positive case:** 44 % flat-lane reach, 10 of 12 forced
+seeds emitting, `-Wall` Δ = 0 across 36 legs, Yosys cell counts identical 12/12, Icarus
+ON-vs-OFF 12/12 at 20,000 vectors with a negative control that fails as it must.
+
+**The lesson this record now carries about itself.** Three of the four errors are the same
+error: a claim stated one notch stronger than its evidence — *rejection* for *delta*, *measured*
+for *constructed*, *identical text* for *identical construct*. A count floor cannot see any of
+them, because none is a number. What caught them was being asked.
 
 ## Related
 

@@ -61,42 +61,44 @@ done
 # THE SUPERSEDED CANDIDATE IS UNREACHABLE. Read off the DEFAULT emission, where
 # every replication is still inline: a `.1a` candidate is an inline replication
 # whose replicated lane is ITSELF an inline replication.
-repl=0; nested_ir=0
-scan_replications() { # <sv file> <extraction path>
-  grep -oE 'assign [a-z0-9_]+ = \{[0-9]+\{[a-z0-9_]+\}\};' "$1" >"$2" || true
-  repl=$((repl + $(wc -l <"$2" | tr -d ' ')))
-  while read -r line; do
-    lane=$(printf '%s' "$line" | sed -E 's/.*\{[0-9]+\{([a-z0-9_]+)\}\};/\1/')
-    if grep -qE "assign ${lane} = \{[0-9]+\{" "$1"; then nested_ir=$((nested_ir + 1)); fi
-  done <"$2"
-}
-for s in $(seq 1 "$SEEDS"); do
-  scan_replications "$WORK/off$s/mod_${s}_0000.sv" "$WORK/off$s/repl.txt"
-done
-flat_repl=$repl
-for s in $(seq 1 "$SEEDS"); do
-  [ -s "$WORK/hier/h_${s}.sv" ] && scan_replications "$WORK/hier/h_${s}.sv" "$WORK/hier/repl_${s}.txt"
-done
-if [ "$repl" -le "$flat_repl" ]; then
-  note "leg 1: the hierarchical corpus contributed 0 replications — that half of the sweep is vacuous"
-fi
-if [ "$repl" -lt 50 ]; then
-  note "leg 1 extractor is broken: only $repl inline replications found over $SEEDS seeds (floor 50)"
+#
+# MODULE-SCOPED, AND THAT IS THE WHOLE CORRECTNESS OF THIS LEG. The first
+# version grepped each FILE whole, and a hierarchical emission holds many
+# modules that each re-use the same generated wire names -- so `concat_14 =
+# {2{concat_13}}` in one module matched a `concat_13 = {16{xor_8}}` in ANOTHER.
+# It reported 2 hits; BOTH were cross-module false positives and the true count
+# is 0. That wrong number reached decision 0105, and is corrected in that
+# record's own Correction block rather than quietly. The `.1a` predicate is a
+# property of ONE module, so the extractor must be too.
+#
+# AND IT CARRIES A POSITIVE CONTROL. A leg whose finding is a ZERO is worthless
+# unless the predicate is shown to fire when the subject IS present -- the
+# comfortable zero this repository has hit twice. A synthetic module carrying a
+# genuine nested replication is scanned alongside the corpus and MUST be found.
+leg1_out=$(python3 scripts/reverify_0105_leg1.py "$WORK")
+read -r l1_fmods l1_frepl l1_fnest l1_hmods l1_hrepl l1_hnest l1_ctl l1_fcomp <<<"${leg1_out}"
+repl=$((l1_frepl + l1_hrepl))
+nested_ir=$((l1_fnest + l1_hnest))
+if [ "${l1_ctl:-0}" -lt 1 ]; then
+  note "leg 1 POSITIVE CONTROL FAILED: the predicate did not find a synthetic .1a shape, so its zero over the corpus means nothing"
+elif [ "${l1_hmods:-0}" -lt 2 ]; then
+  note "leg 1: the hierarchical corpus contributed ${l1_hmods:-0} module(s) — that half of the sweep is vacuous"
+elif [ "$repl" -lt 50 ]; then
+  note "leg 1 extractor is broken: only $repl inline replications over ${l1_fmods}+${l1_hmods} modules (floor 50)"
 elif [ "$nested_ir" -gt $((repl / 100)) ]; then
   note "leg 1: the .1a replication-of-a-replication shape is NOT rare here — $nested_ir of $repl (>1%). 0105's premise no longer holds; re-open the design question."
 else
-  ok "leg 1: the .1a candidate is $nested_ir of $repl inline replications (<=1%) over $SEEDS flat-lane + $SEEDS hierarchical seeds ($flat_repl flat)"
+  ok "leg 1: the .1a candidate is $nested_ir of $repl inline replications (<=1%), module-scoped, over ${l1_fmods} flat + ${l1_hmods} hierarchical module(s) — ${l1_fnest} of ${l1_frepl} in the FLAT lane; positive control found ${l1_ctl}"
 fi
+flat_repl=$l1_frepl
 
 # --------------------------------------------------------------- leg 2: §(a).2
 # THE SHIPPED CANDIDATE IS ABUNDANT, and it fires end to end. Same corpus, same
 # extractor, the shipped rule: a replication count K that factors as A*B, A,B>=2.
 # Flat lane only: this is the shipped surface's reach in the DEFAULT lane, which
-# is the lane `.1b.2`'s gate will run in.
-composite=$(awk '
-  { if (match($0, /\{[0-9]+\{/)) { k = substr($0, RSTART+1, RLENGTH-2) + 0
-      if (k >= 4) { for (a = 2; a*a <= k; a++) if (k % a == 0) { print k; break } } } }
-' "$WORK"/off*/repl.txt | wc -l | tr -d ' ')
+# is the lane `.1b.2`'s gate will run in. The numerator comes from leg 1's own
+# module-scoped walk, so the two legs cannot disagree about what a replication is.
+composite=$l1_fcomp
 repl_flat=$flat_repl
 hit=0
 for s in $(seq 1 "$SEEDS"); do
@@ -236,6 +238,64 @@ PY
         [ "$diverged" -eq 0 ] && ok "leg 5: icarus ON-vs-OFF equivalent on $clean/$built modules (20000 vectors each), and the negative control FAILS as it must (seed $ctl, one inner bound corrupted)"
       fi
     fi
+  fi
+fi
+
+# --------------------------------------------------------------- leg 6: §(b)
+# WHAT THE `.1a` RENDERING WOULD ACTUALLY HAVE TRIPPED, AND WHAT IT WOULD NOT.
+# 0105 first published that stranding the inner wire made the pinned rendering
+# "a generator bug" because "verilator rejects it". THAT WAS OVERSTATED and this
+# leg is the correction, kept re-runnable rather than left as prose:
+#
+#   - the REPO'S SHIPPED ADAPTER is `verilator --lint-only` with NO `-Wall`
+#     (src/downstream/mod.rs::run_verilator). It ACCEPTS the stranded-wire
+#     carrier, exit 0, zero warnings, at all three language modes.
+#   - only `-Wall` flags it, and `-Wall` is not this project's acceptance bar:
+#     it reports warnings on ANVIL's DEFAULT emission too (leg 3 measures the
+#     same corpus and cares only about the DELTA).
+#
+# So the real defect is a NONZERO ON-vs-OFF DELTA -- a new UNUSEDSIGNAL the
+# default emission does not have -- which is this lane's own criterion (the
+# ninth surface banked `Δ=0`, noting the residual `-Wall` UNUSEDSIGNAL is
+# pre-existing and identical ON and OFF). A delta defect, never a rejection.
+#
+# THE CARRIER IS HAND-WRITTEN AND THAT IS STATED, NOT HIDDEN (decision 0072): the
+# `.1a` shape is 0 of 3,789 in leg 1's corpus, so this could not be observed on
+# real output. What the carrier proves is the TOOL's behaviour on a stranded
+# wire; that ANVIL would strand one is a structural argument, not a measurement.
+if ! command -v verilator >/dev/null 2>&1; then skip "leg 6 (verilator)"; else
+  mkdir -p "$WORK/stranded"
+  cat >"$WORK/stranded/stranded.sv" <<'SV'
+// The `.1a` rendering, hand-built: the two-level loop reads the INNERMOST lane,
+// so nothing reads `concat_inner` any more.
+module stranded (input logic [1:0] x, output logic [23:0] y);
+    wire [7:0] concat_inner;
+    assign concat_inner = {4{x}};
+    genvar y__ngi;
+    genvar y__ngj;
+    generate
+        for (y__ngi = 0; y__ngi < 3; y__ngi = y__ngi + 1) begin : y__ngen
+            for (y__ngj = 0; y__ngj < 4; y__ngj = y__ngj + 1) begin : y__ngen_inner
+                assign y[y__ngi*8 + y__ngj*2 +: 2] = x;
+            end
+        end
+    endgenerate
+endmodule
+SV
+  plain_rejects=0; wall_flags=0
+  for lang in 1800-2012 1800-2017 1800-2023; do
+    verilator --lint-only --language "$lang" "$WORK/stranded/stranded.sv" \
+      >"$WORK/stranded/plain_$lang.log" 2>&1 || plain_rejects=$((plain_rejects + 1))
+    verilator --lint-only -Wall --language "$lang" "$WORK/stranded/stranded.sv" \
+      >"$WORK/stranded/wall_$lang.log" 2>&1
+    grep -q 'UNUSEDSIGNAL' "$WORK/stranded/wall_$lang.log" && wall_flags=$((wall_flags + 1))
+  done
+  if [ "$plain_rejects" -ne 0 ]; then
+    note "leg 6: the shipped --lint-only adapter REJECTED the stranded carrier on $plain_rejects of 3 modes — 0105's Correction 2 is itself wrong and the original 'generator bug' wording was right"
+  elif [ "$wall_flags" -ne 3 ]; then
+    note "leg 6: -Wall flagged UNUSEDSIGNAL on only $wall_flags of 3 modes — the hazard this correction describes did not reproduce at all"
+  else
+    ok "leg 6: the shipped --lint-only adapter ACCEPTS the stranded carrier on 3/3 language modes (exit 0), while -Wall flags UNUSEDSIGNAL on 3/3 — a DELTA defect by this lane's own criterion, not a rejection"
   fi
 fi
 
