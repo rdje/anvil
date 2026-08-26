@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “which”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **74** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **75** question keys.
 
 - "which ANVIL knobs are actually reachable by coverage steering" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
 - "which ANVIL knobs are missing from the coverage readout" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
@@ -51,6 +51,7 @@
 - "which introspection schema version adds the analyze surface" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
 - "which knob adds the unique keyword to a case statement" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
 - "which knob makes the FSM output depend on the input" -> [fsm-mealy-outputs](../docs/knowledge/fsm-mealy-outputs.md) · 2026-06-22
+- "which lanes have workable leaves after the cap" -> [the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it](../docs/decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) · 2026-08-26
 - "which limit kinds can depart from their default debt dimension" -> [a-second-debt-dimension-is-not-declarable-so-navigation-lands-first](../docs/decisions/0095-a-second-debt-dimension-is-not-declarable-so-navigation-lands-first.md) · 2026-08-19
 - "which live docs may be size-capped and which must never be" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
 - "which metric proves mux_arm_duplication_rate fired" -> [signoff-knob-sweep-gate](../docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15

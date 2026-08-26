@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **81** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **82** question keys.
 
 - "what does 'mapping values are not allowed in this context' mean" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
 - "what does --iverilog-compile do" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
@@ -59,6 +59,7 @@
 - "what does saw_acceptance_divergence mean" -> [acceptance-divergence](../docs/knowledge/acceptance-divergence.md) · 2026-06-17
 - "what does scripts/check_doctrines.sh do" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "what does soft_union_slice_prob do" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
+- "what does strictly needed mean for reopening containment work" -> [the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it](../docs/decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) · 2026-08-26
 - "what does task_emit_prob do" -> [structured-emission-third-surface-combinational-task](../docs/decisions/0014-structured-emission-third-surface-combinational-task.md) · 2026-06-16
 - "what does the --profile flag do in ANVIL" -> [knob-presets-and-cli-flags](../docs/knowledge/knob-presets-and-cli-flags.md) · 2026-06-18
 - "what does the CLI flag table in USER_GUIDE contain" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01

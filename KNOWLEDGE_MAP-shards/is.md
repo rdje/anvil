@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **133** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **134** question keys.
 
 - "is 'only as strong as CI actually running' a real limit or a formality" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
 - "is --divergence a stale row in USER_GUIDE" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
@@ -28,6 +28,7 @@
 - "is a TOOLBOX entry enough to enforce a control practice" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
 - "is a bounded section inside a big file a bounded index" -> [a-bounded-index-inside-an-unbounded-file-is-not-bounded](../docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md) · 2026-08-16
 - "is a byte limit enough to model a read path" -> [a-capacity-ceiling-is-rarely-one-number](../docs/knowledge/a-capacity-ceiling-is-rarely-one-number.md) · 2026-08-08
+- "is a census finding enough to open a task-tree leaf" -> [the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it](../docs/decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) · 2026-08-26
 - "is a closed section set enough to bound a bounded_snapshot" -> [a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one](../docs/decisions/0092-a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one.md) · 2026-08-19
 - "is a dated claim history and therefore exempt from a sweep" -> [sweep-exemption-past-vs-present-and-recorded-recall](../docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
 - "is a declared derivation input a bound" -> [a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one](../docs/decisions/0092-a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one.md) · 2026-08-19

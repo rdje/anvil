@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **105** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **106** question keys.
 
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "why is 0.1 % residue still an over-count" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
@@ -88,6 +88,7 @@
 - "why is the instance_input_bindings module variant non-degenerate" -> [semantic-introspection-instance-input-bindings](../docs/knowledge/semantic-introspection-instance-input-bindings.md) · 2026-06-24
 - "why is the knowledge map's id catalog not replaced by a smaller id to path table" -> [a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table](../docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md) · 2026-08-17
 - "why is the link in my table's last column missing from the book" -> [gfm-table-unescaped-pipe-drops-content](../docs/knowledge/gfm-table-unescaped-pipe-drops-content.md) · 2026-07-31
+- "why is the live-document containment adoption capped" -> [the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it](../docs/decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) · 2026-08-26
 - "why is the locator state not a shard boundary for the task index" -> [a-monotone-front-door-sheds-its-lookup-set-first](../docs/decisions/0080-a-monotone-front-door-sheds-its-lookup-set-first.md) · 2026-08-17
 - "why is the mux-arm-duplication scenario a single-module DUT not a wrapper design" -> [signoff-knob-sweep-gate](../docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
 - "why is the node id domain duplicated outside docs/tasks" -> [a-projection-that-must-outlive-its-source](../docs/decisions/0059-a-projection-that-must-outlive-its-source.md) · 2026-08-13

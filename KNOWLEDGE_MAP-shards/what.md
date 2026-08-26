@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **81** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **82** entries.
 
 - **acceptance** → [what acceptance](what__acceptance.md) · 1 question key
 - **anvil** → [what anvil](what__anvil.md) · 1 question key
@@ -27,7 +27,7 @@
 - **discharges** → [what discharges](what__discharges.md) · 2 question keys
 - **do** → [what do](what__do.md) · 4 question keys
 - **doctrines** → [what doctrines](what__doctrines.md) · 2 question keys
-- **does** → [what does](what__does.md) · 81 question keys
+- **does** → [what does](what__does.md) · 82 question keys
 - **drives** → [what drives](what__drives.md) · 4 question keys
 - **exactly** → [what exactly](what__exactly.md) · 1 question key
 - **fields** → [what fields](what__fields.md) · 1 question key
@@ -65,6 +65,7 @@
 - **refutes** → [what refutes](what__refutes.md) · 1 question key
 - **region** → [what region](what__region.md) · 1 question key
 - **release** → [what release](what__release.md) · 1 question key
+- **reopens** → [what reopens](what__reopens.md) · 1 question key
 - **roadmap** → [what roadmap](what__roadmap.md) · 1 question key
 - **rtl-simulator** → [what rtl-simulator](what__rtl-simulator.md) · 1 question key
 - **runs** → [what runs](what__runs.md) · 1 question key

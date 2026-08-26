@@ -10,6 +10,46 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-26 — a governance lane reached 78 % of the frontier and no author did anything wrong
+
+**What happened.** The owner asked why work was still going on in a feature-complete project.
+`scripts/lane_frontier_census.py` answered it: **79 workable leaves across 96 trees, of which
+one doctrine-adoption tree held 62 — 78 %** — against Capability 2, Quality 1, Usability 0.
+All eleven roadmap phases read `done`. The frontier was **96 % governance**.
+
+**The mechanism, which is the part worth keeping, and it is not anyone's carelessness.**
+Every one of those 62 leaves was registered by a correct measurement: a census ran, it found a
+real shadow or a real unowned debt, and a leaf was opened — which is exactly what
+`§15`/`0041` §(a) require. The asymmetry is downstream of that: **`0 of 27` control modes
+execute at E3 or E4** (`TOOLBOX.md` §11). A gate has to actually fail before it can demand
+work; **an instrument can always find more and never has to justify it.** Give instruments and
+gates equal standing over a work queue and the instruments win by volume, permanently.
+
+Worse, the lane is self-feeding: its trees are `docs/tasks/` members, so working on containment
+grows the collection containment bounds, which mints leaves about the collection. `0102`
+measured its own contribution — a trigger that fires earlier mints parts **1.86× more often**.
+
+**The cap, and why it is total.** The owner's criterion was *keep only the leaves that guard
+something a gate actually runs*. Ran properly: **25 of 64** on subject text — against **44** on
+the naive predicate, a 1.8× over-count because nearly every `Acceptance` ends *"VERIFY …
+`check_doctrines.sh` all 12 PASS"*, the step every slice runs. §11's *a mention is not an
+invocation*, third subject. And 25 kept would still be **62 %** of the remaining frontier, so
+the partial reading fails its own arithmetic. All 62 deferred; **79 → 17** workable.
+
+**The reopening rule is the durable output**, not the deferral: a leaf returns only when a
+**registered** doctrine check goes RED for a reason it owns. That gives *"strictly needed"* a
+test instead of a judgement, and it puts the gate/instrument asymmetry to work in the other
+direction.
+
+**And the measurement that justified an irreversible act was vacuous twice before it was
+right.** `frontier_integrity.parse_text` carries `Status` and `Children` only, so matching its
+`Goal`/`Acceptance` returned a comfortable **`0 of 62`** — twice. `TOOLBOX.md` §8's *a census
+reporting a comfortable zero because its extractor matched nothing*, hit twice in one sitting,
+on the number about to defer 62 leaves. **Floor the producer before you read the number, not
+after** — prose coverage, registry size, chain depth. A zero that agrees with what you already
+suspect is the one a broken instrument gets away with.
+
+
 ## 2026-08-26 — the cheap remedy was available, in reach, and not authorized
 
 **What happened.** `-5.2` had to rule on one read-path `warning`:

@@ -76,7 +76,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **`.3` next at order `1`** — decide whether the Tier-1 read budget, measured at 143.6 % of itself and gated by nothing, should fail a commit; a gate registered today lands RED, so it is a sequencing question as much as a design one. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active — CAPPED `2026-08-26` by owner directive.** All 62 deferred, every id still resolvable; a leaf returns only when a **registered** doctrine check goes RED for a reason it owns ([`0104`](decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md)). |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.6` next, and it cannot be executed** — it waits for the cadence's next push (`0041` §(d)); none is requested, and `0057` records this leaf as the E4 limit in miniature. `.9` closed `2026-08-17`: the read-back is `COMMIT.md` step 11. |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
