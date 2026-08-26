@@ -512,6 +512,7 @@ def crossings(hist: dict, ceiling: int, reference: int) -> dict:
     """
     live: dict[str, int] = {}
     deltas: dict[str, list[int]] = {}
+    sizes_seq: dict[str, list[int]] = {}
     first: dict[str, dict] = {}
     for i, c in enumerate(hist["commits"]):
         for path, (status, old, new) in c["changes"].items():
@@ -522,6 +523,7 @@ def crossings(hist: dict, ceiling: int, reference: int) -> dict:
             if size is None:
                 continue
             deltas.setdefault(path, []).append(size - hist["sizes"].get(old, 0))
+            sizes_seq.setdefault(path, []).append(size)
             live[path] = size
             if size > reference and path not in first:
                 growth = sorted(d for d in deltas[path] if d > 0)
@@ -532,7 +534,7 @@ def crossings(hist: dict, ceiling: int, reference: int) -> dict:
                     "txns": ((ceiling - size) / q) if q else None,
                     "commits_before": len(deltas[path]), "index": i,
                 }
-    return {"first_over": first, "now": live, "deltas": deltas}
+    return {"first_over": first, "now": live, "deltas": deltas, "sizes_seq": sizes_seq}
 
 
 def history_report(rec: dict, ceiling: int, read_policy: dict, as_json: bool) -> int:
@@ -568,6 +570,12 @@ def history_report(rec: dict, ceiling: int, read_policy: dict, as_json: bool) ->
         else:
             row["commits_late"] = len(cr["deltas"][path]) - f["commits_before"]
             row["bytes_added_while_over"] = cr["now"].get(path, f["bytes"]) - f["bytes"]
+        sizes = cr["sizes_seq"].get(path, [])
+        row["commits_total"] = len(sizes)
+        row["commits_to_reference"] = next(
+            (i + 1 for i, n in enumerate(sizes) if n > reference), None)
+        row["commits_to_ceiling"] = next(
+            (i + 1 for i, n in enumerate(sizes) if n > ceiling * 0.97), None)
         rows.append(row)
 
     fired_early = [r for r in rows if r["txns"] is None or r["txns"] >= 1]
@@ -576,6 +584,12 @@ def history_report(rec: dict, ceiling: int, read_policy: dict, as_json: bool) ->
                    "commits_walked": len(hist["commits"]),
                    "parts_that_crossed_the_read_bound": len(rows),
                    "crossings_where_containment_read_ok": len(fired_early),
+                   "median_commits_to_reference": _median(
+                       [r["commits_to_reference"] for r in rows
+                        if r["commits_to_ceiling"] is not None]),
+                   "median_commits_to_ceiling": _median(
+                       [r["commits_to_ceiling"] for r in rows
+                        if r["commits_to_ceiling"] is not None]),
                    "crossings": rows}, sys.stdout, indent=2, sort_keys=True, default=str)
         print()
         return 0
@@ -611,6 +625,34 @@ def history_report(rec: dict, ceiling: int, read_policy: dict, as_json: bool) ->
     print("  or, for a part never sealed, between the crossing and HEAD. Every byte in the "
           "last column was")
     print("  written into a member that could not already be opened in one call.")
+
+    # CADENCE — the COST of the ordering, measured on the same walk. A trigger that fires
+    # earlier mints parts more often, and a ruling that states the benefit without the price
+    # is the half-stated honest limit this repository keeps catching. `-4.24` owns the
+    # question of whether that rate is itself a problem; this is its denominator.
+    reached = [r for r in rows if r["commits_to_ceiling"] is not None]
+    if reached:
+        med_ref = _median([r["commits_to_reference"] for r in reached])
+        med_ceil = _median([r["commits_to_ceiling"] for r in reached])
+        print(f"\nCADENCE   how often each bound mints a part, over the {len(reached)} part(s) "
+              "that have reached the containment ceiling")
+        print(f"  {'PART':<44}{'COMMITS':>9}{'TO READ':>9}{'TO CEILING':>12}")
+        for r in reached:
+            print(f"  {r['tree'][:43]:<44}{r['commits_total']:>9}"
+                  f"{r['commits_to_reference']:>9}{r['commits_to_ceiling']:>12}")
+        print(f"\n  median commits per part: {med_ref:.0f} at the read bound, "
+              f"{med_ceil:.0f} at the containment ceiling")
+        print(f"  => the read-path trigger mints a part {med_ceil / med_ref:.2f}x more often. "
+              "THAT IS THE PRICE OF")
+        print("  THE ORDERING and it is stated rather than discovered: the collection has no "
+              "member cap to")
+        print("  breach (file_count is `inapplicable`, replaced by aggregate_change_authority "
+              "— 0060), so this")
+        print("  is a rate, not a violation. `-4.24` owns whether the rate itself is a "
+              "problem; this is its")
+        print("  denominator. `TO CEILING` uses a 97 % band, because a part is sealed just "
+              "under the ceiling")
+        print("  rather than at it.")
     return 0
 
 
@@ -619,6 +661,21 @@ def history_report(rec: dict, ceiling: int, read_policy: dict, as_json: bool) ->
 
 def _bar(share: float) -> str:
     return "#" * int(round(share * 24))
+
+
+def _median(values: list) -> float:
+    """The median of a small sample, or 0.0 when there is none.
+
+    Spelled here rather than imported from `statistics` for the reason every other figure in
+    this file is derived rather than borrowed: the sample is tiny and the tie rule matters —
+    an even sample averages its two middles, so a two-part population reports the midpoint
+    instead of silently picking one side.
+    """
+    xs = sorted(v for v in values if v is not None)
+    if not xs:
+        return 0.0
+    mid = len(xs) // 2
+    return float(xs[mid]) if len(xs) % 2 else (xs[mid - 1] + xs[mid]) / 2.0
 
 
 def main() -> int:

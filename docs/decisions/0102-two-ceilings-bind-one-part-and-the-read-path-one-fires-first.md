@@ -176,6 +176,18 @@ to an environment fact: a copy here would be derivable, growth-coupled and silen
   first order. Bundling the fifth rollover into this commit would have put two task-tree leaves
   in one commit, which `COMMIT.md`'s task-tree rule 3 forbids; leaving the state undeclared
   would have been the silence this leaf exists to end.
+- **THE ORDERING HAS A PRICE AND THIS RECORD DID NOT STATE IT — ADDED `2026-08-26`, ADDITIVELY
+  PER [`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md), IN THE SESSION THAT
+  LANDED IT AND BEFORE THE REMEDY RAN.** Nothing above is wrong; a consequence was missing, and
+  it is the main one. A trigger that fires earlier mints parts more often. Measured on the same
+  walk, over the four parts that have reached the containment ceiling: **median 24** commits to
+  the read bound against **median 46** to the ceiling — so this ruling mints a part **1.86×**
+  more often (range 18–29 against 40–53). It is a **rate, not a violation**: this collection has
+  no member cap to breach — `file_count` is `inapplicable`, replaced by
+  `aggregate_change_authority` ([`0060`](0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md))
+  — and every member still arrives under a resolvable work-unit id. Whether the *rate* is itself
+  a problem is `-4.24`'s question, and this measurement is its denominator. It is now a leg of
+  `--history` rather than a sentence, so a later reader re-derives it instead of trusting it.
 - **The `--history` walk is over `docs/tasks/` alone.** It says nothing about whether other
   surfaces' bounds order the same way; `-4.61` and `-4.4` own the class-wide route census.
 
