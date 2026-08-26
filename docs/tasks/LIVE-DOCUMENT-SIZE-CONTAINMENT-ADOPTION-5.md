@@ -1,0 +1,634 @@
+# LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5: the containment adoption, continued past a fourth part — and this time the trigger that fired was the READ PATH, on the rule the predecessor's own last leaf wrote
+
+## Metadata
+
+- Tree ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5`
+- Status: `active`
+- Roadmap lane: Workflow / doctrine adoption — live-document containment
+- Created: `2026-08-26`
+- Last updated: `2026-08-26`
+- Owner: repo-local workflow — opened under
+  [`0062`](../decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) and
+  [`0064`](../decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md), which settle the
+  trigger and what a rollover does with open work, and executed against the SECOND trigger those
+  records do not carry —
+  [`0102`](../decisions/0102-two-ceilings-bind-one-part-and-the-read-path-one-fires-first.md).
+  **This is the fifth execution of a settled operation, so it mints no rule and opens no decision
+  record.**
+- Continues: [`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4`](LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md) — sealed `2026-08-26` by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`. That file stays a **live**
+  member of `docs/tasks/` and the authority for everything it records: its node records, its
+  Verification and Commit logs, and the frozen `## Current Frontier` its **62** open leaves were
+  adopted from. Read it for any `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.*` id — this tree continues the work, it does not restate
+  or supersede the record
+  ([`0058`](../decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md)).
+
+**THE FIRST ROLLOVER IN THIS CHAIN THAT THE CONTAINMENT CEILING DID NOT ASK FOR.** The four before
+it fired at 97–100 % of the frozen 585,728 B per-part ceiling. This one fires at **79 %** of it,
+with **6.3** ordinary updates of containment headroom still free, because `-4.64` ruled that a
+second bound binds the same part: the observed **262,144 B** single-read refusal, over the members
+`SESSION_BOOTSTRAP.md` Tier 2 sends a session to open **in full**. `-4`'s own `--history` leg
+measured that the containment trigger read `ok` at **6 of 6** historical crossings of that bound,
+and that the four parts sealed under it had each absorbed 21–30 further commits and ~300 KB while
+already unopenable in one call. The price is stated in the same breath and is `0102`'s own honest
+limit: this trigger mints a part **1.86×** more often.
+
+## Goal
+
+Continue the live-document size-containment adoption in a part a session can still open in one
+read, and carry the adoption's unfinished mandate — the per-part debts, the unrouted surfaces, the
+controls that have never been proved to fire, and the two collections `-4` created — to completion
+under ids this tree can write against.
+
+## Non-Goals
+
+- Restating, summarizing or re-deriving anything the predecessor recorded. Its node records, its
+  Verification Log and its Commit Log stay authoritative and stay resolvable, there and in
+  [`docs/TASK_TREE_INDEX.md`](../TASK_TREE_INDEX.md); a copy here would be the shadow
+  [`0033`](../decisions/0033-shadow-enumeration-classification.md) repairs by deletion
+  ([`0058`](../decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md),
+  [`0064`](../decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) §(b)).
+- Re-deciding the rollover rule, or the read-path trigger `-4.64` added to it. `0062` set the
+  containment trigger, `0064` settled adoption, `0102` settled the second trigger and its ordering;
+  this tree executes them.
+- Repairing anything inside the sealed predecessor. It is immutable — `docs/TASK_TREE.md`'s
+  *Status Vocabulary* defines `sealed` as closed to new writes, and
+  `LIVE_DOCUMENT_SIZE_CONTAINMENT.md` puts *a mutable sealed/frozen unit* on its own minimum fail
+  list.
+- Changing any node status in the predecessor. `0062` §(c): a rollover touches **no** node status,
+  so every adopted leaf still reads `pending` there as a frozen boundary fact (`0064` §(d)).
+
+## Acceptance Criteria
+
+- The predecessor is `sealed`, links to this tree in both directions, and its resulting size is at
+  or below the frozen 585,728 B ceiling — no breach, declared or otherwise.
+- Every one of the predecessor's **62** open leaves is adopted under an id of this tree; the
+  mapping is complete and 1:1 in the direction it claims, and the predecessor's own frontier ORDER
+  survives the move rather than being re-chosen.
+- `python3 scripts/task_part_pressure_probe.py` reports **0** parts read-path rollover-required.
+- `scripts/check_doctrines.sh` passes on all 12 registered doctrines, and `ENUMERATION-PARITY`
+  holds all three index pairs exact in both directions — including pair 8's `Continuation` cell,
+  which fails a link written in only one direction.
+- The adoption's own remaining mandate is carried to completion under this tree's ids, to the
+  standard the four predecessors set: measurement before rule, control before claim, honest limit
+  stated rather than discovered.
+
+## Task Tree
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`
+  Status: `done`
+  Goal: `Perform the fifth seal_and_continue: seal LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4 at the read-path trigger `-4.64` declared, and adopt its 62 open leaves under this tree's ids.`
+  Acceptance: `NATIVE TO THIS TREE, AND IT CONTINUES LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.76 -- the leaf the predecessor registered as the remediation owner of the state -4.64 declared. THE SEALING LEAF LIVES IN THE SUCCESSOR, which is 0064 (c)'s asymmetry and the two landed precedents: -2.1 sealed the first part and -4.1 sealed the third, each a node of the file that continues rather than of the file that closes. The cost is O(1) in the sealed part -- rollover_minimal_cost_probe.py costed the mandatory write at 59 B against 124,624 B of headroom, FITS -- and O(n) here. IT MAY NOT: change a node status in the predecessor (0062 (c)); copy a predecessor node record's Goal or Acceptance (0064 (b), 0033); or re-choose the frontier order, which is carried across rather than re-derived. VERIFY AT THE RESULT: 62 adopted leaves, 1:1; both link directions in Metadata and in the index Continuation cell; task_part_pressure_probe.py reporting 0 read-path rollover-required; frontier_integrity.py and index_frontier_agreement.py 0 findings; check_enumeration_parity.sh exact on every pair; check_doctrines.sh all 12 PASS.`
+  Verification: `DONE 2026-08-26 — THE FIFTH seal_and_continue, AND THE FIRST IN THIS CHAIN THE CONTAINMENT CEILING DID NOT ASK FOR. THE PREMISE WAS COSTED BEFORE A BYTE MOVED: python3 scripts/rollover_minimal_cost_probe.py --part LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4 read the mandatory write at 59 B (status `active`->`sealed` is +0 B, both six characters; `- Successor:` is +59 B) against 124,624 B of headroom -- FITS, and 29.4x under the one landed precedent's 1,735 B, which 0064 (a) established was narrative rather than a floor. THE SEAL FIRED ON THE READ PATH, NOT THE CEILING: -4 sealed at 463,151 B = 79.1 percent of the frozen 585,728 B ceiling with 6.3 ordinary updates still free, where the four before it fired at 97-100 percent. That is 0102's trigger doing exactly what it was ruled to do. THE ADOPTION WAS DERIVED, NOT RETYPED, which is the half most able to go wrong at 62 records: the mapping was generated from -4's OWN frontier table and node map through frontier_integrity.parse_text and index_frontier_agreement.order_key -- the modules that own those extractors -- so the order is the predecessor's carried across 1:1 rather than a fresh judgement, and no Goal or Acceptance was copied (0064 (b), 0033): each adopted node POINTS at its predecessor id. MEASURED 62 open leaves, 62 adopted, 0 left in the predecessor's frontier unaccounted for and 0 open leaves outside it. NO NODE STATUS CHANGED in the predecessor (0062 (c)); every adopted leaf still reads its own status there as a frozen boundary fact (0064 (d)). THE EFFECT, RE-DERIVED AT THE RESULTING TREE: read-path rollover-required 1 -> 0, which is the state -4.64 declared being discharged; warning stays 1 (SEMANTIC-INTROSPECTION-EXPANSION, 431,714 B, no eligible leaf), owned by -5.2; members 95 -> 96; live window 20; parts over the reference but outside the subject 4 -> 5, as -4 joins them. THE GATE WENT RED ON THE ACT AND THAT IS -4.41's CLASS ARRIVING ON SCHEDULE: check_live_doc_containment.py FAILED the commit with `remediation owner ... lives in the sealed tree ... a leaf cannot be completed without writing its Verification into the file that owns it`. Sealing makes owned work unownable WITHOUT CHANGING A SINGLE STATUS, which is exactly what -4.41 registered and what this leg was built to catch. 55 registry fields carry an open -4.* id; they split cleanly by SHAPE, and only one half is an ownership claim: 32 are WHOLE-VALUE bare ids under `remediation_owner` / `owner` and were repointed through the adoption map (a locator repair, 0056 (a)), and the rest are PROSE that records where a leaf was registered -- narrative whose ids stay resolvable in the sealed file (0058) and which a blind rewrite would turn into a claim change. The gate defined the required set: it went green on the 32 and asks for nothing further. The count lands one under -4.41's own 33, on the same class. TWO INSTRUMENT REPAIRS THE ACT ITSELF EXPOSED, both hardcodes this commit's own effect falsified: the READ PATH leg printed `The four sealed parts`, a literal that went wrong the moment a fifth was sealed -- now derived and printing 5; and the registry's subject_source carried a sentence of reasoning that the probe quotes verbatim, so the report said it twice -- the field now carries the SOURCE alone and the reasoning moved to subject_source_note. CHECKS, ALL GREEN ON THE RESULTING TREE: python3 scripts/task_part_pressure_probe.py exit 0; --history exit 0 with the crossing row for -4 unchanged; python3 scripts/rollover_minimal_cost_probe.py --self-test; python3 scripts/frontier_integrity.py 0 violations over 96 trees; python3 scripts/index_frontier_agreement.py 0 drifts; bash scripts/check_enumeration_parity.sh exact on every pair including pair 8's Continuation cell, which fails a link written in only one direction; python3 scripts/live_doc_inventory.py --census exit 0; python3 scripts/check_live_doc_containment.py exit 0; bash scripts/check_doctrines.sh all 12 PASS.`
+  Commit: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1 — the fifth seal, and the first the ceiling did not ask for`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.2`
+  Status: `pending`
+  Goal: `Discharge the read-path rollover 0102 declared: perform the fifth seal_and_continue on this tree, and rule on the ONE warning beside it -- SEMANTIC-INTROSPECTION-EXPANSION, over the refusal with no eligible leaf.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.76 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.3`
+  Status: `pending`
+  Goal: `The Tier-1 read budget is reported by `--census` and gated by nothing -- decide whether a bound measured at 143.6 percent of itself should fail a commit.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.66 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.4`
+  Status: `pending`
+  Goal: `docs/coverage-baseline.md — past rollover on LINES, the cause being chronology inside a bounded_snapshot.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.5 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.5`
+  Status: `pending`
+  Goal: `Three maintained_reference surfaces have no route from README.md at all — the class's bounded-navigation clause failing.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.6 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.6`
+  Status: `pending`
+  Goal: `The work-unit-id gate this class's authority rests on admits an ordinary filename.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.7 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.7`
+  Status: `pending`
+  Goal: `docs/decisions/ — 54 of 57 records over the contract-derived per-part target.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.8 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.8`
+  Status: `pending`
+  Goal: `docs/knowledge/ — 62 of 91 fact cards over the template-derived per-part target.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.9 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.9`
+  Status: `pending`
+  Goal: `docs/evidence/ — past its per-part target on the maximum-content-line axis.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.10 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.10`
+  Status: `pending`
+  Goal: `A fact card's reverify: leg asserts a quantity the instrument is designed to let move, so it goes false on the next ordinary commit.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.11 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.11`
+  Status: `pending`
+  Goal: `The per-part target has one measured factor, and it drifts the target UPWARD as the collection grows — outcome (c) arriving through a factor.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.12 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.12`
+  Status: `pending`
+  Goal: `A control row that asserts a DEFECT expires when the defect is repaired — census the suite for rows that cannot survive their own leaf succeeding.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.13 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.13`
+  Status: `pending`
+  Goal: `Census docs/tasks/ for a task file carrying a DUPLICATE required-section heading, and decide whether anything watches it — the half of -2.31 that survives the seal.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.14 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.14`
+  Status: `pending`
+  Goal: `Register the genuinely-next leaf in the capability lanes whose own no-frontier text already NAMES its candidates — deliverable (3) of -2.30, one probe-and-pick PER LANE and not one act.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.15 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.15`
+  Status: `pending`
+  Goal: `The Knowledge Map trie splits a node whose ROWS exceed the bound and has no branch for an INDEX node that is too WIDE — decide whether to paginate one, and on what.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.16 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.16`
+  Status: `pending`
+  Goal: `Mechanize the two adjectives of maintained_reference's "bounded complete mandatory index" that nothing asserts — the index's own SIZE, and a naming predicate that passes on an ordinary filename.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.17 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.17`
+  Status: `pending`
+  Goal: `A quantity whose referent is a RESOLVABLE repository object — a commit distance, a leaf id, a file — is checkable where a duration is not; classify that class and decide whether it gates.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.18 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.18`
+  Status: `pending`
+  Goal: `TOOLBOX section 6 makes exit 1 a BREACH and anything else THE CHECK IS BROKEN, but the floor-exit-code convention is not uniform across the instrument set — so a tripped floor can be indistinguishable from a finding, and sweep_controls.py reads it as one.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.19 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.19`
+  Status: `pending`
+  Goal: `The [[id]] cross-link population: repair the one truncated target, rule what a CROSS-DOMAIN [[TREE-ID]] reference is, and decide whether id resolution is gated at all.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.20 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.20`
+  Status: `pending`
+  Goal: `index_depth is a MINIMUM over routes, and a question-keyed index does not let the reader pick a route — rule what the class should measure, and repair it or state why not.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.21 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.21`
+  Status: `pending`
+  Goal: `DOCTRINE_ENFORCEMENT.md section 10 quotes a token read ceiling that was refined two months ago in the two documents that own it — census the class of superseded-measurement quotes and decide what, if anything, holds it.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.22 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.22`
+  Status: `pending`
+  Goal: `Bring the one registry record over the derived per-record limit inside it — docs/live-doc-registry.json's task-trees record, 35,349 B against 32,768 B — without moving the limit.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.23 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.23`
+  Status: `pending`
+  Goal: `This adoption has now consumed two full 585,728 B parts in nine days; measure whether that is the collection's normal cost or this lane's, and decide whether anything should be done about it.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.24 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.24`
+  Status: `pending`
+  Goal: `ROADMAP.md's seven non-phase sections are 67,878 B, two owner-directed lane registers alone 52,689 B — and after -3.11b they are the MAJORITY of the file. Classify them and rule what bounds them.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.25 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.25`
+  Status: `pending`
+  Goal: `After 0082's shed, EIGHT of ROADMAP.md's eleven closed phases hold nothing but the KEPT class and still exceed the 2,048 B per-part target — decide whether that target is reachable for a compliant closed phase, or is 0066's class on this surface.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.26 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.26`
+  Status: `pending`
+  Goal: `scripts/check_doctrines.sh proves a registered check EXISTS, is EXECUTABLE and carries a SHEBANG, and nothing anywhere proves it is the check its id names — decide whether that binding is mechanizable, and if it is not, say so with the measurement.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.27 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.27`
+  Status: `pending`
+  Goal: `KNOWLEDGE_MAP.md's per-fact debt survives on LINES alone, against a target that is the p90 of the population it governs — and its ceiling is derived from a frozen basis 5.3x the live worst fact. Rule what that axis should be, and lower the ceiling if the ruling permits.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.28 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.28`
+  Status: `pending`
+  Goal: `The content-kind → canonical-home mapping exists in two hand-maintained places — README.md's `Where content goes` table and the routing hint scripts/check_readme_growth.sh emits on failure — and nothing checks them against each other. Rule which is authoritative and what happens to the other.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.29 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.29`
+  Status: `pending`
+  Goal: `docs/knowledge/ and ROADMAP.md each declare an allowance that EQUALS their surface's live collection p90 — the dimensional error 0085 ruled, hidden behind the by-constr tautology guard. Repair both, audit the two that match neither, and register the structural check once nothing fails it.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.30 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.30`
+  Status: `pending`
+  Goal: `Owns the readme transition-debt record after -3.44 closed. 0084 fixed what discharges it — compliance_state() reading `ok` — so this leaf either takes README.md below its warning milestone or declares that milestone unreachable for a compliant landing page.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.31 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.31`
+  Status: `pending`
+  Goal: `0086 (b) derived docs/TASK_TREE.md's structural term BLIND — 7 mandated lines against a declared 2 — and 0086 (c) ruled that applying it is a reviewed act rather than the discovering leaf's. This is that act: declare fixed_lines on every record whose derivation hides a structural term in prose, and report whatever state results.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.32 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.32`
+  Status: `pending`
+  Goal: `Honouring the per-shard bound split one node into 64 children averaging ~350 B and took the shard set 234 -> 301 at a median of 441 B. Decide whether a one-shot split into every distinct next token is the right shape for a reader, or whether the trie needs a grouping rule.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.33 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.33`
+  Status: `pending`
+  Goal: `0088 rules that a transaction quantum frozen from a below-floor sample is re-derived once the sample crosses the estimator's floor, and names sample_growth_commits as the field the trigger reads. Backfill that field onto the nine measured records that lack it and land the assertion -- after deciding whether it and -3.60 are one leg or two.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.34 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.34`
+  Status: `pending`
+  Goal: `An invisible Unicode character can enter a tracked file — including a Tier-1 mandatory read — through an ordinary bulk prose edit, and not one of the twelve registered doctrines reads for one. Census the class, then rule gate, instrument, or declined.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.35 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.35`
+  Status: `pending`
+  Goal: `0084 (a) states a two-commit re-pin shape as a RULE; landed practice has now diverged from it twice, at -3.8b and at -3.55, on two different grounds and with no record narrowing it. Rule which shape binds, and where the answer is written.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.36 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.36`
+  Status: `pending`
+  Goal: `Leg D executes the modes check_live_doc_containment.py's class-subtraction table routes to, and NOTHING asserts that its DELEGATED_MODES tuple matches that table. A row could be added to the prose and never reach the leg, which is the same shape -3.60 just closed one level up.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.37 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.37`
+  Status: `pending`
+  Goal: `0089 installs the test `for every rule a check routes away, ask WHAT RUNS THE OWNER`. Applied to scripts/sweep_controls.py -- the only thing that observes a control landing RED -- the answer is nothing. Decide whether a deterministic subset can be gated, or record the refusal with its measurement.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.38 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.38`
+  Status: `pending`
+  Goal: `scripts/gen_task_index.py writes every index entry with the shard directory prefixed, which is correct only from the ROOT. The moment its node-id trie nests, an intermediate shard's child links will point at a directory below itself and resolve nowhere. Fix it, and decide whether anything watches emitted links at all.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.39 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.39`
+  Status: `pending`
+  Goal: `Execute -3.4a's ruling on DEVELOPMENT_NOTES.md and either discharge the five unmet containment requirements the registry declares -- current_window, seal_boundary, immutable_segments, index, archive_transition -- or re-own each one that survives, with a reason.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.40 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.40`
+  Status: `pending`
+  Goal: ``--partitions` SHAPE-CHECKS a debt-sized per-part ceiling where `--operations` RE-DERIVES one from the same frozen basis; re-derived, 3 of the 4 `--partitions` records differ on the LINES axis and one of the three is LOOSER than its own rule allows.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.58 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.41`
+  Status: `pending`
+  Goal: `docs/TASK_TREE.md is at rollover on both its line and byte axes and its remediation was owned by a container that can never act. Own the next reduction, proved as a duplicate before a byte moves.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.42 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.42`
+  Status: `pending`
+  Goal: `A per-part measure that masks fences is not a bound on a surface that is mostly inside one -- and _parts measures a COLLECTION's part raw while measuring a SINGLETON's masked. One function, two units, declared nowhere.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.44 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.43`
+  Status: `pending`
+  Goal: `A floor whose subject is a HARDCODED LITERAL cannot be reached at rung R1, so DOCTRINE_ENFORCEMENT.md section 9's delete-the-subject test is unrunnable against it without editing a tracked file. Measure the population across the check-script set before proposing anything.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.45 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.44`
+  Status: `pending`
+  Goal: `part_depth_probe.py's FENCE line names the RAW-worst section and then prints the MASKED-worst section's bytes beside it, so it attributes one part's measured size to another -- 2 of the 2 rows that print the clause, and one of them is quoted into 0093's reverify field where it contradicts that record's own body.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.48 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.45`
+  Status: `pending`
+  Goal: `0093 (d) explains the nested selector's coverage rise as k heading lines instead of one. That half is exactly neutral by the code's own arithmetic -- the rise is the parent name repeated into every child part's name, derived and exact on 119 of 119 sections. Correct every landed site additively.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.49 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.46`
+  Status: `pending`
+  Goal: `TOOLBOX.md's instrument catalogue is a hand-kept mirror of a derivable set: 2 of 19 tracked scripts/control_* files have no row, no doctrine owns the pair, and 0033's three-part shadow test passes on all three counts. Census the class, then rule.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.50 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.47`
+  Status: `pending`
+  Goal: `The lifecycle-to-limits.kind pairing is 1:1 across all 42 records and is asserted nowhere: a bounded_snapshot record wearing authority_governed passes four declaration modes and is caught only, and incidentally, by the departure guard -4.3b2 widened. Own it.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.51 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.48`
+  Status: `pending`
+  Goal: `Repair row G of scripts/control_debt_declarations.sh, whose carrier -4.3c deleted, and decide whether a control nobody re-runs can be left to go stale a fourth time.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.54 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.49`
+  Status: `pending`
+  Goal: `The Status Vocabulary says `Use only these statuses` and 10 node records repo-wide carry three values it does not define -- `closed` (7, every one a tree root, and named terminal two sections earlier), `split` (2) and `withdrawn` (1). Nothing gates the vocabulary.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.53 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.50`
+  Status: `pending`
+  Goal: `Thirteen node field values across eleven task files open a code span and never close it, so a rendered task file shows the rest of the field as code. Measure the class properly, then rule what may be done about records that are immutable.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.55 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.51`
+  Status: `pending`
+  Goal: `The per-part LINE debt the two zero-sample records pin: 5 of 11 sections of LIVE_DOCUMENT_SIZE_CONTAINMENT.md and 5 of 12 of docs/TASK_TREE_README.md exceed the 26-line class target, and one of the two has an unusual repair space.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.56 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.52`
+  Status: `pending`
+  Goal: `A delegated mode that FALLS OVER is reported by the gate as a repository breach: live_doc_inventory.py's six modes exit 1 on an unhandled exception, and leg D of LIVE-DOC-CONTAINMENT adopts a mode's exit code verbatim while reserving 2 for a fault.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.57 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.53`
+  Status: `pending`
+  Goal: `The seven singletons minted at `-4.3b3c2` carry a per-part debt against a 2,048 B target that no admissible derivation may reach for an authored singleton -- 32 of 79 parts over on bytes, 34 on lines, worst parts 5,911 to 134,279 B. Rule the TARGET, which is `0066`'s shape at class scale.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.59 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.54`
+  Status: `pending`
+  Goal: `A correction that landed in two carriers and not in the third: `-4.3b3b`'s owner re-run repaired its `smallest ordinary quantum` claim in the registry and the task file, and left it standing in `live_doc_inventory.py`'s own comment for the clause the claim was about.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.60 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.55`
+  Status: `pending`
+  Goal: `The author-overflow extractor's three parse-level false-positive shapes: 5 of the 6 uncontained destinations it emits from registered checks are not routes at all.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.61 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.56`
+  Status: `pending`
+  Goal: `Discharge or re-target `docs/toolbox/`'s own per-part debt: 7 of 82 member records are over the 4,096 B contract-derived target and 4 over 58 lines, worst 12,295 B / 147 lines.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.67 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.57`
+  Status: `pending`
+  Goal: `A markdown link whose target resolves OUTSIDE the repository is caught by nothing outside `book/src`. Measure the class, then decide whether it takes a gate or a ruling.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.68 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.58`
+  Status: `pending`
+  Goal: `Close or re-own the surviving PER-FILE half of `-4.62`'s read-path finding: `TOOLBOX.md` is 78,225 B against an estimated 60,609 B truncation ceiling, so a mandatory-in-full read still cannot be taken in one call.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.69 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.59`
+  Status: `pending`
+  Goal: ``DOCTRINE_ENFORCEMENT.md` section 10's ENUMERATION-PARITY cell enumerates 9 of the 11 declared pairs: the `DEVELOPMENT_NOTES_INDEX.md` pair has never appeared there. Decide whether the cell enumerates or points.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.70 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.60`
+  Status: `pending`
+  Goal: `Discharge or re-target `docs/doctrines/`'s own per-part debt: 8 of 12 doctrine records are over the 2,048 B contract-derived target and 7 over 32 lines, worst 22,446 B / 258 lines.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.72 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.61`
+  Status: `pending`
+  Goal: ``part_depth_probe.ROW_MEMBER_RE` reads a member path only from a row's FIRST cell, so `DOCTRINE_ENFORCEMENT.md` section 10 -- the highest-share collection part in the class at 98.4 percent -- reports as prose. Re-measure the class with the path read wherever the row puts it.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.73 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.62`
+  Status: `pending`
+  Goal: `The portable body of `DOCTRINE_ENFORCEMENT.md` now describes a `docs/doctrines/` directory an adopting project will not have. Decide what an adopter strips, and where that instruction lives.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.74 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.63`
+  Status: `pending`
+  Goal: ``scripts/collection_bound_operation_probe.py` FLOORS on `USER_GUIDE.md`: its selector takes every record whose `file_count.status` is `unmet` OR `inapplicable`, which is now **16** records where its hand-kept `RETIREMENT` table describes **4**. Re-derive the selector or the table.`
+  Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.75 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
+  Verification: `pending`
+  Commit: `pending`
+
+## Current Frontier
+
+**The order is the predecessor's own, carried across the seal rather than re-chosen.** Each row
+below was an ordered row of
+[`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4`](LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md)'s frontier at the moment of the seal, in that order, so the priority it
+recorded survives the move and is re-derivable from the sealed file rather than being a fresh
+judgement made here. The mapping was **derived** from that file's own frontier table and node map,
+not retyped.
+
+**ORDERS ARE RE-DERIVED WHEN A LEAF'S OWN MEASUREMENT CHANGES THE PRIORITY, and every such change
+is recorded in the Changelog below rather than left to be inferred.** The order column is
+`docs/TASK_TREE.md`'s *PNT Selection Rules* input and the one thing a recoverability probe cannot
+see in a table's words, so it moves on a measurement and never on taste.
+
+| Order | Leaf | Status | Why it is next / what it holds |
+| --- | --- | --- | --- |
+| — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1` | `done` | **The fifth `seal_and_continue`, and the first the containment ceiling did not ask for.** 62 leaves adopted 1:1; the predecessor sealed at **79 %** of the frozen ceiling on `-4.64`'s read-path trigger. |
+| 1 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.2` | `pending` | **Native, registered at `-4.64` as the named remediation owner of the state it declared, taking the vacant order `3`.** The fifth `seal_and_continue`, plus a ruling on the one **warning** beside it — `SEMANTIC-INTROSPECTION-EXPANSION`, over the refusal with no eligible leaf. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.76`)* |
+| 2 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.3` | `pending` | **Native, registered at `-4.62`.** The budget is reported and gated by nothing — and a gate registered today lands **RED**, so it is a sequencing question as much as a design one. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.66`)* |
+| 3 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.4` | `pending` | `docs/coverage-baseline.md` — chronology inside a `bounded_snapshot`. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.5`)* |
+| 4 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.5` | `pending` | Three `maintained_reference` surfaces reachable from `README.md` by no route at all. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.6`)* |
+| 5 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.6` | `pending` | The work-unit-id gate this class's authority rests on admits an ordinary filename. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.7`)* |
+| 6 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.7` | `pending` | `docs/decisions/` — per-part debt. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.8`)* |
+| 7 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.8` | `pending` | `docs/knowledge/` — per-part debt. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.9`)* |
+| 8 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.9` | `pending` | `docs/evidence/` — the maximum-content-line axis. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.10`)* |
+| 9 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.10` | `pending` | A `reverify:` leg that goes false on the next ordinary commit. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.11`)* |
+| 10 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.11` | `pending` | A measured factor that drifts the per-part target upward as the collection grows. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.12`)* |
+| 11 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.12` | `pending` | Control rows that expire when their own leaf succeeds. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.13`)* |
+| 12 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.13` | `pending` | **Narrowed by the seal**: the byte-repair question is answered (forbidden); the class census survives. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.14`)* |
+| 13 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.14` | `pending` | The capability lanes whose no-frontier text already names its candidates. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.15`)* |
+| 14 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.15` | `pending` | The trie has no branch for an index node that is too **wide**. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.16`)* |
+| 15 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.16` | `pending` | The two unasserted adjectives of *"bounded complete mandatory index"*. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.17`)* |
+| 16 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.17` | `pending` | The claim class whose referent is a resolvable repository object. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.18`)* |
+| 17 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.18` | `pending` | The floor-exit-code convention that is not uniform across the instrument set. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.19`)* |
+| 18 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.19` | `pending` | The `[[id]]` cross-link population. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.20`)* |
+| 19 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.20` | `pending` | `index_depth` is a minimum over routes the reader does not choose. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.21`)* |
+| 20 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.21` | `pending` | A superseded measurement, **whose locator moved with the bytes at `-4.63b`/`-4.65` — a pointer repair, not a claim change ([`0056`](../decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) §(a))**. It is now `docs/doctrines/memory-arch.md`; the second instance, `part_depth_probe.py`'s **955,492 B** against a re-derived **963,891 B**, is now `docs/toolbox/part-depth-probe.md`. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.22`)* |
+| 21 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.22` | `pending` | The one registry record over the per-record limit `-2.7a` derived. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.23`)* |
+| 22 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.23` | `pending` | **Native to this tree.** Two parts in nine days — measure the denominator before concluding anything. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.24`)* |
+| 23 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.24` | `pending` | **Native to this tree, registered at `-3.11a`.** `ROADMAP.md`'s seven non-phase sections are **67,878 B** and become the MAJORITY of the file once `-3.11b` lands. Not phases; `0082` deliberately does not reach them. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.25`)* |
+| 24 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.25` | `pending` | **Native, registered at `-3.11b`.** After the shed, **8 of 11** closed phases hold only the KEPT class and still exceed the **2,048 B** per-part target. A target question, not a shed question — `0066`'s shape on a new surface. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.26`)* |
+| 25 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.26` | `pending` | **Native, registered at `-3.3` from that leaf's own near-miss.** The driver proves a registered check exists, is executable and has a shebang — **never that it is the check its id names**. Two swapped paths leave all three meta-checks green and two doctrines unenforced. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.27`)* |
+| 26 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.27` | `pending` | **Native, registered at `-3.32`.** `KNOWLEDGE_MAP.md`'s debt survives on **LINES alone** (24 of 14; bytes and width discharged), against a target that is the **p90 of its own population**. Ordered after `-3.17`, whose class-wide ruling it applies. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.28`)* |
+| 27 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.28` | `pending` | **Native, registered at `-3.38`.** One content-kind → home mapping, written twice: **5 of 6** hint rows share an exact normalized destination with a README row, and nothing compares them. Last, because it is a ruling with no gate near firing. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.29`)* |
+| 28 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.29` | `pending` | **Native, registered at `-3.46a`.** Two more allowances **equal their collection p90**, hidden by `by-constr`. Repairs them, then registers the structural check `0085` declined to land on a failing set. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.30`)* |
+| 29 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.30` | `pending` | **Native, registered at `-3.44`, and the `readme` record's owner.** Discharge needs `compliance_state()` at `ok` — **128 lines / 8,430 B**, i.e. **1,788 B** further — and the `inventory` class is now **empty**, so what is left is prose the policy keeps. Sequenced after `-3.46`. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.31`)* |
+| 30 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.31` | `pending` | **Native, registered at `-3.46b`.** The reviewed act that applies the blind-derived term. Inherits the derivation; must argue the **byte** axis, where it would clear a live `rollover`. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.32`)* |
+| 31 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.32` | `pending` | **Native, registered at `-3.46b`.** Honouring the shard bound split one node into **64** children averaging ~350 B; the set went **234 → 301** at a median of **441 B**. A shape question, not a defect. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.33`)* |
+| 32 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.33` | `pending` | **Native, registered at `-3.52`.** `0088`'s trigger reads `sample_growth_commits`, which **1 of 10** measured records carries. A nine-record backfill at each record's own pinning commit, behind the factoring question `-3.60` settles. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.34`)* |
+| 33 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.34` | `pending` | **Native, registered at `-3.8b`**, which introduced the defect it is about. A **U+200B** entered a Tier-1 read through a bulk edit; **0 of 12** doctrines read for one, and both live tracked sites are legal — so a naive gate is **100 %** cry-wolf. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.35`)* |
+| 34 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.35` | `pending` | **Native, registered at `-3.55`, and now with a THIRD divergence on a new ground (`-4.63b`, `0100` §(f)).** `0084` §(a) states a two-commit re-pin shape as a rule; the first two divergences were authors' choices, the third is a **gate refusing the shape** — `--debt`'s stale-headroom leg makes the two-commit form unlandable for a reduction larger than one quantum. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.36`)* |
+| 35 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.36` | `pending` | **Native, registered at `-3.60`.** Leg `D` runs the modes the subtraction table names and **nothing holds the two lists together** — the same shape `-3.60` closed one level up. The sets are **6 and 4** and deliberately unequal, so equality is the wrong assertion before it is written. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.37`)* |
+| 36 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.37` | `pending` | **Native, registered at `-3.59`.** [`0089`](../decisions/0089-a-class-subtraction-must-run-the-owner-it-names.md)'s test applied to `sweep_controls.py`: **nothing runs it**, and that is how a control stayed RED from the commit that landed it. Its own non-registration is reasoned, so this must beat an argument. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.38`)* |
+| 37 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.38` | `pending` | **Native, registered at `-3.4c2` from its live twin.** `gen_task_index.py` prefixes the shard directory on every entry, which is correct only from the root; nothing resolves a link in a generated index. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.39`)* |
+| 38 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.39` | `pending` | Executes `-3.4a`'s ruling and discharges or re-owns the **five** unmet containment requirements. **Unblocked `2026-08-19` at `-4.52`:** its condition — that a ruling exists — was met when `0090` and `0091` landed, and nothing said so for days. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.40`)* |
+| 39 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.40` | `pending` | **Native, registered at `-4.3b3c`, and it takes the vacant order `41` rather than appending.** `--partitions` shape-checks a debt-sized ceiling where `--operations` re-derives it: **3 of 4** differ on lines, one of them **looser** by 16. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.58`)* |
+| 40 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.41` | `pending` | **Native, registered at `-4.41`.** `docs/TASK_TREE.md` is at `rollover` on lines *and* bytes and its remediation was owned by a closed container — the field had nowhere to point. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.42`)* |
+| 41 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.42` | `pending` | **Native, registered at `-4.3a`.** A per-part measure that masks fences is not a bound on a surface mostly inside one: one **ordering inversion**, `Module map` at 160,820 B measuring 2,162. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.44`)* |
+| 42 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.43` | `pending` | **Native, registered at `-4.43`.** A floor whose subject is a hardcoded literal is unreachable at rung R1 — §9's delete-the-subject cannot run against it. Measure the literal census first. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.45`)* |
+| 43 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.44` | `pending` | **Native, registered at `-4.3b`.** The FENCE line names the **raw**-worst part and prints the **masked**-worst one's bytes beside it — 2 of 2 rows, and `0093`'s `reverify` quotes it against its own body. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.48`)* |
+| 44 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.45` | `pending` | **Native, registered at `-4.3b1`.** Heading accounting is **exactly neutral**; the rise is the parent name repeated into every child. **119 of 119** sections, 0 mismatches. The property is unchanged — only the mechanism. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.49`)* |
+| 45 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.46` | `pending` | **Native, registered at `-4.3b1`.** `TOOLBOX.md`'s instrument catalogue is a hand-kept mirror: **2 of 19** tracked controls have no row, and `0033`'s three-part test passes on all three counts. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.50`)* |
+| 46 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.47` | `pending` | **Native, registered at `-4.3b2`.** The `lifecycle` ↔ `limits.kind` pairing is **1:1 over 42 records and asserted nowhere** — a mis-paired record passes four declaration modes and is caught only incidentally. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.51`)* |
+| 47 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.48` | `pending` | **Native, registered at `-4.3b3a`, and it takes the vacant order 49 rather than appending.** Row `G` of `control_debt_declarations.sh` has been RED for **three landed commits** — `-4.3c` deleted its carrier — and nothing re-runs it. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.54`)* |
+| 48 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.49` | `pending` | **Premise corrected at `-4.52`:** the vocabulary **is** gated — the assertion reaches **0 of the 10** because all ten are roots or containers in no row. Now unblocked by the node-driven walk, and larger for it. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.53`)* |
+| 49 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.50` | `pending` | **Native, registered at `-4.3b3a`.** **13 of 4,455** node field values open a code span and never close it; the loose reading is 136 and is mostly correct, so the ruling is about the repair path on immutable records. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.55`)* |
+| 50 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.51` | `pending` | **Native, registered at `-4.3b3b`, which pinned both baselines.** The per-part **line** debt of the two zero-sample records — and the worst part of one is the only section its adopting project may re-word. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.56`)* |
+| 51 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.52` | `pending` | **Native, registered at `-4.3b3b` from a reproduction.** A delegated mode that falls over exits `1`, and leg `D` reads `1` as a named breach — `0081` §(f)'s conflation surviving in the six modes its own host repaired. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.57`)* |
+| 52 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.53` | `pending` | **Native, registered at `-4.3b3c2` as the remediation owner of its seven debt records.** One leaf, not seven: the seven derive the SAME 2,048 B target from the same class constant, so it is one target question — `0066`'s shape at class scale, over a 2.9×–65.6× spread. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.59`)* |
+| 53 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.54` | `pending` | **Native, registered at `-4.3b3c2`.** A correction landed in two carriers and not the third: `--debt`'s own comment still calls **2,825 B** *the class's smallest ordinary quantum* — it is the **fourth largest**; the clause's conclusion survives. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.60`)* |
+| 54 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.55` | `pending` | **Native, registered at `-4.4`.** The overflow extractor's three parse-level false-positive shapes: a `->` in a comment, a language's return arrow, and the LEFT side of a hint arrow. **5 of 6** uncontained destinations. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.61`)* |
+| 55 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.56` | `pending` | **Native, registered at `-4.63b` as the named remediation owner of the collection it created.** **7 of 82** member records over a **4,096 B** contract-derived target, worst **12,295 B**; **0 of 82** over the content-line target `0098` §(c) calls the real per-member bound. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.67`)* |
+| 56 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.57` | `pending` | **Native, registered at `-4.63b` from one live instance.** A link resolving **outside the repository** is caught by nothing outside `book/src`. The census is already a by-product of `nav_edges` and has never been printed. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.68`)* |
+| 57 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.58` | `pending` | **Native, registered at `-4.63b`, which narrowed this **2.8×** and did not close it.** The SET breach is discharged; `TOOLBOX.md` is still **78,225 B** against a **~60,609 B** estimate, and the remaining mass is prose, not members. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.69`)* |
+| 58 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.59` | `pending` | **Native, registered at `-4.63b`.** §10's parity cell names **9 of 11** declared pairs and carries no count by design, so the gap is silent by construction — rule (a) test (3) on the doctrine's own documentation. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.70`)* |
+| 59 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.60` | `pending` | **Native, registered at `-4.65` as the named remediation owner of the collection it created, and the SIBLING of `-4.67`.** **8 of 12** doctrine records over a **2,048 B** one-section target, worst **22,446 B**; **0 of 12** over the content-line target. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.72`)* |
+| 60 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.61` | `pending` | **Native, registered at `-4.65` from a blind spot it met and refused to patch.** `ROW_MEMBER_RE` reads the member path from the row's **first** cell, so the class's **highest-share** collection part (98.4 %) reports as prose. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.73`)* |
+| 61 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.62` | `pending` | **Native, registered at `-4.65` as its own honest limit.** The portable body now names a **directory** an adopting project will not have — a larger thing to strip than a table. §8's replay manifest may already classify it. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.74`)* |
+| 62 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.63` | `pending` | **Native, registered at `-4.65` from a `sweep_controls.py` run, and PRE-EXISTING — measured RED at `b83156c`.** The probe's selector takes **16** records where its `RETIREMENT` table describes **4**; the two catalogue moves widened the gap by two and this leaf owns it. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.75`)* |
+
+## Decisions
+
+- **The rollover is executed, not decided.**
+  [`0062`](../decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) sets the
+  containment trigger, [`0064`](../decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md)
+  settles what it does with open work, and
+  [`0102`](../decisions/0102-two-ceilings-bind-one-part-and-the-read-path-one-fires-first.md) settles
+  the second trigger this execution fired on. This is the fifth execution and it mints no record.
+- **The sealing leaf lives in the successor.** `0064` §(c)'s asymmetry — O(1) in the part being
+  sealed, O(n) here — and the shape both landed precedents used (`-2.1`, `-4.1`).
+
+## Open Questions
+
+- None native to this tree yet. Every open question the adoption still carries lives in an adopted
+  leaf's own acceptance, in the sealed predecessor.
+
+## Blockers
+
+- None. `-4`'s two blocker paragraphs were discharged before the seal and stay recorded there.
+
+## Verification Log
+
+| Date | Leaf | Checks | Result |
+| --- | --- | --- | --- |
+| `2026-08-26` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1` | **Cost the seal before moving a byte, then DERIVE the adoption rather than retype it.** `python3 scripts/rollover_minimal_cost_probe.py --part …-4` (59 B against 124,624 B, FITS); a generated mapping through `frontier_integrity.parse_text` + `index_frontier_agreement.order_key`; `python3 scripts/task_part_pressure_probe.py` and `--history`; `frontier_integrity.py`; `index_frontier_agreement.py`; `check_enumeration_parity.sh`; `--census`; `check_live_doc_containment.py`; `bash scripts/check_doctrines.sh`. | **62 leaves adopted 1:1, order carried across, and read-path rollover-required `1 → 0`.** The predecessor sealed at **463,151 B = 79.1 %** of the frozen ceiling with **6.3** updates free — the first seal in this chain fired by the read-path trigger rather than the containment one. No node status changed in the predecessor; no `Goal` or `Acceptance` was copied. The act falsified **two** of the probe's own hardcodes in the same commit — a literal `four sealed parts`, and a `subject_source` the report printed twice — both repaired and both now derived. The gate also went **red first**: 32 registry owner fields pointed into the newly sealed tree — `-4.41`'s *a seal makes work unownable without changing a single status* — repointed through the adoption map, prose citations deliberately left standing. |
+
+## Commit Log
+
+| Leaf | Commit subject |
+| --- | --- |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1 — the fifth seal, and the first the ceiling did not ask for` |
+
+## Changelog
+
+| Date | Change |
+| --- | --- |
+| `2026-08-26` | Tree opened by the fifth `seal_and_continue`. [`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4`](LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md) sealed at **463,151 B**, **62** open leaves adopted 1:1 with their orders carried across, and the read-path rollover-required count **1 → 0**. `-5.2` continues `-4.76`'s second half — the ruling on the one remaining warning. |

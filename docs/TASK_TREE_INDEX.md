@@ -44,7 +44,7 @@ tree id's hyphen-separated words, then its dot components — and scan the shard
 **Do not bookmark a shard path:** the split is a pure recomputation, so a path moves when a
 node divides.
 
-## Members (95)
+## Members (96)
 
 <!--enum:task-tree-identity-->
 | Tree | Status | Roadmap lane | Nodes | Locator | Continuation |
@@ -102,7 +102,8 @@ node divides.
 | `LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT` | `done` | Live docs / task-tree index ↔ tree-file status alignment | 2 | [live](tasks/LIVE-DOC-TASK-TREE-INDEX-ALIGNMENT.md) | — |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` | `sealed` | Workflow / doctrine adoption — live-document containment | 61 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION`; successor `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` | `sealed` | Workflow / doctrine adoption — live-document containment | 79 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2`; successor `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4` |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4` | `active` | Workflow / doctrine adoption — live-document containment | 90 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3` |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4` | `sealed` | Workflow / doctrine adoption — live-document containment | 90 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md) | continues `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3`; successor `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | `active` | Workflow / doctrine adoption — live-document containment | 63 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.md) | — |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION` | `sealed` | Workflow / doctrine adoption — live-document containment | 67 | [live](tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.md) | successor `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2` |
 | `LOCAL-REFERENCE-CACHE` | `active` | Workflow / tooling — local LRM grounding material | 3 | [live](tasks/LOCAL-REFERENCE-CACHE.md) | — |
 | `MARKDOWN-TABLE-CONTINUITY` | `done` | Workflow / live-doc rendering fidelity | 5 | [live](tasks/MARKDOWN-TABLE-CONTINUITY.md) | — |
@@ -146,7 +147,7 @@ node divides.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (997)
+## Node id domain (1060)
 
 One entry per top-level trie node. The ids themselves are in the shards; the pattern
 `live_doc_inventory.LEAF_ID_RE` reads them there in the declaring files' own `- ID: `
@@ -181,7 +182,7 @@ collection at exact parity in both directions.
 - **knob** → [knob](TASK_TREE_INDEX-shards/knob.md) · 10 node ids
 - **knowledge** → [knowledge](TASK_TREE_INDEX-shards/knowledge.md) · 4 node ids
 - **lane** → [lane](TASK_TREE_INDEX-shards/lane.md) · 2 node ids
-- **live** → [live](TASK_TREE_INDEX-shards/live.md) · 322 node ids
+- **live** → [live](TASK_TREE_INDEX-shards/live.md) · 385 node ids
 - **local** → [local](TASK_TREE_INDEX-shards/local.md) · 3 node ids
 - **markdown** → [markdown](TASK_TREE_INDEX-shards/markdown.md) · 5 node ids
 - **memory** → [memory](TASK_TREE_INDEX-shards/memory.md) · 12 node ids

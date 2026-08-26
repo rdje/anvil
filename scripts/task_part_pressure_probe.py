@@ -936,9 +936,12 @@ def main() -> int:
     print(f"             It is an ENVIRONMENT fact and may not be raised; the registry "
           "declares the source, never a copy.")
     print(f"  subject    {len(in_window)} of {len(rows)} parts — {read_policy['subject_source']}.")
-    print("             The four sealed parts are outside it by the table's own contract, "
-          "not by an exemption:")
-    print("             they are read BY LOOKUP for an id, and nothing must open one in full.")
+    outside = [r for r in rows if not r["in_window"] and r["bytes"] > ref]
+    print(f"             {len(outside)} part(s) over the reference are OUTSIDE it, by the "
+          "table's own terminal-status")
+    print("             contract rather than by an exemption: they are read BY LOOKUP for an "
+          "id, and nothing")
+    print("             must open one in full.")
     print(f"  ORDERING   the frozen containment ceiling is {ceiling:,} B = "
           f"{ceiling / ref:.3f}x this bound, and a part reaches a")
     print(f"             ceiling from below — so on any part whose quantum is under "

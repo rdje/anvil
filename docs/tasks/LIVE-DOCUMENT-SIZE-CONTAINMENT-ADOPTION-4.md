@@ -3,7 +3,8 @@
 ## Metadata
 
 - Tree ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4`
-- Status: `active`
+- Status: `sealed`
+- Successor: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` — **the `## Current Frontier` below is FROZEN: its 62 ordered rows are the state at the seal, not live work. Pick from the successor's frontier, whose orders are these carried across 1:1.**
 - Roadmap lane: Workflow / doctrine adoption — live-document containment
 - Created: `2026-08-19`
 - Last updated: `2026-08-26`

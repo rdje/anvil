@@ -10,6 +10,51 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-26 — a seal makes owned work unownable, and the gate that says so is the one a previous leaf built after being bitten — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`
+
+**What happened.** The fifth `seal_and_continue` closed
+`docs/tasks/LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md` and adopted its 62 open leaves into a
+successor. Every check was green — until `check_live_doc_containment.py` refused the commit:
+*"remediation owner `-4.23` lives in the `sealed` tree ... a leaf cannot be completed without
+writing its `Verification:` into the file that owns it."* **32** registry fields named a
+remediation owner that had just become unwritable. Not one node status changed to make that
+true; the *file* closed underneath them.
+
+**This is `-4.41`'s finding firing on schedule, which is the part worth recording.** That leaf
+repointed 33 such fields and registered the assertion precisely because the class is invisible:
+a sealed tree's nodes still read `pending`, so every status-based check says the work is fine.
+The gate is the only thing that can see it, and it is one of the few in this repository that has
+now *caught* the thing it was built for rather than merely holding.
+
+**The classification is by SHAPE and it is not a judgement call.** 55 registry fields carry an
+open `-4.*` id, and they split two ways: **32 are whole-value bare ids** under
+`remediation_owner` / `owner` — an *ownership claim*, repointed through the adoption map as a
+locator repair ([`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)
+§(a)) — and the other **23 are prose** recording where a leaf was *registered*, whose ids stay
+resolvable in the sealed file ([`0058`](docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md))
+and which a blind sweep would have turned into a claim rewrite. The discriminator is that the
+whole value is the id; a `"$ID"` match finds the owners and cannot touch the narrative. **The
+gate then defined the required set** — green on the 32, silent on the rest — rather than me
+deciding how far to sweep.
+
+**A hardcode is a claim about the world, and this commit falsified two of its own.** The READ
+PATH leg printed *"The four sealed parts are outside it"* — true when written, false the instant
+a fifth was sealed, and the leaf that broke it was the leaf that wrote it. The registry's
+`subject_source` carried a sentence of reasoning that the probe quotes verbatim, so the report
+printed it twice. Both are now derived: the count from the data, the reasoning moved to a
+`_note` sibling so the quoted field carries the source alone. **The general form: a literal that
+counts something the codebase can count is a claim with no reverify, and the commit most likely
+to break it is the one that changes the thing it counts.**
+
+**The 62-record adoption was GENERATED, and that is the only reason it is trustworthy.** The
+mapping came from the predecessor's own frontier table and node map through
+`frontier_integrity.parse_text` and `index_frontier_agreement.order_key` — the modules that own
+those extractors — so the order is carried across rather than re-chosen, and `ENUMERATION-PARITY`
+held the node-id domain at 1,060 exact. Hand-typing 62 records with preserved orders and correct
+predecessor pointers is the kind of task that looks like typing and is actually a join.
+
+---
+
 ## 2026-08-26 — a bound whose failure is a MULTI-CALL READ and a bound whose failure is DRIFT are two triggers, and swapping one for the other silently re-decides four sealed files — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.64`
 
 **What happened.** `docs/tasks/` carried a per-part rollover trigger keyed to a frozen
