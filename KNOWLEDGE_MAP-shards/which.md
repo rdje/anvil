@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “which”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **70** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **73** question keys.
 
 - "which ANVIL knobs are actually reachable by coverage steering" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
 - "which ANVIL knobs are missing from the coverage readout" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
@@ -12,6 +12,7 @@
 - "which ENUMERATION-PARITY sites pass vacuously" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
 - "which TOOLBOX.md sections keep their full rows and why" -> [the-catalogue-members-leave-the-front-door-and-the-row-that-stays-is-the-index](../docs/decisions/0100-the-catalogue-members-leave-the-front-door-and-the-row-that-stays-is-the-index.md) · 2026-08-20
 - "which analyze query crosses the module boundary" -> [semantic-introspection-instance-provenance](../docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24
+- "which ceiling should the task-tree rollover trigger read" -> [two-ceilings-bind-one-part-and-the-read-path-one-fires-first](../docs/decisions/0102-two-ceilings-bind-one-part-and-the-read-path-one-fires-first.md) · 2026-08-26
 - "which checks run in the pre-commit hook and CI" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "which collections in this repo are resolution tables" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
 - "which directories are excluded from every audit" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
@@ -59,6 +60,7 @@
 - "which new downstream tool does ANVIL integrate first" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
 - "which of partition, route or freeze applies to a rolling ledger" -> [rule-5s-three-choices-are-applied-per-class-not-per-file](../docs/decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) · 2026-08-19
 - "which of the three claim-verification legs does ANVIL already own" -> [a-provenance-tag-is-a-self-tick](../docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
+- "which of the two per-part triggers fires first and why" -> [two-ceilings-bind-one-part-and-the-read-path-one-fires-first](../docs/decisions/0102-two-ceilings-bind-one-part-and-the-read-path-one-fires-first.md) · 2026-08-26
 - "which of two sets leaves a front door first when it must shard" -> [a-monotone-front-door-sheds-its-lookup-set-first](../docs/decisions/0080-a-monotone-front-door-sheds-its-lookup-set-first.md) · 2026-08-17
 - "which outputs and flops does a node reach" -> [semantic-introspection-node-reach](../docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24
 - "which part of a collection will breach its ceiling first" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](../docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
@@ -70,6 +72,7 @@
 - "which scenarios does the sv-version sweep run" -> [sv-version-targeted-acceptance-gate](../docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
 - "which separator destroys an unlanded commit message" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
 - "which surfaces have no part unit at all" -> [a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by](../docs/decisions/0093-a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by.md) · 2026-08-19
+- "which task trees must a session be able to open in one read" -> [two-ceilings-bind-one-part-and-the-read-path-one-fires-first](../docs/decisions/0102-two-ceilings-bind-one-part-and-the-read-path-one-fires-first.md) · 2026-08-26
 - "which tests make tests/pipeline.rs slow" -> [a-test-name-can-encode-the-wrong-variable](../docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
 - "which tools accept the ANVIL union soft overlay" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
 - "which tree do I pick after the current one closes" -> [the-resume-pointer-is-updated-when-resumable-state-changes](../docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md) · 2026-08-08

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is the”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **109** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **110** question keys.
 
 - "what is the ANVIL CI packaging plan" -> [ci-packaging-prebuilt-binaries-and-github-action](../docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
 - "what is the ANVIL introspection API" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -107,6 +107,7 @@
 - "what is the sixth STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-sixth-surface-multi-output-task](../docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22
 - "what is the split operation when a shard outgrows its bound" -> [a-bounded-shard-set-must-be-allowed-to-grow](../docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "what is the standard repair for a list that mirrors a growing set" -> [shadow-enumeration-classification](../docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
+- "what is the subject of the read-path rollover trigger" -> [two-ceilings-bind-one-part-and-the-read-path-one-fires-first](../docs/decisions/0102-two-ceilings-bind-one-part-and-the-read-path-one-fires-first.md) · 2026-08-26
 - "what is the support of output Y / what drives output Y" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
 - "what is the third CAPABILITY-BREADTH-EXPANSION strand" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
 - "what is the third STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-third-surface-combinational-task](../docs/decisions/0014-structured-emission-third-surface-combinational-task.md) · 2026-06-16

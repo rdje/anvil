@@ -33,8 +33,18 @@ satisfy them, because three independent products have to agree.
 
 THE SWEEPS PROVE THE LEGS ARE LIVE WITHOUT A FILE TO MUTATE. Moving `--target` must move
 `parts_over_target` monotonically and reach both endpoints (0 parts over, every part over);
-moving `--ceiling` must move headroom by exactly the same delta on every part. A leg
-reporting a constant passes neither.
+moving `--ceiling` must move headroom by exactly the same delta on every part; moving
+`--read-limit` must move the read-path verdict the same way. A leg reporting a constant
+passes none of the three.
+
+THE READ-PATH ROWS (`V1`-`V10`, decision `0102`) CARRY ONE THING THE OTHERS DO NOT: an
+INVERTED floor. `V6` writes a byte figure into the registry block and the probe must FAIL,
+because the reference point is an observed environment fact owned by
+`live_doc_inventory.READ_LIMIT_BYTES` and a copy in a declaration is `0033`'s shadow. The
+rows that separate that leg from *"big files are bad"* are `V8` (four SEALED parts sit above
+the reference and every one must report `—`, because the subject is `docs/TASK_TREE.md`'s
+live window and not size), `V9` (blind the eligible-leaf leg and every breach must fall back
+to `warning`) and `V10` (one byte either side of the bound: silent AT it, fires BELOW it).
 
 Deterministic: no clock, no randomness, no network. Log under `.cache/scratch/`
 (decision [`0031`](../docs/decisions/0031-ssd-volume-exclusivity.md) §1).
@@ -349,6 +359,114 @@ def main() -> int:
     assert_eq("U9", (True, False),
               ("BREACH:" in out_breach, "BREACH:" in out_clean),
               "a fabricated post-seal write is REPORTED; the real tree is silent")
+
+    # --- V1-V10. the READ PATH leg (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.64, `0102`) ---
+    # V1-V3 sweep the reference, so a leg returning a constant fails them. V4-V7 break the
+    # DECLARATION the leg reads, and V6 is the INVERTED floor worth reading: a byte figure
+    # written into the registry block is a FAILURE, because an environment fact copied into
+    # a declaration is 0033's shadow and 0099 (c)'s two-quantities-one-number. V8-V10 are the
+    # ones that separate this leg from "big files are bad": V8 proves a SEALED part over the
+    # reference is outside the subject, V9 proves the required/warning split turns on the
+    # eligible leaf ALONE, and V10 is the near-miss pair -- one byte either side of the bound.
+    window = [p for p in parts_seen if p["in_window"]]
+    with_leaf = [p for p in window if p["next_leaf"]]
+    low = snapshot(["--read-limit", "1"])
+    high = snapshot(["--read-limit", "999999999"])
+    assert_eq("V1", (len(with_leaf), len(window) - len(with_leaf)),
+              (low["parts_read_path_required"], low["parts_read_path_warning"]),
+              "--read-limit 1 puts every live-window part over: required = those with an "
+              "eligible leaf, warning = the rest")
+    assert_eq("V2", (0, 0),
+              (high["parts_read_path_required"], high["parts_read_path_warning"]),
+              "--read-limit above every part triggers nothing at all")
+    climb = [snapshot(["--read-limit", str(t)])["parts_read_path_required"]
+             for t in (500_000, 300_000)]
+    assert_eq("V3", True,
+              climb == sorted(climb) and climb[-1] >= base["parts_read_path_required"],
+              f"--read-limit moves parts_read_path_required monotonically up as it falls "
+              f"{climb} (base {base['parts_read_path_required']})")
+
+    def record_read_path(**overrides):
+        """The real record with its read_path block edited -- rung R1, no file."""
+        def reader():
+            rec = json.loads(json.dumps(real_record()))
+            pp = rec["limits"]["per_part"]
+            if overrides.get("_drop"):
+                pp.pop("read_path", None)
+            else:
+                pp["read_path"].update(
+                    {k: v for k, v in overrides.items() if not k.startswith("_")})
+            return rec
+        return reader
+
+    try:
+        probe.registry_record = record_read_path(_drop=True)
+        rc, _, err = run([])
+        row("V4", "fires", "the registry declares no per_part.read_path block", rc, err,
+            "declares no per_part.read_path block")
+
+        probe.registry_record = record_read_path(axis="transactions")
+        rc, _, err = run([])
+        row("V5", "fires", "the declared read-path axis is one this leg does not compute",
+            rc, err, "cannot report a verdict on an axis")
+
+        probe.registry_record = record_read_path(reference_bytes=262144)
+        rc, _, err = run([])
+        row("V6", "fires", "the block copies the environment ceiling in as a NUMBER — the "
+            "inverted floor", rc, err, "second quantity wearing one number")
+
+        probe.registry_record = record_read_path(operation="partition_and_index")
+        rc, _, err = run([])
+        row("V7", "fires", "the read-path trigger names an operation the rollover does not",
+            rc, err, "mints no second operation")
+    finally:
+        probe.registry_record = real_record
+
+    # V8 -- THE SUBJECT IS NARROWER THAN SIZE, and this is the row that says so. Four parts
+    # sit ABOVE the reference and are `sealed`; every one must report `—`, because a sealed
+    # part left the live window and is read by lookup. A leg that had degenerated into a size
+    # comparison would report them all.
+    over = [p for p in parts_seen if p["bytes"] > base["read_limit_bytes"]]
+    sealed_over = [p for p in over if p["seal"]["sealed"]]
+    assert_eq("V8", (True, True, True),
+              (len(sealed_over) > 0,
+               all(p["read_verdict"] == "—" for p in sealed_over),
+               all(not p["in_window"] for p in sealed_over)),
+              f"{len(sealed_over)} of {len(over)} part(s) over the reference are sealed and "
+              f"every one reports `—`: the subject is the live window, not size")
+
+    # V9 -- DELETE THE SUBJECT'S SECOND LEG. With no part reporting an eligible leaf, every
+    # read-path breach must fall back to `warning` and none may stay `ROLLOVER`: the split is
+    # the eligible leaf and nothing else. `DOCTRINE_ENFORCEMENT.md` §9's delete-the-subject
+    # test, applied to the half a size comparison cannot see.
+    real_next_leaf = probe.next_leaf
+    try:
+        probe.next_leaf = lambda _path: None
+        blind_leaf = snapshot([])
+    finally:
+        probe.next_leaf = real_next_leaf
+    assert_eq("V9", (True, 0,
+                     base["parts_read_path_required"] + base["parts_read_path_warning"]),
+              (base["parts_read_path_required"] > 0,
+               blind_leaf["parts_read_path_required"],
+               blind_leaf["parts_read_path_warning"]),
+              f"blind the eligible-leaf leg and every breach falls back to warning: required "
+              f"{base['parts_read_path_required']}→{blind_leaf['parts_read_path_required']}, "
+              f"warning {base['parts_read_path_warning']}→"
+              f"{blind_leaf['parts_read_path_warning']}")
+
+    # V10 -- THE NEAR MISS, which is the half that matters more. Set the reference to exactly
+    # the largest live-window part's bytes and the leg must be SILENT on it (`ok` is not a
+    # breach at equality); one byte lower and it must fire. A leg that fired on `>=`, or that
+    # had frozen its verdict, fails one of the two.
+    biggest = max(window, key=lambda p: p["bytes"])
+    at = snapshot(["--read-limit", str(biggest["bytes"])])
+    below = snapshot(["--read-limit", str(biggest["bytes"] - 1)])
+    at_v = next(p["read_verdict"] for p in at["parts"] if p["tree"] == biggest["tree"])
+    below_v = next(p["read_verdict"] for p in below["parts"] if p["tree"] == biggest["tree"])
+    assert_eq("V10", ("ok", "ROLLOVER"), (at_v, below_v),
+              f"one byte either side of the bound on {biggest['tree']} "
+              f"({biggest['bytes']:,} B): silent AT it, fires BELOW it")
 
     print()
     print(f"{len(ROWS)} row(s), {len(FAILED)} failed"

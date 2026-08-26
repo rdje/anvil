@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **77** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **78** question keys.
 
 - "why does --debt still report OVER after a repair that makes the surface fit" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
 - "why does --introspect report no FSM metric on a single-module run" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
@@ -75,6 +75,7 @@
 - "why does the casez-mux-if gate bias casez_mux_prob and zero both comb_mux_prob and case_mux_prob" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
 - "why does the live-doc registry declare no maximum record count" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
 - "why does the mux-if gate force comb_mux_encoding_prob" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
+- "why does the rollover trigger not fire when the active task tree is unreadable" -> [two-ceilings-bind-one-part-and-the-read-path-one-fires-first](../docs/decisions/0102-two-ceilings-bind-one-part-and-the-read-path-one-fires-first.md) · 2026-08-26
 - "why does the semantic proof stop at 12 bits" -> [semantic-proof-budget](../docs/knowledge/semantic-proof-budget.md) · 2026-06-05
 - "why does the soft union up-opt record yosys and icarus as no-ops" -> [sv-version-first-upopt-soft-packed-union](../docs/decisions/0010-sv-version-first-upopt-soft-packed-union.md) · 2026-06-16
 - "why does the union soft matrix scenario run Verilator-only" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16

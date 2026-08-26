@@ -10,6 +10,71 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-26 — a bound whose failure is a MULTI-CALL READ and a bound whose failure is DRIFT are two triggers, and swapping one for the other silently re-decides four sealed files — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.64`
+
+**What happened.** `docs/tasks/` carried a per-part rollover trigger keyed to a frozen
+**585,728 B** containment ceiling, and a `--census` read-path breach saying the member
+`SESSION_BOOTSTRAP.md` Tier 2 requires **in full** measured **448,185 B** against a
+**262,144 B** single-read refusal. Two bounds, one file, opposite verdicts. The obvious
+repair — re-key the trigger to the lower number — is wrong, and the reason it is wrong is
+not the one the question suggests.
+
+**The number was never the interesting half; the SUBJECT was.** Six parts sit above the
+refusal. Only **one** is a member a session can be sent to open in full. The other five are
+`sealed` or frontier-less, and four of those are read **by lookup, for an id** — so a
+re-keyed trigger would have reported them `rollover-required` *permanently*, with no
+admissible remedy, because a part cannot be sealed twice. That is `0062` §(a)'s own refusal
+— *a trigger at 0 would be a rule that disqualifies its own remedy* — arriving from a
+direction that leaf never had to consider, and it is what turns "which number" into "which
+subject".
+
+**The general shape.** When two bounds disagree about one object, the question that decides
+it is *what does each breach cost*, not *which is tighter*. A containment breach says a size
+regime is drifting: remediable later, on a ceiling nobody may raise. A read-path breach makes
+a mandatory contract step un-performable in the form it is written, and is re-paid by every
+session. Different costs, different subjects, two triggers — and the same operation, which is
+asserted mechanically rather than intended: the probe **floors** if the two blocks ever name
+different operations, because `seal_and_continue` is the collection's only bounding operation
+and a trigger whose remedy does not exist is `0068`'s shape.
+
+**The measurement that would have made this obvious years earlier is a HISTORY mode, and it
+did not exist.** Both triggers were argued in the abstract until `--history` walked all
+**737** commits ever touching the collection and asked what each *would* have fired on:
+**6 of 6** read-bound crossings found the containment trigger reading **`ok`** — not
+`warning` — between **10.6 and 23.6** transactions of headroom free against a threshold of
+**1**. The four parts later sealed then absorbed **21–30** further commits and **290,226–
+313,245 B** apiece into a file already unopenable in one call. An ordering argued from
+arithmetic and an ordering that held are two claims, and a probe that only reports *now*
+cannot make the second.
+
+**A registry block is a POINTER when its decision record already carries the argument, and
+the first draft was not.** The declaration was written twice. The first restated `0102`'s
+reasoning inside `docs/live-doc-registry.json` and cost **+7,832 B** on a record already in
+debt at 35,351 B against a 32,768 B target; cut to a pointer it costs **+4,349 B**. The
+duplicate would have been the shadow the decision record already owns — worth catching
+before it lands rather than in the next sweep, because a registry record is a *declaration*
+and an argument in it is a second copy by construction.
+
+**A number read off a REPORT is not a number that was queried, and the report I read it off
+could not have shown me the answer.** The ordering argument needs *the largest transaction
+quantum in the collection*, to say how far under the 323,584 B gap it sits. I took **21,411 B**
+from the HEADROOM leg's own table and published `15.1×` in a decision record, a registry
+declaration and a task leaf. The table shows the **top eight parts by lowest headroom**, and the
+true maximum — **23,327 B** — belongs to a **sealed** part, whose *forward* quantum is `0` and
+which that view therefore ranks last and never prints. Queried over all 95 parts the answer is
+`13.9×`. This is `CLAIM_VERIFICATION.md` §4's **read instead of run** with a sharpened edge
+worth keeping: the failure was not laziness about re-running, it was **asking a view a question
+its ordering makes it unable to answer**. The tell is available before the query — a report
+sorted by X cannot be trusted for `max(Y)` unless Y orders with X. `-3.35`'s own acceptance had
+already published 23,327 B, so the correct figure was in the repository the whole time.
+
+**A control that reads live files cannot run while you are editing them.** Row `T` of
+`control_task_part_pressure_probe.py` asserts `--ceiling` moves every part's headroom by
+*exactly* the swept delta. It failed as `{100000, 91906}` — because a task file grew between
+the base snapshot and the swept one, in the same session that was editing it. The row is
+correct and the tree was moving. Worth stating because the failure looks exactly like a dead
+leg: the discriminator is that the discrepancy equals a file's own growth, not a constant.
+
 ## 2026-08-20 — a link inside backticks is an EXAMPLE, and a move proof that resolves it calls a no-op a corruption — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.65`
 
 **What happened.** Moving `DOCTRINE_ENFORCEMENT.md` §10's 12 registry members into

@@ -8,7 +8,7 @@ moves, and report an ANATOMY rather than a percentage. This is that measurement,
 the one `scripts/task_collection_seal_probe.py` does not make: that probe costs a member
 LEAVING the collection, this one costs a member GROWING inside it.
 
-FOUR LEGS, reported separately and never summed — they answer four different questions
+FIVE LEGS, reported separately and never summed — they answer five different questions
 about one part, and only together do they say whether an operation can help it.
 
   * ANATOMY — bytes per section, against the section list `docs/TASK_TREE.md` actually
@@ -31,6 +31,24 @@ about one part, and only together do they say whether an operation can help it.
     landed, and whether anything has written to one since. The thresholds are READ, never
     typed, and the seal's "forward growth is zero" claim is re-derived from git rather than
     taken from the author who declared it.
+  * READ PATH — the SECOND rollover trigger, on the same operation and a different ceiling
+    (`-4.64`, decision `0102`). The containment ceiling above bounds a part because the
+    collection's bytes must be bounded; this one bounds a part because `SESSION_BOOTSTRAP.md`
+    Tier 2 item 1 names ONE member and says *open it in full*. Its reference point is the
+    OBSERVED single-read hard refusal, imported from `live_doc_inventory.READ_LIMIT_BYTES`
+    rather than copied into the registry, and its SUBJECT is narrower than the collection:
+    the trees `docs/TASK_TREE.md`'s live window carries, which is the set a PNT pass may be
+    sent to. It fires FIRST — see below.
+
+WHY TWO TRIGGERS AND NOT ONE NUMBER. The frozen containment ceiling is 2.234x the read
+refusal, and a part reaches a ceiling from below, so on any part whose quantum is under the
+difference the read-path bound is crossed strictly first — by arithmetic, not by luck. The
+`--history` mode measures what each would actually have fired on over this collection's whole
+tracked history, because an ordering argued from arithmetic and an ordering that held are two
+different claims. Re-keying the ONE trigger to the lower number was the alternative and it is
+refused in `0102`: it would lower a frozen ceiling by side effect (`0083`/`0084` reserve that
+for a reviewed record), it would report four SEALED parts rollover-required with no admissible
+remedy, and it is `0099` §(c)'s two-quantities-one-number in the file that recorded it.
 
 WHY THE HEADROOM LEG IS THE ONE THAT ORDERS THE WORK. Size alone nominates the biggest part.
 Headroom nominates the part that will BREACH first, and the two are not the same part: a
@@ -70,12 +88,17 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from live_doc_inventory import REGISTRY, sh, update_profile  # noqa: E402
+import frontier_integrity as fi  # noqa: E402
+import index_frontier_agreement as ifa  # noqa: E402
+from live_doc_inventory import (  # noqa: E402
+    READ_LIMIT_BYTES, REGISTRY, _percentile, sh, update_profile,
+)
 
 SURFACE = "docs/tasks/"
 WORKFLOW = "docs/TASK_TREE.md"
@@ -307,6 +330,114 @@ def rollover_policy(per_part: dict) -> dict:
             "operation": roll.get("operation", "(undeclared)")}
 
 
+# ----------------------------------------------------------------------------- the read path
+
+
+def read_path_policy(per_part: dict, rollover: dict) -> dict:
+    """The read-path trigger, read from the registry — and its reference point IMPORTED.
+
+    FOUR FLOORS, and the third is an INVERTED one worth reading. A byte figure declared in
+    this block would be a hand-copied environment fact — `0033`'s three-part shadow test on
+    all three counts, and `0099` §(c)'s two-quantities-one-number in the file that recorded
+    it — so a number here is a FAILURE rather than a convenience, exactly as a `members` key
+    is in `unreachable_for_floored_parts`. The registry declares the SOURCE; this module
+    imports the value.
+
+    The fourth floor asserts that this trigger mints no second operation: it must name the
+    same one the containment trigger names, because `seal_and_continue` is the only bounding
+    operation this collection has (`0061` §(a), `0062` §(a)) and a trigger whose remedy does
+    not exist is the shape `0068` classifies.
+    """
+    blk = per_part.get("read_path")
+    if not isinstance(blk, dict):
+        raise SystemExit(
+            f"task-part-pressure: FLOOR: {REGISTRY} declares no per_part.read_path block for "
+            f"{SURFACE} — the second trigger this leg reports is undeclared, so there is "
+            "nothing to measure against (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.64, "
+            "decision 0102)"
+        )
+    if blk.get("axis") != "bytes":
+        raise SystemExit(
+            f"task-part-pressure: FLOOR: {SURFACE} declares read_path.axis "
+            f"{blk.get('axis')!r}; this leg measures 'bytes' and cannot report a verdict on "
+            "an axis it does not compute"
+        )
+    numeric = sorted(k for k, v in blk.items() if isinstance(v, (int, float))
+                     and not isinstance(v, bool))
+    if numeric:
+        raise SystemExit(
+            f"task-part-pressure: FLOOR: {SURFACE} declares read_path key(s) "
+            f"{', '.join(numeric)} as numbers. The reference point is an OBSERVED environment "
+            "fact owned by live_doc_inventory.READ_LIMIT_BYTES; a copy here is a second "
+            "quantity wearing one number, which is the defect decision 0099 (c) recorded"
+        )
+    if blk.get("operation") != rollover.get("operation"):
+        raise SystemExit(
+            f"task-part-pressure: FLOOR: {SURFACE} declares read_path.operation "
+            f"{blk.get('operation')!r} against rollover.operation "
+            f"{rollover.get('operation')!r}. This trigger mints no second operation — "
+            "`seal_and_continue` is the collection's only bounding operation (0061 (a), "
+            "0062 (a)), and a trigger whose remedy does not exist is decision 0068's shape"
+        )
+    return {"reference": READ_LIMIT_BYTES, "operation": blk.get("operation"),
+            "subject_source": blk.get("subject_source", "(undeclared)")}
+
+
+def live_window() -> set[str]:
+    """The trees a PNT pass may be sent to: `docs/TASK_TREE.md`'s `## Active Task Trees` rows.
+
+    THE SUBJECT IS THE CONTRACT'S OWN SET, not a size filter and not a status list invented
+    here. `docs/TASK_TREE.md`'s *PNT Selection Rules* step 2 says *"Read the active task file
+    named in the `Active Task Trees` table"*, and that table's own contract is that a row
+    leaves when its tree reaches a terminal status. So the members this table names are
+    exactly the members a session can be told to open in full, and the four `sealed` parts —
+    which are read BY LOOKUP, for an id — are outside it by construction rather than by an
+    exemption anyone had to write.
+
+    Read through `index_frontier_agreement.parse_index_text`, the module that already owns
+    this extractor, so a change to the table's shape moves one reader and not two
+    (`feedback_full_factorization`).
+    """
+    with open(os.path.join(ROOT, WORKFLOW), encoding="utf-8") as fh:
+        rows = ifa.parse_index_text(fh.read())
+    if not rows:
+        raise SystemExit(
+            f"task-part-pressure: FLOOR: 0 rows parsed from {WORKFLOW} "
+            "`## Active Task Trees` — the live-window extractor is broken, not the "
+            "repository"
+        )
+    return {tree for tree, _cell in rows}
+
+
+def next_leaf(path: str) -> str | None:
+    """The leaf a PNT pass would pick in this part, or `None`.
+
+    `docs/TASK_TREE.md`'s *PNT Selection Rules* step 3 — *"Pick the first eligible leaf in
+    that file's `Current Frontier`"* — via the module that owns the derivation. It is the
+    predicate that separates a part a session must OPEN IN FULL from one it merely may.
+    """
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+        nodes, rows = fi.parse_text(fh.read())
+    return ifa.next_open(nodes, rows)
+
+
+def read_verdict(row: dict, policy: dict) -> str:
+    """One part's read-path verdict.
+
+    `ROLLOVER` — in the live window, over the refusal, and a PNT pass would be sent here.
+    `warning`  — in the live window and over the refusal with no eligible leaf: opening ONE
+                 makes it required with no growth at all, which is the doctrine's warning
+                 clause on a bound whose crossing event is not an append.
+    `—`        — outside the subject, which for a sealed part is the correct answer and not
+                 a forgiveness: nothing must read it in full.
+    """
+    if not row["in_window"]:
+        return "—"
+    if row["bytes"] <= policy["reference"]:
+        return "ok"
+    return "ROLLOVER" if row["next_leaf"] else "warning"
+
+
 def verdict(row: dict, policy: dict) -> str:
     """One part's rollover verdict. `sealed` outranks every pressure label by construction."""
     if row["seal"]["sealed"]:
@@ -318,6 +449,169 @@ def verdict(row: dict, policy: dict) -> str:
     if row["txns"] < policy["warning"]:
         return "warning"
     return "ok"
+
+
+# --------------------------------------------------------------------------------- history
+
+
+def part_history(selector: dict) -> dict:
+    """Every part's byte trajectory, from ONE git walk plus ONE batch-check.
+
+    Streaming and byte-exact: `git log --raw --no-abbrev` names the blob on both sides of
+    every change, so the sizes come from `git cat-file --batch-check` without ever
+    materializing a revision. That is the property `.16a` established for
+    `task_tree_digest.py` — a 571 KB part costs the same as a 9 KB one — carried into history.
+    """
+    out = sh("git", "log", "--reverse", "--format=C\t%H\t%cI", "--raw", "--no-abbrev",
+             "HEAD", "--", SURFACE)
+    pattern = re.compile(selector["glob"].replace(".", r"\.").replace("*", "[^/]*"))
+    exclude = set(selector.get("exclude", []))
+    commits: list[dict] = []
+    blobs: set[str] = set()
+    cur: dict | None = None
+    for line in out.split("\n"):
+        if line.startswith("C\t"):
+            _, sha, when = line.split("\t", 2)
+            cur = {"sha": sha, "date": when, "changes": {}}
+            commits.append(cur)
+        elif line.startswith(":") and cur is not None and "\t" in line:
+            meta, path = line.split("\t", 1)
+            f = meta.split()
+            if len(f) < 5:
+                continue
+            path = path.strip()
+            if not pattern.fullmatch(path) or path in exclude:
+                continue
+            cur["changes"][path] = (f[4], f[2], f[3])
+            for oid in (f[2], f[3]):
+                if set(oid) != {"0"}:
+                    blobs.add(oid)
+    sizes: dict[str, int] = {}
+    if blobs:
+        proc = subprocess.run(
+            ["git", "cat-file", "--batch-check"], cwd=ROOT, check=True,
+            input="\n".join(sorted(blobs)) + "\n", capture_output=True, text=True,
+        )
+        for line in proc.stdout.splitlines():
+            f = line.split()
+            if len(f) >= 3 and f[1] == "blob":
+                sizes[f[0]] = int(f[2])
+    return {"commits": commits, "sizes": sizes}
+
+
+def crossings(hist: dict, ceiling: int, reference: int) -> dict:
+    """For each part: the commit it first crossed the READ bound at, and what the
+    CONTAINMENT trigger read at that same commit.
+
+    The transactions column is a PROJECTION and is labelled as one: it applies
+    `live_doc_inventory.update_profile`'s own estimator — the p90 of the positive per-commit
+    net deltas — to the part's history UP TO that commit, which is the figure the containment
+    leg would have computed had it been run there. The estimator is IMPORTED rather than
+    re-implemented, so the two cannot fork (`feedback_full_factorization`). The bytes and the
+    headroom beside it are exact.
+    """
+    live: dict[str, int] = {}
+    deltas: dict[str, list[int]] = {}
+    first: dict[str, dict] = {}
+    for i, c in enumerate(hist["commits"]):
+        for path, (status, old, new) in c["changes"].items():
+            if status.startswith("D"):
+                live.pop(path, None)
+                continue
+            size = hist["sizes"].get(new)
+            if size is None:
+                continue
+            deltas.setdefault(path, []).append(size - hist["sizes"].get(old, 0))
+            live[path] = size
+            if size > reference and path not in first:
+                growth = sorted(d for d in deltas[path] if d > 0)
+                q = _percentile(growth, 0.9)
+                first[path] = {
+                    "sha": c["sha"], "date": c["date"][:10], "bytes": size,
+                    "headroom": ceiling - size, "quantum": q,
+                    "txns": ((ceiling - size) / q) if q else None,
+                    "commits_before": len(deltas[path]), "index": i,
+                }
+    return {"first_over": first, "now": live, "deltas": deltas}
+
+
+def history_report(rec: dict, ceiling: int, read_policy: dict, as_json: bool) -> int:
+    """What each of the two triggers WOULD HAVE FIRED ON, over the whole tracked history."""
+    reference = read_policy["reference"]
+    hist = part_history(rec["limits"]["part_selector"])
+    if not hist["commits"]:
+        print(f"task-part-pressure: FLOOR: 0 commits touching {SURFACE} — the history walk "
+              "is broken, not the repository", file=sys.stderr)
+        return 1
+    cr = crossings(hist, ceiling, reference)
+    if not cr["now"]:
+        print(f"task-part-pressure: FLOOR: the history walk ends with 0 live part(s) — the "
+              "blob reader is broken, not the repository", file=sys.stderr)
+        return 1
+
+    rows = []
+    for path, f in sorted(cr["first_over"].items(), key=lambda kv: kv[1]["index"]):
+        seal = seal_state(path)
+        row = {"path": path, "tree": os.path.basename(path)[:-3], **f,
+               "sealed_at": seal["seal_commit"] if seal["sealed"] else None}
+        if row["sealed_at"] and row["sealed_at"] != "uncommitted":
+            row["commits_late"] = int(sh(
+                "git", "rev-list", "--count", f"{f['sha']}..{row['sealed_at']}",
+                "--", path).strip() or 0)
+            row["bytes_added_while_over"] = None
+            for c in hist["commits"][f["index"]:]:
+                if c["sha"].startswith(row["sealed_at"]):
+                    blob = c["changes"].get(path, (None, None, None))[2]
+                    if blob and blob in hist["sizes"]:
+                        row["bytes_added_while_over"] = hist["sizes"][blob] - f["bytes"]
+                    break
+        else:
+            row["commits_late"] = len(cr["deltas"][path]) - f["commits_before"]
+            row["bytes_added_while_over"] = cr["now"].get(path, f["bytes"]) - f["bytes"]
+        rows.append(row)
+
+    fired_early = [r for r in rows if r["txns"] is None or r["txns"] >= 1]
+    if as_json:
+        json.dump({"reference_bytes": reference, "ceiling_bytes": ceiling,
+                   "commits_walked": len(hist["commits"]),
+                   "parts_that_crossed_the_read_bound": len(rows),
+                   "crossings_where_containment_read_ok": len(fired_early),
+                   "crossings": rows}, sys.stdout, indent=2, sort_keys=True, default=str)
+        print()
+        return 0
+
+    print(f"HISTORY   what each trigger would have fired on, over {len(hist['commits'])} "
+          f"commit(s) touching {SURFACE}")
+    print(f"  read bound {reference:,} B (observed refusal)   containment ceiling "
+          f"{ceiling:,} B   ratio {ceiling / reference:.3f}x")
+    print()
+    print(f"  {'PART':<44}{'CROSSED':>11}{'BYTES':>10}{'HEADROOM':>10}{'TXNS':>7}  "
+          f"{'CONTAINMENT SAID':<17}")
+    for r in rows:
+        txn = f"{r['txns']:>7.1f}" if r["txns"] is not None else "  never"
+        said = ("ROLLOVER" if r["txns"] is not None and r["txns"] < 1
+                else "warning" if r["txns"] is not None and r["txns"] < 2 else "ok")
+        print(f"  {r['tree'][:43]:<44}{r['date']:>11}{r['bytes']:>10,}"
+              f"{r['headroom']:>10,}{txn}  {said:<17}")
+    print(f"\n  {len(fired_early)} of {len(rows)} crossings had the containment trigger "
+          "reading NOT-rollover at the moment")
+    print("  the read bound was crossed. The transactions column is a PROJECTION — "
+          "update_profile's own p90")
+    print("  estimator over that part's history to that commit; the bytes and headroom "
+          "beside it are exact.")
+    print()
+    print(f"  {'PART':<44}{'SEALED':>11}{'COMMITS LATE':>14}{'BYTES ADDED WHILE OVER':>24}")
+    for r in rows:
+        when = r["sealed_at"] or "never"
+        added = (f"{r['bytes_added_while_over']:,}"
+                 if r["bytes_added_while_over"] is not None else "—")
+        print(f"  {r['tree'][:43]:<44}{when[:11]:>11}{r['commits_late']:>14}{added:>24}")
+    print("\n  `COMMITS LATE` counts commits touching that part between the read-bound "
+          "crossing and its seal —")
+    print("  or, for a part never sealed, between the crossing and HEAD. Every byte in the "
+          "last column was")
+    print("  written into a member that could not already be opened in one call.")
+    return 0
 
 
 # ---------------------------------------------------------------------------------- report
@@ -343,6 +637,15 @@ def main() -> int:
                          "rung-R1 sweep for the ROLLOVER leg: moving it to 0 and to a large "
                          "number must reach both endpoints, which a leg returning a constant "
                          "cannot do.")
+    ap.add_argument("--read-limit", type=int, default=None, metavar="BYTES",
+                    help="override the observed single-read hard refusal. The rung-R1 sweep "
+                         "for the READ PATH leg: moving it to 1 and to a huge value must "
+                         "reach both endpoints, which a leg returning a constant cannot do.")
+    ap.add_argument("--history", action="store_true",
+                    help="what each of the two triggers would have fired on, over this "
+                         "collection's whole tracked history. The ordering claim argued from "
+                         "arithmetic and the ordering that actually held are two claims; "
+                         "this measures the second.")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     args = ap.parse_args()
 
@@ -354,6 +657,12 @@ def main() -> int:
     if args.trigger is not None:
         policy = {**policy, "rollover": args.trigger,
                   "warning": max(args.trigger + 1, policy["warning"])}
+    read_policy = read_path_policy(per_part, per_part.get("rollover") or {})
+    if args.read_limit is not None:
+        read_policy = {**read_policy, "reference": args.read_limit}
+
+    if args.history:
+        return history_report(rec, ceiling, read_policy, args.json)
 
     required = required_sections()
     if not required:
@@ -381,6 +690,7 @@ def main() -> int:
               "selector is broken, not the repository", file=sys.stderr)
         return 1
 
+    window = live_window()
     rows = [dissect(p, field_re) for p in paths]
     matched = [r for r in rows
                if sum(1 for s in r["sections"] if any(s.startswith(q) for q in required))
@@ -406,6 +716,9 @@ def main() -> int:
         r["txns"] = (r["headroom"] / r["quantum"]) if r["quantum"] else None
         r["evidence"] = r["evidence_field_bytes"] + r["evidence_log_bytes"]
         r["verdict"] = verdict(r, policy)
+        r["in_window"] = r["tree"] in window
+        r["next_leaf"] = next_leaf(r["path"]) if r["in_window"] else None
+        r["read_verdict"] = read_verdict(r, read_policy)
     # Floored on the MEASURED quantum, never the forward one: a collection whose members were
     # all sealed would legitimately report every forward quantum as zero, and a floor that
     # fired there would call a fully contained collection a broken git walk.
@@ -444,6 +757,12 @@ def main() -> int:
         json.dump({
             "target_bytes": target, "ceiling_bytes": ceiling, "rollover_policy": policy,
             "parts_rollover_required": sum(1 for r in rows if r["verdict"] == "ROLLOVER"),
+            "read_limit_bytes": read_policy["reference"],
+            "live_window_parts": sum(1 for r in rows if r["in_window"]),
+            "parts_read_path_required": sum(
+                1 for r in rows if r["read_verdict"] == "ROLLOVER"),
+            "parts_read_path_warning": sum(
+                1 for r in rows if r["read_verdict"] == "warning"),
             "parts_sealed": sum(1 for r in rows if r["verdict"] == "sealed"),
             "sealed_parts_written_since_seal": sum(
                 1 for r in rows if r["seal"]["sealed"] and r["seal"]["post_seal_touches"]),
@@ -548,6 +867,41 @@ def main() -> int:
               "which reads")
         print("  `uncommitted` above. Control row U8 DELETES the declaration and U9 "
               "fabricates a write.")
+
+    ref = read_policy["reference"]
+    in_window = [r for r in rows if r["in_window"]]
+    rp_req = [r for r in in_window if r["read_verdict"] == "ROLLOVER"]
+    rp_warn = [r for r in in_window if r["read_verdict"] == "warning"]
+    print(f"\nREAD PATH   the SECOND trigger on the SAME operation `{read_policy['operation']}`, "
+          f"against a different ceiling")
+    print(f"  reference  {ref:,} B — the OBSERVED single-read hard refusal, imported from "
+          "live_doc_inventory.READ_LIMIT_BYTES.")
+    print(f"             It is an ENVIRONMENT fact and may not be raised; the registry "
+          "declares the source, never a copy.")
+    print(f"  subject    {len(in_window)} of {len(rows)} parts — {read_policy['subject_source']}.")
+    print("             The four sealed parts are outside it by the table's own contract, "
+          "not by an exemption:")
+    print("             they are read BY LOOKUP for an id, and nothing must open one in full.")
+    print(f"  ORDERING   the frozen containment ceiling is {ceiling:,} B = "
+          f"{ceiling / ref:.3f}x this bound, and a part reaches a")
+    print(f"             ceiling from below — so on any part whose quantum is under "
+          f"{ceiling - ref:,} B the read-path")
+    print("             bound is crossed FIRST, by arithmetic rather than by luck. Run "
+          "`--history` for what each")
+    print("             actually fired on; the arithmetic and the record are two claims "
+          "(decision 0102).")
+    print(f"  read-path rollover-required  {len(rp_req)}   warning  {len(rp_warn)}   "
+          f"of {len(in_window)} in the live window")
+    for r in rp_req + rp_warn:
+        tail = (f"next `{r['next_leaf']}`" if r["next_leaf"]
+                else "no eligible leaf — opening ONE makes it required with no growth")
+        print(f"    {r['read_verdict']:<9}{r['tree'][:43]:<44}{r['bytes']:>9,} B "
+              f"= {r['bytes'] / ref:.2f}x   {tail}")
+    print("  Exit code is INSTRUMENT health here too: a part past this trigger prints at "
+          "exit 0, exactly as")
+    print("  one past the containment trigger does. Nothing gates either — `-4.66` owns "
+          "that, and 0062's")
+    print("  `not_gated` note is unchanged by this leg rather than quietly widened.")
     return 0
 
 

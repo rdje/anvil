@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **80** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **81** entries.
 
 - **acceptance** → [what acceptance](what__acceptance.md) · 1 question key
 - **anvil** → [what anvil](what__anvil.md) · 1 question key
@@ -83,3 +83,4 @@
 - **volume** → [what volume](what__volume.md) · 1 question key
 - **watches** → [what watches](what__watches.md) · 1 question key
 - **work-unit** → [what work-unit](what__work-unit.md) · 1 question key
+- **would** → [what would](what__would.md) · 1 question key

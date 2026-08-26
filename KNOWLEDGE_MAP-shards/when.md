@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “when”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **25** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **26** question keys.
 
 - "when am I allowed to stop and ask the owner a question" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "when are unused module definitions pruned" -> [hierarchy-dedup-prune](../docs/knowledge/hierarchy-dedup-prune.md) · 2026-06-05
@@ -11,6 +11,7 @@
 - "when does a maintained_reference singleton take a debt-sized ceiling" -> [an-empty-sample-reaches-the-allowance-not-the-ceiling](../docs/decisions/0097-an-empty-sample-reaches-the-allowance-not-the-ceiling.md) · 2026-08-19
 - "when is a lexical gate over a prose document the wrong mechanism" -> [ungated-practice-treatments-and-the-prose-gate-limit](../docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
 - "when is a section a collection rather than prose" -> [a-part-whose-contract-is-one-row-per-member-is-bounded-at-the-member](../docs/decisions/0098-a-part-whose-contract-is-one-row-per-member-is-bounded-at-the-member.md) · 2026-08-20
+- "when is a task tree too big for a session to open in full" -> [two-ceilings-bind-one-part-and-the-read-path-one-fires-first](../docs/decisions/0102-two-ceilings-bind-one-part-and-the-read-path-one-fires-first.md) · 2026-08-26
 - "when is an unmet limit's named operation not worth building" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](../docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
 - "when is focused workflow validation enough" -> [resource-safe-validation](../docs/decisions/0003-resource-safe-validation.md) · 2026-06-04
 - "when is it safe to escalate a mechanism-misfires finding" -> [gate-frequency-is-not-evidence](../docs/knowledge/gate-frequency-is-not-evidence.md) · 2026-08-01

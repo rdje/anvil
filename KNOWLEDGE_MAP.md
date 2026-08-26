@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **193** facts · **1859** question keys · **314** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
+> **194** facts · **1869** question keys · **315** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
 
 ## Questions → shards
 
@@ -28,10 +28,10 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **enumeration-parity** → [enumeration-parity](KNOWLEDGE_MAP-shards/enumeration-parity.md) · 1 question key
 - **has** → [has](KNOWLEDGE_MAP-shards/has.md) · 1 question key
 - **how** → [how](KNOWLEDGE_MAP-shards/how.md) · 18 entries
-- **is** → [is](KNOWLEDGE_MAP-shards/is.md) · 131 question keys
+- **is** → [is](KNOWLEDGE_MAP-shards/is.md) · 132 question keys
 - **knob_catalog_classifies_every_field** → [knob_catalog_classifies_every_field](KNOWLEDGE_MAP-shards/knob-catalog-classifies-every-fi.md) · 1 question key
 - **live-doc-authority:** → [live-doc-authority:](KNOWLEDGE_MAP-shards/live-doc-authority.md) · 1 question key
-- **may** → [may](KNOWLEDGE_MAP-shards/may.md) · 31 question keys
+- **may** → [may](KNOWLEDGE_MAP-shards/may.md) · 32 question keys
 - **mdbook** → [mdbook](KNOWLEDGE_MAP-shards/mdbook.md) · 1 question key
 - **memory.md** → [memory.md](KNOWLEDGE_MAP-shards/memory-md.md) · 2 question keys
 - **must** → [must](KNOWLEDGE_MAP-shards/must.md) · 5 question keys
@@ -48,10 +48,10 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **the** → [the](KNOWLEDGE_MAP-shards/the.md) · 27 question keys
 - **token** → [token](KNOWLEDGE_MAP-shards/token.md) · 1 question key
 - **two** → [two](KNOWLEDGE_MAP-shards/two.md) · 2 question keys
-- **what** → [what](KNOWLEDGE_MAP-shards/what.md) · 80 entries
-- **when** → [when](KNOWLEDGE_MAP-shards/when.md) · 25 question keys
+- **what** → [what](KNOWLEDGE_MAP-shards/what.md) · 81 entries
+- **when** → [when](KNOWLEDGE_MAP-shards/when.md) · 26 question keys
 - **where** → [where](KNOWLEDGE_MAP-shards/where.md) · 52 question keys
-- **which** → [which](KNOWLEDGE_MAP-shards/which.md) · 70 question keys
+- **which** → [which](KNOWLEDGE_MAP-shards/which.md) · 73 question keys
 - **who** → [who](KNOWLEDGE_MAP-shards/who.md) · 6 question keys
 - **why** → [why](KNOWLEDGE_MAP-shards/why.md) · 21 entries
 - **will** → [will](KNOWLEDGE_MAP-shards/will.md) · 2 question keys
