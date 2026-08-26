@@ -10,6 +10,48 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-26 — I wrote a control row that encodes today's collection, three rows below the comment explaining why not to — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`
+
+**What happened.** `-4.64` added ten read-path rows to
+`control_task_part_pressure_probe.py`. `-5.1` performed the rollover those rows were written
+around, and **two of them failed immediately**:
+
+- `V9` opened by asserting `base["parts_read_path_required"] > 0` — *some part is currently
+  rollover-required*. The rollover discharged the only one. `True → False`.
+- `V10` took the **largest live-window part** and asserted it fires as `ROLLOVER`. After the
+  seal the largest such part is one with **no eligible leaf**, which correctly fires as
+  `warning`. `('ok','ROLLOVER') → ('ok','warning')`.
+
+Neither is a defect in the probe. Both are **facts about the collection wearing the shape of
+properties of the leg** — and that exact sentence is already in this file, in the comment
+above row `U8`, written by `CLAIM-VERIFICATION-ADOPTION.1c` after `U8` failed the same way when
+a second tree was sealed. **I read that comment while writing the rows and then repeated the
+mistake three rows below it.**
+
+**Why the trap is this easy to fall into, which is the part worth keeping.** A control row is
+written *from* the live tree — you run the probe, see what it reports, and encode that. The
+encoding is correct at the instant it is written, and its wrongness is invisible until the
+population moves. Worse, the rows most likely to break are the ones about the **most
+interesting** state, because interesting states are the transient ones: *something is currently
+in breach* is exactly the condition a working repository keeps discharging.
+
+**The repair is a rule, not a re-pin.** Re-pinning `V10` to whichever part is biggest today
+just buys a different coincidence. Instead:
+
+- **Build the subject by SWEEP.** `V9` now blinds the eligible-leaf leg under `--read-limit 1`,
+  where every live-window part is over the reference *by construction*, and `V1` has already
+  proved that split non-empty. The population cannot make it vacuous or false.
+- **Name the carrier by the PROPERTY under test.** The near miss split into `V10` (a part
+  *with* an eligible leaf → `ROLLOVER`) and `V11` (a part *without* one → `warning`), each
+  selecting its own carrier and **flooring** when the tree has none — so a tier that becomes
+  untestable says so instead of passing.
+
+**The general test, and it is cheap:** for every assertion in a control, ask *what ordinary,
+successful work would make this false?* If the answer is "the very thing this instrument
+exists to encourage", the row is describing the tree, not the leg.
+
+---
+
 ## 2026-08-26 — a seal makes owned work unownable, and the gate that says so is the one a previous leaf built after being bitten — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`
 
 **What happened.** The fifth `seal_and_continue` closed

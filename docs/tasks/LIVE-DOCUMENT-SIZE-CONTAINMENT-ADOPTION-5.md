@@ -619,16 +619,19 @@ see in a table's words, so it moves on a measurement and never on taste.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-26` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1` | **The confirmatory control, consumed — and it failed.** `python3 scripts/control_task_part_pressure_probe.py` re-run against the post-rollover tree; the two failing rows re-designed and re-run; `bash scripts/check_doctrines.sh`. | **2 of 39 rows RED, both mine, and neither a defect in the probe.** `V9` asserted *some part is currently rollover-required* and `V10` asserted *the largest live-window part fires as `ROLLOVER`* — facts about the collection wearing the shape of properties of the leg, **falsified by this leaf's own success**: the rollover discharged the only required part, and the largest live-window part is now one with no eligible leaf, which correctly reports `warning`. This is row `U8`'s comment repeated **three rows below `U8`**. Repaired as a rule rather than a re-pin: `V9` builds its subject by **sweep** (`--read-limit 1`, where every live-window part is over the reference by construction, non-emptiness already proved by `V1`), and the near miss **splits by tier** into `V10` (a carrier *with* an eligible leaf → `ROLLOVER`) and `V11` (*without* → `warning`), each naming its own carrier and **flooring** when the tree has none, so a tier that becomes untestable says so instead of passing. |
 | `2026-08-26` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1` | **Cost the seal before moving a byte, then DERIVE the adoption rather than retype it.** `python3 scripts/rollover_minimal_cost_probe.py --part …-4` (59 B against 124,624 B, FITS); a generated mapping through `frontier_integrity.parse_text` + `index_frontier_agreement.order_key`; `python3 scripts/task_part_pressure_probe.py` and `--history`; `frontier_integrity.py`; `index_frontier_agreement.py`; `check_enumeration_parity.sh`; `--census`; `check_live_doc_containment.py`; `bash scripts/check_doctrines.sh`. | **62 leaves adopted 1:1, order carried across, and read-path rollover-required `1 → 0`.** The predecessor sealed at **463,151 B = 79.1 %** of the frozen ceiling with **6.3** updates free — the first seal in this chain fired by the read-path trigger rather than the containment one. No node status changed in the predecessor; no `Goal` or `Acceptance` was copied. The act falsified **two** of the probe's own hardcodes in the same commit — a literal `four sealed parts`, and a `subject_source` the report printed twice — both repaired and both now derived. The gate also went **red first**: 32 registry owner fields pointed into the newly sealed tree — `-4.41`'s *a seal makes work unownable without changing a single status* — repointed through the adoption map, prose citations deliberately left standing. |
 
 ## Commit Log
 
 | Leaf | Commit subject |
 | --- | --- |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1 — two control rows described the tree, not the leg` |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1 — the fifth seal, and the first the ceiling did not ask for` |
 
 ## Changelog
 
 | Date | Change |
 | --- | --- |
+| `2026-08-26` | `-5.1`'s confirmatory control came back **2 of 39 red**, both rows added at `-4.64` and both falsified by `-5.1`'s own success. Re-designed so the subject is built by sweep and each near-miss tier names its own carrier and floors when it has none. The control is now **40 rows**. |
 | `2026-08-26` | Tree opened by the fifth `seal_and_continue`. [`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4`](LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.md) sealed at **463,151 B**, **62** open leaves adopted 1:1 with their orders carried across, and the read-path rollover-required count **1 → 0**. `-5.2` continues `-4.76`'s second half — the ruling on the one remaining warning. |

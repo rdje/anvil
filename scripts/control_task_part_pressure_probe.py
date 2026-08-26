@@ -41,10 +41,18 @@ THE READ-PATH ROWS (`V1`-`V10`, decision `0102`) CARRY ONE THING THE OTHERS DO N
 INVERTED floor. `V6` writes a byte figure into the registry block and the probe must FAIL,
 because the reference point is an observed environment fact owned by
 `live_doc_inventory.READ_LIMIT_BYTES` and a copy in a declaration is `0033`'s shadow. The
-rows that separate that leg from *"big files are bad"* are `V8` (four SEALED parts sit above
-the reference and every one must report `—`, because the subject is `docs/TASK_TREE.md`'s
-live window and not size), `V9` (blind the eligible-leaf leg and every breach must fall back
-to `warning`) and `V10` (one byte either side of the bound: silent AT it, fires BELOW it).
+rows that separate that leg from *"big files are bad"* are `V8` (the SEALED parts above the
+reference must every one report `—`, because the subject is `docs/TASK_TREE.md`'s live window
+and not size), `V9` (blind the eligible-leaf leg and every breach must fall back to
+`warning`) and `V10`/`V11` (one byte either side of the bound, on a carrier chosen per TIER:
+silent AT it, fires BELOW it).
+
+`V9`-`V11` ARE THE SECOND VERSION AND THE FIRST ONE'S FAILURE IS THE LESSON. Both originally
+asserted facts about the collection — *"some part is currently rollover-required"* and
+*"the largest live-window part fires as ROLLOVER"* — and the very next commit falsified both
+by performing the rollover those rows existed to describe. That is `U8`'s comment repeated
+three rows below `U8`. Each now builds its subject by SWEEP (`--read-limit 1`) or names its
+carrier by the PROPERTY under test, and floors rather than passing when the tree has none.
 
 Deterministic: no clock, no randomness, no network. Log under `.cache/scratch/`
 (decision [`0031`](../docs/decisions/0031-ssd-volume-exclusivity.md) §1).
@@ -439,34 +447,59 @@ def main() -> int:
     # read-path breach must fall back to `warning` and none may stay `ROLLOVER`: the split is
     # the eligible leaf and nothing else. `DOCTRINE_ENFORCEMENT.md` §9's delete-the-subject
     # test, applied to the half a size comparison cannot see.
+    #
+    # THE SUBJECT IS BUILT BY SWEEP, NOT BORROWED FROM TODAY'S TREE, AND THE FIRST VERSION OF
+    # THIS ROW GOT THAT WRONG. It asserted `base["parts_read_path_required"] > 0` -- true when
+    # written and false one commit later, because the leaf it was written for DISCHARGED the
+    # only required part by performing the rollover. That is U8's lesson verbatim, three rows
+    # up: *a fact about the collection wearing the shape of a property of the leg*. So the
+    # base here is `--read-limit 1`, where every live-window part is over the reference by
+    # construction, and V1 has already proved that split non-empty.
     real_next_leaf = probe.next_leaf
     try:
         probe.next_leaf = lambda _path: None
-        blind_leaf = snapshot([])
+        blind_leaf = snapshot(["--read-limit", "1"])
     finally:
         probe.next_leaf = real_next_leaf
-    assert_eq("V9", (True, 0,
-                     base["parts_read_path_required"] + base["parts_read_path_warning"]),
-              (base["parts_read_path_required"] > 0,
-               blind_leaf["parts_read_path_required"],
+    assert_eq("V9", (0, len(window)),
+              (blind_leaf["parts_read_path_required"],
                blind_leaf["parts_read_path_warning"]),
-              f"blind the eligible-leaf leg and every breach falls back to warning: required "
-              f"{base['parts_read_path_required']}→{blind_leaf['parts_read_path_required']}, "
-              f"warning {base['parts_read_path_warning']}→"
+              f"blind the eligible-leaf leg under --read-limit 1 and all {len(window)} "
+              f"live-window part(s) fall to warning: required "
+              f"{low['parts_read_path_required']}→{blind_leaf['parts_read_path_required']}, "
+              f"warning {low['parts_read_path_warning']}→"
               f"{blind_leaf['parts_read_path_warning']}")
 
-    # V10 -- THE NEAR MISS, which is the half that matters more. Set the reference to exactly
-    # the largest live-window part's bytes and the leg must be SILENT on it (`ok` is not a
+    # V10 -- THE NEAR MISS, which is the half that matters more, on BOTH tiers. Set the
+    # reference to exactly a part's bytes and the leg must be SILENT on it (`ok` is not a
     # breach at equality); one byte lower and it must fire. A leg that fired on `>=`, or that
     # had frozen its verdict, fails one of the two.
-    biggest = max(window, key=lambda p: p["bytes"])
-    at = snapshot(["--read-limit", str(biggest["bytes"])])
-    below = snapshot(["--read-limit", str(biggest["bytes"] - 1)])
-    at_v = next(p["read_verdict"] for p in at["parts"] if p["tree"] == biggest["tree"])
-    below_v = next(p["read_verdict"] for p in below["parts"] if p["tree"] == biggest["tree"])
-    assert_eq("V10", ("ok", "ROLLOVER"), (at_v, below_v),
-              f"one byte either side of the bound on {biggest['tree']} "
-              f"({biggest['bytes']:,} B): silent AT it, fires BELOW it")
+    #
+    # THE CARRIER IS CHOSEN BY THE PROPERTY UNDER TEST, NOT BY SIZE, AND THAT IS THE OTHER
+    # HALF OF V9's CORRECTION. The first version took the largest live-window part and
+    # asserted it fires as `ROLLOVER`; one commit later the largest such part was one with no
+    # eligible leaf, which correctly fires as `warning`, and the row failed for being a fact
+    # about which member happened to be biggest. Each tier now names its own carrier and
+    # FLOORS when the tree has none, so a vacuous pass is impossible.
+    with_leaf_w = [p for p in window if p["next_leaf"]]
+    without_leaf = [p for p in window if not p["next_leaf"]]
+    for rid, pool, want in (("V10", with_leaf_w, "ROLLOVER"),
+                            ("V11", without_leaf, "warning")):
+        if not pool:
+            assert_eq(rid, "a carrier", "none",
+                      f"FLOOR: no live-window part {'with' if want == 'ROLLOVER' else 'without'}"
+                      " an eligible leaf — the near miss for this tier cannot be tested")
+            continue
+        carrier = max(pool, key=lambda p: p["bytes"])
+        at = snapshot(["--read-limit", str(carrier["bytes"])])
+        below = snapshot(["--read-limit", str(carrier["bytes"] - 1)])
+        at_v = next(p["read_verdict"] for p in at["parts"] if p["tree"] == carrier["tree"])
+        below_v = next(p["read_verdict"] for p in below["parts"]
+                       if p["tree"] == carrier["tree"])
+        assert_eq(rid, ("ok", want), (at_v, below_v),
+                  f"one byte either side of the bound on {carrier['tree']} "
+                  f"({carrier['bytes']:,} B, {'has' if want == 'ROLLOVER' else 'has no'} "
+                  f"eligible leaf): silent AT it, fires BELOW it as `{want}`")
 
     print()
     print(f"{len(ROWS)} row(s), {len(FAILED)} failed"
