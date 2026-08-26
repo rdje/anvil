@@ -8331,10 +8331,13 @@ fn steering_shifts_emission_category_construct_distribution() {
     );
 }
 
-/// COVERAGE-STEERED-GENERATION.4b.2: each of the nine emission surfaces
+/// COVERAGE-STEERED-GENERATION.4b.2: each of the ten emission surfaces
 /// reports its **own** per-gate fire rate, and every one is reachable by name
 /// through `--steer`. A family that steered only in aggregate would be a much
-/// weaker instrument than nine independently-measurable surfaces.
+/// weaker instrument than ten independently-measurable surfaces.
+///
+/// The tenth (`nested_generate_loop_emit_prob`) joined at
+/// `STRUCTURED-EMISSION-EXPANSION-2.1b.1`.
 #[test]
 fn every_emission_surface_is_individually_measurable_and_steerable() {
     let emission: Vec<&'static str> = anvil::ir::KnobId::all()
@@ -8344,8 +8347,9 @@ fn every_emission_surface_is_individually_measurable_and_steerable() {
         .collect();
     assert_eq!(
         emission.len(),
-        9,
-        "expected the 9 emit-projection surfaces decision 0035 names, got {emission:?}"
+        10,
+        "expected the 10 emit-projection surfaces — decision 0035's nine plus the \
+         nested generate-loop surface — got {emission:?}"
     );
 
     for name in &emission {
@@ -8355,8 +8359,8 @@ fn every_emission_surface_is_individually_measurable_and_steerable() {
             .unwrap_or_else(|e| panic!("--steer {name}=2.0 must classify, got {e:?}"));
     }
 
-    // The eight non-version-gated surfaces all fire in one module at the
-    // decision-0032 calibrated probability, each with its own attempts count.
+    // The non-version-gated surfaces fire in one module at the decision-0032
+    // calibrated probability, each with its own attempts count.
     let cfg = Config {
         seed: 7,
         function_emit_prob: 0.25,

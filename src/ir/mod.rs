@@ -17,6 +17,7 @@ pub mod knob_id;
 pub mod knob_roll;
 pub mod multi_output_task_emit;
 pub mod mux_if_emit;
+pub mod nested_generate_loop;
 pub mod param;
 pub mod soft_union;
 pub mod task_emit;

@@ -218,7 +218,7 @@ knob_ids! {
     AggregateArrayProb => "aggregate_array_prob", "motifs";
 
     // --- `emission` (COVERAGE-STEERED-GENERATION.4b.2, decision 0035) ----
-    // The nine richer-structured emit-projections. Each rolls once per
+    // The ten richer-structured emit-projections. Each rolls once per
     // CANDIDATE GATE, so these are the highest-resolution knobs in the set —
     // hundreds of attempts per module, against the motif knobs' one. They are
     // a separate category from `motifs` for exactly that reason: a
@@ -251,6 +251,10 @@ knob_ids! {
     /// `CasezMux`, the chance its `casez` body becomes a **masked**
     /// `if`/`else if` chain.
     CasezMuxIfEmitProb => "casez_mux_if_emit_prob", "emission";
+    /// `Config::nested_generate_loop_emit_prob` — per qualifying `{K{x}}`
+    /// replication with a composite `K`, the chance it is re-rendered as a
+    /// **two-level** (nested) `generate for` loop.
+    NestedGenerateLoopEmitProb => "nested_generate_loop_emit_prob", "emission";
 
     // --- `qualifiers` (CAPABILITY-BREADTH-EXPANSION.4b.1, decision 0044) ------
     // The IEEE 1800-2017 §12.5.3 case qualifiers. They roll once per candidate

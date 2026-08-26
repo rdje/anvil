@@ -425,10 +425,33 @@ new capability lanes, each now task-tree-owned (`docs/TASK_TREE.md`):
    (banked clean `anvil-casez-mux-if-gate-r1`: 3 scenarios / 12 modules / 108 chains /
    `coverage_gaps = []` / 12/0 Verilator + both Yosys + Icarus) + `.19b.3` user docs.
    Default-off / DUT byte-identical throughout. **Nine structured surfaces delivered
-   end-to-end**; the lane returns to a **no-active-frontier boundary**. nested/multi-level
-   `generate` and `interface`/`modport` remain the future vetted surfaces (`.20`+), each with
-   its own decision; the tree stays `active`. Serves ROADMAP steering gap 1
-   (richer structured emission). Nothing retired.
+   end-to-end**; the lane returned to a **no-active-frontier boundary** and the tree was
+   **sealed `2026-08-13`** at that boundary, its ids still resolving there. nested/multi-level
+   `generate` and `interface`/`modport` were carried forward as the vetted future surfaces,
+   each with its own decision. Serves ROADMAP steering gap 1 (richer structured emission).
+   Nothing retired.
+
+   **The lane continues as `STRUCTURED-EMISSION-EXPANSION-2`, and the TENTH surface is live**
+   (`2026-08-26`). `.1a` picked it on a fresh six-leg probe — nested/multi-level `generate`
+   over `interface`/`modport`, which **Icarus rejects outright** (`syntax error` on a modport
+   port at both `-g2012` and `-g2005-sv`), deferred-not-retired with a testable unblock
+   condition. `.1b.1` then shipped it **and superseded `.1a`'s candidate rule on measurement**
+   (decision [`0105`](docs/decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md)):
+   the pinned *replication of a replication* is **2 of 3,789** emitted replications — 0 of 595
+   in the flat lane — and rendering it from the innermost lane strands the inner wire into a
+   `verilator -Wall` **UNUSEDSIGNAL rejection**, i.e. a generator bug under `README.md`'s own
+   rule. **This re-derived, from generated output, the reason the eighth-surface pick already
+   recorded in June** — *"no by-construction source"* — which `.1a` did not reconcile against.
+   The shipped rule factors the replication count (`K = A*B`, `A,B >= 2`), emits
+   character-for-character the same construct, and reaches **44 %** of flat-lane replications
+   with 10 of 12 forced seeds emitting a block. Own `nested_generate_loop_emit_prob` knob +
+   `--nested-generate-loop-emit-prob` flag + `KnobId::NestedGenerateLoopEmitProb` (the
+   `emission` category becomes **ten**) + membership of `structured-emission-max` at the
+   shared `STRUCTURED_EMISSION_MAX_PROB`. Default-off / DUT byte-identical (snapshots 6/6).
+   Still owed: `.1b.2` metric `num_emitted_nested_generate_loops` @ schema `1.29 → 1.30` +
+   metric-keyed `tool_matrix --nested-generate-loop-gate`; `.1b.3` user docs; `.1b.4` the
+   decision-`0032` max-min **recalibration** over nine non-version-gated surfaces, which the
+   tenth surface's arrival now owes.
 3. **`SEMANTIC-INTROSPECTION-EXPANSION`** (`active` — **activated `2026-06-16`
    by explicit owner directive**: deep semantic introspection first-class +
    everything MCP-queryable via a top-notch API). A first-class, versioned,

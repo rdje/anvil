@@ -64,7 +64,15 @@ use rand::Rng;
 ///   `function_emit`);
 /// - **not** marked for the `union soft` overlay (defensive — `soft_union`
 ///   only marks `Slice` gates, never `Concat`s).
-fn gate_qualifies(m: &Module, id: NodeId, node: &Node) -> bool {
+///
+/// **Shared with the tenth surface.** `crate::ir::nested_generate_loop` calls
+/// this predicate rather than re-implementing the replication shape
+/// (`feedback_full_factorization`), and adds one rule of its own: that the
+/// replication count factors as `A*B` with `A, B >= 2`. So the two surfaces
+/// cannot drift apart on what a replication *is*, and the tenth surface's
+/// candidate set is exactly this one's intersected with "composite count" —
+/// which is why their mutual exclusion is load-bearing rather than defensive.
+pub(crate) fn gate_qualifies(m: &Module, id: NodeId, node: &Node) -> bool {
     let Node::Gate {
         op: GateOp::Concat,
         operands,

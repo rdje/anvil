@@ -581,6 +581,32 @@ pub struct Module {
     /// body swaps. Empty (the `Default`) ⇒ byte-identical emission.
     pub casez_mux_if_gates: BTreeSet<NodeId>,
 
+    /// `STRUCTURED-EMISSION-EXPANSION-2.1b.1` (the **tenth** richer-structured
+    /// surface) — the set of replication `Node::Gate` `NodeId`s the emitter
+    /// should render as a behaviour-preserving **two-level** (nested)
+    /// `generate for` loop instead of an inline `assign <wire> = {K{x}};`.
+    ///
+    /// Each marked gate is a `GateOp::Concat` of the `{K{x}}` form —
+    /// `generate_loop_gates`' own candidate shape — whose replication count
+    /// `K` factors as `A*B` with `A, B >= 2`. Group `ngi*B + ngj` enumerates
+    /// `[0, K)` exactly once, so the doubly-unrolled loop tiles `[0, K*LW)`
+    /// with `K` copies of the `LW`-wide lane and is byte-equivalent to the
+    /// inline replication. It is the `generate_loop_gates` surface rendered one
+    /// level deeper: that one projects a replication to a single `for`, this
+    /// one to a `for` inside a `for`, with the nested generate scopes and
+    /// hierarchical block names that come with it.
+    ///
+    /// Populated by the post-construction `crate::ir::nested_generate_loop`
+    /// pass under the opt-in `Config::nested_generate_loop_emit_prob` knob;
+    /// the pass runs **last** of the ten projections, so it excludes every
+    /// sibling mark — `generate_loop_gates` **non-vacuously**, since the two
+    /// surfaces share one candidate pool. Empty (the `Default`) ⇒
+    /// byte-identical emission. Like every sibling `*_gates` field this is an
+    /// **emitter-surface annotation only** — the flat IR body, validators, CSE
+    /// keys and `canonical_module_signature` are all unaffected, and it is
+    /// deliberately not hashed into identity.
+    pub nested_generate_loop_gates: BTreeSet<NodeId>,
+
     /// `CAPABILITY-BREADTH-EXPANSION.4b.1` (decision `0044`) — the IEEE
     /// 1800-2017 §12.5.3 **case qualifier** each marked dynamic-selector
     /// `CaseMux` / `CasezMux` carries, so the emitter writes `unique case (…)`

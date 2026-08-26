@@ -384,6 +384,7 @@ separate flag namespace; its flags are tabled under
 | `--mux-if-emit-prob`    | 0.0      | Per-qualifying-mux probability of the procedural `always_comb` if/else emit-projection |
 | `--case-mux-if-emit-prob` | 0.0    | Per-qualifying-`CaseMux` probability of the procedural `always_comb` if/else-if priority-chain emit-projection |
 | `--casez-mux-if-emit-prob` | 0.0   | Per-qualifying-`CasezMux` probability of the procedural `always_comb` if/else-if **masked** priority-chain emit-projection |
+| `--nested-generate-loop-emit-prob` | 0.0 | Per-qualifying-replication probability of the **two-level** (nested) `generate for` emit-projection. Candidates are `--generate-loop-emit-prob`'s whose replication count factors as `A*B` with `A, B >= 2`; the two surfaces share one pool and this one runs last, so a gate the single-level projection claimed is never also nested |
 | `--soft-union-slice-prob` | 0.0    | Per-low-bits-slice probability of the IEEE 1800-2023 `union soft` up-opt (needs `--sv-version 2023`) |
 | `--unique-case-prob`    | 0.0      | Per-qualifying-gate probability of prefixing the emitted `case`/`casez` statement with the IEEE 1800-2017 §12.5.3 `unique` qualifier — asserts FULL **and** PARALLEL. A decoration, not a projection: strip the keyword and the output is byte-identical (decision `0044`) |
 | `--priority-case-prob`  | 0.0      | Per-qualifying-gate probability of the `priority` qualifier — asserts FULL only, first-match semantics. Rolled **after** `--unique-case-prob`, and skipped for a gate `unique` already claimed (decision `0044`) |

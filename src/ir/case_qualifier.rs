@@ -139,11 +139,12 @@ fn gate_qualifies(m: &Module, id: NodeId, node: &Node) -> bool {
     }
     // The remaining sibling exclusions are vacuous by target type — `function`
     // / `task` / `cone` reject `CaseMux`/`CasezMux` as inadmissible, `mux_if`
-    // targets `Mux`, `generate_loop` targets `Concat`, `soft_union` targets
-    // `Slice` — but kept for the established "later pass excludes earlier
-    // marks" convention.
+    // targets `Mux`, `generate_loop` and `nested_generate_loop` target
+    // `Concat`, `soft_union` targets `Slice` — but kept for the established
+    // "later pass excludes earlier marks" convention.
     if m.function_emit_gates.contains(&id)
         || m.generate_loop_gates.contains(&id)
+        || m.nested_generate_loop_gates.contains(&id)
         || m.task_emit_gates.contains(&id)
         || m.soft_union_slice_gates.contains(&id)
         || m.mux_if_gates.contains(&id)

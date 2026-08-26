@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **50** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **51** question keys.
 
 - "how is CODE-CHANGE-EVIDENCE enforced" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "how is DEVELOPMENT_NOTES.md bounded" -> [rule-5s-three-choices-are-applied-per-class-not-per-file](../docs/decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) · 2026-08-19
@@ -50,6 +50,7 @@
 - "how is the multi-output task emit surface proven downstream-clean" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
 - "how is the mux-if emit surface proven downstream-clean" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
 - "how is the procedural if/else different from CaseMux / casez" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
+- "how is the tenth emission surface excluded against the ninth" -> [a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to](../docs/decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md) · 2026-08-26
 - "how is the union soft overlay rendered" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
 - "how is this different from TABLE-RENDER-FIDELITY" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
 - "how is whole-module sequential equivalence proven sound" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15

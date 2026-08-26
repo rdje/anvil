@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “may”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **34** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **35** question keys.
 
 - "may I append a Previously entry to a task tree's Last updated field" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
 - "may I append a Previously link to a task tree's Last updated field" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
@@ -14,6 +14,7 @@
 - "may I seal a task tree because it is too big to read in one call" -> [a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains](../docs/decisions/0103-a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains.md) · 2026-08-26
 - "may MEMORY.md contain a How to resume section" -> [a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical](../docs/decisions/0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md) · 2026-08-19
 - "may MEMORY.md hold anything besides the resume pointer" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
+- "may a .1b implementation change what its .1a design pinned" -> [a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to](../docs/decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md) · 2026-08-26
 - "may a book chapter link to a repo file with an absolute GitHub URL" -> [book-links-to-the-file-it-stopped-duplicating](../docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02
 - "may a closed roadmap phase be archived or sharded" -> [a-closed-phase-keeps-its-verdict-and-sheds-its-evidence](../docs/decisions/0082-a-closed-phase-keeps-its-verdict-and-sheds-its-evidence.md) · 2026-08-17
 - "may a correctness repair be blocked by a size ratchet" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17

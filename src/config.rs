@@ -127,6 +127,10 @@ fn default_casez_mux_if_emit_prob() -> f64 {
     0.0
 }
 
+fn default_nested_generate_loop_emit_prob() -> f64 {
+    0.0
+}
+
 fn default_unique_case_prob() -> f64 {
     0.0
 }
@@ -1117,6 +1121,40 @@ pub struct Config {
     #[serde(default = "default_casez_mux_if_emit_prob")]
     pub casez_mux_if_emit_prob: f64,
 
+    /// `STRUCTURED-EMISSION-EXPANSION-2.1b.1` — the **tenth** richer-structured
+    /// emission surface, and the surface `generate_loop_emit_prob` delivered
+    /// rendered one level deeper. Probability, per qualifying replication gate
+    /// (a `GateOp::Concat` of the `{K{x}}` form — `>= 2` operands that are all
+    /// the *same* `NodeId`, result width exactly `K*LW` — whose replication
+    /// count `K` **factors** as `A*B` with `A, B >= 2`, and which no sibling
+    /// projection has claimed), that the emitter renders it as a
+    /// behaviour-preserving **two-level** `generate for` loop
+    /// (`genvar <wire>__ngi, <wire>__ngj; generate for (…) for (…) assign
+    /// <wire>[ngi*(B*LW) + ngj*LW +: LW] = <x>; endgenerate`) instead of the
+    /// inline `assign <wire> = {K{x}};`. Group `ngi*B + ngj` enumerates
+    /// `[0, K)` exactly once, so the doubly-unrolled loop is byte-equivalent to
+    /// the inline replication; what is new downstream is the **nested generate
+    /// region** — two genvars, a generate scope inside a generate scope, and
+    /// the hierarchical block names that come with it.
+    ///
+    /// A **prime** `K` has no two-level rendering and is simply not a
+    /// candidate. The candidate set is therefore exactly
+    /// `generate_loop_emit_prob`'s intersected with "composite `K`", which is
+    /// why the two surfaces are ordered rather than independent: this pass runs
+    /// last and excludes every gate the single-level one already claimed.
+    ///
+    /// Marked at construction time by the post-construction
+    /// `crate::ir::nested_generate_loop::annotate_nested_generate_loop_gates`
+    /// pass, which runs **last** of the ten projections, an emitter-surface
+    /// annotation only — the flat IR body, validators, CSE keys and
+    /// `canonical_module_signature` are all unaffected, and no new IR node / no
+    /// new computed truth is introduced. Rules-first (the loop wraps an
+    /// already-valid replication; never generate-then-filter). `default = 0.0`
+    /// keeps every existing output byte-identical. See decision `0105` +
+    /// `docs/tasks/STRUCTURED-EMISSION-EXPANSION-2.md`.
+    #[serde(default = "default_nested_generate_loop_emit_prob")]
+    pub nested_generate_loop_emit_prob: f64,
+
     /// `CAPABILITY-BREADTH-EXPANSION.4b.1` (decision `0044`). Per qualifying
     /// dynamic-selector `CaseMux` / `CasezMux` that still renders as a
     /// `case` / `casez` **statement**, the probability that it is prefixed with
@@ -1404,6 +1442,7 @@ impl Default for Config {
             mux_if_emit_prob: default_mux_if_emit_prob(),
             case_mux_if_emit_prob: default_case_mux_if_emit_prob(),
             casez_mux_if_emit_prob: default_casez_mux_if_emit_prob(),
+            nested_generate_loop_emit_prob: default_nested_generate_loop_emit_prob(),
             unique_case_prob: default_unique_case_prob(),
             priority_case_prob: default_priority_case_prob(),
             memory_prob: default_memory_prob(),
@@ -1791,6 +1830,10 @@ impl Config {
             ("mux_if_emit_prob", self.mux_if_emit_prob),
             ("case_mux_if_emit_prob", self.case_mux_if_emit_prob),
             ("casez_mux_if_emit_prob", self.casez_mux_if_emit_prob),
+            (
+                "nested_generate_loop_emit_prob",
+                self.nested_generate_loop_emit_prob,
+            ),
             ("unique_case_prob", self.unique_case_prob),
             ("priority_case_prob", self.priority_case_prob),
             ("memory_prob", self.memory_prob),
@@ -2030,6 +2073,9 @@ impl Config {
         if let Some(v) = o.casez_mux_if_emit_prob {
             self.casez_mux_if_emit_prob = v;
         }
+        if let Some(v) = o.nested_generate_loop_emit_prob {
+            self.nested_generate_loop_emit_prob = v;
+        }
         if let Some(v) = o.unique_case_prob {
             self.unique_case_prob = v;
         }
@@ -2161,6 +2207,7 @@ pub struct Overrides {
     pub mux_if_emit_prob: Option<f64>,
     pub case_mux_if_emit_prob: Option<f64>,
     pub casez_mux_if_emit_prob: Option<f64>,
+    pub nested_generate_loop_emit_prob: Option<f64>,
     pub unique_case_prob: Option<f64>,
     pub priority_case_prob: Option<f64>,
     pub soft_union_slice_prob: Option<f64>,
@@ -2204,7 +2251,7 @@ pub struct Preset {
 /// `0032` — `docs/decisions/0032-emit-surface-interaction-gate.md`, relative to
 /// the repository root).
 ///
-/// **Why an intermediate value and not `1.0`.** The nine emit-projections are
+/// **Why an intermediate value and not `1.0`.** The ten emit-projections are
 /// mutually exclusive on a gate and run in a fixed order, so under saturation
 /// *probability is priority, not intensity*: at `1.0`, `function_emit` (second in
 /// the chain) claims every admissible gate — a superset of `generate_loop`'s
@@ -2219,8 +2266,13 @@ pub struct Preset {
 /// `0.50`). At this value a single module typically carries all eight surfaces at
 /// once, downstream-clean across Verilator + both Yosys modes + Icarus.
 ///
-/// A tenth surface joins at this same shared value; the max-min is then
-/// recalibrated. It must never be appended at `1.0`.
+/// **The tenth surface joined at `STRUCTURED-EMISSION-EXPANSION-2.1b.1`**, at
+/// this same shared value and never at `1.0`, exactly as the sentence this
+/// replaces required. The two numbers above are `0032`'s measurement over
+/// **eight** surfaces and are left as measured — `0.25` is not re-derived here,
+/// because a max-min over nine is a different experiment. That recalibration is
+/// owned by `STRUCTURED-EMISSION-EXPANSION-2.1b.4` and is the reason the
+/// preset's own description no longer claims a per-module surface count.
 pub const STRUCTURED_EMISSION_MAX_PROB: f64 = 0.25;
 
 /// The shared selector-block probability the `structured-emission-max` preset
@@ -2268,11 +2320,10 @@ pub fn presets() -> Vec<Preset> {
         },
         Preset {
             name: "structured-emission-max",
-            description: "Maximum structured-surface DIVERSITY: all eight \
+            description: "Maximum structured-surface DIVERSITY: all nine \
                           non-version-gated emit-projections at 0.25, plus the \
                           three selector knobs raised so the procedural surfaces \
-                          have candidates. One module typically carries all eight \
-                          shapes at once. NOT 1.0-everything — the projections are \
+                          have candidates. NOT 1.0-everything — the projections are \
                           mutually exclusive and run in a fixed order, so at 1.0 \
                           the first pass claims every gate and five surfaces emit \
                           nothing (decision 0032).",
@@ -2285,6 +2336,7 @@ pub fn presets() -> Vec<Preset> {
                 mux_if_emit_prob: Some(STRUCTURED_EMISSION_MAX_PROB),
                 case_mux_if_emit_prob: Some(STRUCTURED_EMISSION_MAX_PROB),
                 casez_mux_if_emit_prob: Some(STRUCTURED_EMISSION_MAX_PROB),
+                nested_generate_loop_emit_prob: Some(STRUCTURED_EMISSION_MAX_PROB),
                 // Shape, not projection: the three procedural surfaces project a
                 // `Mux` / `CaseMux` / `CasezMux`, so at the default selector
                 // probabilities (0.1 / 0.05 / 0.05) they have almost no candidates
@@ -2683,6 +2735,7 @@ mod tests {
             mux_if_emit_prob: Some(0.937),
             case_mux_if_emit_prob: Some(0.937),
             casez_mux_if_emit_prob: Some(0.937),
+            nested_generate_loop_emit_prob: Some(0.937),
             unique_case_prob: Some(0.937),
             priority_case_prob: Some(0.937),
             soft_union_slice_prob: Some(0.937),

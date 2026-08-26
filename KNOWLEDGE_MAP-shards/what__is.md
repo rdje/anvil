@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **66** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **67** entries.
 
 - **a** → [what is a](what__is__a.md) · 27 question keys
 - **acceptance** → [what is acceptance](what__is__acceptance.md) · 1 question key
@@ -25,6 +25,7 @@
 - **knob_group** → [what is knob_group](what__is__knob-group.md) · 1 question key
 - **library_prob** → [what is library_prob](what__is__library-prob.md) · 1 question key
 - **merge_bisimilar_flops** → [what is merge_bisimilar_flops](what__is__merge-bisimilar-flops.md) · 1 question key
+- **nested_generate_loop_emit_prob** → [what is nested_generate_loop_emit_prob](what__is__nested-generate-loop-emit-prob.md) · 1 question key
 - **num_emitted_case_mux_if_chains** → [what is num_emitted_case_mux_if_chains](what__is__num-emitted-case-mux-if-chains.md) · 1 question key
 - **num_emitted_casez_mux_if_chains** → [what is num_emitted_casez_mux_if_chains](what__is__num-emitted-casez-mux-if-chains.md) · 1 question key
 - **num_emitted_combinational_functions** → [what is num_emitted_combinational_functions](what__is__num-emitted-combinational-functi.md) · 1 question key

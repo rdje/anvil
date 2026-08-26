@@ -922,9 +922,59 @@ src/
 │                     12 emitting a chain / 108 chains / `coverage_gaps = []` /
 │                     `saw_casez_mux_if_emit` / 12/0 Verilator + both Yosys +
 │                     Icarus).
+│
+├── ir/nested_generate_loop.rs  STRUCTURED-EMISSION-EXPANSION-2.1b.1 — the
+│                     TENTH richer-structured emit surface (decision 0105), and
+│                     `generate_loop`'s own surface rendered one level deeper.
+│                     Gen-time `annotate_nested_generate_loop_gates(m, steering,
+│                     rng, prob)` pass (rolled at the `gen/mod.rs` call site LAST
+│                     of the ten, after `casez_mux_if`; param-env modules
+│                     skipped) marks `{K{x}}` replication `Node::Gate`s whose
+│                     count `K` FACTORS as `A*B` with `A,B >= 2`, into
+│                     `Module.nested_generate_loop_gates: BTreeSet<NodeId>` (not
+│                     hashed into identity). The replication SHAPE is
+│                     `generate_loop::gate_qualifies` — reused, now `pub(crate)`,
+│                     never re-implemented — so the two surfaces cannot drift on
+│                     what a replication is; this pass adds only
+│                     `balanced_factors(k)` (largest divisor `a` with `a*a<=k`,
+│                     `b=k/a`; `None` for `k<4` and every prime, which is exactly
+│                     the set with no two-level rendering). The emitter
+│                     (`emit/sv.rs::nested_generate_loop_gate` +
+│                     `render_nested_generate_loop_block`, re-checking the pass's
+│                     OWN predicate) renders `genvar <wire>__ngi; genvar
+│                     <wire>__ngj; generate for (ngi<A) begin : <wire>__ngen for
+│                     (ngj<B) begin : <wire>__ngen_inner <body>; end end
+│                     endgenerate` — body `<wire>[ngi*B + ngj] = <x>` for LW==1
+│                     and `<wire>[ngi*(B*LW) + ngj*LW +: LW] = <x>` for LW>1,
+│                     following `generate_loop`'s own decision-0015 convention —
+│                     and suppresses the inline `assign <wire> = {K{x}};`. Group
+│                     `ngi*B + ngj` enumerates `[0,K)` exactly once ⇒
+│                     byte-equivalent. THE SIBLING EXCLUSION HERE IS
+│                     LOAD-BEARING, not defensive: this surface's candidate set
+│                     is exactly `generate_loop`'s ∩ "composite K", so the two
+│                     compete for one pool and only the ordering prevents a
+│                     double claim. Its own `nested_generate_loop_emit_prob` knob
+│                     (default 0.0) + `--nested-generate-loop-emit-prob` flag +
+│                     `KnobId::NestedGenerateLoopEmitProb` (category `emission`,
+│                     which becomes TEN) + membership of `structured-emission-max`
+│                     at `STRUCTURED_EMISSION_MAX_PROB` (0032's instruction; the
+│                     max-min RECALIBRATION over nine surfaces is owed to
+│                     `.1b.4`). Default-off byte-identical (snapshots 6/6; 13 lib
+│                     proofs incl. the tiling proof that the loop covers
+│                     `[0,K*LW)` exactly once for every factorable K<64 × LW<6,
+│                     and the exclusion proof over all nine siblings + both
+│                     multi-output and both cone-function roles). Measured at
+│                     `.1b.1`, re-runnable via `scripts/reverify_0105.sh`:
+│                     44 % of flat-lane replications qualify, 10/12 forced seeds
+│                     emit a block, Verilator `-Wall` Δ=0 over 36 legs, Yosys
+│                     cell counts identical 12/12, Icarus ON-vs-OFF 12/12 at
+│                     20 000 vectors with a negative control that must fail.
+│                     Metric (`num_emitted_nested_generate_loops`, schema
+│                     1.29→1.30) + repo-owned `tool_matrix
+│                     --nested-generate-loop-gate` = `.1b.2` (pending).
 ├── ir/case_qualifier.rs  CAPABILITY-BREADTH-EXPANSION.4b.1 — the first
 │                     **case-qualifier** surface (decision 0044), and the first
-│                     per-gate emit annotation that is NOT one of the nine
+│                     per-gate emit annotation that is NOT one of the ten
 │                     projections: it *decorates* a rendering rather than
 │                     replacing one. `pub enum CaseQualifier { Unique, Priority }`
 │                     (+ `prefix()` → `"unique "` / `"priority "`) lives here,

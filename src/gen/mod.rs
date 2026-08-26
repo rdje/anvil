@@ -316,6 +316,26 @@ impl Generator {
             );
         }
 
+        // `STRUCTURED-EMISSION-EXPANSION-2.1b.1` — mark `{K{x}}` replication
+        // gates with a COMPOSITE count for the TWO-LEVEL `generate for`
+        // projection (the tenth surface, decision `0105`). Runs LAST of the ten
+        // projections, so every sibling mark is visible and excluded — and here,
+        // unlike the ninth surface's, that exclusion is NON-VACUOUS and one arm
+        // of it is load-bearing: this surface's candidates are exactly
+        // `generate_loop`'s intersected with "composite K", so only the ordering
+        // keeps a gate from being claimed twice. Default
+        // `nested_generate_loop_emit_prob = 0.0` ⇒ no roll ⇒ byte-identical
+        // stream + output. Mirrors the generate_loop call-site roll.
+        if self.cfg.nested_generate_loop_emit_prob > 0.0 {
+            let p = self.cfg.nested_generate_loop_emit_prob;
+            crate::ir::nested_generate_loop::annotate_nested_generate_loop_gates(
+                &mut m,
+                &self.cfg.steering,
+                &mut self.rng,
+                p,
+            );
+        }
+
         // `CAPABILITY-BREADTH-EXPANSION.4b.1` — mark dynamic-selector
         // `CaseMux`/`CasezMux` gates with an IEEE 1800-2017 §12.5.3 `unique` /
         // `priority` **case qualifier** (decision `0044`). Runs LAST, and here
@@ -674,6 +694,23 @@ impl Generator {
             let p = self.cfg.casez_mux_if_emit_prob;
             for module in &mut design.modules {
                 crate::ir::casez_mux_if_emit::annotate_casez_mux_if_gates(
+                    module,
+                    &self.cfg.steering,
+                    &mut self.rng,
+                    p,
+                );
+            }
+        }
+
+        // `STRUCTURED-EMISSION-EXPANSION-2.1b.1` — the design-path mirror of the
+        // single-module roll in `generate_module`. Runs LAST of the ten
+        // projections so every sibling mark is visible and excluded. Default
+        // `nested_generate_loop_emit_prob = 0.0` ⇒ no roll ⇒ every module
+        // byte-identical.
+        if self.cfg.nested_generate_loop_emit_prob > 0.0 {
+            let p = self.cfg.nested_generate_loop_emit_prob;
+            for module in &mut design.modules {
+                crate::ir::nested_generate_loop::annotate_nested_generate_loop_gates(
                     module,
                     &self.cfg.steering,
                     &mut self.rng,

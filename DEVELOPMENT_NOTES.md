@@ -10,6 +10,61 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-26 — a design pinned the IR shape when the surface was defined by its rendering — `STRUCTURED-EMISSION-EXPANSION-2.1b.1`
+
+**What happened.** `.1a` picked the tenth structured-emission surface on a fresh six-leg tool
+probe — nested `generate`, over `interface`/`modport`, which Icarus rejects outright. That pick
+was right and stands. In the same act it also pinned the **candidate**: a *replication of a
+replication*, `{N{{M{x}}}}`, rendered from the **innermost** lane. `.1b.1` implemented exactly
+that, measured it against real generator output, and had to supersede it
+([`0105`](docs/decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md)).
+
+**Two things the design could not have learned from a hand-written probe, and both are about
+the difference between a construct and a *generated* construct.**
+
+1. **It was unreachable.** `2 of 3,789` inline replications in emitted RTL — **0 of 595 in the
+   flat lane**, which is the lane every one of the nine sibling gates runs in. A wider
+   throwaway census (3 strategies × 4 configurations × 40 seeds, 480 module builds) put all
+   6 of its occurrences in the hierarchy lane and **0 in 360 flat-lane builds**. `.1b.2` owes
+   this surface a gate whose coverage fact must light *robustly*; that shape cannot carry one.
+   The surface would have shipped, passed its own unit tests, and been inert — which is
+   precisely what `CAPABILITY-BREADTH-EXPANSION.5a` measured on `aggregate_prob`, exit 0 and
+   no diagnostic.
+2. **Its rendering was a lint rejection.** Reading the innermost lane means the outer gate
+   stops referencing the inner `{M{x}}` **wire** — all `N` references vanish with the assign
+   they lived in. In a hand-written probe there is no such wire. In ANVIL's emitter there is,
+   because the inner replication is an interned node with its own declaration, and if the
+   outer was its only consumer the module carries a driven-but-unread wire:
+   `%Warning-UNUSEDSIGNAL`, `%Error: Exiting due to 1 warning(s)`. Under `README.md`'s rule
+   that is a **generator bug**.
+
+**The rule worth keeping.** *A re-rendering surface is defined by the construct it EMITS, not
+by the IR shape it was recognised from.* Factoring the replication count (`K = A*B`,
+`A, B >= 2`) emits character-for-character the text `.1a` proved — two genvars, a generate
+scope inside a generate scope, hierarchical block names — from **44 %** of flat-lane
+replications instead of 0.05 % of all of them, and the hazard stops existing rather than being
+guarded, because the body reads the lane the loop still references. A design slice for a
+re-rendering surface should pin the **rendering** and leave the **recogniser** to the
+implementation's measurement.
+
+**Two vacuous passes, caught by a floor rather than by care.** `scripts/reverify_0105.sh` was
+written with a count floor on every leg, and it earned that twice while being written.
+`yosys -q` suppresses the `stat` report, so an earlier **hand-run** of the cell-count
+comparison compared two *empty* files and reported `identical 12/12` — a confident number
+about nothing. And the hierarchical corpus contributed **0** replications until its
+child-instance range was set, which would have made half of the population leg a comfortable
+zero in the one lane where the shape actually occurs. Neither was noticed by reading the
+output; both were caught because the script refuses a zero denominator. `DOCTRINE_ENFORCEMENT.md`
+§9's *delete the subject and re-run* is the same instinct one level up, and leg 5 carries it
+explicitly: it corrupts one inner loop bound and requires the harness to fail.
+
+**The knob-name/candidate mismatch is deliberate and worth knowing.**
+`nested_generate_loop_emit_prob` no longer names a nested *IR* shape; it names the nested
+*emission*. Its candidate set is exactly `generate_loop_emit_prob`'s intersected with
+"composite count", so the two surfaces compete for one pool and **only the pass ordering**
+keeps a gate from being claimed twice — the first sibling exclusion in this lane that is
+load-bearing rather than defensive.
+
 ## 2026-08-26 — a governance lane reached 78 % of the frontier and no author did anything wrong
 
 **What happened.** The owner asked why work was still going on in a feature-complete project.

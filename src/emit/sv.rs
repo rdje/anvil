@@ -431,6 +431,31 @@ fn to_sv_with_modules(
         writeln!(out).unwrap();
     }
 
+    // `STRUCTURED-EMISSION-EXPANSION-2.1b.1` — TWO-LEVEL `generate for` loops
+    // for the `{K{x}}` replication gates with a factorable `K` marked by the
+    // `crate::ir::nested_generate_loop` pass (the tenth structured surface). A
+    // marked gate's value is produced by a `for` inside a `for` over a
+    // factorisation `K = A*B` of the replication count, driving one `LW`-wide
+    // group per inner iteration from the lane; the gate's continuous assign
+    // below is suppressed.
+    // Default-off: `nested_generate_loop_gates` empty ⇒ nothing emitted ⇒
+    // byte-identical. The doubly-unrolled loop tiles `[0, K*LW)` with `K`
+    // copies of the lane, which is what `{K{x}}` means, so this is
+    // behaviour-preserving by construction.
+    let mut emitted_nested_generate_loop = false;
+    for (idx, _node) in m.nodes.iter().enumerate() {
+        if let Some((lane, a, b)) = nested_generate_loop_gate(m, idx) {
+            let name = names[idx].as_ref().expect("gate name assigned");
+            out.push_str(&render_nested_generate_loop_block(
+                name, lane, a, b, m, &names,
+            ));
+            emitted_nested_generate_loop = true;
+        }
+    }
+    if emitted_nested_generate_loop {
+        writeln!(out).unwrap();
+    }
+
     // `STRUCTURED-EMISSION-EXPANSION.6b.1` — combinational `task automatic`
     // declarations + `always_comb` calls for gates marked by the
     // `crate::ir::task_emit` pass (the task-emit projection, decision
@@ -565,6 +590,15 @@ fn to_sv_with_modules(
                 continue;
             }
             if generate_loop_gate(m, idx).is_some() {
+                continue;
+            }
+            // `STRUCTURED-EMISSION-EXPANSION-2.1b.1` — likewise for a `{K{x}}`
+            // gate marked for the TWO-LEVEL projection: the nested generate
+            // block emitted above is its driver. Disjoint from every sibling
+            // projection by the annotation rule (the tenth pass runs last and
+            // excludes all nine, `generate_loop` non-vacuously — the two share
+            // one candidate pool). Default-off ⇒ never taken.
+            if nested_generate_loop_gate(m, idx).is_some() {
                 continue;
             }
             if matches!(
@@ -2128,6 +2162,91 @@ fn render_generate_loop_block(
     } else {
         writeln!(s, "            assign {name}[{gi}*{lw} +: {lw}] = {x};").unwrap();
     }
+    writeln!(s, "        end").unwrap();
+    writeln!(s, "    endgenerate").unwrap();
+    s
+}
+
+/// `STRUCTURED-EMISSION-EXPANSION-2.1b.1` — if the gate at `idx` is marked for
+/// the TWO-LEVEL `generate for` projection and still qualifies, return
+/// `(lane, A, B)` — the replicated lane and the balanced factorisation
+/// `A*B == K` of its replication count — so the caller renders a `for` inside a
+/// `for` instead of the inline `assign <wire> = {K{x}};`. `None` ⇒ render the
+/// gate inline — an unmarked / non-qualifying gate (including a prime `K`), or
+/// the default-off path where `nested_generate_loop_gates` is empty.
+///
+/// The qualifying contract is re-checked defensively so a stale marker can
+/// never produce an invalid loop (mirrors `generate_loop_gate`), and it is
+/// re-checked through the **annotation pass's own predicate** rather than a
+/// second copy of the shape-plus-factorisation rule
+/// (`feedback_full_factorization`), so the emitted bounds are the same `A`/`B`
+/// the pass admitted the gate on.
+fn nested_generate_loop_gate(m: &Module, idx: usize) -> Option<(NodeId, usize, usize)> {
+    if !m.nested_generate_loop_gates.contains(&(idx as NodeId)) {
+        return None;
+    }
+    crate::ir::nested_generate_loop::nested_factors(m, idx as NodeId, &m.nodes[idx])
+}
+
+/// `STRUCTURED-EMISSION-EXPANSION-2.1b.1` — render the two-level `generate for`
+/// loop for a replication gate `name` (`{K{x}}`, `K == a*b`): two genvars
+/// `<name>__ngi` / `<name>__ngj`, an outer `for` over `a`, an inner `for` over
+/// `b`, and a body that drives one `LW`-wide group per inner iteration with the
+/// lane `<x>` (rendered with the normal module-level [`node_ref`]). `LW` is
+/// recomputed from the lane node, so the outer stride is `b*LW` and the inner
+/// stride is `LW`; group `ngi*b + ngj` enumerates `[0, K)` exactly once.
+///
+/// The body follows the single-level surface's own convention exactly (decision
+/// `0015`), one rule and not two: a **1-bit lane** drives a bare index
+/// `<name>[ngi*b + ngj]`, a **wider lane** the indexed part-select
+/// `<name>[ngi*(b*LW) + ngj*LW +: LW]`. Both were measured warning-clean at
+/// `.1b.1` on Verilator 5.046 `-Wall` at 1800-2012/2017/2023, Yosys 0.64 in
+/// both repo modes and Icarus `-g2012`, and both exhaustively sim-equivalent to
+/// the inline replication. Every iteration drives the same lane, so the
+/// unrolled pair tiles `[0, K*LW)` and is byte-equivalent to `{K{x}}`.
+fn render_nested_generate_loop_block(
+    name: &str,
+    lane: NodeId,
+    a: usize,
+    b: usize,
+    m: &Module,
+    names: &[Option<String>],
+) -> String {
+    let gi = format!("{name}__ngi");
+    let gj = format!("{name}__ngj");
+    let outer_label = format!("{name}__ngen");
+    let inner_label = format!("{name}__ngen_inner");
+    let x = node_ref(lane, m, names);
+    let lw = m.nodes[lane as usize].width() as usize;
+    let outer_stride = b * lw;
+    let mut s = String::new();
+    writeln!(s, "    genvar {gi};").unwrap();
+    writeln!(s, "    genvar {gj};").unwrap();
+    writeln!(s, "    generate").unwrap();
+    writeln!(
+        s,
+        "        for ({gi} = 0; {gi} < {a}; {gi} = {gi} + 1) begin : {outer_label}"
+    )
+    .unwrap();
+    writeln!(
+        s,
+        "            for ({gj} = 0; {gj} < {b}; {gj} = {gj} + 1) begin : {inner_label}"
+    )
+    .unwrap();
+    if lw == 1 {
+        writeln!(
+            s,
+            "                assign {name}[{gi}*{outer_stride} + {gj}] = {x};"
+        )
+        .unwrap();
+    } else {
+        writeln!(
+            s,
+            "                assign {name}[{gi}*{outer_stride} + {gj}*{lw} +: {lw}] = {x};"
+        )
+        .unwrap();
+    }
+    writeln!(s, "            end").unwrap();
     writeln!(s, "        end").unwrap();
     writeln!(s, "    endgenerate").unwrap();
     s

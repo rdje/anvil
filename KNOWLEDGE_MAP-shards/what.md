@@ -42,11 +42,11 @@
 - **inputs** → [what inputs](what__inputs.md) · 1 question key
 - **introspection** → [what introspection](what__introspection.md) · 1 question key
 - **invariants** → [what invariants](what__invariants.md) · 1 question key
-- **is** → [what is](what__is.md) · 66 entries
+- **is** → [what is](what__is.md) · 67 entries
 - **json-rpc** → [what json-rpc](what__json-rpc.md) · 1 question key
 - **knob** → [what knob](what__knob.md) · 2 question keys
 - **lifecycle** → [what lifecycle](what__lifecycle.md) · 1 question key
-- **makes** → [what makes](what__makes.md) · 1 question key
+- **makes** → [what makes](what__makes.md) · 2 question keys
 - **may** → [what may](what__may.md) · 4 question keys
 - **mcp** → [what mcp](what__mcp.md) · 1 question key
 - **metric** → [what metric](what__metric.md) · 2 question keys
