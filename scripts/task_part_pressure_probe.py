@@ -90,6 +90,7 @@ import os
 import re
 import subprocess
 import sys
+import textwrap
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -347,6 +348,14 @@ def read_path_policy(per_part: dict, rollover: dict) -> dict:
     same one the containment trigger names, because `seal_and_continue` is the only bounding
     operation this collection has (`0061` §(a), `0062` §(a)) and a trigger whose remedy does
     not exist is the shape `0068` classifies.
+
+    THE FIFTH FLOOR IS THE `warning` TIER'S REMEDY, AND IT EXISTS BECAUSE THAT TIER'S REMEDY
+    IS THE ONLY ONE HERE WITH NO PRESENT SUBJECT. A part at `warning` is `0062` §(a)'s
+    *possible*, never its *required* (`0103`), so nothing is owed today — and a milestone
+    that authorizes nothing today is one an author will read as authorizing the seal. The
+    declaration therefore carries the act the tier constrains, and this module refuses to
+    report a tier whose precondition is undeclared: a rule that lives only in a decision
+    record is the prose `DOCTRINE_ENFORCEMENT.md` §1 calls a suggestion.
     """
     blk = per_part.get("read_path")
     if not isinstance(blk, dict):
@@ -379,8 +388,18 @@ def read_path_policy(per_part: dict, rollover: dict) -> dict:
             "`seal_and_continue` is the collection's only bounding operation (0061 (a), "
             "0062 (a)), and a trigger whose remedy does not exist is decision 0068's shape"
         )
+    precondition = blk.get("warning_precondition")
+    if not isinstance(precondition, str) or not precondition.strip():
+        raise SystemExit(
+            f"task-part-pressure: FLOOR: {SURFACE} declares no read_path.warning_precondition. "
+            "The `warning` tier authorizes NO act today (0062 (a)'s `possible`, never its "
+            "`required` — decision 0103), so the declaration must name the future act it "
+            "constrains; an undeclared one leaves a reader to infer that a warning licenses "
+            "the seal, which is 0062's non-license (1)"
+        )
     return {"reference": READ_LIMIT_BYTES, "operation": blk.get("operation"),
-            "subject_source": blk.get("subject_source", "(undeclared)")}
+            "subject_source": blk.get("subject_source", "(undeclared)"),
+            "warning_precondition": precondition}
 
 
 def live_window() -> set[str]:
@@ -957,6 +976,11 @@ def main() -> int:
                 else "no eligible leaf — opening ONE makes it required with no growth")
         print(f"    {r['read_verdict']:<9}{r['tree'][:43]:<44}{r['bytes']:>9,} B "
               f"= {r['bytes'] / ref:.2f}x   {tail}")
+    if rp_warn:
+        print(f"  PRECONDITION on the {len(rp_warn)} warning part(s) — read from the "
+              "registry, never composed here:")
+        for line in textwrap.wrap(read_policy["warning_precondition"], 92):
+            print(f"    {line}")
     print("  Exit code is INSTRUMENT health here too: a part past this trigger prints at "
           "exit 0, exactly as")
     print("  one past the containment trigger does. Nothing gates either — `-4.66` owns "

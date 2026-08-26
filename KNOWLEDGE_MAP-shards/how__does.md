@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **61** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **62** question keys.
 
 - "how does ANVIL add a new downstream tool" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
 - "how does ANVIL address a flop D cone in analyze" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
@@ -53,6 +53,7 @@
 - "how does a reader navigate a sharded knowledge map" -> [a-bounded-shard-set-must-be-allowed-to-grow](../docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16
 - "how does a reader resolve a fact id to a file without an id-keyed index" -> [a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table](../docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md) · 2026-08-17
 - "how does a sealed task tree keep its work-unit ids resolvable" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
+- "how does a task tree enter and leave the read-path warning tier" -> [a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains](../docs/decisions/0103-a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains.md) · 2026-08-26
 - "how does an ANVIL agent ask what coverage is not yet exercised" -> [agent-mcp-expansion-surface](../docs/decisions/0005-agent-mcp-expansion-surface.md) · 2026-06-15
 - "how does an agent ask what drives output Y over MCP" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
 - "how does an agent query a generated module's structure semantically" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16

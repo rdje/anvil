@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **152** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **153** question keys.
 
 - "does && protect a cleanup command from a failed commit" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
 - "does .cursorrules count as a live document" -> [a-clean-residual-only-covers-its-own-universe](../docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
@@ -71,6 +71,7 @@
 - "does a knob name ending in _emit_prob mean anything" -> [knob-name-suffix-enrolls-a-preset](../docs/knowledge/knob-name-suffix-enrolls-a-preset.md) · 2026-08-01
 - "does a per-part limit bound a section that is mostly a code fence" -> [a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by](../docs/decisions/0093-a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by.md) · 2026-08-19
 - "does a practice erode when no gate watches it" -> [practice-survives-as-a-by-product-not-by-a-gate](../docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
+- "does a read-path warning require a task tree to be sealed" -> [a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains](../docs/decisions/0103-a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains.md) · 2026-08-26
 - "does a reverify field prove a card is correct" -> [ungated-practice-treatments-and-the-prose-gate-limit](../docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08
 - "does a self-declared Last updated field detect a stale standing claim" -> [sweep-exemption-past-vs-present-and-recorded-recall](../docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
 - "does a table row after a blockquote still render" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12

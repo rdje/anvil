@@ -10,6 +10,57 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-26 — the cheap remedy was available, in reach, and not authorized
+
+**What happened.** `-5.2` had to rule on one read-path `warning`:
+`SEMANTIC-INTROSPECTION-EXPANSION`, **431,714 B**, **1.65×** the single-read refusal, in the
+live window with no eligible leaf. Sealing it was *available* — the precondition for
+`seal_and_continue` is an empty frontier, and it has one — and *cheap*:
+`rollover_minimal_cost_probe.py` costs the mandatory write at **50 B**, and the part has
+**0 open leaves**, so a successor would adopt nothing. One commit, one number goes to zero.
+
+It is not authorized, and the thing that says so is a sentence this repository wrote two
+weeks earlier: **a boundary makes a rollover *possible*, headroom makes it *required*
+(`0062` §(a))**. The trigger reads `warning`, and a warning has never authorized the
+operation.
+
+**The part worth keeping is how the argument was actually settled**, because two plausible
+readings pointed the other way and both were wrong for reasons only measurement showed:
+
+- *"The tree's own text names its next candidates, so a leaf is coming."* `-4.76`'s premise,
+  and it does not survive `-2.32`, whose acceptance places that tree **out of scope** for the
+  capability-lane registration leaf by name — *"open-ended breadth"*, names no candidate, and
+  the *Splitting Rules* forbid inventing a vague node there. **Half of the leaf's own premise
+  was falsified by the first check it ran**, which is the fourth consecutive leaf in this
+  chain to have that happen.
+- *"It is the same shape as the first seal, so do what that did."* It is the same shape — and
+  replaying it is what settles the question the other way. At `b15d24253^` the first sealed
+  part was **571,398 B = 2.18×** the refusal with `next_leaf` **`None`**: it was in *this exact
+  tier* when it was sealed. What authorized that seal was the **containment** trigger at
+  **0.9** transactions. Run the same pair today and the second number inverts — containment
+  reads **`ok`, 9.0 transactions free**. Same read-path state, opposite authorization, and the
+  difference is visible only if you look up what the precedent's *other* trigger said.
+
+**The general lesson: when a remedy is cheap and its trigger has not fired, the cheapness is
+the argument you have to answer, not the argument you get to make.** `0062`'s non-license (1)
+guards a neighbouring case — sealing to relieve a *different* surface — and it is tempting to
+read a case it does not cover as therefore permitted. It is not the non-license that forbids
+this; it is the sentence the non-license was derived **from**.
+
+**What the ruling delivers instead of the seal**, because *"leave it alone"* is not a
+deliverable: the tier turned out to have **one inbound and two outbound edges** and no
+grow-into-breach edge at all — a warning part is *dormant by construction* (**0 commits, 0
+bytes** in eleven days) — so a countdown has nothing to count and the honest shape is a
+**precondition on the one outbound edge that breaches**. That is declared in the registry as
+`read_path.warning_precondition`, the probe **floors** without it, and the block prints only
+when the tier has a member. Full argument and the refused alternatives:
+[`0103`](docs/decisions/0103-a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains.md).
+
+**Honest limit carried out of it:** deferring is not free. Sealing is cheapest now, at zero
+adoptions; whenever the lane resumes, the same 50 B plus one adoption. The trade is *not
+minting a part on a reading*, and it is a trade rather than a win.
+
+
 ## 2026-08-26 — I wrote a control row that encodes today's collection, three rows below the comment explaining why not to — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`
 
 **What happened.** `-4.64` added ten read-path rows to

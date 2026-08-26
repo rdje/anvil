@@ -427,6 +427,17 @@ def main() -> int:
         rc, _, err = run([])
         row("V7", "fires", "the read-path trigger names an operation the rollover does not",
             rc, err, "mints no second operation")
+
+        # V12 -- THE `warning` TIER'S REMEDY, and it is a floor rather than a report because
+        # that tier is the only one here whose remedy has no PRESENT subject: it authorizes
+        # nothing today (`0062` §(a)'s *possible* — decision `0103`), so a reader given the
+        # verdict and not the precondition will infer that a warning licenses the seal. The
+        # blank string is deliberate rather than a second row: a key present and empty is the
+        # near miss for a floor that tested presence alone.
+        probe.registry_record = record_read_path(warning_precondition="   ")
+        rc, _, err = run([])
+        row("V12", "fires", "the read-path block declares no warning_precondition — the "
+            "tier's remedy is unnamed", rc, err, "warning_precondition")
     finally:
         probe.registry_record = real_record
 
@@ -500,6 +511,19 @@ def main() -> int:
                   f"one byte either side of the bound on {carrier['tree']} "
                   f"({carrier['bytes']:,} B, {'has' if want == 'ROLLOVER' else 'has no'} "
                   f"eligible leaf): silent AT it, fires BELOW it as `{want}`")
+
+    # V13 -- THE PRECONDITION IS PRINTED EXACTLY WHEN THE TIER HAS A MEMBER, and the SILENT
+    # half is the one that matters: a declaration printed unconditionally is a banner, and a
+    # reader learns nothing from a banner. Swept at rung R1 with no file touched -- above
+    # every part (tier empty, must be absent) and at 1 byte (every live-window part over the
+    # reference, so the tier is exactly the parts with no eligible leaf, must be present).
+    _, out_hi, _ = run(["--read-limit", "999999999"])
+    _, out_lo, _ = run(["--read-limit", "1"])
+    assert_eq("V13", (False, True),
+              ("PRECONDITION" in out_hi, "PRECONDITION" in out_lo),
+              f"the warning tier's precondition is printed only when the tier has a member: "
+              f"absent at --read-limit 999999999 (warning {high['parts_read_path_warning']}), "
+              f"present at --read-limit 1 (warning {low['parts_read_path_warning']})")
 
     print()
     print(f"{len(ROWS)} row(s), {len(FAILED)} failed"

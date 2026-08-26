@@ -24,7 +24,7 @@
 - **did** → [what did](what__did.md) · 4 question keys
 - **dimension** → [what dimension](what__dimension.md) · 1 question key
 - **discharged** → [what discharged](what__discharged.md) · 1 question key
-- **discharges** → [what discharges](what__discharges.md) · 1 question key
+- **discharges** → [what discharges](what__discharges.md) · 2 question keys
 - **do** → [what do](what__do.md) · 4 question keys
 - **doctrines** → [what doctrines](what__doctrines.md) · 2 question keys
 - **does** → [what does](what__does.md) · 81 question keys
@@ -51,7 +51,7 @@
 - **mcp** → [what mcp](what__mcp.md) · 1 question key
 - **metric** → [what metric](what__metric.md) · 2 question keys
 - **modules** → [what modules](what__modules.md) · 1 question key
-- **must** → [what must](what__must.md) · 3 question keys
+- **must** → [what must](what__must.md) · 4 question keys
 - **nodes** → [what nodes](what__nodes.md) · 1 question key
 - **predicts** → [what predicts](what__predicts.md) · 1 question key
 - **probability** → [what probability](what__probability.md) · 2 question keys

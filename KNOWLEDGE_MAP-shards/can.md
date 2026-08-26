@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “can”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **89** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **90** question keys.
 
 - "can ANVIL answer derived queries about a generated artifact" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
 - "can ANVIL bias generation toward under-exercised constructs" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
@@ -71,6 +71,7 @@
 - "can a lexical predicate tell whether a duration names its endpoints" -> [a-proximity-predicate-is-not-an-endpoint-binding](../docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md) · 2026-08-16
 - "can a multi-output task have more than two outputs" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
 - "can a per-part target be unreachable by construction" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](../docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
+- "can a read-path warning part grow into rollover-required" -> [a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains](../docs/decisions/0103-a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains.md) · 2026-08-26
 - "can a reverify leg catch an error in its own denominator" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
 - "can a rollover move open work out of a sealed file" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
 - "can a source comment depend on a documentation file" -> [deleting-a-live-doc-safely](../docs/knowledge/deleting-a-live-doc-safely.md) · 2026-07-30

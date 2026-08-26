@@ -37,9 +37,14 @@ bounded, this one because `SESSION_BOOTSTRAP.md` Tier 2 item 1 names **one** mem
 is a **hard failure**. Its subject is narrower than the collection — `docs/TASK_TREE.md`'s
 live window, so the four `sealed` parts over the refusal are outside it by that table's own
 contract rather than by an exemption — and the `ROLLOVER`/`warning` split turns on whether
-the part carries an **eligible leaf**. `--history` measures what each of the two triggers
-*would have fired on* over the collection's whole tracked history, because an ordering
-argued from arithmetic and an ordering that held are two claims
+the part carries an **eligible leaf**. That `warning` tier is the one place here whose
+remedy has **no present subject** — it is `0062` §(a)'s *possible*, never its *required*
+([`0103`](../decisions/0103-a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains.md))
+— so a **fifth floor** refuses to report it unless the registry declares the future act it
+constrains, and that `PRECONDITION` block prints **only when the tier has a member**: a
+declaration printed unconditionally is a banner. `--history` measures what each of the two
+triggers *would have fired on* over the collection's whole tracked history, because an
+ordering argued from arithmetic and an ordering that held are two claims
 
 ## Output
 
@@ -47,4 +52,5 @@ five-leg report plus a `--history` table; `0061` measured **1,185,432 B = 29.6 %
 **14 of 89** parts floored above target, and the largest part at **0.9** transactions.
 `0102` measured the containment ceiling at **2.234×** the read refusal, **1** part
 read-path rollover-required and **1** at warning, and **6 of 6** historical read-bound
-crossings with the containment trigger reading `ok` at **10.6–23.6** transactions free
+crossings with the containment trigger reading `ok` at **10.6–23.6** transactions free;
+`0103` left that warning standing and named what it constrains instead
