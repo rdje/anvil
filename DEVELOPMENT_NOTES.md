@@ -10,6 +10,46 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — two doctrines can deadlock: one MANDATES the write the other FORBIDS — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66`
+
+**What happened.** Adding the tenth `tool_matrix` gate flag turned `LIVE-DOC-CONTAINMENT` RED and
+blocked the commit. Not because the bullet was careless — a shorter one landed and the gate went
+green — but because the bullet has **nowhere else to go**. `ENUMERATION-PARITY` pair 6 holds
+`USER_GUIDE.md`'s fenced `tool-matrix-options` list at **exact parity** with the `Cli` struct, so
+a new flag *requires* a bullet in that list, and that list lives inside `Tool matrix sweeps`,
+which is the surface's worst part and sits under a ratcheted inclusive ceiling.
+
+**The shape, which is what generalizes.** Two mechanically-enforced rules were each locally
+correct and jointly, for one more flag, unsatisfiable:
+
+- pair 6 fails **without** the bullet — an undocumented option is the drift it exists to catch;
+- `LIVE-DOC-CONTAINMENT` fails **with** it, once the part's headroom is under one transaction.
+
+Neither check can see the other. There is no shared registry of "which doctrine owns this byte",
+and there could not be one cheaply — the parity pair reasons about a *set*, the containment
+doctrine about a *size*, and they meet only in a file region neither names.
+
+**Measured, so the deadline is a number rather than a worry.** After the repair, that part is
+**73,174 B** against a **73,728 B** ceiling — **554 B**, against a p90 per-part transaction
+quantum of **1,292 B**. **0.43 transactions**, where `0062`'s rollover trigger is one. So the
+**eleventh** `tool_matrix` flag is the one that cannot land, and it is a *capability* lane that
+will meet it: the structured-emission tree adds a gate per surface, and has added ten.
+
+**What to carry.** A parity pair does not merely *observe* a document — it **writes** to it, on a
+schedule set by a completely different lane's growth. When a mandatory-write obligation and a
+size ceiling land in the same part, the ceiling is not a debt line, it is a **countdown on the
+other lane's next slice**. Before pinning a per-part ceiling, ask which *forced* writes land in
+that part and how often; and when a ceiling gets within one transaction, the leaf that owns it
+is blocking somebody else's work, not its own. That is why `-5.66` was registered under the cap
+rather than filed as another containment finding — [`0104`](docs/decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md)
+§(c)'s test is a RED **registered** gate, and this was one, at E3, blocking a commit.
+
+**The repair that was NOT taken, recorded because it is the tempting one.** Raising the ceiling
+clears it in one line. The doctrine's ratchet forbids it, and the reason is this case exactly: a
+ceiling that yields to the first thing that hits it measures nothing. Shortening the slice's own
+bullet was legitimate — it was oversized against its nine siblings and the evidence it dropped
+belongs here and in the task leaf, not in a user reference — but it bought **one** slice.
+
 ## 2026-08-27 — a text predicate cannot separate two surfaces that share a keyword, and the tenth surface is what made that visible — `STRUCTURED-EMISSION-EXPANSION-2.1b.2`
 
 **What happened.** The leaf's acceptance already required the *new* surface's coverage fact to
