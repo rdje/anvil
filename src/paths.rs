@@ -72,6 +72,26 @@ pub fn find_project_root(start: &Path) -> Option<PathBuf> {
 /// It never returns the OS temp directory. If the current directory
 /// cannot be read at all (a deleted CWD), it resolves relative to `.`,
 /// which remains volume-correct.
+///
+/// # If you are about to join a fixed name onto this, read [`process_scratch`] first
+///
+/// This resolves to one directory per **checkout**, deliberately: a
+/// sandbox and a bundle are addressed by content so that two runs of
+/// the same `(seed, knobs)` agree, and a caller may set the root
+/// explicitly. The consequence is that `sandbox_root().join("name")`
+/// is unique among *callers* and identical across *processes* — safe
+/// under one process's threads, a data race across two. That is
+/// `CI-GATE-HEALTH.10`, and it cost a diagnosis rather than a re-run,
+/// because the panic named the writer under test rather than the
+/// fixture underneath it. [`process_scratch`] is the resolver for
+/// anything that then touches the disk.
+///
+/// Nothing enforces this, and that is measured rather than assumed:
+/// `scripts/shared_root_fixture_census.py` classifies every call site
+/// here, and `CI-GATE-HEALTH.11` records why the predicate is an
+/// instrument and not a gate — every version of it fires on a
+/// compliant site, and the only ways to silence that are an allowlist
+/// or editing the compliant site to suit the check.
 pub fn sandbox_root() -> PathBuf {
     if let Some(explicit) = std::env::var_os(SANDBOX_ROOT_ENV) {
         if !explicit.is_empty() {

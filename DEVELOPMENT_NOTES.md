@@ -10,6 +10,50 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — a 100 % cry-wolf rate computed over an empty positive class — `CI-GATE-HEALTH.11`
+
+**The question.** `.10` closed a fixture-collision defect and left an obvious follow-on: nothing
+stops the next author writing `sandbox_root().join("some-name")`, which still compiles and still
+reads correct. Does that class earn a gate?
+
+**The number that looked like an answer and was not.** Three candidate predicates were written and
+measured — *any root call with no per-process token* (fires 2), *narrowed to calls that join a fixed
+name* (fires 1), *narrowed again to test scope* (fires 1). Every hit in all three is a **compliant**
+site, so all three read **100 % cry-wolf**. That figure is arithmetically correct and argumentatively
+worthless: it is 100 % **because `.10` had just emptied the breach class**, so the denominator
+contains no true positive by construction. A rate computed over an empty positive class says nothing
+about whether a predicate would fire correctly on a future breach. **Check what a rate's denominator
+is made of before you let it carry a decision** — this is the same failure the `.1b.6` entry above
+records under a different name, arriving through a statistic rather than through a sentence.
+
+**The argument that does hold, and it is one site.** A hunt test builds a plausible *already-deleted*
+sandbox path **as a string**, to prove `repro.sh` substitutes it away; nothing is written there.
+Separating that from a real fixture is a **dataflow** question — *is this path ever passed to
+something that writes?* — and no regex answers it. So a gate has exactly two routes to silence: an
+**allowlist**, which is the self-authorizing exemption this repository refuses everywhere, or an
+**edit to the compliant site made to suit the check**, which is fitting the tree to the number that
+`0036` §(c) and `0040` §(c) both refused. The one shape that would separate them today — requiring
+the chain to end in `.display()` — is fitted to a single site and dies on the same ground.
+
+**The line between an instrument and a gate, stated as a rule.** The census *can* classify that site,
+because it carries a **declared allowance** naming it — and it reports that allowance **as cry-wolf**
+rather than subtracting it. That is the whole difference: **an instrument may carry a cited
+allowance; a gate may not**, because a gate's allowance is silence and silence is indistinguishable
+from correctness. A predicate that quietly exempts its own false positives measures nothing.
+
+**Where the ruling put the discovery instead, and its honest ceiling.** `sandbox_root()`'s own doc
+comment now carries the hazard and points at `process_scratch` — the same move `.9` made when it put
+the push read-back into `COMMIT.md` step 11 rather than into a record. An author about to join a
+fixed name onto the root is reading *that* doc, not a task file. E1's ceiling is known and is stated
+in the comment itself rather than glossed: `UNGATED-PRACTICE-AUDIT.2` measured a written rule at 0 of
+10 agent-facing surfaces, so this is discovery, not enforcement, and the comment says nothing
+enforces it.
+
+**Name the trigger, or the refusal is a hope.** Two things reopen the question: the census reporting
+a `FIXED` site, which means the class is non-empty again and a predicate finally has a true-positive
+set to be judged on; or the one `NOT_CREATED` site becoming removable, which would let a predicate be
+silent with an **empty** allowlist — the only route to a gate that needs no exemption at all.
+
 ## 2026-08-27 — unique among TESTS is not unique among PROCESSES, and the panic points at the wrong file — `CI-GATE-HEALTH.10`
 
 **The defect.** `anvil::paths::sandbox_root()` resolves to one directory per **checkout**. A test

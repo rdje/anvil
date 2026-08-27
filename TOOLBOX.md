@@ -102,6 +102,7 @@ ANVIL's **gates** — or rather in the experiment used to trust one.
 | [`scripts/control_debt_dimension_departure.py`](docs/toolbox/control-debt-dimension-departure.md) | whether the **debt-dimension departure guard** can still fire after it was widened — and whether the ordering half it gained has a subject. | `python3 scripts/control_debt_dimension_departure.py` |
 | [`scripts/sweep_controls.py`](docs/toolbox/sweep-controls.md) | **a control that is RED on the unmutated tree and that nothing re-runs** — `CLAIM_VERIFICATION.md` §7 item 4 (*fire every control and confirm it goes RED*) made re-runnable. | `python3 scripts/sweep_controls.py` · `--list` · `--only <substring>` · `--json` · `--self-test` |
 | [`scripts/concurrent_fixture_race_probe.py`](docs/toolbox/concurrent-fixture-race-probe.md) | **a fixture unique among TESTS and shared among PROCESSES** — two `cargo test` runs on one clone racing it, where the panic names the writer under test, not the fixture. | `python3 scripts/concurrent_fixture_race_probe.py` · `--rounds N` · `--serialize` · `--self-test` |
+| [`scripts/shared_root_fixture_census.py`](docs/toolbox/shared-root-fixture-census.md) | **every path derived from the shared scratch root**, classified by whether two concurrent processes would share it — the population and the cry-wolf denominator behind `.11`'s refusal to gate it. | `python3 scripts/shared_root_fixture_census.py` · `--json` · `--self-test` |
 
 
 **A CONTROL SWEEP READS THE LIVE TREE, SO NOTHING MAY EDIT THAT TREE WHILE ONE IS RUNNING.**
