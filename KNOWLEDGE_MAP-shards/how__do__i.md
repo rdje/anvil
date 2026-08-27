@@ -29,7 +29,7 @@
 - **detect** → [how do i detect](how__do__i__detect.md) · 3 question keys
 - **dispose** → [how do i dispose](how__do__i__dispose.md) · 1 question key
 - **drive** → [how do i drive](how__do__i__drive.md) · 1 question key
-- **find** → [how do i find](how__do__i__find.md) · 5 question keys
+- **find** → [how do i find](how__do__i__find.md) · 6 question keys
 - **fire** → [how do i fire](how__do__i__fire.md) · 1 question key
 - **fix** → [how do i fix](how__do__i__fix.md) · 1 question key
 - **free** → [how do i free](how__do__i__free.md) · 1 question key

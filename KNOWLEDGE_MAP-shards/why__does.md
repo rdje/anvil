@@ -1,8 +1,9 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **80** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **81** question keys.
 
+- "why does --debt fail after I made a surface smaller" -> [a-debt-pinned-part-sheds-one-allowance-per-commit](../docs/knowledge/a-debt-pinned-part-sheds-one-allowance-per-commit.md) · 2026-08-27
 - "why does --debt still report OVER after a repair that makes the surface fit" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
 - "why does --introspect report no FSM metric on a single-module run" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "why does --profile structured-emission-max emit only combinational functions" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30

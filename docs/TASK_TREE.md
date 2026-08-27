@@ -76,7 +76,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **`.66` next — the cap's test fired.** `LIVE-DOC-CONTAINMENT` went RED at E3 and blocked a commit; the other 62 stay deferred ([`0104`](decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) §(c)). |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **`.66b` next — reduce inside `.66a`'s measured `779`–`2,524 B` window**, above which `_debt_row` refuses; the other 62 stay deferred ([`0104`](decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) §(c)). |
 | `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
 | `CI-GATE-HEALTH` | **`.13` next** — `.10`'s own cost, measured after the fact: its entry-only sweep leaves one fixture set per `cargo test` process for good, 14 per run at 0 bytes. `.6` is behind it and still cannot be executed — it waits for the cadence's next push (`0041` §(d)). |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |

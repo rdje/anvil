@@ -10,6 +10,47 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — a transition-debt baseline caps how much of the debt one commit may repay — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66a`
+
+**The rule nobody wrote down.** `live_doc_inventory._debt_row` fails a per-part measurement more
+than one owned allowance below its pinned baseline — *"lower the baseline so the ceiling can
+ratchet down"* — and
+[`0084`](docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md)
+§(a) rules that the pin moves in a **later** commit than the reduction it measures. Put together,
+the largest reduction a single commit may land is `drift + allowance`. Nothing states that, and it
+is the constraint that actually decides which repair a leaf may attempt.
+
+**Why it is not a rounding detail.** The allowance is *one ordinary update*, while the gap a debt
+record quarantines is routinely one to two orders of magnitude larger. On the leaf's own subject —
+`USER_GUIDE.md`'s `Tool matrix sweeps`, **73,215 B** against a **2,048 B** health target, a
+**73,728 B** debt-sized ceiling and a **1,292 B** allowance — the landable window is **779–2,524 B**
+while the part's largest prose paragraph alone — one banked Phase-4 gate bank its own text calls
+*older … historical evidence*, routed by `README.md`'s table to `docs/evidence/` — is
+**27,123 B**: **10.7×** the window. So the operation
+that would cure the part is unlandable in the shape the decision record prescribes, and the
+contradiction belongs to `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.35`, which is `deferred` under
+the cap. A leaf discharging a RED gate has to plan inside the window instead.
+
+**What the producer does differently, and it is the transferable part.** The bound is not
+re-derived from the inequality; `scripts/tool_matrix_part_budget.py` finds it by **calling
+`_debt_row` at candidate cuts and reading whether it fails**. A second copy of a gate's arithmetic
+is free to drift from the gate, and a window that disagreed with the driver would send a leaf into a
+commit the driver then rejects — the failure `feedback_full_factorization` names, arriving through a
+*prediction* of a gate rather than through a duplicate list. The bound is negative-controlled in
+line: the leg must be observed to FIRE one byte past the reported maximum, so a removed or defanged
+predicate trips a floor instead of reporting an unbounded window. The same principle floors the
+anatomy — its classes must sum **exactly** to the byte figure the gate reports, so an extractor that
+matched nothing cannot report a comfortable share of a denominator nobody asserted.
+
+**One thing the fixtures proved that the live tree could not.** An *empty* window — a minimum above
+the maximum — is unreachable while a ceiling is debt-sized: with the ceiling quantum equal to the
+owned allowance the two bounds reduce to `baseline ≤ ceiling`, which `_derive_debt_ceiling`
+guarantees by construction. It takes a record whose two constants have **drifted apart** to make the
+window empty, which is why `subject()` reports that divergence rather than assuming it away. The
+self-test's `W3` row had to be built from that drift; the first attempt at it silently tested
+nothing.
+
+
 ## 2026-08-27 — a content address is a good directory name right up until two processes want it — `CI-GATE-HEALTH.12`
 
 **The defect, and it is product code rather than a test.** `prepare_dut_sandbox` names the per-run

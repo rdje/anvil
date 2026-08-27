@@ -1,13 +1,14 @@
 # Knowledge Map — questions under “may”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **35** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **36** question keys.
 
 - "may I append a Previously entry to a task tree's Last updated field" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
 - "may I append a Previously link to a task tree's Last updated field" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
 - "may I commit the SystemVerilog LRM into the repo" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "may I edit a landed decision record's evidence field" -> [citation-pointer-repair-versus-claim-rewrite](../docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
 - "may I list the decision records a session might need in MEMORY.md" -> [a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one](../docs/decisions/0092-a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one.md) · 2026-08-19
+- "may I lower a transition-debt baseline in the same commit as the reduction" -> [a-debt-pinned-part-sheds-one-allowance-per-commit](../docs/knowledge/a-debt-pinned-part-sheds-one-allowance-per-commit.md) · 2026-08-27
 - "may I pick a leaf from LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5" -> [the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it](../docs/decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) · 2026-08-26
 - "may I put a measured figure in SESSION_BOOTSTRAP.md" -> [a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it](../docs/decisions/0087-a-bounded-snapshot-carries-the-instruction-and-not-the-measurement-that-produced-it.md) · 2026-08-18
 - "may I re-publish a CHANGES.md entry at the top instead of moving it" -> [changes-md-position-repair-by-pointer](../docs/decisions/0038-changes-md-position-repair-by-pointer.md) · 2026-07-31

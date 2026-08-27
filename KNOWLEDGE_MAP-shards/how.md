@@ -15,7 +15,7 @@
 - **is** → [how is](how__is.md) · 51 question keys
 - **long** → [how long](how__long.md) · 4 question keys
 - **many** → [how many](how__many.md) · 18 question keys
-- **much** → [how much](how__much.md) · 9 question keys
+- **much** → [how much](how__much.md) · 10 question keys
 - **often** → [how often](how__often.md) · 1 question key
 - **rare** → [how rare](how__rare.md) · 1 question key
 - **severe** → [how severe](how__severe.md) · 2 question keys

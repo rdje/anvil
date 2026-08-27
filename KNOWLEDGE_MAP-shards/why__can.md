@@ -1,11 +1,12 @@
 # Knowledge Map — questions under “why can”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **19** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **20** question keys.
 
 - "why can FSMs merge but memories stay opaque" -> [fsm-identity-merge](../docs/knowledge/fsm-identity-merge.md) · 2026-06-05
 - "why can FSMs merge but memories stay separate" -> [memory-identity-boundary](../docs/knowledge/memory-identity-boundary.md) · 2026-06-05
 - "why can I not call KnobRollCounters::record" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
+- "why can I not route a whole oversized section out of a governed part at once" -> [a-debt-pinned-part-sheds-one-allowance-per-commit](../docs/knowledge/a-debt-pinned-part-sheds-one-allowance-per-commit.md) · 2026-08-27
 - "why can I not steer memory_prob or function_emit_prob" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
 - "why can USER_GUIDE.md or the book not be given a size cap" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
 - "why can a doctrine check never require append-only history to stay current" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31

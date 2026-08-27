@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **68** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **69** entries.
 
 - **a** → [what is a](what__is__a.md) · 27 question keys
 - **acceptance** → [what is acceptance](what__is__acceptance.md) · 1 question key
@@ -64,6 +64,7 @@
 - **sel_support** → [what is sel_support](what__is__sel-support.md) · 1 question key
 - **sequential_module_proof_signatures** → [what is sequential_module_proof_signatures](what__is__sequential-module-proof-signatur.md) · 1 question key
 - **soft_union_slice_prob** → [what is soft_union_slice_prob](what__is__soft-union-slice-prob.md) · 1 question key
+- **stale** → [what is stale](what__is__stale.md) · 1 question key
 - **the** → [what is the](what__is__the.md) · 110 question keys
 - **toolbox.md** → [what is toolbox.md](what__is__toolbox-md.md) · 2 question keys
 - **total_or_fail** → [what is total_or_fail](what__is__total-or-fail.md) · 1 question key
