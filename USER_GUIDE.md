@@ -2303,74 +2303,18 @@ historical runtime evidence: it showed that the Phase 4 gate should use
 a hierarchy-focused sequential leaf profile instead of reusing the
 fattest Phase 1 motif-heavy sequential stress shape.
 
-Current HEAD also has a focused clean recursive-hierarchy proof at
-`anvil-hier-range-smoke-r1/manifest.json`, with:
-
-- `realized_min_leaf_depth = 2`
-- `realized_max_leaf_depth = 2`
-- `instance_slots_by_parent_depth = {0: 2, 1: 5}`
-- `min_child_instances_per_internal_module = 2`
-- `max_child_instances_per_internal_module = 3`
-- `hierarchy_parent_composed_outputs = 22`
-
-That artifact is clean in Verilator plus both repo-owned Yosys modes
-and remains a useful targeted numerical trust surface for the bounded
-recursive lane even after the full Phase 4 matrix closure.
-
-Current HEAD also has a focused clean mixed-depth recursive proof at
-`anvil-hier-mixed-depth-smoke-r1/manifest.json`, with:
-
-- `realized_min_leaf_depth = 2`
-- `realized_max_leaf_depth = 3`
-- `leaf_module_occurrences_by_depth = {"2": 2, "3": 4}`
-- `avg_child_instances_by_parent_depth = {"0": 2.0, "1": 2.0, "2": 2.0}`
-- `hierarchy_parent_composed_outputs = 40`
-- `top_parent_composed_outputs = 14`
-
-That artifact is also clean in Verilator plus both repo-owned Yosys
-modes and is the current trust surface for mixed shallow/deep recursive
-shape without `.sv` inspection. The refreshed repo-owned Phase 4 gate
-at `r30` now includes this axis too, so the focused smoke is no longer
-standing alone as evidence.
-
-Current HEAD also has a focused clean per-depth branching proof at
-`anvil-hier-depth-profile-smoke-r1/manifest.json`, with:
-
-- `realized_min_leaf_depth = 2`
-- `realized_max_leaf_depth = 2`
-- `avg_child_instances_by_parent_depth = {"0": 4.0, "1": 2.0}`
-- `min_child_instances_by_parent_depth = {"0": 4, "1": 2}`
-- `max_child_instances_by_parent_depth = {"0": 4, "1": 2}`
-- `hierarchy_parent_composed_outputs = 36`
-- `top_parent_composed_outputs = 18`
-
-That artifact is also clean in Verilator plus both repo-owned Yosys
-modes and is the current trust surface for depth-specific hierarchy
-branching without `.sv` inspection.
-
-Current HEAD also has a focused clean profiled on-demand proof at
-`anvil-hier-profiled-ondemand-smoke-r1/manifest.json`, with:
-
-- `num_profiled_instance_slots = 3`
-- `profiled_instance_fraction = 1.0`
-- `profiled_instantiated_module_fraction = 1.0`
-- `dep_bearing_child_input_binding_fraction = 1.0`
-
-That artifact is also clean in Verilator plus both repo-owned Yosys
-modes and is the current trust surface for exact profiled `on-demand`
-child-interface synthesis without `.sv` inspection.
-
-Current HEAD also has a focused clean sibling-routing proof at
-`anvil-hier-sibling-routing-smoke-r1/manifest.json`, with:
-
-- `child_input_bindings_from_instance_outputs = 6`
-- `top_child_input_bindings_from_instance_outputs = 6`
-- `instance_output_child_input_binding_fraction = 0.75`
-- `top_instance_output_child_input_binding_fraction = 0.75`
-
-That artifact is also clean in Verilator plus both repo-owned Yosys
-modes and is the current trust surface for combinational sibling-routed
-hierarchy child-input binding without `.sv` inspection.
+Current HEAD also carries five focused clean hierarchy smoke proofs —
+bounded recursive range, mixed depth, per-depth branching, profiled
+`on-demand` child interfaces, and combinational sibling routing — taken
+from `anvil --out` manifests rather than from a matrix sweep, and each
+clean in Verilator and in both repo-owned Yosys modes. They are a
+numerical trust surface that needs no `.sv` inspection, and the
+refreshed `r30` Phase 4 bank now covers the same axes, so none of the
+five stands alone as evidence. Their bank names, their per-metric
+readouts and their tool verdicts are in the book's
+[hierarchy chapter](book/src/hierarchy.md), which is where this
+repository routes coverage-fact tallies; this reference carries the gate
+invocations, not the evidence behind them.
 
 `tool_matrix` now writes per-module or per-design checkpoint sidecars
 and supports `--resume`, so interrupted output trees can be continued in

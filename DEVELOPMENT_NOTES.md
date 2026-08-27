@@ -10,6 +10,45 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — a duplicate proof that returns the ALARMING answer is as broken as one that returns the comfortable one — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66b`
+
+**The setup.** Five focused hierarchy smoke-proof blocks in `USER_GUIDE.md`'s `Tool matrix
+sweeps` looked like a shadow of `book/src/hierarchy.md`, and removing them was worth 2,155 B of
+a part with 513 B of headroom. Deleting prose needs a proof, so one was written: for each block,
+does every `metric = value` pair appear in the book's own region for that block's bank?
+
+**It said `0 of 27`.** That is the answer that *stops* a deletion, so it looked like the proof
+doing its job — and it was wrong. The region extractor took the bank marker's offset and then
+searched for the next `/manifest.json` starting ten characters later, which lands inside the
+*same* token, so every "region" was the bank name itself and could not contain anything. The
+duplication was real: with the region delimited by the next marker, **27 of 27** pairs are
+present.
+
+**The transferable rule, and it is the mirror of one this repository already has.**
+`TOOLBOX.md` §8 records the case a broken predicate reports a comfortable **zero** and the
+treatment — print the denominator beside the number. The mirror case is quieter and was not
+covered: a broken predicate reporting a **negative** verdict reads as diligence, so nobody looks
+at it. So a containment proof needs **both** controls: a positive one asserting the count is
+reachable at all (some pair must be found somewhere), and a negative one asserting a fabrication
+is *not* found. Only the second is habitual here.
+
+**And a negative control has to be checked for landing, which cost a second pass.** The first
+fabrication mutated `= 2` and `= 6` by string replacement; two of the six metric strings contain
+neither, so those two were passed through unmutated and "found", and the control reported `2 of
+6` — the mutation-did-not-land failure `scripts/negative_control.sh` exists for, arriving inside
+an ad-hoc proof rather than through a `sed -i`. Rewritten as a mutation that cannot no-op —
+rename the metric, then alter every value — both read `0 of 6`, and the assertion that the
+mutated string differs from the original runs *before* the verdict is read.
+
+**What the route itself settles.** `README.md`'s content table already sends banked gate
+evidence and coverage-fact tallies to `docs/evidence/` and the book; a CLI reference carrying
+per-manifest metric dumps is that rule un-applied. The replacement is a pointer plus the two
+substantive claims the dropped prose carried — that the five are a numerical trust surface
+needing no `.sv` inspection, and that the `r30` Phase 4 bank now covers the same axes. Four
+interpretive sentences are not reproduced verbatim, which is stated rather than left to be
+found.
+
+
 ## 2026-08-27 — a transition-debt baseline caps how much of the debt one commit may repay — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66a`
 
 **The rule nobody wrote down.** `live_doc_inventory._debt_row` fails a per-part measurement more
