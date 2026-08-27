@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `WORK-UNIT-ID-DOMAIN-GAP`
-- Status: `done`
+- Status: `active`
 - Roadmap lane: `Workflow / gate quality — the work-unit id join key`
 - Created: `2026-08-13`
 - Last updated: `2026-08-27`
@@ -81,9 +81,9 @@ gate**, and the repair is to declare it.
 ## Task Tree
 
 - ID: `WORK-UNIT-ID-DOMAIN-GAP`
-  Status: `done`
+  Status: `active`
   Goal: `Every commit subject that passes the shape gate resolves against a declared node.`
-  Children: `WORK-UNIT-ID-DOMAIN-GAP.1`
+  Children: `WORK-UNIT-ID-DOMAIN-GAP.1`, `WORK-UNIT-ID-DOMAIN-GAP.2`
 
 - ID: `WORK-UNIT-ID-DOMAIN-GAP.1`
   Status: `done`
@@ -112,6 +112,13 @@ gate**, and the repair is to declare it.
   Verification: `DONE 2026-08-27 -- BOTH CLASSES GATED, AND THE CONTROL CAUGHT MY OWN FIXTURES BEFORE IT CAUGHT ANYTHING ELSE. (1) .githooks/commit-msg's segment class is now a DIGIT followed by zero or more alphanumerics, so MEMORY.md no longer parses as tree MEMORY, segment md. live_doc_inventory _hook_subject_pattern READS the pattern out of the hook rather than holding a copy, so the shape gate and the resolution leg moved together by construction. (2) A task file declaring zero - ID: nodes is now a frontier_integrity.py violation, kind no-nodes -- distinct from the corpus-wide floor already there, which fires only when EVERY file yields nothing and was therefore blind to a per-file zero. THE CONTROL IS scripts/control_commit_msg_pattern.py, 14 rows, two carriers per row: the extracted pattern AND the hook actually executing on a message file, because the regex is a Python translation of a bash test and a translation is a proxy. Rows FIRE on the filename, on a bare tree-shaped word (direction (b)'s shape) and on a subject with no id; rows stay SILENT on .1, on the reserved .0, and on .1b.6 / .3b3c2 / .66a. THE LIVE CORPUS IS THE FLOOR AND RUNS FIRST: 692 governed-era subjects accepted, 1 rejected, 0 of them outside the pinned set -- a tightening that rejected real history would trip the floor rather than read as a clean run. C12 deletes the subject: relaxing the digit back out makes the filename accepted again, so the digit is what is doing the work. TWO ROWS EXIST BECAUSE MY FIRST FIXTURES WERE WRONG, and they are kept rather than deleted: an unspaced colon and a one-letter tree were ALREADY rejected before this leaf, so C9b and C10b record what was INHERITED rather than gained -- a control that does not separate the two credits the change with the wrong property. frontier_integrity.py --self-test is 32 rows, 0 failed, including F14's silent half (one node, no frontier table, which 62 live trees have). CHECKS: control_commit_msg_pattern.py 0; frontier_integrity.py 0 and --self-test 0; --authority 0 with the residue still 1 under the tightened pattern; check_enumeration_parity.sh exact after the TOOLBOX row and the docs/toolbox record landed together; bash scripts/check_doctrines.sh all 12 PASS, red once on docs/toolbox/ index_entries 87 -> 88 which the new record moved.`
   Commit: `WORK-UNIT-ID-DOMAIN-GAP.1c — a segment starts with a digit, and a task file declares a node`
 
+- ID: `WORK-UNIT-ID-DOMAIN-GAP.2`
+  Status: `pending`
+  Goal: `Re-arm the two controls .1a and .1b stranded. Both went from GREEN at 763f77f to RED, and every failing row reports the same thing -- the mutation never landed -- because their substitutions target literals this tree moved.`
+  Acceptance: `FOUND BY THE SWEEP AND ATTRIBUTED BY EXPERIMENT, NOT BY INSPECTION: a worktree at the session-start commit 763f77f has 5 of the sweep's 7 RED controls already RED there, and these 2 GREEN; a second worktree at HEAD -- the same commits with the OLD negative_control.sh -- reproduces both, so the cause is this tree's declaration changes and not the mode-fidelity repair that ran beside them. THE TWO SUBJECTS: control_authority_declarations.sh rows G4/G5/G6 mutate the authority_grandfathered block that .1b re-pinned 17 commits to 1 -- the pinned entry count, the membership digest and a phantom exemption -- and control_operation_declarations.sh rows A/E mutate the KNOWLEDGE_MAP.md root_view per_fact target that .1a moved when the answer-key p90 was re-measured 14 to 13. THE REPAIR IS THE ROWS, NOT THE SUBJECT: a control whose mutation no longer matches is repaired by re-aiming the mutation, never by editing the tree back to suit it -- that is 0033's direction, and CI-GATE-HEALTH.11 refused a gate leg for exactly the mirror reason. PREFER A MUTATION THAT CANNOT GO STALE: a row that substitutes a LITERAL from a declaration is coupled to every future re-pin, which is what happened here, so where the row can key on the FIELD rather than on its value it should -- and where it genuinely cannot, say so in the row. VERIFY AT THE RESULT: both controls exit 0; each repaired row is shown to FIRE on the mutation and stay SILENT on the near miss beside it, which is the half a re-aim is most likely to lose; python3 scripts/sweep_controls.py reports 5 RED, all five the pre-existing ones, and 0 caused by this tree; bash scripts/check_doctrines.sh all 12 PASS. IT MAY NOT re-pin authority_grandfathered or move the multiplicand back -- both are correct declarations and the controls are what is stale.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -119,6 +126,7 @@ gate**, and the repair is to declare it.
 | 1 | `WORK-UNIT-ID-DOMAIN-GAP.1a` | `done` | **Done `2026-08-27` — [`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md).** 19 `<TREE>.0` subjects exist and **5 resolve**, so direction (a) is what the practice converged on. Names the segment grammar that closes class 3 — a leading digit rejects **1 of 691** governed-era subjects and it is the defect itself — and rules on the nodeless tree. |
 | 2 | `WORK-UNIT-ID-DOMAIN-GAP.1b` | `done` | **Done `2026-08-27` — the pinned residue is `17` → `1`.** Declare the registration nodes, then re-pin `authority_grandfathered` **downward** in the same commit, which `--authority` forces rather than permits. |
 | 3 | `WORK-UNIT-ID-DOMAIN-GAP.1c` | `done` | **Done `2026-08-27` — the mechanism.** The tightened hook pattern and a per-file zero-node assertion, each negative-controlled, so `.1a`'s ruling is a check and not a suggestion. |
+| 4 | `WORK-UNIT-ID-DOMAIN-GAP.2` | `pending` | **Next, and it is a defect this tree caused.** `.1a` and `.1b` moved two declarations that two controls substitute literals into, so both went **GREEN → RED** with every failing row reporting *the mutation never landed*. Attributed by two worktrees, not by inspection. |
 | — | `WORK-UNIT-ID-DOMAIN-GAP.1` | `done` | **Split `2026-08-27`, all three children done.** Ruling, repair and mechanism are reviewable independently, and the repair cannot land before the rule that authorizes it. |
 
 ## Decisions
@@ -162,6 +170,12 @@ gate**, and the repair is to declare it.
 
 ## Changelog
 
+- `2026-08-27`: **REOPENED — `done` → `active`.** A `sweep_controls.py` run after the
+  tree closed found `control_authority_declarations.sh` and `control_operation_declarations.sh`
+  RED, both **green at `763f77f`** and both stranded by *this tree's own* declaration changes:
+  their rows substitute literals that `.1b`'s re-pin and `.1a`'s multiplicand move took away.
+  Registered as `.2` rather than noted, per `0041` — a defect is only handled once a leaf owns
+  it. The declarations are correct; the controls are stale.
 - `2026-08-27`: `.1c` gated both classes and the tree is **`done`**. The shape gate
   rejects a segment starting with a letter, a nodeless task file is a `frontier_integrity.py`
   violation, and `scripts/control_commit_msg_pattern.py` proves both directions against the
