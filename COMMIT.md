@@ -209,13 +209,22 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
     - Follow the run to a **conclusion**, then act on it:
       ```bash
       git --no-pager push origin main                       # step 10 decided whether to
-      gh run watch --exit-status                            # blocks until the run concludes
-      gh run view --log-failed                              # on failure: the failing step's log
+      scripts/ci_verdict.sh                                 # blocks until every run concludes
       ```
-      `gh run watch --exit-status` exits nonzero on a failed run, so the verdict survives being
-      scripted. Without `gh`, read it at
+      It reports **three** outcomes and never two — `0` concluded clean, `1` concluded failed
+      (it names each failing workflow and the `gh run view … --log-failed` that reads it), and
+      `2` **could not determine**: no `gh`, not authenticated, no run for this commit, or still
+      running at the deadline. Its last line is `ci_verdict: EXIT <n>` as *content*, so the
+      verdict survives a pipe. Without `gh`, read the run at
       `https://github.com/rdje/anvil/actions` — the obligation is to read it, not to read it a
       particular way.
+    - **This step used to prescribe `gh run watch --exit-status`, and that command cannot run
+      here at all** (`CI-GATE-HEALTH.17`). With no run id and no TTY it exits **1** printing
+      *"run ID required when not running interactively"* and watches nothing — so the exit code
+      is not a verdict, and every agent session that followed this step got either a red run
+      that never ran or no verdict at all. The third outcome is the whole point of the
+      replacement: folded into failure it cries wolf on every hiccup and is ignored within a
+      week; folded into success it reports a green CI for a commit that was never pushed.
     - **A red run is a defect and takes a task-tree leaf**, like any other
       ([`0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(a)):
       diagnose it, own it, fix it. Reporting it and moving on is the disposal §(f) forbids.
