@@ -78,7 +78,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | --- | --- |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active** — `.66` closed at `0.40` → `2.07` transactions of headroom; the cap holds and the other 62 stay deferred. Reopening needs a **registered** check to go RED ([`0104`](decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) §(c)). |
 | `CI-GATE-HEALTH` | **`.6` next, and it still cannot be executed** — it waits for the cadence's next push (`0041` §(d.2), 246 of 250), so the tree has no workable leaf and PNT moves on. `.13` accepted the fixture residue: 0 bytes, inert, reclaimable. |
-| `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
+| `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.2` next** — assert every tracked `.githooks/*` is executable, as a leg of the driver's own meta-check; `.1` fixed the mode loss at *apply*, where it actually happened. |
 | `BOOTSTRAP-READ-CONTRACT` | **`.3` next** — reconcile the second read contract: the six harness pointers mandate a different 7-item list. `.2` (what watches it) stays last. |
 | `TASK-LEAF-COMMIT-SHADOW` | **`.1` next** — prove the `git log --grep` derivation is total and state its residue, before `.2` edits 82 files. |
 | `BOOK-PARAGRAPH-BLOBS` | **`.2` next** — decide what, if anything, watches paragraph size, against `.3c`'s fully repaired baseline. |

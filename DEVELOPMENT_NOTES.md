@@ -10,6 +10,42 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — `stat`'s exit code is not its verdict, and the BSD flag does not fail on GNU — `NEGATIVE-CONTROL-MODE-FIDELITY.1`
+
+**The task was mode fidelity; the trap was in the reader written to check it.** Repairing
+`negative_control.sh` needed a portable way to read a file's permission bits, and there is no
+portable `stat` flag: BSD/macOS spells it `-f '%Lp'`, GNU `-c '%a'`. The obvious shape is *try
+one, fall back on failure*:
+
+```bash
+m="$(stat -f '%Lp' "$1" 2>/dev/null || true)"     # WRONG
+[ -n "$m" ] || m="$(stat -c '%a' "$1" 2>/dev/null || true)"
+```
+
+**`stat -f` does not fail on GNU.** It is a different, valid option there — *display filesystem
+status* — so it exits `0` and prints block counts and an inode tally. The helper returned a
+paragraph about apfs as a permission mode, the caller compared two such paragraphs, and `chmod`
+rejected the result. That is the loud end of the class; the quiet end is a mode comparison
+between two pieces of garbage that happen to be equal, which would have reported a clean control
+run over a broken assertion.
+
+**The rule, and it generalizes past `stat`:** when two implementations spell the same question
+differently, *validate the answer, not the exit status*. The repair matches the output against
+octal digits in both branches and floors when neither yields any, which also makes the order
+irrelevant — a helper that only works because the hosts were tried in a lucky order is one
+`PATH` change from being wrong. A shimmed `stat` that prints filesystem text is now a control
+row, so the trap cannot come back silently.
+
+**Two smaller things from the same slice, both about a control's own legibility.** The
+`--self-test` had ten `check` rows that print on pass and a handful of ad-hoc
+`|| { printf FAIL; }` value assertions that print *only* on failure — so a reader cannot tell a
+passing assertion from a deleted one, which is `DOCTRINE_ENFORCEMENT.md` §6.1's self-tick inside
+a control's own output. A `checkv` helper now prints value comparisons on both outcomes. And the
+seam that proves the repair is load-bearing selects the **pre-repair primitive** (`mv`) rather
+than a synthetic mutation, so the row demonstrates the assertion firing on the actual defect
+rather than on something built to trip it.
+
+
 ## 2026-08-27 — a residue with two units, and the mistake is summing them — `CI-GATE-HEALTH.13`
 
 **The property, measured rather than argued.** `CI-GATE-HEALTH.10` traded a *reused* fixture

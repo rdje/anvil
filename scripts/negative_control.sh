@@ -34,7 +34,11 @@
 # contract on determinism, path-agnosticism and exit-code-as-verdict, and
 # knowingly departs from §4(4) "mutates nothing": mutating is the job. The
 # mutation is bounded — every `apply` writes a backup first and every `restore`
-# is verified with `cmp`.
+# is verified with `cmp` AND against the backup's permission bits. That second
+# half arrived at `NEGATIVE-CONTROL-MODE-FIDELITY.1`: `mv` replaces the inode, so
+# an executable subject came back at 0644 while `cmp` still said byte-identical,
+# and the success message said so too. Measured on an executable carrier, because
+# on a 0644 file the bit cannot be lost and every row would pass regardless.
 #
 # USAGE
 #   negative_control.sh apply   <file> <perl-substitution>
@@ -46,7 +50,11 @@
 #   0  the requested operation succeeded (for `probe`: the observed verdict
 #      matched the declared expectation)
 #   1  usage / environment error, or a `probe` whose verdict contradicted its
-#      expectation, or a restore that did not reproduce the backup
+#      expectation, or a restore that did not reproduce the backup — in BYTES or
+#      in MODE. `apply` also exits 1 if it changed the subject's permission bits,
+#      which it repairs before reporting (`NEGATIVE-CONTROL-MODE-FIDELITY.1`):
+#      the tree a control reads its verdict from must differ from the baseline in
+#      the mutation and in nothing else.
 #   2  the substitution expression itself is broken (a perl compile error)
 #   9  THE ONE THIS TOOL EXISTS FOR: the substitution matched nothing, so the
 #      experiment never ran. Not a finding about the check.
@@ -59,6 +67,29 @@ BACKUP_DIR="${NEGATIVE_CONTROL_BACKUP_DIR:-$ROOT/.cache/negative-control}"
 say()  { printf 'negative-control: %s\n' "$1"; }
 warn() { printf 'negative-control: %s\n' "$1" >&2; }
 die()  { warn "$1"; exit "${2:-1}"; }
+
+# The permission bits of FILE, as an octal string, or a hard failure.
+#
+# `NEGATIVE-CONTROL-MODE-FIDELITY.1`. There is no portable `stat` flag: BSD/macOS
+# spells it `-f %Lp`, GNU `-c %a`. Both are tried and a file whose mode cannot be
+# read is a FLOOR rather than a silent skip — a mode assertion that quietly stops
+# asserting is worse than no assertion, because the message keeps claiming it.
+mode_of() {
+  # THE EXIT CODE IS NOT THE VERDICT HERE, AND ASSUMING IT WAS COST A WRONG READING.
+  # GNU `stat -f` is not "the BSD flag failing": it means *filesystem status*, so it
+  # SUCCEEDS and prints block counts. A first draft tried BSD then GNU and took the
+  # first zero exit, which on a GNU host silently returned a paragraph about apfs —
+  # and `chmod` then rejected it, which is the loud end of a class whose quiet end is
+  # a mode comparison between two pieces of garbage. So the OUTPUT is validated
+  # rather than the status, and the order stops mattering.
+  local m
+  for m in "$(stat -c '%a' "$1" 2>/dev/null || true)" "$(stat -f '%Lp' "$1" 2>/dev/null || true)"; do
+    case "$m" in
+      [0-7][0-7][0-7] | [0-7][0-7][0-7][0-7]) printf '%s' "$m"; return 0 ;;
+    esac
+  done
+  die "cannot read the mode of $1 — neither GNU (-c %a) nor BSD (-f %Lp) stat produced octal permission bits, so the mode assertion cannot run" 1
+}
 
 backup_path_for() {
   # One backup slot per absolute source path, flattened so nested files cannot
@@ -84,6 +115,7 @@ apply_mutation() {
   cp "$file" "$backup"
 
   tmp="$backup.new"
+  local mode_before; mode_before="$(mode_of "$file")"
   rc=0
   NC_EXPR="$expr" perl -0777 -pe '
       BEGIN { $n = 0; $bad = 0 }
@@ -108,7 +140,36 @@ apply_mutation() {
     die "perl failed with status $rc" 1
   fi
 
-  mv "$tmp" "$file"
+  # THE RESULT IS WRITTEN *INTO* THE SUBJECT, NOT MOVED OVER IT
+  # (`NEGATIVE-CONTROL-MODE-FIDELITY.1`, executing this tree's `2026-08-16` ruling
+  # §(a) verbatim). `> "$tmp"` creates a fresh file at the umask default and `mv` is
+  # a rename, so the temp inode — and its mode — became the subject's: measured on
+  # an executable carrier, `755 -> 644`, while `cmp` still reported byte-identity,
+  # so the tree was wrong exactly while a control read a verdict from it. A redirect
+  # onto the existing path truncates that inode instead of replacing it, which
+  # preserves the mode on BSD and GNU alike with no `stat` flavour, and keeps hard
+  # links and open handles pointing at the subject.
+  #
+  # NEGATIVE_CONTROL_SKIP_MODE_PRESERVE is a seam used ONLY by --self-test: it
+  # selects the pre-repair primitive, so the control proves the write path is what
+  # preserves the mode AND that the assertion below can fire. Same reasoning as the
+  # count seam above — a control on THIS tool must not use the primitive this tool
+  # exists to police (decision 0047).
+  if [ -n "${NEGATIVE_CONTROL_SKIP_MODE_PRESERVE:-}" ]; then
+    mv "$tmp" "$file"
+  else
+    cat "$tmp" > "$file"
+    rm -f "$tmp"
+  fi
+  local mode_after; mode_after="$(mode_of "$file")"
+  if [ "$mode_after" != "$mode_before" ]; then
+    cp "$backup" "$file"
+    chmod "$mode_before" "$file"
+    rm -f "$backup"
+    die "APPLY CHANGED THE MODE of $file ($mode_before -> $mode_after) — the subject is
+  restored and the backup removed. A control that ran against this tree would have
+  been reading a file the mutation was not supposed to touch." 1
+  fi
   if [ "$rc" -eq 9 ]; then
     say "applied 0 substitutions to $file (count assertion SKIPPED — self-test only)"
   else
@@ -121,10 +182,21 @@ restore_mutation() {
   local file="$1" backup
   backup="$(backup_path_for "$file")"
   [ -e "$backup" ] || die "no backup recorded for $file"
+  local want; want="$(mode_of "$backup")"
   cp "$backup" "$file"
+  # `cp` onto an EXISTING destination keeps the DESTINATION's mode, so a subject
+  # whose bit was already lost stays lost — which is how the old message could say
+  # "byte-identical" over a tree that was not identical. The backup carries the
+  # original mode (it was made with `cp` onto a fresh path), so it is the authority.
+  chmod "$want" "$file"
   cmp -s "$file" "$backup" || die "RESTORE DID NOT REPRODUCE THE BACKUP for $file" 1
+  local got; got="$(mode_of "$file")"
+  [ "$got" = "$want" ] || die "RESTORE DID NOT REPRODUCE THE MODE for $file (backup $want, tree $got)" 1
   rm -f "$backup"
-  say "restored $file, verified byte-identical to the backup"
+  # The message claims exactly what was checked, and no more
+  # (`NEGATIVE-CONTROL-MODE-FIDELITY.1`): `cmp` proves the bytes, the comparison
+  # above proves the mode, and the mode is named so a reader can see which one.
+  say "restored $file, verified byte-identical and mode $want against the backup"
 }
 
 # apply -> run the check -> compare against the DECLARED expectation -> restore.
@@ -165,6 +237,16 @@ self_test() {
   check() { # check <label> <expected-status> <actual-status>
     if [ "$2" = "$3" ]; then printf '  ok   %s (exit %s)\n' "$1" "$3"
     else printf '  FAIL %s: expected exit %s, got %s\n' "$1" "$2" "$3"; status=1; fi
+  }
+
+  # A VALUE comparison that prints when it PASSES too. `check` above reports every
+  # row it runs; the ad-hoc `|| printf FAIL` assertions beside it are invisible on
+  # success, so a reader cannot tell a passing assertion from a deleted one — the
+  # shape `DOCTRINE_ENFORCEMENT.md` §6.1 calls a self-tick, in a control's own
+  # output. Used by the mode rows (`NEGATIVE-CONTROL-MODE-FIDELITY.1`).
+  checkv() { # checkv <label> <expected> <actual>
+    if [ "$2" = "$3" ]; then printf '  ok   %s (%s)\n' "$1" "$3"
+    else printf '  FAIL %s: expected %s, got %s\n' "$1" "$2" "$3"; status=1; fi
   }
 
   local rc
@@ -211,6 +293,45 @@ self_test() {
   # 7. A probe whose mutation never lands must NOT be reported as a verdict.
   rc=0; ( run_probe "$f" 's/NOMATCH/x/g' silent true ) >/dev/null 2>&1 || rc=$?
   check "probe: a no-op mutation is rejected before any verdict is read" 9 "$rc"
+
+  # 8-12. THE MODE (`NEGATIVE-CONTROL-MODE-FIDELITY.1`). The carrier must be
+  #       EXECUTABLE: on a 0644 file the bit cannot be lost, so every row below
+  #       would pass whatever the tool did — the saturated-instrument trap
+  #       TOOLBOX.md §7 records, and the reason `.4b2a`'s hook row is what found
+  #       this in the first place.
+  local x="$dir/carrier.sh"
+  printf '#!/usr/bin/env bash\necho alpha\n' > "$x"; chmod 755 "$x"
+  rc=0; ( apply_mutation "$x" 's/alpha/BETA/g' ) >/dev/null 2>&1 || rc=$?
+  check "mode: apply on an executable carrier succeeds" 0 "$rc"
+  checkv "mode: the executable carrier keeps its bit across apply" 755 "$(mode_of "$x")"
+  rc=0; ( restore_mutation "$x" ) >/dev/null 2>&1 || rc=$?
+  check "mode: restore on an executable carrier succeeds" 0 "$rc"
+  checkv "mode: ...and across restore" 755 "$(mode_of "$x")"
+
+  # THE SEAM: it selects the PRE-REPAIR primitive — `mv`, which replaces the inode —
+  # so apply must FAIL on its own assertion rather than report success over a changed
+  # tree. If this passes while the rows above also pass, the write path is what is
+  # doing the work, and the assertion is proved able to fire on the real defect.
+  rc=0; ( NEGATIVE_CONTROL_SKIP_MODE_PRESERVE=1 apply_mutation "$x" 's/alpha/BETA/g' ) >/dev/null 2>&1 || rc=$?
+  check "mode: with the OLD mv primitive, apply FAILS on its own assertion (so the write path is load-bearing)" 1 "$rc"
+  checkv "mode: the failing apply leaves the subject at its ORIGINAL mode" 755 "$(mode_of "$x")"
+  checkv "mode: ...and at its original CONTENT" "$(printf '#!/usr/bin/env bash\necho alpha')" "$(cat "$x")"
+
+  # THE SILENT HALF: the assertion is about IDENTITY, not about executability — a
+  # 0644 carrier must round-trip at 0644 and report nothing.
+  printf 'alpha\n' > "$f"; chmod 644 "$f"
+  ( apply_mutation "$f" 's/alpha/BETA/g' ) >/dev/null 2>&1
+  ( restore_mutation "$f" ) >/dev/null 2>&1
+  checkv "mode: the SILENT half — a 0644 carrier round-trips at 0644" 644 "$(mode_of "$f")"
+
+  # THE READER ITSELF: `mode_of` validates its OUTPUT, not `stat`'s exit code —
+  # GNU `stat -f` SUCCEEDS and prints filesystem status, which a status-trusting
+  # draft returned as a mode. A shimmed `stat` that prints exactly that must FLOOR.
+  mkdir -p "$dir/shim"
+  printf '#!/usr/bin/env bash\nprintf "  File: x\\n Type: apfs\\n"\n' > "$dir/shim/stat"
+  chmod 755 "$dir/shim/stat"
+  rc=0; ( PATH="$dir/shim:$PATH"; mode_of "$x" ) >/dev/null 2>&1 || rc=$?
+  check "mode: a stat that prints non-octal text FLOORS rather than being believed" 1 "$rc"
 
   if [ "$status" -eq 0 ]; then say "--self-test: all cases pass"; else warn "--self-test: FAILURES above"; fi
   return "$status"

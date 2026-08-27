@@ -449,9 +449,24 @@ backup"* while silently dropping the executable bit — `.4a` measured it,
 `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b2a` on a row that mutates
 `.githooks/commit-msg` to prove the work-unit-id pattern is read rather than hardcoded.
 The tree it left behind was a mode-only diff — `git diff --stat` shows `| 0` — and the
-local commit gate was non-executable until it was repaired by hand. Until that tree lands,
-**a control that mutates an executable repairs the mode itself and says why**; and after
-any control run, read `git status` for a file whose only change is `100755 → 100644`.
+local commit gate was non-executable until it was repaired by hand.
+
+**REPAIRED `2026-08-27` at `NEGATIVE-CONTROL-MODE-FIDELITY.1`, and the standing instruction
+above it is withdrawn** — a control no longer repairs the mode by hand. The defect was at
+**apply**, not only at restore: `> "$tmp"` creates a fresh file at the umask default and `mv`
+is a rename, so the temp inode's mode becomes the subject's. `apply` now writes its result
+**into** the subject rather than moving a file over it — this tree's own `2026-08-16`
+ruling §(a), executed verbatim — and **asserts the mode afterwards**, repairing and
+failing if it moved; `restore`
+sets the mode from the backup, asserts it, and the success line names the mode it checked
+rather than claiming byte-identity alone. **Proved on an executable carrier**, because on a
+0644 file the bit cannot be lost and every row would pass regardless — `--self-test` is 19
+rows, with a seam that disables the carry and requires `apply` to fail on its own assertion.
+**One trap is worth carrying past this tool:** `mode_of` validates its OUTPUT rather than
+`stat`'s exit code, because GNU `stat -f` does not fail on a BSD flag — it means *filesystem
+status*, succeeds, and prints block counts, which a status-trusting first draft returned as a
+permission mode. Reading `git status` for a `100755 → 100644` diff after a control run stays
+good practice; it is no longer the only thing standing between you and one.
 
 **A debt baseline is pinned at the RESULTING tree, and the reason generalizes past this
 doctrine.** The commit that pins a size *changes* the size: it writes the tree's row into
