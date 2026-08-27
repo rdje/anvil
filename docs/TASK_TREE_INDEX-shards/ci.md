@@ -6,13 +6,14 @@
      Front door: ../TASK_TREE_INDEX.md
      Gated by:   ENUMERATION-PARITY (scripts/check_enumeration_parity.sh) -->
 
-One node of the id-domain trie decision 0080 rules — 18 node ids. Reach it by
+One node of the id-domain trie decision 0080 rules — 19 node ids. Reach it by
 descending the front door's index with the id's own tokens; do not bookmark this path,
 which moves when a node splits.
 
 <!--enum:task-node-ids-->
 - ID: `CI-GATE-HEALTH`
 - ID: `CI-GATE-HEALTH.1`
+- ID: `CI-GATE-HEALTH.10`
 - ID: `CI-GATE-HEALTH.2`
 - ID: `CI-GATE-HEALTH.3`
 - ID: `CI-GATE-HEALTH.4`
