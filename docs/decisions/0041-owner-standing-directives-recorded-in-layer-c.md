@@ -200,6 +200,41 @@ otherwise support.
 > directive is not the drift this paragraph was guarding against, and editing it would erase the
 > guard along with the number.
 
+#### (d.3) Grant `2026-08-28` — a second below-threshold push, delegated rather than specified, and **250 is unchanged**
+
+**Owner-set, `2026-08-28`, verbatim: *"about the call, it is yours to make but it got to be sota,
+signoff and production-grade."*** Recorded for §(d.1)'s reason and no other: a push below the
+threshold is visible in the reflog forever, and a future session that finds one without a note has
+exactly two readings available — *the cadence changed* or *someone broke the rule* — and both are
+wrong.
+
+**The measured count at authorization was 5**, at `2ef431c` (`git rev-list --count
+origin/main..HEAD`). Far below 250, and deliberately so.
+
+**This grant has a different SHAPE from §(d.1)'s and the difference is the point.** §(d.1) was the
+owner authorizing a *specific* push. This one delegates the *decision*, which is a grant of
+authority rather than of an act — so what makes it legitimate is not that permission was given but
+that the ground was stated and is checkable. It is recorded verbatim above so a later reader can
+judge the delegation rather than infer it.
+
+**The ground, and it is narrow.** `CI-GATE-HEALTH.15`, `.16` and `.17` each repaired a defect whose
+**only** oracle is a run on GitHub's own runner:
+[`0057`](0057-the-un-bypassable-layer-is-unobserved-by-construction.md) establishes that a clone
+structurally cannot read CI's verdict, so a locally-proved CI repair is *unverified by
+construction*. `.18` exists to read that verdict and was registered `pending` precisely because
+nothing else owned the act. Without a push it stays blocked for roughly 246 commits, during which
+`Action self-test` — **failure on 6 of 6 runs in its entire recorded history**, `2026-06-21`
+onward — and `release.yml`'s first `v*` tag both stay unverified, and the un-bypassable layer's
+own repair stays unconfirmed. Landing a repair and leaving its verification to whoever notices is
+the unowned obligation §(f) refuses, and it is the exact mechanism by which E4 stayed dark for nine
+weeks.
+
+**What this does NOT license.** The cadence stays **250**. This is not a new threshold, not a
+standing exemption for CI work, and not licence to re-raise the count when it is merely large —
+§(d)'s *"neither push nor re-raise it"* stands unchanged for every ordinary case. The narrowness is
+the same as §(d.1)'s: one grant, one date, for repairs whose verification cannot be obtained any
+other way.
+
 #### (d.2) Amendment `2026-08-11` — the cadence is now **250 commits**
 
 **Owner-set, `2026-08-11`, verbatim: *"Change the push cadence to 250 commits."*** Recorded here,
