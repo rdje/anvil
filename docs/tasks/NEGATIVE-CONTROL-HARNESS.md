@@ -222,7 +222,14 @@ sourceable helper that makes the correct thing the easy thing, may be the honest
 - ID: `NEGATIVE-CONTROL-HARNESS`
   Status: `closed`
   Goal: `Decide whether "prove the sabotage landed" can be carried by something other than the author's attention, and if so by what.`
-  Children: `.1` (measure the record), `.2` (decide the carrier), `.3` (build it, or record why not)
+  Children: `.0` (register the tree), `.1` (measure the record), `.2` (decide the carrier), `.3` (build it, or record why not)
+
+- ID: `NEGATIVE-CONTROL-HARNESS.0`
+  Status: `done`
+  Goal: `Register this tree from the finding at BOOK-LINK-INTEGRITY.3: proving a sabotage actually landed rests on the author's attention and on nothing else.`
+  Acceptance: `The tree file exists with its Goal, Non-Goals and Acceptance Criteria, and docs/TASK_TREE.md carries its row. Declared 2026-08-27 at WORK-UNIT-ID-DOMAIN-GAP.1b under decision 0106 (a), which reserves segment 0 for the registration event; the node records an act that already happened and changes no other node.`
+  Verification: `Registered 2026-08-01; the tree is closed, and the carrier it decided on is scripts/negative_control.sh. A second commit on this id backfilled the landed hash into the tree.`
+  Commit: `NEGATIVE-CONTROL-HARNESS.0 — register the finding from BOOK-LINK-INTEGRITY.3`
 
 - ID: `NEGATIVE-CONTROL-HARNESS.1`
   Status: `done`

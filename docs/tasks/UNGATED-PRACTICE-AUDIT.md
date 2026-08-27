@@ -80,7 +80,14 @@ Part 2's boxes, the `DOCTRINE_ENFORCEMENT.md` §10 registry's complement — and
 - ID: `UNGATED-PRACTICE-AUDIT`
   Status: `active`
   Goal: `Test whether "a practice survives where a gate observes it" predicts anything about THIS repo, and act only on what it predicts.`
-  Children: `.1` (derive the candidate set and classify it), `.2` (decide what follows, per candidate), `.3` (treat the piped-exit-status candidate, found in the field), `.4` (treat the &&-cleanup half `.3` left as discipline-only — which the measurement showed is the SAME hazard, wrongly described), `.5` (a KM card's `evidence:` field can name a file that does not hold the evidence — found in the field at `.4`; amended at `.2` to also carry the `reverify:`-coverage leg), `.6` (`.2`'s treatment of the one eroding candidate — repair `COMMIT.md` item 2 to describe the host it names), `.7` (`.2`'s treatment of the `0031` scratch-path gap — make the on-volume path the one an agent reaches for first), `.8` (the twelve citations `.5`'s census found were retired underneath them), `.9` (**`.7`'s reversal trigger fired** — a second off-volume-scratch occurrence, so the treatment escalates from prose to the `.3`/`.4` harness-hook precedent)
+  Children: `.0` (register the tree), `.1` (derive the candidate set and classify it), `.2` (decide what follows, per candidate), `.3` (treat the piped-exit-status candidate, found in the field), `.4` (treat the &&-cleanup half `.3` left as discipline-only — which the measurement showed is the SAME hazard, wrongly described), `.5` (a KM card's `evidence:` field can name a file that does not hold the evidence — found in the field at `.4`; amended at `.2` to also carry the `reverify:`-coverage leg), `.6` (`.2`'s treatment of the one eroding candidate — repair `COMMIT.md` item 2 to describe the host it names), `.7` (`.2`'s treatment of the `0031` scratch-path gap — make the on-volume path the one an agent reaches for first), `.8` (the twelve citations `.5`'s census found were retired underneath them), `.9` (**`.7`'s reversal trigger fired** — a second off-volume-scratch occurrence, so the treatment escalates from prose to the `.3`/`.4` harness-hook precedent)
+
+- ID: `UNGATED-PRACTICE-AUDIT.0`
+  Status: `done`
+  Goal: `Register this tree: generalise NEGATIVE-CONTROL-HARNESS.1's finding -- test whether a practice survives only where a gate observes it, and act on what that predicts.`
+  Acceptance: `The tree file exists with its Goal, Non-Goals and Acceptance Criteria, and docs/TASK_TREE.md carries its row. Declared 2026-08-27 at WORK-UNIT-ID-DOMAIN-GAP.1b under decision 0106 (a), which reserves segment 0 for the registration event; the node records an act that already happened and changes no other node.`
+  Verification: `Registered 2026-08-01. The tree is active and its candidate set is derived at .1. A second commit on this id backfilled the landed hash into the tree.`
+  Commit: `UNGATED-PRACTICE-AUDIT.0 — register the generalisation from NEGATIVE-CONTROL-HARNESS.1`
 
 - ID: `UNGATED-PRACTICE-AUDIT.1`
   Status: `done`

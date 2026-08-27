@@ -83,11 +83,18 @@ the contract further out of reach. `SESSION_BOOTSTRAP.md` already hedges for exa
 - ID: `BOOTSTRAP-READ-CONTRACT`
   Status: `active`
   Goal: `The session-bootstrap contract is achievable as written, and a session that follows it reaches full operational state.`
-  Children: `.1` (design an achievable tiered contract), `.2` (decide whether anything watches it),
+  Children: `.0` (register the tree), `.1` (design an achievable tiered contract), `.2` (decide whether anything watches it),
   `.3` (reconcile the *second* read contract carried by the six harness bootstrap pointers — measured
   at `.1`, registered rather than absorbed), `.4` (name the ruling at the point of collision — a
   *third* contract exists, carried by a session's own start-up instructions, which is owner-owned and
   in no tracked file, so it is reconciled by pointing rather than by editing)
+
+- ID: `BOOTSTRAP-READ-CONTRACT.0`
+  Status: `done`
+  Goal: `Register this tree: the session-bootstrap read contract is unsatisfiable as written, so a session cannot both follow it and reach operational state.`
+  Acceptance: `The tree file exists with its Goal, Non-Goals and Acceptance Criteria, and docs/TASK_TREE.md carries its row. Declared 2026-08-27 at WORK-UNIT-ID-DOMAIN-GAP.1b under decision 0106 (a), which reserves segment 0 for the registration event; the node records an act that already happened and changes no other node.`
+  Verification: `Registered 2026-08-02; the owner directive answering the tree's question was recorded on the same id 2026-08-07, and .1 measures what the replaced text cost. Four commits carry this id: the registration, the owner directive, and two hash backfills.`
+  Commit: `BOOTSTRAP-READ-CONTRACT.0 — register the unsatisfiable session-bootstrap read contract`
 
 - ID: `BOOTSTRAP-READ-CONTRACT.1`
   Status: `done`

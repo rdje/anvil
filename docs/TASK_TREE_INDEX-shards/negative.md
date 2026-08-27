@@ -6,12 +6,13 @@
      Front door: ../TASK_TREE_INDEX.md
      Gated by:   ENUMERATION-PARITY (scripts/check_enumeration_parity.sh) -->
 
-One node of the id-domain trie decision 0080 rules — 8 node ids. Reach it by
+One node of the id-domain trie decision 0080 rules — 9 node ids. Reach it by
 descending the front door's index with the id's own tokens; do not bookmark this path,
 which moves when a node splits.
 
 <!--enum:task-node-ids-->
 - ID: `NEGATIVE-CONTROL-HARNESS`
+- ID: `NEGATIVE-CONTROL-HARNESS.0`
 - ID: `NEGATIVE-CONTROL-HARNESS.1`
 - ID: `NEGATIVE-CONTROL-HARNESS.2`
 - ID: `NEGATIVE-CONTROL-HARNESS.3`

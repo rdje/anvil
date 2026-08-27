@@ -77,7 +77,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | Tree | Current frontier |
 | --- | --- |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active** — `.66` closed at `0.40` → `2.07` transactions of headroom; the cap holds and the other 62 stay deferred. Reopening needs a **registered** check to go RED ([`0104`](decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) §(c)). |
-| `WORK-UNIT-ID-DOMAIN-GAP` | **`.1b` next** — `.1a` ruled ([`0106`](decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md)); declare the registration nodes and re-pin the grandfathered set downward. |
+| `WORK-UNIT-ID-DOMAIN-GAP` | **`.1c` next** — the pinned residue is `17` → `1`; gate the shape so the survivor's class cannot recur, and assert a task file declares a node. |
 | `CI-GATE-HEALTH` | **`.13` next** — `.10`'s own cost, measured after the fact: its entry-only sweep leaves one fixture set per `cargo test` process for good, 14 per run at 0 bytes. `.6` is behind it and still cannot be executed — it waits for the cadence's next push (`0041` §(d)). |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
 | `BOOTSTRAP-READ-CONTRACT` | **`.3` next** — reconcile the second read contract: the six harness pointers mandate a different 7-item list. `.2` (what watches it) stays last. |

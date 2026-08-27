@@ -6,12 +6,16 @@
      Front door: ../TASK_TREE_INDEX.md
      Gated by:   ENUMERATION-PARITY (scripts/check_enumeration_parity.sh) -->
 
-One node of the id-domain trie decision 0080 rules — 3 node ids. Reach it by
+One node of the id-domain trie decision 0080 rules — 7 node ids. Reach it by
 descending the front door's index with the id's own tokens; do not bookmark this path,
 which moves when a node splits.
 
 <!--enum:task-node-ids-->
 - ID: `RESUME-POINTER-COMMIT-PATH-COUPLING`
+- ID: `RESUME-POINTER-COMMIT-PATH-COUPLING.0`
 - ID: `RESUME-POINTER-COMMIT-PATH-COUPLING.1`
 - ID: `RESUME-POINTER-COMMIT-PATH-COUPLING.2`
+- ID: `RESUME-POINTER-CONTRACT`
+- ID: `RESUME-POINTER-CONTRACT.0`
+- ID: `RESUME-POINTER-CONTRACT.1`
 <!--/enum:task-node-ids-->

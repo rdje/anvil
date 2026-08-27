@@ -57,9 +57,9 @@ node divides.
 | `BOOK-EXAMPLES-RUNNABLE` | `done` | Quality — user-facing book correctness | 6 | [live](tasks/BOOK-EXAMPLES-RUNNABLE.md) | — |
 | `BOOK-LANE-COVERAGE` | `done` | Documentation / book-sync (cross-cutting; no phase reopened) | 4 | [live](tasks/BOOK-LANE-COVERAGE.md) | — |
 | `BOOK-LINK-INTEGRITY` | `closed` | Live-doc hygiene / book fidelity | 4 | [live](tasks/BOOK-LINK-INTEGRITY.md) | — |
-| `BOOK-PARAGRAPH-BLOBS` | `active` | Live-doc hygiene / book fidelity | 8 | [live](tasks/BOOK-PARAGRAPH-BLOBS.md) | — |
+| `BOOK-PARAGRAPH-BLOBS` | `active` | Live-doc hygiene / book fidelity | 9 | [live](tasks/BOOK-PARAGRAPH-BLOBS.md) | — |
 | `BOOK-TEST-COUNT-SHADOWS` | `done` | Live-doc hygiene / shadow-enumeration residue | 3 | [live](tasks/BOOK-TEST-COUNT-SHADOWS.md) | — |
-| `BOOTSTRAP-READ-CONTRACT` | `active` | Workflow / gate quality — session recovery | 5 | [live](tasks/BOOTSTRAP-READ-CONTRACT.md) | — |
+| `BOOTSTRAP-READ-CONTRACT` | `active` | Workflow / gate quality — session recovery | 6 | [live](tasks/BOOTSTRAP-READ-CONTRACT.md) | — |
 | `BUG-HUNT-ORCHESTRATION` | `done` | Usability — turnkey bug-finder (north star, idea 1) | 12 | [live](tasks/BUG-HUNT-ORCHESTRATION.md) | — |
 | `CAPABILITY-BREADTH-EXPANSION` | `active` | Capability / breadth — high value-per-effort RTL surface additions (north star) | 23 | [live](tasks/CAPABILITY-BREADTH-EXPANSION.md) | — |
 | `CAPABILITY-LANE-OWNERSHIP` | `done` | Workflow / capability-lane task-tree ownership | 2 | [live](tasks/CAPABILITY-LANE-OWNERSHIP.md) | — |
@@ -77,7 +77,7 @@ node divides.
 | `DIFFERENTIAL-SIMULATION` | `done` | Quality — signoff-level downstream consistency | 13 | [live](tasks/DIFFERENTIAL-SIMULATION.md) | — |
 | `DOCTRINE-ENFORCEMENT-ADOPTION` | `done` | Workflow / mechanical doctrine enforcement | 7 | [live](tasks/DOCTRINE-ENFORCEMENT-ADOPTION.md) | — |
 | `DOWNSTREAM-ADAPTER-EXPANSION` | `active` | Usability / breadth — more downstream tool reach (north star, idea 3) | 15 | [live](tasks/DOWNSTREAM-ADAPTER-EXPANSION.md) | — |
-| `EMIT-SURFACE-INTERACTION-GATE` | `done` | Quality / signoff (steering gaps 1 + 3); serves `STRUCTURED-EMISSION-EXPANSION` | 5 | [live](tasks/EMIT-SURFACE-INTERACTION-GATE.md) | — |
+| `EMIT-SURFACE-INTERACTION-GATE` | `done` | Quality / signoff (steering gaps 1 + 3); serves `STRUCTURED-EMISSION-EXPANSION` | 6 | [live](tasks/EMIT-SURFACE-INTERACTION-GATE.md) | — |
 | `ENDPOINT-IDENTITY-BOUNDARY` | `done` | NodeId as identity / full-factorization mode | 2 | [live](tasks/ENDPOINT-IDENTITY-BOUNDARY.md) | — |
 | `EVIDENCE-BANK-DURABILITY` | `done` | Quality / evidence architecture (cross-cutting; no phase reopened) | 7 | [live](tasks/EVIDENCE-BANK-DURABILITY.md) | — |
 | `HIERARCHY-AWARE-IDENTITY` | `done` | Phase 4 — Hierarchy | 6 | [live](tasks/HIERARCHY-AWARE-IDENTITY.md) | — |
@@ -111,7 +111,7 @@ node divides.
 | `MEMORY-IDENTITY-BOUNDARY` | `done` | NodeId as identity / full-factorization mode | 2 | [live](tasks/MEMORY-IDENTITY-BOUNDARY.md) | — |
 | `MEMORY-STATE-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 4 | [live](tasks/MEMORY-STATE-IDENTITY.md) | — |
 | `MULTI-CLOCK-CDC` | `done` | Quality / Capability — relax the single-clock-domain invariant | 9 | [live](tasks/MULTI-CLOCK-CDC.md) | — |
-| `NEGATIVE-CONTROL-HARNESS` | `closed` | Workflow / gate quality | 4 | [live](tasks/NEGATIVE-CONTROL-HARNESS.md) | — |
+| `NEGATIVE-CONTROL-HARNESS` | `closed` | Workflow / gate quality | 5 | [live](tasks/NEGATIVE-CONTROL-HARNESS.md) | — |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | `active` | Workflow / gate quality | 4 | [live](tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md) | — |
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | `deferred` | Live-doc hygiene / doctrine-policy completeness | 12 | [live](tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md) | — |
 | `PARITY-EXTRACTOR-ARM-SHAPE-GAP` | `closed` | Doctrine enforcement — a gate that under-verifies | 2 | [live](tasks/PARITY-EXTRACTOR-ARM-SHAPE-GAP.md) | — |
@@ -126,8 +126,8 @@ node divides.
 | `README-POLICY-ADOPTION` | `closed` | Workflow / live-doc hygiene — owner-directed README policy | 4 | [live](tasks/README-POLICY-ADOPTION.md) | — |
 | `README-POLICY-PROVENANCE` | `done` | Live-doc hygiene / doctrine provenance | 2 | [live](tasks/README-POLICY-PROVENANCE.md) | — |
 | `RESOURCE-SAFE-TOOLING` | `done` | Quality / workflow — resource-safe validation | 3 | [live](tasks/RESOURCE-SAFE-TOOLING.md) | — |
-| `RESUME-POINTER-COMMIT-PATH-COUPLING` | `done` | Workflow / gate quality — commit path | 3 | [live](tasks/RESUME-POINTER-COMMIT-PATH-COUPLING.md) | — |
-| `RESUME-POINTER-CONTRACT` | `closed` | Live-doc hygiene / memory-architecture | 0 | [live](tasks/RESUME-POINTER-CONTRACT.md) | — |
+| `RESUME-POINTER-COMMIT-PATH-COUPLING` | `done` | Workflow / gate quality — commit path | 4 | [live](tasks/RESUME-POINTER-COMMIT-PATH-COUPLING.md) | — |
+| `RESUME-POINTER-CONTRACT` | `closed` | Live-doc hygiene / memory-architecture | 3 | [live](tasks/RESUME-POINTER-CONTRACT.md) | — |
 | `ROADMAP-FOLLOWUP-OWNERSHIP` | `done` | Workflow / roadmap task-tree ownership | 2 | [live](tasks/ROADMAP-FOLLOWUP-OWNERSHIP.md) | — |
 | `SEMANTIC-INTROSPECTION-EXPANSION` | `active` | Capability — deeper agent/introspection surface (extends AGENT-INTROSPECTION-MCP / AGENT-MCP-EXPANSION) | 73 | [live](tasks/SEMANTIC-INTROSPECTION-EXPANSION.md) | — |
 | `SEQUENTIAL-COINDUCTIVE-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 6 | [live](tasks/SEQUENTIAL-COINDUCTIVE-IDENTITY.md) | — |
@@ -139,7 +139,7 @@ node divides.
 | `STRUCTURED-EMISSION-EXPANSION` | `sealed` | Capability / breadth — richer structured emission (ROADMAP steering gap 1) | 76 | [live](tasks/STRUCTURED-EMISSION-EXPANSION.md) | successor `STRUCTURED-EMISSION-EXPANSION-2` |
 | `SV-VERSION-TARGETING` | `done` | Capability / breadth — version-targeted synthesizable RTL (ROADMAP steering gaps 1 + 3) | 16 | [live](tasks/SV-VERSION-TARGETING.md) | — |
 | `TASK-LEAF-COMMIT-SHADOW` | `active` | Live-doc hygiene / task-tree record integrity | 5 | [live](tasks/TASK-LEAF-COMMIT-SHADOW.md) | — |
-| `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | 13 | [live](tasks/UNGATED-PRACTICE-AUDIT.md) | — |
+| `UNGATED-PRACTICE-AUDIT` | `active` | Workflow / gate quality | 14 | [live](tasks/UNGATED-PRACTICE-AUDIT.md) | — |
 | `USABILITY-LANE-OWNERSHIP` | `active` | Workflow — task-tree ownership of the owner-directed usability/capability lanes | 2 | [live](tasks/USABILITY-LANE-OWNERSHIP.md) | — |
 | `USER-GUIDE-CLI-TABLE-SHADOW` | `closed` | Live-doc hygiene / shadow-enumeration residue | 8 | [live](tasks/USER-GUIDE-CLI-TABLE-SHADOW.md) | — |
 | `VOLUME-DATA-LOCALITY` | `done` | Quality / data locality + path portability (cross-cutting; no phase reopened) | 9 | [live](tasks/VOLUME-DATA-LOCALITY.md) | — |
@@ -147,7 +147,7 @@ node divides.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (1080)
+## Node id domain (1089)
 
 One entry per top-level trie node. The ids themselves are in the shards; the pattern
 `live_doc_inventory.LEAF_ID_RE` reads them there in the declaring files' own `- ID: `
@@ -157,8 +157,8 @@ collection at exact parity in both directions.
 - **acceptance** → [acceptance](TASK_TREE_INDEX-shards/acceptance.md) · 11 node ids
 - **agent** → [agent](TASK_TREE_INDEX-shards/agent.md) · 21 node ids
 - **aggregate** → [aggregate](TASK_TREE_INDEX-shards/aggregate.md) · 7 node ids
-- **book** → [book](TASK_TREE_INDEX-shards/book.md) · 27 node ids
-- **bootstrap** → [bootstrap](TASK_TREE_INDEX-shards/bootstrap.md) · 5 node ids
+- **book** → [book](TASK_TREE_INDEX-shards/book.md) · 28 node ids
+- **bootstrap** → [bootstrap](TASK_TREE_INDEX-shards/bootstrap.md) · 6 node ids
 - **bug** → [bug](TASK_TREE_INDEX-shards/bug.md) · 12 node ids
 - **capability** → [capability](TASK_TREE_INDEX-shards/capability.md) · 25 node ids
 - **cargo** → [cargo](TASK_TREE_INDEX-shards/cargo.md) · 3 node ids
@@ -172,7 +172,7 @@ collection at exact parity in both directions.
 - **differential** → [differential](TASK_TREE_INDEX-shards/differential.md) · 13 node ids
 - **doctrine** → [doctrine](TASK_TREE_INDEX-shards/doctrine.md) · 7 node ids
 - **downstream** → [downstream](TASK_TREE_INDEX-shards/downstream.md) · 15 node ids
-- **emit** → [emit](TASK_TREE_INDEX-shards/emit.md) · 5 node ids
+- **emit** → [emit](TASK_TREE_INDEX-shards/emit.md) · 6 node ids
 - **endpoint** → [endpoint](TASK_TREE_INDEX-shards/endpoint.md) · 2 node ids
 - **evidence** → [evidence](TASK_TREE_INDEX-shards/evidence.md) · 7 node ids
 - **hierarchy** → [hierarchy](TASK_TREE_INDEX-shards/hierarchy.md) · 14 node ids
@@ -187,13 +187,13 @@ collection at exact parity in both directions.
 - **markdown** → [markdown](TASK_TREE_INDEX-shards/markdown.md) · 5 node ids
 - **memory** → [memory](TASK_TREE_INDEX-shards/memory.md) · 12 node ids
 - **multi** → [multi](TASK_TREE_INDEX-shards/multi.md) · 9 node ids
-- **negative** → [negative](TASK_TREE_INDEX-shards/negative.md) · 8 node ids
+- **negative** → [negative](TASK_TREE_INDEX-shards/negative.md) · 9 node ids
 - **overflow** → [overflow](TASK_TREE_INDEX-shards/overflow.md) · 12 node ids
 - **parity** → [parity](TASK_TREE_INDEX-shards/parity.md) · 5 node ids
 - **phase** → [phase](TASK_TREE_INDEX-shards/phase.md) · 73 node ids
 - **readme** → [readme](TASK_TREE_INDEX-shards/readme.md) · 6 node ids
 - **resource** → [resource](TASK_TREE_INDEX-shards/resource.md) · 3 node ids
-- **resume** → [resume](TASK_TREE_INDEX-shards/resume.md) · 3 node ids
+- **resume** → [resume](TASK_TREE_INDEX-shards/resume.md) · 7 node ids
 - **roadmap** → [roadmap](TASK_TREE_INDEX-shards/roadmap.md) · 2 node ids
 - **semantic** → [semantic](TASK_TREE_INDEX-shards/semantic.md) · 73 node ids
 - **sequential** → [sequential](TASK_TREE_INDEX-shards/sequential.md) · 8 node ids
@@ -202,7 +202,7 @@ collection at exact parity in both directions.
 - **structured** → [structured](TASK_TREE_INDEX-shards/structured.md) · 88 node ids
 - **sv** → [sv](TASK_TREE_INDEX-shards/sv.md) · 16 node ids
 - **task** → [task](TASK_TREE_INDEX-shards/task.md) · 5 node ids
-- **ungated** → [ungated](TASK_TREE_INDEX-shards/ungated.md) · 13 node ids
+- **ungated** → [ungated](TASK_TREE_INDEX-shards/ungated.md) · 14 node ids
 - **usability** → [usability](TASK_TREE_INDEX-shards/usability.md) · 2 node ids
 - **user** → [user](TASK_TREE_INDEX-shards/user.md) · 8 node ids
 - **volume** → [volume](TASK_TREE_INDEX-shards/volume.md) · 9 node ids

@@ -99,6 +99,36 @@ and its existence is why this may be a **routing-destination** problem rather th
 - Any cap change carries a **new decision record** stating that the resume-pointer contract
   itself expanded — never an edit to the constant.
 
+## Task Tree
+
+**Declared `2026-08-27` at `WORK-UNIT-ID-DOMAIN-GAP.1b`, under decision
+[`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md)
+§(c).** This file was written as a finding-and-closure document and carried **no** `- ID:` node,
+which `docs/TASK_TREE.md`'s *Required Task File Sections* has always required — so its own four
+commit subjects named ids that resolved against nothing, and
+`scripts/live_doc_inventory.py --authority` had to pin them as historical residue. The two nodes
+below record acts that **already happened**; no status is invented, no work is reopened, and the
+tree stays `closed`.
+
+- ID: `RESUME-POINTER-CONTRACT`
+  Status: `closed`
+  Goal: `Test the owner's reading that the MEMORY.md byte cap firing three times in one session is evidence against the doctrine's prescribed remedy rather than the doctrine working.`
+  Children: `.0` (register the tree), `.1` (run the falsification test and close on its verdict)
+
+- ID: `RESUME-POINTER-CONTRACT.0`
+  Status: `done`
+  Goal: `Register this tree from the owner finding on the MEMORY.md cap, so the finding survives a session boundary.`
+  Acceptance: `The finding is recorded verbatim, the measurement at cf5deac is recorded beside it, the hypothesis is stated AS a hypothesis, and no change is made.`
+  Verification: `Registered 2026-08-01. Nothing was repaired in the registering commit, which is the point: the file exists so the finding outlives the session. A second commit on this id backfilled the landed hash.`
+  Commit: `RESUME-POINTER-CONTRACT.0 — register the owner finding on the MEMORY.md cap`
+
+- ID: `RESUME-POINTER-CONTRACT.1`
+  Status: `done`
+  Goal: `Run the falsification test this file specified -- did routed content RETURN in a later session -- and close on its verdict rather than on the hypothesis.`
+  Acceptance: `The test is run against real history, and the tree closes whichever way it comes out.`
+  Verification: `Done 2026-08-01, same day. The hypothesis is FALSE: see the Closure section below, which is this leaf's evidence and is left exactly as it landed. A second commit on this id backfilled the landed hash.`
+  Commit: `RESUME-POINTER-CONTRACT.1 — the hypothesis is false; close the tree`
+
 ## Blockers
 
 - **Owner deferred the discussion (`2026-08-01`). Do not act without a nudge.**

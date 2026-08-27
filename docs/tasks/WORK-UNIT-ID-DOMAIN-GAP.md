@@ -99,11 +99,11 @@ gate**, and the repair is to declare it.
   Commit: `WORK-UNIT-ID-DOMAIN-GAP.1a — a registration is a node, and a segment starts with a digit`
 
 - ID: `WORK-UNIT-ID-DOMAIN-GAP.1b`
-  Status: `pending`
+  Status: `done`
   Goal: `THE FORWARD REPAIR. Declare the registration node in every tree that used the convention and the missing nodes in the one nodeless tree, then re-pin the grandfathered set downward in the same commit.`
   Acceptance: `EXECUTES .1a's RULING AND NOTHING ELSE. Every tree whose commits used <TREE>.0 gains that node, declared honestly as the registration event it names, with the landed commit subject in its Commit field; docs/tasks/RESUME-POINTER-CONTRACT.md gains the root and the two event nodes its own commits named. NONE OF THE SEVEN IS sealed -- checked before this leaf was written -- so no file closed to writes is touched, and no node STATUS anywhere is changed. THE RE-PIN IS FORCED, NOT CHOSEN: --authority holds the declared set EQUAL to what git derives and fails when a residue is repaired without a re-pin, so count and membership_sha256 move DOWN in the same commit and the digest is re-derived by the mode rather than hand-edited. THE ARGUMENT THIS LEAF MUST BEAT, stated so it is not skipped: the pin's own reason field says repairing these would mean rewriting history. That is falsified by the forward path -- a node declared today makes an id resolve without touching a landed commit -- and the registry already anticipates it in the same field, asking for a re-pin rather than a standing forgiveness. What may NOT happen is a node declared for an event that did not occur. VERIFY: --authority 0, the pinned count strictly lower and re-derived, check_doctrines.sh all 12 PASS.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-08-27 -- THE PINNED RESIDUE IS 17 -> 1, FORWARD, WITH NOT ONE BYTE OF HISTORY TOUCHED. Declared the .0 registration node in the six trees whose commits had named one without it (BOOK-PARAGRAPH-BLOBS, BOOTSTRAP-READ-CONTRACT, EMIT-SURFACE-INTERACTION-GATE, NEGATIVE-CONTROL-HARNESS, RESUME-POINTER-COMMIT-PATH-COUPLING, UNGATED-PRACTICE-AUDIT), each node carrying the landed subject it names and each root's Children field corrected to list it; and gave docs/tasks/RESUME-POINTER-CONTRACT.md the Task Tree section Required Task File Sections had always demanded, with its root and the two nodes its own four commits named. STATUS DISCIPLINE: none of the seven is sealed -- checked before the leaf was written -- and NO existing node status was changed anywhere; every added node records an act that already happened, dated and attributed to this leaf inside its own Acceptance so a reader is never left guessing when it appeared. THE ONE THAT REMAINS CANNOT BE REPAIRED and that is stated rather than worked around: MEMORY.md names no tree, so no node can ever make it resolve; .1c closes that class forward by rejecting the subject SHAPE. THE RE-PIN WAS FORCED, NOT CHOSEN: --authority holds the declared set EQUAL to what git derives and fails on a phantom exemption, so count 17 -> 1, membership_sha256 re-derived from the digest_input the record itself specifies, and the commits map reduced to the surviving member. The pin's own reason field says repairing these would mean rewriting history; that clause is FALSE and is corrected in 0106 (d) and in a new additive `repaired` field rather than by editing the landed sentence (0056). CHECKS: era_unresolvable 17 -> 1 measured through the mode rather than asserted; --authority 0; frontier_integrity.py 0 over 1,089 node records (up from 1,080); gen_task_index.py regenerated and check_enumeration_parity.sh exact on every pair; the registry re-serialized to its declared canonical form after the hand edit, which the containment checker caught; bash scripts/check_doctrines.sh all 12 PASS.`
+  Commit: `WORK-UNIT-ID-DOMAIN-GAP.1b — seventeen to one, forward, with no history rewritten`
 
 - ID: `WORK-UNIT-ID-DOMAIN-GAP.1c`
   Status: `pending`
@@ -117,8 +117,8 @@ gate**, and the repair is to declare it.
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `WORK-UNIT-ID-DOMAIN-GAP.1a` | `done` | **Done `2026-08-27` — [`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md).** 19 `<TREE>.0` subjects exist and **5 resolve**, so direction (a) is what the practice converged on. Names the segment grammar that closes class 3 — a leading digit rejects **1 of 691** governed-era subjects and it is the defect itself — and rules on the nodeless tree. |
-| 2 | `WORK-UNIT-ID-DOMAIN-GAP.1b` | `pending` | **Next — the forward repair.** Declare the registration nodes, then re-pin `authority_grandfathered` **downward** in the same commit, which `--authority` forces rather than permits. |
-| 3 | `WORK-UNIT-ID-DOMAIN-GAP.1c` | `pending` | **The mechanism.** The tightened hook pattern and a per-file zero-node assertion, each negative-controlled, so `.1a`'s ruling is a check and not a suggestion. |
+| 2 | `WORK-UNIT-ID-DOMAIN-GAP.1b` | `done` | **Done `2026-08-27` — the pinned residue is `17` → `1`.** Declare the registration nodes, then re-pin `authority_grandfathered` **downward** in the same commit, which `--authority` forces rather than permits. |
+| 3 | `WORK-UNIT-ID-DOMAIN-GAP.1c` | `pending` | **Next — the mechanism.** The tightened hook pattern and a per-file zero-node assertion, each negative-controlled, so `.1a`'s ruling is a check and not a suggestion. |
 | — | `WORK-UNIT-ID-DOMAIN-GAP.1` | `active` | **Split `2026-08-27`.** Ruling, repair and mechanism are reviewable independently, and the repair cannot land before the rule that authorizes it. |
 
 ## Decisions
@@ -146,6 +146,7 @@ gate**, and the repair is to declare it.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-27` | `WORK-UNIT-ID-DOMAIN-GAP.1b` | **Declare the nodes the landed subjects already named, then let the gate force the re-pin.** `live_doc_inventory.era_unresolvable` before and after; `python3 scripts/live_doc_inventory.py --authority`; `scripts/frontier_integrity.py`; `scripts/gen_task_index.py`; `bash scripts/check_enumeration_parity.sh`; `bash scripts/check_doctrines.sh`. | **`17 → 1`, and the one that stays is the one no node can reach.** Six trees gained their `.0` registration node and `RESUME-POINTER-CONTRACT.md` gained the `## Task Tree` section it never had — **1,080 → 1,089** node records, **0** existing statuses changed, **0** sealed files touched. The pin was re-derived from its own declared `digest_input`, not hand-edited, and the `reason` field's *"repairing them would mean rewriting history"* is corrected in [`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) §(d) plus a new additive `repaired` field rather than by rewriting the landed sentence ([`0056`](../decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)). **The containment checker caught the hand edit**: the registry left its declared canonical form and was re-serialized. All 12 doctrines PASS. |
 | `2026-08-27` | `WORK-UNIT-ID-DOMAIN-GAP.1a` | **Re-derive the three classes, then sweep the candidate grammar over the whole governed era before writing it down.** `live_doc_inventory.era_unresolvable` / `task_leaf_ids` / `_hook_era`; a `git log` sweep of the live and the tightened commit-subject patterns over every governed-era subject; `frontier_integrity.py`; `index_frontier_agreement.py`; `knowledge-map/scripts/check_knowledge_map.sh`; `bash scripts/check_doctrines.sh`. | **The practice had already chosen, and the grammar is exact.** 19 `<TREE>.0` subjects, **5 resolving** across **4** trees that declare the node; the pinned set is exactly the **17** the mode derives, so nothing drifted. The tightened pattern — a segment must start with a **digit** — accepts **690** of the era's subjects against the live pattern's **691**, and the one it rejects is `MEMORY.md — …`, the class-3 defect itself: **1 of 1** true positive, **0 of 690** cry-wolf. **1,075 of 1,077** declared ids match the grammar; the two that do not are historical and may not be renumbered, which is why `.1c` gates the subject rather than the node id. All 12 doctrines PASS — **red first** on three derived declarations this slice moved (`docs/decisions/` `index_entries` 105 → 106, and `KNOWLEDGE_MAP.md`'s re-measured answer-key p90 **14 → 13** with its dependent target), each repaired by re-derivation. No pin moved; no check changed. |
 | `2026-08-13` | `WORK-UNIT-ID-DOMAIN-GAP` | Registered only; the finding itself is measured and recorded in `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2`'s Verification Log and pinned in `docs/live-doc-registry.json`. | `registered` |
 
@@ -153,11 +154,16 @@ gate**, and the repair is to declare it.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `WORK-UNIT-ID-DOMAIN-GAP.1b` | `WORK-UNIT-ID-DOMAIN-GAP.1b — seventeen to one, forward, with no history rewritten` | The repair only; the shape gate is `.1c`. |
 | `WORK-UNIT-ID-DOMAIN-GAP.1a` | `WORK-UNIT-ID-DOMAIN-GAP.1a — a registration is a node, and a segment starts with a digit` | The ruling only; the repair and the gate are `.1b` / `.1c`. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2 — …` | Registered inside the leaf that found it, so this tree costs no new work-unit id — which is the very defect it owns. |
 
 ## Changelog
 
+- `2026-08-27`: `.1b` repaired the residue **forward**: `17 → 1`. Segment `0` is now a
+  legal node, so six trees declare the registration node their commits already named, and the
+  one nodeless task file declares the section the contract always required. The survivor,
+  `MEMORY.md`, names no tree and is unrepairable by construction — `.1c` rejects the shape.
 - `2026-08-27`: `.1` **split** into `.1a` (rule) / `.1b` (repair) / `.1c` (gate);
   tree `proposed` → `active`. `.1a` landed
   [`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md):

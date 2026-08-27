@@ -79,7 +79,14 @@ independent instance of that rule since it was written, arriving from an owner r
 - ID: `BOOK-PARAGRAPH-BLOBS`
   Status: `active`
   Goal: `The rendered book has no wall-of-text paragraphs, and the repair is whitespace-only.`
-  Children: `.1` (repair the splittable blobs, **done**), `.4` (make the instruments durable, **done**), `.3a` (link the verified duplications, **done**), `.3b` (the capability roll-calls, which are *not* duplications, **done**), `.3c` (the twice-carried fourteen-query `analyze` roll-call, **done**), `.2` (decide whether anything watches this)
+  Children: `.0` (register the tree), `.1` (repair the splittable blobs, **done**), `.4` (make the instruments durable, **done**), `.3a` (link the verified duplications, **done**), `.3b` (the capability roll-calls, which are *not* duplications, **done**), `.3c` (the twice-carried fourteen-query `analyze` roll-call, **done**), `.2` (decide whether anything watches this)
+
+- ID: `BOOK-PARAGRAPH-BLOBS.0`
+  Status: `done`
+  Goal: `Register this tree from the owner finding on wall-of-text paragraphs in the rendered book -- the surface the owner actually reviews.`
+  Acceptance: `The tree file exists with its Goal, Non-Goals and Acceptance Criteria, and docs/TASK_TREE.md carries its row. Declared 2026-08-27 at WORK-UNIT-ID-DOMAIN-GAP.1b under decision 0106 (a), which reserves segment 0 for the registration event; the node records an act that already happened and changes no other node.`
+  Verification: `Registered 2026-08-02. The finding is the owner's, on the rendered book; the tree's own measurement follows in .1. A second commit on this id backfilled the landed hash into the tree.`
+  Commit: `BOOK-PARAGRAPH-BLOBS.0 — register the owner finding on wall-of-text paragraphs`
 
 - ID: `BOOK-PARAGRAPH-BLOBS.4`
   Status: `done`

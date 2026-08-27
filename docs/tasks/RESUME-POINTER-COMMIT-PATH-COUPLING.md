@@ -87,7 +87,14 @@ substitution is a property of the mechanism rather than of one careless author.
 - ID: `RESUME-POINTER-COMMIT-PATH-COUPLING`
   Status: `done`
   Goal: `The resume pointer can always be updated to name the current frontier, without an unrelated editorial tax on the commit that must update it.`
-  Children: `.1` (measure the candidates and decide) — `done`, `.2` (implement whatever `.1` chooses) — `done`
+  Children: `.0` (register the tree), `.1` (measure the candidates and decide) — `done`, `.2` (implement whatever `.1` chooses) — `done`
+
+- ID: `RESUME-POINTER-COMMIT-PATH-COUPLING.0`
+  Status: `done`
+  Goal: `Register this tree: updating the resume pointer to name the current frontier carries an unrelated editorial tax on the commit that must update it.`
+  Acceptance: `The tree file exists with its Goal, Non-Goals and Acceptance Criteria, and docs/TASK_TREE.md carries its row. Declared 2026-08-27 at WORK-UNIT-ID-DOMAIN-GAP.1b under decision 0106 (a), which reserves segment 0 for the registration event; the node records an act that already happened and changes no other node.`
+  Verification: `Registered 2026-08-08. Both leaves are done and the tree is closed.`
+  Commit: `RESUME-POINTER-COMMIT-PATH-COUPLING.0 — register the commit-path coupling`
 
 - ID: `RESUME-POINTER-COMMIT-PATH-COUPLING.1`
   Status: `done`

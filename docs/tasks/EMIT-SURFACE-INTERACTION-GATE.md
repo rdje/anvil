@@ -93,8 +93,15 @@ them live simultaneously.
 
 - ID: `EMIT-SURFACE-INTERACTION-GATE`
   Status: `done` (closed `2026-07-30` — all four leaves delivered)
-  Children: `.1` (design), `.2` (preset + drift test), `.3` (the combined gate),
+  Children: `.0` (register the tree), `.1` (design), `.2` (preset + drift test), `.3` (the combined gate),
             `.4` (harden the cone-absorption consumer census — opened by `.1`)
+
+- ID: `EMIT-SURFACE-INTERACTION-GATE.0`
+  Status: `done`
+  Goal: `Register this tree: nine structured-emission surfaces exist and no gate has ever run them together.`
+  Acceptance: `The tree file exists with its Goal, Non-Goals and Acceptance Criteria, and docs/TASK_TREE.md carries its row. Declared 2026-08-27 at WORK-UNIT-ID-DOMAIN-GAP.1b under decision 0106 (a), which reserves segment 0 for the registration event; the node records an act that already happened and changes no other node.`
+  Verification: `Registered 2026-07-30. All four leaves are done and the tree closed the same month.`
+  Commit: `EMIT-SURFACE-INTERACTION-GATE.0 — register: nine emit surfaces, never proven together`
 
 - ID: `EMIT-SURFACE-INTERACTION-GATE.1`
   Status: `done` (`2026-07-30`)

@@ -3680,33 +3680,18 @@
       "authority_grandfathered": {
         "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2, 2026-08-13",
         "owner": "WORK-UNIT-ID-DOMAIN-GAP.1",
-        "count": 17,
-        "membership_sha256": "da5a22cb0ca192343294bc3a88f1593dca65e27b440cba4b1615db2324467baf",
+        "count": 1,
+        "membership_sha256": "099235f0f5616c4d193f2b88c1242af10fe1463f8a77a51eca3de3e421a4f5bf",
         "digest_input": "the 40-character commit hashes of `commits` below, sorted ascending as strings, each followed by one LF; SHA-256 of that byte string.",
         "reason": "A HISTORICAL FACT THAT CANNOT BE REPAIRED IN PLACE, held the way EVIDENCE-CITATIONS §1 holds its grandfathered banks: pinned by entry count AND membership digest, \"because it is a historical fact — so it cannot grow; unpinned it would be the escape hatch that makes the doctrine decorative\". These 17 commit subjects name a work-unit id that resolves against no declared node. Repairing them would mean rewriting history, which decision 0031 forbids outright, so the honest treatment is to enumerate them exactly and let the gate fail on the eighteenth. THIS IS NOT A SOFTENING OF THE LEG: --authority holds the declared set EQUAL to what git derives, so a new unresolvable id fails on the commit that mints it, and a residue that later becomes resolvable fails too — asking for a re-pin rather than leaving a forgiveness standing for nothing. FOUND, NOT KNOWN: nothing had measured it until .16b2 moved docs/tasks/ into this class and the leg came back red with 13 of the 17. The 13 are not caused by that leaf and predate it by between 5 days and 2 weeks.",
+        "repaired": "17 -> 1 AT WORK-UNIT-ID-DOMAIN-GAP.1b, 2026-08-27, FORWARD AND WITHOUT TOUCHING ONE BYTE OF HISTORY. The `reason` above says repairing these would mean rewriting history; that is FALSE and is corrected in decision 0106 (d) rather than edited here (0056). A node declared TODAY makes a LANDED subject resolve. 0106 (a) reserves segment 0 for the registration event, so the 14 root_cause-1 commits were repaired by declaring the `.0` node in the six trees that had used the convention without one, and 0106 (c) ruled that a task file must declare at least one node, so the 3 root_cause-2 commits were repaired by giving RESUME-POINTER-CONTRACT.md the Task Tree section Required Task File Sections had always demanded. WHAT REMAINS IS ROOT CAUSE 3 AND IT CANNOT BE REPAIRED: `MEMORY.md` names no tree, so no node can ever make it resolve. WORK-UNIT-ID-DOMAIN-GAP.1c closes the class forward by requiring an id segment to start with a digit, which rejects that subject shape without touching this one commit.",
         "root_causes": {
           "registration_id_is_unrepresentable": "14 commits over 7 trees, subject `<TREE>.0`. THE TWO MECHANISMS CONTRADICT EACH OTHER AND NEITHER IS WRONG ON ITS OWN: .githooks/commit-msg requires at least one dot-segment (`^[A-Z][A-Z0-9-]+(\\.[0-9A-Za-z]+)+`), while docs/TASK_TREE.md's ID Rules admit only POSITIVE integers as child segments — and a commit that REGISTERS a new tree has no leaf yet. The only subject satisfying the hook is therefore one the id domain can never contain. Every named tree exists; the id does not.",
           "a_tree_that_declares_no_nodes": "3 commits, `RESUME-POINTER-CONTRACT.0` and `.1`. That tree is a finding-and-closure document carrying no `- ID:` node at all, so its own commit subjects resolve against nothing. docs/TASK_TREE_INDEX.md reports it at 0 nodes, which is where this is visible today.",
           "the_shape_gate_accepts_a_filename": "1 commit, subject `MEMORY.md — correct the resume pointer's closed-tree list`. The hook's pattern reads `MEMORY` as the tree and `.md` as the segment, so any `NAME.ext — …` subject passes the shape gate. A shape gate cannot see this; only resolution can, which is the division of labour this class already declares."
         },
         "commits": {
-          "74b101b062f3f8ed2ee24c68e37270ac37457fd0": "2026-07-30 · EMIT-SURFACE-INTERACTION-GATE.0 — register: nine emit surfaces, never proven together",
-          "9fee01076b036f17c383d63d57863187e0b32be2": "2026-07-30 · MEMORY.md — correct the resume pointer's closed-tree list",
-          "1dedbd889e42bda26c08991a0eec490a056ae88e": "2026-08-01 · UNGATED-PRACTICE-AUDIT.0 — backfill the landed commit hash",
-          "3b0d2c28dd06adde246e31f4a85efd2c503a5c47": "2026-08-01 · NEGATIVE-CONTROL-HARNESS.0 — register the finding from BOOK-LINK-INTEGRITY.3",
-          "5484f2b5164003959bc82d099d2146554e9c1d09": "2026-08-01 · RESUME-POINTER-CONTRACT.1 — backfill the landed commit hash",
-          "614e9773e66f160464183437778325e63a3d35b0": "2026-08-01 · RESUME-POINTER-CONTRACT.1 — the hypothesis is false; close the tree",
-          "ac05f0172f1e855dfca81020400f5a54a0694582": "2026-08-01 · RESUME-POINTER-CONTRACT.0 — register the owner finding on the MEMORY.md cap",
-          "da738270812ca6013c6fdc1ea2a30c1cef861c94": "2026-08-01 · NEGATIVE-CONTROL-HARNESS.0 — backfill the landed commit hash",
-          "ef6413cc4c05427b9473712e23c5839eda46767a": "2026-08-01 · UNGATED-PRACTICE-AUDIT.0 — register the generalisation from NEGATIVE-CONTROL-HARNESS.1",
-          "f8b960331916689fe1b0e1523d427c27594b9014": "2026-08-01 · RESUME-POINTER-CONTRACT.0 — backfill the landed commit hash",
-          "cb24484e5d986a150a495599ad26a0bcf4aadc92": "2026-08-02 · BOOTSTRAP-READ-CONTRACT.0 — register the unsatisfiable session-bootstrap read contract",
-          "ebd78691b58faec4b06fc14fb1b4ff0995411e86": "2026-08-02 · BOOK-PARAGRAPH-BLOBS.0 — register the owner finding on wall-of-text paragraphs",
-          "f2c8623b747c1e01efc82e3d0139a647e448b93f": "2026-08-02 · BOOTSTRAP-READ-CONTRACT.0 — backfill the landed commit hash",
-          "ff548e2351d6d7e5c2728505da6bed342cac765e": "2026-08-02 · BOOK-PARAGRAPH-BLOBS.0 — backfill the landed commit hash",
-          "13c9cdf8a9598a26ced458bd5ccf32c6ef693ab1": "2026-08-07 · BOOTSTRAP-READ-CONTRACT.0 — backfill the landed commit hash",
-          "8101dbb67f93aaa20cdb3a40ecf209da24299ae3": "2026-08-07 · BOOTSTRAP-READ-CONTRACT.0 — record the owner directive answering the tree's question",
-          "339722b96f822ef83bbfeac525ddd211241a4d95": "2026-08-08 · RESUME-POINTER-COMMIT-PATH-COUPLING.0 — register the commit-path coupling"
+          "9fee01076b036f17c383d63d57863187e0b32be2": "2026-07-30 · MEMORY.md — correct the resume pointer's closed-tree list"
         }
       }
     },
