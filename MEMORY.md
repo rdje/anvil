@@ -1,7 +1,7 @@
 # MEMORY — resume pointer (layer A)
 
 ## Current state
-- active_work_unit: `STRUCTURED-EMISSION-EXPANSION-2`
-- next_action: `STRUCTURED-EMISSION-EXPANSION-2.1b.5` — measure whether all nine non-version-gated surfaces co-occur under the interaction gate's own focus config, then decide the tenth surface's enrolment in that gate's projection.
+- active_work_unit: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5`
+- next_action: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66` — reduce USER_GUIDE.md's Tool matrix sweeps part, which has 0.43 transactions of headroom while a fenced parity list forces the next tool_matrix flag to be documented in it.
 - in_flight_uncommitted: none
 - blockers: none

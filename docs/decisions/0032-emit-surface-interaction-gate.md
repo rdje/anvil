@@ -525,3 +525,51 @@ zero on one seed; `0.25`, `0.30` and `0.35` do not. That is evidence — not pro
 `distinct_emit_surfaces` and raises `ALL_EMIT_SURFACES` to `9`: the interaction gate runs
 `all_emit_surfaces_focus_config`, a *different* shape from the preset, so that leaf must
 re-measure rather than inherit this.
+
+
+## Amendment — the tenth surface is ENROLLED, and both thresholds lose their count (`STRUCTURED-EMISSION-EXPANSION-2.1b.5`, `2026-08-27`)
+
+Added rather than rewritten ([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)).
+The body above describes the gate as built over **eight** non-version-gated surfaces plus the
+version-gated ninth, and stays as written.
+
+**What changed, and the order matters.** `STRUCTURED-EMISSION-EXPANSION-2.1b.2` added the tenth
+surface's `emitted_nested_generate_loop` boolean and **deliberately left it out** of
+`distinct_emit_surfaces`, because both strong facts are *gated* thresholds and enrolling a
+boolean raises a green gate's bar to a co-occurrence nobody had observed. `.1b.5` observed it
+first and enrolled it second:
+
+| scenario | distinct surfaces per module | reaches |
+| --- | --- | ---: |
+| `seq_all_emit_surfaces` | 9, 9, 6, 9 | **9** on 3 of 4 |
+| `shuf_all_emit_surfaces` | 8, 9, 9, 8 | **9** on 2 of 4 |
+| `int_all_emit_surfaces` | 8, 8, 9, 9 | **9** on 2 of 4 |
+| `all_emit_surfaces_with_version_gated_sv2023` | 10, 10, 9, 9 | **10** on 2 of 4 |
+| `all_emit_surfaces_saturated` | 3, 3, 3, 3 | **3** — unchanged |
+
+So `ALL_EMIT_SURFACES` goes **8 → 9** and its version-gated sibling **9 → 10**, and the gate is
+clean at the raised bar: `coverage_gaps = []`, `max_distinct_emit_surfaces = 10`, all three facts
+lit, Verilator 20/0, Yosys 16/0 both modes, Icarus 16/0. Banked at
+[`anvil-emit-surface-interaction-r2`](../evidence/anvil-emit-surface-interaction-r2.md).
+
+**Saturation is still 3 of 10, and the tenth joins the silenced six.** That is not a
+coincidence: its candidates are `generate_loop`'s, which `function_emit` — second in the chain —
+claims at `1.0`. §5's *probability is priority* argument reaches the tenth surface unchanged.
+
+### Both gated names lost their count, and that is the reusable part
+
+The sibling constant was `ALL_NINE_EMIT_SURFACES` holding `9`, and the fact was
+`saw_all_nine_emit_surfaces_in_one_module`. **A tenth surface made the *name* wrong before the
+*value* was**, and nothing checks a number baked into an identifier. They are now
+`ALL_EMIT_SURFACES_WITH_VERSION_GATED` and
+`saw_all_emit_surfaces_with_version_gated_in_one_module` — a *predicate*, not a tally, so the
+eleventh surface changes one constant and no name. The unit test lost its count for the same
+reason (`distinct_emit_surfaces_counts_the_nine_booleans` →
+`..._counts_every_projection_boolean`) and gained an assertion it did not have: that a case
+**qualifier** must NOT be counted, so the two qualifier booleans cannot drift into a threshold
+that is supposed to mean *"this many distinct shapes were emitted"*.
+
+**The version-gated fact's name is a wire-format change.** `tool_matrix_report.json` carries the
+new key; [`anvil-emit-surface-interaction-r1`](../evidence/anvil-emit-surface-interaction-r1.md)
+records the old one and is left exactly as banked — it is a dated report of the code at its own
+commit, not a live surface.

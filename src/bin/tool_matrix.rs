@@ -56,24 +56,29 @@ const NESTED_GENERATE_LOOP_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
 
 /// `EMIT-SURFACE-INTERACTION-GATE.3` (decision `0032`) — the number of
 /// distinct emit-projections that must co-occur in one accepted module for
-/// the **strong** interaction fact.
+/// the **strong** interaction fact: **every non-version-gated surface**.
 ///
-/// Eight = every non-version-gated surface **that this gate covers**, which since
-/// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` is no longer every non-version-gated
-/// surface: the **tenth** (`nested_generate_loop_emit_prob`) is not a
-/// [`distinct_emit_surfaces`] member and `all_emit_surfaces_focus_config` does not
-/// set its knob, so this gate exercises 8 of 9. That exclusion is **stated rather
-/// than silent, and it is not yet a ruling** — enrolling the tenth would raise this
-/// constant to `9` and [`ALL_NINE_EMIT_SURFACES`] to `10`, i.e. raise a green gate's
-/// bar to a co-occurrence nobody has measured. `STRUCTURED-EMISSION-EXPANSION-2.1b.5`
-/// owns the measurement and the decision, behind `.1b.4`'s recalibration of the
-/// shared probability these scenarios run at.
-const ALL_EMIT_SURFACES: usize = 8;
+/// **`8 → 9` at `STRUCTURED-EMISSION-EXPANSION-2.1b.5`, on measurement rather than
+/// on symmetry.** `.1b.2` added the tenth surface's `emitted_*` boolean and
+/// deliberately left it out of [`distinct_emit_surfaces`], because enrolling it
+/// raises a *gated* threshold to a co-occurrence nobody had observed. `.1b.5`
+/// observed it: with `nested_generate_loop_emit_prob` added to
+/// `all_emit_surfaces_focus_config`, the three universal scenarios reach **9**
+/// distinct surfaces in one accepted module — on **2 to 3 of 4** modules each, on
+/// every construction strategy — and the 2023 scenario reaches **10**.
+///
+/// **The names carry no number any more, and that is the point.** The sibling
+/// constant was `ALL_NINE_EMIT_SURFACES` holding `9`; a tenth surface made the name
+/// wrong before the value was. A number in an identifier goes stale on every
+/// addition and nothing checks it — the failure
+/// [[a-test-name-can-encode-the-wrong-variable]] records.
+const ALL_EMIT_SURFACES: usize = 9;
 
-/// `EMIT-SURFACE-INTERACTION-GATE.3` — the ninth, version-gated surface
-/// (`soft_union`) on top of the eight, for the 2023 Verilator-only scenario. Same
-/// pending-enrolment caveat as [`ALL_EMIT_SURFACES`].
-const ALL_NINE_EMIT_SURFACES: usize = 9;
+/// `EMIT-SURFACE-INTERACTION-GATE.3` — every non-version-gated surface **plus** the
+/// version-gated `soft_union` overlay, for the 2023 Verilator-only scenario.
+/// `9 → 10` at `STRUCTURED-EMISSION-EXPANSION-2.1b.5`; measured reachable on **2 of
+/// 4** modules of that scenario, `max_distinct_emit_surfaces = 10`.
+const ALL_EMIT_SURFACES_WITH_VERSION_GATED: usize = 10;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -246,7 +251,7 @@ struct Cli {
     /// skip; and one Verilator-only IEEE 1800-2023 scenario adding the ninth
     /// (`soft_union`). Requires `saw_multi_surface_emit_interaction`,
     /// `saw_all_emit_surfaces_in_one_module`, and
-    /// `saw_all_nine_emit_surfaces_in_one_module`.
+    /// `saw_all_emit_surfaces_with_version_gated_in_one_module`.
     #[arg(long)]
     emit_surface_interaction_gate: bool,
 
@@ -1031,7 +1036,7 @@ struct CoverageSummary {
     /// `union soft` overlay at an IEEE 1800-2023 target. Verilator-only by
     /// construction: Yosys/Icarus reject `union soft` (decision `0010`), so this
     /// fact must not require Yosys the way its two siblings do.
-    saw_all_nine_emit_surfaces_in_one_module: bool,
+    saw_all_emit_surfaces_with_version_gated_in_one_module: bool,
     /// `EMIT-SURFACE-INTERACTION-GATE.3` — the largest number of distinct
     /// structured-emission surfaces observed together in a single
     /// downstream-accepted module. Recorded (not gated) so the achieved strength of
@@ -1272,7 +1277,7 @@ enum ScenarioSet {
     ///
     /// Gated on `saw_multi_surface_emit_interaction`,
     /// `saw_all_emit_surfaces_in_one_module`, and
-    /// `saw_all_nine_emit_surfaces_in_one_module`. Every surface stays default-off
+    /// `saw_all_emit_surfaces_with_version_gated_in_one_module`. Every surface stays default-off
     /// ⇒ DUT emission is byte-identical; the gate is the opt-in proof axis.
     EmitSurfaceInteraction,
     /// `STRUCTURED-EMISSION-EXPANSION-2.1b.2` — the repo-owned **two-level
@@ -1415,7 +1420,7 @@ struct MatrixReport {
     /// scenario also the ninth), and the three co-occurrence facts
     /// (`saw_multi_surface_emit_interaction`,
     /// `saw_all_emit_surfaces_in_one_module`,
-    /// `saw_all_nine_emit_surfaces_in_one_module`) are enforced under
+    /// `saw_all_emit_surfaces_with_version_gated_in_one_module`) are enforced under
     /// `coverage_gaps`.
     #[serde(default)]
     emit_surface_interaction_gate: bool,
@@ -4864,7 +4869,7 @@ fn case_qualifier_co_occurrence_config(seed: u64) -> Config {
 ///    and the later passes must skip *everything*: the opposite extreme of the
 ///    same invariant, and the configuration that proves "all knobs on" emits
 ///    fewer shapes, not more.
-/// 3. `all_nine_emit_surfaces_sv2023` — the eight plus the version-gated ninth
+/// 3. `all_emit_surfaces_with_version_gated_sv2023` — the eight plus the version-gated ninth
 ///    (`soft_union_slice_prob = 1.0` at `--sv-version 2023`). Verilator-only:
 ///    `scenario_emits_soft_union_overlay` drives the existing `verilator_only`
 ///    plan, so Yosys/Icarus are a recorded no-op (decision `0010`).
@@ -4910,9 +4915,9 @@ fn build_emit_surface_interaction_scenarios(base_seed: u64) -> Result<Vec<Scenar
     // would cost them two acceptance columns for a surface that is disjoint by
     // target type (`Slice`) and adds no exclusion pressure.
     scenarios.push(make_scenario(
-        "all_nine_emit_surfaces_sv2023",
-        "Interleaved strategy, comb-only DUT targeting IEEE 1800-2023 with all eight non-version-gated *_emit_prob at the shared intermediate probability PLUS soft_union_slice_prob = 1.0 — all nine structured-emission surfaces in one module. Verilator-only under --language 1800-2023; Yosys/Icarus reject `union soft` and are a recorded no-op (decision 0010). Lights saw_all_nine_emit_surfaces_in_one_module.",
-        all_nine_emit_surfaces_focus_config(base_seed + 4),
+        "all_emit_surfaces_with_version_gated_sv2023",
+        "Interleaved strategy, comb-only DUT targeting IEEE 1800-2023 with all eight non-version-gated *_emit_prob at the shared intermediate probability PLUS soft_union_slice_prob = 1.0 — all nine structured-emission surfaces in one module. Verilator-only under --language 1800-2023; Yosys/Icarus reject `union soft` and are a recorded no-op (decision 0010). Lights saw_all_emit_surfaces_with_version_gated_in_one_module.",
+        all_emit_surfaces_with_version_gated_focus_config(base_seed + 4),
     )?);
 
     Ok(scenarios)
@@ -4949,6 +4954,7 @@ fn all_emit_surfaces_focus_config(strategy: ConstructionStrategy, seed: u64, pro
         mux_if_emit_prob: prob,
         case_mux_if_emit_prob: prob,
         casez_mux_if_emit_prob: prob,
+        nested_generate_loop_emit_prob: prob,
         comb_mux_prob: STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
         case_mux_prob: STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
         casez_mux_prob: STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
@@ -4970,7 +4976,7 @@ fn all_emit_surfaces_focus_config(strategy: ConstructionStrategy, seed: u64, pro
 /// `scenario_emits_soft_union_overlay` classify this scenario Verilator-only, so
 /// Yosys/Icarus are skipped as a recorded no-op (decision `0010`) without any
 /// gate-specific plumbing.
-fn all_nine_emit_surfaces_focus_config(seed: u64) -> Config {
+fn all_emit_surfaces_with_version_gated_focus_config(seed: u64) -> Config {
     Config {
         sv_version: SvVersion::Sv2023,
         soft_union_slice_prob: 1.0,
@@ -7920,8 +7926,8 @@ fn summarize_coverage(
         // is the IEEE 1800-2023 `union soft` overlay, which Yosys and Icarus reject
         // (decision `0010`), so requiring Yosys here would make the fact
         // unreachable by construction.
-        if verilator_ok && distinct >= ALL_NINE_EMIT_SURFACES {
-            coverage.saw_all_nine_emit_surfaces_in_one_module = true;
+        if verilator_ok && distinct >= ALL_EMIT_SURFACES_WITH_VERSION_GATED {
+            coverage.saw_all_emit_surfaces_with_version_gated_in_one_module = true;
             coverage.max_distinct_emit_surfaces = coverage.max_distinct_emit_surfaces.max(distinct);
         }
     }
@@ -7932,20 +7938,22 @@ fn summarize_coverage(
 /// `EMIT-SURFACE-INTERACTION-GATE.3` (decision `0032`) — how many distinct
 /// structured-emission surfaces this module actually emitted.
 ///
-/// A pure projection of nine of the `emitted_*` booleans `ModuleReport` already
-/// carries: **no new identifier token, no new metric, no new emitted truth.** Each
-/// of those booleans is itself either a text-token or a metric-keyed proof that the
-/// surface fired, so the count inherits their honesty — a knob that was requested
+/// A pure projection of the ten `emitted_*` **projection** booleans `ModuleReport`
+/// already carries: **no new identifier token, no new metric, no new emitted truth.**
+/// Each of those booleans is itself either a text-token or a metric-keyed proof that
+/// the surface fired, so the count inherits their honesty — a knob that was requested
 /// but produced no qualifying gate contributes nothing.
 ///
-/// **`emitted_nested_generate_loop` is deliberately NOT a member yet**
-/// (`STRUCTURED-EMISSION-EXPANSION-2.1b.2`), and saying so here is the point: adding
-/// it raises [`ALL_EMIT_SURFACES`] and [`ALL_NINE_EMIT_SURFACES`], which are gated
-/// thresholds, so the enrolment is a measurement rather than an edit —
-/// `STRUCTURED-EMISSION-EXPANSION-2.1b.5`. The two case-qualifier booleans are
-/// excluded for a different and already-settled reason: a qualifier *decorates* a
-/// rendering instead of replacing one, so it is not a surface
-/// (`CAPABILITY-BREADTH-EXPANSION.4a`).
+/// **`emitted_nested_generate_loop` joined at `STRUCTURED-EMISSION-EXPANSION-2.1b.5`,
+/// on measurement.** `.1b.2` added that boolean and left it out on purpose, because
+/// enrolling it raises [`ALL_EMIT_SURFACES`] and
+/// [`ALL_EMIT_SURFACES_WITH_VERSION_GATED`] — both *gated* thresholds — to a
+/// co-occurrence nobody had observed. It is observed now: `9` in one accepted module
+/// on every universal scenario, `10` on the 2023 one.
+///
+/// The two case-qualifier booleans stay out for a different and already-settled
+/// reason: a qualifier *decorates* a rendering instead of replacing one, so it is not
+/// a surface (`CAPABILITY-BREADTH-EXPANSION.4a`).
 ///
 /// Deliberately computed here rather than stored on `ModuleReport`: that struct is
 /// also the `--resume` checkpoint payload, and a derived scalar has no business
@@ -7960,6 +7968,7 @@ fn distinct_emit_surfaces(module: &ModuleReport) -> usize {
         + usize::from(module.emitted_mux_if)
         + usize::from(module.emitted_case_mux_if)
         + usize::from(module.emitted_casez_mux_if)
+        + usize::from(module.emitted_nested_generate_loop)
 }
 
 fn summarize_design_coverage(
@@ -9457,7 +9466,8 @@ fn merge_coverage(dst: &mut CoverageSummary, src: &CoverageSummary) {
     // every sibling fact; the achieved-strength scalar takes the max.
     dst.saw_multi_surface_emit_interaction |= src.saw_multi_surface_emit_interaction;
     dst.saw_all_emit_surfaces_in_one_module |= src.saw_all_emit_surfaces_in_one_module;
-    dst.saw_all_nine_emit_surfaces_in_one_module |= src.saw_all_nine_emit_surfaces_in_one_module;
+    dst.saw_all_emit_surfaces_with_version_gated_in_one_module |=
+        src.saw_all_emit_surfaces_with_version_gated_in_one_module;
     dst.max_distinct_emit_surfaces = dst
         .max_distinct_emit_surfaces
         .max(src.max_distinct_emit_surfaces);
@@ -9962,9 +9972,9 @@ fn compute_coverage_gaps(
                 coverage.max_distinct_emit_surfaces
             ));
         }
-        if !coverage.saw_all_nine_emit_surfaces_in_one_module {
+        if !coverage.saw_all_emit_surfaces_with_version_gated_in_one_module {
             gaps.push(format!(
-                "matrix never proved all {ALL_NINE_EMIT_SURFACES} emit surfaces in one Verilator-accepted module (the eight plus the IEEE 1800-2023 `union soft` overlay; Yosys/Icarus reject that syntax and are a recorded no-op)"
+                "matrix never proved all {ALL_EMIT_SURFACES_WITH_VERSION_GATED} emit surfaces in one Verilator-accepted module (the eight plus the IEEE 1800-2023 `union soft` overlay; Yosys/Icarus reject that syntax and are a recorded no-op)"
             ));
         }
         return gaps;
@@ -11396,7 +11406,7 @@ mod tests {
             saw_case_qualifier_beside_if_chain: true,
             saw_multi_surface_emit_interaction: true,
             saw_all_emit_surfaces_in_one_module: true,
-            saw_all_nine_emit_surfaces_in_one_module: true,
+            saw_all_emit_surfaces_with_version_gated_in_one_module: true,
             max_distinct_emit_surfaces: 9,
             saw_design_with_cross_simulator_agreement: true,
             saw_acceptance_divergence: true,
@@ -13544,7 +13554,10 @@ mod tests {
         // what routes it down the existing Verilator-only plan.
         let ninth = scenarios
             .iter()
-            .find(|s| s.name.ends_with("all_nine_emit_surfaces_sv2023"))
+            .find(|s| {
+                s.name
+                    .ends_with("all_emit_surfaces_with_version_gated_sv2023")
+            })
             .expect("nine-surface scenario present");
         assert_eq!(ninth.config.soft_union_slice_prob, 1.0);
         assert_eq!(ninth.config.sv_version, SvVersion::Sv2023);
@@ -13610,10 +13623,16 @@ mod tests {
         }
     }
 
-    /// `distinct_emit_surfaces` is a pure count over the nine `emitted_*` booleans
-    /// — no new token, no new metric.
+    /// `distinct_emit_surfaces` is a pure count over the projection `emitted_*`
+    /// booleans — no new token, no new metric.
+    ///
+    /// **The test name carries no number, deliberately.** It was
+    /// `distinct_emit_surfaces_counts_the_nine_booleans` until
+    /// `STRUCTURED-EMISSION-EXPANSION-2.1b.5` enrolled a tenth, and a count in a test
+    /// name goes stale on every addition while nothing checks it —
+    /// [[a-test-name-can-encode-the-wrong-variable]].
     #[test]
-    fn distinct_emit_surfaces_counts_the_nine_booleans() {
+    fn distinct_emit_surfaces_counts_every_projection_boolean() {
         let mut m = module_report_with_no_surfaces();
         assert_eq!(distinct_emit_surfaces(&m), 0);
         m.emitted_combinational_function = true;
@@ -13625,9 +13644,21 @@ mod tests {
         m.emitted_mux_if = true;
         m.emitted_case_mux_if = true;
         m.emitted_casez_mux_if = true;
+        m.emitted_nested_generate_loop = true;
         assert_eq!(distinct_emit_surfaces(&m), ALL_EMIT_SURFACES);
         m.emitted_soft_union_overlay = true;
-        assert_eq!(distinct_emit_surfaces(&m), ALL_NINE_EMIT_SURFACES);
+        assert_eq!(
+            distinct_emit_surfaces(&m),
+            ALL_EMIT_SURFACES_WITH_VERSION_GATED
+        );
+        // A case QUALIFIER is not a projection and must not be counted: it decorates
+        // a rendering rather than replacing one (CAPABILITY-BREADTH-EXPANSION.4a).
+        // Without this the two qualifier booleans could drift into the count and the
+        // gated thresholds would be met by something that emitted no new shape.
+        let before = distinct_emit_surfaces(&m);
+        m.emitted_unique_case_qualifier = true;
+        m.emitted_priority_case_qualifier = true;
+        assert_eq!(distinct_emit_surfaces(&m), before);
     }
 
     #[test]
@@ -13651,7 +13682,7 @@ mod tests {
 
         // All three lit → no gaps.
         coverage.saw_all_emit_surfaces_in_one_module = true;
-        coverage.saw_all_nine_emit_surfaces_in_one_module = true;
+        coverage.saw_all_emit_surfaces_with_version_gated_in_one_module = true;
         let gaps = compute_coverage_gaps(ScenarioSet::EmitSurfaceInteraction, &coverage, None);
         assert!(gaps.is_empty(), "unexpected gaps: {gaps:?}");
     }
@@ -13665,14 +13696,14 @@ mod tests {
         let src = CoverageSummary {
             saw_multi_surface_emit_interaction: true,
             saw_all_emit_surfaces_in_one_module: true,
-            saw_all_nine_emit_surfaces_in_one_module: true,
+            saw_all_emit_surfaces_with_version_gated_in_one_module: true,
             max_distinct_emit_surfaces: 8,
             ..CoverageSummary::default()
         };
         merge_coverage(&mut dst, &src);
         assert!(dst.saw_multi_surface_emit_interaction);
         assert!(dst.saw_all_emit_surfaces_in_one_module);
-        assert!(dst.saw_all_nine_emit_surfaces_in_one_module);
+        assert!(dst.saw_all_emit_surfaces_with_version_gated_in_one_module);
         assert_eq!(dst.max_distinct_emit_surfaces, 8);
 
         // The scalar takes the max, never the last write.

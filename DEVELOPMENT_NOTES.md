@@ -10,6 +10,45 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — a count in a name goes stale one addition before its value does — `STRUCTURED-EMISSION-EXPANSION-2.1b.5`
+
+**What happened.** The emit-surface interaction gate carried two gated thresholds,
+`ALL_EMIT_SURFACES = 8` and `ALL_NINE_EMIT_SURFACES = 9`, and a coverage fact
+`saw_all_nine_emit_surfaces_in_one_module`. A tenth surface landed. Enrolling it raised the
+values to `9` and `10` — at which point the sibling constant was **named for a number it did not
+hold**, and the fact was named for a count that was now wrong by one.
+
+**The asymmetry is the point.** A *value* that goes stale fails a test. A *name* that goes stale
+fails nothing: it compiles, it passes, it reads plausibly, and the next reader believes it. Both
+went stale in the same commit, and only one of them would ever have been caught.
+
+**The repair is a predicate, not a bigger number.** `ALL_EMIT_SURFACES_WITH_VERSION_GATED` and
+`saw_all_emit_surfaces_with_version_gated_in_one_module` say *what is being counted* instead of
+*how many there are*, so the eleventh surface changes one constant and no identifier. The unit
+test lost its count for the same reason —
+`distinct_emit_surfaces_counts_the_nine_booleans` → `..._counts_every_projection_boolean`.
+
+**And the rename bought an assertion that was missing.** Re-reading the test to rename it showed
+it had never asserted the *negative*: that a case **qualifier** is not a surface. The two
+qualifier booleans sit on the same `ModuleReport` and a future edit could fold them into the
+count, meeting a threshold that is supposed to mean *"this many distinct shapes were emitted"*
+with something that emitted no shape at all. The test now pins that. **A rename is a re-read, and
+a re-read is where the missing assertion is.**
+
+**The order this leaf ran in, which the acceptance demanded and which is worth copying.** The
+enrolment raises *gated* thresholds, so doing it in one step risks turning a green gate red for a
+reason nobody has measured. Instead: add the knob to the focus config and the boolean to the
+projection **with the thresholds unchanged**, run the gate, read `max_distinct_emit_surfaces`,
+and only then raise. It read **10**, with the universal scenarios reaching 9 in 2–3 of their 4
+modules each. **Measure at the old bar before you move the bar** — otherwise a failure cannot
+distinguish *"the bar is too high"* from *"the change is broken"*.
+
+**One thing that did not change, and is a check on the whole story.** Under saturation the gate
+still reports **exactly 3** distinct surfaces, and the tenth joins the six that are silenced.
+That is decision `0032` §5's *probability is priority* argument arriving at a surface written two
+months after it: the tenth surface's candidates are `generate_loop`'s, which `function_emit`
+claims first at `1.0`. A new surface that behaved differently there would have been the finding.
+
 ## 2026-08-27 — a max-min stops measuring the knob when one surface's pool is an order of magnitude smaller — `STRUCTURED-EMISSION-EXPANSION-2.1b.4`
 
 **What the leaf was for.** Decision `0032` §5 adopted `STRUCTURED_EMISSION_MAX_PROB = 0.25` from

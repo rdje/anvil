@@ -1440,27 +1440,35 @@ invariant:
 - **one saturation scenario** at `1.0`, where every later pass sees a *full* sibling
   set and must skip — the opposite extreme, and the configuration that demonstrates
   the collapse described above;
-- **one Verilator-only IEEE 1800-2023 scenario** adding the ninth surface, kept
-  separate so the other four keep their Yosys and Icarus columns.
+- **one Verilator-only IEEE 1800-2023 scenario** adding the version-gated
+  `soft_union` overlay, kept separate so the other four keep their Yosys and Icarus
+  columns.
 
 Co-occurrence is proven **by projection, not by a new token**: the report already
-carries nine per-module `emitted_*` booleans (each a text-token or metric-keyed
-proof that the surface actually fired), so the gate simply counts them into a
-derived `distinct_emit_surfaces` and requires
+carries ten per-module projection `emitted_*` booleans (each a text-token or
+metric-keyed proof that the surface actually fired), so the gate simply counts them
+into a derived `distinct_emit_surfaces` and requires
 `saw_multi_surface_emit_interaction` (≥ 2 surfaces in one downstream-accepted
-module), `saw_all_emit_surfaces_in_one_module` (≥ 8), and
-`saw_all_nine_emit_surfaces_in_one_module`. The per-run maximum is recorded as
-`max_distinct_emit_surfaces` so achieved strength is visible without making the
-gate brittle.
+module), `saw_all_emit_surfaces_in_one_module` (≥ 9), and
+`saw_all_emit_surfaces_with_version_gated_in_one_module` (≥ 10). The per-run maximum
+is recorded as `max_distinct_emit_surfaces` so achieved strength is visible without
+making the gate brittle.
+
+Neither gated name carries a **count** any more, and that is a lesson rather than
+tidiness: the second was `saw_all_nine_emit_surfaces_in_one_module` and the tenth
+surface made its *name* wrong before its *value* was. A number baked into an
+identifier goes stale on every addition, and nothing checks it.
 
 Banked clean with a committed digest
-(`docs/evidence/anvil-emit-surface-interaction-r1.md`): 5 scenarios / 20 modules /
+(`docs/evidence/anvil-emit-surface-interaction-r2.md`): 5 scenarios / 20 modules /
 `coverage_gaps = []` / Verilator 20/0 / Yosys 16/0 in both modes / Icarus 16/0,
-the four `union soft` modules being the recorded Yosys/Icarus no-op. The measured
-shape matched the prediction exactly — **8** distinct surfaces in every module of
-the three universal scenarios, **9** in the 2023 scenario, and **exactly 3** under
-saturation, those three being `function_emit`, `case_mux_if`, and `casez_mux_if`:
-the one pass that runs first, plus the two whose targets it cannot claim.
+the four `union soft` modules being the recorded Yosys/Icarus no-op. With the tenth
+surface enrolled, the universal scenarios reach **9** distinct surfaces in 2–3 of
+their 4 modules each and the 2023 scenario reaches **10**; saturation is still
+**exactly 3**, those three being `function_emit`, `case_mux_if`, and `casez_mux_if`
+— the one pass that runs first, plus the two whose targets it cannot claim. The
+tenth joins the six that are silenced there, for the reason the section above
+gives: its candidates are `generate_loop`'s, which `function_emit` claims first.
 
 The full reasoning, the pass-by-pass exclusion audit, the probability calibration,
 and the downstream results are in decision `0032`

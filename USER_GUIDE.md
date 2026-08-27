@@ -1488,22 +1488,22 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   `*_emit_prob` to `1.0` and leaves the rest at `0.0`, so the annotation passes'
   mutual-exclusion predicates always see an *empty* sibling set; this gate is the first
   to put a real sibling set in front of them. Five scenarios: three comb-only DUTs (one
-  per construction strategy) with all eight non-version-gated surfaces at the shared
+  per construction strategy) with all **nine** non-version-gated surfaces at the shared
   intermediate probability; one **saturation** scenario at `1.0` (every later pass sees
   a *full* sibling set and must skip); and one Verilator-only IEEE 1800-2023 scenario
-  adding the ninth surface (`soft_union`). Co-occurrence is proven **by projection** —
-  a derived `distinct_emit_surfaces` count over nine of the `emitted_*` booleans the
-  report already carries, so there is no new identifier token — gating
+  adding the version-gated `soft_union`. Co-occurrence is proven **by projection** —
+  a derived `distinct_emit_surfaces` count over the ten projection `emitted_*` booleans
+  the report already carries, so there is no new identifier token — gating
   `saw_multi_surface_emit_interaction` (≥ 2 surfaces in one accepted module),
-  `saw_all_emit_surfaces_in_one_module` (≥ 8), and
-  `saw_all_nine_emit_surfaces_in_one_module`. The report also records
-  `max_distinct_emit_surfaces` so a run's achieved strength is visible without being
-  gated on. Banked clean with a committed digest
-  (`docs/evidence/anvil-emit-surface-interaction-r1.md`): 5 scenarios / 20 modules /
+  `saw_all_emit_surfaces_in_one_module` (≥ 9), and
+  `saw_all_emit_surfaces_with_version_gated_in_one_module` (≥ 10). Neither gated name
+  carries a **count** any more: a number in an identifier goes stale on the next
+  surface, and one did. Banked clean with a committed digest
+  (`docs/evidence/anvil-emit-surface-interaction-r2.md`): 5 scenarios / 20 modules /
   `coverage_gaps = []` / Verilator 20/0 / Yosys 16/0 both modes / Icarus 16/0 — the
   four `union soft` modules being the recorded Yosys/Icarus no-op. Measured shape:
-  **8 surfaces in every module** of the three universal scenarios, **9** in the 2023
-  scenario, **exactly 3** under saturation.
+  **9 surfaces** reached in 2–3 of 4 modules of each universal scenario, **10** in the
+  2023 scenario, **exactly 3** under saturation.
 - `--nested-generate-loop-gate` to run the repo-owned **two-level (nested) `generate for`**
   emit gate (`STRUCTURED-EMISSION-EXPANSION-2.1b.2`) and fail unless the report proves the
   tenth richer-structured emission surface (decision `0105`) fires **by construction** and is

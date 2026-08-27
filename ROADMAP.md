@@ -475,10 +475,15 @@ new capability lanes, each now task-tree-owned (`docs/TASK_TREE.md`):
    smallest — a **5.8×** population gap no probability closes. Producer:
    `scripts/structured_emission_max_calibration.py`, whose `--control` reproduces `0032`'s
    published table exactly.
-   Still owed: `.1b.5`, whether the tenth joins `distinct_emit_surfaces` — today the interaction
-   gate covers **8 of 9**, which `.1b.2` stated rather than left silent, and `.1b.4` measured
-   that all nine co-occur in one module on 20 of 20 seeds *under the preset's shape*, which is
-   evidence for that leaf and not proof, the gate running a different shape.
+   `.1b.5` closed the strand (`2026-08-27`): the tenth surface **joins**
+   `distinct_emit_surfaces`, measured first and raised second — every universal interaction
+   scenario reaches **9** distinct surfaces in one downstream-accepted module and the 2023 one
+   **10**, so `ALL_EMIT_SURFACES` goes `8 → 9` and its version-gated sibling `9 → 10`, gate
+   clean at the raised bar and banked. Both gated names **lost their count**: a tenth surface
+   made `ALL_NINE_EMIT_SURFACES` wrong in its *name* before its value, and nothing checks a
+   number baked into an identifier.
+   **The tenth surface is delivered end to end and `.1` is closed.** The lane stays open-ended —
+   a further surface becomes `.3` when it is picked, on its own evidence.
 3. **`SEMANTIC-INTROSPECTION-EXPANSION`** (`active` — **activated `2026-06-16`
    by explicit owner directive**: deep semantic introspection first-class +
    everything MCP-queryable via a top-notch API). A first-class, versioned,
