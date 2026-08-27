@@ -3167,7 +3167,10 @@ mod tests {
         // a different volume for a checkout on an external disk and is purged
         // behind your back (`VOLUME-DATA-LOCALITY.2`).
         if std::env::var("ANVIL_DUMP_BISIM_SV").is_ok() {
-            let dir = crate::paths::sandbox_root();
+            // Per-process, so two concurrent banking runs on one clone
+            // write two files rather than racing one (`CI-GATE-HEALTH.10`);
+            // the path to lint is the one printed below.
+            let dir = crate::paths::process_scratch("anvil-bisim-dump");
             std::fs::create_dir_all(&dir).unwrap();
             let path = dir.join("anvil-bisim-merged.sv");
             std::fs::write(&path, crate::emit::to_sv(&m)).unwrap();

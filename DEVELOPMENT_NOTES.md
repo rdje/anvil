@@ -10,6 +10,64 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — unique among TESTS is not unique among PROCESSES, and the panic points at the wrong file — `CI-GATE-HEALTH.10`
+
+**The defect.** `anvil::paths::sandbox_root()` resolves to one directory per **checkout**. A test
+fixture that joins a fixed name onto it — `<root>/<name-of-this-test>` — is therefore unique among
+*tests* and shared among *processes*. Under one `cargo test` that is completely safe: libtest's
+parallelism is threads inside one process, and the names do not collide. Under two `cargo test`
+processes on one clone it is a data race, because each sweeps its fixture with `remove_dir_all` on
+entry and one run deletes the tree the other is mid-write in.
+
+**Why it costs more than a retry.** The failure surfaces as an `ENOENT` raised by the *writer under
+test*, naming a file that plainly should exist. It reads exactly like a bug in the writer, and the
+next reader chases it into `src/` before ever suspecting the fixture. A flake whose message is
+honest costs a re-run; this one costs a diagnosis.
+
+**The derivation that found five when the class was ten — the part worth carrying.** The leaf was
+registered with an explicit instruction: *grep `sandbox_root()` and read the join literals.* That
+instruction is correct for what it asks and returns five. But a helper keyed by a per-test **tag**
+— `format!("…-{tag}")` — is byte-identical across processes too; it simply does not *look* like a
+fixed path. Re-derived over every call site instead of over the literals: **ten**. **A derivation
+instruction is not the class it was written to find**, and the cheap test is to read the goal, then
+ask whether the instruction's output could satisfy it. Fixing five and reporting that the class had
+stopped existing would have been true of the instruction and false of the goal.
+
+**The repair, and three choices inside it that are not obvious.**
+
+- **One resolver, not ten edits.** `paths::process_scratch(label)` returns
+  `<sandbox_root>/<label>-p<pid>`, computed and never created. Nine of the ten sites become a
+  one-line change; the tenth (a fixed *filename* written straight under the root) becomes a
+  per-process directory with an ordinary name inside it.
+- **It is `pub`, and that is not laziness.** Two of the ten live in `tests/`, and an integration
+  test sees only the crate's public API. A `#[cfg(test)]` helper would have forced a second copy
+  of the same idiom in the integration tests, which is the duplication the resolver exists to end.
+- **The entry sweep stays.** The obvious follow-on is *"the path is unique now, so drop the
+  `remove_dir_all`."* Wrong: a PID is reused once its process exits, so the sweep is what keeps a
+  dead run's leftovers out of a fresh one. Dropping it trades a loud failure for a silent
+  stale-fixture pass.
+
+**Three sites were already correct and were left alone.** The two `tool_matrix` helpers and the
+book-examples harness already roll the PID by hand. Routing them through the new resolver is
+tempting — one shape for the whole class — but it closes no defect, and one of them builds a file
+name rather than a directory, so the conversion restructures a working test. The cost is stated
+rather than hidden: they are the population a future static predicate must stay **silent** on, and
+the reason its cry-wolf rate has to be measured before it could ever be a gate.
+
+**The reproducer's own failure mode is the one to design against.** A race reproducer that never
+actually overlapped reports zero collisions, and that output is *indistinguishable from a repaired
+tree* — decision `0047`'s *the experiment never ran*, arriving through the **schedule** rather than
+through a mutation, where no mutation-hygiene tool can see it. So the instrument records both
+processes' wall intervals per round and treats a run with no overlap as a **floor**, not a verdict;
+`--serialize` is the free parameter sweep that proves that floor can fire. Measured: **24 of 25**
+overlapping rounds collided at the parent commit, **0 of 25** after the repair.
+
+**A naming gotcha with real teeth.** `sweep_controls.py` classifies `probe_*` scripts into a class
+it invokes **bare**, and `*_probe.py` scripts into the class it invokes with `--self-test`. Naming
+this one with the `probe_` *prefix* would have run a live 25-round race, plus a cargo build, inside
+every control sweep. The repository's dominant convention is already the suffix; here it is also
+the difference between a cheap sweep and an expensive one.
+
 ## 2026-08-27 — the same wrong shape, twice in one session, and the second time it was about my own findings — `STRUCTURED-EMISSION-EXPANSION-2.1b.6`
 
 **What happened.** The owner asked whether the session's findings were stood behind. Re-deriving

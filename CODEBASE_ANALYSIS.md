@@ -410,8 +410,20 @@ src/
 │                     `.git` / `Cargo.toml` marker, nearest wins. Consumed
 │                     by `ValidateOptions::default()` (so `validate` /
 │                     `minimize` / `hunt` / `divergence`, CLI **and** MCP,
-│                     all inherit it) and by the env-gated bisim debug dump
-│                     in `ir/compact.rs`. Portability constraint: ANVIL is
+│                     all inherit it). `process_scratch(label)`
+│                     (`CI-GATE-HEALTH.10`) is the second, per-PROCESS
+│                     resolver: `<sandbox_root>/<label>-p<pid>`, computed
+│                     and never created. It exists because the root is one
+│                     directory per CHECKOUT, so a fixture joining a fixed
+│                     name onto it is unique among tests and shared among
+│                     processes — safe under libtest's threads, a data race
+│                     across two `cargo test` runs. Every test fixture under
+│                     the root goes through it (`hunt`, `downstream`,
+│                     `divergence`, `diff_sim`, `mcp`, this module's own
+│                     `scratch`, the env-gated bisim dump in `ir/compact.rs`,
+│                     and the `slang` / `sv2v` e2e tests), which is why it is
+│                     `pub`: an integration test sees only the public API.
+│                     Portability constraint: ANVIL is
 │                     distributed (release binaries + composite Action), so
 │                     an external user has no ANVIL checkout — hence the
 │                     runtime marker-walk with a CWD fallback rather than a

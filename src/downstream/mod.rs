@@ -2336,8 +2336,11 @@ mod tests {
 
     // ----- AGENT-INTROSPECTION-MCP.5.2: `validate` -----
 
+    /// A sandbox root unique to this test **and to this process**, so
+    /// neither the suite's own threads nor a second concurrent `cargo test`
+    /// run collides on it (`CI-GATE-HEALTH.10`).
     fn test_root(tag: &str) -> PathBuf {
-        crate::paths::sandbox_root().join(format!("anvil-validate-test-{tag}"))
+        crate::paths::process_scratch(&format!("anvil-validate-test-{tag}"))
     }
 
     fn no_tools(tag: &str) -> ValidateOptions {

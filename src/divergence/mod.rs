@@ -341,13 +341,16 @@ mod tests {
         }
     }
 
-    /// A unique sandbox root per test so parallel runs never collide.
+    /// A sandbox root unique to this test **and to this process**, so
+    /// neither the suite's own threads nor a second concurrent `cargo test`
+    /// run collides on it (`CI-GATE-HEALTH.10`).
     fn opts(tag: &str) -> DivergenceOptions {
         DivergenceOptions {
             validate: ValidateOptions {
                 tools: vec![], // no-tool smoke: generate + sandbox only, no real tools
-                sandbox_root: crate::paths::sandbox_root()
-                    .join(format!("anvil-divergence-test-{tag}")),
+                sandbox_root: crate::paths::process_scratch(&format!(
+                    "anvil-divergence-test-{tag}"
+                )),
                 ..ValidateOptions::default()
             },
             tool_specs: vec![], // same-version path by default; `.2e` overrides

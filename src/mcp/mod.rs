@@ -3385,9 +3385,12 @@ mod tests {
 
     #[test]
     fn coverage_gaps_reads_a_recorded_report_from_path() {
-        let mut path = crate::paths::sandbox_root();
-        std::fs::create_dir_all(&path).unwrap();
-        path.push("anvil-mcp-coverage-gaps-test-report.json");
+        // Per-process, so a second concurrent `cargo test` on this clone
+        // cannot remove the file between this write and the read below
+        // (`CI-GATE-HEALTH.10`).
+        let dir = crate::paths::process_scratch("anvil-mcp-coverage-gaps-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("report.json");
         std::fs::write(&path, serde_json::to_string(&sample_report()).unwrap()).unwrap();
 
         let mut s = McpServer::new();
@@ -3397,7 +3400,7 @@ mod tests {
             "coverage_gaps",
             json!({ "report_path": path.to_str().unwrap() }),
         );
-        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(resp["result"]["isError"], false);
         let out: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
         assert_eq!(out["gap_count"], 2);

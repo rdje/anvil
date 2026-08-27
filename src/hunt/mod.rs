@@ -710,13 +710,15 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
 mod tests {
     use super::*;
 
-    /// A unique sandbox root per test so parallel test runs never collide on a
-    /// per-`run_id` subdirectory. Cargo-portable: the sandbox is a fresh temp
-    /// subtree, removed by `validate` after each run.
+    /// A sandbox root unique to this test **and to this process**, so
+    /// neither the suite's own threads nor a second concurrent `cargo test`
+    /// run collides on a per-`run_id` subdirectory (`CI-GATE-HEALTH.10`).
+    /// Cargo-portable: the sandbox is a fresh temp subtree, removed by
+    /// `validate` after each run.
     fn test_validate_opts(tag: &str) -> ValidateOptions {
         ValidateOptions {
             tools: vec![], // no-tool smoke: generate + sandbox only, no real tools
-            sandbox_root: crate::paths::sandbox_root().join(format!("anvil-hunt-test-{tag}")),
+            sandbox_root: crate::paths::process_scratch(&format!("anvil-hunt-test-{tag}")),
             ..ValidateOptions::default()
         }
     }
@@ -1063,7 +1065,7 @@ mod tests {
             bundle: None,
         };
 
-        let root = crate::paths::sandbox_root().join("anvil-hunt-bundle-emit-test");
+        let root = crate::paths::process_scratch("anvil-hunt-bundle-emit-test");
         let _ = std::fs::remove_dir_all(&root);
         let bundle = write_bundle(&root, seed, &cfg, &report, &failure).expect("write bundle");
 
@@ -1159,7 +1161,7 @@ mod tests {
     /// never perturbs a clean run. Cargo-portable.
     #[test]
     fn bundle_root_writes_nothing_on_a_clean_sweep() {
-        let root = crate::paths::sandbox_root().join("anvil-hunt-bundle-clean-test");
+        let root = crate::paths::process_scratch("anvil-hunt-bundle-clean-test");
         let _ = std::fs::remove_dir_all(&root);
         let req = HuntRequest {
             base_seed: 70,

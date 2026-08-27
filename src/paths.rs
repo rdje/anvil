@@ -83,6 +83,34 @@ pub fn sandbox_root() -> PathBuf {
     root.join(SANDBOX_SUBDIR)
 }
 
+/// A working directory under [`sandbox_root`] that no **concurrently
+/// running** process shares — `CI-GATE-HEALTH.10`.
+///
+/// [`sandbox_root`] resolves to one directory per checkout, so two
+/// processes started against the same clone compute it identically. A
+/// caller that then joins a fixed name — a fixture named after the
+/// test that owns it, say — holds a path that is unique among
+/// *callers* and shared among *processes*. That is safe under one
+/// process's own thread parallelism and unsafe across two, and the
+/// difference is invisible until it fires: two concurrent `cargo test`
+/// runs on one clone, one deleting the tree the other was mid-write
+/// in, surfacing as an `ENOENT` naming the writer under test rather
+/// than the fixture underneath it.
+///
+/// Appending the PID closes that, because the OS will not hand the
+/// same one to two live processes. It is **not** a uniqueness token in
+/// any other sense: a PID is reused once its process exits, so a
+/// caller that needs a clean directory still sweeps it on entry —
+/// which is what keeps a dead run's leftovers out of a fresh one. The
+/// path is stable within the process precisely so that sweep is safe
+/// to write.
+///
+/// Nothing is created here; the path is computed and the caller
+/// decides whether it should exist.
+pub fn process_scratch(label: &str) -> PathBuf {
+    sandbox_root().join(format!("{label}-p{}", std::process::id()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -91,7 +119,7 @@ mod tests {
     /// the resolver itself — so the test suite obeys the same rule it
     /// checks.
     fn scratch(tag: &str) -> PathBuf {
-        let d = sandbox_root().join(format!("paths-test-{tag}"));
+        let d = process_scratch(&format!("paths-test-{tag}"));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).expect("create scratch");
         d
@@ -169,5 +197,47 @@ mod tests {
                 assert!(sandbox_root().ends_with(SANDBOX_SUBDIR));
             }
         }
+    }
+
+    /// A per-process scratch path is still ANVIL-owned working data, so
+    /// it obeys the volume rule the rest of this module exists for.
+    #[test]
+    fn process_scratch_stays_under_the_sandbox_root() {
+        let d = process_scratch("under-root");
+        assert!(
+            d.starts_with(sandbox_root()),
+            "{} must sit under the sandbox root {}",
+            d.display(),
+            sandbox_root().display()
+        );
+        assert_eq!(d.parent(), Some(sandbox_root().as_path()));
+    }
+
+    /// The PID is what separates two concurrent processes, so it must be
+    /// *this* process's — asserted against `std::process::id()` rather
+    /// than against a recorded number, which could only ever describe
+    /// some earlier run.
+    #[test]
+    fn process_scratch_is_keyed_by_this_process_id() {
+        let d = process_scratch("keyed");
+        let leaf = d
+            .file_name()
+            .expect("a named leaf")
+            .to_string_lossy()
+            .to_string();
+        assert_eq!(leaf, format!("keyed-p{}", std::process::id()));
+        // The discriminating half: the label alone does not determine
+        // the path, which is the whole property. A run under a
+        // different PID lands somewhere else.
+        assert_ne!(leaf, "keyed");
+    }
+
+    /// Stable within the process — callers `remove_dir_all` this path on
+    /// entry, and a path that moved between two calls would delete a
+    /// directory they had already written into.
+    #[test]
+    fn process_scratch_is_stable_within_the_process_and_split_by_label() {
+        assert_eq!(process_scratch("stable"), process_scratch("stable"));
+        assert_ne!(process_scratch("stable"), process_scratch("other"));
     }
 }
