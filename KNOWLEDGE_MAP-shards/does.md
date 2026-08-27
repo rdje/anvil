@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **153** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **154** question keys.
 
 - "does && protect a cleanup command from a failed commit" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
 - "does .cursorrules count as a live document" -> [a-clean-residual-only-covers-its-own-universe](../docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
@@ -118,6 +118,7 @@
 - "does memory_provenance keep the other analyze queries byte-identical" -> [semantic-introspection-memory-provenance](../docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
 - "does module_reachability keep the other analyze queries byte-identical" -> [semantic-introspection-module-reachability](../docs/knowledge/semantic-introspection-module-reachability.md) · 2026-06-16
 - "does multi-output task emission change the emitted RTL behaviour" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
+- "does nested generate-loop emission change the emitted RTL behaviour" -> [nested-generate-loop-emit](../docs/knowledge/nested-generate-loop-emit.md) · 2026-08-27
 - "does node_drivers keep the operand order" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
 - "does node_drivers keep the other analyze queries byte-identical" -> [semantic-introspection-node-drivers](../docs/knowledge/semantic-introspection-node-drivers.md) · 2026-06-23
 - "does node_reach keep the other analyze queries byte-identical" -> [semantic-introspection-node-reach](../docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24

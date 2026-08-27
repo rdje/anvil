@@ -83,3 +83,39 @@ See [[structured-emission-second-surface-generate-loop]] for the decision (why a
 `generate for` second, over `task` / `interface` / a constant-predicate
 `generate if`), [[combinational-function-emit]] for the sibling first surface,
 and `book/src/structured-emission.md` for the user-facing walk-through.
+
+
+## Correction — `STRUCTURED-EMISSION-EXPANSION-2.1b.2`, `2026-08-27`
+
+Added rather than rewritten ([`0056`](../decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)):
+the text above is what was published, and this is the one clause that stopped being true.
+
+**`ModuleReport.emitted_generate_loop` is no longer `sv_text.contains("generate")`.** It is now
+`prepared.metrics.num_emitted_generate_loops > 0` — the exact count of
+`Module.generate_loop_gates`.
+
+**What changed under it, and why the old predicate was fine until it wasn't.** The text scan was
+unambiguous for as long as this was the only surface that emitted the `generate` keyword. The
+**tenth** surface — the two-level (nested) `generate for`,
+[[nested-generate-loop-emit]], decision
+[`0105`](../decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md)
+— emits that same keyword, so a module carrying **only** a nested block satisfied the old
+predicate and lit `saw_generate_loop_emit` for a surface that had not fired. It also fed
+`distinct_emit_surfaces`, so the emit-surface interaction gate would have counted it.
+
+**Measured rather than reasoned, on the tenth surface's own bank**
+([`anvil-nested-generate-loop-gate-r1`](../evidence/anvil-nested-generate-loop-gate-r1.md)):
+**7 of 12** emitted files contain the substring `generate`, and exactly those 7 are the modules
+with `num_emitted_nested_generate_loops > 0` — **none** emitted a single-level loop. Under the
+retired predicate the fact read `true`; it now reads `false`, and `--generate-loop-gate` re-runs
+clean (`coverage_gaps = []`, `12/0` on every column, 8 of 12 emitting, 48 loops).
+
+**A cheaper repair was refused and is recorded so it is not re-attempted.**
+`contains("generate") && !contains("__ngen")` fixes the measured case and encodes one sibling's
+identifier into another surface's detector, so the eleventh surface must remember to extend it and
+nothing fails when it does not — the shadow
+[`0033`](../decisions/0033-shadow-enumeration-classification.md) repairs by deletion. The metric
+carrier costs the same and has no such growth law.
+
+**Nothing else above changed:** the knob, the candidate rule, the rendering, the metric, and the
+banked `anvil-generate-loop-gate-r1` numbers are all as published.

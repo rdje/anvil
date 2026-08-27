@@ -485,7 +485,7 @@ readout and the steering surface are the same set of rolls, because one
 primitive produces both, and a roll that skipped it would not compile
 (`COVERAGE-STEERED-GENERATION.3b`/`.5`, decision `0034`). Since `.4b`
 (decision `0035`) that set covers **every ANVIL knob that actually rolls**: the
-seven module-level motif knobs (`motifs`) and the nine structured-emission
+seven module-level motif knobs (`motifs`) and the ten structured-emission
 knobs (`emission`) joined it, so `--steer memory_prob=2.0` and
 `--steer emission=0.5` both work.
 
@@ -750,13 +750,42 @@ with a matching `--kebab-case` CLI flag since
   by construction — one wildcard bit per arm + non-overlapping care patterns ⇒ masked priority ==
   parallel `casez`; the trailing `else` covers the `default`) with its **own** knob, so the
   shipped surfaces stay byte-identical. Constant-selector `CasezMux` (statically collapsed) and
-  the bare-equality `CaseMux` (owned by the eighth surface) are excluded. The nine emit-projections
-  are mutually exclusive on a gate (this pass runs **last**). Combinational only. `default = 0.0`
+  the bare-equality `CaseMux` (owned by the eighth surface) are excluded. The ten emit-projections
+  are mutually exclusive on a gate (this pass runs after the eight before it; `nested_generate_loop`
+  runs last of all). Combinational only. `default = 0.0`
   is byte-identical; the emitted count is surfaced as `num_emitted_casez_mux_if_chains` in
   `--introspect` (schema `1.17`; exact because constant-selector `CasezMux` is excluded). Set it
   via `--casez-mux-if-emit-prob` or a `--config` JSON. The surface is proven downstream-clean by
   `tool_matrix --casez-mux-if-gate` (**metric-keyed** detection — no new identifier token; see the
   matrix section below). Full walk-through: `book/src/structured-emission.md`.
+- `nested_generate_loop_emit_prob` (default `0.0`) — the **tenth** richer-structured emission
+  surface (decision `0105`): per *qualifying* `{K{x}}` replication, the probability the emitter
+  re-renders it as a **two-level (nested) `generate for`** — a `for` inside a `for`, two `genvar`s,
+  and the hierarchical block names `<wire>__ngen[i].<wire>__ngen_inner[j]` — instead of the inline
+  `assign`. **Reach for it when you want a nested generate *region***, which is the thing that is
+  new downstream: a tool that has ingested a thousand flat generate loops has not necessarily
+  ingested a generate scope inside a generate scope.
+  **The candidate rule factors the count rather than looking for a nested source.** A replication
+  qualifies when it is `generate_loop_emit_prob`'s candidate *and* its count `K` factors as `A·B`
+  with `A, B ≥ 2` (the balanced pair: `4 → 2·2`, `12 → 3·4`); a **prime** `K` has no two-level
+  rendering and is not a candidate. The body takes the second surface's two forms —
+  `<wire>[ngi*B + ngj]` for a 1-bit lane, `<wire>[ngi*(B·LW) + ngj*LW +: LW]` for `LW > 1` — and
+  the doubly-unrolled loop tiles `[0, K·LW)` exactly once, so it is behaviour-preserving by
+  construction.
+  **It shares one candidate pool with `--generate-loop-emit-prob`, and that is the lane's only
+  sibling exclusion that actually bites.** Every other exclusion is between passes that want
+  different gate *kinds*; these two want the same replications, and only the ordering separates
+  them — this pass runs **last** of the ten, so a replication the single-level pass already
+  claimed is not also nested. With both at `1.0` the single-level pass rolls first and takes most
+  of the pool, so **raise this one alone** if you want to see the nested form. Combinational only;
+  `param_env` modules are out of scope. `default = 0.0` is byte-identical; the emitted count is
+  surfaced as `num_emitted_nested_generate_loops` in `--introspect` (schema `1.30`), deliberately a
+  **separate** key from `num_emitted_generate_loops` because the two passes mark disjoint gates and
+  one count could not say which surface fired. Set it via `--nested-generate-loop-emit-prob` or a
+  `--config` JSON. Proven downstream-clean by `tool_matrix --nested-generate-loop-gate`
+  (**metric-keyed** detection — a nested block contains the same `generate` keyword the
+  single-level surface is detected by, so a text predicate would light each surface's fact from the
+  other's output). Full walk-through: `book/src/structured-emission.md`.
 - `unique_case_prob` / `priority_case_prob` (both default `0.0`) — the **case qualifiers**
   (decision `0044`). Not emit-projections: they *decorate* a rendering rather than replacing
   one, prefixing the IEEE 1800-2017 §12.5.3 `unique` / `priority` keyword onto the
@@ -1449,14 +1478,14 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
 - `--emit-surface-interaction-gate` to run the repo-owned **emit-surface interaction**
   gate (`EMIT-SURFACE-INTERACTION-GATE.3`, decision `0032`) — the only gate that runs
   the structured-emission surfaces **together**. Each gate above sets one
-  `*_emit_prob` to `1.0` and leaves the rest at `0.0`, so the nine annotation passes'
+  `*_emit_prob` to `1.0` and leaves the rest at `0.0`, so the annotation passes'
   mutual-exclusion predicates always see an *empty* sibling set; this gate is the first
   to put a real sibling set in front of them. Five scenarios: three comb-only DUTs (one
   per construction strategy) with all eight non-version-gated surfaces at the shared
   intermediate probability; one **saturation** scenario at `1.0` (every later pass sees
   a *full* sibling set and must skip); and one Verilator-only IEEE 1800-2023 scenario
   adding the ninth surface (`soft_union`). Co-occurrence is proven **by projection** —
-  a derived `distinct_emit_surfaces` count over the nine `emitted_*` booleans the
+  a derived `distinct_emit_surfaces` count over nine of the `emitted_*` booleans the
   report already carries, so there is no new identifier token — gating
   `saw_multi_surface_emit_interaction` (≥ 2 surfaces in one accepted module),
   `saw_all_emit_surfaces_in_one_module` (≥ 8), and

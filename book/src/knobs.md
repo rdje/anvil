@@ -783,10 +783,11 @@ instead of creating fresh logic.
   **not** candidates.
 
   It has its **own** knob so the shipped surfaces stay byte-identical
-  (reusing `case_mux_if_emit_prob` was rejected). The nine emit-projections (`function_emit` /
+  (reusing `case_mux_if_emit_prob` was rejected). The ten emit-projections (`function_emit` /
   `generate_loop` / `task_emit` / `multi_output_task` / `cone_function` / `soft_union` /
-  `mux_if` / `case_mux_if` / `casez_mux_if`) are mutually exclusive on a gate — this pass runs
-  **last**. No new IR node / no new computed truth.
+  `mux_if` / `case_mux_if` / `casez_mux_if` / `nested_generate_loop`) are mutually exclusive on a
+  gate — this pass runs after the eight before it, and `nested_generate_loop` runs last of all.
+  No new IR node / no new computed truth.
 
   Combinational only. `default = 0.0` ⇒
   byte-identical. Surfaced via the `num_emitted_casez_mux_if_chains` metric in `--introspect`
@@ -796,6 +797,49 @@ instead of creating fresh logic.
   identifier token). See
   [Structured Emission Surfaces](structured-emission.md) for the full walk-through.
 
+- `nested_generate_loop_emit_prob` (the `--nested-generate-loop-emit-prob` CLI flag, or
+  `--config` JSON; default `0.0` ⇒ byte-identical; validated `0.0..=1.0`) — the **tenth
+  richer-structured emission surface** (decision `0105`). Probability, per *qualifying* `{K{x}}`
+  replication, that anvil re-renders it as a **two-level (nested) `generate for`** — a `for`
+  inside a `for`, with two `genvar`s and hierarchical block names — instead of an inline
+  `assign`:
+
+  ```systemverilog
+  genvar concat_0__ngi;
+  genvar concat_0__ngj;
+  generate
+      for (concat_0__ngi = 0; concat_0__ngi < 2; concat_0__ngi = concat_0__ngi + 1) begin : concat_0__ngen
+          for (concat_0__ngj = 0; concat_0__ngj < 2; concat_0__ngj = concat_0__ngj + 1) begin : concat_0__ngen_inner
+              assign concat_0[concat_0__ngi*2 + concat_0__ngj] = eq_0;   // was: assign concat_0 = {4{eq_0}};
+          end
+      end
+  endgenerate
+  ```
+
+  **The candidate rule factors the count, it does not look for a nested source.** A replication
+  qualifies when it is `generate_loop_emit_prob`'s candidate *and* its count `K` factors as `A·B`
+  with `A, B ≥ 2`; the factor pair is the **balanced** one (`4 → 2·2`, `12 → 3·4`). A **prime**
+  `K` has no two-level rendering and is not a candidate. Looking for a replication *of* a
+  replication was the original design and was superseded on measurement — that shape is **0 of
+  3,789** emitted replications, where a composite count covers **264 of 595** in the flat lane,
+  and the emitted text is the same construct either way. The body has the second surface's two
+  forms: `<wire>[ngi*B + ngj]` for a 1-bit lane, `<wire>[ngi*(B·LW) + ngj*LW +: LW]` for `LW > 1`.
+
+  **This knob and `generate_loop_emit_prob` share one candidate pool**, which is the only
+  load-bearing sibling exclusion in the lane: this pass runs **last** of the ten, so a replication
+  the single-level pass already claimed is not also nested. With both at `1.0` the single-level
+  pass, rolling first, takes most of the pool — raise this one alone to see the nested form.
+
+  Combinational only; Phase-5 `param_env` modules are out of scope. `default = 0.0` ⇒
+  byte-identical. Surfaced via the `num_emitted_nested_generate_loops` metric in `--introspect`
+  (schema `1.30`), deliberately a **separate** key from `num_emitted_generate_loops` — the two
+  passes mark disjoint gates and one count could not say which surface fired. Proven
+  downstream-clean by the repo-owned `tool_matrix --nested-generate-loop-gate` (Verilator + both
+  Yosys modes + Icarus, **metric-keyed** `saw_nested_generate_loop_emit` — a nested block contains
+  the same `generate` keyword the single-level surface is detected by, so a text predicate would
+  light each surface's fact from the other's output). See
+  [Structured Emission Surfaces](structured-emission.md) for the full walk-through.
+
 ### Case-qualifier knobs
 
 Not emit-projections. These two **decorate** a rendering instead of replacing one: they
@@ -803,7 +847,7 @@ prefix an IEEE 1800-2017 §12.5.3 keyword onto the `case` / `casez` statement a
 dynamic-selector `CaseMux` / `CasezMux` already emits, leaving every other byte unchanged
 (decision `0044`). They live in their own `qualifiers`
 [steering category](#from-measuring-rolls-to-steering-them) rather than `emission`, because a qualifier
-claims only the gates the nine projections *declined* — the two families are
+claims only the gates the ten projections *declined* — the two families are
 anti-correlated, so pooling them would make one `--steer` key average a self-cancelling
 mixture.
 

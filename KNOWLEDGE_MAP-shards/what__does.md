@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **82** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **83** question keys.
 
 - "what does 'mapping values are not allowed in this context' mean" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
 - "what does --iverilog-compile do" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
@@ -79,6 +79,7 @@
 - "what does tool_matrix --generate-loop-gate prove" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
 - "what does tool_matrix --multi-output-task-gate prove" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
 - "what does tool_matrix --mux-if-gate prove" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
+- "what does tool_matrix --nested-generate-loop-gate prove" -> [nested-generate-loop-emit](../docs/knowledge/nested-generate-loop-emit.md) · 2026-08-27
 - "what does tool_matrix --signoff-knob-sweep-gate do" -> [signoff-knob-sweep-gate](../docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
 - "what does tool_matrix --sv-version-gate do" -> [sv-version-targeted-acceptance-gate](../docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
 - "what does tool_matrix --task-emit-gate prove" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16

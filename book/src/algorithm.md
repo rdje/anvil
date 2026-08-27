@@ -380,7 +380,7 @@ The last two are worth distinguishing, because they sit at opposite ends of the
 same pipeline and at opposite ends of *resolution*. **`motifs`** selects *what
 kind of module this is* — a memory, an FSM, a parameterized leaf, a multi-clock
 design — and rolls **once per module**. **`emission`** selects how an
-already-built cone is *rendered* — the nine structured-emission surfaces — and
+already-built cone is *rendered* — the ten structured-emission surfaces — and
 rolls **once per candidate gate**, so a single module contributes thousands of
 attempts. They are deliberately separate categories: merged, any per-category
 rate would be dominated by `emission` and would tell you nothing about the motif

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “which”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **76** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **77** question keys.
 
 - "which ANVIL knobs are actually reachable by coverage steering" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
 - "which ANVIL knobs are missing from the coverage readout" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
@@ -68,6 +68,7 @@
 - "which portable architecture number is claim verification in ANVIL" -> [a-provenance-tag-is-a-self-tick](../docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "which qualifier is safe on a casez" -> [capability-breadth-unique-priority-case-qualifiers](../docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md) · 2026-08-01
 - "which replications qualify for generate-loop emission" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
+- "which replications qualify for nested generate-loop emission" -> [nested-generate-loop-emit](../docs/knowledge/nested-generate-loop-emit.md) · 2026-08-27
 - "which replications qualify for the two-level generate projection" -> [a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to](../docs/decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md) · 2026-08-26
 - "which saw_* facts does the signoff knob-sweep gate require" -> [signoff-knob-sweep-gate](../docs/knowledge/signoff-knob-sweep-gate.md) · 2026-06-15
 - "which saw_* facts does the sv-version gate require" -> [sv-version-targeted-acceptance-gate](../docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16

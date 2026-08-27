@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **197** facts · **1901** question keys · **320** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
+> **198** facts · **1913** question keys · **321** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
 
 ## Questions → shards
 
@@ -24,7 +24,7 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **difference** → [difference](KNOWLEDGE_MAP-shards/difference.md) · 1 question key
 - **do** → [do](KNOWLEDGE_MAP-shards/do.md) · 16 question keys
 - **docs/tasks/** → [docs/tasks/](KNOWLEDGE_MAP-shards/docs-tasks.md) · 1 question key
-- **does** → [does](KNOWLEDGE_MAP-shards/does.md) · 153 question keys
+- **does** → [does](KNOWLEDGE_MAP-shards/does.md) · 154 question keys
 - **enumeration-parity** → [enumeration-parity](KNOWLEDGE_MAP-shards/enumeration-parity.md) · 1 question key
 - **has** → [has](KNOWLEDGE_MAP-shards/has.md) · 1 question key
 - **how** → [how](KNOWLEDGE_MAP-shards/how.md) · 19 entries
@@ -51,8 +51,8 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **was** → [was](KNOWLEDGE_MAP-shards/was.md) · 1 question key
 - **what** → [what](KNOWLEDGE_MAP-shards/what.md) · 82 entries
 - **when** → [when](KNOWLEDGE_MAP-shards/when.md) · 26 question keys
-- **where** → [where](KNOWLEDGE_MAP-shards/where.md) · 52 question keys
-- **which** → [which](KNOWLEDGE_MAP-shards/which.md) · 76 question keys
+- **where** → [where](KNOWLEDGE_MAP-shards/where.md) · 53 question keys
+- **which** → [which](KNOWLEDGE_MAP-shards/which.md) · 77 question keys
 - **who** → [who](KNOWLEDGE_MAP-shards/who.md) · 6 question keys
 - **why** → [why](KNOWLEDGE_MAP-shards/why.md) · 21 entries
 - **will** → [will](KNOWLEDGE_MAP-shards/will.md) · 2 question keys

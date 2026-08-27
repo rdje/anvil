@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `STRUCTURED-EMISSION-EXPANSION-2`
-- next_action: `STRUCTURED-EMISSION-EXPANSION-2.1b.3` — the tenth surface's user docs: the book chapter section, the USER_GUIDE knob prose, and the KM card, documenting it as SHIPPED (the factorisation rule) at schema 1.30.
+- next_action: `STRUCTURED-EMISSION-EXPANSION-2.1b.4` — re-run the structured-emission-max max-min experiment over NINE non-version-gated surfaces and either confirm the shared 0.25 or move it, publishing the table.
 - in_flight_uncommitted: none
 - blockers: none

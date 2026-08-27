@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “where”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **52** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **53** question keys.
 
 - "where are ANVIL's own diagnostic tools listed" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
 - "where did Current CLI truth go" -> [readme-landing-page-restoration](../docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30
@@ -37,6 +37,7 @@
 - "where is if/else if priority-chain emission implemented" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
 - "where is masked if/else if priority-chain emission implemented" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
 - "where is multi-output task emission implemented" -> [multi-output-task-emit](../docs/knowledge/multi-output-task-emit.md) · 2026-06-22
+- "where is nested generate-loop emission implemented" -> [nested-generate-loop-emit](../docs/knowledge/nested-generate-loop-emit.md) · 2026-08-27
 - "where is procedural if/else emission implemented" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
 - "where is task emission implemented" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
 - "where is the ANVIL introspection schema spec" -> [agent-introspection-schema](../docs/knowledge/agent-introspection-schema.md) · 2026-06-14

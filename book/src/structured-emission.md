@@ -10,12 +10,12 @@ By default that shape is deliberately flat: a `module`, one `assign`
 output drives. Every downstream parser, elaborator, linter, and synth
 tool therefore only ever sees that one structural form. **Structured
 emission** is the lane that lets anvil re-render an *already valid*
-construction in a richer SystemVerilog surface — today, across nine surfaces: a
+construction in a richer SystemVerilog surface — today, across ten surfaces: a
 single-gate `function`, a `generate for` loop, a `task`, a wider-lane `generate
 for` part-select, a whole-cone `function`, a multi-output `task`, a procedural
-`if`/`else`, an `if`/`else if` priority chain, and a masked `if`/`else if`
-priority chain, and later nested `generate` or an `interface` — so the
-tools have more legal structural variety to ingest,
+`if`/`else`, an `if`/`else if` priority chain, a masked `if`/`else if`
+priority chain, and a **two-level (nested) `generate for`**, and later perhaps an
+`interface` — so the tools have more legal structural variety to ingest,
 and more places to trip over a real bug. (That bug-surfacing purpose is the
 [project's north star](core-idea.md); structured emission adds
 *shape*, never *behaviour*.)
@@ -1136,9 +1136,10 @@ changed — the net `casez_mux_0`, its declaration, and every downstream consume
   bare-equality `CaseMux` is owned by the
   [eighth surface](#the-eighth-surface-a-procedural-ifelse-if-priority-chain); it is **not**
   re-claimed here.
-- **Minus any gate already marked by a sibling projection.** The pass runs **last** (after
-  `case_mux_if` and the seven earlier projections), so a gate is projected by **at most one** of
-  the nine surfaces.
+- **Minus any gate already marked by a sibling projection.** The pass runs after `case_mux_if`
+  and the seven earlier projections, so a gate is projected by **at most one** of the ten
+  surfaces. (It was the *last* pass until the [tenth](#the-tenth-surface-a-two-level-nested-generate-for)
+  landed; that one now runs last.)
 - **The body swaps in place; the net stays a net.** Like the eighth surface there is no new
   declaration and no passthrough — the `CasezMux` is already an `always_comb`-written `logic`
   var, so only its block body changes form. Minimal blast radius.
@@ -1193,6 +1194,151 @@ anvil --seed 1 --config base.json
 ```
 
 Flip `casez_mux_if_emit_prob` back to `0.0` and the output is byte-identical to the default lane.
+
+## The tenth surface: a two-level (nested) `generate for`
+
+The tenth surface takes the [second](#the-second-surface-a-generate-for-loop) one level deeper.
+Where that surface renders a `{K{x}}` replication as **one** `generate for`, this one renders it
+as a **`for` inside a `for`** — a nested generate region, with two `genvar`s and the hierarchical
+block names (`<wire>__ngen[i].<wire>__ngen_inner[j]`) that come with it. That nesting is the new
+thing downstream: a tool that has ingested a thousand flat generate loops has not necessarily
+ingested a generate scope inside a generate scope.
+
+**The candidate rule is arithmetic, not structural, and that is the interesting part.** The
+obvious way to find a two-level shape is to look for a two-level *source* — a replication *of* a
+replication, `{N{{M{x}}}}`. anvil does not do that, because measurement said it could not: that
+IR shape is **0 of 3,789** replications in emitted output, **0** of 595 in the flat lane. Instead
+the rule factors the **count**: a `{K{x}}` replication qualifies when `K = A·B` with `A, B ≥ 2`,
+and it renders over that factorisation. The emitted text is the same construct either way — a
+re-rendering surface is defined by what it *emits*, not by the IR shape it was recognised from
+(decision `0105`) — but **264 of 595** flat-lane replications have a composite count, so the
+surface has a real population instead of a theoretical one. A **prime** `K` simply has no
+two-level rendering and is not a candidate.
+
+The factor pair is **balanced**: `A` is the largest divisor of `K` that is at most `√K`, so
+`4 → 2·2`, `6 → 2·3`, `8 → 2·4`, `12 → 3·4`, `16 → 4·4`. The choice is arbitrary in correctness
+terms and fixed so that one `(seed, knobs)` renders exactly one canonical text.
+
+It uses its **own** knob, [`nested_generate_loop_emit_prob`](knobs.md#structured-emission)
+(default `0.0`), separate from `generate_loop_emit_prob`. A new
+[`num_emitted_nested_generate_loops`](agent-mcp.md) metric counts the blocks it emits, bumping the
+introspection schema to `1.30`.
+
+### Before and after
+
+A small combinational module with the knob **off** (the default) renders a 4-wide broadcast
+inline:
+
+```systemverilog
+    assign concat_0 = {4{eq_0}};
+```
+
+With `nested_generate_loop_emit_prob = 1.0`, `K = 4` factors as `2·2` and the *same* replication
+becomes a two-level generate region — the inline `assign` is suppressed and nothing else in the
+module changes:
+
+```systemverilog
+    genvar concat_0__ngi;
+    genvar concat_0__ngj;
+    generate
+        for (concat_0__ngi = 0; concat_0__ngi < 2; concat_0__ngi = concat_0__ngi + 1) begin : concat_0__ngen
+            for (concat_0__ngj = 0; concat_0__ngj < 2; concat_0__ngj = concat_0__ngj + 1) begin : concat_0__ngen_inner
+                assign concat_0[concat_0__ngi*2 + concat_0__ngj] = eq_0;
+            end
+        end
+    endgenerate
+```
+
+Bit group `g` of `{K{x}}` is exactly the lane, and writing `g = ngi·B + ngj` enumerates `[0, K)`
+exactly once as `ngi` runs over `[0, A)` and `ngj` over `[0, B)`. So the doubly-unrolled loop
+tiles the result with `K` copies of the lane — which is what `{K{x}}` means.
+
+Like the second surface, the body has **two forms**, and the wider one is real generated output
+rather than a hand-written illustration. For a **1-bit lane** the body indexes a single bit, as
+above. For a **lane of width `LW > 1`** it is the indexed part-select, here a `{4{mul_0}}` over a
+27-bit lane:
+
+```systemverilog
+    generate
+        for (concat_1__ngi = 0; concat_1__ngi < 2; concat_1__ngi = concat_1__ngi + 1) begin : concat_1__ngen
+            for (concat_1__ngj = 0; concat_1__ngj < 2; concat_1__ngj = concat_1__ngj + 1) begin : concat_1__ngen_inner
+                assign concat_1[concat_1__ngi*54 + concat_1__ngj*27 +: 27] = mul_0;
+            end
+        end
+    endgenerate
+```
+
+**The wider-lane form is rare, and the number is worth having before you go looking for one.**
+Over 60 default-config seeds with the knob forced to `1.0`, **53 seeds** emit a nested block,
+**1,222** blocks in total — of which **1,220** are 1-bit-lane and **2** are wider-lane. Bias the
+widths up if you want to see one.
+
+### What gets wrapped (and what doesn't)
+
+- **The candidate is the second surface's, intersected with "composite `K`".** A `GateOp::Concat`
+  of `K ≥ 2` operands that are all the **same** `NodeId`, any lane width `LW ≥ 1` (⇒ result width
+  `K·LW`), whose `K` factors as `A·B` with `A, B ≥ 2`. The replication test is literally the
+  second surface's `gate_qualifies`, reused rather than re-implemented, so the two surfaces cannot
+  drift apart on what a replication *is*.
+- **This is the one sibling exclusion in the emission lane that is load-bearing.** Everywhere else
+  the passes want different gate *kinds* and the exclusion is a formality. Here the two `generate`
+  surfaces compete for **one pool**, and only the ordering keeps a gate from being claimed twice:
+  this pass runs **last** of the ten, so a replication `generate_loop_emit_prob` already claimed is
+  not also nested. Turn both knobs on and the single-level pass, which rolls first, takes most of
+  the pool.
+- **The body reads the lane, so no wire is stranded.** An earlier design read the *innermost* lane
+  of a replication-of-a-replication, which made the outer gate stop referencing the inner wire
+  altogether — leaving a driven-but-unread net that `verilator -Wall` flags. The factorisation
+  rule removes that hazard outright rather than guarding it, because the body references exactly
+  the signal the single-level loop would.
+- **Combinational only, and Phase-5 `param_env` modules are out of scope** (their emitted widths
+  are symbolic), like every sibling pass.
+- **No new IR node / no new computed truth.** The nested block is a pure emit-time projection of
+  an existing `Concat`; the flat IR, validators, CSE keys and the canonical module signature are
+  untouched.
+
+### How anvil proves it
+
+- The [`num_emitted_nested_generate_loops`](agent-mcp.md) metric (a post-hoc count of
+  `Module.nested_generate_loop_gates`) is surfaced in `--introspect` at schema `1.30`, so a sweep
+  can confirm the surface fired.
+- The repo-owned `tool_matrix --nested-generate-loop-gate` forces
+  `nested_generate_loop_emit_prob = 1.0` over comb-only DUTs across all three construction
+  strategies and requires the `saw_nested_generate_loop_emit` fact. It leaves
+  `generate_loop_emit_prob` at `0.0` on purpose — the shared pool again. Banked clean on its first
+  run: 3 scenarios / 12 modules / 7 emitting / **22** nested blocks / `coverage_gaps = []` /
+  `12/0` Verilator + both Yosys modes + Icarus.
+- **Detection is metric-keyed, and here that is forced rather than preferred.** This surface *does*
+  add identifier tokens (`__ngi` / `__ngj` / `__ngen`), so a text scan would appear to work. It is
+  still wrong, because the fact it must not be confused with is its own sibling: a nested block
+  contains the very `generate` keyword the single-level surface used to be detected by. Measured on
+  this gate's own bank, **7 of 12** emitted files contain `generate` and **none** of them emitted a
+  single-level loop — under a text predicate the second surface's coverage fact would have lit on a
+  run where that surface emitted nothing. Both are now read off their exact metrics, which are over
+  disjoint gate sets by construction.
+- Behaviour preservation is measured, not asserted: across a forced 12-seed corpus, Yosys
+  synthesized cell counts are **identical** with the knob on and off for 12 of 12 modules, Icarus
+  simulation agrees on 12 of 12 at 20,000 vectors per module with a negative control that fails as
+  it must, and the `verilator -Wall` warning delta is **0** across 36 legs (12 seeds × three
+  language modes).
+- Library tests pin the marking and the arithmetic, including a tiling proof that the doubly
+  unrolled loop covers `[0, K·LW)` **exactly once** for every factorable `K < 64` and `LW < 6`, and
+  an exclusion proof over all nine sibling marks.
+
+### Reproducing it
+
+<!-- book-test: skip — a forced-knob comb-only shape, not the default generator one-liner -->
+```bash
+anvil --seed 1 --dump-config > base.json
+# edit base.json: set "nested_generate_loop_emit_prob": 1.0 (a small comb-only shape makes
+# the one nested block easy to read: "flop_prob": 0.0, "constant_prob": 0.0,
+# "min_width": 4, "max_width": 8, "min_inputs": 3, "max_inputs": 5,
+# "min_outputs": 1, "max_outputs": 2, "max_depth": 3)
+anvil --seed 4 --config base.json
+```
+
+Flip `nested_generate_loop_emit_prob` back to `0.0` and the output is byte-identical to the
+default lane. The `--nested-generate-loop-emit-prob` CLI flag sets it directly.
 
 ## Combining the surfaces
 
@@ -1275,7 +1421,7 @@ rejections live.
 
 Combining the surfaces is also the only way to exercise the mutual-exclusion
 invariant end-to-end. With one knob at `1.0` and the rest at `0.0` — the shape of
-all nine single-surface gates — every exclusion check sees an empty sibling set
+all ten single-surface gates — every exclusion check sees an empty sibling set
 and trivially passes. Only a combined run puts a real sibling set in front of it.
 
 ### How anvil proves it
@@ -1359,7 +1505,7 @@ argument above does not apply to it. It claims no rendering, so it competes with
 
 ### A qualifier is an assertion, and that changes what "safe" means
 
-The nine surfaces are judged by *does the downstream tool ingest this shape?* A
+The ten surfaces are judged by *does the downstream tool ingest this shape?* A
 qualifier is judged by a harder question, because IEEE 1800-2017 §12.5.3 makes it a
 **claim about the design** that a simulator checks at runtime and a synthesizer may act
 on:
@@ -1391,8 +1537,11 @@ negative control is the load-bearing half.
 
 ### The one exclusion in this lane that actually bites
 
-Every sibling exclusion in the nine surfaces is vacuous in practice — no two passes want the
-same gate kind. This pass carries one that is real: a gate claimed by the
+Sibling exclusions in this lane are mostly vacuous — the passes want different gate *kinds*, so
+no two want the same gate. **Two are real.** One is the tenth surface's, where both `generate`
+projections compete for a single pool of replications and only the pass order separates them
+(see [the tenth surface](#the-tenth-surface-a-two-level-nested-generate-for)). The other is this
+pass's: a gate claimed by the
 [eighth](#the-eighth-surface-a-procedural-ifelse-if-priority-chain) or
 [ninth](#the-ninth-surface-a-masked-ifelse-if-priority-chain) surface renders as an
 `if`/`else if` chain and has **no `case` keyword to prefix**. So the qualifier pass runs
@@ -1405,7 +1554,7 @@ predicate that is written, unit-tested, and never fired end-to-end is the hole d
 ### Turning them on
 
 Two knobs, both default `0.0`, each with its own `KnobId` in the **`qualifiers`** steering
-category — deliberately *not* `emission`, which is the nine projections. The two families
+category — deliberately *not* `emission`, which is the ten projections. The two families
 are anti-correlated (a qualifier claims only the gates the projections declined), so
 pooling them would make `--steer emission` average a self-cancelling mixture.
 
@@ -1490,7 +1639,7 @@ dropped — is in decision `0044`
 
 Every knob above rolls **once per candidate gate**, and since
 `COVERAGE-STEERED-GENERATION.4b.2` each of those rolls is recorded. That makes
-the nine surfaces the highest-resolution part of ANVIL's
+the ten surfaces the highest-resolution part of ANVIL's
 [coverage readout](knobs.md#per-knob-roll-rate-validation): a single module
 contributes thousands of attempts, so the achieved rate is a real measurement
 rather than a small-sample estimate.
@@ -1520,7 +1669,7 @@ per-surface counts externally. It is now visible **from the artifact itself**,
 which is what lets an agent close the loop: measure the achieved rates, notice a
 surface is under-represented, and steer toward it.
 
-Steering the whole family is one key, because all nine share the `emission`
+Steering the whole family is one key, because all ten share the `emission`
 category:
 
 <!-- book-test: skip — comparative measurement; the runnable form is the plain --introspect above -->

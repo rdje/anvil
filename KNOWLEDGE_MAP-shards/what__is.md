@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **67** entries.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **68** entries.
 
 - **a** → [what is a](what__is__a.md) · 27 question keys
 - **acceptance** → [what is acceptance](what__is__acceptance.md) · 1 question key
@@ -34,6 +34,7 @@
 - **num_emitted_generate_loops** → [what is num_emitted_generate_loops](what__is__num-emitted-generate-loops.md) · 1 question key
 - **num_emitted_multi_output_tasks** → [what is num_emitted_multi_output_tasks](what__is__num-emitted-multi-output-tasks.md) · 1 question key
 - **num_emitted_mux_if_blocks** → [what is num_emitted_mux_if_blocks](what__is__num-emitted-mux-if-blocks.md) · 1 question key
+- **num_emitted_nested_generate_loops** → [what is num_emitted_nested_generate_loops](what__is__num-emitted-nested-generate-loop.md) · 1 question key
 - **num_emitted_priority_cases** → [what is num_emitted_priority_cases](what__is__num-emitted-priority-cases.md) · 1 question key
 - **num_emitted_unique_cases** → [what is num_emitted_unique_cases](what__is__num-emitted-unique-cases.md) · 1 question key
 - **num_fsms** → [what is num_fsms](what__is__num-fsms.md) · 1 question key

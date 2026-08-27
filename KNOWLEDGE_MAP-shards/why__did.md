@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why did”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **57** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **58** question keys.
 
 - "why did --debt and check_live_doc_containment.py disagree about one event" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "why did --debt fail after I made the file smaller" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
@@ -44,6 +44,7 @@
 - "why did my extractor silently miss one enum variant" -> [never-parse-a-formatter-for-a-semantic-set](../docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
 - "why did my flag audit say a live flag no longer exists" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
 - "why did my negative control fire on everything" -> [clause-boundary-is-destroyed-by-the-list-conversion](../docs/knowledge/clause-boundary-is-destroyed-by-the-list-conversion.md) · 2026-08-02
+- "why did my nested generate loop knob emit nothing" -> [nested-generate-loop-emit](../docs/knowledge/nested-generate-loop-emit.md) · 2026-08-27
 - "why did my new checker pass on fixtures and fail on real data" -> [run-a-new-tool-against-real-output](../docs/knowledge/run-a-new-tool-against-real-output.md) · 2026-07-30
 - "why did my new knob land in the other catalog group" -> [knob-name-suffix-enrolls-a-preset](../docs/knowledge/knob-name-suffix-enrolls-a-preset.md) · 2026-08-01
 - "why did my per-test timing script report one row" -> [a-test-name-can-encode-the-wrong-variable](../docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12

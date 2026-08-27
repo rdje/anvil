@@ -35,7 +35,7 @@
 - **free** → [how do i free](how__do__i__free.md) · 1 question key
 - **fuzz** → [how do i fuzz](how__do__i__fuzz.md) · 2 question keys
 - **gate** → [how do i gate](how__do__i__gate.md) · 1 question key
-- **get** → [how do i get](how__do__i__get.md) · 13 question keys
+- **get** → [how do i get](how__do__i__get.md) · 14 question keys
 - **give** → [how do i give](how__do__i__give.md) · 1 question key
 - **hold** → [how do i hold](how__do__i__hold.md) · 1 question key
 - **know** → [how do i know](how__do__i__know.md) · 4 question keys
@@ -43,7 +43,7 @@
 - **link** → [how do i link](how__do__i__link.md) · 1 question key
 - **link-check** → [how do i link-check](how__do__i__link-check.md) · 1 question key
 - **lint** → [how do i lint](how__do__i__lint.md) · 1 question key
-- **make** → [how do i make](how__do__i__make.md) · 17 question keys
+- **make** → [how do i make](how__do__i__make.md) · 18 question keys
 - **map** → [how do i map](how__do__i__map.md) · 1 question key
 - **measure** → [how do i measure](how__do__i__measure.md) · 3 question keys
 - **merge** → [how do i merge](how__do__i__merge.md) · 1 question key
@@ -78,7 +78,7 @@
 - **tell** → [how do i tell](how__do__i__tell.md) · 12 question keys
 - **test** → [how do i test](how__do__i__test.md) · 4 question keys
 - **trace** → [how do i trace](how__do__i__trace.md) · 1 question key
-- **turn** → [how do i turn](how__do__i__turn.md) · 13 question keys
+- **turn** → [how do i turn](how__do__i__turn.md) · 14 question keys
 - **use** → [how do i use](how__do__i__use.md) · 2 question keys
 - **validate** → [how do i validate](how__do__i__validate.md) · 1 question key
 - **walk** → [how do i walk](how__do__i__walk.md) · 3 question keys

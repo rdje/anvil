@@ -27,7 +27,7 @@
 - **discharges** → [what discharges](what__discharges.md) · 2 question keys
 - **do** → [what do](what__do.md) · 4 question keys
 - **doctrines** → [what doctrines](what__doctrines.md) · 2 question keys
-- **does** → [what does](what__does.md) · 82 question keys
+- **does** → [what does](what__does.md) · 83 question keys
 - **drives** → [what drives](what__drives.md) · 4 question keys
 - **exactly** → [what exactly](what__exactly.md) · 1 question key
 - **fields** → [what fields](what__fields.md) · 1 question key
@@ -42,7 +42,7 @@
 - **inputs** → [what inputs](what__inputs.md) · 1 question key
 - **introspection** → [what introspection](what__introspection.md) · 1 question key
 - **invariants** → [what invariants](what__invariants.md) · 1 question key
-- **is** → [what is](what__is.md) · 67 entries
+- **is** → [what is](what__is.md) · 68 entries
 - **json-rpc** → [what json-rpc](what__json-rpc.md) · 1 question key
 - **knob** → [what knob](what__knob.md) · 2 question keys
 - **lifecycle** → [what lifecycle](what__lifecycle.md) · 1 question key

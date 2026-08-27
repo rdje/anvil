@@ -460,8 +460,16 @@ new capability lanes, each now task-tree-owned (`docs/TASK_TREE.md`):
    module lit the single-level surface's fact. Both are now read off their exact metrics —
    measured on the new bank, 7 of 12 files contain `generate` and `saw_generate_loop_emit`
    stays dark, while `--generate-loop-gate` re-runs clean.
-   Still owed: `.1b.3` user docs; `.1b.4` the decision-`0032` max-min **recalibration** over
-   nine non-version-gated surfaces, which the tenth surface's arrival now owes.
+   `.1b.3` documented it as shipped (`2026-08-27`): a book chapter section, a `knobs.md` entry, a
+   USER_GUIDE bullet and a KM card, with **both** body forms byte-verified from real generated
+   output and the wider-lane form measured at **2 of 1,222** blocks over 60 forced seeds. It also
+   corrected a book claim the tenth surface made **false** rather than stale — *"every sibling
+   exclusion is vacuous in practice"* — since the two `generate` surfaces now share one candidate
+   pool.
+   Still owed: `.1b.4` the decision-`0032` max-min **recalibration** over nine non-version-gated
+   surfaces, which the tenth surface's arrival now owes; and `.1b.5`, whether the tenth joins
+   `distinct_emit_surfaces` — today the interaction gate covers **8 of 9**, which `.1b.2` stated
+   rather than left silent.
 3. **`SEMANTIC-INTROSPECTION-EXPANSION`** (`active` — **activated `2026-06-16`
    by explicit owner directive**: deep semantic introspection first-class +
    everything MCP-queryable via a top-notch API). A first-class, versioned,
