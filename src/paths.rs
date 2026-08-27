@@ -127,6 +127,40 @@ pub fn sandbox_root() -> PathBuf {
 ///
 /// Nothing is created here; the path is computed and the caller
 /// decides whether it should exist.
+///
+/// # What accumulates, and why that is ACCEPTED rather than swept
+///
+/// One directory per `(label, process)` means a process that exits
+/// leaves its own set behind for good: the entry sweep a caller runs
+/// is scoped to the directory it is about to use, and nothing removes
+/// a previous process's. `CI-GATE-HEALTH.13` measured the growth and
+/// accepted it. **The two units are stated separately because summing
+/// them is the mistake available here:** the test suite leaves **14**
+/// directories per `cargo test` process — re-measured across two runs
+/// at two distinct pids, **14 → 28**, so the law is per-process and
+/// not per-run-of-anything-else — and those 28 directories hold
+/// **0 bytes**, every one of them empty, because the tests remove
+/// their contents and leave the directory. The scratch root also
+/// holds banked gate corpora, and none of that is this.
+///
+/// So the growth is unbounded in **inode count** and exactly zero in
+/// **size**, and it is inert by construction: correctness never
+/// depends on a leftover being gone, because a caller that needs a
+/// clean directory sweeps on entry. Reclaiming it is therefore always
+/// safe and is one command — `rm -rf .cache/anvil-sandbox` — for the
+/// same reason.
+///
+/// **Sweeping on exit was refused on cost, not on the reason the leaf
+/// was registered with.** That registration said a panicking test
+/// leaves its directory anyway; under this crate's `[profile.test]`,
+/// which sets no `panic` strategy and therefore unwinds, a `Drop`
+/// guard *would* run — so the honest refusal is the measured one:
+/// **19** test functions across three modules would each have to hold
+/// a guard, to reclaim zero bytes. **A reaper was refused on
+/// correctness:** it would have to ask the OS whether an arbitrary
+/// pid is live, and a pid is reused, so a reaper can delete the
+/// directory of a *running* process — which is exactly the class
+/// `CI-GATE-HEALTH.10` closed.
 pub fn process_scratch(label: &str) -> PathBuf {
     sandbox_root().join(process_scoped(label))
 }

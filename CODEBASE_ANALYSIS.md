@@ -430,6 +430,21 @@ src/
 │                     `scratch`, the env-gated bisim dump in `ir/compact.rs`,
 │                     and the `slang` / `sv2v` e2e tests), which is why it is
 │                     `pub`: an integration test sees only the public API.
+│                     **A process leaves its directories behind, and that is
+│                     an ACCEPTED property** (`CI-GATE-HEALTH.13`): the entry
+│                     sweep is scoped to the directory a caller is about to
+│                     use, so nothing removes a previous process's. Measured
+│                     with the two units kept apart — **14** per `cargo test`
+│                     process, **14 → 28** across two runs at two pids, and
+│                     **0 bytes**, every directory empty. Unbounded in inode
+│                     count, zero in size, and inert because correctness never
+│                     depends on a leftover being gone. Sweeping on exit was
+│                     refused on cost (**19** test functions would each hold a
+│                     guard for zero bytes) and a reaper on correctness (pid
+│                     liveness is an OS query and a pid is reused, so a reaper
+│                     can delete a *live* process's directory — `.10`'s class).
+│                     `rm -rf .cache/anvil-sandbox` is always safe, for the
+│                     same reason the leftovers are inert.
 │                     Portability constraint: ANVIL is
 │                     distributed (release binaries + composite Action), so
 │                     an external user has no ANVIL checkout — hence the

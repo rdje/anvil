@@ -10,6 +10,42 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — a residue with two units, and the mistake is summing them — `CI-GATE-HEALTH.13`
+
+**The property, measured rather than argued.** `CI-GATE-HEALTH.10` traded a *reused* fixture
+directory for one per process, keeping the sweep on **entry** so a reused pid is safe. The cost
+was not measured at the time: a process that exits leaves its own set behind for good, because
+the entry sweep is scoped to the directory a caller is about to use and nothing removes a
+previous process's. Re-derived here across two `cargo test` runs at two distinct pids: **14 per
+process, 14 → 28 across the two, and 0 bytes** — every directory empty, because the tests remove
+their contents and leave the directory.
+
+**The two units are stated separately on purpose.** The scratch tree also holds banked gate
+corpora, and a leaf that quoted that figure as the cost of *this* property would be attributing
+someone else's bytes to its own change. The honest statement is two numbers that are never
+summed: unbounded in **inode count**, exactly **zero** in **size**.
+
+**Accepted, and inert is the load-bearing word.** Correctness never depends on a leftover being
+gone — a caller that needs a clean directory sweeps on entry — so reclaiming the whole tree is
+always safe and is one command, `rm -rf .cache/anvil-sandbox`. That is what turns *unbounded and
+unexplained* into *unbounded, inert and reclaimable*, which is the difference between a defect
+and a documented property.
+
+**The refusals, and one of them corrects the leaf that registered it.** The registration said a
+sweep on exit was weak because *a panicking test leaves its directory anyway*. That is **false
+under this crate's own profile**: `[profile.test]` sets no `panic` strategy, so a panic unwinds
+and a `Drop` guard would run. So the refusal rests on the measured cost instead — **19** test
+functions across three modules would each have to hold a guard, to reclaim zero bytes. A
+**reaper** was refused on correctness rather than cost: it must ask the OS whether an arbitrary
+pid is live, and a pid is *reused*, so a reaper can delete the directory of a **running**
+process — which is exactly the class `.10` closed. Choosing the weaker of two available reasons
+is how a refusal survives until someone checks it.
+
+**Where it is written is the point.** Into `process_scratch`'s own rustdoc, where the author who
+would next join a fixed name onto that root already is — the same treatment `CI-GATE-HEALTH.11`
+chose for its own discovery, and the reason neither is a gate.
+
+
 ## 2026-08-27 — a duplicate proof that returns the ALARMING answer is as broken as one that returns the comfortable one — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66b`
 
 **The setup.** Five focused hierarchy smoke-proof blocks in `USER_GUIDE.md`'s `Tool matrix
