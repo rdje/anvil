@@ -459,7 +459,8 @@ src/
 │                     prob. NOT 1.0: the projections are mutually
 │                     exclusive and run in a fixed order, so at 1.0 the
 │                     first pass claims every gate and five surfaces emit
-│                     nothing. New anti-drift test derives the required
+│                     nothing — re-measured over NINE at `.1b.4`, still
+│                     3 of 9 emit, so it is now SIX that are silenced. New anti-drift test derives the required
 │                     knob set from knob_catalog()'s structured_emission
 │                     group minus the version-gated soft_union_slice_prob,
 │                     so a tenth surface cannot silently omit itself.
@@ -987,8 +988,14 @@ src/
 │                     `KnobId::NestedGenerateLoopEmitProb` (category `emission`,
 │                     which becomes TEN) + membership of `structured-emission-max`
 │                     at `STRUCTURED_EMISSION_MAX_PROB` (0032's instruction; the
-│                     max-min RECALIBRATION over nine surfaces is owed to
-│                     `.1b.4`). Default-off byte-identical (snapshots 6/6; 13 lib
+│                     max-min RECALIBRATION over nine surfaces RAN at
+│                     `.1b.4` and 0.25 STANDS: 0.30 scores higher on both
+│                     criteria but is not separable (paired t +1.85 / +2.07
+│                     over 20 seeds, 4-5 seeds worse), and the criterion
+│                     itself degenerated — the floor is pinned by this
+│                     surface at every grid point because its isolated
+│                     ceiling is 60.0 against 350.4 for the next smallest.
+│                     Producer: scripts/structured_emission_max_calibration.py). Default-off byte-identical (snapshots 6/6; 13 lib
 │                     proofs incl. the tiling proof that the loop covers
 │                     `[0,K*LW)` exactly once for every factorable K<64 × LW<6,
 │                     and the exclusion proof over all nine siblings + both

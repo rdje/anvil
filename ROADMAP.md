@@ -466,10 +466,19 @@ new capability lanes, each now task-tree-owned (`docs/TASK_TREE.md`):
    corrected a book claim the tenth surface made **false** rather than stale — *"every sibling
    exclusion is vacuous in practice"* — since the two `generate` surfaces now share one candidate
    pool.
-   Still owed: `.1b.4` the decision-`0032` max-min **recalibration** over nine non-version-gated
-   surfaces, which the tenth surface's arrival now owes; and `.1b.5`, whether the tenth joins
-   `distinct_emit_surfaces` — today the interaction gate covers **8 of 9**, which `.1b.2` stated
-   rather than left silent.
+   `.1b.4` ran the decision-`0032` max-min **recalibration** over nine surfaces (`2026-08-27`)
+   and **`0.25` stands** — but the criterion is what moved. `0.30`, a grid point `0032` stepped
+   over, is the argmax of **both** the eight- and nine-surface floor at 20 seeds and is **not
+   separable** from `0.25` (paired `t = +1.85` / `+2.07`, 4–5 of 20 seeds worse) where every
+   other point **is** (`t = 3.15…7.98`); and the nine-surface floor is pinned by the tenth
+   surface at every `p`, whose **isolated ceiling is 60.0** against **350.4** for the next
+   smallest — a **5.8×** population gap no probability closes. Producer:
+   `scripts/structured_emission_max_calibration.py`, whose `--control` reproduces `0032`'s
+   published table exactly.
+   Still owed: `.1b.5`, whether the tenth joins `distinct_emit_surfaces` — today the interaction
+   gate covers **8 of 9**, which `.1b.2` stated rather than left silent, and `.1b.4` measured
+   that all nine co-occur in one module on 20 of 20 seeds *under the preset's shape*, which is
+   evidence for that leaf and not proof, the gate running a different shape.
 3. **`SEMANTIC-INTROSPECTION-EXPANSION`** (`active` — **activated `2026-06-16`
    by explicit owner directive**: deep semantic introspection first-class +
    everything MCP-queryable via a top-notch API). A first-class, versioned,

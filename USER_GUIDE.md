@@ -424,20 +424,27 @@ shape without hand-authoring config JSON. The four curated presets:
   eight non-version-gated emit-projections (function / generate-loop / task /
   multi-output-task / cone-function / mux-if / case-mux-if / casez-mux-if) at
   `0.25`, plus `comb_mux_prob` / `case_mux_prob` / `casez_mux_prob` raised to
-  `0.35` so the three procedural surfaces have candidate gates. A single module
-  typically carries **all eight shapes at once**.
+  `0.35` so the three procedural surfaces have candidate gates, and
+  `nested_generate_loop` since `STRUCTURED-EMISSION-EXPANSION-2.1b.1`. Measured
+  over 20 seeds, a single module carries **all nine shapes at once on 20 of 20**.
 
   It is deliberately **not** every knob at `1.0`. The projections are mutually
   exclusive per gate and run in a fixed order, so at `1.0` the first pass
   (`function_emit`) claims every gate the later passes' candidate sets overlap
-  and five surfaces emit nothing — measured, the pre-`0032` preset set four
-  surfaces to `1.0` and emitted **one**. Under mutual exclusion, probability is
-  *priority*, not intensity. `0.25` is calibrated to maximise the
+  and **six of the nine** emit nothing — measured, and the pre-`0032` preset set
+  four surfaces to `1.0` and emitted **one**. Under mutual exclusion, probability
+  is *priority*, not intensity. `0.25` is calibrated to maximise the
   least-represented surface (decision
-  [`0032`](docs/decisions/0032-emit-surface-interaction-gate.md)).
+  [`0032`](docs/decisions/0032-emit-surface-interaction-gate.md)); it was
+  **re-derived over nine surfaces at `STRUCTURED-EMISSION-EXPANSION-2.1b.4` and
+  stands** — `0.30` scores higher on both criteria but is not separable from it
+  (paired `t = +1.85` / `+2.07` over 20 seeds, with 4–5 seeds *worse*), and the
+  criterion itself has stopped discriminating, because one surface's candidate
+  pool is **5.8×** smaller than its nearest neighbour's. Re-run it with
+  `python3 scripts/structured_emission_max_calibration.py`.
 
   ```bash
-  # 12 modules, each carrying all eight structured surfaces
+  # 12 modules, each carrying all nine structured surfaces
   anvil --seed 42 --count 12 --profile structured-emission-max --out ./sem
   ```
 - `sv2023-upopts` — `--sv-version 2023` + the `union soft` low-bits-slice

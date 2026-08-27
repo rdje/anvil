@@ -456,3 +456,72 @@ isolate a regression to one surface, which a combined gate cannot
   `src/ir/cone_function_emit.rs` (`.4`'s consumer census),
   `book/src/structured-emission.md` + `USER_GUIDE.md` + `README.md` (the preset's meaning),
   `docs/evidence/` (`.3`'s digest).
+
+
+## Amendment — the max-min recalibrated over NINE surfaces (`STRUCTURED-EMISSION-EXPANSION-2.1b.4`, `2026-08-27`)
+
+Added rather than rewritten ([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)):
+§5 above is what was measured over **eight** surfaces and stays exactly as measured. §5 also
+instructed that the max-min be **recalibrated** when a surface joins the preset. A tenth joined
+at `STRUCTURED-EMISSION-EXPANSION-2.1b.1`, so this is that run.
+
+**Producer:** `python3 scripts/structured_emission_max_calibration.py`. Everything is derived
+through the binary — the shape is `anvil --profile structured-emission-max --dump-config`, the
+surface set is the `*_emit_prob` keys that dump *moves*, so a future surface joins the
+experiment by joining the preset. **Its `--control` reproduces §5's table exactly** —
+`51.4 / 73.8 / 70.2 / 37.0` at `0.15 / 0.25 / 0.35 / 0.50` — before any new number is read
+off it.
+
+### The verdict: `0.25` stands, and the criterion is what the run was really about
+
+| `p` | eight-surface mean min (20 seeds) | nine-surface mean min (20 seeds) |
+| --- | ---: | ---: |
+| `0.20` | 61.0 | 5.4 |
+| **`0.25`** | **70.8** | **4.8** |
+| `0.30` | **75.3** | **6.0** |
+| `0.35` | 66.5 | 4.9 |
+| `0.40` | 57.0 | 4.5 |
+
+**(1) `0.30` wins both columns and is not separable from `0.25`.** Paired over the same 20
+seeds: `+4.45` on the eight-surface floor (`t = +1.85`; **4 of 20** seeds *worse*) and `+1.20`
+on the nine (`t = +2.07`; **5** worse, **4** tied). Every *other* grid point **is** separated
+from `0.30` (`t = 3.15 … 7.98`), so the experiment discriminates — it simply does not
+discriminate here. §5's grid stepped **over** `0.30`; the honest statement is that the useful
+band is `0.25`–`0.30` and that moving a shipped constant on a difference its own experiment
+cannot separate would be fitting to a sample.
+
+**(2) On nine surfaces the max-min stops measuring a probability trade-off.** The floor is
+pinned by `nested_generate_loop` at **every** grid point. Its **isolated ceiling** — its knob
+alone at `1.0` under this shape, seeds 1–5 — is **60.0**, against **350.4** for the next
+smallest (`casez_mux_if`) and **4,055.0** for the largest (`function` / `task`). §5's criterion
+trades probability between surfaces whose pools are comparable; no `p` closes a **5.8×**
+population gap, which is why the nine-surface column wanders between `4.5` and `6.0` across the
+whole sweep and why its argmax moved between two grid resolutions before the sample was widened.
+
+**(3) Part of that gap is pool competition, and it is measured rather than argued.**
+`--silence generate_loop_emit_prob` roughly **doubles** the tenth surface's floor
+(`3.6 → 6.6` at `p = 0.25`, 5 seeds): the two `generate` surfaces share one candidate set and
+the single-level pass rolls first. The remainder is population, not priority — even silenced,
+the tenth surface's counts are `0–16` where its siblings' are `48–98`.
+
+### Two numbers in this record are now stale, and both are corrected here rather than in place
+
+- **§5's table is a 5-seed mean.** At 20 seeds the same experiment reports **70.8** and
+  **66.5** where §5 published **73.8** and **70.2**. The ordering, the argmax band and the
+  conclusion are unchanged; only the sample differs. The control's published-number check is
+  therefore **scoped to §5's own seed set** and refuses loudly outside it — a control that read
+  a legitimate widening as *the record is wrong* is the cry-wolf shape `TOOLBOX.md` §6 records.
+- **"five surfaces emit nothing" at `1.0` is now SIX.** Re-measured over nine knobs at `1.0`,
+  seeds 1–5: **3 of 9** emit on every seed, the same three (`function`, `case_mux_if`,
+  `casez_mux_if`). The tenth joins the silenced group, for the reason §5 already gives — its
+  candidates are `generate_loop`'s, which `function_emit` claims first.
+
+### What this licenses the preset to claim
+
+At `0.25`, **all nine** non-version-gated surfaces fire in **one module on 20 of 20 seeds**
+(the nine-surface per-seed minimum is never `0`). `0.20` and `0.40` each starve a surface to
+zero on one seed; `0.25`, `0.30` and `0.35` do not. That is evidence — not proof — bearing on
+`STRUCTURED-EMISSION-EXPANSION-2.1b.5`, which decides whether the tenth surface joins
+`distinct_emit_surfaces` and raises `ALL_EMIT_SURFACES` to `9`: the interaction gate runs
+`all_emit_surfaces_focus_config`, a *different* shape from the preset, so that leaf must
+re-measure rather than inherit this.

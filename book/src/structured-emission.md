@@ -1367,14 +1367,18 @@ The consequence catches everyone the first time:
 > *priority*, not an intensity.** Turning every knob up does not turn every
 > surface up — it hands the whole gate graph to whichever pass runs first.
 
-Set all eight non-version-gated knobs to `1.0` and `function_emit`, second in the
+Set all nine non-version-gated knobs to `1.0` and `function_emit`, second in the
 chain, claims **every** admissible gate. That set is a superset of
 `generate_loop`'s `{N{x}}` replications, `task_emit`'s candidates,
 `multi_output_task`'s members, `cone_function`'s roots and interiors, and
 `mux_if`'s 2:1 muxes. Each later pass then correctly finds nothing left, and the
-emitted module carries **three** shapes, not eight — only `case_mux_if` and
+emitted module carries **three** shapes, not nine — only `case_mux_if` and
 `casez_mux_if` survive alongside, because `CaseMux` and `CasezMux` are outside
-`function_emit`'s admissible set in the first place.
+`function_emit`'s admissible set in the first place. Re-measured over nine
+surfaces at `STRUCTURED-EMISSION-EXPANSION-2.1b.4`: still **3 of 9** on all five
+canonical seeds, so the tenth surface joins the six that are silenced rather than
+the three that survive — its candidates are `generate_loop`'s, which
+`function_emit` already claimed.
 
 This is not a bug in any surface. It is what mutual exclusion *means*. But it does
 mean **maximum coverage and maximum diversity are opposite goals**, and diversity
@@ -1384,9 +1388,9 @@ worth having.
 ### The fix: an intermediate probability
 
 Give every surface a *partial* claim and each pass leaves work for the next.
-Around `0.25` all eight surfaces appear together in a single module, and the value
-is chosen to maximise the **least-represented** surface's count rather than the
-total. That is exactly what the `structured-emission-max` preset applies, together
+At `0.25` all nine surfaces appear together in a single module — measured on **20
+of 20** seeds — and the value is chosen to maximise the **least-represented**
+surface's count rather than the total. That is exactly what the `structured-emission-max` preset applies, together
 with raised `comb_mux_prob` / `case_mux_prob` / `casez_mux_prob` so the three
 procedural surfaces have candidate gates at all:
 

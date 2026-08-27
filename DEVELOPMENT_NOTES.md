@@ -10,6 +10,62 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — a max-min stops measuring the knob when one surface's pool is an order of magnitude smaller — `STRUCTURED-EMISSION-EXPANSION-2.1b.4`
+
+**What the leaf was for.** Decision `0032` §5 adopted `STRUCTURED_EMISSION_MAX_PROB = 0.25` from
+a **max-min over eight** structured-emission surfaces — *how well represented is the
+least-represented surface* — and instructed that the max-min be **recalibrated** whenever a
+surface joins the `structured-emission-max` preset. A tenth joined, so this re-ran it over nine.
+
+**The verdict is `0.25` stands, and the reason is not the one the leaf expected.** Two findings,
+in the order they arrived, because the second is what makes the first safe to act on.
+
+**1. `0.30` wins both criteria and is not separable from `0.25`.** `0032`'s grid stepped
+`0.15 / 0.25 / 0.35 / 0.50` — it never measured `0.30`. On a finer grid `0.30` is the argmax on
+the eight-surface floor *and* on the nine. But paired over 20 matched seeds the difference is
+`+4.45` (`t = +1.85`, **4 of 20 seeds worse**) and `+1.20` (`t = +2.07`, **5 worse, 4 tied**),
+while every *other* grid point is separated from `0.30` at `t = 3.15 … 7.98`. **The experiment
+discriminates; it just does not discriminate here.** The band is `0.25`–`0.30` and the number
+inside it is not something this experiment can choose — so moving a shipped constant would be
+fitting to a sample.
+
+**2. The criterion itself degenerated, and that is the reusable part.** The nine-surface floor is
+pinned by `nested_generate_loop` at **every** grid point. Measured, its **isolated ceiling** —
+its own knob alone at `1.0` under the preset's shape — is **60.0**, against **350.4** for the next
+smallest and **4,055.0** for the largest. A max-min trades *probability* between surfaces whose
+*populations* are comparable; **no `p` closes a 5.8× population gap.** Symptom worth recognising
+before the diagnosis: the nine-surface column wanders between `4.5` and `6.0` across the whole
+sweep, and its argmax moved between two grid resolutions until the seed sample was widened. **A
+criterion whose argmax depends on the grid spacing is not selecting anything.**
+
+**Part of the gap is competition and it is measured, not inferred.** `--silence
+generate_loop_emit_prob` roughly **doubles** the tenth surface's floor (`3.6 → 6.6` at `0.25`):
+the two `generate` surfaces share one candidate set and the single-level pass rolls first. The
+rest is population — even silenced, the tenth's counts are `0–16` where its siblings' are `48–98`.
+
+**A control that fires on a legitimate widening is a nuisance, and this one nearly was.** The
+harness reproduces `0032`'s published table exactly at `0.15 / 0.25 / 0.35 / 0.50` — which is how
+the numbers below are trustworthy at all — but `0032` published a **5-seed** mean, and at 20 seeds
+the same experiment reports `70.8 / 66.5` against its `73.8 / 70.2`. A first cut compared
+regardless of `--seeds` and read that as *the record is wrong*. It is not; the sample changed. The
+comparison is now **scoped to `0032`'s own seed set and loudly refused outside it**, both
+directions exercised. **The general form: a control that pins a published number must also pin the
+sample that number was measured over, or widening the sample looks like a defect.**
+
+**Two landed numbers went stale and are corrected additively (`0056`), never in place.** `0032`'s
+*"five surfaces emit nothing"* at `1.0` is **six** over nine knobs (3 of 9 emit, the same three on
+every seed); and the preset may now claim what it previously could not — at `0.25`, **all nine**
+surfaces fire in one module on **20 of 20** seeds.
+
+**Why the producer is a tracked instrument rather than a transcript.** The eleventh surface will
+owe this experiment again. `scripts/structured_emission_max_calibration.py` derives its shape and
+its **surface set** through the binary — the `*_emit_prob` keys the preset moves off default — so
+a new surface joins the experiment by joining the preset, with nothing to re-type (`0033`), and it
+carries four floors because every leg here has a way of passing vacuously: an unknown `--config`
+key is silently dropped, a stale knob→metric table would measure the wrong field, an all-zero grid
+point means the shape is wrong rather than the probability, and the control is what catches the
+harness itself.
+
 ## 2026-08-27 — two doctrines can deadlock: one MANDATES the write the other FORBIDS — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66`
 
 **What happened.** Adding the tenth `tool_matrix` gate flag turned `LIVE-DOC-CONTAINMENT` RED and

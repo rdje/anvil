@@ -29,3 +29,38 @@ by pushing every knob up.
 **A tenth surface joins at the shared intermediate value, never at `1.0`.** Full detail, the
 measurement, and the drift test that keeps the preset honest:
 [`0032`](../decisions/0032-emit-surface-interaction-gate.md).
+
+
+## Correction — `STRUCTURED-EMISSION-EXPANSION-2.1b.4`, `2026-08-27`
+
+Added rather than rewritten ([`0056`](../decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)):
+the text above is what was published over **nine** knobs, and a **tenth** surface has since
+joined the preset.
+
+- **"five later surfaces emit zero" is now SIX.** Re-measured with all **nine**
+  non-version-gated knobs at `1.0` over the preset's shape, seeds 1–5: **3 of 9** surfaces
+  emit on every seed — the same three (`function`, `case_mux_if`, `casez_mux_if`) — so six are
+  silenced. The tenth surface joins the silenced group rather than the survivors, and for the
+  reason the card already gives: its candidates are `generate_loop`'s, which `function_emit`
+  claimed first.
+- **The `0.25` calibration was re-derived over nine and STANDS**, but the interesting result
+  is that the criterion has stopped discriminating. `0.30` scores higher on **both** the
+  eight- and nine-surface floor and is **not separable** from `0.25` — paired over 20 matched
+  seeds, `t = +1.85` and `+2.07`, with 4 and 5 of 20 seeds *worse* — while every other grid
+  point **is** separated (`t = 3.15 … 7.98`). The band is `0.25`–`0.30`; the number inside it
+  is not something this experiment can choose.
+- **Why the criterion degenerated, which is the part to carry.** `0032`'s max-min trades
+  probability between surfaces with **comparable candidate pools**. The tenth surface's
+  isolated ceiling — its knob alone at `1.0` under this shape — is **60.0**, against **350.4**
+  for the next smallest and **4,055.0** for the largest. No probability closes a **5.8×**
+  population gap, so the nine-surface floor is pinned by that one surface at every grid point
+  and wanders between `4.5` and `6.0` across the whole sweep. **When a new surface's pool is an
+  order of magnitude smaller than its siblings', max-min stops measuring the knob and starts
+  measuring the pool.**
+- **What the preset may now claim, because it was measured:** at `0.25`, all **nine** surfaces
+  fire in one module on **20 of 20** seeds.
+
+Re-runnable: `python3 scripts/structured_emission_max_calibration.py`, whose `--control`
+reproduces `0032`'s published table exactly before any new figure is read off it, and whose
+`--silence KNOB` shows a shared candidate pool as a delta (silencing `generate_loop_emit_prob`
+roughly **doubles** the tenth surface's floor).

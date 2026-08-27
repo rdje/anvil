@@ -2267,12 +2267,41 @@ pub struct Preset {
 /// once, downstream-clean across Verilator + both Yosys modes + Icarus.
 ///
 /// **The tenth surface joined at `STRUCTURED-EMISSION-EXPANSION-2.1b.1`**, at
-/// this same shared value and never at `1.0`, exactly as the sentence this
-/// replaces required. The two numbers above are `0032`'s measurement over
-/// **eight** surfaces and are left as measured — `0.25` is not re-derived here,
-/// because a max-min over nine is a different experiment. That recalibration is
-/// owned by `STRUCTURED-EMISSION-EXPANSION-2.1b.4` and is the reason the
-/// preset's own description no longer claims a per-module surface count.
+/// this same shared value and never at `1.0`. The two numbers above are `0032`'s
+/// measurement over **eight** surfaces and are left exactly as measured.
+///
+/// **THE RECALIBRATION OVER NINE RAN AT `STRUCTURED-EMISSION-EXPANSION-2.1b.4`
+/// (`2026-08-27`) AND `0.25` STANDS — but the criterion, not the number, is what
+/// the run was about.** Re-runnable:
+/// `python3 scripts/structured_emission_max_calibration.py`, whose `--control`
+/// reproduces `0032`'s published table exactly before any new figure is read off
+/// it. Three findings, each measured over **20** matched seeds:
+///
+/// 1. **`0.30` scores higher than `0.25` on both criteria and is not separable
+///    from it.** Paired over the same seeds: `+4.45` on the eight-surface floor
+///    (`t = +1.85`, 4 of 20 seeds *worse*) and `+1.20` on the nine (`t = +2.07`,
+///    5 worse, 4 tied). Every *other* grid point **is** separated from `0.30`
+///    (`t = 3.15 … 7.98`), so the experiment discriminates — it just does not
+///    discriminate here. Moving a shipped constant on a difference its own
+///    experiment cannot separate is fitting to a sample. `0032` stepped over
+///    `0.30`; the honest statement is that the useful band is `0.25`–`0.30`.
+/// 2. **On nine surfaces the max-min stops measuring a probability trade-off.**
+///    The floor is pinned by `nested_generate_loop` at *every* grid point, and
+///    that surface's isolated ceiling — its knob alone at `1.0` under this
+///    preset's shape — is **60.0** against **350.4** for the next smallest and
+///    **4,055.0** for the largest. `0032`'s criterion trades probability between
+///    surfaces with comparable pools; no `p` closes a **5.8×** population gap, and
+///    the nine-surface floor accordingly wanders between `4.5` and `6.0` across
+///    the whole grid.
+/// 3. **Part of that gap is pool competition, measured rather than argued.**
+///    `--silence generate_loop_emit_prob` roughly **doubles** the nested floor
+///    (`3.6 → 6.6` at `0.25`) — the two `generate` surfaces share one candidate
+///    set and the single-level pass rolls first. The rest is population.
+///
+/// **What the preset's description may now claim, because it was measured:** at
+/// `0.25`, **all nine** non-version-gated surfaces fire in one module on **20 of
+/// 20** seeds (the nine-surface per-seed minimum is never `0`). `0.20` and `0.40`
+/// each starve a surface to zero on one seed; `0.25`, `0.30` and `0.35` do not.
 pub const STRUCTURED_EMISSION_MAX_PROB: f64 = 0.25;
 
 /// The shared selector-block probability the `structured-emission-max` preset
@@ -2323,10 +2352,13 @@ pub fn presets() -> Vec<Preset> {
             description: "Maximum structured-surface DIVERSITY: all nine \
                           non-version-gated emit-projections at 0.25, plus the \
                           three selector knobs raised so the procedural surfaces \
-                          have candidates. NOT 1.0-everything — the projections are \
-                          mutually exclusive and run in a fixed order, so at 1.0 \
-                          the first pass claims every gate and five surfaces emit \
-                          nothing (decision 0032).",
+                          have candidates. Measured at 0.25 over 20 seeds, one \
+                          module carries ALL NINE at once on 20 of 20. NOT \
+                          1.0-everything — the projections are mutually exclusive \
+                          and run in a fixed order, so at 1.0 the first pass claims \
+                          every gate and SIX of the nine emit nothing (decision \
+                          0032, recalibrated over nine at \
+                          STRUCTURED-EMISSION-EXPANSION-2.1b.4).",
             overrides: Overrides {
                 function_emit_prob: Some(STRUCTURED_EMISSION_MAX_PROB),
                 generate_loop_emit_prob: Some(STRUCTURED_EMISSION_MAX_PROB),
