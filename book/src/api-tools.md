@@ -278,13 +278,22 @@ vetted tools on it; return structured per-tool reports + an overall verdict.
 > whenever the project lives on a mounted disk, and is purged behind your
 > back — which is fatal for an artifact you intended to keep. The
 > directory is removed after each run unless you ask to keep it.
+>
+> **Why the directory ends in `-p<pid>`.** `run_id` is a *content address*, so
+> two runs of the same `(seed, knobs)` agree on it by design — and would
+> otherwise agree on the whole directory, under a root two processes on one
+> checkout both resolve. Since the directory is removed on the way out, two
+> concurrent runs at one seed had one of them delete the sandbox from under a
+> tool the other was still running. The process id separates the directory and
+> leaves the address alone: **`run_id` is unchanged**, and it stays what you
+> reproduce from and resolve `anvil://artifact/<run_id>/…` by.
 
 ```json
 { "name": "validate", "arguments": { "seed": 42, "tools": ["verilator", "yosys"] } }
 ```
 ```json
 { "run_id": "3f1c…", "lane": "dut", "kind": "module", "top": "mod_42_0000",
-  "sandbox": ".cache/anvil-sandbox/anvil-validate-3f1c…",
+  "sandbox": ".cache/anvil-sandbox/anvil-validate-3f1c…-p8421",
   "tools": [ { "tool": "verilator", "success": true, "exit_code": 0, "error": null },
              { "tool": "yosys-without-abc", "success": true, "exit_code": 0, "error": null } ],
   "ok": true, "declined": null }
@@ -387,7 +396,7 @@ classified `divergences` (each `{ kind, tools }` with `kind` =
 ```
 ```json
 { "run_id": "3f1c…", "lane": "dut", "kind": "module", "top": "mod_42_0000",
-  "sandbox": ".cache/anvil-sandbox/anvil-validate-3f1c…",
+  "sandbox": ".cache/anvil-sandbox/anvil-divergence-3f1c…-p8421",
   "verdicts": [ { "tool": "verilator", "verdict": "accept", "exit_code": 0 },
                 { "tool": "yosys-without-abc", "verdict": "accept", "exit_code": 0 },
                 { "tool": "yosys-with-abc", "verdict": "accept", "exit_code": 0 } ],

@@ -10,6 +10,58 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — a content address is a good directory name right up until two processes want it — `CI-GATE-HEALTH.12`
+
+**The defect, and it is product code rather than a test.** `prepare_dut_sandbox` names the per-run
+sandbox from the **content address** of `(lane, seed, knobs, version)`, under a caller-set root
+whose default two processes on one clone both resolve. `validate` removes that directory
+unconditionally on the way out. There is no lock. So two `anvil hunt` sweeps at the same seed and
+knobs derive the *same* directory — deliberately, since that is what a content address is for — and
+one deletes it under the other.
+
+**The symptom I predicted, and the one that actually happens.** The leaf was registered from the
+code path and said so, which is why its first act was to reproduce rather than to fix. Predicted: a
+tool opens a vanished input, exits non-zero, `validate` classifies it as a **rejection**, `hunt`
+reports it as a finding — a spurious generator bug through the one surface this project treats as
+authoritative. Observed, 5 of 5 concurrent pairs: an **abort**. `anvil hunt` exits 1 with no report
+at all, on `Error: write <sandbox>/<top>.yosys-without-abc.stdout.log / No such file or directory`,
+because ANVIL's **own log write** into the sandbox fails before any tool gets the chance to misread
+anything. The whole sweep's work is lost instead of one seed being misclassified.
+
+**Which direction that correction runs is the part worth keeping.** The observed mode is *louder*
+and therefore *less dangerous* than the predicted one — a crash naming a path beats a false
+generator bug filed as a finding. So the registration **over-stated the severity**, and the record
+says so rather than letting the sharper claim stand because it reads better. The predicted mode is
+not shown impossible; ANVIL's log write simply gets there first. **A claim derived from a code path
+is a hypothesis with a named first act, not a finding** — this one was right about the class, the
+cause and the fix, and wrong about the symptom.
+
+**The fix separates the directory and leaves the address alone.** `run_id` is published: it is what
+`manifest.json` records, what `anvil://artifact/<run_id>/…` resolves, and what `repro.sh` regenerates
+from, so changing it was ruled out before anything was written. `paths::process_scoped(label)` is
+`process_scratch`'s rule as a **name** rather than a path, for the callers that already hold a
+caller-fixed root (decision `0004`) and so must not be handed a different one. The two are one
+function — `process_scratch(l) == sandbox_root().join(process_scoped(l))` — and a unit test asserts
+that identity rather than trusting it, so the PID is spelled in exactly one place.
+
+**Two sites, not one, and the second is easy to miss.** `prepare_dut_sandbox` is the obvious one.
+`hunt`'s cross-simulator work dir derives from the *same* `run_id` under the *same* root by a
+separate `join`, and had the identical defect. Grep the run-id joins, not just the function you came
+in through.
+
+**What the regression test pins is the pair, because separating them is the defect.** One test
+asserts the directory carries `std::process::id()` **and** that `run_id` still equals
+`content_run_id(…)` **and** that the `run_id` alone does not determine the directory. Any one of
+those three alone passes while the bug is present or while the fix is wrong in the other direction.
+
+**A published path string moved, and that is a book edit.** `ValidateReport.sandbox` gains the
+suffix. `repro.sh` substitutes it away by **exact** match, so the substitution still holds and the
+existing "the dead sandbox path does not survive into the script" test still passes. Two
+`book/src/api-tools.md` examples and a `USER_GUIDE.md` paragraph follow the new shape — and one of
+those examples was **already wrong** in a way this leaf did not cause (the `divergence` example
+showed the `validate` prefix), repaired in the same edit rather than left standing beside a line
+being corrected for another reason.
+
 ## 2026-08-27 — a 100 % cry-wolf rate computed over an empty positive class — `CI-GATE-HEALTH.11`
 
 **The question.** `.10` closed a fixture-collision defect and left an obvious follow-on: nothing

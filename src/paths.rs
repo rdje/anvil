@@ -128,7 +128,24 @@ pub fn sandbox_root() -> PathBuf {
 /// Nothing is created here; the path is computed and the caller
 /// decides whether it should exist.
 pub fn process_scratch(label: &str) -> PathBuf {
-    sandbox_root().join(format!("{label}-p{}", std::process::id()))
+    sandbox_root().join(process_scoped(label))
+}
+
+/// `label`, made unique to this process — the same rule as
+/// [`process_scratch`], as a **name** rather than a path.
+///
+/// It exists for the callers that already hold the root they mean to
+/// write under, which is every caller that honours decision `0004`'s
+/// *the caller fixes the root, never the agent*. Those cannot go
+/// through [`process_scratch`], because that would silently overrule
+/// the root they were given; what they need is the leaf name.
+///
+/// `CI-GATE-HEALTH.12`. The two are one function so the PID is spelled
+/// in exactly one place — `process_scratch(l) == sandbox_root().join(
+/// process_scoped(l))` by construction rather than by agreement
+/// (`feedback_full_factorization`).
+pub fn process_scoped(label: &str) -> String {
+    format!("{label}-p{}", std::process::id())
 }
 
 #[cfg(test)]
@@ -259,5 +276,20 @@ mod tests {
     fn process_scratch_is_stable_within_the_process_and_split_by_label() {
         assert_eq!(process_scratch("stable"), process_scratch("stable"));
         assert_ne!(process_scratch("stable"), process_scratch("other"));
+    }
+
+    /// The two resolvers are one rule, so a caller that already holds its
+    /// own root cannot drift from a caller that does not — the PID is
+    /// spelled in exactly one place and this is what says so.
+    #[test]
+    fn process_scoped_is_the_leaf_name_process_scratch_joins() {
+        assert_eq!(
+            process_scratch("same-rule"),
+            sandbox_root().join(process_scoped("same-rule"))
+        );
+        assert_eq!(
+            process_scoped("same-rule"),
+            format!("same-rule-p{}", std::process::id())
+        );
     }
 }

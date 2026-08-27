@@ -124,7 +124,7 @@ a digest instead.
 
 ---
 
-## 2. Not evidence — ANVIL's own vocabulary (22)
+## 2. Not evidence — ANVIL's own vocabulary (23)
 
 Tokens that match the `anvil-<name>` shape but are **not** citations of a
 banked artifact: binary names, directory names, Action inputs, negative-control
@@ -140,6 +140,11 @@ closed historical fact, §2 describes a living vocabulary.
 - `anvil-bisim-merged.sv` — the `ANVIL_DUMP_BISIM_SV` debug dump *file*
 - `anvil-brandnew-gate-r9` — the `EVIDENCE-BANK-DURABILITY.3` negative-control fixture token
 - `anvil-emitted` — English prose (“an anvil-emitted module”)
+- `anvil-divergence-3f1c` — an elided sandbox path in a book API example — illustrative,
+  decision `0030` class (d). The sibling of `anvil-validate-3f1c` below, and it appears
+  here because `CI-GATE-HEALTH.12` repaired that example: it had shown the **`validate`**
+  prefix under the `divergence` tool, which uses `anvil-divergence`. Correcting a wrong
+  example minted a new token of this shape, and the gate caught it
 - `anvil-fake-bank-r1` — the `VOLUME-DATA-LOCALITY.7` negative-control fixture token
 - `anvil-hunt-bundles` — the Action’s default reproducer-bundle artifact name
 - `anvil-hunt-turnkey-cli-bug-hunt` — a **Markdown heading-anchor slug**: the `USER_GUIDE.md`

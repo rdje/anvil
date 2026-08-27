@@ -1345,10 +1345,27 @@ impl DutSandbox {
 }
 
 /// Generate the DUT for `(seed, cfg)` deterministically into a fresh
-/// `<root>/<prefix>-<run_id>` directory and write `<top>.sv` into it. The shared
-/// generate → sandbox lifecycle behind [`validate`] (`prefix = "anvil-validate"`)
-/// and [`validate_tool_specs`] (`prefix = "anvil-divergence"`). The caller fixes
-/// `root` — never the agent (decision `0004`).
+/// `<root>/<prefix>-<run_id>-p<pid>` directory and write `<top>.sv` into it. The
+/// shared generate → sandbox lifecycle behind [`validate`] (`prefix =
+/// "anvil-validate"`) and [`validate_tool_specs`] (`prefix =
+/// "anvil-divergence"`). The caller fixes `root` — never the agent (decision
+/// `0004`).
+///
+/// # Why the directory carries a PID and the `run_id` does not
+///
+/// `run_id` is the **content address** of `(lane, seed, knobs, version)`, so two
+/// runs of the same inputs agree on it by design — and therefore agreed on the
+/// whole directory, under a root two processes on one clone both resolve. The
+/// lifecycle then removes that directory on the way out. `CI-GATE-HEALTH.12`
+/// measured what follows: two concurrent `anvil hunt` sweeps at one seed, and
+/// **one of them aborts** with an `ENOENT` on a log file, because the other
+/// deleted the sandbox from under a tool that was still running. Four rounds,
+/// four aborts. The whole sweep's work is lost, and the error names a path
+/// rather than the cause.
+///
+/// [`crate::paths::process_scoped`] keeps the address and separates the
+/// directory. The `run_id` a caller sees, resolves resources by, and reproduces
+/// from is **unchanged**; only the ephemeral path it is staged in moves.
 pub fn prepare_dut_sandbox(
     seed: u64,
     cfg: &Config,
@@ -1359,7 +1376,7 @@ pub fn prepare_dut_sandbox(
     // Generate deterministically. Mirrors the CLI / MCP single-artifact
     // dispatch: a hierarchy range ⇒ a design, else a leaf module.
     let (kind, top, sv) = generate_dut_artifact(cfg)?;
-    let dir = root.join(format!("{prefix}-{run_id}"));
+    let dir = root.join(crate::paths::process_scoped(&format!("{prefix}-{run_id}")));
     std::fs::create_dir_all(&dir).with_context(|| format!("create sandbox {}", dir.display()))?;
     let sv_path = dir.join(format!("{top}.sv"));
     std::fs::write(&sv_path, &sv).with_context(|| format!("write {}", sv_path.display()))?;
@@ -2664,6 +2681,39 @@ mod tests {
         assert!(report.declined.is_none());
         // Default keep_sandbox = false ⇒ the shared sandbox is removed.
         assert!(!Path::new(&report.sandbox).exists());
+    }
+
+    /// `CI-GATE-HEALTH.12` — the sandbox directory is scoped to this process,
+    /// while the `run_id` it is named after is not.
+    ///
+    /// The two halves are asserted together because separating them is the
+    /// defect: `run_id` is a content address, so two concurrent runs of one
+    /// `(seed, knobs)` MUST agree on it and MUST NOT agree on the directory the
+    /// artifact is staged in — the lifecycle removes that directory on the way
+    /// out, and the loser of the race hit an `ENOENT` mid-run. Asserting the
+    /// PID against `std::process::id()` rather than against a recorded number,
+    /// which could only ever describe an earlier run.
+    #[test]
+    fn the_sandbox_directory_is_process_scoped_while_the_run_id_is_not() {
+        let cfg = Config {
+            seed: 21,
+            ..Config::default()
+        };
+        let root = test_root("process-scoped");
+        let sb = prepare_dut_sandbox(21, &cfg, &root, "anvil-validate").unwrap();
+
+        // The address is the content address, untouched by the scoping.
+        assert_eq!(sb.run_id, content_run_id("dut", 21, &cfg));
+        let leaf = sb.dir.file_name().unwrap().to_string_lossy().to_string();
+        assert_eq!(
+            leaf,
+            format!("anvil-validate-{}-p{}", sb.run_id, std::process::id())
+        );
+        // The discriminating half: the run_id alone does not determine the
+        // directory, which is the whole property.
+        assert_ne!(leaf, format!("anvil-validate-{}", sb.run_id));
+        assert!(sb.sv_path.starts_with(&sb.dir));
+        std::fs::remove_dir_all(&root).ok();
     }
 
     /// `DOWNSTREAM-ADAPTER-EXPANSION.2a.3` + `.2b.1` — `validate_tool_specs`

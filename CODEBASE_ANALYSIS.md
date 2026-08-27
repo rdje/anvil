@@ -413,7 +413,14 @@ src/
 │                     all inherit it). `process_scratch(label)`
 │                     (`CI-GATE-HEALTH.10`) is the second, per-PROCESS
 │                     resolver: `<sandbox_root>/<label>-p<pid>`, computed
-│                     and never created. It exists because the root is one
+│                     and never created; `process_scoped(label)`
+│                     (`.12`) is the same rule as a **name** rather than a
+│                     path, for the callers that already hold a
+│                     caller-fixed root (decision `0004`) and so must not
+│                     be handed a different one. The two are one function —
+│                     `process_scratch(l) == sandbox_root().join(
+│                     process_scoped(l))` — so the pid is spelled once.
+│                     It exists because the root is one
 │                     directory per CHECKOUT, so a fixture joining a fixed
 │                     name onto it is unique among tests and shared among
 │                     processes — safe under libtest's threads, a data race
@@ -1298,7 +1305,11 @@ src/
 │                     `.5.2` adds the controlled `validate(seed, &Config,
 │                     &ValidateOptions) -> ValidateReport` orchestration here:
 │                     generate the DUT artifact deterministically into a fresh
-│                     per-run sandbox (`<root>/anvil-validate-<run_id>/`), run
+│                     per-run sandbox (`<root>/anvil-validate-<run_id>-p<pid>/`
+│                     since `CI-GATE-HEALTH.12` — the pid separates the
+│                     directory two concurrent runs of one `(seed, knobs)`
+│                     would otherwise share and delete under each other,
+│                     while the content-addressed `run_id` is unchanged), run
 │                     the selected vetted tools (the `AcceptanceTool` allow-list
 │                     — fixed binary names), ram-guard via `MemGuard` before each
 │                     spawn (decline-to-start-more), and return per-tool

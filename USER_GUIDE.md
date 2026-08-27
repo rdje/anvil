@@ -2535,6 +2535,15 @@ whenever the project lives on a mounted disk, and it is purged without warning,
 which silently destroys artifacts you meant to keep. Sandboxes are removed after
 each run regardless; the setting controls *which volume* the work happens on.
 
+**Two runs at once on one checkout are safe.** The per-run sandbox is named
+`<prefix>-<run_id>-p<pid>`. The `run_id` is a *content address* of
+`(seed, knobs)`, so two runs of the same inputs agree on it deliberately — and
+would otherwise have agreed on the whole directory, which is removed on the way
+out. Before `CI-GATE-HEALTH.12` that made two concurrent `anvil hunt` sweeps at
+one seed abort each other. The process id separates the directory and **leaves
+the address alone**: `run_id` is what you reproduce from and what
+`anvil://artifact/<run_id>/…` resolves by, and it is unchanged.
+
 ### Use ANVIL in your CI (the GitHub Action)
 
 ANVIL ships a **drop-in composite GitHub Action** (`CI-PACKAGING-DISTRIBUTION`,

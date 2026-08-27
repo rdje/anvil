@@ -293,10 +293,16 @@ fn cross_sim_mismatch(req: &HuntRequest, cfg: &Config, run_id: &str) -> Option<D
     // but it is handled rather than unwrapped: `None` means "no cross-sim verdict",
     // which is exactly what a generator defect should yield here.
     let (_kind, top, sv) = generate_dut_artifact(cfg).ok()?;
+    // Per-process for the reason `prepare_dut_sandbox` states: `run_id` is a
+    // content address, so two concurrent sweeps at one seed derived the same
+    // work dir under the same root and one removed it under the other
+    // (`CI-GATE-HEALTH.12`).
     let work_dir = req
         .validate
         .sandbox_root
-        .join(format!("anvil-hunt-diffsim-{run_id}"));
+        .join(crate::paths::process_scoped(&format!(
+            "anvil-hunt-diffsim-{run_id}"
+        )));
     let ds = run_agreement(&work_dir, &top, &sv, DIFF_SIM_VECTORS);
     if !req.validate.keep_sandbox {
         let _ = std::fs::remove_dir_all(&work_dir);
