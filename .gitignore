@@ -1,7 +1,15 @@
 /target
 /book/book-out
-Cargo.lock
 *.swp
+
+# Cargo.lock is TRACKED — see CI-GATE-HEALTH.16. It was ignored by the stock
+# `cargo new` template at the initial scaffold (5f6022f) and never by a decision
+# about this crate, which ships two binaries and a tag-triggered release workflow.
+# Ignoring it made `cargo build --locked` impossible in any fresh checkout, so
+# `Action self-test` failed on 6 of 6 recorded pushes and `release.yml` would fail
+# the same way on the first `v*` tag. It also contradicted the third load-bearing
+# principle in README.md: an untracked lock floats every CI and release build's
+# dependency versions, and `--locked` exists precisely to stop that.
 
 # Untracked commit-message scratchpad. See COMMIT.md.
 git_message_brief.txt

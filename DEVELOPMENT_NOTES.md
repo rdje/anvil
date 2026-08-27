@@ -797,6 +797,39 @@ exists to encourage", the row is describing the tree, not the leg.
 
 ---
 
+## 2026-08-28 — a tracked file said "the committed Cargo.lock" while .gitignore made committing it impossible — `CI-GATE-HEALTH.16`
+
+**What happened.** `Cargo.lock` was gitignored, so `cargo build --locked` could not run in any
+fresh checkout: `Action self-test` failed on **6 of 6** recorded pushes since `2026-06-21` and
+`release.yml` would have failed identically on the first `v*` tag. The repair is to track the
+file. What makes it worth a note is not the repair — it is what the search for a decision found.
+
+**The repository had already decided this, twice, in writing.** `release.yml`'s own header
+states that its reproducibility guarantee is *"the release tag + the committed `Cargo.lock`
+(`--locked`) + ANVIL's platform-independent ChaCha8 generation"* — decision `0022`. That
+sentence names a committed lock file that was never committed, so it has been **false in a
+tracked file since the day it landed**. And this repository's ownership doctrine already counts
+`Cargo.lock` as *code* — "a lockfile bump alters build behaviour" — which is a rule that only
+means something if the file is tracked. Two mechanisms presumed direction (a); a third silently
+prevented it.
+
+**The lesson is about where the contradiction lived.** No gate could see any of it. The claim is
+prose in a comment (`DOCTRINE_ENFORCEMENT.md` §9's *nothing here reads a claim published in
+prose*), the doctrine is prose in a note, and `.gitignore` is a file no doctrine reads. Three
+surfaces, one contradiction, zero observers — and the symptom surfaced only as a workflow that
+had never once been green, in a layer `0057` says the clone cannot read. **When a repair looks
+like a policy choice, search the tree for a decision before making one.** `git log -S` over the
+offending line took seconds and returned the whole answer: the ignore arrived with the initial
+scaffold, `5f6022f`, as the stock `cargo new` template — it was never a decision about a crate
+that ships two binaries, it just outlived the crate that it was written for.
+
+**A default is not a decision, and it ages into looking like one.** That is the general form. A
+scaffold line acquires the authority of a deliberate choice purely by sitting still while
+everything around it changes, and nothing in the repository distinguishes the two. The cheap
+discriminator is provenance: one `git log -S` tells you whether anyone ever chose it.
+
+---
+
 ## 2026-08-28 — the un-bypassable layer was running on a depth-1 clone, and no check inside the clone can see that — `CI-GATE-HEALTH.6`
 
 **What happened.** The first CI run this repository has been able to *read* since `0057` was
