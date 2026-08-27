@@ -53,7 +53,34 @@ jobs:
     # 30 min still bounds a hang far inside GitHub's own 6-hour cap.
     timeout-minutes: 30
     steps:
+      # fetch-depth: 0 — THE FULL HISTORY, AND THE DRIVER BELOW IS WHY.
+      # `actions/checkout` defaults to a DEPTH-1 clone, and three of the legs
+      # `check_doctrines.sh` runs are history-derived: ARCHIVE-RETRIEVAL runs
+      # `git show <locator>:<path>` over every `docs/archive/` descriptor,
+      # `live_doc_inventory.py --authority` walks the governed era to derive the
+      # unresolvable-work-unit residue, and `--debt` counts growth commits per
+      # surface. At depth 1 all three fail — and each fails while being CORRECT
+      # about what it observed, because the evidence that would tell a shallow
+      # clone from a real breach is the history the clone does not have. That is
+      # why E4 had been red with nothing in the repository able to see it
+      # (`CI-GATE-HEALTH.6`, decision 0057 from the other side).
+      #
+      # MEASURED BOTH WAYS at `CI-GATE-HEALTH.15` rather than argued: a depth-1
+      # clone of this repository fails all three legs and a full clone of the
+      # SAME commit passes all 12 doctrines.
+      #
+      # A SHALLOWER `fetch-depth: N` IS REFUSED. It would be cheaper, and it is
+      # a time bomb: the oldest thing a history-derived leg reaches is an archive
+      # locator, and the next descriptor written can name a commit older than any
+      # N chosen today — which returns exactly the failure above, silently, to
+      # whoever is unlucky. The cost being avoided is not worth it and is
+      # measured: 0.35 s → 1.27 s to clone, 6.4 MB → 15 MB, against a job whose
+      # ceiling is 30 minutes.
+      #
+      # ONLY THIS WORKFLOW NEEDS IT — it is the only one that runs the driver.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # Doctrine-enforcement driver (E4): runs every registered doctrine check
       # (MEMORY-ARCH + KNOWLEDGE-MAP + the code-scoped CODE-CHANGE-EVIDENCE /
