@@ -273,6 +273,19 @@ def blocker_violations(path: str, nodes: dict, sealed: bool,
 
 def violations(path: str, nodes: dict, rows: list[dict]) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
+    # A TASK FILE MUST DECLARE AT LEAST ONE NODE, and this is an existing requirement finally
+    # read rather than a new one. `docs/TASK_TREE.md`'s *Required Task File Sections* has
+    # always demanded "Task tree: all known nodes"; a file with no `- ID:` line does not have
+    # that section, and its own commit subjects then resolve against nothing -- which is how
+    # three of the seventeen pinned authority residues arose (decision `0106` §(c),
+    # `WORK-UNIT-ID-DOMAIN-GAP`). The corpus-wide floor in `check()` is a DIFFERENT assertion:
+    # it fires only when EVERY file yields nothing, i.e. when the extractor is broken. A
+    # per-file zero was invisible to it.
+    if not nodes:
+        out.append(("no-nodes", "declares no `- ID:` node — `docs/TASK_TREE.md` Required "
+                                "Task File Sections requires a Task tree of all known "
+                                "nodes, and a file with none has no id its own commit "
+                                "subjects can resolve against (`0106` §(c))"))
     seen: dict[str, int] = {}
     orders: dict[str, str] = {}
     for r in rows:
@@ -417,6 +430,16 @@ def self_test() -> int:
          {"unknown-leaf"}, "an ordered row naming a node that does not exist FIRES")
     case("F11", {"T.1": done}, [r(None, "T.1", "pending")],
          {"status-drift"}, "drift is caught in a `—` record row too, not only an ordered one")
+    # --- The PER-FILE zero, which the corpus-wide floor cannot see (`0106` §(c)) ---
+    case("F12", {}, [], {"no-nodes"},
+         "a task file declaring NO node FIRES — the class that put three commits in the "
+         "pinned authority residue")
+    case("F13", {}, [r("1", "T.1", "pending")], {"no-nodes", "unknown-leaf"},
+         "a nodeless file with a frontier ROW still FIRES on the missing nodes, and the "
+         "row is separately unknown — the two findings do not mask each other")
+    case("F14", {"T": {"Status": "closed"}}, [], set(),
+         "the SILENT half — ONE node, no frontier table at all, is a legal shape and 62 "
+         "live trees have it")
 
     # --- The EXTRACTOR, not the predicate (`-2.28`) ---------------------------
     #

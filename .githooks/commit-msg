@@ -1,8 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# THE SEGMENT GRAMMAR IS docs/TASK_TREE.md's ID Rules, and it is stated here because this is
+# the surface an author collides with. A segment is a DIGIT followed by zero or more
+# alphanumerics -- `.1`, `.0`, `.66a`, `.3b3c2`, `.1b.6` are all ids this repository mints.
+#
+# THE LEADING DIGIT IS LOAD-BEARING, not decoration: the previous class `[0-9A-Za-z]+` read
+# `MEMORY.md` as tree `MEMORY`, segment `md`, so a FILENAME passed the shape gate as a
+# work-unit id and then resolved against nothing. Swept over the whole governed era before it
+# was tightened, the digit requirement rejects exactly ONE subject of 691 and that one is the
+# defect itself -- decision 0106 §(b), leaf WORK-UNIT-ID-DOMAIN-GAP.1c, negative-controlled by
+# scripts/control_commit_msg_pattern.py.
+#
+# scripts/live_doc_inventory.py reads this pattern out of this file rather than holding a copy,
+# so the shape gate and the resolution leg cannot disagree about what an id looks like.
 subject="$(head -1 "$1")"
-unit_id='^[A-Z][A-Z0-9-]+(\.[0-9A-Za-z]+)+[[:space:]]+[—:-]'
+unit_id='^[A-Z][A-Z0-9-]+(\.[0-9][0-9A-Za-z]*)+[[:space:]]+[—:-]'
 
 if [[ "${subject}" =~ ${unit_id} ]]; then
   exit 0
@@ -12,6 +25,11 @@ cat >&2 <<MSG
 [commit-msg] rejected: subject must start with a task-tree leaf id.
   got:      ${subject}
   expected: MEMORY-ARCHITECTURE-DOC.4 — install enforcement
+  grammar:  <TREE>.<segment>[.<segment>…], where a segment STARTS WITH A DIGIT
+            (.1, .66a, .3b3c2). A segment starting with a letter is not an id —
+            that is how a filename used to pass this gate.
+  registering a new tree? the subject is <TREE>.0 — … and the commit declares
+  that node (docs/TASK_TREE.md ID Rules; decision 0106).
 See MEMORY_ARCHITECTURE.md and COMMIT.md.
 MSG
 exit 1

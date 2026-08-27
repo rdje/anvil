@@ -3,10 +3,10 @@
 ## Metadata
 
 - Tree ID: `WORK-UNIT-ID-DOMAIN-GAP`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: `Workflow / gate quality — the work-unit id join key`
 - Created: `2026-08-13`
-- Last updated: `2026-08-19`
+- Last updated: `2026-08-27`
 - Owner: repo-local workflow
 
 ## Goal
@@ -81,12 +81,12 @@ gate**, and the repair is to declare it.
 ## Task Tree
 
 - ID: `WORK-UNIT-ID-DOMAIN-GAP`
-  Status: `active`
+  Status: `done`
   Goal: `Every commit subject that passes the shape gate resolves against a declared node.`
   Children: `WORK-UNIT-ID-DOMAIN-GAP.1`
 
 - ID: `WORK-UNIT-ID-DOMAIN-GAP.1`
-  Status: `active`
+  Status: `done`
   Goal: `Decide and land the registration-commit id shape — the live class, 14 of the 17 pinned commits.`
   Acceptance: `THREE DIRECTIONS, NONE CHOSEN, and the choice is this leaf's product. (a) ADMIT A REGISTRATION NODE: docs/TASK_TREE.md's ID Rules gain a reserved child segment for the registration event and TEMPLATE.md declares it, so <TREE>.0 becomes a real node and 14 commits resolve retroactively — cheapest, but it edits the ID Rules to fit a practice rather than the reverse, and the rules say positive integers for a reason worth re-reading before it is changed. (b) RELAX THE HOOK to accept a BARE <TREE> subject, which already resolves as the tree's own container id; the registration commit then names the tree and nothing else. Costs a hook pattern change and a control row, and must not widen the shape gate to anything else. (c) REQUIRE THE FIRST LEAF IN THE REGISTRATION COMMIT — a tree is registered with .1 already declared, so the subject names .1. No mechanism changes at all; it is a workflow rule, and workflow rules are what DOCTRINE_ENFORCEMENT.md §1 calls suggestions unless something checks them. WHICHEVER WINS MUST ALSO SAY WHAT HAPPENS TO CLASSES 2 AND 3, rather than leaving them as a smaller version of the same silence: class 2 is a tree with no declared node (is a nodeless task file legal at all?), class 3 is the shape gate reading a filename as an id. RE-PIN IF ANY MEMBER BECOMES RESOLVABLE: --authority holds the declared set EQUAL to what git derives and fails when a residue is repaired without a re-pin, so the ratchet is already mechanical — do not hand-edit the digest to make a run go green.`
   Children: `WORK-UNIT-ID-DOMAIN-GAP.1a`, `WORK-UNIT-ID-DOMAIN-GAP.1b`, `WORK-UNIT-ID-DOMAIN-GAP.1c`
@@ -106,11 +106,11 @@ gate**, and the repair is to declare it.
   Commit: `WORK-UNIT-ID-DOMAIN-GAP.1b — seventeen to one, forward, with no history rewritten`
 
 - ID: `WORK-UNIT-ID-DOMAIN-GAP.1c`
-  Status: `pending`
+  Status: `done`
   Goal: `THE MECHANISM. Close class 3 in the shape gate and class 2 in the node reader, each negative-controlled, so the ruling is a check rather than a suggestion.`
   Acceptance: `TWO CHANGES, EACH WITH ITS OWN CONTROL. (1) .githooks/commit-msg's segment pattern requires a leading DIGIT, which is the grammar .1a rules; the control must show it REJECTS a NAME.ext subject and stays SILENT on an ordinary leaf subject, on a .0 registration subject, and on the letter-suffixed forms this repository actually uses (.1b.6, .3b3c2, .66a). (2) a task file declaring zero - ID: nodes is a frontier_integrity.py violation; the control must show it FIRES on a constructed nodeless fixture and stays silent on a fixture with one node. THE FLOOR THAT MATTERS: frontier_integrity.py already floors when the whole corpus yields 0 nodes, which is a different assertion -- a per-file zero is invisible to it today, and the control must separate the two or it is testing the floor it already had. RUNG R1 THROUGHOUT (0047): constructed fixtures in memory for the node leg, and for the hook leg a table of subjects fed to the pattern, so no file is mutated and exit 9 cannot occur. VERIFY: the hook control green, frontier_integrity.py --self-test green with the new rows, bash scripts/check_doctrines.sh all 12 PASS, and a sweep of the tightened pattern over the whole governed era rejecting exactly the one class-3 subject.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-08-27 -- BOTH CLASSES GATED, AND THE CONTROL CAUGHT MY OWN FIXTURES BEFORE IT CAUGHT ANYTHING ELSE. (1) .githooks/commit-msg's segment class is now a DIGIT followed by zero or more alphanumerics, so MEMORY.md no longer parses as tree MEMORY, segment md. live_doc_inventory _hook_subject_pattern READS the pattern out of the hook rather than holding a copy, so the shape gate and the resolution leg moved together by construction. (2) A task file declaring zero - ID: nodes is now a frontier_integrity.py violation, kind no-nodes -- distinct from the corpus-wide floor already there, which fires only when EVERY file yields nothing and was therefore blind to a per-file zero. THE CONTROL IS scripts/control_commit_msg_pattern.py, 14 rows, two carriers per row: the extracted pattern AND the hook actually executing on a message file, because the regex is a Python translation of a bash test and a translation is a proxy. Rows FIRE on the filename, on a bare tree-shaped word (direction (b)'s shape) and on a subject with no id; rows stay SILENT on .1, on the reserved .0, and on .1b.6 / .3b3c2 / .66a. THE LIVE CORPUS IS THE FLOOR AND RUNS FIRST: 692 governed-era subjects accepted, 1 rejected, 0 of them outside the pinned set -- a tightening that rejected real history would trip the floor rather than read as a clean run. C12 deletes the subject: relaxing the digit back out makes the filename accepted again, so the digit is what is doing the work. TWO ROWS EXIST BECAUSE MY FIRST FIXTURES WERE WRONG, and they are kept rather than deleted: an unspaced colon and a one-letter tree were ALREADY rejected before this leaf, so C9b and C10b record what was INHERITED rather than gained -- a control that does not separate the two credits the change with the wrong property. frontier_integrity.py --self-test is 32 rows, 0 failed, including F14's silent half (one node, no frontier table, which 62 live trees have). CHECKS: control_commit_msg_pattern.py 0; frontier_integrity.py 0 and --self-test 0; --authority 0 with the residue still 1 under the tightened pattern; check_enumeration_parity.sh exact after the TOOLBOX row and the docs/toolbox record landed together; bash scripts/check_doctrines.sh all 12 PASS, red once on docs/toolbox/ index_entries 87 -> 88 which the new record moved.`
+  Commit: `WORK-UNIT-ID-DOMAIN-GAP.1c — a segment starts with a digit, and a task file declares a node`
 
 ## Current Frontier
 
@@ -118,8 +118,8 @@ gate**, and the repair is to declare it.
 | --- | --- | --- | --- |
 | 1 | `WORK-UNIT-ID-DOMAIN-GAP.1a` | `done` | **Done `2026-08-27` — [`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md).** 19 `<TREE>.0` subjects exist and **5 resolve**, so direction (a) is what the practice converged on. Names the segment grammar that closes class 3 — a leading digit rejects **1 of 691** governed-era subjects and it is the defect itself — and rules on the nodeless tree. |
 | 2 | `WORK-UNIT-ID-DOMAIN-GAP.1b` | `done` | **Done `2026-08-27` — the pinned residue is `17` → `1`.** Declare the registration nodes, then re-pin `authority_grandfathered` **downward** in the same commit, which `--authority` forces rather than permits. |
-| 3 | `WORK-UNIT-ID-DOMAIN-GAP.1c` | `pending` | **Next — the mechanism.** The tightened hook pattern and a per-file zero-node assertion, each negative-controlled, so `.1a`'s ruling is a check and not a suggestion. |
-| — | `WORK-UNIT-ID-DOMAIN-GAP.1` | `active` | **Split `2026-08-27`.** Ruling, repair and mechanism are reviewable independently, and the repair cannot land before the rule that authorizes it. |
+| 3 | `WORK-UNIT-ID-DOMAIN-GAP.1c` | `done` | **Done `2026-08-27` — the mechanism.** The tightened hook pattern and a per-file zero-node assertion, each negative-controlled, so `.1a`'s ruling is a check and not a suggestion. |
+| — | `WORK-UNIT-ID-DOMAIN-GAP.1` | `done` | **Split `2026-08-27`, all three children done.** Ruling, repair and mechanism are reviewable independently, and the repair cannot land before the rule that authorizes it. |
 
 ## Decisions
 
@@ -146,6 +146,7 @@ gate**, and the repair is to declare it.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-27` | `WORK-UNIT-ID-DOMAIN-GAP.1c` | **Gate both classes, then control the gate against the live corpus before any fixture.** `python3 scripts/control_commit_msg_pattern.py` (14 rows, two carriers each); `python3 scripts/frontier_integrity.py --self-test` and its live run; `python3 scripts/live_doc_inventory.py --authority`; `bash scripts/check_enumeration_parity.sh`; `bash scripts/check_doctrines.sh`. | **Both closed, and the control's first run failed on my fixtures rather than on the gate.** The segment class is now a leading **digit**, read out of the hook by `_hook_subject_pattern` so the shape gate and the resolution leg cannot fork; a zero-node task file is a `no-nodes` violation, which the corpus-wide floor structurally could not see. Corpus floor: **692** governed-era subjects accepted, **1** rejected, **0** outside the pinned set. `C12` relaxes the digit back out and the filename is accepted again, so the digit is load-bearing. **`C9b` and `C10b` are kept as rows because they were my errors**: an unspaced colon and a one-letter tree were rejected *before* this leaf, and a control that does not separate inherited from gained credits the change with the wrong property. `frontier_integrity.py --self-test` **32 rows, 0 failed**. All 12 doctrines PASS — red once on `docs/toolbox/` `index_entries` 87 → 88, which this leaf's own record moved. |
 | `2026-08-27` | `WORK-UNIT-ID-DOMAIN-GAP.1b` | **Declare the nodes the landed subjects already named, then let the gate force the re-pin.** `live_doc_inventory.era_unresolvable` before and after; `python3 scripts/live_doc_inventory.py --authority`; `scripts/frontier_integrity.py`; `scripts/gen_task_index.py`; `bash scripts/check_enumeration_parity.sh`; `bash scripts/check_doctrines.sh`. | **`17 → 1`, and the one that stays is the one no node can reach.** Six trees gained their `.0` registration node and `RESUME-POINTER-CONTRACT.md` gained the `## Task Tree` section it never had — **1,080 → 1,089** node records, **0** existing statuses changed, **0** sealed files touched. The pin was re-derived from its own declared `digest_input`, not hand-edited, and the `reason` field's *"repairing them would mean rewriting history"* is corrected in [`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) §(d) plus a new additive `repaired` field rather than by rewriting the landed sentence ([`0056`](../decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)). **The containment checker caught the hand edit**: the registry left its declared canonical form and was re-serialized. All 12 doctrines PASS. |
 | `2026-08-27` | `WORK-UNIT-ID-DOMAIN-GAP.1a` | **Re-derive the three classes, then sweep the candidate grammar over the whole governed era before writing it down.** `live_doc_inventory.era_unresolvable` / `task_leaf_ids` / `_hook_era`; a `git log` sweep of the live and the tightened commit-subject patterns over every governed-era subject; `frontier_integrity.py`; `index_frontier_agreement.py`; `knowledge-map/scripts/check_knowledge_map.sh`; `bash scripts/check_doctrines.sh`. | **The practice had already chosen, and the grammar is exact.** 19 `<TREE>.0` subjects, **5 resolving** across **4** trees that declare the node; the pinned set is exactly the **17** the mode derives, so nothing drifted. The tightened pattern — a segment must start with a **digit** — accepts **690** of the era's subjects against the live pattern's **691**, and the one it rejects is `MEMORY.md — …`, the class-3 defect itself: **1 of 1** true positive, **0 of 690** cry-wolf. **1,075 of 1,077** declared ids match the grammar; the two that do not are historical and may not be renumbered, which is why `.1c` gates the subject rather than the node id. All 12 doctrines PASS — **red first** on three derived declarations this slice moved (`docs/decisions/` `index_entries` 105 → 106, and `KNOWLEDGE_MAP.md`'s re-measured answer-key p90 **14 → 13** with its dependent target), each repaired by re-derivation. No pin moved; no check changed. |
 | `2026-08-13` | `WORK-UNIT-ID-DOMAIN-GAP` | Registered only; the finding itself is measured and recorded in `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2`'s Verification Log and pinned in `docs/live-doc-registry.json`. | `registered` |
@@ -154,12 +155,18 @@ gate**, and the repair is to declare it.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `WORK-UNIT-ID-DOMAIN-GAP.1c` | `WORK-UNIT-ID-DOMAIN-GAP.1c — a segment starts with a digit, and a task file declares a node` | Closes `.1` and the tree. |
 | `WORK-UNIT-ID-DOMAIN-GAP.1b` | `WORK-UNIT-ID-DOMAIN-GAP.1b — seventeen to one, forward, with no history rewritten` | The repair only; the shape gate is `.1c`. |
 | `WORK-UNIT-ID-DOMAIN-GAP.1a` | `WORK-UNIT-ID-DOMAIN-GAP.1a — a registration is a node, and a segment starts with a digit` | The ruling only; the repair and the gate are `.1b` / `.1c`. |
 | `WORK-UNIT-ID-DOMAIN-GAP` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b2 — …` | Registered inside the leaf that found it, so this tree costs no new work-unit id — which is the very defect it owns. |
 
 ## Changelog
 
+- `2026-08-27`: `.1c` gated both classes and the tree is **`done`**. The shape gate
+  rejects a segment starting with a letter, a nodeless task file is a `frontier_integrity.py`
+  violation, and `scripts/control_commit_msg_pattern.py` proves both directions against the
+  hook itself as well as against the extracted pattern. The one surviving pinned commit is
+  unrepairable by construction and its class can no longer recur.
 - `2026-08-27`: `.1b` repaired the residue **forward**: `17 → 1`. Segment `0` is now a
   legal node, so six trees declare the registration node their commits already named, and the
   one nodeless task file declares the section the contract always required. The survivor,
