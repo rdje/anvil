@@ -797,6 +797,49 @@ exists to encourage", the row is describing the tree, not the leg.
 
 ---
 
+## 2026-08-28 — the un-bypassable layer was running on a depth-1 clone, and no check inside the clone can see that — `CI-GATE-HEALTH.6`
+
+**What happened.** The first CI run this repository has been able to *read* since `0057` was
+written failed at step 3 of 11, and steps 4–11 were all `skipped`. The cause is one absent
+key: `ci.yml` uses `actions/checkout@v4` with no `fetch-depth`, so E4 runs on a **depth-1
+clone**. Three doctrine legs are history-derived and all three fail there while passing on
+full history locally — `ARCHIVE-RETRIEVAL` resolves neither archive locator, `--authority`
+reads the one pinned residue commit as a *phantom exemption* because `era_unresolvable`
+can see one commit, and `--debt` reads a surface as having *zero growth commits*.
+
+**Why it is worth a note rather than just a leaf.** Every one of those three messages is
+**correct about what it observed and wrong about the world** — and the check cannot tell the
+difference, because the evidence that would distinguish them is the history the clone does
+not have. `ARCHIVE-RETRIEVAL` even names the cause in its own failure text (*"a shallow
+clone, a graft, or a rewritten history will do this"*), which is the check being better than
+its caller. This is `0057`'s thesis arriving from the opposite side: that record says the
+clone cannot read CI's verdict; this says CI, in a shallow clone, cannot read the
+repository. Both are the same structural fact — the two layers see different objects.
+
+**The general rule.** A check whose predicate reads `git log` or `git show` has an unstated
+precondition: *the history is present*. Locally that is always true, so the precondition is
+invisible until something runs the check somewhere else. Any such check should be assumed
+red in CI until CI is proved to have the history, and the cheap proof is a local
+`git clone --depth 1` — which reproduced all three failures here in seconds, including both
+`git show` locators exiting `128`.
+
+**A second defect, same run, unrelated cause.** `Cargo.lock` is gitignored while
+`action-selftest.yml` and `release.yml` both build `--locked`, so cargo refuses to create the
+lock and exits `101`. `Action self-test` has failed on **6 of 6** recorded pushes since
+`2026-06-21` and has never once been green. Registered as `.16` rather than fixed in passing,
+because it is a real decision about principle 3: an untracked lock means CI and every
+release build float their dependency versions, which is not the reproducibility the project
+claims.
+
+**A third, found by executing the obligation.** `COMMIT.md` step 11 prescribes
+`gh run watch --exit-status`; with no run id and no TTY it exits **1** printing *run ID
+required when not running interactively* and watches nothing. The one obligation `0057` says
+no gate can carry has had an instrument that never worked for the agent asked to carry it —
+and its exit code is not a verdict, so a caller reads either a red run that never ran or
+nothing at all.
+
+---
+
 ## 2026-08-28 — a control row against a RATCHET may not pin the ratchet's value — `WORK-UNIT-ID-DOMAIN-GAP.2`
 
 **What happened.** One commit stranded five negative-control rows across two files. `.1b`

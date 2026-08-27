@@ -1,7 +1,7 @@
 # MEMORY — resume pointer (layer A)
 
 ## Current state
-- active_work_unit: `WORK-UNIT-ID-DOMAIN-GAP`
-- next_action: `WORK-UNIT-ID-DOMAIN-GAP.3` — census the registry fields whose prose restates a number a mode re-derives, then repair the two `root_view.per_fact` derivations still stating `p90 14` / `5,376`.
+- active_work_unit: `CI-GATE-HEALTH`
+- next_action: `CI-GATE-HEALTH.15` — give CI `fetch-depth: 0`; E4 runs on a depth-1 clone, which is why three history-derived doctrine legs fail there and pass here.
 - in_flight_uncommitted: none
-- blockers: none
+- blockers: none — `WORK-UNIT-ID-DOMAIN-GAP.3` stays registered and pending behind this tree.
