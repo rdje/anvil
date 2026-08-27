@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is the”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **110** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **111** question keys.
 
 - "what is the ANVIL CI packaging plan" -> [ci-packaging-prebuilt-binaries-and-github-action](../docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
 - "what is the ANVIL introspection API" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -73,6 +73,7 @@
 - "what is the fourth portable architecture" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
 - "what is the fsm_provenance query" -> [semantic-introspection-fsm-provenance](../docs/knowledge/semantic-introspection-fsm-provenance.md) · 2026-06-23
 - "what is the genvar increment form in an emitted generate loop" -> [generate-loop-emit](../docs/knowledge/generate-loop-emit.md) · 2026-06-17
+- "what is the grammar of a task-tree id segment" -> [a-registration-is-a-node-and-an-id-segment-starts-with-a-digit](../docs/decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) · 2026-08-27
 - "what is the input_reach query" -> [semantic-introspection-input-reach](../docs/knowledge/semantic-introspection-input-reach.md) · 2026-06-16
 - "what is the instance_input_bindings query" -> [semantic-introspection-instance-input-bindings](../docs/knowledge/semantic-introspection-instance-input-bindings.md) · 2026-06-24
 - "what is the instance_provenance query" -> [semantic-introspection-instance-provenance](../docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24

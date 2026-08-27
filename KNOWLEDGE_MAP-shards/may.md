@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “may”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **36** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **37** question keys.
 
 - "may I append a Previously entry to a task tree's Last updated field" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
 - "may I append a Previously link to a task tree's Last updated field" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
@@ -31,6 +31,7 @@
 - "may a per-part selector be re-depthed to lower a worst part" -> [a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by](../docs/decisions/0093-a-part-is-the-unit-the-surfaces-own-readers-already-cite-it-by.md) · 2026-08-19
 - "may a registry record key be added without declaring it" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
 - "may a resume field cite a decision record" -> [a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical](../docs/decisions/0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md) · 2026-08-19
+- "may a task file declare zero nodes" -> [a-registration-is-a-node-and-an-id-segment-starts-with-a-digit](../docs/decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) · 2026-08-27
 - "may a task tree be sealed while it still has open nodes" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
 - "may a transition debt borrow another surface's transaction quantum" -> [an-empty-sample-reaches-the-allowance-not-the-ceiling](../docs/decisions/0097-an-empty-sample-reaches-the-allowance-not-the-ceiling.md) · 2026-08-19
 - "may a transition-debt pin move in the same commit as the reduction that earned it" -> [the-catalogue-members-leave-the-front-door-and-the-row-that-stays-is-the-index](../docs/decisions/0100-the-catalogue-members-leave-the-front-door-and-the-row-that-stays-is-the-index.md) · 2026-08-20

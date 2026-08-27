@@ -9,9 +9,9 @@
 - **can** → [why can](why__can.md) · 20 question keys
 - **can't** → [why can't](why__can-t.md) · 1 question key
 - **check** → [why check](why__check.md) · 1 question key
-- **did** → [why did](why__did.md) · 58 question keys
+- **did** → [why did](why__did.md) · 59 question keys
 - **do** → [why do](why__do.md) · 8 question keys
-- **does** → [why does](why__does.md) · 81 question keys
+- **does** → [why does](why__does.md) · 82 question keys
 - **doesn't** → [why doesn't](why__doesn-t.md) · 2 question keys
 - **don't** → [why don't](why__don-t.md) · 1 question key
 - **generate** → [why generate](why__generate.md) · 1 question key

@@ -36,10 +36,24 @@ State the exact outcome this top-level task must deliver.
 
 ## Task Tree
 
+**The commit that registers this tree carries the subject `<TREE-ID>.0 — …` and declares the
+`.0` node below in the same commit** — segment `0` is reserved for the registration event
+([`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md)
+§(a)). Skipping the node does not merely leave a gap: `scripts/live_doc_inventory.py
+--authority` is a gate leg, so a subject naming an id that resolves against nothing **fails the
+commit that mints it**.
+
 - ID: `<TREE-ID>`
   Status: `active`
   Goal: `<top-level goal>`
-  Children: `<TREE-ID>.1`
+  Children: `<TREE-ID>.0`, `<TREE-ID>.1`
+
+- ID: `<TREE-ID>.0`
+  Status: `done`
+  Goal: `Register this tree: <what the finding is, and why it needs its own tree>.`
+  Acceptance: `The tree file exists with its Goal, Non-Goals and Acceptance Criteria, and docs/TASK_TREE.md carries its row.`
+  Verification: `<registered, and where the finding it comes from is recorded>`
+  Commit: `<TREE-ID>.0 — <subject>`
 
 - ID: `<TREE-ID>.1`
   Status: `pending`

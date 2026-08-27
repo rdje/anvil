@@ -77,7 +77,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | Tree | Current frontier |
 | --- | --- |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active** — `.66` closed at `0.40` → `2.07` transactions of headroom; the cap holds and the other 62 stay deferred. Reopening needs a **registered** check to go RED ([`0104`](decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) §(c)). |
-| `WORK-UNIT-ID-DOMAIN-GAP` | **`.1` next** — a registration commit can only mint an unresolvable id. |
+| `WORK-UNIT-ID-DOMAIN-GAP` | **`.1b` next** — `.1a` ruled ([`0106`](decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md)); declare the registration nodes and re-pin the grandfathered set downward. |
 | `CI-GATE-HEALTH` | **`.13` next** — `.10`'s own cost, measured after the fact: its entry-only sweep leaves one fixture set per `cargo test` process for good, 14 per run at 0 bytes. `.6` is behind it and still cannot be executed — it waits for the cadence's next push (`0041` §(d)). |
 | `NEGATIVE-CONTROL-MODE-FIDELITY` | **`.1` next** — fix `negative_control.sh` at *apply* as well as *restore*, proved on an executable carrier; `.2` then decides the hook question. |
 | `BOOTSTRAP-READ-CONTRACT` | **`.3` next** — reconcile the second read contract: the six harness pointers mandate a different 7-item list. `.2` (what watches it) stays last. |
@@ -138,7 +138,16 @@ Each task tree has a stable top-level ID.
 Rules:
 
 - `<TREE>` uses uppercase letters, digits, and hyphens.
-- Child IDs append dot-separated positive integers.
+- Child IDs append dot-separated segments. A **segment is a digit followed by zero or
+  more alphanumerics** — `.1`, `.66a`, `.3b3c2`, `.1b.6` are all ids this repository
+  mints. A segment may **not** start with a letter, which is what stopped a filename
+  (`MEMORY.md`) passing the commit-msg hook as a work-unit id
+  ([`0106`](decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) §(b)).
+- **Segment `0` is reserved for the event that REGISTERS the tree.** A registration
+  commit's subject is `<TREE>.0 — …` and it declares that node in the same commit, so the
+  id it names resolves. Before `0106` the hook required a dot-segment while the grammar
+  admitted only positive integers and a registration had no leaf yet — the one subject
+  that satisfied the hook was one the id domain could not contain.
 - IDs are permanent once published.
 - Never renumber closed nodes.
 - If a new ordering is needed, add new IDs and mark old nodes `superseded` or
@@ -172,7 +181,9 @@ Every top-level task file must contain:
 - Goal: the user-visible or project-visible outcome.
 - Non-goals: what this tree deliberately does not try to solve.
 - Acceptance criteria: concrete conditions that close the top-level task.
-- Task tree: all known nodes, with status and short result intent.
+- Task tree: all known nodes, with status and short result intent. **At least one**
+  `- ID:` node — a file declaring none has no id its own commits can resolve
+  against ([`0106`](decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) §(c)).
 - Current frontier: ordered leaf nodes that PNT may select next.
 - Decisions: accepted technical decisions and their rationale.
 - Open questions: unresolved questions that do not block the whole tree yet.

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “should”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **42** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **43** question keys.
 
 - "should ANVIL docs use absolute paths" -> [live-doc-path-portability](../docs/decisions/0002-live-doc-path-portability.md) · 2026-06-04
 - "should ANVIL expose an MCP server for AI agents" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -45,3 +45,4 @@
 - "should the Facts (by id) catalog be deleted from the knowledge map" -> [a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table](../docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md) · 2026-08-17
 - "should the Last-updated growth gate and the rollover-trigger gate be built together" -> [a-shared-host-is-not-a-shared-leaf](../docs/decisions/0065-a-shared-host-is-not-a-shared-leaf.md) · 2026-08-13
 - "should the book link to GitHub with an absolute URL" -> [book-never-links-outside-book-src](../docs/decisions/0046-book-never-links-outside-book-src.md) · 2026-08-01
+- "should the commit-msg hook accept a bare tree id" -> [a-registration-is-a-node-and-an-id-segment-starts-with-a-digit](../docs/decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) · 2026-08-27

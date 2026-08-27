@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **135** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **136** question keys.
 
 - "is 'only as strong as CI actually running' a real limit or a formality" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
 - "is --divergence a stale row in USER_GUIDE" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
@@ -22,6 +22,7 @@
 - "is MEMORY.md a rotating log with entries to overwrite" -> [gate-frequency-is-not-evidence](../docs/knowledge/gate-frequency-is-not-evidence.md) · 2026-08-01
 - "is MEMORY.md within its size limit" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
 - "is SIGNOFF-SURFACE-EXPANSION closed" -> [post-phase-followup-frontier-closed](../docs/knowledge/post-phase-followup-frontier-closed.md) · 2026-06-05
+- "is TREE.0 a legal task-tree node id" -> [a-registration-is-a-node-and-an-id-segment-starts-with-a-digit](../docs/decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) · 2026-08-27
 - "is `assert needle in text` enough before a scripted replace" -> [matched-mutation-is-not-the-intended-mutation](../docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
 - "is a DECLFILENAME warning a generator bug" -> [verilator-declfilename-on-fixed-filename-dumps](../docs/knowledge/verilator-declfilename-on-fixed-filename-dumps.md) · 2026-07-30
 - "is a Mealy output a behaviour-preserving emit-projection like the structured surfaces" -> [mealy-fsm-outputs](../docs/decisions/0024-mealy-fsm-outputs.md) · 2026-06-22

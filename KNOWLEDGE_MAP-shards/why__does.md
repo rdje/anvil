@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **81** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **82** question keys.
 
 - "why does --debt fail after I made a surface smaller" -> [a-debt-pinned-part-sheds-one-allowance-per-commit](../docs/knowledge/a-debt-pinned-part-sheds-one-allowance-per-commit.md) · 2026-08-27
 - "why does --debt still report OVER after a repair that makes the surface fit" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
@@ -71,6 +71,7 @@
 - "why does setting every emit_prob to 1.0 emit only one surface" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
 - "why does splitting one huge line make a surface look worse" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
 - "why does structured-emission-max emit only one surface" -> [probability-is-priority-under-mutual-exclusion](../docs/knowledge/probability-is-priority-under-mutual-exclusion.md) · 2026-07-30
+- "why does the ID Rules say positive integers if .0 nodes exist" -> [a-registration-is-a-node-and-an-id-segment-starts-with-a-digit](../docs/decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) · 2026-08-27
 - "why does the book link check ignore anchors" -> [mdbook-md-to-html-rewrite-trap](../docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
 - "why does the case-mux-if gate bias case_mux_prob and zero comb_mux_prob" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
 - "why does the case-qualifier gate skip Icarus for unique" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01

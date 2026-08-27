@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **51** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **52** question keys.
 
 - "how is CODE-CHANGE-EVIDENCE enforced" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "how is DEVELOPMENT_NOTES.md bounded" -> [rule-5s-three-choices-are-applied-per-class-not-per-file](../docs/decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) · 2026-08-19
@@ -34,6 +34,7 @@
 - "how is task emission different from function emission" -> [combinational-task-emit](../docs/knowledge/combinational-task-emit.md) · 2026-06-16
 - "how is the ANVIL introspection schema kept from drifting" -> [agent-introspection-schema](../docs/knowledge/agent-introspection-schema.md) · 2026-06-14
 - "how is the README growth guard enforced" -> [readme-landing-page-restoration](../docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30
+- "how is the authority_grandfathered set supposed to shrink" -> [a-registration-is-a-node-and-an-id-segment-starts-with-a-digit](../docs/decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) · 2026-08-27
 - "how is the bisimulation flop merge proven sound and downstream-clean" -> [bisimulation-flop-merge](../docs/knowledge/bisimulation-flop-merge.md) · 2026-06-15
 - "how is the bisimulation flop merge proven sound" -> [identity-deepening-first-extension](../docs/decisions/0007-identity-deepening-first-extension.md) · 2026-06-15
 - "how is the bug-hunt loop sandboxed and reproducible" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
