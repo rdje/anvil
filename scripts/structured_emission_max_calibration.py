@@ -47,6 +47,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import statistics
 import subprocess
 import sys
 
@@ -189,6 +190,16 @@ def main() -> int:
         "plain run is what a shared candidate pool looks like, measured rather than "
         "argued from the pass order",
     )
+    ap.add_argument(
+        "--paired",
+        default=None,
+        metavar="P",
+        help="after the sweep, report the PAIRED comparison of grid point P against every "
+        "other point over the SAME seeds. A max-min table invites reading its argmax as a "
+        "choice; this says whether the experiment can tell that point from its neighbours "
+        "at all, which is a different question and the one that decides whether a shipped "
+        "constant may move.",
+    )
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
@@ -225,6 +236,36 @@ def main() -> int:
         rows.append({"p": p, "per_seed_min": per_seed, "mean_min": mean, "limiting": worst})
 
     best = max(rows, key=lambda r: r["mean_min"])
+
+    # `--paired`: the seeds are MATCHED across grid points, so the paired difference is
+    # the right comparison and it is much tighter than comparing two means. Reported as
+    # the mean delta, the t statistic, and the win/loss/tie split — three numbers rather
+    # than one, because a favourable mean with 5 of 20 seeds worse is not a result.
+    paired: list[dict] = []
+    if args.paired is not None:
+        ref = float(args.paired)
+        by_p = {r["p"]: r["per_seed_min"] for r in rows}
+        if ref not in by_p:
+            die(f"--paired {ref} is not in the grid {sorted(by_p)}")
+        if len(seeds) < 3:
+            die(f"--paired needs at least 3 seeds to form a variance; got {len(seeds)}")
+        for p in sorted(by_p):
+            if p == ref:
+                continue
+            d = [a - b for a, b in zip(by_p[ref], by_p[p])]
+            sd = statistics.stdev(d)
+            mean = statistics.mean(d)
+            # A zero spread means every seed moved identically; report it rather than
+            # dividing by zero and printing an infinity that reads as certainty.
+            t = None if sd == 0 else mean / (sd / len(d) ** 0.5)
+            paired.append({
+                "vs": p,
+                "mean_delta": mean,
+                "t": t,
+                "better": sum(1 for x in d if x > 0),
+                "worse": sum(1 for x in d if x < 0),
+                "tied": sum(1 for x in d if x == 0),
+            })
     compared = False
     if args.control:
         if seeds != CONTROL_SEEDS:
@@ -246,7 +287,7 @@ def main() -> int:
     if args.json:
         print(json.dumps({"surfaces": surfaces, "rows": rows, "argmax": best["p"],
                           "control": args.control, "silenced": silenced,
-                          "failures": failures}, indent=1))
+                          "paired": paired, "failures": failures}, indent=1))
     else:
         n = len(surfaces)
         print(f"se-max-calibration: max-min over {n} surface(s), seeds {seeds}"
@@ -259,6 +300,18 @@ def main() -> int:
             mark = " <-" if r is best else "   "
             print(f"  {r['p']:>6} | {str(r['per_seed_min']):<24} | {r['mean_min']:>9.1f}{mark}| {', '.join(lim)}")
         print(f"  argmax: p = {best['p']}  (mean min {best['mean_min']:.1f})")
+        if paired:
+            print(f"  paired against p = {args.paired}, over the SAME {len(seeds)} seeds:")
+            print(f"  {'vs':>6} | {'mean delta':>10} | {'t':>6} | better/worse/tied")
+            for q in paired:
+                tt = "  n/a " if q["t"] is None else f"{q['t']:+6.2f}"
+                print(f"  {q['vs']:>6} | {q['mean_delta']:>+10.2f} | {tt} | "
+                      f"{q['better']}/{q['worse']}/{q['tied']}")
+            live = [abs(q["t"]) for q in paired if q["t"] is not None]
+            if live:
+                print(f"  |t| over the other points: {min(live):.2f} .. {max(live):.2f} — "
+                      f"if the TOP of that range is small, this criterion is not selecting "
+                      f"a grid point at all, whatever its argmax says")
         for f in failures:
             print(f"se-max-calibration: FAIL {f}", file=sys.stderr)
         if compared and not failures:

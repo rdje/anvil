@@ -2280,11 +2280,20 @@ pub struct Preset {
 /// 1. **`0.30` scores higher than `0.25` on both criteria and is not separable
 ///    from it.** Paired over the same seeds: `+4.45` on the eight-surface floor
 ///    (`t = +1.85`, 4 of 20 seeds *worse*) and `+1.20` on the nine (`t = +2.07`,
-///    5 worse, 4 tied). Every *other* grid point **is** separated from `0.30`
-///    (`t = 3.15 … 7.98`), so the experiment discriminates — it just does not
-///    discriminate here. Moving a shipped constant on a difference its own
-///    experiment cannot separate is fitting to a sample. `0032` stepped over
-///    `0.30`; the honest statement is that the useful band is `0.25`–`0.30`.
+///    5 worse, 4 tied). **The two criteria then part company, and the first
+///    published version of this note said only the first half.** On the
+///    **eight**-surface floor every *other* grid point **is** separated from
+///    `0.30` (`|t| = 3.15 … 7.98`), so that criterion discriminates and simply
+///    does not discriminate here. On the **nine**-surface floor **nothing is
+///    separated**: `|t| = 1.21 / 1.82 / 2.63` against `0.20` / `0.35` / `0.40`,
+///    two of them *below* the `2.07` that made `0.25` "not separable". So the
+///    nine-surface max-min does not select a grid point **at all** — a sharper
+///    form of finding 2, not a weaker one. Either way, moving a shipped constant
+///    on a difference its own experiment cannot separate is fitting to a sample.
+///    `0032` stepped over `0.30`; the honest statement is that the useful band is
+///    `0.25`–`0.30`. Re-runnable:
+///    `scripts/structured_emission_max_calibration.py --paired 0.30`
+///    (add `--control` for the eight-surface column).
 /// 2. **On nine surfaces the max-min stops measuring a probability trade-off.**
 ///    The floor is pinned by `nested_generate_loop` at *every* grid point, and
 ///    that surface's isolated ceiling — its knob alone at `1.0` under this

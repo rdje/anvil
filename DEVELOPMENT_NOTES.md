@@ -10,6 +10,67 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-27 — the same wrong shape, twice in one session, and the second time it was about my own findings — `STRUCTURED-EMISSION-EXPANSION-2.1b.6`
+
+**What happened.** The owner asked whether the session's findings were stood behind. Re-deriving
+every published number found **three** that did not hold. All three are the shape `.1b.1a`
+already named on this tree: *one notch stronger than the evidence.* Recording the recurrence,
+because a lesson that has to be learned twice in one session is a lesson about the process, not
+about the numbers.
+
+**1. A range computed on one column, reported as a property of the experiment.** Published: *"every
+other grid point **is** separated from `0.30` (`t = 3.15 … 7.98`), so the experiment discriminates
+— it just does not discriminate here."* True of the **eight**-surface floor. On the
+**nine**-surface floor `|t| = 1.21 / 1.82 / 2.63` — nothing is separated, and two of the three sit
+*below* the `2.07` that made `0.25` "not separable". **The correction runs against the author:** the
+nine-surface criterion is *less* discriminating than claimed, which is a sharper statement of the
+very finding the sentence was supporting.
+
+**2. A size pinned before the session finished spending it.** Published: `554 B` of headroom,
+`0.43` transactions. Two later slices in the *same session* edited that part, taking it
+`73,174 → 73,215 B`; the true figure is `513 B` / `0.40`. `TOOLBOX.md` §10 states this fixpoint
+**in advance** — *a debt baseline is pinned at the RESULTING tree, because the commit that writes
+the number is one of the commits that changes it* — and it was walked into anyway, from the other
+side: not a commit changing its own reading, but a *report* quoting a reading three commits stale.
+**The rule generalises past a debt pin: a size quoted in a summary must be re-measured at the end
+of the work the summary covers.**
+
+**3. "Cannot land", when 16 of 34 would fit.** Published: *"the eleventh `tool_matrix` flag cannot
+land — pair 6 fails without the bullet and `LIVE-DOC-CONTAINMENT` fails with it."* Measured over
+the fenced list: **34** option bullets, **16** of them ≤ 513 B. A short bullet lands. Restricted to
+the population an eleventh *gate* joins: **17** gate bullets, **3** short enough — and those three
+are the terse pre-`0030` phase gates (`115` / `190` / `263 B`) that carry no banked-evidence
+sentence. The **14** sweep and surface gates run `732–2,833 B`, median `1,189`, and every
+emit-surface gate since the first is ≥ `1,084 B`.
+
+```bash
+# re-derive the bullet budget
+python3 - <<'EOF'
+import re
+s=open('USER_GUIDE.md').read()
+a=s.index('<!--enum:tool-matrix-options-->'); b=s.index('<!--/enum:tool-matrix-options-->')
+bul=re.findall(r'(?m)^- `--.*?(?=\n- `--|\Z)', s[a:b], flags=re.S)
+g=sorted((len(x.encode()), x.split('`')[1]) for x in bul if x.split('`')[1].endswith('-gate'))
+print(len(bul), 'bullets;', len(g), 'gates;', [l for l,_ in g])
+EOF
+```
+
+**So the finding is narrower and still real:** the eleventh *emit-surface* gate cannot be
+documented to the standard its ten siblings set — it overruns the remaining headroom by roughly
+**2–3×** — and the part is already below `0062`'s one-transaction trigger. The owned operation and
+its urgency do not change. **What changes is that "deadlock" was the wrong word.** Two doctrines
+are not jointly unsatisfiable here; they are jointly satisfiable only inside a budget, and the
+budget is a number I had not measured when I named the failure mode.
+
+**The common cause, stated so it is checkable next time.** All three claims were composed at
+*report* time from figures gathered earlier, rather than re-derived at the moment of writing. Two
+of them had a producer I could have re-run in seconds; the third needed a measurement I had simply
+not taken before choosing the word. **The check is cheap and it is now a habit worth naming: before
+publishing a number, ask which command produces it, and run that command — not the notebook it
+came from.** The separation claim now *has* such a command
+(`structured_emission_max_calibration.py --paired`), which is the half of this that is a repair
+rather than a retraction.
+
 ## 2026-08-27 — a count in a name goes stale one addition before its value does — `STRUCTURED-EMISSION-EXPANSION-2.1b.5`
 
 **What happened.** The emit-surface interaction gate carried two gated thresholds,
@@ -63,7 +124,11 @@ in the order they arrived, because the second is what makes the first safe to ac
 `0.15 / 0.25 / 0.35 / 0.50` — it never measured `0.30`. On a finer grid `0.30` is the argmax on
 the eight-surface floor *and* on the nine. But paired over 20 matched seeds the difference is
 `+4.45` (`t = +1.85`, **4 of 20 seeds worse**) and `+1.20` (`t = +2.07`, **5 worse, 4 tied**),
-while every *other* grid point is separated from `0.30` at `t = 3.15 … 7.98`. **The experiment
+while every *other* grid point is separated from `0.30` at `t = 3.15 … 7.98`. **[CORRECTED
+`2026-08-27` at `STRUCTURED-EMISSION-EXPANSION-2.1b.6`, additively: that range is the
+**eight**-surface column only. On the nine-surface column `|t| = 1.21 / 1.82 / 2.63` and nothing
+is separated — a sharper form of the finding below, not a weaker one. See the `.1b.6` entry
+above.]** **The experiment
 discriminates; it just does not discriminate here.** The band is `0.25`–`0.30` and the number
 inside it is not something this experiment can choose — so moving a shipped constant would be
 fitting to a sample.

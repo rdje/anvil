@@ -64,3 +64,13 @@ Re-runnable: `python3 scripts/structured_emission_max_calibration.py`, whose `--
 reproduces `0032`'s published table exactly before any new figure is read off it, and whose
 `--silence KNOB` shows a shared candidate pool as a delta (silencing `generate_loop_emit_prob`
 roughly **doubles** the tenth surface's floor).
+
+
+### Correction to the correction — `STRUCTURED-EMISSION-EXPANSION-2.1b.6`, `2026-08-27`
+
+The bullet above says *"while every other grid point **is** separated (`t = 3.15 … 7.98`)"*. That
+range is the **eight**-surface column only. On the **nine**-surface column nothing is separated
+from `0.30`: `|t| = 1.21 / 1.82 / 2.63` against `0.20` / `0.35` / `0.40`. **The conclusion is
+unchanged and stronger** — the nine-surface max-min does not select a grid point at all, which is
+what a `5.8×` population gap predicts. Re-runnable:
+`scripts/structured_emission_max_calibration.py --paired 0.30 [--control]`.

@@ -469,8 +469,10 @@ new capability lanes, each now task-tree-owned (`docs/TASK_TREE.md`):
    `.1b.4` ran the decision-`0032` max-min **recalibration** over nine surfaces (`2026-08-27`)
    and **`0.25` stands** — but the criterion is what moved. `0.30`, a grid point `0032` stepped
    over, is the argmax of **both** the eight- and nine-surface floor at 20 seeds and is **not
-   separable** from `0.25` (paired `t = +1.85` / `+2.07`, 4–5 of 20 seeds worse) where every
-   other point **is** (`t = 3.15…7.98`); and the nine-surface floor is pinned by the tenth
+   separable** from `0.25` (paired `t = +1.85` / `+2.07`, 4–5 of 20 seeds worse). On the
+   eight-surface floor every other point **is** separated (`|t| = 3.15…7.98`); on the
+   nine-surface floor **none** is (`|t| ≤ 2.63`), so that criterion selects no grid point at
+   all. The nine-surface floor is pinned by the tenth
    surface at every `p`, whose **isolated ceiling is 60.0** against **350.4** for the next
    smallest — a **5.8×** population gap no probability closes. Producer:
    `scripts/structured_emission_max_calibration.py`, whose `--control` reproduces `0032`'s

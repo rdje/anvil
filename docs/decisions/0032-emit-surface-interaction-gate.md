@@ -573,3 +573,38 @@ that is supposed to mean *"this many distinct shapes were emitted"*.
 new key; [`anvil-emit-surface-interaction-r1`](../evidence/anvil-emit-surface-interaction-r1.md)
 records the old one and is left exactly as banked — it is a dated report of the code at its own
 commit, not a live surface.
+
+
+### Correction to the amendment above — `STRUCTURED-EMISSION-EXPANSION-2.1b.6`, `2026-08-27`
+
+Added rather than rewritten ([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)), on
+an owner challenge to the findings. **One sentence of `(1)` above does not hold as written, the
+verdict is unchanged, and the reason it supports is *stronger* on the corrected number.**
+
+**Published:** *"Every other grid point **is** separated from `0.30` (`t = 3.15 … 7.98`), so the
+experiment discriminates — it simply does not discriminate here."*
+
+**Measured, both columns, same 20 matched seeds** — re-runnable as
+`scripts/structured_emission_max_calibration.py --paired 0.30 [--control]`:
+
+| `0.30` vs | eight-surface `t` | nine-surface `t` |
+| --- | ---: | ---: |
+| `0.20` | **+6.41** | +1.21 |
+| `0.25` | +1.85 | +2.07 |
+| `0.35` | **+3.15** | +1.82 |
+| `0.40` | **+7.98** | +2.63 |
+
+So `3.15 … 7.98` is the **eight**-surface column only. On the **nine**-surface column **nothing
+is separated** — `|t| ≤ 2.63`, and two of the three comparisons sit *below* the `2.07` that made
+`0.25` "not separable". The published sentence was written as one unqualified claim over both.
+
+**Why the error runs the wrong way for the author.** The corrected number does not weaken §(2), it
+*is* §(2): a criterion that cannot distinguish its argmax from three of four alternatives is not
+selecting anything, which is what a **5.8× population gap** predicts. The overstatement made the
+nine-surface criterion sound healthier than it is.
+
+**The cause, and it is the same one twice.** `.1b.1a` recorded this tree's first audit as *"three
+of four wrong claims were the same wrong claim: one notch stronger than the evidence."* This is
+that shape again — a range computed on one column and reported as a property of the experiment.
+The repair is the mode above: the separation question now has a **command**, so the next author
+reads it off the instrument rather than composing it from a table.

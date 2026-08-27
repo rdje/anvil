@@ -438,10 +438,11 @@ shape without hand-authoring config JSON. The four curated presets:
   [`0032`](docs/decisions/0032-emit-surface-interaction-gate.md)); it was
   **re-derived over nine surfaces at `STRUCTURED-EMISSION-EXPANSION-2.1b.4` and
   stands** — `0.30` scores higher on both criteria but is not separable from it
-  (paired `t = +1.85` / `+2.07` over 20 seeds, with 4–5 seeds *worse*), and the
-  criterion itself has stopped discriminating, because one surface's candidate
-  pool is **5.8×** smaller than its nearest neighbour's. Re-run it with
-  `python3 scripts/structured_emission_max_calibration.py`.
+  (paired `t = +1.85` / `+2.07` over 20 seeds, with 4–5 seeds *worse*), and on the
+  nine-surface criterion **no** grid point is separated from `0.30` (`|t| ≤ 2.63`),
+  because one surface's candidate pool is **5.8×** smaller than its nearest
+  neighbour's. Re-run it with
+  `python3 scripts/structured_emission_max_calibration.py --paired 0.30`.
 
   ```bash
   # 12 modules, each carrying all nine structured surfaces
