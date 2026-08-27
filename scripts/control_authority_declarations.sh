@@ -117,6 +117,69 @@ case "$KM_DEPTH" in
     exit 2 ;;
 esac
 
+# ------------------------------------------------------- the PINNED SET's own carriers
+# ROWS G4/G5/G6 PINNED THE RATCHET'S OWN NUMBERS, AND A ROW AGAINST A RATCHET CANNOT DO
+# THAT. `authority_grandfathered` exists to SHRINK, so every literal taken out of it is
+# coupled to the next repair — and `WORK-UNIT-ID-DOMAIN-GAP.1b` made that repair, `17 -> 1`,
+# moving the count, the membership digest and the member hash G6 anchored on in one commit.
+# All three rows then reported **exit 9, the mutation never landed**: the loud half of the
+# `-2.26` class, and loud only to whoever runs the control.
+#
+# EVERY CARRIER BELOW IS DERIVED FROM THE BLOCK AS IT NOW STANDS, so the next re-pin moves
+# the rows with it. `PLUS` is the digest of the same set with the phantom added — computed
+# from `digest_input`'s own stated recipe (the 40-character hashes, sorted ascending, each
+# followed by one LF) so row G6 keeps satisfying the two pin legs and only the phantom leg
+# can speak. `ALT` flips the digest's leading nibble, which is what makes row G5's mutation
+# incapable of being a no-op: a fixed replacement digest could in principle equal the live
+# one, land zero bytes, and read as a control that correctly did not fire.
+GF_PHANTOM="0000000000000000000000000000000000000000"
+read -r GF_COUNT GF_DIGEST GF_DIGEST_ALT GF_DIGEST_PLUS GF_MEMBER <<<"$(
+  python3 - "$REG" "$GF_PHANTOM" <<'GF'
+import hashlib
+import json
+import sys
+reg = json.load(open(sys.argv[1], encoding="utf-8"))
+gf = (((reg.get("class_limits") or {}).get("maintained_reference") or {})
+      .get("authority_grandfathered") or {})
+commits, digest = gf.get("commits") or {}, gf.get("membership_sha256") or ""
+if not commits or len(digest) != 64 or not isinstance(gf.get("count"), int):
+    raise SystemExit(1)
+members = sorted(set(commits) | {sys.argv[2]})
+print(gf["count"], digest,
+      ("1" if digest[0] == "0" else "0") + digest[1:],
+      hashlib.sha256("".join(f"{h}\n" for h in members).encode()).hexdigest(),
+      sorted(commits)[0])
+GF
+)" || true
+if ! printf '%s' "${GF_COUNT}" | grep -Eq '^[0-9]+$' \
+   || ! printf '%s' "${GF_DIGEST}${GF_DIGEST_ALT}${GF_DIGEST_PLUS}" | grep -Eq '^[0-9a-f]{192}$' \
+   || ! printf '%s' "${GF_MEMBER}" | grep -Eq '^[0-9a-f]{40}$'; then
+  echo "control_authority_declarations: BROKEN — the grandfathered carriers came back" \
+       "as '${GF_COUNT}' / '${GF_DIGEST}' / '${GF_MEMBER}'; the pinned block in $REG is" \
+       "not the shape --authority reads, so no row below would mean anything" >&2
+  exit 2
+fi
+
+# THE ANCHOR IS ASSERTED UNIQUE, IN THE ENGINE THAT WILL APPLY IT. A re-aimed row trades a
+# pinned value for a `\d+`, and the failure that trade can introduce is `0047`'s other half:
+# the intended site stops matching while a LOOKALIKE absorbs the mutation, so the control
+# reads a verdict about bytes it never meant to touch. `negative_control.sh` refuses ZERO
+# matches; nothing refuses TWO. This does — with `perl -0777`, never a second regex dialect,
+# because a translated pattern is a proxy for the pattern.
+anchor_once() {                     # $1 = row id, $2 = file, $3 = the perl pattern
+  local n
+  n="$(NC_PAT="$3" perl -0777 -ne 'my $c = () = /$ENV{NC_PAT}/gs; print $c' "$2")" || n="?"
+  [ "$n" = "1" ] && return 0
+  echo "control_authority_declarations: BROKEN — row $1's anchor matches $n site(s) in" \
+       "$2, not 1; a mutation that can land on a lookalike proves nothing about either" >&2
+  exit 2
+}
+GF_COUNT_ANCHOR='"count": \d+,(\n\s*)"membership_sha256": "[0-9a-f]{64}",'
+GF_DIGEST_ANCHOR='"membership_sha256": "[0-9a-f]{64}"'
+anchor_once G4 "$REG" "$GF_COUNT_ANCHOR"
+anchor_once G5 "$REG" "$GF_DIGEST_ANCHOR"
+anchor_once G6 "$REG" "\"$GF_MEMBER\": \"[^\"]*\""
+
 pass=0 fail=0
 
 row() {
@@ -248,24 +311,49 @@ row H4 "$REG" 's/"index_depth_target_scope": "THE TARGET BINDS[^"]*"/"index_dept
 
 echo
 echo "the GRANDFATHERED historical residue — pinned, and it can only shrink (.16b2):"
-row G4 "$REG" 's/"count": 17,/"count": 16,/' fires \
+row G4 "$REG" "s/${GF_COUNT_ANCHOR}/\"count\": $((GF_COUNT + 1)),\${1}\"membership_sha256\": \"$GF_DIGEST\",/s" fires \
     "the pinned entry count forked from the membership it counts"
-row G5 "$REG" 's/"membership_sha256": "da5a22cb/"membership_sha256": "da5a22cc/' fires \
+row G5 "$REG" "s/${GF_DIGEST_ANCHOR}/\"membership_sha256\": \"$GF_DIGEST_ALT\"/" fires \
     "the membership digest edited without the set moving"
 # G6 IS A SINGLE-VARIABLE ROW ON PURPOSE. Adding a member moves the count AND the digest,
 # so a naive "add one and see it fire" would have fired on the two pin legs and proved
 # nothing about the phantom leg — TOOLBOX.md §6's conflation, arriving through the row
 # rather than through the exit code. The count and the digest are therefore moved WITH the
-# member (18 / the SHA-256 of the 17 real hashes plus the zero hash, sorted, LF-joined) so
-# the pin legs are satisfied and only the phantom leg can speak.
-row G6 "$REG" 's/"count": 17,\n        "membership_sha256": "da5a22cb0ca192343294bc3a88f1593dca65e27b440cba4b1615db2324467baf",/"count": 18,\n        "membership_sha256": "5dc8f9328c922ec86fee84eb05483da8238c2bb8f23b6bf9c692b210fe546392",/s; s/"339722b96f822ef83bbfeac525ddd211241a4d95": "([^"]*)"/"0000000000000000000000000000000000000000": "a commit that is not a residue event",\n          "339722b96f822ef83bbfeac525ddd211241a4d95": "$1"/' fires \
+# member — to `count + 1` and to the digest of the current membership plus the zero hash,
+# both derived above from the block's own `digest_input` recipe — so the pin legs are
+# satisfied and only the phantom leg can speak.
+#
+# THE TWO SUBSTITUTIONS ARE CONJOINED, NOT SEQUENCED, AND THAT IS THE `.2` REPAIR MOST
+# WORTH KEEPING. Joined by `;`, perl's `eval` returns only the LAST one's count, so a row
+# whose first half stopped matching landed HALF a mutation and still reported success —
+# the count and digest would then be stale beside a phantom, three legs would fire, and the
+# row would read PASS having proved nothing about the leg it names. `$m1 && $m2` yields a
+# count only when BOTH matched, so a half-landed mutation reaches `negative_control.sh` as
+# **exit 9, the experiment did not run**, which is what that tool is for.
+row G6 "$REG" "\$m1 = (s/${GF_COUNT_ANCHOR}/\"count\": $((GF_COUNT + 1)),\${1}\"membership_sha256\": \"$GF_DIGEST_PLUS\",/s); \$m2 = (s/\"$GF_MEMBER\": \"([^\"]*)\"/\"$GF_PHANTOM\": \"a commit that is not a residue event\",\n          \"$GF_MEMBER\": \"\$1\"/); \$m1 && \$m2" fires \
     "a PHANTOM exemption for a commit whose id resolves — the ratchet runs down only"
+# THE TWO NEAR MISSES BESIDE G4/G5/G6, and the half a re-aim is most likely to lose. Both
+# sit INSIDE the pinned block, both are length-preserving (TOOLBOX.md §6 — the registry is
+# read by byte-sized modes, so a shorter word would let a row report a fire it had not
+# earned), and each names a different thing the widened anchors must NOT have made
+# load-bearing. G4b: the digest RECIPE is prose — the mode implements `digest_input`, it
+# never reads it. G6b: a pinned member's ANNOTATION is outside the digest, which covers the
+# 40-character hashes and nothing else, so the row keys on the derived member hash and moves
+# a byte of its value.
+row G4b "$REG" 's/SHA-256 of that byte string/SHA-256 of this byte string/' silent \
+    "the digest recipe beside the pin is prose — the mode implements it, it does not read it"
+row G6b "$REG" "s/(\"$GF_MEMBER\": \")2/\${1}3/" silent \
+    "a pinned member's annotation is not in the digest — digest_input covers hashes, only hashes"
 row G7 "$REG" 's/"owner": "WORK-UNIT-ID-DOMAIN-GAP\.1",/"owner": "WORK-UNIT-ID-DOMAIN-GAP.999",/' fires \
     "a standing exemption whose owner resolves against no task-tree node"
 row G8 "$REG" 's/"reason": "A HISTORICAL FACT[^"]*"/"reason": ""/' fires \
     "an unexplained exemption — the escape hatch the pin exists to close"
+# THE NOTE CARRIES NO TALLY, AND IT USED TO. It read "the 13 live residue events return",
+# which `.1b`'s `17 -> 1` repair falsified while the row itself kept passing — a pinned
+# number in a row's OUTPUT is the same staleness class as a pinned number in its mutation,
+# minus the `exit 9` that makes the mutation's version loud (`pinned_git_tally_census.py`).
 row G9 "$REG" 's/"authority_grandfathered": \{/"authority_grandfathered_gone": {/' fires \
-    "DOCTRINE_ENFORCEMENT.md §9: delete the subject and the 13 live residue events return"
+    "DOCTRINE_ENFORCEMENT.md §9: delete the subject and the pinned residue returns unforgiven"
 
 echo
 echo "the ANCHOR leg — the target is re-derived, never trusted:"

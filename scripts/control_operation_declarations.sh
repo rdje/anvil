@@ -51,6 +51,72 @@ LOG="${CONTROL_LOG:-.cache/scratch/control_operations.log}"
 mkdir -p "$(dirname "$LOG")"
 : > "$LOG"
 
+# ------------------------------------------------------------------- DERIVED carriers
+# ROWS A AND E PINNED TWO LITERALS OUT OF ONE DECLARATION AND BOTH WENT STALE IN THE SAME
+# COMMIT. `WORK-UNIT-ID-DOMAIN-GAP.1a` re-measured `KNOWLEDGE_MAP.md`'s answer-key p90
+# from 14 to 13, which moved `multiplicand` AND its dependent `health_target.bytes`
+# (`1 x 13 x 384 = 4,992`), so `"multiplicand": 14,` and `"bytes": 5376` matched nothing.
+# `negative_control.sh` reported both as **exit 9, the mutation never landed** — the loud
+# half of the `-2.26` class, and loud only to whoever runs the control.
+#
+# THE REPAIR IS ROW J'S, APPLIED TO A VALUE INSTEAD OF AN OWNER: the row's subject is
+# *this declaration, whatever it currently says* rather than *this number*. Both rows now
+# MATCH on the FIELD — `\d+` for every value, field names for every anchor, and no prose —
+# so no future re-measurement can unmatch them; and both take their REPLACEMENT from what
+# the registry currently declares, so the mutation can never silently become a no-op
+# either. That second half matters as much as the first: a row whose replacement equals
+# the live value lands zero bytes and reads as a control that did not fire.
+#
+# THE DERIVATION IS FLOORED (`0047`, and TOOLBOX.md §6's exit-code discrimination): an
+# empty or non-numeric read is reported as a BROKEN derivation and never as a silent pass.
+km_per_fact() {                     # $1 = registry path, $2 = key under root_view.per_fact
+  python3 - "$1" "$2" <<'PY'
+import json
+import sys
+reg = json.load(open(sys.argv[1], encoding="utf-8"))
+rec = next((r for r in reg.get("surfaces", []) if r.get("surface_id") == "knowledge-map"),
+           None)
+blk = (((rec or {}).get("limits") or {}).get("containment") or {}).get("root_view") or {}
+node = blk.get("per_fact") or {}
+for key in sys.argv[2].split("."):
+    if not isinstance(node, dict) or key not in node:
+        raise SystemExit(1)
+    node = node[key]
+print(node)
+PY
+}
+KM_MULTIPLICAND="$(km_per_fact "$REG" multiplicand)" || KM_MULTIPLICAND=""
+KM_TARGET_BYTES="$(km_per_fact "$REG" health_target.bytes)" || KM_TARGET_BYTES=""
+for pair in "multiplicand:$KM_MULTIPLICAND" "health_target.bytes:$KM_TARGET_BYTES"; do
+  case "${pair#*:}" in
+    ''|*[!0-9]*)
+      echo "control_operation_declarations: BROKEN — no numeric ${pair%%:*} under the" \
+           "knowledge-map surface's root_view.per_fact in $REG (read '${pair#*:}')" >&2
+      exit 2 ;;
+  esac
+done
+
+# THE ANCHOR IS ASSERTED UNIQUE, IN THE ENGINE THAT WILL APPLY IT. A re-aimed row trades a
+# pinned value for a `\d+`, and the failure that trade can introduce is `0047`'s other half:
+# the intended site stops matching while a LOOKALIKE absorbs the mutation, so the control
+# reads a verdict about bytes it never meant to touch. `negative_control.sh` refuses ZERO
+# matches; nothing refuses TWO. This does — with `perl -0777`, never a second regex dialect,
+# because a translated pattern is a proxy for the pattern (`control_commit_msg_pattern.py`'s
+# reason for carrying two carriers per row). A `health_target` block alone would fail it:
+# 32 records carry one.
+anchor_once() {                     # $1 = row id, $2 = file, $3 = the perl pattern
+  local n
+  n="$(NC_PAT="$3" perl -0777 -ne 'my $c = () = /$ENV{NC_PAT}/gs; print $c' "$2")" || n="?"
+  [ "$n" = "1" ] && return 0
+  echo "control_operation_declarations: BROKEN — row $1's anchor matches $n site(s) in" \
+       "$2, not 1; a mutation that can land on a lookalike proves nothing about either" >&2
+  exit 2
+}
+A_ANCHOR='("multiplicand_source": "measured",\n\s*"multiplicand_derivation": "[^"]*",\n\s*"health_target": \{\n\s*"lines": \d+,\n\s*"bytes": )\d+'
+E_ANCHOR='"multiplicand": \d+,(\n\s*"multiplicand_source": "measured",)'
+anchor_once A "$REG" "$A_ANCHOR"
+anchor_once E "$REG" "$E_ANCHOR"
+
 pass=0 fail=0
 
 row() {
@@ -103,8 +169,13 @@ echo "  PRE  PASS  silent  the unmutated tree is clean, so every row below is re
 echo
 
 echo "the DERIVED arithmetic — an extent may be unmet while its UNIT is fully derived:"
-row A "$REG" 's/"bytes": 5376/"bytes": 6144/' fires \
-    "a per-fact root-view target that no longer follows from 1 line x p90 14 x 384 B"
+# THE ANCHOR SPANS `multiplicand_source` -> `health_target.bytes` BECAUSE A `health_target`
+# BLOCK ALONE IS NOT UNIQUE — 32 records carry one, and a row that mutated the wrong one
+# would land on bytes it says nothing about, which `0047` calls worse than not landing at
+# all. The perturbation is `+2 x 384`, the reviewed content line this target is built from,
+# so the mutated number is the same SHAPE as the real one and only the arithmetic can speak.
+row A "$REG" "s/${A_ANCHOR}/\${1}$((KM_TARGET_BYTES + 768))/s" fires \
+    "a per-fact root-view target that no longer follows from 1 line x the measured p90 x 384 B"
 row B "$REG" 's/"implied_density_bytes_per_line": 384\.0/"implied_density_bytes_per_line": 300.0/' fires \
     "an implied density that no longer divides out of the declared pair"
 
@@ -117,10 +188,22 @@ row D "$REG" 's/"quantum_bytes": 6489/"quantum_bytes": 7489/' fires \
 
 echo
 echo "the MEASURED multiplicand — re-measured, never trusted:"
-row E "$REG" 's/"multiplicand": 14,/"multiplicand": 21,/g' fires \
+# `/g` IS GONE WITH THE LITERAL. It was there because `"multiplicand": 14,` was a bare
+# value that could in principle repeat; the anchor below is the FIELD PAIR, which occurs
+# once — 19 records declare a `multiplicand`, exactly one declares it `measured` — so a
+# global flag would only widen the blast radius without widening the assertion.
+row E "$REG" "s/${E_ANCHOR}/\"multiplicand\": $((KM_MULTIPLICAND + 8)),\${1}/s" fires \
     "a p90 keys-per-fact declaration drifted from the fact set (.4b1's provisional_input)"
 row F "$REG" 's/"multiplicand_measure": "answer_keys_p90"/"multiplicand_measure": "answer_keys_p95"/' fires \
     "a measured multiplicand naming a measurement this mode cannot re-run"
+# THE NEAR MISS BESIDE A AND E, and the half a re-aim is most likely to lose. Both anchors
+# now SPAN `multiplicand_derivation` — A crosses it with `[^"]*`, E sits one field from it —
+# so this row proves the widening made that prose ADDRESSABLE and not LOAD-BEARING: a word
+# swap inside the very field must move no verdict. LENGTH-PRESERVING BY NECESSITY
+# (TOOLBOX.md §6): the registry is read by byte-sized modes, so a shorter word would let the
+# row report a fire it had not earned.
+row E2 "$REG" 's/keys per fact over the fact set/keys per fact atop the fact set/' silent \
+    "the prose the re-aimed anchors span is rationale — moving a word must not move a verdict"
 
 echo
 echo "the CONSTANTS are READ from README.md's landed .4b1 record, shared with --partitions:"

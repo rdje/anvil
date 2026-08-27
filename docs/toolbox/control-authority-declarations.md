@@ -31,11 +31,25 @@ its absence is a hard failure. The measured depth stays declared, drift-checked,
 under its own footer heading — an inapplicable target **reclassifies** a number, it does not
 retire it
 
+**Since `WORK-UNIT-ID-DOMAIN-GAP.2` the three GRANDFATHERING PIN rows key on the FIELD.** A
+row against a **ratchet** may not pin the ratchet's value: `authority_grandfathered` exists
+to shrink, and `.1b`'s `17 -> 1` repair stranded `G4`/`G5`/`G6` in one commit — the count,
+the digest and the member hash all moved together. They now match a digit class, a 64-hex
+class and the member hash **read from the record**, with every replacement derived from what
+the block currently declares so a mutation cannot become a no-op either. `G6`'s phantom
+digest is computed from the block's own `digest_input` recipe, and its two substitutions are
+**conjoined** — under a semicolon perl's `eval` returns only the last count, so a half-landed
+mutation read as a PASS. `anchor_once` refuses any anchor matching other than exactly one
+site (a bare `health_target` block matches 32)
+
 ## Output
 
-36 rows PASS/FAIL + exit status; log under `.cache/scratch/`. **`H0` and `H2` are the pair
+38 rows PASS/FAIL + exit status; log under `.cache/scratch/`. **`H0` and `H2` are the pair
 to read** — opposite verdicts on two records in one run, which an eligibility predicate
 returning a constant passes neither half of; `H2`/`H3` are the **flat case** in both
-directions. Three rows (`B`, `G2b`, `G2f`) carry the registry's literal key order and **went
-stale in the commit that added the field beside them**, reported as `negative_control.sh`'s
-**exit 9** rather than as a verdict
+directions. `G4b`/`G6b` are the near misses beside the repaired pin rows: the digest
+**recipe** is prose the mode implements and never reads, and a member's **annotation** is
+outside a digest covering the 40-character hashes only. Three rows (`B`, `G2b`, `G2f`) still
+carry the registry's literal key order and **went stale in the commit that added the field
+beside them**, reported as `negative_control.sh`'s **exit 9** rather than as a verdict —
+owned suite-wide by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.26`

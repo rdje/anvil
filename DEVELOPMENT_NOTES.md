@@ -797,6 +797,53 @@ exists to encourage", the row is describing the tree, not the leg.
 
 ---
 
+## 2026-08-28 — a control row against a RATCHET may not pin the ratchet's value — `WORK-UNIT-ID-DOMAIN-GAP.2`
+
+**What happened.** One commit stranded five negative-control rows across two files. `.1b`
+repaired the grandfathered residue `17 -> 1` and `.1a` re-measured `KNOWLEDGE_MAP.md`'s
+answer-key p90 `14 -> 13`; `control_authority_declarations.sh`'s `G4`/`G5`/`G6` substituted
+the count, the digest and a member hash, and `control_operation_declarations.sh`'s `A`/`E`
+substituted the `5,376` B target and the multiplicand `14`. All five reported
+`negative_control.sh`'s **exit 9, the mutation never landed** — the loud end of the class,
+and loud only to whoever runs the control, which nothing does at E3 or E4.
+
+**The rule, and why it is sharper than "prefer derived carriers".** Both subjects are
+*designed to move*: the pinned set exists to **shrink** and the p90 is **re-measured on
+every run**. A literal taken out of either is therefore coupled to the next legitimate
+repair — not by accident, but by the field's own contract. So the test before writing a
+substitution is not *"is this value stable?"* but *"does the declaration I am reading exist
+in order to change?"* If it does, key on the **field**; the value is the one thing that
+cannot be relied on.
+
+**The half a re-aim usually forgets.** Widening the match is only half the repair. A
+replacement that happens to equal the live value lands zero bytes, and `apply` reports
+success on the *other* half of the expression while the control reads as correctly silent.
+Both must be derived: the match so it cannot go stale, the replacement so it cannot no-op.
+
+**A conjunction, not a sequence — the finding worth keeping.** `G6` moves two distant sites
+in one expression. Joined by `;`, perl's `eval` returns only the **last** substitution's
+count, so a row whose first half stopped matching landed **half** a mutation and still
+reported success — the count and digest stale beside a phantom, three legs firing, and a
+PASS that proved nothing about the leg the row names. `$m1 && $m2` yields a count only when
+both matched, so a half-landed mutation reaches the harness as `exit 9`, which is what that
+tool exists for. Any multi-site row should be written this way.
+
+**Nothing refuses TWO matches, so the anchor is asserted unique.** `negative_control.sh`
+refuses zero. The failure a widened anchor introduces is the other direction — the intended
+site stops matching while a **lookalike** absorbs the mutation, and the control reads a
+verdict about bytes it never meant to touch. `anchor_once` counts with `perl -0777`, the
+same engine that will apply the substitution, because a translated pattern is a proxy for
+the pattern. A bare `health_target` block matches **32** records and is refused.
+
+**Prove the re-aim against the NEXT re-pin, not the one that just happened.** Re-running a
+repaired control on today's tree only shows it matches today. The experiment that shows the
+staleness is *gone* rewrites the registry in memory to a plausible future state — count
+`42`, a different digest, multiplicand `99`, target `38,016` — and re-counts every anchor
+there: all four re-aimed anchors match **1** on both texts, all four old literals **0** on
+both.
+
+---
+
 ## 2026-08-26 — a seal makes owned work unownable, and the gate that says so is the one a previous leaf built after being bitten — `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`
 
 **What happened.** The fifth `seal_and_continue` closed
