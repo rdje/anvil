@@ -44,7 +44,7 @@ tree id's hyphen-separated words, then its dot components — and scan the shard
 **Do not bookmark a shard path:** the split is a pure recomputation, so a path moves when a
 node divides.
 
-## Members (98)
+## Members (99)
 
 <!--enum:task-tree-identity-->
 | Tree | Status | Roadmap lane | Nodes | Locator | Continuation |
@@ -87,6 +87,7 @@ node divides.
 | `HIERARCHY-SEMANTIC-IDENTITY` | `done` | NodeId as identity / hierarchical module identity | 4 | [live](tasks/HIERARCHY-SEMANTIC-IDENTITY.md) | — |
 | `IDENTITY-DEEPENING` | `active` | NodeId as identity / full-factorization deepening | 16 | [live](tasks/IDENTITY-DEEPENING.md) | — |
 | `INSTA-SNAPSHOTS` | `done` | Quality — reproducibility regressions | 4 | [live](tasks/INSTA-SNAPSHOTS.md) | — |
+| `INSTRUMENT-CATALOGUE-MEMBERSHIP` | `active` | Workflow / retrieval — the front-door completeness leg | 4 | [live](tasks/INSTRUMENT-CATALOGUE-MEMBERSHIP.md) | — |
 | `IR-TYPES-DECOMPOSITION` | `done` | Codebase hygiene / module ownership — owner-directed | 5 | [live](tasks/IR-TYPES-DECOMPOSITION.md) | — |
 | `KNOB-ERGONOMICS-AND-PRESETS` | `active` | Usability — knob ergonomics + presets + full API steerability (north star, idea 4) | 10 | [live](tasks/KNOB-ERGONOMICS-AND-PRESETS.md) | — |
 | `KNOWLEDGE-MAP-DOC` | `done` | Workflow / retrieval architecture | 4 | [live](tasks/KNOWLEDGE-MAP-DOC.md) | — |
@@ -149,7 +150,7 @@ node divides.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (1124)
+## Node id domain (1128)
 
 One entry per top-level trie node. The ids themselves are in the shards; the pattern
 `live_doc_inventory.LEAF_ID_RE` reads them there in the declaring files' own `- ID: `
@@ -181,6 +182,7 @@ collection at exact parity in both directions.
 - **hierarchy** → [hierarchy](TASK_TREE_INDEX-shards/hierarchy.md) · 14 node ids
 - **identity** → [identity](TASK_TREE_INDEX-shards/identity.md) · 16 node ids
 - **insta** → [insta](TASK_TREE_INDEX-shards/insta.md) · 4 node ids
+- **instrument** → [instrument](TASK_TREE_INDEX-shards/instrument.md) · 4 node ids
 - **ir** → [ir](TASK_TREE_INDEX-shards/ir.md) · 5 node ids
 - **knob** → [knob](TASK_TREE_INDEX-shards/knob.md) · 10 node ids
 - **knowledge** → [knowledge](TASK_TREE_INDEX-shards/knowledge.md) · 4 node ids
