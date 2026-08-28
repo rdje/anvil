@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “where”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **54** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **55** question keys.
 
 - "where are ANVIL's own diagnostic tools listed" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
 - "where did Current CLI truth go" -> [readme-landing-page-restoration](../docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30
@@ -53,6 +53,7 @@
 - "where is the toolchain the local lint gate runs on written down" -> [a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine](../docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md) · 2026-08-28
 - "where is the union soft up-opt implemented" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16
 - "where may an over-cap file route its overflow" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
+- "where should a control row look for the message it expects" -> [a-needle-is-matched-against-the-breach-corpus-not-the-whole-output](../docs/decisions/0112-a-needle-is-matched-against-the-breach-corpus-not-the-whole-output.md) · 2026-08-28
 - "where should a negative-control mutation helper live" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
 - "where should a tool_matrix bank be written" -> [durable-closure-evidence-citations](../docs/decisions/0030-durable-closure-evidence-citations.md) · 2026-07-29
 - "where should an agent write scratch files in this repo" -> [ungated-practice-treatments-and-the-prose-gate-limit](../docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) · 2026-08-08

@@ -143,7 +143,7 @@ node divides.
 | `USABILITY-LANE-OWNERSHIP` | `active` | Workflow — task-tree ownership of the owner-directed usability/capability lanes | 2 | [live](tasks/USABILITY-LANE-OWNERSHIP.md) | — |
 | `USER-GUIDE-CLI-TABLE-SHADOW` | `closed` | Live-doc hygiene / shadow-enumeration residue | 8 | [live](tasks/USER-GUIDE-CLI-TABLE-SHADOW.md) | — |
 | `VOLUME-DATA-LOCALITY` | `done` | Quality / data locality + path portability (cross-cutting; no phase reopened) | 9 | [live](tasks/VOLUME-DATA-LOCALITY.md) | — |
-| `WORK-UNIT-ID-DOMAIN-GAP` | `active` | Workflow / gate quality — the work-unit id join key | 9 | [live](tasks/WORK-UNIT-ID-DOMAIN-GAP.md) | — |
+| `WORK-UNIT-ID-DOMAIN-GAP` | `done` | Workflow / gate quality — the work-unit id join key | 9 | [live](tasks/WORK-UNIT-ID-DOMAIN-GAP.md) | — |
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 

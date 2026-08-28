@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **117** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **118** question keys.
 
 - "why is -D warnings kept as a hard failure in CI" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
@@ -68,6 +68,7 @@
 - "why is grepping the whole file for every id a weak check" -> [coverage-check-vacuity](../docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
 - "why is half of the doctrine registry table not a table" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
 - "why is instance_provenance design-only" -> [semantic-introspection-instance-provenance](../docs/knowledge/semantic-introspection-instance-provenance.md) · 2026-06-24
+- "why is matching a needle against stdout and stderr together dangerous" -> [a-needle-is-matched-against-the-breach-corpus-not-the-whole-output](../docs/decisions/0112-a-needle-is-matched-against-the-breach-corpus-not-the-whole-output.md) · 2026-08-28
 - "why is my declared commit tally wrong the moment it lands" -> [a-fixpoint-converges-for-content-not-for-history](../docs/knowledge/a-fixpoint-converges-for-content-not-for-history.md) · 2026-08-12
 - "why is my flag count one too high" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
 - "why is my link to ../../USER_GUIDE.md dead in the book" -> [mdbook-md-to-html-rewrite-trap](../docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01

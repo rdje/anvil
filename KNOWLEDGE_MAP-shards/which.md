@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “which”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **78** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **79** question keys.
 
 - "which ANVIL knobs are actually reachable by coverage steering" -> [one-steering-aware-knob-roll-primitive](../docs/decisions/0034-one-steering-aware-knob-roll-primitive.md) · 2026-07-30
 - "which ANVIL knobs are missing from the coverage readout" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
@@ -16,6 +16,7 @@
 - "which checks run in the pre-commit hook and CI" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "which collections in this repo are resolution tables" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
 - "which command should i run for cargo clippy and cargo fmt before committing" -> [a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine](../docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md) · 2026-08-28
+- "which controls can have a vacuous message assertion" -> [a-needle-is-matched-against-the-breach-corpus-not-the-whole-output](../docs/decisions/0112-a-needle-is-matched-against-the-breach-corpus-not-the-whole-output.md) · 2026-08-28
 - "which directories are excluded from every audit" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "which documents must be excluded from a mass rewrite" -> [sweep-must-not-rewrite-its-own-subject](../docs/knowledge/sweep-must-not-rewrite-its-own-subject.md) · 2026-07-30
 - "which file is a collection's bounded complete mandatory index" -> [a-bounded-index-inside-an-unbounded-file-is-not-bounded](../docs/decisions/0077-a-bounded-index-inside-an-unbounded-file-is-not-bounded.md) · 2026-08-16

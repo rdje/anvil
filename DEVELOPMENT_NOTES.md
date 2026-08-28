@@ -10,6 +10,62 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — seven of nine were already immune, so the fix is the CORPUS and not the floor — `WORK-UNIT-ID-DOMAIN-GAP.5`
+
+**`.4` found a control row that passed while asserting nothing and added a per-row floor. `.5`
+was registered to ask how far the class reaches — and the census answered a different, better
+question than the one it was asked.**
+
+**The classifier is not the needle, it is the CORPUS the needle is searched in.** Nine tracked
+controls assert an expected message. Sorting them by corpus separates them completely:
+
+| Corpus | Controls | Can the class occur? |
+| --- | --- | --- |
+| a **breach list** from a constructed input | 2 | **no** — it contains breaches and nothing else |
+| the subject's **stderr** on a failing run | 4 | **no** — all four subjects measured at **0 bytes** of stderr when compliant |
+| the **whole output**, OK lines included | 2 | **yes** — and one of them carried the defect |
+| not a row harness at all | 1 (`verify_reported_claim.py`) | not applicable |
+
+**Seven of nine were immune, and by construction rather than by luck.** They are immune
+*because* of the corpus they chose. That reframes the repair entirely: `0110`'s floor **detects**
+the class by comparing a needle against one compliant baseline; narrowing the corpus
+**prevents** it.
+
+**And narrowing is strictly stronger, which is not a stylistic claim.** With the corpus narrowed
+to stderr, restoring the old `blockers is` needle makes `S7` **fail** — where the floor could
+only catch it by comparison against *one* baseline, and could miss a needle unique to some other
+parameterisation's compliant output. That was the honest limit `0110` had to state, and it is now
+closed. `check_memory_architecture.sh` makes the narrowing possible because it already routes
+every OK line to stdout and every breach to stderr (`note()` is `>&2`) — measured, not assumed:
+`12,109 B / 0 B` compliant, `11,966 B / 613 B` breaching.
+
+**The floor is kept and demoted, not deleted.** With the corpus narrowed it can only fire if the
+*subject* starts writing compliant output to stderr — the exact moment the narrowing silently
+stops protecting anything. A visible `P0` row asserts that precondition on every run and dies at
+`exit 2` rather than reverting quietly to the weaker assertion. **A check that has become
+vacuous is worse than one that was never written**, so the guard now has a stated job.
+
+**BEFORE AND AFTER ON ONE FILE, USING THE CODE THAT ACTUALLY SHIPPED.** Taking the pre-repair
+control out of git at `HEAD~2`, re-rooting it (`.4`'s lesson, applied without re-learning it) and
+running it against today's tree reports **17/20** — three red rows from stale sweeps and **`S7`
+PASSING** on a needle that matches a compliant OK line. The repaired control reports **20/20**,
+and the same old needle now fails by name. A git-history comparison beats a hand-mutated copy
+here: it runs what shipped rather than what I wrote to make a point.
+
+**One experiment was abandoned, and saying so is part of the record.** A third demonstration
+mutated the capture line back to a merged stream; the inserted truncate made `rc` capture the
+truncate's exit status, so every row read *silent* and the run proved nothing. That is a
+mis-specified experiment rather than a finding, and it is written down because an omitted failed
+experiment is indistinguishable from one that was never tried.
+
+**Honest limit:** the population rule is *"a control with a named expected-message parameter"* —
+lexical. A control that inlines `grep -q "literal"` with no such parameter is outside this
+census, and there is no cheap way to enumerate that shape (`0033` §(c)'s wall, again). What is
+closed is every control that has the parameter. Ruled in
+[`0112`](docs/decisions/0112-a-needle-is-matched-against-the-breach-corpus-not-the-whole-output.md).
+
+---
+
 ## 2026-08-28 — the declaration was right and the sentence beside it was wrong; four predicates, and none of them earns a gate — `WORK-UNIT-ID-DOMAIN-GAP.3`
 
 **The blind spot is structural and it is documented: `--operations` re-derives the number and

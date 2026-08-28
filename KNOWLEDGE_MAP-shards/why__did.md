@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why did”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **61** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **62** question keys.
 
 - "why did --debt and check_live_doc_containment.py disagree about one event" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "why did --debt fail after I made the file smaller" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
@@ -21,6 +21,7 @@
 - "why did a byte-identity check pass when the run had errored" -> [negative-control-must-be-able-to-fail](../docs/knowledge/negative-control-must-be-able-to-fail.md) · 2026-07-31
 - "why did a commit message claim something that was not in the diff" -> [baseline-from-git-show-not-the-worktree](../docs/knowledge/baseline-from-git-show-not-the-worktree.md) · 2026-07-30
 - "why did a commit subject starting with MEMORY.md pass the commit hook" -> [a-registration-commit-cannot-name-a-resolvable-id](../docs/knowledge/a-registration-commit-cannot-name-a-resolvable-id.md) · 2026-08-13
+- "why did a control row pass while asserting nothing" -> [a-needle-is-matched-against-the-breach-corpus-not-the-whole-output](../docs/decisions/0112-a-needle-is-matched-against-the-breach-corpus-not-the-whole-output.md) · 2026-08-28
 - "why did a dated test count survive the sweep built to catch it" -> [sweep-exemption-past-vs-present-and-recorded-recall](../docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) · 2026-07-31
 - "why did a deriver report thousands of gaps for an empty array" -> [run-a-new-tool-against-real-output](../docs/knowledge/run-a-new-tool-against-real-output.md) · 2026-07-30
 - "why did a docs-only deletion fail a doctrine check" -> [deleting-a-live-doc-safely](../docs/knowledge/deleting-a-live-doc-safely.md) · 2026-07-30

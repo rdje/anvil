@@ -1,0 +1,83 @@
+---
+id: a-needle-is-matched-against-the-breach-corpus-not-the-whole-output
+title: A control row's expected-message needle is matched against the BREACH corpus — stderr, or the breach list — never against the whole output; the census found 7 of 9 controls already immune for exactly that reason, so the fix is the corpus and not a floor
+answers:
+  - "where should a control row look for the message it expects"
+  - "why did a control row pass while asserting nothing"
+  - "should every control get a needle floor"
+  - "which controls can have a vacuous message assertion"
+  - "how do i write a control row whose message leg cannot go vacuous"
+  - "why is matching a needle against stdout and stderr together dangerous"
+  - "what makes a control structurally immune to a vacuous needle"
+date: 2026-08-28
+status: accepted
+tags: [testing, control, gate-quality, doctrine-enforcement, measurement, honest-limits]
+evidence: "docs/tasks/WORK-UNIT-ID-DOMAIN-GAP.md `.5` (this ruling) and `.4` (the instance that produced it); scripts/control_memory_sections.sh and scripts/control_pin_freshness.sh (the two repaired); scripts/check_memory_architecture.sh `note()` writing to stderr; docs/decisions/0110 (the floor `.4` added); docs/decisions/0047 (rung R1); DOCTRINE_ENFORCEMENT.md §6.1"
+reverify: "bash scripts/control_memory_sections.sh && bash scripts/control_pin_freshness.sh   # 20/20 and 20/0. Then reproduce the defect and its repair on one file: R=$(pwd); git show HEAD~3:scripts/control_memory_sections.sh | sed \"s|^ROOT=.*$|ROOT='$R'|\" > .cache/scratch/pre.sh; bash .cache/scratch/pre.sh   # the INVARIANT is that S7 PASSES on a needle matching a COMPLIANT line; the red set beside it MOVES with MEMORY.md's current size (F1/F2 always, plus H2 or H3), which is the very coupling `.4` repaired \u2014 do not read the count as the result. And: bash scripts/check_memory_architecture.sh >/dev/null 2>.cache/scratch/e; wc -c <.cache/scratch/e   # 0 — the precondition the corpus rule rests on."
+---
+
+# 0112 — `WORK-UNIT-ID-DOMAIN-GAP.5`: the corpus is the fix, not the floor
+
+- Date: 2026-08-28
+- Status: accepted
+- Tree: `WORK-UNIT-ID-DOMAIN-GAP.5`
+
+## Context
+
+[`0110`](0110-a-fires-rows-needle-must-not-appear-in-the-compliant-baseline.md) found a control
+row that **passed while asserting nothing**: `S7` claimed *"the breach names the offending
+field"* and grepped for `blockers is`, which — once another field overtook `blockers` as the
+largest — matched an **OK line for a compliant field**. It added a per-row floor and registered
+`.5` to ask how far the class reaches.
+
+## Decision
+
+### (a) The census: 9 controls carry a needle, and 7 are already immune
+
+The population is derived — every tracked control, probe, `reverify_*` and `--self-test`
+declarer, of which **9** assert an expected **message**. Classifying each by *what corpus the
+needle is searched in* separates them completely:
+
+| Corpus the needle is matched against | Controls | Can the class occur? |
+| --- | --- | --- |
+| a **breach list** built from a constructed input | `control_per_part_inapplicable.py`, `check_live_doc_containment.py --self-test` | **no** — the corpus contains breaches and nothing else |
+| the subject's **stderr** on a failing run | `control_dev_notes_index.py`, `control_task_index.py`, `control_task_collection_seal_probe.py`, `control_task_part_pressure_probe.py` | **no** — measured: all four subjects write **0 bytes** to stderr when compliant |
+| the **whole output**, OK lines included | `control_memory_sections.sh`, `control_pin_freshness.sh` | **yes** — and the first of the two carried the defect |
+| not a row harness at all | `verify_reported_claim.py` — an owner-side quotation checker | **not applicable** |
+
+**The class is created by the corpus choice, not by the needle.** That is the whole finding, and
+it is why the answer is not *"add the floor everywhere"*.
+
+### (b) So the rule is the corpus, and the floor is demoted to guarding its precondition
+
+**A `fires` row's needle is matched against the breach corpus — stderr, or the breach list —
+never against the whole output.** `check_memory_architecture.sh` prints every OK line to stdout
+and every breach to stderr (`note()` is `>&2`), so narrowing the corpus makes the needle
+satisfiable *only* by a breach. Both whole-output controls now do this.
+
+Narrowing is **strictly stronger than the floor**, and the difference is not theoretical: with
+the corpus narrowed, restoring the old `blockers is` needle makes `S7` **fail** — where `0110`'s
+floor could only detect it by comparison against one baseline, and could miss a needle unique to
+some *other* parameterisation's compliant output, which `0110` had to state as an honest limit.
+That limit is now closed.
+
+The floor is **kept, and re-purposed**: with the corpus narrowed it can only fire if the subject
+starts writing compliant output to stderr — the moment the narrowing silently stops protecting
+anything. A visible `P0` row asserts that precondition directly on every run.
+
+### (c) Measured before and after, on one file
+
+Re-rooted and run today, the pre-repair control reports **17/20** — `F1`, `F2`, `H3` red from
+stale sweeps, and **`S7` PASSING** on a needle that matches a compliant line. The repaired
+control reports **20/20**, and the same old needle now **fails**.
+
+## Consequences
+
+- No doctrine is minted: a control's health is not a tree invariant
+  ([`0108`](0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md) §(c)),
+  and `sweep_controls.py` is where it already lives.
+- **The honest limit:** the population rule is *"a control with a named expected-message
+  parameter"*, which is lexical. A control that inlines a `grep -q "literal"` with no such
+  parameter is outside the census, and there is no cheap way to enumerate that shape — the same
+  wall `0033` §(c) describes. What is closed is every control that has the parameter.
+- No needle was weakened to make a row pass; both repaired controls tightened.

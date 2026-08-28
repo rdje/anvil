@@ -1,7 +1,7 @@
 # MEMORY — resume pointer (layer A)
 
 ## Current state
-- active_work_unit: `WORK-UNIT-ID-DOMAIN-GAP`
-- next_action: `WORK-UNIT-ID-DOMAIN-GAP.5` — census the control needles that cannot distinguish a breach.
+- active_work_unit: `NEGATIVE-CONTROL-MODE-FIDELITY`
+- next_action: `NEGATIVE-CONTROL-MODE-FIDELITY.2` — assert every tracked hook is executable, in the driver's meta-check.
 - in_flight_uncommitted: none
 - blockers: none

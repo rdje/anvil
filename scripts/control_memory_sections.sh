@@ -74,7 +74,13 @@ pass=0; fail=0; floored=0
 run() {
   local label="$1" expect="$2" needle="$3"; shift 3
   local rc observed
-  env "$@" bash "${CHECK}" > "${LOG}" 2>&1
+  # THE TWO STREAMS ARE KEPT APART, and that is the structural half of the repair
+  # `WORK-UNIT-ID-DOMAIN-GAP.5` derived from its census: the subject prints every OK
+  # line to STDOUT and every breach to STDERR (`note()` is `>&2`), so matching a
+  # `fires` row's needle against stderr alone means it can only ever be satisfied by a
+  # BREACH. Merging them — which this helper used to do — is what let `S7` match an OK
+  # line for a compliant field and pass while asserting nothing.
+  env "$@" bash "${CHECK}" > "${LOG}" 2> "${ERRLOG}"
   rc=$?
   case "${rc}" in
     0) observed="silent" ;;
@@ -85,7 +91,9 @@ run() {
     printf 'FAIL  %-52s expected %s, observed %s\n' "${label}" "${expect}" "${observed}"
     fail=$((fail+1)); return
   fi
-  if [[ "${needle}" != "-" ]] && ! grep -qF "${needle}" "${LOG}"; then
+  local corpus="${LOG}"
+  [[ "${expect}" == "fires" ]] && corpus="${ERRLOG}"
+  if [[ "${needle}" != "-" ]] && ! grep -qF "${needle}" "${corpus}"; then
     printf 'FAIL  %-52s verdict %s but message missing: %s\n' "${label}" "${observed}" "${needle}"
     fail=$((fail+1)); return
   fi
@@ -99,6 +107,11 @@ run() {
   # matched its own OK line. This is a per-row floor rather than a one-off repair precisely
   # so a needle added tomorrow cannot reintroduce the class.
   if [[ "${expect}" == "fires" && "${needle}" != "-" ]]; then
+    # KEPT, AND NOW GUARDING THE CORPUS RULE'S PRECONDITION RATHER THAN DUPLICATING IT.
+    # With the corpus narrowed to stderr this can only fire if the SUBJECT starts
+    # writing compliant output to stderr — at which point the narrowing silently stops
+    # protecting anything, and this is what says so. `P0` asserts the precondition
+    # directly; this is the per-row backstop.
     if grep -qF "${needle}" "${BASELINE}"; then
       printf 'FAIL  %-52s needle also appears in the COMPLIANT baseline: %s\n' "${label}" "${needle}"
       fail=$((fail+1)); return
@@ -129,14 +142,26 @@ run() {
 # rows that pass or fail for reasons unrelated to their subject, which is the failure mode
 # this whole block exists to remove.
 BASELINE="$(mktemp)"
-trap 'rm -f "${LOG}" "${BASELINE}"' EXIT
-bash "${CHECK}" > "${BASELINE}" 2>&1 || {
+ERRLOG="$(mktemp)"
+BASE_ERR="$(mktemp)"
+trap 'rm -f "${LOG}" "${BASELINE}" "${ERRLOG}" "${BASE_ERR}"' EXIT
+bash "${CHECK}" > "${BASELINE}" 2> "${BASE_ERR}" || {
   echo "control_memory_sections: BROKEN — the check is not silent on the real repository," >&2
   echo "  so every derivation below reads a breach report rather than a compliant one." >&2
   exit 2
 }
 
 die() { echo "control_memory_sections: BROKEN — ${1}" >&2; exit 2; }
+
+# P0 — THE PRECONDITION THE CORPUS RULE RESTS ON, asserted rather than assumed. Every
+# `fires` row below searches stderr alone, which is only stronger than searching the
+# whole output while the subject keeps its OK lines OUT of stderr. Measured here on
+# every run, so the day that stops being true this says so instead of quietly
+# reverting to the weaker assertion.
+if [[ -s "${BASE_ERR}" ]]; then
+  die "the check wrote $(wc -c < "${BASE_ERR}" | tr -d " ") byte(s) to STDERR on a COMPLIANT run;
+  every fires-row below searches stderr on the premise that it carries breaches only"
+fi
 
 MEM_BYTES="$(sed -nE 's/.*MEMORY\.md is ([0-9]+) bytes \(<=.*/\1/p' "${BASELINE}" | head -1)"
 [[ "${MEM_BYTES}" =~ ^[0-9]+$ ]] && [[ "${MEM_BYTES}" -ge 4 ]] \

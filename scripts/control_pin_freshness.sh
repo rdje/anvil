@@ -47,16 +47,24 @@ bad() { printf '  %-4s FAIL  %s\n' "$1" "$2"; fail=$((fail + 1)); }
 row() {
   local id="$1" want="$2" note="$3" want_text="${4:-}" f="$WORK/$1.txt"
   cat > "$f"
-  ANVIL_PIN_FRESHNESS_FIXTURE="$PWD/$f" bash "$SUBJECT" > "$WORK/$id.out" 2>&1
+  # THE TWO STREAMS ARE KEPT APART (WORK-UNIT-ID-DOMAIN-GAP.5). The subject prints its
+  # report to STDOUT and every refusal to STDERR, so a row expecting a NON-ZERO exit
+  # searches stderr alone and its needle can then only be satisfied by a refusal. Merging
+  # them is what let a sibling control's needle match a COMPLIANT line and pass while
+  # asserting nothing; the census that found it is `.5`'s, and 7 of the 9 controls it
+  # examined were already immune for exactly this reason.
+  ANVIL_PIN_FRESHNESS_FIXTURE="$PWD/$f" bash "$SUBJECT" > "$WORK/$id.out" 2> "$WORK/$id.err"
   local rc=$?
   if [ "$rc" != "$want" ]; then
     bad "$id" "expected exit $want, observed $rc — $note"
-    sed 's/^/          /' "$WORK/$id.out" | head -6
+    cat "$WORK/$id.out" "$WORK/$id.err" | sed 's/^/          /' | head -6
     return
   fi
-  if [ -n "$want_text" ] && ! grep -qE "$want_text" "$WORK/$id.out"; then
-    bad "$id" "exit $rc as expected but the report never says /$want_text/ — $note"
-    sed 's/^/          /' "$WORK/$id.out" | head -6
+  local corpus="$WORK/$id.out"
+  [ "$want" != 0 ] && corpus="$WORK/$id.err"
+  if [ -n "$want_text" ] && ! grep -qE "$want_text" "$corpus"; then
+    bad "$id" "exit $rc as expected but the $( [ "$want" != 0 ] && echo 'REFUSAL' || echo 'report' ) never says /$want_text/ — $note"
+    cat "$WORK/$id.out" "$WORK/$id.err" | sed 's/^/          /' | head -6
     return
   fi
   ok "$id" "exit $rc  $note"

@@ -82,4 +82,4 @@
 - **use** → [how do i use](how__do__i__use.md) · 2 question keys
 - **validate** → [how do i validate](how__do__i__validate.md) · 1 question key
 - **walk** → [how do i walk](how__do__i__walk.md) · 3 question keys
-- **write** → [how do i write](how__do__i__write.md) · 5 question keys
+- **write** → [how do i write](how__do__i__write.md) · 6 question keys

@@ -47,7 +47,7 @@
 - **json-rpc** → [what json-rpc](what__json-rpc.md) · 1 question key
 - **knob** → [what knob](what__knob.md) · 2 question keys
 - **lifecycle** → [what lifecycle](what__lifecycle.md) · 1 question key
-- **makes** → [what makes](what__makes.md) · 2 question keys
+- **makes** → [what makes](what__makes.md) · 3 question keys
 - **may** → [what may](what__may.md) · 4 question keys
 - **mcp** → [what mcp](what__mcp.md) · 1 question key
 - **metric** → [what metric](what__metric.md) · 2 question keys

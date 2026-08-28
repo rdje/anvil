@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **205** facts · **1970** question keys · **323** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
+> **206** facts · **1977** question keys · **323** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
 
 ## Questions → shards
 
@@ -41,7 +41,7 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **precedence** → [precedence](KNOWLEDGE_MAP-shards/precedence.md) · 1 question key
 - **python3** → [python3](KNOWLEDGE_MAP-shards/python3.md) · 1 question key
 - **repo-root-relative** → [repo-root-relative](KNOWLEDGE_MAP-shards/repo-root-relative.md) · 1 question key
-- **should** → [should](KNOWLEDGE_MAP-shards/should.md) · 46 question keys
+- **should** → [should](KNOWLEDGE_MAP-shards/should.md) · 47 question keys
 - **show** → [show](KNOWLEDGE_MAP-shards/show.md) · 1 question key
 - **shrink-coupled** → [shrink-coupled](KNOWLEDGE_MAP-shards/shrink-coupled.md) · 1 question key
 - **surface** → [surface](KNOWLEDGE_MAP-shards/surface.md) · 1 question key
@@ -51,8 +51,8 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **was** → [was](KNOWLEDGE_MAP-shards/was.md) · 1 question key
 - **what** → [what](KNOWLEDGE_MAP-shards/what.md) · 83 entries
 - **when** → [when](KNOWLEDGE_MAP-shards/when.md) · 27 question keys
-- **where** → [where](KNOWLEDGE_MAP-shards/where.md) · 54 question keys
-- **which** → [which](KNOWLEDGE_MAP-shards/which.md) · 78 question keys
+- **where** → [where](KNOWLEDGE_MAP-shards/where.md) · 55 question keys
+- **which** → [which](KNOWLEDGE_MAP-shards/which.md) · 79 question keys
 - **who** → [who](KNOWLEDGE_MAP-shards/who.md) · 8 question keys
 - **why** → [why](KNOWLEDGE_MAP-shards/why.md) · 21 entries
 - **will** → [will](KNOWLEDGE_MAP-shards/will.md) · 2 question keys
