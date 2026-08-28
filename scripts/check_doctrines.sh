@@ -15,11 +15,27 @@
 # §4 contract (exit code is the verdict; deterministic; scope-aware where relevant;
 # reads the repo, mutates nothing) and add one line to the DOCTRINES array below.
 #
+# The meta-check also owns ONE file-set beyond the registry: TRACKED GIT HOOKS must be
+# committed executable (`NEGATIVE-CONTROL-MODE-FIDELITY.2`, ruled `2026-08-16` §(b)).
+# It is a leg here rather than a twelfth doctrine because the subject is unowned and
+# adjacent — this meta-check already asserts that every registered check exists and is
+# executable, and a hook is exactly one file-set short of that (`feedback_full_factorization`).
+#
 # NOTE: deliberately NOT `set -e` — the driver must run every check and aggregate.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
+
+# `--hooks-only` runs the hook leg and returns. It exists so a control can exercise that
+# leg without paying for twelve doctrine checks, and it is the ONLY flag this driver has;
+# `.githooks/pre-commit` and `ci.yml` call it with no arguments and are unaffected.
+HOOKS_ONLY=0
+case "${1:-}" in
+  --hooks-only) HOOKS_ONLY=1 ;;
+  "")           ;;
+  *)            printf '[doctrines] unknown argument: %s\n' "$1" >&2; exit 2 ;;
+esac
 
 # --- Registry: "id|what-it-proves|path/to/check.sh" (the single source of truth) ---
 # Mirror DOCTRINE_ENFORCEMENT.md §10. Heavy oracle doctrines (tests/snapshots.rs
@@ -46,6 +62,67 @@ meta_fail=0
 declare -a results=()
 
 note() { printf '[doctrines] %s\n' "$1" >&2; }
+
+# --- Meta-check leg: every TRACKED git hook is committed EXECUTABLE ------------------
+#
+# `NEGATIVE-CONTROL-MODE-FIDELITY.2`, ruled `2026-08-16` §(b) and implemented here rather
+# than re-argued (`0041` §(e)). THE COST IS ASYMMETRIC AND THAT IS THE WHOLE ARGUMENT:
+# git **silently skips** a hook it cannot execute, so one lost mode bit turns the entire
+# E3 layer off for every clone with no signal at all — while the assertion costs one
+# field of `git ls-files -s`. The class is not hypothetical: it took three executable
+# bits in flight and LANDED THEM IN A COMMIT (this tree's `2026-08-15` entry).
+#
+# THE COUNTER-ARGUMENT WAS WEIGHED AND LOSES, recorded so it is not re-opened: a hook is
+# only load-bearing on a clone that ran `git config core.hooksPath .githooks`, and
+# `DOCTRINE_ENFORCEMENT.md` §9 already says local hooks are bypassable and CI is the
+# backstop. True — and irrelevant to this leg, because the failure it removes is not
+# *"the hook was bypassed"* (a choice, made knowingly) but *"the hook was silently not
+# run"* (an accident, invisible to everyone). E4 catching the same breach later does not
+# make an unobservable E3 acceptable.
+#
+# THE COMMITTED MODE IS WHAT IS ASSERTED, not the working tree's bit, and the boundary is
+# stated rather than left to be discovered: a checkout of `100755` is executable, so the
+# index is what every clone materialises and what the observed defect actually damaged. A
+# purely local `chmod -x` disables one developer's own hook and is repaired by the next
+# checkout — it sits inside §9's acknowledged limit and is not gated here.
+#
+# `DOCTRINE_HOOK_MODES` replaces the derivation with constructed lines. It is the seam
+# `scripts/control_hook_modes.sh` drives, and it is honest about its limit: the fixtures
+# exercise the PREDICATE, not the `git ls-files -s` derivation, which is why the floor
+# below runs on the real path and is not swept.
+hook_modes="${DOCTRINE_HOOK_MODES-}"
+if [[ -z "${DOCTRINE_HOOK_MODES+set}" ]]; then
+  hook_modes="$(git ls-files -s -- .githooks 2>/dev/null)"
+  # FLOOR: a derivation that returns nothing would pass this leg vacuously, and a deleted
+  # or renamed `.githooks/` is exactly the state in which it must NOT.
+  if [[ -z "${hook_modes}" ]]; then
+    note "META-FAIL: no tracked file under .githooks/ — the hook-mode leg has no subject,"
+    note "  and an empty set cannot be read as 'every hook is executable'."
+    results+=("META  hook-modes  (no tracked .githooks/* to check)")
+    meta_fail=1; fail=1
+  fi
+fi
+
+hooks_checked=0
+while IFS= read -r line; do
+  [[ -z "${line}" ]] && continue
+  mode="${line%% *}"
+  path="${line#*$'\t'}"
+  hooks_checked=$((hooks_checked + 1))
+  if [[ "${mode}" != "100755" ]]; then
+    note "META-FAIL: tracked hook is NOT committed executable: ${path} (mode ${mode})"
+    note "  git SILENTLY SKIPS a hook it cannot execute, so this turns E3 off for every"
+    note "  clone with no signal. Repair:"
+    note "      chmod +x ${path} && git update-index --chmod=+x ${path}"
+    results+=("META  hook-modes  (${path} committed ${mode})")
+    meta_fail=1; fail=1
+  fi
+done <<< "${hook_modes}"
+
+if [[ "${HOOKS_ONLY}" -eq 1 ]]; then
+  [[ "${fail}" -eq 0 ]] && note "hook-modes ok: ${hooks_checked} tracked hook(s), all committed executable"
+  exit "${fail}"
+fi
 
 for entry in "${DOCTRINES[@]}"; do
   id="${entry%%|*}"
@@ -107,7 +184,10 @@ note "===== doctrine report ====="
 for r in "${results[@]}"; do note "${r}"; done
 
 if [[ "${fail}" -ne 0 ]]; then
-  [[ "${meta_fail}" -ne 0 ]] && note "REGISTRY ERROR: a registered check is missing or not executable."
+  # Widened at `NEGATIVE-CONTROL-MODE-FIDELITY.2`: `meta_fail` now covers the hook-mode
+  # leg too, and a summary naming only the registry would misdirect a reader whose
+  # actual breach was a hook. The per-breach lines above already name the file.
+  [[ "${meta_fail}" -ne 0 ]] && note "META ERROR: a registered check or a tracked git hook is missing or not executable."
   note "one or more doctrines FAILED — commit blocked. See DOCTRINE_ENFORCEMENT.md."
   exit 1
 fi

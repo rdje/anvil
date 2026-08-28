@@ -112,7 +112,7 @@ node divides.
 | `MEMORY-STATE-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 4 | [live](tasks/MEMORY-STATE-IDENTITY.md) | — |
 | `MULTI-CLOCK-CDC` | `done` | Quality / Capability — relax the single-clock-domain invariant | 9 | [live](tasks/MULTI-CLOCK-CDC.md) | — |
 | `NEGATIVE-CONTROL-HARNESS` | `closed` | Workflow / gate quality | 5 | [live](tasks/NEGATIVE-CONTROL-HARNESS.md) | — |
-| `NEGATIVE-CONTROL-MODE-FIDELITY` | `active` | Workflow / gate quality | 4 | [live](tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md) | — |
+| `NEGATIVE-CONTROL-MODE-FIDELITY` | `done` | Workflow / gate quality | 4 | [live](tasks/NEGATIVE-CONTROL-MODE-FIDELITY.md) | — |
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | `deferred` | Live-doc hygiene / doctrine-policy completeness | 12 | [live](tasks/OVERFLOW-DESTINATION-INSTRUMENTATION.md) | — |
 | `PARITY-EXTRACTOR-ARM-SHAPE-GAP` | `closed` | Doctrine enforcement — a gate that under-verifies | 2 | [live](tasks/PARITY-EXTRACTOR-ARM-SHAPE-GAP.md) | — |
 | `PARITY-EXTRACTOR-CHARSET-GAP` | `closed` | Doctrine enforcement — a gate that under-verifies | 3 | [live](tasks/PARITY-EXTRACTOR-CHARSET-GAP.md) | — |

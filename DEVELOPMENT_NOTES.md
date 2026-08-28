@@ -10,6 +10,69 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — git skips a hook it cannot execute, and the leg that says so lives in a meta-check that never speaks — `NEGATIVE-CONTROL-MODE-FIDELITY.2`
+
+**This leaf implemented a ruling rather than re-arguing one.** The tree's `2026-08-16`
+owner-delegated decision §(b) had already answered *yes* and named the placement, and said in so
+many words that it was decided in advance *"so whoever picks it implements rather than
+re-argues"*. Re-opening a settled call under a question label is the failure
+[`0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(e) records. What
+the leaf owed was the **execution** and the **residue**, not a second debate.
+
+**THE ASYMMETRY IS THE ARGUMENT.** Git does not warn about a hook it cannot execute — it
+**skips it silently**. So one lost mode bit turns the whole E3 layer off for every clone with no
+signal at all, while the assertion costs one field of `git ls-files -s`. And the class is not
+hypothetical here: it took three executable bits in flight and **landed them in a commit**.
+
+**The counter-argument is written beside the leg rather than left to be rediscovered**, because
+it is the first thing a future reader will think of: a hook is only load-bearing on a clone that
+ran `git config core.hooksPath .githooks`, and `DOCTRINE_ENFORCEMENT.md` §9 already says local
+hooks are bypassable and CI is the backstop. Both true, and neither touches this leg — because
+the failure it removes is not *"the hook was bypassed"* (a choice, made knowingly) but *"the hook
+was silently not run"* (an accident, invisible to everyone). **E4 catching the same breach later
+does not make an unobservable E3 acceptable.**
+
+**WHAT IS ASSERTED IS THE COMMITTED MODE, AND THE BOUNDARY IS STATED.** A checkout of `100755` is
+executable, so the **index** is what every clone materialises and what the observed defect
+actually damaged. A purely local `chmod -x` disables one developer's own hook and is repaired by
+the next checkout — it sits inside §9's acknowledged limit and is deliberately not gated. The
+repair message is therefore **two-part**, because half of it is the half people forget:
+
+```text
+chmod +x .githooks/pre-commit && git update-index --chmod=+x .githooks/pre-commit
+```
+
+**IT IS A LEG, NOT A TWELFTH DOCTRINE**, on `feedback_full_factorization`'s own test: the
+driver's meta-check already asserts that every *registered check* exists, is executable and
+carries a shebang, and a tracked hook is exactly one file-set short of that. A separate doctrine
+would have been a second mechanism for one job.
+
+**THE PLACEMENT IS ALSO WHY IT SHIPS WITH A CONTROL.** This leg lives inside a meta-check that
+almost never speaks, so nothing routine would ever exercise it — the perfect place for an
+assertion to go quietly inert, which is §6.1's self-ticked box. Eleven rung-R1 rows, every one a
+constructed `git ls-files -s` line through a `DOCTRINE_HOOK_MODES` seam, so **no file's mode is
+touched** — which matters more here than anywhere else in this repository, since mutating a mode
+is the very defect the tree owns and `.1` had to repair an instrument that did exactly that.
+
+**Two rows are the ones to read.** `F0` runs the **real, unseamed** derivation and requires a
+non-zero tracked count, because the seam replaces `git ls-files -s` and an empty derivation would
+pass the leg vacuously — *an empty comparison reports identical*. And `C1` records the complement
+**honestly** rather than hiding it: an empty *swept* set is silent by construction, so that row is
+not evidence about the real path and says so.
+
+**Wired and proved in the real gate path, not only behind the flag** it added for the control:
+the full driver with a fabricated `100644` exits `1`, prints the `META` row and reports *commit
+blocked*, while a clean tree still reports all twelve doctrines holding. One small repair came out
+of that run — the summary line said *"REGISTRY ERROR: a registered check is missing or not
+executable"*, which would misdirect a reader whose actual breach was a hook. It names both now.
+
+**The ruling's own honest limit, now settleable:** §(c) said this closes the *hook* half of the
+blast radius and not the general one, with `.1` as the ordering constraint. `.1` is done, so an
+instrument no longer strips a bit at apply — but nothing asserts the mode of an arbitrary tracked
+executable, and this leg does not claim to.
+
+---
+
 ## 2026-08-28 — seven of nine were already immune, so the fix is the CORPUS and not the floor — `WORK-UNIT-ID-DOMAIN-GAP.5`
 
 **`.4` found a control row that passed while asserting nothing and added a per-row floor. `.5`

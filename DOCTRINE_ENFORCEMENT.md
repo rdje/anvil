@@ -124,8 +124,15 @@ for "which doctrines are enforced by what"; a human-readable manifest (§10) mir
 - **Registry**: a list of `id | what-it-proves | path/to/check.sh`.
 - **Driver**: runs every check (collecting *all* results, not stopping at the first failure),
   prints a per-doctrine report, and exits nonzero iff any failed. It also **meta-checks** that
-  every registered check exists and is executable — so a registry entry can never be a dangling
-  promise.
+  every registered check exists, is executable and carries a shebang — so a registry entry can
+  never be a dangling promise — and that **every tracked git hook is committed executable**
+  (`NEGATIVE-CONTROL-MODE-FIDELITY.2`). That last file-set is a *leg of the meta-check* rather
+  than a doctrine of its own because the subject is unowned and adjacent, and because the cost is
+  asymmetric: git **silently skips** a hook it cannot execute, so one lost mode bit turns E3 off
+  for every clone with no signal, while the assertion costs one field of `git ls-files -s`. The
+  **committed** mode is what is asserted, not the working tree's bit — a checkout of `100755` is
+  executable, so the index is what every clone materialises; a purely local `chmod -x` sits inside
+  §9's acknowledged limit. Its control is `scripts/control_hook_modes.sh`.
 - **Adding a doctrine** = write a `check_*.sh` obeying §4 + add one registry line. Nothing else.
 
 ANVIL ships the driver at [`scripts/check_doctrines.sh`](scripts/check_doctrines.sh). The
