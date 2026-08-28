@@ -560,6 +560,41 @@ or is known not to and is owned.
 
 ## Changelog
 
+- `2026-08-29` (`.6c5`/`.10`, **CORRECTION on the owner's challenge — re-derived, and two
+  published figures did not survive; the landed Verification fields stay RAW per
+  [`0039`](../decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) non-license 1
+  and `.7`'s precedent**):
+  - **`.6c5` published a WRONG SUB-TALLY UNDER A RIGHT HEADLINE, which is `.0`'s own failure for
+    the THIRD time in this tree.** It said *"FOUR MORE ESCAPED PATTERNS … `0100`'s **two**
+    negative-control probes, `0101`'s **three**, and `0104`'s id grep"*. Measured by a producer
+    over the pre-`.6c5` blobs at `104cdda^`: `0100` carries **one** doubled backslash (its
+    *silent* probe has none), `0101` **two**, `0104` **one**. The headline **4 is correct**
+    (1+2+1) and the partition was not — which is exactly why it went unnoticed, and exactly what
+    `.0` recorded when it published `10/2/2/1`. **The population statement was also too narrow:**
+    over all 18 fields the real class is **6 fields / 8 occurrences**, since `0106` carries
+    `\\s` twice and `0108` and `0110` one each — each named in its own field annotation, but
+    never added up. The repair is the one this tree keeps arriving at: **a partition gets a
+    producer, not a re-count.**
+  - **The `0089` class figure was published in the PRESENT TENSE and `.10` moved it itself.**
+    `.10` says *"finds 6 substitutions, of which exactly 1 is BRE"*. On `2026-08-29` after the
+    repair the same sweep reads **7 and 0** — `.10` fixed the one *and added* an invocation, the
+    hoisted silent direction. The **6 / 1** is the pre-repair reading and the ratio the refusal
+    rests on; written as a standing claim it is
+    [`0114`](../decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md)'s
+    class **inside the leaf that was cataloguing it**, and the observer effect `.10` should have
+    stated in advance.
+  - **What was re-derived and STOOD:** `STRICT 27 → 12` and `LOOSE 59 → 51`; `--overlap BOTH
+    2 → 0`; paste-fidelity `22 → 20`; `fe5af71^` byte-identical to `3b6b413`; `0106`'s
+    `742 / 741` at delta 1; relative-revision citations **2, none in a command region**.
+  - **AND ONE RE-DERIVATION WAS ITSELF CONTAMINATED, caught before it was published as a
+    correction.** Re-running the `16 of 18` baseline in a detached worktree read **15**, with
+    `0113` as a third failure. It is an ARTIFACT: `.cache/mdbook/` is untracked and exists only
+    in the main clone, so `control_book_gate.sh` correctly **refuses** (`exit 2`) rather than
+    skipping. `.6c1`'s phantom-failure class arriving from the opposite direction — there a
+    half-edited tree invented failures, here a *too-clean* one did — and it errs toward making
+    the finding look bigger. **The `16 of 18` stands.** The general form: *a re-derivation
+    environment is part of the measurement, and a worktree is not the clone.*
+
 - `2026-08-29` (`.10`): **A repair published as *value-agnostic* had never run, and only the
   per-leg line could say so.** `.6c4` rewrote `0089`'s negative control to capture the quote
   characters by backreference precisely so it *could not go stale a second time*. It was written
