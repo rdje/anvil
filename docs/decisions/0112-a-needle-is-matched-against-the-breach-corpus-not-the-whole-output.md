@@ -1,6 +1,6 @@
 ---
 id: a-needle-is-matched-against-the-breach-corpus-not-the-whole-output
-title: A control row's expected-message needle is matched against the BREACH corpus — stderr, or the breach list — never against the whole output; the census found 7 of 9 controls already immune for exactly that reason, so the fix is the corpus and not a floor
+title: A control row's expected-message needle is matched against the BREACH corpus — stderr, or the breach list — never against the whole output; the census of `2026-08-28` found 7 of 9 controls already immune for exactly that reason, so the fix is the corpus and not a floor
 answers:
   - "where should a control row look for the message it expects"
   - "why did a control row pass while asserting nothing"
@@ -32,11 +32,11 @@ largest — matched an **OK line for a compliant field**. It added a per-row flo
 
 ## Decision
 
-### (a) The census: 9 controls carry a needle, and 7 are already immune
+### (a) The census, `2026-08-28`: 9 controls carried a needle, and 7 were already immune
 
 The population is derived — every tracked control, probe, `reverify_*` and `--self-test`
-declarer, of which **9** assert an expected **message**. Classifying each by *what corpus the
-needle is searched in* separates them completely:
+declarer, of which **9** asserted an expected **message** *when this was measured*. Classifying
+each by *what corpus the needle is searched in* separates them completely:
 
 | Corpus the needle is matched against | Controls | Can the class occur? |
 | --- | --- | --- |
@@ -44,6 +44,17 @@ needle is searched in* separates them completely:
 | the subject's **stderr** on a failing run | `control_dev_notes_index.py`, `control_task_index.py`, `control_task_collection_seal_probe.py`, `control_task_part_pressure_probe.py` | **no** — measured: all four subjects write **0 bytes** to stderr when compliant |
 | the **whole output**, OK lines included | `control_memory_sections.sh`, `control_pin_freshness.sh` | **yes** — and the first of the two carried the defect |
 | not a row harness at all | `verify_reported_claim.py` — an owner-side quotation checker | **not applicable** |
+
+**THE COUNT IS A DATED MEASUREMENT AND NOT A STANDING CLAIM, corrected in place the first time
+it moved** — which was one commit later, and by this record's own author. `NEGATIVE-CONTROL-MODE-FIDELITY.2`
+added `scripts/control_hook_modes.sh`, so the derivation now returns **10**, and a present-tense
+*"9 controls carry a needle"* would have been false from that commit onward with nothing able to
+see it. That is exactly the class
+[`0111`](0111-a-derivation-states-the-formula-and-a-dated-instantiation.md) ruled on, arriving in
+the decision record written the day before it — which is the most useful evidence available that
+the class is not confined to the registry. The **tenth member is in the immune class by
+construction**: it matches its needle against stderr alone, citing this record. The number moves;
+**the classification is what this record asserts**, and it is re-derivable rather than remembered.
 
 **The class is created by the corpus choice, not by the needle.** That is the whole finding, and
 it is why the answer is not *"add the floor everywhere"*.
