@@ -14,7 +14,7 @@ date: 2026-08-28
 status: accepted
 tags: [knowledge-map, claim-verification, retrieval, measurement, honest-limits, doctrine-enforcement, rejected-alternatives]
 evidence: "docs/tasks/REVERIFY-EXECUTABILITY.md (`.2`, this ruling; `.0`, which separated this severity from `.1`'s and refused to merge them); docs/decisions/0099-the-tier-1-read-budget-is-a-bound-nothing-summed-to.md (the instance — its annotation, repaired here; its prose measurement untouched); docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md (the precedent shape: three dated points, the figure declared to MOVE, the authoritative producer named); docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md (a pointer may be repaired in place, additively and non-silently; a claim may not); docs/decisions/0030-durable-closure-evidence-citations.md (the in-repo precedent for replacing a `reverify:` outright, `git show 45cb334`); docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md (a hand-copied live number is stale on arrival); docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md and docs/decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md (the two predicates over prose this repository has REFUSED to gate, and the cry-wolf measurements behind them); scripts/reverify_expectation_census.py (the population producer and its 8-row self-test)"
-reverify: "python3 scripts/reverify_expectation_census.py   # the population and the verified sub-partition, emitted rather than tallied. THE FIGURES MOVE AND ARE DATED OBSERVATIONS, WITH THIS RECORD'S OWN OBSERVER EFFECT STATED IN ADVANCE rather than left to falsify it on the first re-run (0056's precedent): on 2026-08-28, THE POPULATION IS BEING REPAIRED AND THEREFORE FALLS BY DESIGN, so it is a TRAJECTORY of dated points and not a figure to pin — this record's own rule, applied to this record: 11 of 158 when it landed, 9 after REVERIFY-EXECUTABILITY.5a corrected the predicate, 2 after .5b repaired seven cards, and 0 when .5c lands. WHAT IS STABLE is that the five buckets sum to the field count, that the VERIFIED table floors on an entry the predicate no longer flags, and that UNFLAGGED never means the command runs. The AMENDMENT section below records what each step changed. It read 12 of 157 before the repair and 11 of 157 after it: THIS RECORD IS ITSELF A FACT CARD WITH A REVERIFY, so it adds exactly 1 to the denominator and 0 to the class, which is the correct outcome and not merely a tolerated one. THE STABLE CLAIMS ARE THE ONES NAMED ABOVE, never the population; a re-run printing a larger DENOMINATOR is growth, not drift. Then: python3 scripts/reverify_expectation_census.py --self-test   # 8 rows. Read S5 and S7, not S3: S3 alone is equally satisfied by a classifier that flags every annotation with a digit in it, while S5 requires a FIXTURE ROW COUNT to stay OUT of the class — the exclusion that takes the population from 62 to 11 — and S7 requires the VERIFIED table to FLOOR when it names a card the predicate no longer flags, so the table that records other records' staleness cannot go stale itself."
+reverify: "python3 scripts/reverify_expectation_census.py   # the population and the verified sub-partition, emitted rather than tallied. THE FIGURES MOVE AND ARE DATED OBSERVATIONS, WITH THIS RECORD'S OWN OBSERVER EFFECT STATED IN ADVANCE rather than left to falsify it on the first re-run (0056's precedent): on 2026-08-28, THE POPULATION IS BEING REPAIRED AND THEREFORE FALLS BY DESIGN, so it is a TRAJECTORY of dated points and not a figure to pin — this record's own rule, applied to this record: 11 of 158 when it landed, 9 after REVERIFY-EXECUTABILITY.5a corrected the predicate, 2 after .5b repaired seven cards, and 0 once .5c landed — the class is EMPTY. WHAT IS STABLE is that the five buckets sum to the field count, that the VERIFIED table floors on an entry the predicate no longer flags, and that UNFLAGGED never means the command runs. The AMENDMENT section below records what each step changed. It read 12 of 157 before the repair and 11 of 157 after it: THIS RECORD IS ITSELF A FACT CARD WITH A REVERIFY, so it adds exactly 1 to the denominator and 0 to the class, which is the correct outcome and not merely a tolerated one. THE STABLE CLAIMS ARE THE ONES NAMED ABOVE, never the population; a re-run printing a larger DENOMINATOR is growth, not drift. Then: python3 scripts/reverify_expectation_census.py --self-test   # 8 rows. Read S5 and S7, not S3: S3 alone is equally satisfied by a classifier that flags every annotation with a digit in it, while S5 requires a FIXTURE ROW COUNT to stay OUT of the class — the exclusion that takes the population from 62 to 11 — and S7 requires the VERIFIED table to FLOOR when it names a card the predicate no longer flags, so the table that records other records' staleness cannot go stale itself."
 ---
 
 # 0114 — `REVERIFY-EXECUTABILITY.2`: the annotation was not wrong, it was in the wrong tense
@@ -206,6 +206,46 @@ Three things are worth keeping from the repairs themselves:
 `VERIFIED` table naming two cards the predicate no longer flags, and the census refused to run
 until they were removed. That is the anti-staleness leg working — the alternative is a table of
 verdicts about cards that have left the class, which is this record's defect one level up.
+
+### `2026-08-28`, `REVERIFY-EXECUTABILITY.5c` — **2 → 0**, and the corollary the ruling was missing
+
+`0092` and `0094` were the last two, and they were split out of `.5b` because their defect is not
+a stale figure. Each set an environment override to make a check **fail on purpose**, and each
+override was chosen **relative to a live quantity**. Measured `2026-08-28`, before any repair:
+
+| Leg | Annotation says | Actually |
+| --- | --- | --- |
+| `MEMORY_POINTER_PREAMBLE_BUDGET=512` | exit `1` | exit **`0`** — the preamble shrank past 512 |
+| `MEMORY_POINTER_HIGH_WATER=278` | exit `1` | exit **`0`** — `MEMORY.md` shrank past 278 |
+| `MEMORY_POINTER_FIELD_FORBIDDEN=LIVE-DOCUMENT` | exit `1`, 2 fields | exit **`0`**, **0** fields — the string left the file when `next_action` changed |
+| `sed '1,2d'` over the six bootstrap pointers | *"one digest, six times"* | **two** digests — `.cursorrules` and `.windsurfrules` carry no title line, so the recipe **empties them** |
+
+**The corollary this record was missing:**
+
+> **A demonstration value chosen relative to a live quantity is a PIN IN DISGUISE.** `278` is not
+> a constant; it is *"one byte under the file's size on the day I wrote this"*. It fails on the
+> same schedule as any other pinned measurement — and it fails **worse**, because the leg stops
+> firing **silently**: the command exits `0`, the annotation says `1`, and a reader who trusts the
+> annotation concludes the **check** is broken while a reader who does not read exit codes believes
+> a demonstration happened.
+>
+> **So the repair is not a fresher constant — it is to DERIVE the value at run time.** One byte
+> under the *measured* size; the work-unit id *read out of* the file; the check's own
+> `pointer_body` extractor instead of a hand-rolled `sed`. A fresher constant fails again on the
+> same schedule; a derivation cannot.
+
+The fourth row is worth its own sentence: `MEMORY-ARCH` **reports the six bodies byte-identical and
+passes**, so the tree was right and the *recipe* was wrong. A re-derivation that disagrees with a
+green gate is the one shape a reader is least likely to suspect.
+
+**And a second class was found while repairing these, which is `. 6`'s and not this record's.**
+A `reverify:` is **one line**, so a `#` runs to the end of it: every command written *after* the
+first comment is **inert when the field is pasted**. Both repaired fields therefore put every leg
+**before** the comment. Measured across the corpus, **53 of 158** fields carry an explicit
+*"Then `<command>`"* inside their comment region.
+
+**Trajectory closed:** `PINNED_MOVING` **11 → 9 → 2 → 0**, and the `VERIFIED` table is empty
+because every card it named has left the class.
 
 ## Explicit non-licenses
 

@@ -47,7 +47,7 @@ or is known not to and is owned.
 - ID: `REVERIFY-EXECUTABILITY`
   Status: `active`
   Goal: `Every reverify: in the repository runs, or is known not to and is owned.`
-  Children: `.0` (register the tree), `.1` (repair the one confirmed dead producer), `.2` (rule the stale-expectation pattern), `.5` (repair the instances that ruling names; split into `.5a`/`.5b`), `.4` (repair the fields that were never pasteable, found by `.1`), `.3` (decide whether anything watches the class)
+  Children: `.0` (register the tree), `.1` (repair the one confirmed dead producer), `.2` (rule the stale-expectation pattern), `.5` (repair the instances that ruling names; `.5a`/`.5b`/`.5c`), `.6` (the inert legs after the first comment, found at `.5c`), `.4` (repair the fields that were never pasteable, found by `.1`), `.3` (decide whether anything watches the class)
 
 - ID: `REVERIFY-EXECUTABILITY.0`
   Status: `done`
@@ -85,7 +85,7 @@ or is known not to and is owned.
   Commit: `pending`
 
 - ID: `REVERIFY-EXECUTABILITY.5`
-  Status: `active`
+  Status: `done`
   Goal: `Repair the annotations 0114's census names.`
   Children: `.5a` (correct the predicate before repairing anything against it), `.5b` (repair the stale-figure cards), `.5c` (the demonstration values that no longer demonstrate)
 
@@ -104,9 +104,16 @@ or is known not to and is owned.
   Commit: `REVERIFY-EXECUTABILITY.5b — seven annotations re-dated, and the floor fired on our own table`
 
 - ID: `REVERIFY-EXECUTABILITY.5c`
-  Status: `pending`
+  Status: `done`
   Goal: `Repair 0092 and 0094 — whose defect is not a stale figure but a DEMONSTRATION VALUE that no longer demonstrates.`
   Acceptance: `A FOURTH SEVERITY, and .5b split it out rather than bundling it because the repair is different in kind. These two annotations pin an env override chosen RELATIVE TO A LIVE QUANTITY, and the quantity has moved past it, so the leg silently stops firing. MEASURED, not suspected: MEMORY_POINTER_PREAMBLE_BUDGET=512 bash scripts/check_memory_architecture.sh exits 0 where 0092 says 1 (the preamble is far under 512 now); MEMORY_POINTER_HIGH_WATER=278 exits 0 where 0094 says 1 (the file is under 278); MEMORY_POINTER_FIELD_FORBIDDEN=LIVE-DOCUMENT exits 0 and names 0 fields where 0094 says 1 and 2 (the string left MEMORY.md when next_action changed); and 0094's six-digest recipe, sed 1,2d over the bootstrap pointers, yields TWO digests, because .cursorrules and .windsurfrules carry no title line and the recipe empties them — while MEMORY-ARCH itself reports all six bodies byte-identical, so the TREE is fine and the RECIPE is not. THE COROLLARY 0114 NEEDS, and the leaf must record it there additively: a demonstration value chosen relative to a live quantity IS A PIN IN DISGUISE, so the repair is to DERIVE it at run time rather than to write a fresher constant — a fresher constant fails again on the same schedule. THE FOUR LEGS ARE ALSO THE ANSWER TO WHY THIS IS WORSE THAN A STALE FIGURE: the command exits 0 while the annotation says 1, so a reader who trusts the annotation concludes the CHECK is broken, and a reader who does not read exit codes believes a demonstration happened.`
+  Verification: `TWO REPAIRED, THE CLASS IS EMPTY, AND A SECOND CLASS WAS FOUND WHILE REPAIRING THEM. ALL FOUR LEGS WERE MEASURED BROKEN BEFORE ANY EDIT, not suspected: MEMORY_POINTER_PREAMBLE_BUDGET=512 exits 0 where 0092 says 1; MEMORY_POINTER_HIGH_WATER=278 exits 0 where 0094 says 1; MEMORY_POINTER_FIELD_FORBIDDEN=LIVE-DOCUMENT exits 0 naming 0 fields where 0094 says 1 and 2; and 0094's sed 1,2d six-digest recipe returns TWO digests because .cursorrules and .windsurfrules carry no title line and it EMPTIES them. THE FOURTH IS THE ONE TO NOTICE: MEMORY-ARCH itself reports all six bodies byte-identical and PASSES, so the tree was right and the RECIPE was wrong — a re-derivation that disagrees with a green gate is the shape a reader is least likely to suspect. THE COROLLARY, recorded additively at 0114: a demonstration value chosen relative to a live quantity is A PIN IN DISGUISE. 278 is not a constant, it is one byte under the file size on the day it was written, and it fails WORSE than an ordinary pin because the leg stops firing SILENTLY. So the repair is NOT a fresher constant, which would fail on the same schedule: all four values are now DERIVED at run time — one byte under the measured size, the preamble read out of the check's own line, the work-unit id read out of MEMORY.md, and the check's own pointer_body extractor instead of a hand-rolled sed. RE-RUN VERBATIM FROM THE FILE: both fields exit 0 and print highwater-leg-exit=1, forbidden-leg-exit=1, budget-leg-exit=1, and a final 1 for one distinct bootstrap body. AND THE SECOND CLASS, found because writing the derived legs required deciding where to put them: a reverify is ONE LINE, so a # runs to end of line and EVERY COMMAND AFTER THE FIRST COMMENT IS INERT WHEN THE FIELD IS PASTED. Demonstrated on a constructed line, then measured over the corpus: 53 of 158 fields carry an explicit Then <command> inside their comment region. Both repaired fields put every leg BEFORE the comment. Registered as .6, not repaired here. THE CLASS 0114 OPENED IS NOW EMPTY: PINNED_MOVING 11 to 9 to 2 to 0, and the census VERIFIED table is empty because every card it named has left the class. Checks: check_doctrines.sh 12/12 PASS; check_markdown_tables.sh clean; expectation census --self-test 9/9; paste-fidelity and residue probe green. Docs only; no src/ so the DUT is byte-identical.`
+  Commit: `REVERIFY-EXECUTABILITY.5c — a demonstration value pinned to something alive`
+
+- ID: `REVERIFY-EXECUTABILITY.6`
+  Status: `pending`
+  Goal: `A reverify: is ONE LINE, so every command after its first # is inert when the field is pasted — 53 of 158 fields carry one.`
+  Acceptance: `A FIFTH SEVERITY and the largest measured so far, found at .5c while deciding where to put a derived leg. THE MECHANISM IS NOT IN DOUBT AND WAS DEMONSTRATED BEFORE IT WAS COUNTED: a shell comment runs to end of line, the field is one line, so echo FIRST # note. Then: echo SECOND prints only FIRST. THE POPULATION IS 53 OF 158 under a predicate requiring an EXPLICIT continuation — Then, Next, Finally — immediately followed by a command token, which is deliberately tighter than the 77 a bare command-token search returns; the difference between the two numbers is the leaf's first job to classify, because a command NAMED IN PROSE is not the same defect as a leg INTENDED TO RUN. MUST NOT BE REPAIRED BY A BULK REWRITE: the fix is to move every leg BEFORE the single trailing comment, which changes what a reader executes, so each field has to be re-run afterwards — .5c did exactly that for two of them and both needed their output redirected to stay readable. START BY ASKING WHETHER THE INSTRUMENT SHOULD BE THE PASTE-FIDELITY CENSUS EXTENDED OR A THIRD ONE: .4's census already parses the same field for a different property, and a third scanner over one line is the shadow 0033 classifies. AND STATE THE OVERLAP WITH .4 BEFORE STARTING: a field that is unpasteable AND carries inert legs is one repair, not two.`
   Verification: `pending`
   Commit: `pending`
   Commit: `pending`
@@ -115,8 +122,8 @@ or is known not to and is owned.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `REVERIFY-EXECUTABILITY.5c` | `pending` | **Next.** The last two, and a **fourth severity**: `0092`/`0094` pin an env override chosen relative to a live quantity, so four legs now exit `0` where the annotation says `1`. Measured, not suspected. |
-| 2 | `REVERIFY-EXECUTABILITY.4` | `pending` | The third severity, opened by `.1` and measured at **30 of 158** — `0091`'s field is one of them, confirmed pre-existing against `git show HEAD`. |
+| 1 | `REVERIFY-EXECUTABILITY.6` | `pending` | **Next, and the largest class measured so far** — a `reverify:` is one line, so every command after its first `#` is **inert when pasted**. **53 of 158** carry one. Found at `.5c`; the mechanism was demonstrated before it was counted. |
+| 2 | `REVERIFY-EXECUTABILITY.4` | `pending` | The pasteability class, **30 of 158**. Ordered after `.6` only so their overlap is stated once: a field that is unpasteable *and* carries inert legs is one repair, not two. |
 | 3 | `REVERIFY-EXECUTABILITY.3` | `pending` | Deliberately last — see its Acceptance. A detector fitted while known instances are unrepaired is fitted to a broken baseline, and the cheap candidate is already refuted. |
 
 ## Decisions
@@ -288,6 +295,26 @@ or is known not to and is owned.
   like *only* is a claim about a set, and nothing measures it. Recorded because it bounds what the
   instrument can be trusted for, not because it is repairable here.
 
+- `2026-08-28` (`.5c`): **A demonstration value chosen relative to a live quantity is a pin in
+  disguise, and it fails worse than an ordinary pin.** `MEMORY_POINTER_HIGH_WATER=278` is not a
+  constant; it is *"one byte under the file's size on the day I wrote this"*. All four such legs in
+  `0092`/`0094` had stopped firing — the command exits `0` while the annotation says `1`, so a
+  reader who trusts the annotation concludes the **check** is broken. The repair is therefore
+  **derivation, not a fresher constant**; a fresher constant fails on the same schedule. Recorded
+  additively at [`0114`](../decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md).
+- `2026-08-28` (`.5c`): **A re-derivation that disagrees with a green gate is usually read as the
+  gate being wrong, and here it was the recipe.** `0094`'s `sed '1,2d'` returned two digests where
+  it claimed one, while `MEMORY-ARCH`'s own assertion reported all six bootstrap bodies
+  byte-identical and passed. The tree was right. The repair reuses the check's own `pointer_body`
+  extractor rather than a second hand-rolled one — one mechanism, never two.
+- `2026-08-28` (`.5c`, **A FIFTH SEVERITY, FOUND WHILE DECIDING WHERE TO PUT A DERIVED LEG**): **a
+  `reverify:` is one line, so every command after its first `#` is inert when the field is pasted.**
+  Demonstrated before it was counted — `echo FIRST   # note. Then: echo SECOND` prints only
+  `FIRST` — then measured: **53 of 158** fields carry an explicit *"Then `<command>`"* inside their
+  comment region, against **77** under a looser command-token search. The gap between those two
+  numbers is `.6`'s first job, because a command **named in prose** is not the same defect as a leg
+  **intended to run**. Both fields repaired here put every leg **before** the comment.
+
 ## Open Questions
 
 - **How many of the 157 actually run?** Unknown, and deliberately so until `.3` rules on whether
@@ -327,6 +354,7 @@ or is known not to and is owned.
 | `2026-08-28` | `.2` | `RULED AT 0114, MEASURED, AND 0099 REPAIRED. THE INSTANCE, RE-DERIVED WHILE WRITING: 0099's producer exits 0 and pins FIVE stale figures, not the one the leaf named — 141.8 pct / 371,793 B / TOOLBOX 83.4 pct / DOCTRINE_ENFORCEMENT 30.9 pct / 3 breaches, against 71.9 pct / 188,459 B / 32.6 / 10.7 / 2 from python3 scripts/live_doc_inventory.py --census. THE RULE IS GENERAL because the defect is a SPEECH ACT: an annotation pins SHAPE and STRUCTURE, and a moving measurement is a DATED OBSERVATION naming its producer. POINTER REPAIR ONLY (0056, 0030 precedent): 0099's prose measurement is untouched and the old figures are KEPT and re-labelled, with the second dated point beside them. The repaired field is pasteable under .1's rule and was re-run verbatim, exit 0. POPULATION FROM A TRACKED PRODUCER: scripts/reverify_expectation_census.py, --self-test 8 of 8, 11 of 158 flagged (12 of 157 before the repair, 11 of 157 after it, 11 of 158 once 0114 itself landed as a fact card carrying a reverify — disclosed rather than corrected away). THE EXCLUSION IS WHAT MAKES IT USABLE: requiring a MOVING literal takes the population from 62 to 11, dropping fixture row counts, and row S5 pins that. THE DISCLAIMER LEG WAS TOO NARROW AT FIRST AND ACCUSED THREE COMPLIANT RECORDS — 0070, 0074, 0063 — each of which disclaims in its own words; widening moved all three out, and the lesson recorded is that a ratio computed before reading the fires is a ratio about the predicate's vocabulary. FOUR VERIFIED BY RUNNING THE CARD'S OWN COMMAND, partition EMITTED from a declared table rather than tallied: 0090, 0092, 0094 STALE and 0091 CURRENT — the row that proves the class is about FORM and not FALSITY. The table names what each CARD pins and a DATED verdict, restating none of the producers' moving output, after a first draft of it went stale inside this very commit. Seven unverified and NOT asserted defective. THE VERIFIED TABLE IS FLOORED AGAINST ITS OWN STALENESS by row S7. GATE REFUSED, and not on the ratio: it measures better than 0075 and 0111, and is still refused because deciding staleness means executing the corpus, which section 4(3)/(4) forbids, and a shape-only gate would block 0091. Checks: check_doctrines.sh 12 of 12 PASS after leg D caught the registry's docs/decisions index_entries at 113 against a measured 114; check_markdown_tables.sh clean; frontier_integrity.py and index_frontier_agreement.py clean; paste-fidelity 6 of 6 and residue probe 7 of 7 still green.` | `ruled + repaired` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
 | `2026-08-28` | `.5a` | `READ THE FIRES BEFORE REPAIRING AGAINST THEM. Dumping all eleven flagged annotations in full showed 0064 and 0105 already saying THE STABLE CLAIMS ARE THE RATIO AND THE ORDERING, never the last byte and THE STABLE CLAIMS ARE THE DIRECTIONS AND THE FLOORS, never the exact counts — the conforming form 0114 defines, in an idiom leg 3 had not been taught. SECOND WIDENING, FIFTH RECORD SO ACCUSED after 0063, 0070 and 0074. MEASURED BY THE TRACKED PRODUCER BEFORE AND AFTER: PINNED_MOVING 11 to 9, DATED_OR_DISCLAIMED 17 to 19 over the same 158 fields, verified partition 3/1/7 to 3/1/5 since both departures were UNVERIFIED. RECORDED ADDITIVELY, NOT ABSORBED: 0114 gains a dated Amendment naming the published figure and what did NOT change, and section (c)'s table is left as written. THE WIDENING IS PINNED ON A CONSTRUCTED FIXTURE, row S9, not on the two cards it exonerates — the failure .1 had to repair in the sibling probe. --self-test 9 of 9. Checks: check_doctrines.sh 12 of 12 PASS; check_markdown_tables.sh clean.` | `predicate corrected` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
 | `2026-08-28` | `.5b` | `SEVEN REPAIRED TO 0114'S FORM — 0066, 0090, 0091, 0093, a-clean-residual, an-atomic-reduction, gate-frequency — replaced outright on the 0030 precedent, record prose untouched, published figures kept and re-labelled. THE FIVE UNVERIFIED WERE VERIFIED by running only side-effect-free legs, each read first, with a-clean-residual's scripts/.baseline.py leg deliberately NOT run and said so. All five came back STALE. POPULATION 9 to 2 by the tracked producer, --self-test 9 of 9; paste-fidelity unchanged at 30, so no field was made worse, and 0091's parse failure is PRE-EXISTING, verified against git show HEAD. THREE FINDINGS: 0091 repaired while its numbers were still CORRECT; 0093's STRUCTURAL claim the only INVERTED row falsified by a second, marginal row; and gate-frequency as the sharpest form of the class, a SLIDING WINDOW whose answer moves with every commit while its text never changes. THE S7 FLOOR FIRED ON OUR OWN TABLE and blocked the census until the two repaired cards were removed from it. Checks: check_doctrines.sh 12 of 12 PASS; check_markdown_tables.sh clean; frontier_integrity.py and index_frontier_agreement.py clean.` | `7 repaired, 2 split out` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
+| `2026-08-28` | `.5c` | `FOUR LEGS MEASURED BROKEN BEFORE ANY EDIT: PREAMBLE_BUDGET=512, HIGH_WATER=278 and FIELD_FORBIDDEN=LIVE-DOCUMENT each exit 0 where the annotation says 1, and the sed 1,2d six-digest recipe returns TWO digests because it EMPTIES the two title-less pointers — while MEMORY-ARCH reports the six bodies byte-identical and PASSES, so the tree was right and the recipe was not. ALL FOUR VALUES ARE NOW DERIVED at run time rather than re-pinned: one byte under the measured size, the preamble read from the check's own line, the work-unit id read out of MEMORY.md, and the check's own pointer_body extractor. RE-RUN VERBATIM FROM THE FILE: both fields exit 0 and print budget-leg-exit=1, highwater-leg-exit=1, forbidden-leg-exit=1 and a final 1 for one distinct body. A FIFTH SEVERITY FOUND WHILE DOING IT and demonstrated before being counted: a reverify is one line, so every command after the first # is INERT when pasted — 53 of 158 fields carry one, against 77 under a looser search, and the gap is .6's to classify. THE CLASS 0114 OPENED IS EMPTY: PINNED_MOVING 11 to 9 to 2 to 0, VERIFIED table empty. Checks: check_doctrines.sh 12 of 12 PASS; check_markdown_tables.sh clean; census --self-test 9 of 9.` | `class emptied; .6 opened` (docs only; no `src/` ⇒ DUT byte-identical) |
 
 ## Commit Log
 
@@ -337,8 +365,16 @@ or is known not to and is owned.
 | `.2` | `REVERIFY-EXECUTABILITY.2 — the annotation was not wrong, it was in the wrong tense` | Records [`0114`](../decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md); repairs `0099`'s annotation; adds `scripts/reverify_expectation_census.py`; opens `.5`. |
 | `.5a` | `REVERIFY-EXECUTABILITY.5a — read the fires before repairing against them` | Widens `0114`'s leg 3, amends `0114` additively, splits `.5` into `.5a`/`.5b`. |
 | `.5b` | `REVERIFY-EXECUTABILITY.5b — seven annotations re-dated, and the floor fired on our own table` | Repairs 7 cards; amends `0114` additively; opens `.5c`. |
+| `.5c` | `REVERIFY-EXECUTABILITY.5c — a demonstration value pinned to something alive` | Repairs `0092`/`0094` by derivation; amends `0114` with the corollary; opens `.6`. |
 
 ## Changelog
+
+- `2026-08-28` (`.5c`): **The expectation class is empty — `11 → 9 → 2 → 0`.** The last two were a
+  severity of their own: four demonstration legs whose env overrides had been chosen *relative to a
+  live quantity*, all four exiting `0` while the annotation said `1`. Repaired by **derivation**
+  rather than by a fresher constant. And a **fifth severity** surfaced while placing those derived
+  legs: a `reverify:` is one line, so every command after its first `#` is **inert when pasted** —
+  **53 of 158** fields carry one. Registered as `.6`.
 
 - `2026-08-28` (`.5b`): **Seven annotations re-dated; the population falls 9 → 2.** The five that
   `.2` left `UNVERIFIED` were verified by running only their side-effect-free legs, and all five

@@ -103,14 +103,10 @@ VERDICTS = ["PINNED_MOVING", "DATED_OR_DISCLAIMED", "NO_MOVING_LITERAL", "NO_NUM
 # up. Floored below against the predicate: an entry for a card the predicate no longer flags is
 # a stale verdict and fails, so this table cannot outlive its subject.
 VERIFIED = {
-    "docs/decisions/0092-a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one.md": (
-        "STALE", "bash scripts/check_memory_architecture.sh",
-        "pins `static preamble is 718 B (<= 1536 B)`; verified 2026-08-28, the check reports a "
-        "different figure against a different budget"),
-    "docs/decisions/0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md": (
-        "STALE", "bash scripts/check_memory_architecture.sh",
-        "pins 279 B and a 278 B high-water; verified 2026-08-28, the check reports a smaller file "
-        "against a larger high-water"),
+    # EMPTY, AND THAT IS THE FINISHED STATE RATHER THAN AN UNPOPULATED ONE. Every card this table
+    # named — `0090`, `0091` (`.5b`), `0092`, `0094` (`.5c`) — has been repaired and has left the
+    # class, and the S7 floor below FIRED on each departure until its verdict was removed with it.
+    # A future entry belongs here only while its card is still flagged.
 }
 
 def field(front_matter: str, key: str) -> str:

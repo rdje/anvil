@@ -10,6 +10,55 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a demonstration value pinned to something alive, and a comment that eats the rest of the line — `REVERIFY-EXECUTABILITY.5c`
+
+Two annotations set an environment override to make a check **fail on purpose** — the honest way
+to show an assertion can fire. Every override had been chosen **relative to a live quantity**:
+
+| Leg | Says | Actually |
+| --- | --- | --- |
+| `MEMORY_POINTER_PREAMBLE_BUDGET=512` | exit `1` | exit **`0`** — the preamble shrank past it |
+| `MEMORY_POINTER_HIGH_WATER=278` | exit `1` | exit **`0`** — `MEMORY.md` shrank past it |
+| `MEMORY_POINTER_FIELD_FORBIDDEN=LIVE-DOCUMENT` | exit `1`, 2 fields | exit **`0`**, **0** fields |
+
+**`278` is not a constant. It is *"one byte under the file's size on the day I wrote this"* — a
+pinned measurement wearing a parameter's clothes.** And it fails worse than an ordinary stale
+figure, because the leg stops firing **silently**: the command exits `0`, the annotation says `1`,
+and the reader who trusts the annotation concludes *the check* is broken. So the repair is not a
+fresher `278`, which would fail on exactly the same schedule — it is to **derive** the value:
+`$(( $(wc -c < MEMORY.md) - 1 ))`, the preamble read out of the check's own output line, the
+work-unit id read out of the file it must appear in.
+
+**A fourth leg says something else again.** `0094` claimed *"one digest, six times"* over the
+bootstrap pointers via `sed '1,2d'`. It returns **two** — `.cursorrules` and `.windsurfrules` carry
+no title line, so the recipe empties them. Meanwhile `MEMORY-ARCH`'s own assertion reports the six
+bodies byte-identical and **passes**. The tree was right and the *recipe* was wrong, which is the
+one shape a reader is least likely to suspect: a hand-rolled re-derivation disagreeing with a green
+gate reads as evidence against the gate. The repair reuses the check's own `pointer_body`
+extractor — one mechanism, never two.
+
+**And then the thing that was in front of everyone the whole time.** Deciding *where to put* the
+derived commands surfaced it: a `reverify:` is **one line**, and a shell comment runs to the end of
+a line. So in
+
+```
+cmd1   # a note. Then: cmd2   # another note.
+```
+
+**`cmd2` never runs.** Verified on a constructed line before anything was counted: `echo FIRST
+# note. Then: echo SECOND` prints `FIRST` and nothing else. Then measured — **53 of 158** fields
+carry an explicit *"Then `<command>`"* inside their comment region, against **77** under a looser
+command-token search; the gap is the difference between a leg *intended to run* and a command
+*named in prose*, and classifying it is `.6`'s first job.
+
+Both fields repaired here therefore put **every leg before the single trailing comment**. That
+changes what a reader actually executes, which is why each was re-run verbatim out of the file
+afterwards rather than assumed — and why both needed their noisier legs redirected so the verdicts
+stay readable.
+
+The class `0114` opened is now empty: `PINNED_MOVING` **11 → 9 → 2 → 0**. The class it uncovered on
+the way out is more than twice the size of the one it closed.
+
 ## 2026-08-28 — a sliding window, a falsified "only", and a value pinned to something alive — `REVERIFY-EXECUTABILITY.5b`
 
 Repairing nine annotations to `0114`'s form turned up three things the ruling had not anticipated.
