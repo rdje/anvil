@@ -94,17 +94,15 @@ VERDICTS = ["PINNED_MOVING", "DATED_OR_DISCLAIMED", "NO_MOVING_LITERAL", "NO_NUM
 # Instances a human has VERIFIED by running that card's own command, with the command that
 # decided it. Floored below against the predicate: an entry for a card the predicate no longer
 # flags is a stale verdict and fails, so this table cannot outlive its subject.
-# Instances a human has VERIFIED by running that card's own command. Each entry names what the
+# Instances a human has VERIFIED by running that card's own command. `0090` and `0091` were
+# here until `REVERIFY-EXECUTABILITY.5b` repaired them and the S7 floor below FIRED, which is
+# the floor working rather than a nuisance: a repair must take its verdict with it. Each entry names what the
 # CARD pins (static text, which cannot move) and the producer that decides it — and states the
 # VERDICT as a DATED observation. IT RESTATES NONE OF THE PRODUCER'S CURRENT NUMBERS, on this
 # record's own rule: a table that pinned them would be the very defect it catalogues, one level
 # up. Floored below against the predicate: an entry for a card the predicate no longer flags is
 # a stale verdict and fails, so this table cannot outlive its subject.
 VERIFIED = {
-    "docs/decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md": (
-        "STALE", "python3 scripts/development_notes_residue_probe.py",
-        "pins 300 sections and dated_heading 279 / 1,044,254 B / 74.8 %; verified 2026-08-28, "
-        "the producer disagrees on every one of the four"),
     "docs/decisions/0092-a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one.md": (
         "STALE", "bash scripts/check_memory_architecture.sh",
         "pins `static preamble is 718 B (<= 1536 B)`; verified 2026-08-28, the check reports a "
@@ -113,10 +111,6 @@ VERIFIED = {
         "STALE", "bash scripts/check_memory_architecture.sh",
         "pins 279 B and a 278 B high-water; verified 2026-08-28, the check reports a smaller file "
         "against a larger high-water"),
-    "docs/decisions/0091-a-part-is-bounded-at-the-depth-its-own-structure-already-has.md": (
-        "CURRENT", "python3 scripts/development_notes_residue_probe.py",
-        "pins 10 sections / 338,211 B for topical_accumulator; verified 2026-08-28, the producer "
-        "still reads exactly that — non-conforming in SHAPE, wrong in NOTHING"),
 }
 
 def field(front_matter: str, key: str) -> str:

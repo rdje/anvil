@@ -14,7 +14,7 @@ date: 2026-08-28
 status: accepted
 tags: [knowledge-map, claim-verification, retrieval, measurement, honest-limits, doctrine-enforcement, rejected-alternatives]
 evidence: "docs/tasks/REVERIFY-EXECUTABILITY.md (`.2`, this ruling; `.0`, which separated this severity from `.1`'s and refused to merge them); docs/decisions/0099-the-tier-1-read-budget-is-a-bound-nothing-summed-to.md (the instance — its annotation, repaired here; its prose measurement untouched); docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md (the precedent shape: three dated points, the figure declared to MOVE, the authoritative producer named); docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md (a pointer may be repaired in place, additively and non-silently; a claim may not); docs/decisions/0030-durable-closure-evidence-citations.md (the in-repo precedent for replacing a `reverify:` outright, `git show 45cb334`); docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md (a hand-copied live number is stale on arrival); docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md and docs/decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md (the two predicates over prose this repository has REFUSED to gate, and the cry-wolf measurements behind them); scripts/reverify_expectation_census.py (the population producer and its 8-row self-test)"
-reverify: "python3 scripts/reverify_expectation_census.py   # the population and the verified sub-partition, emitted rather than tallied. THE FIGURES MOVE AND ARE DATED OBSERVATIONS, WITH THIS RECORD'S OWN OBSERVER EFFECT STATED IN ADVANCE rather than left to falsify it on the first re-run (0056's precedent): on 2026-08-28, with 0099 repaired AND THIS RECORD LANDED, this reads 9 PINNED_MOVING of 158 fields carrying a reverify — of which 3 are VERIFIED STALE, 1 VERIFIED CURRENT and 5 unverified. IT READ 11 WHEN THIS RECORD FIRST LANDED, and the AMENDMENT section below says why: the predicate was wrong about 0064 and 0105, not the repository. It read 12 of 157 before the repair and 11 of 157 after it: THIS RECORD IS ITSELF A FACT CARD WITH A REVERIFY, so it adds exactly 1 to the denominator and 0 to the class, which is the correct outcome and not merely a tolerated one. THE STABLE CLAIMS ARE PINNED_MOVING 9 AND THE VERIFIED PARTITION 3/1/5; a re-run printing a larger DENOMINATOR is growth, not drift. Then: python3 scripts/reverify_expectation_census.py --self-test   # 8 rows. Read S5 and S7, not S3: S3 alone is equally satisfied by a classifier that flags every annotation with a digit in it, while S5 requires a FIXTURE ROW COUNT to stay OUT of the class — the exclusion that takes the population from 62 to 11 — and S7 requires the VERIFIED table to FLOOR when it names a card the predicate no longer flags, so the table that records other records' staleness cannot go stale itself."
+reverify: "python3 scripts/reverify_expectation_census.py   # the population and the verified sub-partition, emitted rather than tallied. THE FIGURES MOVE AND ARE DATED OBSERVATIONS, WITH THIS RECORD'S OWN OBSERVER EFFECT STATED IN ADVANCE rather than left to falsify it on the first re-run (0056's precedent): on 2026-08-28, THE POPULATION IS BEING REPAIRED AND THEREFORE FALLS BY DESIGN, so it is a TRAJECTORY of dated points and not a figure to pin — this record's own rule, applied to this record: 11 of 158 when it landed, 9 after REVERIFY-EXECUTABILITY.5a corrected the predicate, 2 after .5b repaired seven cards, and 0 when .5c lands. WHAT IS STABLE is that the five buckets sum to the field count, that the VERIFIED table floors on an entry the predicate no longer flags, and that UNFLAGGED never means the command runs. The AMENDMENT section below records what each step changed. It read 12 of 157 before the repair and 11 of 157 after it: THIS RECORD IS ITSELF A FACT CARD WITH A REVERIFY, so it adds exactly 1 to the denominator and 0 to the class, which is the correct outcome and not merely a tolerated one. THE STABLE CLAIMS ARE THE ONES NAMED ABOVE, never the population; a re-run printing a larger DENOMINATOR is growth, not drift. Then: python3 scripts/reverify_expectation_census.py --self-test   # 8 rows. Read S5 and S7, not S3: S3 alone is equally satisfied by a classifier that flags every annotation with a digit in it, while S5 requires a FIXTURE ROW COUNT to stay OUT of the class — the exclusion that takes the population from 62 to 11 — and S7 requires the VERIFIED table to FLOOR when it names a card the predicate no longer flags, so the table that records other records' staleness cannot go stale itself."
 ---
 
 # 0114 — `REVERIFY-EXECUTABILITY.2`: the annotation was not wrong, it was in the wrong tense
@@ -178,6 +178,34 @@ blocking commits on.
 §(d), and the exclusion argument in §(c) are untouched — the two records that left were
 `UNVERIFIED`, so the verified partition is now **3 STALE / 1 CURRENT / 5 unverified**. Re-derive
 all of it with the `reverify:` above.
+
+### `2026-08-28`, `REVERIFY-EXECUTABILITY.5b` — **9 → 2**, and the floor that guards this record's own table fired
+
+Seven cards were repaired to the form §(a) defines: `0066`, `0090`, `0091`, `0093`,
+`a-clean-residual-only-covers-its-own-universe`,
+`an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking`, `gate-frequency-is-not-evidence`.
+Only `0092` and `0094` remain, and `.5c` owns them — for a reason that is a **finding rather than
+a leftover**, recorded below.
+
+Three things are worth keeping from the repairs themselves:
+
+- **`0091` was repaired while its numbers were still correct** — `10 / 338,211 B / 162`, identical
+  to the day it landed. That is §(a) applied honestly: the class is a **form**, and a figure that
+  happens to be right today is still a prediction about tomorrow.
+- **`0093` had a *structural* claim falsified, not merely a figure.** It said CODEBASE_ANALYSIS.md
+  was *"the **only** INVERTED row"*; there are now two, MEMORY_ARCHITECTURE.md having joined it
+  marginally at a 48 B fence. The word *only* was itself a dated observation, and the repair says so
+  rather than re-wording it away.
+- **`gate-frequency-is-not-evidence` showed the sharpest form of the class: a *sliding window*.**
+  Its command is `git log -40 -- MEMORY.md`, so its answer moves with **every commit that touches
+  the file** while its text never changes. The band it describes sat *"just under the 6144 B cap"*;
+  it reads **238–405 B** today, because `0051` deleted the derived fields. The command cannot
+  reproduce the sentence it was written to support without a reader also reading `0051`.
+
+**And the S7 floor fired, on this record's own instrument.** Repairing `0090` and `0091` left the
+`VERIFIED` table naming two cards the predicate no longer flags, and the census refused to run
+until they were removed. That is the anti-staleness leg working — the alternative is a table of
+verdicts about cards that have left the class, which is this record's defect one level up.
 
 ## Explicit non-licenses
 

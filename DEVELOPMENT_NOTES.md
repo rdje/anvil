@@ -10,6 +10,45 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a sliding window, a falsified "only", and a value pinned to something alive — `REVERIFY-EXECUTABILITY.5b`
+
+Repairing nine annotations to `0114`'s form turned up three things the ruling had not anticipated.
+
+**A sliding window is the class at its sharpest.** `gate-frequency-is-not-evidence` runs
+`git log -40 -- MEMORY.md` and reports that the file *"sits in a narrow band just under the 6144 B
+cap"*. The command's **text never changes**, and its **answer moves with every commit that touches
+the file** — `-40` is the last forty, not a fixed forty. It reads **238–405 B** today, because
+`0051` deleted the derived fields. So the command can no longer reproduce the sentence it was
+written to support, and no edit to the record caused that. A pinned figure at least *looks* like a
+thing that could go stale; a sliding window looks like a derivation.
+
+**A structural claim can go stale too, and the predicate cannot see it.** `0093` said
+CODEBASE_ANALYSIS.md was *"the **only** INVERTED row"*. There are two now —
+MEMORY_ARCHITECTURE.md joined it marginally, at a 48 B fence. The census flags moving *literals*;
+*only* is a claim about a **set**, and nothing measures it. Worth stating because it bounds what
+the instrument may be trusted for: a clean census is not a clean surface.
+
+**And the one that changes the repair rather than the record: a demonstration value is a pin in
+disguise.** `0092` and `0094` each set an env override to make a check *fail on purpose* —
+`MEMORY_POINTER_PREAMBLE_BUDGET=512`, `MEMORY_POINTER_HIGH_WATER=278`,
+`MEMORY_POINTER_FIELD_FORBIDDEN=LIVE-DOCUMENT`. Every one of those numbers was chosen **relative to
+a live quantity**: one byte under the file's size, a budget just under the preamble, a string then
+present in `MEMORY.md`. All three quantities have since moved past them, so **all three legs now
+exit `0` while the annotation says `1`.** That is worse than a stale figure: the reader who trusts
+the annotation concludes the **check** is broken, and the reader who does not check exit codes
+believes a demonstration happened when nothing fired.
+
+The repair is therefore **not a fresher constant** — a fresher constant fails again on exactly the
+same schedule. It is to **derive the value at run time** from the quantity it must sit under.
+That is `.5c`, split out on measurement rather than on volume.
+
+**A fourth thing, small and worth keeping.** `0094`'s six-digest leg — `sed '1,2d'` over the six
+bootstrap pointers, *"one digest, six times"* — returns **two** digests, because `.cursorrules` and
+`.windsurfrules` carry no title line and the recipe empties them. `MEMORY-ARCH` reports all six
+bodies byte-identical and passes. So the **tree** is fine and the **recipe** is not, which is the
+one shape a reader is least likely to suspect: a re-derivation that disagrees with a green gate is
+usually read as the gate being wrong.
+
 ## 2026-08-28 — a ratio computed before reading the fires is a ratio about your own vocabulary — `REVERIFY-EXECUTABILITY.5a`
 
 `.5` was registered to repair eleven annotations a census had flagged. Its first act was to dump
