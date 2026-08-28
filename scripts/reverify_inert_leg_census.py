@@ -30,8 +30,11 @@ EACH PREDICATE HAS TWO LEGS, AND THE SECOND ONE EXISTS BECAUSE THE FIRST WAS A P
 a token from the hand-written `CMD` alternation — actually do on the live corpus:
 
   * they MISS a continuation with prose between it and the command (*"Then prove it is the
-    real gate and not a re-implementation of it: python3 scripts/control_….py"*) — **20**
-    fields, every one a leg meant to run;
+    real gate and not a re-implementation of it: python3 scripts/control_….py"*) — **16**
+    fields, every one a leg meant to run. `.6a` published **20** here and it was measured with
+    `and` in the marker set — the set that leaf REJECTED five lines below, for admitting four
+    prose-statement fields. Corrected at `.8` on the owner's challenge; `--json`'s
+    `recovered_by_referent` was never affected, being the referent-vs-LOOSE figure;
   * they MISS any command whose name is simply absent from `CMD`, which has no `grep`, no
     `perl`, no `sed`, no `rustup`, no bare `scripts/…` and no `./target/…` — **4** fields
     that not even `LOOSE` reached, so the published `LOOSE 72` was **not an upper bound**;

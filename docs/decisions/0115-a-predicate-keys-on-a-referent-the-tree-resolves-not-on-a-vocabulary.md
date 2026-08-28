@@ -161,3 +161,42 @@ instrument-health rows rather than a gate, because the subject is prose and §9 
   already states: the comment region is prose, `DOCTRINE_ENFORCEMENT.md` §9's named blind spot,
   and `LOOSE` keeps a false-positive class by construction. Exit status stays *instrument
   health*.
+
+## Amendment — `2026-08-28`, `REVERIFY-EXECUTABILITY.8`: the record's own adjacency figure was measured under the marker set it rejects
+
+**Additive, per [`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md). The published
+figure is kept and re-labelled; nothing above is rewritten.**
+
+The owner asked whether the findings still stood. Re-derived at the moment of writing, seven of
+eight did. **One did not.** §The measurement's first bullet says the adjacency legs miss
+
+> *a continuation with prose between it and the command … — **20** fields, every one a leg
+> meant to run*
+
+and **20 is not the shipped predicate's number.** It was measured with `and` in the continuation
+marker set — the set this record **rejects**, four bullets down under *Rejected alternatives*,
+for admitting exactly the four prose-statement fields. Under the marker set that actually
+shipped it is **16**.
+
+Re-derived both ways, on the live corpus, at `.8`: **21** with `and`, **16** without. (The `21`
+against the published `20` is `.6b`'s own two repairs landing in between — the same
+measured-before-the-repair shape `.7` corrected in `.0` and `.5c`.)
+
+**The class is this tree's own, arriving for the fourth time and at its sharpest.** `.0`
+measured an interval open at `HEAD`. `.5c` published a figure measured before its own repairs
+landed. `.7` published a figure from a heredoc with no producer. Each time the fix was *give it
+a producer*, and each time the next layer failed: **here the producer was correct and the
+number beside it came from a configuration the producer does not use.** A tracked, self-tested
+instrument does not protect a figure that was taken from a *different run of it* — which is
+`0071`'s *"a number taken from a surface other than the one being reported"* on a fifth axis.
+
+**What did NOT move, re-run rather than recalled:** `STRICT 65`, `LOOSE 78`, the `4` fields
+neither published predicate reached, `WHOLE_COMMAND_INERT` now `0`, `--overlap` `BOTH 5`, and
+every self-test row. The instrument's `--json` never carried the wrong figure —
+`recovered_by_referent` is referent-vs-`LOOSE`, which is the `4` — so **no repair decision and
+no worklist rested on the 20**, and `.6c`'s worklist of 65 is unaffected.
+
+**The forward-looking surfaces are corrected and the landed ones are left raw**
+([`0039`](0039-sweep-exemption-past-vs-present-and-recorded-recall.md) non-license 1): the
+census docstring now reads `16` and names the cause, while `.6a`'s Verification field, its
+Verification Log row and its commit message keep what they published.

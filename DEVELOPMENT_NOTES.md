@@ -10,6 +10,48 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — the producer was correct and the number came from a different run of it — `REVERIFY-EXECUTABILITY.8`
+
+The owner asked, a second time, whether the findings stood. Seven of eight did — including both
+**historical** claims, re-derived from the pre-repair blobs at `11b9c89^` rather than recalled:
+`0069`'s program still exits `1` with `KeyError: 'frontier'`, and `paragraph-split`'s predicate
+as written still reports **56 hits of 2,394 breaks**.
+
+**The one that did not is the sharpest instance of this tree's own class.** `.6a` published
+*"**20** fields dropped by the adjacency requirement alone."* That is not the shipped
+predicate's number. It was measured with `and` in the continuation marker set — **the set the
+same record rejects, four bullets later**, for admitting exactly the four prose-statement
+fields. Toggling one factor at a time: **21** with `and`, **16** without. It is **16**.
+
+**Why this one matters more than the previous three.** The tree has now hit this four times:
+
+| Leaf | What was wrong | The fix that was applied |
+| --- | --- | --- |
+| `.0` | an interval measured open at `HEAD` | name the interval |
+| `.5c` | measured before its own repairs landed | measure the resulting tree |
+| `.7` | a figure from a heredoc with no producer | **give it a tracked producer** |
+| `.8` | a figure from a **different run of** a correct producer | *(this entry)* |
+
+The first three all resolve to *give the number a producer*. `.8` had one. It was tracked,
+self-tested, thirteen green rows — and **none of that protects a figure lifted from a
+configuration the producer does not use.** That is `0071`'s *a number taken from a surface other
+than the one being reported*, on a fifth axis: the surface here is not another document, it is
+**another parameterization of the same script**. The practical rule is narrower than "use a
+producer" and worth stating on its own: **when an exploratory run and the shipped configuration
+differ, the published figure must come from a run made after the configuration was fixed.**
+
+Nothing rested on it. The census's `--json` never carried the figure — `recovered_by_referent`
+is the referent-vs-`LOOSE` count, which is the `4` — so no repair decision and no worklist used
+the `20`, and `.6c`'s 65 is unaffected.
+
+**A gate blind spot, found while repairing it.** `.6b`'s edit had glued the `## Changelog`
+heading onto the **end of a table row**, and `scripts/check_markdown_tables.sh` **passed**.
+`TABLE-RENDER-FIDELITY` asserts that no line *outside* a table reads as a row, and that no row
+*over-splits* — but a heading appended to a row leaves a perfectly valid row while silently
+deleting a section heading from the rendered page. It is the mirror image of
+`gfm-table-ends-at-the-first-non-row-line`. Recorded as an Open Question on the tree;
+`MARKDOWN-TABLE-CONTINUITY` is the natural owner and is closed.
+
 ## 2026-08-28 — both programs nobody could reach were also wrong — `REVERIFY-EXECUTABILITY.6b`
 
 Two `reverify:` fields carried their whole program inline, as `python3 - <<'PY'` followed by
