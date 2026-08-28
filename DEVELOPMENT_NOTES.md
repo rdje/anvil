@@ -24765,3 +24765,70 @@ That keeps ABC in the loop while avoiding the default `scorr`-based ABC
 script that was producing the non-actionable warning bucket. The
 follow-up small `--yosys-mode both` probe is now clean in both
 sub-modes: `without-abc = 15/15 pass`, `with-abc = 15/15 pass`.
+
+## A relative revision is a moving reference, and a citation to one is dated whether it says so or not (2026-08-28)
+
+`REVERIFY-EXECUTABILITY.6c5` repaired the last 18 `reverify:` fields whose legs sat after
+the field's single comment. The sharpest thing it found was not a stale number.
+
+Decision `0112`'s reproduction leg read `git show HEAD~3:scripts/control_memory_sections.sh`.
+On the day the record landed that named the pre-repair file. Today it names a commit three
+*past* the repair — so the leg re-extracts the **repaired** control, reproduces nothing, and
+**exits 0** while appearing to demonstrate a defect. Resolved to `fe5af71^`, the parent of the
+repairing commit, and verified byte-identical to `3b6b413`'s blob of that file.
+
+This is the same shape `.5b` found in `gate-frequency-is-not-evidence`, whose command is
+`git log -40 -- MEMORY.md` — an answer that moves while the text never changes. What `.6c5`
+adds is that the class is **not confined to log windows**: any `HEAD~n`, `HEAD^`, `@{n}` or
+branch-relative locator in a stored command is a sliding window. The rule that generalizes:
+
+> **In a stored, re-runnable command, cite a revision that cannot move — a SHA, or a
+> `<sha>^`. A relative revision records "n commits before whenever you happen to run this",
+> which is not a fact about the repository.**
+
+The corollary matters for how it is caught: a sliding locator does **not** fail loudly. It
+resolves, runs, and returns a plausible result. `0112`'s annotation even said *"do not read
+the count as the result"*, which is correct advice and which no reader can act on if the
+file under the locator is the wrong file.
+
+## Deriving a demonstration value beats refreshing it, and the shape is usually already in a sibling record (2026-08-28)
+
+Decision `0108`'s third leg was `grep -c '1\.98' scripts/hygiene.sh`, expecting `0`, to show
+that the script **reads** CI's toolchain pin rather than carrying a copy of it. Two things
+were wrong with it and one is not obvious.
+
+The obvious one is `0057`'s shape: the claim is an **absence**, and a `grep` that matches
+nothing exits `1`, so the field reported failure on the very outcome it asserts. A leading
+`!` fixes it.
+
+The other is `0114` amendment `.5c`'s **pin in disguise**: `1.98` is not a constant, it is
+*today's pin*. The day `CI_RUST_TOOLCHAIN` is bumped, the grep looks for a version nobody
+uses, matches nothing for a reason unrelated to the claim, and **stops asserting silently**.
+The repair is not a fresher literal — that fails again on the same schedule — but a needle
+**derived at run time**: `! grep -cF $(scripts/hygiene.sh --print-toolchain) scripts/hygiene.sh`.
+
+The part worth carrying: that shape was **not invented here**. Sibling record `0113` already
+did exactly this for `CI_MDBOOK_VERSION`, deriving its needle from
+`scripts/book_gate.sh --print-version`. Both records are about the same class of pinned
+tool dependency, and one had the durable form while the other had the brittle one. **Before
+designing a repair, look at what the neighbouring record already does** — a convention that
+exists in one place and not its sibling is cheaper to copy than to re-derive.
+
+## A fixture row count is corrected; a repository measurement is re-dated (2026-08-28)
+
+`.6c5` had to treat two kinds of stale number in the same batch, and the treatments are
+opposite. `.2` deliberately excluded **fixture row counts** from `0114`'s moving class: a
+`# expect 26 rows, 0 failed` moves only when someone edits the fixture, which is a reviewed
+event, so such a count is a *structural* claim and a wrong one is simply **corrected**
+(`0093` 21→26, `0096` 29→32, `0102` 39→42, `0105` 13→14, `0110` 20→25, `0114` 8→9).
+
+A figure that tracks the repository — `0095`'s limited-record populations, `0100`'s 82
+catalogue entries, `0104`'s 64 resolvable ids — is **re-dated** instead, keeping the old
+value beside the new one so the movement stays legible.
+
+`0102` is the case that shows why the tense carries the weight rather than the number. Its
+leg-1 figures moved *exactly as its own annotation predicted in advance* — `-4.76` landing
+the fifth rollover takes read-path `rollover-required` from 1 to 0. So **"the prediction came
+true" and "the figure went stale" produce the identical reading**, and only the tense the
+annotation was written in distinguishes them. That is `0114`'s rule earning its keep on a
+record whose numbers were never wrong.
