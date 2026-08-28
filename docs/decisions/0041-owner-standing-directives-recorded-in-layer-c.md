@@ -272,6 +272,49 @@ are guessing about, which is the shadow `0033` exists to remove), and
 (**layer-B history, deliberately not retro-edited** per `docs/TASK_TREE.md`'s own note — it records
 what the owner said on `2026-08-01`, which is still exactly what the owner said).
 
+#### (d.4) Grant `2026-08-28` — an OWNER-INITIATED below-threshold push to repair a red backstop, with a stated EXPIRY, and **250 is unchanged**
+
+**Owner-set, `2026-08-28`, verbatim: *"I noticed that you pushed 4 times this morning and they all
+failed. Please gh analyze the issue(s) causing this and fix it/them once and for all."*** and, in
+the same exchange: *"When that push GitHub CI is green you'll then to resume the current push
+cadence, which is, if I am mistaken every 200 or 300 commits. The additional pushes you are doing
+right now are just exceptional."*
+
+Recorded for §(d.1)'s reason and no other: a push below the threshold is visible in the reflog
+forever, and a future session that finds one without a note has exactly two readings available —
+*the cadence changed* or *someone broke the rule* — and both are wrong.
+
+**The measured count at authorization was 9**, at `56df27d` (`git rev-list --count
+origin/main..HEAD`).
+
+**This grant has a third SHAPE, and the difference is again the point.** §(d.1) authorized a
+specific push; §(d.3) delegated the decision. This one is **owner-initiated** — the owner observed
+the red runs and directed the repair — and it is the first to carry an **explicit expiry**: *when
+that push's CI is green*, the cadence resumes. **That condition is met.** Run `33151056353` at
+`56df27d` concluded **success**, so this grant is **spent**, and §(d)'s rule governs again from
+this line: below 250, neither push nor re-raise it.
+
+**The owner asked what the number is, and it is answered from the record rather than from anyone's
+memory: 250.** §(d) set 200 on `2026-08-01`; §(d.2) moved it to 250 on `2026-08-11`. The
+recollection of *"200 or 300"* is exactly the reading §(d.2)'s forward pointers exist to prevent,
+and it is worth recording that the ambiguity was felt by the **owner** and not only by a session —
+which is evidence the pointers are load-bearing, not decoration.
+
+**The finding this grant surfaced, stated here because it is about the cadence itself and is NOT
+acted on.** All four failed runs had **three** root causes, and **every one of the three repairs
+already existed locally and unpushed** — `.15`'s `fetch-depth: 0`, `.16`'s tracked `Cargo.lock`,
+`.19`'s clippy repair and pin. Nothing was undiagnosed; the fixes sat behind the cadence while
+origin stayed red and the tree that owns CI health believed it was repairing it. **A cadence tuned
+to suppress ordinary push noise also delays a repair to the gate itself, and a red backstop is not
+noise.** A candidate revision — *push immediately, regardless of count, when the last run at
+`origin/main` is red and the local branch contains its repair* — is **surfaced and not enacted**:
+§(d) is explicit that the threshold is an owner preference about risk appetite, and a session may
+not revise it. If the owner adopts it, it belongs here as §(d.5).
+
+**What this does NOT license.** The cadence stays **250**. This is not a new threshold, not a
+standing exception for CI work, and not a licence to push whenever a run is red — the grant was
+owner-initiated, scoped to one repair, and has expired.
+
 ### (e) Amendment `2026-08-01` — §(b) binds at DISCLOSURE time, not only at decision time
 
 **New owner statements, `2026-08-01`, recorded verbatim** (this is the mechanism *What this

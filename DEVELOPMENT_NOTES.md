@@ -10,6 +10,68 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — the backstop is GREEN, and every repair had been sitting in the local branch the whole time — `CI-GATE-HEALTH.20`
+
+**The owner observed four failed runs and asked for the cause. There were three, and none of them
+was undiagnosed.** Read from the API rather than recalled:
+
+| Run | Workflow | Failed step | Root cause | Repaired by |
+| --- | --- | --- | --- | --- |
+| `33121717167` | CI | 3. doctrine enforcement | `actions/checkout` defaults to **depth 1**; three driver legs are history-derived | `.15` `fetch-depth: 0` |
+| `33121717121` | Action self-test | 5. Build anvil (release) | `Cargo.lock` untracked, so `--locked` cannot proceed | `.16` tracked the lock |
+| `33126000393` | CI | 7. clippy | floating `stable` drifted to 1.98.0, which added `clippy::chunks_exact_to_as_chunks`; `-D warnings` made it fatal | `.19` 9 sites + the pin |
+| `33126464706` | CI | 7. clippy | the same | the same |
+
+**THE FINDING ABOVE THE THREE, and it is the one that actually explains what the owner saw: every
+one of those repairs already existed locally and unpushed.** Nothing was undiagnosed and nothing
+was unfixed. The fixes sat in the local branch because the push cadence held them, while
+`origin/main` stayed red and the tree that owns CI health believed it was repairing it. **A cadence
+tuned to suppress ordinary push noise also delays a repair to the gate itself, and a red backstop
+is not noise.** The candidate revision — *push immediately when the last run at `origin` is red and
+the branch contains its repair* — is **surfaced, not enacted**: `0041` §(d) is explicit that the
+threshold is an owner preference about risk appetite, and a session may not revise it.
+
+**EVERY REMAINING STEP WAS REPRODUCED LOCALLY BEFORE THE PUSH, which is only affordable because
+`.22` built the thing that makes it one command.** `scripts/hygiene.sh --with-tests` ran fmt,
+clippy and the whole suite on **CI's** toolchain; the driver ran green; and the two book steps ran
+on **CI's exact mdBook v0.4.40**, downloaded to the on-volume `.cache/bin` rather than assumed
+equivalent to the v0.5.2 installed here, then re-run under `rustdoc 1.98.0` so both halves matched
+the runner. All green before a byte was pushed — and the run then concluded **success**, so the
+local mirror predicted the remote verdict exactly.
+
+**THE THIRD TIMING POINT `.4` AND `.6` ASKED FOR NOW EXISTS.** The green job is **743 s (12.4 min)**
+against `.5b`'s 30-minute ceiling, which `.5b` had set from an extrapolation it explicitly labelled
+as one, predicting *"~10 min conservatively"*. The extrapolation was sound and slightly optimistic.
+
+```text
+  8. cargo test                 637 s   86 % of the job — still dominant
+  3. doctrine driver             62 s   at full clone depth
+  7. clippy                      17 s
+  6. fmt / 9. mdBook install      1 s each
+ 10. mdbook build / 11. test     <1 s each
+```
+
+**The local speedup did not transfer one-for-one, and saying so is the point.** `.5b` measured
+**12.5×** on the dominant binary locally; against the last green CI step of 2,464 s this run is
+**3.9×**. Both numbers are right about different machines, and only the CI one bounds the ceiling.
+**The ceiling is deliberately not lowered**: 30 min is 2.4× the measured job and `.4`'s own
+convention was 2× its floor, so it already sits inside the established band, and moving it on a
+*single* observation would fit a bound to one run — what `0036` §(c) and `0040` §(c) both refuse. A
+second and third green job is what changes the answer, and that is named rather than left implicit.
+
+**What is NOT claimed.** Only the `CI` workflow ran for this commit. `action-selftest.yml` carries a
+`paths:` filter naming `action.yml`, `scripts/anvil_hunt_action.sh` and its own file, and this push
+touched none of them — so its last verdict is still the success at `e464708`, and this leaf claims
+the `CI` workflow green and nothing else.
+
+**And the divergence the verification itself surfaced,** now `CI-GATE-HEALTH.23`: `ci.yml` pins
+mdBook **v0.4.40** by URL, this workstation had **v0.5.2**, and `hygiene.sh` covers no book step —
+so steps 10 and 11, the two that were dark for nine weeks, are the only CI steps with **no local
+mirror at all**. Measured **harmless** today (both versions build and test this book cleanly), so it
+is registered as a *class*, not dressed up as a fire.
+
+---
+
 ## 2026-08-28 — git skips a hook it cannot execute, and the leg that says so lives in a meta-check that never speaks — `NEGATIVE-CONTROL-MODE-FIDELITY.2`
 
 **This leaf implemented a ruling rather than re-arguing one.** The tree's `2026-08-16`

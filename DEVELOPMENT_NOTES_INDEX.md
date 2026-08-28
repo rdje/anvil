@@ -10,7 +10,7 @@
 [`DEVELOPMENT_NOTES.md`](DEVELOPMENT_NOTES.md) — a **generated index naming its reproducible
 source**, the second of the three proofs
 [`LIVE_DOCUMENT_SIZE_CONTAINMENT.md`](LIVE_DOCUMENT_SIZE_CONTAINMENT.md) accepts. Every one
-of the ledger's 345 sections is named here or in a shard below. The member set is the
+of the ledger's 346 sections is named here or in a shard below. The member set is the
 registry's own part selector ([`docs/live-doc-registry.json`](docs/live-doc-registry.json))
 re-run against the file, so this index cannot fall behind the ledger without failing a gate.
 
@@ -25,12 +25,12 @@ chronologically, and `undated` is a closed, shrinking bucket. Descend by those t
 scan the shard you land on. **Do not bookmark a shard path:** the split is a pure
 recomputation, so a path moves when a node divides.
 
-## Sections (345)
+## Sections (346)
 
 One entry per top-level trie node. The section names themselves are in the shards, in the
 same `- Section: ` syntax, and `ENUMERATION-PARITY` holds the union of every fenced set
 against [`DEVELOPMENT_NOTES.md`](DEVELOPMENT_NOTES.md)'s own headings at exact parity in
 both directions.
 
-- **2026** → [2026](DEVELOPMENT_NOTES_INDEX-shards/2026.md) · 324 section(s)
+- **2026** → [2026](DEVELOPMENT_NOTES_INDEX-shards/2026.md) · 325 section(s)
 - **undated** → [undated](DEVELOPMENT_NOTES_INDEX-shards/undated.md) · 21 section(s)
