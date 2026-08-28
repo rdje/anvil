@@ -10,6 +10,50 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a stored command is escaped for its READER, and this one was escaped for a parser we do not have — `REVERIFY-EXECUTABILITY.1`
+
+The leaf was opened to repair one `reverify:` that ran a script `0053` had deleted. It did, and
+that is confirmed — exit `127`. The interesting defect is the one that was underneath it.
+
+`0051`'s field was published as `reverify: "bash -c \"grep -qE '…' MEMORY.md && …\""`. Those
+`\"` escapes are correct **only** if something applies YAML double-quoted-scalar unescaping
+before the text reaches a shell. **Nothing in this repository does.** Every consumer of front
+matter here is line- or regex-based: `gen_knowledge_map.sh`'s `strip()` removes one leading and
+one trailing `"` and nothing else, `check_knowledge_map.sh` is `awk` and only asserts the key is
+*present*, and no script imports a YAML parser for this purpose. Under the transformation a
+reader can actually perform — strip the outer quotes — a `\"` is a **literal quote character**,
+not a delimiter, so the shell splits `bash -c \"grep` into `bash`, `-c`, `"grep` and the command
+is destroyed before the first program runs. Executed to confirm: it raises *unexpected EOF while
+looking for matching quote* **before** it ever reaches the deleted script. So the leg that was
+still alive did not run either.
+
+**The rule that outlives it: the escaping level of a stored command is a property of its READER,
+and a field escaped one level too much is indistinguishable from a careful one on review.** Both
+look like an author who thought about quoting. The only way to tell them apart is to run the
+stored text through the transformation the project's own tools perform, which is a one-line
+experiment nobody had reason to do.
+
+**`PARSE` alone under-counts, and this field is the proof.** The obvious census — does the
+stripped text survive `bash -n`? — reports `0051` **clean**, because the nested `bash -c` defers
+the breakage to run time. That is why `scripts/reverify_paste_fidelity_census.py` carries a second
+leg (`-c` followed by an escaped quote, where the escape can only have been a delimiter) and
+reports the **union**. One leg would have put the class at 25 and exonerated the very field the
+leaf was repairing.
+
+**And the census corrected me before anything was published.** A hand-run pass in the same session
+put the class at 21; the tracked producer says 31 before the repair and 30 after, because the hand
+pass used a single-line field regex where this repository's own extractor is multi-line, and
+applied the parse leg only to fields that already carried an escape. That is the third hand-tally
+error in this tree — after `.0`'s *272* and its *10/2/2/1* — and the first caught **before**
+publication. The pattern is now unambiguous: in this tree, a number a human counted off a listing
+has been wrong every time, and writing the producer first is the only thing that has ever caught
+one.
+
+**The headline stays a lower bound, deliberately.** `UNFLAGGED` means neither cheap leg fired — it
+is not a claim that the field runs. Proving *that* means executing 157 arbitrary commands, several
+of which build corpora and write files, which is `REVERIFY-EXECUTABILITY.3`'s open question and
+was not smuggled in here.
+
 ## 2026-08-28 — a floor that names the FIRST offender hides the population behind it — `CONTROL-SURFACE-HEALTH.3`
 
 `collection_bound_operation_probe.py` refuses to run when a selected collection has no

@@ -181,7 +181,7 @@ def main() -> int:
 
 
 def self_test(tracked: set[str]) -> int:
-    """Three rows. The third is the one that matters: the refutation must reproduce."""
+    """Five rows. S3 is the one that matters: the refutation must reproduce."""
     passed = failed = 0
 
     def row(label: str, ok: bool, detail: str = "") -> None:
@@ -218,14 +218,29 @@ def self_test(tracked: set[str]) -> int:
         sum(live["buckets"].values()) == live["fires"],
         f"{live['buckets']} = {live['fires']}")
 
-    # S5 — the classifier is not a constant: the known dead producer must land UNEXPLAINED,
-    # and at least one fire must land somewhere else, or the partition is doing no work.
+    # S5 — the classifier is not a constant, and the discriminating half is asserted on a
+    # CONSTRUCTED fixture rather than on a live card.
+    #
+    # THIS ROW USED TO PIN `0051` AS THE UNEXPLAINED INSTANCE, AND THE REPAIR THIS TREE EXISTS
+    # TO MAKE IS WHAT INVALIDATED IT (`REVERIFY-EXECUTABILITY.1`). That is not a bug in the
+    # classifier — `0051` now names the deleted script only in its trailing amendment note, so
+    # `PROSE_ONLY` is the CORRECT verdict — it is `.2`'s severity class, a control whose
+    # EXPECTATION was superseded, landing inside `.0`'s own control. A row pinned to a live
+    # defect goes red the day the defect is fixed, which trains a reader to ignore it. So the
+    # discrimination is asserted where a repair cannot reach it, and only the shape of the live
+    # partition is read off the corpus.
+    gone = "docs/nowhere/absent.md"
+    in_command = f"python3 tool.py {gone}   # a note that says nothing about it"
+    in_comment = f"python3 tool.py --check   # {gone} was deleted at 0053"
+    row("S5 a missing path INSIDE the command is UNEXPLAINED (constructed fixture)",
+        classify(in_command, gone) == "UNEXPLAINED", classify(in_command, gone))
+    row("S5b the same path ONLY in the comment is PROSE_ONLY, not a defect",
+        classify(in_comment, gone) == "PROSE_ONLY", classify(in_comment, gone))
     verdicts = {r["card"]: r["verdict"] for r in live["rows"]}
-    known = next((c for c in verdicts if "0051-" in c), None)
-    row("S5 the known dead producer is UNEXPLAINED and the partition is not constant",
-        known is not None and verdicts[known] == "UNEXPLAINED"
-        and len(set(verdicts.values())) > 1,
-        f"{known and verdicts[known]}, {len(set(verdicts.values()))} distinct verdict(s)")
+    row("S5c the live partition is not constant",
+        len(set(verdicts.values())) > 1,
+        f"{len(set(verdicts.values()))} distinct verdict(s) over {len(verdicts)} fire(s); "
+        f"UNEXPLAINED={sum(1 for v in verdicts.values() if v == 'UNEXPLAINED')}")
 
     print(f"\nreverify_path_residue_probe: {passed}/{passed + failed} PASS")
     return EXIT_OK if failed == 0 else 1
