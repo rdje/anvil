@@ -1,7 +1,7 @@
 # MEMORY — resume pointer (layer A)
 
 ## Current state
-- active_work_unit: `CI-GATE-HEALTH`
-- next_action: `CI-GATE-HEALTH.20` — read the next CI run against its four named oracles; it waits on a push.
+- active_work_unit: `WORK-UNIT-ID-DOMAIN-GAP`
+- next_action: `WORK-UNIT-ID-DOMAIN-GAP.3` — census the registry prose that restates a re-derived number.
 - in_flight_uncommitted: none
 - blockers: none

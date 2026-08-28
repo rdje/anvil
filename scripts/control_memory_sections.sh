@@ -37,6 +37,28 @@
 # The check under test exits 1 on any breach, so a row asserts the VERDICT, and every row
 # additionally greps for its own expected message so a breach reported for an unrelated
 # reason cannot be read as this assertion firing.
+#
+# TWO PROPERTIES ADDED AT `WORK-UNIT-ID-DOMAIN-GAP.4`, both because rows here had come
+# apart in ways the summary line could not show:
+#
+#   (1) EVERY SWEEP VALUE IS DERIVED FROM THE LIVE FILE, never pinned. `MEMORY.md` is
+#       rewritten by every commit that changes resumable state, so a row carrying a
+#       literal measured on the day it was written is coupled to a value that moves
+#       constantly. Three rows had already come apart: `F1`/`F2` swept to the token
+#       `LIVE-DOCUMENT`, which left the file at `b1a90e5`, and `H2`/`H3` swap which one is
+#       red depending on which side of a pinned `279` the file has drifted to. The numbers
+#       are READ OUT OF THE CHECK'S OWN COMPLIANT OUTPUT rather than re-measured here — a
+#       second measurement is a second mechanism and can disagree with the one the check
+#       uses.
+#
+#   (2) A `fires` ROW'S NEEDLE MAY NOT APPEAR IN THE COMPLIANT BASELINE. This is the worse
+#       half of the same story: `S7` asserted "the breach names the offending field" with
+#       the needle `blockers is`, and once `next_action` overtook `blockers` as the largest
+#       field that string matched an OK line for a COMPLIANT field. The row kept PASSING
+#       while its message leg proved nothing — invisible, where the other three were at
+#       least RED. `S10` had the same shape. The floor is per-row rather than a one-off
+#       repair so a needle added tomorrow cannot reintroduce the class, and the summary
+#       line reports how many needles it held.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -46,7 +68,7 @@ CHECK="scripts/check_memory_architecture.sh"
 LOG="$(mktemp)"
 trap 'rm -f "${LOG}"' EXIT
 
-pass=0; fail=0
+pass=0; fail=0; floored=0
 
 # run <label> <expected-verdict: fires|silent> <expected-substring|-> [ENV=VAL ...]
 run() {
@@ -67,9 +89,82 @@ run() {
     printf 'FAIL  %-52s verdict %s but message missing: %s\n' "${label}" "${observed}" "${needle}"
     fail=$((fail+1)); return
   fi
+  # THE NEEDLE MUST DISTINGUISH A BREACH FROM COMPLIANCE, and until
+  # `WORK-UNIT-ID-DOMAIN-GAP.4` two of them did not. A needle that also appears in the
+  # COMPLIANT baseline is satisfied by output that has nothing to do with the assertion,
+  # so the row's message leg proves nothing while its verdict leg carries it — and the row
+  # goes on PASSING, invisibly, which is strictly worse than the three that went RED.
+  # Measured at that leaf: `S7`'s "blockers is" matched an OK line for a *compliant* field
+  # after `next_action` overtook `blockers` as the largest, and `S10`'s "static preamble is"
+  # matched its own OK line. This is a per-row floor rather than a one-off repair precisely
+  # so a needle added tomorrow cannot reintroduce the class.
+  if [[ "${expect}" == "fires" && "${needle}" != "-" ]]; then
+    if grep -qF "${needle}" "${BASELINE}"; then
+      printf 'FAIL  %-52s needle also appears in the COMPLIANT baseline: %s\n' "${label}" "${needle}"
+      fail=$((fail+1)); return
+    fi
+    floored=$((floored+1))
+  fi
   printf 'PASS  %-52s %s\n' "${label}" "${observed}"
   pass=$((pass+1))
 }
+
+# ---- DERIVED FROM THE LIVE FILE, NEVER PINNED ---------------------------------------
+#
+# `WORK-UNIT-ID-DOMAIN-GAP.4`. Every numeric sweep below used to carry a LITERAL measured
+# from `MEMORY.md` on the day the row was written — a per-field budget of 64 because some
+# field was then larger than that, a high-water of 279 because the file was then 279 B, a
+# forbidden token of `LIVE-DOCUMENT` because the active work unit was then that tree. But
+# `MEMORY.md` is rewritten by every commit that changes resumable state, so each of those
+# rows was coupled to a value that moves constantly, and they came apart the moment it did:
+# `LIVE-DOCUMENT` left the file at `b1a90e5` and `F1`/`F2` have been RED ever since, while
+# `H2`/`H3` swap which one is red depending on which side of `279` the file has drifted to.
+# That is the class `WORK-UNIT-ID-DOMAIN-GAP.2` closed in two other controls, arriving here.
+#
+# THE NUMBERS ARE READ OUT OF THE SUBJECT'S OWN COMPLIANT OUTPUT rather than re-measured
+# here, which is the same rule for the same reason: a second measurement is a second
+# mechanism, and it can disagree with the one the check actually uses.
+#
+# EVERY DERIVATION IS FLOORED at exit 2. A sweep computed from an empty read would produce
+# rows that pass or fail for reasons unrelated to their subject, which is the failure mode
+# this whole block exists to remove.
+BASELINE="$(mktemp)"
+trap 'rm -f "${LOG}" "${BASELINE}"' EXIT
+bash "${CHECK}" > "${BASELINE}" 2>&1 || {
+  echo "control_memory_sections: BROKEN — the check is not silent on the real repository," >&2
+  echo "  so every derivation below reads a breach report rather than a compliant one." >&2
+  exit 2
+}
+
+die() { echo "control_memory_sections: BROKEN — ${1}" >&2; exit 2; }
+
+MEM_BYTES="$(sed -nE 's/.*MEMORY\.md is ([0-9]+) bytes \(<=.*/\1/p' "${BASELINE}" | head -1)"
+[[ "${MEM_BYTES}" =~ ^[0-9]+$ ]] && [[ "${MEM_BYTES}" -ge 4 ]] \
+  || die "could not read MEMORY.md's byte size from the check's own output"
+
+PREAMBLE_B="$(sed -nE 's/.*static preamble is ([0-9]+) B .*/\1/p' "${BASELINE}" | head -1)"
+[[ "${PREAMBLE_B}" =~ ^[0-9]+$ ]] && [[ "${PREAMBLE_B}" -ge 2 ]] \
+  || die "could not read the static preamble's size from the check's own output"
+
+# The LARGEST field and its size — whichever field that is today. `S6`/`S7`/`S8` are about
+# the per-field budget, not about `blockers`, and naming a field was what went stale.
+BIG_LINE="$(sed -nE 's/.*MEMORY\.md ([a-z_]+) is ([0-9]+) B \(<=.*/\2 \1/p' "${BASELINE}" \
+  | sort -rn | head -1)"
+BIG_BYTES="${BIG_LINE%% *}"
+BIG_FIELD="${BIG_LINE##* }"
+[[ "${BIG_BYTES}" =~ ^[0-9]+$ ]] && [[ "${BIG_BYTES}" -ge 2 ]] && [[ -n "${BIG_FIELD}" ]] \
+  || die "could not read the largest resume field from the check's own output"
+
+# A token that IS PRESENT in a field right now. `F1`'s whole property is that the sweep
+# reaches something real — a control that only ever sweeps to an ABSENT token cannot tell a
+# working predicate from an inert one — so the token is taken from the field rather than
+# remembered from the day the row was written.
+LIVE_TOKEN="$(sed -nE 's/^- active_work_unit: `([A-Za-z0-9][A-Za-z0-9-]*)`.*/\1/p' MEMORY.md | head -1)"
+[[ -n "${LIVE_TOKEN}" ]] && [[ "${#LIVE_TOKEN}" -ge 3 ]] \
+  || die "could not derive a present token from MEMORY.md's active_work_unit"
+
+printf 'derived from the live file: %s B · preamble %s B · largest field %s at %s B · present token %s\n\n' \
+  "${MEM_BYTES}" "${PREAMBLE_B}" "${BIG_FIELD}" "${BIG_BYTES}" "${LIVE_TOKEN}"
 
 # S0 — THE REAL REPOSITORY IS SILENT FIRST. §7's saturated-instrument trap: a check that
 # already fires proves nothing about any mutation below.
@@ -111,17 +206,24 @@ run "S5 widening beyond the file is silent on forbid" silent \
 # `next_action` carrying a queue, or a `blockers` explaining instead of pointing, looks
 # like. It is the assertion that BINDS after 0070 — the file cap is the backstop.
 run "S6 an over-budget field FIRES" fires \
-  "carrying more than one value" MEMORY_POINTER_FIELD_BUDGET=64
+  "carrying more than one value" MEMORY_POINTER_FIELD_BUDGET=$((BIG_BYTES - 1))
 
 # S7 — and it names the field, not just the file. The whole reason a per-field budget
 # beats a smaller cap is that the repair is local and addressed.
+# The needle names the field AND the comparison, so it can only be satisfied by the FAIL
+# line. It used to be the bare string "blockers is", which after `next_action` overtook
+# `blockers` as the largest field matched an OK line for a COMPLIANT field — the row went on
+# passing while asserting nothing (`WORK-UNIT-ID-DOMAIN-GAP.4`).
 run "S7 the breach names the offending field" fires \
-  "blockers is" MEMORY_POINTER_FIELD_BUDGET=64
+  "${BIG_FIELD} is ${BIG_BYTES} B (> $((BIG_BYTES - 1)) B)" MEMORY_POINTER_FIELD_BUDGET=$((BIG_BYTES - 1))
 
 # S8 — the near miss: a budget just above the largest real field must stay silent, so S6
 # is not passing for some unrelated reason.
-run "S8 a budget above the largest field is silent" silent \
-  "-" MEMORY_POINTER_FIELD_BUDGET=384
+# Swept to EXACTLY the largest field rather than to a comfortable 384: with S6 one byte
+# below it, the pair now brackets the inclusive boundary, which is the only sweep that shows
+# the comparison is `<=`.
+run "S8 a budget at exactly the largest field is silent (inclusive)" silent \
+  "-" MEMORY_POINTER_FIELD_BUDGET=${BIG_BYTES}
 
 # S9 — the file cap still exists as a backstop and can still fire. Swept, so no file is
 # touched; proves raising it to 32,768 did not neuter it.
@@ -131,7 +233,7 @@ run "S8 a budget above the largest field is silent" silent \
 # RE-SIZED AT 0094: the file went 1,863 -> 279 B, so a 1,000 B sweep no longer reaches it.
 # A control row is sized against the SUBJECT, and the subject moved.
 run "S9 the file byte cap still FIRES when swept" fires \
-  "bytes (> cap 200)" MEMORY_POINTER_BYTE_CAP=200
+  "bytes (> cap $((MEM_BYTES - 1)))" MEMORY_POINTER_BYTE_CAP=$((MEM_BYTES - 1))
 
 # ---- assertion 8: the STATIC PREAMBLE is budgeted (decision 0092, -4.43) -------------
 #
@@ -146,20 +248,23 @@ run "S9 the file byte cap still FIRES when swept" fires \
 # RE-SIZED AT 0094 and TIGHTENED to the inclusive boundary, which S12 is now the other half
 # of: the preamble is 39 B, so 38 must fire and 39 must not. A pair at the boundary beats a
 # pair at a comfortable distance, because only the boundary tells you the comparison is `<=`.
+# The needle carries the comparison, for the same reason S7's now does: the bare string
+# "static preamble is" also appears in this check's own OK line, so the message leg proved
+# nothing while the verdict leg carried the row (`WORK-UNIT-ID-DOMAIN-GAP.4`).
 run "S10 one byte over the preamble budget FIRES" fires \
-  "static preamble is" MEMORY_POINTER_PREAMBLE_BUDGET=38
+  "static preamble is ${PREAMBLE_B} B (> $((PREAMBLE_B - 1)) B)" MEMORY_POINTER_PREAMBLE_BUDGET=$((PREAMBLE_B - 1))
 
 # S11 — and it names the ROUTING repair, not a size. Same reason S2 exists: a budget that
 # only said "too big" would pressure an author into deleting a pointer, which is the
 # deletion 0040 §(c) and 0042 both refuse.
 run "S11 the breach names the pointer contract" fires \
-  "An ENUMERATION of destinations is not a pointer" MEMORY_POINTER_PREAMBLE_BUDGET=38
+  "An ENUMERATION of destinations is not a pointer" MEMORY_POINTER_PREAMBLE_BUDGET=$((PREAMBLE_B - 1))
 
 # S12 — the near miss that must stay SILENT, so S10 is not passing for an unrelated reason.
 # Swept to one byte above the real preamble rather than to the live budget: a row that
 # passes because the default is generous proves nothing about the predicate.
 run "S12 exactly at the preamble is silent (inclusive)" silent \
-  "-" MEMORY_POINTER_PREAMBLE_BUDGET=39
+  "-" MEMORY_POINTER_PREAMBLE_BUDGET=${PREAMBLE_B}
 
 # S13 — §9's DELETE THE SUBJECT, aimed at the EXTRACTOR rather than the predicate. The
 # measure is a SUBTRACTION, so a missing layer-A section would silently make the whole file
@@ -180,11 +285,11 @@ run "S13 a missing layer-A section floors the extractor" fires \
 # sweeps to something absent cannot tell a working predicate from an inert one, which is
 # exactly the failure above.
 run "F1 a field carrying a forbidden token FIRES" fires \
-  "a pointer, not an explanation" MEMORY_POINTER_FIELD_FORBIDDEN="LIVE-DOCUMENT"
+  "a pointer, not an explanation" MEMORY_POINTER_FIELD_FORBIDDEN="${LIVE_TOKEN}"
 
 # F2 — and it names the ROUTE for the rule, not a size. Same reason S2 and S11 exist.
 run "F2 the breach names where the rule is owned" fires \
-  "The RULE about a field is not the field" MEMORY_POINTER_FIELD_FORBIDDEN="LIVE-DOCUMENT"
+  "The RULE about a field is not the field" MEMORY_POINTER_FIELD_FORBIDDEN="${LIVE_TOKEN}"
 
 # F3 — the near miss, and it doubles as §9's DELETE THE SUBJECT run backwards: these three
 # record ids were in the four fields at HEAD~1 and are gone. Silent today; it fires again
@@ -199,16 +304,17 @@ run "F3 the pre-0094 record ids are gone (silent)" silent \
 
 # H1 — it fires.
 run "H1 growth past the high-water FIRES" fires \
-  "an overwrite-only file GREW" MEMORY_POINTER_HIGH_WATER=200
+  "an overwrite-only file GREW" MEMORY_POINTER_HIGH_WATER=$((MEM_BYTES / 2))
 
 # H2 — the inclusive boundary: exactly at the pin is COMPLIANT.
 run "H2 exactly at the pin is silent (inclusive)" silent \
-  "-" MEMORY_POINTER_HIGH_WATER=279
+  "-" MEMORY_POINTER_HIGH_WATER=${MEM_BYTES}
 
 # H3 — one byte below it is not. H2 and H3 together are what make the boundary real
 # rather than approximately observed.
 run "H3 one byte below the pin FIRES" fires \
-  "an overwrite-only file GREW" MEMORY_POINTER_HIGH_WATER=278
+  "an overwrite-only file GREW" MEMORY_POINTER_HIGH_WATER=$((MEM_BYTES - 1))
 
-printf '\ncontrol_memory_sections: %d/%d PASS\n' "${pass}" "$((pass + fail))"
+printf '\ncontrol_memory_sections: %d/%d PASS  (%d fires-row needle(s) held against the compliant baseline)\n' \
+  "${pass}" "$((pass + fail))" "${floored}"
 [[ "${fail}" -eq 0 ]] || exit 1

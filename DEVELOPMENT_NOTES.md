@@ -10,6 +10,71 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — the doctrine was not blind; the row that kept PASSING was the defect — `WORK-UNIT-ID-DOMAIN-GAP.4`
+
+**Three RED rows said *expected fires, observed silent*, which is the shape of a registered
+doctrine that has stopped asserting a rule.** That reading was the reason the leaf existed, and
+it was wrong — but only executing the rule could show it. Swept to a token that is **present in
+a field today**, `check_memory_architecture.sh` exits `1` and names both offending fields.
+`MEMORY-ARCH` asserts exactly what it claims to. The rows had swept to the literal
+`LIVE-DOCUMENT`, which was `MEMORY.md`'s `active_work_unit` when they were written and **left
+the file at `b1a90e5`**, found with `git log -S` rather than assumed. **The comfortable answer —
+*the rule must have moved to another leg* — was available and was not taken.**
+
+**THE CLASS: a control row keyed to a live value.** `WORK-UNIT-ID-DOMAIN-GAP.2` closed this in
+two other controls; it arrives here in a third, and in **two guises** that had looked unrelated:
+
+| Guise | The rows | How it presents |
+| --- | --- | --- |
+| a pinned **number** | `H2`/`H3` sweep a high-water of `279`/`278` | they **swap** which one is red as the file drifts across the pin — a *stable failure count over a moved set* |
+| a pinned **token** | `F1`/`F2` sweep `LIVE-DOCUMENT` | permanently red once the token leaves the file |
+
+Every numeric sweep in the file carried the coupling whether or not it had failed yet — `64`
+for a per-field budget, `200` for the byte cap, `38`/`39` for the preamble. So the repair is the
+**whole file**, not the three red rows: every sweep value is now read out of **the check's own
+compliant output**. Re-measuring inside the control would be a second mechanism that can
+disagree with the one the check actually uses, and each derivation is floored at `exit 2`
+because a sweep computed from an empty read produces rows that pass or fail for reasons
+unrelated to their subject.
+
+**AND THEN THE FINDING NOBODY WAS LOOKING FOR, WHICH IS THE WORSE ONE.** `S7` asserts *"the
+breach names the offending field"* and grepped for `blockers is`. Once `next_action` overtook
+`blockers` as the largest field, that string matched an **OK line for a compliant field**:
+
+```text
+FAIL: MEMORY.md next_action is 111 B (> 64 B) — it is carrying more than one value   ← the breach
+ok:   MEMORY.md blockers is 16 B (<= 64 B, one value + one clause)                   ← what S7 matched
+```
+
+The verdict leg still did real work, so the row **passed** — while its message leg, whose entire
+purpose is that *"a breach reported for an unrelated reason cannot be read as this assertion
+firing"*, asserted nothing at all. `S10` had the same shape against its own OK line. **A stale
+row that fails is visible; a stale row that passes is not** — the same reason a stable failure
+count is not a verdict, one level further in.
+
+**The rule is general, so it is a per-row FLOOR and not a repair to two rows:** a `fires` row's
+needle may not appear in the subject's compliant baseline. Enforced inside the `run` helper, so
+a needle added tomorrow cannot reintroduce the class, and the summary line reports how many
+needles it held. The audit that found it is worth repeating anywhere: of 19 rows, 13 are
+`fires`-rows carrying a needle, and **exactly 2** of those needles appear in the baseline —
+bounded, named, not a suspicion.
+
+**THE REPAIR IS PROVED AGAINST A MOVED FILE, BECAUSE `20/20` PROVES NOTHING.** A `git worktree`
+at `HEAD` carrying a *different but compliant* `MEMORY.md` — `302 B` instead of `252`, a
+different `active_work_unit`, and `blockers` restored as the largest field — makes the **old**
+control report `17/20` failing `F1,F2,`**`H2`**: the same count as on the live tree with a
+different set, reproduced **on demand** rather than waited for. The repaired control reports
+`20/20` on the same file and prints what it derived. The new floor was then shown to fire by
+putting the old needle back into a copy that was asserted to have landed *and* to still parse —
+`CI-GATE-HEALTH.21`'s `bash -n` rule, applied the same day it was learned.
+
+**What was deliberately not done:** `check_memory_architecture.sh` was not touched. That is what
+makes *"the doctrine is not blind"* a measurement rather than a repair — had the subject been
+edited in the same slice, no one could tell which change made the rows pass. Ruled in
+[`0110`](docs/decisions/0110-a-fires-rows-needle-must-not-appear-in-the-compliant-baseline.md).
+
+---
+
 ## 2026-08-28 — a bump that was already done, a doctrine the network forbids, and a negative control that passed on a file bash could not run — `CI-GATE-HEALTH.21`
 
 **The bump half took ten minutes and produced nothing, which is the correct outcome and is

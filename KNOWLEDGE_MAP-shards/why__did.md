@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why did”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **60** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **61** question keys.
 
 - "why did --debt and check_live_doc_containment.py disagree about one event" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "why did --debt fail after I made the file smaller" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
@@ -36,6 +36,7 @@
 - "why did adding a note under a heading break the parser" -> [an-anti-vacuity-floor-must-be-scoped-to-its-construct](../docs/knowledge/an-anti-vacuity-floor-must-be-scoped-to-its-construct.md) · 2026-08-12
 - "why did book_examples fail with empty output" -> [sandbox-clear-during-test-run](../docs/knowledge/sandbox-clear-during-test-run.md) · 2026-07-30
 - "why did cargo test appear to pass when it failed" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
+- "why did control_memory_sections.sh go red without anything breaking" -> [a-fires-rows-needle-must-not-appear-in-the-compliant-baseline](../docs/decisions/0110-a-fires-rows-needle-must-not-appear-in-the-compliant-baseline.md) · 2026-08-28
 - "why did dedenting a markdown list continuation not break the list" -> [matched-mutation-is-not-the-intended-mutation](../docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
 - "why did docs/evidence/ report +ALLOW OVER with a drift of zero" -> [an-allowance-is-measured-on-the-dimension-its-ceiling-bounds](../docs/decisions/0085-an-allowance-is-measured-on-the-dimension-its-ceiling-bounds.md) · 2026-08-18
 - "why did emitting the innermost lane cause an UNUSEDSIGNAL warning" -> [a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to](../docs/decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md) · 2026-08-26

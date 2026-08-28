@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **203** facts · **1955** question keys · **323** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
+> **204** facts · **1963** question keys · **323** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
 
 ## Questions → shards
 
@@ -14,7 +14,7 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **am** → [am](KNOWLEDGE_MAP-shards/am.md) · 1 question key
 - **anvil** → [anvil](KNOWLEDGE_MAP-shards/anvil.md) · 1 question key
 - **are** → [are](KNOWLEDGE_MAP-shards/are.md) · 16 question keys
-- **can** → [can](KNOWLEDGE_MAP-shards/can.md) · 91 question keys
+- **can** → [can](KNOWLEDGE_MAP-shards/can.md) · 92 question keys
 - **case** → [case](KNOWLEDGE_MAP-shards/case.md) · 1 question key
 - **changes.md** → [changes.md](KNOWLEDGE_MAP-shards/changes-md.md) · 1 question key
 - **coverage** → [coverage](KNOWLEDGE_MAP-shards/coverage.md) · 1 question key
@@ -26,7 +26,7 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **docs/tasks/** → [docs/tasks/](KNOWLEDGE_MAP-shards/docs-tasks.md) · 1 question key
 - **does** → [does](KNOWLEDGE_MAP-shards/does.md) · 156 question keys
 - **enumeration-parity** → [enumeration-parity](KNOWLEDGE_MAP-shards/enumeration-parity.md) · 1 question key
-- **has** → [has](KNOWLEDGE_MAP-shards/has.md) · 1 question key
+- **has** → [has](KNOWLEDGE_MAP-shards/has.md) · 2 question keys
 - **how** → [how](KNOWLEDGE_MAP-shards/how.md) · 19 entries
 - **is** → [is](KNOWLEDGE_MAP-shards/is.md) · 136 question keys
 - **knob_catalog_classifies_every_field** → [knob_catalog_classifies_every_field](KNOWLEDGE_MAP-shards/knob-catalog-classifies-every-fi.md) · 1 question key
@@ -41,7 +41,7 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **precedence** → [precedence](KNOWLEDGE_MAP-shards/precedence.md) · 1 question key
 - **python3** → [python3](KNOWLEDGE_MAP-shards/python3.md) · 1 question key
 - **repo-root-relative** → [repo-root-relative](KNOWLEDGE_MAP-shards/repo-root-relative.md) · 1 question key
-- **should** → [should](KNOWLEDGE_MAP-shards/should.md) · 44 question keys
+- **should** → [should](KNOWLEDGE_MAP-shards/should.md) · 45 question keys
 - **show** → [show](KNOWLEDGE_MAP-shards/show.md) · 1 question key
 - **shrink-coupled** → [shrink-coupled](KNOWLEDGE_MAP-shards/shrink-coupled.md) · 1 question key
 - **surface** → [surface](KNOWLEDGE_MAP-shards/surface.md) · 1 question key

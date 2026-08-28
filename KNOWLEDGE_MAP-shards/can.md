@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “can”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **91** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **92** question keys.
 
 - "can ANVIL answer derived queries about a generated artifact" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
 - "can ANVIL bias generation toward under-exercised constructs" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
@@ -61,6 +61,7 @@
 - "can I use the complement of the doctrine registry as a candidate set" -> [practice-survives-as-a-by-product-not-by-a-gate](../docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
 - "can a check tell whether a cited file supports the card that cites it" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
 - "can a check verify a promise about a future commit" -> [a-delegated-bound-expires-when-its-owner-closes](../docs/knowledge/a-delegated-bound-expires-when-its-owner-closes.md) · 2026-08-12
+- "can a control row pass while asserting nothing" -> [a-fires-rows-needle-must-not-appear-in-the-compliant-baseline](../docs/decisions/0110-a-fires-rows-needle-must-not-appear-in-the-compliant-baseline.md) · 2026-08-28
 - "can a debt baseline increase on one axis and fall on another" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
 - "can a doctrine check call the github api" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
 - "can a doctrine check pass because it never read the value" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01

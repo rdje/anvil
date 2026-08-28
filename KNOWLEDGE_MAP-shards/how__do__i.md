@@ -56,7 +56,7 @@
 - **pin** → [how do i pin](how__do__i__pin.md) · 1 question key
 - **point** → [how do i point](how__do__i__point.md) · 1 question key
 - **promote** → [how do i promote](how__do__i__promote.md) · 1 question key
-- **prove** → [how do i prove](how__do__i__prove.md) · 10 question keys
+- **prove** → [how do i prove](how__do__i__prove.md) · 11 question keys
 - **put** → [how do i put](how__do__i__put.md) · 1 question key
 - **query** → [how do i query](how__do__i__query.md) · 3 question keys
 - **read** → [how do i read](how__do__i__read.md) · 1 question key
@@ -73,7 +73,7 @@
 - **set** → [how do i set](how__do__i__set.md) · 3 question keys
 - **state** → [how do i state](how__do__i__state.md) · 1 question key
 - **steer** → [how do i steer](how__do__i__steer.md) · 1 question key
-- **stop** → [how do i stop](how__do__i__stop.md) · 5 question keys
+- **stop** → [how do i stop](how__do__i__stop.md) · 6 question keys
 - **surface** → [how do i surface](how__do__i__surface.md) · 1 question key
 - **tell** → [how do i tell](how__do__i__tell.md) · 12 question keys
 - **test** → [how do i test](how__do__i__test.md) · 4 question keys
