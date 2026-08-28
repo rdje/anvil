@@ -14,7 +14,7 @@ date: 2026-08-28
 status: accepted
 tags: [knowledge-map, claim-verification, retrieval, measurement, honest-limits, doctrine-enforcement, rejected-alternatives]
 evidence: "docs/tasks/REVERIFY-EXECUTABILITY.md (`.2`, this ruling; `.0`, which separated this severity from `.1`'s and refused to merge them); docs/decisions/0099-the-tier-1-read-budget-is-a-bound-nothing-summed-to.md (the instance — its annotation, repaired here; its prose measurement untouched); docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md (the precedent shape: three dated points, the figure declared to MOVE, the authoritative producer named); docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md (a pointer may be repaired in place, additively and non-silently; a claim may not); docs/decisions/0030-durable-closure-evidence-citations.md (the in-repo precedent for replacing a `reverify:` outright, `git show 45cb334`); docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md (a hand-copied live number is stale on arrival); docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md and docs/decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md (the two predicates over prose this repository has REFUSED to gate, and the cry-wolf measurements behind them); scripts/reverify_expectation_census.py (the population producer and its 8-row self-test)"
-reverify: "python3 scripts/reverify_expectation_census.py   # the population and the verified sub-partition, emitted rather than tallied. THE FIGURES MOVE AND ARE DATED OBSERVATIONS, WITH THIS RECORD'S OWN OBSERVER EFFECT STATED IN ADVANCE rather than left to falsify it on the first re-run (0056's precedent): on 2026-08-28, with 0099 repaired AND THIS RECORD LANDED, this reads 11 PINNED_MOVING of 158 fields carrying a reverify — of which 3 are VERIFIED STALE, 1 VERIFIED CURRENT and 7 unverified. It read 12 of 157 before the repair and 11 of 157 after it: THIS RECORD IS ITSELF A FACT CARD WITH A REVERIFY, so it adds exactly 1 to the denominator and 0 to the class, which is the correct outcome and not merely a tolerated one. THE STABLE CLAIMS ARE PINNED_MOVING 11 AND THE VERIFIED PARTITION 3/1/7; a re-run printing a larger DENOMINATOR is growth, not drift. Then: python3 scripts/reverify_expectation_census.py --self-test   # 8 rows. Read S5 and S7, not S3: S3 alone is equally satisfied by a classifier that flags every annotation with a digit in it, while S5 requires a FIXTURE ROW COUNT to stay OUT of the class — the exclusion that takes the population from 62 to 11 — and S7 requires the VERIFIED table to FLOOR when it names a card the predicate no longer flags, so the table that records other records' staleness cannot go stale itself."
+reverify: "python3 scripts/reverify_expectation_census.py   # the population and the verified sub-partition, emitted rather than tallied. THE FIGURES MOVE AND ARE DATED OBSERVATIONS, WITH THIS RECORD'S OWN OBSERVER EFFECT STATED IN ADVANCE rather than left to falsify it on the first re-run (0056's precedent): on 2026-08-28, with 0099 repaired AND THIS RECORD LANDED, this reads 9 PINNED_MOVING of 158 fields carrying a reverify — of which 3 are VERIFIED STALE, 1 VERIFIED CURRENT and 5 unverified. IT READ 11 WHEN THIS RECORD FIRST LANDED, and the AMENDMENT section below says why: the predicate was wrong about 0064 and 0105, not the repository. It read 12 of 157 before the repair and 11 of 157 after it: THIS RECORD IS ITSELF A FACT CARD WITH A REVERIFY, so it adds exactly 1 to the denominator and 0 to the class, which is the correct outcome and not merely a tolerated one. THE STABLE CLAIMS ARE PINNED_MOVING 9 AND THE VERIFIED PARTITION 3/1/5; a re-run printing a larger DENOMINATOR is growth, not drift. Then: python3 scripts/reverify_expectation_census.py --self-test   # 8 rows. Read S5 and S7, not S3: S3 alone is equally satisfied by a classifier that flags every annotation with a digit in it, while S5 requires a FIXTURE ROW COUNT to stay OUT of the class — the exclusion that takes the population from 62 to 11 — and S7 requires the VERIFIED table to FLOOR when it names a card the predicate no longer flags, so the table that records other records' staleness cannot go stale itself."
 ---
 
 # 0114 — `REVERIFY-EXECUTABILITY.2`: the annotation was not wrong, it was in the wrong tense
@@ -142,6 +142,42 @@ disagrees with what the command prints, and computing that means executing the c
 `DOCTRINE_ENFORCEMENT.md` §4(3)/(4) forbids a check to do — several of these commands build
 corpora and write files. A gate that fires on *shape* would block a record whose numbers are
 right, which is `0091`.
+
+## Amendment — `2026-08-28`, `REVERIFY-EXECUTABILITY.5a`: the population is **9**, not 11, and the leg widened a third time
+
+**Recorded additively, not absorbed** (`REVERIFY-EXECUTABILITY`'s own acceptance criterion, and
+[`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)'s dated-amendment shape). Everything
+above stands as written on the day it was written; this section says what changed and why.
+
+**What moved.** §(c)'s table says `PINNED_MOVING` **11**. It is now **9**, and
+`DATED_OR_DISCLAIMED` is **19** rather than 17. Nothing in the repository was repaired to achieve
+that: **the predicate was wrong about two records**, and both had said so in capitals.
+
+| Card | What its annotation already said |
+| --- | --- |
+| [`0064`](0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) | *"THE STABLE CLAIMS ARE THE RATIO AND THE ORDERING … **never the last byte of the headroom**"* |
+| [`0105`](0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md) | *"THE STABLE CLAIMS ARE THE DIRECTIONS AND THE FLOORS, **never the exact counts**"* |
+
+Both are the **conforming** form this record defines — they name what is stable and disclaim what
+is not — in an idiom leg 3 had not been taught. `S9` pins the widening on a **constructed
+fixture**, so a later edit to either card cannot invalidate the row.
+
+**Why this is worth a section rather than a silent regex edit.** §(c) already recorded one such
+widening, and this is the **second**: five records in total — `0063`, `0070`, `0074`, `0064`,
+`0105` — have now been accused by this predicate of a defect they had explicitly avoided. The
+generalisation is sharper than *"the regex was short"*:
+
+> **A predicate over prose is calibrated by READING ITS FIRES, and any ratio computed before that
+> reading is a ratio about the predicate's own vocabulary rather than about the repository.**
+
+Which is also why the refusal in §(e) is *strengthened* rather than weakened by the improved
+number: a class whose boundary has moved twice under inspection is not a class a gate should be
+blocking commits on.
+
+**What did not change.** The ruling in §(a), the repair of `0099`, the four verified verdicts in
+§(d), and the exclusion argument in §(c) are untouched — the two records that left were
+`UNVERIFIED`, so the verified partition is now **3 STALE / 1 CURRENT / 5 unverified**. Re-derive
+all of it with the `reverify:` above.
 
 ## Explicit non-licenses
 

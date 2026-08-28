@@ -10,6 +10,41 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a ratio computed before reading the fires is a ratio about your own vocabulary — `REVERIFY-EXECUTABILITY.5a`
+
+`.5` was registered to repair eleven annotations a census had flagged. Its first act was to dump
+all eleven **in full** — which `.2` had not done for the seven it left `UNVERIFIED`, having read
+only the four it verified. Two of them turned out to say, in capitals:
+
+- `0064` — *"THE STABLE CLAIMS ARE THE RATIO AND THE ORDERING … **never the last byte of the
+  headroom**"*
+- `0105` — *"THE STABLE CLAIMS ARE THE DIRECTIONS AND THE FLOORS, **never the exact counts**"*
+
+That is the **conforming** form `0114` had just been written to define. The predicate had not been
+taught the idiom. Population **11 → 9**.
+
+**This was the second widening, and the fifth record so accused.** `.2` had already moved `0063`,
+`0070` and `0074` out for the same reason — each disclaims explicitly, each in its own words. So
+the lesson is not *the regex was short*:
+
+> **A predicate over prose is calibrated by reading its fires. Any ratio computed before that
+> reading is a ratio about the predicate's own vocabulary, not about the repository.**
+
+`.2`'s own write-up had said exactly this, one commit earlier, and `.2` still shipped a number
+computed from a set it had only partly read. The rule is easy to state and easy to skip, because
+reading eleven long annotations feels like the slow path to a number you already have.
+
+**The improved number strengthens the refusal to gate, rather than weakening it.** The intuitive
+move — *"it fires 9 times now instead of 11, so it is nearly good enough to gate"* — is backwards.
+A class whose boundary has moved **twice under inspection** is precisely a class that should not
+be blocking commits: each move was a compliant record being told it was broken, and a gate would
+have made that a blocked commit rather than a line in a report.
+
+**And the widening is pinned on a constructed fixture, not on the two cards it exonerates.** That
+is the same repair `.1` had to make to the sibling probe, whose `S5` row was pinned to a live
+defect and went red the day the defect was fixed. A row that names a live card is a row a repair
+invalidates; a row that names a fixture is one only a real regression can.
+
 ## 2026-08-28 — a citation that predicts will be wrong; date it and it never can be — `REVERIFY-EXECUTABILITY.2`
 
 `0099`'s `reverify:` **runs**. It exits `0`. It prints the authoritative number. And its

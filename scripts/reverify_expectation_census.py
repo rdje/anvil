@@ -64,10 +64,23 @@ EXIT_FLOOR = 2
 
 FRONT_MATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 DATE_RE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
+# WIDENED TWICE, BOTH TIMES BY READING THE FIRES RATHER THAN BY TUNING A RATIO. Each widening
+# moved records OUT of the class that had already disclaimed, in their own words, in capitals:
+#   * first pass  — `0070` ("THE FIELD SIZES DRIFT BY CONSTRUCTION — so do not pin them"),
+#                   `0074` ("DO NOT PIN THE DENOMINATORS"),
+#                   `0063` ("READ THE PROSE COUNT WITH ITS OBSERVER EFFECT");
+#   * second pass — `0064` ("THE STABLE CLAIMS ARE THE RATIO AND THE ORDERING … never the last
+#                   byte of the headroom") and `0105` ("THE STABLE CLAIMS ARE THE DIRECTIONS AND
+#                   THE FLOORS, never the exact counts"), which took the population 11 -> 9 and
+#                   is recorded as an additive amendment on `0114` rather than absorbed.
+# The pattern to notice is not "the regex was short". It is that a ratio computed BEFORE reading
+# the fires is a ratio about this file's vocabulary, and the repository kept saying the right
+# thing in words the predicate had not been taught.
 DISCLAIM_RE = re.compile(
     r"\bMOVES?\b|not pinned|do not pin|don't pin|drift(s)? by construction|observer effect"
     r"|lower bound|upper bound|growth,? not drift|expected to (move|grow)|will grow"
-    r"|larger \w+|re-run printing a larger|denominator",
+    r"|larger \w+|re-run printing a larger|denominator"
+    r"|stable claims? (is|are)|never the exact|never the last|rather than the exact",
     re.I,
 )
 # A decimal percentage, a comma-grouped integer, or a byte figure. NOT a bare small integer:
@@ -220,8 +233,8 @@ def main() -> int:
 
 
 def self_test() -> int:
-    """Eight rows. S5 is the cry-wolf guard and S7 is the anti-staleness floor on the table
-    that records other people's staleness."""
+    """Nine rows. S5 and S9 are the cry-wolf guards, and S7 is the anti-staleness floor on the
+    table that records other records' staleness."""
     passed = failed = 0
 
     def row(label: str, ok: bool, detail: str = "") -> None:
@@ -282,6 +295,15 @@ def self_test() -> int:
     verdict = classify(field(hit[0], "reverify")) if hit else "MISSING"
     row("S8 0099's repaired annotation has left the class (REVERIFY-EXECUTABILITY.2)",
         verdict == "DATED_OR_DISCLAIMED", f"verdict={verdict}")
+
+
+    # S9 — THE SECOND WIDENING, pinned on a CONSTRUCTED fixture rather than on the live cards it
+    # exonerated, so a later repair to `0064` or `0105` cannot invalidate the row (the failure
+    # mode `REVERIFY-EXECUTABILITY.1` hit in the sibling probe and repaired the same way).
+    stable = ("cmd   # expect 44 % and 1,735 B. THE STABLE CLAIMS ARE THE RATIO AND THE "
+              "ORDERING, never the exact counts.")
+    row("S9 an annotation naming its STABLE CLAIMS is not the class (the 2nd widening)",
+        classify(stable) == "DATED_OR_DISCLAIMED", classify(stable))
 
     print(f"expectation-census --self-test: {passed} passed, {failed} failed")
     return EXIT_OK if failed == 0 else EXIT_FLOOR
