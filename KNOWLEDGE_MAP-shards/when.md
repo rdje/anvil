@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “when”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **26** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **27** question keys.
 
 - "when am I allowed to stop and ask the owner a question" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "when are unused module definitions pruned" -> [hierarchy-dedup-prune](../docs/knowledge/hierarchy-dedup-prune.md) · 2026-06-05
@@ -29,3 +29,4 @@
 - "when should a task tree be split into two trees" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13
 - "when should a transition debt's baseline be re-pinned downward" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
 - "when should git_message_brief.txt be cleared" -> [task-tree-and-commit-doctrine](../docs/decisions/0001-task-tree-and-commit-doctrine.md) · 2026-06-04
+- "when would the hygiene pin binding get a doctrine after all" -> [a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine](../docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md) · 2026-08-28

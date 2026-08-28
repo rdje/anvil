@@ -22,6 +22,13 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   how a lint added in 1.98.0 turned E4 red with no change to the tree. The MSRV is the floor a *user*
   needs; this is the level the project *lints and tests* at, and they are not unified on purpose
   (decision [`0107`](docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md)).
+  **The local gate reads that pin rather than repeating it** — `scripts/hygiene.sh`
+  (`CI-GATE-HEALTH.22`) is the `fmt` + `clippy` command `COMMIT.md` step 1 names, and it
+  resolves `CI_RUST_TOOLCHAIN` out of `ci.yml` itself, so E3 and E4 run one lint set and the
+  number keeps exactly one authority. A repo-root `rust-toolchain.toml` was refused twice, the
+  second time on blast radius: rustup resolves it for *every* cargo invocation under the root,
+  re-aiming all three workflows (decision
+  [`0108`](docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md)).
 - **Package description:** `Cargo.toml` describes ANVIL as a random by-construction generator of synthesizable SystemVerilog RTL; do not use SV/UVM-style constrained-random terminology for the crate purpose.
 
 ## Suitability assessment against the product goal

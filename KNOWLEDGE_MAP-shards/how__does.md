@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **62** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **63** question keys.
 
 - "how does ANVIL add a new downstream tool" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
 - "how does ANVIL address a flop D cone in analyze" -> [semantic-introspection-analyze-tool](../docs/knowledge/semantic-introspection-analyze-tool.md) · 2026-06-16
@@ -63,5 +63,6 @@
 - "how does the bug-hunt loop compose validate and minimize" -> [bug-hunt-orchestration-loop](../docs/decisions/0018-bug-hunt-orchestration-loop.md) · 2026-06-17
 - "how does the containment checker resolve its across-time comparison basis" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "how does the containment checker tell a breach from an instrument fault" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
+- "how does the local clippy run on the same toolchain as CI" -> [a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine](../docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md) · 2026-08-28
 - "how does the matrix run Verilator --language 1800-2017 or 1800-2023" -> [sv-version-targeted-acceptance-gate](../docs/knowledge/sv-version-targeted-acceptance-gate.md) · 2026-06-16
 - "how does the sv-version gate prove the union soft up-opt" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16

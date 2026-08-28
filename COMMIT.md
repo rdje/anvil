@@ -50,14 +50,26 @@ and amend before proceeding.
 
 Before running `git commit`, walk through **every item** below explicitly. Do not paraphrase. Do not skip. State the answer out loud (in the response to the user) for each item that is load-bearing for the slice.
 
-1. **Code hygiene** — all four green?
+1. **Code hygiene** — all three green?
    - [ ] `cargo check --all-targets`
    - [ ] `cargo test` (this already runs `tests/snapshots.rs`, the
      `insta` byte-identical-reproducibility guard — see the
      **snapshot-acceptance protocol** below; equivalently
      `cargo insta test` when `cargo-insta` is installed)
-   - [ ] `cargo clippy --all-targets -- -D warnings`
-   - [ ] `cargo fmt --all --check`
+   - [ ] `scripts/hygiene.sh` — **the lint pair, on the toolchain CI runs.** It is
+     `cargo +<pin> fmt --all --check` and `cargo +<pin> clippy --all-targets -- -D warnings`,
+     where `<pin>` is **read** out of `.github/workflows/ci.yml`'s own `CI_RUST_TOOLCHAIN`
+     rather than remembered (`CI-GATE-HEALTH.22`). **Running the two commands bare is not
+     equivalent**, and this is measured rather than cautionary: a developer's default
+     toolchain is a *different lint set*, which is exactly how the first CI run ever to reach
+     the clippy step went red on **9** lints that could not be seen on this workstation at all
+     (`CI-GATE-HEALTH.19`,
+     [`0107`](docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md)).
+     Three outcomes, never two — `0` green, `1` a real defect in the tree, `2` **the gate could
+     not run** (no pin, an unreadable pin, or the pinned toolchain not installed, each named
+     with the `rustup` line that fixes it). It **never** falls back to the default toolchain:
+     a silent fallback would print a green for a lint set CI does not run. Add `--with-tests`
+     before a push to put `cargo test` on the pinned toolchain too (step 11).
    - **Snapshot-acceptance protocol (INSTA-SNAPSHOTS).** A failing
      `tests/snapshots.rs` snapshot is the byte-identical contract
      catching a *real* change in generated SystemVerilog for a
@@ -139,8 +151,8 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
    - Run at minimum:
      - `cargo check --all-targets`
      - `cargo test`
-     - `cargo clippy --all-targets -- -D warnings` (when lint-clean is reached)
-     - `cargo fmt --all --check`
+     - `scripts/hygiene.sh` — `fmt` + `clippy -D warnings` on the toolchain `ci.yml`
+       pins, read rather than remembered (checklist item 1 above; `CI-GATE-HEALTH.22`)
    - If the change touches generator output, spot-check one seed with `verilator --lint-only` and/or `yosys -p "read_verilog -sv ...; synth"` when those tools are available locally. Record the result in the owning task leaf's Verification Log.
 
 2. **Sync live docs with factual changes.**
@@ -208,9 +220,15 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
       asks for no scheduled run and no retrospective archaeology.
     - Follow the run to a **conclusion**, then act on it:
       ```bash
+      scripts/hygiene.sh --with-tests                       # the cargo half of CI, on CI's toolchain
       git --no-pager push origin main                       # step 10 decided whether to
       scripts/ci_verdict.sh                                 # blocks until every run concludes
       ```
+      `--with-tests` is the pre-push form: it adds `cargo test` to the pinned toolchain, so
+      the two CI steps whose verdict is a function of the toolchain — the lint pair and the
+      suite — are both answered *before* the push rather than nine weeks after it. It is not
+      the default at step 1 because it is the expensive one. The mdBook steps stay uncovered:
+      they need `mdbook` on `PATH`, which the gate does not require.
       It reports **three** outcomes and never two — `0` concluded clean, `1` concluded failed
       (it names each failing workflow and the `gh run view … --log-failed` that reads it), and
       `2` **could not determine**: no `gh`, not authenticated, no run for this commit, or still

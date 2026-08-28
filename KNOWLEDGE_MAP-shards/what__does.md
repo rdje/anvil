@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **83** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **84** question keys.
 
 - "what does 'mapping values are not allowed in this context' mean" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
 - "what does --iverilog-compile do" -> [iverilog-compile-matrix-axis](../docs/knowledge/iverilog-compile-matrix-axis.md) · 2026-06-05
@@ -39,6 +39,7 @@
 - "what does dedup_sequential_modules do" -> [sequential-module-dedup](../docs/knowledge/sequential-module-dedup.md) · 2026-06-16
 - "what does default_behavior zero vs hold mean for a flop" -> [semantic-introspection-flop-reset-provenance](../docs/knowledge/semantic-introspection-flop-reset-provenance.md) · 2026-06-16
 - "what does endpoint-preserving identity mean" -> [endpoint-identity-boundary](../docs/knowledge/endpoint-identity-boundary.md) · 2026-06-05
+- "what does exit 2 from scripts/hygiene.sh mean" -> [a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine](../docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md) · 2026-08-28
 - "what does fsms_merged measure" -> [fsm-identity-merge](../docs/knowledge/fsm-identity-merge.md) · 2026-06-05
 - "what does function_emit_prob do" -> [structured-emission-first-surface-combinational-function](../docs/decisions/0012-structured-emission-first-surface-combinational-function.md) · 2026-06-16
 - "what does generate_loop_emit_prob do" -> [structured-emission-second-surface-generate-loop](../docs/decisions/0013-structured-emission-second-surface-generate-loop.md) · 2026-06-16

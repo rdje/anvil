@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “may”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **38** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **39** question keys.
 
 - "may I add a rust-toolchain.toml to the repo root" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
 - "may I append a Previously entry to a task tree's Last updated field" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
@@ -38,6 +38,7 @@
 - "may a transition-debt pin move in the same commit as the reduction that earned it" -> [the-catalogue-members-leave-the-front-door-and-the-row-that-stays-is-the-index](../docs/decisions/0100-the-catalogue-members-leave-the-front-door-and-the-row-that-stays-is-the-index.md) · 2026-08-20
 - "may an agent delete or migrate ~/Documents/github" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "may durable history grow without bound" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
+- "may i add a rust-toolchain.toml to bind the local toolchain" -> [a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine](../docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md) · 2026-08-28
 - "may the node id domain be deleted and replaced with a resolution rule" -> [a-monotone-front-door-sheds-its-lookup-set-first](../docs/decisions/0080-a-monotone-front-door-sheds-its-lookup-set-first.md) · 2026-08-17
 - "may the rollover trigger be re-keyed to the read ceiling" -> [two-ceilings-bind-one-part-and-the-read-path-one-fires-first](../docs/decisions/0102-two-ceilings-bind-one-part-and-the-read-path-one-fires-first.md) · 2026-08-26
 - "may the tier table be edited to make a read-path breach disappear" -> [the-tier-1-read-budget-is-a-bound-nothing-summed-to](../docs/decisions/0099-the-tier-1-read-budget-is-a-bound-nothing-summed-to.md) · 2026-08-20

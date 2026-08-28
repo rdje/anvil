@@ -10,6 +10,86 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — bind the gate, not the shell: reading a pin, refusing a doctrine, and three assumptions that measurement killed — `CI-GATE-HEALTH.22`
+
+**The pin `.19` landed answered *"which toolchain does CI use"* and left *"which toolchain do
+I use"* open.** `COMMIT.md` step 1 said `cargo clippy --all-targets -- -D warnings`; on this
+workstation that is a *different lint set* from CI's, and the 9 errors CI reported were
+literally unobservable here. A number an author must remember to pass is discipline, not a
+mechanism — `DOCTRINE_ENFORCEMENT.md` §1's *an unchecked rule is a suggestion*, arriving one
+layer down from where it usually does.
+
+**`scripts/hygiene.sh` binds the COMMAND, and that is the whole difference from the
+`rust-toolchain.toml` everyone reaches for first.** A toml pins which `rustc` a command uses and
+never that the command is run; it is also resolved by rustup for *every* cargo invocation under
+the root, so it re-aims all three workflows — including the two whose only oracles are a `v*`
+tag never cut and a self-test that had been green exactly once. Reading `ci.yml`'s own
+`CI_RUST_TOOLCHAIN` is strictly narrower (blast radius zero) and strictly stronger (it binds the
+gate). `ci.yml` keeps the only copy of the number; the script holds none, and its own
+illustrative toolchain names were deliberately moved **off** the pin so that `.21`'s bump cannot
+strand a stale copy in the one file whose whole point is not to hold one.
+
+**THREE ASSUMPTIONS DIED IN MEASUREMENT, and all three are worth carrying.**
+
+1. **Alternating toolchains does *not* thrash one `target/`.** The first design shipped a
+   toolchain-scoped `CARGO_TARGET_DIR`, on the reasoning that cargo fingerprints by `rustc`
+   version so `cargo clippy` and `cargo +<pin> clippy` would invalidate each other every time.
+   They do not: cargo's *unit hash* includes the toolchain, so both sets of artifacts coexist
+   under different metadata hashes. Alternating `1.95.0` and `1.98.0` twice measured
+   `0.07 s / 0.11 s / 0.09 s / 0.10 s` with **no `Checking` line in any of the four runs**. The
+   knob was deleted rather than shipped — a mitigation for a problem that does not exist is a
+   knob to maintain and a paragraph to justify. A warm full gate is **0.67 s**.
+2. **The refusal was already layered, and a one-guard §9 mutation lied about it.** Deleting the
+   *"is the toolchain installed"* test to prove the named message was the script's own left the
+   *"are `clippy` and `rustfmt` installed"* test refusing the same fixture, for a different and
+   equally correct reason. The probe came back `exit 2` and looked like a **failed** probe rather
+   than an incomplete one. Both guards are now removed and the mutation **count** is asserted —
+   the generalisation being that a §9 delete-the-subject probe must delete *every* path to the
+   verdict it is trying to suppress, and asserting one substitution landed does not establish
+   that.
+3. **A mutated copy of a script must be RE-ROOTED, or it fails for a reason unrelated to the
+   mutation.** The subject resolves its repo root from its own location (`DOCTRINE_ENFORCEMENT.md`
+   §4(6)'s path-agnostic rule), so a copy written three directories down under
+   `.cache/scratch/` resolved both the fixture it was handed *and* `Cargo.toml` against the wrong
+   root. One §9 row failed outright and the other **passed for the wrong reason** — it saw *file
+   not found* where it believed it was seeing *key absent*, and reported the right verdict from
+   the wrong experiment. The copy now gets its `ROOT=` pinned as part of being made, and both
+   edits are asserted before the row is believed. This is `0047` leg 3 in a form the decision did
+   not anticipate: the mutation landed, and the experiment still did not happen.
+
+**GOTCHA — an apostrophe inside an embedded `ruby -e '…'` program.** The pin is parsed by walking
+the Psych AST, which lives inside a single-quoted shell string. Adding an explanatory comment
+containing the word *repository's* closed that string 40 lines early; bash then reported a syntax
+error at an unrelated line about an unbalanced `(`, in a construct that had not been touched. The
+rule is narrow and mechanical: **no `'` of any kind — including in comments — inside a
+single-quoted embedded program.** `bash -n` catches it instantly, which is why it is worth running
+after every edit to a script that embeds another language.
+
+**WHY THE PIN IS READ FROM THE AST RATHER THAN LOADED.** `Psych.parse_stream` constructs no Ruby
+objects, so the reader behaves identically on the system ruby 2.6 that ships with macOS — where
+`YAML.load` is `unsafe_load` — and on a modern ruby where it is `safe_load` with a permitted-class
+set whose keyword argument 2.6 does not accept. `scripts/check_workflow_parse.sh` made the same
+choice for the same reason. Only the **first document's top-level `env:`** is read, deliberately: a
+pin moved into a job or a matrix is a *missing* pin, loudly, rather than a silently different one.
+
+**AND THE DOCTRINE IS REFUSED, which is the part that had to be argued rather than defaulted.**
+Registration was available — a resolution check is structural, deterministic, network-free and
+costs ~0.1 s. It is declined on three grounds. The rule being enforced is an **act** (*the gate is
+run*), and no check inside a clone can observe an act — the same structural disqualification
+[`0047`](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) reached for
+negative-control practice, and §6.1's *a box is EARNED, not ticked*. The weaker proposition a check
+*could* assert — *the pin is resolvable* — is **already fail-closed at the point of use**: its
+breach cannot produce a false green, only a named refusal at `exit 2`, and a breach that is already
+loud and un-fakeable does not need a second observer. What remains is **instrument health**, whose
+home here is a tracked control under `sweep_controls.py`; promoting it would set a precedent that
+scales with the **89** catalogued instruments rather than the **12** doctrines. The residue is
+stated rather than hidden — a workflow-only commit renaming the key lands unseen until someone runs
+the gate — and the reversal trigger is named: register it the first time the binding breaks *and
+goes unnoticed*, from the occurrence rather than from the hypothesis. Ruled in
+[`0108`](docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md).
+
+---
+
 ## 2026-08-28 — a lint whose trigger is the calendar, and the four-way rustup precedence that decided where the pin goes — `CI-GATE-HEALTH.19`
 
 **The failure had no cause in this repository.** CI run `33126000393` failed
