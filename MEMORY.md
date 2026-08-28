@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `REVERIFY-EXECUTABILITY`
-- next_action: `REVERIFY-EXECUTABILITY.6c` — repair the 65 inert legs, running each field after.
+- next_action: `REVERIFY-EXECUTABILITY.6c2` — repair the 13 `docs/knowledge/` inert-leg fields, re-running each with `scripts/reverify_run.py` after.
 - in_flight_uncommitted: none
 - blockers: none

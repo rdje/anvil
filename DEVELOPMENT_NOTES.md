@@ -10,6 +10,45 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — executing a `reverify:` measures the tree it runs in, not only the field — `REVERIFY-EXECUTABILITY.6c1`
+
+`.6c1` built `scripts/reverify_run.py` — an instrument that extracts a card's `reverify:`
+verbatim (`strip_outer_quotes` and nothing else, the one transformation this repository's
+consumers perform) and runs it under `bash`, so `.6c`'s *"each repaired field is re-run"*
+stops being a hand-paste. Executing the 67-field worklist produced two gotchas worth more
+than the numbers.
+
+**A producer run mid-slice reports the slice, not the subject.** The first sweep ran while
+the working tree was half-edited: `.6c1`–`.6c5` were declared in `docs/tasks/`, but
+`docs/TASK_TREE_INDEX.md` had not been regenerated and `docs/TASK_TREE.md`'s row still named
+the old frontier. **Six of the thirteen failures were that, and nothing else** — `0100` and
+`0101` invoke `check_enumeration_parity.sh`, `0070`/`0110`/`0112` invoke
+`control_memory_sections.sh`, and `0096` invokes `frontier_integrity.py --self-test`, whose
+`S0` asserts the live repository is clean *before* any fixture is read. Re-run against a
+detached `HEAD` worktree, all six are green; re-run after regenerating the index and fixing
+the row, all six are green again.
+
+The general shape, and why it is written down rather than absorbed: **a repository whose
+instruments assert their own consistency has no meaningful reading while a slice is
+mid-flight.** This is the same family as the observer effects `0055`/`0056` state in advance
+(a record's own commit moves the census it cites), but the failure mode is louder and easier
+to misread — it looks like a defect in the thing you are measuring. The discipline is
+`0056`'s: **attribute before publishing**, by re-running against a clean tree, which here
+cost one `git worktree add` under `.cache/scratch/`.
+
+**A field whose success is a NONZERO exit.** `0057`'s `reverify:` is
+`grep -lE 'gh api|curl |wget|https?://[a-z]' scripts/check_*.sh …` and its annotation says
+*expect NO OUTPUT* — which is `grep`'s exit **1**. The field is correct and the claim holds;
+it is the *shape* that cannot be read by a runner, and it would read as a failure to any
+reader who checked `$?`. That is a repair for the batch that owns `0057`, not a special case
+in the instrument: a field should be written so that the claim holding means exit 0.
+
+**What the runner deliberately does not do.** It refuses a bare invocation. With no card
+named there is exactly one thing a corpus-wide execution could mean, and that is
+`REVERIFY-EXECUTABILITY.3`'s reserved question — `reverify_paste_fidelity_census.py`'s header
+says executing the corpus *must not become a gate without `.3` ruling first*. Naming the
+subjects keeps this an instrument.
+
 ## 2026-08-28 — the producer was correct and the number came from a different run of it — `REVERIFY-EXECUTABILITY.8`
 
 The owner asked, a second time, whether the findings stood. Seven of eight did — including both

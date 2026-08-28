@@ -113,7 +113,7 @@ or is known not to and is owned.
 - ID: `REVERIFY-EXECUTABILITY.6`
   Status: `active`
   Goal: `A reverify: is ONE LINE, so every command after its first # is inert when the field is pasted — STRICT 65 of 159, LOOSE 77 (corrected at .6a; .7 published 49/72 and .5c 53/77).`
-  Children: `.6a` (classify the STRICT/LOOSE difference, and repair the predicates that turned out to be reading a word list), `.6b` (empty WHOLE_COMMAND_INERT — a different repair in kind), `.6c` (repair the 65-field STRICT worklist)
+  Children: `.6a` (classify the STRICT/LOOSE difference, and repair the predicates that turned out to be reading a word list), `.6b` (empty WHOLE_COMMAND_INERT — a different repair in kind), `.6c` (repair the STRICT worklist; SPLIT at `.6c1` into `.6c1`/`.6c2`/`.6c3`/`.6c4`/`.6c5` — 67 fields, each needing a reading, a rewrite and a re-run, is not one slice)
 
 - ID: `REVERIFY-EXECUTABILITY.6a`
   Status: `done`
@@ -130,9 +130,42 @@ or is known not to and is owned.
   Commit: `REVERIFY-EXECUTABILITY.6b — a program nobody could reach was wrong as well`
 
 - ID: `REVERIFY-EXECUTABILITY.6c`
+  Status: `active`
+  Goal: `Repair the STRICT worklist — every leg moved BEFORE the single trailing comment, and every repaired field re-run.`
+  Children: `.6c1` (read every fire, rule it, and make the re-run mechanical), `.6c2` (the 13 docs/knowledge fields), `.6c3` (decisions 0035-0068), `.6c4` (decisions 0070-0090), `.6c5` (decisions 0093-0114)
+
+- ID: `REVERIFY-EXECUTABILITY.6c1`
+  Status: `done`
+  Goal: `Read all 67 fires before repairing against them, and make the re-run .6c's acceptance demands MECHANICAL rather than a 67-fold hand-paste.`
+  Acceptance: `THE READ-FIRST SPLIT IS THIS TREE'S OWN PRECEDENT, TWICE OVER: .5a and .6a each carved a leaf out of its parent because DUMPING THE FIRES falsified the premise the worklist would have been built from — .5a found two of eleven flagged records already conforming, .6a found both predicates wrong in both directions. A third worklist built from a list rather than from a reading would be the same mistake a third time. THE INSTRUMENT LEG IS NOT OPTIONAL AND NOT A CONVENIENCE: .4's finding is that these fields are not reliably pasteable, so a hand transcription cannot distinguish THE FIELD IS BROKEN from I COPIED IT WRONG, and this tree has already recorded four hand-counted numbers wrong (.7's two column indices, .6a's marker set, .5c's pre-repair figure). It must import scripts/reverify_field.py rather than re-implement it (one mechanism, never two); reproduce the READER's transformation — strip_outer_quotes and nothing else — so .1's escaped-wrapper defect still breaks under it; PROVE IT SEES WHAT THE SHELL SEES, which is the row that stops it reporting the class already repaired; separate a hang from a pass; and REFUSE A BARE INVOCATION, because with no card named there is exactly one thing a corpus-wide run could mean and that is .3's reserved question. THE BASELINE IS TAKEN BEFORE ANY FIELD IS EDITED: .6b's finding is that a second defect hides under the first, and an unmeasured before-state cannot attribute one.`
+  Verification: `THE RE-RUN LEG IS MECHANICAL NOW, AND EXECUTING THE WORKLIST FOUND SEVEN FIELDS THAT NEVER RUN AT ALL. scripts/reverify_run.py extracts a card's reverify: through strip_outer_quotes -- the ONE transformation this repository's consumers perform, IMPORTED from reverify_field.py rather than re-implemented -- and runs it under bash. --self-test 12/12. THE LOAD-BEARING ROW IS S3: a leg written after the comment cannot RESCUE a failing field and cannot BREAK a passing one, so the instrument sees exactly what the shell sees. An instrument that helpfully split the field at the hash and ran both halves would have reported this entire class ALREADY REPAIRED, which is the one way this leaf could have been silently useless. S4b reproduces .1's escaped wrapper at the shape that actually breaks -- a SPACE inside the wrapped command -- and asserts in the same row that the space-free case still SUCCEEDS, because a probe tested only on the latter reports the class repaired too. S5 separates a hang from a pass. S6 REFUSES a bare invocation: with no card named there is exactly one thing a corpus-wide execution could mean, and that is .3's reserved question, which reverify_paste_fidelity_census.py's own header says must not become a gate before .3 rules. THE BASELINE, ONE RUN OVER ONE TREE AT THE MOMENT OF WRITING: 67 fields, 60 exit 0, 7 DO NOT. ATTRIBUTED BEFORE IT WAS PUBLISHED, AND THAT MATTERED: the first sweep read THIRTEEN failures, and SIX of them were this slice's own half-edited tree rather than any field -- 0100 and 0101 run check_enumeration_parity.sh against a TASK_TREE_INDEX.md not yet regenerated for the five new nodes, 0070/0110/0112 run control_memory_sections.sh against a docs/TASK_TREE.md row still naming the old frontier, and 0096 runs frontier_integrity.py --self-test whose S0 asserts the LIVE repository clean before any fixture is read. All six are green in a detached-HEAD worktree and green again once the index and the row were fixed. THAT IS THIS TREE'S OWN CLASS FOR THE FIFTH TIME -- .0 measured an interval open at HEAD, .5c published before its own repairs landed, .7 published from a heredoc with no producer, .8 took a number from a different run -- and it is the first time the fix was not GIVE IT A PRODUCER but RUN THE PRODUCER SOMEWHERE THE SLICE IS NOT. THE STATIC OVERLAP PREDICTED THE DYNAMIC DEATHS EXACTLY, ASSERTED AS A SET IDENTITY RATHER THAN EYEBALLED: the five cards that die at bash parse with exit 2 -- 0084, 0085, 0106, 0111 and an-exact-token-residue -- are SET-EQUAL to --overlap's BOTH 5. So .4's escaped-wrapper class and .6's inert-leg class meet in exactly the fields where the reader never reaches a leg because there is no command. AND TWO FIELDS FAIL THAT .4 CLASSIFIES UNFLAGGED, WHICH IS THE MEASURED PROOF OF ITS OWN STATED LOWER BOUND -- that file's header says UNFLAGGED does not mean runs, it means neither cheap leg fired, and here is what execution finds that neither leg can. ONE IS A REAL DEFECT AND IS NEW: negative-control-must-be-able-to-fail is WRAPPED IN BACKTICKS AT BOTH ENDS, so a reader's shell performs command substitution -- it runs the census, captures its output, and then tries to EXECUTE that output as a command. Exit 127, Census: command not found. Neither cheap leg can see it because the text PARSES and holds no escaped -c wrapper. Censused rather than assumed: THREE fields carry a stray backtick in their pasted text and EXACTLY ONE is wrapped at both ends; the other two, 0035 and 0046, carry theirs inside the comment region, which the shell never parses. THE OTHER IS NOT A DEFECT AT ALL AND IS RECORDED SO THE NEXT BATCH DOES NOT REPAIR IT AS ONE: 0057's field is a grep that is SUPPOSED to match nothing -- its annotation says expect NO OUTPUT -- and grep's no-match exit is 1. The claim holds; it is the SHAPE that cannot be read, and the repair belongs in the field, which .6c3 owns, never in the instrument. THE SPLIT THE MEASUREMENT FORCED, DISCLOSED NOT CLAIMED AS PROGRESS: declaring .6c1 through .6c5 moved docs/tasks/ p90 nodes-per-part 18 -> 19, so the registry's measured multiplicand and its health target were RE-DERIVED (8 x 26 + 10 x 19 = 398 lines; 398 x 65 = 25870 to the nearest KiB = 25600, so the BYTE target did not move) and both derivations gained a dated amendment per 0056 rather than being overwritten. That is the fifth consecutive instance of the upward drift -2.23 owns and the fourth caused by REGISTERING WORK, and here the registering act was a SPLIT -- the act the Splitting Rules exist to encourage. AND THE ORPHAN THIS LEAF MINTS IS DISCLOSED RATHER THAN DIVERTED, per .6c's own instruction: scripts/reverify_run.py is a new INSTRUMENT-CATALOGUE-MEMBERSHIP orphan, 17 -> 18, and that tree's .1 owns the class. Checks: reverify_run --self-test 12/12; reverify_field 19/19; inert-leg census 13/13; paste-fidelity 6/6; expectation census 9/9; frontier_integrity 0 violations over 99 trees; check_memory_architecture 0; check_doctrines.sh 12/12 PASS; check_markdown_tables clean; cargo check --all-targets clean. Docs plus one instrument; no src/ change, so the DUT is byte-identical.`
+  Commit: `REVERIFY-EXECUTABILITY.6c1 — split the repair; seven fields never run`
+
+- ID: `REVERIFY-EXECUTABILITY.6c2`
   Status: `pending`
-  Goal: `Repair the 65-field STRICT worklist — every leg moved BEFORE the single trailing comment, and every repaired field re-run.`
-  Acceptance: `MUST NOT BE REPAIRED BY A BULK REWRITE: the fix changes what a reader executes, so each field has to be re-run verbatim from the file afterwards — .5c did that for two and both needed their output redirected to stay readable, and .6b found that BOTH of its two carried a second defect underneath the first, so a rewrite that does not RUN the repaired field is not a repair. THE WORKLIST IS THE 65 STRICT FIELDS, not the 78 LOOSE: .6a read the gap and classified it, and most of it is prose — including, now, .6b's own two repaired annotations, which fire on the word python3 inside a sentence about the old inline form. THE TWO EXCEPTIONS ARE IN SCOPE AND ARE NAMED SO THEY ARE NOT LOST — practice-survives-as-a-by-product-not-by-a-gate and test-seam-bypassing-the-extraction-under-test carry real legs whose subjects 0053 deleted, so no tree-resolving predicate can reach them and only this list can. THE OVERLAP WITH .4 IS DERIVED, NOT RECALLED: run python3 scripts/reverify_inert_leg_census.py --overlap. EXPECT THE PROMOTED-PRODUCER SHAPE TO RECUR: .6b's rule is that a proof which does not fit legibly on a YAML line becomes scripts/reverify_<id>, and each one it mints is a new INSTRUMENT-CATALOGUE-MEMBERSHIP orphan — that tree's .1 owns the class, so disclose rather than divert. THE POPULATION FALLS AS THIS LEAF LANDS, and 0115's annotation says so in advance, so a smaller number on re-run is the repair working and not a regression.`
+  Goal: `Repair the 13 docs/knowledge fields — the 11 STRICT plus the two LOOSE exceptions .6c named so they could not be lost.`
+  Acceptance: `THE BATCH RULE IN THIS TREE'S DECISIONS GOVERNS, and is named rather than copied. THIS BATCH ADDS THE TWO EXCEPTIONS: practice-survives-as-a-by-product-not-by-a-gate and test-seam-bypassing-the-extraction-under-test are LOOSE-not-STRICT, carry real legs whose subjects 0053 DELETED FROM THE TREE, and are therefore reachable by no tree-resolving predicate — only this list reaches them, which is why .6c wrote their names down.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `REVERIFY-EXECUTABILITY.6c3`
+  Status: `pending`
+  Goal: `Repair the 18 STRICT fields in docs/decisions/0035 through 0068.`
+  Acceptance: `THE BATCH RULE IN THIS TREE'S DECISIONS GOVERNS. THE CUT IS DERIVED, NOT CHOSEN: the batches are the census --list order sliced at 18, and the boundary is stated as a RANGE so a record landing inside it joins its batch instead of falling between two.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `REVERIFY-EXECUTABILITY.6c4`
+  Status: `pending`
+  Goal: `Repair the 18 STRICT fields in docs/decisions/0070 through 0090.`
+  Acceptance: `THE BATCH RULE IN THIS TREE'S DECISIONS GOVERNS; the cut is .6c3's, continued.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `REVERIFY-EXECUTABILITY.6c5`
+  Status: `pending`
+  Goal: `Repair the 18 STRICT fields in docs/decisions/0093 through 0114, and re-run the census so the population's fall is measured rather than asserted.`
+  Acceptance: `THE BATCH RULE IN THIS TREE'S DECISIONS GOVERNS. THIS BATCH ADDS THE CLOSING MEASUREMENT: the census is re-run at the end and STRICT is read against the 65 this leaf inherited, with 0115's annotation already saying in advance that the population FALLS as .6c lands — so a smaller number is the repair working and not a regression. Whatever does not fall is named, with the reason, rather than left in a residue nobody owns.`
   Verification: `pending`
   Commit: `pending`
 
@@ -154,9 +187,12 @@ or is known not to and is owned.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `REVERIFY-EXECUTABILITY.6c` | `pending` | **Next — the 65-field repair.** `.6b` emptied `WHOLE_COMMAND_INERT` (`2 → 0`) and found **both** of its two carried a second defect the first was hiding, so a rewrite that does not **run** the repaired field is not a repair. |
-| 2 | `REVERIFY-EXECUTABILITY.4` | `pending` | The pasteability class, **25 of 159** (`.6b` took `0069` out of `PARSE`) (`.7` corrected `.1`'s 30 — four `WRAPPER` hits had their escape in a *comment*). Ordered after `.6` because their overlap is now **derived**, not stated: `--overlap` reads `BOTH 5` for a union of `86` — those five are one repair, not two. |
-| 3 | `REVERIFY-EXECUTABILITY.3` | `pending` | Deliberately last — see its Acceptance. A detector fitted while known instances are unrepaired is fitted to a broken baseline, and the cheap candidate is already refuted. |
+| 1 | `REVERIFY-EXECUTABILITY.6c2` | `pending` | **Next — the 13 `docs/knowledge/` fields**, the first repair batch. `.6c1` closed: 67 fields, each needing a reading, a rewrite and a re-run, is not one slice, so `.6c` is now a container. |
+| 2 | `REVERIFY-EXECUTABILITY.6c3` | `pending` | Decisions `0035`–`0068` (18). The cut is the census `--list` order sliced at 18, stated as a range so a record landing inside it joins its batch. |
+| 3 | `REVERIFY-EXECUTABILITY.6c4` | `pending` | Decisions `0070`–`0090` (18). |
+| 4 | `REVERIFY-EXECUTABILITY.6c5` | `pending` | Decisions `0093`–`0114` (18), plus the closing census re-run — the population's fall measured, and whatever does not fall named. |
+| 5 | `REVERIFY-EXECUTABILITY.4` | `pending` | The pasteability class, **25 of 159** (`.6b` took `0069` out of `PARSE`) (`.7` corrected `.1`'s 30 — four `WRAPPER` hits had their escape in a *comment*). Ordered after `.6` because their overlap is now **derived**, not stated: `--overlap` reads `BOTH 5` for a union of `86` — those five are one repair, not two. |
+| 6 | `REVERIFY-EXECUTABILITY.3` | `pending` | Deliberately last — see its Acceptance. A detector fitted while known instances are unrepaired is fitted to a broken baseline, and the cheap candidate is already refuted. |
 
 ## Decisions
 
@@ -396,6 +432,34 @@ or is known not to and is owned.
   mechanism, never two. This leaf extended that primitive rather than forking it, and the
   `--overlap` join lives in the census that needs it rather than in a fourth file.
 
+- `2026-08-28` (`.6c1`): **THE `.6c` BATCH RULE — stated once, named by every batch, never
+  copied into one.** `.6c` split into four repair batches plus this leaf, and its acceptance
+  held rules that govern all four. A rule restated per batch is the shadow
+  [`0033`](../decisions/0033-shadow-enumeration-classification.md) classifies, so it lives
+  here and each `.6cN` Acceptance points at it:
+  - **No bulk rewrite.** The fix changes what a reader *executes*, so each repaired field is
+    re-run **verbatim from the file** afterwards — now by `scripts/reverify_run.py`, which
+    reads the field out of the card rather than out of a paste buffer.
+  - **The worklist is the 65 STRICT, not the 78 LOOSE.** `.6a` read the gap and classified it;
+    most of it is prose, including `.6b`'s own two repaired annotations, which fire on the word
+    `python3` inside a sentence *about* the old inline form.
+  - **The repair SHAPE is `.6b`'s, already landed twice:** every leg before the single trailing
+    comment, joined with `;`, each followed by `echo <name>-exit=$?` so a reader sees per-leg
+    status that `;` would otherwise swallow — and one comment carrying all the prose.
+  - **A leg that is a READER INSTRUCTION is not moved.** Some fires are prose telling a reader
+    to edit a file and then run something; hoisting those into the command region would
+    manufacture a command that cannot run. Each such field is named with its reason, and the
+    census keeps counting it — an over-count that is *recorded* beats a rewrite that is wrong.
+  - **A proof that does not fit legibly on a YAML line becomes `scripts/reverify_<id>`**
+    (`.6b`'s rule, itself derived from `scripts/reverify_0054.sh`). Each one minted is a new
+    `INSTRUMENT-CATALOGUE-MEMBERSHIP` orphan; **that tree's `.1` owns the class, so disclose
+    rather than divert.**
+  - **The overlap with `.4` is DERIVED, never recalled:**
+    `python3 scripts/reverify_inert_leg_census.py --overlap`. A field in both sets is **one**
+    repair, and the leaf ordering exists to say so once.
+  - **The population FALLS as these batches land**, and `0115`'s annotation says so in advance,
+    so a smaller number on re-run is the repair working and not a regression.
+
 ## Open Questions
 
 - **What watches a heading ABSORBED INTO a table row?** Nothing does. `.8` glued `## Changelog`
@@ -455,6 +519,7 @@ or is known not to and is owned.
 | `2026-08-28` | `.6a` | `BOTH PREDICATES WRONG IN BOTH DIRECTIONS, MEASURED BY READING ALL 72 FIRES. STRICT's adjacency requirement drops 20 continuations with prose between the marker and the command (Then prove it is the REAL gate ...: python3 scripts/control_...py). The CMD alternation has no grep/perl/sed/rustup/bare scripts//./target/, so 4 explicit then: <command> fields were reached by NEITHER predicate — 0047, 0109, knob-name-suffix, cli-flag-audit — which makes the published LOOSE 72 NOT an upper bound. And it fires on the ENGLISH words for and git. RULED AT 0115: a predicate over prose keys on a REFERENT THE TREE RESOLVES (git ls-files), never a vocabulary — 0114 amendment .5c one level up, at the SET. THREE ALTERNATIVES MEASURED AND REJECTED: a corpus-derived vocabulary is WORSE than the pin (174 first-words including the/for/check/logic/assign); dropping the slash admits root-level filenames and re-imports the problem; adding `and` as a marker admits exactly the four prose-statement fields. POPULATION BY THE REPAIRED PRODUCER: STRICT 49 to 65, LOOSE 72 to 77 of 159, 94 comment regions, 73 by alternation and 4 only by referent. FLOORED, NOT ADVISED: collect() exits 2 if the referent leg recovers 0, row S10 starves the tracked set and requires SILENCE then firing again, row S7 uses a constructed line. THIRD BUCKET FOUND WHILE BUILDING THE SECOND: WHOLE_COMMAND_INERT 2 — a heredoc in a one-line field; 0069 errors, paragraph-split EXITS 0 AND PRINTS NOTHING (508 chars, 11 literal backslash-n). Demonstrated with bash, floored at S11. THE GAP IS 11 AND IS READ: 6 prose/provenance, 2 statements, 2 REAL legs no tree-resolving predicate can see because 0053 deleted their subjects — stated as an honest limit. OVERLAP WITH .4 DERIVED by a new --overlap whose floor refuses an empty join: BOTH 5, union 86; .4's parse leg sees 1 of the 2 inert commands and misses the silent one. 0115's own field re-run VERBATIM, exit 0, every leg reaching, annotation written against the RESULTING tree with its observer effect stated. Checks: reverify_field 19/19, inert-leg 13/13, paste-fidelity 6/6, expectation 9/9 headline and buckets unmoved, residue probe 7/7; check_doctrines.sh 12/12 PASS; check_markdown_tables.sh clean; cargo check --all-targets exit 0.` | `predicates repaired; .6 split, .6b owns the worklist` (docs + two instruments; no `src/` ⇒ DUT byte-identical) |
 | `2026-08-28` | `.6b` | `THE CLASS IS EMPTY, 2 to 0, AND BOTH FIELDS CARRIED A SECOND DEFECT THE FIRST WAS HIDING. REPAIR SHAPE DERIVED FROM THE TREE: scripts/reverify_0054.sh already states the convention — a proof that does not fit legibly on a YAML line becomes a script — and 0 of 159 fields are multi-line, so a multi-line field would have been a novel shape with blast radius. Both programs promoted to scripts/reverify_paragraph_split.py and scripts/reverify_0069.py, both fields now invoking them with every leg BEFORE the comment. PARAGRAPH-SPLIT: 508 chars, 11 literal backslash-n, an unterminated heredoc that EXITS 0 AND PRINTS NOTHING. Run as written it reports 56 hits — the inline regex tested only sentence-final PUNCTUATION where the card names FIVE alternatives, and had no fence rule, so it accused Rust and SystemVerilog inside code blocks and every ### Reproducing it heading. The card own predicate gives 0 of 2,255 across 30 chapters, and that denominator lands beside the card own 4 of 2,181, which the 56-hit version never would have. 0069: the program zipped FIVE column names and 0069 IS THE RECORD THAT CUT THE ROW TO TWO — reproduced, exit 1, KeyError frontier. Columns now DERIVED from the table own header (0115, applied the day it was recorded); a two-name list would have failed SILENTLY and flattered this record own conclusion. Its stable claim HOLDS at 67.8 pct standard against 32.2 pct section, where it published 62.3/37.7 — the section SHRANK because 0069 own repair removed three cells per row. BOTH FIELDS RE-RUN VERBATIM, exit 0. MEASURED: WHOLE_COMMAND_INERT 2 to 0; paste-fidelity 26 to 25; comment regions 94 to 95 and LOOSE 77 to 78 because 0069 previously had NO comment region (its hash sat after a literal backslash-n, not a word start); STRICT UNCHANGED at 65. Both new annotations fire LOOSE on the token python3 in prose — the documented false-positive class landing on the repair itself. THE CONTAINMENT CEILING FIRED ON OUR OWN ANNOTATION and was obeyed, not raised: 2,057 B against knowledge-cards 2,048 B per-part max_line_bytes, trimmed to 1,998 B and the fields re-run after. Self-tests 9/9 and 6/6, each floored on its denominator. SIDE EFFECT OWNED: both producers are new INSTRUMENT-CATALOGUE-MEMBERSHIP orphans, 15 to 17, disclosed rather than diverted. Checks: check_doctrines.sh 12/12 PASS; check_markdown_tables.sh clean; frontier_integrity.py and index_frontier_agreement.py clean; all five reverify instruments green.` | `class emptied; .6c owns the 65` (docs + two producers; no `src/` ⇒ DUT byte-identical) |
 | `2026-08-28` | `.8` | `SEVEN OF EIGHT STOOD, RE-RUN AT THE MOMENT OF WRITING. Stands: STRICT 65; the 4 neither predicate reached; WHOLE_COMMAND_INERT 2 to 0; --overlap BOTH 5; 0 TOOLBOX rows naming a reverify instrument; 20 unpushed against 300; and both historical claims re-derived from the pre-repair blobs at 11b9c89^ — 0069 exits 1 with KeyError: frontier, paragraph-split as written reports 56 of 2,394. THE ONE THAT DID NOT: .6a's 20 adjacency misses was measured with and in the marker set, the set 0115 REJECTS. Toggling one factor: 21 with, 16 without, and 16 shipped. Fourth instance of this tree's own class and the sharpest — the producer was correct and the number came from a different run of it (0071, fifth axis). NOTHING RESTED ON IT: --json's recovered_by_referent is the 4, not the 20. Corrected additively at 0115 and in the census docstring; .6a's landed record left raw (0039). SECOND DEFECT FOUND WHILE FIXING THE FIRST: .6b glued ## Changelog onto the end of a Commit Log row and check_markdown_tables.sh PASSED, because the line still reads as a valid row — TABLE-RENDER-FIDELITY does not catch a heading ABSORBED INTO a row. Repaired; blind spot recorded as an Open Question. Checks: census --self-test 13/13; check_doctrines.sh 12/12 PASS; check_markdown_tables.sh clean.` | `1 of 8 corrected; 1 gate blind spot found` (docs + one instrument header; no `src/` ⇒ DUT byte-identical) |
+| `2026-08-28` | `.6c1` | `SPLIT, INSTRUMENTED, AND MEASURED. .6c split into .6c1-.6c5: 67 fields, each needing a reading, a rewrite and a re-run, is not one slice, and the batch rule that governs all four repair leaves is recorded ONCE in Decisions rather than restated per batch (0033). scripts/reverify_run.py runs a NAMED card's field verbatim under bash through strip_outer_quotes, importing reverify_field.py rather than re-implementing it; --self-test 12/12, with S3 proving it sees what the SHELL sees (a leg after the comment neither rescues nor breaks) and S6 refusing a bare invocation so corpus-wide execution stays .3's question. BASELINE, ONE RUN OVER ONE TREE: 67 fields, 60 exit 0, 7 do not. THE FIRST SWEEP READ 13 AND SIX WERE THIS SLICE'S OWN HALF-EDITED TREE -- an un-regenerated TASK_TREE_INDEX.md and a stale docs/TASK_TREE.md row -- all six green in a detached-HEAD worktree and green again once fixed; attribution before publication, the tree's own class for the fifth time. The 5 exit-2 deaths are SET-EQUAL to --overlap BOTH 5, asserted not eyeballed. TWO failures are UNFLAGGED by .4's cheap legs: negative-control-must-be-able-to-fail is wrapped in BACKTICKS at both ends so a reader's shell executes the census's OUTPUT (exit 127, 3 backtick fields corpus-wide, exactly 1 wrapped), and 0057 is a grep whose success IS exit 1 and is NOT a defect. Registering five nodes moved docs/tasks/ p90 18 -> 19, so the measured multiplicand and health target were re-derived with dated amendments per 0056. Checks: reverify_run 12/12; reverify_field 19/19; inert-leg 13/13; paste-fidelity 6/6; expectation 9/9; frontier_integrity 0 violations; check_memory_architecture 0; check_doctrines.sh 12/12 PASS; check_markdown_tables clean; cargo check --all-targets clean.` | `60 of 67 run; 7 do not, 6 of those newly named` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
 
 ## Commit Log
 
@@ -470,8 +535,36 @@ or is known not to and is owned.
 | `.6a` | `REVERIFY-EXECUTABILITY.6a — the census was reading a word list, not the repository` | Records [`0115`](../decisions/0115-a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary.md); adds the tree-resolved referent leg to `reverify_field.py` and the `WHOLE_COMMAND_INERT` bucket + `--overlap` to the inert-leg census; corrects `.7`'s 49/72; splits `.6` and opens `.6b`. |
 | `.6b` | `REVERIFY-EXECUTABILITY.6b — a program nobody could reach was wrong as well` | Promotes both inert heredocs to `scripts/reverify_paragraph_split.py` and `scripts/reverify_0069.py`; empties `WHOLE_COMMAND_INERT`; opens `.6c`. |
 | `.8` | `REVERIFY-EXECUTABILITY.8 — the adjacency figure came from the marker set the leaf rejected` | Amends [`0115`](../decisions/0115-a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary.md) additively; corrects the census docstring `20 → 16`; repairs the glued `## Changelog` heading `.6b` introduced. |
+| `.6c1` | `REVERIFY-EXECUTABILITY.6c1 — split the repair; seven fields never run` | Splits `.6c` into `.6c1`-`.6c5`; adds `scripts/reverify_run.py`; re-derives the `docs/tasks/` multiplicand `18 → 19`; opens `.6c2`. |
 
 ## Changelog
+
+- `2026-08-28` (`.6c1`): **67 fields is not one slice, and running them found seven that never
+  become a command.** `.6c` is now a container over four repair batches plus this leaf, with the
+  rule that governs all four written **once** in Decisions — a rule restated per batch is
+  [`0033`](../decisions/0033-shadow-enumeration-classification.md)'s shadow.
+  `scripts/reverify_run.py` executes a **named** card's field verbatim, through the one
+  transformation this repository's consumers perform; `--self-test` **12/12**, and the row that
+  earns it is `S3` — a leg after the comment neither rescues a failing field nor breaks a passing
+  one, so an instrument that split on the hash would have reported the whole class already
+  repaired. **Baseline: 67 fields, 60 exit 0, 7 do not.**
+  **The first sweep read 13, and six of them were this slice's own half-edited tree** — an
+  un-regenerated `TASK_TREE_INDEX.md` and a `docs/TASK_TREE.md` row still naming the old frontier —
+  green in a detached-`HEAD` worktree and green again once fixed. That is this tree's own class for
+  the **fifth** time, and the first where the fix was not *give it a producer* but **run the
+  producer somewhere the slice is not**.
+  **The static overlap predicted the dynamic deaths exactly:** the five fields that die at bash
+  parse are **set-equal** to `--overlap`'s `BOTH 5`, asserted as an identity rather than eyeballed.
+  **Two failures are `UNFLAGGED` by `.4`'s cheap legs, which is the measured proof of its own
+  stated lower bound.** `negative-control-must-be-able-to-fail` is **wrapped in backticks at both
+  ends**, so a reader's shell runs the census and then tries to execute its *output* — exit `127`.
+  It parses and holds no escaped wrapper, so neither cheap leg can reach it; **3** fields carry a
+  stray backtick corpus-wide and **exactly 1** is wrapped. `0057` is the opposite: a `grep` whose
+  success *is* exit `1`, correct as a claim and unreadable as a shape — a repair for `.6c3`, never
+  a special case in the instrument.
+  Declaring five nodes moved `docs/tasks/` p90 **18 → 19**, so the measured multiplicand and its
+  health target were re-derived, additively per `0056`. **The fifth consecutive upward drift `-2.23`
+  owns, and the first caused by a SPLIT** — the act the Splitting Rules exist to encourage.
 
 - `2026-08-28` (`.8`): **Asked a second time whether the findings stood; seven of eight did.**
   `.6a`'s *"**20** fields dropped by the adjacency requirement alone"* was measured with `and`
