@@ -394,6 +394,34 @@ published measurements. They are identified and left alone.
 **Still deliberately not gated**, for §(d)'s own reason and with no new argument. The count remains
 `git rev-list --count origin/main..HEAD`.
 
+#### (d.6) Grant `2026-08-28` — a below-threshold push to PUBLISH A CI RESULT, and **300 is unchanged**
+
+**Owner-set, `2026-08-28`, verbatim: *"You can push this one time to publish the Ci failure. but
+this push doesn't change the push cadence set to 300 commits."*** Granted at **20** unpushed
+commits, far below the 300 mark.
+
+**Recorded because a below-threshold push is visible in the reflog forever**, and a future
+session that finds one without this note has exactly the two readings §(d.1) names — *the cadence
+changed* or *someone broke the rule* — and no way to choose between them. The grant is
+**single-use and scoped by its own words**: *this one time*, and the cadence sentence is the
+owner disarming the inference in advance.
+
+**What is new about this grant, against §(d.3) and §(d.4).** Those were granted to repair a red
+backstop that was already known to be red. This one is granted **to obtain the verdict at all** —
+the purpose is `COMMIT.md` step 11, and it is the direct consequence of
+[`0057`](0057-the-un-bypassable-layer-is-unobserved-by-construction.md): CI's verdict *does not
+exist for an unpushed commit*, so a session sitting below the cadence with a locally-green tree
+has **no way to know** whether the un-bypassable layer is green, and no gate can tell it. The
+cadence and the observability of E4 are therefore in genuine tension below the threshold, and the
+owner resolves it case by case with a grant rather than by moving the mark. **That tension is the
+durable fact here**, not the push: it is the same structural blindness `0057` measured at seven
+weeks, arriving through the cadence rather than through inattention.
+
+**The obligation the grant creates is not discharged by pushing.** §(g) binds every push: follow
+the run to a conclusion with `scripts/ci_verdict.sh`, and **a red run is a defect that takes a
+task-tree leaf** (§(a)) rather than a line in a report (§(f)).
+
+
 ### (e) Amendment `2026-08-01` — §(b) binds at DISCLOSURE time, not only at decision time
 
 **New owner statements, `2026-08-01`, recorded verbatim** (this is the mechanism *What this
