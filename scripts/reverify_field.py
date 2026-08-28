@@ -72,32 +72,59 @@ def strip_outer_quotes(value: str) -> str:
     return s
 
 
-def comment_start(line: str) -> int | None:
-    """Index of the `#` that begins the shell comment, or None — the shell's rule, not a
-    substring search."""
+def scan(line: str):
+    """The ONE tokenizer, yielding `(index, char, state, escaped)` for every character.
+
+    `state` is the shell quoting context the character sits in — `"bare"`, `"single"`,
+    `"double"`, or `"quote"` for a quote character that opens or closes a region.
+    `escaped` is True for the character a backslash escaped.
+
+    `comment_start` and the doubled-backslash census both need to know *what quoting
+    region an index is in*, and that is one question. A second scanner answering it would
+    be the shadow `0033` classifies, so both read this one — the `--self-test` rows below
+    still validate the resulting boundary against `bash` itself.
+    """
     i, n = 0, len(line)
     single = double = False
-    prev = ""
     while i < n:
         c = line[i]
         if c == "\\" and not single:
+            state = "double" if double else "bare"
+            yield i, c, state, False
+            if i + 1 < n:
+                yield i + 1, line[i + 1], state, True
             i += 2
-            prev = "x"
             continue
         if c == "'" and not double:
+            yield i, c, "quote", False
             single = not single
             i += 1
-            prev = "'"
             continue
         if c == '"' and not single:
+            yield i, c, "quote", False
             double = not double
             i += 1
-            prev = '"'
             continue
-        if c == "#" and not single and not double and (prev == "" or prev in WORD_START):
+        yield i, c, "single" if single else ("double" if double else "bare"), False
+        i += 1
+
+
+def comment_start(line: str) -> int | None:
+    """Index of the `#` that begins the shell comment, or None — the shell's rule, not a
+    substring search."""
+    prev = ""
+    for i, c, state, escaped in scan(line):
+        if state == "quote":
+            prev = c
+            continue
+        if escaped:
+            prev = "x"
+            continue
+        if c == "\\":
+            continue
+        if c == "#" and state == "bare" and (prev == "" or prev in WORD_START):
             return i
         prev = c
-        i += 1
     return None
 
 

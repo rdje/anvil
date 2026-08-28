@@ -10,6 +10,42 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-29 — REVERIFY-EXECUTABILITY.9: a stored command's escaping level is a property of its READER, and the region decides
+
+`.1` recorded that *"the escaping level of a stored command is a property of its READER, and a field
+escaped one level too much is indistinguishable from a careful one on review."* `.9` had to make that
+mechanical, and the discrimination turned out to be smaller and sharper than expected.
+
+**A `reverify:` has exactly one consumer — the reader's shell — and `\\` means opposite things in the
+two quoting regions.** Inside `'...'` the shell performs *no* escape processing, so both backslashes
+survive and a regex asks for a literal backslash; inside `"..."` or bare, the shell collapses the pair
+and the consumer gets what the author meant. So the population splits **44 wrong / 6 right** across the
+command region, and `0052` alone carries the class in both directions at once. **A predicate counting
+*fields* cannot see that.** The census therefore reports **occurrences**, each labelled with its region.
+
+**The general lesson, which outlives this class:** when a defect's verdict depends on the *context* a
+character sits in, the unit of measurement is the occurrence, not the file — and the context has to
+come from the same tokenizer the rest of the system uses, or the two disagree silently. `scan()` was
+added to `scripts/reverify_field.py` and `comment_start()` was **refactored onto it** rather than left
+beside it; the 19 bash-validated rows and byte-identical output from the three consuming censuses are
+what prove the refactor faithful.
+
+**Three things worth carrying past this leaf:**
+
+- **A masked defect is not a sibling defect.** `.9` was registered believing its class was *silent*
+  where `.1`/`.4`'s is *loud*. Measured, **8 of 11** fail loudly — they carry `.4`'s wrapper too, and
+  the shell reaches it first. **7 of the 11 are in `.4`'s fire list**, where the ordering assumed the
+  sets were disjoint. Before declaring two classes siblings, intersect them with a producer.
+- **A command published beside a number is not necessarily the command that produced it.** `0091`'s
+  field reads **353 / 1,594,312 / 330** where its record publishes **10 / 338,211 / 162**; `0038`'s
+  reports **6** violations where its prose describes **3**. Both claims were right and both commands
+  were not, which no gate reads. Re-run the field, then compare it to the sentence beside it.
+- **Prose in the command region is executed, and an arrow is a redirect.** Running `0046` as published
+  left an empty file named `expect` in the repository **root** — `bash` reads `-> expect` as the word
+  `-` plus a redirect. Nothing can gate this: an untracked file created and deleted between two commits
+  leaves no tree for a pre-commit check to see (`0054` §(d)). Sized at **8** fields, **1** firing today,
+  **6** unmasked the moment `.4` lands; registered as `.11`.
+
 ## 2026-08-28 — a repair that consumes debt headroom, and three ways a measurement can be about the measurer — `REVERIFY-EXECUTABILITY.6c4`
 
 `.6c4` was challenged on its published findings while it was still running. Two were wrong,

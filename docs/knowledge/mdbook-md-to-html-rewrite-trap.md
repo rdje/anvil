@@ -18,7 +18,7 @@ date: 2026-08-01
 status: current
 tags: [mdbook, docs, book, link-integrity, gotcha, measurement, gate-quality]
 evidence: docs/tasks/BOOK-LINK-INTEGRITY.md (`.1`'s two-derivation measurement — rendered and authored — with denominators, named offenders, and a four-predicate negative control on one sabotaged chapter)
-reverify: "grep -rnE '\\]\\([^)]*\\.\\./[^)]*\\.md' book/src/*.md   # chapter links that escape book/src — each renders as a .html path outside book-out and is DEAD. Approximate: catches the escape class only, not intra-book dead files or dead anchors."
+reverify: "mkdir -p .cache/scratch; grep -rhoE '\]\([^)]*\.\./[^)]*\.md' book/src/*.md > .cache/scratch/mdbook-escapes.txt; echo escape-sites=$(wc -l < .cache/scratch/mdbook-escapes.txt) chapters-searched=$(ls book/src/*.md | wc -l); echo sites-exit=$?; echo '[x](../../USER_GUIDE.md)' > .cache/scratch/mdbook-fixture.txt; grep -cE '\]\([^)]*\.\./[^)]*\.md' .cache/scratch/mdbook-fixture.txt; echo pattern-can-fire-exit=$?; rm -f .cache/scratch/mdbook-escapes.txt .cache/scratch/mdbook-fixture.txt   # EVERY LEG IS BEFORE THIS COMMENT. escape-sites is the claim and chapters-searched is its DENOMINATOR: a zero over an empty search set says nothing. pattern-can-fire prints 1 on a constructed escape, which is what stops the zero being manufactured. REPAIRED at REVERIFY-EXECUTABILITY.9: the published pattern doubled every backslash inside '...', where the shell does no escape processing, so grep -E received \\] — match a literal backslash — and ERRORED with Unmatched ( rather than reporting the class. Approximate: catches the escape class only, not intra-book dead files or dead anchors."
 ---
 
 **mdBook rewrites a link target ending in `.md` to `.html` when it renders.** That is correct and
