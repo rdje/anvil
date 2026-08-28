@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why did”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **62** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **63** question keys.
 
 - "why did --debt and check_live_doc_containment.py disagree about one event" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "why did --debt fail after I made the file smaller" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
@@ -52,6 +52,7 @@
 - "why did my new checker pass on fixtures and fail on real data" -> [run-a-new-tool-against-real-output](../docs/knowledge/run-a-new-tool-against-real-output.md) · 2026-07-30
 - "why did my new knob land in the other catalog group" -> [knob-name-suffix-enrolls-a-preset](../docs/knowledge/knob-name-suffix-enrolls-a-preset.md) · 2026-08-01
 - "why did my per-test timing script report one row" -> [a-test-name-can-encode-the-wrong-variable](../docs/knowledge/a-test-name-can-encode-the-wrong-variable.md) · 2026-08-12
+- "why did my regex alternation of command names silently miss real hits" -> [a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary](../docs/decisions/0115-a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary.md) · 2026-08-28
 - "why did my workflow never run" -> [plain-yaml-scalar-cannot-hold-colon-space](../docs/knowledge/plain-yaml-scalar-cannot-hold-colon-space.md) · 2026-08-12
 - "why did only some rows of my table render as a table" -> [gfm-table-ends-at-the-first-non-row-line](../docs/knowledge/gfm-table-ends-at-the-first-non-row-line.md) · 2026-08-12
 - "why did removing a file turn a green check red" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13

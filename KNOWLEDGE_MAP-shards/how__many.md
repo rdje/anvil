@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how many”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **20** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **21** question keys.
 
 - "how many ANVIL knobs are config-file-only" -> [knob-ergonomics-presets-and-queryable-catalog](../docs/decisions/0021-knob-ergonomics-presets-and-queryable-catalog.md) · 2026-06-18
 - "how many CHANGES.md entries are misplaced" -> [changes-entry-placement-authoring-path-check](../docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
@@ -19,6 +19,7 @@
 - "how many published claims in docs/tasks name a producer a reader can re-run" -> [a-provenance-tag-is-a-self-tick](../docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) · 2026-08-15
 - "how many registry derivations disagreed with their own declaration" -> [a-derivation-states-the-formula-and-a-dated-instantiation](../docs/decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md) · 2026-08-28
 - "how many reverify annotations pin a number the repository moves" -> [an-expectation-annotation-states-a-dated-observation-not-a-prediction](../docs/decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md) · 2026-08-28
+- "how many reverify legs did the pinned CMD alternation miss" -> [a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary](../docs/decisions/0115-a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary.md) · 2026-08-28
 - "how many roll sites does an emit-projection knob have" -> [steering-width-motif-and-emission-knobs](../docs/decisions/0035-steering-width-motif-and-emission-knobs.md) · 2026-07-30
 - "how many structured-emission surfaces can one ANVIL module carry at once" -> [emit-surface-interaction-gate](../docs/decisions/0032-emit-surface-interaction-gate.md) · 2026-07-30
 - "how many tracked scripts write scratch off the repository volume" -> [a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve](../docs/decisions/0073-a-promoted-producer-falsified-the-claim-it-was-promoted-to-preserve.md) · 2026-08-15

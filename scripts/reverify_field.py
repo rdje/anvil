@@ -114,6 +114,64 @@ def command_region(reverify: str) -> str:
     return s if k is None else s[:k]
 
 
+# ---------------------------------------------------------------------------
+# The TREE-RESOLVED referent — added at `REVERIFY-EXECUTABILITY.6a`.
+#
+# WHY IT IS NOT A LIST OF COMMAND NAMES. `reverify_inert_leg_census.py` decided
+# *"is there a command in this comment?"* with a hand-written alternation
+# (`bash|python3|git|cargo|mdbook|for|env|./scripts/|[A-Z_]{4,}=`). That alternation is a
+# PIN, and it went stale exactly the way `0114`'s amendment `.5c` says a pinned value does:
+# it has no `grep`, no `perl`, no `sed`, no `rustup`, no bare `scripts/…` and no
+# `./target/…`, so it silently missed real legs — measured, **4** of them — while firing on
+# the ENGLISH words `for` and `git`.
+#
+# A referent the repository can RESOLVE is not a vocabulary. `src/config.rs` is a command's
+# subject because `git ls-files` says the file is there, not because someone remembered to
+# add a word. The set moves with the tree, so it cannot go stale in place.
+# ---------------------------------------------------------------------------
+
+_TRACKED: set[str] | None = None
+SUBJECT_TOKEN = re.compile(r"[A-Za-z0-9_./~^-]+(?::[A-Za-z0-9_./-]+)?")
+
+
+def tracked_paths() -> set[str]:
+    """Every path `git ls-files` reports, memoised. Deterministic for a given tree."""
+    global _TRACKED
+    if _TRACKED is None:
+        out = subprocess.run(["git", "-C", ROOT, "ls-files"], capture_output=True, text=True)
+        _TRACKED = set(out.stdout.split())
+    return _TRACKED
+
+
+def invocation_subjects(text: str) -> list[str]:
+    """Tokens in `text` that name something a command could be run ON.
+
+    Two admissible shapes, and both are facts about the tree rather than about wording:
+      * a token containing `/` that `git ls-files` resolves — including the `<rev>:<path>`
+        half of a `git show HEAD~3:scripts/foo.sh`;
+      * a token starting `./`, which is an explicit invocation whether or not the target is
+        tracked (`./target/release/anvil` is built, not committed).
+
+    THE `/` IS LOAD-BEARING AND IS NOT TIDINESS. Dropping it admits every root-level tracked
+    filename — `MEMORY.md`, `COMMIT.md` — which decision prose mentions constantly, and the
+    predicate goes straight back to reading vocabulary. Measured: it is what separates
+    *"Then: git grep … -- CODEBASE_ANALYSIS.md"* (a leg) from *"Then read
+    LIVE_DOCUMENT_SIZE_CONTAINMENT.md lines 204-213"* (an instruction to read a file). The
+    first is recovered by the adjacency predicate that keeps its own alternation; the second
+    must stay out.
+    """
+    found = []
+    for token in SUBJECT_TOKEN.findall(text):
+        token = token.rstrip(".,;:)'\"")
+        if token.startswith("./"):
+            found.append(token)
+            continue
+        candidate = token.split(":", 1)[1] if ":" in token else token
+        if "/" in candidate and candidate in tracked_paths():
+            found.append(candidate)
+    return found
+
+
 # (line-without-sentinel, expected comment index or None, what the row is for)
 #
 # THE DECLARED INDICES ARE NOT THE AUTHORITY AND MUST NOT BE READ AS ONE. Two of them were
@@ -172,6 +230,28 @@ def self_test() -> int:
             naive_ne += 1
     row("the naive first-# split really does disagree on the live corpus", naive_ne > 0,
         f"{naive_ne} field(s)")
+
+    # --- the tree-resolved referent (REVERIFY-EXECUTABILITY.6a) -------------------------
+    # Each row asserts the predicate is reading the TREE, not a word list.
+    row("R1 a tracked path with a slash IS a subject",
+        invocation_subjects("then: bash scripts/hygiene.sh") == ["scripts/hygiene.sh"],
+        f"{invocation_subjects('then: bash scripts/hygiene.sh')}")
+    row("R2 a `<rev>:<path>` reference resolves through the colon",
+        invocation_subjects("git show HEAD~3:scripts/hygiene.sh") == ["scripts/hygiene.sh"])
+    row("R3 a `./` invocation is a subject even when NOT tracked",
+        invocation_subjects("./target/release/anvil --help") == ["./target/release/anvil"],
+        "target/ is built, not committed")
+    row("R4 a path-shaped token that does NOT resolve is not a subject",
+        invocation_subjects("bash scripts/no_such_script_here.sh") == [])
+    row("R5 a ROOT-LEVEL tracked filename is not a subject (the vocabulary trap)",
+        invocation_subjects("Then read LIVE_DOCUMENT_SIZE_CONTAINMENT.md lines 204-213") == [],
+        "no slash ⇒ prose mentions of MEMORY.md/COMMIT.md cannot fire it")
+    row("R6 ordinary English names no subject",
+        invocation_subjects("written unconditionally for every non-projected CaseMux") == [],
+        "the words `for` and `git` are what the pinned alternation fired on")
+    row("R7 the tracked set is the real one and is not empty",
+        len(tracked_paths()) > 100 and "scripts/reverify_field.py" in tracked_paths(),
+        f"{len(tracked_paths())} tracked path(s)")
 
     print(f"reverify_field --self-test: {passed} passed, {failed} failed")
     return 0 if failed == 0 else 2

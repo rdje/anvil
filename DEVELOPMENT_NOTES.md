@@ -10,6 +10,73 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — the census was reading a word list while claiming to read the repository — `REVERIFY-EXECUTABILITY.6a`
+
+`.7` closed one day by giving the inert-leg figure a tracked, self-tested producer, because the
+previous figure had come from a session heredoc. The producer was green — six rows — and its
+number was still wrong. That is the entry.
+
+**A self-test proves the code does what its author meant. Only reading the fires proves the
+author meant the right thing.** `.5a` recorded this once already, for the expectation census. It
+recurred here in the instrument written *by the leaf that recorded it*, one level in: not in the
+code, in the **predicate**.
+
+The census decided *"is there a command in this comment?"* with a hand-written alternation:
+
+```
+CMD = (?:bash|python3|git|cargo|mdbook|for|env|\./scripts/|[A-Z_]{4,}=)
+```
+
+Dumping all 72 fires with their command **and** comment regions — rather than repairing from the
+list — falsified the header's account of both predicates, in both directions:
+
+| | published | corrected | why |
+| --- | ---: | ---: | --- |
+| `STRICT` | 49 | **65** | the command must sit *immediately* after the continuation word, and this corpus writes *"Then prove it is the REAL gate and not a re-implementation of it: `python3 scripts/control_….py`"* — **20** legs dropped on adjacency alone |
+| `LOOSE` | 72 | **77** | no `grep`, no `perl`, no `sed`, no `rustup`, no bare `scripts/…`, no `./target/…` — **4** explicit `then: <command>` fields reached by **neither** predicate |
+
+The second row is the one that matters. `LOOSE` was documented as *"any command token at all"* —
+an **upper bound** — and it was not one. It was silently conditioned on someone having remembered
+the command's name. Meanwhile `for` and `git` are *in* the list, so *"written unconditionally
+**for** every non-projected `CaseMux`"* registered as a command.
+
+**The rule ([`0115`](docs/decisions/0115-a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary.md)):
+a predicate over prose keys on a referent the tree RESOLVES, never on a vocabulary.** *"Does this
+token name something `git ls-files` returns?"* is a fact about the repository; *"is this word a
+command?"* is a fact about whoever wrote the regex. This is
+[`0114`](docs/decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md)'s
+`.5c` amendment one level up — *a demonstration value chosen relative to a live quantity is a pin
+in disguise* — applied to a **set** instead of a value. Writing a longer alternation is the
+*fresher constant*: it fails again, on the same schedule, just as quietly.
+
+**Three alternatives were measured, not argued.** Deriving the vocabulary from the corpus's own
+command regions is **worse than the pin** — those regions embed Python and SystemVerilog, so the
+derived set of 174 first-words includes `the`, `for`, `check`, `active`, `logic`, `assign`.
+Dropping the `/` requirement from the referent admits every root-level tracked filename, which
+decision prose names constantly, and it fires on *"Then read `LIVE_DOCUMENT_SIZE_CONTAINMENT.md`
+lines 204-213"* — an instruction to **read** a file. Adding `and` to the continuation markers
+admits exactly the four fields whose comment names a command only as a *statement*.
+
+**What makes it a mechanism rather than advice** is that `collect()` now **exits 2** if the
+referent leg ever recovers zero fields the alternation missed, so a repair that goes inert fails
+loudly instead of quietly reverting to a word list; and row `S10` starves the tracked-path set and
+requires the leg to go **silent**, then fire again once restored — which is what makes *"it reads
+the tree"* an experiment rather than a description.
+
+**A third bucket surfaced while building the second, and it is the maximal case of the same
+defect.** A `reverify:` is one line, so a heredoc opened in one can never be terminated: the
+terminator needs a line of its own and there is no second line. Two exist. `0069` at least
+errors. `paragraph-split-can-cut-a-sentence-in-half` — 508 characters, **11 literal `\n`**, not
+one of them a newline — **exits `0` and prints nothing**, where it claims to print `breaks inside
+a sentence: N`. `.4`'s parse leg sees the first and structurally cannot see the second, so the
+field that fails *silently* was the one no census's headline reached.
+
+**The honest limit, stated rather than repaired.** Two of the eleven gap fields carry real legs
+whose subjects decision `0053` **deleted** — `git show 614ad7e:CHANGES.md` and
+`git show 614ad7e:scripts/check_changes_entry_placement.sh`. A predicate that resolves against the
+*current* tree is blind to a citation into history, and no widening fixes that. They are named in
+`.6b`'s acceptance because a worklist is the only thing that can carry them.
+
 ## 2026-08-28 — asked whether five findings still stood; two did not — `REVERIFY-EXECUTABILITY.7`
 
 Re-deriving beat defending, and the interesting part is that the two failures had the **same

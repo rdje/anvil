@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **88** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **89** question keys.
 
 - "why does --debt fail after I made a surface smaller" -> [a-debt-pinned-part-sheds-one-allowance-per-commit](../docs/knowledge/a-debt-pinned-part-sheds-one-allowance-per-commit.md) · 2026-08-27
 - "why does --debt still report OVER after a repair that makes the surface fit" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
@@ -82,6 +82,7 @@
 - "why does the case-qualifier gate skip Icarus for unique" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
 - "why does the casez-mux-if gate bias casez_mux_prob and zero both comb_mux_prob and case_mux_prob" -> [casez-mux-if-emit](../docs/knowledge/casez-mux-if-emit.md) · 2026-06-23
 - "why does the hygiene script refuse instead of falling back to the default toolchain" -> [a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine](../docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md) · 2026-08-28
+- "why does the inert-leg census resolve paths against git ls-files" -> [a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary](../docs/decisions/0115-a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary.md) · 2026-08-28
 - "why does the live-doc registry declare no maximum record count" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
 - "why does the mux-if gate force comb_mux_encoding_prob" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
 - "why does the nested generate surface factor the replication count" -> [a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to](../docs/decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md) · 2026-08-26

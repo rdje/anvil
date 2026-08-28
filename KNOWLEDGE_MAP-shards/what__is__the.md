@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is the”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **114** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **115** question keys.
 
 - "what is the ANVIL CI packaging plan" -> [ci-packaging-prebuilt-binaries-and-github-action](../docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
 - "what is the ANVIL introspection API" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -46,6 +46,7 @@
 - "what is the difference between a dated observation and an expectation in a citation" -> [an-expectation-annotation-states-a-dated-observation-not-a-prediction](../docs/decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md) · 2026-08-28
 - "what is the difference between a pointer and an enumeration of destinations" -> [a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one](../docs/decisions/0092-a-closed-section-set-bounds-the-count-of-parts-never-the-size-of-one.md) · 2026-08-19
 - "what is the difference between a protocol error and an isError tool result" -> [api-reference](../docs/knowledge/api-reference.md) · 2026-06-17
+- "what is the difference between a vocabulary predicate and a referent predicate" -> [a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary](../docs/decisions/0115-a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary.md) · 2026-08-28
 - "what is the difference between an empty retirement class and an unrepresentable one" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](../docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
 - "what is the difference between an eroding practice and a stale specification" -> [practice-survives-as-a-by-product-not-by-a-gate](../docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
 - "what is the difference between an unreachable limit and a transition debt" -> [a-target-no-admissible-derivation-can-reach](../docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
