@@ -6,7 +6,7 @@
      Front door: ../TASK_TREE_INDEX.md
      Gated by:   ENUMERATION-PARITY (scripts/check_enumeration_parity.sh) -->
 
-One node of the id-domain trie decision 0080 rules — 14 node ids. Reach it by
+One node of the id-domain trie decision 0080 rules — 15 node ids. Reach it by
 descending the front door's index with the id's own tokens; do not bookmark this path,
 which moves when a node splits.
 
@@ -24,5 +24,6 @@ which moves when a node splits.
 - ID: `REVERIFY-EXECUTABILITY.6`
 - ID: `REVERIFY-EXECUTABILITY.6a`
 - ID: `REVERIFY-EXECUTABILITY.6b`
+- ID: `REVERIFY-EXECUTABILITY.6c`
 - ID: `REVERIFY-EXECUTABILITY.7`
 <!--/enum:task-node-ids-->

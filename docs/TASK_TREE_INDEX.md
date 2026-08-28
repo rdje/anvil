@@ -130,7 +130,7 @@ node divides.
 | `RESOURCE-SAFE-TOOLING` | `done` | Quality / workflow — resource-safe validation | 3 | [live](tasks/RESOURCE-SAFE-TOOLING.md) | — |
 | `RESUME-POINTER-COMMIT-PATH-COUPLING` | `done` | Workflow / gate quality — commit path | 4 | [live](tasks/RESUME-POINTER-COMMIT-PATH-COUPLING.md) | — |
 | `RESUME-POINTER-CONTRACT` | `closed` | Live-doc hygiene / memory-architecture | 3 | [live](tasks/RESUME-POINTER-CONTRACT.md) | — |
-| `REVERIFY-EXECUTABILITY` | `active` | Workflow / claim verification — the re-derivation leg | 14 | [live](tasks/REVERIFY-EXECUTABILITY.md) | — |
+| `REVERIFY-EXECUTABILITY` | `active` | Workflow / claim verification — the re-derivation leg | 15 | [live](tasks/REVERIFY-EXECUTABILITY.md) | — |
 | `ROADMAP-FOLLOWUP-OWNERSHIP` | `done` | Workflow / roadmap task-tree ownership | 2 | [live](tasks/ROADMAP-FOLLOWUP-OWNERSHIP.md) | — |
 | `SEMANTIC-INTROSPECTION-EXPANSION` | `active` | Capability — deeper agent/introspection surface (extends AGENT-INTROSPECTION-MCP / AGENT-MCP-EXPANSION) | 73 | [live](tasks/SEMANTIC-INTROSPECTION-EXPANSION.md) | — |
 | `SEQUENTIAL-COINDUCTIVE-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 6 | [live](tasks/SEQUENTIAL-COINDUCTIVE-IDENTITY.md) | — |
@@ -150,7 +150,7 @@ node divides.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (1128)
+## Node id domain (1129)
 
 One entry per top-level trie node. The ids themselves are in the shards; the pattern
 `live_doc_inventory.LEAF_ID_RE` reads them there in the declaring files' own `- ID: `
@@ -199,7 +199,7 @@ collection at exact parity in both directions.
 - **readme** → [readme](TASK_TREE_INDEX-shards/readme.md) · 6 node ids
 - **resource** → [resource](TASK_TREE_INDEX-shards/resource.md) · 3 node ids
 - **resume** → [resume](TASK_TREE_INDEX-shards/resume.md) · 7 node ids
-- **reverify** → [reverify](TASK_TREE_INDEX-shards/reverify.md) · 14 node ids
+- **reverify** → [reverify](TASK_TREE_INDEX-shards/reverify.md) · 15 node ids
 - **roadmap** → [roadmap](TASK_TREE_INDEX-shards/roadmap.md) · 2 node ids
 - **semantic** → [semantic](TASK_TREE_INDEX-shards/semantic.md) · 73 node ids
 - **sequential** → [sequential](TASK_TREE_INDEX-shards/sequential.md) · 8 node ids

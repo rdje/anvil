@@ -10,6 +10,55 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — both programs nobody could reach were also wrong — `REVERIFY-EXECUTABILITY.6b`
+
+Two `reverify:` fields carried their whole program inline, as `python3 - <<'PY'` followed by
+literal `\n` on one YAML line. A heredoc terminator needs a line of its own and a `reverify:`
+is one line, so neither heredoc ever terminated. `.6a` registered that as
+`WHOLE_COMMAND_INERT`; this leaf repaired both.
+
+**The expectation was two carrier defects and two mechanical repairs. It was four defects.**
+Each field had a second one underneath, invisible precisely *because* the first made the
+program unreachable — nobody could run it, so nobody could find out it was wrong.
+
+**`paragraph-split-can-cut-a-sentence-in-half` — the predicate was a fifth of its own card.**
+The card's prose specifies the rule in full: *the text before must end a sentence
+(sentence-final punctuation, a table row, a heading, a fence, a list marker) or the text after
+must begin one.* The inline regex tested **only the punctuation alternative** on the
+before-line, while giving the after-line the whole marker set — and it had **no fence rule at
+all**. De-inerted exactly as written it reports **56** hits: Rust and SystemVerilog listings
+inside code blocks, and every `### Reproducing it` heading. Implementing the card's actual
+sentence gives **0 of 2,255** breaks across 30 chapters.
+
+**That denominator is the evidence, not the zero.** The card claims *4 of 2,181*. A repaired
+predicate landing on **2,255** breaks — the same quantity, grown with the book — is what says
+it is the predicate that produced the card's number. The 56-hit version never could have been.
+
+**`0069` — the record's own ruling broke the record's own producer.** The program zipped five
+column names — `tree`, `status`, `lane`, `frontier`, `file` — against each row's cells.
+`0069` **is** the record that cut that row from five cells to two, moving `Status` / `Roadmap
+lane` / `File` into the generated index. So `zip` stopped after two, `per` never gained a
+`frontier` key, and the last line raised `KeyError: 'frontier'` — reproduced, exit `1`.
+
+**It failed loudly only by luck.** A *two*-name pinned list would have failed **silently**,
+reporting a smaller duplicated-cell total and flattering the very conclusion the record draws.
+The columns are now derived from the table's own header — which is
+[`0115`](docs/decisions/0115-a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary.md)
+applied on the day it was recorded, and `0114`'s `.5c` amendment applied to a *column list*.
+
+**The repair shape was derived, not invented.** `scripts/reverify_0054.sh` already states the
+convention in its own header — *a proof that does not fit legibly on a YAML line becomes a
+script* — and **0 of 159** fields are multi-line, so making one multi-line would have been a
+novel shape with blast radius across the KM generator and every YAML consumer. Both programs
+became `scripts/reverify_<id>`, and both are floored: a program nobody has ever executed has
+never had its denominator asserted.
+
+**Two smaller things worth keeping.** The `knowledge-cards` per-part ceiling fired on the new
+annotation — 2,057 B against 2,048 — and was **obeyed rather than raised**. And both repaired
+fields now trip `LOOSE`, on the token `python3` inside a sentence *describing the old inline
+form*: the documented false-positive class arriving on the repair itself, which is a good
+reminder that `LOOSE` was never the worklist.
+
 ## 2026-08-28 — the census was reading a word list while claiming to read the repository — `REVERIFY-EXECUTABILITY.6a`
 
 `.7` closed one day by giving the inert-leg figure a tracked, self-tested producer, because the
