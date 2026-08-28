@@ -3,7 +3,7 @@
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
 > Source of truth = YAML front-matter in: `docs/knowledge docs/decisions`. Edit the fact files, never this map.
 > A fact is any `.md` whose front-matter has a non-empty `answers:` list.
-> **206** facts · **1977** question keys · **323** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
+> **207** facts · **1987** question keys · **323** shards under `KNOWLEDGE_MAP-shards/` (bound 32768 B).
 
 ## Questions → shards
 
@@ -31,7 +31,7 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **is** → [is](KNOWLEDGE_MAP-shards/is.md) · 136 question keys
 - **knob_catalog_classifies_every_field** → [knob_catalog_classifies_every_field](KNOWLEDGE_MAP-shards/knob-catalog-classifies-every-fi.md) · 1 question key
 - **live-doc-authority:** → [live-doc-authority:](KNOWLEDGE_MAP-shards/live-doc-authority.md) · 1 question key
-- **may** → [may](KNOWLEDGE_MAP-shards/may.md) · 40 question keys
+- **may** → [may](KNOWLEDGE_MAP-shards/may.md) · 41 question keys
 - **mdbook** → [mdbook](KNOWLEDGE_MAP-shards/mdbook.md) · 1 question key
 - **memory.md** → [memory.md](KNOWLEDGE_MAP-shards/memory-md.md) · 2 question keys
 - **must** → [must](KNOWLEDGE_MAP-shards/must.md) · 5 question keys
@@ -51,8 +51,8 @@ Follow the entry your question's first words fall under, repeat until a leaf, th
 - **was** → [was](KNOWLEDGE_MAP-shards/was.md) · 1 question key
 - **what** → [what](KNOWLEDGE_MAP-shards/what.md) · 83 entries
 - **when** → [when](KNOWLEDGE_MAP-shards/when.md) · 27 question keys
-- **where** → [where](KNOWLEDGE_MAP-shards/where.md) · 55 question keys
-- **which** → [which](KNOWLEDGE_MAP-shards/which.md) · 79 question keys
+- **where** → [where](KNOWLEDGE_MAP-shards/where.md) · 57 question keys
+- **which** → [which](KNOWLEDGE_MAP-shards/which.md) · 80 question keys
 - **who** → [who](KNOWLEDGE_MAP-shards/who.md) · 8 question keys
 - **why** → [why](KNOWLEDGE_MAP-shards/why.md) · 21 entries
 - **will** → [will](KNOWLEDGE_MAP-shards/will.md) · 2 question keys

@@ -221,6 +221,7 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
     - Follow the run to a **conclusion**, then act on it:
       ```bash
       scripts/hygiene.sh --with-tests                       # the cargo half of CI, on CI's toolchain
+      scripts/book_gate.sh                                  # …and the mdBook half, on CI's mdBook
       git --no-pager push origin main                       # step 10 decided whether to
       scripts/ci_verdict.sh                                 # blocks until every run concludes
       scripts/pin_freshness.sh                              # has CI's toolchain pin gone stale?

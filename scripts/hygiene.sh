@@ -75,11 +75,21 @@
 # is honest about what it does not cover: the fixtures exercise the RESOLUTION,
 # not the cargo invocations, which the control reaches separately.
 #
-# Owned by CI-GATE-HEALTH.22.
+# Owned by CI-GATE-HEALTH.22; its workflow-env read was extracted to
+# scripts/workflow_env.sh at CI-GATE-HEALTH.23, which needed the same read for
+# `CI_MDBOOK_VERSION`. Behaviour unchanged — proved by control_hygiene.sh's 27
+# rows passing across the extraction.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT" || { echo "hygiene: cannot enter repo root $ROOT" >&2; exit 2; }
+
+# The workflow-env reader is SHARED with scripts/book_gate.sh (CI-GATE-HEALTH.23).
+# Two callers, one job: a second copy of the YAML-AST walk would be the shadow
+# `0033` classifies. The DIAGNOSIS below stays here, because "that key IS the
+# local gate's toolchain" is this caller's sentence and not a generic one.
+# shellcheck source=scripts/workflow_env.sh
+. "$ROOT/scripts/workflow_env.sh"
 
 PIN_KEY='CI_RUST_TOOLCHAIN'
 PIN_FILE="${ANVIL_HYGIENE_CI_YML:-.github/workflows/ci.yml}"
@@ -105,102 +115,34 @@ report_and_exit() { printf 'hygiene: EXIT %s\n' "$1"; exit "$1"; }
 
 # ── resolve the pin ───────────────────────────────────────────────────────────
 #
-# The AST is walked rather than the document loaded. `Psych.parse_stream` builds
-# nodes and constructs no Ruby objects, so this behaves identically on the system
-# ruby 2.6 that ships with macOS and on a modern ruby where `YAML.load` is
-# `safe_load` with a different permitted-class set — the same choice, for the same
-# reason, as scripts/check_workflow_parse.sh. Only the FIRST document's top-level
-# `env:` mapping is read; a pin moved into a job or a matrix is a MISSING pin
-# here, loudly, rather than a silently different one.
+# The READ is scripts/workflow_env.sh's — a YAML-AST walk over the first
+# document's top-level `env:` mapping, so a pin moved into a job or a matrix is a
+# MISSING pin here, loudly, rather than a silently different one. That file
+# carries why the AST is walked rather than the document loaded.
+#
+# The DIAGNOSIS is this script's, one message per `ERR` the reader can return,
+# because what a missing `CI_RUST_TOOLCHAIN` MEANS and how it is repaired is a
+# fact about the local lint gate and not about YAML.
 resolve_pin() {
-  if [ ! -f "$PIN_FILE" ]; then
-    warn "no workflow file at $PIN_FILE"
-    warn "  The local gate takes its toolchain from CI's own pin, so with that file"
-    warn "  absent there is no toolchain to run on. Restore it, or point the reader"
-    warn "  at the workflow that carries $PIN_KEY with ANVIL_HYGIENE_CI_YML=<file>."
-    return 2
-  fi
-  if ! command -v ruby >/dev/null 2>&1 || ! ruby -ryaml -e 'exit 0' >/dev/null 2>&1; then
-    warn "no YAML parser: ruby with psych is not usable on this PATH."
-    warn "  ruby ships psych in its standard library on macOS and on ubuntu-latest;"
-    warn "  python3 in this repository has no pyyaml, which is why ruby is the parser"
-    warn "  here and in scripts/check_workflow_parse.sh."
-    return 2
-  fi
-
   local out
-  out="$(ruby -ryaml -e '
-    path, key = ARGV[0], ARGV[1]
-    begin
-      stream = Psych.parse_stream(File.read(path))
-    rescue => e
-      puts "ERR unparseable #{e.class}: #{e.message.lines.first.to_s.strip}"
-      exit 0
-    end
-    docs = stream.children.select { |d| d.is_a?(Psych::Nodes::Document) }
-    if docs.empty?
-      puts "ERR empty"
-      exit 0
-    end
-    root = docs.first.children.first
-    unless root.is_a?(Psych::Nodes::Mapping)
-      puts "ERR root-not-a-mapping"
-      exit 0
-    end
-    # Psych mapping children alternate key, value.
-    pick = lambda do |map, want|
-      i = 0
-      found = nil
-      while i < map.children.length - 1
-        k = map.children[i]
-        found = map.children[i + 1] if k.is_a?(Psych::Nodes::Scalar) && k.value == want
-        i += 2
-      end
-      found
-    end
-    env = pick.call(root, "env")
-    if env.nil?
-      puts "ERR no-env"
-      exit 0
-    end
-    unless env.is_a?(Psych::Nodes::Mapping)
-      puts "ERR env-not-a-mapping"
-      exit 0
-    end
-    val = pick.call(env, key)
-    if val.nil?
-      names = env.children.each_slice(2).map { |k, _| k.is_a?(Psych::Nodes::Scalar) ? k.value : "?" }
-      puts "ERR no-key #{names.join(",")}"
-      exit 0
-    end
-    unless val.is_a?(Psych::Nodes::Scalar)
-      puts "ERR value-not-a-scalar"
-      exit 0
-    end
-    v = val.value.to_s.strip
-    if v.empty?
-      puts "ERR empty-value"
-      exit 0
-    end
-    # A toolchain NAME, which is what `cargo +<name>` takes: `1.90.0`, `stable`,
-    # `nightly-2026-01-01`. Anything else — a shell expansion, a GitHub
-    # `${{ … }}` expression, an embedded space — is unresolvable HERE even
-    # though it is valid YAML, and saying so beats handing it to cargo.
-    # THE EXAMPLES ARE DELIBERATELY NOT THE PIN THIS REPOSITORY CARRIES: no line
-    # of this file may be readable as the toolchain, or the bump owned by
-    # CI-GATE-HEALTH.21 would leave a stale copy behind in the one file whose
-    # whole point is not to hold one. Counting the pin here yields 0, and must.
-    unless v =~ /\A[A-Za-z0-9][A-Za-z0-9._+-]*\z/
-      puts "ERR bad-shape #{v.inspect}"
-      exit 0
-    end
-    puts "OK #{v}"
-  ' "$PIN_FILE" "$PIN_KEY" 2>&1)"
+  out="$(workflow_env_read "$PIN_FILE" "$PIN_KEY")"
 
   case "$out" in
     "OK "*)
       PIN="${out#OK }"
       return 0 ;;
+    "ERR no-file")
+      warn "no workflow file at $PIN_FILE"
+      warn "  The local gate takes its toolchain from CI's own pin, so with that file"
+      warn "  absent there is no toolchain to run on. Restore it, or point the reader"
+      warn "  at the workflow that carries $PIN_KEY with ANVIL_HYGIENE_CI_YML=<file>."
+      return 2 ;;
+    "ERR no-parser")
+      warn "no YAML parser: ruby with psych is not usable on this PATH."
+      warn "  ruby ships psych in its standard library on macOS and on ubuntu-latest;"
+      warn "  python3 in this repository has no pyyaml, which is why ruby is the parser"
+      warn "  here and in scripts/check_workflow_parse.sh."
+      return 2 ;;
     "ERR no-key"*)
       warn "$PIN_FILE declares no top-level env key '$PIN_KEY'."
       warn "  Keys it does declare: ${out#ERR no-key }"

@@ -77,7 +77,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | Tree | Current frontier |
 | --- | --- |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active** — `.66` closed at `0.40` → `2.07` transactions of headroom; the cap holds and the other 62 stay deferred. Reopening needs a **registered** check to go RED ([`0104`](decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) §(c)). |
-| `CI-GATE-HEALTH` | **`.23` next — the mdBook half of the tool-version divergence.** `.20` closed with **E4 GREEN**: 4 failures over 3 pushes, **3** root causes, and every repair already sat locally **unpushed**. `ci.yml` pins mdBook `v0.4.40` and the local gate mirrors no book step, so 10/11 are the only CI steps with no local mirror. |
+| `CI-GATE-HEALTH` | **`.24` next — read the next run; a workflow edit proved locally is not proved.** `.23` closed the last local/CI tool divergence: `scripts/book_gate.sh` mirrors steps 10/11 on `ci.yml`'s new `CI_MDBOOK_VERSION` key, an absent `mdbook` is `exit 2` and not a skip, and the `Install mdBook` step's `run:` body changed. |
 | `BOOTSTRAP-READ-CONTRACT` | **`.3` next** — reconcile the second read contract: the six harness pointers mandate a different 7-item list. `.2` (what watches it) stays last. |
 | `TASK-LEAF-COMMIT-SHADOW` | **`.1` next** — prove the `git log --grep` derivation is total and state its residue, before `.2` edits 82 files. |
 | `BOOK-PARAGRAPH-BLOBS` | **`.2` next** — decide what, if anything, watches paragraph size, against `.3c`'s fully repaired baseline. |

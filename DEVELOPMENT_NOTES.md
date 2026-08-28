@@ -10,6 +10,50 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a version that lives in a URL is a pin nobody can read, and two tool dependencies cannot share one exit code — `CI-GATE-HEALTH.23`
+
+Three things came out of closing the mdBook half of the local/CI divergence that are worth
+keeping past this leaf.
+
+**A pin can be present and still not be a pin.** `ci.yml` had mdBook pinned since it landed —
+`v0.4.40`, written **twice** inside the download URL, as the release tag and again as the asset
+name. Nothing reconciled the two, so a half-edited URL fetches a different mdBook than the tag
+says, silently. And there was no number a session could *read*: the whole complaint `0107`
+records about the floating Rust toolchain applied here too, at a pin that already existed. The
+repair is the same one `.19` made — a declared `env:` key — and the general form is: **ask
+whether the pin has a name, not only whether it has a value.** A value buried in a string is a
+literal; a key is an authority.
+
+**A workflow edit CAN be verified without CI, and `0057` does not say otherwise.** It is easy to
+read *"a clone structurally cannot read CI's verdict"* as *"a workflow change is unverifiable
+until someone pushes"*, and that reading is wrong and expensive — it turns every workflow edit
+into a push-and-hope. What `0057` forbids is knowing the **run's outcome**. The *expansion* is
+ordinary shell: the install step's URL template was extracted from its own `run:` body, expanded
+with the value read from the `env:` key, and shown to be **byte-identical** to the literal it
+replaced and to return HTTP 200. Choosing `$CI_MDBOOK_VERSION` over `${{ env.… }}` is what made
+that possible — workflow-level `env:` is exported into the step's shell, so nothing needs a
+runner to evaluate. **When a workflow edit must be made, prefer the form whose semantics are
+reproducible outside the runner**, and then reproduce them.
+
+**Two tool dependencies cannot share one exit code.** `--with-book` on `scripts/hygiene.sh` was
+the obvious shape — same reader, same file, one command, and `--with-tests` as precedent — and
+it is wrong for a reason that has nothing to do with taste. `0108` §(b) fixed three outcomes;
+with a second dependency folded in, a missing `mdbook` makes the *whole* gate exit `2` and
+suppresses a `fmt`/`clippy` verdict that was perfectly obtainable. One exit code cannot say
+*"the Rust half passed and the book half could not run"*. That is `TOOLBOX.md` §6's exit-code
+conflation arriving through **composition** rather than through a fallback, and it is the
+general test for whether a capability belongs in an existing gate or beside it: **can one
+verdict still answer every question the combined gate is asked?**
+
+**And the smallest lesson is the one that fired first.** The new control's `F2` — *the subject
+holds no copy of the version* — found **three** on its very first run: two illustrative examples
+and one dated `404`/`200` measurement, all in prose comments. `.22` had already learned this and
+written it down for `hygiene.sh`; it recurred in the next file written under that rule, because
+prose is where a number hides from the author who forbade it. The measurement moved to
+`docs/toolbox/book-gate.md`, where a dated fact belongs, and `F3` now asserts the same property
+for the *second* number the script reads. **A rule about one file is not a rule until something
+asserts it on the next file that needs it.**
+
 ## 2026-08-28 — the backstop is GREEN, and every repair had been sitting in the local branch the whole time — `CI-GATE-HEALTH.20`
 
 **The owner observed four failed runs and asked for the cause. There were three, and none of them

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **85** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **87** question keys.
 
 - "why does --debt fail after I made a surface smaller" -> [a-debt-pinned-part-sheds-one-allowance-per-commit](../docs/knowledge/a-debt-pinned-part-sheds-one-allowance-per-commit.md) · 2026-08-27
 - "why does --debt still report OVER after a repair that makes the surface fit" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
@@ -55,6 +55,7 @@
 - "why does exact D equals own Q prove flop equality" -> [reset-defined-self-hold-flop-identity](../docs/knowledge/reset-defined-self-hold-flop-identity.md) · 2026-06-05
 - "why does fsm_prob=1.0 with memory_prob=1.0 build no FSM" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "why does live_doc_inventory --authority fail on a registration commit" -> [a-registration-commit-cannot-name-a-resolvable-id](../docs/knowledge/a-registration-commit-cannot-name-a-resolvable-id.md) · 2026-08-13
+- "why does mdbook test run under rustup run" -> [two-tool-dependencies-cannot-share-one-exit-code](../docs/decisions/0113-two-tool-dependencies-cannot-share-one-exit-code.md) · 2026-08-28
 - "why does my census report the wrong reason for the right file" -> [a-first-match-classifier-loses-every-category-but-the-first](../docs/knowledge/a-first-match-classifier-loses-every-category-but-the-first.md) · 2026-08-16
 - "why does my change-scoped check pass vacuously in CI" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14
 - "why does my citation still land in UNEXPLAINED" -> [citation-pointer-repair-versus-claim-rewrite](../docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) · 2026-08-08
@@ -74,6 +75,7 @@
 - "why does splitting one huge line make a surface look worse" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
 - "why does structured-emission-max emit only one surface" -> [probability-is-priority-under-mutual-exclusion](../docs/knowledge/probability-is-priority-under-mutual-exclusion.md) · 2026-07-30
 - "why does the ID Rules say positive integers if .0 nodes exist" -> [a-registration-is-a-node-and-an-id-segment-starts-with-a-digit](../docs/decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) · 2026-08-27
+- "why does the book gate refuse instead of skipping when mdbook is missing" -> [two-tool-dependencies-cannot-share-one-exit-code](../docs/decisions/0113-two-tool-dependencies-cannot-share-one-exit-code.md) · 2026-08-28
 - "why does the book link check ignore anchors" -> [mdbook-md-to-html-rewrite-trap](../docs/knowledge/mdbook-md-to-html-rewrite-trap.md) · 2026-08-01
 - "why does the case-mux-if gate bias case_mux_prob and zero comb_mux_prob" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
 - "why does the case-qualifier gate skip Icarus for unique" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01

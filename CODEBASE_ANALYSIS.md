@@ -33,6 +33,16 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   (`CI-GATE-HEALTH.21`) — never by a doctrine, because the answer needs the network, which
   `DOCTRINE_ENFORCEMENT.md` §4(3) forbids a registered check (decision
   [`0109`](docs/decisions/0109-a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step.md)).
+- **CI mdBook version:** a THIRD pin, and until `CI-GATE-HEALTH.23` it had no name — `v0.4.40`
+  was written twice as a literal inside `ci.yml`'s download URL, with nothing reconciling the
+  release tag against the asset name. It is now `ci.yml` `CI_MDBOOK_VERSION: '0.4.40'`, and
+  `scripts/book_gate.sh` runs CI's two mdBook steps (`mdbook build book`, `mdbook test book`)
+  locally against it — under CI's rustdoc as well, since `mdbook test` hands every untagged
+  fence to `rustdoc`. **Every CI step now has a local mirror**: `check_doctrines.sh` for step 3,
+  `hygiene.sh` for 6/7 and (with `--with-tests`) 8, `book_gate.sh` for 10/11. It is a SIBLING of
+  `hygiene.sh` rather than a flag on it because two tool dependencies cannot share one exit code
+  — a missing `mdbook` would suppress an obtainable lint verdict (decision
+  [`0113`](docs/decisions/0113-two-tool-dependencies-cannot-share-one-exit-code.md)).
 - **Package description:** `Cargo.toml` describes ANVIL as a random by-construction generator of synthesizable SystemVerilog RTL; do not use SV/UVM-style constrained-random terminology for the crate purpose.
 
 ## Suitability assessment against the product goal

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **118** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **120** question keys.
 
 - "why is -D warnings kept as a hard failure in CI" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
@@ -110,6 +110,8 @@
 - "why is the session bootstrap read tiered" -> [bootstrap-read-is-scoped-to-the-work](../docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md) · 2026-08-07
 - "why is the warning milestone one transaction quantum below the health target" -> [a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete](../docs/decisions/0086-a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete.md) · 2026-08-18
 - "why is the widest line in docs/tasks/ not an Acceptance line" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](../docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
+- "why is the workflow-env reader a shared library" -> [two-tool-dependencies-cannot-share-one-exit-code](../docs/decisions/0113-two-tool-dependencies-cannot-share-one-exit-code.md) · 2026-08-28
+- "why is there a separate book gate instead of a --with-book flag on hygiene.sh" -> [two-tool-dependencies-cannot-share-one-exit-code](../docs/decisions/0113-two-tool-dependencies-cannot-share-one-exit-code.md) · 2026-08-28
 - "why is there no __cv passthrough for the CaseMux priority chain" -> [case-mux-if-emit](../docs/knowledge/case-mux-if-emit.md) · 2026-06-23
 - "why is there no check that a negative control asserted its mutation" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
 - "why is there no design_metrics section in my introspection document" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
