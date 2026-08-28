@@ -5,21 +5,27 @@ THE QUESTION IT WAS BUILT FOR. A fact card's `reverify:` is the one command a re
 runs instead of re-deriving the fact (`knowledge-map/KNOWLEDGE_MAP_ARCHITECTURE.md` §3).
 `KNOWLEDGE-MAP` asserts the field is **PRESENT**; nothing asserts it **RUNS**, and
 `TOOLBOX.md` §8 states that limit in the abstract. `BOOTSTRAP-READ-CONTRACT.3` found it
-concretely: `0049`'s producer had raised `FileNotFoundError` for **272 commits** because
-it sized a list containing `CHANGES.md`, retired at `0053`.
+concretely: `0049`'s producer had raised `FileNotFoundError` across **269 commits**
+(`e0a71bd..9c684b2^`) because it sized a list containing `CHANGES.md`, retired at `0053`.
 
 THE CHEAP PREDICATE, AND WHY IT DOES NOT WORK. *Does every repo-relative path a
 `reverify:` names still exist?* Measured over the live fact set, it fires on **16** cards
-of the **157** carrying a `reverify:` — and hand-classifying all sixteen leaves **one**
-real defect. The fifteen others are three kinds of false positive, and none is a
-tuning problem:
+of the **157** carrying a `reverify:`, and exactly **one** of those is a defect. The other
+fifteen are three kinds of false positive, none of them a tuning problem — `classify()`
+below partitions them, and **the counts come from the run, not from this docstring**:
 
-  * an **output** the command creates (`anvil --out .cache/anvil-sandbox/c.json`,
-    `git show … > scripts/.baseline.py`) — ten of the sixteen;
-  * a **deliberately absent** path, because the reverify's own negative control points
-    the tool at a missing file and requires it to floor (`…-GONE.md`) — two;
-  * a path in the reverify's **prose commentary** rather than in its command, naming a
-    file the comment is explaining the deletion of — two.
+  * `CREATED` — an **output** the command makes on its way (`anvil --out
+    .cache/anvil-sandbox/c.json`, `git show … > scripts/.baseline.py`);
+  * `DELIBERATE` — a path that must **not** exist, because the reverify's own negative
+    control points a tool at it and requires it to floor (`…-GONE.md`);
+  * `PROSE_ONLY` — named in the reverify's trailing commentary rather than in its command,
+    where the comment is explaining that the file was deleted;
+  * `UNEXPLAINED` — the residual, and the only class that is a defect.
+
+**THE BUCKET COUNTS WERE HAND-TALLIED THE FIRST TIME THIS PROBE WAS CITED, AND TWO OF THE
+FOUR WERE WRONG** (`10/2/2/1` published against `12/2/1/1` measured). The headline — 16
+fires, 1 real — survived, which is what makes the error worth recording rather than
+embarrassing: a wrong sub-tally under a right headline is invisible. Run the probe.
 
 AND THE PART THAT DECIDES IT: **the predicate does not catch `0049`**, the case it was
 built for. `CHANGES.md` carries no `/`, and a path pattern that does not require a
@@ -95,6 +101,27 @@ def facts() -> list[tuple[str, str]]:
     return out
 
 
+# The four ways a fire is explained. Vocabulary REUSED from scripts/measure_km_evidence.py,
+# whose classified-citation census draws the same distinction and whose residual class is
+# likewise the only one that is a defect — one meaning of "unexplained", not two.
+#
+# THIS CLASSIFIER IS A READING AID OVER AN ALREADY-REFUTED PREDICATE, NOT A GATE, and it
+# exists for one reason: the bucket counts were HAND-TALLIED when this probe was first cited
+# and TWO OF THE FOUR WERE WRONG. A number a human counts off a listing is a number that will
+# be wrong; the producer emits them now.
+def classify(reverify: str, missing: str) -> str:
+    if missing.endswith("-GONE.md"):
+        # The reverify's own negative control: it points a tool at a path that must NOT exist
+        # and requires it to floor. The absence is the assertion.
+        return "DELIBERATE"
+    if re.search(r"(>\s*|--out\s+|--log\s+|-o\s+)" + re.escape(missing), reverify) or \
+       re.search(r"--out\s+\S*" + re.escape(os.path.dirname(missing)), reverify):
+        return "CREATED"          # an output the command makes on its way
+    if missing not in reverify.split("#", 1)[0]:
+        return "PROSE_ONLY"       # named in the trailing commentary, not in the command
+    return "UNEXPLAINED"          # the only class that is a defect
+
+
 def collect(cards: list[tuple[str, str]], tracked: set[str], floors: bool = True) -> dict:
     if floors and len(cards) < 100:
         raise SystemExit(f"reverify-residue: FLOOR: only {len(cards)} fact card(s) parsed — "
@@ -108,12 +135,21 @@ def collect(cards: list[tuple[str, str]], tracked: set[str], floors: bool = True
         missing = sorted({q for q in PATH_RE.findall(rv)
                           if q not in tracked and not os.path.exists(os.path.join(ROOT, q))})
         if missing:
-            rows.append({"card": path, "missing": missing})
+            rows.append({"card": path, "missing": missing,
+                         "verdict": classify(" ".join(rv.split()), missing[0])})
     if floors and not carrying:
         raise SystemExit("reverify-residue: FLOOR: 0 reverify: field parsed across "
                          f"{len(cards)} cards — the field extractor is broken")
+    buckets: dict[str, int] = {}
+    for r in rows:
+        buckets[r["verdict"]] = buckets.get(r["verdict"], 0) + 1
+    # THE DENOMINATOR IS ASSERTED, never inferred: an empty comparison reports agreement, and
+    # a bucket table that does not sum to the fire count has silently dropped a row.
+    if sum(buckets.values()) != len(rows):
+        raise SystemExit("reverify-residue: FLOOR: buckets sum to "
+                         f"{sum(buckets.values())} against {len(rows)} fires — a row was lost")
     return {"facts": len(cards), "carrying_reverify": carrying,
-            "fires": len(rows), "rows": rows}
+            "fires": len(rows), "buckets": buckets, "rows": rows}
 
 
 def main() -> int:
@@ -135,8 +171,12 @@ def main() -> int:
     print("reverify-residue: THIS IS A REFUTED PREDICATE — hand-classified, 1 of the fires is a "
           "real dead producer and it does NOT include 0049, the case it was built for. "
           "Read the module docstring before citing this number.")
-    for r in res["rows"]:
-        print(f"  {r['card']}\n      missing: {', '.join(r['missing'])}")
+    order = ["UNEXPLAINED", "PROSE_ONLY", "DELIBERATE", "CREATED"]
+    print("reverify-residue: buckets — " + "  ".join(
+        f"{k} {res['buckets'].get(k, 0)}" for k in order)
+        + "   (UNEXPLAINED is the only class that is a defect)")
+    for r in sorted(res["rows"], key=lambda x: order.index(x["verdict"])):
+        print(f"  [{r['verdict']:11s}] {r['card']}\n      missing: {', '.join(r['missing'])}")
     return EXIT_OK
 
 
@@ -171,6 +211,21 @@ def self_test(tracked: set[str]) -> int:
     bare = PATH_RE.findall("L=['README.md','ROADMAP.md','CHANGES.md']")
     row("S3 the predicate is blind to a bare filename (the 0049 case)",
         bare == [], f"matched {bare!r}, expected []")
+
+    # S4 — the buckets are DERIVED and sum to the fire count. Added because the first citation
+    # of this probe HAND-TALLIED them and got two of four wrong.
+    row("S4 the buckets are derived and sum to the fire count",
+        sum(live["buckets"].values()) == live["fires"],
+        f"{live['buckets']} = {live['fires']}")
+
+    # S5 — the classifier is not a constant: the known dead producer must land UNEXPLAINED,
+    # and at least one fire must land somewhere else, or the partition is doing no work.
+    verdicts = {r["card"]: r["verdict"] for r in live["rows"]}
+    known = next((c for c in verdicts if "0051-" in c), None)
+    row("S5 the known dead producer is UNEXPLAINED and the partition is not constant",
+        known is not None and verdicts[known] == "UNEXPLAINED"
+        and len(set(verdicts.values())) > 1,
+        f"{known and verdicts[known]}, {len(set(verdicts.values()))} distinct verdict(s)")
 
     print(f"\nreverify_path_residue_probe: {passed}/{passed + failed} PASS")
     return EXIT_OK if failed == 0 else 1
