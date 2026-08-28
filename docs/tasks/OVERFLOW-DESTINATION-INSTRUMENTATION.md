@@ -495,6 +495,23 @@ that outcome in a sibling project; ANVIL is one workflow-habit away from it.
 
 ## Changelog
 
+- `2026-08-28` (**amendment to `.5a`'s record, not a re-opening of the leaf**): the owner set the
+  push cadence to **300 commits** and declared the mark settled — *"after that I won't move the mark
+  again, it is high enough"* — recorded as [`0041`](../decisions/0041-owner-standing-directives-recorded-in-layer-c.md)
+  §(d.5). Same reasons as the `2026-08-11` entry below: this tree is named because `0041` names it,
+  `.5a` stays `done`, and recording doctrine is exempt from task-tree ownership.
+  **§(d), §(d.2), §(d.3) and §(d.4) were superseded, never rewritten**, each keeping its dated facts
+  — 105 judged acceptable, the 195 grant, the 9-commit CI-repair grant and its met expiry.
+  **The copy census is the part worth carrying forward.** §(d.2)'s pattern (`200 commits`) was too
+  narrow, and this one failed **four times** before it was right: a hyphen (`200-commit`) hid one
+  copy, a line wrap hid another, and `0057` writes the number with **no unit at all**. The pattern
+  that finds them is `cadence` within ±130 characters of a three-digit number over
+  whitespace-**normalized** text. It also separates the **twelve** occurrences of *"250 commits"*
+  that are a sliding **measurement window** — `0054`, `reverify_0054.sh`, `UNGATED-PRACTICE-AUDIT` —
+  which a search-and-replace would have silently falsified.
+  **`COMMIT.md` needed no edit**, which is `.5a`'s own design paying off a third time: it holds a
+  pointer to §(d) and no copy of the number.
+
 - `2026-08-11` (**amendment to `.5a`'s record, not a re-opening of the leaf**): the owner revised the
   push cadence to **250 commits**, recorded as [`0041`](../decisions/0041-owner-standing-directives-recorded-in-layer-c.md)
   §(d.2). This tree is named because `0041` names it — a record's amendment belongs to the leaf that

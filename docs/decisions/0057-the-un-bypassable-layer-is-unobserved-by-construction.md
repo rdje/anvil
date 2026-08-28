@@ -108,6 +108,12 @@ there: **a gate that runs only on push, at an owner-set push cadence of 250
 ([`0041`](0041-owner-standing-directives-recorded-in-layer-c.md) §(d)), can be red for weeks
 by construction** — which is precisely what happened.
 
+> **Pointer repaired, claim left intact ([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)):
+> the cadence is **300** since `0041` §(d.5) (`2026-08-28`), and the citation above should be read as
+> §(d.5). The sentence's claim is unaffected and is now better supported, not worse — a larger
+> cadence lengthens the window in which a gate that only runs on push can be red. `250` was the
+> number when this record was written, and it stays as the dated figure the argument was made on.**
+
 ## Consequences
 
 - `DOCTRINE_ENFORCEMENT.md` §9's honest-limits list cites this record, so the clause *"only

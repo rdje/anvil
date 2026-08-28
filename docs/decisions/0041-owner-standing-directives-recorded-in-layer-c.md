@@ -136,7 +136,8 @@ recorded beside the other two rather than left as a line in a file that gets ove
 
 ### (d) The push cadence is every 200 commits
 
-> **Superseded in part by §(d.2) (`2026-08-11`): the number is now 250.** Everything else in this
+> **Superseded in part by §(d.2) (`2026-08-11`) and again by §(d.5) (`2026-08-28`): the number is
+> now 300, and the owner has stated it will not move again.** Everything else in this
 > section — why it is layer C, why it is not gated, and *"neither push nor re-raise it"* below the
 > threshold — is unchanged and still governs. The paragraph below is left exactly as written,
 > because `MEMORY_ARCHITECTURE.md` §10 supersedes rather than mutates, and because §(d)'s value was
@@ -235,7 +236,15 @@ standing exemption for CI work, and not licence to re-raise the count when it is
 the same as §(d.1)'s: one grant, one date, for repairs whose verification cannot be obtained any
 other way.
 
+> **The number in the sentence above is superseded by §(d.5) (`2026-08-28`): it is now 300.** What
+> it says about the *grant's narrowness* is unchanged and still governs.
+
 #### (d.2) Amendment `2026-08-11` — the cadence is now **250 commits**
+
+> **Superseded by §(d.5) (`2026-08-28`): the number is now 300, and the owner has stated the mark
+> will not move again.** This section is left exactly as written, for its own reason: it is the
+> dated record of what was true between `2026-08-11` and `2026-08-28`, and its *method* — amend
+> rather than mutate, check the copies rather than assume them — is what §(d.5) follows.
 
 **Owner-set, `2026-08-11`, verbatim: *"Change the push cadence to 250 commits."*** Recorded here,
 in the same section as the number it replaces, because that is where every reader and every future
@@ -314,6 +323,76 @@ not revise it. If the owner adopts it, it belongs here as §(d.5).
 **What this does NOT license.** The cadence stays **250**. This is not a new threshold, not a
 standing exception for CI work, and not a licence to push whenever a run is red — the grant was
 owner-initiated, scoped to one repair, and has expired.
+
+> **The number in the sentence above is superseded by §(d.5) (`2026-08-28`): it is now 300.** What
+> the sentence says about the *grant* is unchanged and still governs — it was scoped, and it expired
+> when the run went green.
+
+#### (d.5) Amendment `2026-08-28` — the cadence is **300 commits**, and the owner has declared the mark SETTLED
+
+**Owner-set, `2026-08-28`, verbatim: *"Ok now set the push cadence to every 300 commits. after that
+I won't move the mark again, it is high enough."***
+
+**The threshold is 300 from this date.** Below it, §(d)'s rule is unchanged and still binding:
+**neither push nor re-raise it.** §(d.1)'s exception mechanism is likewise unchanged — a
+below-threshold push still needs an explicit owner grant, recorded on the date it is given.
+
+**The second sentence is the new fact, and it is not decoration.** §(d), §(d.2) and this amendment
+are three revisions in twenty-seven days, and each one left a session asking *is this number
+current?* — the owner asked that question themselves an hour before this directive
+(§(d.4)). *"After that I won't move the mark again, it is high enough"* closes that loop: the
+number is **settled**, so a future session should treat re-raising it as out of scope rather than as
+diligence. **What it does not mean:** it is not a promise binding the owner, who may revise anything
+at any time; it is a statement of intent that changes what a *session* should do, which is exactly
+what layer C is for.
+
+**Why an amendment and not an edit**, for §(d.2)'s reason and no other: `MEMORY_ARCHITECTURE.md` §10
+requires superseding rather than mutating, and rewriting `250 → 300` in place would destroy three
+dated facts that are still load-bearing and are not about the number — that **105 unpushed commits
+were explicitly judged acceptable** (§(d)), that the `2026-08-08` push at **195** was authorized
+rather than a broken rule (§(d.1)), and that the `2026-08-28` push at **9** was owner-initiated with
+an expiry that was met (§(d.4)). Forward pointers are added at the head of every superseded claim so
+no reader can meet a stale number without meeting this one.
+
+**COPIES CHECKED RATHER THAN ASSUMED — AND THE CHECK ITSELF IS THE FINDING THIS AMENDMENT ADDS.**
+§(d.2) grepped for the literal `200 commits` and reported three files. That pattern was too narrow,
+and this census found it out by failing **four times in a row** before it was right:
+
+| Pattern | What it missed |
+| --- | --- |
+| `200 commits` (§(d.2)'s) | `0053`'s *"a **200-commit** cadence"* — a hyphen |
+| `(200\|250\|300)[ -]commit` | `0057`'s wrapped *"cadence of 250 ⏎ commits"* — a newline between number and unit |
+| the same, over whitespace-**normalized** text | `0057` again: it writes *"a push cadence of **250** (§(d))"* with **no unit at all** |
+| **`cadence` within ±130 chars of a three-digit number**, normalized | nothing yet — this is the pattern that found all of them |
+
+**The lesson is portable and is the reason this table is here rather than in a task file: a census
+keyed on the UNIT misses every copy that omits it, and a census keyed on LINES misses every copy
+that wraps.** Key on the *concept* and normalize the whitespace. Re-runnable:
+`python3 -c "…"` over `git ls-files`, or by hand — the pattern is one regex.
+
+**The classified result.** Live layer-C surfaces carrying a present-tense number, all amended here
+with pointers: **this record** (§(d), §(d.2), §(d.3), §(d.4)),
+[`0057`](0057-the-un-bypassable-layer-is-unobserved-by-construction.md) (*"an owner-set push cadence
+of 250"*), and `docs/decisions/INDEX.md` (**two** rows — its `0041` row *and* its `0057` row, the
+second of which §(d.2)'s narrower census never had reason to look at). Deliberately **not**
+retro-edited, each for a stated reason rather than by omission:
+[`0053`](0053-changes-md-retirement.md) carries **two** cadence numbers and both are *dated
+accounts* — *"the owner granted an exceptional push at 195 unpushed against a 200-commit cadence"*
+and *"at `.10b` the locator sat 37 commits ahead"* — so they age into history and `0056` leaves them
+standing; and `docs/tasks/*` and `docs/archive/*` are layer-B and archival records of what was true
+when written (`docs/TASK_TREE.md`'s own note). **Residue asserted, not assumed:** re-run after the
+edits, no live layer-C surface states `250` as the current cadence without a pointer to this
+section — the only remaining unpointed occurrence is `0053`'s dated pair, which is the classified
+outcome and not a miss.
+
+**AND A CLASS THAT A NAIVE EDIT WOULD HAVE CORRUPTED, recorded because the near miss is the useful
+part.** Twelve tracked occurrences of *"250 commits"* have **nothing to do with the cadence** — they
+are the sliding **measurement window** of `0054`'s staleness census, `reverify_0054.sh`, and
+`UNGATED-PRACTICE-AUDIT`. A search-and-replace of `250 → 300` would have silently falsified five
+published measurements. They are identified and left alone.
+
+**Still deliberately not gated**, for §(d)'s own reason and with no new argument. The count remains
+`git rev-list --count origin/main..HEAD`.
 
 ### (e) Amendment `2026-08-01` — §(b) binds at DISCLOSURE time, not only at decision time
 
