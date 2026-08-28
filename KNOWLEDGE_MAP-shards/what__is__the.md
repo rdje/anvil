@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is the”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **112** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **113** question keys.
 
 - "what is the ANVIL CI packaging plan" -> [ci-packaging-prebuilt-binaries-and-github-action](../docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
 - "what is the ANVIL introspection API" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -104,6 +104,7 @@
 - "what is the right way to sabotage a file for a negative control" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01
 - "what is the second IDENTITY-DEEPENING extension" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
 - "what is the second STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-second-surface-generate-loop](../docs/decisions/0013-structured-emission-second-surface-generate-loop.md) · 2026-06-16
+- "what is the second read contract in this repository" -> [a-discovery-stub-that-enumerates-becomes-a-read-contract](../docs/knowledge/a-discovery-stub-that-enumerates-becomes-a-read-contract.md) · 2026-08-28
 - "what is the seventh STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-seventh-surface-procedural-if-else](../docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md) · 2026-06-22
 - "what is the seventh structured emission surface" -> [mux-if-emit](../docs/knowledge/mux-if-emit.md) · 2026-06-22
 - "what is the sixth STRUCTURED-EMISSION-EXPANSION surface" -> [structured-emission-sixth-surface-multi-output-task](../docs/decisions/0025-structured-emission-sixth-surface-multi-output-task.md) · 2026-06-22

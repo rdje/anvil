@@ -1,8 +1,9 @@
 # Knowledge Map — questions under “may”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **41** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **42** question keys.
 
+- "may I add a file to the list in CLAUDE.md" -> [a-discovery-stub-that-enumerates-becomes-a-read-contract](../docs/knowledge/a-discovery-stub-that-enumerates-becomes-a-read-contract.md) · 2026-08-28
 - "may I add a rust-toolchain.toml to the repo root" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
 - "may I append a Previously entry to a task tree's Last updated field" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
 - "may I append a Previously link to a task tree's Last updated field" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14

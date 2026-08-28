@@ -18,7 +18,7 @@ date: 2026-08-07
 status: accepted
 tags: [workflow, bootstrap, session-recovery, memory-architecture, owner-directive, budget, docs, north-star]
 evidence: docs/tasks/BOOTSTRAP-READ-CONTRACT.md (`.0`'s 12.7 MB / 3.0x measurement and the owner directive recorded verbatim; `.1`'s tier-by-tier loss measurements); MEMORY_ARCHITECTURE.md §5 (the read path this binds to filenames) and §3 (layer D is queried, not loaded); .claude/settings.json (the `PostCompact` hook that re-injects SESSION_BOOTSTRAP.md verbatim, making the fixed tier a per-compaction cost); docs/decisions/0042-task-tree-index-is-a-mixed-surface.md (416 of 508 leaves re-stated in the index); docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md (9 of 13 CODEBASE_ANALYSIS.md per-file claims stale); docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md (the B1/B2/A surface classification and the derived-not-fitted cap method)
-reverify: "python3 -c \"import os,glob;b=os.path.getsize;W=4*1024*1024;F=['README.md','MEMORY.md','MEMORY_ARCHITECTURE.md','DOCTRINE_ENFORCEMENT.md','TOOLBOX.md','COMMIT.md','SESSION_BOOTSTRAP.md'];f=sum(map(b,F));L=['README.md','ROADMAP.md','MEMORY.md','CHANGES.md','DEVELOPMENT_NOTES.md','CODEBASE_ANALYSIS.md','USER_GUIDE.md','COMMIT.md','docs/TASK_TREE.md'];l=sum(map(b,L))+sum(map(b,glob.glob('book/src/*.md')));print('fixed tier',f,'B =',round(100*f/W,2),'pct of window,',round(100*f/262144,1),'pct of the 262144 B budget; replaced section-1 mandate',l,'B =',round(l/W,2),'x window')\"   # expect ~120,178 B / 45.8 pct of budget AT THIS COMMIT and rising slowly; the budget was derived from the 114,689 B measured one commit earlier, at 13c9cdf. The replaced mandate exceeds a whole window on its own."
+reverify: "python3 -c \"import os,glob,subprocess as sp;b=os.path.getsize;W=4*1024*1024;g=lambda a:sp.run(a,capture_output=True,text=True).stdout.strip();h=lambda p:b(p) if os.path.exists(p) else int(g(['git','cat-file','-s',g(['git','rev-list','-1','HEAD','--',p])+'^:'+p]));F=['README.md','MEMORY.md','MEMORY_ARCHITECTURE.md','DOCTRINE_ENFORCEMENT.md','TOOLBOX.md','COMMIT.md','SESSION_BOOTSTRAP.md'];f=sum(map(b,F));L=['README.md','ROADMAP.md','MEMORY.md','CHANGES.md','DEVELOPMENT_NOTES.md','CODEBASE_ANALYSIS.md','USER_GUIDE.md','COMMIT.md','docs/TASK_TREE.md'];l=sum(map(h,L))+sum(map(b,glob.glob('book/src/*.md')));P=['AGENTS.md','CLAUDE.md','GEMINI.md','.cursorrules','.windsurfrules','.github/copilot-instructions.md'];n=sum('take no reading list' not in open(p).read() for p in P);print('fixed tier',f,'B =',round(100*f/W,2),'pct of window,',round(100*f/262144,1),'pct of the 262144 B budget; replaced section-1 mandate',l,'B =',round(l/W,2),'x window; harness pointers still mandating a reading list',n,'of',len(P))\"   # THE FIXED-TIER FIGURE MOVES AND IS NOT PINNED HERE: it was 120,178 B / 45.8 pct when this record landed, peaked at 371,793 / 141.8 pct (0099, 2026-08-20) and reads 188,467 / 71.9 pct at 2026-08-28. Run scripts/live_doc_inventory.py --census for the authoritative figure — it PARSES the budget and the F=[...] set from this very file, so this command and that leg cannot disagree. The last term is BOOTSTRAP-READ-CONTRACT.3's residue and is the one that must stay 0 of 6. CHANGES.md is read from git (retired at 0053) so a retirement cannot break this producer, which it did between 2026-08-08 and 2026-08-28."
 ---
 
 # 0049 - BOOTSTRAP-READ-CONTRACT.1: the bootstrap read is scoped to the work
@@ -177,6 +177,41 @@ scope discipline, stated so it does not read as an oversight: `.1` owns the cont
 `MEMORY_ARCHITECTURE.md`, and `COMMIT.md` requires one completed leaf per commit. The
 residue is stated rather than hidden: **until `.3` lands, one of the two contracts is
 correct and the other still names a list.**
+
+> **DISCHARGED `2026-08-28` AT `BOOTSTRAP-READ-CONTRACT.3`, AND THREE OF THE FOUR FIGURES
+> ABOVE HAD MOVED FIRST — ADDITIVELY PER [`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md);
+> the table and the paragraph above stay exactly as measured on `2026-08-07`.**
+>
+> `.3` re-derived rather than reused, and the re-derivation changed which arguments were
+> still available. Measured at `48d7e35`:
+>
+> | §(c)'s claim, `2026-08-07` | at `2026-08-28` | what moved it |
+> | --- | --- | --- |
+> | the pointer list is **801,434 B** | **171,576 B** — 4.7× smaller | `KNOWLEDGE_MAP.md` alone, below |
+> | it mandates the **694,469 B** derived `KNOWLEDGE_MAP.md` in full | **4,275 B** | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5a` / `.5b2` / `.5c2` (`2026-08-14`→`17`): 1,085,719 → 555,072 → 317,916 (sharded) → 4,206, then `0078` removed the id-keyed catalog. The map is now a bounded root index beside 323 shards totalling 467,893 B |
+> | reading it in full is **contraindicated** by its own standard | **spent** | `SESSION_BOOTSTRAP.md` Tier 3 now says to open the map *"the whole file, in one call"* ([`0078`](0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md)). What survives is narrower and is still a disagreement: the pointer mandated it **unconditionally at bootstrap**, where the contract enters it **on a question** |
+> | the intersection is **exactly two files** | **five** | this record's own `.1`. §(c) intersected against the §1 mandate `.1` was replacing; against the Tier 1 that replaced it the shared set is `README.md`, `MEMORY.md`, `MEMORY_ARCHITECTURE.md`, `DOCTRINE_ENFORCEMENT.md`, `TOOLBOX.md` |
+>
+> **One claim did not move, and it is the one the repair was actually for:** *none of the six
+> routed to `SESSION_BOOTSTRAP.md` at all.* A session's first read pointed away from the only
+> contract that governs its read. `.3` deleted the list and routed to the contract — six bodies
+> re-proved byte-identical at **699 B** (from 732 B), every file smaller than before
+> (756/757/757/737/737/758 → 725/726/726/706/706/727 B), and the `MEMORY-ARCH` assertion that
+> each names `README.md` **and** `MEMORY_ARCHITECTURE.md` negative-controlled both ways, before
+> and after.
+>
+> **`.4`'s scope note still stands: a THIRD read contract exists** — a session's own start-up
+> instructions, owner-owned and in no tracked file — so this discharge covers the *second* one
+> only, and `SESSION_BOOTSTRAP.md`'s conflict block remains the whole treatment for the third.
+>
+> **This record's `reverify` was DEAD when `.3` opened it, which is why the figures above went
+> unchecked for three weeks.** It sized a list containing `CHANGES.md`, retired at
+> [`0053`](0053-changes-md-retirement.md) on `2026-08-08`, so it raised `FileNotFoundError` from
+> that day. `KNOWLEDGE-MAP` asserts the field is **present**, never that it **runs** — the limit
+> `TOOLBOX.md` §8 states in the abstract, arriving on this record. Repaired as a **pointer**, not
+> a claim: the retired member is now sized from git, so no future retirement can break the
+> producer, and the command gained the term that keeps `.3` discharged — *harness pointers still
+> mandating a reading list*, which must read **0 of 6**.
 
 ## The candidates, each with its failure mode
 

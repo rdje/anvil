@@ -226,7 +226,7 @@ commands** it runs. Path-agnostic and copy-pasteable, exactly like `MEMORY_ARCHI
 - `TOOLBOX.md`: your project's own diagnostic tools + the required checklist boxes.
 - which heavy checks are CI-only vs pre-commit.
 
-### C — DISCOVERY, one bootstrap pointer per harness (all IDENTICAL content; each points at `README.md` + `MEMORY_ARCHITECTURE.md` + `TOOLBOX.md` + this file)
+### C — DISCOVERY, one bootstrap pointer per harness (all IDENTICAL content; each routes to the entrypoint pair — `README.md` + `MEMORY_ARCHITECTURE.md` — and to the project's read contract, and enumerates nothing further)
 `AGENTS.md` (Codex / Amp / common), `CLAUDE.md` (Claude Code), `GEMINI.md` (Gemini CLI),
 `.cursorrules` (Cursor), `.windsurfrules` (Windsurf), `.github/copilot-instructions.md` (Copilot).
 Ship whichever harnesses your team uses; keep their **body** identical (each may
@@ -234,6 +234,23 @@ carry its own title line — ANVIL's five differ only there, measured
 `2026-07-31`). Cite doctrine provenance by **owner + date**, never by one of these
 files: a rule that binds every author must not appear to rest on what a single
 harness was told.
+
+**A discovery stub ROUTES; the moment it enumerates it has become a second read
+contract.** The heading above said *points at `README.md` + `MEMORY_ARCHITECTURE.md`
++ `TOOLBOX.md` + this file* until `2026-08-28`, and ANVIL's own six bodies had grown
+that into a **seven-item imperative read list** — measured against the project's real,
+tiered contract at [`0049`](docs/decisions/0049-the-bootstrap-read-is-scoped-to-the-work.md)
+§(c) and deleted at `BOOTSTRAP-READ-CONTRACT.3`. The failure is **structural rather
+than careless**, which is why the instruction changed and not just the instance: a stub
+that names files is one verb away from mandating them, the six identical bodies then
+propagate that mandate to every harness at once, and the stub is read **before** the
+contract it competes with — so the losing list is the one the project actually
+maintains. Name the entrypoint pair and the read contract; let the contract say what
+is read. **Two destinations are load-bearing and one is not:** the pair is what
+`MEMORY_ARCHITECTURE.md` §9's self-check asserts, so it cannot be dropped; anything
+beyond it survives through the entrypoint, and must be proved to before it is removed
+([`MEMORY_ARCHITECTURE.md` §6](MEMORY_ARCHITECTURE.md)'s *"prove that destination by
+destination"*).
 
 ### D — OPTIONAL harness hooks (a bonus where supported — NOT required for enforcement)
 `.claude/settings.json` (Claude Code `SessionStart`/`PostCompact`/`PreToolUse` reminders).

@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “where”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **57** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **58** question keys.
 
 - "where are ANVIL's own diagnostic tools listed" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
 - "where did Current CLI truth go" -> [readme-landing-page-restoration](../docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30
@@ -51,6 +51,7 @@
 - "where is the doctrine registry and driver" -> [doctrine-enforcement](../docs/knowledge/doctrine-enforcement.md) · 2026-06-22
 - "where is the list of all active task trees" -> [resume-pointer-holds-one-work-unit-not-a-roster](../docs/decisions/0050-resume-pointer-holds-one-work-unit-not-a-roster.md) · 2026-08-07
 - "where is the mdbook version ci installs written down" -> [two-tool-dependencies-cannot-share-one-exit-code](../docs/decisions/0113-two-tool-dependencies-cannot-share-one-exit-code.md) · 2026-08-28
+- "where is the one read contract for a session" -> [a-discovery-stub-that-enumerates-becomes-a-read-contract](../docs/knowledge/a-discovery-stub-that-enumerates-becomes-a-read-contract.md) · 2026-08-28
 - "where is the owner directive that a defect is only handled if a task-tree owns it" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "where is the toolchain the local lint gate runs on written down" -> [a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine](../docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md) · 2026-08-28
 - "where is the union soft up-opt implemented" -> [sv-version-soft-union-upopt](../docs/knowledge/sv-version-soft-union-upopt.md) · 2026-06-16

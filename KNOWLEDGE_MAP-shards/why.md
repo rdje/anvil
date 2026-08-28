@@ -10,8 +10,8 @@
 - **can't** → [why can't](why__can-t.md) · 1 question key
 - **check** → [why check](why__check.md) · 1 question key
 - **did** → [why did](why__did.md) · 62 question keys
-- **do** → [why do](why__do.md) · 8 question keys
-- **does** → [why does](why__does.md) · 87 question keys
+- **do** → [why do](why__do.md) · 9 question keys
+- **does** → [why does](why__does.md) · 88 question keys
 - **doesn't** → [why doesn't](why__doesn-t.md) · 2 question keys
 - **don't** → [why don't](why__don-t.md) · 1 question key
 - **generate** → [why generate](why__generate.md) · 1 question key

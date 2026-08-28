@@ -10,6 +10,53 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a discovery stub that enumerates is a read contract, and an acceptance criterion is a claim that goes stale like any other — `BOOTSTRAP-READ-CONTRACT.3`
+
+Four things came out of deleting the second mandatory-read contract that outlive the leaf.
+
+**A pointer file that names documents has already become a contract, whatever verb it uses.**
+The six harness bootstrap files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`,
+`.windsurfrules`, `.github/copilot-instructions.md`) are *discovery stubs*: their whole job is to
+route an agent to the system of record. ANVIL's had grown a seven-item **`Read A, B, C …`** list,
+and nobody decided to — it accreted a file at a time, six-fold, because the identical-body
+contract that keeps the set consistent also multiplies every addition. Three properties make
+"route, never enumerate" a rule rather than a preference: a stub is **one verb away** from a
+mandate; it is read **before** the contract it competes with, so on a disagreement the stub wins
+and the maintained contract loses; and nothing holds the two in parity. The repair had to reach
+the **portable instruction**, not only the instance — `DOCTRINE_ENFORCEMENT.md` §8 Group C told
+every adopter to *point at four files*, which is where ANVIL's list started.
+
+**Re-derive an acceptance criterion before executing it; it is a claim with a date on it.**
+`.3` was registered on four measurements from `0049` §(c). **Three had moved and one argument was
+spent outright.** The pointer list was 801,434 B when measured and **171,576 B** when opened —
+almost all of the difference being `KNOWLEDGE_MAP.md` going **694,469 → 4,275 B** as a different
+tree sharded it. That killed the clause *"reading it in full is contraindicated by its own
+standard"*: the map is now a bounded root index and `SESSION_BOOTSTRAP.md` Tier 3 tells you to
+open it whole, in one call. The intersection claim moved for a subtler reason — `.1`, **this
+tree's own previous leaf**, replaced the §1 that the *"exactly two files"* was measured against,
+so the honest figure is five. **The general form: a leaf's acceptance ages against the repository
+the way a published number does, and the leaf most likely to invalidate it is the one before it
+in the same tree.** Executing a stale criterion literally would have produced a correct-looking
+repair argued from three false premises.
+
+**`KNOWLEDGE-MAP` asserts that a `reverify:` is PRESENT, never that it RUNS — and the gap is not
+theoretical.** `0049`'s own `reverify` sized a file list containing `CHANGES.md`, retired at
+`0053` on `2026-08-08`. It had raised `FileNotFoundError` from that day, for three weeks, with the
+doctrine green throughout — the limit `TOOLBOX.md` §8 states in the abstract, arriving on the
+record a leaf actually depended on. **Reach for a record's `reverify` early, because running it is
+the only thing that distinguishes a live producer from a decorative field.** The repair is a
+*pointer* repair under `0056`: the retired member is now sized **from git**, so no future
+retirement can break the producer, rather than dropping the member and silently changing the
+number it prints.
+
+**Run the record's own reverify instead of re-deriving its number — it withdrew an alarm here.**
+Measuring the Tier-1 fixed read at **71.9 %** of its 262,144 B budget against `0049`'s landing
+figure of **45.8 %** reads as a budget running away, and that sentence was drafted. `0099`'s
+reverify says otherwise: the tier peaked at **141.8 %** on `2026-08-20` and the containment tree
+brought it back, so 71.9 % is the **repaired** state and `--census` prints *within*. The
+derivation was arithmetically right and the conclusion was backwards, because the baseline was
+chosen rather than read. A published alarm would have cost a session chasing a fixed defect.
+
 ## 2026-08-28 — a version that lives in a URL is a pin nobody can read, and two tool dependencies cannot share one exit code — `CI-GATE-HEALTH.23`
 
 Three things came out of closing the mdBook half of the local/CI divergence that are worth

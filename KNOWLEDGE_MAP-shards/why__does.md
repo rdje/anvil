@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **87** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **88** question keys.
 
 - "why does --debt fail after I made a surface smaller" -> [a-debt-pinned-part-sheds-one-allowance-per-commit](../docs/knowledge/a-debt-pinned-part-sheds-one-allowance-per-commit.md) · 2026-08-27
 - "why does --debt still report OVER after a repair that makes the surface fit" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
@@ -12,6 +12,7 @@
 - "why does .githooks/commit-msg accept an id docs/TASK_TREE.md forbids" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
 - "why does 0059's outlive argument not apply to the fact-id catalog" -> [a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table](../docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md) · 2026-08-17
 - "why does 262144 mean two different things in this repository" -> [the-tier-1-read-budget-is-a-bound-nothing-summed-to](../docs/decisions/0099-the-tier-1-read-budget-is-a-bound-nothing-summed-to.md) · 2026-08-20
+- "why does AGENTS.md not list the docs to read" -> [a-discovery-stub-that-enumerates-becomes-a-read-contract](../docs/knowledge/a-discovery-stub-that-enumerates-becomes-a-read-contract.md) · 2026-08-28
 - "why does ANVIL always emit a default arm" -> [case-qualifiers-unique-priority](../docs/knowledge/case-qualifiers-unique-priority.md) · 2026-08-01
 - "why does ANVIL factor the replication count instead of looking for a nested replication" -> [nested-generate-loop-emit](../docs/knowledge/nested-generate-loop-emit.md) · 2026-08-27
 - "why does ANVIL not add a new downstream tool column as the first signoff increment" -> [signoff-automation-first-increment](../docs/decisions/0006-signoff-automation-first-increment.md) · 2026-06-15
