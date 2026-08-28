@@ -10,6 +10,72 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — the declaration was right and the sentence beside it was wrong; four predicates, and none of them earns a gate — `WORK-UNIT-ID-DOMAIN-GAP.3`
+
+**The blind spot is structural and it is documented: `--operations` re-derives the number and
+never reads the sentence that derives it.** So when `.1a` re-measured `KNOWLEDGE_MAP.md`'s
+answer-key p90 from `14` to `13`, it correctly moved `multiplicand` and `health_target` — and
+left two fields beside them stating the old arithmetic, under a fully green driver, indefinitely.
+`DOCTRINE_ENFORCEMENT.md` §9's named limit, arriving inside the registry rather than in layer-C
+prose.
+
+**THE CENSUS EARNED ITS PLACE IN THE FIRST FIVE MINUTES.** The leaf named two fields. The census
+found **four disagreements in two surfaces**, and the fourth was in a surface nobody had flagged:
+`docs/tasks/`'s own `multiplicand_derivation`, still reading *"p90 … 14, measured over the 88
+parts"* against a declared **18** over **97**. Its *sibling* `derivation` was correct — but only
+because that one had been amended additively four times as the p90 drifted `14 → 15 → 17 → 18`,
+while the field next to it had never been touched. A leaf that repaired the two fields a reader
+happened to see would have left it, which is `0066` §(f)'s class exactly.
+
+**FOUR PREDICATES, EACH SHARPER, AND THE NUMBERS ARE THE PRODUCT.**
+
+| Predicate | Candidates | Real | Precision |
+| --- | --- | --- | --- |
+| every declared sibling number must appear in the prose | 62 of 118 | 4 | 6.5 % |
+| the FIRST arithmetic result after a dimension word | 37 | 4 | 11 % |
+| the LAST result in the last clause naming the dimension | 15 | 4 | 27 % |
+| …and a `ceiling_derivation` compared to the **ceiling**, not the target | 8 | 4 | 50 % |
+
+That last correction alone removed **9 of 15** fires, which is worth noticing on its own: a
+predicate can be wrong about *which declaration a sentence derives*, not just about the number.
+
+**AND THE DECISIVE MEASUREMENT IS THE ONE TAKEN AFTER THE REPAIR: 6 fires, 0 real.** On a
+registry whose four disagreements are fixed, the best predicate still fires six times — an
+**intermediate product** before rounding (`bytes = 26 x 65 = 1,690 to the nearest KiB = 2,048`),
+an **additive journal** whose first arithmetic is superseded, a **historical mention** in a field
+that says what it *used to* claim, and a **mixed sentence** carrying two dimensions. None is a
+defect. A gate that fires six times on a correct tree is one that gets deleted, taking its
+coverage with it — `0075` refused a proximity predicate on a weaker version of this same
+measurement, and `0033` §(c) already records that a syntactic detector for a semantic relation
+has only the two failure modes MISS and CRY WOLF. **No gate.**
+
+**THE REPAIR SHAPE IS THE PART THAT GENERALISES, AND IT IS NOT *write 13 instead of 14*.** `13`
+will be wrong too, on the next re-measurement. A sentence carrying a copy of a number some mode
+re-derives passes `0033`'s three-part test outright — derivable, growth-coupled, silent — so the
+repair is to **remove the number from the prose**: the derivation keeps the **formula**
+symbolically, and adds a **dated instantiation**, which cannot become false because it is history
+rather than a claim about now (`0056`). The class is gone *by construction* at that site instead
+of being watched.
+
+**A SMALL THING THAT WOULD HAVE BEEN STALE ON ARRIVAL.** The dated instantiation first read *"over
+204 facts"*. The commit that writes that sentence adds a decision record of its own — so `204`
+would have been wrong the instant it landed, which is `0051`'s hand-copied-hash failure arriving
+in a sentence. Re-derived against the **resulting** tree it is `205`, and the field says why it is
+`205`.
+
+**The census ships**, with seven rung-R1 `--self-test` fixtures proving a planted disagreement is
+found on *both* dimensions and that each of the four false-fire shapes does **not** fire. That is
+the difference between a measured refusal and a remembered one: the `6 fires / 0 real` is
+re-runnable by anyone who doubts it. Its exit code is instrument health and says so. Ruled in
+[`0111`](docs/decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md).
+
+**Honest limit, stated rather than implied:** the formula-plus-dated-instantiation shape is
+applied to the **4 instances found**, not to the other **43** derivation fields, which still
+restate numbers with nothing watching them. What changed is that the class has a name, a census
+that re-runs, and a repair shape — not a gate.
+
+---
+
 ## 2026-08-28 — the doctrine was not blind; the row that kept PASSING was the defect — `WORK-UNIT-ID-DOMAIN-GAP.4`
 
 **Three RED rows said *expected fires, observed silent*, which is the shape of a registered

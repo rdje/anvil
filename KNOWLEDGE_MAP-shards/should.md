@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “should”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **45** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **46** question keys.
 
 - "should ANVIL docs use absolute paths" -> [live-doc-path-portability](../docs/decisions/0002-live-doc-path-portability.md) · 2026-06-04
 - "should ANVIL expose an MCP server for AI agents" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -29,6 +29,7 @@
 - "should USER_GUIDE's knob table list --seed and --out" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
 - "should USER_GUIDE.md be included into the book as a chapter" -> [book-never-links-outside-book-src](../docs/decisions/0046-book-never-links-outside-book-src.md) · 2026-08-01
 - "should a book link pin main or a commit SHA" -> [book-links-to-the-file-it-stopped-duplicating](../docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02
+- "should a check compare a derivation's prose against the value beside it" -> [a-derivation-states-the-formula-and-a-dated-instantiation](../docs/decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md) · 2026-08-28
 - "should a classify function return one category or a set" -> [a-first-match-classifier-loses-every-category-but-the-first](../docs/knowledge/a-first-match-classifier-loses-every-category-but-the-first.md) · 2026-08-16
 - "should a control assert a measured value or an invariant" -> [a-constructed-fixture-protects-the-input-not-the-premise](../docs/decisions/0072-a-constructed-fixture-protects-the-input-not-the-premise.md) · 2026-08-15
 - "should a control pin a number measured from the file it tests" -> [a-fires-rows-needle-must-not-appear-in-the-compliant-baseline](../docs/decisions/0110-a-fires-rows-needle-must-not-appear-in-the-compliant-baseline.md) · 2026-08-28

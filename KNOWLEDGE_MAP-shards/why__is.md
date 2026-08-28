@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **116** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **117** question keys.
 
 - "why is -D warnings kept as a hard failure in CI" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
@@ -31,6 +31,7 @@
 - "why is a headline metric improving while the thing it measures gets worse" -> [a-delegated-bound-expires-when-its-owner-closes](../docs/knowledge/a-delegated-bound-expires-when-its-owner-closes.md) · 2026-08-12
 - "why is a line cap alone not enough" -> [overflow-destination-classification-and-the-unmeasured-axis](../docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md) · 2026-07-31
 - "why is a markdown link to ../../USER_GUIDE.md forbidden in the book" -> [book-never-links-outside-book-src](../docs/decisions/0046-book-never-links-outside-book-src.md) · 2026-08-01
+- "why is a measured p90 restated in prose a shadow" -> [a-derivation-states-the-formula-and-a-dated-instantiation](../docs/decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md) · 2026-08-28
 - "why is a missing row less serious than a wrong exemption" -> [exemption-list-asserts-absence](../docs/knowledge/exemption-list-asserts-absence.md) · 2026-08-01
 - "why is a one-directional coverage check a silent exemption" -> [never-parse-a-formatter-for-a-semantic-set](../docs/knowledge/never-parse-a-formatter-for-a-semantic-set.md) · 2026-07-31
 - "why is a p90 over a young surface not the largest normal update" -> [an-allowance-is-measured-on-the-dimension-its-ceiling-bounds](../docs/decisions/0085-an-allowance-is-measured-on-the-dimension-its-ceiling-bounds.md) · 2026-08-18

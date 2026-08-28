@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “what is the”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **111** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **112** question keys.
 
 - "what is the ANVIL CI packaging plan" -> [ci-packaging-prebuilt-binaries-and-github-action](../docs/decisions/0022-ci-packaging-prebuilt-binaries-and-github-action.md) · 2026-06-18
 - "what is the ANVIL introspection API" -> [agent-introspection-mcp-lane](../docs/decisions/0004-agent-introspection-mcp-lane.md) · 2026-06-14
@@ -48,6 +48,7 @@
 - "what is the difference between an empty retirement class and an unrepresentable one" -> [an-operation-that-has-never-had-a-subject-is-not-a-bound](../docs/decisions/0068-an-operation-that-has-never-had-a-subject-is-not-a-bound.md) · 2026-08-14
 - "what is the difference between an eroding practice and a stale specification" -> [practice-survives-as-a-by-product-not-by-a-gate](../docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
 - "what is the difference between an unreachable limit and a transition debt" -> [a-target-no-admissible-derivation-can-reach](../docs/decisions/0066-a-target-no-admissible-derivation-can-reach.md) · 2026-08-14
+- "what is the difference between correcting a derivation in place and amending it additively" -> [a-derivation-states-the-formula-and-a-dated-instantiation](../docs/decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md) · 2026-08-28
 - "what is the difference between num_fsms and num_fsm_modules" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
 - "what is the doctrine-enforcement architecture" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "what is the downstream adapter interface" -> [downstream-adapter-interface](../docs/decisions/0020-downstream-adapter-interface.md) · 2026-06-17
