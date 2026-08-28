@@ -10,6 +10,53 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a command whose success is a nonzero exit, and a stale count that points away from a live claim — `REVERIFY-EXECUTABILITY.6c3`
+
+Two of the five second defects `.6c3` uncovered were not broken commands. They were **true
+records carrying sentences that had stopped being true**, and neither shape is caught by
+anything mechanical.
+
+**A field that reports failure whenever its record is true.** `0057`'s `reverify:` is
+
+```text
+grep -lE 'gh api|curl |wget |https?://[a-z]' scripts/check_*.sh …   # expect NO OUTPUT
+```
+
+and the record's whole argument is that **no** registered doctrine check reaches the network.
+`grep` exits `1` when it matches nothing — so the field exited `1` exactly when the claim held,
+and `0` only if the record had been falsified. A reader who checks `$?` reads the verdict
+**backwards**. This is not a `grep` gotcha; it is a general one:
+
+> When a claim is an **absence**, the natural command's success code is inverted. Write the
+> field so that *the claim holding* is exit `0` — `! grep …`, or a wrapper that asserts the
+> emptiness — otherwise the artifact says the opposite of what it means.
+
+`.6c1` had measured this field as failing and correctly classified it as *not a defect in the
+claim*. It is a defect in the **shape**, and the shape is what a reader executes.
+
+**A stale count and a live claim pointing in opposite directions.** `0065` and `0067` both
+pinned *"expect 11 registered doctrines and NO twelfth"*. The registry is at **12**, because
+`CI-GATE-HEALTH.7` registered `WORKFLOW-PARSE`. Taken at face value the annotation says the
+record is **falsified** — `0065` even spells out that *"a twelfth id … FALSIFIES this record"*.
+
+It does not. `0065`'s operative claim is narrower than its own annotation: no registered id may
+carry **either of its two legs' subjects**, and `WORKFLOW-PARSE`'s subject is whether a tracked
+workflow file parses. The record stands.
+
+> A pinned aggregate is not merely *stale* — it can be stale in a direction that **accuses its
+> own record**. `0114`'s rule (an annotation states a dated observation, not a prediction) is
+> usually argued as protection against noise; this is the case where obeying it is the
+> difference between reading a record as live and retiring it by arithmetic.
+
+Both fields now say *read the ids, not the count*, with the count kept as a dated observation —
+`0056`'s additive shape, so the movement stays legible.
+
+**And a third, smaller one worth the line:** `0047` built its fixture with `mktemp`, which
+resolves `$TMPDIR` at runtime and therefore wrote to the **boot volume**, under a green
+`NO-BOOT-VOLUME-REFS` — that check matches literal path *shapes* in tracked files, so a runtime
+resolution is invisible to it. That is `UNGATED-PRACTICE-AUDIT.11`'s finding arriving in a
+decision record rather than in a check, and it is the third instance of the class.
+
 ## 2026-08-28 — two independent readers of one wrong predicate agree as loudly as two correct ones — `REVERIFY-EXECUTABILITY.6c2`
 
 Repairing the thirteen `docs/knowledge/` `reverify:` fields meant running each one for the
