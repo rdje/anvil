@@ -58,51 +58,23 @@ import shutil
 import subprocess
 import sys
 
+from reverify_field import cards, command_region, field, strip_outer_quotes
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SCAN_DIRS = ["docs/knowledge", "docs/decisions"]
 
 EXIT_OK = 0
 EXIT_FLOOR = 2
 
-FRONT_MATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 # `-c` then whitespace then an escaped quote. The escape can only have been intended as the
 # opening delimiter of the wrapped command, so the reader's shell mis-parses it.
 WRAPPER_RE = re.compile(r"-c\s+\\\"")
 
 
-def field(front_matter: str, key: str) -> str:
-    """The repository's own front-matter extractor (shared with the `.0` probe)."""
-    m = re.search(rf"^{key}:\s*(.*?)(?=^\S|\Z)", front_matter, re.S | re.M)
-    return m.group(1).strip() if m else ""
 
 
-def cards() -> list[tuple[str, str]]:
-    """Every fact card: a `.md` under the scan dirs with a non-empty `answers:`."""
-    out = []
-    for d in SCAN_DIRS:
-        full = os.path.join(ROOT, d)
-        if not os.path.isdir(full):
-            continue
-        for name in sorted(os.listdir(full)):
-            if not name.endswith(".md"):
-                continue
-            rel = f"{d}/{name}"
-            with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
-                text = fh.read()
-            m = FRONT_MATTER_RE.match(text)
-            if m and field(m.group(1), "answers"):
-                out.append((rel, m.group(1)))
-    return out
 
 
-def strip_outer_quotes(value: str) -> str:
-    """The ONE transformation every consumer in this repository performs — no more."""
-    s = value
-    if s.startswith('"'):
-        s = s[1:]
-    if s.endswith('"'):
-        s = s[:-1]
-    return s
 
 
 def parses(text: str) -> bool:
@@ -114,7 +86,11 @@ def parses(text: str) -> bool:
 def classify(value: str) -> str:
     s = strip_outer_quotes(value)
     bad_parse = not parses(s)
-    wrapper = bool(WRAPPER_RE.search(s))
+    # THE WRAPPER LEG READS ONLY THE COMMAND REGION (`REVERIFY-EXECUTABILITY.7`). It searched the
+    # WHOLE line until `2026-08-28`, so an escape sitting in the trailing COMMENT — prose quoting a
+    # command, which the shell never parses — counted as a broken wrapper. Measured: 4 of the 17
+    # WRAPPER/BOTH rows were that, and the published headline was 30 where it should read 26.
+    wrapper = bool(WRAPPER_RE.search(command_region(value)))
     if bad_parse and wrapper:
         return "BOTH"
     if bad_parse:

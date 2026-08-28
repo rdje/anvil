@@ -10,6 +10,57 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — asked whether five findings still stood; two did not — `REVERIFY-EXECUTABILITY.7`
+
+Re-deriving beat defending, and the interesting part is that the two failures had the **same
+root**: both `reverify:` censuses answered *"where does the trailing comment begin?"* with
+`split("#", 1)`. That is not the shell's rule. A `#` inside quotes, inside a `sed` script, or after
+a backslash is not a comment — and the naive split disagrees with `bash` on **8 of 158** fields.
+
+| Finding | Published | Corrected |
+| --- | ---: | ---: |
+| inert legs, STRICT / LOOSE | 53 / 77 | **49 / 72** |
+| not pasteable | 30 | **26** |
+| demonstration legs exiting `0` | 4 of 4 | **stands** |
+| registry `CURRENT VALUE 91` vs `index_entries 114` | — | **stands** |
+| the 21-vs-31 gap | *extractor + scope* | **scope alone; the extractor contributes zero** |
+
+**Three separate mechanisms produced two wrong numbers, and each is worth keeping.**
+
+**One — a number with no producer, in the tree that forbids exactly that.** `53`/`77` came from a
+session heredoc. `REVERIFY-EXECUTABILITY`'s acceptance criteria say *"no claim in this tree is
+published without its producer being runnable by a reader"*, and I had written that sentence myself
+four commits earlier. The rule was not weak; it was **enforced by nothing but attention**, and
+attention is what runs out at the end of a long batch. The generalisable form: **a rule you enforce
+by remembering it is a rule you will break when tired**, and the fix is the producer, not resolve.
+
+**Two — measured before the subject stopped moving, again.** `53` was computed *before* `.5c`
+repaired `0092` and `0094`, and published in the commit that repaired them. Re-running the same
+naive predicate afterwards gives `51`. `.0` recorded this exact defect three commits earlier as
+*"an interval open at `HEAD` is not a measurement"* — and it recurs because the measurement and the
+mutation are in one commit, which is not obviously a temporal ordering at all while you are inside
+it.
+
+**Three — a leg that searched the whole field instead of the part the shell parses.** The
+paste-fidelity `WRAPPER` leg looked for `-c \"` anywhere; four of its hits had that escape inside
+the **comment**, i.e. prose quoting a command. The shell never parses a comment, so those fields
+paste fine. `WRAPPER` 5 → 1; `BOTH` and `PARSE` untouched, so the loud leg was never affected — only
+the clever one.
+
+**And the row that mattered most was the one that did not move.** The expectation census's headline,
+`PINNED_MOVING = 0`, is identical before and after the fix: all four re-classified cards land in
+`NO_ANNOTATION` and none was ever flagged. Its *sub-buckets* moved, `62/28/61 → 60/26/65`. That is
+`.0`'s *"a wrong sub-tally under a right headline is invisible"* arriving for the second time in
+this tree — and the reason to state it loudly is that a correct headline is exactly what stops
+anyone from checking the rest.
+
+**The comment rule now lives in one place and is checked against `bash`, not against me.**
+`scripts/reverify_field.py`'s self-test appends a sentinel to each constructed line and requires the
+model's verdict to agree with whether `bash` actually executed it. Two rows went red on the first
+run — **both because a hand-counted column index was off by one**, while `bash` and the model agreed
+with each other. Fourth hand-counted number wrong in this tree in one day. If there is a single
+lesson from the whole batch, it is that one.
+
 ## 2026-08-28 — a demonstration value pinned to something alive, and a comment that eats the rest of the line — `REVERIFY-EXECUTABILITY.5c`
 
 Two annotations set an environment override to make a check **fail on purpose** — the honest way

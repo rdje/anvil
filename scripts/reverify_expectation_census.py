@@ -56,14 +56,21 @@ import os
 import re
 import sys
 
+from reverify_field import (cards, command_region, field, strip_outer_quotes,
+                            annotation)
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SCAN_DIRS = ["docs/knowledge", "docs/decisions"]
 
 EXIT_OK = 0
 EXIT_FLOOR = 2
 
-FRONT_MATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 DATE_RE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
+# THE ANNOTATION REGION IS THE SHELL'S, NOT A SUBSTRING SEARCH (`REVERIFY-EXECUTABILITY.7`).
+# This file split on the first `#` anywhere in the line until `2026-08-28`, which disagrees with
+# `bash` on 8 of 158 fields and moved four cards between buckets. `scripts/reverify_field.py` now
+# owns the rule for all three instruments — one mechanism, never two.
+#
 # WIDENED TWICE, BOTH TIMES BY READING THE FIRES RATHER THAN BY TUNING A RATIO. Each widening
 # moved records OUT of the class that had already disclaimed, in their own words, in capitals:
 #   * first pass  — `0070` ("THE FIELD SIZES DRIFT BY CONSTRUCTION — so do not pin them"),
@@ -109,32 +116,10 @@ VERIFIED = {
     # A future entry belongs here only while its card is still flagged.
 }
 
-def field(front_matter: str, key: str) -> str:
-    m = re.search(rf"^{key}:\s*(.*?)(?=^\S|\Z)", front_matter, re.S | re.M)
-    return m.group(1).strip() if m else ""
 
 
-def cards() -> list[tuple[str, str]]:
-    out = []
-    for d in SCAN_DIRS:
-        full = os.path.join(ROOT, d)
-        if not os.path.isdir(full):
-            continue
-        for name in sorted(os.listdir(full)):
-            if not name.endswith(".md"):
-                continue
-            rel = f"{d}/{name}"
-            with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
-                m = FRONT_MATTER_RE.match(fh.read())
-            if m and field(m.group(1), "answers"):
-                out.append((rel, m.group(1)))
-    return out
 
 
-def annotation(reverify: str) -> str | None:
-    """The trailing comment region — everything after the first `#`, or None."""
-    parts = reverify.split("#", 1)
-    return parts[1] if len(parts) == 2 else None
 
 
 def classify(reverify: str) -> str:

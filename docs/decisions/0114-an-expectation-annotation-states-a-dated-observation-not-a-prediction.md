@@ -242,10 +242,51 @@ green gate is the one shape a reader is least likely to suspect.
 A `reverify:` is **one line**, so a `#` runs to the end of it: every command written *after* the
 first comment is **inert when the field is pasted**. Both repaired fields therefore put every leg
 **before** the comment. Measured across the corpus, **53 of 158** fields carry an explicit
-*"Then `<command>`"* inside their comment region.
+*"Then `<command>`"* inside their comment region. **[Corrected at `.7`: 49. See the amendment
+below.]**
 
 **Trajectory closed:** `PINNED_MOVING` **11 → 9 → 2 → 0**, and the `VERIFIED` table is empty
 because every card it named has left the class.
+
+### `2026-08-28`, `REVERIFY-EXECUTABILITY.7` — **the census's own comment rule was wrong**, and `.5c`'s `53` should read `49`
+
+Asked on challenge whether this record's findings still stood, and two did not.
+
+**The root cause is one bug that both censuses had separately.** Each answered *"where does this
+field's trailing comment begin?"* with `split("#", 1)` — the first `#` anywhere in the line. **That
+is not the shell's rule.** A `#` inside quotes, inside a `sed` script, or after a backslash is not
+a comment. Measured: the naive split disagrees with `bash` on **8 of 158** fields — 4 where it
+invents a comment region that does not exist, and 4 where it puts the boundary in the wrong place.
+
+It is now owned once, by `scripts/reverify_field.py`, which all three instruments import. **Its
+`--self-test` validates the model against `bash` itself**: every row appends a sentinel and requires
+the model's verdict to match whether `bash` actually executed it. A comment model checked only
+against the intuition that produced it is §6.1's self-tick — and two of those rows went red on the
+first run, both because a **hand-counted column index** was off by one while `bash` and the model
+agreed with each other.
+
+**What moved, and what did not:**
+
+| Claim | Published | Corrected | Why |
+| --- | ---: | ---: | --- |
+| §(c) `PINNED_MOVING` (this record's headline) | 0 | **0** | unaffected — all four re-classified cards move into `NO_ANNOTATION`, and none was ever flagged |
+| §(c) `NO_MOVING_LITERAL` / `DATED_OR_DISCLAIMED` / `NO_ANNOTATION` | 62 / 28 / 61 | **60 / 26 / 65** | the comment-region fix |
+| `.5c`'s inert-leg count, STRICT | 53 | **49** | the comment rule, **and** it was measured before `.5c`'s own two repairs landed in the same commit |
+| `.5c`'s inert-leg count, LOOSE | 77 | **72** | same |
+| `.1`'s paste-fidelity headline | 30 | **26** | four `WRAPPER` hits had their escape inside the trailing **comment** — prose quoting a command, which the shell never parses |
+
+**The sub-bucket row is the one to read.** The headline was right throughout, so nothing this record
+decided rested on the defect — which is exactly `REVERIFY-EXECUTABILITY.0`'s recorded shape, *a
+wrong sub-tally under a right headline is invisible*, arriving for the second time in this tree.
+
+**And the failure that produced `53` is not a measurement error but a process one:** it had **no
+tracked producer**, in the tree whose own acceptance criterion forbids publishing a claim a reader
+cannot re-run. The rule was not weak; it was enforced by nothing but attention, at the end of a long
+batch. `scripts/reverify_inert_leg_census.py` now carries the figure, and its `S1` row proves the
+mechanism with `bash` rather than asserting it.
+
+**Nothing above this section is rewritten.** §(c)'s table and both earlier amendments stand as
+written on the day they were written; this section says what a re-run reads today.
 
 ## Explicit non-licenses
 
