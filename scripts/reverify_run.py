@@ -26,14 +26,21 @@ executing the corpus is `REVERIFY-EXECUTABILITY.3`'s open question and must not 
 gate without `.3` ruling first — `.3` decides whether anything **watches** the class; this
 decides nothing, it only lets `.6c`'s own acceptance be met on demand.
 
-THREE OUTCOMES, NEVER TWO — the local idiom of `scripts/hygiene.sh` and
+FOUR OUTCOMES, NEVER TWO — the local idiom of `scripts/hygiene.sh` and
 `scripts/book_gate.sh`, and for the same reason: a two-valued exit cannot separate *the
 subject failed* from *the instrument could not look*.
 
   * `0` — every named field ran and exited 0.
   * `1` — the instrument ran; at least one field exited nonzero, timed out, or carries no
     `reverify:` at all.
-  * `2` — the instrument could not run: no card named, an unreadable card, or no `bash`.
+  * `2` — the instrument could not run: an unreadable card, or no `bash`.
+  * `9` — NO-RUN: no card was named, so **no experiment was requested**. This is
+    `0047`'s verdict — *neither pass nor fail* — and it is deliberately NOT a `2`.
+    A refusal is not an inability, and the difference is load-bearing here rather than
+    pedantic: `scripts/sweep_controls.py` classifies every tracked `reverify_*` file as a
+    `probe` and runs it **bare**, so a `2` would report this instrument as BROKEN in a
+    surface-health sweep for doing exactly what its `.3` boundary requires. Measured at
+    `REVERIFY-EXECUTABILITY.6c4`, where it did.
 
 Output is redirected by construction. `.6c`'s acceptance records that both fields `.5c`
 re-ran needed their output redirected to stay readable; here every field's combined
@@ -65,6 +72,7 @@ LOG_REL = os.path.join(".cache", "scratch", "reverify-run")
 EXIT_OK = 0
 EXIT_FIELD_FAILED = 1
 EXIT_CANNOT_RUN = 2
+EXIT_NO_RUN = 9
 
 DEFAULT_TIMEOUT = 600
 TAIL_LINES = 8
@@ -136,10 +144,11 @@ def main(argv: list[str]) -> int:
     # exactly one thing this could mean — sweep the corpus — and that is the question `.3`
     # is reserved for.
     if not cards:
-        print("reverify-run: CANNOT RUN: name at least one card (or --cards-from FILE). "
-              "This instrument never selects its own subjects: a corpus-wide execution is "
-              "REVERIFY-EXECUTABILITY.3's open question, not this file's.", file=sys.stderr)
-        return EXIT_CANNOT_RUN
+        print("reverify-run: NO-RUN: no card named, so no experiment was requested. This "
+              "instrument never selects its own subjects: a corpus-wide execution is "
+              "REVERIFY-EXECUTABILITY.3's open question, not this file's. Name a card, or "
+              "pass --cards-from FILE.", file=sys.stderr)
+        return EXIT_NO_RUN
 
     seen, ordered = set(), []
     for c in cards:
@@ -244,7 +253,9 @@ def self_test() -> int:
             return main(argv)
 
     row("S6 a bare invocation REFUSES instead of sweeping the corpus",
-        quiet([]) == EXIT_CANNOT_RUN)
+        quiet([]) == EXIT_NO_RUN,
+        "9 = NO-RUN (0047), never 2 — a refusal is not an inability, and a control "
+        "sweep that runs this bare must read it as neither pass nor fail")
     row("S7 a named card that carries no reverify: is reported, not skipped",
         quiet(["docs/tasks/TEMPLATE.md"]) == EXIT_FIELD_FAILED)
 

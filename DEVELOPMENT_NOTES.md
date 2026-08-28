@@ -10,6 +10,55 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a repair that consumes debt headroom, and three ways a measurement can be about the measurer — `REVERIFY-EXECUTABILITY.6c4`
+
+`.6c4` was challenged on its published findings while it was still running. Two were wrong,
+and chasing them turned up three things worth keeping.
+
+**A repair has a size cost, and it lands on a debt dimension.** `.6c2` moved every leg of the
+thirteen `docs/knowledge/` fields in front of their comment and explained each move in the
+comment. One of those cards — `cli-flag-audit-must-be-command-scoped.md` — **is** the surface's
+declared worst part, sitting at exactly its pinned baseline of `11778` B with drift `0`. The
+explanation added `654` B. Nothing registered failed: `--debt` *reports* over-ceiling and never
+fails, and `check_live_doc_containment.py` stayed green. What broke was an unregistered control
+row whose subject is *a baseline left standing after a surface shrank* — it needs the surface at
+or below its pin to demonstrate anything, and the surface was now above it.
+
+> A debted surface must not grow, and on a documentation repair **the prose explaining the fix
+> is the thing that grows it**. Budget the annotation against the pin, not against readability
+> alone.
+
+Trimmed back to `11748` B (drift `−30`) and the control returned to its pre-session reading,
+byte for byte.
+
+**Three ways a measurement turned out to be about the measurer.** All three cost real time, and
+all three have the same shape — *the reading described the act of reading*:
+
+1. **Concurrency.** `control_debt_declarations.sh` read **7** failures, twice. Both readings were
+   taken while `sweep_controls.py` was running in another process — and that sweep *invokes* the
+   same control, sharing `.cache/scratch/control_debt_priors/`. Five of the seven were phantoms;
+   the decisive row reproduces green in isolation.
+2. **A tool's own conventions.** `scripts/reverify_run.py` was classified **BROKEN** by that
+   sweep, because `PROBE_RE` matches every tracked `reverify_*` and runs it **bare** — hitting the
+   instrument's deliberate refusal to select its own subjects. The refusal was exit `2`
+   ("could not run"), which the sweep reads as a broken executable. **A refusal is not an
+   inability.** It is now exit `9`, `NO-RUN`, which is this repository's own code for *the
+   experiment did not happen* and which the sweep does not count as a failure.
+3. **Memory standing in for measurement.** The leaf published *"third instance of that class"*,
+   counting the two instances it had happened to repair. Measured, the class is **18** fields
+   carrying a doubled backslash, **12** of them in the command region. An ordinal is a
+   measurement; it cannot be recalled.
+
+**And a predicate that fired on the right evidence for the wrong claim.** `0072`'s cross-check
+asserts *no control mode runs at E3 or E4*. Its pattern was broken, and once fixed it **fired** —
+because it searched the registered checks' own source, where `check_live_doc_containment.py`
+declares a `--self-test` flag. Declaring a control mode is not E3 *running* one. The general
+form, which is `0115`'s rule at the level of the subject rather than the vocabulary:
+
+> When a corrected predicate starts firing, ask whether it is now reading the **right subject**
+> before believing the claim it just falsified. A broken pattern can hide a wrong subject
+> indefinitely, because nothing it searches ever matches.
+
 ## 2026-08-28 — a command whose success is a nonzero exit, and a stale count that points away from a live claim — `REVERIFY-EXECUTABILITY.6c3`
 
 Two of the five second defects `.6c3` uncovered were not broken commands. They were **true
