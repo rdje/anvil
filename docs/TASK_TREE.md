@@ -78,7 +78,6 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | --- | --- |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active** — `.66` closed at `0.40` → `2.07` transactions of headroom; the cap holds and the other 62 stay deferred. Reopening needs a **registered** check to go RED ([`0104`](decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) §(c)). |
 | `CI-GATE-HEALTH` | **`.24` next — read the next run; a workflow edit proved locally is not proved.** `.23` closed the last local/CI tool divergence: `scripts/book_gate.sh` mirrors steps 10/11 on `ci.yml`'s new `CI_MDBOOK_VERSION` key, an absent `mdbook` is `exit 2` and not a skip, and the `Install mdBook` step's `run:` body changed. |
-| `BOOTSTRAP-READ-CONTRACT` | **`.2` next** — decide what, if anything, watches bootstrap compliance, now that there is exactly one contract to watch. `.3` deleted the pointers' rival 7-item list and routed them to `SESSION_BOOTSTRAP.md`; `.4`'s third contract stays owner-owned. |
 | `TASK-LEAF-COMMIT-SHADOW` | **`.1` next** — prove the `git log --grep` derivation is total and state its residue, before `.2` edits 82 files. |
 | `BOOK-PARAGRAPH-BLOBS` | **`.2` next** — decide what, if anything, watches paragraph size, against `.3c`'s fully repaired baseline. |
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | **`.4` next** — carry the corrected rule into the portable policy. `.9` **superseded** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2`, which executed it. |

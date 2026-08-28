@@ -197,6 +197,70 @@ BOOTSTRAP_FILES=(
   "GEMINI.md"
   ".windsurfrules"
 )
+# SWEPT, like MEMORY_POINTER_SECTIONS above and for the same reason: assertion 12 is a
+# claim about a SET, so its control has to be able to hand it a set whose bodies really
+# differ — and doing that by editing six tracked files would be rung R2 with a match step
+# that can silently no-op. This is also the one per-project knob DOCTRINE_ENFORCEMENT.md
+# §8 Group C names ("ship whichever harnesses your team uses").
+#
+# THE OVERRIDE IS APPLIED AFTER THE LITERAL, NEVER INSTEAD OF IT, AND THAT SHAPE IS
+# LOAD-BEARING: this array is READ AS TEXT by scripts/live_doc_inventory.py, whose
+# BOOTSTRAP_ARRAY_RE anchors `^BOOTSTRAP_FILES=(` at column 0 — the derivation that lets the
+# live-document universe see `.cursorrules` and `.windsurfrules`, which a `*.md` sweep cannot.
+# Wrapping the literal in an `if` indents it out of that pattern and the inventory parses ZERO
+# pointers. Found by its own count floor, which reported the extractor broken rather than the
+# repository clean — write the sweep beside the literal, not around it.
+if [[ -n "${MEMORY_BOOTSTRAP_FILES:-}" ]]; then
+  read -r -a BOOTSTRAP_FILES <<<"${MEMORY_BOOTSTRAP_FILES}"
+fi
+#
+# ── ASSERTIONS 11 AND 12, leaf BOOTSTRAP-READ-CONTRACT.2 ────────────────────────
+#
+# WHAT .2 WAS ASKED AND WHAT IT COULD ANSWER. Its question is whether bootstrap
+# compliance should be watched. The READ half cannot be: the only trace a session
+# leaves of what it read is its own claim, which DOCTRINE_ENFORCEMENT.md §6.1
+# disqualifies before the question is asked, so that half is RECORDED ACCEPTANCE and
+# no check here pretends otherwise. What IS observable — and what .3 handed this leaf
+# — is the CONTRACT's own singularity: whether the six surfaces a session reads FIRST
+# still route to the one contract, or have grown a second.
+#
+# WHY A CHECK AND NOT A CARD, decided on measurement rather than taste. The by-product
+# route (UNGATED-PRACTICE-AUDIT.1: a practice survives where its output falls out of
+# work the author must do anyway) FAILS here and was tested rather than assumed: two
+# separate leaves — UNGATED-PRACTICE-AUDIT.6 and BOOTSTRAP-READ-CONTRACT.3 — each had
+# to prove body parity with a THROWAWAY script, so the proof is a by-product of
+# nothing and survives only while an author remembers. Cry-wolf was measured too, by
+# replaying every commit that ever touched one of the six: 6 revisions, parity held in
+# 6, so this fires on nothing the repository has ever done. That is the opposite of
+# the 11.6 %-false-fail candidate UNGATED-PRACTICE-AUDIT.2 declined.
+#
+# WHY LEGS HERE RATHER THAN A THIRTEENTH DOCTRINE (feedback_full_factorization, and
+# the ruling -2.16b1 already made): this script ALREADY owns these six files and
+# already loops over them for the README.md/MEMORY_ARCHITECTURE.md route. A second
+# check would fork the loop, the file list and the exit-code discrimination.
+#
+# THE CEILING IS STATED RATHER THAN GLOSSED. Nothing here asserts the pointer carries
+# no READING LIST, and that is deliberate on two grounds: it is a lexical predicate
+# over prose, the one class DOCTRINE_ENFORCEMENT.md §9 says this registry structurally
+# cannot see; and an author who re-adds a list can leave the disclaimer sentence
+# standing beside it, so the assertion would be a self-tick. What assertion 11 buys is
+# narrower and real — the read contract cannot be silently ORPHANED, which is the
+# state .3 found and repaired.
+#
+# BOTH ARE SWEPT PARAMETERS so their control is rung R1 (0047): every row rebinds a
+# variable in-process, with no perl substitution that can fail to match and no exit 9.
+BOOTSTRAP_READ_CONTRACT="${BOOTSTRAP_READ_CONTRACT:-SESSION_BOOTSTRAP.md}"
+#
+# The floor under assertion 12. An empty extraction compares equal to another empty
+# extraction and reports "identical" — the failure this repository has hit before — so
+# a body shorter than this is an EXTRACTOR failure, reported as one.
+BOOTSTRAP_BODY_MIN_BYTES="${BOOTSTRAP_BODY_MIN_BYTES:-200}"
+
+# The BODY as Group C defines it: the file minus an optional leading title line, which
+# is the one part the six are allowed to differ in, and the blank line(s) after it.
+pointer_body() {
+  awk 'NR==1 && /^# / {next} !seen && /^[[:space:]]*$/ {next} {seen=1; print}' "$1"
+}
 
 fail=0
 note() {
@@ -492,6 +556,7 @@ else
   note "MEMORY.md is missing"
 fi
 
+bootstrap_bodies=""
 for file in "${BOOTSTRAP_FILES[@]}"; do
   if [[ ! -f "${file}" ]]; then
     note "${file} bootstrap pointer is missing"
@@ -502,7 +567,37 @@ for file in "${BOOTSTRAP_FILES[@]}"; do
   else
     note "${file} must point at README.md and MEMORY_ARCHITECTURE.md"
   fi
+  # --- assertion 11: the pointer routes to the ONE read contract ---
+  if grep -q "${BOOTSTRAP_READ_CONTRACT}" "${file}"; then
+    ok "${file} routes to ${BOOTSTRAP_READ_CONTRACT} (the one read contract)"
+  else
+    note "${file} must route to ${BOOTSTRAP_READ_CONTRACT} — a pointer that does not name the read contract is free to grow its own, which is the defect BOOTSTRAP-READ-CONTRACT.3 deleted"
+  fi
+  # --- assertion 12's input: the BODY, i.e. the file minus an optional title line ---
+  body="$(pointer_body "${file}")"
+  if [[ "${#body}" -lt "${BOOTSTRAP_BODY_MIN_BYTES}" ]]; then
+    note "${file}'s body extracts to ${#body} B (< floor ${BOOTSTRAP_BODY_MIN_BYTES}) — the extractor is broken, and an empty comparison reports 'identical'"
+  else
+    bootstrap_bodies+="$(printf '%s' "${body}" | shasum -a 256 | cut -d' ' -f1)  ${file}"$'\n'
+  fi
 done
+
+# --- assertion 12: all six BODIES are byte-identical (DOCTRINE_ENFORCEMENT.md §8 Group C) ---
+#
+# THE FLOOR IS ON THE COMPARISON, NOT ON THE VERDICT. Two files agree vacuously if the
+# extractor returned nothing for both, so each body is floored above and the DENOMINATOR is
+# asserted here: fewer than two comparable bodies is an extractor failure reported as one,
+# never a clean bill of health.
+bootstrap_compared="$(printf '%s' "${bootstrap_bodies}" | grep -c . || true)"
+bootstrap_distinct="$(printf '%s' "${bootstrap_bodies}" | grep . | cut -d' ' -f1 | sort -u | wc -l | tr -d ' ')"
+if [[ "${bootstrap_compared}" -lt 2 ]]; then
+  note "only ${bootstrap_compared} bootstrap pointer body could be extracted — parity over fewer than two files is not a measurement"
+elif [[ "${bootstrap_distinct}" -eq 1 ]]; then
+  ok "all ${bootstrap_compared} bootstrap pointer bodies are byte-identical (Group C parity)"
+else
+  note "the ${bootstrap_compared} bootstrap pointer bodies carry ${bootstrap_distinct} distinct texts — DOCTRINE_ENFORCEMENT.md §8 Group C requires ONE body across every harness; edit the body once and regenerate all of them"
+  printf '%s' "${bootstrap_bodies}" >&2
+fi
 
 if [[ -d "${TASKS_DIR}" && -f docs/TASK_TREE.md ]]; then
   ok "${TASKS_DIR}/ and docs/TASK_TREE.md present"

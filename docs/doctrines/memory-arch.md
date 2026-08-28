@@ -256,3 +256,15 @@ this. `S4`/`S5` were repaired in the same commit because their swept section lis
 written against a default this record changed, and `S9`–`S12` re-sized because the subject
 they are aimed at shrank by 6.7× — **a control row is sized against its subject, and this
 subject moved**
+
+**Assertions 11 and 12 are about the SIX POINTERS, not `MEMORY.md`** (`BOOTSTRAP-READ-CONTRACT.2`,
+`2026-08-28`): every pointer names the read contract (`BOOTSTRAP_READ_CONTRACT`, swept), and all six
+**bodies** — the file minus the title line Group C lets each carry — are byte-identical, which
+`DOCTRINE_ENFORCEMENT.md` §8 Group C had required in prose and **nothing had ever checked**. They
+stop `0049` §(c)'s second read contract growing back after `.3` deleted it. **Decided on
+measurement:** the by-product route fails (two leaves proved parity with throwaway scripts), and
+replaying every commit that touched one of the six gives **6 of 6** compliant. **The floor is on the
+COMPARISON** — two empty extractions are equal, so a short body is an *extractor* failure and fewer
+than two comparable bodies is never parity. **Ceiling stated:** nothing asserts a pointer carries no
+reading *list*, that being §9's prose class and self-tickable besides. Rows `B1`–`B5`; read `B4`,
+where identical bodies under **different titles** must stay silent.

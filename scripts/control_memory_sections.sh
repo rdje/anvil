@@ -340,6 +340,43 @@ run "H2 exactly at the pin is silent (inclusive)" silent \
 run "H3 one byte below the pin FIRES" fires \
   "an overwrite-only file GREW" MEMORY_POINTER_HIGH_WATER=$((MEM_BYTES - 1))
 
+# ---- assertions 11 and 12: the SIX BOOTSTRAP POINTERS (BOOTSTRAP-READ-CONTRACT.2) ----
+#
+# The other rows here sweep parameters of `MEMORY.md`; these sweep parameters of the six
+# harness pointers, in the same host because the host is the SCRIPT, not the subject
+# (feedback_full_factorization — a second file would fork `run` and its exit discrimination).
+#
+# B1/B2 are the pair that proves assertion 11 READS its parameter rather than matching a
+# constant: a token no pointer carries must fire, and a token every pointer carries must not.
+
+# B1 — assertion 11 fires when the read contract is not routed to.
+run "B1 an unrouted read contract FIRES" fires \
+  "must route to NO_SUCH_CONTRACT.md" BOOTSTRAP_READ_CONTRACT=NO_SUCH_CONTRACT.md
+
+# B2 — and stays silent on a token the pointers really do carry. Without B2, B1 is also
+# satisfied by a leg that fires on every value it is given.
+run "B2 a routed contract is silent" silent \
+  "-" BOOTSTRAP_READ_CONTRACT=README.md
+
+# B3 — assertion 12 fires on a set whose bodies genuinely differ. The carrier is the file
+# SET, not a mutation: two tracked files that are not pointers have two different bodies,
+# so the parity leg has something real to disagree about.
+run "B3 two distinct bodies FIRE parity" fires \
+  "distinct texts" MEMORY_BOOTSTRAP_FILES="README.md MEMORY_ARCHITECTURE.md"
+
+# B4 — THE NEAR MISS, and the half that matters more: two pointers whose bodies are
+# identical but whose TITLE LINES differ must stay silent. An extractor that failed to
+# strip the title would report these two as distinct, so this row is what proves the
+# title exemption Group C grants ("each may carry its own title line") is really applied.
+run "B4 identical bodies under different titles are silent" silent \
+  "-" MEMORY_BOOTSTRAP_FILES="AGENTS.md CLAUDE.md"
+
+# B5 — THE FLOOR. An empty extraction compares equal to another empty extraction and
+# reports "identical", so the floor must be reachable: raise it above every real body and
+# the leg must say the EXTRACTOR is broken rather than report parity.
+run "B5 an unreachable body floor reports EXTRACTOR failure" fires \
+  "the extractor is broken" BOOTSTRAP_BODY_MIN_BYTES=100000
+
 printf '\ncontrol_memory_sections: %d/%d PASS  (%d fires-row needle(s) held against the compliant baseline)\n' \
   "${pass}" "$((pass + fail))" "${floored}"
 [[ "${fail}" -eq 0 ]] || exit 1

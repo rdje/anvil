@@ -59,7 +59,7 @@ node divides.
 | `BOOK-LINK-INTEGRITY` | `closed` | Live-doc hygiene / book fidelity | 4 | [live](tasks/BOOK-LINK-INTEGRITY.md) | — |
 | `BOOK-PARAGRAPH-BLOBS` | `active` | Live-doc hygiene / book fidelity | 9 | [live](tasks/BOOK-PARAGRAPH-BLOBS.md) | — |
 | `BOOK-TEST-COUNT-SHADOWS` | `done` | Live-doc hygiene / shadow-enumeration residue | 3 | [live](tasks/BOOK-TEST-COUNT-SHADOWS.md) | — |
-| `BOOTSTRAP-READ-CONTRACT` | `active` | Workflow / gate quality — session recovery | 6 | [live](tasks/BOOTSTRAP-READ-CONTRACT.md) | — |
+| `BOOTSTRAP-READ-CONTRACT` | `done` | Workflow / gate quality — session recovery | 6 | [live](tasks/BOOTSTRAP-READ-CONTRACT.md) | — |
 | `BUG-HUNT-ORCHESTRATION` | `done` | Usability — turnkey bug-finder (north star, idea 1) | 12 | [live](tasks/BUG-HUNT-ORCHESTRATION.md) | — |
 | `CAPABILITY-BREADTH-EXPANSION` | `active` | Capability / breadth — high value-per-effort RTL surface additions (north star) | 23 | [live](tasks/CAPABILITY-BREADTH-EXPANSION.md) | — |
 | `CAPABILITY-LANE-OWNERSHIP` | `done` | Workflow / capability-lane task-tree ownership | 2 | [live](tasks/CAPABILITY-LANE-OWNERSHIP.md) | — |

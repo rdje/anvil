@@ -10,6 +10,47 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — an unwatchable half does not make the whole thing unwatchable, and an array another tool reads as TEXT has a shape — `BOOTSTRAP-READ-CONTRACT.2`
+
+**Split the subject before ruling that nothing can watch it.** `.2` asked whether bootstrap
+compliance should be gated, and the tempting answer was a clean *no*: a session's only trace
+of what it read is its own claim, which `DOCTRINE_ENFORCEMENT.md` §6.1 disqualifies before
+the question is asked. That is true — of the **read**. It is not true of the **contract**,
+and the two had been travelling under one name. Whether a session read the right things is
+unobservable; whether the six surfaces it reads *first* still route to one contract is a
+fact about files, and `.3` had just found them routing to it **0 of 6**. **When a subject
+divides into an unobservable half and a structural one, the honest ruling is two rulings.**
+Recorded acceptance for the first; two structural legs for the second.
+
+**Measure cry-wolf against a TOTAL sample when one is available — here it was, and cheaply.**
+The usual objection to a new gate is that it will fire on compliant work, and the usual
+evidence is a guess. For a claim about six specific files the whole population is reachable:
+a file's state changes only in a commit that touches it, so replaying every commit that ever
+touched one of the six *is* the complete history, not a sample of it. **6 revisions, 6
+compliant, 0 false fires** — which is what let the leg ship, and is the same test that
+*declined* `UNGATED-PRACTICE-AUDIT.2`'s candidate at 11.6 % false-fail. The by-product test
+ran first and failed: two separate leaves had each proved parity with a **throwaway** script,
+so the proof falls out of no work anyone is forced to do.
+
+**Floor the comparison, not the verdict.** A parity assertion over an empty extraction
+reports *identical* — two nothings agree. So each body is floored, and the **denominator** is
+asserted separately: fewer than two comparable bodies is an *extractor* failure, said in
+those words, never a clean bill of health. The control row that proves it (`B5`) raises the
+floor above every real body and requires the message to change.
+
+**AN ARRAY ANOTHER TOOL READS AS TEXT HAS A SHAPE, NOT ONLY A VALUE.** Making the pointer
+file list a swept parameter looked like a local edit: wrap the `BOOTSTRAP_FILES=(…)` literal
+in an `if/else` so a control can hand it a different set. It is not local.
+`scripts/live_doc_inventory.py` **parses that array out of the check's source** with
+`^BOOTSTRAP_FILES=\(` anchored at column 0 — the derivation that lets the live-document
+universe see `.cursorrules` and `.windsurfrules`, which a `*.md` sweep structurally cannot.
+Indenting the literal by two spaces made six inventory modes report **parsed 0 entries**. The
+repair is to apply the override *after* the literal rather than around it, and the
+transferable rule is to **grep for a definition's own name before changing its shape**: a
+value has one consumer that reads it, a *shape* has an unknown number that read it as text.
+It was caught by that script's own count floor, which said *the extractor is broken, not the
+repository* — a floor earning its keep in a file nobody was editing.
+
 ## 2026-08-28 — a discovery stub that enumerates is a read contract, and an acceptance criterion is a claim that goes stale like any other — `BOOTSTRAP-READ-CONTRACT.3`
 
 Four things came out of deleting the second mandatory-read contract that outlive the leaf.
