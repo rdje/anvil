@@ -405,9 +405,13 @@ or is known not to and is owned.
   row leaves a perfectly valid row and silently deletes a section heading from the rendered
   page. It is the mirror image of the class
   [`gfm-table-ends-at-the-first-non-row-line`](../knowledge/gfm-table-ends-at-the-first-non-row-line.md)
-  records. `MARKDOWN-TABLE-CONTINUITY` is the natural owner and is closed; opening a leaf there
-  is a pivot this tree may not make while it has a live frontier, so this is recorded rather
-  than owned, and it is the next thing to register once `.6c` lands.
+  records. **CONTROLLED on a constructed fixture, not merely observed** (`2026-08-28`, on the
+  owner's third challenge): a `## Heading` glued to the end of a final row makes the checker
+  exit **0**, while the *same* file with an over-split row makes it exit **1** — so the gate is
+  demonstrably live and demonstrably blind to this shape, rather than simply inert. That pair is
+  what a leaf here must start from. `MARKDOWN-TABLE-CONTINUITY` is the natural owner and is
+  closed; opening a leaf there is a pivot this tree may not make while it has a live frontier,
+  so this is recorded rather than owned, and it is the next thing to register once `.6c` lands.
 
 - **How many of the 157 actually run?** Unknown, and deliberately so until `.3` rules on whether
   executing them is safe and affordable. `.0`'s refuted probe gives a **lower bound of 1** and no
