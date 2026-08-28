@@ -1,4 +1,4 @@
-# REVERIFY-EXECUTABILITY: `KNOWLEDGE-MAP` asserts a `reverify:` is PRESENT, never that it RUNS — and one has been dead for 272 commits
+# REVERIFY-EXECUTABILITY: `KNOWLEDGE-MAP` asserts a `reverify:` is PRESENT, never that it RUNS — and one was dead across 269 commits
 
 ## Metadata
 
@@ -53,7 +53,7 @@ or is known not to and is owned.
   Status: `done`
   Goal: `Register this tree: a reverify: is asserted to be PRESENT and never to RUN, one is dead, one pins a superseded number, and the cheap detector for the class is refuted.`
   Acceptance: `The tree file exists with its Goal, Non-Goals and Acceptance Criteria, and docs/TASK_TREE.md carries its row. The class is MEASURED rather than asserted, its cheap detector is tested rather than proposed, and every figure has a producer a reader can run.`
-  Verification: `MEASURED, AND THE MEASUREMENT REFUTED THE REMEDY IT WAS TAKEN TO SUPPORT. THE CLASS IS REAL: 0049's reverify sized a file list containing CHANGES.md, deleted at e0a71bd on 2026-08-08 (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b), and raised FileNotFoundError from that commit until 9c684b2 repaired it — DERIVED FROM GIT, NOT ESTIMATED: f9e1c61 (where the reverify was written) is an ancestor of e0a71bd, so it was valid when written and died at the deletion, and git rev-list --count e0a71bd..HEAD is 272 COMMITS across 20 days. A first draft of this figure said "three weeks", which was an estimate; the commit count is the measurement. NOBODY MEASURES IT, VERIFIED RATHER THAN ASSUMED: grep for reverify in scripts/claim_leg_census.py returns ZERO occurrences, and scripts/measure_km_evidence.py measures reverify COVERAGE (cards with evidence: and no reverify:) while its own header states it never checks that a cited command runs. TOOLBOX section 8 states the limit in the abstract; no number existed. THE CHEAP DETECTOR WAS BUILT AND IS REFUTED, which is why this tree does not propose it: does every repo-relative path a reverify names still exist? Over 208 facts, 157 of which carry a reverify, it fires 16 times. Hand-classifying all sixteen leaves ONE real defect — 0051, whose command executes scripts/check_diagnosis_evidence.sh, deleted at the same e0a71bd. The other fifteen are three kinds of false positive, none of them tunable: ten are OUTPUT paths the command creates (.cache/anvil-sandbox/*.json, scripts/.baseline.py, .cache/scratch/pre.sh); two are DELIBERATELY ABSENT paths inside the reverify's own negative control, which points a tool at a missing file and requires it to floor (...-GONE.md); two name a file in the reverify's PROSE COMMENTARY rather than in its command, where the comment is explaining that the file was deleted. AND THE FACT THAT DECIDES IT: THE PREDICATE DOES NOT CATCH 0049, the case it was built for — CHANGES.md carries no directory separator, and a path pattern that does not require one matches ordinary prose everywhere. One-for-sixteen AND blind to its motivating case is 0055 (c)'s "a predicate that passes the one case it was built for is measuring nothing" and the cry-wolf shape 0075 declines a gate on. THE REFUTATION IS RUNNABLE, NOT ASSERTED: scripts/reverify_path_residue_probe.py is promoted tracked and labelled REFUTED in its own docstring, with a --self-test whose third row requires the blindness to REPRODUCE, so a later edit that "fixes" the pattern has changed the claim rather than a bug. 3/3 PASS. A refutation nobody can re-run is the unfalsifiable claim 0073 names. OWNERSHIP SEARCHED: CLAIM-VERIFICATION-ADOPTION is done and its .1a measured a DISJOINT leg (267 of 479 claims naming no producer at all); CONTROL-SURFACE-HEALTH owns the 29 CONTROLS, not the 157 cards. So this is a first mechanism. Docs plus one instrument; no src/ ⇒ DUT byte-identical.`
+  Verification: `MEASURED, AND THE MEASUREMENT REFUTED THE REMEDY IT WAS TAKEN TO SUPPORT. THE CLASS IS REAL: 0049's reverify sized a file list containing CHANGES.md, deleted at e0a71bd on 2026-08-08 (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.8b), and raised FileNotFoundError from that commit until 9c684b2 repaired it — DERIVED FROM GIT, NOT ESTIMATED: f9e1c61 (where the reverify was written) is an ancestor of e0a71bd, so it was valid when written and died at the deletion, and 269 COMMITS landed while it was dead — git rev-list --count e0a71bd..9c684b2^ — across 20 days. TWO DRAFTS OF THIS FIGURE WERE WRONG AND BOTH ARE RECORDED: the first said "three weeks", an estimate; the second said 272, which is git rev-list --count e0a71bd..HEAD measured when HEAD was 740d318, THREE COMMITS PAST THE REPAIR AND ALL THREE MINE. The endpoints are named here precisely so the figure cannot drift: an open interval ending at HEAD is not a measurement of anything, and the same command reads 274 by the time this sentence lands. NOBODY MEASURES IT, VERIFIED RATHER THAN ASSUMED: grep for reverify in scripts/claim_leg_census.py returns ZERO occurrences, and scripts/measure_km_evidence.py measures reverify COVERAGE (cards with evidence: and no reverify:) while its own header states it never checks that a cited command runs. TOOLBOX section 8 states the limit in the abstract; no number existed. THE CHEAP DETECTOR WAS BUILT AND IS REFUTED, which is why this tree does not propose it: does every repo-relative path a reverify names still exist? Over 208 facts, 157 of which carry a reverify, it fires 16 times. Hand-classifying all sixteen leaves ONE real defect — 0051, whose command executes scripts/check_diagnosis_evidence.sh, deleted at the same e0a71bd. The other fifteen are three kinds of false positive, none of them tunable: ten are OUTPUT paths the command creates (.cache/anvil-sandbox/*.json, scripts/.baseline.py, .cache/scratch/pre.sh); two are DELIBERATELY ABSENT paths inside the reverify's own negative control, which points a tool at a missing file and requires it to floor (...-GONE.md); two name a file in the reverify's PROSE COMMENTARY rather than in its command, where the comment is explaining that the file was deleted. AND THE FACT THAT DECIDES IT: THE PREDICATE DOES NOT CATCH 0049, the case it was built for — CHANGES.md carries no directory separator, and a path pattern that does not require one matches ordinary prose everywhere. One-for-sixteen AND blind to its motivating case is 0055 (c)'s "a predicate that passes the one case it was built for is measuring nothing" and the cry-wolf shape 0075 declines a gate on. THE REFUTATION IS RUNNABLE, NOT ASSERTED: scripts/reverify_path_residue_probe.py is promoted tracked and labelled REFUTED in its own docstring, with a --self-test whose third row requires the blindness to REPRODUCE, so a later edit that "fixes" the pattern has changed the claim rather than a bug. 3/3 PASS. A refutation nobody can re-run is the unfalsifiable claim 0073 names. OWNERSHIP SEARCHED: CLAIM-VERIFICATION-ADOPTION is done and its .1a measured a DISJOINT leg (267 of 479 claims naming no producer at all); CONTROL-SURFACE-HEALTH owns the 29 CONTROLS, not the 157 cards. So this is a first mechanism. Docs plus one instrument; no src/ ⇒ DUT byte-identical.`
   Commit: `REVERIFY-EXECUTABILITY.0 — register the reverify-execution class and its refuted detector`
 
 - ID: `REVERIFY-EXECUTABILITY.1`
@@ -103,15 +103,43 @@ or is known not to and is owned.
   are not the same defect and do not take the same repair. The registration's own first draft
   called them *"two dead-or-stale producers"* under one label; separating them is `.1` and `.2`.
 - `2026-08-28` (registration): **The duration is measured, not estimated.** A draft said *"three
-  weeks"*. `git` says **272 commits across 20 days**, and the ancestry check says the producer was
-  valid when written and died at the `CHANGES.md` deletion rather than being born dead. A tree
-  about producers that no longer reproduce may not itself publish an estimate.
+  weeks"*. `git` says **269 commits across 20 days** — `e0a71bd..9c684b2^`, both endpoints named — and the
+  ancestry check says the producer was valid when written and died at the `CHANGES.md` deletion
+  rather than being born dead. A tree about producers that no longer reproduce may not itself
+  publish an estimate. **It then published a wrong tally instead; see the correction below.**
+
+- `2026-08-28` (`.0`, **CORRECTION — the registration published a wrong tally in the very leaf
+  about producers that no longer reproduce**): `.0` landed saying the dead interval was **272
+  commits**. It is **269**. The published figure was `git rev-list --count e0a71bd..HEAD` taken
+  when `HEAD` was `740d318` — **three commits past the repair, and all three were mine**, so the
+  tally counted the session that was writing it. The same command reads **274** now, which is the
+  whole defect: an interval left open at `HEAD` is not a measurement. The corrected form names
+  **both endpoints** — `e0a71bd..9c684b2^` — so it is a derivation rather than a stored number.
+  **This is `0051`'s stale-on-arrival ruling and `TOOLBOX.md` §10's *a fixpoint converges for a
+  SIZE and not for a COUNT OF COMMITS*, walked into by a session that had read both the same
+  day.** Corrected in place, with what was published disclosed beside it, on
+  [`0099`](../decisions/0099-the-tier-1-read-budget-is-a-bound-nothing-summed-to.md)'s precedent:
+  a figure that was never right at any moment is repaired, not merely superseded, and the first
+  version is recorded so the repair is not silent.
+- `2026-08-28` (`.0`): **The instrument for this class exists and structurally cannot see where
+  the number was written.** `scripts/pinned_git_tally_census.py` owns exactly *"an assertion
+  PINNED to a number git history moves"*, and its universe is **tracked executable-shaped files**
+  — 118 of them, 0 under `docs/`. So a tally pinned in a `scripts/*.sh` is measured and the same
+  tally in layer-B prose is invisible. That is not a defect in the census, whose scope is
+  declared; it is an unowned gap, and it is recorded rather than repaired here because widening
+  a census to prose is the class `DOCTRINE_ENFORCEMENT.md` §9 measures as the registry's blind
+  spot. See the Open Question below.
 
 ## Open Questions
 
 - **How many of the 157 actually run?** Unknown, and deliberately so until `.3` rules on whether
   executing them is safe and affordable. `.0`'s refuted probe gives a **lower bound of 1** and no
   upper bound at all, and saying so is more useful than a number nobody can stand behind.
+- **Who watches a commit tally written into prose?** `scripts/pinned_git_tally_census.py`
+  measures the class over **executables only** (118 tracked, none under `docs/`), so `.0`'s own
+  272 was outside every instrument the repository has. Widening it to prose runs straight into
+  §9's *"nothing here reads a claim published in prose"*, so this is a real gap with an expensive
+  repair and no owner. Not opened here; recorded so the next session does not rediscover it.
 - **Does any *landed* verification rest on a `reverify:` that was dead at the time it was cited?**
   A real question, adjacent to `CONTROL-SURFACE-HEALTH`'s own open question about red controls,
   and not opened here.
@@ -124,7 +152,7 @@ or is known not to and is owned.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
-| `2026-08-28` | `.0` | `CLASS MEASURED: 0049's reverify dead from e0a71bd (2026-08-08) to 9c684b2 — 272 commits, 20 days, ancestry-checked so "valid when written, died at the deletion" is derived rather than assumed. NOBODY MEASURES IT, VERIFIED: zero occurrences of "reverify" in scripts/claim_leg_census.py; scripts/measure_km_evidence.py measures COVERAGE and says so in its own header. CHEAP DETECTOR BUILT AND REFUTED: 208 facts, 157 with a reverify, 16 fires, 1 real (0051, executing the deleted scripts/check_diagnosis_evidence.sh); the other 15 are outputs the command creates (10), deliberately-absent paths inside the reverify's own negative control (2), and paths in prose commentary rather than in the command (2). AND IT MISSES 0049 — a bare CHANGES.md has no directory separator. REFUTATION PROMOTED RUNNABLE: scripts/reverify_path_residue_probe.py, --self-test 3/3, whose S3 row requires the blindness to reproduce. OWNERSHIP SEARCHED: CLAIM-VERIFICATION-ADOPTION done and measuring a disjoint leg; CONTROL-SURFACE-HEALTH owns controls, not cards. bash scripts/check_doctrines.sh 12/12 PASS; check_markdown_tables.sh clean.` | `registered` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
+| `2026-08-28` | `.0` | `CLASS MEASURED: 0049's reverify dead from e0a71bd (2026-08-08) to 9c684b2 — 269 commits landed while it was dead (e0a71bd..9c684b2^), 20 days, ancestry-checked so "valid when written, died at the deletion" is derived rather than assumed. NOBODY MEASURES IT, VERIFIED: zero occurrences of "reverify" in scripts/claim_leg_census.py; scripts/measure_km_evidence.py measures COVERAGE and says so in its own header. CHEAP DETECTOR BUILT AND REFUTED: 208 facts, 157 with a reverify, 16 fires, 1 real (0051, executing the deleted scripts/check_diagnosis_evidence.sh); the other 15 are outputs the command creates (10), deliberately-absent paths inside the reverify's own negative control (2), and paths in prose commentary rather than in the command (2). AND IT MISSES 0049 — a bare CHANGES.md has no directory separator. REFUTATION PROMOTED RUNNABLE: scripts/reverify_path_residue_probe.py, --self-test 3/3, whose S3 row requires the blindness to reproduce. OWNERSHIP SEARCHED: CLAIM-VERIFICATION-ADOPTION done and measuring a disjoint leg; CONTROL-SURFACE-HEALTH owns controls, not cards. bash scripts/check_doctrines.sh 12/12 PASS; check_markdown_tables.sh clean.` | `registered` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
 
 ## Commit Log
 
@@ -134,9 +162,17 @@ or is known not to and is owned.
 
 ## Changelog
 
+- `2026-08-28` (`.0`, correction): **The registration's own commit tally was wrong — 272 should
+  read 269** (`e0a71bd..9c684b2^`). It was measured as an interval open at `HEAD`, three commits
+  after the repair, so it counted the session writing it and moves every time anything lands.
+  Corrected in place with the published figure disclosed, and restated as a **named interval**
+  rather than a stored number. Found by re-checking on challenge rather than by any mechanism:
+  the instrument that owns this class, `pinned_git_tally_census.py`, scans executables and has
+  **0** members under `docs/`.
+
 - `2026-08-28`: **Created from a defect found by accident, in the only two records a session
   happened to open.** `KNOWLEDGE-MAP` asserts a `reverify:` is **present**; nothing asserts it
-  **runs**. `0049`'s had raised `FileNotFoundError` for **272 commits** under a green doctrine,
+  **runs**. `0049`'s had raised `FileNotFoundError` across **269 commits** (`e0a71bd..9c684b2^`) under a green doctrine,
   and `0099`'s pins a figure the repository has since moved past. **The obvious remedy was built
   before it was proposed and it failed** — a static path census fires **16** times with **1**
   real, and is **blind to `0049`**, the case it was built for — so the tree is registered around
