@@ -208,9 +208,18 @@ def members() -> list[str]:
 # (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a`, decision `0062`). Anchored, and only the
 # FIRST backticked token is taken: both fields carry prose after the id, and a rollover that
 # named its counterpart only in prose would be a link nothing re-derives.
+#
+# THE OPTIONAL `[` IS A REPAIR, NOT TIDINESS, AND IT WAS FOUND BY EXECUTION RATHER THAN BY A
+# GATE (`REVERIFY-EXECUTABILITY.6c2`). A member may write its counterpart as a MARKDOWN LINK —
+# `- Continues: [`X`](X.md) — …` — which navigates for a human and is strictly better prose.
+# `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` has written it that way since `421d101`, and this
+# pattern could not see it: the id was there, the referent resolved, and the shape was one
+# character different. That is `0115`'s rule one level down — a predicate keying on TYPOGRAPHY
+# rather than on the referent the tree resolves — and `0033` decides which side is repaired:
+# the tree file is authoritative and the index is the derived shadow, so the extractor moves.
 CONTINUATION_FIELDS = (
-    ("continues", re.compile(r"^- Continues: `([A-Z][A-Z0-9-]*)`", re.M)),
-    ("successor", re.compile(r"^- Successor: `([A-Z][A-Z0-9-]*)`", re.M)),
+    ("continues", re.compile(r"^- Continues: \[?`([A-Z][A-Z0-9-]*)`", re.M)),
+    ("successor", re.compile(r"^- Successor: \[?`([A-Z][A-Z0-9-]*)`", re.M)),
 )
 NO_CONTINUATION = "—"
 
@@ -220,8 +229,18 @@ def continuation(path: str) -> str:
 
     A sealed member names its successor and a continued member names its predecessor, so this
     ONE column carries both directions of every rollover — which is what makes the link part of
-    the `ENUMERATION-PARITY` identity tuple rather than prose beside it. A seal that writes the
-    link in one direction only leaves the two sides of that pair unequal and FAILS the commit.
+    the `ENUMERATION-PARITY` identity tuple rather than prose beside it.
+
+    **A one-directional link does NOT fail the commit, and the sentence that said so was wrong
+    for as long as it stood** (corrected at `REVERIFY-EXECUTABILITY.6c2`). `ENUMERATION-PARITY`
+    reads the two sides with two INDEPENDENT implementations — this function and
+    `scripts/check_enumeration_parity.sh`'s own `sed` — which is a real cross-check. What
+    defeated it is that both carried the SAME narrow pattern, so a member neither can read is
+    absent from both and they agree: two independent readers of one wrong predicate agree
+    exactly as loudly as two correct ones. What actually catches it is
+    `scripts/control_task_index.py` row `M1`, which reads the two directions and requires them
+    to name EACH OTHER; that control is not registered, and it had gone red unobserved because
+    the only `reverify:` that runs it was written after its field's comment.
     """
     with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
         head = fh.read(4096)          # Metadata is the first section of every member

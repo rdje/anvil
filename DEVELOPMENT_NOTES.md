@@ -10,6 +10,60 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — two independent readers of one wrong predicate agree as loudly as two correct ones — `REVERIFY-EXECUTABILITY.6c2`
+
+Repairing the thirteen `docs/knowledge/` `reverify:` fields meant running each one for the
+first time. One of them — `negative-control-must-be-able-to-fail` — invokes
+`scripts/control_task_index.py`, and that control came back **red**, on a row nobody had
+looked at.
+
+**The defect.** `control_task_index.py` row `M1` requires every task-tree rollover link to
+resolve in *both* directions: a sealed tree names its `- Successor:` and the successor names
+its `- Continues:`, and the two must name each other. `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5`
+writes its back-pointer as a **markdown link** —
+
+```text
+- Continues: [`…-ADOPTION-4`](…-ADOPTION-4.md) — sealed 2026-08-26 …
+```
+
+— which is better prose than the bare form its four siblings use, and which neither
+`scripts/gen_task_index.py`'s regex nor `scripts/check_enumeration_parity.sh`'s `sed` could
+read: both anchored the backtick immediately after `- Continues: `.
+
+**Why no gate caught it, which is the part worth keeping.** The instinct is *"the parity check
+must be comparing something against itself."* It is not. `ENUMERATION-PARITY` reads its two
+sides with **two genuinely independent implementations** — a Python regex on one side, a shell
+`sed` on the other — which is exactly the redundancy a cross-check is supposed to buy. What
+defeated it is that **both implementations carried the same narrow pattern.** A member neither
+can read is absent from *both* sides, so the two sides agree, and agreement is what the check
+reports.
+
+> Independence of *implementation* buys nothing when the two implementations share a
+> *specification error*. Two readers written from one wrong premise agree exactly as loudly as
+> two written from a right one — and their agreement is the thing you were relying on.
+
+The generalisation for any cross-check in this repository: **redundancy protects against
+transcription, never against a shared premise.** The only thing that caught this was a
+*differently-shaped* assertion — `M1` does not re-read the field, it takes both directions and
+requires them to name each other, so a member missing from both sides shows up as a forward
+link with no matching back link. When two derivations of a fact agree, ask whether they share
+an assumption before treating the agreement as evidence.
+
+Both readers were widened to accept the link form. `0033` decided the direction without a
+judgement call: the tree file is authoritative and the index is the derived shadow, so the
+*extractor* moves and the record stays as its author wrote it. A false sentence in both files'
+own comments — *"a rollover that writes the link into one file only … FAILS the commit"* — was
+corrected at the same time; it had never been true.
+
+**A second note, on the leaf's own error.** The first draft of this entry's sibling annotation
+claimed the `git ls-files --with-tree=T` count "cannot grow while the plain one can." Running
+the repaired field printed **100 and 100**, not the predicted pair. `--with-tree=T` **re-adds
+paths removed since `T`**, so both counts grow together and only a *difference* between them
+means a deletion — measured on `scripts/`, which has a real deletion where `docs/tasks/` has
+none, and the two listings there differ by exactly 1. The claim was wrong for one commit's
+worth of time and the **re-run** is what caught it, which is the whole argument for `.6c`
+requiring the run rather than the reasoning.
+
 ## 2026-08-28 — executing a `reverify:` measures the tree it runs in, not only the field — `REVERIFY-EXECUTABILITY.6c1`
 
 `.6c1` built `scripts/reverify_run.py` — an instrument that extracts a card's `reverify:`

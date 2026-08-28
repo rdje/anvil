@@ -1005,10 +1005,23 @@ clap_struct_pair 7 'src/main.rs' 'HuntCommand' 10 \
 # THE CONTINUATION FIELD IS THE ROLLOVER LINK, IN BOTH DIRECTIONS
 # (LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a, decision 0062). A sealed tree's
 # Metadata names its `- Successor:` and its successor's names `- Continues:`; both
-# land in this ONE cell, so a rollover that writes the link into one file only
-# leaves the two sides of this pair unequal and the commit FAILS. Only the first
-# backticked token is taken: both fields carry prose after the id, and a link that
-# lives in prose is a link nothing re-derives.
+# land in this ONE cell. Only the first backticked token is taken: both fields carry
+# prose after the id, and a link that lives in prose is a link nothing re-derives.
+#
+# A ONE-DIRECTIONAL LINK DOES NOT FAIL THIS PAIR, and the sentence that said it did
+# stood here and in scripts/gen_task_index.py until REVERIFY-EXECUTABILITY.6c2. The
+# two sides ARE read by two independent implementations — this sed and that file's
+# regex — which is a real cross-check and not a self-comparison. What defeated it is
+# that both implementations carried the SAME narrow pattern, so a member neither can
+# read is absent from both and they agree. Two independent readers of one wrong
+# predicate agree exactly as loudly as two correct ones. The row that actually caught
+# it is scripts/control_task_index.py M1, which requires the two directions to name
+# EACH OTHER; that control is not registered, and it had been red unobserved because
+# the only reverify: that runs it was written after its field's comment.
+#
+# THE OPTIONAL `[` therefore admits the MARKDOWN-LINK form a member may legitimately
+# write — `- Continues: [`X`](X.md) — …`, which navigates for a human reader and is
+# what LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5 has written since 421d101.
 extract_task_collection_identity() {
   local f tree status lane nodes cont back fwd
   for f in $(git ls-files docs/tasks | grep '\.md$' | grep -vx 'docs/tasks/TEMPLATE.md'); do
@@ -1022,8 +1035,8 @@ extract_task_collection_identity() {
       | sed -E 's/^`(.*)`$/\1/')"
     nodes="$(sed -nE 's/^- ID: `([A-Z][A-Z0-9-]+(\.[0-9A-Za-z-]+)*)`.*/\1/p' "${f}" \
       | sort -u | grep -c .)"
-    back="$(sed -nE 's/^- Continues: `([A-Z][A-Z0-9-]*)`.*/continues `\1`/p' "${f}" | head -1)"
-    fwd="$(sed -nE 's/^- Successor: `([A-Z][A-Z0-9-]*)`.*/successor `\1`/p' "${f}" | head -1)"
+    back="$(sed -nE 's/^- Continues: \[?`([A-Z][A-Z0-9-]*)`.*/continues `\1`/p' "${f}" | head -1)"
+    fwd="$(sed -nE 's/^- Successor: \[?`([A-Z][A-Z0-9-]*)`.*/successor `\1`/p' "${f}" | head -1)"
     if [ -n "${back}" ] && [ -n "${fwd}" ]; then cont="${back}; ${fwd}"
     elif [ -n "${back}${fwd}" ]; then cont="${back}${fwd}"
     else cont='—'
