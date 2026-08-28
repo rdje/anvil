@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “how is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **52** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **53** question keys.
 
 - "how is CODE-CHANGE-EVIDENCE enforced" -> [doctrine-enforcement-adoption](../docs/decisions/0026-doctrine-enforcement-adoption.md) · 2026-06-22
 - "how is DEVELOPMENT_NOTES.md bounded" -> [rule-5s-three-choices-are-applied-per-class-not-per-file](../docs/decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) · 2026-08-19
@@ -16,6 +16,7 @@
 - "how is a longest_path target addressed" -> [semantic-introspection-longest-path](../docs/knowledge/semantic-introspection-longest-path.md) · 2026-06-24
 - "how is a memory addressed in the analyze tool" -> [semantic-introspection-memory-provenance](../docs/knowledge/semantic-introspection-memory-provenance.md) · 2026-06-23
 - "how is a module addressed in the analyze tool" -> [semantic-introspection-module-reachability](../docs/knowledge/semantic-introspection-module-reachability.md) · 2026-06-16
+- "how is a network-dependent obligation owned in this repository" -> [a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step](../docs/decisions/0109-a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step.md) · 2026-08-28
 - "how is a node_reach target addressed" -> [semantic-introspection-node-reach](../docs/knowledge/semantic-introspection-node-reach.md) · 2026-06-24
 - "how is a reach_path sink addressed" -> [semantic-introspection-reach-path](../docs/knowledge/semantic-introspection-reach-path.md) · 2026-06-24
 - "how is a sealed file proved immutable" -> [a-part-is-rolled-over-when-it-cannot-absorb-one-more-update](../docs/decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) · 2026-08-13

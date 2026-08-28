@@ -1,10 +1,11 @@
 # Knowledge Map — questions under “what happens”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **15** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **16** question keys.
 
 - "what happens after module dedup rewrites instances" -> [hierarchy-dedup-prune](../docs/knowledge/hierarchy-dedup-prune.md) · 2026-06-05
 - "what happens if a derived site list includes CHANGES.md" -> [enumeration-parity-declared-sites-and-list-scoped-coverage](../docs/decisions/0037-enumeration-parity-declared-sites-and-list-scoped-coverage.md) · 2026-07-31
+- "what happens if a toolchain bump makes clippy go red" -> [a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step](../docs/decisions/0109-a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step.md) · 2026-08-28
 - "what happens to a gate that produces false positives" -> [doctrine-check-must-classify-not-guess](../docs/knowledge/doctrine-check-must-classify-not-guess.md) · 2026-07-30
 - "what happens to a recorded reason that expires" -> [a-tracked-universe-derivation-is-blind-to-an-untracked-member](../docs/decisions/0074-a-tracked-universe-derivation-is-blind-to-an-untracked-member.md) · 2026-08-15
 - "what happens to a relative ../../X.md link in an mdBook chapter" -> [book-links-to-the-file-it-stopped-duplicating](../docs/decisions/0048-book-links-to-the-file-it-stopped-duplicating.md) · 2026-08-02

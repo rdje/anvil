@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **155** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **156** question keys.
 
 - "does && protect a cleanup command from a failed commit" -> [gated-workflow-shell-gotchas](../docs/knowledge/gated-workflow-shell-gotchas.md) · 2026-07-30
 - "does .cursorrules count as a live document" -> [a-clean-residual-only-covers-its-own-universe](../docs/knowledge/a-clean-residual-only-covers-its-own-universe.md) · 2026-08-08
@@ -130,6 +130,7 @@
 - "does reach_path keep the other analyze queries byte-identical" -> [semantic-introspection-reach-path](../docs/knowledge/semantic-introspection-reach-path.md) · 2026-06-24
 - "does reaching a surface's health target discharge its transition debt" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
 - "does routed-out MEMORY.md content come back" -> [gate-frequency-is-not-evidence](../docs/knowledge/gate-frequency-is-not-evidence.md) · 2026-08-01
+- "does rustup check exit 0 when there is an update" -> [a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step](../docs/decisions/0109-a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step.md) · 2026-08-28
 - "does semantic gate merge ignore endpoint identity" -> [endpoint-identity-boundary](../docs/knowledge/endpoint-identity-boundary.md) · 2026-06-05
 - "does sequential module dedup merge modules with memories or FSMs" -> [identity-deepening-whole-module-sequential-equivalence](../docs/decisions/0008-identity-deepening-whole-module-sequential-equivalence.md) · 2026-06-15
 - "does sharding stop a generated projection from growing" -> [a-bounded-shard-set-must-be-allowed-to-grow](../docs/decisions/0076-a-bounded-shard-set-must-be-allowed-to-grow.md) · 2026-08-16

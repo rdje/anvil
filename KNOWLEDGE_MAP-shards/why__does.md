@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why does”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **83** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **84** question keys.
 
 - "why does --debt fail after I made a surface smaller" -> [a-debt-pinned-part-sheds-one-allowance-per-commit](../docs/knowledge/a-debt-pinned-part-sheds-one-allowance-per-commit.md) · 2026-08-27
 - "why does --debt still report OVER after a repair that makes the surface fit" -> [a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record](../docs/decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) · 2026-08-18
@@ -43,6 +43,7 @@
 - "why does a successor tree id collide with a node id" -> [a-monotone-front-door-sheds-its-lookup-set-first](../docs/decisions/0080-a-monotone-front-door-sheds-its-lookup-set-first.md) · 2026-08-17
 - "why does a surface sitting exactly at its health target score rollover" -> [a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete](../docs/decisions/0086-a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete.md) · 2026-08-18
 - "why does aggregate_array_prob not raise the array-packed count" -> [flat-lane-motif-metrics](../docs/knowledge/flat-lane-motif-metrics.md) · 2026-08-15
+- "why does an absent stable line mean could not determine" -> [a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step](../docs/decisions/0109-a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step.md) · 2026-08-28
 - "why does an additive split leave the per-part debt baseline unchanged" -> [an-additive-operation-cannot-repay-the-baseline-it-is-additive-to](../docs/decisions/0061-an-additive-operation-cannot-repay-the-baseline-it-is-additive-to.md) · 2026-08-13
 - "why does an audit need a total partition" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
 - "why does an untracked CHANGES.md fail the placement check" -> [test-seam-bypassing-the-extraction-under-test](../docs/knowledge/test-seam-bypassing-the-extraction-under-test.md) · 2026-08-01

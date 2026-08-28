@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “can”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **90** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **91** question keys.
 
 - "can ANVIL answer derived queries about a generated artifact" -> [semantic-introspection-derived-query-surface](../docs/decisions/0011-semantic-introspection-derived-query-surface.md) · 2026-06-16
 - "can ANVIL bias generation toward under-exercised constructs" -> [coverage-steered-generation](../docs/decisions/0023-coverage-steered-generation.md) · 2026-06-21
@@ -64,6 +64,7 @@
 - "can a debt baseline increase on one axis and fall on another" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
 - "can a doctrine check call the github api" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
 - "can a doctrine check pass because it never read the value" -> [extractor-charset-narrower-than-source](../docs/knowledge/extractor-charset-narrower-than-source.md) · 2026-08-01
+- "can a doctrine check use the network" -> [a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step](../docs/decisions/0109-a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step.md) · 2026-08-28
 - "can a feature ship CLI-only without an API" -> [api-first-everything-mcp-accessible](../docs/decisions/0017-api-first-everything-mcp-accessible.md) · 2026-06-17
 - "can a forgotten merge_coverage line make a tool_matrix gate report false coverage" -> [shadow-enumeration-classification](../docs/decisions/0033-shadow-enumeration-classification.md) · 2026-07-30
 - "can a helper script make people run negative controls correctly" -> [negative-control-carrier-is-the-mutation](../docs/decisions/0047-negative-control-carrier-is-the-mutation.md) · 2026-08-01

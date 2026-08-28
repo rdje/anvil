@@ -10,6 +10,83 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a bump that was already done, a doctrine the network forbids, and a negative control that passed on a file bash could not run — `CI-GATE-HEALTH.21`
+
+**The bump half took ten minutes and produced nothing, which is the correct outcome and is
+recorded as one.** `rustup check` puts the current stable at **`1.98.0`** (`2026-08-18`), which
+is exactly what `ci.yml` pins. Rust's six-week cadence puts the next release near
+`2026-09-29`, so a pin set ten days earlier being current is expected. The value of the leaf is
+that the act was *performed and reported* rather than assumed — an unperformed no-op and a
+performed one are indistinguishable afterwards, and only one of them is evidence.
+
+**A DOCTRINE HERE IS UNAVAILABLE, NOT EXPENSIVE, AND THE DIFFERENCE MATTERS.** *"Is the pin the
+current stable?"* cannot be answered without knowing what the current stable **is**, which
+needs the network; `DOCTRINE_ENFORCEMENT.md` §4(3) forbids a registered check from touching it,
+and that prohibition is what makes every other check trustworthy. This is
+[`0057`](docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md)'s limit
+in a **third** place — E4's verdict, a CI run's outcome, and now the toolchain's own currency
+are all facts that live outside the clone.
+
+**So the general treatment is named rather than improvised each time: when §4(3) makes a
+doctrine unavailable, the obligation goes to an instrument invoked at the workflow step that
+already pays that cost.** `scripts/ci_verdict.sh` was the first instance and `COMMIT.md` step
+11 — the push — was already its home. `scripts/pin_freshness.sh` is the second, and it sits on
+the same line, for the same reason, at the same moment. What makes this a treatment rather than
+a shrug is the *named step*: an instrument nobody is told to run is prose.
+
+**TWO MEASURED TRAPS, EITHER OF WHICH PRODUCES A CONFIDENT WRONG ANSWER.**
+
+1. **`rustup check` exits `100` while reporting an available update.** Measured, not assumed.
+   Its exit code is therefore not a verdict, and a caller folding it into failure would report
+   *could not determine* for the one answer it actually has. Only the output decides.
+2. **`rustup check` reports a channel only when that channel is installed.** On a machine with
+   no `stable` toolchain it prints nothing about stable at all — and the absence of a line must
+   be `could not determine`, never `fresh`. Learning nothing is not a clean bill of health, and
+   this is the same shape as `gh run list` returning `[]` for a commit nobody pushed
+   (`CI-GATE-HEALTH.17`).
+
+**A REFUSAL WORTH WRITING DOWN: `rustup update stable` is deliberately NOT run here.** It would
+move this workstation's default from `1.95.0` to `1.98.0` and make a bare `cargo clippy`
+coincide with CI's pin **by accident** — masking the exact divergence class `0107` and `0108`
+exist to remove, silently, and only until the next release. The default stays at the MSRV and
+the gate selects CI's toolchain explicitly. A local environment that accidentally agrees with
+CI is worse than one that visibly disagrees, because the agreement expires without telling
+anyone.
+
+**THE NEGATIVE CONTROL PASSED ON A FILE `bash` COULD NOT RUN, AND THAT IS THE PORTABLE PART.**
+The §9 probe for the `^stable` anchor was first written as a `sed` into the middle of a
+multi-line pipeline:
+
+```text
+  | grep -E '^stable([-[:space:]]|$)' \        # the line it aimed at
+  | grep -E 'stable'|$)' \                     # what it produced
+```
+
+The substitution **landed** — [`0047`](docs/decisions/0047-negative-control-carrier-is-the-mutation.md)
+leg 3 was satisfied, and the assertion that it landed passed — and the result was a script with
+a syntax error. Its exit code then meant nothing, and the row's assertion was loose enough
+(*exit ≠ 2*) to call the garbage a result. **`0047` asks whether the mutation landed; it does
+not ask whether the mutated file is still a program.** Two repairs, both generalisable:
+
+- **`mutate_copy` now requires `bash -n` on every mutated copy** before its verdict is
+  believed. A mutation that lands and breaks the file is not a weakened subject, it is a broken
+  one, and a broken subject's exit code is not evidence about anything.
+- **The predicate became a swept parameter** rather than something a control must rewrite the
+  file to reach — [`0094`](docs/decisions/0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md)'s
+  rule, and its second lesson applied too: the anchor is swept in **both** directions. Widened,
+  a beta line's `1.99.0` must be read as the stable release; narrowed to a pattern nothing
+  matches, the result must be `could not determine`. A sweep only to something that must *not*
+  fire agrees with a predicate that has been silently disabled.
+
+**AND ONE ORDINARY BUG THE CONTROL EXISTS TO CATCH.** Version comparison is numeric, not
+lexical, and the row that proves it compares `1.98.0` against `1.100.0` — which a string
+comparison calls *fresh* and a numeric one calls *stale*. The bug is latent until Rust ships a
+three-digit minor, at which point the instrument would report *nothing to bump* forever, which
+is precisely the silence it was built to end. Ruled in
+[`0109`](docs/decisions/0109-a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step.md).
+
+---
+
 ## 2026-08-28 — bind the gate, not the shell: reading a pin, refusing a doctrine, and three assumptions that measurement killed — `CI-GATE-HEALTH.22`
 
 **The pin `.19` landed answered *"which toolchain does CI use"* and left *"which toolchain do

@@ -223,12 +223,10 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
       scripts/hygiene.sh --with-tests                       # the cargo half of CI, on CI's toolchain
       git --no-pager push origin main                       # step 10 decided whether to
       scripts/ci_verdict.sh                                 # blocks until every run concludes
+      scripts/pin_freshness.sh                              # has CI's toolchain pin gone stale?
       ```
-      `--with-tests` is the pre-push form: it adds `cargo test` to the pinned toolchain, so
-      the two CI steps whose verdict is a function of the toolchain — the lint pair and the
-      suite — are both answered *before* the push rather than nine weeks after it. It is not
-      the default at step 1 because it is the expensive one. The mdBook steps stay uncovered:
-      they need `mdbook` on `PATH`, which the gate does not require.
+      `--with-tests` is the pre-push form — it puts `cargo test` on CI's toolchain too, which
+      step 1 leaves off as the expensive one ([`hygiene.sh`](docs/toolbox/hygiene.md)).
       It reports **three** outcomes and never two — `0` concluded clean, `1` concluded failed
       (it names each failing workflow and the `gh run view … --log-failed` that reads it), and
       `2` **could not determine**: no `gh`, not authenticated, no run for this commit, or still
@@ -236,13 +234,14 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
       verdict survives a pipe. Without `gh`, read the run at
       `https://github.com/rdje/anvil/actions` — the obligation is to read it, not to read it a
       particular way.
-    - **This step used to prescribe `gh run watch --exit-status`, and that command cannot run
-      here at all** (`CI-GATE-HEALTH.17`). With no run id and no TTY it exits **1** printing
-      *"run ID required when not running interactively"* and watches nothing — so the exit code
-      is not a verdict, and every agent session that followed this step got either a red run
-      that never ran or no verdict at all. The third outcome is the whole point of the
-      replacement: folded into failure it cries wolf on every hiccup and is ignored within a
-      week; folded into success it reports a green CI for a commit that was never pushed.
+    - **Do not go back to `gh run watch --exit-status`: it cannot run here at all**
+      (`CI-GATE-HEALTH.17`; the measured account is in [`ci-verdict.md`](docs/toolbox/ci-verdict.md)).
+    - **`scripts/pin_freshness.sh` is here for the same structural reason `ci_verdict.sh` is**:
+      the answer lives on the network, so §4(3) forbids a doctrine and the obligation needs a
+      named step ([`0109`](docs/decisions/0109-a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step.md)).
+      `1` means a newer stable exists; it prints the act. **Raising the pin needs no authority**,
+      and a bump that goes red is a **finding**, not a regression — run `scripts/hygiene.sh` on
+      the new toolchain before pushing.
     - **A red run is a defect and takes a task-tree leaf**, like any other
       ([`0041`](docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(a)):
       diagnose it, own it, fix it. Reporting it and moving on is the disposal §(f) forbids.

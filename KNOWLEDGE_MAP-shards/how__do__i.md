@@ -38,7 +38,7 @@
 - **get** → [how do i get](how__do__i__get.md) · 14 question keys
 - **give** → [how do i give](how__do__i__give.md) · 1 question key
 - **hold** → [how do i hold](how__do__i__hold.md) · 1 question key
-- **know** → [how do i know](how__do__i__know.md) · 4 question keys
+- **know** → [how do i know](how__do__i__know.md) · 5 question keys
 - **land** → [how do i land](how__do__i__land.md) · 1 question key
 - **link** → [how do i link](how__do__i__link.md) · 1 question key
 - **link-check** → [how do i link-check](how__do__i__link-check.md) · 1 question key

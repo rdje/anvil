@@ -29,6 +29,10 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   second time on blast radius: rustup resolves it for *every* cargo invocation under the root,
   re-aiming all three workflows (decision
   [`0108`](docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md)).
+  **Whether the pin has gone stale is asked by `scripts/pin_freshness.sh` at `COMMIT.md` step 11**
+  (`CI-GATE-HEALTH.21`) — never by a doctrine, because the answer needs the network, which
+  `DOCTRINE_ENFORCEMENT.md` §4(3) forbids a registered check (decision
+  [`0109`](docs/decisions/0109-a-network-dependent-obligation-is-carried-by-an-instrument-at-a-named-step.md)).
 - **Package description:** `Cargo.toml` describes ANVIL as a random by-construction generator of synthesizable SystemVerilog RTL; do not use SV/UVM-style constrained-random terminology for the crate purpose.
 
 ## Suitability assessment against the product goal
