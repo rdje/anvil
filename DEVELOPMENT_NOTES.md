@@ -10,6 +10,70 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a lint whose trigger is the calendar, and the four-way rustup precedence that decided where the pin goes — `CI-GATE-HEALTH.19`
+
+**The failure had no cause in this repository.** CI run `33126000393` failed
+`cargo clippy --all-targets -- -D warnings` with 9 instances of
+`clippy::chunks_exact_to_as_chunks`, a lint that ships in Rust **1.98.0** (`2026-08-18`).
+`ci.yml` installed `dtolnay/rust-toolchain@stable`; the workstation runs the MSRV toolchain,
+`1.95.0` of `2026-04-14`. Measured in both directions on one unmodified tree —
+`cargo +1.95.0 clippy … -D warnings` exits `0` with **0** errors, `cargo +1.98.0` exits nonzero
+with **9** — so the divergence is a toolchain fact and nothing else.
+
+**The part worth carrying is not the lint, it is what a hard failure at step 7 does to steps 8–11.**
+`-D warnings` turns a *style* lint into a job-ending error, and every later step in the job is
+then `skipped`. `cargo test` and both mdBook steps did not fail — they **did not run**, for the
+fourth consecutive time. A gate whose early steps can be tripped by an upstream release is a gate
+that blacks out its own expensive legs on someone else's schedule.
+
+**`as_chunks::<3>().0` is `chunks_exact(3)`, exactly, and that is what made the repair safe on a
+snapshot-guarded path.** `as_chunks::<N>()` returns `(&[[T; N]], &[T])`; `.0` holds the whole
+chunks and `.1` the remainder that `chunks_exact` discards, so `.0` **is** `chunks_exact(N)`'s
+sequence. Only the element type moves, `&[T]` → `&[T; N]`, and all nine sites index it identically
+(`arm[0]`, `arm[1]`, `arm[2]` over the `CasezMux` `(pattern, wildcard_mask, data)` triples). Six of
+the nine sit on emit or generate paths that `tests/snapshots.rs` guards byte-for-byte, so the
+expected outcome was declared in advance — **no snapshot movement** — and got it. The two
+`.enumerate()` sites need `.0.iter().enumerate()`, because `.0` is a slice and not an iterator.
+
+**MSRV was verified rather than assumed, and it was load-bearing.** `release.yml` builds
+`--release --locked` at `1.95`, and its only oracle is a `v*` tag that has never been cut — so a
+repair reaching for a newer intrinsic would have broken the release path invisibly. `as_chunks` is
+available at the declared `rust-version = "1.95"`: `cargo +1.95.0 clippy --all-targets -- -D warnings`
+exits `0` after the change.
+
+**THE RUSTUP PRECEDENCE, MEASURED, because it decided the design.** The stronger fix was a repo-root
+`rust-toolchain.toml` — it makes local and CI agree *by construction* rather than by discipline. It
+was refused on this, in descending precedence:
+
+| Selector | Beats a repo-root `rust-toolchain.toml`? |
+| --- | --- |
+| `RUSTUP_TOOLCHAIN=<v>` (env) | **yes** — measured |
+| `rustup override set <v>` (directory) | **yes** — measured |
+| `rustup default <v>` | **no** — the toolchain file wins; measured, a directory holding `channel = "1.98.0"` gives `rustc 1.98.0` against a default of `stable`/`1.95.0` |
+
+`dtolnay/rust-toolchain` selects with **`rustup default`** — read out of the action's own
+`action.yml`, not inferred. So a toolchain file would have silently superseded `release.yml`'s
+deliberate `RUST_TOOLCHAIN: '1.95'`, in the workflow no clone can observe. The pin went into
+`ci.yml` as its own `CI_RUST_TOOLCHAIN` instead, and the two rows above are recorded so a later leaf
+that wants the toml knows exactly how to make `release.yml` immune without re-measuring.
+
+**Two pins, two questions.** `RUST_TOOLCHAIN` is the **MSRV** — the floor a *user* needs — and it
+deliberately floats its patch level to pick up build fixes. `CI_RUST_TOOLCHAIN` is the
+**development lint level** and is pinned exact, because this gate wants byte-stable lint behaviour.
+Collapsing them onto one number would mean the project cannot adopt a new lint without raising the
+floor for its users. The full ruling, including why *"keep floating stable but stop it failing the
+build"* was refused, is decision
+[`0107`](docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md).
+
+**Two earlier sections of this file quote `for arm in operands[1..].chunks_exact(3)` in their code
+sketches.** They are **not** retro-edited — this ledger is append-only and those entries record what
+the code was when they were written. The call is now `as_chunks::<3>().0` at every site;
+`grep -rn chunks_exact src/` returns nothing.
+
+**And `fmt` was checked for the same class rather than assumed clean.** `cargo fmt --all --check`
+exits `0` at both `1.95.0` and `1.98.0` on this tree, so step 6 was not a second instance of the
+divergence today — the pin covers it going forward.
+
 ## 2026-08-27 — `stat`'s exit code is not its verdict, and the BSD flag does not fail on GNU — `NEGATIVE-CONTROL-MODE-FIDELITY.1`
 
 **The task was mode fidelity; the trap was in the reader written to check it.** Repairing

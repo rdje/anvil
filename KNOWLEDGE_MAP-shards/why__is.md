@@ -1,8 +1,9 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **108** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **111** question keys.
 
+- "why is -D warnings kept as a hard failure in CI" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
 - "why is 0.1 % residue still an over-count" -> [an-exact-token-residue-cannot-see-its-own-prefix](../docs/knowledge/an-exact-token-residue-cannot-see-its-own-prefix.md) · 2026-08-11
 - "why is ANVIL's README so long" -> [readme-landing-page-restoration](../docs/decisions/0036-readme-landing-page-restoration.md) · 2026-07-30
@@ -44,8 +45,10 @@
 - "why is a section whitelist better than a smaller byte cap" -> [a-pointer-file-is-bounded-by-its-section-set](../docs/decisions/0070-a-pointer-file-is-bounded-by-its-section-set.md) · 2026-08-14
 - "why is a smaller preamble budget not enough for layer A" -> [a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical](../docs/decisions/0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md) · 2026-08-19
 - "why is a warning tier a precondition rather than a countdown" -> [a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains](../docs/decisions/0103-a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains.md) · 2026-08-26
+- "why is action-selftest.yml still on floating stable" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
 - "why is an interior gate only absorbed when used once" -> [multi-gate-cone-function-emit](../docs/knowledge/multi-gate-cone-function-emit.md) · 2026-06-17
 - "why is an inventory of inbound links not enough before a seal" -> [a-resolution-table-cannot-be-archived-by-removal](../docs/decisions/0058-a-resolution-table-cannot-be-archived-by-removal.md) · 2026-08-13
+- "why is ci.yml pinned to an exact Rust version instead of floating stable" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
 - "why is docs/TASK_TREE.md not classified by decision 0040" -> [task-tree-index-is-a-mixed-surface](../docs/decisions/0042-task-tree-index-is-a-mixed-surface.md) · 2026-07-31
 - "why is docs/TASK_TREE.md permanently over its line target" -> [a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete](../docs/decisions/0086-a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete.md) · 2026-08-18
 - "why is docs/TASK_TREE_README.md refused a debt-sized ceiling" -> [an-empty-sample-reaches-the-allowance-not-the-ceiling](../docs/decisions/0097-an-empty-sample-reaches-the-allowance-not-the-ceiling.md) · 2026-08-19

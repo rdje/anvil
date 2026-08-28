@@ -1,13 +1,14 @@
 # Knowledge Map — questions under “why did”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **59** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **60** question keys.
 
 - "why did --debt and check_live_doc_containment.py disagree about one event" -> [a-debt-baseline-ratchets-the-declaration-not-the-measurement](../docs/decisions/0083-a-debt-baseline-ratchets-the-declaration-not-the-measurement.md) · 2026-08-17
 - "why did --debt fail after I made the file smaller" -> [an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking](../docs/knowledge/an-atomic-reduction-can-raise-the-axis-nobody-was-shrinking.md) · 2026-08-12
 - "why did --partitions start selecting maintained_reference records" -> [an-aggregate-that-is-the-work-done-cannot-be-capped](../docs/decisions/0060-an-aggregate-that-is-the-work-done-cannot-be-capped.md) · 2026-08-13
 - "why did 0054 say 22 of 80 fact cards" -> [km-evidence-citations-measured-and-the-blind-universe](../docs/decisions/0055-km-evidence-citations-measured-and-the-blind-universe.md) · 2026-08-08
 - "why did ANVIL adopt LIVE_DOCUMENT_SIZE_CONTAINMENT.md" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
+- "why did CI go red on clippy with no change to the code" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
 - "why did CODE-CHANGE-EVIDENCE stop requiring MEMORY.md" -> [the-resume-pointer-is-updated-when-resumable-state-changes](../docs/decisions/0051-the-resume-pointer-is-updated-when-resumable-state-changes.md) · 2026-08-08
 - "why did ENUMERATION-PARITY pass while a doc was missing an entry" -> [coverage-check-vacuity](../docs/knowledge/coverage-check-vacuity.md) · 2026-07-31
 - "why did IDENTITY-DEEPENING pick sequential over module equivalence first" -> [identity-deepening-first-extension](../docs/decisions/0007-identity-deepening-first-extension.md) · 2026-06-15

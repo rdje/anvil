@@ -780,7 +780,7 @@ fn to_sv_with_modules(
                     // (like `casez`), the trailing `else` carries the former
                     // `default`. Behaviour-preserving by construction.
                     let sel_mask = bitmask(sel_width);
-                    for (arm_idx, arm) in operands[1..].chunks_exact(3).enumerate() {
+                    for (arm_idx, arm) in operands[1..].as_chunks::<3>().0.iter().enumerate() {
                         let pattern_value =
                             constant_value(m, arm[0]).expect("casez pattern is a constant");
                         let wildcard_mask =
@@ -798,7 +798,7 @@ fn to_sv_with_modules(
                     writeln!(out, "        else {} = {}'h0;", name, width).unwrap();
                 } else {
                     writeln!(out, "        {case_qualifier}casez ({sel})").unwrap();
-                    for arm in operands[1..].chunks_exact(3) {
+                    for arm in operands[1..].as_chunks::<3>().0 {
                         let pattern = render_casez_pattern(arm[0], arm[1], m);
                         let data = node_ref(arm[2], m, &names);
                         writeln!(out, "            {pattern}: {name} = {data};").unwrap();
@@ -2273,7 +2273,7 @@ fn render_static_structured_gate(
         GateOp::CasezMux => {
             let sel_width = m.nodes[operands[0] as usize].width();
             let sel = constant_value(m, operands[0])?;
-            for arm in operands[1..].chunks_exact(3) {
+            for arm in operands[1..].as_chunks::<3>().0 {
                 let pattern_value = constant_value(m, arm[0])?;
                 let wildcard_mask = constant_value(m, arm[1])?;
                 if casez_pattern_matches(sel, pattern_value, wildcard_mask, sel_width) {

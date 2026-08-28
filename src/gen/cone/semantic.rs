@@ -251,7 +251,7 @@ pub(crate) fn exact_gate_value(
         GateOp::CasezMux if operands.len() >= 7 && (operands.len() - 1).is_multiple_of(3) => {
             let sel = exact_operand(memo, operands[0])?;
             let sel_width = m.nodes[operands[0] as usize].width();
-            for arm in operands[1..].chunks_exact(3) {
+            for arm in operands[1..].as_chunks::<3>().0 {
                 let pattern_value = exact_operand(memo, arm[0])?;
                 let wildcard_mask = exact_operand(memo, arm[1])?;
                 if casez_pattern_matches(sel, pattern_value, wildcard_mask, sel_width) {
@@ -1214,7 +1214,7 @@ pub(crate) fn node_unsigned_bounds(
                         let sel_width = m.nodes[operands[0] as usize].width();
                         if let Some(sel) = exact_bound(sel_bounds) {
                             let mut chosen = None;
-                            for arm in operands[1..].chunks_exact(3) {
+                            for arm in operands[1..].as_chunks::<3>().0 {
                                 let pattern_value =
                                     exact_bound(node_unsigned_bounds(m, arm[0], memo));
                                 let wildcard_mask =
@@ -1239,7 +1239,7 @@ pub(crate) fn node_unsigned_bounds(
                         } else {
                             let mut min = 0u128;
                             let mut max = 0u128;
-                            for arm in operands[1..].chunks_exact(3) {
+                            for arm in operands[1..].as_chunks::<3>().0 {
                                 let bounds = node_unsigned_bounds(m, arm[2], memo);
                                 min = min.min(bounds.0);
                                 max = max.max(bounds.1);

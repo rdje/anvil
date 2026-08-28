@@ -1,8 +1,9 @@
 # Knowledge Map — questions under “who”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **6** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **7** question keys.
 
+- "who bumps the CI toolchain pin" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
 - "who consumes the microdesign and frontend lanes" -> [pgen-first-contact-parser-gap](../docs/knowledge/pgen-first-contact-parser-gap.md) · 2026-07-29
 - "who may apply a correction that moves a milestone set" -> [a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete](../docs/decisions/0086-a-health-target-is-the-rollover-trigger-and-a-derivation-that-omits-a-mandated-component-is-incomplete.md) · 2026-08-18
 - "who owns docs/TASK_TREE.md's headroom debt" -> [a-standard-and-a-view-under-one-cap](../docs/decisions/0069-a-standard-and-a-view-under-one-cap.md) · 2026-08-14

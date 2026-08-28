@@ -621,7 +621,7 @@ mod tests {
             let sel_mask = bitmask(sel_width);
             if is_casez {
                 let mut arms: Vec<(usize, u128, u128)> = Vec::new();
-                for (arm_idx, arm) in operands[1..].chunks_exact(3).enumerate() {
+                for (arm_idx, arm) in operands[1..].as_chunks::<3>().0.iter().enumerate() {
                     let (Some(pattern), Some(wildcard)) =
                         (constant_of(m, arm[0]), constant_of(m, arm[1]))
                     else {

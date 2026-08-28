@@ -65,7 +65,7 @@ node divides.
 | `CAPABILITY-LANE-OWNERSHIP` | `done` | Workflow / capability-lane task-tree ownership | 2 | [live](tasks/CAPABILITY-LANE-OWNERSHIP.md) | — |
 | `CARGO-TMPDIR-SWEEP-REGRESSION` | `done` | Quality / live-doc + doctrine-check precision (no phase reopened) | 3 | [live](tasks/CARGO-TMPDIR-SWEEP-REGRESSION.md) | — |
 | `CHANGES-ENTRY-PLACEMENT` | `closed` | Live-doc hygiene / evidence findability | 6 | [live](tasks/CHANGES-ENTRY-PLACEMENT.md) | — |
-| `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | 22 | [live](tasks/CI-GATE-HEALTH.md) | — |
+| `CI-GATE-HEALTH` | `active` | Workflow / gate quality — the E4 backstop | 24 | [live](tasks/CI-GATE-HEALTH.md) | — |
 | `CI-PACKAGING-DISTRIBUTION` | `active` | Usability — drop-in CI packaging (north star, idea 5) | 6 | [live](tasks/CI-PACKAGING-DISTRIBUTION.md) | — |
 | `CLAIM-PROSE-UNMEASURED` | `done` | Workflow / claim verification — the enforcement residue | 3 | [live](tasks/CLAIM-PROSE-UNMEASURED.md) | — |
 | `CLAIM-VERIFICATION-ADOPTION` | `done` | Workflow / claim verification — the fifth portable architecture | 8 | [live](tasks/CLAIM-VERIFICATION-ADOPTION.md) | — |
@@ -147,7 +147,7 @@ node divides.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (1097)
+## Node id domain (1099)
 
 One entry per top-level trie node. The ids themselves are in the shards; the pattern
 `live_doc_inventory.LEAF_ID_RE` reads them there in the declaring files' own `- ID: `
@@ -163,7 +163,7 @@ collection at exact parity in both directions.
 - **capability** → [capability](TASK_TREE_INDEX-shards/capability.md) · 25 node ids
 - **cargo** → [cargo](TASK_TREE_INDEX-shards/cargo.md) · 3 node ids
 - **changes** → [changes](TASK_TREE_INDEX-shards/changes.md) · 6 node ids
-- **ci** → [ci](TASK_TREE_INDEX-shards/ci.md) · 28 node ids
+- **ci** → [ci](TASK_TREE_INDEX-shards/ci.md) · 30 node ids
 - **claim** → [claim](TASK_TREE_INDEX-shards/claim.md) · 11 node ids
 - **combinational** → [combinational](TASK_TREE_INDEX-shards/combinational.md) · 4 node ids
 - **cone** → [cone](TASK_TREE_INDEX-shards/cone.md) · 8 node ids

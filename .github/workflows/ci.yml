@@ -18,6 +18,40 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # PINNED, NOT FLOATING — `CI-GATE-HEALTH.19`. This step used to be
+  # `dtolnay/rust-toolchain@stable`, which names no version anywhere in the
+  # tree, and that had two consequences measured rather than supposed:
+  #
+  #   1. E4's verdict was a function of the CALENDAR, not of the repository.
+  #      Rust 1.98.0 (2026-08-18) added `clippy::chunks_exact_to_as_chunks`;
+  #      the first CI run ever to reach this step (33126000393, 2026-08-28)
+  #      went red on 9 instances of it with no change to this repository at
+  #      all. A build that goes red while the tree stands still is decision
+  #      0057's class arriving through the toolchain, and because `-D warnings`
+  #      is a hard failure it took `cargo test` and BOTH mdBook steps down
+  #      with it — the exact mechanism by which E4 stayed dark for nine weeks.
+  #
+  #   2. There was no number a session could read to REPRODUCE that verdict.
+  #      The 9 errors could not be seen on the workstation, which runs the
+  #      MSRV toolchain; finding them meant querying the network and hoping to
+  #      draw the same stable CI drew. A written version makes the repair
+  #      loop `0057` calls slow into a deterministic local instruction.
+  #
+  # EXACT, not `'1.98'`. `release.yml` deliberately floats its patch level —
+  # it WANTS the latest 1.95.x for build fixes. This gate wants the opposite:
+  # byte-stable lint behaviour, so the patch is pinned too.
+  #
+  # THIS IS A DELIBERATE TRADE, NOT A FREE WIN: a pin defers new lints until
+  # someone bumps it, so a pin nobody bumps is a lint set silently frozen.
+  # Bumping is owned by `CI-GATE-HEALTH.21` and needs no authority — raising
+  # this number is expected, and a bump that goes red is a finding, not a
+  # regression.
+  #
+  # SEPARATE FROM `release.yml`'s `RUST_TOOLCHAIN` ON PURPOSE. That one is the
+  # MSRV — the floor a USER must have, tracking `Cargo.toml`'s `rust-version`.
+  # This one is the development lint level. Tying them would mean the project
+  # could not see a new lint without raising the floor for its users.
+  CI_RUST_TOOLCHAIN: '1.98.0'
 
 jobs:
   hygiene:
@@ -90,9 +124,19 @@ jobs:
       - name: doctrine enforcement (check_doctrines.sh)
         run: bash scripts/check_doctrines.sh
 
-      - name: Install Rust (stable) + components
-        uses: dtolnay/rust-toolchain@stable
+      # A repo-root `rust-toolchain.toml` was the other form of this pin and is
+      # REFUSED, on a measurement rather than a preference: this action installs
+      # its toolchain with `rustup default` (action.yml, `rustup default
+      # ${toolchain}`), which is rustup's LOWEST-precedence selector, and a
+      # repo-root toolchain file beats it — measured locally, a directory
+      # holding `channel = "1.98.0"` resolves to 1.98.0 against a `rustup
+      # default` of stable/1.95.0. So a toolchain file would silently supersede
+      # `release.yml`'s deliberate `RUST_TOOLCHAIN: '1.95'` MSRV pin, in the one
+      # workflow whose only oracle is a `v*` tag that has never been cut.
+      - name: Install Rust ${{ env.CI_RUST_TOOLCHAIN }} + components
+        uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: ${{ env.CI_RUST_TOOLCHAIN }}
           components: rustfmt, clippy
 
       - name: Cache cargo
