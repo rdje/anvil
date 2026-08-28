@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `CI-GATE-HEALTH`
-- next_action: `CI-GATE-HEALTH.20` — read the next CI run: step 7 on the pinned toolchain, and steps 8–11, which have never concluded.
+- next_action: `CI-GATE-HEALTH.22` — bind the local hygiene gate to the toolchain pin `ci.yml` already declares.
 - in_flight_uncommitted: none
 - blockers: none
