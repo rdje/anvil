@@ -105,6 +105,33 @@ RETIREMENT: dict[str, dict] = {
                   "terminal status, and TERMINAL_STATUSES is imported from "
                   "task_collection_seal_probe rather than re-typed",
     },
+    # THE TWO COLLECTIONS THAT ENTERED AFTER THIS TABLE WAS WRITTEN, added at
+    # `CONTROL-SURFACE-HEALTH.3`. Both are `unrepresentable` for the SAME reason and it is a
+    # stronger one than `docs/evidence/`'s: their membership is held at **exact parity, in both
+    # directions**, against a catalogue row set by `ENUMERATION-PARITY` — pair 12 for the
+    # doctrines, pair 11 for the toolbox. A record exists **iff** its row exists, so *"a member
+    # that is retired but still present"* is not merely unwritten, it is a state the gate
+    # forbids. Neither record carries front matter, a `status:` or a `supersedes:` of any kind,
+    # which was checked rather than assumed.
+    "docs/doctrines/": {
+        "kind": "unrepresentable",
+        "schema": "docs/doctrines/<id>.md — a prose record with no front matter and no status "
+                  "field; membership is DOCTRINE_ENFORCEMENT.md §10's row set, held at exact "
+                  "parity by ENUMERATION-PARITY pair 12",
+        "reason": "A doctrine record is retired by leaving the driver's DOCTRINES array, which "
+                  "removes its §10 row, which the parity pair then requires to remove the "
+                  "record in the same commit. There is no interval in which a retired member "
+                  "is still a member, so the class cannot be marked, let alone counted.",
+    },
+    "docs/toolbox/": {
+        "kind": "unrepresentable",
+        "schema": "docs/toolbox/<instrument>.md — a prose record with no front matter and no "
+                  "status field; membership is TOOLBOX.md's catalogue row set, held at exact "
+                  "parity by ENUMERATION-PARITY pair 11",
+        "reason": "Identical to docs/doctrines/: an instrument is retired by losing its "
+                  "catalogue row, and the parity pair requires the record to go with it in the "
+                  "same commit. The retirement class is unrepresentable rather than empty.",
+    },
     "docs/evidence/": {
         "kind": "unrepresentable",
         "schema": "docs/evidence/README.md + scripts/evidence_digest.sh — the 8 fields "
@@ -164,6 +191,22 @@ def unmet_collections(reg: dict) -> list[dict]:
         lim = rec.get("limits") or {}
         fc = lim.get("file_count") or {}
         if fc.get("status") not in UNBOUNDED_MEMBER_COUNT:
+            continue
+        # AND IT MUST BE A COLLECTION, which the first cut did not ask (`CONTROL-SURFACE-HEALTH.3`).
+        # Selecting on `file_count.status` alone reads `kind: singleton` records whose `unit` is
+        # "top-level sections" — a file's own `##` headings — and this probe's three legs are all
+        # about a MEMBER LEAVING: a retirement state it can be marked with, a removal history, and
+        # `archive_terminal`'s "not needed in ordinary reading". A section is none of those; it is a
+        # PART, bounded by `--partitions`, and "an archive transition for retired members" was never
+        # its candidate bound. Measured when the floor finally tripped: 16 records selected, of which
+        # 10 were singletons, so the probe was asking a collection's question of ten files.
+        #
+        # THE FLOOR IS WHAT FOUND IT, AND IT FOUND IT LATE: the trip is on the FIRST unlisted path,
+        # so a singleton entering the registry looked identical to a collection nobody had described.
+        # `USER_GUIDE.md` was the first singleton to be declared `inapplicable`
+        # (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.3b3c2`, `2026-08-19`), and it stood red from
+        # that day — a control offline for nine days while every gate was green.
+        if rec.get("kind") != "collection":
             continue
         out.append({
             "path": rec["path"],
@@ -636,18 +679,26 @@ def self_test() -> int:
     # exhibit it cannot survive the rulings landing. The predicate did not stop mattering, so
     # it is asserted where it cannot expire: over the SELECTOR, on constructed input, which
     # is `-2.26`'s own prescription (assert a GRAMMAR or an IDENTITY, never a proportion).
+    #
+    # THE FOURTH RECORD IS `CONTROL-SURFACE-HEALTH.3`'s, and it is the half that would have
+    # caught the defect at the time: a SINGLETON carrying an unbounded `file_count` must be
+    # excluded, because its `unit` is its own `##` sections and a section cannot leave. Without
+    # it, `kind` could be dropped from the selector again and every row here would still pass.
     fabricated_reg = {"surfaces": [
-        {"path": "x/", "lifecycle": "partitioned_canonical",
+        {"path": "x/", "kind": "collection", "lifecycle": "partitioned_canonical",
          "limits": {"file_count": {"status": "unmet"}}},
-        {"path": "y/", "lifecycle": "maintained_reference",
+        {"path": "y/", "kind": "collection", "lifecycle": "maintained_reference",
          "limits": {"file_count": {"status": "inapplicable"}}},
-        {"path": "z/", "lifecycle": "partitioned_canonical",
+        {"path": "z/", "kind": "collection", "lifecycle": "partitioned_canonical",
          "limits": {"file_count": {"status": "derived", "target": 9}}},
+        {"path": "S.md", "kind": "singleton", "lifecycle": "maintained_reference",
+         "limits": {"file_count": {"status": "inapplicable", "unit": "top-level sections"}}},
     ]}
     picked = {c["path"]: c["file_count_status"] for c in unmet_collections(fabricated_reg)}
     row("S8 the SELECTOR admits both un-ruled and ruled-on, and excludes a derived count",
         picked == {"x/": "unmet", "y/": "inapplicable"},
-        f"selector picked {sorted(picked)} of 3 constructed records")
+        f"selector picked {sorted(picked)} of {len(fabricated_reg['surfaces'])} "
+        "constructed records (the singleton and the derived count must both be out)")
     if live:
         # And the live population is REPORTED, never pinned: which statuses it exhibits is a
         # property of how far the rulings have got, and a row that pinned it would go red on

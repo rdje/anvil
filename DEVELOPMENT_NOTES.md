@@ -10,6 +10,44 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a floor that names the FIRST offender hides the population behind it — `CONTROL-SURFACE-HEALTH.3`
+
+`collection_bound_operation_probe.py` refuses to run when a selected collection has no
+`RETIREMENT` entry, and its message names the offender: *"`USER_GUIDE.md` is selected by the
+registry but carries no RETIREMENT entry."* That message is true, actionable, and it sent the
+owning leaf's acceptance in exactly the wrong direction — it was written to say *decide what
+`USER_GUIDE.md`'s member-bound operation is*, when the answer is that `USER_GUIDE.md` is a
+**singleton** and has no members to bound at all. Its `file_count` unit is *"top-level
+sections"*: its own `##` headings, which are **parts**, governed by `--partitions`, and which
+cannot leave a collection because they are not in one.
+
+**The selector was the defect, and the floor could not say so** — it filtered on
+`file_count.status` and never asked `kind`. Measured once the question was put properly:
+**16 records selected, 6 collections and 10 singletons.** The probe had been asking a
+collection's question of ten files.
+
+**And here is the part worth carrying: fixing the selector CHANGED WHAT THE FLOOR FOUND.**
+With the singletons out, two *genuine* collections were still undescribed —
+`docs/doctrines/` and `docs/toolbox/`, both of which entered the registry long after the
+`RETIREMENT` table was written. They had been sitting behind the singleton noise, invisible,
+because **a floor that aborts on the first offender reports a population of one**. The
+sequence generalizes: when a floor names one subject, ask whether it is *the* subject or
+merely the first in iteration order, and re-run after every narrowing — the second answer is
+usually the one you were looking for.
+
+**A stronger `unrepresentable` than the one already on the books.** `docs/evidence/`'s digests
+are `unrepresentable` because no field can carry a retirement. These two are unrepresentable
+because `ENUMERATION-PARITY` holds each collection at exact parity **in both directions** with
+its catalogue row set, so a record exists *iff* its row exists: *"retired but still present"*
+is not an unwritten state, it is one the gate **forbids**. A gate can make a state
+unrepresentable, not just an absent schema field.
+
+**The narrowing was made undoable-only-loudly**, which is the half a repair usually skips: the
+control's constructed fixture gained a fourth record — a singleton with an unbounded
+`file_count` that must be excluded — so deleting `kind` from the selector again turns a row
+red instead of passing silently. A repair that no row would notice being reverted is a repair
+with a shelf life.
+
 ## 2026-08-28 — a detached worktree at HEAD decides whether a sweep's RED is yours — `CONTROL-SURFACE-HEALTH.0`
 
 `TOOLBOX.md` §6 states the hazard — a control sweep launched against a tree still being edited
