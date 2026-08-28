@@ -44,7 +44,7 @@ tree id's hyphen-separated words, then its dot components — and scan the shard
 **Do not bookmark a shard path:** the split is a pure recomputation, so a path moves when a
 node divides.
 
-## Members (96)
+## Members (97)
 
 <!--enum:task-tree-identity-->
 | Tree | Status | Roadmap lane | Nodes | Locator | Continuation |
@@ -71,6 +71,7 @@ node divides.
 | `CLAIM-VERIFICATION-ADOPTION` | `done` | Workflow / claim verification — the fifth portable architecture | 8 | [live](tasks/CLAIM-VERIFICATION-ADOPTION.md) | — |
 | `COMBINATIONAL-SEMANTIC-IDENTITY` | `done` | NodeId as identity / full-factorization mode | 4 | [live](tasks/COMBINATIONAL-SEMANTIC-IDENTITY.md) | — |
 | `CONE-DECOMPOSITION` | `done` | Code quality / maintainability — generator core readability | 8 | [live](tasks/CONE-DECOMPOSITION.md) | — |
+| `CONTROL-SURFACE-HEALTH` | `active` | Workflow / gate quality — the control surface | 7 | [live](tasks/CONTROL-SURFACE-HEALTH.md) | — |
 | `COVERAGE-INSTRUMENTATION` | `done` | Quality — test-discipline visibility | 4 | [live](tasks/COVERAGE-INSTRUMENTATION.md) | — |
 | `COVERAGE-STEERED-GENERATION` | `done` | Usability / effectiveness — coverage-steered generation (north star, idea 6) | 19 | [live](tasks/COVERAGE-STEERED-GENERATION.md) | — |
 | `DATED-COUNT-SWEEP-EXEMPTION` | `done` | Live-doc hygiene / shadow-enumeration residue | 4 | [live](tasks/DATED-COUNT-SWEEP-EXEMPTION.md) | — |
@@ -147,7 +148,7 @@ node divides.
 | `WORKLOAD-MEMORY-SAFETY` | `done` | Quality / signoff — resource-safe generation (ANVIL's own runtime) | 6 | [live](tasks/WORKLOAD-MEMORY-SAFETY.md) | — |
 <!--/enum:task-tree-identity-->
 
-## Node id domain (1103)
+## Node id domain (1110)
 
 One entry per top-level trie node. The ids themselves are in the shards; the pattern
 `live_doc_inventory.LEAF_ID_RE` reads them there in the declaring files' own `- ID: `
@@ -167,6 +168,7 @@ collection at exact parity in both directions.
 - **claim** → [claim](TASK_TREE_INDEX-shards/claim.md) · 11 node ids
 - **combinational** → [combinational](TASK_TREE_INDEX-shards/combinational.md) · 4 node ids
 - **cone** → [cone](TASK_TREE_INDEX-shards/cone.md) · 8 node ids
+- **control** → [control](TASK_TREE_INDEX-shards/control.md) · 7 node ids
 - **coverage** → [coverage](TASK_TREE_INDEX-shards/coverage.md) · 23 node ids
 - **dated** → [dated](TASK_TREE_INDEX-shards/dated.md) · 4 node ids
 - **differential** → [differential](TASK_TREE_INDEX-shards/differential.md) · 13 node ids

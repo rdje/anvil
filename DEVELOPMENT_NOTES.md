@@ -10,6 +10,30 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a detached worktree at HEAD decides whether a sweep's RED is yours — `CONTROL-SURFACE-HEALTH.0`
+
+`TOOLBOX.md` §6 states the hazard — a control sweep launched against a tree still being edited
+reports named failures that *"look exactly like a finding, and chasing it costs more than the
+sweep saved"* — and prescribes running it last, on a tree you have stopped touching. That is
+right, and it leaves a gap the first real occurrence walks straight into: **the sweep costs ten
+minutes, so by the time it returns you usually have an uncommitted slice sitting in the tree
+anyway**, and the choice looks like *discard the work* or *trust a contaminated verdict*.
+
+Neither is necessary. `git worktree add --detach .cache/scratch/head-probe HEAD` gives a second
+checkout of the last commit, on the repository volume, in about a second; the RED members re-run
+there against a tree that provably lacks your changes, and every control resolves its own root
+from its own location, so nothing needs to be told where it is. Four REDs reproduced with
+**identical counts** — 18/2, 26 rows with the same row failing, the same floor message, the same
+traceback — which converts *"probably not mine"* into a measurement, and it cost one command.
+Remove it with `git worktree remove --force` so the sweep's own *left-the-tree-dirty* leg has
+nothing to find next time.
+
+**The general rule is worth more than the trick: a verdict from a contaminated run is not a
+weak finding, it is not a finding at all** — and the cheapest way to decide which you have is to
+re-run the failing members somewhere the contamination cannot reach. Doing it *before* writing
+anything down matters, because a registration that names four contaminated verdicts is worse
+than no registration: it spends a future session's time proving the negative.
+
 ## 2026-08-28 — an unwatchable half does not make the whole thing unwatchable, and an array another tool reads as TEXT has a shape — `BOOTSTRAP-READ-CONTRACT.2`
 
 **Split the subject before ruling that nothing can watch it.** `.2` asked whether bootstrap
