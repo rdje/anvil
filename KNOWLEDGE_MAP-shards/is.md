@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **136** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **137** question keys.
 
 - "is 'only as strong as CI actually running' a real limit or a formality" -> [the-un-bypassable-layer-is-unobserved-by-construction](../docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md) · 2026-08-12
 - "is --divergence a stale row in USER_GUIDE" -> [cli-flag-audit-must-be-command-scoped](../docs/knowledge/cli-flag-audit-must-be-command-scoped.md) · 2026-08-01
@@ -52,6 +52,7 @@
 - "is a residue word that survives the widest corpus really unrecoverable" -> [a-one-value-field-is-not-a-completion-journal](../docs/decisions/0063-a-one-value-field-is-not-a-completion-journal.md) · 2026-08-13
 - "is a self-ticked checklist box observed" -> [practice-survives-as-a-by-product-not-by-a-gate](../docs/knowledge/practice-survives-as-a-by-product-not-by-a-gate.md) · 2026-08-02
 - "is a smaller worst-block number always an improvement" -> [paragraph-split-can-cut-a-sentence-in-half](../docs/knowledge/paragraph-split-can-cut-a-sentence-in-half.md) · 2026-08-02
+- "is a stale expectation the same defect as a reverify that crashes" -> [an-expectation-annotation-states-a-dated-observation-not-a-prediction](../docs/decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md) · 2026-08-28
 - "is a substitution count of 1 enough to trust a control" -> [matched-mutation-is-not-the-intended-mutation](../docs/knowledge/matched-mutation-is-not-the-intended-mutation.md) · 2026-08-02
 - "is a task tree over the single-read refusal in debt" -> [a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains](../docs/decisions/0103-a-read-path-warning-authorizes-no-seal-and-names-the-act-it-constrains.md) · 2026-08-26
 - "is a task tree's Last updated field's growth gated, or still only prose" -> [a-change-scoped-gate-must-name-its-comparison-basis](../docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) · 2026-08-14

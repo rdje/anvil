@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “why is”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **120** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **121** question keys.
 
 - "why is -D warnings kept as a hard failure in CI" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
 - "why is .cache/local-references not tracked" -> [reference-cache-stays-untracked-public-repo](../docs/decisions/0043-reference-cache-stays-untracked-public-repo.md) · 2026-08-01
@@ -26,6 +26,7 @@
 - "why is a debt-sized ceiling the wrong instrument for an append-only part" -> [a-part-whose-contract-is-one-row-per-member-is-bounded-at-the-member](../docs/decisions/0098-a-part-whose-contract-is-one-row-per-member-is-bounded-at-the-member.md) · 2026-08-20
 - "why is a delegated declaration re-derivation not duplicated inside the checker" -> [a-class-subtraction-must-run-the-owner-it-names](../docs/decisions/0089-a-class-subtraction-must-run-the-owner-it-names.md) · 2026-08-19
 - "why is a directive not recorded in the resume pointer" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
+- "why is a fixture row count not the same as a pinned measurement" -> [an-expectation-annotation-states-a-dated-observation-not-a-prediction](../docs/decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md) · 2026-08-28
 - "why is a grandfathered list pinned by count and SHA" -> [doctrine-check-must-classify-not-guess](../docs/knowledge/doctrine-check-must-classify-not-guess.md) · 2026-07-30
 - "why is a hash-keyed CHANGES.md ordering check vacuous" -> [changes-entry-placement-authoring-path-check](../docs/decisions/0045-changes-entry-placement-authoring-path-check.md) · 2026-08-01
 - "why is a headline metric improving while the thing it measures gets worse" -> [a-delegated-bound-expires-when-its-owner-closes](../docs/knowledge/a-delegated-bound-expires-when-its-owner-closes.md) · 2026-08-12

@@ -10,6 +10,51 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-28 — a citation that predicts will be wrong; date it and it never can be — `REVERIFY-EXECUTABILITY.2`
+
+`0099`'s `reverify:` **runs**. It exits `0`. It prints the authoritative number. And its
+annotation says *"expect a TIER-1 READ BUDGET line reading 141.8 % (371,793 B against
+262,144 B)"* while the command prints **71.9 % (188,459 B)**. Four more figures beside it have
+moved the same way. **Nothing is broken** — the fall is the repair `0099` itself prompted,
+landing. Which is exactly the problem: a reader following the citation cannot tell *"the repair
+worked"* from *"something broke"*, and the annotation argues for the second.
+
+**The defect is the tense, not the number.** `# expect X` is a prediction about a future run;
+`# on 2026-08-20 this read X` is a record of a past one. Nearly the same words, opposite failure
+modes — a prediction goes stale the moment the world moves, an observation about a named date
+cannot. That is why the answer is a general rule rather than a per-record edit: the flaw is in
+the **form**, so every annotation written predictively over a moving quantity has it *whether or
+not its number is right today*. `0091` is the demonstration — its pinned figures still read
+exactly as written, and it is still non-conforming.
+
+**The predicate's exclusion turned out to be worth more than its inclusion.** Flag any number in
+an annotation and the population is **62**, mostly `# expect 7 rows / 0 failed` — a *fixture row
+count*, which moves only when someone edits the fixture. Requiring a **moving literal** (a
+decimal percentage, a comma-grouped integer, a byte figure) takes it to **11**. The instrument is
+usable because of what it refuses to look at.
+
+**And the first draft accused three records that had already said the right thing, in capitals.**
+A two-pattern disclaimer test flagged `0070`, `0074` and `0063`, whose annotations read *"THE
+FIELD SIZES DRIFT BY CONSTRUCTION — so do not pin them"*, *"DO NOT PIN THE DENOMINATORS"* and
+*"READ THE PROSE COUNT WITH ITS OBSERVER EFFECT"*. The lesson is not *widen the regex*. It is
+that **a ratio computed before reading the fires is a ratio about the predicate's vocabulary**,
+not about the repository — the same shape as `0037`'s vacuity finding, seen from the other side.
+
+**The gate is still refused, and not on the ratio.** This predicate measures better than either
+prose predicate this repository has already declined (`0075` at 3 fires / 1 real, `0111` at
+6 / 0): 11 fires, 3 confirmed real and 1 confirmed false among the four checked. It is refused
+because **it cannot decide its own subject** — a pinned figure is a defect only if it disagrees
+with what the command prints, computing that means executing the corpus, and
+`DOCTRINE_ENFORCEMENT.md` §4(3)/(4) forbids a check to do that. A shape-only gate would block
+`0091`, whose numbers are right. *Measuring better than the last refusal is not by itself a
+reason to gate.*
+
+**The table that records other records' staleness is floored against going stale itself.** The
+census carries a declared verification table — card → verdict → the command that decided it — and
+an entry naming a card the predicate no longer flags is a hard failure. Without that, the repair
+of one instance quietly leaves a verdict behind about a card that has left the class, which is
+the defect being catalogued, one level up.
+
 ## 2026-08-28 — a stored command is escaped for its READER, and this one was escaped for a parser we do not have — `REVERIFY-EXECUTABILITY.1`
 
 The leaf was opened to repair one `reverify:` that ran a script `0053` had deleted. It did, and

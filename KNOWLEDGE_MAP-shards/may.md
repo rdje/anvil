@@ -1,7 +1,7 @@
 # Knowledge Map — questions under “may”
 
 > **AUTO-GENERATED — DO NOT EDIT.** Regenerate with `knowledge-map/scripts/gen_knowledge_map.sh`.
-> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **42** question keys.
+> A shard of [Knowledge Map](../KNOWLEDGE_MAP.md) · **44** question keys.
 
 - "may I add a file to the list in CLAUDE.md" -> [a-discovery-stub-that-enumerates-becomes-a-read-contract](../docs/knowledge/a-discovery-stub-that-enumerates-becomes-a-read-contract.md) · 2026-08-28
 - "may I add a rust-toolchain.toml to the repo root" -> [cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv](../docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md) · 2026-08-28
@@ -34,6 +34,7 @@
 - "may a registry derivation field restate the number it derives" -> [a-derivation-states-the-formula-and-a-dated-instantiation](../docs/decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md) · 2026-08-28
 - "may a registry record key be added without declaring it" -> [a-refused-bound-carries-its-measurement](../docs/decisions/0081-a-refused-bound-carries-its-measurement.md) · 2026-08-17
 - "may a resume field cite a decision record" -> [a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical](../docs/decisions/0094-a-resume-pointer-holds-the-pointer-and-a-ratchet-is-what-makes-that-mechanical.md) · 2026-08-19
+- "may a reverify annotation say expect 141.8 percent" -> [an-expectation-annotation-states-a-dated-observation-not-a-prediction](../docs/decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md) · 2026-08-28
 - "may a task file declare zero nodes" -> [a-registration-is-a-node-and-an-id-segment-starts-with-a-digit](../docs/decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) · 2026-08-27
 - "may a task tree be sealed while it still has open nodes" -> [a-rollover-adopts-the-open-work-it-cannot-rewrite](../docs/decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md) · 2026-08-13
 - "may a transition debt borrow another surface's transaction quantum" -> [an-empty-sample-reaches-the-allowance-not-the-ceiling](../docs/decisions/0097-an-empty-sample-reaches-the-allowance-not-the-ceiling.md) · 2026-08-19
@@ -41,6 +42,7 @@
 - "may an agent delete or migrate ~/Documents/github" -> [owner-standing-directives-recorded-in-layer-c](../docs/decisions/0041-owner-standing-directives-recorded-in-layer-c.md) · 2026-07-31
 - "may durable history grow without bound" -> [live-document-size-containment-adoption](../docs/decisions/0052-live-document-size-containment-adoption.md) · 2026-08-08
 - "may i add a rust-toolchain.toml to bind the local toolchain" -> [a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine](../docs/decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md) · 2026-08-28
+- "may i edit a landed record's reverify annotation when its number moved" -> [an-expectation-annotation-states-a-dated-observation-not-a-prediction](../docs/decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md) · 2026-08-28
 - "may i hardcode the mdbook version in the download url" -> [two-tool-dependencies-cannot-share-one-exit-code](../docs/decisions/0113-two-tool-dependencies-cannot-share-one-exit-code.md) · 2026-08-28
 - "may the node id domain be deleted and replaced with a resolution rule" -> [a-monotone-front-door-sheds-its-lookup-set-first](../docs/decisions/0080-a-monotone-front-door-sheds-its-lookup-set-first.md) · 2026-08-17
 - "may the rollover trigger be re-keyed to the read ceiling" -> [two-ceilings-bind-one-part-and-the-read-path-one-fires-first](../docs/decisions/0102-two-ceilings-bind-one-part-and-the-read-path-one-fires-first.md) · 2026-08-26

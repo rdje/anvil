@@ -47,7 +47,7 @@ or is known not to and is owned.
 - ID: `REVERIFY-EXECUTABILITY`
   Status: `active`
   Goal: `Every reverify: in the repository runs, or is known not to and is owned.`
-  Children: `.0` (register the tree), `.1` (repair the one confirmed dead producer), `.2` (rule the stale-expectation pattern), `.4` (repair the fields that were never pasteable, found by `.1`), `.3` (decide whether anything watches the class)
+  Children: `.0` (register the tree), `.1` (repair the one confirmed dead producer), `.2` (rule the stale-expectation pattern), `.5` (repair the instances that ruling names), `.4` (repair the fields that were never pasteable, found by `.1`), `.3` (decide whether anything watches the class)
 
 - ID: `REVERIFY-EXECUTABILITY.0`
   Status: `done`
@@ -64,11 +64,11 @@ or is known not to and is owned.
   Commit: `REVERIFY-EXECUTABILITY.1 — the reverify was escaped for a parser this repo does not have`
 
 - ID: `REVERIFY-EXECUTABILITY.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Rule the stale-EXPECTATION pattern: a reverify that RUNS but pins a number the repository has since moved past.`
   Acceptance: `A DIFFERENT severity from .1 and must not be merged with it — that conflation is the error this tree's own registration corrected in itself. 0099's reverify runs, exits 0, and prints the authoritative figure; what is stale is its "# expect ... 141.8 % (371,793 B against 262,144 B)" annotation, against 71.9 % today. The number moved because the repair 0099 PROMPTED landed, so the annotation is not wrong about the past and is misleading about the present: a reader running it cannot tell "the repair worked" from "something broke". 0049's repaired reverify already demonstrates the treatment — name the dated points, say the figure MOVES, and point at the authoritative producer — so the leaf must decide whether that is a general rule for expectation annotations or a case-by-case edit, and must respect that 0099 is a DATED record whose measurement is not to be rewritten (MEMORY_ARCHITECTURE.md section 10, 0056). Must also measure how many other reverify annotations pin a moving number, since one instance is an anecdote.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `RULED, MEASURED AND REPAIRED, and the ruling is GENERAL rather than case-by-case because the defect is a SPEECH ACT and not a number. THE INSTANCE, RE-DERIVED AT THE MOMENT OF WRITING: 0099's producer runs and exits 0 — it is not .1's severity — and its annotation pins FIVE figures, where the leaf's own acceptance had named one. It says expect 141.8 percent (371,793 B against 262,144 B), TOOLBOX.md at 83.4 percent, DOCTRINE_ENFORCEMENT.md at 30.9 percent and 3 READ-PATH BREACHES; python3 scripts/live_doc_inventory.py --census reads 71.9 percent (188,459 B), 32.6, 10.7 and 2. Nothing is broken: the fall IS the repair 0099 prompted, landing — which is exactly why a reader cannot tell that from a regression. THE RULE, recorded at 0114: an annotation may pin the command's SHAPE and its STRUCTURAL claims — which lines appear, which floors fire, which members are in the set, the exit code — and a measurement the repository MOVES is written as a DATED OBSERVATION naming the authoritative producer, never as an expect. Expect X is a prediction about a future run and goes stale; on DATE this read X is a record of a past one and cannot. GENERAL, because the flaw is in the form: every annotation in the predictive tense over a moving quantity has it whether or not its number is right today, which 0091 demonstrates below. 0049's already-repaired annotation is the shape, and it was arrived at INDEPENDENTLY before this rule existed — three dated points, the figure declared to MOVE, the producer named — which is the evidence that the rule is descriptive rather than invented. REPAIRED AS A POINTER, NOT A CLAIM (0056): 0099's reverify is replaced outright on the 0030 precedent and names its own amendment inside itself; 0099's PROSE measurement of 141.8 percent at 2026-08-20 is UNTOUCHED, because a dated measurement is not made false by the world moving. The repair KEEPS the old numbers and re-labels them, adding the second dated point beside them — deleting them would destroy the comparison that makes the movement legible. Verified pasteable under .1's rule and re-run verbatim: exits 0 and prints the 71.9 percent line. POPULATION MEASURED BY A TRACKED PRODUCER, because one instance is an anecdote and this tree's acceptance forbids a claim a reader cannot re-run: scripts/reverify_expectation_census.py, --self-test 8/8. Of 158 fields carrying a reverify, 11 pin a moving figure with neither a date nor a disclaimer. THE DENOMINATOR MOVED WHILE THIS LEAF WAS WRITING IT AND THAT IS DISCLOSED RATHER THAN QUIETLY CORRECTED: it was 12 of 157 before the repair, 11 of 157 after it, and 11 of 158 once 0114 landed — 0114 is itself a fact card with a reverify, so it adds exactly 1 to the denominator and 0 to the class. The STABLE claims are the 11 and the 3/1/7 partition. TWO PREDICATE LEGS EARNED THEIR PLACE BY MEASUREMENT. Leg 2, the moving-literal requirement, is what makes it usable: drop it and the population is 62, almost all of it expect 7 rows / 0 failed, a FIXTURE ROW COUNT that moves only when someone edits the fixture and is correctly NOT this class — row S5 pins that exclusion. Leg 3 was TOO NARROW on its first draft and three COMPLIANT records paid for it: 0070, 0074 and 0063 each disclaim in their own words (the field sizes drift by construction, DO NOT PIN THE DENOMINATORS, read the prose count with its observer effect) and a two-pattern test could not hear them. Widening moved all three out. THE CENSUS REPORTS A POPULATION AT RISK AND NEVER A DEFECT LIST, and that limit is load-bearing rather than modest: staleness is decided by RUNNING the command, which is .3's question. Four of the eleven were verified by running that one command each, and the partition is EMITTED from a declared table rather than tallied: 0090 STALE (pins 300 sections and 279 / 1,044,254 B / 74.8 percent; development_notes_residue_probe.py disagreed on all four on 2026-08-28), 0092 STALE (pins static preamble 718 B against a 1536 B budget; check_memory_architecture.sh reported a different figure against a different budget), 0094 STALE (pins 279 B and a 278 B high-water; the same check reported a smaller file against a larger high-water), and 0091 CURRENT — it pins 10 sections / 338,211 B and the producer still read exactly that. THE VERIFICATION TABLE RESTATES NONE OF THE PRODUCERS' CURRENT NUMBERS, on this leaf's own rule: it names what each CARD pins, which is static text, plus the producer and a DATED verdict. A first draft of that table pinned the producer output and was stale within the same commit, because appending this leaf's own DEVELOPMENT_NOTES entry moved two of the four figures — the defect being catalogued, arriving one level up, inside the instrument built to catalogue it. 0091 IS THE ROW THAT MATTERS: it proves the class is about FORM and not FALSITY, and it is why CURRENT is printed beside STALE instead of being quietly omitted. Seven remain unverified and are NOT asserted defective. THE TABLE THAT RECORDS OTHER RECORDS' STALENESS IS FLOORED AGAINST GOING STALE ITSELF: row S7 requires an entry naming a card the predicate no longer flags to be a hard failure, so a repair that moves a card out of the class cannot leave a verdict behind it. NOT A GATE, DECIDED RATHER THAN PENDING, and refused on a reason that is NOT the ratio — it measures better than the two prose predicates this repository has already declined (0075 at 3 fires / 1 real, 0111 at 6 / 0). The check cannot decide its own subject: a pinned figure is a defect only if it disagrees with what the command prints, computing that means executing the corpus, and DOCTRINE_ENFORCEMENT.md section 4(3)/(4) forbids a check to do that. A shape-only gate would block 0091, whose numbers are right. Checks: bash scripts/check_doctrines.sh 12/12 PASS after refreshing the registry's declared docs/decisions/ index_entries 113 to 114, which leg D of check_live_doc_containment.py caught before the commit could be written; check_markdown_tables.sh clean; frontier_integrity.py and index_frontier_agreement.py clean; both sibling censuses still green (paste-fidelity 6/6, residue probe 7/7). Docs plus one instrument; no src/ so the DUT is byte-identical.`
+  Commit: `REVERIFY-EXECUTABILITY.2 — the annotation was not wrong, it was in the wrong tense`
 
 - ID: `REVERIFY-EXECUTABILITY.3`
   Status: `pending`
@@ -84,12 +84,19 @@ or is known not to and is owned.
   Verification: `pending`
   Commit: `pending`
 
+- ID: `REVERIFY-EXECUTABILITY.5`
+  Status: `pending`
+  Goal: `Repair the annotations 0114's census names — 3 verified stale, 1 verified current-but-non-conforming, 7 unverified.`
+  Acceptance: `THE RULING ALREADY EXISTS (0114) and is applied rather than re-litigated: the repair converts an expect into a DATED OBSERVATION naming the authoritative producer, keeps the old figure rather than deleting it, adds the second dated point beside it, replaces the field outright on the 0030 precedent, and names its own amendment inside the field (0056). THE RECORD PROSE IS NEVER TOUCHED. THE WORKLIST IS RUNNABLE, NOT COPIED: python3 scripts/reverify_expectation_census.py emits the population and the verified partition, and its S7 row FLOORS on an entry naming a card the predicate no longer flags, so the leaf cannot leave a stale verdict behind a repair. START WITH THE THREE VERIFIED STALE — 0090, 0092, 0094 — each of which has a named re-derivation command in the census table. 0091 IS THE INTERESTING ONE AND MUST NOT BE TREATED AS A DEFECT: its figures are CURRENT, so the repair is preventive and the leaf must say so in the amendment rather than implying it was wrong. THE SEVEN UNVERIFIED ARE NOT ASSERTED DEFECTIVE, and the leaf must decide, explicitly, whether it verifies them by running their commands — which is .3's boundary and may not be crossed silently — or repairs the TENSE without re-measuring, which is defensible because the record's own date supplies the when, but must be argued rather than assumed. RE-RUN THE CENSUS AFTER THE EDITS and record before/after, since the number 0114 publishes is the one a reader will re-run.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `REVERIFY-EXECUTABILITY.2` | `pending` | **Next.** A different and milder severity than `.1`, with one known instance and a population that has not been counted. It also now **gates `.4`**: **13 of** the 30 unpasteable fields carry a `# expect` annotation, and `.2` rules whether those may be edited. |
-| 2 | `REVERIFY-EXECUTABILITY.4` | `pending` | Third severity, opened by `.1` and measured at **30 of 157** by a tracked producer. Ordered after `.2` so a bulk repair does not settle `.2`'s ruling by accident. |
+| 1 | `REVERIFY-EXECUTABILITY.5` | `pending` | **Next.** `.2` ruled and `0114` records the rule; this applies it to the instances the census names — **3 verified stale, 1 verified current, 7 unverified**. Ordered first because the ruling exists and the worklist is runnable. |
+| 2 | `REVERIFY-EXECUTABILITY.4` | `pending` | The third severity, opened by `.1` and measured at **30 of 157**. After `.5` because both edit `reverify:` fields and `.5`'s instances are the smaller, fully-ruled set. |
 | 3 | `REVERIFY-EXECUTABILITY.3` | `pending` | Deliberately last — see its Acceptance. A detector fitted while known instances are unrepaired is fitted to a broken baseline, and the cheap candidate is already refuted. |
 
 ## Decisions
@@ -201,6 +208,31 @@ or is known not to and is owned.
   rung R1), where no future repair can reach it; the live corpus is now read only for the *shape*
   of the partition. Effect: the probe's `UNEXPLAINED` bucket, its only defect class, goes **1 → 0**.
 
+- `2026-08-28` (`.2`, the ruling — recorded in full at [`0114`](../decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md)):
+  **General, not case-by-case, because the defect is a speech act.** `# expect X` predicts a
+  future run; `# on <date> this read X` records a past one. An annotation may pin the command's
+  **shape** and its **structural** claims; a measurement the repository moves is a **dated
+  observation** naming the authoritative producer. `0091` is the proof that the rule is about
+  form: its pinned figures are **still correct**, and it is still non-conforming.
+- `2026-08-28` (`.2`): **The predicate's exclusion is worth more than its inclusion.** Requiring a
+  *moving* literal — a decimal percentage, a comma-grouped integer, a byte figure — takes the
+  population from **62 to 11**. The 51 it drops are `# expect 7 rows / 0 failed`: fixture row
+  counts, which move only when someone edits the fixture. A census that flagged those would have
+  been the cry-wolf shape [`0075`](../decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md)
+  and [`0111`](../decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md)
+  refuse a gate on, arriving as an instrument instead.
+- `2026-08-28` (`.2`): **The first draft of the disclaimer leg accused three compliant records,
+  and they had said so in their own words.** `0070` (*"THE FIELD SIZES DRIFT BY CONSTRUCTION — so
+  do not pin them"*), `0074` (*"DO NOT PIN THE DENOMINATORS"*) and `0063` (*"READ THE PROSE COUNT
+  WITH ITS OBSERVER EFFECT"*) were flagged by a two-pattern test that could not hear them. The
+  lesson is not "widen the regex": it is that a predicate over prose is tested by **reading the
+  fires**, and a ratio computed before that reading is a ratio about the predicate's vocabulary.
+- `2026-08-28` (`.2`): **The gate is refused for a reason that is not the ratio.** This predicate
+  measures better than either prose predicate this repository has already declined. It is still
+  refused because **it cannot decide its own subject**: a pinned figure is a defect only if it
+  disagrees with what the command prints, and computing that means executing the corpus, which
+  `DOCTRINE_ENFORCEMENT.md` §4(3)/(4) forbids. A shape-only gate would block `0091`, which is right.
+
 ## Open Questions
 
 - **How many of the 157 actually run?** Unknown, and deliberately so until `.3` rules on whether
@@ -215,6 +247,18 @@ or is known not to and is owned.
   A real question, adjacent to `CONTROL-SURFACE-HEALTH`'s own open question about red controls,
   and not opened here.
 
+- **A live number restated in prose beside the declaration that holds it — a NEW instance of
+  [`0111`](../decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md)'s class,
+  found while `.2` was refreshing that very declaration.** `docs/live-doc-registry.json`'s
+  `surfaces[docs/decisions].navigation.observer_effect` says, verbatim, *"CURRENT VALUE, OVERWRITTEN
+  IN PLACE … : 91 since -3.4d"*, while the `index_entries` field two lines above it now reads
+  **114**. `scripts/registry_derivation_census.py` cannot see it, and that is **structural rather
+  than a miss**: its universe is *"every key ending `derivation` that sits in an object also
+  declaring a `health_target` / `target` / `ceiling` / `multiplicand`"*, and this is
+  `navigation.observer_effect` in an object declaring `index_entries`. Not repaired here — the class
+  is `WORK-UNIT-ID-DOMAIN-GAP`'s (`0111`), the pivot rule forbids switching trees on a dirty tree,
+  and `0111` explicitly refused a gate over this surface. Recorded so it is not rediscovered.
+
 ## Blockers
 
 - None.
@@ -225,6 +269,7 @@ or is known not to and is owned.
 | --- | --- | --- | --- |
 | `2026-08-28` | `.0` | `CLASS MEASURED: 0049's reverify dead from e0a71bd (2026-08-08) to 9c684b2 — 269 commits landed while it was dead (e0a71bd..9c684b2^), 20 days, ancestry-checked so "valid when written, died at the deletion" is derived rather than assumed. NOBODY MEASURES IT, VERIFIED: zero occurrences of "reverify" in scripts/claim_leg_census.py; scripts/measure_km_evidence.py measures COVERAGE and says so in its own header. CHEAP DETECTOR BUILT AND REFUTED: 208 facts, 157 with a reverify, 16 fires, 1 real (0051, executing the deleted scripts/check_diagnosis_evidence.sh); the other 15 are outputs the command creates (10), deliberately-absent paths inside the reverify's own negative control (2), and paths in prose commentary rather than in the command (2). AND IT MISSES 0049 — a bare CHANGES.md has no directory separator. REFUTATION PROMOTED RUNNABLE: scripts/reverify_path_residue_probe.py, --self-test 3/3, whose S3 row requires the blindness to reproduce. OWNERSHIP SEARCHED: CLAIM-VERIFICATION-ADOPTION done and measuring a disjoint leg; CONTROL-SURFACE-HEALTH owns controls, not cards. bash scripts/check_doctrines.sh 12/12 PASS; check_markdown_tables.sh clean.` | `registered` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
 | `2026-08-28` | `.1` | `REPAIRED AND RE-RUN VERBATIM FROM THE FILE: the field, outer quotes stripped, now prints three ok: lines and exits 0, where the published text exited 127. TWO DEFECTS. ONE, the named one: leg 2 ran scripts/check_diagnosis_evidence.sh, deleted at e0a71bd with CHANGES.md (0053). TWO, unnamed by any leaf: the bash -c wrapper is escaped for a YAML unescape NO consumer here performs, so the field was never pasteable and even the live leg did not run. HOMELESSNESS ANSWERED BY DERIVATION: exactly one registered check reads the staged set at all, scripts/check_task_tree_ownership.sh, and it names MEMORY.md zero times, so 0051 decision-rule 5 holds registry-wide. NEGATIVE-CONTROLLED ON THE PUBLISHED TEXT via scripts/negative_control.sh: a second staged-set reader FIRES leg 2, a returning MEMORY.md requirement FIRES leg 3, a prose MENTION stays SILENT, each subject restored byte- and mode-identical. CLASS MEASURED BY A TRACKED PRODUCER: scripts/reverify_paste_fidelity_census.py, --self-test 6 of 6, 31 of 157 not pasteable before this commit and 30 after, published as a LOWER BOUND because UNFLAGGED means neither cheap leg fired and not that the command runs. A hand-run pass had said 21; the producer corrected it before publication. SIDE EFFECT OWNED, NOT LEFT: .0's residue probe pinned row S5 to 0051 as its UNEXPLAINED instance, so this repair turned it RED. The classifier is right and the expectation was stale, which is .2's class inside .0's control; S5 now asserts the discrimination on a constructed fixture and the probe is 7 of 7. Its UNEXPLAINED bucket goes 1 to 0. bash scripts/check_doctrines.sh 12 of 12 PASS; cargo check --all-targets and cargo test exit 0.` | `repaired` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
+| `2026-08-28` | `.2` | `RULED AT 0114, MEASURED, AND 0099 REPAIRED. THE INSTANCE, RE-DERIVED WHILE WRITING: 0099's producer exits 0 and pins FIVE stale figures, not the one the leaf named — 141.8 pct / 371,793 B / TOOLBOX 83.4 pct / DOCTRINE_ENFORCEMENT 30.9 pct / 3 breaches, against 71.9 pct / 188,459 B / 32.6 / 10.7 / 2 from python3 scripts/live_doc_inventory.py --census. THE RULE IS GENERAL because the defect is a SPEECH ACT: an annotation pins SHAPE and STRUCTURE, and a moving measurement is a DATED OBSERVATION naming its producer. POINTER REPAIR ONLY (0056, 0030 precedent): 0099's prose measurement is untouched and the old figures are KEPT and re-labelled, with the second dated point beside them. The repaired field is pasteable under .1's rule and was re-run verbatim, exit 0. POPULATION FROM A TRACKED PRODUCER: scripts/reverify_expectation_census.py, --self-test 8 of 8, 11 of 158 flagged (12 of 157 before the repair, 11 of 157 after it, 11 of 158 once 0114 itself landed as a fact card carrying a reverify — disclosed rather than corrected away). THE EXCLUSION IS WHAT MAKES IT USABLE: requiring a MOVING literal takes the population from 62 to 11, dropping fixture row counts, and row S5 pins that. THE DISCLAIMER LEG WAS TOO NARROW AT FIRST AND ACCUSED THREE COMPLIANT RECORDS — 0070, 0074, 0063 — each of which disclaims in its own words; widening moved all three out, and the lesson recorded is that a ratio computed before reading the fires is a ratio about the predicate's vocabulary. FOUR VERIFIED BY RUNNING THE CARD'S OWN COMMAND, partition EMITTED from a declared table rather than tallied: 0090, 0092, 0094 STALE and 0091 CURRENT — the row that proves the class is about FORM and not FALSITY. The table names what each CARD pins and a DATED verdict, restating none of the producers' moving output, after a first draft of it went stale inside this very commit. Seven unverified and NOT asserted defective. THE VERIFIED TABLE IS FLOORED AGAINST ITS OWN STALENESS by row S7. GATE REFUSED, and not on the ratio: it measures better than 0075 and 0111, and is still refused because deciding staleness means executing the corpus, which section 4(3)/(4) forbids, and a shape-only gate would block 0091. Checks: check_doctrines.sh 12 of 12 PASS after leg D caught the registry's docs/decisions index_entries at 113 against a measured 114; check_markdown_tables.sh clean; frontier_integrity.py and index_frontier_agreement.py clean; paste-fidelity 6 of 6 and residue probe 7 of 7 still green.` | `ruled + repaired` (docs + one instrument; no `src/` ⇒ DUT byte-identical) |
 
 ## Commit Log
 
@@ -232,8 +277,20 @@ or is known not to and is owned.
 | --- | --- | --- |
 | `.0` (registration) | `REVERIFY-EXECUTABILITY.0 — register the reverify-execution class and its refuted detector` | Docs + `scripts/reverify_path_residue_probe.py`. `.0` is this repository's registration-commit convention ([`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) §(a)). |
 | `.1` | `REVERIFY-EXECUTABILITY.1 — the reverify was escaped for a parser this repo does not have` | Repairs `0051`'s `reverify:`; adds `scripts/reverify_paste_fidelity_census.py`; opens `.4`. |
+| `.2` | `REVERIFY-EXECUTABILITY.2 — the annotation was not wrong, it was in the wrong tense` | Records [`0114`](../decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md); repairs `0099`'s annotation; adds `scripts/reverify_expectation_census.py`; opens `.5`. |
 
 ## Changelog
+
+- `2026-08-28` (`.2`): **The second severity is ruled, and the ruling is general because the
+  defect is a tense.** `0099`'s producer runs, exits `0`, and pins **five** figures the repository
+  has moved past — not the one the leaf's acceptance named. Nothing is broken; the fall is the
+  repair `0099` prompted, landing, which is precisely why a reader cannot tell it from a
+  regression. [`0114`](../decisions/0114-an-expectation-annotation-states-a-dated-observation-not-a-prediction.md)
+  records the rule: an annotation pins **shape**, and a moving measurement is a **dated
+  observation** naming its producer. `0099`'s annotation is repaired as a pointer, its prose
+  untouched. The population is **11 of 157** by a tracked producer — **62** without the
+  moving-literal exclusion — with **3 verified stale, 1 verified current** and 7 unverified. `.5`
+  owns the repairs.
 
 - `2026-08-28` (`.1`): **The leaf was opened for a dead script and closed on a second defect.**
   `0051`'s `reverify:` did run a producer `0053` had deleted — confirmed, exit `127`. But the
