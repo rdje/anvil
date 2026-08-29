@@ -25258,3 +25258,63 @@ destroying the predicate's meaning. [`0075`](docs/decisions/0075-a-proximity-pre
 already declined a predicate on this ground. **So the count stays and the reading is printed
 beside it** — the treatment `TOOLBOX.md` §8 gives its own worthless zero. A number whose label
 has stopped being true is repaired by *saying so in the instrument*, not by moving the number.
+
+
+## Cost and eligibility have different lifetimes, so report them apart (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.3a` had to answer *"what would it cost to execute the `reverify:`
+corpus?"* before `.3b` may propose anything that watches it. The measurement splits in two,
+and folding them into one number would have produced a proposal that goes stale for the wrong
+reason:
+
+- **COST is a fact about this machine.** 94 of 160 fields are cheap *and* eligible, and
+  executing just those took **977.6 s** — after a first attempt exceeded a 10-minute ceiling
+  and was killed. That figure falls as hardware improves.
+- **ELIGIBILITY is a fact about the doctrine, and it does not.** **43 of 160** fields a check
+  may not run *at any speed*: 3 reach the network (`§4(3)`), 36 write into the tree and **8
+  edit a tracked file and restore it** (`§4(4)`). No amount of faster hardware makes a
+  mutating field gate-able.
+
+**The distribution is the result, not the total.** Mean `10.4 s` against a median of
+`0.811 s` — a 13× gap — with the **top four fields carrying 49 %** of the whole run. A
+proposal budgeted from the mean would be wrong about almost every field; one budgeted from
+the median would be wrong about the four that matter. **Quote both, and name what dominates.**
+
+**The 8 mutating fields are the class a cost figure hides**, and they are why the corpus was
+not simply run blind: `negative_control` (4), `sweep_controls` (2), `perl -pi` (2) each edit a
+tracked file and restore it, so an interrupted run leaves the working tree modified.
+
+## Only execution finds what parsing is blind to — measured, not argued (2026-08-29)
+
+The same leaf. `REVERIFY-EXECUTABILITY.4` closed with the pasteability class reading **0 of
+160**, and said in its own header that the figure was a **lower bound**: *"UNFLAGGED means
+neither cheap leg fired, NOT that the command runs — only executing it proves that."* `.3a`
+executed 94 of them, and 2 failed.
+
+**The bigger one is a defect in the repository's own reader primitive.**
+`strip_outer_quotes` removes a leading and trailing **double** quote and nothing else — so a
+YAML **single-quoted** scalar keeps its quotes, `bash` removes them as ordinary quoting, and a
+multi-word command collapses into **one word**. Measured: **20 of 160** fields are
+single-quoted, all 20 are multi-word, and all 20 exit **127**. The mechanism is proved on a
+constructed fixture *with its control* — `bash -c "'echo hi'"` exits 127 while
+`bash -c "'true'"` exits 0, so it is not the quoting, it is quoting a **multi-word** command.
+
+**And this is exactly why no cheap predicate could ever have found it: all 20 pass `bash -n`.**
+One quoted word is valid syntax. The census, the parse leg and the wrapper leg all read the
+field through the same primitive, so the primitive's blind spot is the census's blind spot.
+**A predicate built on a shared reader inherits that reader's model of the world**, and no
+amount of sharpening the predicate reaches past it.
+
+## The verdict is the exit code; the message is a different question (2026-08-29)
+
+Classifying those 20, the first cut bucketed on the phrase *"command not found"* and read
+**3 of 20**. The other 17 exit `127` too — but `bash` reports **"No such file or directory"**
+instead whenever the collapsed word contains a `/`, because it then treats it as a path.
+
+Re-derived on `rc == 127` it is **20 of 20**. This is
+[`0112`](docs/decisions/0112-a-needle-is-matched-against-the-breach-corpus-not-the-whole-output.md)'s
+needle-against-the-wrong-corpus and
+[`0116`](docs/decisions/0116-a-bucket-names-the-leg-that-fired-not-the-defect-it-found.md)'s
+bucket-names-the-leg, arriving in my own probe within minutes of writing both up. **When a
+tool already returns a verdict, classify on the verdict** — a message is prose the tool is
+free to vary, and here it varied on a detail (a slash) that has nothing to do with the defect.
