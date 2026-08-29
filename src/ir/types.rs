@@ -506,8 +506,8 @@ pub struct Module {
     /// `canonical_module_signature` are all unaffected and it is deliberately
     /// not hashed into identity. The roots and absorbed interiors are disjoint
     /// from `function_emit_gates` / `generate_loop_gates` / `task_emit_gates` /
-    /// `soft_union_slice_gates` by construction (the cone pass runs last and
-    /// excludes already-marked gates as both roots and interiors).
+    /// `soft_union_slice_gates` by construction (the cone pass runs after all
+    /// four and excludes already-marked gates as both roots and interiors).
     pub cone_function_gates: BTreeMap<NodeId, Vec<NodeId>>,
 
     /// `STRUCTURED-EMISSION-EXPANSION.12b` — gates grouped for the multi-output
@@ -544,10 +544,11 @@ pub struct Module {
     /// flat IR body, validators, CSE keys and `canonical_module_signature` are
     /// all unaffected, and it is not hashed into identity. Populated by the
     /// post-construction `crate::ir::mux_if_emit` pass under the opt-in
-    /// `Config::mux_if_emit_prob` knob; the pass runs **last** and excludes any
-    /// gate already marked by a sibling projection, so this set is disjoint from
-    /// all of them by construction. Empty (the `Default`) ⇒ byte-identical
-    /// emission.
+    /// `Config::mux_if_emit_prob` knob; the pass runs **after** `cone_function`
+    /// and excludes any gate a projection before it marked, while the
+    /// projections after it exclude these marks in turn — so this set is
+    /// disjoint from all of them by construction. Empty (the `Default`) ⇒
+    /// byte-identical emission.
     pub mux_if_gates: BTreeSet<NodeId>,
 
     /// `STRUCTURED-EMISSION-EXPANSION.17b` — the eighth structured surface
@@ -559,7 +560,7 @@ pub struct Module {
     /// validators, CSE keys and `canonical_module_signature` are all unaffected.
     /// Populated by the post-construction `crate::ir::case_mux_if_emit` pass
     /// under the opt-in `Config::case_mux_if_emit_prob` knob; the pass runs
-    /// **last** (after `mux_if`). A `CaseMux` is already an
+    /// **after** `mux_if`. A `CaseMux` is already an
     /// `always_comb`-written `logic` var, so this surface needs no
     /// output-var/passthrough — only the block body swaps. Empty (the
     /// `Default`) ⇒ byte-identical emission.
@@ -575,8 +576,8 @@ pub struct Module {
     /// annotation only: the flat IR body, validators, CSE keys and
     /// `canonical_module_signature` are all unaffected. Populated by the
     /// post-construction `crate::ir::casez_mux_if_emit` pass under the opt-in
-    /// `Config::casez_mux_if_emit_prob` knob; the pass runs **last** (after
-    /// `case_mux_if`). A `CasezMux` is already an `always_comb`-written `logic`
+    /// `Config::casez_mux_if_emit_prob` knob; the pass runs **after**
+    /// `case_mux_if`. A `CasezMux` is already an `always_comb`-written `logic`
     /// var, so this surface needs no output-var/passthrough — only the block
     /// body swaps. Empty (the `Default`) ⇒ byte-identical emission.
     pub casez_mux_if_gates: BTreeSet<NodeId>,

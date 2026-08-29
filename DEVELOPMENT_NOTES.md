@@ -25569,3 +25569,66 @@ interpolate the constants and can no longer go stale. The ~23 doc comments in th
 were hand-corrected, and they will drift again on the eleventh surface. Nothing in Rust makes
 a doc comment read a `const`; the honest claim is that the *assertions* are now
 drift-proof and the *prose* is merely current.
+
+## A positional claim is falsified by an append, and only the last member may make one (2026-08-29)
+
+`STRUCTURED-EMISSION-EXPANSION-2.4`. The tenth surface falsified a **count** in words —
+`.3`'s subject — and, separately, an **ordering** claim: `src/config.rs` documented
+`casez_mux_if` as *"the pass runs last"* when it runs **ninth of ten**. The idiom was
+repo-wide, at **144 sites across 30 files**, and **42** of them in the repairable layers
+claimed last-ness for a pass that is not last. Every one had been true when written.
+
+**The design question had to be answered before a single edit, and answering it wrong in
+either direction breaks something.** Most of these sentences exist to justify a *relative*
+fact — *"I see the marks of the passes before me"* — so a sweep that promoted all of them
+to the absolute reading (*"last of the ten"*) would have made the relative ones wrong. But
+the opposite reading does not survive either: `last` names a **position**, and no reader
+recovers *"last among the six I exclude"* from it. The ruling is therefore that the word is
+absolute and the **repair direction is downward** — state the relation the sentence
+actually needs (*"runs after `cone_function`"*, *"excludes the marks of the passes that run
+before it"*), which is true forever under any number of appends. The corpus already
+contained that form: `book/src/structured-emission.md`'s casez section reads *"the pass runs
+after `case_mux_if` and the seven earlier projections"* and has never needed touching.
+
+**Two passes keep the word, and they are not making the same claim.**
+`nested_generate_loop` is the last **projection** (*"last of the ten"* — a checkable
+count); `case_qualifier` is the last pass in the **chain** and is deliberately not a
+projection, so its bare *"runs last"* is true. The census encodes exactly that: an
+unqualified claim is judged against the subject's own family.
+
+**Why this class is watchable where a prose claim is not** (`DOCTRINE_ENFORCEMENT.md` §9's
+standing limit — *nothing here reads a claim published in prose*). It is a **join**, not a
+reading: the executed order is derived from `src/gen/mod.rs` and the subject of a sentence
+is read off the declaration, call site or filename it belongs to. The proof is a negative
+control that edits **no document at all** — swap the last two projections in `gen/mod.rs`
+and `--check` flips from clean to naming six sites. That is `§9`'s *delete the subject and
+re-run* test applied to the order rather than to the text.
+
+**The cry-wolf rate is scoped by attribution CLASS, and that scoping was measured rather
+than assumed.** A subject read from a declaration cannot be misread; a subject read from
+prose is the nearest pass name, and in this corpus that name is routinely the *sibling
+being excluded* — *"this pass runs last, so a replication `generate_loop_emit_prob` already
+claimed is not also nested"* attributes to `generate_loop` and reports the tenth surface's
+own correct sentence as a defect. Six such false positives were observed before two rules
+cut them: a **declaration outranks** a name mentioned in its own doc comment (every
+`(after `mux_if`)` here names the *predecessor*, and reading it as the subject inverts the
+fact being checked), and *"this pass"* / *"that one"* is **anaphoric**, so prose
+attribution is **refused** rather than guessed. `--check` judges only structurally
+attributed sites; the rest are reported with the evidence token that produced them.
+
+**The `.3a` lesson reproduced itself inside this leaf, which is what makes it a property of
+the corpus rather than of one census.** `.3a` measured that `reverify_knob_presets.py
+--spread` is line-keyed and that four defects hid behind a single `///` line break. This
+census flattens every file before matching — and the count class it *handed on* to `.4b`
+does the same thing again: `src/config.rs`'s *"the five / other per-gate projections"* is
+split across a line break and is invisible to a line-keyed `git grep`. **Flatten before you
+match** is now the second instrument to need it.
+
+**What the repair deliberately did not do.** Three residues are named rather than absorbed,
+each with an owning leaf: the **record layer** (four Knowledge-Map cards and `0029`) states
+the same falsified ordering, but a landed record's *claim* takes `0056`'s dated-amendment
+shape rather than an in-place correction — a different operation, so `.4c`. The
+**count-in-words** phrasing (*"the four emit-projections"*) is `.3`'s subject in a phrasing
+its `non-version-gated` key could not see — `.4b`. And **registering** the check as a
+doctrine is `.4a`, with the cost objection already measured rather than left open: **1.44 s
+warm against the driver's own 31.02 s**.

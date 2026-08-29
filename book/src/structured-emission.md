@@ -374,9 +374,10 @@ inline. Selection is **rules-first**
 `task_emit_prob` for each qualifying gate and marks the winners.
 
 The four emit-projections are **mutually exclusive on a gate**: the task
-pass runs last and skips any gate already marked for the
-`function automatic`, `generate for`, or `union soft` projections, so a
-gate is re-rendered by at most one surface.
+pass runs after the `function automatic`, `generate for` and `union soft`
+projections and skips any gate they already marked — and every projection
+added since runs after *it* and skips its marks — so a gate is re-rendered
+by at most one surface.
 
 The **integration form** is deliberately minimal — the *output-var +
 passthrough* form shown above. The gate's wire stays a continuous-assign
@@ -590,7 +591,8 @@ drive changes; the output drive `assign o_0 = sub_0;` is byte-identical.
   parameters).
 - The cone surface is **mutually exclusive** with the four per-gate projections
   (single-gate `function`, `generate for` loop, `task`, `union soft`): it runs
-  last and never absorbs or roots a gate already marked by one of them.
+  after all four and never absorbs or roots a gate already marked by one of
+  them. The projections added after it exclude the cone's own marks in turn.
 - **Combinational only** — the cone walk stops at flop `Q`s, instance outputs,
   and primary inputs (the support-leaf boundary).
 
@@ -875,9 +877,10 @@ own drives change — the `<wire>__cv` var carries the value and the net `mux_0`
   cut scopes deliberately to the plain `Mux` — the simplest, highest-yield 2:1
   conditional.
 - **Minus any gate already marked by a sibling projection.** A `Mux` is also a
-  `function_emit` / `task_emit` candidate; the pass runs **last** and excludes any
-  gate already claimed by one of the other six surfaces, so a gate is projected by
-  **at most one** of the seven.
+  `function_emit` / `task_emit` candidate; the pass runs **after** `cone_function`
+  and excludes any gate already claimed by one of the six surfaces before it —
+  and the three added since run after this one and exclude its marks — so a gate
+  is projected by **at most one** surface.
 - **The net stays a net.** The gate's `<wire>` keeps its `wire`/`assign`; only the
   *source* of that assign changes (from the inline ternary to the `<wire>__cv`
   passthrough). The procedural var is the new thing, not the net — minimal blast
@@ -1004,10 +1007,11 @@ its declaration, and every downstream consumer are unchanged.
   the chain count exact). A `CasezMux` (whose `casez ?` wildcards need a *masked* comparison,
   not a plain equality) is **not** a candidate — that masked priority chain is the recorded
   follow-up.
-- **Minus any gate already marked by a sibling projection.** The pass runs **last** and
-  excludes any gate already claimed by one of the seven other surfaces (vacuous in practice —
-  no other pass marks a `CaseMux` — but kept for robustness), so a gate is projected by **at
-  most one** of the eight.
+- **Minus any gate already marked by a sibling projection.** The pass runs **after**
+  `mux_if` and excludes any gate already claimed by one of the seven surfaces before it
+  (vacuous in practice — no other pass marks a `CaseMux` — but kept for robustness);
+  `casez_mux_if` and `nested_generate_loop` run after it and exclude its marks, so a gate
+  is projected by **at most one** surface.
 - **The body swaps in place; the net stays a net.** Unlike the seventh surface there is no
   new declaration and no passthrough — the `CaseMux` is already an `always_comb`-written
   `logic` var, so only its block body changes form. Minimal blast radius.

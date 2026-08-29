@@ -643,7 +643,8 @@ fn to_sv_with_modules(
             // emission is driven from its `<wire>__tv` output var (written by
             // the `always_comb` task call above) instead of the inline
             // operation. Mutually exclusive with the other projections (the
-            // task pass runs last and excludes their marks). Default-off ⇒
+            // task pass runs after the three before it and excludes their
+            // marks; the passes after it exclude these). Default-off ⇒
             // never taken.
             if task_emit_gate(m, idx).is_some() {
                 let name = names[idx].as_ref().unwrap();
@@ -654,7 +655,8 @@ fn to_sv_with_modules(
             // procedural `if`/`else` projection is driven from its `<wire>__cv`
             // output var (written by the `always_comb if/else` above) instead of
             // the inline ternary. Mutually exclusive with the other projections
-            // (the mux-if pass runs last and excludes their marks). Default-off ⇒
+            // (the mux-if pass runs after the six before it and excludes their
+            // marks; the three after it exclude these). Default-off ⇒
             // never taken.
             if m.mux_if_gates.contains(&(idx as NodeId)) {
                 let name = names[idx].as_ref().unwrap();
@@ -675,8 +677,9 @@ fn to_sv_with_modules(
             // `STRUCTURED-EMISSION-EXPANSION.10b` — a cone *root* is driven by a
             // call to its `<root>__cf` multi-gate-cone `function automatic`
             // (declared above) instead of the inline operation. Mutually
-            // exclusive with the other projections (the cone pass runs last and
-            // excludes their marks; a root is never sibling-marked).
+            // exclusive with the other projections (the cone pass runs after the
+            // five before it and excludes their marks, and the four after it
+            // exclude these; a root is never sibling-marked).
             // Default-off => never taken.
             if let Some(interior) = m.cone_function_gates.get(&(idx as NodeId)) {
                 let name = names[idx].as_ref().unwrap();

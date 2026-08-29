@@ -898,11 +898,11 @@ src/
 ├── ir/mux_if_emit.rs  STRUCTURED-EMISSION-EXPANSION.15b.1 — the seventh
 │                     richer-structured emit surface (decision 0027).
 │                     Gen-time `annotate_mux_if_gates(m, rng, prob)` pass
-│                     (rolled at the `gen/mod.rs` call site LAST, after
+│                     (rolled at the `gen/mod.rs` call site AFTER
 │                     cone_function; param-env modules skipped) marks 2:1
 │                     `GateOp::Mux` gates (exactly three operands, a 1-bit
 │                     selector) NOT already marked by any sibling projection —
-│                     because it runs last, `gate_qualifies` excludes the union
+│                     because it runs after six, `gate_qualifies` excludes the union
 │                     of `function_emit_gates` / `generate_loop_gates` /
 │                     `task_emit_gates` / `soft_union_slice_gates`, the
 │                     multi-output-task members (`multi_output_task_groups` keys

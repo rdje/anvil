@@ -40,12 +40,14 @@
 //! `crate::ir::task_emit::annotate_task_emit_gates`.
 //!
 //! **Mutually exclusive with the sibling projections.** A gate is projected by
-//! at most one of `function_emit` / `generate_loop` / `task_emit` /
-//! `multi_output_task` / `cone_function` / `soft_union` / `mux_if`. This pass
-//! runs **last** (after `cone_function`) and excludes any gate already marked
-//! there — so the exclusion set is the union of every sibling mark, and this
-//! set is disjoint from all of them by construction (the established "later
-//! pass excludes earlier marks" ordering).
+//! at most one emit-surface. This pass runs **after** `cone_function` and
+//! excludes any gate already marked by a pass that ran before it — so the
+//! exclusion set is the union of the *earlier* marks, and this set is disjoint
+//! from all of them by construction. Disjointness from the passes that run
+//! **after** it (`case_mux_if`, `casez_mux_if`, `nested_generate_loop`) is
+//! *their* exclusion, by the same "later pass excludes earlier marks"
+//! ordering — this pass has not been the last one since the eighth surface
+//! landed.
 
 use crate::ir::{GateOp, Module, Node, NodeId};
 use rand::Rng;
@@ -54,7 +56,8 @@ use rand::Rng;
 /// `if`/`else` projection: a 2:1 `Node::Gate` whose op is `GateOp::Mux`
 /// (`[sel, a, b]`, a 1-bit selector by IR invariant — checked defensively as
 /// exactly three operands) that is **not** already marked by any sibling
-/// emit-projection. Because this pass runs last, the exclusion set is the union
+/// emit-projection. Because this pass runs after all six of them, the exclusion
+/// set is the union
 /// of `function_emit_gates` / `generate_loop_gates` / `task_emit_gates` /
 /// `soft_union_slice_gates`, the multi-output-task members
 /// (`multi_output_task_groups` keys ∪ values) and the cone-function roots ∪
@@ -102,8 +105,9 @@ fn gate_qualifies(m: &Module, id: NodeId, node: &Node) -> bool {
 /// generator RNG. Returns the number newly marked. Callers must gate on
 /// `prob > 0.0` so the default path is byte-identical (draws nothing).
 /// Single-call per module (mirrors the `task_emit` / `function_emit`
-/// call-site roll). Must run **last** — after every sibling projection pass —
-/// so their marks are visible and excluded here.
+/// call-site roll). Must run **after** `cone_function` and every projection
+/// before it, so their marks are visible and excluded here. The projections
+/// that run later exclude this pass's marks instead.
 pub fn annotate_mux_if_gates(
     m: &mut Module,
     steering: &crate::config::SteeringConfig,

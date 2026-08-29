@@ -254,8 +254,11 @@ impl Generator {
         }
         // `STRUCTURED-EMISSION-EXPANSION.10b` — opt-in multi-gate-cone
         // `function automatic` emit-projection marker (decision `0016`). Runs
-        // LAST so all sibling marks are visible and excluded (a
-        // sibling-marked gate is never a cone root or absorbed interior).
+        // AFTER task_emit, so every mark made before it is visible and excluded
+        // (a sibling-marked gate is never a cone root or absorbed interior).
+        // It is not the last projection and has not been since the seventh
+        // surface landed — the later passes exclude ITS marks, which is what
+        // keeps the projections mutually exclusive in both directions.
         // Default `cone_function_emit_prob = 0.0` ⇒ no roll ⇒ byte-identical
         // stream + output. Mirrors the task_emit call-site roll.
         if self.cfg.cone_function_emit_prob > 0.0 {
@@ -269,9 +272,10 @@ impl Generator {
         }
         // `STRUCTURED-EMISSION-EXPANSION.15b` — opt-in procedural `always_comb`
         // `if`/`else` emit-projection marker for 2:1 `Mux` gates (decision
-        // `0027`). Runs LAST (after cone_function) so every sibling mark is
-        // visible and excluded (the projections are mutually exclusive on a
-        // gate). Default `mux_if_emit_prob = 0.0` ⇒ no roll ⇒ byte-identical
+        // `0027`). Runs AFTER cone_function, so every mark made before it is
+        // visible and excluded; the passes after it exclude its marks in turn,
+        // which is what makes the projections mutually exclusive on a gate.
+        // Default `mux_if_emit_prob = 0.0` ⇒ no roll ⇒ byte-identical
         // stream + output. Mirrors the cone_function call-site roll.
         if self.cfg.mux_if_emit_prob > 0.0 {
             let p = self.cfg.mux_if_emit_prob;
@@ -285,9 +289,10 @@ impl Generator {
 
         // `STRUCTURED-EMISSION-EXPANSION.17b` — mark dynamic-selector `CaseMux`
         // gates for the procedural `always_comb` `if`/`else if` priority-chain
-        // projection (decision `0028`). Runs LAST (after mux_if) so every sibling
-        // mark is visible and excluded (the projections are mutually exclusive on
-        // a gate). Default `case_mux_if_emit_prob = 0.0` ⇒ no roll ⇒
+        // projection (decision `0028`). Runs AFTER mux_if, so every mark made
+        // before it is visible and excluded; the passes after it exclude its
+        // marks in turn, which is what makes the projections mutually exclusive
+        // on a gate. Default `case_mux_if_emit_prob = 0.0` ⇒ no roll ⇒
         // byte-identical stream + output. Mirrors the mux_if call-site roll.
         if self.cfg.case_mux_if_emit_prob > 0.0 {
             let p = self.cfg.case_mux_if_emit_prob;
@@ -301,9 +306,10 @@ impl Generator {
 
         // `STRUCTURED-EMISSION-EXPANSION.19b` — mark dynamic-selector `CasezMux`
         // gates for the procedural `always_comb` `if`/`else if` **masked**
-        // priority-chain projection (decision `0029`). Runs LAST (after
-        // case_mux_if) so every sibling mark is visible and excluded (the
-        // projections are mutually exclusive on a gate). Default
+        // priority-chain projection (decision `0029`). Runs AFTER case_mux_if,
+        // so every mark made before it is visible and excluded; nested_generate_loop
+        // runs after it and excludes its marks, which is what makes the
+        // projections mutually exclusive on a gate. Default
         // `casez_mux_if_emit_prob = 0.0` ⇒ no roll ⇒ byte-identical stream +
         // output. Mirrors the case_mux_if call-site roll.
         if self.cfg.casez_mux_if_emit_prob > 0.0 {
@@ -639,8 +645,8 @@ impl Generator {
         }
         // `STRUCTURED-EMISSION-EXPANSION.10b` — opt-in multi-gate-cone
         // `function automatic` emit-projection marker (design path), mirroring
-        // the single-module roll in `generate_module`. Runs LAST so all
-        // sibling marks are visible and excluded. Default
+        // the single-module roll in `generate_module`. Runs AFTER task_emit, so
+        // every mark made before it is visible and excluded. Default
         // `cone_function_emit_prob = 0.0` ⇒ no roll ⇒ every module
         // byte-identical.
         if self.cfg.cone_function_emit_prob > 0.0 {
@@ -655,8 +661,9 @@ impl Generator {
             }
         }
         // `STRUCTURED-EMISSION-EXPANSION.15b` — the design-path mirror of the
-        // single-module roll in `generate_module`. Runs LAST so all sibling
-        // marks are visible and excluded. Default `mux_if_emit_prob = 0.0` ⇒ no
+        // single-module roll in `generate_module`. Runs AFTER cone_function, so
+        // every mark made before it is visible and excluded. Default
+        // `mux_if_emit_prob = 0.0` ⇒ no
         // roll ⇒ every module byte-identical.
         if self.cfg.mux_if_emit_prob > 0.0 {
             let p = self.cfg.mux_if_emit_prob;
@@ -671,8 +678,9 @@ impl Generator {
         }
 
         // `STRUCTURED-EMISSION-EXPANSION.17b` — the design-path mirror of the
-        // single-module roll in `generate_module`. Runs LAST so all sibling
-        // marks are visible and excluded. Default `case_mux_if_emit_prob = 0.0`
+        // single-module roll in `generate_module`. Runs AFTER mux_if, so every
+        // mark made before it is visible and excluded. Default
+        // `case_mux_if_emit_prob = 0.0`
         // ⇒ no roll ⇒ every module byte-identical.
         if self.cfg.case_mux_if_emit_prob > 0.0 {
             let p = self.cfg.case_mux_if_emit_prob;
@@ -687,8 +695,9 @@ impl Generator {
         }
 
         // `STRUCTURED-EMISSION-EXPANSION.19b` — the design-path mirror of the
-        // single-module roll in `generate_module`. Runs LAST so all sibling
-        // marks are visible and excluded. Default `casez_mux_if_emit_prob = 0.0`
+        // single-module roll in `generate_module`. Runs AFTER case_mux_if, so
+        // every mark made before it is visible and excluded. Default
+        // `casez_mux_if_emit_prob = 0.0`
         // ⇒ no roll ⇒ every module byte-identical.
         if self.cfg.casez_mux_if_emit_prob > 0.0 {
             let p = self.cfg.casez_mux_if_emit_prob;

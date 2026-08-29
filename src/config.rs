@@ -1069,8 +1069,9 @@ pub struct Config {
     /// construct in the lane (none of the six prior surfaces emits a procedural
     /// `if`/`else`). A behaviour-preserving emit-time projection — no new IR node /
     /// no new computed truth, the `task_emit`/`cone_function` precedent — mutually
-    /// exclusive with the six other per-gate projections (the pass runs last and
-    /// excludes their marks). Separate from `task_emit_prob` so the shipped
+    /// exclusive with the eight other per-gate projections (the pass runs after
+    /// the six before it and excludes their marks; the three after it exclude
+    /// these). Separate from `task_emit_prob` so the shipped
     /// surfaces stay byte-identical. `default = 0.0` keeps every existing output
     /// byte-identical (rules-first; never generate-then-filter). See decision
     /// `0027` + `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md`.
@@ -1088,8 +1089,9 @@ pub struct Config {
     /// surface's 2:1 `Mux` — no output-var/passthrough is needed, only the block
     /// body swaps. Behaviour-preserving emit-time projection, no new computed
     /// truth (the `mux_if`/`task_emit` precedent) — mutually exclusive with the
-    /// seven other per-gate projections (the pass runs last and excludes their
-    /// marks). Separate from `mux_if_emit_prob` so the shipped surfaces stay
+    /// eight other per-gate projections (the pass runs after the seven before it
+    /// and excludes their marks; the two after it exclude these). Separate from
+    /// `mux_if_emit_prob` so the shipped surfaces stay
     /// byte-identical. `default = 0.0` keeps every existing output byte-identical
     /// (rules-first; never generate-then-filter). See decision `0028` +
     /// `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md`.
@@ -1113,8 +1115,9 @@ pub struct Config {
     /// output-var/passthrough is needed, only the block body swaps.
     /// Behaviour-preserving emit-time projection, no new computed truth (the
     /// `case_mux_if`/`mux_if` precedent) — mutually exclusive with the eight other
-    /// per-gate projections (the pass runs last and excludes their marks).
-    /// Separate from `case_mux_if_emit_prob` so the shipped surfaces stay
+    /// per-gate projections (the pass runs after the eight before it and
+    /// excludes their marks; `nested_generate_loop` runs after it and excludes
+    /// these). Separate from `case_mux_if_emit_prob` so the shipped surfaces stay
     /// byte-identical. `default = 0.0` keeps every existing output byte-identical
     /// (rules-first; never generate-then-filter). See decision `0029` +
     /// `docs/tasks/STRUCTURED-EMISSION-EXPANSION.md`.

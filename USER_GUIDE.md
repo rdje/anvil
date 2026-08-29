@@ -638,7 +638,8 @@ with a matching `--kebab-case` CLI flag since
   already-valid gate, so it is behaviour-preserving and adds no new IR
   truth. Structured selectors and `Slice` are excluded (the
   `function_emit_prob` reasons, nothing retired); the four emit-projections
-  are mutually exclusive on a gate (the task pass runs last). Combinational
+  are mutually exclusive on a gate (the task pass runs after `function_emit`
+  and `generate_loop`; the projections added since run after it). Combinational
   only. `default = 0.0` is byte-identical; the emitted-task count is
   surfaced as `num_emitted_combinational_tasks` in `--introspect` (schema
   `1.10`). Set it in a `--config` JSON, e.g.
@@ -663,7 +664,8 @@ with a matching `--kebab-case` CLI flag since
   parameter. It is an **emit-time projection** (behaviour-preserving, no new IR
   truth) with its **own** knob, so the shipped single-gate surface stays
   byte-identical. The five emit-projections are mutually exclusive on a gate
-  (the cone pass runs last). Combinational only. `default = 0.0` is
+  (the cone pass runs after all four; the projections added since run after
+  it). Combinational only. `default = 0.0` is
   byte-identical; the emitted-cone-function count is surfaced as
   `num_emitted_cone_functions` in `--introspect` (schema `1.11`). Set it in a
   `--config` JSON, e.g.
@@ -715,7 +717,8 @@ with a matching `--kebab-case` CLI flag since
   a `task` call — a genuinely new procedural shape. An **emit-time projection**
   (behaviour-preserving, no new IR truth) with its **own** knob, so the shipped
   surfaces stay byte-identical. The seven emit-projections are mutually exclusive on a
-  gate (this pass runs **last**, so it only excludes already-marked gates).
+  gate (this pass runs **after** `cone_function`, so it only excludes gates a
+  projection before it marked; the three after it exclude its own).
   Combinational only; the net stays a net (only its drive changes). `default = 0.0` is
   byte-identical; the emitted count is surfaced as `num_emitted_mux_if_blocks` in
   `--introspect` (schema `1.15`). Set it via `--mux-if-emit-prob` or a `--config`
@@ -736,7 +739,8 @@ with a matching `--kebab-case` CLI flag since
   == parallel; the trailing `else` covers the `default`) with its **own** knob, so the
   shipped surfaces stay byte-identical. Constant-selector `CaseMux` (statically collapsed)
   and `CasezMux` (masked wildcards — the follow-up) are excluded. The eight
-  emit-projections are mutually exclusive on a gate (this pass runs **last**).
+  emit-projections are mutually exclusive on a gate (this pass runs **after**
+  `mux_if`; `casez_mux_if` and `nested_generate_loop` run after it).
   Combinational only. `default = 0.0` is byte-identical; the emitted count is surfaced as
   `num_emitted_case_mux_if_chains` in `--introspect` (schema `1.16`; exact because
   constant-selector `CaseMux` is excluded). Set it via `--case-mux-if-emit-prob` or a

@@ -62,11 +62,12 @@
 //! `crate::ir::mux_if_emit::annotate_mux_if_gates`.
 //!
 //! **Mutually exclusive with the sibling projections.** A gate is projected by
-//! at most one of the eight emit-surfaces. This pass runs **last** (after
-//! `mux_if`) and excludes any gate already marked by a sibling projection — in
-//! practice vacuous (no other pass marks a `CaseMux`; they target plain gates,
-//! `{N{x}}` `Concat`, or `Slice`), but kept for robustness and the established
-//! "later pass excludes earlier marks" convention.
+//! at most one emit-surface. This pass runs **after** `mux_if` and excludes any
+//! gate already marked by a pass that ran before it — in practice vacuous (no
+//! other pass marks a `CaseMux`; they target plain gates, `{N{x}}` `Concat`, or
+//! `Slice`), but kept for robustness and the established "later pass excludes
+//! earlier marks" convention. The passes that run after it exclude this one's
+//! marks in turn.
 
 use crate::ir::{GateOp, Module, Node, NodeId};
 use rand::Rng;
@@ -97,8 +98,9 @@ fn gate_qualifies(m: &Module, id: NodeId, node: &Node) -> bool {
     ) {
         return false;
     }
-    // Sibling-projection exclusion (the pass runs last). Vacuous for a `CaseMux`
-    // in practice — no other pass marks one — but kept for robustness.
+    // Sibling-projection exclusion (the pass runs after `mux_if` and the six
+    // projections before that). Vacuous for a `CaseMux` in practice — no other
+    // pass marks one — but kept for robustness.
     if m.function_emit_gates.contains(&id)
         || m.generate_loop_gates.contains(&id)
         || m.task_emit_gates.contains(&id)
@@ -128,8 +130,8 @@ fn gate_qualifies(m: &Module, id: NodeId, node: &Node) -> bool {
 /// per qualifying gate on the seeded generator RNG. Returns the number newly
 /// marked. Callers must gate on `prob > 0.0` so the default path is
 /// byte-identical (draws nothing). Single-call per module (mirrors the
-/// `mux_if_emit` call-site roll). Must run **last** — after every sibling
-/// projection pass — so their marks are visible and excluded here.
+/// `mux_if_emit` call-site roll). Must run **after** `mux_if` and every
+/// projection before it, so their marks are visible and excluded here.
 pub fn annotate_case_mux_if_gates(
     m: &mut Module,
     steering: &crate::config::SteeringConfig,

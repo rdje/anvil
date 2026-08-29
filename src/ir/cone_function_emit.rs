@@ -53,10 +53,12 @@
 //! and marks nothing ⇒ byte-identical stream + output. The annotation is an
 //! emitter-surface marker only: the flat IR body, validators, CSE keys and
 //! `canonical_module_signature` are all untouched. Mirrors
-//! `crate::ir::function_emit::annotate_function_emit_gates`. Runs **last** in
-//! the call-site projection chain (after `soft_union` / `function_emit` /
-//! `generate_loop` / `task_emit`) so those marks are visible and excluded — a
-//! sibling-marked gate is never a cone root and never an absorbed interior.
+//! `crate::ir::function_emit::annotate_function_emit_gates`. Runs **after**
+//! `soft_union` / `function_emit` / `generate_loop` / `task_emit` /
+//! `multi_output_task` in the call-site projection chain, so those marks are
+//! visible and excluded — a sibling-marked gate is never a cone root and never
+//! an absorbed interior. The projections that run later exclude this pass's
+//! marks instead.
 
 use crate::ir::{FlopMux, GateOp, Module, Node, NodeId};
 use rand::Rng;
@@ -81,8 +83,8 @@ fn admissible(node: &Node) -> bool {
 
 /// True iff the gate at `id` is already marked for one of the four sibling
 /// emit-projections (function / generate-loop / task / soft-union). Such a gate
-/// is never a cone root and never an absorbed interior (the cone pass runs last
-/// and is mutually exclusive with the siblings).
+/// is never a cone root and never an absorbed interior (the cone pass runs
+/// after all four and is mutually exclusive with the siblings).
 fn sibling_marked(m: &Module, id: NodeId) -> bool {
     m.function_emit_gates.contains(&id)
         || m.generate_loop_gates.contains(&id)

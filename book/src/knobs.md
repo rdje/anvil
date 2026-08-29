@@ -577,7 +577,8 @@ instead of creating fresh logic.
   selectors and `Slice` are excluded (the `function_emit_prob` reasons),
   nothing retired. The four emit-projections (`function_emit` /
   `generate_loop` / `task_emit` / `soft_union`) are mutually exclusive on a
-  gate — the task pass runs last and skips already-marked gates.
+  gate — the task pass runs after `function_emit` and `generate_loop` and
+  skips already-marked gates, and the projections after it skip its own.
   Combinational only. `default = 0.0` ⇒ byte-identical. Surfaced via the
   `num_emitted_combinational_tasks` metric in `--introspect` (schema
   `1.10`). Proven downstream-clean by the repo-owned
@@ -616,7 +617,8 @@ instead of creating fresh logic.
   rules-first at construction time; `Slice` / structured selectors are excluded.
   The five emit-projections (`function_emit` / `generate_loop` / `task_emit` /
   `cone_function` / `soft_union`) are mutually exclusive on a gate — the cone
-  pass runs last and never roots or absorbs an already-marked gate.
+  pass runs after all four and never roots or absorbs an already-marked gate,
+  and the projections after it skip its own marks.
   Combinational only. `default = 0.0` ⇒ byte-identical. Surfaced via the
   `num_emitted_cone_functions` metric in `--introspect` (schema `1.11`). Proven
   downstream-clean by the repo-owned `tool_matrix --cone-function-gate`
@@ -703,8 +705,9 @@ instead of creating fresh logic.
   behaviour-preserving; the net stays a net (only its drive changes — minimal blast
   radius). The seven emit-projections (`function_emit` / `generate_loop` /
   `task_emit` / `multi_output_task` / `cone_function` / `soft_union` / `mux_if`) are
-  mutually exclusive on a gate — this pass runs **last**, so it only excludes
-  already-marked gates. No new IR node / no new computed truth. Combinational only.
+  mutually exclusive on a gate — this pass runs **after** `cone_function`, so
+  it only excludes gates a projection before it marked; the three projections
+  after it exclude its own. No new IR node / no new computed truth. Combinational only.
   `default = 0.0` ⇒ byte-identical. Surfaced via the `num_emitted_mux_if_blocks`
   metric in `--introspect` (schema `1.15`). Proven downstream-clean by the repo-owned
   `tool_matrix --mux-if-gate` (Verilator + both Yosys modes + Icarus;
@@ -741,7 +744,8 @@ instead of creating fresh logic.
   surfaces stay byte-identical (reusing `mux_if_emit_prob` was rejected). The eight
   emit-projections (`function_emit` / `generate_loop` / `task_emit` / `multi_output_task`
   / `cone_function` / `soft_union` / `mux_if` / `case_mux_if`) are mutually exclusive on
-  a gate — this pass runs **last**. No new IR node / no new computed truth.
+  a gate — this pass runs **after** `mux_if`, and `casez_mux_if` and
+  `nested_generate_loop` run after it. No new IR node / no new computed truth.
 
   Combinational
   only. `default = 0.0` ⇒ byte-identical. Surfaced via the
