@@ -133,7 +133,7 @@ REPAIRABLE_LAYERS = {"source", "book", "live"}
 # the very clause whose subject is `nested_generate_loop`. The census REPORTS every
 # class with the evidence token that produced it; `--check` judges only the
 # structural ones, so its cry-wolf rate is a property of the tree and not of English.
-STRUCTURAL_SOURCES = {"item", "call-site", "file"}
+STRUCTURAL_SOURCES = {"item", "call-site", "file", "prose-subject"}
 
 
 def die(msg: str) -> "None":
@@ -514,6 +514,20 @@ def classify(chain: Chain, alias_pairs: list[tuple[str, str]], path: str, text: 
                 key = (h.end(), len(alias), mod, h.group(0))
                 if best is None or key[:2] > best[:2]:
                     best = key
+        # SUBJECT POSITION BEATS THE FILE; AN INCIDENTAL MENTION DOES NOT.
+        # A declaration outranks a name mentioned *somewhere* in its own doc
+        # comment, but not a name standing in the sentence's subject slot: a
+        # comment in `mux_if_emit.rs` that says "the nested_generate_loop pass
+        # runs last" is about `nested_generate_loop`, and attributing it to the
+        # file would report a true sentence as a defect. Adjacency is the test —
+        # nothing between the name and the idiom but an optional "pass".
+        # (Found by `control_pass_order_claims.sh` rows C1/C2, which could not
+        # be written at all until this rule existed.)
+        adjacent = False
+        if best is not None:
+            gap = window[best[0] : len(window) - (m.end() - m.start())]
+            adjacent = re.fullmatch(r"\s*(?:pass|projection|surface)?\s*", gap) is not None
+
         # `this pass` / `that one` is ANAPHORIC — its referent is the entry being
         # documented, not the nearest pass name in the clause. Trusting a nearby name
         # there is what turns the tenth surface's own (correct) sentences into false
@@ -524,7 +538,9 @@ def classify(chain: Chain, alias_pairs: list[tuple[str, str]], path: str, text: 
         # A declaration outranks a name MENTIONED in its own doc comment: every
         # `(after `mux_if`)` in this corpus names the PREDECESSOR, and reading it as
         # the subject inverts the very fact being checked.
-        if file_default is not None:
+        if best is not None and adjacent:
+            subject, evidence, source = best[2], best[3], "prose-subject"
+        elif file_default is not None:
             subject, evidence, source = file_default, default_ev, "file"
         elif best is not None:
             subject, evidence, source = best[2], best[3], "prose"
@@ -647,8 +663,13 @@ def run_census(chain: Chain, files: list[str]) -> list[Site]:
             text = p.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        if not IDIOM.search(text):
-            continue
+        # NO RAW PRE-FILTER. `if IDIOM.search(text): ...` looks like a free
+        # optimisation and is the instrument's own blindness reintroduced: a
+        # claim whose verb ends one comment line and whose `**last**` begins the
+        # next has no raw match, so the file would be SKIPPED ENTIRELY — the
+        # exact `-2.3a` defect this census was written to avoid, one layer up
+        # from where it was fixed. Found by `control_pass_order_claims.sh` row
+        # B3, which could not make the check fire on a mutation that had landed.
         found = classify(chain, alias_pairs, path, text)
         if path.endswith(".rs") and path != GEN:
             field_map = item_subjects(chain, text)
@@ -861,7 +882,19 @@ def self_test() -> int:
 
     s = one("// the beta pass runs last here.", "src/emit/sv.rs")
     row("S9a prose still attributes where no declaration does",
-        s is not None and s.subject == "beta_emit" and s.subject_source == "prose",
+        s is not None and s.subject == "beta_emit"
+        and s.subject_source.startswith("prose"),
+        f"{s.subject} via {s.subject_source}" if s else "no site")
+
+    s = one("/// The beta pass runs last.", "src/ir/alpha_emit.rs")
+    row("S9e a name in SUBJECT POSITION beats the file it sits in",
+        s is not None and s.subject == "beta_emit"
+        and s.subject_source == "prose-subject",
+        f"{s.subject} via {s.subject_source}" if s else "no site")
+
+    s = one("/// Mirrors beta_emit. Runs last.", "src/ir/alpha_emit.rs")
+    row("S9f an INCIDENTAL mention does not — the file still wins",
+        s is not None and s.subject == "alpha_emit" and s.subject_source == "file",
         f"{s.subject} via {s.subject_source}" if s else "no site")
 
     s = one("- `beta_emit` claimed it already, so this pass runs last.", "docs/x.md")
@@ -887,6 +920,13 @@ def self_test() -> int:
     got = classify(chain, aliases, "src/ir/alpha_emit.rs", "/// alpha is fine.")
     row("S11 a file with no idiom yields no site (no phantom denominator)",
         got == [], str(len(got)))
+
+    split = "/// The chain is fixed; this pass runs\n/// **last** and excludes their marks."
+    row("S8a a file whose ONLY claim spans a comment break is not skipped",
+        len(classify(chain, aliases, "src/ir/alpha_emit.rs", split)) == 1
+        and IDIOM.search(split) is None,
+        f"sites={len(classify(chain, aliases, 'src/ir/alpha_emit.rs', split))} "
+        f"raw-match={IDIOM.search(split) is not None}")
 
     row("S11a scripts/ is TOOLING, so the census cannot gate its own source",
         layer_of("scripts/pass_order_census.py") == "tooling"

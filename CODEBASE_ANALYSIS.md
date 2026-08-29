@@ -3056,7 +3056,11 @@ In `ir::validate::validate_design`:
   executables: its leg `D` spawns the six `scripts/live_doc_inventory.py` declaration modes
   its own class-subtraction table routes to and adopts each exit code, which is what turned
   four routed doctrine bullets from unenforced into gated;
-  `WORKFLOW-PARSE` → `scripts/check_workflow_parse.sh`<!--/enum:doctrine-ids-->). The driver
+  `WORKFLOW-PARSE` → `scripts/check_workflow_parse.sh`;
+  `PASS-ORDER-CLAIMS` → `scripts/check_pass_order_claims.sh`, which shells out to
+  `scripts/pass_order_census.py --check` and is the first check whose subject is a claim
+  in prose — registrable because it is a JOIN against the pass order `src/gen/mod.rs`
+  executes rather than a predicate over prose<!--/enum:doctrine-ids-->). The driver
   collects all results, meta-checks each registered check exists+executable,
   and exits nonzero on any breach. `.githooks/pre-commit` (E3) and
   `.github/workflows/ci.yml` (E4) both run it; the two code-scoped checks are

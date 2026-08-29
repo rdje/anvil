@@ -25632,3 +25632,58 @@ shape rather than an in-place correction — a different operation, so `.4c`. Th
 its `non-version-gated` key could not see — `.4b`. And **registering** the check as a
 doctrine is `.4a`, with the cost objection already measured rather than left open: **1.44 s
 warm against the driver's own 31.02 s**.
+
+## A control finds what running the instrument cannot, and the harness needs the same discipline it enforces (2026-08-29)
+
+`STRUCTURED-EMISSION-EXPANSION-2.4a`. Registering `PASS-ORDER-CLAIMS` meant writing its
+negative control, and **the control found two defects in the check** — neither of which
+running the census could have surfaced, because both made it *quieter*, not wrong-looking.
+
+**A pre-filter reintroduced the exact blindness the instrument was built to remove.**
+`run_census` opened every tracked file and skipped it when the raw text held no match. That
+looks like a free optimisation and is not: the census flattens comment prefixes *because* a
+claim can end one `///` line and resume on the next, so a file whose **only** claim was
+split that way had no raw match and **was never scanned at all**. The defect sat one layer
+above where `.3a` had fixed the same class, in the guard rather than in the matcher. It was
+found by a control row that mutated a sentence, verified the mutation had landed, and still
+got a clean verdict — leg 3 of `0047`'s three legs earning its keep on the *check* instead
+of on the tree.
+
+**A structural signal outranked a stronger one.** The rule *"a declaration outranks a name
+mentioned in its own doc comment"* exists because `(after \`mux_if\`)` names the
+**predecessor**; reading it as the subject inverts the fact being checked. But it also
+outranked a pass name standing in the sentence's **subject slot**, so a comment in
+`mux_if_emit.rs` saying *"the nested_generate_loop pass runs last"* — true — was attributed
+to `mux_if_emit` and reported as a defect. Two silent-control rows were **unwritable** until
+adjacency separated the cases: a name with nothing but an optional *"pass"* between it and
+the idiom wins; an incidental mention elsewhere in the paragraph does not. **A control row
+you cannot write is a finding**, not a row to drop.
+
+**And then the harness had the defect it exists to prevent.** Its first draft mutated
+`src/config.rs` in one row while backing up three other files, so the restoring `cp` failed,
+**the row still printed `ok`, and the mutation was left in the working tree.** That is
+`0047`'s *"the experiment never ran"* arriving through the **restore** leg rather than the
+match leg — a class `negative_control.sh` covers by construction and a hand-rolled harness
+does not get for free. The repair is structural rather than careful: one `SUBJECTS` array,
+and `probe` **refuses to mutate a file that is not in it**. A run now ends by re-running the
+check on the restored tree, because leaving the tree as it was found is part of the control
+and not housekeeping. **If you hand-roll a probe loop, back up from the same list you
+mutate from, and make an unsaved subject a refusal rather than a warning.**
+
+**The cost of the first defect was a published number, and it was re-earned rather than
+patched.** `.4`'s figures had been measured with the pre-filter in place, so the fixed
+census was re-run in a worktree at `3f9486a^`: **144 sites / 30 files**, **48** non-OK in
+the repairable layers, and **the same 48-site worklist** — every figure holds. Exactly one
+moved: the swap control names **9** sites, not 6, the three extra being the files the
+pre-filter had been hiding. Corrected in `.4`'s own field, quoted rather than deleted
+(`0056`). **Re-run the producer at the old commit; do not reason about what the bug would
+have changed.**
+
+**Why this doctrine was registrable at all, since §9 says nothing here reads a claim in
+prose.** It does not read one. The order is derived from `src/gen/mod.rs`, and a sentence's
+subject is read off the declaration, call site or filename it belongs to — so §9's own cheap
+test for a prose predicate (*find a claim published twice and check both copies get the same
+verdict*) passes **by construction**, where `0075`'s candidate gave opposite verdicts to two
+verbatim copies. The honest limit is drawn in the same breath: a subject that can only be
+guessed from surrounding prose is **reported and not gated**, and a control row **asserts
+that silence**, so over-claiming fails a row rather than waiting for a reader to notice.

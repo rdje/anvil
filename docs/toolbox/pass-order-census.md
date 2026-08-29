@@ -81,7 +81,7 @@ structured-emission knob has no call site, the binary would not answer, or
 `VERSION_GATED_EMIT_SURFACE` is gone. A derivation that cannot be made is never reported
 as a clean tree.
 
-**23 rung-R1 `--self-test` rows** over a constructed fixture chain: `S3` holds *last
+**26 rung-R1 `--self-test` rows** over a constructed fixture chain: `S3` holds *last
 projection* and *last pass overall* apart as different facts, `S7` fires on a wrong
 projection **count** even when the subject is right, `S9`–`S9d` pin the attribution
 precedence in both directions (a declaration beats a named predecessor; prose still works
@@ -97,7 +97,7 @@ Three, via [`negative_control.sh`](negative-control.md), each reverted:
 | Carrier | Mutation | Expected | Observed |
 | --- | --- | --- | --- |
 | `src/ir/mux_if_emit.rs` | one repaired sentence put back to `runs **last**` | fires | fires, `--check` exit `1` |
-| `src/gen/mod.rs` | **the last two projections swapped**, no document edited | fires | fires, exit `1`, naming **6** sites |
+| `src/gen/mod.rs` | **the last two projections swapped**, no document edited | fires | fires, exit `1`, naming **9** sites |
 | `src/ir/mux_if_emit.rs` | `marks are visible` → `marks are readable` | silent | silent, exit `0` |
 
 The middle row is the one that matters: **no sentence changed and the verdict flipped**,
@@ -105,10 +105,30 @@ which is what separates a join against the executed order from a lexical rule ov
 `DOCTRINE_ENFORCEMENT.md` §9's *delete the subject and re-run* test, applied to the order
 instead of the text.
 
-## Not a gate yet
+## Registered — and what writing its control found
 
-`STRUCTURED-EMISSION-EXPANSION-2.4a` owns registering `--check` as a doctrine, and the
-cost objection is already measured rather than assumed: **1.44 s warm**, against
-`scripts/check_doctrines.sh`'s own **31.02 s**. Until then nothing re-runs it, which is
-the hazard `TOOLBOX.md` §10 records for `--classify` — re-run it by hand after anything
-that reorders a pass or documents one.
+`STRUCTURED-EMISSION-EXPANSION-2.4a` registered `--check` as the `PASS-ORDER-CLAIMS`
+doctrine (`scripts/check_pass_order_claims.sh`), so the driver re-runs it at E3 and E4.
+The cost objection was measured rather than assumed: **1.08 s warm, 3.52 s when the crate
+must relink**, against `scripts/check_doctrines.sh`'s own **31.02 s**.
+
+**Two defects in this instrument were found by writing its control, not by using it**, and
+both are recorded here because the numbers above moved:
+
+1. **The pre-filter was line-break blind — the instrument's own subject, one layer up.**
+   `run_census` skipped any file whose raw text held no match, so a claim whose verb ended
+   one comment line and whose `**last**` began the next meant the **whole file was never
+   scanned**. Control row `B3` could not make the check fire on a mutation that had
+   demonstrably landed. Removed; `S8a` now asserts a file whose *only* claim spans a
+   comment break still yields a site, and asserts the raw regex does **not** match it.
+2. **A declaration outranked a name in SUBJECT POSITION.** A comment in
+   `mux_if_emit.rs` reading *"the nested_generate_loop pass runs last"* was attributed to
+   `mux_if_emit` — a true sentence reported as a defect. Rows `C1`/`C2` could not be
+   written until adjacency decided it: a name with nothing but an optional *"pass"*
+   between it and the idiom wins; an incidental mention elsewhere does not (`S9e`/`S9f`).
+
+**The re-derivation against `3f9486a^`** — the fixed instrument run on the pre-repair tree
+— reproduces every figure `-2.4` published: **144 sites / 30 files**, **48** non-OK in the
+repairable layers, and the **same 48-site worklist** (42 repaired + 6 correct survivors).
+What moved is the swap control's own count, corrected above: it names **9** sites, not the
+**6** measured with the pre-filter in place.

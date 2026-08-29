@@ -685,7 +685,16 @@ Knowledge Map. The live registry:
   first check here **not written in shell** — which turned out to be a fact
   about the driver rather than about the check, since the driver had been
   running every check under `bash` while this standard's own contract says a
-  check is *any executable, in any language*. The driver now executes them.<!--/enum:doctrine-ids-->
+  check is *any executable, in any language*. The driver now executes them.
+- **`PASS-ORDER-CLAIMS`** — a published *"runs last"* claim whose subject is read
+  **structurally** names the last member of the scope its own sentence declares,
+  joined against the order `src/gen/mod.rs` actually executes. It is the first
+  doctrine here whose subject is a claim in **prose**, and it is registrable only
+  because it is a **join** rather than a predicate over prose: the order comes
+  from one file, and a sentence's subject is read off the declaration, call site
+  or filename it belongs to — never off what the sentence means. A subject that
+  can only be guessed from surrounding prose is **reported and not gated**, and
+  the layers whose contract forbids an in-place claim repair are exempt.<!--/enum:doctrine-ids-->
 
 **How that list is checked, and what it took to make the check real**
 (decision `0037`). Each site that publishes a registry marks its

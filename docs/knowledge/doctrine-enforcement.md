@@ -116,7 +116,16 @@ beside a list is a second copy of it):
   language*, so hardcoding an interpreter made a check's language a property of the
   driver. A shebang meta-check was added beside the existing `-x` one, since direct
   execution is what consults it. 49 rung-R1 `--self-test` rows on a constructed
-  registry; 0.35–0.46 s against the driver's 15.1 s).<!--/enum:doctrine-ids-->
+  registry; 0.35–0.46 s against the driver's 15.1 s).
+- `PASS-ORDER-CLAIMS` → `scripts/check_pass_order_claims.sh` (structural). A published
+  *"runs last"* claim whose subject is read STRUCTURALLY names the last member of the
+  scope its own sentence declares, joined against the order `src/gen/mod.rs` executes.
+  **The first doctrine here whose subject is a claim in prose**, registrable only
+  because it is a JOIN and not a predicate over prose — §9's cheap test (*two verbatim
+  copies must get the same verdict*) passes by construction. A prose-only subject is
+  reported, not gated; `docs/tasks/`, `DEVELOPMENT_NOTES.md` and the record layers are
+  exempt because their contract forbids an in-place claim repair (`0056`). 1.08 s warm
+  against the driver's 31.02 s.<!--/enum:doctrine-ids-->
 
 The two code-scoped checks exempt pure docs / workflow commits (they govern only
 `src/`/`tests/`/`examples/`/`build.rs`/`Cargo.toml`/`Cargo.lock`). `.githooks/pre-commit`
