@@ -1,7 +1,7 @@
 # MEMORY — resume pointer (layer A)
 
 ## Current state
-- active_work_unit: `REVERIFY-EXECUTABILITY`
-- next_action: `REVERIFY-EXECUTABILITY.3b` — rule whether anything watches the class.
+- active_work_unit: `STRUCTURED-EMISSION-EXPANSION-2`
+- next_action: `STRUCTURED-EMISSION-EXPANSION-2.3` — the tenth surface's count residue, in `src/` and two tests.
 - in_flight_uncommitted: none
 - blockers: none

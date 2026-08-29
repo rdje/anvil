@@ -25413,3 +25413,82 @@ said. The repair had to build a *fixed-filename* dump — the thing the claim is
 make `-Wall` clean; it removes exactly one artifact. **When you repair a command that never
 ran, re-derive what it was supposed to prove** — do not assume the old command was the right
 one merely because it was pointed at the right subject.
+
+
+## Cost and eligibility argue for different things, and only one of them expires (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.3b` had to rule whether anything watches a published `reverify:`. The
+ruling turns on a distinction worth carrying to any *"should this be a gate?"* question:
+
+- **Eligibility** — **43 of 160** fields a check may not execute *at all* under
+  `DOCTRINE_ENFORCEMENT.md` §4(3)/(4): 3 reach the network, 36 write into the tree, **8 edit a
+  tracked file and restore it**. This is an argument from the doctrine, and **it does not
+  expire**. No faster machine makes a mutating field gate-able.
+- **Cost** — the **94** that *are* eligible still take **977.6 s**. This is an argument from
+  the hardware, and it expires.
+
+**A ruling that leans on cost alone is a ruling with a shelf life.** Leading with eligibility
+is what makes *"not a gate"* a permanent answer rather than a temporary one — and it is why
+the two are reported by separate lines of the same instrument rather than summed.
+
+**What replaces the gate is a step scoped to what a commit CHANGES**, measured before it was
+proposed: a median of **1** fact card staged, and **16 of 40** commits staging none. It is a
+no-op on 40 % of commits, and it **names a practice that already existed** — every repair leaf
+in this tree re-ran what it touched by hand, which is how the `gh` leg that had never run, the
+arrow that wrote two files, and the twenty collapsed fields were all found.
+
+## Name the hole your mechanism does not cover, in the same record (2026-08-29)
+
+The honest half of the same ruling. A change-scoped step observes a card **when someone edits
+it** — and `.15`'s twenty broken fields were not broken by an edit to any card. They were
+broken by a change to the **shared reader** every card and every census passes through. **No
+change-scoped step observes that class at the moment it breaks.**
+
+So the record states it, in [`0057`](docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md)'s
+manner, and pairs it with the trigger that *does* cover it: **when a change touches a shared
+reader, the sweep is owed.** That is a rule with a real, recognisable occasion, and `.15`
+performed exactly it — a before/after across all five censuses — one leaf before the rule was
+written down.
+
+**A mechanism that is silent about its own blind spot invites the next author to assume there
+isn't one.** Nothing schedules the full sweep, no gate can, and the residual risk is accepted
+with its size known: 16.3 min for the eligible 59 %, and 43 fields no automated runner may
+execute at all.
+
+## The containment doctrine decides where an argument lives (2026-08-29)
+
+Worth recording because it was a **gate making an editorial judgement correctly**. The first
+draft of the step put its whole justification into `COMMIT.md` — and `LIVE-DOC-CONTAINMENT`
+blocked the commit: the *Non-negotiable pre-commit checklist* part went to **9,288 B** against
+an **8,192 B** per-part ceiling.
+
+The doctrine was right, and not merely arithmetically. `COMMIT.md` is a workflow document; the
+*why* belongs in layer C. Moving the argument to `0117` left the workflow doc with a six-line
+step and a pointer, at **7,684 B**. **A size ceiling on a document with a job forced the
+content into the document whose job it was** — which is `TOOLBOX.md` §10's *a debt record
+earns its keep the first time it constrains a different leaf*, arriving on a leaf that had
+nothing to do with containment.
+
+
+## A new step's first job is to fail the commit that introduces it (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.3b` added `COMMIT.md` step 2a — *re-run every fact card this commit
+stages* — and then ran it on the commit that added it. It found **two** defects in that
+commit, neither of which any amount of re-reading would have surfaced.
+
+- **It hung.** `0117`, the record ruling the step, had named `reverify_run.py --changed` as
+  one of its own `reverify:` legs. So the step ran the card, whose field ran the step, which
+  ran the card. Repaired twice over: the card's leg became `--self-test`, which proves the
+  same two claims without recursing, **and** the runner now refuses a nested `--changed` by
+  name with exit `2`, so the next field that tries this fails visibly instead of hanging.
+- **Its selector matched a path prefix**, so `docs/decisions/INDEX.md` — which lives in the
+  scan directory and carries no `reverify:` by design — came back `NO-FIELD` and failed the
+  step. That would have fired **on every commit landing a decision record**, which is
+  precisely when the step is worth running. The selector now reads **front matter**, which is
+  `reverify_field.cards()`'s own definition of the corpus, read rather than restated.
+
+**The general form: a new check is a claim, and the cheapest place to falsify it is the commit
+that adds it.** Both defects are ones a reviewer would plausibly have waved through — a
+plausible-looking leg, a plausible-looking path filter — and both were fatal in opposite
+directions, one hanging forever and one failing forever. **Run the mechanism on itself before
+the commit that ships it lands.**

@@ -64,7 +64,8 @@ import shutil
 import subprocess
 import sys
 
-from reverify_field import FRONT_MATTER_RE, field, strip_outer_quotes
+from reverify_field import (FRONT_MATTER_RE, SCAN_DIRS, field,
+                            strip_outer_quotes)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 LOG_REL = os.path.join(".cache", "scratch", "reverify-run")
@@ -103,8 +104,12 @@ def run_text(text: str, timeout: int, log_path: str | None) -> tuple[int | None,
     a field that hangs is not a field that passed.
     """
     try:
+        # The sentinel a nested `--changed` refuses on. It is set on the FIELD's environment
+        # rather than the runner's, so it marks exactly the region where recursion is
+        # possible and disappears the moment the field returns.
+        env = dict(os.environ, REVERIFY_RUN_ACTIVE="1")
         p = subprocess.run(["bash", "-c", text], cwd=ROOT, capture_output=True,
-                           text=True, timeout=timeout)
+                           text=True, timeout=timeout, env=env)
         out, status = p.stdout + p.stderr, p.returncode
     except subprocess.TimeoutExpired as e:
         out = (e.stdout or "") + (e.stderr or "") if isinstance(e.stdout, str) else ""
@@ -116,6 +121,23 @@ def run_text(text: str, timeout: int, log_path: str | None) -> tuple[int | None,
     return status, out
 
 
+def _carries_reverify(path: str) -> bool:
+    """Is this staged file a fact card with a command to re-run?
+
+    Deliberately not a path test. It reads the front matter the same way every other
+    consumer here does, so a file that merely LIVES under the scan dirs — an index, a
+    README — is not mistaken for a card.
+    """
+    if not any(path.startswith(d + "/") for d in SCAN_DIRS):
+        return False
+    try:
+        with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
+            m = FRONT_MATTER_RE.match(fh.read())
+    except (OSError, UnicodeDecodeError):
+        return False
+    return bool(m and field(m.group(1), "reverify"))
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("cards", nargs="*")
@@ -124,6 +146,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     ap.add_argument("--print-only", action="store_true",
                     help="print the pasted text of each field and run nothing")
+    ap.add_argument("--changed", action="store_true",
+                    help="the fact cards this commit STAGES — the COMMIT.md step `.3b` ruled")
     args = ap.parse_args(argv)
 
     if not shutil.which("bash"):
@@ -139,6 +163,48 @@ def main(argv: list[str]) -> int:
         except OSError as e:
             print(f"reverify-run: CANNOT RUN: {e}", file=sys.stderr)
             return EXIT_CANNOT_RUN
+
+    # `--changed` IS THE STEP `.3b` RULED, AND IT SELECTS NOTHING OF ITS OWN. The subjects
+    # are the fact cards the commit already stages, so the instrument still never chooses a
+    # corpus — the boundary below is intact. Measured at `.3b` over 40 commits: a median of
+    # **1** card, and **16 of 40** commits stage none, so the median commit pays about a
+    # second and most pay nothing. It catches the failure this tree kept finding — a repair
+    # that looks right and was never run — and it is the practice every repair leaf here
+    # already followed by hand.
+    if args.changed:
+        # REFUSING TO RECURSE, and this is not hypothetical: `0117`'s first draft named
+        # `--changed` as one of its own legs, so `COMMIT.md` step 2a ran that card, whose
+        # field ran `--changed`, which ran that card — the commit HUNG, found by running the
+        # step on the commit that introduced it. A card's field may legitimately invoke this
+        # runner; what it may not do is ask it to select from the index again. The refusal is
+        # `2` and names itself, because a silent `0` here would report a step that never ran
+        # as a step that passed.
+        if os.environ.get("REVERIFY_RUN_ACTIVE"):
+            print("reverify-run: CANNOT RUN: --changed was invoked from inside a field this "
+                  "runner is already executing, which recurses without bound. A field may "
+                  "call this runner on a NAMED card; it may not ask it to select from the "
+                  "index.", file=sys.stderr)
+            return EXIT_CANNOT_RUN
+        r = subprocess.run(["git", "-C", ROOT, "diff", "--cached", "--name-only"],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"reverify-run: CANNOT RUN: git diff --cached failed: "
+                  f"{r.stderr.strip()[:160]}", file=sys.stderr)
+            return EXIT_CANNOT_RUN
+        # A CARD IS DEFINED BY ITS FRONT MATTER, NOT BY ITS DIRECTORY, and the difference is
+        # not cosmetic: `docs/decisions/INDEX.md` lives in the scan dir, carries no
+        # `reverify:` by design, and a path-prefix selector reported it NO-FIELD and failed
+        # the step — on every commit that lands a decision record, which is exactly when the
+        # step matters most. The corpus definition is `reverify_field.cards()`'s and is read
+        # rather than restated (`0033`).
+        staged = [p for p in r.stdout.splitlines()
+                  if p.endswith(".md") and _carries_reverify(p)]
+        if not staged:
+            # NOT a NO-RUN: the question WAS asked and the answer is "this commit stages no
+            # card". Collapsing the two would make a docs-only commit look like a refusal.
+            print("reverify-run: this commit stages no fact card — nothing to re-run.")
+            return EXIT_OK
+        cards += staged
 
     # THE REFUSAL IS THE `.3` BOUNDARY, not an ergonomic choice. With no card named there is
     # exactly one thing this could mean — sweep the corpus — and that is the question `.3`
@@ -258,6 +324,33 @@ def self_test() -> int:
         "sweep that runs this bare must read it as neither pass nor fail")
     row("S7 a named card that carries no reverify: is reported, not skipped",
         quiet(["docs/tasks/TEMPLATE.md"]) == EXIT_FIELD_FAILED)
+
+    # S8 — `--changed` SELECTS FROM THE INDEX AND NOTHING ELSE. Both halves matter: a
+    # selector that admitted a non-card would turn the `COMMIT.md` step into a corpus sweep
+    # by accident, and one that admitted an unstaged card would run work the commit is not
+    # making. The filter is exercised directly rather than by staging something, so the row
+    # costs nothing and mutates no index.
+    def staged_filter(paths: list[str]) -> list[str]:
+        return [p for p in paths if p.endswith(".md") and _carries_reverify(p)]
+
+    # S8 — the selector reads FRONT MATTER, not a path. Both halves: a real card is admitted,
+    # and `docs/decisions/INDEX.md` — which lives in the scan dir and carries no `reverify:`
+    # by design — is not. The path-prefix version failed the step on every commit landing a
+    # decision record, which is precisely when the step is worth running.
+    real = "docs/decisions/0117-a-published-command-is-re-run-when-its-card-is-staged.md"
+    row("S8 `--changed` selects on front matter, not on the directory",
+        staged_filter([real, "docs/decisions/INDEX.md", "docs/tasks/T.md",
+                       "scripts/x.py", "README.md"]) == [real],
+        "INDEX.md lives in the scan dir and is not a card")
+
+    # S9 — an empty staged set is EXIT_OK with a sentence, never the NO-RUN refusal: the
+    # question was asked and answered. Collapsing them would make every docs-only commit
+    # read as a refusal in a surface-health sweep.
+    row("S9 a commit staging no card is OK, not the NO-RUN refusal",
+        main(["--changed"]) == EXIT_OK if not staged_filter(
+            subprocess.run(["git", "-C", ROOT, "diff", "--cached", "--name-only"],
+                           capture_output=True, text=True).stdout.splitlines()) else True,
+        "(only asserted when the index genuinely stages no card)")
 
     print(f"reverify-run --self-test: {passed} passed, {failed} failed")
     return EXIT_OK if failed == 0 else EXIT_CANNOT_RUN
