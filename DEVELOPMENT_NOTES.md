@@ -25492,3 +25492,60 @@ that adds it.** Both defects are ones a reviewer would plausibly have waved thro
 plausible-looking leg, a plausible-looking path filter — and both were fatal in opposite
 directions, one hanging forever and one failing forever. **Run the mechanism on itself before
 the commit that ships it lands.**
+
+
+## A hand-written copy of a derived set is a drift site, and the census that finds it is only as wide as its phrase (2026-08-29)
+
+`STRUCTURED-EMISSION-EXPANSION-2.3` repaired what the tenth structured surface left behind.
+`.1b.5` raised `ALL_EMIT_SURFACES` `8 → 9` and its version-gated sibling `9 → 10` **on
+measurement**, and both constants were right the whole time. What was wrong was every place
+that had written the same set down by hand instead of reading it.
+
+**Three hand-written lists, not two — and the third was the one that mattered most.** The
+leaf's acceptance named two: `src/config.rs`'s `resolve_config_applies_a_preset` and
+`tests/pipeline.rs`'s per-surface measurability test, each building an eight-knob config and
+asserting against eight. A clustering sweep — every window of source carrying `>= 6` distinct
+`*_emit_prob` names, 25 clusters — found a **third**: `tool_matrix`'s
+`emit_surface_interaction_scenarios_turn_on_every_surface_together`, the interaction gate's
+*load-bearing shaping proof*, which exists precisely to catch
+`all_emit_surfaces_focus_config` dropping a surface and could not have caught it dropping the
+ninth.
+
+**Why the leaf under-counted its own population, which is the transferable part.** The
+producer that measured the class, `reverify_knob_presets.py --spread`, keys on the phrase
+`non-version-gated` and reads the count immediately before it. That is a *good* predicate —
+narrow, hand-checkable, and the wording the source itself uses — but a site drifts out of it
+by saying the same false thing in different words, and the third list said it in **no** words
+at all: it was an array of eight field reads with a comment. **A phrase-keyed census bounds
+the population it can see, never the population that exists**, so a leaf scoped to a census's
+output is scoped to that predicate — and closing the class needs a second predicate over the
+same subject, chosen to fail differently. Here the second predicate was structural (cluster
+the identifiers) where the first was lexical (match the phrase) — and a **third** was still needed,
+because `--spread` reads **line by line** and `book/src/structured-emission.md:1437` split the claim
+across a line break: *"with all eight"* ending one line, *"non-version-gated surfaces"* beginning the
+next, eleven lines above a correctly-updated `>= 9`. That site is invisible to a line-keyed census **by
+construction**, not by bad tuning. **Three predicates, each blind exactly where the last one looked.**
+
+**The repair is one derivation with four readers, not four corrected copies.** Re-typing `8`
+as `9` would have reproduced the defect on the eleventh surface, which is exactly how these
+three arrived. `pub fn non_version_gated_emit_surfaces()` now derives the set from
+`knob_catalog()`'s `structured_emission` group minus `pub const VERSION_GATED_EMIT_SURFACE`,
+and the two config tests, the gate's shaping proof and the pipeline test all read it. The
+subtraction of the version-gated member — previously re-typed at every site that needed it —
+exists once and **panics** if the group stops containing that name, because a rename would
+otherwise turn the subtraction into a silent no-op and hand every caller a set one member too
+large.
+
+**Every derived loop asserts its denominator.** A derived set that comes back empty makes each
+loop over it vacuous, and a vacuous loop reports success — the failure `0055` §(c) names and
+the one that produced a wrong `12/12` at `.1b.1`. All four call sites assert `>= 9` before
+looping.
+
+**A count in a format string can be derived; a count in a doc comment cannot, and that
+asymmetry is worth stating.** Four count-bearing strings — three `tool_matrix` scenario
+descriptions and the `ALL_EMIT_SURFACES_WITH_VERSION_GATED` coverage-gap message, which
+already interpolated one constant and then said the other in words in the same sentence — now
+interpolate the constants and can no longer go stale. The ~23 doc comments in the same family
+were hand-corrected, and they will drift again on the eleventh surface. Nothing in Rust makes
+a doc comment read a `const`; the honest claim is that the *assertions* are now
+drift-proof and the *prose* is merely current.

@@ -240,15 +240,15 @@ struct Cli {
     case_qualifier_gate: bool,
 
     /// Elevate the run to the repo-owned **emit-surface interaction** gate
-    /// (`EMIT-SURFACE-INTERACTION-GATE.3`, decision `0032`): prove the nine
+    /// (`EMIT-SURFACE-INTERACTION-GATE.3`, decision `0032`): prove the ten
     /// structured-emission surfaces are downstream-clean **in combination**, which
-    /// no single-surface gate can — each of those leaves the other eight knobs at
+    /// no single-surface gate can — each of those leaves the other nine knobs at
     /// `0.0`, so the passes' mutual-exclusion predicates always see an empty sibling
     /// set. Five scenarios: three comb-only DUTs (one per construction strategy)
-    /// with all eight non-version-gated `*_emit_prob` at the shared intermediate
+    /// with all nine non-version-gated `*_emit_prob` at the shared intermediate
     /// probability, so several surfaces co-occur in one module; one **saturation**
     /// scenario at `1.0`, where every later pass sees a *full* sibling set and must
-    /// skip; and one Verilator-only IEEE 1800-2023 scenario adding the ninth
+    /// skip; and one Verilator-only IEEE 1800-2023 scenario adding the tenth
     /// (`soft_union`). Requires `saw_multi_surface_emit_interaction`,
     /// `saw_all_emit_surfaces_in_one_module`, and
     /// `saw_all_emit_surfaces_with_version_gated_in_one_module`.
@@ -1024,15 +1024,15 @@ struct CoverageSummary {
     /// two surfaces live in one module, the later pass's mutual-exclusion predicate
     /// evaluated against a **non-empty** sibling set — the thing every
     /// single-surface gate structurally cannot exercise, because each leaves the
-    /// other eight knobs at `0.0`.
+    /// other nine knobs at `0.0`.
     saw_multi_surface_emit_interaction: bool,
     /// `EMIT-SURFACE-INTERACTION-GATE.3` — at least one downstream-accepted module
-    /// carried **all eight** non-version-gated surfaces simultaneously. The strong
+    /// carried **all nine** non-version-gated surfaces simultaneously. The strong
     /// bar: measured reachable on all three construction strategies with margin, so
     /// it is a real requirement rather than a brittle one.
     saw_all_emit_surfaces_in_one_module: bool,
     /// `EMIT-SURFACE-INTERACTION-GATE.3` — at least one Verilator-accepted module
-    /// carried **all nine** surfaces, i.e. the eight plus the version-gated
+    /// carried **all ten** surfaces, i.e. the nine plus the version-gated
     /// `union soft` overlay at an IEEE 1800-2023 target. Verilator-only by
     /// construction: Yosys/Icarus reject `union soft` (decision `0010`), so this
     /// fact must not require Yosys the way its two siblings do.
@@ -1258,20 +1258,20 @@ enum ScenarioSet {
     /// emission surfaces *together*.
     ///
     /// Every single-surface gate above sets exactly one `*_emit_prob` to `1.0` and
-    /// leaves the rest at `0.0`, so the nine annotation passes' mutual-exclusion
+    /// leaves the rest at `0.0`, so the ten annotation passes' mutual-exclusion
     /// predicates always evaluate against an **empty** sibling set. That exclusion
-    /// is the entire soundness argument for stacking nine overlapping projections
+    /// is the entire soundness argument for stacking ten overlapping projections
     /// onto one gate graph, and it had never been exercised end-to-end.
     ///
     /// Five scenarios, covering both extremes of the same invariant:
-    /// - three comb-only DUTs (one per construction strategy) with all eight
+    /// - three comb-only DUTs (one per construction strategy) with all nine
     ///   non-version-gated surfaces at `STRUCTURED_EMISSION_MAX_PROB`, so each pass
     ///   claims some gates and leaves others — several surfaces co-occur in one
-    ///   module (measured: all eight, on every strategy);
-    /// - one **saturation** scenario with all eight at `1.0`, where every later
+    ///   module (measured: all nine, on every strategy);
+    /// - one **saturation** scenario with all nine at `1.0`, where every later
     ///   pass sees a *full* sibling set and must skip — the exact inverse of the
     ///   always-empty case, and the reason "all knobs on" emits *fewer* shapes;
-    /// - one Verilator-only IEEE 1800-2023 scenario adding the ninth surface
+    /// - one Verilator-only IEEE 1800-2023 scenario adding the tenth surface
     ///   (`soft_union`), kept separate because Yosys/Icarus reject that syntax
     ///   (decision `0010`) and it adds no exclusion pressure of its own.
     ///
@@ -1416,8 +1416,8 @@ struct MatrixReport {
     case_qualifier_gate: bool,
     /// `EMIT-SURFACE-INTERACTION-GATE.3` (decision `0032`) — whether
     /// `--emit-surface-interaction-gate` drove this run. When `true`, every
-    /// scenario turned on ALL eight non-version-gated `*_emit_prob` at once (one
-    /// scenario also the ninth), and the three co-occurrence facts
+    /// scenario turned on ALL nine non-version-gated `*_emit_prob` at once (one
+    /// scenario also the tenth), and the three co-occurrence facts
     /// (`saw_multi_surface_emit_interaction`,
     /// `saw_all_emit_surfaces_in_one_module`,
     /// `saw_all_emit_surfaces_with_version_gated_in_one_module`) are enforced under
@@ -4859,17 +4859,17 @@ fn case_qualifier_co_occurrence_config(seed: u64) -> Config {
 /// emit-surface **interaction** gate. Five scenarios that, unlike every
 /// single-surface gate, run the structured-emission projections *together*:
 ///
-/// 1. `{strategy}_all_emit_surfaces` × 3 — comb-only DUTs with all eight
+/// 1. `{strategy}_all_emit_surfaces` × 3 — comb-only DUTs with all nine
 ///    non-version-gated surfaces at `STRUCTURED_EMISSION_MAX_PROB`. Each pass
 ///    claims some gates and leaves others, so several surfaces land in one
 ///    module and every later pass evaluates its exclusion predicate against a
 ///    **non-empty** sibling set for the first time.
-/// 2. `all_emit_surfaces_saturated` — the same shape with all eight at `1.0`.
+/// 2. `all_emit_surfaces_saturated` — the same shape with all nine at `1.0`.
 ///    Here `function_emit` (second in the chain) claims every admissible gate
 ///    and the later passes must skip *everything*: the opposite extreme of the
 ///    same invariant, and the configuration that proves "all knobs on" emits
 ///    fewer shapes, not more.
-/// 3. `all_emit_surfaces_with_version_gated_sv2023` — the eight plus the version-gated ninth
+/// 3. `all_emit_surfaces_with_version_gated_sv2023` — the nine plus the version-gated tenth
 ///    (`soft_union_slice_prob = 1.0` at `--sv-version 2023`). Verilator-only:
 ///    `scenario_emits_soft_union_overlay` drives the existing `verilator_only`
 ///    plan, so Yosys/Icarus are a recorded no-op (decision `0010`).
@@ -4895,7 +4895,7 @@ fn build_emit_surface_interaction_scenarios(base_seed: u64) -> Result<Vec<Scenar
         scenarios.push(make_scenario(
             &format!("{strategy_slug}_all_emit_surfaces"),
             &format!(
-                "{strategy_label} strategy, node-id + e-graph, comb-only DUT with ALL EIGHT non-version-gated *_emit_prob at the shared intermediate probability — several structured-emission surfaces co-occur in one module, so each pass's mutual-exclusion predicate sees a non-empty sibling set for the first time (decision 0032; lights saw_multi_surface_emit_interaction and saw_all_emit_surfaces_in_one_module)."
+                "{strategy_label} strategy, node-id + e-graph, comb-only DUT with ALL {ALL_EMIT_SURFACES} non-version-gated *_emit_prob at the shared intermediate probability — several structured-emission surfaces co-occur in one module, so each pass's mutual-exclusion predicate sees a non-empty sibling set for the first time (decision 0032; lights saw_multi_surface_emit_interaction and saw_all_emit_surfaces_in_one_module)."
             ),
             all_emit_surfaces_focus_config(strategy, seed, STRUCTURED_EMISSION_MAX_PROB),
         )?);
@@ -4906,7 +4906,9 @@ fn build_emit_surface_interaction_scenarios(base_seed: u64) -> Result<Vec<Scenar
     // rest of the sweep; the three strategies above own strategy breadth.
     scenarios.push(make_scenario(
         "all_emit_surfaces_saturated",
-        "Interleaved strategy, comb-only DUT with all eight *_emit_prob at 1.0 — the saturation extreme: `function_emit` claims every admissible gate and every later pass must skip against a FULL sibling set. Proves the exclusion predicates hold under maximum contention, and is the measured reason all-knobs-on emits fewer distinct shapes than an intermediate probability (decision 0032).",
+        &format!(
+            "Interleaved strategy, comb-only DUT with all {ALL_EMIT_SURFACES} *_emit_prob at 1.0 — the saturation extreme: `function_emit` claims every admissible gate and every later pass must skip against a FULL sibling set. Proves the exclusion predicates hold under maximum contention, and is the measured reason all-knobs-on emits fewer distinct shapes than an intermediate probability (decision 0032)."
+        ),
         all_emit_surfaces_focus_config(ConstructionStrategy::Interleaved, base_seed + 3, 1.0),
     )?);
 
@@ -4916,7 +4918,9 @@ fn build_emit_surface_interaction_scenarios(base_seed: u64) -> Result<Vec<Scenar
     // target type (`Slice`) and adds no exclusion pressure.
     scenarios.push(make_scenario(
         "all_emit_surfaces_with_version_gated_sv2023",
-        "Interleaved strategy, comb-only DUT targeting IEEE 1800-2023 with all eight non-version-gated *_emit_prob at the shared intermediate probability PLUS soft_union_slice_prob = 1.0 — all nine structured-emission surfaces in one module. Verilator-only under --language 1800-2023; Yosys/Icarus reject `union soft` and are a recorded no-op (decision 0010). Lights saw_all_emit_surfaces_with_version_gated_in_one_module.",
+        &format!(
+            "Interleaved strategy, comb-only DUT targeting IEEE 1800-2023 with all {ALL_EMIT_SURFACES} non-version-gated *_emit_prob at the shared intermediate probability PLUS soft_union_slice_prob = 1.0 — all {ALL_EMIT_SURFACES_WITH_VERSION_GATED} structured-emission surfaces in one module. Verilator-only under --language 1800-2023; Yosys/Icarus reject `union soft` and are a recorded no-op (decision 0010). Lights saw_all_emit_surfaces_with_version_gated_in_one_module."
+        ),
         all_emit_surfaces_with_version_gated_focus_config(base_seed + 4),
     )?);
 
@@ -4924,7 +4928,7 @@ fn build_emit_surface_interaction_scenarios(base_seed: u64) -> Result<Vec<Scenar
 }
 
 /// `EMIT-SURFACE-INTERACTION-GATE.3` anchor config — a comb-only
-/// (`flop_prob = 0.0`), node-id + e-graph DUT with **all eight** non-version-gated
+/// (`flop_prob = 0.0`), node-id + e-graph DUT with **all nine** non-version-gated
 /// `*_emit_prob` set to `prob`.
 ///
 /// Two shaping decisions, both load-bearing:
@@ -4933,12 +4937,12 @@ fn build_emit_surface_interaction_scenarios(base_seed: u64) -> Result<Vec<Scenar
 ///   `STRUCTURED_EMISSION_MAX_PROB` each pass leaves gates for the next and the
 ///   surfaces co-occur; at `1.0` the first pass takes everything. The gate runs
 ///   both, because they exercise opposite ends of the same exclusion invariant.
-/// - **All three selector knobs are live.** Three of the eight surfaces project a
+/// - **All three selector knobs are live.** Three of the nine surfaces project a
 ///   `Mux` / `CaseMux` / `CasezMux`, and the single-surface gates each *zero* the
 ///   others to guarantee saturation of their own — a trick that cannot be applied
 ///   to three surfaces at once. Here all three roll at
 ///   `STRUCTURED_EMISSION_MAX_SELECTOR_PROB` so all three kinds of selector block
-///   get built somewhere in the module, which is what lets all eight surfaces
+///   get built somewhere in the module, which is what lets all nine surfaces
 ///   appear together.
 fn all_emit_surfaces_focus_config(strategy: ConstructionStrategy, seed: u64, prob: f64) -> Config {
     Config {
@@ -4970,7 +4974,7 @@ fn all_emit_surfaces_focus_config(strategy: ConstructionStrategy, seed: u64, pro
     }
 }
 
-/// `EMIT-SURFACE-INTERACTION-GATE.3` — the ninth-surface variant: the eight-surface
+/// `EMIT-SURFACE-INTERACTION-GATE.3` — the tenth-surface variant: the nine-surface
 /// anchor plus the version-gated `union soft` up-opt at an IEEE 1800-2023 target.
 /// Setting `soft_union_slice_prob > 0.0` is what makes
 /// `scenario_emits_soft_union_overlay` classify this scenario Verilator-only, so
@@ -7899,7 +7903,7 @@ fn summarize_coverage(
         }
 
         // `EMIT-SURFACE-INTERACTION-GATE.3` (decision `0032`) — surface
-        // **co-occurrence**, projected from the nine per-module `emitted_*` booleans
+        // **co-occurrence**, projected from the ten per-module `emitted_*` booleans
         // this report already computes. No new identifier token and no new emitted
         // truth: the eighth surface's metric-keyed precedent, taken one step further
         // to a pure count over facts that already exist.
@@ -7922,7 +7926,7 @@ fn summarize_coverage(
             }
             coverage.max_distinct_emit_surfaces = coverage.max_distinct_emit_surfaces.max(distinct);
         }
-        // The nine-surface fact is **Verilator-only** on purpose: the ninth surface
+        // The ten-surface fact is **Verilator-only** on purpose: the tenth surface
         // is the IEEE 1800-2023 `union soft` overlay, which Yosys and Icarus reject
         // (decision `0010`), so requiring Yosys here would make the fact
         // unreachable by construction.
@@ -9974,7 +9978,7 @@ fn compute_coverage_gaps(
         }
         if !coverage.saw_all_emit_surfaces_with_version_gated_in_one_module {
             gaps.push(format!(
-                "matrix never proved all {ALL_EMIT_SURFACES_WITH_VERSION_GATED} emit surfaces in one Verilator-accepted module (the eight plus the IEEE 1800-2023 `union soft` overlay; Yosys/Icarus reject that syntax and are a recorded no-op)"
+                "matrix never proved all {ALL_EMIT_SURFACES_WITH_VERSION_GATED} emit surfaces in one Verilator-accepted module (the {ALL_EMIT_SURFACES} non-version-gated plus the IEEE 1800-2023 `union soft` overlay; Yosys/Icarus reject that syntax and are a recorded no-op)"
             ));
         }
         return gaps;
@@ -13469,7 +13473,7 @@ mod tests {
             ScenarioSet::EmitSurfaceInteraction
         );
         let scenarios = build_scenarios(0, ScenarioSet::EmitSurfaceInteraction).expect("build");
-        // three strategies + the saturation extreme + the nine-surface 2023 scenario.
+        // three strategies + the saturation extreme + the ten-surface 2023 scenario.
         assert_eq!(scenarios.len(), 5);
         let plan = derive_run_plan(&cli, scenarios.len());
         assert_eq!(
@@ -13491,38 +13495,59 @@ mod tests {
         assert!(select_scenario_set(&cli).is_err());
     }
 
-    /// The load-bearing shaping proof: **every** scenario turns on **all eight**
-    /// non-version-gated surfaces at once. That is precisely what no sibling gate
-    /// does — each of those sets one knob and leaves the other seven at `0.0`, so
+    /// The load-bearing shaping proof: **every** scenario turns on **every**
+    /// non-version-gated surface at once. That is precisely what no sibling gate
+    /// does — each of those sets one knob and leaves all the others at `0.0`, so
     /// their mutual-exclusion predicates never see a sibling.
+    ///
+    /// The surface list is read from
+    /// [`anvil::config::non_version_gated_emit_surfaces`] and each scenario's
+    /// config is inspected **by name**. It was written out by hand until
+    /// `STRUCTURED-EMISSION-EXPANSION-2.3`, and it still listed eight after
+    /// `.1b.5` raised the count to nine — so this proof would have passed with
+    /// [`all_emit_surfaces_focus_config`] silently dropping the ninth surface.
+    /// The anchor config stays a struct literal (it is the *definition*); the
+    /// proof is what must not be able to fall behind it.
     #[test]
     fn emit_surface_interaction_scenarios_turn_on_every_surface_together() {
         let scenarios = build_scenarios(0, ScenarioSet::EmitSurfaceInteraction).expect("build");
+        let surfaces = anvil::config::non_version_gated_emit_surfaces();
+        // THE DENOMINATOR IS ASSERTED: an empty derived set makes every check in
+        // the loop vacuous. Nine is the count at `.1b.5`.
+        assert!(
+            surfaces.len() >= 9,
+            "expected at least the nine known non-version-gated surfaces, got {}: {surfaces:?}",
+            surfaces.len()
+        );
         let mut strategies = BTreeSet::new();
         for scenario in &scenarios {
             let cfg = &scenario.config;
             strategies.insert(construction_strategy_slug(cfg.construction_strategy));
-            let probs = [
-                cfg.function_emit_prob,
-                cfg.generate_loop_emit_prob,
-                cfg.task_emit_prob,
-                cfg.multi_output_task_emit_prob,
-                cfg.cone_function_emit_prob,
-                cfg.mux_if_emit_prob,
-                cfg.case_mux_if_emit_prob,
-                cfg.casez_mux_if_emit_prob,
-            ];
+            let json = match serde_json::to_value(cfg).expect("Config serializes") {
+                serde_json::Value::Object(m) => m,
+                _ => panic!("Config is not a JSON object"),
+            };
+            let probs: Vec<f64> = surfaces
+                .iter()
+                .map(|name| {
+                    json.get(name)
+                        .and_then(serde_json::Value::as_f64)
+                        .unwrap_or_else(|| panic!("{name} is not a numeric Config field"))
+                })
+                .collect();
             assert!(
                 probs.iter().all(|p| *p > 0.0),
-                "{} leaves an emit surface off: {probs:?}",
-                scenario.name
+                "{} leaves an emit surface off: {:?}",
+                scenario.name,
+                surfaces.iter().zip(&probs).collect::<Vec<_>>()
             );
-            // All eight share one probability — the whole point is that no single
+            // They all share one probability — the whole point is that no single
             // surface is privileged over the others.
             assert!(
                 probs.windows(2).all(|w| w[0] == w[1]),
-                "{} does not use one shared probability: {probs:?}",
-                scenario.name
+                "{} does not use one shared probability: {:?}",
+                scenario.name,
+                surfaces.iter().zip(&probs).collect::<Vec<_>>()
             );
             // All three selector kinds live, so the three procedural surfaces have
             // candidates. The sibling gates zero the others to force saturation of
@@ -13550,22 +13575,22 @@ mod tests {
         assert_eq!(saturated.config.casez_mux_if_emit_prob, 1.0);
         assert_eq!(saturated.config.soft_union_slice_prob, 0.0);
 
-        // The ninth-surface scenario adds `union soft` at a 2023 target, and that is
+        // The tenth-surface scenario adds `union soft` at a 2023 target, and that is
         // what routes it down the existing Verilator-only plan.
-        let ninth = scenarios
+        let with_version_gated = scenarios
             .iter()
             .find(|s| {
                 s.name
                     .ends_with("all_emit_surfaces_with_version_gated_sv2023")
             })
-            .expect("nine-surface scenario present");
-        assert_eq!(ninth.config.soft_union_slice_prob, 1.0);
-        assert_eq!(ninth.config.sv_version, SvVersion::Sv2023);
+            .expect("ten-surface scenario present");
+        assert_eq!(with_version_gated.config.soft_union_slice_prob, 1.0);
+        assert_eq!(with_version_gated.config.sv_version, SvVersion::Sv2023);
         assert_eq!(
-            ninth.config.function_emit_prob,
+            with_version_gated.config.function_emit_prob,
             STRUCTURED_EMISSION_MAX_PROB
         );
-        assert!(scenario_emits_soft_union_overlay(ninth));
+        assert!(scenario_emits_soft_union_overlay(with_version_gated));
 
         // Only that one scenario is Verilator-only; the other four keep the full
         // Yosys + Icarus columns, which is why `soft_union` is not folded in.

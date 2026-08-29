@@ -8254,7 +8254,7 @@ fn default_motif_knobs_record_no_rolls_and_consume_no_draws() {
 }
 
 /// COVERAGE-STEERED-GENERATION.4b.2 (decision 0035): the **`emission`**
-/// category is a real dial, and ANVIL's nine structured-emission surfaces are
+/// category is a real dial, and ANVIL's ten structured-emission surfaces are
 /// measurable per-gate for the first time.
 ///
 /// These are the highest-resolution knobs in the set — hundreds of attempts per
@@ -8361,32 +8361,41 @@ fn every_emission_surface_is_individually_measurable_and_steerable() {
 
     // The non-version-gated surfaces fire in one module at the decision-0032
     // calibrated probability, each with its own attempts count.
-    let cfg = Config {
-        seed: 7,
-        function_emit_prob: 0.25,
-        generate_loop_emit_prob: 0.25,
-        task_emit_prob: 0.25,
-        multi_output_task_emit_prob: 0.25,
-        cone_function_emit_prob: 0.25,
-        mux_if_emit_prob: 0.25,
-        case_mux_if_emit_prob: 0.25,
-        casez_mux_if_emit_prob: 0.25,
-        comb_mux_prob: 0.35,
-        case_mux_prob: 0.35,
-        casez_mux_prob: 0.35,
-        ..Config::default()
-    };
+    //
+    // The config is RESOLVED FROM THE PRESET rather than written out here, and
+    // the expected surfaces are read from the knob catalog. Both were hand-typed
+    // lists of eight until `STRUCTURED-EMISSION-EXPANSION-2.3`, and they stayed
+    // at eight after `.1b.5` raised the count to nine — so this test never
+    // exercised the ninth surface, and `>= 8` would not have noticed if it had
+    // dropped out of the preset.
+    let cfg = anvil::config::resolve_config(
+        Config::default(),
+        Some("structured-emission-max"),
+        &anvil::config::Overrides::default(),
+        7,
+    )
+    .expect("the structured-emission-max preset resolves");
+    let non_version_gated = anvil::config::non_version_gated_emit_surfaces();
+    // THE DENOMINATOR IS ASSERTED: an empty set would make `reported == 0` read
+    // as complete coverage. Nine is the count at `.1b.5`.
+    assert!(
+        non_version_gated.len() >= 9,
+        "expected at least the nine known non-version-gated surfaces, got {}: \
+         {non_version_gated:?}",
+        non_version_gated.len()
+    );
     let m = anvil::Generator::new(cfg).generate_module();
     let metrics = anvil::metrics::compute(&m);
 
-    let reported = emission
+    let silent: Vec<&String> = non_version_gated
         .iter()
-        .filter(|n| metrics.knob_roll_attempts.contains_key(**n))
-        .count();
+        .filter(|n| !metrics.knob_roll_attempts.contains_key(n.as_str()))
+        .collect();
     assert!(
-        reported >= 8,
-        "expected at least the 8 non-version-gated emission surfaces to report \
-         their own attempts count in one module; only {reported} did"
+        silent.is_empty(),
+        "every non-version-gated emission surface must report its own attempts \
+         count in one module under --profile structured-emission-max; these did \
+         not: {silent:?}"
     );
 }
 
@@ -8395,7 +8404,7 @@ fn every_emission_surface_is_individually_measurable_and_steerable() {
 /// independently steerable + measurable (decision `0017`'s API-completeness
 /// gate).
 ///
-/// The separation is the assertion under test. `emission` is the nine
+/// The separation is the assertion under test. `emission` is the ten
 /// **projections**, which compete for one gate graph under mutual exclusion; a
 /// qualifier claims only the gates those projections *declined*, so pooling the
 /// two would average a self-cancelling mixture — the same reason decision

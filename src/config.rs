@@ -2502,7 +2502,7 @@ fn knob_group(name: &str) -> &'static str {
         // case qualifiers get their **own** group, deliberately not
         // `structured_emission`.
         //
-        // They roll per candidate gate exactly like the nine emit-projections,
+        // They roll per candidate gate exactly like the ten emit-projections,
         // so `*_emit_prob` would have been the natural suffix — and the
         // `name.ends_with("_emit_prob")` rule below would then have routed them
         // into `structured_emission`, whose membership
@@ -2624,6 +2624,54 @@ pub fn knob_catalog() -> Vec<KnobInfo> {
         })
         .collect();
     out.sort_by(|a, b| a.name.cmp(&b.name));
+    out
+}
+
+/// The single **version-gated** member of the `structured_emission` knob group.
+///
+/// `union soft` is IEEE 1800-2023 syntax that Yosys and Icarus reject (decision
+/// `0010`), so it is never part of the non-version-gated set the interaction
+/// gate and the `structured-emission-max` preset are defined over. The name
+/// lives here once instead of being re-typed at every subtraction.
+pub const VERSION_GATED_EMIT_SURFACE: &str = "soft_union_slice_prob";
+
+/// The **non-version-gated emit-projection surfaces**, derived from
+/// [`knob_catalog`] instead of written down: the `structured_emission` group
+/// minus [`VERSION_GATED_EMIT_SURFACE`], sorted by name.
+///
+/// **Why this exists as one function** (`STRUCTURED-EMISSION-EXPANSION-2.3`):
+/// three separate hand-written lists of these knobs had accumulated — the
+/// preset-resolution test here, the interaction gate's shaping proof in
+/// `tool_matrix`, and the per-surface measurability test in `tests/pipeline.rs`
+/// — and all three still listed **eight** after
+/// `STRUCTURED-EMISSION-EXPANSION-2.1b.5` raised the count to **nine**, so the
+/// ninth surface was asserted by none of them. A tenth surface joins the group
+/// automatically by virtue of its `*_emit_prob` name, so a caller reading this
+/// cannot fall behind the way a re-typed list does.
+///
+/// # Panics
+///
+/// If the group does not contain [`VERSION_GATED_EMIT_SURFACE`]. A rename or a
+/// regrouping would turn the subtraction into a silent no-op and hand every
+/// caller a set one member too large, which is the failure this function exists
+/// to prevent — so it fails loudly rather than quietly widening.
+pub fn non_version_gated_emit_surfaces() -> Vec<String> {
+    let group: Vec<String> = knob_catalog()
+        .into_iter()
+        .filter(|k| k.group == "structured_emission")
+        .map(|k| k.name)
+        .collect();
+    assert!(
+        group.iter().any(|n| n == VERSION_GATED_EMIT_SURFACE),
+        "{VERSION_GATED_EMIT_SURFACE} is not in the structured_emission group \
+         {group:?} — it was renamed or regrouped, and subtracting it here would \
+         silently be a no-op"
+    );
+    let mut out: Vec<String> = group
+        .into_iter()
+        .filter(|n| n != VERSION_GATED_EMIT_SURFACE)
+        .collect();
+    out.sort();
     out
 }
 
@@ -2998,9 +3046,17 @@ mod tests {
         );
     }
 
-    /// A preset re-shapes the config: `structured-emission-max` turns on all
-    /// eight non-version-gated emit-projection knobs, at the shared
+    /// A preset re-shapes the config: `structured-emission-max` turns on
+    /// **every** non-version-gated emit-projection knob, at the shared
     /// intermediate probability (decision `0032`).
+    ///
+    /// The surfaces are read from [`non_version_gated_emit_surfaces`] and the
+    /// resolved config is inspected **by name**, because the eight-knob list
+    /// this test used to write out by hand stayed at eight when
+    /// `STRUCTURED-EMISSION-EXPANSION-2.1b.5` raised the count to nine — so the
+    /// ninth surface was asserted by nothing here. Re-typing `8` as `9` would
+    /// have reproduced the same drift on the tenth
+    /// (`STRUCTURED-EMISSION-EXPANSION-2.3`).
     #[test]
     fn resolve_config_applies_a_preset() {
         let cfg = resolve_config(
@@ -3011,17 +3067,33 @@ mod tests {
         )
         .unwrap();
         let p = STRUCTURED_EMISSION_MAX_PROB;
-        assert_eq!(cfg.function_emit_prob, p);
-        assert_eq!(cfg.generate_loop_emit_prob, p);
-        assert_eq!(cfg.task_emit_prob, p);
-        assert_eq!(cfg.multi_output_task_emit_prob, p);
-        assert_eq!(cfg.cone_function_emit_prob, p);
-        assert_eq!(cfg.mux_if_emit_prob, p);
-        assert_eq!(cfg.case_mux_if_emit_prob, p);
-        assert_eq!(cfg.casez_mux_if_emit_prob, p);
+
+        let surfaces = non_version_gated_emit_surfaces();
+        // THE DENOMINATOR IS ASSERTED, not assumed: an empty derived set would
+        // make the loop below vacuous and this test would pass by checking
+        // nothing. Nine is the count at `.1b.5`; a further surface only raises it.
+        assert!(
+            surfaces.len() >= 9,
+            "expected at least the nine known non-version-gated surfaces, got \
+             {}: {surfaces:?}",
+            surfaces.len()
+        );
+        let resolved = match serde_json::to_value(&cfg).unwrap() {
+            serde_json::Value::Object(m) => m,
+            _ => panic!("Config is not a JSON object"),
+        };
+        for name in &surfaces {
+            assert_eq!(
+                resolved.get(name).and_then(serde_json::Value::as_f64),
+                Some(p),
+                "{name} must resolve to the shared intermediate probability \
+                 under --profile structured-emission-max"
+            );
+        }
+
         // The selector knobs are raised so the three procedural surfaces have
-        // candidates; the version-gated `soft_union_slice_prob` stays out
-        // (owned by `sv2023-upopts`).
+        // candidates; the version-gated surface stays out (owned by
+        // `sv2023-upopts`).
         let s = STRUCTURED_EMISSION_MAX_SELECTOR_PROB;
         assert_eq!(cfg.comb_mux_prob, s);
         assert_eq!(cfg.case_mux_prob, s);
@@ -3034,33 +3106,24 @@ mod tests {
     /// `structured_emission`, minus the version-gated `soft_union_slice_prob`,
     /// and set them all to the same shared probability.
     ///
-    /// Derived from the catalog rather than a hardcoded list, so a **tenth**
+    /// Derived from the catalog rather than a hardcoded list, so an **eleventh**
     /// surface — which lands in the group automatically by virtue of its
     /// `*_emit_prob` name — cannot silently omit itself from the preset. That is
     /// exactly how surfaces 6–9 went missing before `0032`.
     #[test]
     fn structured_emission_max_preset_covers_every_non_version_gated_surface() {
-        let group: std::collections::BTreeSet<String> = knob_catalog()
-            .iter()
-            .filter(|k| k.group == "structured_emission")
-            .map(|k| k.name.clone())
-            .collect();
-        // Sanity: the group is the nine surfaces, not an empty or renamed set.
+        // The same derivation every other consumer reads, so the subtraction of
+        // the version-gated member exists once (`STRUCTURED-EMISSION-EXPANSION-2.3`).
+        let expected: std::collections::BTreeSet<String> =
+            non_version_gated_emit_surfaces().into_iter().collect();
+        // Sanity: nine is the count at `.1b.5`, and an empty set would make every
+        // check below vacuous.
         assert!(
-            group.contains("soft_union_slice_prob"),
-            "the version-gated surface must be in the group: {group:?}"
+            expected.len() >= 9,
+            "expected at least the nine known non-version-gated surfaces, got \
+             {}: {expected:?}",
+            expected.len()
         );
-        assert!(
-            group.len() >= 9,
-            "expected at least the nine known surfaces, got {}: {group:?}",
-            group.len()
-        );
-
-        let expected: std::collections::BTreeSet<String> = group
-            .iter()
-            .filter(|n| n.as_str() != "soft_union_slice_prob")
-            .cloned()
-            .collect();
 
         let preset = presets()
             .into_iter()

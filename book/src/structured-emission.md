@@ -1434,7 +1434,7 @@ The repo-owned `tool_matrix --emit-surface-interaction-gate` is the only gate th
 runs the surfaces together. Five scenarios cover both extremes of the same
 invariant:
 
-- **three comb-only DUTs**, one per construction strategy, with all eight
+- **three comb-only DUTs**, one per construction strategy, with all nine
   non-version-gated surfaces at the shared intermediate probability — each pass
   claims some gates and leaves others, so several surfaces co-occur in one module;
 - **one saturation scenario** at `1.0`, where every later pass sees a *full* sibling

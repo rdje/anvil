@@ -532,6 +532,20 @@ src/
 │                     knob set from knob_catalog()'s structured_emission
 │                     group minus the version-gated soft_union_slice_prob,
 │                     so a tenth surface cannot silently omit itself.
+│                     STRUCTURED-EMISSION-EXPANSION-2.3 promotes that
+│                     derivation to ONE pub helper —
+│                     non_version_gated_emit_surfaces() -> Vec<String>,
+│                     beside pub const VERSION_GATED_EMIT_SURFACE — and
+│                     points all four consumers at it (the two config
+│                     tests, tool_matrix's interaction-gate shaping
+│                     proof, tests/pipeline.rs's per-surface
+│                     measurability test). It panics if the group stops
+│                     containing the version-gated name, so a rename
+│                     cannot turn the subtraction into a silent no-op.
+│                     Three of those consumers still wrote the knob list
+│                     out BY HAND and all three still listed EIGHT after
+│                     .1b.5 raised the count to NINE, so the ninth
+│                     surface was asserted by none of them.
 │                     COVERAGE-STEERED-GENERATION.2a (decision 0023):
 │                     SteeringConfig type (per_knob/per_category
 │                     BTreeMaps of emphasis weights + weight()/
