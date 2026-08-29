@@ -63,8 +63,37 @@ def cards() -> list[tuple[str, str]]:
 
 
 def strip_outer_quotes(value: str) -> str:
-    """The ONE transformation every consumer in this repository performs — no more."""
+    """The ONE transformation every consumer in this repository performs — no more.
+
+    IT USED TO MODEL ONE QUOTING STYLE AND SILENTLY MIS-READ THE OTHER, and that is not a
+    decision this repository ever made — it is an asymmetry `REVERIFY-EXECUTABILITY.3a`
+    found by EXECUTING the corpus. A YAML **single-quoted** scalar kept its quotes, `bash`
+    then removed them as ordinary quoting, and the whole multi-word command collapsed into
+    **one word**: **20 of 160** fields, **all 20 exiting 127**, and **all 20 passing
+    `bash -n`** — which is why no cheap predicate here could ever see them. Every census in
+    this repository reads this function, so this function's model of the world *was* their
+    blind spot.
+
+    WHY THE READER MODEL ALREADY REQUIRED THIS. The double-quote strip exists because a
+    human reading `reverify: "cmd"` pastes `cmd`, not `"cmd"`. The same human reading
+    `reverify: 'cmd'` pastes `cmd`. `REVERIFY-EXECUTABILITY.1`'s separate ruling — that a
+    `\\"` reaches `bash` literally, because nothing here applies YAML *unescaping* — is
+    about **escapes inside** a scalar and is untouched: the double-quoted branch below still
+    does no escape processing at all.
+
+    AND THE SINGLE-QUOTED BRANCH IS COMPLETE RATHER THAN PARTIAL, which is why it can be
+    written without reopening that ruling. YAML's single-quoted style has exactly one
+    escape, `''` for a literal `'`, so *strip the pair and collapse the doubles* is the
+    whole rule — measured as load-bearing on **2** of the 20 (`0010`, `0024`), whose
+    commands read `printf ''module …''` and mean `printf 'module …'`.
+
+    The pair must MATCH. An unbalanced leading quote is a malformed scalar, not a quoted
+    one, and stripping it would invent a command nobody wrote.
+    """
     s = value
+    if s.startswith("'") and s.rstrip().endswith("'") and len(s.strip()) >= 2:
+        s = s.strip()[1:-1].replace("''", "'")
+        return s
     if s.startswith('"'):
         s = s[1:]
     if s.endswith('"'):
@@ -279,6 +308,30 @@ def self_test() -> int:
     row("R7 the tracked set is the real one and is not empty",
         len(tracked_paths()) > 100 and "scripts/reverify_field.py" in tracked_paths(),
         f"{len(tracked_paths())} tracked path(s)")
+
+    # Q1–Q4 — THE QUOTING BRANCH `REVERIFY-EXECUTABILITY.15` ADDED. Each row holds one half
+    # of a property whose OTHER half is a way to break the corpus, so none of them can pass
+    # for a function that simply strips more.
+    row("Q1 a matched single-quoted scalar loses its quotes",
+        strip_outer_quotes("'cargo run -- --seed 1'") == "cargo run -- --seed 1")
+
+    # Q2 — the YAML escape for a literal quote. Measured load-bearing on 2 of the 20:
+    # `printf ''module …''` MEANS `printf 'module …'`, and without the collapse the command
+    # changes meaning rather than merely looking odd.
+    row("Q2 the YAML `''` escape collapses to one quote",
+        strip_outer_quotes("'printf ''module m;'' > f'") == "printf 'module m;' > f")
+
+    # Q3 — THE ROW THAT KEEPS `.1`'s RULING INTACT. A double-quoted scalar must still lose
+    # only its quotes and keep every escape verbatim; if this branch started unescaping, the
+    # finding `.1` published would be silently reversed.
+    row("Q3 a double-quoted scalar is unchanged, escapes and all",
+        strip_outer_quotes('"grep -c \\"x\\" f"') == 'grep -c \\"x\\" f')
+
+    # Q4 — an UNBALANCED leading quote is a malformed scalar, not a quoted one. Stripping it
+    # would invent a command nobody wrote, so the pair must match.
+    row("Q4 an unbalanced single quote is left alone",
+        strip_outer_quotes("'echo unterminated") == "'echo unterminated"
+        and strip_outer_quotes("echo x'") == "echo x'")
 
     print(f"reverify_field --self-test: {passed} passed, {failed} failed")
     return 0 if failed == 0 else 2

@@ -25318,3 +25318,50 @@ needle-against-the-wrong-corpus and
 bucket-names-the-leg, arriving in my own probe within minutes of writing both up. **When a
 tool already returns a verdict, classify on the verdict** — a message is prose the tool is
 free to vary, and here it varied on a detail (a slash) that has nothing to do with the defect.
+
+
+## A shared reader's blind spot is every predicate's blind spot (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.15`. `strip_outer_quotes` — the one transformation every consumer in
+this repository performs on a `reverify:` — removed a **double** quote and not a **single**
+one. So a YAML single-quoted scalar kept its quotes, `bash` removed them as ordinary quoting,
+and the whole multi-word command collapsed into one word: **20 of 160** fields, all exiting
+`127`.
+
+**Every census here reads that function, so the function's model of the world *was* their
+blind spot** — and no sharpening of a predicate reaches past it. The 20 all pass `bash -n`,
+because one quoted word is valid syntax, which is precisely why the paste-fidelity census
+read `0 of 160` and said so as a **lower bound**.
+
+**The repair went to the primitive rather than the 20 cards, and the evidence chose it:** the
+double-quote branch exists because a human reading `reverify: "cmd"` pastes `cmd`, and the
+same human reading `'cmd'` pastes `cmd`. Handling one of YAML's two quoting styles was an
+asymmetry, not a decision. `.1`'s separate ruling — that nothing here applies YAML
+*unescaping* — is about escapes **inside** a scalar and stays true; a control row now asserts
+it so the double-quoted branch cannot drift into unescaping later. And the single-quoted
+branch can be written **complete**, since `''` is that style's only escape.
+
+**A change to a shared reader owes a before/after on every consumer**, and that is what
+turned up the rest: paste-fidelity `0 → 3`, four other censuses unchanged. The 3 were an
+**unmasking** — prose in the command region that one-word-parses had been hiding.
+
+## A published test that passes in both directions is not a test (2026-08-29)
+
+The sharpest thing the same leaf found. `gfm-table-unescaped-pipe-drops-content`'s `reverify:`
+was prose end to end — *"Put a 3-column table in a scratch mdbook … run `mdbook build`, and
+count rendered `<td>` cells"* — so pasting it made `bash` run the word `Put` and then read
+`<td>` as a **redirect from a file named `td`**.
+
+**But the repair is not the interesting part. The instruction would not have proved the claim
+even if someone had followed it.** Measured: with a 3-column header, the row with an
+unescaped pipe and the row with `\|` **both render exactly 3 `<td>`** — GFM splits into four
+cells and then *ignores* the excess. So *"count the `<td>` cells"* returns `3` either way and
+**discriminates nothing**. The claim is true, and the only thing that shows it is the
+**content**: the unescaped row has silently lost its link.
+
+**Two lessons, and the second is the general one.** A prose reverify is worse than a broken
+one, because it looks like a procedure. And **when you write a test, ask what it returns in
+the case where the claim is FALSE** — if that is the same value, you have written a
+measurement, not a test. The producer that replaced it keys on the dropped cell, carries the
+opposite direction as its control, and asserts the identical counts in its own self-test so
+the vacuity stays visible to the next reader.

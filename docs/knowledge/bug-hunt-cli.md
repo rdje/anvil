@@ -16,7 +16,7 @@ date: 2026-06-17
 status: current
 tags: [bug-hunt, cli, mcp, downstream, reproducer, usability, north-star, turnkey]
 evidence: src/main.rs (the `hunt` subcommand — `Commands::Hunt(HuntCommand)`, `run_hunt_command`, `build_hunt_request`); src/mcp/mod.rs (the controlled `hunt` MCP tool — `run_hunt`, `cache_hunt_failures`); src/hunt/mod.rs (`hunt::run` — the shared loop both shim over); tests/hunt_e2e.rs (the real-tool e2e gate); USER_GUIDE.md ("`anvil hunt` (turnkey CLI bug-hunt)"); book/src/agent-mcp.md ("The bug-hunting loop, end to end" → "One command: the `hunt` loop"); docs/decisions/0018-bug-hunt-orchestration-loop.md
-reverify: 'cargo test --test hunt_e2e -- --ignored   (tool-gated: with Verilator on $PATH, asserts a clean real-tool sweep + a byte-identical reproducer recipe; tool-less ⇒ skips green)'
+reverify: 'cargo test --test hunt_e2e -- --ignored; echo hunt-e2e-exit=$? # AMENDED 2026-08-29 by REVERIFY-EXECUTABILITY.15 per 0056; this card's prose is UNTOUCHED. The gloss below sat in the COMMAND REGION with no comment marker, so a reader pasting the field got a bash syntax error at the opening parenthesis. It was INVISIBLE to the paste-fidelity census until this leaf repaired strip_outer_quotes: the YAML single-quote wrapper collapsed the whole field into one word, which parses, so the census's parse leg stayed silent. Unmasking it is the repair working, not a regression. THE CLAIM IS UNCHANGED — tool-gated: with Verilator on PATH this asserts a clean real-tool sweep and a byte-identical reproducer recipe. TOOL-LESS IS NOT A FAILURE — the tests skip green, so an exit 0 does NOT prove the real-tool legs ran.'
 ---
 
 # `BUG-HUNT-ORCHESTRATION` — running the turnkey downstream bug-hunt
