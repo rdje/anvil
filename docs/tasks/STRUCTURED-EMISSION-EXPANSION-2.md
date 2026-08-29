@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Capability / breadth — richer structured emission (ROADMAP steering gap 1)`
 - Created: `2026-08-13`
-- Last updated: `2026-08-27`
+- Last updated: `2026-08-29`
 - Owner: repo-local workflow
 - Continues: `STRUCTURED-EMISSION-EXPANSION` — sealed `2026-08-13` at its no-frontier boundary
   by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a` under the rollover rule of
@@ -53,7 +53,7 @@ That pattern is the contract this tree inherits, not a fresh design question.
 - ID: `STRUCTURED-EMISSION-EXPANSION-2`
   Status: `active`
   Goal: `Continue the structured-emission breadth lane past the sealed predecessor's nine delivered surfaces. Recorded candidates, each to be picked on its own merits with its own decision: nested / multi-level generate, and interface / modport. A candidate becomes a node when it is PICKED, which is what feedback_pick_and_roll_at_no_frontier means, and registering placeholders is what docs/TASK_TREE.md Splitting Rules forbid. .1 is the first pick, decided on a fresh empirical probe at 2026-08-15. THE CHILDREN LIST GAINED .2 AT .1b.5: that node was registered at .1a and this field was not updated with it, so the container understated its own membership for four commits. A container's Children is a live structural field, not a landed record, so it is corrected rather than left.`
-  Children: `STRUCTURED-EMISSION-EXPANSION-2.1`, `STRUCTURED-EMISSION-EXPANSION-2.2`
+  Children: `STRUCTURED-EMISSION-EXPANSION-2.1`, `STRUCTURED-EMISSION-EXPANSION-2.2`, `STRUCTURED-EMISSION-EXPANSION-2.3`
 
 - ID: `STRUCTURED-EMISSION-EXPANSION-2.1`
   Status: `done`
@@ -129,18 +129,32 @@ That pattern is the contract this tree inherits, not a fresh design question.
   Verification: `RULED 2026-08-15: DECLINE BOTH LANES. THE BOUNDARY IS MEASURED. T1 -- an interface declared, instantiated, and accessed hierarchically, with NO interface port anywhere -- iverilog -g2012 ACCEPTS. T2 -- the same interface passed as a GENERIC interface port, no modport selector -- REJECTS with `syntax error` / `Errors in port declarations`. T3 -- a modport DECLARED but the port typed as the plain interface -- REJECTS identically. SO THE FAILURE IS NOT ABOUT MODPORT: Icarus parses interface/endinterface and hierarchical access, and cannot parse an interface used as a module PORT IN ANY FORM. The error is raised by the PORT-DECLARATION grammar. An interface port is the entire point of an interface, so a tool that parses the declaration but no port form has simply NOT IMPLEMENTED the feature. THAT DECIDES IT AGAINST BOTH LANES. (a) NOT A DUT SURFACE: README's rule is that a downstream tool rejecting a generated file is a GENERATOR bug, so emitting interface ports would make every such artifact fail the Icarus leg by construction -- a guaranteed, self-inflicted failure, not a finding. (b) NOT A DIVERGENCE PROBE, and this is the half worth recording because it is the tempting option: decision 0019's divergence lane exists to catch tools disagreeing INSIDE the accepted synthesizable envelope, where disagreement implies one of them is WRONG. A documented capability gap is outside that envelope, so a divergence report over it would be true and worthless -- it would re-report a known unimplemented feature as a finding on every run. That is precisely the false-positive class SIGNOFF-AUTOMATION-EXPANSION.4b is OPEN on, where a Yosys optimization HINT was counted as 1 of a campaign's 3 findings; adding this would manufacture more of exactly the defect that lane is repairing. A gate or a hunt that cries wolf gets ignored, and takes its real findings with it. DEFERRED-NOT-RETIRED WITH A TESTABLE UNBLOCK CONDITION, which is what makes this a deferral rather than a rejection: it unblocks when T2 STARTS PASSING -- i.e. when Icarus implements interface ports -- and T2 is three lines and re-runnable, so the condition is checkable rather than a matter of opinion. Nothing about Verilator's or Yosys's clean acceptance is disputed; the claim is only that ONE tool's unimplemented feature is not a bug to hunt. NO SOURCE CHANGE ⇒ DUT byte-identical.`
   Commit: `this STRUCTURED-EMISSION-EXPANSION-2.2 commit`
 
+- ID: `STRUCTURED-EMISSION-EXPANSION-2.3`
+  Status: `pending`
+  Goal: `The tenth surface raised the gated CONSTANTS and left behind every site that states the count in WORDS -- including two tests that hand-write an eight-knob config and assert against eight, so neither exercises the ninth surface.`
+  Acceptance: `HANDED OVER BY REVERIFY-EXECUTABILITY.12, MEASURED RATHER THAN REPORTED, AND REGISTERED HERE BECAUSE THAT TREE'S NON-GOALS EXCLUDE src/. The producer is python3 scripts/reverify_knob_presets.py --spread, which joins every site carrying non-version-gated against the count DERIVED from the binary and partitions by layer; at handover it read source 19 sites, STALE 8, AGREES 1, DERIVED 1. THIS LANE OWNS IT because .1b.5 is what moved the number: it raised ALL_EMIT_SURFACES 8 to 9 and ALL_EMIT_SURFACES_WITH_VERSION_GATED 9 to 10 on its own measurement, and both constants are CORRECT today -- only what NAMES them in prose is behind. THE EIGHT SPLIT INTO TWO KINDS AND ONLY ONE IS PROSE. (a) SIX doc comments and TWO scenario description strings in src/bin/tool_matrix.rs, plus one doc comment in src/config.rs: stale wording in front of correct code, including the coverage-gap message at tool_matrix.rs which interpolates ALL_EMIT_SURFACES_WITH_VERSION_GATED and then says the eight plus the union soft overlay in the same sentence. (b) TWO ARE MORE THAN PROSE AND ARE THE REASON THIS IS A CODE LEAF: src/config.rs resolve_config_applies_a_preset and tests/pipeline.rs each BUILD a config listing eight *_emit_prob knobs and assert against eight -- reported >= 8 in the pipeline case -- so the ninth surface is asserted by NEITHER. The catalog-derived structured_emission_max_preset_covers_every_non_version_gated_surface covers the preset from the other side, which is why this is a narrow coverage gap and not an open hole; it is also why the repair must be DERIVED and not a hand-edited 8 to 9, since a second hand-written list drifts the same way this one did. VERIFY AT THE RESULT, not at the diff: --spread re-run and source STALE read against the 8 inherited, with whatever does not fall NAMED and explained rather than left as a residue; both repaired tests must FAIL if the ninth surface is removed from the preset, which is what separates a widened assertion from a re-typed constant. NO GENERATOR BEHAVIOUR CHANGES -- no default, no knob semantics, no emission path -- so cargo test including tests/snapshots.rs must be byte-identical, and a snapshot that moves is a defect in this leaf rather than an intended output change.`
+  Verification: `pending`
+  Commit: `pending`
+
 
 ## Current Frontier
 
-**No frontier — the TENTH surface is delivered end to end and `.1` is closed.** The lane stays
-**open-ended**, exactly as the sealed predecessor ended: a further surface becomes `.3`, `.4`, …
-when it is *picked*, each with its own decision on its own evidence, and registering a
-placeholder is what the *Splitting Rules* forbid. The one recorded candidate, `interface` /
-`modport`, is `.2` — **deferred-not-retired** with a testable unblock condition, not a queued
-leaf.
+**`.3` is the frontier, and it is not a surface.** The lane stays **open-ended** for surfaces
+exactly as the sealed predecessor ended — a further surface is picked on its own evidence,
+with its own decision, and registering a placeholder is what the *Splitting Rules* forbid. The
+one recorded candidate, `interface` / `modport`, is `.2` — **deferred-not-retired** with a
+testable unblock condition, not a queued leaf.
+
+**The numbering said otherwise until `2026-08-29` and the sentence is corrected rather than
+worked around.** It read *"a further surface becomes `.3`, `.4`, …"*, which reserved this
+lane's next ids for surfaces alone — and the first thing that actually needed an id here was
+**the tenth surface's own residue**, handed over by `REVERIFY-EXECUTABILITY.12`. A lane owns
+what its changes left behind, not only what it adds; the forward-looking half of a frontier note
+is amendable, and a leaf is not renamed to protect a numbering convention.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1 | `STRUCTURED-EMISSION-EXPANSION-2.3` | `pending` | **Next.** The tenth surface raised the **constants** and left what names them **in words**. `reverify_knob_presets.py --spread` reads `source` **STALE 8** — six doc comments, two scenario strings, and **two tests that assert against eight**, so the ninth surface is asserted by neither. |
 | — | `STRUCTURED-EMISSION-EXPANSION-2.1a` | `done` | **The lane resumed and the tenth surface is picked — on the probe, not on preference.** Nested `generate` is clean on all six tool legs with zero warnings and is exhaustively sim-equivalent (4/4, 0 mismatches). `interface`/`modport` LOST: Icarus rejects a modport port outright at both `-g2012` and `-g2005-sv`. |
 | — | `STRUCTURED-EMISSION-EXPANSION-2.1b.1` | `done` | **The surface is live, and its candidate rule was superseded on measurement** — figures as corrected by `.1b.1a`: `.1a`'s replication-of-a-replication is **0 of 3,789** emitted replications, module-scoped, and its rendering adds a `-Wall` `UNUSEDSIGNAL` the default emission does not have (a **delta**, not a rejection). The shipped rule factors the replication count, emits the same construct, reaches **44 %** of flat-lane replications, and has no such hazard ([`0105`](../decisions/0105-a-re-rendering-is-recognised-by-what-it-emits-not-by-the-shape-it-was-pinned-to.md)). |
 | — | `STRUCTURED-EMISSION-EXPANSION-2.1b.1a` | `done` | **Four of `.1b.1`'s published claims did not hold; the decision stands and is stronger.** The `.1a` shape is **0** of 3,789, not 2 — leg 1 was not module-scoped; the shipped `--lint-only` adapter **accepts** the stranded carrier, so the defect is a `-Wall` **delta**, not a rejection; the carrier was hand-written; "character-for-character" is identical only up to the genvar names. |
@@ -228,6 +242,18 @@ leaf.
 | `STRUCTURED-EMISSION-EXPANSION-2` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a — one more update does not fit` | Created by the rollover that sealed the predecessor. The subject carries the OWNING leaf's id, not this tree's: a registration commit naming its own new tree would mint an id the domain cannot contain yet — the defect `WORK-UNIT-ID-DOMAIN-GAP` owns and `0060` §(e) measured at 14 commits. |
 
 ## Changelog
+
+- `2026-08-29` (`.3` **registered**): `REVERIFY-EXECUTABILITY.12` measured a class this lane
+  created and handed it over rather than reporting it. `.1b.5` raised `ALL_EMIT_SURFACES`
+  `8 → 9` and its version-gated sibling `9 → 10` on its own measurement; both constants are
+  right today, and **every site stating the count in words was left behind** —
+  `python3 scripts/reverify_knob_presets.py --spread` reads `source` **STALE 8**. **Two of the
+  eight are not prose**: `src/config.rs`'s `resolve_config_applies_a_preset` and
+  `tests/pipeline.rs` each hand-write an eight-knob config and assert against eight, so the
+  ninth surface is asserted by neither. Registered before any edit, per the `2026-05-17`
+  ownership doctrine. The frontier note's forward-looking sentence — *"a further surface
+  becomes `.3`, `.4`, …"* — is corrected in the same act: a lane owns the residue of its own
+  changes, and a leaf is not renamed to protect a numbering convention.
 
 - `2026-08-27`: **`.1b.6` — the owner asked whether the findings were stood behind, and three did
   not hold.** A `t`-range computed on the eight-surface column and published as a property of the
