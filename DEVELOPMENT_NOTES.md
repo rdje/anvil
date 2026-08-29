@@ -24948,3 +24948,43 @@ a file into the reader's working directory (`0041`'s prose arrow, reproduced: 24
 output in a file named `the`), and it can break something that was reading it. The acceptance
 for the batch was therefore not `bash -n` but the **tree**: `git status --porcelain
 --untracked-files=all` captured before and after running all six, with an empty diff required.
+
+## A repaired producer can falsify the card it re-verifies (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.4c1` repaired five `reverify:` fields whose defect was unquoted prose
+sitting in the region the shell executes. Four of the five were pure relocation. The fifth
+turned into a finding, and the shape is worth carrying.
+
+`docs/knowledge/knob-presets-and-cli-flags.md` claimed, in prose inside its command region,
+that `--profile structured-emission-max` sets *"all **eight** non-version-gated `*_emit_prob`
+knobs"* to `0.25`. Making that claim **executable** — by diffing `--dump-config` at the default
+against `--dump-config --profile structured-emission-max`, derived through the binary rather
+than copied — reads **nine**. The ninth, `nested_generate_loop_emit_prob`, joined the preset
+after the sentence was written. The card also says *"The **nine** emit-projections"* two
+paragraphs later, so it had already been half-updated and **contradicts itself**.
+
+**Two rules collided here and the order between them matters.** The tree's acceptance says the
+claim a producer re-derives is *never* rewritten to match whatever the repaired command now
+prints — that rule exists so a repair cannot launder a wrong claim into a right-looking one.
+But leaving a knowledge card asserting a falsified number is not an option either. The
+resolution is the one the project's own defect policy already prescribes: **record the
+discrepancy inside the field additively, leave the card's prose untouched, and register the
+correction as its own task-tree leaf.** Measuring it and moving on would have been the disposal
+that policy forbids; rewriting it in the same commit would have been the laundering the tree
+forbids.
+
+**The general form: making a claim executable is a test of the claim, not only of the command.**
+A field that has never run has never disagreed with anything. The moment it runs it becomes an
+oracle, and the first thing an oracle does is grade the prose beside it. Expect that, and decide
+*in advance* where the verdict goes — otherwise the convenient move is to quietly adjust the
+sentence.
+
+**Two smaller things from the same batch.** A published leg is run by strangers in trees you
+cannot see, so **ask whether it writes before publishing it, and answer by reading the code**:
+`0103`'s fifth leg runs `scripts/check_doctrines.sh`, and this repository's pre-commit hook
+regenerates and *stages* derived artifacts — staging into a reader's index would be worse than
+a stray file, because `git status`'s untracked half never shows it. `grep` for `git add` over
+the driver and every registered check returns nothing; the staging lives in the hook, not the
+driver. And **a producer named but not resolvable is the same defect as a deleted one**:
+`knob-presets` invoked a bare `anvil`, which is on no reader's `PATH` and on this workstation
+resolves to a shell alias.
