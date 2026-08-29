@@ -78,7 +78,7 @@ or is known not to and is owned.
   Commit: `pending`
 
 - ID: `REVERIFY-EXECUTABILITY.4`
-  Status: `active`
+  Status: `done`
   Goal: `Repair the reverify: fields that cannot be pasted verbatim — 13 after .9, and that figure is a floor.`
   Children: `.4a` (partition the 13 by CAUSE before repairing against any of them), `.4b` (the 6 whose cause is the escape layer), `.4c` (the 7 whose cause is prose in the command region; `.4c1`/`.4c2`)
 
@@ -97,7 +97,7 @@ or is known not to and is owned.
   Commit: `REVERIFY-EXECUTABILITY.4b — the escape was the delimiter, and one arrow was behind it`
 
 - ID: `REVERIFY-EXECUTABILITY.4c`
-  Status: `active`
+  Status: `done`
   Goal: `Repair the 7 fields whose cause is unquoted prose in the command region — the class .4's registration did not name.`
   Children: `.4c1` (the 5 whose repair is prose relocation), `.4c2` (the 2 whose claim is a downstream lint that has never been executable)
 
@@ -109,12 +109,12 @@ or is known not to and is owned.
   Commit: `REVERIFY-EXECUTABILITY.4c1 — the prose was in the region the shell executes`
 
 - ID: `REVERIFY-EXECUTABILITY.4c2`
-  Status: `pending`
+  Status: `done`
   Unblocked-by: `DUMP-HOOK-SANDBOX-PARITY.1`
   Goal: `Repair the 2 cards whose claim is a downstream lint — a proof no reader has ever been able to run.`
   Acceptance: `THE .4 BATCH RULE GOVERNS. THESE TWO ARE NOT PROSE RELOCATION AND THAT IS WHY THEY ARE SEPARATE: bisimulation-flop-merge and sequential-module-dedup each claim their dumped SV is clean under verilator, yosys in BOTH modes and iverilog, and neither field has ever been runnable — the lint is written as an instruction, and the dump DIRECTORY carries the writing process's PID and is therefore different on every run (measured at .4c1), so no reader could hardcode it and no leaf could paste one. THE REPAIR IS A SHARED PRODUCER, not two hand-written lines: both cards have the same shape — set a dump env var, run one cargo test, capture the path the test PRINTS, lint it with three tools — so one script serves both and a second one would be the shadow 0033 classifies. sequential-module-dedup adds a step the sibling does not have: its dump must be SPLIT PER MODULE before linting, which the leaf must implement rather than instruct. IT IS A NEW INSTRUMENT-CATALOGUE-MEMBERSHIP ORPHAN — disclose rather than divert. VERIFY AT THE RESULT: both fields re-run VERBATIM, the three tools actually invoked, and the card's own all-three-clean claim either reproduced or reported as a finding. -Wno-DECLFILENAME is REQUIRED on the bisim dump and is NOT a defect: the dump uses a fixed filename that cannot match the generated module name. BLOCKED 2026-08-29, and the blocker was found BY THIS LEAF'S OWN FIRST ACT: running sequential-module-dedup's published command leaves a 963-byte untracked anvil-seq-module-merged.sv in the REPOSITORY ROOT, because src/ir/dedup.rs writes to a bare relative filename while its sibling hook already writes into a process-scoped sandbox and prints the path. This leaf cannot publish a producer whose documented command pollutes the reader's tree, and the fix is a src/ change this tree's Non-Goals exclude, so it is owned by DUMP-HOOK-SANDBOX-PARITY.1 and this leaf resumes when that lands. UNBLOCKED 2026-08-29: DUMP-HOOK-SANDBOX-PARITY.1 landed, so the hook now writes into a process-scoped sandbox and PRINTS the path — which is the line this leaf's shared producer captures, and the reason the printed path was part of that leaf's acceptance rather than a nicety.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `BOTH REPAIRED, BOTH RE-RUN VERBATIM, AND THE CLASS .4 OPENED IS EMPTY: paste-fidelity 2 to 0 of 160, buckets BOTH 0 PARSE 0 WRAPPER 0, causes ESCAPE 0 PROSE 0 MIXED 0. THE BASELINE WAS TAKEN ON THE CLEAN TREE BEFORE ANY EDIT (.6c1's rule): neither field ran. AFTER: 2 of 2 exit 0, and git status --porcelain --untracked-files=all captured either side of the runs on a QUIESCENT tree shows an EMPTY diff. THE CLAIM IS REPRODUCED BY EXECUTION FOR THE FIRST TIME, which is the whole point of the leaf rather than a side effect: both cards claimed their dumped SV is clean under verilator, yosys in BOTH modes and iverilog, and neither field could ever be pasted — the lint was written as an INSTRUCTION, and it HAD to be, because the dump directory carries the writing process's PID so no author could hardcode the path. DUMP-HOOK-SANDBOX-PARITY.1 made both hooks PRINT it; the producer captures that printed line rather than reconstructing the path, because a reconstruction would lint a STALE file from an earlier run — the failure mode that looks most like success. ONE PRODUCER FOR BOTH, scripts/reverify_downstream_dump.py, --self-test 6/6, four outcomes never two, with a 9 for a bare invocation so a surface-health sweep does not read the refusal as a break. AND THE DOCTRINE DRIVER BLOCKED THIS LEAF'S FIRST ATTEMPT, recorded rather than quietly fixed: row S4's fixture used an absolute boot-volume path as a sample hook line, which is a NO-BOOT-VOLUME-REFS breach the moment the file is tracked — the check reads tracked files, so it stayed silent while the script was untracked and fired on the commit that added it. commit_slice.sh left the message INTACT, which is the behaviour UNGATED-PRACTICE-AUDIT.4 built it for. The fixture is now repo-relative. Row S2 is the load-bearing one: it requires FOUR invocations with yosys appearing TWICE, because synth runs ABC and synth -noabc does not, and collapsing them would drop half the claim while still printing 0 rejections. THE THIRD DEFECT, AND IT IS THE FINDING: sequential-module-dedup's published lint said verilator --lint-only -Wall and that FAILS — measured, exit 1 on DECLFILENAME. Its sibling bisimulation-flop-merge carries -Wno-DECLFILENAME and explains why the dump's fixed filename cannot match the generated module name. So the card's instruction was unrunnable even after the quoting was repaired, and this is the THIRD instance in two days of a convention applied to one of a pair and not the other — after the dump hook itself and after two INVENTORY.md entries. AND ONE PUBLISHED STEP IS DROPPED RATHER THAN CARRIED: split the dump per module is unnecessary, measured — the three tools read the 2-module file directly. MEASURED RESULT: bisim 434 B and 1 module, seq 963 B and 2 modules, 4 invocations each, 0 rejections, and the sequential test family reads 11 passed 0 failed. Checks: bash scripts/check_doctrines.sh 12 of 12 PASS; frontier_integrity.py, index_frontier_agreement.py and check_markdown_tables.sh clean; cargo check --all-targets and cargo test both exit 0 — no src/ in this leaf, so the DUT is byte-identical.`
+  Commit: `REVERIFY-EXECUTABILITY.4c2 — the lint was an instruction, and now it runs`
 
 - ID: `REVERIFY-EXECUTABILITY.5`
   Status: `done`
@@ -247,12 +247,40 @@ or is known not to and is owned.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `REVERIFY-EXECUTABILITY.4c2` | `pending` | **Next, and unblocked.** The last **2** unpasteable fields. Both claim a **downstream lint** — verilator, yosys in both modes, iverilog — that no reader has ever been able to run. `DUMP-HOOK-SANDBOX-PARITY.1` landed, so both hooks now print the sandbox path a shared producer can capture. |
-| 2 | `REVERIFY-EXECUTABILITY.12` | `pending` | A **card falsified by its own repaired producer**: `knob-presets-and-cli-flags` says the preset raises **eight** emit knobs in two places and **nine** in a third, and the binary says **nine**. |
-| 3 | `REVERIFY-EXECUTABILITY.11` | `pending` | A prose **arrow parsed as a redirect**. **1** field — `0043`, which fires today and also reaches the network through `gh`. |
-| 4 | `REVERIFY-EXECUTABILITY.3` | `pending` | Deliberately last — see its Acceptance. A detector fitted while known instances are unrepaired is fitted to a broken baseline. |
+| 1 | `REVERIFY-EXECUTABILITY.12` | `pending` | **Next.** A **card falsified by its own repaired producer**: `knob-presets-and-cli-flags` says the preset raises **eight** emit knobs in two places and **nine** in a third, and the binary says **nine**. `.4c1` was forbidden from rewriting the claim, so the contradiction is owned here. |
+| 2 | `REVERIFY-EXECUTABILITY.11` | `pending` | A prose **arrow parsed as a redirect**. **1** field — `0043`, which fires today and also reaches the network through `gh`. Nothing is shielded behind a parse failure any more. |
+| 3 | `REVERIFY-EXECUTABILITY.3` | `pending` | Deliberately last — see its Acceptance. `.4` is now `done` and the pasteability class reads **0 of 160**, so for the first time a detector would be fitted to a repaired baseline rather than a broken one. |
+
+**`.4` is `done`.** Its class — a `reverify:` that never becomes a command at all — is **empty**:
+`ESCAPE 0 · PROSE 0 · MIXED 0` over 160 fields. The headline stays a **lower bound**, exactly as
+`.1` published it: `UNFLAGGED` means neither cheap leg fired, never that the command runs. Whether
+anything **executes** the corpus is `.3`'s question, still open.
 
 ## Decisions
+
+- `2026-08-29` (`.4c2`): **A CLAIM WRITTEN AS AN INSTRUCTION IS A CLAIM NOBODY HAS EVER
+  CHECKED, AND THE INSTRUCTION FORM WAS FORCED.** Both lint cards said *"then lint that with
+  verilator + yosys (both modes) + iverilog"* rather than carrying a command, and they had no
+  choice: the dump directory carries the writing process's PID, so no author could hardcode a
+  path. **The prose form was a symptom of a missing capability, not of laziness** — which is why
+  the repair had to start in `src/` (`DUMP-HOOK-SANDBOX-PARITY.1`, making the hook print where it
+  wrote) before it could touch either field. **When a published proof is phrased as an
+  instruction, ask what stopped it being a command;** the answer is usually a fact about the
+  system rather than about the author.
+- `2026-08-29` (`.4c2`): **THE PATH IS CAPTURED, NEVER RECONSTRUCTED.** The obvious shortcut is
+  to rebuild the sandbox path from the PID or to glob the newest matching directory. Both would
+  lint a **stale** file from an earlier run whenever the current run failed to write one — and a
+  stale artifact lints exactly as clean as a fresh one, so the instrument would report success
+  for an experiment that never happened. That is `0047`'s *the experiment never ran*, arriving
+  through the **subject** rather than through the mutation. The producer reads the path out of
+  the hook's own printed line and floors when there is none.
+- `2026-08-29` (`.4c2`): **THIRD INSTANCE IN ONE DAY OF A CONVENTION APPLIED TO ONE OF A PAIR.**
+  `bisimulation-flop-merge` carries `-Wno-DECLFILENAME` and explains why; `sequential-module-dedup`
+  did not, so its published lint **fails** — measured, `exit 1` on `DECLFILENAME`. That is the
+  same shape as the dump hook `DUMP-HOOK-SANDBOX-PARITY` was registered for, and as the two
+  `docs/evidence/INVENTORY.md` entries that fired during its registration. **Three is a class:
+  nothing in this repository compares two things that do the same job**, and all three were found
+  by running something rather than by reading it.
 
 - `2026-08-29` (`.4c1`): **THE LINE CEILING IS THE REAL BUDGET FOR THIS WHOLE CLASS, AND IT
   FIRED TWICE ON THIS TREE'S OWN REPAIRS.** `LIVE-DOC-CONTAINMENT` blocked `.4b` on a knowledge
@@ -736,6 +764,7 @@ or is known not to and is owned.
 | `2026-08-29` | `.4a` | `PARTITIONED BEFORE ANY REPAIR, AND THE LEAF'S REGISTERED CLASS COVERS 6 OF ITS 13 FIELDS. Baseline on the clean tree: python3 scripts/reverify_run.py --cards-from over all 13 reads 0 exited 0, 13 did not. Population re-derived rather than carried: paste-fidelity 13 of 159, buckets BOTH 5 PARSE 8 WRAPPER 0 — the frontier's 20 minus the 7 .9 repaired, by a second producer. CAUSE PARTITION ESCAPE 6 PROSE 7 MIXED 0, emitted by the census rather than hand-counted, and EXACT rather than a shape match: unescaping heals all 6 and none of the 7. Two new legs floored — S9 keeps MIXED reachable on a corpus where it reads 0, S12 gives the partition sum a real firing path via the declared label set. --self-test 6 rows to 12, all PASS.` | `THE CLASS .4 NAMES IS 6 OF 13; the other 7 are prose in the command region, the mirror of .6. .11 CORRECTED ADDITIVELY: its live class is 2 fields and not 3 — the corpus carries 2 ASCII arrows (0043 firing, 0041 unmasked by .4b) and 1 Unicode arrow (0031), and U+2192 is not a redirect, reproduced in a sandbox. Exactly 1 of the 13 gains a live redirect when the escape layer is removed, against the frontier's carried up to 6. Checks: check_doctrines.sh 12/12 PASS; frontier_integrity.py, index_frontier_agreement.py and check_markdown_tables.sh clean; sibling censuses green; cargo check --all-targets and cargo test exit 0, unchanged — no src/ so the DUT is byte-identical.` |
 | `2026-08-29` | `.4b` | `ALL 6 REPAIRED AND RE-RUN VERBATIM FROM THEIR CARDS. Baseline on the clean tree: 0 of 6 exited 0. After: reverify_run.py reads 6 of 6 exit 0. THE ACCEPTANCE IS THE TREE, not bash -n: git status --porcelain --untracked-files=all captured before and after the six runs, diff EMPTY outside the runner's own logs. The arrow in 0041 was REPRODUCED before repair — unescaped and otherwise untouched it creates a file named the, 24 bytes of wc output — and repaired in the same edit. Both pipeline floors controlled: a misspelt binary moves exemption-list 0 to 127, a pattern nothing matches moves 0041 0 to 1. 0049's re-quoting controlled through live_doc_inventory's own tier_budget_set, which raises FLOOR when the F set is double-quoted.` | `ESCAPE 6 to 0 — the class .4 was registered for is EMPTY. Buckets BOTH 5 to 0, WRAPPER 0; population 13 to 7, every survivor PROSE and .4c's. Live ASCII-arrow class 2 to 1, so .11 is one field. 0107's figures were CURRENT, so its repair is pasteability alone. Observer effects: expectation NO_ANNOTATION 58 to 57 and DATED_OR_DISCLAIMED 26 to 27 with PINNED_MOVING still 0; inert-leg LOOSE 62 to 67 on commands NAMED in prose (0115's false-positive class) with STRICT unchanged at 13 and none of the six in it; doubled-backslash residue unchanged at 7 across 6. Checks: check_doctrines.sh 12/12 PASS; frontier_integrity.py, index_frontier_agreement.py, check_markdown_tables.sh clean; six sibling self-tests green; live_doc_inventory.py --census exits 0; cargo check --all-targets and cargo test exit 0 — no src/ so the DUT is byte-identical.` |
 | `2026-08-29` | `.4c1` | `FIVE REPAIRED AND RE-RUN VERBATIM. Baseline on the clean tree: 0 of 5 exited 0. After: 5 of 5 exit 0, with git status --porcelain --untracked-files=all either side of the runs showing an EMPTY diff — re-taken on a QUIESCENT tree after the first reading was contaminated by this leaf editing the task file mid-run, which is TOOLBOX.md section 6's hazard in a second instrument. Every published figure re-derived: 0103's read-path warning 1 at 431,714 B = 1.65x with 9.0 transactions free, 571398 B precedent, 50 B seal against 154,014 B, 42 control rows, 12 doctrines; 0079's 11 rows, 14/14, IDENTICAL True, flatten AVAILABLE False; 0031's single temp_dir() file; 0030 clean.` | `Population 7 to 2, both survivors .4c2's downstream-lint cards. FINDINGS: knob-presets named a bare anvil that resolves to no binary a reader has, and its EIGHT is NINE by the binary while the same card says NINE two paragraphs later — card prose NOT rewritten, registered as .12. 0079 pinned 36/36 where the control reads 38; corrected, not re-dated, since a fixture row count moves only on a reviewed edit. New producer scripts/reverify_knob_presets.py, --self-test 5/5, a disclosed catalogue orphan. Two prose claims became controlled legs. Checks: check_doctrines.sh 12/12 PASS; frontier_integrity, index_frontier_agreement, check_markdown_tables clean; cargo check --all-targets and cargo test exit 0 — no src/ so the DUT is byte-identical.` |
+| `2026-08-29` | `.4c2` | `BOTH REPAIRED AND RE-RUN VERBATIM: 2 of 2 exit 0, against a baseline where neither ran, with git status --porcelain --untracked-files=all either side on a QUIESCENT tree showing an empty diff. New shared producer scripts/reverify_downstream_dump.py, --self-test 6/6, four outcomes never two; row S2 requires FOUR invocations with yosys in BOTH modes. Measured: bisim 434 B 1 module, seq 963 B 2 modules, 4 invocations each, 0 rejections; sequential test family 11 passed 0 failed.` | `THE CLASS .4 OPENED IS EMPTY: paste-fidelity 2 to 0 of 160, causes ESCAPE 0 PROSE 0 MIXED 0, so .4c2, .4c and .4 all close. Both cards' all-three-clean claim is reproduced by EXECUTION for the first time. FINDING: sequential-module-dedup's published lint said verilator -Wall and FAILS on DECLFILENAME, where its sibling carries the flag and explains it — the third one-of-a-pair defect in a day. The split-per-module step is dropped as unnecessary, measured. Checks: check_doctrines.sh 12/12 PASS; frontier_integrity, index_frontier_agreement, check_markdown_tables clean; cargo check --all-targets and cargo test exit 0 — no src/ so the DUT is byte-identical.` |
 
 ## Commit Log
 
@@ -761,8 +790,18 @@ or is known not to and is owned.
 | `.4a` | `REVERIFY-EXECUTABILITY.4a — a bucket is not a cause` | Splits `.4` into `.4a`/`.4b`/`.4c`; adds the cause partition to `scripts/reverify_paste_fidelity_census.py` (`--self-test` 6 rows to 12); corrects `.11`'s live class additively. No repair. |
 | `.4b` | `REVERIFY-EXECUTABILITY.4b — the escape was the delimiter, and one arrow was behind it` | Repairs 6 cards; empties the `ESCAPE` cause; repairs `0041`'s unmasked arrow in the same edit and corrects `.11` to 1 field. No instrument change. |
 | `.4c1` | `REVERIFY-EXECUTABILITY.4c1 — the prose was in the region the shell executes` | Repairs 5 cards; splits `.4c` into `.4c1`/`.4c2`; adds `scripts/reverify_knob_presets.py`; registers `.12` for the card its own repaired producer falsified. |
+| `.4c2` | `REVERIFY-EXECUTABILITY.4c2 — the lint was an instruction, and now it runs` | Repairs the last 2 cards; adds `scripts/reverify_downstream_dump.py`; closes `.4c` and `.4`. Pasteability class empty at **0 of 160**. |
 
 ## Changelog
+
+- `2026-08-29` (`.4c2`, **the lint was an instruction, and now it runs**): the last two
+  unpasteable fields are repaired, and **`.4` closes with its class empty — 0 of 160**. Both cards
+  claimed their dumped SV is clean under verilator, yosys in both modes and iverilog; neither
+  field could ever be pasted, and the lint *had* to be prose because the dump directory carries
+  the writing process's PID. `DUMP-HOOK-SANDBOX-PARITY.1` made both hooks print the path, and
+  `scripts/reverify_downstream_dump.py` captures it. **Finding:** `sequential-module-dedup`'s
+  published lint omitted `-Wno-DECLFILENAME`, which its sibling carries and explains, so it
+  failed — the third one-of-a-pair defect of the day.
 
 - `2026-08-29` (`.4c1`, **the prose was in the region the shell executes**): `.4c` splits into
   `.4c1` (five fields whose legs are ordinary repo commands) and `.4c2` (the two whose claim is a

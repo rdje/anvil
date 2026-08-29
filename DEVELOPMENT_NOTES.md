@@ -25030,3 +25030,43 @@ That lint is not in this workstation's default set, which is precisely the diver
 [`0107`](docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md)
 pinned the toolchain for and why `COMMIT.md` step 1 reads the pin out of `ci.yml` rather than
 remembering it. Running the two commands bare would have reported green.
+
+## A proof written as an instruction is a proof nobody has ever run (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.4c2` closed the pasteability class at **0 of 160**, and its two last
+cards are the ones worth remembering, because their defect was not carelessness.
+
+Both `bisimulation-flop-merge` and `sequential-module-dedup` claim their dumped SystemVerilog
+is clean under Verilator, Yosys in *both* modes and Icarus. Both wrote that as **prose** —
+*"then lint that with …"* — rather than as a command. **They had no choice.** The dump
+directory carries the writing process's PID, so no author could hardcode the path, and there
+was nothing to paste. The prose form was a **symptom of a missing capability**, and the repair
+therefore had to begin in `src/`: `DUMP-HOOK-SANDBOX-PARITY.1` made the hook print where it
+wrote, and only then could a producer capture that line and lint it.
+
+**When a published proof is phrased as an instruction, ask what stopped it being a command.**
+The answer is usually a fact about the system rather than about the author — and it is the fact
+worth fixing.
+
+**Capture the path; never reconstruct it.** The tempting shortcut is to rebuild the sandbox path
+from the PID, or to glob for the newest matching directory. Both lint a **stale** file from an
+earlier run whenever the current run wrote nothing — and a stale artifact lints exactly as clean
+as a fresh one, so the instrument reports success for an experiment that never happened. That is
+decision `0047`'s *the experiment never ran*, arriving through the **subject** instead of through
+the mutation.
+
+**Two collapses to guard against in a multi-tool check.** Yosys is invoked **twice** — `synth`
+runs ABC and `synth -noabc` does not — and the cards claim both, so a producer that folds them
+into one drops half the claim while still printing `0 rejections`. And a tool that is simply
+absent must be **exit 2, by name**, never a skip: a lint that does not happen reports as clean.
+Both are pinned by self-test rows rather than left to review.
+
+**And the day's third one-of-a-pair defect.** `bisimulation-flop-merge` specifies
+`-Wno-DECLFILENAME` and explains why — the dump's fixed filename cannot match the generated
+module name, so bare `-Wall` always reports `DECLFILENAME` and exits nonzero.
+`sequential-module-dedup` did not, so its published lint **failed** even once the quoting was
+repaired. The other two that day: the dump hook itself (one call site sandboxed, its sibling
+writing to the repository root) and `docs/evidence/INVENTORY.md` §2 (one dump file classified,
+its sibling not — then neither directory). **Three in one day is a class, not a coincidence:
+nothing in this repository compares two things that do the same job,** and every one of the
+three was found by *running* something rather than by reading it.
