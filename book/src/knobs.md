@@ -575,8 +575,7 @@ instead of creating fresh logic.
   `assign` drives the gate's net (the output-var form — only the gate's own
   drive changes). Selection is rules-first at construction time; structured
   selectors and `Slice` are excluded (the `function_emit_prob` reasons),
-  nothing retired. The four emit-projections (`function_emit` /
-  `generate_loop` / `task_emit` / `soft_union`) are mutually exclusive on a
+  nothing retired. The emit-projections are mutually exclusive on a
   gate — the task pass runs after `function_emit` and `generate_loop` and
   skips already-marked gates, and the projections after it skip its own.
   Combinational only. `default = 0.0` ⇒ byte-identical. Surfaced via the
@@ -615,8 +614,7 @@ instead of creating fresh logic.
   **used exactly once** in the module (so suppressing its module wire + inline
   assign is safe); a multi-use gate stays a boundary parameter. Selection is
   rules-first at construction time; `Slice` / structured selectors are excluded.
-  The five emit-projections (`function_emit` / `generate_loop` / `task_emit` /
-  `cone_function` / `soft_union`) are mutually exclusive on a gate — the cone
+  The emit-projections are mutually exclusive on a gate — the cone
   pass runs after all four and never roots or absorbs an already-marked gate,
   and the projections after it skip its own marks.
   Combinational only. `default = 0.0` ⇒ byte-identical. Surfaced via the
@@ -664,9 +662,8 @@ instead of creating fresh logic.
 
   Selection is rules-first at construction time; the group
   grows greedily from the leader up to the 8-member cap (the first cut shipped a
-  pair; `k > 2` is now delivered). The six emit-projections
-  (`function_emit` / `generate_loop` / `task_emit` / `multi_output_task` /
-  `cone_function` / `soft_union`) are mutually exclusive on a gate — this pass runs
+  pair; `k > 2` is now delivered). The emit-projections
+  are mutually exclusive on a gate — this pass runs
   after the single-gate `task` and before the cone `function`. Combinational only.
   `default = 0.0` ⇒ byte-identical.
 
@@ -703,8 +700,7 @@ instead of creating fresh logic.
   surfaces stay byte-identical (reusing `task_emit_prob`/`function_emit_prob` was
   rejected). The `if`/`else` writes the gate's exact value, so the projection is
   behaviour-preserving; the net stays a net (only its drive changes — minimal blast
-  radius). The seven emit-projections (`function_emit` / `generate_loop` /
-  `task_emit` / `multi_output_task` / `cone_function` / `soft_union` / `mux_if`) are
+  radius). The emit-projections are
   mutually exclusive on a gate — this pass runs **after** `cone_function`, so
   it only excludes gates a projection before it marked; the three projections
   after it exclude its own. No new IR node / no new computed truth. Combinational only.
@@ -741,9 +737,8 @@ instead of creating fresh logic.
   A **constant-selector** `CaseMux` (statically
   collapsed to a continuous `assign`) and a `CasezMux` (masked `casez` wildcards — the
   recorded follow-up) are **not** candidates. It has its **own** knob so the shipped
-  surfaces stay byte-identical (reusing `mux_if_emit_prob` was rejected). The eight
-  emit-projections (`function_emit` / `generate_loop` / `task_emit` / `multi_output_task`
-  / `cone_function` / `soft_union` / `mux_if` / `case_mux_if`) are mutually exclusive on
+  surfaces stay byte-identical (reusing `mux_if_emit_prob` was rejected). The
+  emit-projections are mutually exclusive on
   a gate — this pass runs **after** `mux_if`, and `casez_mux_if` and
   `nested_generate_loop` run after it. No new IR node / no new computed truth.
 

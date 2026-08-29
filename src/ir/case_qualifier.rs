@@ -18,7 +18,7 @@
 //!
 //! # A qualifier is an ASSERTION, not a rendering
 //!
-//! This is what separates this pass from the nine emit-projections it runs
+//! This is what separates this pass from the emit-projections it runs
 //! after. Each of those *replaces* how a gate renders and is judged by "does
 //! the downstream tool ingest this shape?". A qualifier changes no shape: it
 //! makes a **claim about the design** that a simulator checks at runtime and a

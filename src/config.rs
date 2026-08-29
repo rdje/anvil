@@ -1051,7 +1051,7 @@ pub struct Config {
     /// feeding both outputs) and is mutually fan-in-independent (so the shared
     /// `always_comb` task call is cycle-free). A behaviour-preserving emit-time
     /// projection — no new IR node / no new computed truth, the
-    /// `task_emit`/`cone_function` precedent — mutually exclusive with the five
+    /// `task_emit`/`cone_function` precedent — mutually exclusive with the eight
     /// other per-gate projections (the pass runs after `task_emit`, before
     /// `cone_function`). Separate from `task_emit_prob` so the shipped single-gate
     /// `task` surface stays byte-identical. `default = 0.0` keeps every existing

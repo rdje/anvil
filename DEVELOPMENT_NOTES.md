@@ -25687,3 +25687,67 @@ verdict*) passes **by construction**, where `0075`'s candidate gave opposite ver
 verbatim copies. The honest limit is drawn in the same breath: a subject that can only be
 guessed from surrounding prose is **reported and not gated**, and a control row **asserts
 that silence**, so over-claiming fails a row rather than waiting for a reader to notice.
+
+## A count in prose has three shapes that are true, and finding them is most of the repair (2026-08-29)
+
+`STRUCTURED-EMISSION-EXPANSION-2.4b`. The append that falsifies a *positional* claim
+falsifies a *cardinal* one in the same commit — *"the four emit-projections are mutually
+exclusive on a gate"* was true at four surfaces and there are now ten. `-2.3` closed this
+class for sentences carrying the phrase `non-version-gated`; this leaf asked the same
+question of the phrasings that key could not reach, and the interesting part was not the
+defects.
+
+**The first draft reported 25 repairable stale claims and 11 of them were cry-wolf.** Three
+shapes look exactly like a stale count and are true under their own reading:
+
+- a **quantifier** — *"a gate is projected by at most **one** emit-surface"* bounds how many
+  surfaces claim a gate, not how many exist;
+- a **pairwise** statement — *"the **two** emit-projections are mutually exclusive on a
+  gate"* names the pair it is about, and stays true at any set size;
+- a **correctly-qualified** count against a *different denominator* — *"all **nine**
+  non-version-gated surfaces"* is right, and was being judged against ten because the
+  qualifier did not select the denominator.
+
+`-2.3`'s discriminator — *repair when the number is false under **every** reading, leave it
+when it is true under the reading its own sentence names* — had been applied by hand there.
+Here it had to become **mechanical**, and that is the general lesson: **a census over
+natural-language counts needs the exemptions built in before its population means anything.**
+Cutting the three took the population from 87 claims to 77 and the worklist from 25 to 14.
+
+**Two denominators, derived, and not the same set even though they are the same number
+today.** `emit-projections` / `emit-surfaces` means the whole `structured_emission` group
+(10); `per-gate projections` excludes the per-**slice** `soft_union` (9); *"the N **other**
+per-gate projections"* subtracts the sentence's own subject (8). A mode carrying one number
+would have called two of the three shapes wrong — and the coincidence that two of the three
+currently evaluate to 9 is precisely why they are computed rather than remembered.
+
+**The handover figure under-counted itself, for the third time in this lane.**
+`STRUCTURED-EMISSION-EXPANSION-2.4` handed over *"19 line-keyed sites"* and flagged the
+number as an under-count; the producer found why — `src/config.rs` says *"the five / other
+per-gate projections"* **across a line break**, invisible to `git grep`. `-2.3a` measured
+this class of blindness, `-2.4a`'s control found it again inside the ordering census's own
+pre-filter, and here it appears in a hand-run grep. **Flatten before you match** is not a
+tip about one instrument; it is a property of a corpus whose claims live in wrapped comments
+and wrapped Markdown.
+
+**The repair direction: remove the count, and remove the list where there is one.** A
+per-knob documentation entry exists to say *this surface is mutually exclusive with the
+others*; the numeral and the enumeration are both redundant with the canonical set and both
+go stale on every append. `book/src/knobs.md` carried **five** entries each restating the
+set, the longest naming ten — five hand-written copies with nothing holding them at parity,
+which is `0033`'s subject exactly. They were **removed**, not updated to ten, because
+updating would have re-armed the same drift for the eleventh surface. One canonical
+statement survives, in the entry that documents the tenth.
+
+**And a correct count is left alone.** `-2.3` ruled that a true number stays; reversing that
+here would have been a second decision smuggled in under a repair. The boundary that made
+this tractable: **`-2.4` repaired a false count only where it sat inside a clause it was
+already rewriting**, and handed the rest here rather than widening its own diff.
+
+**Why this one is an instrument and not a doctrine, ruled rather than deferred.** The
+ordering sibling is gated because a *position* joins against a derived order and the subject
+is read off a declaration. A count claim joins against a derived cardinality, but **which
+denominator a sentence means is a reading**, and the three exempt shapes are separated by
+patterns over English. Promoting it needs a negative control that can tell an exempt shape
+from a real defect on a **near miss** — which is the same bar `-2.4a` had to clear, and it
+is not yet met.

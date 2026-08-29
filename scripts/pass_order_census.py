@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Join every published ``runs last`` claim against the pass order ``src/gen/mod.rs``
-actually executes.
+"""Join every published claim about ANVIL's emit-projection chain against what
+``src/gen/mod.rs`` actually executes — its ORDER (default) and its SIZE (``--counts``).
 
 ``STRUCTURED-EMISSION-EXPANSION-2.4``. The tenth structured surface made an
 **ordering** claim false: ``src/config.rs`` documented ``casez_mux_if`` as *"the pass
@@ -366,6 +366,13 @@ def layer_of(path: str) -> str:
     # was written to read. Reported like any other layer, never gated.
     if path.startswith(("scripts/", "knowledge-map/", ".githooks/")):
         return "tooling"
+    # A derived index is repaired by editing its SOURCE and regenerating, never in
+    # place — an edit here is overwritten by the next `gen_*` run and the gate that
+    # holds it at parity would fail in the meantime.
+    if path.startswith(
+        ("KNOWLEDGE_MAP", "DEVELOPMENT_NOTES_INDEX", "docs/TASK_TREE_INDEX")
+    ):
+        return "generated"
     if path.startswith("book/"):
         return "book"
     if path.startswith("docs/tasks/"):
@@ -788,6 +795,176 @@ def report(chain: Chain, sites: list[Site]) -> None:
 
 
 # --------------------------------------------------------------------------- #
+# --counts — the CARDINALITY sibling of the ordering class
+# --------------------------------------------------------------------------- #
+#
+# `STRUCTURED-EMISSION-EXPANSION-2.4b`. The same append that falsifies a
+# POSITIONAL claim falsifies a CARDINAL one: "the four emit-projections are
+# mutually exclusive on a gate" was true at four surfaces and there are now ten.
+# `-2.3` closed this class for sentences carrying the phrase `non-version-gated`;
+# this mode is the same question asked of the phrasings that key did not reach.
+#
+# IT SHARES THE FLATTENER DELIBERATELY. `-2.3a` measured that a line-keyed census
+# misses claims split across a comment break, and this class does it too:
+# `src/config.rs`'s "the five / other per-gate projections" is invisible to
+# `git grep` and was found only because this mode reads the flattened file.
+#
+# TWO DENOMINATORS, BOTH DERIVED, AND THEY ARE NOT THE SAME SET even though they
+# are currently the same NUMBER — which is exactly why they are computed rather
+# than assumed. `emit-projections` / `emit-surfaces` means all of them (the
+# `structured_emission` group, 10). `per-gate projections` excludes the
+# per-SLICE one, `soft_union` (9). A sentence saying "the N OTHER per-gate
+# projections" subtracts its own subject (8).
+
+COUNT_NOUN = (
+    r"(?:emit[-\s]projections?|emit[-\s]surfaces?"
+    r"|per-gate\s+projections?|per-cone\s+projections?|emit-projection\s+surfaces?)"
+)
+# "a gate is projected by at most ONE emit-surface" is a quantifier, not a census
+# of the set — and "the TWO emit-projections are mutually exclusive" is a pairwise
+# statement about a named pair, true forever. Both would otherwise be reported as
+# claiming the set has one or two members. This is `-2.3`'s discriminator made
+# mechanical: a site is stale when its number is false under EVERY reading, and
+# left when it is true under the reading its own sentence names.
+QUANTIFIER_LEAD = re.compile(
+    r"(?:at\s+(?:most|least)|exactly|only|by\s+one|either)\s+$", re.IGNORECASE
+)
+
+COUNT_CLAIM = re.compile(
+    rf"\b(?:the\s+)?(?P<num>{'|'.join(CARDINAL_WORDS)}|\d+)\s+"
+    rf"(?P<qual>(?:other\s+|non-version-gated\s+|remaining\s+)*)"
+    rf"(?P<noun>{COUNT_NOUN})",
+    re.IGNORECASE,
+)
+
+# A sentence that lists the surfaces it counts is a different repair from one
+# that only names a number: the list is stale too, so correcting the numeral
+# alone leaves the sentence wrong. Three or more backticked knob/pass names in
+# the same sentence is the signal.
+ENUMERATES_MIN = 3
+
+
+@dataclass
+class CountSite:
+    path: str
+    line: int
+    layer: str
+    text: str
+    claimed: int
+    noun: str
+    qualifier: str
+    denominator: str
+    expected: int
+    enumerates: int
+    verdict: str  # AGREES | STALE | STALE-AND-ENUMERATES
+
+
+def count_sites(chain: Chain, path: str, text: str) -> list[CountSite]:
+    flat, line_of = flatten(text)
+    layer = layer_of(path)
+    per_gate = [p for p in chain.projections if p.guards[0].endswith("_emit_prob")]
+    # Every pass name, not only the projections: a sentence that lists
+    # `case_qualifier` beside the surfaces is still enumerating the set.
+    knob_names = (
+        {g for p in chain.passes for g in p.guards}
+        | {p.module for p in chain.passes}
+        | {p.module.removesuffix("_emit") for p in chain.passes}
+    )
+    out: list[CountSite] = []
+    for m in COUNT_CLAIM.finditer(flat):
+        num = m.group("num").lower()
+        claimed = CARDINAL_WORDS.get(num, None)
+        if claimed is None:
+            claimed = int(num) if num.isdigit() else None
+        if claimed is None:
+            continue
+        qual = " ".join(m.group("qual").lower().split())
+        noun = m.group("noun").lower()
+
+        if QUANTIFIER_LEAD.search(flat[max(0, m.start() - 24) : m.start()]):
+            continue
+        if claimed <= 2:
+            # A pairwise "the two emit-projections are mutually exclusive" names
+            # the pair it is about; it never claimed to be the whole set.
+            continue
+
+        if "per-gate" in noun or "per-cone" in noun or "non-version-gated" in qual:
+            denominator, expected = "per-gate projections", len(per_gate)
+        else:
+            denominator, expected = "structured-emission surfaces", len(chain.projections)
+        if "other" in qual or "remaining" in qual:
+            expected -= 1
+            denominator += " minus the subject"
+
+        s, e = sentence_around(flat, m.start(), m.end())
+        sentence = flat[s:e].strip()
+        listed = sum(1 for n in knob_names if f"`{n}`" in sentence)
+
+        if claimed == expected:
+            verdict = "AGREES"
+        elif listed >= ENUMERATES_MIN:
+            verdict = "STALE-AND-ENUMERATES"
+        else:
+            verdict = "STALE"
+
+        out.append(
+            CountSite(
+                path=path,
+                line=line_of[m.start()] if m.start() < len(line_of) else 0,
+                layer=layer,
+                text=sentence[:260],
+                claimed=claimed,
+                noun=noun,
+                qualifier=qual,
+                denominator=denominator,
+                expected=expected,
+                enumerates=listed,
+                verdict=verdict,
+            )
+        )
+    return out
+
+
+def run_count_census(chain: Chain, files: list[str]) -> list[CountSite]:
+    out: list[CountSite] = []
+    for path in files:
+        try:
+            text = (ROOT / path).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        out.extend(count_sites(chain, path, text))
+    return out
+
+
+def report_counts(chain: Chain, sites: list[CountSite]) -> None:
+    per_gate = [p for p in chain.projections if p.guards[0].endswith("_emit_prob")]
+    print("DERIVED DENOMINATORS, from src/gen/mod.rs joined with the binary's knob set")
+    print(f"  structured-emission surfaces : {len(chain.projections)}")
+    print(f"  per-gate projections         : {len(per_gate)}  (all but {chain.projections[0].guards[0]})")
+    print(f"\nCOUNT CLAIMS: {len(sites)} across {len({s.path for s in sites})} files")
+    print(f"{'layer':10} {'total':>6} {'AGREES':>7} {'STALE':>6} {'+ENUM':>6}  repairable")
+    for layer in sorted({s.layer for s in sites}):
+        ls = [s for s in sites if s.layer == layer]
+        print(
+            f"{layer:10} {len(ls):6} {sum(s.verdict == 'AGREES' for s in ls):7} "
+            f"{sum(s.verdict == 'STALE' for s in ls):6} "
+            f"{sum(s.verdict == 'STALE-AND-ENUMERATES' for s in ls):6}  "
+            f"{'yes' if layer in REPAIRABLE_LAYERS else 'no (layer contract)'}"
+        )
+    stale = [s for s in sites if s.verdict != "AGREES"]
+    if stale:
+        print(f"\nSTALE ({len(stale)})")
+        for s in sorted(stale, key=lambda s: (s.layer, s.path, s.line)):
+            mark = "*" if s.layer in REPAIRABLE_LAYERS else " "
+            print(f" {mark} {s.path}:{s.line}  [{s.layer}/{s.verdict}]")
+            print(
+                f"     says {s.claimed}, derives {s.expected} ({s.denominator});"
+                f" lists {s.enumerates} name(s)"
+            )
+            print(f"     > {s.text[:200]}")
+
+
+# --------------------------------------------------------------------------- #
 # Self-test — the floors, on constructed fixtures (0047 rung R1)
 # --------------------------------------------------------------------------- #
 
@@ -986,6 +1163,44 @@ def self_test() -> int:
         and lo.lane_only.get("generate_design") == ["param"],
         f"{lo.names} lane_only={lo.lane_only}")
 
+    # ---- --counts floors, on the same constructed chain ----
+    def cnt(text: str, path: str = "src/ir/alpha_emit.rs"):
+        return count_sites(chain, path, text)
+
+    got = cnt("/// The two emit-projections are mutually exclusive on a gate.")
+    row("S20 a PAIRWISE 'the two …' is not a census of the set",
+        got == [], f"sites={len(got)}")
+
+    got = cnt("/// A gate is projected by at most one emit-surface.")
+    row("S21 a QUANTIFIER ('at most one') is not a count",
+        got == [], f"sites={len(got)}")
+
+    got = cnt("/// The four emit-projections are mutually exclusive.")
+    row("S22 a stale set count fires, against the DERIVED denominator",
+        len(got) == 1 and got[0].verdict == "STALE" and got[0].expected == 2,
+        f"{got[0].verdict}/{got[0].expected}" if got else "no site")
+
+    got = cnt("/// The two emit-surfaces are mutually exclusive; there are two.")
+    row("S23 ... and a CORRECT count is silent",
+        len(got) == 0 or all(g.verdict == "AGREES" for g in got),
+        str([g.verdict for g in got]))
+
+    got = cnt("/// Exclusive with the four other per-gate projections.")
+    row("S24 'N OTHER per-gate' subtracts the subject from the per-gate set",
+        len(got) == 1 and got[0].expected == 1
+        and got[0].denominator.endswith("minus the subject"),
+        f"{got[0].expected}/{got[0].denominator}" if got else "no site")
+
+    got = cnt("/// The four emit-projections (`alpha_emit` / `beta_emit` / `tail`) are exclusive.")
+    row("S25 a stale count that also LISTS is a different repair",
+        len(got) == 1 and got[0].verdict == "STALE-AND-ENUMERATES",
+        got[0].verdict if got else "no site")
+
+    row("S26 a generated projection is repaired at its SOURCE, not in place",
+        layer_of("KNOWLEDGE_MAP-shards/x.md") == "generated"
+        and "generated" not in REPAIRABLE_LAYERS,
+        layer_of("KNOWLEDGE_MAP-shards/x.md"))
+
     ok = True
     for name, passed, detail in rows:
         print(f"  {'PASS' if passed else 'FAIL'}  {name}" + (f"   [{detail}]" if detail else ""))
@@ -1005,6 +1220,11 @@ def main() -> int:
         action="store_true",
         help="exit 1 on a CONTRADICTED site in a repairable layer",
     )
+    ap.add_argument(
+        "--counts",
+        action="store_true",
+        help="the CARDINALITY sibling: every published count of the emit-surface set",
+    )
     ap.add_argument("--self-test", action="store_true", help="run the instrument floors")
     args = ap.parse_args()
 
@@ -1012,6 +1232,19 @@ def main() -> int:
         return self_test()
 
     chain = build_chain()
+
+    if args.counts:
+        csites = run_count_census(chain, tracked_files())
+        if args.json:
+            print(json.dumps({"denominators": {
+                "surfaces": len(chain.projections),
+                "per_gate": len([p for p in chain.projections
+                                 if p.guards[0].endswith("_emit_prob")]),
+            }, "sites": [vars(s) for s in csites]}, indent=2))
+        else:
+            report_counts(chain, csites)
+        return 0
+
     sites = run_census(chain, tracked_files())
 
     if args.json:

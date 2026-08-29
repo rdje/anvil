@@ -637,7 +637,7 @@ with a matching `--kebab-case` CLI flag since
   value-returning `function` — an **emit-time projection** of an
   already-valid gate, so it is behaviour-preserving and adds no new IR
   truth. Structured selectors and `Slice` are excluded (the
-  `function_emit_prob` reasons, nothing retired); the four emit-projections
+  `function_emit_prob` reasons, nothing retired); the emit-projections
   are mutually exclusive on a gate (the task pass runs after `function_emit`
   and `generate_loop`; the projections added since run after it). Combinational
   only. `default = 0.0` is byte-identical; the emitted-task count is
@@ -663,7 +663,7 @@ with a matching `--kebab-case` CLI flag since
   its module wire + inline assign is safe); a multi-use gate stays a boundary
   parameter. It is an **emit-time projection** (behaviour-preserving, no new IR
   truth) with its **own** knob, so the shipped single-gate surface stays
-  byte-identical. The five emit-projections are mutually exclusive on a gate
+  byte-identical. The emit-projections are mutually exclusive on a gate
   (the cone pass runs after all four; the projections added since run after
   it). Combinational only. `default = 0.0` is
   byte-identical; the emitted-cone-function count is surfaced as
@@ -692,7 +692,7 @@ with a matching `--kebab-case` CLI flag since
   the shared `always_comb`; each new member is checked against every member, so the
   group is cycle-free at any size); members keep their module wires (co-equal
   roots). The group grows greedily from the leader up to the 8-member cap (the first
-  cut shipped a pair; `k > 2` is now delivered). The six emit-projections are
+  cut shipped a pair; `k > 2` is now delivered). The emit-projections are
   mutually exclusive on a gate
   (this pass runs after the single-gate `task`, before the cone `function`).
   Combinational only. `default = 0.0` is byte-identical; the emitted count is
@@ -716,7 +716,7 @@ with a matching `--kebab-case` CLI flag since
   output-var + passthrough mechanism, but a bare `always_comb` `if`/`else` rather than
   a `task` call — a genuinely new procedural shape. An **emit-time projection**
   (behaviour-preserving, no new IR truth) with its **own** knob, so the shipped
-  surfaces stay byte-identical. The seven emit-projections are mutually exclusive on a
+  surfaces stay byte-identical. The emit-projections are mutually exclusive on a
   gate (this pass runs **after** `cone_function`, so it only excludes gates a
   projection before it marked; the three after it exclude its own).
   Combinational only; the net stays a net (only its drive changes). `default = 0.0` is
@@ -738,7 +738,7 @@ with a matching `--kebab-case` CLI flag since
   projection** (behaviour-preserving by construction — distinct `case` labels ⇒ priority
   == parallel; the trailing `else` covers the `default`) with its **own** knob, so the
   shipped surfaces stay byte-identical. Constant-selector `CaseMux` (statically collapsed)
-  and `CasezMux` (masked wildcards — the follow-up) are excluded. The eight
+  and `CasezMux` (masked wildcards — the follow-up) are excluded. The
   emit-projections are mutually exclusive on a gate (this pass runs **after**
   `mux_if`; `casez_mux_if` and `nested_generate_loop` run after it).
   Combinational only. `default = 0.0` is byte-identical; the emitted count is surfaced as

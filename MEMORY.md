@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `STRUCTURED-EMISSION-EXPANSION-2`
-- next_action: `STRUCTURED-EMISSION-EXPANSION-2.4b` — the count-in-words phrasing `.3`'s census could not see.
+- next_action: `STRUCTURED-EMISSION-EXPANSION-2.4c` — the record layer's ordering claims, by dated amendment.
 - in_flight_uncommitted: none
 - blockers: none

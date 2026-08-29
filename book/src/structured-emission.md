@@ -373,7 +373,7 @@ inline. Selection is **rules-first**
 ([by construction](by-construction.md)): at construction time anvil rolls
 `task_emit_prob` for each qualifying gate and marks the winners.
 
-The four emit-projections are **mutually exclusive on a gate**: the task
+The emit-projections are **mutually exclusive on a gate**: the task
 pass runs after the `function automatic`, `generate for` and `union soft`
 projections and skips any gate they already marked — and every projection
 added since runs after *it* and skips its marks — so a gate is re-rendered
@@ -589,9 +589,9 @@ drive changes; the output drive `assign o_0 = sub_0;` is byte-identical.
   parameter is used, and nothing is left undriven.
 - **Constants fold inline** as literals inside the function body (they are not
   parameters).
-- The cone surface is **mutually exclusive** with the four per-gate projections
-  (single-gate `function`, `generate for` loop, `task`, `union soft`): it runs
-  after all four and never absorbs or roots a gate already marked by one of
+- The cone surface is **mutually exclusive** with every sibling projection: it runs
+  after `soft_union`, single-gate `function`, the `generate for` loop, `task` and
+  `multi_output_task`, and never absorbs or roots a gate already marked by one of
   them. The projections added after it exclude the cone's own marks in turn.
 - **Combinational only** — the cone walk stops at flop `Q`s, instance outputs,
   and primary inputs (the support-leaf boundary).
