@@ -24908,3 +24908,43 @@ path is a **declared label set** — the tally counts only the labels in `CAUSES
 undeclared one drops a row and the sum breaks. Before writing a floor, ask what would have to
 change for it to go red; if the answer is *nothing*, it is a restatement wearing a floor's
 clothes.
+
+## A published producer can have a machine consumer, and a pipeline lies about it (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.4b` repaired the six `reverify:` fields whose defect was the escape
+layer. Five took the same repair — single quotes outside the program, double quotes inside,
+the shape `.9` landed. The sixth, `0049`, **could not**, and finding out why is the part
+worth carrying.
+
+`scripts/live_doc_inventory.py` derives the Tier-1 read budget's **denominator** by parsing
+the `F=[...]` file list **out of `0049`'s `reverify` line**, with a regex that matches
+**single-quoted** strings. Re-quoting that program the way the other five were re-quoted
+would have made the list double-quoted, the regex would have matched nothing, and the census
+would have floored — a Tier-1 instrument taken down as a side effect of a prose repair.
+Controlled through the module's own functions rather than reasoned about: re-quoted,
+`tier_budget_set()` raises *FLOOR: the Tier-1 budget set parses to `[]`*.
+
+So `0049` was repaired by deleting its two escapes and **nothing else**, its program
+byte-identical otherwise. **Before rewriting a published field, ask who else reads it** —
+`grep` the field's distinctive tokens across `scripts/`, not just the record that carries it.
+A citation is visible in the record; a *parser* is only visible from the other end.
+
+**And two of the six were pipelines reporting the wrong status.** `exemption-list-asserts-absence`
+piped `anvil --dump-config` into `python3`; `0041` piped `git grep -l` into `wc -l`. A pipeline's
+status is its **last** stage's, so an absent binary or an empty match set produced a clean `0`
+and the field reported a pass for a run that never happened. This repository already blocks
+that shape for its own commands — `scripts/hooks/block_status_destroying_pipe.sh` — and had it
+published in two fact cards, because the hook reads what a session *runs* and never what a
+record *says*.
+
+Both now use `set -o pipefail` **inside a subshell**, so pasting the field does not change the
+reader's own shell options, and both floors were controlled by reproduction: a deliberately
+misspelt binary moves `exemption-list` from `0` to `127`, and a pattern nothing matches moves
+`0041` from `0` to `1`.
+
+**The general lesson is that fixing the quoting is not the whole repair.** A field that now
+parses can still be wrong in three further ways — it can report the wrong status, it can write
+a file into the reader's working directory (`0041`'s prose arrow, reproduced: 24 bytes of `wc`
+output in a file named `the`), and it can break something that was reading it. The acceptance
+for the batch was therefore not `bash -n` but the **tree**: `git status --porcelain
+--untracked-files=all` captured before and after running all six, with an empty diff required.
