@@ -421,12 +421,14 @@ shape without hand-authoring config JSON. The four curated presets:
   children per parent) with sibling routing, parent-composed child-input
   cones, and parent-local flops.
 - `structured-emission-max` — maximum structured-surface **diversity**: all
-  eight non-version-gated emit-projections (function / generate-loop / task /
-  multi-output-task / cone-function / mux-if / case-mux-if / casez-mux-if) at
-  `0.25`, plus `comb_mux_prob` / `case_mux_prob` / `casez_mux_prob` raised to
-  `0.35` so the three procedural surfaces have candidate gates, and
-  `nested_generate_loop` since `STRUCTURED-EMISSION-EXPANSION-2.1b.1`. Measured
-  over 20 seeds, a single module carries **all nine shapes at once on 20 of 20**.
+  nine non-version-gated emit-projections (function / generate-loop / task /
+  multi-output-task / cone-function / mux-if / case-mux-if / casez-mux-if /
+  nested-generate-loop) at `0.25`, plus `comb_mux_prob` / `case_mux_prob` /
+  `casez_mux_prob` raised to `0.35` so the three procedural surfaces have
+  candidate gates. Measured over 20 seeds, a single module carries **all nine
+  shapes at once on 20 of 20**. Re-derive the membership rather than trusting
+  this list: `python3 scripts/reverify_knob_presets.py` diffs the default
+  `--dump-config` against the profile's.
 
   It is deliberately **not** every knob at `1.0`. The projections are mutually
   exclusive per gate and run in a fixed order, so at `1.0` the first pass

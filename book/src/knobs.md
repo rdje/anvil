@@ -1197,10 +1197,10 @@ a rich shape in one word:
   children/parent) with sibling routing, parent-composed child-input cones,
   and parent-local flops.
 - `structured-emission-max` — maximum structured-surface **diversity**: all
-  eight non-version-gated emit-projections at `0.25`, plus `comb_mux_prob` /
+  nine non-version-gated emit-projections at `0.25`, plus `comb_mux_prob` /
   `case_mux_prob` / `casez_mux_prob` raised to `0.35` so the three procedural
-  surfaces have candidate gates. One module typically carries all eight
-  shapes at once. Deliberately **not** every knob at `1.0` — see
+  surfaces have candidate gates. One module carries all nine shapes at once on
+  **20 of 20** seeds. Deliberately **not** every knob at `1.0` — see
   ["Combining the surfaces"](structured-emission.md#combining-the-surfaces)
   for why that emits *fewer* shapes, not more.
 - `sv2023-upopts` — `--sv-version 2023` + the `union soft` low-bits-slice

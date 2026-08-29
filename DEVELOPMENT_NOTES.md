@@ -25070,3 +25070,70 @@ writing to the repository root) and `docs/evidence/INVENTORY.md` §2 (one dump f
 its sibling not — then neither directory). **Three in one day is a class, not a coincidence:
 nothing in this repository compares two things that do the same job,** and every one of the
 three was found by *running* something rather than by reading it.
+
+
+## A census of a claim's copies must partition by who may repair them (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.12` had to answer *did this card's figure spread?* — a question
+`.4c1` had already answered with one grep, wrongly, in both files it cleared. The lesson is
+not *grep harder*. It is that a bare total would have been almost useless even if it had been
+right, because **the sites are not interchangeable**. A stale count in `USER_GUIDE.md` is
+prose to repair; the identical sentence in `docs/decisions/0032` is a dated measurement that
+[`0039`](docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md)
+non-license 1 leaves **raw**; the same words in `src/bin/tool_matrix.rs` are a **code** change
+needing a task-tree leaf before an edit. So `reverify_knob_presets.py --spread` prints
+`live / history / source` and never a headline, and the partition *is* the worklist:
+`live 17 · history 19 · source 19` of 55. A sub-tally under a right headline is invisible —
+emit the partition from the producer rather than leaving a reader to count.
+
+**The class also has a shape worth preferring, and the census names it.** A site that writes
+`{ALL_EMIT_SURFACES}` instead of `eight` is classified `DERIVED` and cannot go stale at all;
+one that says *"every non-version-gated surface"* is `NONE` and is not a claim. Both are
+correct outcomes, so folding either into the stale bucket would manufacture findings out of
+the two shapes the repository should be moving toward.
+
+## A correction doctrine mints permanent counter-examples, so its census can never read zero (2026-08-29)
+
+The same slice hit something sharper. [`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)
+requires a claim rewrite to be **non-silent** — to quote the wording it replaced — so **every
+repair adds a permanent copy of the wrong number to the tree**. A line-based census cannot
+tell a live claim from a quotation of a corrected one, and a dated attribution
+(*"`.2` set all eight"*) has the same shape. After repairing all four live sites the mode
+still reads `live STALE 3`, and all three survivors are exactly those: the card's own
+Correction table, the `reverify:` field's `.4c` note, and one dated attribution.
+
+**The failure mode this creates is worse than the noise.** A later author who reads `STALE 3`
+as a worklist and drives it to `0` would be **deleting the non-silence the doctrine demands**.
+So the verdict is printed beside the number — *a STALE row is a reading, never a worklist* —
+the same treatment §8 of `TOOLBOX.md` gives its own worthless zero. **Before writing a census
+over a corrective process, ask what the process itself contributes to the corpus.**
+
+## An instrument inside its own corpus reports its weight rather than exempting itself (2026-08-29)
+
+`--spread` searches for the phrase `non-version-gated`, and the file implementing it names
+that phrase — so **adding the mode moved the population `47 → 50` in the same commit that
+first measured it**. The tempting fix is a one-line self-exclusion. It was refused: a
+self-exemption is the self-authorizing shape this repository declines everywhere else, and it
+would hide a real future defect (the day this script publishes a literal count, it *is* a
+claim that can go stale). Instead the census **counts itself and prints how many of the sites
+are its own**, and a self-test row asserts the property that keeps that harmless — none of its
+own lines may publish a literal count. This is the observer effect `TOOLBOX.md` §10 records
+for a debt baseline, arriving in a text census: *state it in advance rather than leave it for
+the next reader.*
+
+## The commit-msg hook proves a subject's shape, never that its id resolves (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.13`. Commit `9eb8a961` landed with the subject
+`REVERIFY-EXECUTABILITY.4c2a` and the tree declared **no such node** — `4c2a` occurred zero
+times in the file. The hook was satisfied, because it matches an id *pattern*; the limit is
+recorded at [`0106`](docs/decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md)
+§(c) and this is it firing in practice.
+
+**The cost is asymmetric, and that is what makes it worth a note.** The only reader of
+*"does this id resolve?"* is `scripts/live_doc_inventory.py --authority`, which examines
+**landed** commits — so it cannot fire on the commit that creates the breach. The author who
+mints the unresolvable id sees a green pre-commit run; the **next** author opens a session,
+runs the driver, and is blocked by a defect they did not cause and cannot diagnose from the
+error alone. **A gate that reads history protects the repository and never the author who
+breaks it** — so when such a gate is red at session start, suspect the previous commit before
+suspecting your own tree.

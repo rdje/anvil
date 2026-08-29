@@ -19,12 +19,27 @@ preset moves the number without anyone remembering to.
   * leg 2 — an unknown `--profile` is REJECTED and the error names the real presets.
   * leg 3 — an explicit flag beats the preset (the resolution order this card documents).
 
+`--spread` IS A FOURTH MODE AND NOT A FOURTH LEG. It answers the question
+`REVERIFY-EXECUTABILITY.12`'s acceptance forces before the class may be called closed —
+*did this card's figure spread?* — because `.4c1` asked it with **one grep** and concluded
+*"neither `book/src` nor `USER_GUIDE` carries it"*, which was false in both files. A count
+copied out of this card is a shadow of the card's fact (`0033`), so the mode that finds the
+copies belongs with the authority rather than in a catalogue member of its own.
+
+It prints a PARTITION and never a bare total, because the partition is what decides who may
+repair a site: `live` is repairable prose, `history` is layer-B/C the `0039` non-license
+leaves raw, and `source` is a **code** change that needs its own owning leaf. A sub-tally
+under a right headline is invisible, so the producer emits it rather than a reader counting.
+
 FOUR OUTCOMES, NEVER TWO, so *the subject failed* and *the instrument could not look* stay
 apart: `0` every leg held; `1` a leg's claim is false; `2` the instrument could not run —
 no release binary, or a dump that is not JSON. `--self-test` exercises the floors.
+`--spread` reports a population, so it exits `0` on a stale site and `2` only when the
+instrument itself could not look.
 
 Usage:
     python3 scripts/reverify_knob_presets.py
+    python3 scripts/reverify_knob_presets.py --spread
     python3 scripts/reverify_knob_presets.py --self-test
 """
 
@@ -32,6 +47,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -42,6 +58,24 @@ SHARED_EMIT_PROB = 0.25
 SHARED_SELECTOR_PROB = 0.35
 
 EXIT_OK, EXIT_FALSE, EXIT_CANNOT_RUN = 0, 1, 2
+
+# The phrase every copy of this card's figure is built around. It is the whole corpus
+# predicate: narrow enough that the population is hand-checkable, and it is the wording
+# `src/config.rs` itself uses, so a site cannot drift out of the census by paraphrase
+# without also drifting away from the source it mirrors.
+SPREAD_PHRASE = "non-version-gated"
+
+NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
+    "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+}
+
+# Which surface a site sits on decides who may repair it, so the census partitions rather
+# than totalling. `history` is layer B/C, left raw by `0039` non-license 1; `source` is a
+# code change and needs a task-tree leaf of its own before an edit.
+HISTORY_PREFIXES = ("docs/tasks/", "docs/decisions/", "docs/evidence/", "docs/archive/")
+HISTORY_FILES = ("DEVELOPMENT_NOTES.md",)
+SOURCE_PREFIXES = ("src/", "tests/", "examples/", "build.rs")
 
 
 def dump(args: list[str]) -> dict:
@@ -77,9 +111,126 @@ def raised() -> dict:
     return {k: v for k, v in preset.items() if base.get(k) != v}
 
 
+def layer_of(path: str) -> str:
+    """`live` · `history` · `source` — which repair rule governs a site."""
+    if path.startswith(SOURCE_PREFIXES):
+        return "source"
+    if path.startswith(HISTORY_PREFIXES) or path in HISTORY_FILES:
+        return "history"
+    return "live"
+
+
+def count_before(prefix: str) -> tuple[str, object]:
+    """Classify the count a site publishes for the phrase that follows `prefix`.
+
+    Returns `(verdict_token, value)` where the token is `LITERAL` (a number the census
+    can compare), `DERIVED` (a symbol — `ALL_EMIT_SURFACES`, a format placeholder — which
+    cannot go stale and is therefore the shape to prefer) or `NONE` (the site names no
+    count at all, e.g. *"every non-version-gated surface"*).
+
+    Only the two tokens immediately before the phrase are considered. Reaching further
+    would let an unrelated number elsewhere on the line be attributed to this claim, which
+    is the over-count that makes a census's own figure untrustworthy.
+    """
+    # Emphasis and code spans are stripped so `**nine**` reads as `nine`. An underscore is
+    # NOT stripped: it is the interior of every identifier a DERIVED site names, and
+    # removing it turned `ALL_EMIT_SURFACES` into a token that matched nothing.
+    words = re.sub(r"[*`]", "", prefix).split()
+    for token in reversed(words[-2:]):
+        bare = token.strip("{}()[],.:;\"'")
+        if bare.lower() in NUMBER_WORDS:
+            return "LITERAL", NUMBER_WORDS[bare.lower()]
+        if bare.isdigit():
+            return "LITERAL", int(bare)
+        if bare and (bare.isupper() or token.startswith("{")) and any(c.isalpha() for c in bare):
+            return "DERIVED", bare
+    return "NONE", None
+
+
+def tracked_files() -> list[str]:
+    r = subprocess.run(["git", "-C", ROOT, "ls-files"], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit("knob-presets: CANNOT RUN: git ls-files failed — not a clone?")
+    return r.stdout.splitlines()
+
+
+def spread() -> int:
+    """Every site publishing a count for the phrase, joined against the binary."""
+    moved = raised()
+    truth = len([k for k, v in moved.items()
+                 if k.endswith("_emit_prob") and v == SHARED_EMIT_PROB])
+    if truth == 0:
+        raise SystemExit("knob-presets: CANNOT RUN: the derived count is 0 — the diff "
+                         "matched nothing, so there is nothing to join a site against.")
+
+    sites: list[tuple[str, int, str, str, object, str]] = []
+    for path in tracked_files():
+        full = os.path.join(ROOT, path)
+        try:
+            with open(full, "r", encoding="utf-8") as fh:
+                lines = fh.read().splitlines()
+        except (OSError, UnicodeDecodeError):
+            continue
+        for n, line in enumerate(lines, 1):
+            idx = line.lower().find(SPREAD_PHRASE)
+            if idx < 0:
+                continue
+            kind, value = count_before(line[:idx])
+            if kind == "LITERAL":
+                verdict = "AGREES" if value == truth else "STALE"
+            else:
+                verdict = kind  # DERIVED | NONE
+            sites.append((path, n, layer_of(path), verdict, value, line.strip()))
+
+    # THE FLOOR. An empty corpus reports a comfortable zero STALE, and a zero with a zero
+    # denominator is the failure `0055` (c) names — so the denominator is asserted, not
+    # assumed, and a census that matched nothing is an instrument fault rather than a
+    # clean bill of health.
+    if not sites:
+        raise SystemExit(f"knob-presets: CANNOT RUN: no site carries {SPREAD_PHRASE!r} — "
+                         "the corpus predicate matched nothing, which is an instrument "
+                         "fault and not a clean repository.")
+
+    print(f"spread: derived non-version-gated count = {truth} (through the binary)")
+    print(f"spread: {len(sites)} site(s) carry {SPREAD_PHRASE!r}")
+    # THE OBSERVER EFFECT, STATED RATHER THAN EXCLUDED. This file names the phrase it
+    # searches for, so adding the mode moved the population 47 -> 50 in the same commit
+    # that first measured it. Self-exemption is the shape this repository refuses, so the
+    # instrument stays inside its own corpus and reports its own weight instead; S10 holds
+    # the property that makes that harmless — none of these lines publishes a count.
+    own = sum(1 for s in sites if s[0] == "scripts/reverify_knob_presets.py")
+    print(f"spread: {own} of them are this instrument's own text — it names the phrase it "
+          "searches for, so it counts itself rather than claiming an exemption")
+    for layer in ("live", "history", "source"):
+        rows = [s for s in sites if s[2] == layer]
+        tally = {v: sum(1 for s in rows if s[3] == v)
+                 for v in ("STALE", "AGREES", "DERIVED", "NONE")}
+        print(f"  {layer:8s} {len(rows):3d}  "
+              + " ".join(f"{k} {v}" for k, v in tally.items()))
+    print("spread: every STALE site, by layer — `live` is this leaf's to repair, "
+          "`history` stays raw (0039 non-license 1), `source` needs a code-owning leaf:")
+    stale = [s for s in sites if s[3] == "STALE"]
+    for path, n, layer, _, value, text in stale:
+        print(f"  STALE  {layer:8s} {path}:{n}  says {value}, derived {truth}")
+        print(f"         {text[:150]}")
+    if not stale:
+        print("  (none)")
+    # STALE IS NOT A WORKLIST, AND live STALE CANNOT REACH ZERO BY CONSTRUCTION. The census
+    # reads a line, so it cannot tell a live claim from a QUOTATION of a corrected one —
+    # and `0056` requires every claim rewrite to quote the wording it replaced, so each
+    # repair MINTS a permanent STALE site. A dated attribution (*".2 set all eight"*) is the
+    # same shape and is correct as history. Read the rows; do not drive the number down,
+    # because the only way to reach zero is to delete the non-silence the doctrine demands.
+    print("spread: a STALE row is a READING, never a worklist — a quotation of a corrected "
+          "claim and a dated attribution both land here, and `0056` mints one per repair.")
+    return EXIT_OK
+
+
 def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
+    if "--spread" in sys.argv:
+        return spread()
 
     bad = 0
     moved = raised()
@@ -164,6 +315,49 @@ def self_test() -> int:
     row("S5 an unknown profile is rejected",
         subprocess.run([BIN, "--profile", "no-such-profile", "--dump-config"],
                        capture_output=True, text=True).returncode != 0)
+
+    # S6–S9 — the `--spread` extractor, on CONSTRUCTED strings (`0047` rung R1: built
+    # from nothing, so there is no `match` step that can silently no-op).
+    row("S6 a spelled count and a digit both read as LITERAL",
+        count_before("sets all EIGHT ") == ("LITERAL", 8)
+        and count_before("the 9 ") == ("LITERAL", 9)
+        and count_before("with all **nine** ") == ("LITERAL", 9))
+
+    # S7 — THE ROW THAT SEPARATES A CENSUS FROM A GREP. A site naming a symbol cannot go
+    # stale, and one naming no count is not a claim at all; folding either into LITERAL
+    # would manufacture findings out of the two shapes this card should be moving toward.
+    row("S7 a symbol is DERIVED and a countless phrase is NONE",
+        count_before("proved all {ALL_EMIT_SURFACES} ") == ("DERIVED", "ALL_EMIT_SURFACES")
+        and count_before("fact: **every** ")[0] == "NONE"
+        and count_before("The shared probability every ")[0] == "NONE")
+
+    # S8 — the window is TWO tokens. A number further back on the line belongs to some
+    # other claim, and attributing it here is the over-count that would make the census's
+    # own figure worth less than the grep it replaces.
+    row("S8 a number three tokens back is NOT attributed to this claim",
+        count_before("the 4 curated presets raise every ")[0] == "NONE")
+
+    # S9 — the layer partition is what decides who may repair a site, so a wrong split is
+    # a wrong worklist rather than a cosmetic one.
+    row("S9 the layer partition routes live / history / source apart",
+        layer_of("USER_GUIDE.md") == "live"
+        and layer_of("book/src/knobs.md") == "live"
+        and layer_of("docs/tasks/T.md") == "history"
+        and layer_of("DEVELOPMENT_NOTES.md") == "history"
+        and layer_of("src/config.rs") == "source"
+        and layer_of("tests/pipeline.rs") == "source")
+
+    # S10 — the instrument counts ITSELF, so the property that keeps that harmless has to
+    # be asserted rather than assumed: none of its own lines may publish a literal count.
+    # The day one does, this file becomes a claim about the product that can go stale, and
+    # this row fires before the census starts reporting its own prose as a finding.
+    own_lines = [ln for ln in open(os.path.abspath(__file__), encoding="utf-8")
+                 .read().splitlines() if SPREAD_PHRASE in ln.lower()]
+    row("S10 the instrument's own lines publish no literal count",
+        bool(own_lines) and all(
+            count_before(ln.lower()[:ln.lower().find(SPREAD_PHRASE)])[0] != "LITERAL"
+            for ln in own_lines),
+        f"{len(own_lines)} self-line(s)")
 
     print(f"knob-presets --self-test: {passed} passed, {failed} failed")
     return EXIT_OK if failed == 0 else EXIT_CANNOT_RUN

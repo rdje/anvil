@@ -39,21 +39,30 @@ plus the four on-only `SetTrue` toggles `--hierarchy-module-dedup`,
 **`--profile <name>` applies a curated bundle of knob overrides:**
 `arithmetic-heavy` (datapath bias), `deep-hierarchy` (bounded recursive hierarchy
 with sibling routing + parent-local flops), `structured-emission-max` (all
-**eight** non-version-gated emit-projections at `0.25` + the three selector knobs
-at `0.35`), and `sv2023-upopts` (`--sv-version 2023` + the `union soft` up-opt).
+**nine** non-version-gated emit-projections at `0.25` + the three selector knobs
+at `0.35` — **twelve** knobs, derived by the `reverify:` above rather than
+counted here), and `sv2023-upopts` (`--sv-version 2023` + the `union soft`
+up-opt).
 
 **`structured-emission-max` means maximal surface *diversity*, not every knob at
 `1.0`** (`EMIT-SURFACE-INTERACTION-GATE.2`, decision
-[`0032`](../decisions/0032-emit-surface-interaction-gate.md)). The nine
-emit-projections are mutually exclusive per gate and run in a fixed order, so
-under saturation **probability is priority, not intensity**: at `1.0`
+[`0032`](../decisions/0032-emit-surface-interaction-gate.md)). The **ten**
+emit-projections — the `structured_emission` knob group, of which
+`soft_union_slice_prob` is the one version-gated member and belongs to
+`sv2023-upopts` instead — are mutually exclusive per gate and run in a fixed
+order, so under saturation **probability is priority, not intensity**: at `1.0`
 `function_emit` runs second and claims every admissible gate, and the later
-passes emit nothing. Measured — the pre-`0032` preset set four surfaces to `1.0`
-and emitted **one** (796 combinational functions, everything else exactly `0`).
-At `0.25` a single module carries all eight surfaces, downstream-clean across
-Verilator + both Yosys modes + Icarus. A tenth surface joins at the same shared
-value; a `structured_emission`-group drift test in `src/config.rs` fails if it
-does not.
+passes emit nothing. Measured by `0032` over eight surfaces, and left as
+measured — the pre-`0032` preset set four surfaces to `1.0` and emitted **one**
+(796 combinational functions, everything else exactly `0`); re-measured over
+nine at `STRUCTURED-EMISSION-EXPANSION-2.1b.4`, **three** emit and **six** are
+silenced. At `0.25` a single module carries all **nine** at once on **20 of 20**
+seeds, downstream-accepted across Verilator + both Yosys modes + Icarus with
+`coverage_gaps = []` (bank `anvil-emit-surface-interaction-r2`). **A new
+non-version-gated surface joins at that same shared value** — stated without an
+ordinal, because the ordinal is what went stale here; the
+`structured_emission`-group drift test in `src/config.rs` derives the required
+set from the knob catalog and fails if the new surface omits itself.
 
 **Resolution order** (lowest → highest precedence): `Config::default()` →
 `--config <json>` → `--profile <name>` → explicit CLI flags → `--seed`. So an
@@ -75,3 +84,46 @@ and `anvil://catalog/knob-schema` is the per-knob catalog
 Full reference: `book/src/knobs.md` ("Knob presets and CLI-flag promotion") +
 `book/src/agent-mcp.md`. The API-first mandate this serves is
 [[api-first-everything-mcp-accessible]].
+
+
+## Correction — `REVERIFY-EXECUTABILITY.12`, `2026-08-29`
+
+**This is a CLAIM rewrite, not a pointer repair**, so
+[`0056`](../decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) requires it be
+done knowingly and non-silently: what the card said, what the binary says, and what moved
+are all below, and the replaced wording is preserved here rather than left only in git.
+`.4c` was forbidden from fitting this claim to the producer it had just repaired, so it
+recorded the contradiction and left the prose alone; this leaf owns the prose.
+
+**The card contradicted itself, which is worse than being stale** — it said **eight** in
+two places and **nine** in a third, so a reader could not tell which number it stood
+behind:
+
+| Where | It said | The binary says |
+| --- | --- | --- |
+| the preset bullet | *"all **eight** non-version-gated emit-projections at `0.25`"* | **nine**, plus the three selector knobs — **twelve** raised knobs |
+| the diversity paragraph | *"The **nine** emit-projections are mutually exclusive per gate"* | **ten** — the `structured_emission` group, one of them version-gated |
+| the same paragraph | *"At `0.25` a single module carries all **eight** surfaces"* | all **nine**, on **20 of 20** seeds |
+| the forward rule | *"A **tenth** surface joins at the same shared value"* | the tenth already joined; the rule is now stated with **no ordinal** |
+
+**What moved, and why the two numbers are different numbers.**
+`nested_generate_loop_emit_prob` joined the preset at
+`STRUCTURED-EMISSION-EXPANSION-2.1b.1`, taking the non-version-gated set `8 → 9` and the
+whole `structured_emission` group `9 → 10`. The group's tenth member,
+`soft_union_slice_prob`, is **version-gated** and belongs to `sv2023-upopts` — which is
+where *"non-version-gated"* comes from, and why the preset raises nine of ten.
+
+**Re-runnable, and derived rather than copied:**
+`python3 scripts/reverify_knob_presets.py` diffs `--dump-config` at the default against
+`--dump-config --profile structured-emission-max`, so a surface joining or leaving moves
+the number with nobody remembering to. Dated observation, never an expectation: on
+`2026-08-29` it reads `raised=12 emit_prob-at-0.25=9 selector-at-0.35=3`.
+
+**The figure had spread, and one grep had said it had not.** `.4c1` checked `book/src` and
+`USER_GUIDE.md` and reported neither carried it; both did.
+`python3 scripts/reverify_knob_presets.py --spread` re-derives the population and prints it
+partitioned by the layer that decides who may repair a site — `live` prose, `history` that
+[`0039`](../decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md)
+non-license 1 leaves raw, and `source`, which needs a code-owning leaf. The `live` sites it
+named were repaired with this card: `USER_GUIDE.md`, `book/src/knobs.md` and
+`CODEBASE_ANALYSIS.md`.

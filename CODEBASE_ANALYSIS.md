@@ -515,9 +515,16 @@ src/
 │                     two pub consts STRUCTURED_EMISSION_MAX_PROB (0.25)
 │                     + STRUCTURED_EMISSION_MAX_SELECTOR_PROB (0.35), and
 │                     the `structured-emission-max` preset re-pointed at
-│                     them — it now sets all EIGHT non-version-gated
+│                     them — .2 set all EIGHT non-version-gated
 │                     *_emit_prob knobs (was 4) plus comb/case/casez_mux_
-│                     prob. NOT 1.0: the projections are mutually
+│                     prob, and it NOW SETS NINE: nested_generate_loop_
+│                     emit_prob joined at STRUCTURED-EMISSION-EXPANSION-
+│                     2.1b.1, so the group is TEN and the preset raises
+│                     the nine non-version-gated members of it. Derive
+│                     it rather than reading a count here — python3
+│                     scripts/reverify_knob_presets.py diffs the two
+│                     dumps (REVERIFY-EXECUTABILITY.12).
+│                     NOT 1.0: the projections are mutually
 │                     exclusive and run in a fixed order, so at 1.0 the
 │                     first pass claims every gate and five surfaces emit
 │                     nothing — re-measured over NINE at `.1b.4`, still
