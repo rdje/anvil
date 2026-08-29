@@ -25365,3 +25365,51 @@ the case where the claim is FALSE** — if that is the same value, you have writ
 measurement, not a test. The producer that replaced it keys on the dropped cell, carries the
 opposite direction as its control, and asserts the identical counts in its own self-test so
 the vacuity stays visible to the next reader.
+
+
+## Narrowing a predicate on a FACT is repair; narrowing it on the corpus is fitting (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.16` had to decide whether *"a `reverify:` that reads a path no leg of
+it creates"* can be watched. The first cut fired on **27 of 160**. Four narrowings took it to
+**5**, and what makes them legitimate is that each is checkable without reading anyone's
+intent:
+
+- **git tracks files, not directories**, so `docs/tasks` was absent from the tracked set while
+  present in every clone — ask the filesystem (27 → 22).
+- **a quoted token is not a path the shell opens.** `sed -n 's/…\1/p'`, `perl -pi -e
+  's/NOMATCH/x/g'`, `echo '[x](../../USER_GUIDE.md)'` — regex fragments and fixture strings
+  that look exactly like paths (22 → 8).
+- **a glob is a pattern**: `scripts/check_*.sh` surfaces as the prefix `scripts/check_`.
+- **a `<rev>:<path>` reads a git object**, which is how `0056` keeps a retired file reachable —
+  firing on it would flag the repair (8 → 5).
+
+**What was NOT done is the point.** Of the 5 survivors, 3 are `./target/release/anvil` with the
+build precondition **stated in the annotation** and 1 is real. The predicate could be pushed to
+1-of-1 only by reading whether the annotation *says so* — and that is prose,
+`DOCTRINE_ENFORCEMENT.md` §9's named blind spot. **The rate is not the finding; the reason it
+cannot fall further is.** So the census is an instrument, in no driver, and nothing re-runs it.
+
+**And the near-miss is worth more than the ruling.** A crude substring check over those
+annotations reported `cli-flag-audit-must-be-command-scoped` as unstated; reading it shows
+*"both need a release build"*. That is `.5a`'s recorded lesson — repairing against a **list**
+accuses the records the list is wrong about — and it is exactly why the acceptance said
+*hand-classify every row*.
+
+## "It cannot run" can be hiding "it was the wrong test" (2026-08-29)
+
+The defect `.16` repaired was registered as an unstated precondition: the field linted
+`generated/mod_42_0000.sv`, which no leg of it creates, so a clean clone gets `%Error: cannot
+find file`. True — and not the whole story.
+
+**That file is an `--out` corpus artifact whose name MATCHES its module**, and `DECLFILENAME`
+fires precisely when a module's name does *not* match its file. So the published command
+**could never have tripped the warning the card is about**, even with the corpus present. It
+was not merely unrunnable; it was testing something else.
+
+**An unrunnable proof hides its own content**, because nobody ever sees what it would have
+said. The repair had to build a *fixed-filename* dump — the thing the claim is actually about
+— and to read **two counts** rather than an exit code: measured, the dump also carries
+`UNUSEDSIGNAL`, so `verilator` exits 1 in **both** directions and `-Wno-DECLFILENAME` does not
+make `-Wall` clean; it removes exactly one artifact. **When you repair a command that never
+ran, re-derive what it was supposed to prove** — do not assume the old command was the right
+one merely because it was pointed at the right subject.
