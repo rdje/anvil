@@ -25519,12 +25519,32 @@ by saying the same false thing in different words, and the third list said it in
 at all: it was an array of eight field reads with a comment. **A phrase-keyed census bounds
 the population it can see, never the population that exists**, so a leaf scoped to a census's
 output is scoped to that predicate — and closing the class needs a second predicate over the
-same subject, chosen to fail differently. Here the second predicate was structural (cluster
-the identifiers) where the first was lexical (match the phrase) — and a **third** was still needed,
-because `--spread` reads **line by line** and `book/src/structured-emission.md:1437` split the claim
-across a line break: *"with all eight"* ending one line, *"non-version-gated surfaces"* beginning the
-next, eleven lines above a correctly-updated `>= 9`. That site is invisible to a line-keyed census **by
-construction**, not by bad tuning. **Three predicates, each blind exactly where the last one looked.**
+same subject, chosen to fail differently. **CORRECTED AT `.3a`, ON THE OWNER'S CHALLENGE — the paragraph above is right and the one that
+followed it was wrong, so it is replaced rather than deleted (`0056`).** It read: *"Here the second
+predicate was structural (cluster the identifiers) where the first was lexical (match the phrase) — and a
+third was still needed … Three predicates, each blind exactly where the last one looked."* Two of its
+factual legs do not hold. The third hand-written list did **not** say the false thing in no words: its
+doc comment read `/// … turns on **all eight**` then `/// non-version-gated surfaces at once` — **in
+words, split by a line break**. And the cross-line predicate that "found exactly one more site" required
+the phrase within 3 characters of line start, which excludes every `/// ` comment in the repository;
+widened to strip a comment prefix it returns **four** pre-repair (`structured-emission.md:1438`,
+`tool_matrix.rs:1268` / `:4863` / `:13495`) and **zero** post-repair.
+
+**So the honest lesson is smaller, cheaper and more useful than the one first published.** One
+correctly-written cross-line predicate finds all four — *including* the third hand-written list. The
+structural sweep is the predicate I happened to run, not one the corpus required, and "three predicates,
+each blind where the last looked" was a story assembled from the order of my own session rather than a
+property of the defect. What is actually true: **`--spread` is line-keyed, and four of this class's
+source-layer defects hid behind a single line break.** The remedy is one predicate widening in one
+producer, not a doctrine about dimensional diversity — and a census whose unit is the *line* should say
+so, because every multi-line prose format in the repository (a `///` block, a wrapped markdown bullet)
+splits claims across that unit routinely.
+
+**The failure mode behind all of it is the one `.1b.6` already recorded on this tree**: every wrong
+number here was composed at *report* time from figures gathered earlier in the session — a post-triage
+count of 3 published where the producer says 6, a "23 doc comments" no producer yields — instead of
+re-derived at the moment of writing. Two prior leaves on this tree were opened for the same reason. **The
+producer is cheap; running it again while writing the sentence is the whole discipline.**
 
 **The repair is one derivation with four readers, not four corrected copies.** Re-typing `8`
 as `9` would have reproduced the defect on the eleventh surface, which is exactly how these
