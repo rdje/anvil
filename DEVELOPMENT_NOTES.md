@@ -25137,3 +25137,66 @@ runs the driver, and is blocked by a defect they did not cause and cannot diagno
 error alone. **A gate that reads history protects the repository and never the author who
 breaks it** — so when such a gate is red at session start, suspect the previous commit before
 suspecting your own tree.
+
+
+## A `->` written to show a reader what to expect is a redirect (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.11`. `bash` tokenizes `->` as the word `-` followed by the
+redirection operator `>`, so a `reverify:` field that used arrows to *display* an expected
+answer **wrote files into the reader's working directory instead of checking anything**.
+`0043` published two of them; pasting the field created `PUBLIC` (0 B) and `matched` (144 B)
+and **exited 0**, because the status is that of whatever ran last.
+
+**The arrow was not the interesting part — what it hid was.** Reproducing it turned up two
+defects the redirect had been masking for the field's whole life:
+
+- **The network leg had never executed.** The stray `-` became an extra positional argument
+  and `gh` rejected its own invocation (*"accepts at most 1 arg(s), received 2"*). The claim
+  the record exists to defend had never been checked by anyone pasting the field, and the
+  `0` came from the *next* leg.
+- **The surviving expectation was stale.** The field asserted *"matched by `.gitignore:19`"*;
+  `.gitignore` has grown and the `.cache/` pattern now sits at line **27**. The repair is not
+  to re-pin `27` — **a line number is a copy that goes stale**, so the *pattern* is the claim
+  and the locator is *printed*.
+
+**A field that exits 0 while doing nothing it claims is the worst shape available**, and it
+is only findable by running it. `TOOLBOX.md` §9's *nothing will catch this for you* is
+literal here: the file a published field creates is untracked, made and deleted between two
+commits, so no pre-commit check ever sees a tree containing it.
+
+## A census over a corrective process counts the corrections (2026-08-29)
+
+Two independent instruments hit this in one session, which is what turns it from an anecdote
+into a property.
+
+- `reverify_knob_presets.py --spread` (`.12`): [`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)
+  requires a claim rewrite to quote the wording it replaced, so **every repair adds a
+  permanent copy of the wrong number** to the corpus. `live STALE` cannot reach zero.
+- `reverify_inert_leg_census.py` (`.11`): replaying `collect()` per revision, STRICT reads
+  27 → 12 at `.6c5`, 11 at `.10`, **13 at `.9` (+2)**, **15 at `.4c1` (+2)**, and 15 at every
+  commit since. Its **only two increments in the window land exactly on the two repair
+  commits** — because each repair leaves an amendment comment that *names* the commands it
+  repaired, and the predicate reads a command token in a comment region.
+
+**The failure this sets up is a later author reading the count as a worklist and driving it
+to zero — which would delete the non-silence the doctrine demands.** So the verdict is
+printed beside the number rather than left to inference. **Before writing a census over a
+class the repository actively repairs, ask what the repair itself contributes to the
+corpus** — and if the answer is *"one member per repair"*, say so in the instrument's own
+output, not in the leaf that happens to notice.
+
+## Toggle one factor to attribute a number, and units are a factor (2026-08-29)
+
+`.11` was registered on *"**8** fields carried a bare arrow"*. Re-derived at the same
+revision it is **8 arrows across 5 fields**. The tempting explanation — that the original
+predicate searched whole fields where the new one searches the command region — is
+**measurably wrong**: at `b160224` the two scopes give *identical* numbers, 5 fields and 8
+arrows either way. So scope contributes exactly zero and **the entire discrepancy is the
+unit**, in a sentence whose other half (*"2 parsed far enough to fire"*) was counting fields.
+`.4b`'s later *"exactly one ASCII arrow remains"* is the same slip inverted — one **field**,
+carrying **two** arrows.
+
+**A count with no unit is not a measurement**, and this tree has now published three of them.
+The cheap discipline that catches it: re-derive the historical figure through `--rev` rather
+than carrying it in prose, and make the producer print *both* units when a thing can be
+counted two ways.
