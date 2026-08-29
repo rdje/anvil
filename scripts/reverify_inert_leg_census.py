@@ -79,7 +79,18 @@ import re
 EXIT_OK = 0
 EXIT_FLOOR = 2
 
-CMD = r"(?:bash|python3|git|cargo|mdbook|for|env|\./scripts/|[A-Z_]{4,}=)"
+# THE WORD-LIKE ALTERNATIVES CARRY A TRAILING WORD BOUNDARY, and the one that did not was
+# reading a PREFIX of unrelated English. `for` matched `form`, `forbids`, `forbid`, `former`,
+# `format`, `forty`, `forgotten`, `foreign`, `former_path` and `forbidden` — **24** non-keyword
+# tokens against 45 real ones, measured over the live comment regions at
+# `REVERIFY-EXECUTABILITY.14`. It put `0110` in STRICT on `forbidden-leg-exit=1`, so the ONE
+# member the referent leg did not supply was a mis-tokenization.
+#
+# This is a LEXICAL repair and deliberately not a semantic one. `0115` documents the separate,
+# larger class — the English preposition *"for"*, which really is the shell keyword as a token —
+# and that stays flagged, because excluding it would mean reading intent out of a word list.
+# Fixing where a token ENDS is not tuning; deciding what a token MEANS would be.
+CMD = r"(?:(?:bash|python3|git|cargo|mdbook|for|env)\b|\./scripts/|[A-Z_]{4,}=)"
 STRICT_RE = re.compile(r"\b(?:then|next|and then|finally|afterwards)\b[:,]?\s+"
                        r"(?:the\s+\w+\s+itself:\s*)?(" + CMD + r"\S*)", re.I)
 LOOSE_RE = re.compile(r"(?:^|[\s;(])(" + CMD + r"\S*)")
@@ -184,11 +195,26 @@ def overlap(corpus: list[tuple[str, str]]) -> dict:
     loose = {r["card"] for r in inert["rows"]}
     unpasteable = {r["card"] for r in paste["rows"] if r["verdict"] in pf.NOT_PASTEABLE}
     whole = {r["card"] for r in inert["inert_commands"]}
-    # THE DENOMINATOR IS ASSERTED. An empty join reports perfect disjointness, which reads
-    # exactly like a clean result.
+    # THE DENOMINATOR IS ASSERTED — and it is the DENOMINATOR, not the numerator. This floor
+    # used to require both SETS to be non-empty, and that is a floor that FIRES ON SUCCESS:
+    # `REVERIFY-EXECUTABILITY.4` repaired the pasteability class to `0 of 160`, so from
+    # `.4c2` onward `--self-test` exited 1 on a repository where nothing was wrong. Measured
+    # at `.14`: red at `HEAD` (`strict=15 unpasteable=0`) before this leaf changed a byte,
+    # and `.4c2`'s own log recorded *"sibling censuses green"* — from the plain census, which
+    # does not run this leg. **A red mode disables its own control**, and here it did so
+    # silently for four commits.
+    #
+    # What the join actually needs is that both censuses LOOKED at a real corpus. An empty
+    # numerator is then a fact about the repository — the classes are disjoint because one
+    # was repaired away — and is reported rather than raised.
+    if not inert["carrying_reverify"] or not paste["carrying_reverify"]:
+        raise SystemExit("inert-legs: FLOOR: a census examined NOTHING — inert "
+                         f"{inert['carrying_reverify']}, paste {paste['carrying_reverify']} "
+                         "field(s). The extractor is broken; the join means nothing.")
     if not strict or not unpasteable:
-        raise SystemExit("inert-legs: FLOOR: one side of the join is empty, so the overlap "
-                         f"means nothing — strict={len(strict)} unpasteable={len(unpasteable)}")
+        print(f"inert-legs: the join is EMPTY BY REPAIR, not by disjointness — strict "
+              f"{len(strict)}, unpasteable {len(unpasteable)}, over "
+              f"{inert['carrying_reverify']} field(s) both censuses examined.")
     return {"strict": len(strict), "unpasteable": len(unpasteable),
             "both": len(strict & unpasteable), "strict_only": len(strict - unpasteable),
             "unpasteable_only": len(unpasteable - strict),
@@ -238,6 +264,26 @@ def main() -> int:
           f"which also catches a command merely NAMED in prose")
     print(f"inert-legs: the GAP is {res['loose'] - res['strict']} — REVERIFY-EXECUTABILITY.6a "
           f"read every one and classified it; see that leaf.")
+    # THE VERDICT BESIDE THE NUMBER, because the number no longer means what its own label
+    # says. `REVERIFY-EXECUTABILITY.14` read all 15 live STRICT members one at a time against
+    # the definition and found **0** that a reader was meant to run: 15 of 15 carry a
+    # `REVERIFY-EXECUTABILITY` amendment note, and 12 of 15 carry the literal sentence
+    # *"EVERY LEG IS BEFORE THIS COMMENT"* — the sentence a repair writes to declare that
+    # nothing after the marker is a leg. The predicate is flagging the assertion of its own
+    # absence, because `0056` requires a repair to leave a non-silent note and the referent
+    # leg reads a continuation marker plus a tracked path named in that note as prose.
+    #
+    # The marker set is NOT tuned to make this go away. Narrowing it to fit the corpus it is
+    # measuring is the fit `.14`'s acceptance forbids, and `0075`'s precedent is to decline a
+    # predicate and say why. So the count stays and the reading is printed with it.
+    print("inert-legs: STRICT IS A POPULATION AT RISK, NOT A DEFECT LIST. .14 read the 15 "
+          "members standing before its own lexical repair, one at a time: 0 are a leg a "
+          "reader was meant to run, 15 of 15 are this tree's own repair notes, and 12 of 15 "
+          "literally say 'EVERY LEG IS BEFORE THIS COMMENT' — the sentence a repair writes "
+          "to declare that nothing after the marker is a leg. One of the 15 was a "
+          "mis-tokenization and is gone, leaving the 14 above. The class this census exists "
+          "for was EMPTIED by .6c and refilled by the notes those repairs had to write; the "
+          "marker set is deliberately NOT narrowed to hide that.")
     print(f"inert-legs: PARTITION OF THE REPAIR — {res['reached_by_alternation']} field(s) "
           f"the pinned CMD alternation reaches, {res['recovered_by_referent']} it MISSED and "
           f"the tree-resolved referent leg recovers")
@@ -351,14 +397,44 @@ def self_test() -> int:
         whole_command_inert(ok_heredoc) is None,
         f"terminator={whole_command_inert(ok_heredoc)!r}")
 
-    # S13 — the join with `.4` is DERIVED and its denominator is asserted. A join whose
-    # sides are empty reports perfect disjointness, which reads exactly like a clean result.
+    # S13 — the join with `.4` is DERIVED and its arithmetic closes. The row used to say
+    # *"and both sides are non-empty"* and the floor behind it enforced that, which made it
+    # fire the moment `.4` repaired the pasteability class to zero — a floor that fails on
+    # success. What has to be real is the DENOMINATOR both censuses examined; an empty
+    # numerator is a fact about the repository and is reported, not raised (`.14`).
     ov = overlap(cards())
-    row("S13 the overlap with .4 is derived, and both sides are non-empty",
+    row("S13 the overlap with .4 is derived, its arithmetic closes, and the corpus is real",
         ov["both"] + ov["strict_only"] == ov["strict"]
         and ov["both"] + ov["unpasteable_only"] == ov["unpasteable"]
-        and ov["union"] == ov["strict"] + ov["unpasteable"] - ov["both"],
-        f"both={ov['both']} union={ov['union']}")
+        and ov["union"] == ov["strict"] + ov["unpasteable"] - ov["both"]
+        and live["carrying_reverify"] > 0,
+        f"both={ov['both']} union={ov['union']} over {live['carrying_reverify']} field(s)")
+
+    # S14a — and the repaired floor must still FIRE on the thing it exists for: a census that
+    # examined nothing. Without this the repair could have turned a false alarm into no alarm.
+    try:
+        overlap([("docs/decisions/f.md", "answers:\n  - q\nnoreverify: x\n")] * 120)
+        floored_empty = False
+    except SystemExit:
+        floored_empty = True
+    row("S14a the repaired join floor still fires when a census examined NOTHING",
+        floored_empty, "a corpus of 120 cards, none carrying a reverify:")
+
+    # S14 — THE WORD BOUNDARY, both halves. `for` must still match the shell keyword and must
+    # NOT match the English words it was reading as one; the row fails if a later edit drops
+    # the `\b` (the words come back) or over-tightens it (the keyword stops matching). Only
+    # asserting the negative half would pass for a predicate that matches nothing at all.
+    row("S14 `for` matches the keyword and NOT a longer word starting with it",
+        bool(LOOSE_RE.search("; for f in a b; do echo $f; done"))
+        and not LOOSE_RE.search("; form and format and forbidden-leg-exit=1 and former_path"),
+        "the .14 lexical repair: 24 non-keyword tokens were being read as `for`")
+
+    # S15 — and the same boundary in STRICT, which is where the mis-tokenization actually
+    # cost a member: `0110` was STRICT on `then forbidden-leg-exit=1`.
+    row("S15 STRICT does not fire on a continuation followed by a longer word",
+        not STRICT_RE.search("; then forbidden-leg-exit=1, assertion 9 firing")
+        and bool(STRICT_RE.search("; then git show HEAD:f")),
+        "the one adjacency-only STRICT member was this accident")
 
     print(f"inert-legs --self-test: {passed} passed, {failed} failed")
     return EXIT_OK if failed == 0 else EXIT_FLOOR

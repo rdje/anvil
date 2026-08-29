@@ -25200,3 +25200,61 @@ carrying **two** arrows.
 The cheap discipline that catches it: re-derive the historical figure through `--rev` rather
 than carrying it in prose, and make the producer print *both* units when a thing can be
 counted two ways.
+
+
+## A floor that fires on success is worse than no floor (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.14`. `reverify_inert_leg_census.py --self-test` had been exiting 1
+since `.4c2` — not because anything was wrong, but because `.4` had **succeeded**. The join
+with the pasteability census carried an anti-vacuity floor demanding that *both* joined sets
+be non-empty, and `.4` repaired one of them to `0 of 160`. The floor could not tell *"the
+extractor broke"* from *"the class was repaired away"*, so a green repository failed its own
+control.
+
+**Two costs, and the second is the expensive one.** The false alarm is cheap. What is not is
+that a red mode disables its own evidence: for four commits nothing that self-test asserts was
+being checked, and `.4c2`'s log recorded *"sibling censuses green"* in good faith — from the
+**plain** census, which does not run that leg.
+
+**The repair is the one this repository keeps re-learning: assert the DENOMINATOR, not the
+numerator.** What a join needs is that both censuses *looked at a real corpus*; an empty
+numerator is then a fact about the repository and gets reported, not raised. And the repair
+needs its own control — `S14a` starves the corpus and requires the floor to fire — because
+otherwise a false alarm has quietly been traded for **no** alarm.
+
+## A token's END is lexical; what a token MEANS is not (2026-08-29)
+
+The same leaf found `CMD`'s `for` alternative carrying no trailing word boundary, so it matched
+the *prefix* of ordinary English: **24** non-keyword tokens against 45 real ones — `form`,
+`forbids`, `former_path`, `format`, `foreign`, `forgotten`, and `forbidden-leg-exit=1`, which
+is what had put `0110` in `STRICT`.
+
+**The line between repairing a predicate and tuning it runs exactly here.** Fixing where a
+token *ends* is a lexical fact, checkable without reading anyone's intent, and it is a repair.
+Deciding that the English preposition *"for"* is not the shell keyword `for` — which it
+lexically **is** — would be reading intent out of a word list, and that stays flagged as
+[`0115`](docs/decisions/0115-a-predicate-keys-on-a-referent-the-tree-resolves-not-on-a-vocabulary.md)
+documents it. **Both halves of the boundary need a control**, or the row passes for a predicate
+that matches nothing: `S14` requires the keyword to still match *and* the longer words not to.
+
+## A predicate can end up flagging the sentence that declares its own absence (2026-08-29)
+
+The finding `.14` exists for. Reading all 15 live `STRICT` members one at a time: **0** is a
+continuation a reader was meant to run. **15 of 15** carry a `REVERIFY-EXECUTABILITY`
+amendment note, and **12 of 15** carry the literal sentence *"EVERY LEG IS BEFORE THIS
+COMMENT"* — the sentence a repair writes to say that nothing after the marker is a leg.
+
+**The mechanism is not carelessness, it is the correction doctrine working.**
+[`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md) requires a repair
+to leave a non-silent note; the note names the commands it repaired and the paths it touched;
+the referent leg reads *a continuation marker plus a tracked path* and cannot tell that pairing
+in prose from one in an instruction. So `.6c` **emptied** the real class and **refilled** it
+with its own paperwork.
+
+**The tempting fix is to narrow the marker set until the prose falls out — and that is fitting
+a predicate to the corpus it is measuring.** `now` alone accounts for 7 of the 15, almost
+always as a tense (*"is now three LEGS"*), and dropping it would look like a repair while
+destroying the predicate's meaning. [`0075`](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md)
+already declined a predicate on this ground. **So the count stays and the reading is printed
+beside it** — the treatment `TOOLBOX.md` §8 gives its own worthless zero. A number whose label
+has stopped being true is repaired by *saying so in the instrument*, not by moving the number.
