@@ -1029,8 +1029,12 @@ mod tests {
     /// no-op; re-bank with
     ///   ANVIL_DUMP_SEQ_MODULE_SV=1 cargo test --lib \
     ///     sequential_dedup_merged_design_is_downstream_clean
-    /// then lint anvil-seq-module-merged.sv with verilator --lint-only -Wall
-    /// + yosys (both modes) + iverilog -g2012.
+    /// then lint **the printed path** with the three tools: verilator
+    /// --lint-only -Wall, yosys in both modes, and iverilog -g2012. The
+    /// dump lands on the project's own volume via `crate::paths`, in a
+    /// sandbox directory — never the working directory, which for `cargo
+    /// test` is the crate root, so the file used to land untracked in the
+    /// repository itself (`DUMP-HOOK-SANDBOX-PARITY.1`).
     #[test]
     fn sequential_dedup_merged_design_is_downstream_clean() {
         let leaf_a = delay2_leaf("leaf_a", false);
@@ -1044,11 +1048,16 @@ mod tests {
         crate::ir::validate::validate_design(&design)
             .expect("merged sequential-equivalence design should validate");
         if std::env::var("ANVIL_DUMP_SEQ_MODULE_SV").is_ok() {
-            std::fs::write(
-                "anvil-seq-module-merged.sv",
-                crate::emit::to_sv_design(&design),
-            )
-            .unwrap();
+            // Per-process, so two concurrent banking runs on one clone
+            // write two files rather than racing one (`CI-GATE-HEALTH.10`);
+            // the path to lint is the one printed below. This mirrors the
+            // `ANVIL_DUMP_BISIM_SV` hook in `crate::ir::compact` rather
+            // than minting a second convention.
+            let dir = crate::paths::process_scratch("anvil-seq-module-dump");
+            std::fs::create_dir_all(&dir).unwrap();
+            let path = dir.join("anvil-seq-module-merged.sv");
+            std::fs::write(&path, crate::emit::to_sv_design(&design)).unwrap();
+            eprintln!("ANVIL_DUMP_SEQ_MODULE_SV: wrote {}", path.display());
         }
     }
 

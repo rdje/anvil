@@ -51,11 +51,11 @@ exactly as it found it.
   Commit: `DUMP-HOOK-SANDBOX-PARITY.0 — one hook went to the sandbox and its sibling did not`
 
 - ID: `DUMP-HOOK-SANDBOX-PARITY.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Repair src/ir/dedup.rs's dump hook to match its already-correct sibling: process-scoped sandbox, directory created, path printed.`
   Acceptance: `COPY THE SIBLING, DO NOT INVENT A SECOND CONVENTION — one mechanism, never two. src/ir/compact.rs already does exactly this and carries the two citations that explain each half: crate::paths::process_scratch for the repository-derived sandbox (VOLUME-DATA-LOCALITY.2) and the per-process suffix so two concurrent banking runs on one clone write two files rather than racing one (CI-GATE-HEALTH.10). THE PRINTED PATH IS PART OF THE REPAIR AND NOT A NICETY: the sandbox directory carries the writing process's PID, so a caller cannot construct the path and the hook is useless to a reader unless it prints where it wrote — which is exactly what the sibling does and what REVERIFY-EXECUTABILITY.4c2 needs in order to capture it. UPDATE THE DOC COMMENT ABOVE THE TEST, which currently tells a reader to lint anvil-seq-module-merged.sv as though it were in the working directory. VERIFY AT THE TREE, not by inspection: capture git status --porcelain --untracked-files=all either side of a run of the hook and require an empty diff, on a QUIESCENT tree — the contamination REVERIFY-EXECUTABILITY.4c1 recorded. This is a src/ change, so cargo check --all-targets, cargo test and scripts/hygiene.sh all run, and tests/snapshots.rs must stay byte-identical: the hook is test-only and gated behind an env var, so the emitted RTL cannot move and a snapshot change here would be a real finding.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `REPAIRED BY COPYING THE SIBLING, AND VERIFIED AT THE TREE RATHER THAN BY INSPECTION. THE DEFECT, REPRODUCED BEFORE THE EDIT: running the hook left a 963-byte untracked anvil-seq-module-merged.sv in the repository root. AFTER: it writes a per-process anvil-seq-module-dump directory under .cache/anvil-sandbox/ and PRINTS that path on stderr, and git status --porcelain --untracked-files=all captured either side of a run shows an EMPTY diff — the acceptance this leaf named, taken on a quiescent tree. THE PATTERN IS THE SIBLING'S, NOT A SECOND CONVENTION: crate::paths::process_scratch for the repository-derived sandbox, create_dir_all, write inside it, print the path, and both of the sibling's citations carried across in the comment — VOLUME-DATA-LOCALITY.2 for the sandbox and CI-GATE-HEALTH.10 for the per-process suffix that stops two concurrent banking runs racing one file. THE PRINTED PATH IS LOAD-BEARING rather than decorative: the directory carries the writing process's PID, so no caller can construct it and the hook is useless to a reader without the line. THE DOC COMMENT ABOVE THE TEST IS CORRECTED TOO — it told a reader to lint anvil-seq-module-merged.sv as though it sat in the working directory, which is exactly the belief that made the defect invisible. AND THE PINNED-LINT GATE CAUGHT THE FIRST DRAFT OF THAT COMMENT: scripts/hygiene.sh went RED on 4 instances of clippy's doc list item without indentation, because a continuation line opening with a plus sign reads as a markdown list item — a lint that is not in this workstation's default set, which is the whole reason 0107 pinned the toolchain and COMMIT.md reads the pin rather than remembering it. Reworded, hygiene EXIT 0 on 1.98.0. Checks: cargo check --all-targets exit 0; cargo test exit 0 with tests/snapshots.rs BYTE-IDENTICAL, which is the claim that matters for a src/ change — the hook is test-only and env-gated, so the emitted RTL cannot move and a snapshot change here would have been a real finding; scripts/hygiene.sh EXIT 0 on the toolchain ci.yml pins; bash scripts/check_doctrines.sh 12 of 12 PASS.`
+  Commit: `DUMP-HOOK-SANDBOX-PARITY.1 — the dump goes to the sandbox, like its sibling`
 
 - ID: `DUMP-HOOK-SANDBOX-PARITY.2`
   Status: `pending`
@@ -68,8 +68,7 @@ exactly as it found it.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DUMP-HOOK-SANDBOX-PARITY.1` | `pending` | **Next.** One line, with the correct pattern already written in the sibling hook and both of its citations in place. `REVERIFY-EXECUTABILITY.4c2` is blocked behind it: that leaf cannot publish a producer whose documented command pollutes the reader's repository root. |
-| 2 | `DUMP-HOOK-SANDBOX-PARITY.2` | `pending` | Deliberately last — see its Acceptance. |
+| 1 | `DUMP-HOOK-SANDBOX-PARITY.2` | `pending` | The only leaf left. Deliberately last — see its Acceptance: with `.1` landed the population is **0 of 54**, so any detector is now fitted to a repaired baseline rather than a broken one. |
 
 ## Decisions
 
@@ -105,14 +104,23 @@ exactly as it found it.
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
 | `2026-08-29` | `.0` | `REPRODUCED, not read: running the fact card's own published command leaves a 963-byte untracked anvil-seq-module-merged.sv in the repository root, matched by no .gitignore rule. Population measured over tracked .rs under src/, tests/ and examples/: 54 write call sites across 69 files, exactly 1 with a bare relative literal (src/ir/dedup.rs:1047), and 2 declared ANVIL_DUMP_* hooks of which the sibling is already correct.` | `Registered. The class is one instance with an in-tree correct pattern to copy. VOLUME-DATA-LOCALITY is done and its goal is off-volume writes, which this is not, so a new tree rather than a reopened one. NO-BOOT-VOLUME-REFS is structurally blind to it. Registration only — no src/ changed, so the DUT is byte-identical.` |
+| `2026-08-29` | `.1` | `Reproduced before the edit (963-byte untracked file in the repo root) and verified after it at the TREE: git status --porcelain --untracked-files=all either side of a run shows an EMPTY diff. cargo check --all-targets exit 0; cargo test exit 0 with tests/snapshots.rs byte-identical; scripts/hygiene.sh EXIT 0 on 1.98.0, the toolchain ci.yml pins; check_doctrines.sh 12/12 PASS.` | `The hook now writes a per-process anvil-seq-module-dump directory under .cache/anvil-sandbox/ and prints it, matching its sibling exactly. hygiene.sh went RED on the first draft of the doc comment — 4 clippy doc list item without indentation, a lint absent from this workstation's default set — which is 0107's pin earning its keep. Population 1 of 54 to 0 of 54. REVERIFY-EXECUTABILITY.4c2 is unblocked.` |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
 | `.0` (registration) | `DUMP-HOOK-SANDBOX-PARITY.0 — one hook went to the sandbox and its sibling did not` | Registration only; found by `REVERIFY-EXECUTABILITY.4c2` by reproduction. |
+| `.1` | `DUMP-HOOK-SANDBOX-PARITY.1 — the dump goes to the sandbox, like its sibling` | One `src/ir/dedup.rs` hook plus its doc comment. Unblocks [`REVERIFY-EXECUTABILITY.4c2`](REVERIFY-EXECUTABILITY.md). |
 
 ## Changelog
+
+- `2026-08-29` (`.1`): the hook writes into a process-scoped sandbox and prints the path,
+  copied from its sibling rather than re-invented; the doc comment above the test is corrected
+  too. Population **1 of 54 → 0 of 54**. `scripts/hygiene.sh` caught the first draft of that
+  comment on a clippy lint absent from this workstation's default toolchain, which is
+  [`0107`](../decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md)'s
+  pin earning its keep. `REVERIFY-EXECUTABILITY.4c2` is unblocked.
 
 - `2026-08-29` (`.0`): Created task tree. Found by reproduction while
   `REVERIFY-EXECUTABILITY.4c2` was making `sequential-module-dedup`'s downstream-lint claim

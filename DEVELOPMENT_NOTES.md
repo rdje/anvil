@@ -24988,3 +24988,45 @@ the driver and every registered check returns nothing; the staging lives in the 
 driver. And **a producer named but not resolvable is the same defect as a deleted one**:
 `knob-presets` invoked a bare `anvil`, which is on no reader's `PATH` and on this workstation
 resolves to a shell alias.
+
+## A convention applied to one call site and not its sibling (2026-08-29)
+
+`DUMP-HOOK-SANDBOX-PARITY.1` fixed a one-line defect that had been sitting in plain sight, and
+the interesting part is *why nothing found it*.
+
+ANVIL has exactly two `ANVIL_DUMP_*` test hooks. `src/ir/compact.rs`'s writes into a
+process-scoped sandbox derived from the repository root, creates the directory, and **prints
+the path it wrote** — with both of its citations in-line, `VOLUME-DATA-LOCALITY.2` for the
+sandbox and `CI-GATE-HEALTH.10` for the per-process suffix that stops two concurrent banking
+runs racing one file. `src/ir/dedup.rs`'s wrote to a **bare relative filename**, and `cargo
+test` runs with the crate root as its working directory, so running the fact card's own
+published re-verification dropped a 963-byte untracked `.sv` **in the repository root**.
+
+**The correct pattern was already written down, in the same repository, with its reasons
+attached.** The repair cost a copy. What it lacked was anything that compares two call sites
+doing the same job — and the doctrine that looks nearest is structurally blind: `NO-BOOT-VOLUME-REFS`
+matches absolute boot-volume path *shapes* in tracked files, and a bare relative literal has no
+shape to match while the file it produces is untracked.
+
+**Two things generalize.**
+
+**First, the population is worth measuring before the class is named.** Over every tracked
+`.rs` under `src/`, `tests/` and `examples/` there are **54** `fs::write` / `File::create` call
+sites across **69** files, and exactly **one** took a bare relative filename. One instance with
+an in-tree correct sibling is a *missed repair*, not a design gap, and it takes a copy rather
+than an abstraction — two instances is the weakest possible evidence for a shared helper.
+
+**Second, the same shape turned up again while registering it.** `docs/evidence/INVENTORY.md`
+§2 already classified `anvil-bisim-merged.sv` as *not evidence* and had never been given its
+sibling `anvil-seq-module-merged.sv`, so `EVIDENCE-CITATIONS` fired on the registration commit.
+One classified, sibling missed — in a second surface, found by a gate rather than by reading.
+**When you find a convention half-applied, look for the other half of every list that mentions
+it.**
+
+**And the pinned lint gate paid for itself again.** The first draft of the corrected doc
+comment went red under `scripts/hygiene.sh` on **4** instances of clippy's `doc list item
+without indentation` — a continuation line opening with `+` reads as a markdown list item.
+That lint is not in this workstation's default set, which is precisely the divergence
+[`0107`](docs/decisions/0107-cis-lint-toolchain-is-pinned-and-it-is-a-second-pin-not-the-msrv.md)
+pinned the toolchain for and why `COMMIT.md` step 1 reads the pin out of `ci.yml` rather than
+remembering it. Running the two commands bare would have reported green.

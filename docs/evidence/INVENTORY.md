@@ -124,7 +124,7 @@ a digest instead.
 
 ---
 
-## 2. Not evidence — ANVIL's own vocabulary (24)
+## 2. Not evidence — ANVIL's own vocabulary (26)
 
 Tokens that match the `anvil-<name>` shape but are **not** citations of a
 banked artifact: binary names, directory names, Action inputs, negative-control
@@ -137,6 +137,13 @@ directories. That asymmetry with §1 is deliberate and semantic: §1 describes a
 closed historical fact, §2 describes a living vocabulary.
 
 - `anvil-bin` — a GitHub Action input name (`action.yml`)
+- `anvil-bisim-dump` — the `ANVIL_DUMP_BISIM_SV` hook's sandbox *directory* name, made
+  unique per process by `crate::paths::process_scratch`. Listed `2026-08-29` at
+  `DUMP-HOOK-SANDBOX-PARITY.1`, alongside its sibling below rather than on its own: the
+  defect that leaf repaired, and the entry pair below it, were each a convention applied
+  to one of two call sites and not the other.
+- `anvil-seq-module-dump` — the same, for the `ANVIL_DUMP_SEQ_MODULE_SV` hook
+  (`src/ir/dedup.rs`).
 - `anvil-bisim-merged.sv` — the `ANVIL_DUMP_BISIM_SV` debug dump *file*
 - `anvil-seq-module-merged.sv` — the `ANVIL_DUMP_SEQ_MODULE_SV` debug dump *file*
   (`src/ir/dedup.rs`), the sibling of the line above. Listed `2026-08-29` at
