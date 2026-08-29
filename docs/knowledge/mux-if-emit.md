@@ -20,7 +20,7 @@ answers:
 date: 2026-06-22
 status: current
 tags: [structured-emission, if-else, procedural, mux, always-comb, emission, knob, downstream, valid-by-construction, rules-first, matrix-gate, introspection]
-evidence: src/ir/mux_if_emit.rs (annotate_mux_if_gates — the GateOp::Mux candidate predicate excluding all six sibling marks, run last; gate_qualifies; collect-then-roll one gen_bool per candidate); src/config.rs (mux_if_emit_prob + the --mux-if-emit-prob CLI flag); src/main.rs (the flag overlay); src/gen/mod.rs (generate_module + generate_design rolls, run after cone_function); src/ir/types.rs (Module.mux_if_gates: BTreeSet<NodeId>); src/emit/sv.rs (the procedural-block section — logic [w-1:0] <wire>__cv; + always_comb if/else over node_ref operand refs + the gate-assign-loop <wire>__cv passthrough); src/metrics.rs (num_emitted_mux_if_blocks = m.mux_if_gates.len()); src/introspect/mod.rs (SCHEMA_VERSION 1.15); src/bin/tool_matrix.rs (--mux-if-gate, ScenarioSet::MuxIfSweep, mux_if_focus_config, ModuleReport.emitted_mux_if, saw_mux_if_emit); book/src/structured-emission.md; docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md; anvil-mux-if-gate-r1/tool_matrix_report.json (12/12 modules emit a __cv block / 215 blocks)
+evidence: src/ir/mux_if_emit.rs (annotate_mux_if_gates — the GateOp::Mux candidate predicate excluding all six sibling marks, run after the six projections before it; gate_qualifies; collect-then-roll one gen_bool per candidate); src/config.rs (mux_if_emit_prob + the --mux-if-emit-prob CLI flag); src/main.rs (the flag overlay); src/gen/mod.rs (generate_module + generate_design rolls, run after cone_function); src/ir/types.rs (Module.mux_if_gates: BTreeSet<NodeId>); src/emit/sv.rs (the procedural-block section — logic [w-1:0] <wire>__cv; + always_comb if/else over node_ref operand refs + the gate-assign-loop <wire>__cv passthrough); src/metrics.rs (num_emitted_mux_if_blocks = m.mux_if_gates.len()); src/introspect/mod.rs (SCHEMA_VERSION 1.15); src/bin/tool_matrix.rs (--mux-if-gate, ScenarioSet::MuxIfSweep, mux_if_focus_config, ModuleReport.emitted_mux_if, saw_mux_if_emit); book/src/structured-emission.md; docs/decisions/0027-structured-emission-seventh-surface-procedural-if-else.md; anvil-mux-if-gate-r1/tool_matrix_report.json (12/12 modules emit a __cv block / 215 blocks)
 reverify: 'mkdir -p .cache/anvil-sandbox && cargo run --quiet -- --seed 1 --dump-config > .cache/anvil-sandbox/c.json && python3 -c "import json;c=json.load(open(\".cache/anvil-sandbox/c.json\"));c.update({\"mux_if_emit_prob\":1.0,\"flop_prob\":0.0,\"constant_prob\":0.0,\"comb_mux_prob\":1.0,\"comb_mux_encoding_prob\":1.0,\"min_inputs\":3,\"max_inputs\":3,\"min_outputs\":1,\"max_outputs\":1,\"min_width\":4,\"max_width\":4,\"max_depth\":1,\"min_mux_arms\":2,\"max_mux_arms\":2});json.dump(c,open(\".cache/anvil-sandbox/mi.json\",\"w\"))" && cargo run --quiet -- --seed 1 --config .cache/anvil-sandbox/mi.json | tee .cache/anvil-sandbox/mi.sv | grep -c "__cv" && iverilog -g2012 -o .cache/anvil-sandbox/mi.vvp .cache/anvil-sandbox/mi.sv && echo CLEAN'
 ---
 
@@ -48,10 +48,18 @@ but emits a bare `always_comb` `if`/`else` rather than a `task` call.
 - **What qualifies (`src/ir/mux_if_emit.rs`):** the gen-time pass
   `annotate_mux_if_gates` scans every `GateOp::Mux` gate with exactly three operands (a
   one-bit selector by IR invariant) and rolls the probability **once** per candidate on
-  the seeded RNG. Because the pass runs **last** (after `function_emit` / `generate_loop`
-  / `task_emit` / `multi_output_task` / `cone_function` / `soft_union`), `gate_qualifies`
+  the seeded RNG. Because the pass runs **after** `function_emit` / `generate_loop`
+  / `task_emit` / `multi_output_task` / `cone_function` / `soft_union`, `gate_qualifies`
   also **excludes** any gate already claimed by one of those six sibling projections, so
-  a gate is projected by **at most one** of the seven surfaces. Marked gates land in
+  a gate is projected by **at most one** surface.
+
+  > **Corrected `2026-08-29` (`STRUCTURED-EMISSION-EXPANSION-2.4c`), non-silently.**
+  > This card said the pass *"runs **last**"*. It did when the card was written and does
+  > not now: `mux_if_emit` runs **eighth** of the ten projections, and the surfaces added since
+  > run after it and exclude *its* marks. **What the card describes is unchanged** — the
+  > exclusion was always the union of the marks made *before* this pass — so the correction
+  > is to the **position**, not to the fact, which is why this card is corrected rather than
+  > superseded. The general form is [[an-ordering-claim-is-falsified-by-an-append]]. Marked gates land in
   `Module.mux_if_gates` (`BTreeSet<NodeId>` — a marked `Mux` carries no payload; its
   operands are read straight from the node). An emitter-surface annotation — the flat IR
   / validators / CSE / `canonical_module_signature` are untouched; `param_env` modules

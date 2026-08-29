@@ -25751,3 +25751,49 @@ denominator a sentence means is a reading**, and the three exempt shapes are sep
 patterns over English. Promoting it needs a negative control that can tell an exempt shape
 from a real defect on a **near miss** — which is the same bar `-2.4a` had to clear, and it
 is not yet met.
+
+## A card is corrected, a record is amended — the operation follows what the surface is FOR (2026-08-29)
+
+`STRUCTURED-EMISSION-EXPANSION-2.4c`. The same falsified ordering claim sat in four
+Knowledge-Map fact cards and in one landed decision record, and the obvious move — one sweep,
+one wording — is wrong, because the two surfaces answer different questions.
+
+**A fact card describes what the code does NOW.** It is the retrieval layer: a reader who
+lands on `mux-if-emit.md` and is told the pass runs last has been misled by the surface built
+to prevent exactly that. So the four cards are **corrected in place** and each carries a
+dated note saying what it said, what is true, and why it is corrected rather than superseded.
+`KNOWLEDGE_MAP_ARCHITECTURE.md` §4's `supersedes:` is for a card whose **fact** changed, and
+none did here: the exclusion each card describes was always the union of the marks made
+*before* that pass and still is — only the **position** went stale. Superseding four cards to
+fix one clause each would fragment the retrieval layer, and the `id` / `title` / `answers` —
+everything a reader actually retrieves on — are untouched.
+
+**An ADR records what was decided THEN.** `MEMORY_ARCHITECTURE.md` §10 and `0039`'s
+non-license 1 (*landed decision records stay raw*) put that repair in a **dated amendment**,
+so `0029`'s prose is untouched to the byte. The amendment names the sentence a later surface
+overtook and — the part that makes it an amendment rather than a retraction — states what is
+**unchanged**: the parenthetical *"(after the eight existing projections)"* is still exactly
+right, and mutual exclusion is preserved in both directions by the same ordering the record
+names.
+
+**And the `evidence:` parentheticals were a third case again.** `0056` §(a) permits an
+in-place, additive, non-silent repair of a retrieval **pointer** and explicitly withholds it
+from a **claim**, so those four were simply fixed. One class, three operations, decided by
+what each field is.
+
+**The acceptance's verification target was unreachable as written, and saying so is the
+result.** It asked for the record layer's contradicted count to reach **0**. It reaches
+**6** — and every one is correct by construction: four are the correction notes themselves,
+which `0056` requires to **quote** the wrong text rather than delete it; one is `0029`'s
+deliberately-raw sentence; one is this lane's own new card quoting *"Runs LAST (after
+cone_function)"* as its worked example. **A record layer reading zero here would mean the
+census had been taught to ignore the place amendments live**, which is a worse instrument
+than one that reports them. The number to watch is not the total but the **population**: the
+four card bodies left it and four quotations entered it, which is the shape a non-silent
+correction is supposed to produce.
+
+**The oracle that the correction is real is not the census.** `reverify_run.py --changed`
+re-ran all four cards' own published `reverify:` commands — 4 of 4 exit 0 — which is what
+says the corrected cards still describe working behaviour rather than merely reading better.
+**When you correct a fact card, re-run its own command; the diff proves nothing about the
+fact.**

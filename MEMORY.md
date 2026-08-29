@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `STRUCTURED-EMISSION-EXPANSION-2`
-- next_action: `STRUCTURED-EMISSION-EXPANSION-2.4c` — the record layer's ordering claims, by dated amendment.
+- next_action: pick the next lane — this tree has no frontier; `CAPABILITY-BREADTH-EXPANSION.1` is the roadmap-aligned candidate.
 - in_flight_uncommitted: none
 - blockers: none

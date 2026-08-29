@@ -18,7 +18,7 @@ answers:
 date: 2026-06-17
 status: current
 tags: [structured-emission, function, cone, emission, knob, downstream, valid-by-construction, rules-first, matrix-gate, introspection]
-evidence: src/ir/cone_function_emit.rs (annotate_cone_function_gates, compute_use_counts, absorb_children single-use cone-walk); src/config.rs (cone_function_emit_prob); src/gen/mod.rs (generate_module + generate_design rolls, run last after the task_emit pass); src/emit/sv.rs (cone-decl section + interior-suppression + render_cone_function_decl/render_cone_function_call/render_cone_gate_expr/cone_function_params/cone_operand_ref); src/metrics.rs (num_emitted_cone_functions); src/introspect/mod.rs (SCHEMA_VERSION 1.11); src/bin/tool_matrix.rs (--cone-function-gate, ScenarioSet::ConeFunctionSweep, ModuleReport.emitted_cone_function, saw_cone_function_emit); book/src/structured-emission.md; docs/decisions/0016-structured-emission-fifth-surface-cone-function.md; anvil-cone-function-gate-r1/tool_matrix_report.json
+evidence: src/ir/cone_function_emit.rs (annotate_cone_function_gates, compute_use_counts, absorb_children single-use cone-walk); src/config.rs (cone_function_emit_prob); src/gen/mod.rs (generate_module + generate_design rolls, run after the task_emit pass); src/emit/sv.rs (cone-decl section + interior-suppression + render_cone_function_decl/render_cone_function_call/render_cone_gate_expr/cone_function_params/cone_operand_ref); src/metrics.rs (num_emitted_cone_functions); src/introspect/mod.rs (SCHEMA_VERSION 1.11); src/bin/tool_matrix.rs (--cone-function-gate, ScenarioSet::ConeFunctionSweep, ModuleReport.emitted_cone_function, saw_cone_function_emit); book/src/structured-emission.md; docs/decisions/0016-structured-emission-fifth-surface-cone-function.md; anvil-cone-function-gate-r1/tool_matrix_report.json
 reverify: 'mkdir -p .cache/anvil-sandbox && cargo run --quiet -- --seed 4 --dump-config > .cache/anvil-sandbox/c.json && python3 -c "import json;c=json.load(open(\".cache/anvil-sandbox/c.json\"));c.update({\"cone_function_emit_prob\":1.0,\"flop_prob\":0.0,\"constant_prob\":0.0,\"gate_struct_weight\":0,\"terminal_reuse_prob\":0.1,\"min_width\":4,\"max_width\":4,\"min_inputs\":3,\"max_inputs\":4,\"min_outputs\":1,\"max_outputs\":1,\"max_depth\":2});json.dump(c,open(\".cache/anvil-sandbox/cf.json\",\"w\"))" && cargo run --quiet -- --seed 4 --config .cache/anvil-sandbox/cf.json | tee .cache/anvil-sandbox/cf.sv | grep -c "__cf(" && verilator --lint-only .cache/anvil-sandbox/cf.sv && echo CLEAN'
 ---
 
@@ -48,10 +48,18 @@ an entire cone.
   flat IR / validators / CSE / `canonical_module_signature` untouched). A root
   is an admissible gate (the `function_emit` candidate set — non-structured,
   non-`Slice`, `≥ 1` operand) whose cone has **at least one** absorbable interior
-  gate (else it is left to the single-gate surface). The pass runs **last**
-  (after `function_emit` / `generate_loop` / `task_emit` / `soft_union`), so the
-  five emit-projections are mutually exclusive on a gate; `param_env` modules are
-  skipped.
+  gate (else it is left to the single-gate surface). The pass runs **after**
+  `function_emit` / `generate_loop` / `task_emit` / `multi_output_task` /
+  `soft_union`, so the emit-projections are mutually exclusive on a gate;
+  `param_env` modules are skipped.
+
+  > **Corrected `2026-08-29` (`STRUCTURED-EMISSION-EXPANSION-2.4c`), non-silently.**
+  > This card said the pass *"runs **last**"*. It did when the card was written and does
+  > not now: `cone_function_emit` runs **seventh** of the ten projections, and the surfaces added since
+  > run after it and exclude *its* marks. **What the card describes is unchanged** — the
+  > exclusion was always the union of the marks made *before* this pass — so the correction
+  > is to the **position**, not to the fact, which is why this card is corrected rather than
+  > superseded. The general form is [[an-ordering-claim-is-falsified-by-an-append]].
 - **The single-use absorption rule (soundness):** an interior gate is absorbed
   only when `compute_use_counts` shows it is **used exactly once** in the whole
   module (gate operands + output drives + flop D/mux + instance inputs). Then its

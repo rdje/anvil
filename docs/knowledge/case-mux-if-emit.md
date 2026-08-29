@@ -21,7 +21,7 @@ answers:
 date: 2026-06-23
 status: current
 tags: [structured-emission, if-else-if, priority-chain, case-mux, always-comb, emission, knob, downstream, valid-by-construction, rules-first, matrix-gate, introspection, metric-keyed]
-evidence: src/ir/case_mux_if_emit.rs (annotate_case_mux_if_gates — the dynamic-selector GateOp::CaseMux candidate predicate excluding constant selectors + CasezMux + all seven sibling marks, run last; gate_qualifies; collect-then-roll one gen_bool per candidate); src/config.rs (case_mux_if_emit_prob + the --case-mux-if-emit-prob CLI flag); src/main.rs (the flag overlay); src/gen/mod.rs (generate_module + generate_design rolls, run after mux_if); src/ir/types.rs (Module.case_mux_if_gates: BTreeSet<NodeId>); src/emit/sv.rs (the structured-case always_comb loop — the GateOp::CaseMux arm branches case…endcase → if…else if over the same operand refs + W'h0 default, no __cv passthrough); src/metrics.rs (num_emitted_case_mux_if_chains = m.case_mux_if_gates.len()); src/introspect/mod.rs (SCHEMA_VERSION 1.16); src/bin/tool_matrix.rs (--case-mux-if-gate, ScenarioSet::CaseMuxIfSweep, case_mux_if_focus_config, ModuleReport.emitted_case_mux_if = num_emitted_case_mux_if_chains > 0 [metric-keyed], saw_case_mux_if_emit); book/src/structured-emission.md; docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md; anvil-case-mux-if-gate-r1/tool_matrix_report.json (12/12 modules emit a chain / 83 chains)
+evidence: src/ir/case_mux_if_emit.rs (annotate_case_mux_if_gates — the dynamic-selector GateOp::CaseMux candidate predicate excluding constant selectors + CasezMux + all seven sibling marks, run after them; gate_qualifies; collect-then-roll one gen_bool per candidate); src/config.rs (case_mux_if_emit_prob + the --case-mux-if-emit-prob CLI flag); src/main.rs (the flag overlay); src/gen/mod.rs (generate_module + generate_design rolls, run after mux_if); src/ir/types.rs (Module.case_mux_if_gates: BTreeSet<NodeId>); src/emit/sv.rs (the structured-case always_comb loop — the GateOp::CaseMux arm branches case…endcase → if…else if over the same operand refs + W'h0 default, no __cv passthrough); src/metrics.rs (num_emitted_case_mux_if_chains = m.case_mux_if_gates.len()); src/introspect/mod.rs (SCHEMA_VERSION 1.16); src/bin/tool_matrix.rs (--case-mux-if-gate, ScenarioSet::CaseMuxIfSweep, case_mux_if_focus_config, ModuleReport.emitted_case_mux_if = num_emitted_case_mux_if_chains > 0 [metric-keyed], saw_case_mux_if_emit); book/src/structured-emission.md; docs/decisions/0028-structured-emission-eighth-surface-case-mux-priority-chain.md; anvil-case-mux-if-gate-r1/tool_matrix_report.json (12/12 modules emit a chain / 83 chains)
 reverify: 'mkdir -p .cache/anvil-sandbox && cargo run --quiet -- --seed 1 --dump-config > .cache/anvil-sandbox/c.json && python3 -c "import json;c=json.load(open(\".cache/anvil-sandbox/c.json\"));c.update({\"case_mux_if_emit_prob\":1.0,\"flop_prob\":0.0,\"constant_prob\":0.0,\"comb_mux_prob\":0.0,\"case_mux_prob\":1.0,\"casez_mux_prob\":0.0,\"min_inputs\":3,\"max_inputs\":3,\"min_outputs\":1,\"max_outputs\":1,\"min_width\":4,\"max_width\":4,\"max_depth\":1,\"min_mux_arms\":2,\"max_mux_arms\":2});json.dump(c,open(\".cache/anvil-sandbox/cmi.json\",\"w\"))" && cargo run --quiet -- --seed 1 --config .cache/anvil-sandbox/cmi.json | tee .cache/anvil-sandbox/cmi.sv | grep -c "else if (" && iverilog -g2012 -o .cache/anvil-sandbox/cmi.vvp .cache/anvil-sandbox/cmi.sv && echo CLEAN'
 ---
 
@@ -53,10 +53,18 @@ passthrough — only the `always_comb` *body* swaps `case … endcase` → `if �
   a continuous `assign` and never emits an `always_comb` block — excluding it keeps the
   chain count exact) with at least one arm, and rolls the probability **once** per candidate
   on the seeded RNG. A `CasezMux` (masked `casez ?` wildcards — the recorded follow-up) is
-  excluded. Because the pass runs **last** (after `mux_if` and the six earlier projections),
+  excluded. Because the pass runs **after** `mux_if` and the six projections before it,
   `gate_qualifies` also excludes any gate already claimed by a sibling projection (vacuous in
   practice — no other pass marks a `CaseMux` — but kept for robustness), so a gate is
-  projected by **at most one** of the eight surfaces. Marked gates land in
+  projected by **at most one** surface.
+
+  > **Corrected `2026-08-29` (`STRUCTURED-EMISSION-EXPANSION-2.4c`), non-silently.**
+  > This card said the pass *"runs **last**"*. It did when the card was written and does
+  > not now: `case_mux_if_emit` runs **ninth** of the ten projections, and the surfaces added since
+  > run after it and exclude *its* marks. **What the card describes is unchanged** — the
+  > exclusion was always the union of the marks made *before* this pass — so the correction
+  > is to the **position**, not to the fact, which is why this card is corrected rather than
+  > superseded. The general form is [[an-ordering-claim-is-falsified-by-an-append]]. Marked gates land in
   `Module.case_mux_if_gates` (`BTreeSet<NodeId>`). An emitter-surface annotation — the flat
   IR / validators / CSE / `canonical_module_signature` are untouched; `param_env` modules are
   skipped.

@@ -363,6 +363,40 @@ by-construction source.
 - **future (`.20`+)** — nested / multi-level `generate`, `interface` / `modport`, each a
   new vetted surface with its own decision when picked.
 
+## Amendment — `STRUCTURED-EMISSION-EXPANSION-2.4c`, `2026-08-29`
+
+Added rather than rewritten ([`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md)
+§(a)): the text above is what was published, every byte of it stands, and **the decision is
+unaffected**. One sentence in it has been overtaken by a later surface.
+
+**What is now false.** The candidate-exclusion bullet reads *"the pass … runs **last**
+(after the eight existing projections)"*. That was true at the ninth surface.
+`STRUCTURED-EMISSION-EXPANSION-2.1b.1` added a tenth, `nested_generate_loop`, which runs
+**after** `casez_mux_if` — so this pass runs **tenth of eleven** in the annotate chain and
+**ninth of the ten** emit-projections, and the surface added since excludes *its* marks
+rather than the other way round.
+
+**What is unchanged, which is the whole point of amending rather than superseding.** The
+exclusion this record specifies was always the union of the marks made **before** this
+pass, and it still is; the parenthetical *"(after the eight existing projections)"* is still
+exactly right. The mutual-exclusion property the decision rests on is preserved in both
+directions by the same *"later pass excludes earlier marks"* ordering the record names. Only
+the word **last** — a claim about position in an **appendable** chain — went stale.
+
+**Why the prose above is untouched.** A landed decision record's *claims* are not rewritten
+in place: `MEMORY_ARCHITECTURE.md` §10 and
+[`0039`](0039-sweep-exemption-past-vs-present-and-recorded-recall.md) non-license 1 (*landed
+decision records stay raw*) put the repair in a dated amendment, which is what this section
+is. That is a **different operation** from the one applied to the four Knowledge-Map cards
+in the same slice: a fact card describes what the code does **now**, so it was corrected in
+place and told the reader so; an ADR records what was decided **then**, so it is amended.
+
+**The general form**, and the instrument that finds the rest of the class:
+[`docs/knowledge/an-ordering-claim-is-falsified-by-an-append.md`](../knowledge/an-ordering-claim-is-falsified-by-an-append.md),
+`scripts/pass_order_census.py`. This record's sentence is deliberately left standing, so the
+census reports it — a record layer whose contradicted count reads **zero** would mean the
+census had been taught to ignore the place amendments live.
+
 ## Links
 
 - Owner doctrine: `feedback_pick_and_roll_at_no_frontier` (autonomous surface selection at
