@@ -1,0 +1,121 @@
+# DUMP-HOOK-SANDBOX-PARITY: one dump hook was moved into the sandbox and its sibling was missed, so a published re-verification drops an untracked `.sv` in the repository root
+
+## Metadata
+
+- Tree ID: `DUMP-HOOK-SANDBOX-PARITY`
+- Status: `active`
+- Roadmap lane: Quality / data locality + path portability (cross-cutting; no phase reopened)
+- Created: `2026-08-29`
+- Last updated: `2026-08-29`
+- Owner: repo-local workflow
+
+## Goal
+
+Every test-only dump hook writes into a **process-scoped sandbox derived from the repository
+root**, and prints the path it wrote — so running a published re-verification leaves the tree
+exactly as it found it.
+
+## Non-Goals
+
+- **Not a re-opening of `VOLUME-DATA-LOCALITY`.** That tree is `done` and its subject was
+  **off-volume** writes — `/tmp`. This one is **on-volume and inside the repository**, which
+  that tree's goal does not cover and its checks cannot see: `NO-BOOT-VOLUME-REFS` matches
+  absolute boot-volume path *shapes*, and a bare relative filename has none.
+- **Not a widening to every `fs::write`.** ANVIL writes corpora on purpose; the subject is the
+  hooks a *reader* is told to run.
+- **Not a gate proposal.** Whether anything can watch this class is `.2`'s question, asked after
+  the one instance is repaired — and the honest starting position is that a file created and
+  deleted between two commits leaves no tree for a pre-commit check to inspect
+  ([`0054`](../decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) §(d)).
+
+## Acceptance Criteria
+
+- The one instance writes into a process-scoped sandbox under the repository root and prints
+  the path, matching its already-correct sibling rather than inventing a second convention.
+- Running the owning fact card's published command leaves `git status --porcelain
+  --untracked-files=all` unchanged — verified by capture either side, not by inspection.
+- Any figure this tree publishes has a producer a reader can run.
+
+## Task Tree
+
+- ID: `DUMP-HOOK-SANDBOX-PARITY`
+  Status: `active`
+  Goal: `Every test-only dump hook writes into a process-scoped sandbox under the repository root and prints the path.`
+  Children: `.0` (register the tree), `.1` (repair the one instance), `.2` (decide whether anything watches the class)
+
+- ID: `DUMP-HOOK-SANDBOX-PARITY.0`
+  Status: `done`
+  Goal: `Register this tree: one of ANVIL's two dump hooks writes to a BARE relative filename, so it lands in the repository root, untracked and un-ignored.`
+  Acceptance: `The tree file exists with its Goal, Non-Goals and Acceptance Criteria, and docs/TASK_TREE.md carries its row. The class is MEASURED rather than asserted, and the reason it needs a tree of its own rather than a leaf on VOLUME-DATA-LOCALITY is stated.`
+  Verification: `FOUND BY REPRODUCTION, NOT BY READING, while REVERIFY-EXECUTABILITY.4c2 was making the two downstream-lint cards runnable. Running docs/knowledge/sequential-module-dedup.md's published command — ANVIL_DUMP_SEQ_MODULE_SV=1 cargo test --lib sequential_dedup_merged_design_is_downstream_clean — leaves a 963-byte anvil-seq-module-merged.sv in the REPOSITORY ROOT, untracked and matched by no .gitignore rule, so it shows up in git status and breaks the handoff-clean tree the project requires. THE CAUSE IS ONE LINE: src/ir/dedup.rs writes to the bare relative name anvil-seq-module-merged.sv, and cargo test runs with the crate root as its working directory. ITS SIBLING IS ALREADY CORRECT, which is what makes this a missed repair rather than a design gap: src/ir/compact.rs's ANVIL_DUMP_BISIM_SV hook calls crate::paths::process_scratch, creates the directory, writes inside it and PRINTS the path, with a comment citing VOLUME-DATA-LOCALITY.2 for the sandbox and CI-GATE-HEALTH.10 for the per-process scoping that stops two concurrent banking runs racing one file. So the convention exists, is documented in-line, and was applied to one of the two hooks. THE POPULATION IS MEASURED AND IT IS ONE: over every tracked .rs under src/, tests/ and examples/, 54 fs::write and File::create call sites across 69 files, of which exactly 1 takes a bare relative filename — src/ir/dedup.rs:1047 — and the repository declares exactly 2 ANVIL_DUMP_* hooks. Re-derive by extracting each call site's first literal argument and testing it for a path separator. WHY NOT A LEAF ON VOLUME-DATA-LOCALITY: that tree is done and its goal is that ANVIL writes nothing OFF-VOLUME. The repository root is on-volume, so this instance does not breach that goal and reopening a closed tree to hold it would misstate what that tree achieved. It is also invisible to the doctrine that looks nearest: NO-BOOT-VOLUME-REFS matches absolute boot-volume path shapes in tracked files, and a bare relative filename in a source literal has no shape to match. NO CODE CHANGED IN THIS COMMIT — registration only, so the DUT is byte-identical.`
+  Commit: `DUMP-HOOK-SANDBOX-PARITY.0 — one hook went to the sandbox and its sibling did not`
+
+- ID: `DUMP-HOOK-SANDBOX-PARITY.1`
+  Status: `pending`
+  Goal: `Repair src/ir/dedup.rs's dump hook to match its already-correct sibling: process-scoped sandbox, directory created, path printed.`
+  Acceptance: `COPY THE SIBLING, DO NOT INVENT A SECOND CONVENTION — one mechanism, never two. src/ir/compact.rs already does exactly this and carries the two citations that explain each half: crate::paths::process_scratch for the repository-derived sandbox (VOLUME-DATA-LOCALITY.2) and the per-process suffix so two concurrent banking runs on one clone write two files rather than racing one (CI-GATE-HEALTH.10). THE PRINTED PATH IS PART OF THE REPAIR AND NOT A NICETY: the sandbox directory carries the writing process's PID, so a caller cannot construct the path and the hook is useless to a reader unless it prints where it wrote — which is exactly what the sibling does and what REVERIFY-EXECUTABILITY.4c2 needs in order to capture it. UPDATE THE DOC COMMENT ABOVE THE TEST, which currently tells a reader to lint anvil-seq-module-merged.sv as though it were in the working directory. VERIFY AT THE TREE, not by inspection: capture git status --porcelain --untracked-files=all either side of a run of the hook and require an empty diff, on a QUIESCENT tree — the contamination REVERIFY-EXECUTABILITY.4c1 recorded. This is a src/ change, so cargo check --all-targets, cargo test and scripts/hygiene.sh all run, and tests/snapshots.rs must stay byte-identical: the hook is test-only and gated behind an env var, so the emitted RTL cannot move and a snapshot change here would be a real finding.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `DUMP-HOOK-SANDBOX-PARITY.2`
+  Status: `pending`
+  Goal: `Decide whether anything watches the class, with recorded acceptance admitted as a legitimate outcome.`
+  Acceptance: `DELIBERATELY LAST, on REVERIFY-EXECUTABILITY.3's precedent: a detector designed while the known instance is unrepaired is fitted to a broken baseline. THE HONEST STARTING POSITION IS THAT NO PRE-COMMIT CHECK CAN SEE THIS — an untracked file created and deleted between two commits leaves no tree to inspect (0054 (d)), which is the same structural ground TOOLBOX.md section 9 states for author scratch. So the candidates are a LEXICAL check over source (does any write call site take a bare relative literal?), which IS re-derivable from tracked files and is what .0 measured, or recorded acceptance. STATE THE CRY-WOLF RATE BEFORE PROPOSING EITHER: the population is 1 of 54 today, and a check that fires on 1 in 54 write sites has to be right about what the other 53 are doing. Must also say what the check would NOT catch — a path built at run time from a variable, which is most of them.`
+  Verification: `pending`
+  Commit: `pending`
+
+## Current Frontier
+
+| Order | Leaf | Status | Why next |
+| --- | --- | --- | --- |
+| 1 | `DUMP-HOOK-SANDBOX-PARITY.1` | `pending` | **Next.** One line, with the correct pattern already written in the sibling hook and both of its citations in place. `REVERIFY-EXECUTABILITY.4c2` is blocked behind it: that leaf cannot publish a producer whose documented command pollutes the reader's repository root. |
+| 2 | `DUMP-HOOK-SANDBOX-PARITY.2` | `pending` | Deliberately last — see its Acceptance. |
+
+## Decisions
+
+- `2026-08-29` (`.0`): **A CONVENTION THAT EXISTS IN ONE PLACE AND NOT ITS SIBLING IS THE
+  CHEAPEST DEFECT THERE IS, AND NOTHING LOOKS FOR IT.** The correct pattern is written out in
+  `src/ir/compact.rs`, in-line, with both of its citations — the sandbox
+  (`VOLUME-DATA-LOCALITY.2`) and the per-process suffix (`CI-GATE-HEALTH.10`). The repair
+  therefore costs a copy, and the only reason it went unmade for as long as it did is that
+  **nothing compares two call sites that do the same job**. This is the same shape
+  [`0113`](../decisions/0113-two-tool-dependencies-cannot-share-one-exit-code.md)'s entry in
+  `DEVELOPMENT_NOTES.md` records for a pinned needle — *a convention that exists in one place
+  and not its sibling is cheaper to copy than to re-derive* — arriving in source rather than
+  in a record.
+- `2026-08-29` (`.0`): **THE DOCTRINE THAT LOOKS NEAREST IS STRUCTURALLY BLIND TO IT.**
+  `NO-BOOT-VOLUME-REFS` matches absolute boot-volume path **shapes** in tracked files. A bare
+  relative filename in a source literal has no shape to match, and the file it produces is
+  untracked, so neither half of that check can reach it. Recorded here rather than left for
+  `.2` to rediscover: the gap is structural, not an oversight in the check.
+
+## Open Questions
+
+- **Should the two hooks share one helper rather than two copies of four lines?** A
+  `dump_sv(env_var, dir_name, file_name)` in `crate::paths` would make the convention
+  impossible to half-apply. Not blocking `.1`, which should copy first and generalize only if a
+  third hook appears — two instances is the weakest possible evidence for an abstraction.
+
+## Blockers
+
+- None.
+
+## Verification Log
+
+| Date | Leaf | Checks | Result |
+| --- | --- | --- | --- |
+| `2026-08-29` | `.0` | `REPRODUCED, not read: running the fact card's own published command leaves a 963-byte untracked anvil-seq-module-merged.sv in the repository root, matched by no .gitignore rule. Population measured over tracked .rs under src/, tests/ and examples/: 54 write call sites across 69 files, exactly 1 with a bare relative literal (src/ir/dedup.rs:1047), and 2 declared ANVIL_DUMP_* hooks of which the sibling is already correct.` | `Registered. The class is one instance with an in-tree correct pattern to copy. VOLUME-DATA-LOCALITY is done and its goal is off-volume writes, which this is not, so a new tree rather than a reopened one. NO-BOOT-VOLUME-REFS is structurally blind to it. Registration only — no src/ changed, so the DUT is byte-identical.` |
+
+## Commit Log
+
+| Leaf | Commit subject or reference | Notes |
+| --- | --- | --- |
+| `.0` (registration) | `DUMP-HOOK-SANDBOX-PARITY.0 — one hook went to the sandbox and its sibling did not` | Registration only; found by `REVERIFY-EXECUTABILITY.4c2` by reproduction. |
+
+## Changelog
+
+- `2026-08-29` (`.0`): Created task tree. Found by reproduction while
+  `REVERIFY-EXECUTABILITY.4c2` was making `sequential-module-dedup`'s downstream-lint claim
+  runnable: the card's published command drops an untracked `.sv` in the repository root,
+  because `src/ir/dedup.rs` writes to a bare relative filename while its sibling hook in
+  `src/ir/compact.rs` already writes into a process-scoped sandbox and prints the path.

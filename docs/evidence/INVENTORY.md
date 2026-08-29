@@ -124,7 +124,7 @@ a digest instead.
 
 ---
 
-## 2. Not evidence — ANVIL's own vocabulary (23)
+## 2. Not evidence — ANVIL's own vocabulary (24)
 
 Tokens that match the `anvil-<name>` shape but are **not** citations of a
 banked artifact: binary names, directory names, Action inputs, negative-control
@@ -138,6 +138,11 @@ closed historical fact, §2 describes a living vocabulary.
 
 - `anvil-bin` — a GitHub Action input name (`action.yml`)
 - `anvil-bisim-merged.sv` — the `ANVIL_DUMP_BISIM_SV` debug dump *file*
+- `anvil-seq-module-merged.sv` — the `ANVIL_DUMP_SEQ_MODULE_SV` debug dump *file*
+  (`src/ir/dedup.rs`), the sibling of the line above. Listed `2026-08-29` at
+  `DUMP-HOOK-SANDBOX-PARITY.0`, which is also the leaf that found the hook writing it
+  into the repository root rather than a sandbox — the same one-classified,
+  sibling-missed shape, in a second surface.
 - `anvil-brandnew-gate-r9` — the `EVIDENCE-BANK-DURABILITY.3` negative-control fixture token
 - `anvil-emitted` — English prose (“an anvil-emitted module”)
 - `anvil-divergence-3f1c` — an elided sandbox path in a book API example — illustrative,

@@ -109,9 +109,10 @@ or is known not to and is owned.
   Commit: `REVERIFY-EXECUTABILITY.4c1 — the prose was in the region the shell executes`
 
 - ID: `REVERIFY-EXECUTABILITY.4c2`
-  Status: `pending`
+  Status: `blocked`
+  Unblocked-by: `DUMP-HOOK-SANDBOX-PARITY.1`
   Goal: `Repair the 2 cards whose claim is a downstream lint — a proof no reader has ever been able to run.`
-  Acceptance: `THE .4 BATCH RULE GOVERNS. THESE TWO ARE NOT PROSE RELOCATION AND THAT IS WHY THEY ARE SEPARATE: bisimulation-flop-merge and sequential-module-dedup each claim their dumped SV is clean under verilator, yosys in BOTH modes and iverilog, and neither field has ever been runnable — the lint is written as an instruction, and the dump DIRECTORY carries the writing process's PID and is therefore different on every run (measured at .4c1), so no reader could hardcode it and no leaf could paste one. THE REPAIR IS A SHARED PRODUCER, not two hand-written lines: both cards have the same shape — set a dump env var, run one cargo test, capture the path the test PRINTS, lint it with three tools — so one script serves both and a second one would be the shadow 0033 classifies. sequential-module-dedup adds a step the sibling does not have: its dump must be SPLIT PER MODULE before linting, which the leaf must implement rather than instruct. IT IS A NEW INSTRUMENT-CATALOGUE-MEMBERSHIP ORPHAN — disclose rather than divert. VERIFY AT THE RESULT: both fields re-run VERBATIM, the three tools actually invoked, and the card's own all-three-clean claim either reproduced or reported as a finding. -Wno-DECLFILENAME is REQUIRED on the bisim dump and is NOT a defect: the dump uses a fixed filename that cannot match the generated module name.`
+  Acceptance: `THE .4 BATCH RULE GOVERNS. THESE TWO ARE NOT PROSE RELOCATION AND THAT IS WHY THEY ARE SEPARATE: bisimulation-flop-merge and sequential-module-dedup each claim their dumped SV is clean under verilator, yosys in BOTH modes and iverilog, and neither field has ever been runnable — the lint is written as an instruction, and the dump DIRECTORY carries the writing process's PID and is therefore different on every run (measured at .4c1), so no reader could hardcode it and no leaf could paste one. THE REPAIR IS A SHARED PRODUCER, not two hand-written lines: both cards have the same shape — set a dump env var, run one cargo test, capture the path the test PRINTS, lint it with three tools — so one script serves both and a second one would be the shadow 0033 classifies. sequential-module-dedup adds a step the sibling does not have: its dump must be SPLIT PER MODULE before linting, which the leaf must implement rather than instruct. IT IS A NEW INSTRUMENT-CATALOGUE-MEMBERSHIP ORPHAN — disclose rather than divert. VERIFY AT THE RESULT: both fields re-run VERBATIM, the three tools actually invoked, and the card's own all-three-clean claim either reproduced or reported as a finding. -Wno-DECLFILENAME is REQUIRED on the bisim dump and is NOT a defect: the dump uses a fixed filename that cannot match the generated module name. BLOCKED 2026-08-29, and the blocker was found BY THIS LEAF'S OWN FIRST ACT: running sequential-module-dedup's published command leaves a 963-byte untracked anvil-seq-module-merged.sv in the REPOSITORY ROOT, because src/ir/dedup.rs writes to a bare relative filename while its sibling hook already writes into a process-scoped sandbox and prints the path. This leaf cannot publish a producer whose documented command pollutes the reader's tree, and the fix is a src/ change this tree's Non-Goals exclude, so it is owned by DUMP-HOOK-SANDBOX-PARITY.1 and this leaf resumes when that lands.`
   Verification: `pending`
   Commit: `pending`
 
@@ -246,10 +247,14 @@ or is known not to and is owned.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `REVERIFY-EXECUTABILITY.4c2` | `pending` | **Next.** The last **2** unpasteable fields, and the only ones left in the whole class. Both claim a **downstream lint** — verilator, yosys in both modes, iverilog — that no reader has ever been able to run: the lint is written as an instruction and the dump path is **PID-suffixed**, so it cannot be pasted. One shared producer serves both. |
-| 2 | `REVERIFY-EXECUTABILITY.12` | `pending` | A **card falsified by its own repaired producer**. `knob-presets-and-cli-flags` says the preset raises **eight** emit knobs in two places and **nine** in a third; the binary says **nine**. `.4c1` was forbidden from rewriting the claim, so the contradiction is owned here. |
-| 3 | `REVERIFY-EXECUTABILITY.11` | `pending` | A prose **arrow parsed as a redirect**. **1** field — `0043`, which fires today and also reaches the network through `gh`. Nothing is shielded behind a parse failure any more. |
-| 4 | `REVERIFY-EXECUTABILITY.3` | `pending` | Deliberately last — see its Acceptance. A detector fitted while known instances are unrepaired is fitted to a broken baseline, and the cheap candidate is already refuted. With `.4c2` landed the corpus it would watch is in its repaired state for the first time. |
+| 1 | `REVERIFY-EXECUTABILITY.12` | `pending` | **Next.** A **card falsified by its own repaired producer**: `knob-presets-and-cli-flags` says the preset raises **eight** emit knobs in two places and **nine** in a third, and the binary says **nine**. `.4c1` was forbidden from rewriting the claim, so the contradiction is owned here. |
+| 2 | `REVERIFY-EXECUTABILITY.11` | `pending` | A prose **arrow parsed as a redirect**. **1** field — `0043`, which fires today and also reaches the network through `gh`. Nothing is shielded behind a parse failure any more. |
+| 3 | `REVERIFY-EXECUTABILITY.3` | `pending` | Deliberately last — see its Acceptance. A detector fitted while known instances are unrepaired is fitted to a broken baseline, and the cheap candidate is already refuted. |
+
+`.4c2` is **`blocked`** and therefore out of this table (`docs/TASK_TREE.md` *Current Frontier
+Rules*): its own first act found that `sequential-module-dedup`'s published command writes an
+untracked `.sv` into the repository root, and the fix is a `src/` change this tree's Non-Goals
+exclude. Unblocked by [`DUMP-HOOK-SANDBOX-PARITY.1`](DUMP-HOOK-SANDBOX-PARITY.md).
 
 ## Decisions
 
@@ -704,7 +709,16 @@ or is known not to and is owned.
 
 ## Blockers
 
-- None.
+- **`.4c2`, blocked `2026-08-29` by [`DUMP-HOOK-SANDBOX-PARITY.1`](DUMP-HOOK-SANDBOX-PARITY.md).**
+  *The blocker:* `src/ir/dedup.rs`'s `ANVIL_DUMP_SEQ_MODULE_SV` hook writes to a **bare relative
+  filename**, so `sequential-module-dedup`'s published command leaves an untracked
+  `anvil-seq-module-merged.sv` in the **repository root** — reproduced, 963 bytes, matched by no
+  `.gitignore` rule. *Why it blocks:* `.4c2` exists to make that card's downstream-lint claim
+  runnable, and it may not publish a producer whose documented command pollutes a reader's tree.
+  *Why it is not repaired here:* this tree's Non-Goals exclude `src/` changes, and the
+  task-tree-ownership doctrine requires the owning leaf to exist before the edit. *Unblock
+  condition:* `DUMP-HOOK-SANDBOX-PARITY.1` lands, after which the hook prints the sandbox path
+  `.4c2`'s shared producer captures. *Run instead:* `.12`, then `.11`.
 
 ## Verification Log
 
