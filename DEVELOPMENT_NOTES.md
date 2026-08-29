@@ -24868,3 +24868,43 @@ the fifth rollover takes read-path `rollover-required` from 1 to 0. So **"the pr
 true" and "the figure went stale" produce the identical reading**, and only the tense the
 annotation was written in distinguishes them. That is `0114`'s rule earning its keep on a
 record whose numbers were never wrong.
+
+## A bucket says how a defect was caught; a cause says what it is (2026-08-29)
+
+`REVERIFY-EXECUTABILITY.4` inherited its class from `.1`, which is the cheapest thing a leaf
+ever does and the easiest place for it to be wrong. `.1` found a `reverify:` escaped for a
+YAML unescape no consumer in this repository performs, built a census to size the class, and
+opened `.4` to repair it. `.4a` read all thirteen surviving fields in full and found the
+census's headline covers **two** defects, not one: **6** carry that escape, and the other
+**7** carry none at all — they fail because unquoted **prose sits in the region the shell
+executes**, the mirror of `.6`'s class where a command *after* the first `#` is never reached.
+
+The census could not have told anyone this, and that is the point rather than a criticism of
+it. Its buckets — `PARSE`, `WRAPPER`, `BOTH` — name **which leg fired**, and a leg is a
+detection method. `PARSE` means *`bash -n` refused*, which is true of an escape defect and of
+a prose defect alike. So a leaf ordered on the buckets is ordered on how the instrument
+found the field, and the repair is decided by something the instrument never reported.
+
+**The general form: when a census exists to schedule repairs, make it emit the cause and not
+only the catch.** The two coincide often enough to go unnoticed — and this tree's own history
+is the evidence, because it is the third time the shape has landed here. `.6c4` published an
+ordinal for the doubled-backslash class by counting the repairs it remembered instead of
+measuring the class. `.9` was registered on an acceptance asserting its class *"pastes, runs,
+exits 0 and matches nothing"*, and measured that **10 of its 11** fields fail loudly instead.
+Each was found by reading the population rather than the leaf that named it.
+
+**Earn the label with an experiment, not a pattern.** *"The command region contains a `\"`"*
+is a shape, and the claim the label `ESCAPE` makes is stronger: that removing the escape layer
+**heals** the field. Asked that way the partition is exact — unescaping makes all 6 parse and
+**none** of the 7 — so the classes provably do not overlap, and a field carrying an escape that
+is *not* why it fails lands in a third bucket rather than being absorbed into the first.
+
+**And a floor over a partition the same predicate produced is a by-construction pass.** Summing
+the causes against the headline they sit under looks like the denominator assertion this
+repository keeps asking for. It is not one on its own: the cause function returns nothing on
+exactly the fields the buckets already call clean, so the two sides cannot disagree and the
+sum would print the manufactured `fits` that `TOOLBOX.md` §10 refuses. What gives it a firing
+path is a **declared label set** — the tally counts only the labels in `CAUSES`, so an
+undeclared one drops a row and the sum breaks. Before writing a floor, ask what would have to
+change for it to go red; if the answer is *nothing*, it is a restatement wearing a floor's
+clothes.
