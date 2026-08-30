@@ -395,6 +395,21 @@ src/
 │                     vs how many modules carry one), not two copies, and
 │                     `motif_counts_agree_with_design_module_counts_for_*`
 │                     holds the join on all five legs.
+│                     STATIC-FOLD COUNTERS
+│                     (`num_statically_folded_case_mux_blocks`,
+│                     `num_statically_folded_casez_mux_blocks`,
+│                     `num_statically_folded_for_fold_blocks`, schema 1.31,
+│                     `UNUSED-BITS-OF-SIGNAL.4a2`) are the emitter-resolved
+│                     half of the three block-build counters: derived
+│                     POST-HOC over the resulting IR, because a decision
+│                     operand can become constant AFTER every builder has
+│                     finished. The predicate is not restated here — it is
+│                     `emit::sv::resolve_static_structured_gate`, the same
+│                     function `render_static_structured_gate` renders
+│                     from, so a counter and a renderer that disagree is
+│                     not representable; `static_fold_counter_agrees_with_
+│                     the_emitted_text` additionally holds the count
+│                     against `to_sv`'s characters gate for gate.
 │                     `nested_associative_
 │                     operand_count` now counts only same-op nested
 │                     slots that remain flattenable under the current
@@ -1577,7 +1592,7 @@ src/
 │                     `DesignMetrics`). Invariant SCHEMA-DERIVED: zero new
 │                     computed truth — every payload field is a serde
 │                     projection of an existing struct; the new fields are
-│                     only the envelope metadata (`schema_version` `"1.30"`
+│                     only the envelope metadata (`schema_version` `"1.31"`
 │                     — additive MINOR bumps: 1.2→1.3 derived-relation
 │                     analyze surface, 1.3→1.4 `DesignMetrics` sequential
 │                     proof-signature fields, 1.4→1.5/1.6/1.7 the
@@ -1663,7 +1678,13 @@ src/
 │                     order, so one count could not say WHICH fired, and the
 │                     emitted text cannot either (a nested block carries the same
 │                     `generate` keyword)
-│                     (`STRUCTURED-EMISSION-EXPANSION-2.1b.2`);
+│                     (`STRUCTURED-EMISSION-EXPANSION-2.1b.2`), and
+│                     1.30→1.31 the three `Metrics::num_statically_folded_*`
+│                     counters — the emitter-resolved half of the
+│                     block-build counters, split per op for the same
+│                     reason (one total could not say WHICH construction is
+│                     being resolved away) and NOT a correction of them
+│                     (`UNUSED-BITS-OF-SIGNAL.4a2`);
 │                     the default introspection-document shape now carries
 │                     `coverage_readout` on DUT module/design documents.
 │                     The sibling `DerivedAnalysisDocument` +

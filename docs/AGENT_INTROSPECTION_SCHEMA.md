@@ -262,7 +262,28 @@ block-build counters; **motif presence** (`num_fsms`, `num_mealy_fsms`,
 `num_array_packed_aggregate_groups` — schema `1.29`,
 `SEMANTIC-INTROSPECTION-EXPANSION.16`); **two-level `generate for` emit count**
 (`num_emitted_nested_generate_loops` — schema `1.30`,
-`STRUCTURED-EMISSION-EXPANSION-2.1b.2`).
+`STRUCTURED-EMISSION-EXPANSION-2.1b.2`); **static-fold counters**
+(`num_statically_folded_case_mux_blocks`,
+`num_statically_folded_casez_mux_blocks`,
+`num_statically_folded_for_fold_blocks` — schema `1.31`,
+`UNUSED-BITS-OF-SIGNAL.4a2`).
+
+**The static-fold counters are a second quantity about the block-build
+counters' own subject, and they do not correct them.** `num_case_mux_blocks`
+and its two siblings count blocks **built**, live during construction, which is
+the right number for the `case_mux_prob` monotonicity check `USER_GUIDE.md` and
+`book/src/knobs.md` use them for. What no ANVIL surface could report was how
+many of those constructions the **emitter resolves away**: a `CaseMux` /
+`CasezMux` / `ForFold` whose decision operand is constant is printed as a plain
+`assign` of the surviving arm, and the losing arms are declared, driven, and
+read by nobody (decision
+[`0122`](decisions/0122-a-dropped-arm-is-not-built-the-fold-condition-is-decidable-before-the-arms.md)
+attributed **99.2 %** of ANVIL's read-nowhere `UNUSEDSIGNAL` class to exactly
+that form). The counters are derived **post-hoc over the resulting IR** through
+`emit::sv::resolve_static_structured_gate` — the same function the emitter
+renders from, so a counter that disagrees with the emitted text is not
+representable. They are also what makes `dynamic_decision_operand_prob`
+observable: raising it drives all three toward zero.
 
 **Motif presence is per-module, and that is what makes the default lane
 queryable.** The three richer motifs used to be counted only by the
@@ -730,7 +751,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.30"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.31"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -740,7 +761,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.30"`**.
+This document defines **`schema_version = "1.31"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1001,6 +1022,30 @@ This document defines **`schema_version = "1.30"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.30` → `1.31` (`UNUSED-BITS-OF-SIGNAL.4a2`).** Additive MINOR bump:
+  surfaced three new `Metrics` fields — `num_statically_folded_case_mux_blocks`,
+  `num_statically_folded_casez_mux_blocks` and
+  `num_statically_folded_for_fold_blocks`, the per-op count of structured gates the
+  emitter **resolves at emit time** into a plain `assign` instead of a procedural
+  block (decision
+  [`0122`](decisions/0122-a-dropped-arm-is-not-built-the-fold-condition-is-decidable-before-the-arms.md)
+  §(g)). All three are `#[serde(default)]` `u32`, so a `1.30` consumer that omits
+  them still deserialises, and adding them changes no emitted RTL — they are a
+  structural read of the finished IR, and `tests/snapshots.rs` is untouched.
+  **Why three keys rather than one:** the built counters they pair with are already
+  split per op, and a single total could not say *which* construction is being
+  resolved away — the same argument the `1.29 → 1.30` entry makes one paragraph
+  below, on a different pair.
+  **Why they are not a correction of the built counters:** those count blocks
+  *built* and are correct for that; these count what the emitter does with them
+  afterwards. The two answer different questions and both are published.
+  **The condition is shared, not restated.** `emit::sv::resolve_static_structured_gate`
+  is the single implementation of the emitter's fold condition and both the renderer
+  and the counter read it; an in-crate proof
+  (`static_fold_counter_agrees_with_the_emitted_text`) additionally holds the count
+  against the characters `to_sv` produced, gate for gate, over 3 motifs × 3
+  strategies × 8 seeds. MINOR is an integer, so this is `1.30 → 1.31`
+  (thirty-one), not a decimal.
 - **`1.29` → `1.30` (`STRUCTURED-EMISSION-EXPANSION-2.1b.2`).** Additive MINOR bump:
   surfaced one new `Metrics` field — `num_emitted_nested_generate_loops`, the count of
   `{K{x}}` replication gates the emitter renders as a **two-level (nested)**
@@ -1238,5 +1283,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.30"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.31"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

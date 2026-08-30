@@ -10000,3 +10000,80 @@ fn dynamic_decision_operand_reduces_static_folds_end_to_end() {
 fn dynamic_decision_operand_is_default_off() {
     assert_eq!(Config::default().dynamic_decision_operand_prob, 0.0);
 }
+
+/// `UNUSED-BITS-OF-SIGNAL.4a2` — the counter is what makes
+/// `dynamic_decision_operand_prob` observable from ANVIL's own surfaces.
+///
+/// `.4a1`'s sibling test asserts the *construction-time* property directly over
+/// the IR with its own predicate. This one asserts the property a user or an
+/// agent can actually read: the published `module_metrics` numbers. They are
+/// different claims — a knob that worked but was invisible would pass the first
+/// and fail this one — which is why both exist.
+///
+/// The reduction is asserted, never elimination: `.4a1` measured that the
+/// post-construction proof passes (`fold_proven_gates`,
+/// `merge_equivalent_gates`) canonicalize a semantically constant operand back
+/// into a `Node::Constant` after every builder has finished — the residue
+/// `.4a1a` owns. Asserting zero here would be false, and would also fail to
+/// distinguish the constraint not working from those passes acting.
+#[test]
+fn static_fold_counter_falls_when_the_dynamic_decision_operand_knob_is_raised() {
+    fn folds(m: &anvil::ir::Module) -> u32 {
+        let x = anvil::metrics::compute(m);
+        x.num_statically_folded_case_mux_blocks
+            + x.num_statically_folded_casez_mux_blocks
+            + x.num_statically_folded_for_fold_blocks
+    }
+
+    let motifs: [(&str, f64, f64, f64); 3] = [
+        ("case_mux", 1.0, 0.0, 0.0),
+        ("casez_mux", 0.0, 1.0, 0.0),
+        ("for_fold", 0.0, 0.0, 1.0),
+    ];
+    let strategies = [
+        ConstructionStrategy::Sequential,
+        ConstructionStrategy::Shuffled,
+        ConstructionStrategy::Interleaved,
+    ];
+
+    let (mut control, mut treated) = (0u32, 0u32);
+    for (_label, case_p, casez_p, fold_p) in motifs {
+        for strategy in strategies {
+            for seed in 0..8u64 {
+                let cfg = |dynamic: f64| Config {
+                    seed,
+                    case_mux_prob: case_p,
+                    casez_mux_prob: casez_p,
+                    for_fold_prob: fold_p,
+                    comb_mux_prob: 0.0,
+                    priority_encoder_prob: 0.0,
+                    flop_prob: 0.0,
+                    max_depth: 3,
+                    min_mux_arms: 2,
+                    max_mux_arms: 4,
+                    construction_strategy: strategy,
+                    dynamic_decision_operand_prob: dynamic,
+                    ..Config::default()
+                };
+                control += folds(&Generator::new(cfg(0.0)).generate_module());
+                treated += folds(&Generator::new(cfg(1.0)).generate_module());
+            }
+        }
+    }
+
+    assert!(
+        control > 0,
+        "the control must report the folds this knob attacks, or the comparison \
+         below is vacuous — the counter read 0 with the knob off across 3 motifs \
+         x 3 strategies x 8 seeds"
+    );
+    assert!(
+        treated < control,
+        "raising dynamic_decision_operand_prob must drive the static-fold \
+         counter down: control {control}, treated {treated}"
+    );
+    eprintln!(
+        "static-fold counter under the knob: {control} -> {treated} folded \
+         structured gates"
+    );
+}

@@ -304,6 +304,38 @@ pub struct Metrics {
     /// blocks built.
     pub num_for_fold_blocks: u32,
 
+    /// `UNUSED-BITS-OF-SIGNAL.4a2` (decision `0122` §(g)) — of the
+    /// `num_case_mux_blocks` built, how many the **emitter resolves away**:
+    /// `emit::sv::resolve_static_structured_gate` returns `Some`, so the gate
+    /// is printed as a plain `assign` of the surviving arm and the losing arms
+    /// are never named. The three siblings below are the same count for
+    /// `casez` and `for-fold`.
+    ///
+    /// **This is a different quantity from the `..._blocks` counters above and
+    /// does not correct them.** Those count blocks *built* — the right number
+    /// for the `case_mux_prob` monotonicity check — and are populated live
+    /// during construction. These are derived **post-hoc over the resulting
+    /// IR** with the emitter's own condition, so the two cannot drift; before
+    /// `.4a2` the quantity was only reachable with an external instrument
+    /// (`scripts/dead_signal_attribution.py`, which approximates the condition
+    /// rather than sharing it).
+    ///
+    /// It is what makes `dynamic_decision_operand_prob` observable: that knob
+    /// removes the construction-time cause of a constant decision operand, so
+    /// raising it drives these three toward zero. Adding it changes no emitted
+    /// RTL (a structural read of the finished IR). `#[serde(default)]` keeps
+    /// the introspection projection additive (schema `1.31`).
+    #[serde(default)]
+    pub num_statically_folded_case_mux_blocks: u32,
+    /// `UNUSED-BITS-OF-SIGNAL.4a2` — `casez` half of
+    /// `num_statically_folded_case_mux_blocks`; see that field.
+    #[serde(default)]
+    pub num_statically_folded_casez_mux_blocks: u32,
+    /// `UNUSED-BITS-OF-SIGNAL.4a2` — for-fold half of
+    /// `num_statically_folded_case_mux_blocks`; see that field.
+    #[serde(default)]
+    pub num_statically_folded_for_fold_blocks: u32,
+
     /// `STRUCTURED-EMISSION-EXPANSION.2b.2a` — number of combinational
     /// gates this module emits as a `function automatic` projection
     /// (`Module.function_emit_gates.len()`; the `function_emit_prob`
@@ -977,6 +1009,56 @@ fn cdc_synchronizer_chain_stage_lengths(m: &Module) -> Vec<usize> {
     lengths
 }
 
+/// Per-op tally of structured gates the emitter resolves at emit time.
+///
+/// `UNUSED-BITS-OF-SIGNAL.4a2`. Split per op the way the built counters are, so
+/// a reader can say *which* construction is being resolved away rather than
+/// only how many.
+#[derive(Default)]
+struct StaticStructuredFolds {
+    case_mux: u32,
+    casez_mux: u32,
+    for_fold: u32,
+}
+
+/// Count, over the finished IR, the structured gates whose emitted form is a
+/// plain `assign` rather than a procedural block.
+///
+/// **The condition is not restated here.** It is
+/// `emit::sv::resolve_static_structured_gate`, the function
+/// `render_static_structured_gate` itself renders from — so this count and the
+/// emitted text answer the same question by construction, which is what
+/// `.4a2`'s acceptance asks for. The population is every structured
+/// `Node::Gate` in the module, which is exactly the set both emit loops walk.
+fn static_structured_folds(m: &Module) -> StaticStructuredFolds {
+    let mut out = StaticStructuredFolds::default();
+    for node in &m.nodes {
+        let Node::Gate {
+            op,
+            operands,
+            width,
+            ..
+        } = node
+        else {
+            continue;
+        };
+        if crate::emit::sv::resolve_static_structured_gate(*op, operands, *width, m).is_none() {
+            continue;
+        }
+        match op {
+            GateOp::CaseMux => out.case_mux += 1,
+            GateOp::CasezMux => out.casez_mux += 1,
+            GateOp::ForFold { .. } => out.for_fold += 1,
+            // `resolve_static_structured_gate` returns `None` for every other
+            // op, so this arm is unreachable — but it is a `match` rather than
+            // an `else` so that a fourth structured op cannot be added to the
+            // emitter and silently counted under none of the three.
+            _ => {}
+        }
+    }
+    out
+}
+
 pub fn compute(m: &Module) -> Metrics {
     let cdc_chain_lengths = cdc_synchronizer_chain_stage_lengths(m);
     let mut out = Metrics {
@@ -1166,6 +1248,20 @@ pub fn compute(m: &Module) -> Metrics {
     out.num_case_mux_blocks = m.case_mux_built;
     out.num_casez_mux_blocks = m.casez_mux_built;
     out.num_for_fold_blocks = m.for_fold_built;
+
+    // `UNUSED-BITS-OF-SIGNAL.4a2` — the emitter-resolved half of the three
+    // counters above, derived over the RESULTING IR rather than counted during
+    // construction, because that is the only place the answer exists: a
+    // decision operand can become constant *after* every builder has finished
+    // (`.4a1a`'s residue — `fold_proven_gates` / `merge_equivalent_gates`
+    // canonicalize a semantically constant operand into a `Node::Constant`).
+    // The predicate is `emit::sv::resolve_static_structured_gate`, which is the
+    // same function the emitter renders from, so a counter and a renderer that
+    // disagree is not representable.
+    let folds = static_structured_folds(m);
+    out.num_statically_folded_case_mux_blocks = folds.case_mux;
+    out.num_statically_folded_casez_mux_blocks = folds.casez_mux;
+    out.num_statically_folded_for_fold_blocks = folds.for_fold;
 
     // `STRUCTURED-EMISSION-EXPANSION.2b.2a` — count of gates the emitter
     // projects as a `function automatic` (an emitter-surface annotation;

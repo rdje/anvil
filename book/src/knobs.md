@@ -292,6 +292,18 @@ instead of creating fresh logic.
   constant, which re-creates the emitter's fold condition. Measured over
   3 motifs x 3 strategies x 8 seeds: **258 -> 5** foldable structured
   gates.
+- **How to watch it, from ANVIL's own surfaces.** `--introspect` publishes
+  `num_statically_folded_case_mux_blocks`,
+  `num_statically_folded_casez_mux_blocks` and
+  `num_statically_folded_for_fold_blocks` (schema `1.31`): the per-op
+  count of structured gates the emitter resolves away. Raising this knob
+  drives all three toward zero — that is the `258 -> 5` above, read back
+  through the published metrics. They are **not** a correction of
+  `num_case_mux_blocks` and its siblings, which count blocks *built* and
+  stay the right number for the `case_mux_prob` monotonicity check; these
+  count what the emitter then does with them. Both are derived from the
+  same condition the emitter renders from, so the number and the emitted
+  text cannot disagree.
 - Default `0.0` leaves the roll site unvisited, so the RNG stream and
   every emitted byte are unchanged.
 
@@ -1580,6 +1592,7 @@ which are bugs worth investigating.
 | `case_mux_prob`               | `num_case_mux_blocks` — live counter, monotone in the knob |
 | `casez_mux_prob`              | `num_casez_mux_blocks` — live counter, monotone in the knob |
 | `for_fold_prob`               | `num_for_fold_blocks` — live counter, monotone in the knob |
+| `dynamic_decision_operand_prob` | `num_statically_folded_case_mux_blocks` + `num_statically_folded_casez_mux_blocks` + `num_statically_folded_for_fold_blocks` — **anti**-monotone: raising the knob drives the emitter's static folds down (measured 258 → 5) |
 | `comb_mux_prob`               | `num_muxes_2to1`, `num_comb_muxes_one_hot` + `num_comb_muxes_encoded` (sum) |
 | `comb_mux_encoding_prob`      | `num_comb_muxes_encoded / (num_comb_muxes_one_hot + num_comb_muxes_encoded)` ratio — converges to the knob over large sweeps |
 | `coefficient_prob`            | `gates_by_kind["mul"]` uptick (each coefficient → `Mul`)   |

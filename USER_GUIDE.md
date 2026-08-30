@@ -200,11 +200,16 @@ shift. Examples:
 - Raising `case_mux_prob` should raise `num_case_mux_blocks` monotonically.
 - Raising `casez_mux_prob` should raise `num_casez_mux_blocks` monotonically.
 - Raising `for_fold_prob` should raise `num_for_fold_blocks` monotonically.
-- Raising `dynamic_decision_operand_prob` should *lower* the number of
-  structured gates the emitter statically folds. It has no `built` counter of
-  its own — it changes which operand a block is given, not how many blocks are
-  built — so the observable is the emitted shape, and the counter that makes it
-  directly visible is `UNUSED-BITS-OF-SIGNAL.4a2`'s.
+- Raising `dynamic_decision_operand_prob` should *lower*
+  `num_statically_folded_case_mux_blocks` +
+  `num_statically_folded_casez_mux_blocks` +
+  `num_statically_folded_for_fold_blocks` (schema `1.31`) — the per-op count of
+  structured gates the **emitter resolves away** into a plain `assign`. It has
+  no `built` counter of its own, because it changes which operand a block is
+  given rather than how many blocks are built; these three are the observable.
+  Measured 258 → 5 over 3 motifs × 3 strategies × 8 seeds. They do **not**
+  correct the three `..._blocks` counters above: those count blocks built, and
+  these count what the emitter does with them.
 - Raising `comb_mux_encoding_prob` should shift the `num_comb_muxes_encoded / (num_comb_muxes_one_hot + num_comb_muxes_encoded)` ratio toward the knob value.
 - `nested_associative_operand_count` measures how many same-op nested
   operand slots are still flattenable under the current duplicate
@@ -379,7 +384,7 @@ separate flag namespace; its flags are tabled under
 | `--max-ast-instances`   | 1        | Max times one AST (gate expression / constant) may be materialised as a named node in one module. `1` = strict uniqueness (CSE); higher N permits N copies; `u32::MAX` effectively disables dedup |
 | `--operand-duplication-rate` | 0.0 | Probability an operator gate's operand list may repeat a `NodeId`. `0.0` = strict operand uniqueness for Add/Mul (And/Or/Xor are always strict regardless); `1.0` = unrestricted, exercising `x + x` / `x * x` shapes downstream |
 | `--mux-arm-duplication-rate` | 0.0 | Probability the arms of an N-to-1 mux may share the same data signal. `0.0` = every arm distinct; `1.0` = no constraint |
-| `--sv-version`          | 2012     | Target IEEE 1800 standard (`2012` / `2017` / `2023`). Default `2012` is the honest floor — the current default emitted subset is 1800-2012-valid, so the default (and, with every up-opt knob off, all three targets) reproduce current output byte-for-byte. A **down-gating guarantee**: the emitter never emits a construct newer than the target. Surfaced in `--dump-config` / `--introspect` (schema `1.30`). The first **up-opt** now ships — see `--soft-union-slice-prob`. |
+| `--sv-version`          | 2012     | Target IEEE 1800 standard (`2012` / `2017` / `2023`). Default `2012` is the honest floor — the current default emitted subset is 1800-2012-valid, so the default (and, with every up-opt knob off, all three targets) reproduce current output byte-for-byte. A **down-gating guarantee**: the emitter never emits a construct newer than the target. Surfaced in `--dump-config` / `--introspect` (schema `1.31`). The first **up-opt** now ships — see `--soft-union-slice-prob`. |
 | `--profile`             | none     | Apply a curated knob preset *before* explicit flags: `arithmetic-heavy` / `deep-hierarchy` / `structured-emission-max` / `sv2023-upopts`. Explicit flags override the preset. See "Presets" below |
 | `--steer`               | none     | Bias construction-time coverage steering: repeatable `--steer <key>=<weight>` (knob name or category → a non-negative probability multiplier). Layers after `--profile`. See "Coverage steering" below |
 | `--function-emit-prob`  | 0.0      | Per-qualifying-gate probability of the `function automatic` emit-projection |

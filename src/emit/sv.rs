@@ -2255,13 +2255,34 @@ fn render_nested_generate_loop_block(
     s
 }
 
-fn render_static_structured_gate(
+/// What the emitter resolves a statically foldable structured gate **to**.
+///
+/// `UNUSED-BITS-OF-SIGNAL.4a2` — this type exists so the fold *condition* has
+/// exactly **one** implementation with **two** readers: the renderer below, and
+/// `crate::metrics`'s static-fold counter. Before the split the condition lived
+/// inside the renderer's `?` operators, so a counter had to restate it — and a
+/// restated predicate drifts silently, which is what the counter exists to stop.
+/// `scripts/dead_signal_attribution.py` approximates it as *"operand 0 is a
+/// constant"*, which is exact for `CaseMux`/`ForFold` and **weaker** than the
+/// emitter for `CasezMux`, whose arm patterns and masks must be constants too.
+pub(crate) enum StaticStructuredFold {
+    /// The surviving arm: the emitter prints that operand's reference.
+    Arm(NodeId),
+    /// No arm survives, or the op folds to a computed value: a literal.
+    Literal { width: u32, value: u128 },
+}
+
+/// Resolve a structured gate at emit time, or `None` if it must stay a
+/// procedural block.
+///
+/// **This is the emitter's fold condition** — `render_static_structured_gate`
+/// renders from it and computes nothing of its own.
+pub(crate) fn resolve_static_structured_gate(
     op: GateOp,
     operands: &[NodeId],
     width: u32,
     m: &Module,
-    names: &[Option<String>],
-) -> Option<String> {
+) -> Option<StaticStructuredFold> {
     match op {
         GateOp::CaseMux => {
             let sel = constant_value(m, operands[0])?;
@@ -2269,8 +2290,8 @@ fn render_static_structured_gate(
                 usize::try_from(sel)
                     .ok()
                     .and_then(|idx| operands[1..].get(idx))
-                    .map(|arm| node_ref(*arm, m, names))
-                    .unwrap_or_else(|| const_literal(width, 0)),
+                    .map(|arm| StaticStructuredFold::Arm(*arm))
+                    .unwrap_or(StaticStructuredFold::Literal { width, value: 0 }),
             )
         }
         GateOp::CasezMux => {
@@ -2280,10 +2301,10 @@ fn render_static_structured_gate(
                 let pattern_value = constant_value(m, arm[0])?;
                 let wildcard_mask = constant_value(m, arm[1])?;
                 if casez_pattern_matches(sel, pattern_value, wildcard_mask, sel_width) {
-                    return Some(node_ref(arm[2], m, names));
+                    return Some(StaticStructuredFold::Arm(arm[2]));
                 }
             }
-            Some(const_literal(width, 0))
+            Some(StaticStructuredFold::Literal { width, value: 0 })
         }
         GateOp::ForFold {
             kind,
@@ -2292,10 +2313,28 @@ fn render_static_structured_gate(
         } => {
             let src = constant_value(m, operands[0])?;
             let value = eval_static_for_fold(kind, trip_count, chunk_width, src);
-            Some(const_literal(chunk_width, value))
+            Some(StaticStructuredFold::Literal {
+                width: chunk_width,
+                value,
+            })
         }
         _ => None,
     }
+}
+
+fn render_static_structured_gate(
+    op: GateOp,
+    operands: &[NodeId],
+    width: u32,
+    m: &Module,
+    names: &[Option<String>],
+) -> Option<String> {
+    Some(
+        match resolve_static_structured_gate(op, operands, width, m)? {
+            StaticStructuredFold::Arm(arm) => node_ref(arm, m, names),
+            StaticStructuredFold::Literal { width, value } => const_literal(width, value),
+        },
+    )
 }
 
 fn constant_value(m: &Module, id: NodeId) -> Option<u128> {
@@ -3512,5 +3551,127 @@ mod tests {
         assert_eq!(m.flop_domain(2), 1);
         // Absent flop → defaults to 0.
         assert_eq!(m.flop_domain(99), 0);
+    }
+
+    /// `UNUSED-BITS-OF-SIGNAL.4a2` — the static-fold counter and the emitted
+    /// text must answer the same question, gate for gate.
+    ///
+    /// **Why this test lives here and not in `tests/`.** The comparison needs
+    /// `build_names`, which is private: reconstructing a wire name in an
+    /// integration test would restate the naming rule and could drift from it,
+    /// which is the same failure the counter itself was added to avoid. Inside
+    /// this module both readers are visible, so neither side is approximated.
+    ///
+    /// The two readers are genuinely independent given the metric: one walks
+    /// the IR through `resolve_static_structured_gate`, the other reads the
+    /// characters `to_sv` produced. A folded structured gate is printed by the
+    /// combinational-assign loop as `    assign <name> = …;`; an unfolded one
+    /// gets an `always_comb` block instead and never carries that prefix.
+    ///
+    /// Scope, stated rather than assumed: the emit loop skips a structured gate
+    /// that a default-off projection has claimed (cone-interior, generate-loop,
+    /// nested generate-loop). All three knobs are `0.0` here, so no such gate
+    /// exists and the population is every structured gate in the module.
+    #[test]
+    fn static_fold_counter_agrees_with_the_emitted_text() {
+        use crate::config::{Config, ConstructionStrategy};
+        use crate::gen::Generator;
+
+        // One block motif at a time: the rolls are sequential, so a single
+        // `case_mux_prob = 1.0` would starve the two after it.
+        let motifs: [(&str, f64, f64, f64); 3] = [
+            ("case_mux", 1.0, 0.0, 0.0),
+            ("casez_mux", 0.0, 1.0, 0.0),
+            ("for_fold", 0.0, 0.0, 1.0),
+        ];
+        let strategies = [
+            ConstructionStrategy::Sequential,
+            ConstructionStrategy::Shuffled,
+            ConstructionStrategy::Interleaved,
+        ];
+
+        let mut total_folded = 0u32;
+        let mut total_structured = 0u32;
+        for (label, case_p, casez_p, fold_p) in motifs {
+            for strategy in strategies {
+                for seed in 0..8u64 {
+                    let m = Generator::new(Config {
+                        seed,
+                        case_mux_prob: case_p,
+                        casez_mux_prob: casez_p,
+                        for_fold_prob: fold_p,
+                        comb_mux_prob: 0.0,
+                        priority_encoder_prob: 0.0,
+                        flop_prob: 0.0,
+                        max_depth: 3,
+                        min_mux_arms: 2,
+                        max_mux_arms: 4,
+                        construction_strategy: strategy,
+                        ..Config::default()
+                    })
+                    .generate_module();
+
+                    let metrics = crate::metrics::compute(&m);
+                    let names = build_names(&m);
+                    let sv = to_sv(&m);
+
+                    let (mut case_mux, mut casez_mux, mut for_fold) = (0u32, 0u32, 0u32);
+                    for (idx, node) in m.nodes.iter().enumerate() {
+                        let Node::Gate { op, .. } = node else {
+                            continue;
+                        };
+                        if !matches!(
+                            op,
+                            GateOp::CaseMux | GateOp::CasezMux | GateOp::ForFold { .. }
+                        ) {
+                            continue;
+                        }
+                        total_structured += 1;
+                        let name = names[idx].as_ref().expect("gate name assigned");
+                        if !sv.contains(&format!("    assign {name} = ")) {
+                            continue;
+                        }
+                        match op {
+                            GateOp::CaseMux => case_mux += 1,
+                            GateOp::CasezMux => casez_mux += 1,
+                            _ => for_fold += 1,
+                        }
+                    }
+
+                    let where_ = format!("{label}/{strategy:?}/seed {seed}");
+                    assert_eq!(
+                        (case_mux, casez_mux, for_fold),
+                        (
+                            metrics.num_statically_folded_case_mux_blocks,
+                            metrics.num_statically_folded_casez_mux_blocks,
+                            metrics.num_statically_folded_for_fold_blocks,
+                        ),
+                        "{where_}: the static-fold counter disagrees with the emitted text \
+                         (text says case/casez/for-fold {case_mux}/{casez_mux}/{for_fold})"
+                    );
+                    total_folded += case_mux + casez_mux + for_fold;
+                }
+            }
+        }
+
+        // Non-vacuity, on BOTH sides. Without the first the equality above is
+        // satisfied by a module with no structured gates at all; without the
+        // second it is satisfied by a counter and an emitter that both report
+        // zero because nothing ever folds — and the whole point of the counter
+        // is that this population is not empty.
+        assert!(
+            total_structured > 0,
+            "the sweep produced no structured gates, so the agreement asserted \
+             above is vacuous"
+        );
+        assert!(
+            total_folded > 0,
+            "the sweep produced no statically folded structured gate, so the \
+             agreement asserted above never exercised a non-zero count"
+        );
+        eprintln!(
+            "static-fold counter: {total_folded} of {total_structured} structured \
+             gates resolved at emit time, agreeing with the text on every module"
+        );
     }
 }

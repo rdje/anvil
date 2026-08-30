@@ -13,7 +13,7 @@ date: 2026-08-30
 status: accepted
 tags: [decision, mcp, introspection, schema-versioning, testing, defect]
 evidence: src/introspect/mod.rs `artifact_resource_uri` + the four `ARTIFACT_PART_*` constants (the single mint); src/mcp/mod.rs `every_published_artifact_uri_resolves` (the test that follows rather than constructs); docs/AGENT_INTROSPECTION_SCHEMA.md §4 and §6.6 (the contract the code now meets); docs/tasks/MCP-ARTIFACT-URI-RESOLUTION.md (`.0` the measurement, `.1` this repair)
-reverify: "grep -qF 'pub fn artifact_resource_uri' src/introspect/mod.rs && grep -qF 'fn every_published_artifact_uri_resolves' src/mcp/mod.rs && test $(grep -c 'format!(.anvil://artifact/' src/introspect/mod.rs) -eq 1 && grep -qE 'SCHEMA_VERSION: &str = .1[.]30.;' src/introspect/mod.rs   # FOUR STRUCTURAL LEGS. Leg 1 is the single mint this record is about; leg 2 is the test whose ABSENCE let the defect ship, asserted by name because the repair without it repeats. Leg 3 is the factorization stated as a COUNT rather than as prose -- exactly one raw format! of the scheme survives in the producing module, and it is inside artifact_resource_uri itself, so a fifth copy growing back fails here; the count is the claim. Leg 4 pins the schema version this record rules did NOT move, so a later bump has to come past this record rather than around it. THE DEFECT ITSELF IS DELIBERATELY NOT RE-DERIVED HERE: proving the URI resolves requires RUNNING the server and reading a resource, which is a process spawn, so it sits in the ineligible half 0117 measures. Its command is in the ## Re-derivation section and it is one cargo test. DATED OBSERVATION per 0114, 2026-08-30: before this repair, MCP analyze, MCP introspect and CLI --introspect all published anvil://artifact/<run_id>/<top>.sv and resources/read returned INVALID_PARAMS unknown artifact part; resources/list, generate and the hunt bundle published .../sv, which resolved. Five independent format! sites minted the scheme; one disagreed."
+reverify: "grep -qF 'pub fn artifact_resource_uri' src/introspect/mod.rs && grep -qF 'fn every_published_artifact_uri_resolves' src/mcp/mod.rs && test $(grep -c 'format!(.anvil://artifact/' src/introspect/mod.rs) -eq 1 && grep -qE 'SCHEMA_VERSION: &str = .1[.]31.;' src/introspect/mod.rs   # FOUR STRUCTURAL LEGS. Leg 1 is the single mint this record is about; leg 2 is the test whose ABSENCE let the defect ship, asserted by name because the repair without it repeats. Leg 3 is the factorization stated as a COUNT rather than as prose -- exactly one raw format! of the scheme survives in the producing module, and it is inside artifact_resource_uri itself, so a fifth copy growing back fails here; the count is the claim. Leg 4 pins the schema version this record rules did NOT move, so a later bump has to come past this record rather than around it. [AMENDED 2026-08-30 AT UNUSED-BITS-OF-SIGNAL.4a2, ADDITIVELY PER 0056: THE PIN FIRED, WHICH IS THE ONLY REASON THIS SENTENCE EXISTS. .4a2 bumped 1.30 -> 1.31 to surface three additive #[serde(default)] Metrics fields, the leg went red, and the bump came past this record -- the Corrections section below. The pin now reads 1.31; the ASSERTION is unchanged, which is that no bump happens silently.] THE DEFECT ITSELF IS DELIBERATELY NOT RE-DERIVED HERE: proving the URI resolves requires RUNNING the server and reading a resource, which is a process spawn, so it sits in the ineligible half 0117 measures. Its command is in the ## Re-derivation section and it is one cargo test. DATED OBSERVATION per 0114, 2026-08-30: before this repair, MCP analyze, MCP introspect and CLI --introspect all published anvil://artifact/<run_id>/<top>.sv and resources/read returned INVALID_PARAMS unknown artifact part; resources/list, generate and the hunt bundle published .../sv, which resolved. Five independent format! sites minted the scheme; one disagreed."
 ---
 
 # 0121 — A published pointer is proved by following it
@@ -91,6 +91,30 @@ two fields have to describe the same object.
 - Nothing gates the class. This is one test over one scheme, not a doctrine: a check that
   "every published URI resolves" would have to start a server and read resources, which
   `DOCTRINE_ENFORCEMENT.md` §4(3)/(4) puts out of reach. `cargo test` is the oracle.
+
+## Corrections
+
+### (a) Leg 4's pin FIRED at `1.30 → 1.31`, and the bump is admitted where this record's was not
+
+**Additive per [`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md); §(c) stands as
+landed and this section governs the pin, not the ruling.** `UNUSED-BITS-OF-SIGNAL.4a2`
+(`2026-08-30`) surfaced three new `Metrics` fields — the per-op static-fold counters — and
+`schema_version` moved `1.30 → 1.31`. Leg 4 went **red on that commit**, before it was staged,
+which is exactly the behaviour the leg was written for: *a later bump has to come past this
+record rather than around it.*
+
+**Nothing in §(c) is withdrawn.** That ruling is about a **bug fix** — a field whose value had
+never satisfied the contract §6.6 already stated — and its argument is that bumping there would
+assert a contract change that did not happen. `.4a2` is the other case, and
+`docs/AGENT_INTROSPECTION_SCHEMA.md` §7 rules it in terms: *"surfacing struct fields that are
+added with `#[serde(default)]`"* is an additive MINOR bump. New published keys **are** a
+contract change; a repaired value is not.
+
+**§(c)'s second bullet — the `run_id` churn — is real here and is the accepted cost.** §3's
+content address hashes `schema_version`, so every artifact in the repository and every recorded
+`run_id` is re-addressed by this bump. That was an argument against churning for **no new
+truth**; `.4a2` adds three published facts, and every prior additive MINOR bump paid the same
+price for the same reason. Stated rather than left for a reader to rediscover from a changed id.
 
 ## Re-derivation
 

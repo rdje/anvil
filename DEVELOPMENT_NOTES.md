@@ -10,6 +10,43 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-30 — UNUSED-BITS-OF-SIGNAL.4a2: "derive it with the same condition" is a refactor, not a second implementation
+
+Two things worth carrying out of landing the static-fold counters
+(`num_statically_folded_{case_mux,casez_mux,for_fold}_blocks`, schema `1.31`).
+
+**A counter that must not drift from a predicate cannot be written beside it.**
+The leaf's acceptance said *derive it over the IR with the emitter's own condition so the
+two cannot drift*, and the honest reading of that sentence is not *write the same `match`
+carefully in `metrics.rs`* — two implementations of one condition drift no matter how
+carefully the second is written, and nothing would report it. So the condition was
+**extracted**: `render_static_structured_gate`'s `?` operators became
+`resolve_static_structured_gate`, returning `Arm(NodeId) | Literal{width,value}`, and the
+renderer became a two-line map over it. There is now one implementation and two readers, and
+*a counter that disagrees with the emitter* is not a bug to be found — it is not
+representable. **The general move: when a new reader must agree with an existing one, the
+cheapest correct change is usually to the existing one.** The evidence that it was needed is
+already in the tree: `scripts/dead_signal_attribution.py` restates the condition as
+*"operand 0 is a constant"*, which is exact for `CaseMux`/`ForFold` and **strictly weaker**
+than the emitter for `CasezMux`, whose arm patterns and wildcard masks must be constants too.
+It happens to agree on today's population — measured, both report **258** on the same sweep —
+because `casez` patterns are minted as constants by construction. That is a fact about the
+generator today, not a property anything asserts.
+
+**A per-site expected-count floor caught a miscount in a version bump that a blanket
+substitution would have made silently.** Bumping `schema_version` touches ~46 sites across
+Rust, the book, `USER_GUIDE.md`, `TOOLBOX.md` and `CODEBASE_ANALYSIS.md`, and the sites split
+into two classes that must be treated **oppositely**: *current-output* references bump, and
+*historical `landed at schema X`* attributions do not. A `sed -i 's/1.30/1.31/g'` gets the
+second class wrong everywhere. The bump was therefore driven by a script listing each site as
+`(path, exact-old-string, expected-count)` — and the count leg **fired**, refusing a declared
+16 occurrences in `book/src/agent-mcp.md` against a measured 15. The declared number was a
+miscount from reading a `grep` list, and without the floor it would have landed as a partial
+bump with one JSON example left at the old version. **A substitution whose subject you counted
+by eye needs the count asserted, in the script, before it writes.**
+
+---
+
 ## 2026-08-30 — LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.67: a reclassification is a checker-mode migration, and the arithmetic can decide a declaration you were about to argue
 
 Two things worth carrying out of re-declaring `docs/TASK_TREE.md` as `partitioned_canonical`
