@@ -26492,3 +26492,60 @@ promoted (`scripts/static_fold_pass_attribution.py`, `TOOLBOX.md` §12) with a f
 `2` when a configuration prints **no** measurement — because a missing number and a measured `0`
 are the same character on a terminal and opposite facts, and four rows of this table are
 legitimately `0`.
+
+## A repair is not a filter — substituting an operand is the opposite of generate-then-filter (2026-08-30)
+
+`UNUSED-BITS-OF-SIGNAL.4a1a`, decision
+[`0124`](docs/decisions/0124-an-operand-is-substituted-not-filtered.md).
+
+`0122` ruled that a structured gate's decision operand is constrained at **construction**, so
+no arm the emitter will drop is ever built — and its own implementation then found the
+constraint necessary but not sufficient: `finalize_generated_module`'s cleanup passes put the
+`Node::Constant` back afterwards. That left a residue with three plausible treatments, and the
+one that looked hardest to justify — repairing the operand *after* the passes — turned out to be
+the one the repository already ships.
+
+**The β test is about what happens to what was built, not about when the code runs.**
+`book/src/by-construction.md` rejects option β — *let the generator produce orphans, compute the
+live set at emission time, emit only the live set*. A post-construction step is not β by virtue
+of being post-construction. Two properties decide it:
+
+- **is anything built then discarded?** A repair discards nothing. The losing arms were dead in
+  the *emitted text*; after the substitution every one of them is referenced by a real
+  `case` / `casez` / `for` block. The emitted logic goes **up**, which is the opposite direction
+  from a tree-shake.
+- **is a liveness set computed over a finished IR?** No — the test is one node and one variant
+  check, exactly as it is at the builders.
+
+So the same act is α at construction and α afterwards. It does not change category because a
+pass put the constant back. The reusable form: **classify a rewrite by what it does to the
+artifact, not by where it sits in the pipeline.**
+
+**And the precedent was already in the file being edited.** `repair_constant_output_roots` has
+shipped default-on for a long time: it re-establishes a construction-time property (an output
+root must not be a constant) that *the same cleanup passes* destroy, detects it with an
+empty-deps test, repairs it with *the same* `pick_terminal_dep_bearing`, and runs in *the same
+slot* — after the last `fold_proven_gates` round, before `compact_node_ids`. `0122` §(d) found
+the identical shape of parity one level upstream, between two builder lanes. Looking for the
+sibling that already has the property is now two-for-two on this tree, and it is cheaper than
+arguing a doctrine.
+
+**The option with the better precedent was still the wrong one, and the reason is a product
+judgement rather than a proof.** `fold_proven_gates` *already* resolves a constant-selector
+`Mux` in the IR — `if op == GateOp::Mux && operands.len() == 3` — remapping the gate to the
+chosen arm and letting compaction collect the loser. Extending that branch to the n-arm siblings
+is parity with the very pass that causes the residue, and its orphaning is a consequence of an
+algebraic rewrite rather than of a liveness scan. It was refused because it **deletes the
+constructions this generator exists to produce**: on the residue, the ruling converts 80
+degenerate structured gates into 80 real emitted blocks, and that option removes them. `0124`
+§(e) records the refusal *with* the condition that would reverse it, because a judgement about
+product direction is exactly the kind a later reader is entitled to re-open.
+
+**A near-miss worth carrying, on denominators.** `.4a2` landed three *statically folded* counters
+whose population is the gates **present in the finished IR**, beside three *built* counters
+incremented once per builder call. On the default corpus those are 3,720 and 6,971. The first
+draft of this leaf's measurement divided the fold count by the built count and got `18.6 %` for
+`34.8 %` — `0071` §(d)'s *a number taken from a surface other than the one being reported*,
+arriving through two counters that sit in the same JSON object and read like a matched pair.
+**When a metric lands without its denominator, say which set divides it**; the census now prints
+built, present and folded side by side and floors on `folded > present`.

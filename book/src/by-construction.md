@@ -171,7 +171,36 @@ Two passes do it, and each is **individually** sufficient:
 `fold_proven_gates` and `merge_equivalent_gates`. (`0122` §(D) — the
 first attribution named four, inferring redundancy from *"disabling any
 one changes nothing"*, which cannot separate two causes from four.)
-`UNUSED-BITS-OF-SIGNAL.4a1a` owns the remaining 5.
+
+**On the population ANVIL actually emits, that residue is larger and far
+more widespread than the fixture showed.** The `258 → 5` above comes from
+a fixture that forces one block motif at a time at probability `1.0`,
+with `max_depth = 3`, no flops and no combinational muxes — the right
+shape for attributing a cause, the wrong one for a share. Measured over
+40 modules, one per seed, at **default** knobs: **1,296 of 3,720**
+structured gates are statically folded with the knob at its `0.0`
+default (34.8 %, in 37 of 40 modules), and **80 of 5,129** survive with
+the knob at `1.0` — 1.6 %, but present in **28 of 40 modules**. The two
+magnitudes are not comparable and no ratio between them is published;
+what changed is the *character*, from a rare tail to most modules.
+
+And the residue is **entirely** post-construction, measured rather than
+argued: disabling exactly those two passes takes it to **zero in every
+one of the 40 modules**. There is no third producer, and no builder ANVIL
+forgot to constrain.
+
+The treatment, ruled at
+[`0124`](https://github.com/rdje/anvil/blob/main/docs/decisions/0124-an-operand-is-substituted-not-filtered.md),
+is the **same act at a second call site**: the emitter's own predicate
+and `pick_terminal_dep_bearing` again, run once more after the last pass
+that can re-create the condition. **That is still α.** Substituting an
+operand is not filtering — nothing built is discarded, and the arms that
+were dead in the text become *referenced* by a real `case` / `casez` /
+`for` block, so the emitted logic goes **up**. It is also parity with a
+repair this pipeline already ships default-on:
+`repair_constant_output_roots` re-establishes a construction-time
+property broken by the *same* passes, with the *same* helper, in the
+*same* slot. `UNUSED-BITS-OF-SIGNAL.4a1a1` owns the landing.
 
 The general lesson outlives this knob: **a construction-time guarantee
 binds the constructor.** A property of the *emitted artifact* holds end
