@@ -26125,3 +26125,47 @@ concept is enforced. Nothing in the repository compared the two readings of Rule
 gap surfaced only because an external tool was pointed at the same artifact. **When an
 internal check and an external tool both have an opinion about the same property, run both
 and diff them** — that comparison is where this class lives, and it is cheap.
+
+## The plausible mechanism and the measured one were different forms in one function's neighbourhood (2026-08-30)
+
+`UNUSED-BITS-OF-SIGNAL.3`, closing the note above. The hypothesis that note recorded — a
+`Slice` of a `Constant` folding to a literal, and `CaseMux` / `CasezMux` rendering operands
+as case *labels* — is **refuted**, and the refutation costs one sentence: both of those forms
+consume `Node::Constant` operands (`render_casez_pattern` asserts it outright), and a
+constant is never declared as a wire, so **neither can produce a warned signal at all**.
+
+The real form is a third one, in the same file and adjacent to both: `render_static_structured_gate`
+resolves a `CaseMux` / `CasezMux` / `ForFold` whose **decision operand — operand 0** — is a
+`Constant`, emits the surviving arm or a literal, and names no other operand. The losing arms
+are ordinary gates: interned, validated, declared, driven by their own `assign`, and read by
+nobody. They stay in the `CaseMux`'s operand vector, which is exactly what
+`count_orphan_gates` reads, so `orphans=0` is *true*. Measured over 40 modules (one per seed,
+default knobs) by `scripts/dead_signal_attribution.py`: **586 of 591** read-nowhere signals —
+**99.2 %** — have every IR reader be such a fold, and **0** have a live reader. Decision
+`0120`.
+
+**Three things worth carrying past this tree.**
+
+**A hypothesis that names a mechanism is still a hypothesis, and its plausibility is what
+makes it expensive.** The refuted forms were not guesses; they were real behaviours of real
+code, cited from the file, and one type-level fact away from being disqualified. Nothing was
+wrong with the reasoning except that nobody asked *which nodes does that form actually
+consume?* — a question the type answers. **When a hypothesis names a form, check the form's
+operand type before you check anything else.**
+
+**A join between a graph and a file is where an attribution silently goes wrong, so it is
+built to be verified rather than trusted.** The instrument pairs IR gate nodes (node order)
+with emitted gate declarations (file order) and re-derives on every file that the two agree
+on op *and* width. The shortcut — replaying the emitted name from the analysis op — is wrong
+for exactly one family: `analyze`'s `gate_op_str` collapses `GateOp::ForFold { kind, .. }` to
+`"for_fold"` while the emitter mints `for_fold_xor` / `_or` / `_and` / `_add`. Measured: 32
+of 1,438 names on one module, and **right for the other 1,406**. A partial, silent wrongness
+that flatters the tidy path is the shape to design against.
+
+**And an upper bound is worth nothing without the figure that discharges it.** `node_drivers`
+carries node-to-node operand edges only, so *gates with no node reader* (793 of 37,797)
+cannot be `count_orphan_gates`' number — that predicate also credits a flop `D`, a drive root
+and an instance binding. The usable figure is the intersection: **zero** of the 793 are also
+text-dead, so all of them are read in the text, hence non-node-consumed, hence `used`. That
+turns `orphans = 0` from an echo of the generator's own log line into a derivation over the
+emitted graph. **Report the bound with its discharge, or do not report the bound.**

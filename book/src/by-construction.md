@@ -88,14 +88,40 @@ today. Measured `2026-08-30` on `mod_7_0000` at seed 7 — the same file
 under both readings — ANVIL logs `orphans=0` after compaction while
 `verilator --lint-only -Wall` reports 27 signals it finds no reader for.
 Both are right about what they ask. They separate wherever a rendering
-does not turn an IR operand into a textual reference: `render_gate`
-folds a `Slice` of a `Constant` to a literal, and `CaseMux` /
-`CasezMux` render some operands as `case` **labels**.
+does not turn an IR operand into a textual reference.
 
-Attributing that gap to specific emitted forms is open work
-(`UNUSED-BITS-OF-SIGNAL.3`). It is stated here rather than left implied,
-because *"zero orphan gates"* is the kind of sentence a reader carries
-into the emitted RTL, where it does not hold in the form they expect.
+**The gap is now attributed, and it is one form.** `UNUSED-BITS-OF-SIGNAL.3`
+measured it with
+`scripts/dead_signal_attribution.py`,
+which reads the IR graph and the artifact it describes out of one
+`anvil-mcp` session so the two cannot be different runs. Over 40 modules
+(one per seed, default knobs): of **591** signals read nowhere, **586 —
+99.2 %** — are gates every one of whose IR readers is a **statically
+folded** `CaseMux` or `CasezMux`; **none** has a live reader; the
+remaining **5** are flop `Q` registers, which are not gate nodes at all.
+
+The mechanism is `render_static_structured_gate`. When a `CaseMux` /
+`CasezMux` / `ForFold` has a **constant** decision operand — the
+selector, or the fold source — the emitter resolves the result at emit
+time and prints only the surviving arm, or a literal. Every other arm is
+an ordinary gate: interned, validated, declared as a wire, driven by its
+own `assign`, and read by nobody. It is still *used* in the IR, because
+the `CaseMux` node still lists it as an operand, so `count_orphan_gates`
+sees a consumer. On the same corpus **1,296 of 3,720** emitted
+structured gates are statically folded.
+
+**Two earlier guesses in this paragraph were wrong, and the reason is
+worth keeping.** It used to name `render_gate` folding a `Slice` of a
+`Constant` to a literal, and `CaseMux` / `CasezMux` rendering operands
+as `case` **labels**. Both of those forms consume `Constant` nodes — and
+a constant is never declared as a wire, so neither can produce a warned
+signal at all. The plausible hypothesis and the measured one were
+different forms in the same function's neighbourhood. The ruling is
+decision `0120`; what to do about it is `UNUSED-BITS-OF-SIGNAL.4`.
+
+This is stated here rather than left implied, because *"zero orphan
+gates"* is the kind of sentence a reader carries into the emitted RTL,
+where it does not hold in the form they expect.
 
 A second caution on the same sentence: *"4 strategies"* counts
 `graph-first`, which is a deprecated alias for `interleaved` and

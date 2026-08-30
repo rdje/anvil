@@ -77,7 +77,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 - ID: `UNUSED-BITS-OF-SIGNAL`
   Status: `active`
   Goal: `Emitted RTL stops computing bits nobody reads, to whatever level is ruled achievable.`
-  Children: `UNUSED-BITS-OF-SIGNAL.0`, `UNUSED-BITS-OF-SIGNAL.1`, `UNUSED-BITS-OF-SIGNAL.1a`, `UNUSED-BITS-OF-SIGNAL.2`, `UNUSED-BITS-OF-SIGNAL.3`
+  Children: `UNUSED-BITS-OF-SIGNAL.0`, `UNUSED-BITS-OF-SIGNAL.1`, `UNUSED-BITS-OF-SIGNAL.1a`, `UNUSED-BITS-OF-SIGNAL.2`, `UNUSED-BITS-OF-SIGNAL.3`, `UNUSED-BITS-OF-SIGNAL.4`
 
 - ID: `UNUSED-BITS-OF-SIGNAL.0`
   Status: `done`
@@ -108,9 +108,16 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
   Commit: `pending`
 
 - ID: `UNUSED-BITS-OF-SIGNAL.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Root-cause the DOMINANT class: 71.7 % of the warnings are signals the emitted text reads nowhere, while ANVIL's own Rule-18 audit reports orphans=0 for the very same module.`
   Acceptance: `TWO MEASUREMENTS OF THE SAME WORD DISAGREE AND THE GAP IS UNMEASURED. Established at .1 and re-derivable in three commands: mod_7_0000 at seed 7 is BYTE-IDENTICAL between a --count 1 run and the census corpus; that run logs orphans=0 compacted=662 nodes=1674 from count_orphan_gates after compact_node_ids; and verilator reports 27 'Signal is not used' plus 10 partial on that exact file. count_orphan_gates is an IR ONE-HOP-OPERAND predicate (src/gen/module.rs) and 'referenced in the emitted text' is a different one; nothing in the repository compares them. THE LEAF MUST FIRST DECIDE WHICH PREDICATE IS RIGHT rather than assume the IR is -- an emitted wire nothing reads is a real quality defect whatever the IR calls it. THE OBVIOUS HYPOTHESIS IS THAT SOME EMITTED FORM DROPS AN OPERAND REFERENCE (render_gate folds a Constant Slice to a literal; the always_comb case/casez emitters render value/wild operands as case LABELS), so a node can be IR-reachable and text-unreferenced at once -- BUT THAT IS A HYPOTHESIS THIS LEAF OWES A MEASUREMENT, not a finding. Do not write a fix before the count is attributed to emitted forms. Note the historical resonance without asserting it: the RETIRED graph-first strategy was deleted for producing 13-27 % orphan gates, and the dominant class today is signals nothing reads.`
+  Verification: `DONE 2026-08-30. THE CLASS IS ONE EMITTED FORM AND THIS LEAF'S OWN HYPOTHESIS WAS WRONG. Built scripts/dead_signal_attribution.py (record docs/toolbox/dead-signal-attribution.md, TOOLBOX.md section 12) and ruled in decision 0120. MEASURED 2026-08-30, verilator 5.046, 40 modules ONE PER SEED at seeds 1-40, default knobs: 907 UNUSEDSIGNAL warnings over 39139 declared signals, 591 read nowhere (65.2 %) and 316 read in part (34.8 %). OF THE 591: 586 (99.2 %) are gate nodes EVERY ONE of whose IR readers is a STATICALLY FOLDED case_mux or casez_mux (case_mux 310, casez_mux 284); 0 have a live reader; 5 are flop Q registers, which are not gate nodes and are outside count_orphan_gates population by construction. THE MECHANISM IS render_static_structured_gate (src/emit/sv.rs): a CaseMux/CasezMux/ForFold whose DECISION OPERAND -- operand 0, the selector or the fold source -- is a Constant is resolved AT EMIT TIME, and the emitter prints only the surviving arm or a literal and NAMES NO OTHER OPERAND. Those arms are ordinary gates: interned, validated, declared, driven by their own assign, read by nobody -- and still listed in the CaseMux operand vector, which is exactly what count_orphan_gates asks about, so it reports 0. 1296 of 3720 emitted structured gates are statically folded (case_mux 679/1472, casez_mux 600/1382, for_fold 17/866). WHICH PREDICATE IS RIGHT: NEITHER IS WRONG AND THE REPOSITORY WAS READING ONE AS IF IT ANSWERED THE OTHER. count_orphan_gates correctly audits the CONSTRUCTION claimed-set over the IR operand graph -- what Rule 18 has always meant; verilator audits the EMITTED TEXT. For this tree objective the TEXT predicate is the right one and nothing measured it. THE HYPOTHESIS IN THIS LEAF ACCEPTANCE AND IN book/src/by-construction.md IS REFUTED, cheaply and structurally: render_gate folding a Constant Slice, and the casez pattern/wild-mask operands, BOTH CONSUME Constant NODES (render_casez_pattern asserts it outright), and a constant is never declared as a wire, so neither can produce a warned signal at all. The real form is a THIRD one neither named. count_orphan_gates IS CORROBORATED RATHER THAN ECHOED: of 37797 gate nodes, 793 have no node-to-node IR reader -- an UPPER BOUND, since node_drivers omits flop D, drive-root and instance-input consumers -- and ZERO of those 793 are text-dead, so every one is read in the text, hence non-node-consumed, hence used. WHAT MAKES THE JOIN SOUND: the IR and the artifact come from ONE anvil-mcp session (analyze query=node_drivers plus resources/read anvil://artifact/<run_id>/sv), so there is no did-the-corpus-match assumption; and the node-to-name join is VERIFIED per file on op prefix AND width, not replayed -- because analyze gate_op_str collapses ForFold sub-kinds while the emitter mints them, so a replayed name is wrong for exactly that family (measured: 32 of 1438 names on mod_7_0000) and right for every other. TWO INDEPENDENT DERIVATIONS OF THE FOLD AGREE EXACTLY: the IR condition and the emitted assign-vs-always_comb shape, 1296 of 1296 folded emit as plain assign and 0 of 2424 live ones do. CROSS-CHECKED AGAINST THE OTHER INSTRUMENT ON THE IDENTICAL CORPUS: unused_bits_census.py --corpus reports 907 / 591 / 316, the attribution own denominators to the unit, and 0119 ordering claim (dead > sole_slice_offset > sole_slice_lsb, here 591 > 224 > 78) holds on this structurally different corpus construction. HONEST LIMIT, AND IT IS A PROPERTY OF A SHIPPED SURFACE: MCP analyze regenerates from (seed, knobs) with a fresh Generator, so it reaches MODULE INDEX 0 ONLY and the corpus must be one module per seed; the attribution cannot be taken over 0119 multi-module corpus, and the dead share reads 65.2 % here against that construction 66.6-71.7 % band. CHECKS RUN: --self-test 21/21 (D3d records the join blind spot -- a swap of two nodes identical in op AND width -- as a measured row rather than a claim of totality); the 40-seed run; unused_bits_census.py --corpus on the same corpus; 0120 reverify executed through scripts/reverify_run.py and ALL FOUR LEGS FALSIFIED via scripts/negative_control.sh (leg 2 needed /g because apply slurps with perl -0777 -- the trap TOOLBOX.md section 6 records, met live); cargo check --all-targets; scripts/check_doctrines.sh. NO src/ CHANGE.`
+  Commit: `this UNUSED-BITS-OF-SIGNAL.3 commit`
+
+- ID: `UNUSED-BITS-OF-SIGNAL.4`
+  Status: `pending`
+  Goal: `Rule what to do about a statically folded structured gate whose losing arms stay emitted, now that .3 has attributed 99.2 % of the read-nowhere class to exactly that form.`
+  Acceptance: `THE ATTRIBUTION IS DONE AND THE RULING IS NOT, AND THIS LEAF MUST NOT INHERIT .3's ANSWER AS A DECISION. Three options and 0120 (d) refuses to pick between them: (i) do not statically fold a resolvable structured gate at all -- the arms stay referenced and the emitted text keeps a case block whose selector is a constant, which some downstream tools will themselves warn about; (ii) fold and PRUNE, so the losing arms leave the IR before emission -- but pruning after construction is the emission-time tree-shake book/src/by-construction.md records as REJECTED (option beta, generate-then-filter), so this option must either be argued past that rejection or refused by it, and that argument is the leaf real work; (iii) leave emission alone and make the AUDIT honest -- a text-level predicate beside count_orphan_gates, which fixes the measurement and not the artifact. THE LEAF MUST STATE, FOR WHICHEVER IT PICKS, THE SHARE OF THE 591 IT REACHES and must not quote a figure .3 did not measure. Whatever lands is opt-in behind its own knob at default 0.0, DUT byte-identical, and carries its metric, repo-owned gate and book section to the ten-surface pattern. A SECOND, SMALLER FORM IS ALREADY REGISTERED AND UNATTRIBUTED: 5 of the 591 are flop Q registers nothing reads, which no existing audit sees because count_orphan_gates counts gates. Rule on it or defer it explicitly; do not let it fall out. DO NOT WRITE THE PASS IN THIS LEAF: this leaf produces the ruling and the shape, and the implementation is its child.`
   Verification: `pending`
   Commit: `pending`
 
@@ -118,13 +125,34 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `UNUSED-BITS-OF-SIGNAL.3` | `pending` | **The call, made and now evidenced across seven corpora.** The read-nowhere class is 66.6–74.5 % of warnings at four seeds and at `arithmetic-heavy`; the narrowing class `.2` rules on is the remainder. It is ranked first because it is larger, because it is the only one with no owner, and because its root cause can change what narrowing is worth — a signal nothing reads may be a signal a rewrite would have narrowed away entirely. |
-| 2 | `UNUSED-BITS-OF-SIGNAL.2` | `pending` | The A/B/C ruling, with a **measured and now bounded** reach: at most 28.3 % of 837, and **4.9–5.5 %** across four seeds if it is the retired branch's shape alone. Option A stays void; C is the only one bounded by neither the five categories nor that ceiling. |
+| 1 | `UNUSED-BITS-OF-SIGNAL.4` | `pending` | **The dominant class now has a named cause and no treatment.** `.3` attributed **99.2 %** of it to one emitted form, so the ruling is the next thing owed and it is owed on evidence that is already banked. It stays ahead of `.2` for the reason `.3` did: this class is the larger one, and option (ii) collides head-on with the `generate-then-filter` rejection the project's own by-construction doctrine rests on — which is a design question worth settling before a narrowing pass is designed beside it. |
+| 2 | `UNUSED-BITS-OF-SIGNAL.2` | `pending` | The A/B/C ruling, with a **measured and now bounded** reach: at most 28.3 % of 837, and **4.9–5.5 %** across four seeds if it is the retired branch's shape alone. Option A stays void; C is the only one bounded by neither the five categories nor that ceiling. `.3` sharpened the bound from the other side: the class `.2` does **not** cover is one emitted form, so the two are genuinely disjoint treatments. |
+| — | `UNUSED-BITS-OF-SIGNAL.3` | `done` | **One form, and the leaf's own hypothesis was wrong.** **586 of 591** read-nowhere signals are gates whose every IR reader is a **statically folded** `case_mux`/`casez_mux`; **0** have a live reader. The two named suspects both consume `Constant` nodes, which are never declared as wires. Producer: [`scripts/dead_signal_attribution.py`](../toolbox/dead-signal-attribution.md); ruling: [`0120`](../decisions/0120-a-statically-folded-case-arm-is-used-in-the-ir-and-dead-in-the-text.md). |
 | — | `UNUSED-BITS-OF-SIGNAL.1a` | `done` | **The findings survive a change of seed and the census refuses to guess past a change of knobs.** Ordering holds at seeds 1/42/999; floors at 3 of 4 presets; every disagreement is `missed`-only, so every published figure is a **lower bound**. Corrected the one limit that was understated — knobs. |
 | — | `UNUSED-BITS-OF-SIGNAL.1` | `done` | **A count is not a characterisation, and the answer to its own first question was no.** The tractable sole-`Slice[hi:0]` case is **8.5 %** of warnings; the shape-and-identity intersection is **5.5 %**. Producer: [`scripts/unused_bits_census.py`](../toolbox/unused-bits-census.md); ruling: [`0119`](../decisions/0119-a-count-is-not-a-characterisation-and-the-population-is-mostly-dead-signals.md). |
 | — | `UNUSED-BITS-OF-SIGNAL.0` | `done` | **Ruled on measurement, not on age.** The retired branch's own central claim — a `graph-first`-only asymmetry — **does not reproduce**, and `.1` sharpened why: the `GraphFirst` implementation it measured was *retired*, not drifted. Its analysis survives in [`0118`](../decisions/0118-a-stale-branch-is-retired-for-its-premise-not-its-age.md). |
 
 ## Decisions
+
+- `2026-08-30` (`.3`): **The dominant class is one emitted form, and both predicates are
+  right about their own graph** —
+  [`0120`](../decisions/0120-a-statically-folded-case-arm-is-used-in-the-ir-and-dead-in-the-text.md).
+  `render_static_structured_gate` resolves a `CaseMux`/`CasezMux`/`ForFold` with a constant
+  decision operand at emit time and names no other arm; the arms stay in the IR operand
+  vector, which is exactly what `count_orphan_gates` reads. For this tree's objective the
+  **text** predicate is the right one, and nothing in the repository measured it.
+- `2026-08-30` (`.3`): **A join between a graph and a file is verified per file, never
+  replayed.** `analyze` collapses `ForFold`'s sub-kind while the emitter mints it, so a name
+  replayed from the analysis op is wrong for exactly that family — 32 of 1,438 on one
+  module — and right for every other. A partial, silent wrongness is the failure mode a
+  positional-and-verified join does not have, and its own blind spot (`D3d`: two nodes
+  identical in op *and* width) is carried as a measured `--self-test` row rather than as a
+  claim of totality.
+- `2026-08-30` (`.3`): **An upper bound is only usable with the figure that discharges it.**
+  793 of 37,797 gates have no node-to-node IR reader, which is not `count_orphan_gates`'
+  number and could not be. Zero of the 793 are text-dead, so all are read in the text, hence
+  held by a flop `D` / drive root / instance binding, hence `used` — `orphans = 0` derived
+  over the emitted graph instead of echoed from the generator's log line.
 
 - `2026-08-30` (`.1a`, owner-delegated): **`.3` outranks `.2`, and the ranking is now
   evidenced rather than argued.** The owner put the call here. Three reasons, in order:
@@ -167,9 +195,21 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 
 ## Open Questions
 
-- **Which predicate is right for "orphan"?** ANVIL's `count_orphan_gates` is an IR one-hop
-  operand test and reports `0`; verilator reports 600 signals nothing reads over the same
-  40 modules. `.3` owns deciding, not assuming.
+- ~~**Which predicate is right for "orphan"?**~~ **ANSWERED at `.3`**
+  ([`0120`](../decisions/0120-a-statically-folded-case-arm-is-used-in-the-ir-and-dead-in-the-text.md)):
+  neither is wrong — they measure two graphs — and for this tree's objective the **text**
+  predicate is the right one. What is now open is not the predicate but the treatment, and
+  that is `.4`.
+
+- **Does pruning a losing arm survive the `generate-then-filter` rejection?**
+  `book/src/by-construction.md` records option β — *let the generator produce orphans and
+  compute the live set at emission time* — as **rejected**. `.4`'s option (ii) is that
+  operation applied to a narrower population, and it must either be argued past that
+  rejection or refused by it. `.4` owns it; `.3` deliberately did not pre-empt it.
+
+- **The 5 flop `Q` registers nothing reads.** A second, much smaller emitted form,
+  registered at `.3` and unattributed. No existing audit sees it, because
+  `count_orphan_gates` counts gates. `.4` rules or defers explicitly.
 
 - Whether zero `UNUSEDSIGNAL` is achievable at all. `0118` records five pattern categories
   that no finite set of rewrites closes, and multi-hop cascades in particular are
@@ -187,6 +227,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-30` | `UNUSED-BITS-OF-SIGNAL.3` | `scripts/dead_signal_attribution.py --self-test` (21/21); the attribution at `--seed-start 1 --seeds 40`; `scripts/unused_bits_census.py --corpus` on the **identical** corpus; `0120`'s `reverify:` through `scripts/reverify_run.py`, then **all four legs falsified** with `scripts/negative_control.sh probe`; `cargo check --all-targets`; `scripts/check_doctrines.sh`; a direct re-derivation of the two starting figures (`--trace medium` logging `orphans=0 compacted=662 nodes=1674`, and verilator's 27 + 10 on the same `mod_7_0000`). | **The dominant class is ONE emitted form, and this leaf's own hypothesis was refuted.** **586 of 591** read-nowhere signals (99.2 %) are gates whose **every** IR reader is a statically folded `case_mux`/`casez_mux`; **0** have a live reader; 5 are flop `Q`. The mechanism is `render_static_structured_gate` resolving a constant-selector structured gate at emit time and naming no other arm. The two hypothesised forms both consume `Constant` nodes, which are never declared as wires, so neither could ever have produced a warned signal. Two independent derivations of the fold agree exactly (**1,296 of 1,296**), and the census agrees on the population to the unit (**907 / 591 / 316**). |
 | `2026-08-30` | `UNUSED-BITS-OF-SIGNAL.1a` | Census re-run at the published settings and `diff`ed against `.1`'s output; three fresh seeds (1, 42, 999) at `--count 40`; all four curated knob presets at `--count 20`; `--self-test` (25/25); a no-regression re-run on the default corpus; `0119`'s `reverify:` re-executed; `scripts/check_doctrines.sh`. | **The findings hold and the evidence is now wider than the claim.** Re-run is **byte-identical**. The ordering holds at every seed, with the rewritable fraction in a **4.9–5.5 %** band. `arithmetic-heavy` strengthens it (74.5 % read nowhere); the other three presets **floor at exit 2** and publish nothing, which makes **knobs** the binding limit — a limit the toolbox record had omitted. Every disagreement is `missed`-only, so every figure is a **lower bound**. |
 | `2026-08-30` | `UNUSED-BITS-OF-SIGNAL.1` | `scripts/unused_bits_census.py --self-test` (23/23); the census at `--count 40 --strategies interleaved` and at `--count 20 --strategies all`; `scripts/check_doctrines.sh`; `cargo check --all-targets`; `scripts/reverify_run.py` on both `0118` and `0119`, with `0119`'s field falsified in each leg; a direct re-derivation of the counting-rule delta (`grep -c UNUSEDSIGNAL` 909 vs `grep -c '^%Warning-UNUSEDSIGNAL'` 837 over 36 warned files); `diff -rq` on the two strategy corpora. | **The tractable case is not the majority — it is 8.5 %, and 5.5 % once the identity table is intersected with it.** 71.7 % of warnings are signals read nowhere, which narrowing does not address. The census's oracle floor fired on the first real corpus and found a defect in the census itself (input ports wrongly excluded). `0118`'s counts are over by `2 x files-with-warnings` and its fourth strategy column is its third, byte-identical. |
 | `2026-08-30` | `UNUSED-BITS-OF-SIGNAL.0` | Per-strategy `verilator --lint-only -Wall` over 20 modules × 4 strategies at seed 7, plus a 40-module default run; `git grep fanout_counts` on `main`; merge-base and commit-split derivation; a durable-layer sweep for any mention of `narrow.rs`. | **The branch's premise is falsified and its remedy is void.** `seq 0 → 513`, `shuf 0 → 421`; the asymmetry it scoped its pass by is gone. `fanout_counts` does not exist on `main`. **Nothing in any durable layer named the branch** — it predates the task-tree doctrine by a month. |
@@ -195,11 +236,20 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `UNUSED-BITS-OF-SIGNAL.3` | `UNUSED-BITS-OF-SIGNAL.3 — a statically folded case arm is used in the IR and dead in the text` | Adds `scripts/dead_signal_attribution.py`, its `docs/toolbox/` record and its `TOOLBOX.md` section 12 row; decision `0120`; corrects `book/src/by-construction.md`'s stated hypothesis with the measured form. Registers `.4`. **No `src/` change.** |
 | `UNUSED-BITS-OF-SIGNAL.1a` | `UNUSED-BITS-OF-SIGNAL.1a — the findings hold, and the knob axis is the limit` | Seed and knob sweeps; the floor now names its disagreement direction (rows `S16`/`S17`); honest limits corrected; `0119` corroborated additively. **No `src/` change.** |
 | `UNUSED-BITS-OF-SIGNAL.1` | `UNUSED-BITS-OF-SIGNAL.1 — a count is not a characterisation, and the population is mostly dead signals` | Adds `scripts/unused_bits_census.py`, its `docs/toolbox/` record and `TOOLBOX.md` section 12; decision `0119`; additive corrections to `0118`. Registers `.2` and `.3`. **No `src/` change.** |
 | `UNUSED-BITS-OF-SIGNAL.0` | `UNUSED-BITS-OF-SIGNAL.0 — a stale branch is retired for its premise, not its age` | Registers this tree and decision `0118`; precedes the owner-directed deletion of both worktrees and both branches. **No `src/` change.** |
 
 ## Changelog
+
+- `2026-08-30` (`.3`): **Attributed, and the leaf's own hypothesis did not survive it.**
+  99.2 % of the read-nowhere class is one emitted form — a statically folded
+  `case_mux`/`casez_mux` whose losing arms stay declared and driven. Both forms the leaf
+  and the book had named consume `Constant` nodes and could never have produced a warned
+  signal. The predicate question is closed: the two audits measure two graphs, both are
+  right, and the text one is the one this objective needs. `.4` registered for the ruling;
+  the book paragraph corrected with the measurement.
 
 - `2026-08-30` (`.1a`): **Re-verified on the owner's question, and widened rather than
   re-asserted.** The published run reproduces byte-identically; the ordering survives three

@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `UNUSED-BITS-OF-SIGNAL`
-- next_action: `UNUSED-BITS-OF-SIGNAL.3` — attribute the 600 read-nowhere signals to the emitted forms that produce them.
+- next_action: `UNUSED-BITS-OF-SIGNAL.4` — rule the treatment for a statically folded `case` arm whose losing arms stay emitted.
 - in_flight_uncommitted: none
 - blockers: none
