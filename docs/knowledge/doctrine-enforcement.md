@@ -124,8 +124,11 @@ beside a list is a second copy of it):
   because it is a JOIN and not a predicate over prose — §9's cheap test (*two verbatim
   copies must get the same verdict*) passes by construction. A prose-only subject is
   reported, not gated; `docs/tasks/`, `DEVELOPMENT_NOTES.md` and the record layers are
-  exempt because their contract forbids an in-place claim repair (`0056`). 1.08 s warm
-  against the driver's 31.02 s.<!--/enum:doctrine-ids-->
+  exempt because their contract forbids an in-place claim repair (`0056`). Cost
+  re-measured at `-2.4d`: **1.31 s warm** (median of 4) against the driver's **21.48 s**
+  uncontended — the published 1.08 s and 31.02 s were single samples and neither
+  reproduced — with a rebuild after a real source edit observed at **97.56 s**, the case
+  the original cost argument never measured (`-2.4f`).<!--/enum:doctrine-ids-->
 
 The two code-scoped checks exempt pure docs / workflow commits (they govern only
 `src/`/`tests/`/`examples/`/`build.rs`/`Cargo.toml`/`Cargo.lock`). `.githooks/pre-commit`

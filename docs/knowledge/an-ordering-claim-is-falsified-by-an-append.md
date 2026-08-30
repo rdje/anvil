@@ -27,9 +27,12 @@ of every earlier one**. That rule is stable. The sentence authors reach for to e
 **position**, and appending an eleventh surface makes the tenth's copy of it false exactly
 the way appending the tenth made the ninth's false.
 
-Measured at `STRUCTURED-EMISSION-EXPANSION-2.4`: the idiom stood at **144 sites across 30
-files**, and **42** of them in the repairable layers claimed last-ness for a pass that is
-not last. Every one had been true when it was written.
+Measured at `STRUCTURED-EMISSION-EXPANSION-2.4` and **re-derived from a producer at
+`-2.4d`**: the idiom stood at **144 sites across 30 files**, of which **48** in the
+repairable layers were non-`OK`; **42 were repaired, across 12 files** — not the 10 that leaf
+published — and **6** were correct as written. Every repaired one had been true when it was
+written. The repair commit also **added one** site (a catalogue row quoting the idiom), so
+the repairable layers ended at **7** non-`OK`, not 6.
 
 - **Only two passes may say it, and they mean different things.**
   `nested_generate_loop` is the last **projection** — its sentences say *"last of the
@@ -51,8 +54,11 @@ not last. Every one had been true when it was written.
 **The class is a JOIN, which is why it is watchable where a prose claim is not.** The
 executed order is derived from one file, and the subject of a sentence is read off the
 declaration, call site or filename it belongs to. `scripts/pass_order_census.py --check`
-runs in **1.44 s** warm against `scripts/check_doctrines.sh`'s own **31.02 s**;
-`STRUCTURED-EMISSION-EXPANSION-2.4a` owns registering it.
+runs in **1.31 s** warm (median of 4) against `scripts/check_doctrines.sh`'s own **21.48 s**
+uncontended — both re-measured at `STRUCTURED-EMISSION-EXPANSION-2.4d`, which found the
+published 1.44 s and 31.02 s were single samples and neither reproduced. A **rebuild after a
+real source edit was observed at 97.56 s**. `STRUCTURED-EMISSION-EXPANSION-2.4a` registered
+it as `PASS-ORDER-CLAIMS`.
 
 **Two traps this class taught, both worth carrying past it.**
 

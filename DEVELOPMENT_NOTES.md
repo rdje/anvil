@@ -25797,3 +25797,59 @@ re-ran all four cards' own published `reverify:` commands — 4 of 4 exit 0 — 
 says the corrected cards still describe working behaviour rather than merely reading better.
 **When you correct a fact card, re-run its own command; the diff proves nothing about the
 fact.**
+
+## A re-audit that samples is a re-audit that ratifies (2026-08-30)
+
+`STRUCTURED-EMISSION-EXPANSION-2.4d`. The owner asked, for the fourth time on this tree,
+whether the published findings were stood behind. Eight claims were enumerated **before**
+any checking started, then re-derived with their producers: **four hold, one holds narrowed,
+one splits, two are false.**
+
+**The correction that matters is not any single number — it is that `.4a` had already
+"re-derived" and got a clean bill of health.** That leaf re-ran **three** figures (144 sites,
+30 files, the 48-site worklist) and published *"every figure `.4` published holds"* about
+**eight**. It was not lying and it was not lazy; it re-derived the figures it had a
+producer for and generalised. **Sampling a claim set and reporting on the set is how a
+re-audit ratifies the thing it was convened to catch.** The fix is procedural and cheap:
+enumerate the claim set in the acceptance, before the work, so the audit cannot narrow to
+the ones that are easy to check. Both of `.4d`'s false findings were claims `.4a` never
+touched.
+
+**`.3a`'s own lesson recurred one leaf after I wrote it up.** `.4` published *"42 repaired
+across 10 files"* while its own Verification field **enumerated twelve files**. A count
+standing beside a correct list that contradicts it is exactly the *sub-tally under a right
+headline* `.3a` recorded — and it survived being written down, in the same session, by the
+same author. **A number and a list in one field must be derived from each other or one of
+them is decoration.**
+
+**A repair can ADD an instance of what it repairs, and the net is not the gross.** `.4`
+repaired 42 sites and **added one** — its own `TOOLBOX.md` catalogue row, quoting the idiom
+it documents — so the repairable layers ended at **7** non-`OK`, not 6, and the net is
+**41**. Nothing caught it: all seven are report-only, so `--check` was clean throughout. **A
+census that measures a class must be re-run over the tree the repair produced, not only over
+the sites the repair touched** — the per-file delta between the two commits is the producer,
+and it is what turned an assertion into a measurement here.
+
+**A single-sample timing is not a measurement, and the sample you did not take is the one
+that decides.** All three published costs moved (1.31 / 3.00 / 21.48 against 1.08 / 3.52 /
+31.02) and none of that mattered. What mattered is the case never run: `PASS-ORDER-CLAIMS`
+shells out to `cargo run`, and a **rebuild after a real `src/` edit was observed at 97.56 s**
+— roughly **four times the entire doctrine driver**, on a check that runs at pre-commit in a
+repository whose commits routinely touch `src/`. `.4a`'s acceptance asked, in writing, to
+*"measure a cold run"*; the leaf answered with two warm cases and closed. **When an
+acceptance names a measurement, closing without it is not a judgement call.** Registered as
+`-2.4f`.
+
+**And the 31.02 s denominator was measured on a contended machine** — two other
+repositories' doctrine drivers were running, which I discovered only when a later run took
+97 s and I looked at the process table. A comparison is only as good as the quieter of its
+two halves; when a figure exists to make something look cheap, time the denominator last and
+alone.
+
+**What reproduced exactly is worth recording too, because it says which shapes survive.**
+`.4b`'s *11 of 25 were cry-wolf* re-derived to the number — and got **better**, because it
+now rests on a parameter sweep (the same instrument with the exemptions disabled) rather
+than on arithmetic across two ad-hoc runs. Its *87 → 77* population pair did **not**: those
+came from an instrument version edited in place and never committed, so no command
+reproduces them. **A figure from an uncommitted intermediate is unverifiable by
+construction** — withdraw it, as `.3a` withdrew *"23 doc comments"*, rather than restate it.

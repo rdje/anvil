@@ -11,14 +11,19 @@ a published *"runs last"* claim whose subject is read **structurally** names the
 member of the scope its own sentence declares, joined against the order `src/gen/mod.rs`
 actually executes. **Why it exists, measured rather than imagined:** `src/config.rs`
 documented `casez_mux_if` as *"the pass runs last"* — it runs **ninth of ten** — and the
-idiom stood at **144 sites across 30 files**, of which **42** in the repairable layers
-claimed last-ness for a pass that is not last. Every one had been **true when it was
+idiom stood at **144 sites across 30 files**, of which **48** in the repairable layers
+were non-`OK` and **42 were repaired, across 12 files** (re-derived from a producer at
+`STRUCTURED-EMISSION-EXPANSION-2.4d`, which corrected that leaf's published *"10 files"*). Every one had been **true when it was
 written**; the tenth surface falsified them all at once, exactly as an eleventh would
 falsify the tenth's. That is the shape of the class: a **positional** sentence in prose
 next to an **appendable** list in code.
 
-**THIS IS THE FIRST DOCTRINE HERE WHOSE SUBJECT IS A CLAIM IN PROSE, AND IT IS REGISTRABLE
-ONLY BECAUSE IT IS NOT A PREDICATE OVER PROSE.** §9's standing limit is that *nothing here
+**THIS IS THE FIRST DOCTRINE HERE WHOSE SUBJECT IS AN ASSERTION MADE IN A SENTENCE, AND IT
+IS REGISTRABLE ONLY BECAUSE IT IS NOT A PREDICATE OVER PROSE.** The claim was checked at
+`-2.4d` rather than assumed: of the other twelve, only `ENUMERATION-PARITY` reads author-written
+text at all, and it reads **only inside an `<!--enum:…-->` fence** — a *marked set*, not a
+sentence, which is exactly the repair `0037` made when whole-file matching proved vacuous. No
+other registered check reads unfenced prose. §9's standing limit is that *nothing here
 reads a claim published in prose*, and the one candidate that was tried
 ([`0075`](../decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md)) fired 3
 times for 1 real defect and **gave opposite verdicts to two verbatim copies of one
@@ -55,9 +60,17 @@ row: swapping the last two projections in `src/gen/mod.rs` names **9** sites wit
 sentence untouched. A staged-set filter would be blind to exactly the change this doctrine
 exists to catch.
 
-**Cost measured rather than assumed** (§4(7)): **1.08 s warm, 3.52 s when the crate must
-relink**, against `scripts/check_doctrines.sh`'s own **31.02 s** — so it stays at
-pre-commit rather than deferring to CI. It resolves the structured-emission knob set
+**Cost measured rather than assumed** (§4(7)): **re-measured at `STRUCTURED-EMISSION-EXPANSION-2.4d`, where every one of the three
+original single-sample figures moved**: **1.31 s warm** (median of 4 clean samples, against
+a published 1.08 s), **3.00 s** when a touched source relinks (published 3.52 s), and the
+driver itself **21.48 s uncontended** rather than the published 31.02 s — that denominator
+had been taken while two other repositories' drivers were running. **The case the original
+argument never measured is the one that matters most: a rebuild after a real source edit was
+observed at 97.56 s.** This check runs at pre-commit and this repository's commits routinely
+touch `src/`, so *"the cost objection does not apply"* was concluded from the two cheap cases
+only. Whether that verdict survives the third is
+`STRUCTURED-EMISSION-EXPANSION-2.4f`'s question, not this record's to settle; it stays at
+pre-commit until that leaf rules. It resolves the structured-emission knob set
 **through the binary**, and **a missing toolchain is a loud failure, never a skip** — the
 choice `WORKFLOW-PARSE` makes for its parser and `verify_changes_archive.sh` for its digest
 tool. The alternative was to re-derive the set from the `name.ends_with("_emit_prob")` rule
