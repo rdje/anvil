@@ -26001,3 +26001,45 @@ loop cannot repair — produced a run where **10 of 10 rows pass and the exit st
 `1`**. Choosing the seam's shape was itself the useful step: the obvious seam (skip a
 restore) proves nothing, because the trap's restore loop would find the outstanding backup
 and correctly repair it.
+
+## An instrument that runs inside the tree it inspects inherits that tree's history (2026-08-30)
+
+`STRUCTURED-EMISSION-EXPANSION-2.4e1` found that `scripts/control_book_link_targets.sh`
+backs up into `.cache/` without `mkdir -p`, so on a tree that has no `.cache/` the `cp`
+fails, the script mutates `book/src/faq.md` anyway, and it exits `1` leaving the file
+modified. It then asked why `scripts/sweep_controls.py` — which exists to find exactly this
+class — reports four REDs and not five, and published this answer:
+
+> *it runs every member with `cwd=ROOT`, the live tree, which always has `.cache/`, so this
+> failure mode is outside what it can observe by construction.*
+
+**The conclusion was right and the reason was wrong, and the experiment that settles it takes
+three seconds.** A fresh clone has no `.cache/` either, so *"always"* is not a property of the
+live tree; and nothing in the sweep's design hides this, so *"by construction"* dressed a
+contingent fact as a structural one. The real cause is narrower and more useful: **the sweep's
+own ordering over a shared mutable directory.** Its members run in sorted order, and numbers
+4, 5 and 6 — `concurrent_fixture_race_probe.py`, `control_authority_declarations.sh`,
+`control_book_gate.sh` — all write under `.cache/scratch`. So `.cache/` exists by the time
+member 7 runs, **even from a fresh clone**.
+
+**Why the distinction earns its keep rather than being pedantry: it changes the remedy.**
+*"Structurally invisible"* is something to live with and document. *"Invisible because earlier
+members create the directory"* is a **fixable** property — the sweep would see this class if
+it reset `.cache/` between members, which turns a note into a question for the leaf that owns
+the sweep's environment.
+
+**The measurement, A/B on one tree, differing only in whether `.cache/` exists:** absent →
+exit `1`, `passed=4 failed=6`, `book/src/faq.md` modified, three `cp: cannot stat` lines;
+present → exit `0`, `passed=10 failed=0`, tree restored. **That also corrected an
+understatement in the same published account** — the failure is not only a dirty tree,
+**six of ten rows fail**, so the control loses most of its discriminating power in the same
+condition.
+
+**The general form, and it is the third instance in this session of one shape:** a harness
+that shares mutable state with its subjects hands them a precondition nobody declared. The
+census had it (`.cache/` preserved between members, producing a comfortable `0 left dirty`);
+the sweep has it (earlier members creating the directory a later member depends on); and both
+times the symptom was a plausible number rather than an error. **Ask what the harness
+guaranteed before the subject ever ran — and when the answer is a mechanism, test it instead
+of asserting it.** `.4d` had already written the sentence this violates: *a re-audit that
+samples is a re-audit that ratifies.*

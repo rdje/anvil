@@ -68,9 +68,15 @@ figures `.4e` recorded were wrong in **opposite** directions — the narrow pred
 under-counted at 1, the loose one over-counted at ~8 — and the class is small enough to
 close. **`1` left the tree dirty**: `control_book_link_targets.sh` backs up into `.cache/`
 without `mkdir -p`, so on a clone that has none the `cp` fails, it mutates `book/src/faq.md`
-anyway, every restore fails, and it exits `1`. **A fresh clone has no `.cache/`, so that is
-the ordinary condition** — and `sweep_controls.py` cannot see it, because it runs members
-with `cwd=ROOT`, the live tree, which always has one.
+anyway, **six of its ten rows fail**, and it exits `1` leaving the file modified. **A fresh
+clone has no `.cache/`, so that is the ordinary condition** — and `sweep_controls.py` does
+not see it. *Corrected `2026-08-30` at `.4e1a`:* the reason is **not** that the sweep runs in
+a live tree that "always" has `.cache/` (a fresh clone has none, and nothing in the sweep's
+construction hides this). It is the sweep's **own ordering over a shared mutable directory** —
+members 4, 5 and 6 in sort order all write under `.cache/scratch`, so it exists by the time
+member 7 runs, *even from a fresh clone*. The sweep would see this class if it reset `.cache/`
+between members, which is what makes it `CONTROL-SURFACE-HEALTH.5`'s question rather than a
+fact to live with.
 
 **THAT NUMBER READ `0` UNTIL THIS INSTRUMENT'S OWN RESET WAS FIXED, and it is the sharpest
 thing the leaf produced.** The first draft's `reset()` preserved `.cache/` between members
