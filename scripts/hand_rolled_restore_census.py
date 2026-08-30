@@ -143,9 +143,43 @@ def _uncommented(text: str) -> str:
                      for ln in text.splitlines())
 
 
+# A shell variable assigned the literal path, so `bash "$NC" apply …` is seen as the call
+# it is. THIS WAS A BLIND SPOT THIS CENSUS SHIPPED WITH, and it is the leaf's own lesson
+# arriving in the leaf's own instrument: `STRUCTURED-EMISSION-EXPANSION-2.4e2` rewired
+# `control_pass_order_claims.sh` to delegate, through `NC="scripts/negative_control.sh"`,
+# and the predicate still reported `delegates=False` — an indirection through a variable,
+# exactly what defeated the three predicates this census was built to replace. Bounded on
+# purpose: one hop, literal assignment, same file. It is not a dataflow solver, and a call
+# assembled at run time stays invisible — which is why the bucket is a POPULATION for a
+# reader to rule on and never a verdict.
+_SH_ASSIGN = re.compile(
+    r'^\s*(?:local\s+|export\s+|readonly\s+)?([A-Za-z_][A-Za-z0-9_]*)='
+    r'"?([\w./${}-]*scripts/negative_control\.sh)"?\s*$', re.M)
+
+
+def _resolve_path_vars(body: str) -> str:
+    """Substitute `$VAR` / `${VAR}` where VAR is assigned the tool's literal path."""
+    for m in _SH_ASSIGN.finditer(body):
+        name, value = m.group(1), m.group(2)
+        body = re.sub(r'\$\{?' + re.escape(name) + r'\}?(?![A-Za-z0-9_])', value, body)
+    return body
+
+
 def delegation(path: str, text: str) -> tuple[bool, str]:
     """`(invokes, evidence)` — the matching line, or the reason there is none."""
+    # THIS FILE DEFINES THE PREDICATE, SO IT MATCHES ITSELF. `_PY_INVOKE`'s own source
+    # contains `subprocess\.\w+\(` and `negative_control\.sh` inside one regex literal,
+    # so scanning this census classifies it as a delegator. It has always been INERT —
+    # the bucket needs a tracked-file touch as well, and this file's `--self-test`
+    # mutates only its own nested worktree — but a latent false positive in a
+    # just-shipped instrument is worth closing rather than remembering. Keyed on the
+    # resolved path, not on a basename, so a rename cannot silently re-open it. This is
+    # `sweep_controls.py`'s own membership guard, in a second instrument.
+    if os.path.abspath(os.path.join(ROOT, path)) == os.path.abspath(__file__):
+        return False, "this census's own source — a predicate's definition is not a call"
     body = _uncommented(text)
+    if not path.endswith(".py"):
+        body = _resolve_path_vars(body)
     rx = _PY_INVOKE if path.endswith(".py") else _SH_INVOKE
     m = rx.search(body)
     if m:
@@ -394,6 +428,17 @@ def self_test() -> int:
         "a Python DOCSTRING naming the tool is NOT a call")
     row("D8", not delegation("x.sh", 'echo hello')[0],
         "a script that never names it is not a call")
+    # THE VARIABLE HOP — the blind spot this census shipped with, found by `.4e2`'s own
+    # rewire reading `delegates=False` after it had started delegating.
+    row("D12", delegation("x.sh", 'NC="scripts/negative_control.sh"\nbash "$NC" apply "$f" "$e"')[0],
+        "a call through a variable assigned the literal path is a call")
+    row("D13", delegation("x.sh", 'NC="scripts/negative_control.sh"\nbash "${NC}" restore "$f"')[0],
+        "…in ${BRACE} form too")
+    row("D14", not delegation("x.sh", 'NC="scripts/other_tool.sh"\nbash "$NC" apply "$f"')[0],
+        "…and a variable holding a DIFFERENT tool is not a false positive")
+    _self = os.path.relpath(os.path.abspath(__file__), ROOT)
+    row("D15", not delegation(_self, open(__file__, encoding="utf-8").read())[0],
+        "this census does not classify ITSELF as a delegator (its regex is not a call)")
     # THE CITATION, WHICH A CORRECT VERDICT HIDES. The separator alternation is followed
     # by `\s*` and that crosses newlines, so a call on its own line matches from the END
     # of the line before it. Where that line is a comment (blanked, not deleted), the

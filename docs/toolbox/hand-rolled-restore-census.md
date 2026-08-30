@@ -40,10 +40,26 @@ a restored file has HEAD's content again. `git status` then separates `restored`
 ([`0033`](../decisions/0033-shadow-enumeration-classification.md)).
 
 **DELEGATION IS AN INVOCATION, NEVER A MENTION.** `grep -l negative_control.sh` returns
-**42** files and `control_pass_order_claims.sh` is one of them — on the strength of a
-**comment** describing the tool it does not use. That is `TOOLBOX.md` §11's 3.7× over-count
-with a live carrier, so the predicate reads the **caller**: a command position in shell, a
-`subprocess` argument vector in Python, comment lines excluded.
+**42** files, and at `2026-08-30` `control_pass_order_claims.sh` was one of them — on the
+strength of a **comment** describing the tool it did not use. That is `TOOLBOX.md` §11's
+3.7× over-count with a live carrier, so the predicate reads the **caller**: a command
+position in shell, a `subprocess` argument vector in Python, comment lines excluded.
+
+**CORRECTED `2026-08-30` AT `.4e2`, IN PLACE BECAUSE THIS SURFACE DESCRIBES THE INSTRUMENT
+AS IT IS** (the `.4c` ruling for a surface whose job is to be true today). The predicate
+shipped with **the leaf's own lesson as a blind spot**: `.4e2` rewired
+`control_pass_order_claims.sh` to delegate through `NC="scripts/negative_control.sh"` and
+`bash "$NC" apply`, and the census still reported `delegates=False` — **an indirection
+through a variable**, which is precisely what defeated the three predicates this census was
+built to replace. It now resolves one hop of literal shell assignment (`$NC` / `${NC}`),
+bounded on purpose: not a dataflow solver, and a call assembled at run time stays invisible.
+The same pass closed a second, **inert** false positive — this file's own source contains
+`subprocess…negative_control.sh` inside a regex literal, so the census classified **itself**
+as a delegator. It never surfaced, because the bucket also needs a tracked-file touch and
+its `--self-test` mutates only a nested worktree; it is guarded now on the resolved path so
+a rename cannot re-open it. **Neither changes `.4e1`'s published population**: the other
+three hand-rolled members were re-checked and name the tool only in comments and
+docstrings.
 
 **MEASURED `2026-08-30` at `STRUCTURED-EMISSION-EXPANSION-2.4e1`** — 90 executables
 (30 control / 22 probe / 38 selftest), 1,121 tracked files watched per run:
@@ -95,7 +111,7 @@ per-bucket listings — every touched tracked file by name, any left dirty, and 
 **delegation evidence line** beside each verdict so a reader checks the classification
 rather than trusting it — then the four counts and the denominators.
 
-**21 rung-R1 `--self-test` rows** over constructed fixtures. `R3`/`R4` are the load-bearing
+**25 rung-R1 `--self-test` rows** over constructed fixtures. `R3`/`R4` are the load-bearing
 pair: a mutation that is **restored byte-for-byte** is still detected, and is reported as
 restored rather than as left-dirty. `R6` requires a **sandbox** writer to stay silent, which
 is what disqualified the hazard-keyed predicate — mutating a copied tree is `0047` rung R1,

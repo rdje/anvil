@@ -28,33 +28,66 @@ set -uo pipefail
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 CHECK="scripts/check_pass_order_claims.sh"
+NC="scripts/negative_control.sh"
 GEN="src/gen/mod.rs"
 DOC="src/ir/mux_if_emit.rs"
 BOOK="book/src/knobs.md"
 CFG="src/config.rs"
-WORK=".cache/scratch/control-pass-order"
 pass=0; fail=0
 
-# EVERY FILE A ROW MAY TOUCH IS BACKED UP BEFORE ANY ROW RUNS, and the list is
-# derived from one array so a row cannot mutate a file the harness never saved.
-# THAT IS NOT A PRECAUTION, IT IS A REPAIR: the first draft of this control
-# mutated `src/config.rs` in row D1 while backing up only three files, so `cp`
-# failed, the row still reported `ok`, and the mutation was left in the working
-# tree. It is decision 0047's "the experiment never ran" arriving through the
-# RESTORE leg instead of the match leg — a class `negative_control.sh` covers and
-# a hand-rolled harness does not get for free.
+# MUTATION AND RESTORE GO THROUGH `negative_control.sh`, WHICH ALREADY OWNS THIS JOB
+# (`STRUCTURED-EMISSION-EXPANSION-2.4e2`, decision 0047's "prefer not to need it"
+# applied one level up: prefer not to REIMPLEMENT the tool). What this harness used
+# to hand-roll — a backup directory, a `cp` in and a `cp` out — is the exact half of
+# a negative control that fails silently, and it failed here: the first draft
+# mutated `src/config.rs` in row D1 while backing up only three files, the `cp`
+# failed, the row still printed `ok`, and the mutation was left in the working tree.
+# The instrument brings four things a `cp` pair does not: a backup that is made
+# before any write, a count assertion that REFUSES a no-op (exit 9) and reports it
+# separately from a broken expression (exit 2), mode fidelity across the write
+# (`NEGATIVE-CONTROL-MODE-FIDELITY.1`), and a restore VERIFIED against the backup in
+# bytes AND in mode.
+#
+# WHAT IS DELIBERATELY *NOT* DELEGATED: `negative_control.sh probe`. It collapses a
+# run to `fires`/`silent`, and this check has THREE outcomes by design — rows A2 and
+# D1 both expect `2`, for different reasons. So `apply`/`restore` come from the
+# instrument and the VERDICT logic stays here. The shared tool is untouched; its
+# blast radius is every control in the repository and its owner is
+# `NEGATIVE-CONTROL-MODE-FIDELITY`.
+#
+# The array still exists, and for the reason it always did: a row may only mutate a
+# file the EXIT trap below knows about, so a mutation cannot escape the restore.
 SUBJECTS=("$GEN" "$DOC" "$BOOK" "$CFG")
 
-mkdir -p "$WORK"
-saved() { printf '%s/%s.orig' "$WORK" "$(basename "$1")"; }
+# THE TREE-RESTORED ASSERTION LIVES IN THE EXIT TRAP, NOT ON THE SUCCESS PATH.
+# It used to sit after the last row, reached only when nothing had failed — which is
+# precisely why it stayed silent on the run that left `src/config.rs` mutated: that
+# run had already exited 1 on three failing rows, so the assertion never ran. An
+# assertion that only runs when nothing went wrong is not an assertion.
+#
+# IT COMPARES AGAINST THE BASELINE, NOT AGAINST A PRISTINE TREE. "Restored" means
+# *as I found it*, so a subject the author had legitimately modified before running
+# this control does not read as debris. And it asserts `git status` DIRECTLY rather
+# than re-running the check: a mutation the check happens to be silent about would
+# survive a check-silence test, which is the weaker proof this replaces.
+BASELINE_STATUS="$(git status --porcelain -- "${SUBJECTS[@]}")"
 cleanup() {
-  local f
+  local rc=$? f now
   for f in "${SUBJECTS[@]}"; do
-    [ -f "$(saved "$f")" ] && cp "$(saved "$f")" "$f"
+    # A subject with no recorded backup was never applied to — `restore` says so and
+    # exits nonzero, which is not a finding here.
+    bash "$NC" restore "$f" >/dev/null 2>&1 || true
   done
+  now="$(git status --porcelain -- "${SUBJECTS[@]}")"
+  if [ "$now" != "$BASELINE_STATUS" ]; then
+    printf 'FAIL: the tree was NOT restored — a subject is still modified:\n' >&2
+    printf '%s\n' "$now" >&2
+    printf '  (baseline was:)\n%s\n' "$BASELINE_STATUS" >&2
+    rc=1
+  fi
+  exit "$rc"
 }
 trap cleanup EXIT
-for f in "${SUBJECTS[@]}"; do cp "$f" "$(saved "$f")"; done
 
 # THE SATURATED-INSTRUMENT TRAP, PAID BEFORE ANY ROW RUNS (TOOLBOX.md §7):
 # a control on a tree the check is ALREADY firing on proves nothing, because it
@@ -71,23 +104,66 @@ printf 'baseline: unmutated tree is SILENT (exit 0) — rows are interpretable\n
 # probe <name> <expect-exit> <file> <perl-substitution> <marker-that-must-appear>
 probe() {
   local name="$1" want="$2" file="$3" expr="$4" marker="$5"
-  if [ ! -f "$(saved "$file")" ]; then
-    printf 'BROKEN  %-46s %s is not in SUBJECTS — refusing to mutate an unsaved file\n' \
+  local f in_subjects=0
+  for f in "${SUBJECTS[@]}"; do [ "$f" = "$file" ] && in_subjects=1; done
+  if [ "$in_subjects" -eq 0 ]; then
+    printf 'BROKEN  %-46s %s is not in SUBJECTS — the EXIT trap could not restore it\n' \
       "$name" "$file"
     fail=$((fail+1)); return
   fi
-  cp "$(saved "$file")" "$file"
-  perl -0777 -pi -e "$expr" "$file"
 
-  # (3) prove the sabotage landed BEFORE reading any verdict.
+  # (3) THE EXPERIMENT MUST HAVE RUN, and the instrument reports the two ways it can
+  # fail to, SEPARATELY — which a `perl -pi -e` cannot: it exits 0 whether or not the
+  # pattern matched. 9 = the substitution matched nothing; 2 = the expression does not
+  # compile. Conflating them sends you looking for the wrong bug.
+  local apply_out apply_rc
+  apply_out="$(bash "$NC" apply "$file" "$expr" 2>&1)"; apply_rc=$?
+  if [ "$apply_rc" -ne 0 ]; then
+    case "$apply_rc" in
+      9) printf 'BROKEN  %-46s mutation matched NOTHING — experiment never ran\n' "$name" ;;
+      2) printf 'BROKEN  %-46s the perl substitution does not compile\n' "$name" ;;
+      *) printf 'BROKEN  %-46s negative_control apply failed (exit %d)\n' "$name" "$apply_rc" ;;
+    esac
+    printf '%s\n' "$apply_out" | sed 's/^/          /'
+    fail=$((fail+1)); return
+  fi
+
+  # THE MARKER SURVIVES THE REWIRE, AND IT IS NOT REDUNDANT WITH THE COUNT ASSERTION.
+  # `apply` proves SOMETHING matched; the marker proves the substitution produced the
+  # text this row is about. The distinction is load-bearing here because several
+  # expressions below are multi-statement, and `negative_control.sh` evaluates the
+  # expression as one string — so its count is the LAST statement's. A chain whose
+  # earlier link silently stopped matching would pass the count and fail this.
   if ! grep -qF "$marker" "$file"; then
-    printf 'BROKEN  %-46s mutation did NOT land — experiment never ran\n' "$name"
-    fail=$((fail+1)); cp "$(saved "$file")" "$file"; return
+    printf 'BROKEN  %-46s mutation landed but produced no marker — experiment is not the one declared\n' "$name"
+    fail=$((fail+1)); bash "$NC" restore "$file" >/dev/null; return
   fi
 
   local out rc
   out="$(bash "$CHECK" 2>&1)"; rc=$?
-  cp "$(saved "$file")" "$file"
+
+  # Restore through the instrument: VERIFIED against the backup in bytes and in mode,
+  # and loud if it did not reproduce it. A failed restore used to be silent.
+  local restore_out restore_rc
+  restore_out="$(bash "$NC" restore "$file" 2>&1)"; restore_rc=$?
+  if [ "$restore_rc" -ne 0 ]; then
+    printf 'BROKEN  %-46s RESTORE FAILED — the tree is not as it was found\n' "$name"
+    printf '%s\n' "$restore_out" | sed 's/^/          /'
+    fail=$((fail+1)); return
+  fi
+
+  # CONTROL_PASS_ORDER_UNRESTORED_SEAM is used ONLY to prove the EXIT trap's
+  # tree-restored assertion can FIRE. Naming a subject here appends a byte to it AFTER
+  # its verified restore — i.e. a mutation with no recorded backup, which is exactly
+  # the historical defect (a file mutated that the harness never saved) and the one
+  # state the trap's restore loop cannot repair. Without a seam, moving the assertion
+  # into the trap would be a change nobody has watched fail, which is the self-tick
+  # `DOCTRINE_ENFORCEMENT.md` §6.1 disqualifies. Re-run it against a throwaway
+  # worktree, never the live tree:
+  #   CONTROL_PASS_ORDER_UNRESTORED_SEAM=src/config.rs bash scripts/control_pass_order_claims.sh
+  if [ "${CONTROL_PASS_ORDER_UNRESTORED_SEAM:-}" = "$file" ]; then
+    printf '\n// seam: an unbacked-up mutation\n' >> "$file"
+  fi
 
   if [ "$rc" -eq "$want" ]; then
     printf 'ok      %-46s exit %d\n' "$name" "$rc"
@@ -167,15 +243,15 @@ probe "D1 VERSION_GATED_EMIT_SURFACE gone => exit 2" 2 "$CFG" \
   's/pub const VERSION_GATED_EMIT_SURFACE/pub const RENAMED_AWAY_BY_CONTROL/' \
   'pub const RENAMED_AWAY_BY_CONTROL'
 
-cleanup
 echo
 printf '%d row(s) PASS, %d FAIL\n' "$pass" "$fail"
-if [ "$fail" -ne 0 ]; then exit 1; fi
 
-# Leaving the tree as we found it is part of the control, not housekeeping.
-final_rc=0; bash "$CHECK" >/dev/null 2>&1 || final_rc=$?
-if [ "$final_rc" -ne 0 ]; then
-  printf 'FAIL: the tree was not restored — check exits %d after the run\n' "$final_rc" >&2
-  exit 1
-fi
-printf 'tree restored: check is silent again (exit 0)\n'
+# NO EXPLICIT `cleanup` CALL AND NO SUCCESS-PATH ASSERTION. Both moved into the EXIT
+# trap at the top of this file, which is the whole point of `.4e2`: the restore and
+# the proof that it worked now run on EVERY exit path — a failing row, the baseline
+# refusal, a `set -u` abort, an interrupt — and not only when the run went well.
+# Calling `cleanup` by hand here would also be wrong twice over: the trap fires
+# anyway, and the function ends in `exit`, so a hand call would terminate the script
+# from the middle of its own reporting.
+if [ "$fail" -ne 0 ]; then exit 1; fi
+exit 0

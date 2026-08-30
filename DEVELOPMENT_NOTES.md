@@ -25964,3 +25964,40 @@ because it looks checked.** Second, the report printed no total wall-clock — s
 instrument's own cost could not be cited, on a tool whose three runs measured 781 / 453 /
 860 s and whose heaviest member swung **351.2 s → 34.9 s** purely on cargo-cache warmth.
 Both are now asserted by `--self-test` rows.
+
+## A restoration proof must assert the restoration, not a check that is silent anyway (2026-08-30)
+
+`STRUCTURED-EMISSION-EXPANSION-2.4e2` had one instruction about
+`scripts/control_pass_order_claims.sh`: move the tree-restored assertion from the success
+path into the EXIT trap, because it had stayed silent on the run that left `src/config.rs`
+mutated — that run had already exited `1` on three failing rows, so the assertion never ran.
+*An assertion that only runs when nothing went wrong is not an assertion.*
+
+**Building the seam that proves it can fire showed the assertion was also testing the wrong
+thing, which is the larger defect and was not in the brief.** The old proof re-ran the
+*doctrine check* and, finding it silent, printed *"tree restored: check is silent again"*.
+So it proved *the check has no complaint about this tree* and reported it as *the tree is
+as I found it*. Those are different claims, and the gap is measurable: with a stray
+`// seam` comment appended to `src/config.rs`, `scripts/check_pass_order_claims.sh` exits
+**0**. The old assertion would have certified a modified working tree as restored.
+
+**The repair is to assert the property directly** — `git status --porcelain` over the
+subjects — **and to compare against a baseline captured before the first row**, not against
+a pristine tree, so a file the author had legitimately modified beforehand does not read as
+the control's debris. *Restored* means **as I found it**, and only a comparison against how
+you found it can say that.
+
+**The general form, worth more than the instance: when a proof is cheap because a tool you
+already run happens to be silent, check what that tool's silence actually ranges over.** A
+proxy that is silent for its own reasons will be silent for yours too, and it will look like
+evidence. The same shape as `DOCTRINE_ENFORCEMENT.md` §9's *delete the subject and re-run
+it*: the test for a proof is whether it can distinguish the case it exists to catch, and
+here it provably could not.
+
+**And a seam is what turned this from an argument into a measurement.** Moving the assertion
+would have been an untested change either way; the seam — appending a byte *after* a
+verified restore, i.e. a mutation with no recorded backup, the one state the trap's restore
+loop cannot repair — produced a run where **10 of 10 rows pass and the exit status is still
+`1`**. Choosing the seam's shape was itself the useful step: the obvious seam (skip a
+restore) proves nothing, because the trap's restore loop would find the outstanding backup
+and correctly repair it.
