@@ -53,7 +53,7 @@ That pattern is the contract this tree inherits, not a fresh design question.
 - ID: `STRUCTURED-EMISSION-EXPANSION-2`
   Status: `active`
   Goal: `Continue the structured-emission breadth lane past the sealed predecessor's nine delivered surfaces. Recorded candidates, each to be picked on its own merits with its own decision: nested / multi-level generate, and interface / modport. A candidate becomes a node when it is PICKED, which is what feedback_pick_and_roll_at_no_frontier means, and registering placeholders is what docs/TASK_TREE.md Splitting Rules forbid. .1 is the first pick, decided on a fresh empirical probe at 2026-08-15. THE CHILDREN LIST GAINED .2 AT .1b.5: that node was registered at .1a and this field was not updated with it, so the container understated its own membership for four commits. A container's Children is a live structural field, not a landed record, so it is corrected rather than left.`
-  Children: `STRUCTURED-EMISSION-EXPANSION-2.1`, `STRUCTURED-EMISSION-EXPANSION-2.2`, `STRUCTURED-EMISSION-EXPANSION-2.3`, `STRUCTURED-EMISSION-EXPANSION-2.3a`, `STRUCTURED-EMISSION-EXPANSION-2.4`, `STRUCTURED-EMISSION-EXPANSION-2.4a`, `STRUCTURED-EMISSION-EXPANSION-2.4b`, `STRUCTURED-EMISSION-EXPANSION-2.4c`
+  Children: `STRUCTURED-EMISSION-EXPANSION-2.1`, `STRUCTURED-EMISSION-EXPANSION-2.2`, `STRUCTURED-EMISSION-EXPANSION-2.3`, `STRUCTURED-EMISSION-EXPANSION-2.3a`, `STRUCTURED-EMISSION-EXPANSION-2.4`, `STRUCTURED-EMISSION-EXPANSION-2.4a`, `STRUCTURED-EMISSION-EXPANSION-2.4b`, `STRUCTURED-EMISSION-EXPANSION-2.4c`, `STRUCTURED-EMISSION-EXPANSION-2.4d`
 
 - ID: `STRUCTURED-EMISSION-EXPANSION-2.1`
   Status: `done`
@@ -172,9 +172,24 @@ That pattern is the contract this tree inherits, not a fresh design question.
   Commit: `this STRUCTURED-EMISSION-EXPANSION-2.4c commit`
 
 
+- ID: `STRUCTURED-EMISSION-EXPANSION-2.4d`
+  Status: `pending`
+  Goal: `THE OWNER ASKED WHETHER .4's FAMILY FINDINGS ARE STOOD BEHIND -- the FOURTH time on this tree (.1b.1a, .1b.6, .3a) -- and the re-audit is NOT DONE. Registered before it starts so the obligation survives an /exit rather than living in a transcript.`
+  Acceptance: `RE-DERIVE EVERY CLAIM .4/.4a/.4b/.4c PUBLISHED, WITH ITS PRODUCER, AT THE MOMENT OF WRITING. The common cause .1b.6 and .3a both recorded is composition at REPORT time from figures gathered earlier in the session, and every previous opening of this kind found between three and four false claims -- so the prior is that some of these are wrong, not that they are fine. THE CLAIM SET IS ENUMERATED SO THE AUDIT CANNOT QUIETLY NARROW: (1) 144 sites / 30 files and the 48-site worklist at 3f9486a^; (2) 42 repaired across 10 files and 6 correct survivors -- 42 was counted from MY substitution tally, never from a producer, which is the .3a "sub-tally under a right headline" shape exactly; (3) 12 shared passes / 10 projections; (4) 1.08 s warm, 3.52 s relinking, 31.02 s driver -- three timings taken ONCE each, on a machine that was later measured to be contended by two other repos' drivers, so they are single-sample and must be re-timed or re-stated as such; (5) the swap control naming 9; (6) .4b's "11 of 25 were cry-wolf" -- 25 minus 14 is arithmetic over two runs of a CHANGING instrument, not a producer output; (7) .4c's record-layer 6; (8) "the first doctrine whose subject is a claim in prose", which nothing has checked against the other twelve. WHAT ALREADY HELD, re-derived 2026-08-30 rather than remembered: .githooks/pre-commit ends by running scripts/check_doctrines.sh and core.hooksPath is .githooks, so the pre-commit verdict claimed for every commit in this family is real. VERIFY AT THE PRODUCER, not at the diff: a figure that no command reproduces is WITHDRAWN, per .3a's treatment of "23 doc comments".`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `STRUCTURED-EMISSION-EXPANSION-2.4e`
+  Status: `pending`
+  Goal: `THE CALL ON FINDING (1), WHICH THE OWNER LEFT TO ME: my control harness had the defect it exists to prevent, and fixing MY instance is not the signoff answer -- removing the need for a hand-rolled restore is.`
+  Acceptance: `THE CALL, MADE AND RECORDED RATHER THAN DEFERRED: scripts/control_pass_order_claims.sh must stop re-implementing apply/restore and drive its mutations through scripts/negative_control.sh, which already owns backup, the count assertion that refuses a no-op, mode fidelity (NEGATIVE-CONTROL-MODE-FIDELITY.1) and a VERIFIED restore. That is decision 0047's "prefer not to need it" applied one level up -- prefer not to REIMPLEMENT the tool. The one property a straight swap loses is EXIT-CODE DISCRIMINATION: probe reports fires/silent, while this check has THREE outcomes and rows A2 and D1 expect 2 for DIFFERENT reasons. So the shape is apply/restore through the instrument and the VERDICT logic kept here -- not a change to the shared tool, whose blast radius is every control in the repo and whose owner is NEGATIVE-CONTROL-MODE-FIDELITY. SECOND, INDEPENDENT OF THE FIRST: the tree-restored assertion must move into the EXIT trap. It exists today only on the SUCCESS path, which is why it did not fire on the run that left src/config.rs mutated -- the run had already exited 1 on three failing rows. An assertion that only runs when nothing went wrong is not an assertion. THIRD, THE CLASS, AND ITS MEASUREMENT IS THE FIRST JOB rather than a number to be assumed: how many tracked controls hand-roll a backup/restore? TWO naive predicates disagreed at 1 and roughly 8, and the narrow one MISSED THE VERY SCRIPT THAT HAD THE DEFECT, because it keys on cp <path>.orig while this harness writes cp "$(saved "$f")". That is this session's own lesson -- a phrase-keyed census bounds the population it can SEE, never the population that EXISTS -- landing for the fourth time, and it is why NO COUNT IS PUBLISHED HERE. Measure with a predicate that fails differently from both, then decide whether the class is this tree's to close or CONTROL-SURFACE-HEALTH's (lane: Workflow / gate quality -- the control surface), and hand it over rather than absorbing it if it is theirs.`
+  Verification: `pending`
+  Commit: `pending`
+
+
 ## Current Frontier
 
-**There is no frontier again, and that is the lane's normal boundary rather than an end.** `.4` and its three follow-ups are closed; the next unit of work here is a **pick**, not a queued leaf, and making one is its own slice (`feedback_pick_and_roll_at_no_frontier`). The lane stays **open-ended** for surfaces
+**The frontier re-opened on the owner's challenge, `2026-08-30`.** `.4`'s family closed and the owner asked whether its findings are stood behind — the **fourth** time on this tree. `.4d` owns the re-audit and `.4e` the call on finding (1); **neither has started**. The lane stays **open-ended** for surfaces
 exactly as the sealed predecessor ended — a further surface is picked on its own evidence,
 with its own decision, and registering a placeholder is what the *Splitting Rules* forbid. The
 one recorded candidate, `interface` / `modport`, is `.2` — **deferred-not-retired** with a
@@ -189,6 +204,8 @@ is amendable, and a leaf is not renamed to protect a numbering convention.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1 | `STRUCTURED-EMISSION-EXPANSION-2.4d` | `pending` | **Next.** The owner asked whether `.4`'s family findings are stood behind — the **fourth** opening of this kind here, and the previous three found **3–4 false claims each**. Eight published figures are enumerated in the acceptance so the audit cannot narrow; **42** and **11 of 25** are the two most exposed, because neither came from a producer. |
+| 2 | `STRUCTURED-EMISSION-EXPANSION-2.4e` | `pending` | The call on finding (1), **made**: drive the control's mutations through `negative_control.sh` instead of re-implementing apply/restore, and move the tree-restored assertion into the **EXIT trap** — it only ran on the success path, which is why it stayed silent on the run that left a file mutated. The class count is **unmeasured on purpose**: two predicates disagreed and the narrow one missed this very script. |
 | — | `STRUCTURED-EMISSION-EXPANSION-2.4c` | `done` | **Two operations, decided by what the surface is FOR.** Four fact cards describe the code **now**, so they are corrected in place and say so; `0029` records what was decided **then**, so its prose stays raw under a dated amendment. The acceptance's *"contradicted → 0"* was **unreachable as written** and is said rather than missed: it reaches **6**, every one a correction quoting the text `0056` forbids deleting. |
 | — | `STRUCTURED-EMISSION-EXPANSION-2.4b` | `done` | **The handover figure was an under-count, as its own acceptance predicted, and most of the work was separating three shapes that are TRUE.** A quantifier, a pairwise statement and a mis-selected denominator were **11 of the first draft's 25**; cutting them left **14**, all repaired. The ruling: a per-knob entry is **count- and list-free**, because `knobs.md` held **five** hand-written copies of one set ([`0033`](../decisions/0033-shadow-enumeration-classification.md)). A **correct** count is left — `.3`'s ruling respected, not reversed. |
 | — | `STRUCTURED-EMISSION-EXPANSION-2.4a` | `done` | **Registered as the thirteenth doctrine — and writing the control found two defects in the instrument `.4` shipped.** The pre-filter searched **raw** text, so a file whose only claim spanned a comment break was **skipped whole**; and a declaration outranked a pass name in **subject position**, reporting a true sentence as a defect. **The harness itself had the defect it exists to prevent** — it mutated a file it never backed up and still printed `ok`. Re-derived at `3f9486a^`: every `.4` figure holds; the swap control names **9**, not 6. |
@@ -293,6 +310,28 @@ is amendable, and a leaf is not renamed to protect a numbering convention.
 | `STRUCTURED-EMISSION-EXPANSION-2` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a — one more update does not fit` | Created by the rollover that sealed the predecessor. The subject carries the OWNING leaf's id, not this tree's: a registration commit naming its own new tree would mint an id the domain cannot contain yet — the defect `WORK-UNIT-ID-DOMAIN-GAP` owns and `0060` §(e) measured at 14 commits. |
 
 ## Changelog
+
+- `2026-08-30` (`.4d` / `.4e` **registered**, nothing else): **The owner asked whether `.4`'s
+  family findings are stood behind, and the honest answer is that the re-audit has not been
+  done.** Registered before it starts, so the obligation survives an `/exit` instead of
+  living in a transcript. This is the **fourth** opening of this kind on this tree, and the
+  previous three (`.1b.1a`, `.1b.6`, `.3a`) each found three or four claims that did not
+  hold — so the prior is that some of these are wrong. Eight figures are **enumerated** in
+  `.4d`'s acceptance so the audit cannot quietly narrow to the easy ones; the two most
+  exposed are **42 repaired** (counted from my own substitution tally, never from a
+  producer — `.3a`'s *sub-tally under a right headline* exactly) and **11 of 25 cry-wolf**
+  (arithmetic across two runs of a *changing* instrument). One claim **was** re-derived
+  today and holds: `.githooks/pre-commit` really does end by running the driver, and
+  `core.hooksPath` is `.githooks`.
+  **The call on finding (1) is made and recorded** (`.4e`): stop re-implementing
+  apply/restore and drive the mutations through `negative_control.sh`, keeping the verdict
+  logic locally because a straight swap would lose exit-code discrimination — and move the
+  tree-restored assertion into the **EXIT trap**, since today it runs only on the success
+  path, which is exactly why it stayed silent on the run that left `src/config.rs` mutated.
+  **No count is published for the class**, and that is deliberate: two naive predicates gave
+  **1** and roughly **8**, and the narrow one **missed the very script that had the defect**.
+  A phrase-keyed census bounds the population it can see — this session's own lesson, landing
+  for the fourth time.
 
 - `2026-08-29` (`.4c` **done**; the lane returns to **no frontier**): **Two operations,
   decided by what each surface is *for*.** A Knowledge-Map fact card describes what the code
