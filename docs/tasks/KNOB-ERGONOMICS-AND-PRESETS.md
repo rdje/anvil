@@ -123,8 +123,20 @@ defaults, validation ranges, and presets first-class queryable facts).
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.5`
   Status: `pending`
-  Goal: `Decide whether anything can watch the class .4 repaired: a published claim about the binary's own behaviour that a later repair falsified, in a file the repairing commit never touched.`
-  Acceptance: `THE CLASS IS REAL AND MEASURED ONCE; THE QUESTION IS WHETHER IT HAS A SUBJECT. .4 found 5 sites surviving 15 days across 4 files after the behaviour they describe was changed, and nothing observed it -- the repair's own leaf believed it had discharged the obligation. DOCTRINE_ENFORCEMENT.md section 9 already records that NOTHING IN THE REGISTRY READS A CLAIM PUBLISHED IN PROSE, and 0075 measured a candidate prose predicate at 1 real defect against 2 cries and refused it. SO THE DEFAULT ANSWER IS NO, AND THIS LEAF MUST BEAT THAT DEFAULT OR RECORD THE REFUSAL WITH ITS MEASUREMENT. The one shape worth costing before refusing: a claim of the form X has no Y / X silently Z about a NAMED SOURCE SYMBOL is a JOIN against the tree, not a predicate over prose -- the same structure that made PASS-ORDER-CLAIMS registrable where a general prose predicate was not. Measure the population and the cry-wolf rate on the real corpus before ruling; if it refuses, say so with the numbers and leave an instrument rather than a gate.`
+  Goal: `Decide whether anything can watch a published claim that nothing re-reads, over TWO measured classes: (A) a claim about the binary's own behaviour that a later repair falsified, and (B) a CAUSAL claim whose experiment does not discriminate.`
+  Acceptance: `WIDENED 2026-08-30 ON AN OWNER RULING to cover TWO classes, not one. The owner adopted the proposal verbatim -- widen .5's scope from claims the binary falsified to include a causal claim whose experiment does not discriminate, since the second class has a mechanical tell: a root-cause claim citing only disable-one evidence. The original class-A text is preserved below unchanged; class B is added.
+
+CLASS A -- A CLAIM THE BINARY HAS SINCE FALSIFIED. Measured once: .4 found 5 sites surviving 15 days across 4 files after the behaviour they describe was changed, and nothing observed it -- the repair's own leaf believed it had discharged the obligation. Its candidate tell is a claim of the form X has no Y or X silently Z about a NAMED SOURCE SYMBOL, which is a JOIN against the tree rather than a predicate over prose -- the structure that made PASS-ORDER-CLAIMS registrable where a general prose predicate was not.
+
+CLASS B -- A CAUSAL CLAIM WHOSE EXPERIMENT DOES NOT DISCRIMINATE. Measured once at UNUSED-BITS-OF-SIGNAL.4a1b (decision 0122 (D)): a record published four redundant causes where measurement says two, from a disable-one sweep presented as a root-cause. A disable-one sweep establishes only that NO CANDIDATE IS NECESSARY; it cannot establish which candidates are SUFFICIENT, and those are different questions. The discriminating experiment is leave-one-active.
+
+READ THE PRODUCER, NOT THE CLAIM -- this is class B's whole tractability and the leaf must test it first. CLAIM_VERIFICATION.md leg 3 already requires a published claim to cite a re-runnable producer, and whether that producer enumerates candidates and mutates them ONE AT A TIME ONLY is a property of the SCRIPT, which is mechanical, where the sentence is not. scripts/static_fold_pass_attribution.py is the positive exemplar: it runs both arms and reports counts. A predicate over the producer set is therefore the first thing to cost, and it is a different and better subject than the prose predicate 0075 refused.
+
+THE DEFAULT IS STILL NO, FOR BOTH CLASSES, AND THIS LEAF MUST BEAT IT OR RECORD THE REFUSAL WITH ITS NUMBERS. DOCTRINE_ENFORCEMENT.md section 9 records that nothing in the registry reads a claim published in prose, and 0075 measured a candidate prose predicate at 1 real defect against 2 cries and refused it. MEASURE THE POPULATION AND THE CRY-WOLF RATE ON THE REAL CORPUS BEFORE RULING. Note honestly that class B's producer population is currently ONE script: a gate fitted to a population of one is fitted to its only member, so state the population before proposing a predicate over it, and prefer an instrument to a gate while it stays that small.
+
+AND THE LEAF MUST NOT COMMIT THE ERROR IT STUDIES. Whatever predicate it proposes, its own control must DISCRIMINATE: fire on the known-positive instances (.4's five sites, 0122 (D)'s attribution) AND stay silent on the near misses, with the exit code discriminated -- 1 is a breach, 0 is silent, anything else is the check being broken. A control that only shows the predicate firing repeats disable-one at one level up: it establishes nothing about what the predicate EXCLUDES. If the leaf refuses to gate, it still owes a re-runnable instrument, because a refusal whose only leg is prose is the defect both classes describe.
+
+DO NOT WIDEN FURTHER without a third measured instance. Two classes with one measurement each is a population of two, and a taxonomy grown ahead of its evidence is how a checklist stops discriminating.`
   Verification: `pending`
   Commit: `pending`
 
@@ -132,7 +144,7 @@ defaults, validation ranges, and presets first-class queryable facts).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 7 | `KNOB-ERGONOMICS-AND-PRESETS.5` | `pending` | Whether anything can **watch** the class `.4` repaired — a published claim about the binary's own behaviour that a later repair falsified. The default answer is **no** (`DOCTRINE_ENFORCEMENT.md` §9; `0075`), so this leaf must beat that default with a measurement or record the refusal with one. |
+| 7 | `KNOB-ERGONOMICS-AND-PRESETS.5` | `pending` | Whether anything can **watch** a published claim nothing re-reads, over **two** measured classes — **(A)** one the binary has since falsified (`.4`), **(B)** a **causal** claim whose experiment does not discriminate (`0122` §(D)). **Widened `2026-08-30` on an owner ruling.** Class B's tractability is that its tell reads the **producer**, not the prose. Default is still **no** (`DOCTRINE_ENFORCEMENT.md` §9; `0075`); beat it with a measurement or record the refusal with one. |
 | — | `KNOB-ERGONOMICS-AND-PRESETS.4` | `done` | **`.3` ticked the box on the surface it was looking at.** Its acceptance said the floor's *comment should say so*; its verification said *its header says so* — truthfully, of the header. **5 sites in 4 files** still asserted the pre-repair behaviour 15 days later, two of them inside that same file and one in a Tier-1 mandatory-in-full read. Every floor kept; only the justification rewritten. |
 | 1 | `KNOB-ERGONOMICS-AND-PRESETS.1` | `done` | Design-first ADR (decision `0021`) audited the knob surface + pinned the promotion set, the 4 presets, the declarative registry shape, the resolution order, and the API-queryable knob-catalog/preset surface (decision `0017`). |
 | 2 | `KNOB-ERGONOMICS-AND-PRESETS.2a` | `done` | Impl design-detail: `Overrides` reused as the preset carrier, the `presets()` registry, the shared `resolve_config` (CLI = shim over the same resolver), and the completeness-gated knob catalog; `.2b` re-split. |
@@ -211,6 +223,16 @@ defaults, validation ranges, and presets first-class queryable facts).
 | `KNOB-ERGONOMICS-AND-PRESETS.2b.2b` | `KNOB-ERGONOMICS-AND-PRESETS.2b.2b — SCHEMA-DERIVED knob_catalog + anvil://catalog/knob-schema` | Code + book + KM card; completeness-gated; DUT byte-identical; full cargo test green. **Lane API complete.** |
 
 ## Changelog
+
+- `2026-08-30` (`.5`, owner ruling): **Scope widened from one class to two.** The owner
+  adopted the proposal to include **(B)** *a causal claim whose experiment does not
+  discriminate*, on the ground that it carries a mechanical tell — *a root-cause claim citing
+  only `disable-one` evidence*. Its measured instance is `0122` §(D), where four redundant
+  causes were published and measurement found two. **Class B's tell reads the producer, not
+  the claim**, which is a different and more tractable subject than the prose predicate
+  `0075` refused. The class-A text is preserved unchanged; the leaf now also carries a
+  standing constraint that **its own control must discriminate**, since a control that only
+  shows a predicate firing repeats `disable-one` one level up.
 
 - `2026-08-30` (`.4`): **A repair updated one surface and left four.** `.3`'s own acceptance
   named the obligation and its verification ticked it on the header; **5 sites in 4 files**

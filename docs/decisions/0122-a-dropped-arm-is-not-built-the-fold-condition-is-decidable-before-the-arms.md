@@ -368,3 +368,12 @@ the first.
 **Consequence for `UNUSED-BITS-OF-SIGNAL.4a1a`:** its option (iii) — *have the proof passes clean
 up after themselves* — now has a named, two-element subject rather than a four-element one, and
 `flatten_posthoc_associative_gates` / `fold_mixed_associative_constants` are out of its scope.
+
+**Where the class is owned.** On `2026-08-30` the owner ruled that this section's failure mode
+is a **class**, not an incident, and widened
+[`KNOB-ERGONOMICS-AND-PRESETS.5`](../tasks/KNOB-ERGONOMICS-AND-PRESETS.md) to cover it beside
+the *claim-the-binary-falsified* class that leaf already held. Its tell — *a root-cause claim
+citing only `disable-one` evidence* — is tractable for a reason worth stating here: it reads
+the **producer**, not the prose. Whether a producer enumerates candidates and mutates them one
+at a time only is a property of the script, and `CLAIM_VERIFICATION.md` leg 3 already requires
+a published claim to have one.
