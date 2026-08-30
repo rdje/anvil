@@ -3,10 +3,10 @@
 ## Metadata
 
 - Tree ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5`
-- Status: `deferred`
+- Status: `active`
 - Roadmap lane: Workflow / doctrine adoption — live-document containment
 - Created: `2026-08-26`
-- Last updated: `2026-08-27`
+- Last updated: `2026-08-30`
 - Owner: repo-local workflow — opened under
   [`0062`](../decisions/0062-a-part-is-rolled-over-when-it-cannot-absorb-one-more-update.md) and
   [`0064`](../decisions/0064-a-rollover-adopts-the-open-work-it-cannot-rewrite.md), which settle the
@@ -522,6 +522,27 @@ under ids this tree can write against.
   Verification: `pending`
   Commit: `pending`
 
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.67`
+  Status: `pending`
+  Goal: `Re-declare docs/TASK_TREE.md's limits as PARTITIONED over its own top-level sections, retiring the whole-file fixed_aggregate cap, on the 2026-08-30 owner ruling.`
+  Acceptance: `AUTHORITY, STATED FIRST BECAUSE THIS TREE IS CAPPED. This leaf is registered on an EXPLICIT OWNER RULING of 2026-08-30, not on a census finding and not on a RED gate. 0104 (c) governs returning one of the 62 DEFERRED findings to pending and requires a registered check to go RED for that; this is a NEW, owner-directed leaf, which is a different authority (0041) and not a loosening of (c). Say so in the record rather than leaving a later reader to wonder why the cap did not bind. 0104's own honest limits already name docs/TASK_TREE.md as still at rollover on two axes, so nothing here contradicts it.
+
+THE OWNER'S ARGUMENT, WHICH IS THE POINT OF THE LEAF: a cap justified by readability is not justified at all here. docs/TASK_TREE.md is 20,451 B -- 28.7 % of the measured token read ceiling (~71,227 B) and 7.8 % of the byte ceiling (262,144 B). It reads in one call with roughly 50 KB to spare. ROADMAP.md, at 109,487 B and FIVE TIMES larger, is compliant, because its limits are declared per part. The difference is a declaration, not anything a reader experiences.
+
+THE PARTITION IS THE DOCUMENT'S OWN, NOT A CHOSEN ONE. 0091 (a part is bounded at the depth its own structure already has) and 0093 (a part is the unit the surface's own readers already cite it by) both select the 17 top-level sections, and readers DO cite them by name -- ANVIL Adoption Scope, Node Rules, PNT Selection Rules appear across the repository. MEASURED 2026-08-30: Active Task Trees 7,279 B / 41 lines / 369 B worst line; ANVIL Adoption Scope 2,330 B; ID Rules 1,311 B; the remaining 14 sections all <= 1,209 B; 20,110 B of the file's 20,451 B lands inside a section. AN EARLIER TWO-PART PROPOSAL (rule sections vs table) WAS AN INVENTION AND IS REFUSED BY THOSE TWO RECORDS -- it is recorded here so the refusal is visible rather than silently dropped.
+
+DERIVE THE CEILING; DO NOT DEBT-SIZE IT. ROADMAP.md's per-part ceiling carries debt_sized_ceiling: true (91,136 B fitted to an 88,824 B worst part), which is the precedent's weakness and must not be copied. This surface's worst part is 7,279 B and HEALTHY, so target + transaction quantum should reproduce without a debt flag. If it does not, say so and carry the flag honestly rather than choosing a number that hides it.
+
+WHAT MUST NOT BE LOST. The per-row 384 B bound (max_line_bytes, currently 369 and ENFORCED as a real axis) is what actually catches the failure 0042 measured -- 316,151 B with a single 39,591 B row, 81.9 % of it restating docs/tasks/. The aggregate never caught that and cannot; the row axis did. Every part keeps a max_line_bytes bound, and the Active Task Trees part keeps the one-row-per-open-tree contract and its shedding rule (a row leaves at terminal status).
+
+WHY IT IS WORTH DOING AT ALL, MEASURED RATHER THAN ARGUED: on 2026-08-30 the whole-file verdict was read as a tree-count problem and published as the next tree that opens breaches it. The decomposition says 86 % of the overage (2,743 of 3,171 B) is the rule-section prose, not the rows -- every row complies, mean 235 B against a 384 B budget. A single aggregate cannot name which half moved, and that is the defect being repaired, not the byte count.
+
+FLOOR ON THE OWN-GOAL: 0060 says an aggregate that IS the work done cannot be capped. The Active Task Trees part grows with open trees, so its per-part limit must not become a cap on how many trees may be open by another route. State the growth law for that part explicitly and show the number it implies.
+
+DELIVERABLE: an amended docs/live-doc-registry.json record, a decision record carrying the owner ruling and this derivation, --classify / --partitions / --debt / the driver green, and the whole-file fixed_aggregate numbers GONE rather than raised -- raising them is the one repair 0083's ratchet forbids.`
+  Verification: `pending`
+  Commit: `pending`
+
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.65`
   Status: `done`
   Goal: `Execute the owner's cap directive: close this tree's frontier, defer every open leaf with one stated consequence, and give "strictly needed" a mechanical reopening condition.`
@@ -590,6 +611,7 @@ see in a table's words, so it moves on a measurement and never on taste.
 
 | Order | Leaf | Status | Why it is next / what it holds |
 | --- | --- | --- | --- |
+| 0c | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.67` | `pending` | **Registered `2026-08-30` on an explicit OWNER RULING — not on a census finding and not on a RED gate**, so `0104` §(c) is untouched: that clause governs promoting one of the 62 *deferred* findings, and this is a new owner-directed leaf (`0041`). Re-declare `docs/TASK_TREE.md` as **partitioned** over its own 17 top-level sections (`0091`, `0093`) and retire the whole-file `fixed_aggregate` cap. The file is **28.7 %** of the token read ceiling while `ROADMAP.md`, **5× larger**, is compliant — the difference is a declaration, not a reader's experience. |
 | 0a | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66a` | `done` | **Done `2026-08-27`. The window is 779–2,524 B, and the upper bound was not expected.** `scripts/tool_matrix_part_budget.py` re-derives every figure the parent published and adds the one that decides the operation: a reduction over **2,524 B** is unlandable, because `_debt_row` fails on stale headroom while [`0084`](../decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) §(a) puts the re-pin in a later commit. At the maximum all **17 of 17** gate bullets fit. No byte of the part moved. |
 | 0b | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66b` | `done` | **Done `2026-08-27`. `73,215` → `71,060 B`, headroom `0.40` → `2.07` transactions.** The operation the anatomy chose: five focused hierarchy smoke-proof blocks routed out as a **proved** shadow of `book/src/hierarchy.md` — **27 of 27** metric pairs present in the book's own region for their own bank, **0 of 12** fabrications found under two landed mutations, token residue **1** (`numerical`). Every emit-surface gate bullet ever written now fits. |
 | — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66` | `done` | **The only eligible row, and the cap's own reopening test is why it is here.** *(Figures corrected at `.1b.6`: headroom is **513 B / 0.40** transactions, not 554 / 0.43 — the same session spent 41 B of it — and the block is that the eleventh **emit-surface** gate cannot be documented to its siblings' standard, **3 of 17** gate bullets being short enough to fit, not that the flag cannot land.)* *(Order `0`, ahead of the frozen block, because rows `1`–`62` are the predecessor's own order carried across the seal **verbatim** — renumbering 62 deferred rows to make room is the bulk retro-edit `TOOLBOX.md` §10 records going silently wrong, and it would destroy the property the cap kept the table for.)* `LIVE-DOC-CONTAINMENT` went RED at E3 and blocked a commit — `USER_GUIDE.md`'s `Tool matrix sweeps` at **73,884 B** against a **73,728 B** inclusive ceiling. Cleared by shortening that slice's own bullet; the part now has **554 B** of headroom against a **1,292 B** quantum — **0.43** transactions, where `0062`'s trigger is one. `ENUMERATION-PARITY` pair 6 makes the **eleventh** `tool_matrix` flag's bullet mandatory *in this part*, so it cannot land. **SPLIT `2026-08-27` into `.66a` (measure) and `.66b` (act)**, on `docs/TASK_TREE.md`'s *Splitting Rules* — the leaf carries a measurement it owes a producer for and a content act that must be chosen from it, which are reviewable independently. |

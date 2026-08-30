@@ -76,7 +76,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active** — `.66` closed at `0.40` → `2.07` transactions of headroom; the cap holds and the other 62 stay deferred. Reopening needs a **registered** check to go RED ([`0104`](decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md) §(c)). |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **`.67` next** — re-declare `docs/TASK_TREE.md` as **partitioned** over its own 17 sections and retire the whole-file cap. Registered `2026-08-30` on an **owner ruling**, so `0104` §(c) — which governs the 62 *deferred* findings — is untouched. |
 | `CI-GATE-HEALTH` | **None active** — `.24` closed `2026-08-28` on an owner-granted push ([`0041`](decisions/0041-owner-standing-directives-recorded-in-layer-c.md) §(d.6)): run `33199646466` is **green on all 14 steps**, `.23`'s edited `Install mdBook` body worked on the runner, and the backstop was already green at `56df27d`. |
 | `MCP-ARTIFACT-URI-RESOLUTION` | **None active** — `.1` closed: five mint sites became one the resolver's constants come from, `schema_version` unmoved ([`0121`](decisions/0121-a-published-pointer-is-proved-by-following-it.md)), and a test now **follows** a published URI. |
 | `UNUSED-BITS-OF-SIGNAL` | **`.4a2` next** — the static-fold counter. `.4a1b` re-derived every published finding: four hold, and the pass attribution did **not** — **two** causes, not four (`0122` §(D)). A verdict cannot attribute. |
