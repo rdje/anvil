@@ -314,3 +314,57 @@ moved.
 
 The word *PARITY* in leg 2's own comment predates correction (B) and is left as landed
 (`0056` — a claim is corrected additively, never rewritten in place); (B) above governs it.
+
+### (D) §(A)'s pass attribution was WRONG — the causes are TWO, not four
+
+**Additive per [`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md); §(A)'s sentence
+stands as landed and this section governs it.** Found by the owner asking whether the findings
+still hold — not by any mechanism, which is `DOCTRINE_ENFORCEMENT.md` §9's *nothing here reads a
+claim published in prose* arriving on the very record that claimed to have root-caused something.
+
+§(A) says the four passes are redundant causes. **Two of the four are not causes at all.**
+Producer: [`scripts/static_fold_pass_attribution.py`](../toolbox/static-fold-pass-attribution.md),
+`2026-08-30`, 3 motifs × 3 strategies × 8 seeds:
+
+| configuration | control | treated |
+| --- | --- | --- |
+| baseline (all four active) | 258 | **5** |
+| only `fold_proven_gates` active | 327 | **5** |
+| only `merge_equivalent_gates` active | 262 | **5** |
+| only `flatten_posthoc_associative_gates` active | 369 | **0** |
+| only `fold_mixed_associative_constants` active | 369 | **0** |
+| `{fold_proven_gates, merge_equivalent_gates}` disabled | 369 | **0** |
+| all four disabled | 369 | **0** |
+
+`fold_proven_gates` and `merge_equivalent_gates` are each **individually sufficient**; the
+minimal disabling set is exactly those two, and it reaches the same `369 / 0` as disabling all
+four. §(A)'s *observation* is untouched — disabling any one changes nothing, disabling all four
+silences it — and every other figure in this record, including **258 → 5**, re-derives unchanged.
+Only the **attribution** was wrong.
+
+**Two different bad experiments produced two different wrong answers, and that is the reusable
+part.**
+
+1. **Inference from `disable one`.** *"No single pass is necessary, and the union is"* was read
+   as *four redundant causes*. It does not follow — the identical observation holds when only
+   two are causes. The discriminating experiment is not `disable one`; it is **`leave one
+   active`**, and it was never run.
+2. **A green test.** The leave-one-active sweep was then run against the repository's own
+   pass/fail test, which asserts a **reduction** (`treated < control`). Disabling a cleanup pass
+   moves **both** arms — the control ranges 258 → 369 above — so that test is green whether the
+   residue is `5` or `0`, and the sweep reported *"no pass is sufficient"*: a **third** wrong
+   answer, delivered by a passing test.
+
+**The rule, which outranks the answer: a verdict cannot attribute — the count is the subject.**
+A pass/fail oracle collapses the two arms it is meant to separate. Where a claim is *"X causes
+Y"*, measure Y under each candidate and publish the numbers; a green test is evidence about a
+threshold, never about a cause.
+
+**And note why the control moves at all**, because it is what makes the trap convincing: these
+passes both **create** members of the class (making an operand constant) and **destroy** members
+(folding a foldable gate away). An experiment watching one arm mistakes the second effect for
+the first.
+
+**Consequence for `UNUSED-BITS-OF-SIGNAL.4a1a`:** its option (iii) — *have the proof passes clean
+up after themselves* — now has a named, two-element subject rather than a four-element one, and
+`flatten_posthoc_associative_gates` / `fold_mixed_associative_constants` are out of its scope.

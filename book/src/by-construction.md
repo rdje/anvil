@@ -159,13 +159,18 @@ here, so default output is byte-identical until someone rules otherwise.
 **It reduces the class rather than eliminating it, and the remainder is a
 second, later producer rather than this constraint failing.** After every
 builder has finished, `finalize_generated_module` runs ANVIL's own
-downstream-clean proof passes, whose stated job is that *"exact constants
-and constant-selector muxes do not survive purely because the proof
-became visible late"*. A decision operand that is structurally
+downstream-clean cleanup passes, whose stated job is that *"exact
+constants and constant-selector muxes do not survive purely because the
+proof became visible late"*. A decision operand that is structurally
 dep-bearing but **semantically** constant is canonicalized into a
 constant there — re-creating the emitter's fold condition after
 construction is over. Measured over 3 motifs × 3 strategies × 8 seeds:
 **258 → 5** foldable structured gates with the knob raised.
+
+Two passes do it, and each is **individually** sufficient:
+`fold_proven_gates` and `merge_equivalent_gates`. (`0122` §(D) — the
+first attribution named four, inferring redundancy from *"disabling any
+one changes nothing"*, which cannot separate two causes from four.)
 `UNUSED-BITS-OF-SIGNAL.4a1a` owns the remaining 5.
 
 The general lesson outlives this knob: **a construction-time guarantee

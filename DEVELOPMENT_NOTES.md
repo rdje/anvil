@@ -26331,3 +26331,52 @@ not reintroduce the node the caller is avoiding.
 `Gate`, which the emitter does not fold — and declining a `Gate` strands an orphan gate, trading
 this tree's defect for `count_orphan_gates`'. A declined `Constant` costs nothing, being neither a
 gate nor a declared wire.
+
+## A verdict cannot attribute — the count is the subject (2026-08-30)
+
+`UNUSED-BITS-OF-SIGNAL.4a1b` re-derived every finding `.4` and `.4a1` published, on an owner
+question rather than a failing gate. Four of five hold — `258 → 5`, the builder-level zero, the
+zero-caller derivation for `build_graph_first`, the `5 → 0` stale-claim census. **One was wrong:
+the pass attribution.** Corrected additively in `0122` §(D).
+
+**The wrong claim:** *four* post-construction passes redundantly re-create the constant decision
+operand. **The truth:** **two** — `fold_proven_gates` and `merge_equivalent_gates` are each
+individually sufficient, and `flatten_posthoc_associative_gates` /
+`fold_mixed_associative_constants` are not causes at all. Disabling exactly the two reaches the
+same `369 / 0` as disabling all four.
+
+**Two bad experiments produced two different wrong answers, and the second is the one worth
+carrying.**
+
+1. **An inference presented as a root-cause.** The evidence was *"disabling any one pass changes
+   nothing; disabling all four silences it."* That is a true observation and it is **consistent
+   with two causes and with four** — it establishes only that no single pass is *necessary*. The
+   discriminating experiment is not `disable one`, it is **`leave one active`**, and it had not
+   been run. A negative control that *clears* a suspect is evidence only when the cause is known
+   to be single; when a bisection returns "not it" for every candidate, suspect redundancy rather
+   than the candidate list — and then go and measure which candidates are actually in it.
+2. **A green test that could not see the question.** The leave-one-active sweep was then run
+   against the repository's own pass/fail test, which asserts a **reduction**
+   (`treated < control`). Disabling a cleanup pass moves **both** arms — the control ranges
+   258 → 369 — so the test is green whether the residue is `5` or `0`, and the sweep reported
+   *"no pass is sufficient"*: a **third** wrong answer, delivered by a passing test.
+
+**The rule: where the claim is "X causes Y", a pass/fail oracle collapses the two arms it is
+meant to separate.** Measure Y under each candidate and publish the numbers. A verdict is
+evidence about a *threshold*, never about a *cause*. This is `0047`'s *the experiment did not
+run* arriving through the **question the experiment asks** rather than through the mutation or
+the exit code, which are the two forms already recorded.
+
+**Why the trap is convincing here, and the general shape:** the passes both **create** members
+of the class (by making an operand constant) and **destroy** members (by folding a foldable gate
+away entirely). Any experiment watching a single aggregate mistakes the second effect for the
+first. When a treatment and a confound move the same counter in opposite directions, no single
+number can attribute — report the pair.
+
+**Nothing caught this but the owner asking.** `DOCTRINE_ENFORCEMENT.md` §9 already records that
+no registered check reads a claim published in prose; this is that blind spot landing on a record
+whose whole subject was *"root-caused by negative control, not inferred"*. The producer is now
+promoted (`scripts/static_fold_pass_attribution.py`, `TOOLBOX.md` §12) with a floor that exits
+`2` when a configuration prints **no** measurement — because a missing number and a measured `0`
+are the same character on a terminal and opposite facts, and four rows of this table are
+legitimately `0`.
