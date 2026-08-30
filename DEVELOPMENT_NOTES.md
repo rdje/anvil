@@ -10,6 +10,49 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-30 — VALIDATE-RULE-NEGATIVE-CONTROLS.0: two findings that did not survive being asked about, and what each one cost
+
+The owner asked whether five published findings still held. Three did, on re-derivation. **Two
+did not, and the two failed in different ways that are both worth keeping.**
+
+**A predicate gap is only a risk if the gap is REACHABLE — read the validator before publishing
+the risk.** `UNUSED-BITS-OF-SIGNAL.4a2` published that `scripts/dead_signal_attribution.py`
+approximates the emitter's static-fold condition as *"operand 0 is a constant"*, which is
+**strictly weaker** than `emit::sv::resolve_static_structured_gate` for `CasezMux` (whose arm
+patterns and wildcard masks must be constants too), and therefore *"could in principle
+over-count"*. The comparison of the two predicates was correct. The **conclusion** was not:
+`src/ir/validate.rs` rejects a module whose casez arm value or wildcard is not a
+`Node::Constant`, so both of the emitter's arm-`?`s are `Some` by construction and the only one
+that can return `None` is operand 0's — which *is* the approximation. The two are **equivalent
+on any valid module**, and `render_casez_pattern`'s `unreachable!()` would panic rather than
+silently over-count if the rule were ever relaxed. **The reusable shape: when you find predicate
+A weaker than predicate B, the next question is not "do they agree today" — it is "what makes the
+difference unrepresentable", and that answer usually lives in a validator, a type, or an
+invariant, not in a sample.** The finding was published from a *measurement* (both read 258),
+which made it feel earned; the measurement was real and the inference from it was not.
+
+**And re-deriving a wrong finding produced a right one, which is the argument for re-deriving at
+all.** Asking *what makes the gap unreachable* pointed at the rule, and the obvious next question
+— *is that rule tested?* — has a measured answer: gate the check behind `if false &&` and
+`cargo test --lib` still reports **805 passed, 0 failed**, identical to the baseline. The
+equivalence the corrected claim now rests on is guarded by nothing. Registered as its own tree
+because one rule is an instance and the class is unmeasured.
+
+**`0039` §(a) asks its question of the ENCLOSING RECORD, not of the sentence — and I applied it
+to the sentence.** `TOOLBOX.md` §10 cites `docs/TASK_TREE.md` at *"20,436 B against a 20,480 B
+inclusive ceiling"*, a ceiling retired the same day at `0123`. I dismissed it as exempt because
+the paragraph is past-tense narrative. That is the wrong level: `0039` §(a) says the test is *"a
+property of the enclosing record … answerable once per file"*, and derives its exempt list from
+that — `CHANGES.md`, `DEVELOPMENT_NOTES.md`, `docs/tasks/`, `docs/TASK_TREE.md`,
+`docs/evidence/`, `docs/decisions/`. **`TOOLBOX.md` is not on it**, and it is a live catalogue
+about the present: *about the present ⇒ in scope, dated or not.* The passage is repaired by
+pointer with its claim untouched (`0056`). **The trap is that a past-tense sentence inside a
+present-tense document reads exactly like an exempt one**, which is precisely why the rule is
+written at file granularity and why quoting it from memory instead of re-reading it is how it
+gets misapplied.
+
+---
+
 ## 2026-08-30 — UNUSED-BITS-OF-SIGNAL.4a2: "derive it with the same condition" is a refactor, not a second implementation
 
 Two things worth carrying out of landing the static-fold counters

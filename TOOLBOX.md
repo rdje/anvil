@@ -621,7 +621,7 @@ rollover protocol could not be written into the workflow document at any length.
 that debt and had already written *"the next tree that opens breaches it"*; what was new is that the
 figure stopped being a line in a report and **decided where a sibling leaf's prose went** (one dense
 vocabulary row stayed, the contract moved to `docs/tasks/TEMPLATE.md`, the argument to layer C, and
-the departing sealed row paid for the rest). Raising the number was the one repair not available.
+the departing sealed row paid for the rest). Raising the number was the one repair not available. **[The 20,480 B ceiling this paragraph measures against was RETIRED on `2026-08-30` at [`0123`](docs/decisions/0123-a-cap-over-two-growth-laws-is-retired-by-declaring-the-partition.md) — `docs/TASK_TREE.md` is now `partitioned_canonical` and carries a per-**part** ceiling and no whole-file one. The account above stands as landed and the lesson is unchanged; only the number's subject is gone. Pointer repaired, claim untouched ([`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)) — and repaired rather than left, because [`0039`](docs/decisions/0039-sweep-exemption-past-vs-present-and-recorded-recall.md) §(a) asks its question of the **enclosing record**, not of the sentence, and this file is a live catalogue about the present: *about the present ⇒ in scope, dated or not*.]**
 
 ### 11. Claim quality — *"is this published number earned, and can a reader re-run it?"*
 
