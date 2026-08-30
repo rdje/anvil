@@ -10,6 +10,38 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-30 — LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.67: a reclassification is a checker-mode migration, and the arithmetic can decide a declaration you were about to argue
+
+Two things worth carrying out of re-declaring `docs/TASK_TREE.md` as `partitioned_canonical`
+over its own 17 sections ([`0123`](docs/decisions/0123-a-cap-over-two-growth-laws-is-retired-by-declaring-the-partition.md)).
+
+**The declaration was decided by arithmetic, after two sessions of arguing it.** The leaf asked
+for the whole-file cap *"gone rather than raised"*, and the obvious execution — a `derived`
+aggregate — looks like a judgement call about whether this file deserves a total bound. It is
+not one. On this class an aggregate is `file_count × per_part`, both of which are derived
+elsewhere: `docs/TASK_TREE_README.md`'s *Adapting* clause names **14** sections to keep, the
+class's per-part byte target is **2,048**, and 14 × 2,048 = **28,672 B** — already **8,192 B
+above** the 20,480 B ceiling being retired, before any ceiling is minted on top of it. So
+`unmet` was not the cautious choice; it was the **only** shape that satisfies the deliverable.
+**The general move: when a class's numbers are arithmetic over inputs you do not choose, run the
+arithmetic before writing the paragraph — it may already have ruled.**
+
+**A control that hardcodes a class membership shrinks in silence when a record leaves the
+class.** `0060` §(c) already warns that a reclassification is a **checker-mode migration** and
+that every assertion the old mode ran stops with no error anywhere; the half that bit here is
+one level out, in a *control* rather than a mode. `scripts/control_warning_milestone.py`'s row
+`M1` carried `{task-tree-index, session-bootstrap, archive-front-door}` — the three records
+`-3.59` measured a repaired predicate flipping on — and its loop selects
+`limits.kind == "fixed_aggregate"`. Moving one of the three out of that kind takes the row from
+3 to 2. It fails **loudly**, which is luck: the repair a hurried author reaches for is to re-type
+the constant as `2`, and that silently shrinks the row's subject, which is the one thing a
+regression witness exists to prevent. The row now joins the historical set against the **live**
+class and requires the two halves to partition it exactly, naming the departed member.
+**Before editing a control's expected constant, ask whether the constant moved because the
+subject moved or because the population did — they need opposite repairs.**
+
+---
+
 ## 2026-08-29 — REVERIFY-EXECUTABILITY.9: a stored command's escaping level is a property of its READER, and the region decides
 
 `.1` recorded that *"the escaping level of a stored command is a property of its READER, and a field

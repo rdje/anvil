@@ -22,7 +22,10 @@ IN-PROCESS rebind of the function under test. No file is written, so `negative_c
 `M1` IS THE ROW TO READ. Every other row would pass for a codebase where all three sites had been
 narrowed to one constant; `M1` rebinds `warning_milestone` to the PRE-REPAIR expression and
 requires the agreement to FLIP on exactly the records that disagreed. A repair nobody can flip is
-a repair nobody can trust.
+a repair nobody can trust. Its measured set is HISTORICAL and its membership is joined against the
+live class, because a record can LEAVE `fixed_aggregate` — `task-tree-index` did, at `-5.67`
+(decision `0123`), and a hardcoded count would have gone RED for a correct reason while a re-typed
+one would have shrunk this row's subject in silence.
 
 Exit codes are discriminated the way `TOOLBOX.md` §6 requires: `0` every row passed, `1` a row
 failed, `2` the control itself is broken.
@@ -66,6 +69,13 @@ def aggregate_targets() -> list[tuple[str, dict, int]]:
         if isinstance(q, int) and tgt.get("lines") and tgt.get("bytes"):
             out.append((rec["surface_id"], tgt, q))
     return out
+
+
+# The three records `-3.59` MEASURED the pre-repair expression disagreeing on. A dated
+# observation about a population, never a prediction about it (0114): membership is joined
+# against the live class in `M1` rather than assumed, because a record may LEAVE
+# `fixed_aggregate` -- `task-tree-index` did, at `-5.67`.
+MEASURED_AT_3_59 = frozenset({"task-tree-index", "session-bootstrap", "archive-front-door"})
 
 
 def pre_repair(target: dict, quantum: int, declared_density: float) -> dict:
@@ -135,7 +145,21 @@ def main() -> int:
 
     # ---- M1 THE ROW THAT MATTERS. Rebind to the PRE-REPAIR expression and require the
     #      agreement to FLIP on exactly the records that used to disagree.
+    #
+    #      THE MEASURED SET IS HISTORICAL; ITS MEMBERSHIP IS DERIVED (`-5.67`). A control row
+    #      written against a SHAPE expires when the shape moves -- 0069's amendment, arriving
+    #      here on its own subject. `-5.67` reclassified `task-tree-index` out of
+    #      `fixed_aggregate` (decision 0123), so the loop below can no longer reach it: a bare
+    #      `len(flipped) == 3` then goes RED for a correct reason, and re-typing it as `== 2`
+    #      shrinks this row's subject in SILENCE, which is the failure the row exists to
+    #      prevent. What is asserted instead is the invariant that survives a departure --
+    #      `-3.59`'s three-record set partitions EXACTLY into (a) members still in the class,
+    #      every one of which must still disagree, and (b) members that left the class, whose
+    #      absence is read from the registry rather than from this file. A member that stays in
+    #      the class and stops disagreeing still fails, which is the regression M1 is for.
     reg2 = json.load(open(REGISTRY, encoding="utf-8"))
+    in_class = {rec["surface_id"] for rec in reg2.get("surfaces", [])
+                if (rec.get("limits") or {}).get("kind") == "fixed_aggregate"}
     flipped = []
     for rec in reg2.get("surfaces", []):
         lim = rec.get("limits") or {}
@@ -147,10 +171,14 @@ def main() -> int:
             continue
         if pre_repair(tgt, q, dens) != inv.warning_milestone(tgt, q):
             flipped.append(rec["surface_id"])
-    m1_ok = len(flipped) == 3 and set(flipped) == {"task-tree-index", "session-bootstrap",
-                                                   "archive-front-door"}
+    still_in = MEASURED_AT_3_59 & in_class
+    departed = MEASURED_AT_3_59 - in_class
+    m1_ok = set(flipped) == still_in and len(still_in) + len(departed) == len(MEASURED_AT_3_59)
     rows.append(("M1  the PRE-REPAIR expression still disagrees on 3", m1_ok,
-                 f"{len(flipped)} record(s): {', '.join(sorted(flipped)) or 'none'}"))
+                 f"{len(flipped)} of {len(still_in)} still in class"
+                 + (f"; {len(departed)} departed: {', '.join(sorted(departed))}"
+                    if departed else "")
+                 + f"; disagreeing: {', '.join(sorted(flipped)) or 'none'}"))
 
     # ---- M2 A PREDICATE NARROWED TO A CONSTANT MUST NOT PASS `A1`.
     keep = inv.warning_milestone

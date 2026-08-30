@@ -404,7 +404,7 @@
           "index": "docs/decisions/INDEX.md",
           "index_depth": 1,
           "fixed_index_depth_target": 2,
-          "index_entries": 122,
+          "index_entries": 123,
           "measured_before_declared": "EVERY FIGURE HERE WAS READ FROM navigation_state() BEFORE THIS RECORD WAS EDITED, not declared and then checked — which is the only order that can find a class the surface does not fit. It measured 1 / 1 / 67 while -2.4 was choosing the split, and 68 against the RESULTING tree of that commit once 0068 landed.",
           "why_the_index_IS_the_front_door_here": "Unlike docs/tasks/, this collection's front door and its complete index are ONE file: docs/decisions/INDEX.md is a literal table of contents proving every member (front_door.completeness below), so no hop is added and the depth is a top-level table row — 1 step below the door against a class target of 2. It is the shallowest instance in the class, with a full step of slack.",
           "observer_effect": "index_entries MOVES WITH THE COLLECTION and is meant to: --authority re-derives it every run and fails on drift, exactly as docs/tasks/'s does. A commit that lands a decision record must therefore refresh this number against the RESULTING tree — the fixpoint TOOLBOX.md section 10 states in advance. This is not a debt baseline and is not frozen. 76 SINCE LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.5b2: it was declared 74 against a measured 76 at that leaf's HEAD, having gone stale when 0075 and 0076 landed in the two commits before it, and NOTHING OBSERVED IT — which is the point rather than the arithmetic. The sentence above already said a commit landing a record must refresh this number; two commits then landed records without doing so. An instruction no gate re-runs is a suggestion, and -2.8 is the leaf that ends it. CURRENT VALUE, OVERWRITTEN IN PLACE AND DELIBERATELY NOT GROWN INTO A PER-RECORD JOURNAL (0063's shape on a second field): 91 since -3.4d, which lands 0091 and refreshes this in the same commit -- and this time the refresh was NOT optional: leg D of check_live_doc_containment.py now runs --authority, so the drift this record landed failed the driver before the commit could be written, exactly once, naming the mode and the bullet. The record of WHICH commit paid is git's; what belongs here is the number and the rule. THE FIXPOINT FAILED AGAIN AND LONGER, MEASURED RATHER THAN SUSPECTED: 83 stood against a stale-and-growing measurement across the run 5b03ad16..f947dda8, every commit in it green on all twelve registered doctrines, because no gate read this field. [CORRECTED AT -3.60, 2026-08-19, ADDITIVELY (0056): -3.52 published that run as SEVEN commits and it is TWELVE. Seven was the size of the SAMPLE -- the revisions that touched this file, plus a few -- and the run was reported as if the sample were the population, which is the biased-denominator class -3.35/-3.41/-3.54 each measured. Re-derived by walking EVERY landed commit in a git worktree: 12 red, bounded by measured green at 962ca61c before and 369701a6 after. It is now GATED: leg D runs --authority on every commit, and the arrears are paid.]"
@@ -1231,66 +1231,135 @@
       "surface_id": "task-tree-index",
       "path": "docs/TASK_TREE.md",
       "kind": "singleton",
-      "lifecycle": "bounded_snapshot",
+      "lifecycle": "partitioned_canonical",
       "canonical_source": "docs/tasks/ (for the index table); self (for the rule sections)",
       "owner": "repo-local workflow",
-      "role": "A concise cross-tree index view — one row per tree, one frontier — plus the workflow rule sections a session reads at Tier 1. The declared role is the bound: 0042 measured 416 of 508 leaves (81.9 %) RE-STATED here from the files it indexes, and at registration that showed up as 316,151 bytes and a 39,591-byte line — the row contract being violated, not the role being wrong. THE CONTRACT IS RESTORED at .10c2: the rows are one-frontier again and the surface measures 20,059 B with a 384 B worst line. The declared role did not change; what changed is that the file now obeys it. Residual debt, owned by .12; classification never waives it.",
-      "limits": {
-        "kind": "fixed_aggregate",
-        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.4b1, 2026-08-11",
-        "derivation": "Contract (0042, and this file's own Current Frontier Rules): one row per tree carrying ONE frontier, never a per-leaf journal, plus the workflow rule sections a session reads at Tier 1. Two enumerable parts, costed separately. (1) Rule sections: MEASURED at 300 lines / 11,833 B — 39.4 B/line, 61 % of ANVIL's achievable prose density, so this is a terse contract text costed at its own size rather than a legacy size being blessed; budgeted at 12,288 B. (2) The index table: 13 rows at the row target 384 B = 4,992 B, the multiplicand MEASURED at .10b (see resolved_input) rather than taken from today's active count. Target = 300 + 13 + 2 = 315 lines / 12,288 + 4,992 = 17,280 B. Max content line = one reviewed table row, 384 B — the file's worst line today is 39,591 B, 103x that, and it is carried by a LIVE row, so the seal could not move it and .10c owns it. [POINTER REPAIRED, CLAIM UNTOUCHED (0056): the ownership pointer is DISCHARGED — .10c2 restored the row contract and the worst line is 384 B. The 39,591 B figure remains correct as of this record's own 2026-08-11 authority date, per 0039 rule (a).]",
-        "achievable_density_bytes_per_line": 65,
-        "health_target": {
-          "lines": 315,
-          "bytes": 17280,
-          "max_line_bytes": 384
-        },
-        "implied_density_bytes_per_line": 54.86,
-        "transaction_quantum": {
-          "bytes": 2273,
-          "update_p90_bytes": 1889,
-          "rollover_allowance_bytes": 384,
-          "source": "measured",
-          "derivation": "p90 net positive byte delta over 389 growth commits (median 578). MEASURED IN BYTES BECAUSE LINES ARE MEANINGLESS HERE: the row contract makes one whole task tree one line, so this surface's line-delta distribution reports a median update of 1 line where the real update is ~578 B. Rollover allowance = one index row at the max-line target."
-        },
-        "milestones": {
-          "warning": {
-            "lines": 273,
-            "bytes": 15007
-          },
-          "rollover_required": {
+      "role": "The task-tree workflow standard a session reads at Tier 1 -- 16 rule sections whose content changes when the WORKFLOW changes -- plus one `## Active Task Trees` section holding a concise cross-tree view, one row per open tree, one frontier. THE TWO HALVES HAVE DIFFERENT GROWTH LAWS AND THAT IS NOW WHAT THE LIMITS SAY. 0069 (a) classified the mixture in 2026-08-14 -- a normative standard and a per-tree view sharing ONE byte cap, so registering a task tree was priced against prose about ID rules -- and its transferable rule is `decompose the file by GROWTH LAW before reaching for a bigger number`. -2.27 executed the cell half of that repair; .67 executes the DECLARATION half on the owner's 2026-08-30 ruling, by bounding the PART instead of the sum. 0042's own finding is unchanged and still what the row axis catches: 416 of 508 leaves (81.9 %) RE-STATED here, showing up as 316,151 bytes and a 39,591-byte line. THE ROW CONTRACT IS RESTORED and the worst line is 369 B against a 384 B budget. Residual debt is per-PART now, owned by 5.41; classification never waives it.",
+      "reclassification": {
+        "from": "bounded_snapshot",
+        "from_limits_kind": "fixed_aggregate",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.67, 2026-08-30 -- an explicit OWNER RULING, decision 0123",
+        "why_the_old_class_was_wrong": "bounded_snapshot requires `no embedded chronology` and an OVERWRITE bound. This surface is neither overwritten nor chronological: it is unique maintained workflow prose in stable semantic sections, which is partitioned_canonical's own sentence -- `finite or contract-bounded canonical material whose full content remains directly browsable`. The misclassification is what produced the mixed cap 0069 (a) named, because a snapshot has exactly one dimension to bound and this document has seventeen.",
+        "retired_whole_file_numbers": {
+          "health_target": {
             "lines": 315,
-            "bytes": 17280
+            "bytes": 17280,
+            "max_line_bytes": 384
+          },
+          "milestones": {
+            "warning": {
+              "lines": 273,
+              "bytes": 15007
+            },
+            "rollover_required": {
+              "lines": 315,
+              "bytes": 17280
+            }
+          },
+          "ceiling": {
+            "lines": 368,
+            "bytes": 20480,
+            "max_line_bytes": 768
+          },
+          "transaction_quantum": {
+            "bytes": 2273,
+            "update_p90_bytes": 1889,
+            "rollover_allowance_bytes": 384
+          },
+          "why_they_are_recorded_here": "RETIRED, NOT RAISED -- and the exact values are kept so the ratchet stays auditable rather than becoming a claim about numbers a reader can no longer see. 0083's ratchet forbids raising a ceiling you have just breached; it says nothing about a ceiling that stops existing because its DIMENSION was the wrong one. The max-line axis survives unchanged at 384 target / 768 ceiling, now per part -- that axis is what actually caught 0042's 39,591 B row, and the aggregate never did and could not."
+        },
+        "candidates_rejected": {
+          "raise_the_whole_file_ceiling": "REFUSED by the leaf in its own words and by 0083's ratchet. The surface measured 20,445 B against a 20,480 B ceiling -- 35 B, less than one 235 B row -- and 0069 (f) had already refused the same move once. A cap reached is a measurement, not a request for a bigger number.",
+          "a_two_part_partition_rule_sections_vs_the_table": "REFUSED, and it was this author's first proposal. 0091 bounds a part at the depth the document's own structure ALREADY has and 0093 at the unit its readers ALREADY cite; both select the 17 top-level sections, and readers do cite them by name -- `ANVIL Adoption Scope`, `Node Rules`, `PNT Selection Rules` appear across the repository. A two-part split is a unit nothing addresses, invented to make one number come out.",
+          "maintained_reference": "REJECTED on the class's own qualifier. That class is for prose `whose aggregate follows legitimate product scope`, and it replaces the fixed aggregate cap with EXACT per-change authority -- a fresh, signed, reviewed authority record for every aggregate change. This file is edited by nearly every commit that moves a frontier, so the replacement would be unfollowable on day one, which is the failure 0054 (b) measured on a specification naming sections its host does not have. The material here is contract-bounded, not product-scoped.",
+          "a_derived_aggregate_under_partitioned": "REFUSED BY ARITHMETIC RATHER THAN BY TASTE, and this is the sharpest reason the aggregate is `unmet`. A derived aggregate on this class is file_count x per_part, not a second judgement. docs/TASK_TREE_README.md's `Adapting docs/TASK_TREE.md` clause names 14 sections to KEEP, so the smallest honest file_count is 14 -- and 14 x 2,048 = 28,672 B, ALREADY 8,192 B ABOVE the 20,480 B ceiling being retired. Every derived aggregate ceiling this class can mint is therefore a RAISE of the number 0083 forbids raising. The class cannot express the old cap, so declaring one would have been the forbidden repair wearing a new key."
+        },
+        "what_this_reclassification_stops_running": "0060 (c)'s trap, asked before the edit rather than discovered after it: a class change is a CHECKER-MODE MIGRATION, and every assertion the old mode ran stops with no error anywhere. Leaving fixed_aggregate drops this record out of live_doc_inventory.py --axis-liveness (implied density, the two milestones, the target+quantum ceiling re-derivation) and out of scripts/control_warning_milestone.py's four fixed_aggregate loops. What takes over is --partitions, which re-derives MORE: the per-part contract arithmetic, the implied density, the `inapplicable` milestone verdict, the frozen debt basis, the front-door membership and the file_count/aggregate declarations. One assertion is genuinely lost and is not replaced: nothing re-derives a WHOLE-FILE ceiling for this surface any more, because it no longer has one. That is the ruling, not an oversight, and 5.68 owns the gap it leaves."
+      },
+      "limits": {
+        "kind": "partitioned",
+        "authority": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.67, 2026-08-30",
+        "part_unit": "one top-level `##` section of the task-tree workflow",
+        "part_selector": {
+          "kind": "sections",
+          "file": "docs/TASK_TREE.md",
+          "heading_level": 2
+        },
+        "part_measurement": "A PART HERE IS NOT A FILE, and how it is measured is stated before a number is minted on it: the part is a top-level `##` section, fence-masked, running to the next one -- the same unit ROADMAP.md already declares and the same unit index_shape() uses for a singleton's navigation depth. Measured 2026-08-30 on the resulting tree of the pinning commit: 17 parts, 19,770 B inside a section and 675 B of pre-first-heading preamble.",
+        "front_door": {
+          "membership": "self",
+          "path": "docs/TASK_TREE.md",
+          "treatment": "ONE NUMBER, ONE FILE. A singleton's front door is its own top-level heading, so there is no index member to bound separately. `## Active Task Trees` is NOT a front door for this surface: it indexes docs/tasks/, whose own front door is the generated docs/TASK_TREE_INDEX.md, and reading it as one here would apply an index budget to a section that is a materialized VIEW (0059's precedent, 0069's amendment)."
+        },
+        "per_part": {
+          "derivation": "Contract: 0093 (a) records that this class's singletons have NO contract document -- each authored its own section set -- so the part UNIT is derived from the surface's own structure, and here it is `level_2`: 0091's depth leg and 0093's addressing leg both select the top-level sections, which is the unit this repository's own prose cites this file by. What sizes a part is therefore the class's reviewed section constant and nothing else: ONE part is ONE top-level section. Target lines = 1 x 26 = 26; bytes = 26 x 65 = 1690 to the nearest KiB = 2048; max content line 384 B. The three constants are READ from README.md's landed .4b1 record via class_limits.partitioned_canonical, never re-typed, so this surface cannot fork from the class. THE BYTE AXIS ROUNDS SLACK (78.8 B/line implied against 65 achievable), so the LINE axis binds -- the same note ROADMAP.md and docs/knowledge/ both carry.",
+          "contract_source": "docs/TASK_TREE.md's own section structure, ruled by 0091 + 0093; the reviewed section constant from README.md's .4b1 record via class_limits.partitioned_canonical.",
+          "contract_sections": 1,
+          "fixed_lines": 0,
+          "per_member_lines": 0,
+          "multiplicand": 0,
+          "health_target": {
+            "lines": 26,
+            "bytes": 2048,
+            "max_line_bytes": 384
+          },
+          "implied_density_bytes_per_line": 78.8,
+          "milestones": "inapplicable",
+          "part_growth_law": "THE 0060 FLOOR, STATED PER PART BECAUSE ONE OF THE SEVENTEEN GROWS WITH THE WORK DONE. Sixteen parts are workflow rule prose: they change when the WORKFLOW changes and have no growth law at all. `## Active Task Trees` has one, and it is the contract this table declares in its own words -- ONE ROW PER OPEN TREE, budget 384 B per row, and a row LEAVES when its tree reaches a terminal status. Measured 2026-08-30 on the resulting tree: 1,817 B of fixed contract prose + 42 B of header and separator + 23 data rows at a mean 235 B and a worst 369 B = 7,273 B. THE NUMBER THE LAW IMPLIES, against the 10,240 B per-part ceiling below: 2,967 B of headroom = 7 further rows at the 384 B budget, 12 at the measured mean. Before this leaf the same question had the answer ZERO -- the whole-file cap left 35 B, less than one row, which is the state 0069 was written about and which CAPABILITY-BREADTH-EXPANSION.5c hit for real when a live ANVIL crash could not have its tree reopened for want of row. HONEST LIMIT, NOT GLOSSED: a per-part ceiling IS still a cap on how many trees may be open, at about 22 rows at the row budget. What changes is that it no longer prices tree registration against rule-section prose, and that reaching it triggers 0069 (b)'s already-decided operation -- move the view to its own surface with a limit derived from the open-tree count -- rather than closing work to fit a budget. 5.68 owns the fact that the operation is decided and not executed.",
+          "ceiling": {
+            "lines": 80,
+            "bytes": 10240,
+            "max_line_bytes": 768
+          },
+          "debt_sized_ceiling": true,
+          "ceiling_basis": {
+            "worst_part": "Active Task Trees",
+            "worst_part_lines": 41,
+            "worst_part_bytes": 7273,
+            "worst_part_max_line_bytes": 369,
+            "quantum_bytes": 2025,
+            "quantum_derivation": "RE-MEASURED AT THIS PIN RATHER THAN CARRIED. .4b1's 2,273 B was update_p90 1,889 + one 384 B row, measured over 389 growth commits on 2026-08-11; `python3 scripts/live_doc_inventory.py --update-profile` on 2026-08-30 reads 687 commits / 535 growth / median 347 / p90 1,641 / max 5,087, so the same construction gives 1,641 + 384 = 2,025. The composite is this surface's own reviewed unit and is kept: an ordinary transaction here is a p90 edit, and the transaction the ceiling must leave room for is one more index row. It LOWERS the quantum, which is the direction that needs no new authority.",
+            "frozen_at": "2026-08-30",
+            "frozen_reason": "MINTED AND FROZEN at this reading, never recomputed from the live worst part -- a ceiling that tracked the section would ratchet UP every time a tree opened, which is the self-authorizing move the doctrine forbids and, here, would make the cap on open trees meaningless in the other direction. The arithmetic is the class's reviewed one, unchanged from ROADMAP.md's and docs/tasks/': bytes = roundup(7,273 + 2,025) = 10,240; lines = roundup(41 + 2,025/78.8) = 80; max content line = roundup(369 + 384, 256) = 768 -- the SAME 768 the retired whole-file ceiling carried, so the axis that catches a 39,591 B row is preserved byte for byte. IT IS DEBT-SIZED AND THE LEAF'S OWN EXPECTATION IS FALSIFIED, WHICH IS REPORTED RATHER THAN SMOOTHED: .67's acceptance predicted `target + transaction quantum should reproduce without a debt flag` and instructed `if it does not, say so`. It does not. A healthy ceiling here is roundup(2,048 + 26 x 65) = 4,096 B, and the worst part is 7,273 B -- 1.78x that. The prediction was made against the FILE (20,445 B, comfortably readable) and the flag is a property of its worst PART, which is exactly the distinction this reclassification exists to make visible."
           }
         },
-        "ceiling": {
-          "lines": 368,
-          "bytes": 20480,
-          "max_line_bytes": 768
+        "file_count": {
+          "unit": "top-level `##` sections",
+          "status": "unmet",
+          "bounding_operation": "AN OPERATION THAT REMOVES A TOP-LEVEL SECTION FROM THIS FILE -- and none exists. docs/TASK_TREE_README.md's `Adapting docs/TASK_TREE.md` clause names 14 sections to KEEP and admits project-specific additions without bounding them, so the portable contract closes a CORE and not a COUNT; ANVIL measures 17. The one concrete candidate is 0069 (b), which DECIDED that `## Active Task Trees` moves to its own tracked surface with a limit derived from the open-tree count -- decided, and deliberately not executed, because -2.27's amendment found the smaller cell-level repair sufficient at the time.",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.68",
+          "derivation": "NO NUMBER IS DECLARED, and that is the doctrine's own rule rather than a gap left open: a member count is bounded by the operation that REMOVES members, and where that operation does not exist the honest declaration is `unmet` with the operation named and an owner that resolves -- never a number, which would be a bound asserted against a mechanism nobody built. ROADMAP.md is `derived` because its own text declares the numbered phase set COMPLETE; this file declares no such closure and its portable guide explicitly admits further project-specific sections."
         },
-        "debt_baseline_note": "THE CEILING STOPPED BEING DEBT-SIZED AT .10c2, and that is the strongest form the ratchet-band clause can be satisfied in. .5a's 327,680 B was .4b1's; .10b lowered it to 155,648 B sized from the seal's own resulting baseline plus the transaction quantum, and flagged it debt_sized_ceiling because actual sat 8.8x the byte health target. After the row-contract repair actual is 20,059 B, which fits under the ceiling THIS DOCTRINE'S OWN FORMULA mints for a healthy surface — roundup(target 17,280 + quantum 2,273) = 20,480 — so the debt-sizing flag is REMOVED rather than merely lowered, and the byte ceiling now reproduces under live_doc_inventory.py --axis-liveness's unconditional assertion instead of being exempted from it. Lines follow the same rule the other minted ceilings use: roundup(315 + 2,273 / 54.86 implied density, 16) = 368, the derivation that reproduces SESSION_BOOTSTRAP.md's 352 and docs/coverage-baseline.md's 256 exactly. Max content line drops 40,192 -> 768 = roundup(2 x 384, 256), the same value README.md, SESSION_BOOTSTRAP.md and docs/coverage-baseline.md carry: it was debt-sized only because a LIVE row held a 39,591 B line the seal could not touch, and .10c2 is what touched it. Ratchet totals: bytes 155,648 -> 20,480 (86.8 %), lines 400 -> 368, max line 40,192 -> 768 (98.1 %). Raising any of these again requires a new reviewed authority record; lowering stays free.",
-        "resolved_input": "RESOLVED at .10b, by answer (a), which is the answer .4b1 predicted and could not land. THE DEFECT .4b1 DECLARED AGAINST ITSELF: the byte target's table half was 16 rows x 384 B, and the 16 was that day's `active` count — a current measurement, verbatim what .4b design constraint (1) forbids, and one that moved 16 -> 17 within minutes of being minted. THE BOUNDING OPERATION IS THE SEAL, NOT A POLICY: a row leaves this index when its tree reaches a terminal status, so the live row set is self-limiting and NO concurrency cap is declared — a bound on how much work may be open is a decision about how work is done and is not an agent's to mint inside a registry (.10b acceptance, in those words). THE MULTIPLICAND IS NOW MEASURED, over something that is not today's count: the concurrently-open tree count across ALL 459 revisions of this file (2026-05-14 .. 2026-08-12, every revision parsable, floor asserted), open := not `done`/`closed`. min 0, median 10, mean 8.2, p90 13, p95 16, p99 18, max 19; today 18. p90 = 13 is the declared statistic, and it is the SAME statistic .4b1's transaction quantum uses, so the registry reads one distribution the same way twice rather than picking per case. DIRECTION OF THE MOVE IS ITSELF THE ARGUMENT: 13 LOWERS the target 18,432 -> 17,280 B, and lowering is free while raising needs a new reviewed authority record — so the measured answer is also the only one this leaf had the authority to land. WHAT THIS NUMBER IS NOT: it is a SIZING input to a health target, never a limit on open trees. Today's 18 open rows exceed it and that is not a breach of anything — the remedy for an index over its target is the seal and the row contract (.10c), never closing work to fit a budget. Re-derive: parse the Active Task Trees table at every revision of this file and count non-terminal rows."
+        "aggregate": {
+          "status": "unmet",
+          "bounding_operation": "The same missing section-removing operation `file_count` names. An aggregate on this class is arithmetic over the member count -- file_count x per_part -- so an aggregate bound over an unbounded member set is a number with nothing behind it.",
+          "owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.68",
+          "derivation": "THE WHOLE-FILE AXIS IS UNBOUNDED AFTER THIS LEAF AND THAT IS SAID PLAINLY. What bounds this surface now is the per-part ceiling (10,240 B, 80 lines, 768 B widest content line, enforced by check_live_doc_containment.py's C1 per-part leg on every commit) applied to each of 17 declared parts; nothing bounds their SUM. Two facts keep that honest. FIRST, the class cannot express the retired 20,480 B cap at all: the smallest honest file_count is docs/TASK_TREE_README.md's 14 kept sections, and 14 x 2,048 = 28,672 B target, so every derived aggregate ceiling available here is a RAISE of the number 0083 forbids raising. SECOND, the owner's ruling is that a whole-file cap is not what a reader experiences: this file is 20,445 B = 28.7 % of the measured 71,227 B token read ceiling and 7.8 % of the 262,144 B byte ceiling, while ROADMAP.md at 109,487 B -- 5.4x larger -- is compliant because its limits are declared per part. The residual risk is section PROLIFERATION, which no gate now catches, and it is 5.68's."
+        }
       },
       "transition_debt": {
-        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.48",
-        "pinned_date": "2026-08-18",
+        "pinned_by_leaf": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.67",
+        "pinned_date": "2026-08-30",
         "baseline": {
-          "lines": 331,
-          "bytes": 17402,
-          "max_line_bytes": 338
+          "parts": 17,
+          "parts_over_target": 2,
+          "worst_part": "Active Task Trees",
+          "worst_lines": 41,
+          "worst_bytes": 7273,
+          "worst_max_line_bytes": 369
         },
-        "baseline_measurement": "Re-pinned DOWNWARD at -2.27 (decision 0069), which is the ratchet running the right way -- lowering a debt baseline is free, raising one is forbidden. The surface shrank because the Status / Roadmap lane / File cells were REMOVED from the Active Task Trees table: all three are held at exact ENUMERATION-PARITY in the generated docs/TASK_TREE_INDEX.md, so they were a 0033 shadow on all three tests, and scripts/task_tree_index_recoverability_probe.py measured the duplicate proof BEFORE the removal -- residue 0.0 %, 20 of 20 rows fully recoverable from docs/tasks/ alone. Measured on the RESULTING tree of the pinning commit, not before it: this slice edits the surface it pins, so a reading taken beforehand is stale the moment it lands and a baseline may never be raised again. Previous pin: {\"lines\": 343, \"bytes\": 20059, \"max_line_bytes\": 384} [-3.48, 2026-08-18: RE-PINNED DOWNWARD ON TWO AXES BY AN ATOMIC CONTENT REDUCTION -- the first application of 0084 (a) as a RULE rather than as an argument. -3.39 (7cd96b4) proved two duplicates and removed them with links, taking the surface 343 -> 331 lines / 18,394 -> 17,452 B, so the previous baseline preserved 667 B of headroom the migration had already paid for. max_line_bytes is UNCHANGED at 338 and that is reported rather than smoothed: neither routed block contained the widest line. NOTHING DEMANDED THIS, unlike -3.11b's: the stale-headroom clause fires below 15,796 B against an actual of 17,402, and +ALLOW already read `fits` on the old pin (18,069+2,273=20,342 <= 20,480), so there was no verdict to clear -- the pin moves because a landed reduction moves it. Measured on the RESULTING tree of the re-pinning commit, which this record's own sentence above requires and which matters here because that commit edits the index row it pins.]",
-        "state_at_pin": "rollover",
-        "axes_past_milestone": {
-          "lines": "rollover",
-          "bytes": "rollover"
+        "baseline_measurement": "A NEW DIMENSION, NOT A RE-PIN: the debt moves from `aggregate_axes` to `per_part` because debt_dimension() reads the declaration's SHAPE and this record now mints an arithmetic per-part target. The previous baseline {lines 331, bytes 17,402, max_line_bytes 338}, pinned at -3.48 on 2026-08-18, is NOT carried forward and cannot be: its axes are the whole file's and this dimension's are the worst part's, so no monotonic comparison between them would mean anything -- which is why DEBT_BASELINE_KEYS gives each dimension its own key set and why live_doc_inventory.py's ratchet clause skips a prior baseline whose keys it does not carry. The retired figures are kept in `reclassification.retired_whole_file_numbers` so nothing is lost to a reader auditing the ratchet. MEASURED WITH THE TOOL'S OWN EXTRACTOR (live_doc_inventory._parts on this record's part_selector) ON THE RESULTING TREE of the pinning commit, not before it -- this slice edits the index row it pins, so a reading taken beforehand is stale the moment it lands and a baseline may never be raised again. 2 of 17 parts are over the 2,048 B target: `Active Task Trees` at 7,273 B (3.55x) and `ANVIL Adoption Scope` at 2,330 B (1.14x). The other 15 are all at or under 1,265 B.",
+        "state_at_pin": "over-target",
+        "parts_past_target": {
+          "lines": "over-target",
+          "bytes": "over-target"
         },
         "remediation_owner": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.41",
-        "ordered_frontier_position": 2,
-        "allowance_bytes": 2273,
-        "allowance_source": "the surface's own measured transaction quantum (.4b1's --update-profile), which is the doctrine's unit on both sides of the health target — so the \"owned allowance\" that must fit below the ceiling is one ordinary update to THIS surface, never a fraction picked by eye.",
-        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2, 2026-08-12 — LOWERED here on all three axes and no longer debt-sized, which the doctrine permits freely and its ratchet-band clause required once actual fell below the derived ceiling.",
-        "note": "NO LONGER PAST ROLLOVER ON THE BINDING AXIS BY A HAIR. Headroom went 63 B -> 2,240 B, so the registration path .12a cleared is open again -- and it had genuinely closed: -2.27 was executed because CAPABILITY-BREADTH-EXPANSION.5c found a live ANVIL crash whose owning tree could not be reopened for want of ~165 B of row. WHAT WAS NOT DONE, and why: 0069 proposed moving the whole view to its own surface. The probe then measured MORE duplication than 0069 assumed -- the frontier cell is duplicated too -- but it scores WORDS and is blind to the table's one unique content, the cross-tree priority ORDER that PNT Selection Rules reads. So the frontier cell stays as a deliberate materialized view on 0059's precedent (one file read at selection time instead of twenty), and only the three cells that save nothing were removed."
+        "ordered_frontier_position": 39,
+        "allowance_bytes": 2025,
+        "allowance_source": "the frozen ceiling basis's own quantum -- the number this ceiling was derived from as roundup(worst_part + quantum). Recording any other figure would describe a ceiling this surface does not have, so the clause it feeds is satisfied BY CONSTRUCTION and --debt prints `by-constr` rather than `fits`: re-asserting the arithmetic that built a number is not a test that number passed. The quantum itself is measured -- 535 growth commits, p90 1,641 B, plus one 384 B index row.",
+        "ceiling_unchanged_since": "LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.67, 2026-08-30 -- MINTED here on a dimension this surface did not previously have a ceiling on. There is no prior per-part ceiling to compare it against, so the ratchet clause has nothing to hold and says so rather than reporting a silent pass; from this pin forward it may fall and may never rise.",
+        "note": "THE OWNER'S SUBJECT MOVED WITH THE DIMENSION, AND THAT IS A POINTER REPAIR RATHER THAN A CLAIM REWRITE (0056). 5.41's Goal reads `docs/TASK_TREE.md is at rollover on both its line and byte axes ... own the next reduction, proved as a duplicate before a byte moves` -- the rollover half is DISCHARGED BY DECLARATION here, because the axes it named no longer exist; the reduction half is exactly this per-part debt and is what 5.41 now owns. Its node record is not reworded (0033, 0038, 0104 (b)); this sentence is where the change of subject is recorded. WHAT WOULD DISCHARGE IT: an atomic content reduction of `## Active Task Trees` proved duplicate first -- the recoverability probe already measures residue 0.0 % on the row cells, and 0069's amendment records why that zero does NOT license deleting the table (the probe scores WORDS and the table's unique content is its ORDER). So the candidate is 0069 (b)'s separation, not a trim."
       }
     },
     {
