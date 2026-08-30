@@ -204,9 +204,9 @@ pub(crate) fn pick_terminal_dep_bearing(
 ) -> NodeId {
     let not_excluded = |e: &&crate::gen::pool::PoolEntry| Some(e.node) != exclude;
 
-    if let Some(node) = pick_pool_entry_of_width(g, pool, width, |e| {
-        not_excluded(&e) && !e.deps.is_empty()
-    }) {
+    if let Some(node) =
+        pick_pool_entry_of_width(g, pool, width, |e| not_excluded(&e) && !e.deps.is_empty())
+    {
         return node;
     }
 

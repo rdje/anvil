@@ -26745,3 +26745,38 @@ and exceeding it raises the instrument's `ProbeError` — the same class as a mu
 matched nothing. The rule generalizes to any harness that shells out in a loop: **a run that
 did not finish must be a floor, never a smaller number**, because the two are the same
 output with opposite meanings.
+
+## A checklist item is not a gate, and the only layer watching this class was the unpushed one (2026-08-30)
+
+`UNUSED-BITS-OF-SIGNAL.4a1a2`. `cargo fmt --all --check` was **red at `HEAD`** on one
+hunk in `src/gen/cone/terminals.rs`, introduced five commits earlier and caught only
+because a later slice happened to run `scripts/hygiene.sh` for a change that stages no
+`src/` at all.
+
+Both halves of the account matter more than the repair:
+
+- **E3 cannot see it.** `.githooks/pre-commit` runs `scripts/check_doctrines.sh` and
+  nothing else, and formatting is not among its registered doctrines. `fmt` lives in
+  `COMMIT.md`'s step-1 checklist, which is exactly the **self-tick**
+  `DOCTRINE_ENFORCEMENT.md` §6.1 disqualifies as proof: an author who skips the command
+  ticks the same box as one who runs it.
+- **E4 can see it, and E4 is the layer that has not run.** CI does run
+  `cargo fmt --all --check`, but the commits are below the owner's push threshold
+  (`0041` §(d)), so the class's only watcher is on the far side of a push that is
+  correctly not being made.
+
+That is [`0057`](docs/decisions/0057-the-un-bypassable-layer-is-unobserved-by-construction.md)'s
+shape with the roles reversed. `0057` recorded a **red CI nobody read**; this is a defect
+**only CI can read**, sitting below the cadence that would show it. The two failure modes
+are duals, and a project that fixes one does not thereby fix the other.
+
+**The baseline came from `git`, not from the tree.** `git diff HEAD -- src/` was empty and
+a detached worktree at `HEAD` reproduced the failure, so *"pre-existing"* is a measurement
+rather than an inference from *"I didn't touch that file."* A session that had reformatted
+during its own work would have had no way to tell the two apart from the working tree
+alone.
+
+**The general form:** when a check runs only in the layer with the longest feedback delay,
+its effective coverage is that delay, not its schedule. Either move it into the fast gate
+or accept — explicitly — that the class is unobserved between pushes.
+
