@@ -117,7 +117,42 @@ as `case` **labels**. Both of those forms consume `Constant` nodes — and
 a constant is never declared as a wire, so neither can produce a warned
 signal at all. The plausible hypothesis and the measured one were
 different forms in the same function's neighbourhood. The ruling is
-decision `0120`; what to do about it is `UNUSED-BITS-OF-SIGNAL.4`.
+decision `0120`.
+
+**And the treatment is α, so β above stands unamended.** The obvious
+fix — let the emitter fold, then prune the arms that lost — is option β
+applied to a narrower population, and decision `0122` refuses it on
+exactly the grounds this section already gives. It does not have to be
+argued past, because a better option sits one recursion level upstream.
+In every structured builder the **decision operand is chosen before the
+arms**:
+
+```rust,ignore
+let sel = build_cone(g, m, pool, worklist, sel_width, depth + 1, exclude);
+let datas: Vec<NodeId> = (0..n_arms)
+    .map(|_| build_cone(g, m, pool, worklist, width, depth + 1, exclude))
+    .collect();
+```
+
+So *"will the emitter fold this gate?"* — which is just *"is `sel` a
+`Constant`?"* — is answerable one statement before the first arm exists.
+Constrain `sel` there and no arm that will be dropped is ever built.
+Nothing is produced and then filtered, and no live set is computed: it is
+the same move as forcing a `Mux` selector to 1 bit, or picking `hi`/`lo`
+inside an already-chosen source's width. Both are listed above as α.
+
+The sharpest part is that **this is not a new discipline**. The
+pool-only builders already do it: they take that operand from
+`pick_terminal_dep_bearing`, which skips pool entries with an empty
+`DepSet` — and a `Constant`'s `DepSet` *is* empty, so it structurally
+cannot pick one, and the pool-only lane cannot produce a folded gate at
+all. The recursive and frame lanes pass an unconstrained `build_cone`,
+whose terminal fallback mints a fresh constant. Two siblings disagree
+about one operand; only one of them has the property.
+
+The constraint is landing behind its own knob at default `0.0`
+(`UNUSED-BITS-OF-SIGNAL.4a`), like every comparable capability here, so
+default output is byte-identical until someone rules otherwise.
 
 This is stated here rather than left implied, because *"zero orphan
 gates"* is the kind of sentence a reader carries into the emitted RTL,

@@ -26211,3 +26211,63 @@ MINOR bump "to be safe" — would assert that the contract changed, and would al
 every artifact in the repository, because §3's content-addressed `run_id` hashes
 `schema_version`. The cost is stated rather than hidden: a consumer that parsed the module name
 out of the URI string does break, though it was parsing a pointer it could not follow.
+
+## An option set written at the wrong boundary can be complete and still miss the answer (2026-08-30)
+
+`UNUSED-BITS-OF-SIGNAL.4` inherited three options from decision `0120` §(d) for the emitted
+form producing 99.2 % of ANVIL's read-nowhere `UNUSEDSIGNAL` class: (i) stop folding a
+statically resolvable structured gate, (ii) fold and prune the arms that lost, (iii) leave
+emission alone and make the audit honest. The leaf expected its real work to be arguing (ii)
+past `book/src/by-construction.md`'s rejected **option β** (*generate orphans, compute the live
+set at emission time*). It never had to. The ruling is decision `0122`.
+
+**The three options are the only three moves available at the emission boundary — and the move
+that works is one recursion level upstream.** `render_static_structured_gate` folds a
+`CaseMux` / `CasezMux` / `ForFold` exactly when operand 0 is a `Node::Constant`. In every
+structured builder that operand is bound *before* the arms vector, so the fold condition is
+decidable one statement before the first arm exists. Constrain it there and no arm that will be
+dropped is ever built: nothing is produced-then-filtered, no liveness set is computed, and the
+test is one node. That is α, and the same shape as the two α precedents the book already
+lists — forcing a `Mux` selector to 1 bit, and picking `hi`/`lo` inside an already-chosen
+source's width. **The generalisable part is the diagnosis, not the option:** an option set
+enumerated at the surface where a symptom appears will be complete *for that surface* and can
+still exclude the cheapest fix, which lives where the choice was made.
+
+**It is parity with an existing sibling, not a new discipline — and that was the sharpest fact
+in the leaf.** `build_case_mux_pool_only` / `build_casez_mux_pool_only` /
+`build_for_fold_pool_only` already take that operand from `pick_terminal_dep_bearing`, which
+filters `!e.deps.is_empty()`; `node_deps` gives `Node::Constant { .. } => DepSet::new()`, so
+that helper *structurally cannot* return a constant and the pool-only lane cannot fold at all.
+The recursive and frame lanes pass an unconstrained `build_cone`, whose `pick_terminal` base
+case mints a fresh constant whenever `terminal_reuse_prob` misses. Before proposing a new
+invariant, check whether a sibling code path already holds it — the diff may be an asymmetry
+rather than a gap.
+
+**Mirror the other predicate exactly; an approximate copy leaves an unmeasured residue.** The
+generator's constraint takes the *emitter's* condition (operand 0 is a `Constant`), not the
+pool-only sibling's stronger `!deps.is_empty()`. The stronger one also rejects an all-constant
+`Gate` that the emitter is perfectly happy with. Copying the exact condition makes the argument
+closed — *folds iff Constant; never Constant; therefore never folds* — and keeps the swap free
+at the audit in question, because a declined `Constant` is not a `Node::Gate` and is never
+declared as a wire, so it strands no orphan. Declining a *`Gate`* would have traded one dead-
+signal defect for an orphan-gate one.
+
+Rejected alternatives, each on evidence rather than taste:
+
+- **Stop folding (option i).** The fold is not decoration: it is the recorded remedy for a
+  measured Icarus defect (`SIGNOFF-SURFACE-EXPANSION.3`, `2026-06-05` — constant-controlled
+  structured blocks leave Icarus an `always_comb` with no effective sensitivity), and
+  `tool_matrix --iverilog-compile` treats warnings as failures. Reverting it trades a
+  `-Wall`-only Verilator *quality* warning for an *acceptance-column* failure in a repo-owned
+  gate. It would also silently widen three shipped surfaces — decisions `0028`, `0029` and
+  `0044` each define their candidate set as *"a gate for which `render_static_structured_gate`
+  returns `None`"*. **A fix that reverts an earlier fix must read that fix's record first.**
+- **Fold and prune (option ii).** Option β in a narrower costume, refused by the rejection.
+- **Make the audit honest (option iii).** Refused as an alternative — it fixes the measurement,
+  not the artifact — and adopted as a by-product. Its telemetry half is real but is *not* that
+  a metric lies: `num_case_mux_blocks` / `num_casez_mux_blocks` / `num_for_fold_blocks` are
+  documented as blocks **built** and count exactly that, which is the right quantity for the
+  knob-firing check they are used for. What nothing counts is how many of those constructions
+  **emit no block at all** (1,296 of 3,720, measured externally at `.3`). That counter is what
+  the ten-surface pattern owes the new knob anyway, so it lands *through* the treatment rather
+  than beside it.
