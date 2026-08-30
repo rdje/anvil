@@ -25917,3 +25917,50 @@ bytes, and here the stale number is a **factor**, on the correct side of a corre
 **The rule that follows is one line: re-state the instantiation whenever a factor moves, or
 state no instantiation at all.** A formula with no example is honest; a formula with a frozen
 example claims a currency it does not have.
+
+## A harness's own precondition can manufacture the comfortable number (2026-08-30)
+
+`STRUCTURED-EMISSION-EXPANSION-2.4e1` built a census to size one class: controls that mutate
+a **live** tracked file and restore it themselves rather than through
+`scripts/negative_control.sh`. Because every predicate over script text had failed (see the
+previous entry), it measures **dynamically** — run each of the 90 executables in an isolated
+git worktree and watch `st_mtime_ns`, which sees a mutation that was faithfully **restored**,
+the case `git status` structurally cannot.
+
+Two full runs reported **`0` left the tree dirty**, and that was about to be published as
+the honest qualification — *the hazard is latent, not currently firing*.
+
+**It was an artefact of the census's own `reset()`.** The first draft cleaned the worktree
+with `git clean -fdq -e .cache`, preserving `.cache/` between members out of caution. And the
+defect it exists to find is precisely one that `.cache/` hides:
+`control_book_link_targets.sh` writes its backup to `.cache/faq.md.control-backup` **without
+`mkdir -p` first**, so on a tree that has no `.cache/` the `cp` fails, the script mutates
+`book/src/faq.md` anyway, all three restores fail with `cp: cannot stat`, and it exits `1`
+leaving the file mutated. By the time it ran as member seven, an earlier member had created
+the directory — so it passed. The census was **order-dependent**, and the convenient number
+was a property of its own setup.
+
+**The general form is worth more than the instance: when a measurement produces the number
+you were hoping for, ask what the harness guaranteed before the subject ever ran.** It is
+the same family as an empty comparison reporting *identical* — a precondition, not a result.
+The repair was `git clean -fdqx` (fresh-clone shaped) plus a `--self-test` row that
+constructs the defect and requires it caught, **paired** against the row requiring a
+*correct* sandbox writer to stay silent, so the fix cannot be a blanket "everything fires".
+
+**A FRESH CLONE HAS NO `.cache/`, so the failing condition is the ordinary one** — and the
+finding generalizes past this control. `scripts/sweep_controls.py` reports four REDs and not
+five because it runs every member with `cwd=ROOT`: **the live tree, which always has
+`.cache/`.** So this failure mode is outside what the repository's own control sweep can
+observe, by construction rather than by oversight. An instrument that runs in the tree it is
+inspecting inherits that tree's accumulated state as an unstated premise.
+
+**Two further defects in the same instrument, both found by its own runs, both of the same
+shape — a correct verdict with a broken explanation.** First, the delegation evidence read
+`line 196:` with nothing after it on **3 of the 4** delegating controls: the separator
+alternation is followed by `\s*`, which crosses newlines, so a call on its own line matched
+from the *end of the line before it*, and where that line was a comment (blanked, not
+deleted) the citation pointed at nothing. **An empty citation is worse than no citation,
+because it looks checked.** Second, the report printed no total wall-clock — so the
+instrument's own cost could not be cited, on a tool whose three runs measured 781 / 453 /
+860 s and whose heaviest member swung **351.2 s → 34.9 s** purely on cargo-cache warmth.
+Both are now asserted by `--self-test` rows.

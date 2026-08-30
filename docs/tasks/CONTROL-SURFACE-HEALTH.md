@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: Workflow / gate quality — the control surface
 - Created: `2026-08-28`
-- Last updated: `2026-08-28`
+- Last updated: `2026-08-30`
 - Owner: repo-local workflow
 
 ## Goal
@@ -48,7 +48,7 @@ negative control in this repository is able to discriminate the thing it was wri
 - ID: `CONTROL-SURFACE-HEALTH`
   Status: `active`
   Goal: `Every negative control in the repository can discriminate its subject on an unmutated tree.`
-  Children: `.0` (register the tree), `.1`–`.4` (one per standing RED), `.5` (decide whether anything re-runs the sweep)
+  Children: `.0` (register the tree), `.1`–`.4` (one per standing RED), `.5` (decide whether anything re-runs the sweep), `.6` (the hand-rolled-restore class, handed over by `STRUCTURED-EMISSION-EXPANSION-2.4e1`)
 
 - ID: `CONTROL-SURFACE-HEALTH.0`
   Status: `done`
@@ -92,15 +92,23 @@ negative control in this repository is able to discriminate the thing it was wri
   Verification: `pending`
   Commit: `pending`
 
+- ID: `CONTROL-SURFACE-HEALTH.6`
+  Status: `pending`
+  Goal: `HANDED OVER by STRUCTURED-EMISSION-EXPANSION-2.4e1 on 2026-08-30: three controls mutate a LIVE tracked file and put it back THEMSELVES rather than through scripts/negative_control.sh -- control_book_link_targets.sh (book/src/faq.md), control_dev_notes_index.py (a DEVELOPMENT_NOTES_INDEX shard) and control_task_index.py (docs/TASK_TREE_INDEX.md). ONE OF THEM IS ACTIVELY BROKEN ON A FRESH CLONE rather than merely at risk.`
+  Acceptance: `WHY IT IS HERE AND NOT WHERE IT WAS FOUND. The fourth member of the class is control_pass_order_claims.sh, which STRUCTURED-EMISSION-EXPANSION-2 owns and closes at its own .4e2. These three belong to book links, the rationale-ledger index and the task index -- nothing to do with that tree's structured-emission breadth lane, so absorbing them there would be lane drift. This tree's lane IS Workflow / gate quality -- the control surface. THE LINK TO THIS TREE'S GOAL IS CAUSAL RATHER THAN RHETORICAL, and it is what makes this the right owner instead of a new tree: a hand-rolled restore is a CAUSE of the REDs this tree exists to eliminate. TOOLBOX.md section 6 records that a control reading a contaminated tree reports named failures that look exactly like findings, and .4a measured the mechanism -- control_pass_order_claims.sh mutated src/config.rs while backing up only three files, the cp failed, the row still printed ok, and the mutation stayed in the working tree. Every control that later read that file would have been reading a mutated one. THE MEASUREMENT IS RE-RUNNABLE, NOT ASSERTED: python3 scripts/hand_rolled_restore_census.py, which runs every member of sweep_controls.py's universe in an isolated worktree and watches st_mtime_ns, so it sees a mutation that was faithfully RESTORED -- the case git status structurally cannot, because a restored file has HEAD's content again. Re-run it rather than trusting this sentence; the population moves as controls are added. WHAT IS NOT YET DECIDED, and is this leaf's actual work: whether each of the three SHOULD delegate. negative_control.sh takes a perl substitution over an existing file, and at least one of these three constructs its subject rather than substituting into it -- for those, decision 0047's rung R1 says PREFER NOT TO NEED THE TOOL, and a constructed fixture that never touches the live tree is better than delegation, not worse. So the outcome per member is one of three and each needs its own argument: delegate, move the mutation into a sandbox so nothing tracked is touched at all, or record why the hand-rolled restore is correct here. A blanket rewiring of all three is the answer this acceptance forbids. NOTE THE OVERLAP WITH .2, which owns control_task_index.py for a DIFFERENT defect (row M1's one-directional rollover link). Same file, unrelated causes; do not bundle them into one commit -- COMMIT.md task-tree rule 3. ONE OF THE THREE IS NOT LATENT, AND IT IS A FIFTH RED THIS TREE'S OWN INSTRUMENT CANNOT SEE. control_book_link_targets.sh writes its backup to .cache/faq.md.control-backup WITHOUT mkdir -p, so on a tree that has no .cache/ the cp fails, the script mutates book/src/faq.md ANYWAY, all three restores fail with cp: cannot stat, and it exits 1 leaving the file mutated -- the identical shape .4a recorded for control_pass_order_claims.sh, and exactly what negative_control.sh closes (it mkdir -p's its backup dir and refuses to apply when it cannot back up). A FRESH CLONE HAS NO .cache/, so the failing condition is the ORDINARY one and the passing condition is the special one. WHY sweep_controls.py REPORTS FOUR REDs AND NOT FIVE: it runs every member with cwd=ROOT, the live tree, which always has .cache/ -- so this failure mode is outside what it can observe, by construction rather than by oversight. That is a finding about the SWEEP as much as about this control, and .5 (whether anything re-runs the sweep) is where the environment question belongs; it is recorded here rather than acted on, because widening the sweep is not this leaf's subject. THE OTHER TWO restored cleanly on the same run, so they ARE latent. Order the three accordingly -- the book-link one is a live RED, not a hygiene item.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | — | `CONTROL-SURFACE-HEALTH.3` | `done` | **Done `2026-08-28` — and its own acceptance was wrong.** The floor was firing correctly on a *selector* defect, not a missing declaration: `USER_GUIDE.md` is a **singleton** whose `unit` is its own `##` sections, and a section cannot leave a collection. **16 records selected, 10 of them singletons.** Narrowing to `kind == collection` then exposed the two genuine collections the noise was hiding — `docs/doctrines/` and `docs/toolbox/`. Red for **nine days**. |
 | 1 | `CONTROL-SURFACE-HEALTH.4` | `pending` | Next, because half of it is a defect in the **reader** every other leaf's verdict passes through: while a crash reads as RED, the sweep cannot be trusted to tell a broken control from a firing one, and `.1`/`.2` are read through it. |
-| 2 | `CONTROL-SURFACE-HEALTH.2` | `pending` | A single, well-localized row with a one-directional link and an unchanged member count. Ordered before `.1` because it is one row with one expected value, where `.1` is two rows failing for two different reasons. |
-| 3 | `CONTROL-SURFACE-HEALTH.1` | `pending` | Last of the four repairs: row G's carrier returned `exit 9`, so the *experiment did not run* and the diagnosis has to start by re-establishing a premise that has moved. |
-| 4 | `CONTROL-SURFACE-HEALTH.5` | `pending` | Deliberately last — see its Acceptance. A schedule pinned to a red baseline is worse than none. |
+| 2 | `CONTROL-SURFACE-HEALTH.6` | `pending` | **Handed over `2026-08-30` by `STRUCTURED-EMISSION-EXPANSION-2.4e1`, and promoted on measurement.** Three controls hand-roll a restore of a live tracked file, and **one is a fifth RED this tree's own sweep cannot see**: `control_book_link_targets.sh` backs up into `.cache/` without `mkdir -p`, so on a clone that has none it mutates `book/src/faq.md`, fails every restore, and exits `1`. `sweep_controls.py` runs members in the **live** tree, which always has `.cache/`, so the failure is outside what it observes. The other two are genuinely latent. |
+| 3 | `CONTROL-SURFACE-HEALTH.2` | `pending` | A single, well-localized row with a one-directional link and an unchanged member count. Ordered before `.1` because it is one row with one expected value, where `.1` is two rows failing for two different reasons. |
+| 4 | `CONTROL-SURFACE-HEALTH.1` | `pending` | Last of the four repairs: row G's carrier returned `exit 9`, so the *experiment did not run* and the diagnosis has to start by re-establishing a premise that has moved. |
+| 5 | `CONTROL-SURFACE-HEALTH.5` | `pending` | Deliberately last — see its Acceptance. A schedule pinned to a red baseline is worse than none. |
 
 ## Decisions
 
@@ -155,6 +163,39 @@ negative control in this repository is able to discriminate the thing it was wri
 | `.0` (registration) | `CONTROL-SURFACE-HEALTH.0 — register four controls RED on the unmutated tree` | Docs-only; no work leaf executed yet. `.0` is this repository's registration-commit convention ([`0106`](../decisions/0106-a-registration-is-a-node-and-an-id-segment-starts-with-a-digit.md) §(a)), required because `.githooks/commit-msg` rejects a subject naming no leaf and `--authority` fails a subject whose id resolves against nothing. |
 
 ## Changelog
+
+- `2026-08-30` (`.6` **registered**): **A second defect class in this lane, handed over
+  rather than absorbed where it was found.** `STRUCTURED-EMISSION-EXPANSION-2.4e1` measured
+  how many tracked controls mutate a **live** tracked file and put it back **themselves**
+  instead of through `scripts/negative_control.sh`, which already owns backup, the no-op
+  refusal, mode fidelity and a **verified** restore. Three of the four members belong to book
+  links, the rationale-ledger index and the task index — nothing to do with that tree's
+  structured-emission breadth lane — so they are registered here, in the lane whose subject
+  they are. The fourth is that tree's own and closes at its `.4e2`.
+  **The link to this tree's Goal is causal, not rhetorical:** a hand-rolled restore is a
+  *cause* of the REDs this tree exists to eliminate — `.4a` measured a control that mutated
+  `src/config.rs`, failed its `cp`, printed `ok`, and left the mutation in the tree, after
+  which every control reading that file was reading a mutated one.
+  **One of the three is a FIFTH RED, and this tree's own sweep cannot see it.**
+  `control_book_link_targets.sh` backs up into `.cache/` without `mkdir -p`, so on a clone
+  that has no `.cache/` the `cp` fails, it mutates `book/src/faq.md` anyway, every restore
+  fails with `cp: cannot stat`, and it exits `1` leaving the file mutated. A **fresh clone
+  has no `.cache/`**, so the failing condition is the ordinary one.
+  `scripts/sweep_controls.py` reports four REDs and not five because it runs every member
+  with `cwd=ROOT` — the **live** tree, which always has `.cache/` — so this failure mode is
+  outside what it can observe by construction. That is a finding about the sweep's
+  **environment** as much as about the control, and it is recorded for `.5` rather than
+  acted on here.
+  **The first draft of this entry said `0 of the 3 left the tree dirty` and ordered `.6`
+  last on the strength of it.** That number was an artefact of the census's own reset
+  policy, which preserved `.cache/` between members — so by the time this control ran,
+  an earlier member had created the directory. Corrected before the leaf landed, and worth
+  carrying: *a convenient number produced by a harness's own precondition is the one to
+  re-derive.* The other two members restored cleanly and **are** latent.
+  The per-member outcome stays deliberately open — for a control that *constructs* its
+  subject, [`0047`](../decisions/0047-negative-control-carrier-is-the-mutation.md) rung R1
+  says not to touch the live tree at all, which is **better** than delegating, so a blanket
+  rewiring is the answer `.6`'s acceptance forbids.
 
 - `2026-08-28` (`.3`): **The floor was firing correctly and the leaf's own acceptance was wrong — which re-deriving found before executing it.** The acceptance located the repair in the registry (*"decide what `USER_GUIDE.md`'s member-bound operation actually IS"*); the answer is that it does not have one, because it is **not a collection**. `USER_GUIDE.md` is a `singleton` whose `file_count` unit is its own `##` sections, and every leg of this probe is about a member *leaving*: a retirement marker, a removal history, `archive_terminal`'s *"not needed in ordinary reading"*. A section is a **part**, bounded by `--partitions`. **Measured: 16 records carry an unbounded `file_count` — 6 collections and 10 singletons**, so the probe had been asking a collection's question of ten files, and because the floor trips on the *first* unlisted path, a singleton entering the registry was indistinguishable from an undescribed collection. Narrowing the selector to `kind == collection` then exposed the repair that mattered and that the noise was hiding: **two genuine collections**, `docs/doctrines/` and `docs/toolbox/`, had entered after the `RETIREMENT` table was written and were still undescribed. Both are `unrepresentable`, on a **stronger** ground than `docs/evidence/`'s — `ENUMERATION-PARITY` holds each at exact parity **in both directions** with its catalogue row set, so *"retired but still present"* is a state the gate forbids rather than one nobody writes. The control gained a **fourth** constructed record, a singleton that must be excluded, so the narrowing cannot be undone without a row going red. **Red for nine days**, since `2026-08-19`, under a fully green driver — the cost of an instrument nothing re-runs, and `.5`'s input.
 
