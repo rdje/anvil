@@ -158,13 +158,46 @@ went missing.
 - `src/ir/narrow.rs` is **not** in the repository and will not be. Re-deriving it is
   `UNUSED-BITS-OF-SIGNAL`'s work, on today's IR, to today's conventions.
 - The measurement above is this record's, re-runnable, and is the tree's opening baseline.
-- **Both worktrees and both branches are deleted** at the owner's explicit direction, after
-  this record was written. The commits become unreachable and will be GC'd; **this record
-  is deliberately written to be sufficient without them**, which is why the identities, the
-  five categories and the three options are reproduced here in full rather than cited to a
-  revision that will stop resolving. That is the opposite of the `docs/archive/` contract —
-  there, a `git show` locator must keep resolving; here there will be nothing to resolve, so
-  nothing is cited to one.
+- **Both branches are deleted from this repository** at the owner's explicit direction,
+  after this record was written. **This record is deliberately written to be sufficient
+  without them**, which is why the identities, the five categories and the three options are
+  reproduced here in full rather than cited to a revision that will stop resolving. That is
+  the opposite of the `docs/archive/` contract — there, a `git show` locator must keep
+  resolving; here there will be nothing in *this* repository to resolve, so nothing is cited
+  to one.
+
+  **[CORRECTED `2026-08-30`, ADDITIVELY AND NON-SILENTLY PER
+  [`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md), BEFORE THE DELETION RAN.**
+  The sentence above originally read *"the commits become unreachable and will be GC'd"*.
+  **That is false, and it was found by attempting the deletion rather than by re-reading.**
+  `git worktree remove` refused both — *"does not point back to `.git/worktrees/…`"* —
+  because the two worktrees are **not this repository's**. They belong to a **second,
+  separate clone** of ANVIL at `/Users/richarddje/Documents/github/anvil` (its own `.git`,
+  HEAD `ecda0e7`, `2026-07-25`, 1.1 GB, clean tree, **525 commits behind** this `main` and
+  **0 commits ahead**), and that clone holds **both `claude/*` branches and the tip
+  `2945bdb`**. So deleting them here removes them from *this* repository only; the objects
+  survive there.
+  **What this repository actually had** was two **stale worktree administrative entries**
+  under its own `.git/worktrees/`, cross-linked to directories another clone owns — which is
+  why `git worktree list` reported worktrees this repository does not have, and why
+  `git worktree prune` would not remove them (the directories exist).
+  **The ruling is untouched by this** — grounds (a) through (d) are properties of the code
+  and of `main`, not of where the objects live — and so is the decision to reproduce rather
+  than cite, which is now *more* clearly right: a locator pointing into another clone on a
+  different volume is exactly the retention promise this repository cannot keep.
+  **The lesson is the one this session met repeatedly:** `git worktree list` names entries in
+  the local registry, not worktrees the repository owns, and I read the first as the second.
+  The refusal that corrected it came from attempting the act, which is the only reason this
+  record is not carrying a false sentence about GC.
+  **AND THE CORRECTION IS ITSELF TIME-BOUNDED, which is why it is worth stating rather than
+  leaving as a reassurance.** The owner stated on `2026-08-30` that
+  `/Users/richarddje/Documents/github` will be deleted. When it is, the other clone goes with
+  it, this repository's copy of `2945bdb` is already unreachable, and the original sentence —
+  *"the commits become unreachable and will be GC'd"* — becomes true after all. **So the
+  window in which anything could be recovered from a revision is closing by owner intent, and
+  the decision to reproduce this branch's analysis in full rather than cite a locator is not
+  merely defensible but the only option that survives.** A record whose evidence depends on
+  an object store somebody is about to delete is a record with a countdown on it.]
 - No `ARCHIVE-RETRIEVAL` descriptor is created, and that is deliberate: a descriptor whose
   locator is about to be pruned would be a retention promise this repository cannot keep.
 
