@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Capability / breadth — richer structured emission (ROADMAP steering gap 1)`
 - Created: `2026-08-13`
-- Last updated: `2026-08-29`
+- Last updated: `2026-08-30`
 - Owner: repo-local workflow
 - Continues: `STRUCTURED-EMISSION-EXPANSION` — sealed `2026-08-13` at its no-frontier boundary
   by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a` under the rollover rule of
@@ -53,7 +53,7 @@ That pattern is the contract this tree inherits, not a fresh design question.
 - ID: `STRUCTURED-EMISSION-EXPANSION-2`
   Status: `active`
   Goal: `Continue the structured-emission breadth lane past the sealed predecessor's nine delivered surfaces. Recorded candidates, each to be picked on its own merits with its own decision: nested / multi-level generate, and interface / modport. A candidate becomes a node when it is PICKED, which is what feedback_pick_and_roll_at_no_frontier means, and registering placeholders is what docs/TASK_TREE.md Splitting Rules forbid. .1 is the first pick, decided on a fresh empirical probe at 2026-08-15. THE CHILDREN LIST GAINED .2 AT .1b.5: that node was registered at .1a and this field was not updated with it, so the container understated its own membership for four commits. A container's Children is a live structural field, not a landed record, so it is corrected rather than left.`
-  Children: `STRUCTURED-EMISSION-EXPANSION-2.1`, `STRUCTURED-EMISSION-EXPANSION-2.2`, `STRUCTURED-EMISSION-EXPANSION-2.3`, `STRUCTURED-EMISSION-EXPANSION-2.3a`, `STRUCTURED-EMISSION-EXPANSION-2.4`, `STRUCTURED-EMISSION-EXPANSION-2.4a`, `STRUCTURED-EMISSION-EXPANSION-2.4b`, `STRUCTURED-EMISSION-EXPANSION-2.4c`, `STRUCTURED-EMISSION-EXPANSION-2.4d`, `STRUCTURED-EMISSION-EXPANSION-2.4f`
+  Children: `STRUCTURED-EMISSION-EXPANSION-2.1`, `STRUCTURED-EMISSION-EXPANSION-2.2`, `STRUCTURED-EMISSION-EXPANSION-2.3`, `STRUCTURED-EMISSION-EXPANSION-2.3a`, `STRUCTURED-EMISSION-EXPANSION-2.4`, `STRUCTURED-EMISSION-EXPANSION-2.4a`, `STRUCTURED-EMISSION-EXPANSION-2.4b`, `STRUCTURED-EMISSION-EXPANSION-2.4c`, `STRUCTURED-EMISSION-EXPANSION-2.4d`, `STRUCTURED-EMISSION-EXPANSION-2.4e`, `STRUCTURED-EMISSION-EXPANSION-2.4f`
 
 - ID: `STRUCTURED-EMISSION-EXPANSION-2.1`
   Status: `done`
@@ -180,9 +180,22 @@ That pattern is the contract this tree inherits, not a fresh design question.
   Commit: `this STRUCTURED-EMISSION-EXPANSION-2.4d commit`
 
 - ID: `STRUCTURED-EMISSION-EXPANSION-2.4e`
-  Status: `pending`
+  Status: `active`
   Goal: `THE CALL ON FINDING (1), WHICH THE OWNER LEFT TO ME: my control harness had the defect it exists to prevent, and fixing MY instance is not the signoff answer -- removing the need for a hand-rolled restore is.`
   Acceptance: `THE CALL, MADE AND RECORDED RATHER THAN DEFERRED: scripts/control_pass_order_claims.sh must stop re-implementing apply/restore and drive its mutations through scripts/negative_control.sh, which already owns backup, the count assertion that refuses a no-op, mode fidelity (NEGATIVE-CONTROL-MODE-FIDELITY.1) and a VERIFIED restore. That is decision 0047's "prefer not to need it" applied one level up -- prefer not to REIMPLEMENT the tool. The one property a straight swap loses is EXIT-CODE DISCRIMINATION: probe reports fires/silent, while this check has THREE outcomes and rows A2 and D1 expect 2 for DIFFERENT reasons. So the shape is apply/restore through the instrument and the VERDICT logic kept here -- not a change to the shared tool, whose blast radius is every control in the repo and whose owner is NEGATIVE-CONTROL-MODE-FIDELITY. SECOND, INDEPENDENT OF THE FIRST: the tree-restored assertion must move into the EXIT trap. It exists today only on the SUCCESS path, which is why it did not fire on the run that left src/config.rs mutated -- the run had already exited 1 on three failing rows. An assertion that only runs when nothing went wrong is not an assertion. THIRD, THE CLASS, AND ITS MEASUREMENT IS THE FIRST JOB rather than a number to be assumed: how many tracked controls hand-roll a backup/restore? TWO naive predicates disagreed at 1 and roughly 8, and the narrow one MISSED THE VERY SCRIPT THAT HAD THE DEFECT, because it keys on cp <path>.orig while this harness writes cp "$(saved "$f")". That is this session's own lesson -- a phrase-keyed census bounds the population it can SEE, never the population that EXISTS -- landing for the fourth time, and it is why NO COUNT IS PUBLISHED HERE. Measure with a predicate that fails differently from both, then decide whether the class is this tree's to close or CONTROL-SURFACE-HEALTH's (lane: Workflow / gate quality -- the control surface), and hand it over rather than absorbing it if it is theirs.`
+  Children: `STRUCTURED-EMISSION-EXPANSION-2.4e1`, `STRUCTURED-EMISSION-EXPANSION-2.4e2`
+
+- ID: `STRUCTURED-EMISSION-EXPANSION-2.4e1`
+  Status: `pending`
+  Goal: `MEASURE THE CLASS -- how many tracked controls mutate a live tracked file and restore it themselves rather than through scripts/negative_control.sh -- and rule on whether closing it is this tree's job or CONTROL-SURFACE-HEALTH's.`
+  Acceptance: `THE PREDICATE MUST FAIL DIFFERENTLY FROM EVERY ONE ALREADY TRIED, AND THREE HAVE NOW BEEN TRIED RATHER THAN TWO. .4e recorded two that disagreed at 1 and roughly 8, the narrow one keyed on cp <path>.orig and MISSING the very script that had the defect. A THIRD was written at this leaf's own opening and failed the same way: a TRANSPOSED-COPY-PAIR predicate -- find cp A B and cp B A in one script, which needs no .orig -- reports 2 and still misses control_pass_order_claims.sh, because its save says cp "$f" "$(saved "$f")" and its restore says cp "$(saved "$file")" "$file" and a token-identity predicate cannot see through a renamed variable. A FOURTH, keying on the HAZARD (a mutation primitive plus a literal tracked path, minus delegation) reports 26 of 90 and is mostly false: most controls copy the repository into a sandbox and mutate THERE, which is decision 0047 rung R1 and is the shape being recommended, not the shape being counted. SO THE PREDICATE MUST NOT BE OVER SCRIPT TEXT AT ALL. Measure DYNAMICALLY: run each executable and observe which TRACKED files it actually touched, which is immune to spelling, to variable renaming and to a target that reaches its mutation site through a function parameter -- the three ways every text predicate above failed. The universe is the one scripts/sweep_controls.py already derives from git ls-files (control / probe / selftest, disjoint and precedence-ordered); re-typing a roster here is the shadow 0033 classifies. THE RUN MUST NOT MUTATE THE LIVE TREE: TOOLBOX.md section 6 records that a sweep reading a tree somebody is editing reports named failures that look exactly like findings, so the executables run inside an isolated git worktree, the CONTROL-SURFACE-HEALTH.0 precedent. FLOORS, because a zero here is the plausible answer and TOOLBOX.md section 11 records what an unfloored walk published: the denominators are printed beside the result (executables run, executables that could not start, tracked files watched), and --self-test must prove the detector fires on a constructed executable that touches a tracked file and stays silent on one that does not. DELEGATION IS AN INVOCATION PREDICATE, NEVER A MENTION: grep for negative_control.sh over this repository returns 42 files and control_pass_order_claims.sh is one of them, on the strength of a COMMENT -- the 3.7x over-count TOOLBOX.md section 11 measured, with a live carrier. THEN RULE: CONTROL-SURFACE-HEALTH's goal is zero RED on an unmutated tree and a hand-rolled restore is not a RED, so the two are not the same class; say whether it is theirs anyway on its LANE (Workflow / gate quality -- the control surface) and hand it over rather than absorbing it if it is.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `STRUCTURED-EMISSION-EXPANSION-2.4e2`
+  Status: `pending`
+  Goal: `THE REPAIR ITSELF: drive scripts/control_pass_order_claims.sh's mutations through scripts/negative_control.sh, and move the tree-restored assertion into the EXIT trap.`
+  Acceptance: `THE CALL IS ALREADY MADE at .4e and is not re-opened here: apply/restore go through the instrument, which already owns backup, the count assertion that refuses a no-op, mode fidelity (NEGATIVE-CONTROL-MODE-FIDELITY.1) and a VERIFIED restore; the VERDICT logic stays in this control, because probe reports fires/silent while this check has THREE outcomes and rows A2 and D1 expect 2 for DIFFERENT reasons. NO CHANGE TO THE SHARED TOOL, whose blast radius is every control in the repo and whose owner is NEGATIVE-CONTROL-MODE-FIDELITY. TWO PROPERTIES MUST SURVIVE THE SWAP AND BOTH ARE MEASURABLE: all 10 rows still discriminate their exit codes, and the baseline silence check still refuses to report when the unmutated tree is not silent. SECOND, INDEPENDENT OF THE FIRST: the tree-restored assertion exists today only on the SUCCESS path, which is why it did not fire on the run that left src/config.rs mutated -- that run had already exited 1 on three failing rows. An assertion that only runs when nothing went wrong is not an assertion. IT MUST BE PROVED ABLE TO FIRE, not merely moved: a seam or a constructed failing row must show the trap reporting a non-restored tree on a run that exits nonzero for another reason. THIRD, the census .4e1 lands must re-classify this script out of the hand-rolled class -- a before/after on a live carrier, which is the strongest evidence either leaf can produce.`
   Verification: `pending`
   Commit: `pending`
 
@@ -196,7 +209,7 @@ That pattern is the contract this tree inherits, not a fresh design question.
 
 ## Current Frontier
 
-**The frontier re-opened on the owner's challenge, `2026-08-30`.** `.4`'s family closed and the owner asked whether its findings are stood behind — the **fourth** time on this tree. `.4d` owns the re-audit and `.4e` the call on finding (1); **neither has started**. The lane stays **open-ended** for surfaces
+**The frontier re-opened on the owner's challenge, `2026-08-30`.** `.4`'s family closed and the owner asked whether its findings are stood behind — the **fourth** time on this tree. `.4d` owns the re-audit and closed it; `.4e` owns the call on finding (1) and **split** on `2026-08-30` into `.4e1` (measure the class, rule who owns it) and `.4e2` (the repair), because a leaf carrying a new tracked instrument *and* a rewiring of an existing control is two independently reviewable subjects — the *Splitting Rules*' second clause. The lane stays **open-ended** for surfaces
 exactly as the sealed predecessor ended — a further surface is picked on its own evidence,
 with its own decision, and registering a placeholder is what the *Splitting Rules* forbid. The
 one recorded candidate, `interface` / `modport`, is `.2` — **deferred-not-retired** with a
@@ -211,8 +224,9 @@ is amendable, and a leaf is not renamed to protect a numbering convention.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `STRUCTURED-EMISSION-EXPANSION-2.4e` | `pending` | The call on finding (1), **made**: drive the control's mutations through `negative_control.sh` instead of re-implementing apply/restore, and move the tree-restored assertion into the **EXIT trap**. The class count is **unmeasured on purpose** — two predicates disagreed and the narrow one missed this very script. |
-| 2 | `STRUCTURED-EMISSION-EXPANSION-2.4f` | `pending` | **A pre-commit doctrine costed on its cheap cases only.** `.4d` observed a rebuild after a real `src/` edit at **97.56 s** against a whole-driver time of **21.48 s** — the case `.4a`'s own acceptance asked for and the leaf never ran. |
+| 1 | `STRUCTURED-EMISSION-EXPANSION-2.4e1` | `pending` | **Measure the class, then rule who owns it.** `.4e` split here: *three* text predicates have now been tried and all three miss the script that had the defect — the newest, a transposed-copy pair needing no `.orig`, reports **2** and still misses it because one side says `$f` and the other `$file`. So the predicate stops being over script text: run each control in an isolated worktree and observe which **tracked** files it touches. |
+| 2 | `STRUCTURED-EMISSION-EXPANSION-2.4e2` | `pending` | **The repair, whose call is already made.** apply/restore through `negative_control.sh`, verdict logic kept here (three outcomes, not `probe`'s two); and the tree-restored assertion moved into the **EXIT trap** — today it runs only on the success path, which is why it stayed silent on the run that left `src/config.rs` mutated. |
+| 3 | `STRUCTURED-EMISSION-EXPANSION-2.4f` | `pending` | **A pre-commit doctrine costed on its cheap cases only.** `.4d` observed a rebuild after a real `src/` edit at **97.56 s** against a whole-driver time of **21.48 s** — the case `.4a`'s own acceptance asked for and the leaf never ran. |
 | — | `STRUCTURED-EMISSION-EXPANSION-2.4d` | `done` | **Four of eight hold, one narrowed, one splits, two false.** *42 across 10 files* is **12**, and `.4` **added** a site so the tree ended at **7** non-`OK`, not 6; all three timings moved and the **97.56 s rebuild was never measured**. *11 of 25* reproduces exactly and now has a producer; *87 → 77* is **withdrawn** (**96 → 80**). **`.4a` re-derived three figures and published a verdict about eight** — a re-audit that samples is one that ratifies. |
 | — | `STRUCTURED-EMISSION-EXPANSION-2.4c` | `done` | **Two operations, decided by what the surface is FOR.** Four fact cards describe the code **now**, so they are corrected in place and say so; `0029` records what was decided **then**, so its prose stays raw under a dated amendment. The acceptance's *"contradicted → 0"* was **unreachable as written** and is said rather than missed: it reaches **6**, every one a correction quoting the text `0056` forbids deleting. |
 | — | `STRUCTURED-EMISSION-EXPANSION-2.4b` | `done` | **The handover figure was an under-count, as its own acceptance predicted, and most of the work was separating three shapes that are TRUE.** A quantifier, a pairwise statement and a mis-selected denominator were **11 of the first draft's 25**; cutting them left **14**, all repaired. The ruling: a per-knob entry is **count- and list-free**, because `knobs.md` held **five** hand-written copies of one set ([`0033`](../decisions/0033-shadow-enumeration-classification.md)). A **correct** count is left — `.3`'s ruling respected, not reversed. |
@@ -320,6 +334,29 @@ is amendable, and a leaf is not renamed to protect a numbering convention.
 | `STRUCTURED-EMISSION-EXPANSION-2` | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.16b3a — one more update does not fit` | Created by the rollover that sealed the predecessor. The subject carries the OWNING leaf's id, not this tree's: a registration commit naming its own new tree would mint an id the domain cannot contain yet — the defect `WORK-UNIT-ID-DOMAIN-GAP` owns and `0060` §(e) measured at 14 commits. |
 
 ## Changelog
+
+- `2026-08-30` (`.4e` **split** into `.4e1` / `.4e2`; the root container's `Children` **repaired**):
+  **Split on the *Splitting Rules*' second clause, not on size.** `.4e` carried a new tracked
+  diagnostic *and* a rewiring of an existing control — two subjects that are reviewed
+  independently and whose evidence does not overlap. `.4e1` measures the class and rules who
+  owns it; `.4e2` executes the call `.4e` already made.
+  **The split is what the opening measurement earned.** Three text predicates have now been
+  tried and every one misses `control_pass_order_claims.sh`, the script that *had* the defect:
+  the `.orig` one (**1**) because the harness writes `cp "$(saved "$f")"`; a **transposed-copy
+  pair** written here, which needs no `.orig` at all (**2**), because the save says `$f` and the
+  restore says `$file` and token identity cannot see through a renamed variable; and a
+  hazard-keyed one (**26 of 90**) that is mostly *false*, because most controls copy the
+  repository into a sandbox and mutate **there** — decision
+  [`0047`](../decisions/0047-negative-control-carrier-is-the-mutation.md) rung R1, the shape
+  being recommended rather than the shape being counted. Three failures with one cause: the
+  mutation target reaches its site through a **variable and a function parameter**, which no
+  predicate over script text resolves. `.4e1`'s acceptance therefore forbids a text predicate
+  and requires a **dynamic** one.
+  **And the container understated its own membership again.** `.4e` was registered on
+  `2026-08-30` and the root node's `Children` field was not updated with it — the *identical*
+  defect this tree recorded at `.1b.5` for `.2`, recurring on the leaf that opened four commits
+  later. A `Children` list is a live structural field, so it is corrected rather than left; what
+  it costs is that nothing observed it either time.
 
 - `2026-08-30` (`.4d` **done**; `.4f` **registered**): **Eight claims re-derived with their
   producers — four hold, one holds narrowed, one splits, two are false.** The two that failed

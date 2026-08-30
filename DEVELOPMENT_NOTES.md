@@ -25853,3 +25853,67 @@ than on arithmetic across two ad-hoc runs. Its *87 → 77* population pair did *
 came from an instrument version edited in place and never committed, so no command
 reproduces them. **A figure from an uncommitted intermediate is unverifiable by
 construction** — withdraw it, as `.3a` withdrew *"23 doc comments"*, rather than restate it.
+
+## A structural predicate is not automatically better than a phrase predicate (2026-08-30)
+
+`STRUCTURED-EMISSION-EXPANSION-2.4e` had to size one class: **how many tracked controls
+mutate a live tracked file and restore it themselves, rather than through
+`scripts/negative_control.sh`?** Its acceptance recorded two predicates that disagreed at
+**1** and roughly **8**, the narrow one keying on `cp <path>.orig` and *missing the very
+script that had the defect* — `control_pass_order_claims.sh` writes `cp "$(saved "$f")"`.
+The stated lesson was the familiar one: **a phrase-keyed census bounds the population it can
+SEE, never the population that EXISTS.**
+
+**So I reached for a structural predicate, and it failed the same way.** A *transposed copy
+pair* — find `cp A B` and `cp B A` in one script — needs no `.orig`, no naming convention,
+nothing lexical about backups at all. It reports **2** across the 90-executable universe and
+**still misses the same script**, because the save says `cp "$f" "$(saved "$f")"` and the
+restore says `cp "$(saved "$file")" "$file"`. **Token identity is not structure.** Renaming a
+variable between two call sites defeats it exactly as thoroughly as choosing a different
+backup suffix defeated the first one, and it looked more rigorous while being no more able
+to see through the indirection.
+
+**A third, keyed on the hazard rather than the remedy** — a mutation primitive plus a
+literal tracked path, minus delegation — reports **26 of 90** and is mostly *false*: most
+controls here copy the repository into a sandbox and mutate **there**, which is decision
+[`0047`](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) rung R1 and is the
+shape being *recommended*, not the shape being counted. Resolving the destination through
+the script's own assignments does not rescue it either: the target reaches its mutation site
+as a **function parameter**, and every one of these predicates is a reading of script text.
+
+**Three failures, one cause, and it is worth stating in general form: when the thing you are
+counting is decided at RUN time, no predicate over the source can bound it.** The reusable
+test is cheap — *can the property be changed without changing what the text looks like?* A
+renamed variable, a helper function, an argument passed in: all three answer yes here, so
+the measurement has to be **dynamic** (run each executable in an isolated worktree, observe
+which tracked files it actually touches). That is what `.4e1`'s acceptance now requires, and
+it is why **no count was published from any of the three**.
+
+**A related trap, hit in the same slice and cheap to avoid.** An ad-hoc walk of `docs/tasks/`
+to re-measure the node p90 returns **101** parts; the registry's own part selector returns
+**100**, because `TEMPLATE.md` is a file and not a part. The producer was already there and
+importable. **Re-derive through the producer, not beside it** — a denominator taken from a
+directory listing is a different set from the one the declaration is about.
+
+## A gated value beside an ungated restatement of its own arithmetic (2026-08-30)
+
+Splitting `.4e` moved the `docs/tasks/` node multiplicand (p90 21 → 23), which the live-doc
+registry re-derives on every run — so the commit had to re-run the stated derivation. Doing
+that surfaced a second, quieter defect in the same block.
+
+`unreachable_for_floored_parts.derivation_upper_bound_derivation` reads *"health_target.lines
+x health_target.max_line_bytes = **368 x 384**"*. The **formula** is right and live: the
+checker re-derives the value from those two declared factors and fails on a fork. The
+**instantiation** is stale, and had been for at least **eight** revisions of the file — the
+value tracked line terms of 398, 408 and 418 while the prose said `368` throughout.
+
+**Nothing was ever wrong, which is exactly why nobody looked.** This is decision
+[`0111`](docs/decisions/0111-a-derivation-states-the-formula-and-a-dated-instantiation.md)'s
+class arriving from its safest side: the number a reader would check is gated, so the
+sentence *explaining* it is the one that rots. And `scripts/registry_derivation_census.py`
+cannot see this one — it compares the prose's last stated **bytes** against the declared
+bytes, and here the stale number is a **factor**, on the correct side of a correct product.
+
+**The rule that follows is one line: re-state the instantiation whenever a factor moves, or
+state no instantiation at all.** A formula with no example is honest; a formula with a frozen
+example claims a currency it does not have.
