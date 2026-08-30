@@ -772,6 +772,25 @@ fn summarize_flop_mux_metadata(m: &mut Module) {
     }
 }
 
+/// Replace any output drive root that has collapsed to a dependency-free node with
+/// a dep-bearing terminal, so no module output is emitted as `assign o_N = <literal>`.
+///
+/// **The result is asserted, and the assertion is live in release builds.** This is
+/// option (vi) of decision `0125` — the floor under the treatment, not the treatment.
+/// The picker below now decides admissibility from the node
+/// ([`cone::is_dep_bearing_source`]), so a `Node::Constant` coming back out of it
+/// means that predicate has been re-broken — and the only alternative to failing
+/// loudly is to install the very thing this function exists to remove, which is what
+/// happened silently on 2 of 513 output ports for the whole life of the shipped
+/// repair (`POOL-INDEX-STALENESS.1`).
+///
+/// `debug_assert!` was rejected rather than overlooked: every census, gate and
+/// corpus run builds `--release`, so the floor would be absent in exactly the regime
+/// where the defect was measured. A hard abort is also the stance this helper
+/// already takes one call deep — `pick_terminal_dep_bearing` panics in release on
+/// the sibling *precondition* — and it is the stance `README.md`'s second principle
+/// takes on the class: an artifact that violates a by-construction guarantee is a
+/// generator bug, not an output.
 fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut SignalPool) -> u32 {
     let repairs: Vec<(usize, u32)> = m
         .drives
@@ -791,6 +810,12 @@ fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut Si
 
     for (idx, width) in &repairs {
         let replacement = cone::pick_terminal_dep_bearing(g, m, pool, *width, None);
+        assert!(
+            !matches!(m.nodes[replacement as usize], Node::Constant { .. }),
+            "repair_constant_output_roots: the dep-bearing picker returned a \
+             Node::Constant for a {width}-bit output root — the admissibility \
+             predicate has been re-broken (POOL-INDEX-STALENESS, decision 0125)"
+        );
         m.drives[*idx].1 = replacement;
     }
 

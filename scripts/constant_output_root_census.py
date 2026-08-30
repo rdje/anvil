@@ -167,19 +167,35 @@ def sweep(seeds: range, extra: list[str] | None = None) -> dict:
     }
 
 
-def _node_truth_expr() -> str:
-    """Mutation: make the dep-bearing pool filter read the NODE as well as the record.
+# The landed admissibility predicate, verbatim — `cone::is_dep_bearing_source`'s whole
+# body. It is ONE site because `POOL-INDEX-STALENESS.3` factored it out of both picker
+# tiers and all eleven `hierarchy.rs` pre-check guards, which is what lets a single
+# substitution take the entire fix out.
+NODE_TRUTH_CLAUSE = (
+    "!e.deps.is_empty() && !matches!(m.nodes[e.node as usize], Node::Constant { .. })"
+)
 
-    This is the candidate repair `POOL-INDEX-STALENESS.2` will rule on, used here purely
-    as an **attribution** experiment: if the artifact-level hits vanish under it, the
-    stale pool entry is the cause; if they survive, it is not, and `.2` would have been
-    ruling on the wrong mechanism. The mutation is reverted before any verdict is
-    reported — `negative_control.sh` owns the backup and the verified restore.
+
+def _without_node_truth_expr() -> str:
+    """Mutation: take the NODE out of the admissibility test, leaving only the record.
+
+    **The arm inverted when the fix landed, and that is the point.** Until
+    `POOL-INDEX-STALENESS.3` this mutation *added* the node check, as an attribution
+    experiment: the hits vanishing under it is what identified the stale pool entry as
+    the cause. Applying a landed repair is not an experiment, so the mutation now
+    **removes** it — `DOCTRINE_ENFORCEMENT.md` §9's *delete the subject and re-run it*,
+    which is the only form that can still fail.
+
+    `{ let _ = m; true }` rather than a bare deletion: the mutated tree must build
+    **cleanly**, or an unused-parameter warning is the loudest thing in the transcript
+    and the reader has to decide whether it mattered.
+
+    The mutation is reverted before any verdict is reported — `negative_control.sh` owns
+    the backup and the verified restore.
     """
     return (
-        r"s/\Qnot_excluded(&e) && !e.deps.is_empty()\E"
-        r"/not_excluded(\&e) \&\& !e.deps.is_empty()"
-        r" \&\& !matches!(m.nodes[e.node as usize], Node::Constant { .. })/g"
+        rf"s/\Q{NODE_TRUTH_CLAUSE}\E"
+        r"/!e.deps.is_empty() \&\& { let _ = m; true }/g"
     )
 
 
@@ -612,14 +628,97 @@ def guarantee_exposure(seeds: range) -> dict:
                   f"{BINARY.relative_to(ROOT)} is now the MUTATED binary", file=sys.stderr)
 
 
-def attribute(seeds: range) -> dict:
-    """Re-measure with the pool filter reading the node. Reverts, then rebuilds."""
-    res = _run([str(NEGATIVE_CONTROL), "apply", TERMINALS_RS, _node_truth_expr()])
+# The RESULT-SIDE FLOOR, `0125` option (vi), as a verbatim mutation target. Removing
+# it is half of "remove the treatment", because the ruling adopted (i) WITH (vi) and
+# not (i) alone.
+RESULT_FLOOR = "            !matches!(m.nodes[replacement as usize], Node::Constant { .. }),"
+
+
+def _without_result_floor_expr() -> str:
+    """Mutation: neuter the repair's result-side assertion, leaving its shape intact."""
+    return rf"s/\Q{RESULT_FLOOR}\E/            true,/g"
+
+
+def floor_fires(seeds: range) -> dict:
+    """Does the result-side floor actually FIRE when the predicate is re-broken?
+
+    This is the negative control on option (vi) rather than on option (i), and it has
+    to be a separate arm because the two treatments interfere: with the predicate
+    removed and the floor live, the generator **aborts** instead of emitting a
+    constant-driven port, so there is no artifact rate left to count. That
+    interference is the floor working, and measuring it is cheaper than arguing it.
+
+    It also settles the `debug_assert!` question by observation rather than by
+    reasoning: this arm builds `--release`, which is where a `debug_assert!` compiles
+    away, and the abort still happens.
+
+    A sweep that finishes WITHOUT an abort is a finding, not a pass — it would mean
+    the floor cannot see the very defect it was placed for.
+    """
+    res = _run([str(NEGATIVE_CONTROL), "apply", TERMINALS_RS, _without_node_truth_expr()])
     if res.returncode != 0:
         raise ProbeError(
-            f"apply failed (exit {res.returncode}) — the attribution experiment did not "
-            f"run, so nothing is attributed: {res.stderr.strip()[:300]}"
+            f"apply failed on {TERMINALS_RS} (exit {res.returncode}) — the floor "
+            f"experiment did not run: {res.stderr.strip()[:300]}"
         )
+    try:
+        build = _run(["cargo", "build", "--release"])
+        if build.returncode != 0:
+            raise ProbeError(f"the mutated tree does not build: {build.stderr.strip()[-400:]}")
+        for seed in seeds:
+            out = _run([str(BINARY), "--seed", str(seed), "--count", "1"],
+                       timeout=BINARY_TIMEOUT_S)
+            if out.returncode != 0:
+                if "repair_constant_output_roots" not in out.stderr:
+                    raise ProbeError(
+                        f"anvil exited {out.returncode} at seed {seed} for a reason that "
+                        f"is not the floor: {out.stderr.strip()[-300:]}"
+                    )
+                return {"fired": True, "seed": seed,
+                        "scanned": seed - seeds.start + 1,
+                        "release_build": True}
+        raise ProbeError(
+            f"the floor did NOT fire in {len(list(seeds))} seed(s) with the predicate "
+            "removed — it cannot see the defect it was placed for, which is a finding "
+            "about the floor and not a clean bill of health"
+        )
+    finally:
+        restore = _run([str(NEGATIVE_CONTROL), "restore", TERMINALS_RS])
+        if restore.returncode != 0:
+            print(f"constant-output-root: RESTORE FAILED for {TERMINALS_RS}: "
+                  f"{restore.stderr.strip()[:300]}", file=sys.stderr)
+        rebuild = _run(["cargo", "build", "--release"])
+        if rebuild.returncode != 0:
+            print("constant-output-root: rebuild after restore FAILED — "
+                  f"{BINARY.relative_to(ROOT)} is now the MUTATED binary", file=sys.stderr)
+
+
+def attribute(seeds: range) -> dict:
+    """Re-measure with the whole treatment taken back out.
+
+    The negative control on the landed fix: if the constant-driven ports do not come
+    back, the repair is not what is holding them at zero and the baseline is being
+    credited to the wrong mechanism.
+
+    **TWO subjects, not one, and that is forced rather than thorough.** `0125` adopted
+    option (i) *with* option (vi) as its floor, so "the treatment" is both. With only
+    the predicate removed the floor fires and the generator aborts — measured, and
+    reported by `floor_fires()` above — which leaves no artifact to count. Reverts
+    both, then rebuilds.
+    """
+    applied: list[str] = []
+    for subject, expr in ((TERMINALS_RS, _without_node_truth_expr()),
+                          (MODULE_RS, _without_result_floor_expr())):
+        res = _run([str(NEGATIVE_CONTROL), "apply", subject, expr])
+        if res.returncode != 0:
+            for done in reversed(applied):
+                _run([str(NEGATIVE_CONTROL), "restore", done])
+            raise ProbeError(
+                f"apply failed on {subject} (exit {res.returncode}) — the attribution "
+                f"experiment did not run, so nothing is attributed: "
+                f"{res.stderr.strip()[:300]}"
+            )
+        applied.append(subject)
     try:
         build = _run(["cargo", "build", "--release"])
         if build.returncode != 0:
@@ -629,13 +728,11 @@ def attribute(seeds: range) -> dict:
             )
         return sweep(seeds)
     finally:
-        restore = _run([str(NEGATIVE_CONTROL), "restore", TERMINALS_RS])
-        if restore.returncode != 0:
-            print(
-                f"constant-output-root: RESTORE FAILED for {TERMINALS_RS}: "
-                f"{restore.stderr.strip()[:300]}",
-                file=sys.stderr,
-            )
+        for subject in reversed(applied):
+            restore = _run([str(NEGATIVE_CONTROL), "restore", subject])
+            if restore.returncode != 0:
+                print(f"constant-output-root: RESTORE FAILED for {subject}: "
+                      f"{restore.stderr.strip()[:300]}", file=sys.stderr)
         rebuild = _run(["cargo", "build", "--release"])
         if rebuild.returncode != 0:
             print(
@@ -692,17 +789,46 @@ def self_test() -> int:
     except ProbeError:
         row("S6 a header with no outputs is a floor", True)
 
-    # S7 — the mutation target exists verbatim, so `apply` cannot silently no-op
-    # (the exit-9 class `negative_control.sh` exists for).
+    # S7 — the mutation target exists verbatim AND exactly once, so `apply` can
+    # neither silently no-op (the exit-9 class `negative_control.sh` exists for) nor
+    # take out more than the one predicate it is aimed at.
     src = (ROOT / TERMINALS_RS).read_text(encoding="utf-8")
-    row("S7 the attribution mutation has a verbatim target",
-        "not_excluded(&e) && !e.deps.is_empty()" in src)
+    row("S7 the negative-control mutation has exactly one verbatim target",
+        src.count(NODE_TRUTH_CLAUSE) == 1, f"{src.count(NODE_TRUTH_CLAUSE)} occurrence(s)")
+
+    # S15 — ONE PREDICATE, NOT TWO. `0125` ruled that every pre-check guarding a
+    # `pick_terminal_dep_bearing` call must ask the same question the picker asks; a
+    # guard left on the raw record could pass where the narrowed picker finds nothing,
+    # turning a silent defect into the picker's panic. A surviving `deps.is_empty()`
+    # guard in the hierarchy builder is exactly that divergence, so it fails HERE
+    # rather than in a rare abort.
+    hierarchy = (ROOT / "src" / "gen" / "hierarchy.rs").read_text(encoding="utf-8")
+    stragglers = hierarchy.count("deps.is_empty()")
+    row("S15 no hierarchy guard still tests the pool record instead of the node",
+        stragglers == 0 and hierarchy.count("cone::pool_has_dep_bearing_source(") == 8,
+        f"{stragglers} raw guard(s), "
+        f"{hierarchy.count('cone::pool_has_dep_bearing_source(')} shared guard(s)")
 
     # S8 — the repair this census is about is still called, and still default-on.
     module_rs = (ROOT / "src" / "gen" / "module.rs").read_text(encoding="utf-8")
     row("S8 repair_constant_output_roots is still called by finalize",
         "repair_constant_output_roots(g, m, pool)" in module_rs)
     row("S8b the call-rate probe has a verbatim target", CALL_SITE in module_rs)
+
+    # S17 — the floor's own mutation target is verbatim and unique, so the two-subject
+    # attribution cannot half-apply and report a number from a tree that still has half
+    # the treatment in it.
+    row("S17 the result-floor mutation has exactly one verbatim target",
+        module_rs.count(RESULT_FLOOR) == 1, f"{module_rs.count(RESULT_FLOOR)} occurrence(s)")
+
+    # S16 — the RESULT-SIDE FLOOR (`0125` option (vi)) is present, and it is a hard
+    # `assert!` rather than a `debug_assert!`: every run this census makes is
+    # `--release`, where a `debug_assert!` compiles away — so the floor would be
+    # absent in exactly the regime the defect was measured in.
+    floor = "!matches!(m.nodes[replacement as usize], Node::Constant { .. })"
+    row("S16 the repair asserts its own result, in release builds",
+        floor in module_rs and f"debug_assert!(\n            {floor}" not in module_rs,
+        "present" if floor in module_rs else "ABSENT")
 
     # S9 — the writer set is DERIVED from the source: every production in-place node
     # rewrite must be a named candidate, or the attribution is over the wrong set.
@@ -765,7 +891,11 @@ def main() -> int:
     ap.add_argument("--seed-start", type=int, default=1)
     ap.add_argument("--seeds", type=int, default=200, help="modules, one per seed")
     ap.add_argument("--attribute", action="store_true",
-                    help="re-measure with the pool filter reading the node (reverted after)")
+                    help="re-measure with the whole treatment taken back out — the "
+                         "negative control on the landed fix (reverted after)")
+    ap.add_argument("--floor-fires", action="store_true",
+                    help="does the repair's result-side assertion fire when the "
+                         "predicate alone is re-broken? (reverted after)")
     ap.add_argument("--attribute-writers", action="store_true",
                     help="leave-one-active over the in-place constant-izers (reverted after)")
     ap.add_argument("--call-rate", action="store_true",
@@ -786,8 +916,10 @@ def main() -> int:
     try:
         seeds = range(args.seed_start, args.seed_start + args.seeds)
         out = {"baseline": sweep(seeds)}
+        if args.floor_fires:
+            out["floor_fires"] = floor_fires(seeds)
         if args.attribute:
-            out["node_truth_filter"] = attribute(seeds)
+            out["without_node_truth"] = attribute(seeds)
         if args.attribute_writers:
             out.update(attribute_writers(seeds))
         if args.call_rate:
@@ -837,13 +969,21 @@ def main() -> int:
                       f"{a['short_circuits_taken'].get(callee, 0)} short-circuit(s) taken")
             print("    (an UPPER BOUND on pool contamination: not every intern_gate "
                   "caller adds to the pool)")
-        if "node_truth_filter" in out:
-            render("with the pool filter reading the node", out["node_truth_filter"])
+        if "floor_fires" in out:
+            f = out["floor_fires"]
+            print(f"\nresult-side floor (0125 option (vi)), predicate removed and floor "
+                  f"LEFT IN: fired at seed {f['seed']} after {f['scanned']} seed(s), in "
+                  f"a --release build — so a debug_assert! would have been silent here.")
+        if "without_node_truth" in out:
+            render("with the whole treatment taken OUT",
+                   out["without_node_truth"])
             base = out["baseline"]["constant_driven_ports"]
-            treated = out["node_truth_filter"]["constant_driven_ports"]
-            print(f"\nconstant-driven output ports: {base} -> {treated}")
-            print("Reported as the measured pair, never as a verdict: the mutation is a "
-                  "candidate repair used here only to ATTRIBUTE (`0122` §(D)).")
+            treated = out["without_node_truth"]["constant_driven_ports"]
+            print(f"\nconstant-driven output ports: {base} (landed) -> {treated} "
+                  f"(treatment removed)")
+            print("Reported as the measured pair, never as a verdict. The arm INVERTED "
+                  "at POOL-INDEX-STALENESS.3: applying a landed repair proves nothing, "
+                  "so the mutation now REMOVES it (`DOCTRINE_ENFORCEMENT.md` §9).")
     return 0
 
 

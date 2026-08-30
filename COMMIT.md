@@ -80,8 +80,10 @@ Before running `git commit`, walk through **every item** below explicitly. Do no
      snapshot is a **deliberate, separately-reviewed act**: review
      the `.snap` diff, then accept via `cargo insta accept` /
      `cargo insta review` (or, without `cargo-insta`,
-     `INSTA_UPDATE=accept cargo test --test snapshots` after
-     hand-reviewing the diff) and commit the updated `.snap`
+     `INSTA_UPDATE=always cargo test --test snapshots` after
+     hand-reviewing the diff — this step said `accept`, which the
+     pinned `insta` rejects, until `POOL-INDEX-STALENESS.3` became
+     the first slice to run it) and commit the updated `.snap`
      **in the same slice as, and explained by, the generator
      change that caused it**. An unexplained `.snap` change in
      `git status` is a workflow violation.

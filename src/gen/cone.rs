@@ -1814,6 +1814,133 @@ mod tests {
         }
     }
 
+    /// A `Node::Constant` filed in the pool under a **non-empty** `DepSet` — the
+    /// stale record `POOL-INDEX-STALENESS` is about. It arises two ways, neither of
+    /// which the pool can see: `fold_proven_gates` rewrites a gate into a constant
+    /// in place after construction, and `intern_gate` short-circuits during it,
+    /// handing back an id the caller did not create while the caller files the
+    /// asked-for gate's deps against it. The picker must refuse it anyway, because
+    /// admissibility is now a property of the node (decision `0125`).
+    #[test]
+    fn pick_terminal_dep_bearing_rejects_a_stale_constant_pool_entry() {
+        let cfg = Config {
+            seed: 0x57A1E,
+            ..Config::default()
+        };
+        let mut g = Generator::new(cfg);
+        let (mut m, mut pool) = fixture_with_inputs(2, 4, 0);
+        let deps = DepSet::union(&[&node_deps(&m, 0), &node_deps(&m, 1)]);
+
+        // Exactly the shipped shape: `if is_new { pool.add(id, width, deps) }`,
+        // where `id` names a constant and `deps` describes the gate that was asked
+        // for. No mutation, no fixture surgery — the contaminated record is built
+        // by the same two lines that build a legitimate one.
+        let (stale, is_new) = m.intern_constant(4, 5);
+        assert!(
+            is_new,
+            "the stale entry must be a fresh node, not a dedup hit"
+        );
+        pool.add(stale, 4, deps.clone());
+
+        // The control, and it is compiler-checked rather than mutated: the entry
+        // passes the OLD record-based test and fails the new node-based one. If
+        // these ever agree the assertions below are vacuous.
+        assert!(!deps.is_empty(), "the stale record must look dep-bearing");
+        let stale_entry = pool
+            .iter()
+            .find(|e| e.node == stale && !e.deps.is_empty())
+            .expect("the contaminated entry must be in the pool");
+        assert!(
+            !is_dep_bearing_source(&m, stale_entry),
+            "the node-truth predicate must reject a constant whatever the record says"
+        );
+
+        for _ in 0..100 {
+            let picked = pick_terminal_dep_bearing(&mut g, &mut m, &mut pool, 4, None);
+            assert_ne!(
+                picked, stale,
+                "dep-bearing picker returned the stale constant pool entry"
+            );
+            assert!(
+                !matches!(m.nodes[picked as usize], Node::Constant { .. }),
+                "dep-bearing picker returned a Node::Constant"
+            );
+        }
+    }
+
+    /// Tier 2 — the width-adapter fallback — filters the *source* entry with the
+    /// same predicate, so it cannot adapt **from** a stale literal and mint a gate
+    /// whose recorded deps are non-empty. `0125` calls this a new claim rather than
+    /// an extension of tier 1's, so it gets its own assertion.
+    #[test]
+    fn pick_terminal_dep_bearing_tier2_does_not_adapt_from_a_stale_constant() {
+        let cfg = Config {
+            seed: 0x57A2E,
+            ..Config::default()
+        };
+        let mut g = Generator::new(cfg);
+        // One 4-bit input; nothing of width 2, so tier 1 must miss and tier 2 run.
+        let (mut m, mut pool) = fixture_with_inputs(1, 4, 0);
+        let deps = node_deps(&m, 0);
+
+        // A 2-bit constant filed under non-empty deps: the ONLY width-2 candidate,
+        // and — were it admitted — also the widest-of-its-kind source tier 2 would
+        // otherwise reach for at that width.
+        let (stale, is_new) = m.intern_constant(2, 3);
+        assert!(is_new);
+        pool.add(stale, 2, deps.clone());
+
+        for _ in 0..50 {
+            let picked = pick_terminal_dep_bearing(&mut g, &mut m, &mut pool, 2, None);
+            assert_ne!(picked, stale, "tier 1 admitted the stale constant");
+            assert!(
+                !matches!(m.nodes[picked as usize], Node::Constant { .. }),
+                "tier 2 adapted from a stale constant and produced one"
+            );
+            assert_eq!(
+                m.nodes[picked as usize].width(),
+                2,
+                "the adapter must land on the requested width"
+            );
+        }
+    }
+
+    /// The guard and the picker must answer the same question. `hierarchy.rs`
+    /// pre-checks a pool before calling the picker; if the guard tested the record
+    /// while the picker tests the node, the guard could pass where the picker finds
+    /// nothing — turning a silent defect into the picker's panic.
+    #[test]
+    fn pool_guard_agrees_with_the_picker_on_a_stale_only_pool() {
+        let mut m = Module::default();
+        let mut pool = SignalPool::new();
+        m.inputs.push(crate::ir::Port {
+            id: 0,
+            name: "w_in0".to_string(),
+            width: 4,
+            dir: crate::ir::Direction::In,
+        });
+        let input = m.nodes.len() as NodeId;
+        m.nodes.push(Node::PrimaryInput { port: 0, width: 4 });
+        let deps = DepSet::from_port(0);
+
+        // A pool whose every entry is a stale constant: the guard must decline, or
+        // the picker it guards would panic.
+        let (stale, _) = m.intern_constant(4, 9);
+        pool.add(stale, 4, deps.clone());
+        assert!(
+            !pool_has_dep_bearing_source(&m, &pool, None),
+            "a pool holding only stale constant records has no admissible source"
+        );
+
+        // …and admits again as soon as a real source is present.
+        pool.add(input, 4, deps);
+        assert!(pool_has_dep_bearing_source(&m, &pool, None));
+        assert!(
+            !pool_has_dep_bearing_source(&m, &pool, Some(input)),
+            "excluding the only real source must leave nothing admissible"
+        );
+    }
+
     /// `pick_coefficient` must never return a value that overflows the
     /// target operand width, even when `max_coefficient` is larger than
     /// `2^width - 1`. Regression guard against the `1'h6` bug observed

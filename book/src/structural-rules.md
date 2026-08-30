@@ -823,7 +823,7 @@ restatement of the "signals must have a reason to exist" principle
 applied to the specific positions where elaboration-time folding
 is the failure mode.
 
-**Construction-time enforcement:**
+**Enforcement:**
 `pick_terminal_dep_bearing(g, m, pool, width, exclude)` is the
 picker used at these positions. It admits only:
 1. A randomly-chosen dep-bearing matching-width pool entry, or
@@ -832,8 +832,18 @@ picker used at these positions. It admits only:
 
 Tiers 2 (any matching-width) and 4 (fresh constant) of the general
 `pick_terminal` are excluded. The picker panics if the pool has no
-dep-bearing entry at all — an invariant violation, since primary
-inputs are always seeded with non-empty deps at module start.
+admissible entry at all — an invariant violation, since primary
+inputs are always seeded with non-empty deps at module start and are
+never rewritten in place.
+
+**Both tiers decide admissibility from the NODE, not from the pool's
+recorded `DepSet`.** One predicate — `cone::is_dep_bearing_source` —
+answers *"may this entry be picked?"*, and it is the same function
+the eleven `src/gen/hierarchy.rs` pre-checks call before reaching for
+the picker. A guard that tested the record while the picker tested
+the node could pass where the picker finds nothing, which turns a
+silent defect into the panic above; sharing the predicate is what
+makes that divergence unrepresentable rather than merely absent.
 
 **Scope (today):** the pool-mode dispatch paths
 (`graph-first` / `pool_only` helpers) — where the defect was
@@ -855,15 +865,27 @@ is now a silent alias for `Interleaved`, so nothing calls them; the one
 live construction-time caller sits behind `dynamic_decision_operand_prob`,
 default `0.0`.
 
-**The admissibility test is also an index rather than a structural
-property.** It reads the `DepSet` `SignalPool` recorded when the node was
-added, not the node — so a node rewritten in place afterwards is still
+**The admissibility test WAS an index rather than a structural
+property, and that is what the paragraph above now describes as
+repaired.** It read the `DepSet` `SignalPool` recorded when the node was
+added, not the node — so a node rewritten in place afterwards was still
 admitted. Measured on the same corpus, **2 of those 28** calls returned a
 `Node::Constant`, which is how a **default-on** repair came to install a
-literal as an output drive root on 2 of 513 output ports. It is being
-repaired at the reader under `POOL-INDEX-STALENESS`; the ruling, the
-option space and the refusals are
+literal as an output drive root on **2 of 513** output ports. Repaired at
+the reader at `POOL-INDEX-STALENESS.3`, which took that figure to
+**0 of 513** and the reader figure to **0 of 28**; the ruling, the seven
+options and the four refusals are
 [`0125`](https://github.com/rdje/anvil/blob/main/docs/decisions/0125-a-guarantee-is-a-property-of-the-node-not-of-the-index-that-answers-for-it.md).
+
+**The repair asserts its own result, and the assertion is live in
+release builds.** `repair_constant_output_roots` checks that what the
+picker handed it is not a `Node::Constant`. That is a floor rather than a
+treatment: after the predicate change it cannot fire, so if it ever does,
+the predicate has been re-broken and the alternative is emitting the very
+thing the repair exists to remove — which is what happened silently for
+the whole life of the shipped repair. `debug_assert!` was rejected
+because every gate, census and corpus run builds `--release`, where it
+would compile away in exactly the regime the defect was measured in.
 
 ---
 

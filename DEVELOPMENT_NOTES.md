@@ -26780,3 +26780,75 @@ alone.
 its effective coverage is that delay, not its schedule. Either move it into the fast gate
 or accept — explicitly — that the class is unobserved between pushes.
 
+
+## A coverage sweep's window is a margin, and an RNG change spends it (2026-08-31)
+
+`POOL-INDEX-STALENESS.3` narrowed the dep-bearing picker's admissibility test. That
+changes which entries are candidates, so `gen_range(0..candidates.len())` draws
+differently and every downstream pick shifts. The intended consequences were reviewed
+and accepted: two `tests/snapshots.rs` snapshots moved, one of them losing a degenerate
+child module whose entire body was `assign o_0 = 1'h0;`.
+
+The **unintended** consequence was a test failure that read as a capability loss:
+
+```
+category reduce: expected to exercise {"red_and", "red_or", "red_xor"},
+saw {"red_or", "red_xor"}
+```
+
+`gate_categories_are_exercisable_end_to_end` samples an *existence* property over a
+fixed window of seeds and breaks out as soon as it has seen everything. A passing run
+therefore says nothing about how close it came, and **nothing measured the distance**.
+
+Measured over 128 seeds, before and after, with the fix removed through
+`scripts/negative_control.sh`: the worst first-hit seed is 0 for `bitwise` / `arith` /
+`struct` / `shift`, **14** for `compare` either way, and **26 → 38** for `reduce`. The
+window was **32**. So `red_and` was never lost — it fires on about one seed in 64 at
+those knobs and simply moved from seed 23 to seed 38 — and the category had been
+passing with **five seeds of margin** that no one had written down.
+
+Three things worth carrying past this instance:
+
+- **A failure that names a missing op is ambiguous between two very different facts** —
+  the generator stopped producing it, or the sample stopped reaching it — and the
+  `cargo test` oracle reports both as the same set difference. Telling them apart needs
+  a second measurement, which is why `scripts/category_coverage_margin.py` exists and
+  why the test's own `SEED_WINDOW` now carries both measured tables in a comment.
+- **Fitting the window to the first passing value repeats the mistake.** 39 would have
+  passed; `SEED_WINDOW` is 128, over 3× the measured worst, on the same reasoning
+  [`0036`](docs/decisions/0036-readme-growth-cap-derivation.md) §(c) and
+  [`0040`](docs/decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md)
+  §(c) use to refuse fitting a cap to current size. It costs nothing on the passing
+  path — each category breaks out at its own first full hit — and is spent only when
+  the property genuinely fails, which is when a diagnostic wants more seeds anyway.
+- **The class is larger than the one test.** `tests/pipeline.rs` has **51** fixed-window
+  seed sweeps in **11** distinct window sizes (`0..4` through `0..64`), and none of the
+  others has a recorded derivation either. Not owned by any tree yet.
+
+## A floor that is off in release is absent where the defect lives (2026-08-31)
+
+`0125` adopted the picker's node-truth predicate **with** a result-side assertion in
+`repair_constant_output_roots` as its floor — the repair checks that what the picker
+handed it is not a `Node::Constant`. The obvious spelling is `debug_assert!`, on the
+usual reasoning that an invariant check should not cost anything in a shipped binary.
+
+It is the wrong choice here, and the reason is measurable rather than stylistic: **every
+gate, census and corpus run in this repository builds `--release`**, which is precisely
+where `debug_assert!` compiles away. The defect the floor exists to catch was itself
+measured in a release build, over 200 release-built modules.
+
+Observed rather than argued. With the predicate re-broken and the floor left in,
+`scripts/constant_output_root_census.py --floor-fires` reports the abort at **seed 3 of
+a `--release` build** — the same seed `.1` recorded as `assign o_2 = 8'h0;`. A
+`debug_assert!` would have been silent there, and the census would have gone on
+publishing a comfortable number.
+
+The trade is stated rather than hidden: a corpus run now aborts instead of emitting a
+module that violates a by-construction guarantee. That is `README.md`'s second
+principle applied — *if a generator output fails validation, that is a generator bug,
+not expected behavior* — and it is the same stance `pick_terminal_dep_bearing` already
+takes one call deeper, where it panics in release on the sibling precondition.
+
+**The general form:** before choosing `debug_assert!`, ask which build the thing you are
+guarding against actually happens in. If the answer is *release*, the assertion has to
+be live there or it is documentation.

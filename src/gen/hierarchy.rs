@@ -809,7 +809,7 @@ fn bind_child_input_from_parent_sources(
         );
     }
 
-    if ctx.instance_pool.iter().any(|entry| !entry.deps.is_empty())
+    if cone::pool_has_dep_bearing_source(ctx.top, ctx.instance_pool, None)
         && (ctx.top.flops.len() as u32) < g.cfg.max_flops_per_module
         && g.roll_knob(
             ctx.top,
@@ -828,10 +828,7 @@ fn bind_child_input_from_parent_sources(
         );
     }
 
-    if ctx
-        .parent_source_pool
-        .iter()
-        .any(|entry| !entry.deps.is_empty())
+    if cone::pool_has_dep_bearing_source(ctx.top, ctx.parent_source_pool, None)
         && g.roll_knob(
             ctx.top,
             KnobId::HierarchyChildInputConeProb,
@@ -848,7 +845,7 @@ fn bind_child_input_from_parent_sources(
         );
     }
 
-    if ctx.instance_pool.iter().any(|entry| !entry.deps.is_empty())
+    if cone::pool_has_dep_bearing_source(ctx.top, ctx.instance_pool, None)
         && g.roll_knob(
             ctx.top,
             KnobId::HierarchySiblingRouteProb,
@@ -869,10 +866,7 @@ fn bind_child_input_from_parent_sources(
     }
 
     if allow_external_pool_reuse
-        && ctx
-            .external_input_pool
-            .iter()
-            .any(|entry| !entry.deps.is_empty())
+        && cone::pool_has_dep_bearing_source(ctx.top, ctx.external_input_pool, None)
     {
         return cone::pick_terminal_dep_bearing(g, ctx.top, ctx.external_input_pool, width, None);
     }
@@ -989,11 +983,7 @@ fn bind_parent_cone_instance_input(
     width: u32,
 ) -> NodeId {
     if ctx.allow_parent_cone_instance_input_sources {
-        if ctx
-            .parent_source_pool
-            .iter()
-            .any(|entry| !entry.deps.is_empty())
-        {
+        if cone::pool_has_dep_bearing_source(ctx.top, ctx.parent_source_pool, None) {
             return cone::pick_terminal_dep_bearing(
                 g,
                 ctx.top,
@@ -1011,16 +1001,13 @@ fn bind_parent_cone_instance_input(
         {
             non_helper_pool.add(entry.node, entry.width, entry.deps.clone());
         }
-        if non_helper_pool.iter().any(|entry| !entry.deps.is_empty()) {
+        if cone::pool_has_dep_bearing_source(ctx.top, &non_helper_pool, None) {
             return cone::pick_terminal_dep_bearing(g, ctx.top, &mut non_helper_pool, width, None);
         }
     }
 
     if ctx.allow_external_pool_reuse
-        && ctx
-            .external_input_pool
-            .iter()
-            .any(|entry| !entry.deps.is_empty())
+        && cone::pool_has_dep_bearing_source(ctx.top, ctx.external_input_pool, None)
     {
         return cone::pick_terminal_dep_bearing(g, ctx.top, ctx.external_input_pool, width, None);
     }
@@ -1751,10 +1738,11 @@ fn try_pick_instance_output_companion(
     exclude: NodeId,
 ) -> Option<NodeId> {
     let mut temp_pool = SignalPool::new();
-    for entry in parent_source_pool
-        .iter()
-        .filter(|entry| entry.node != exclude && entry.deps.has_instance_output_virtuals())
-    {
+    for entry in parent_source_pool.iter().filter(|entry| {
+        entry.node != exclude
+            && cone::is_dep_bearing_source(top, entry)
+            && entry.deps.has_instance_output_virtuals()
+    }) {
         temp_pool.add(entry.node, entry.width, entry.deps.clone());
     }
 
@@ -1778,10 +1766,7 @@ fn try_pick_parent_companion(
     width: u32,
     exclude: NodeId,
 ) -> Option<NodeId> {
-    if !instance_pool
-        .iter()
-        .any(|entry| entry.node != exclude && !entry.deps.is_empty())
-    {
+    if !cone::pool_has_dep_bearing_source(top, instance_pool, Some(exclude)) {
         return None;
     }
 
@@ -1803,10 +1788,9 @@ fn try_pick_parent_port_companion(
     exclude: NodeId,
 ) -> Option<NodeId> {
     let mut temp_pool = SignalPool::new();
-    for entry in parent_source_pool
-        .iter()
-        .filter(|entry| entry.node != exclude && entry.deps.has_ports())
-    {
+    for entry in parent_source_pool.iter().filter(|entry| {
+        entry.node != exclude && cone::is_dep_bearing_source(top, entry) && entry.deps.has_ports()
+    }) {
         temp_pool.add(entry.node, entry.width, entry.deps.clone());
     }
 
@@ -1831,10 +1815,11 @@ fn try_pick_parent_flop_companion(
     exclude: NodeId,
 ) -> Option<NodeId> {
     let mut temp_pool = SignalPool::new();
-    for entry in parent_source_pool
-        .iter()
-        .filter(|entry| entry.node != exclude && entry.deps.has_flop_virtuals())
-    {
+    for entry in parent_source_pool.iter().filter(|entry| {
+        entry.node != exclude
+            && cone::is_dep_bearing_source(top, entry)
+            && entry.deps.has_flop_virtuals()
+    }) {
         temp_pool.add(entry.node, entry.width, entry.deps.clone());
     }
 

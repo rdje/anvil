@@ -165,9 +165,16 @@ is an existing discipline reaching one more site.
 > `finalize_generated_module`'s repairs read it. The **construction-time**
 > writer is not a cleanup pass at all: `intern_gate` can return the id of
 > a node it did not create, so the caller records the *asked-for* gate's
-> `DepSet` against a `Node::Constant`. The guarantee is being repaired at
-> the reader — admissibility becomes a property of the node —
-> under `POOL-INDEX-STALENESS`.
+> `DepSet` against a `Node::Constant`. **Repaired at the reader at
+> `POOL-INDEX-STALENESS.3`:** admissibility is now a property of the
+> node, decided by one predicate that both picker tiers and all eleven
+> `hierarchy.rs` pre-check guards call, with the default-on repair
+> asserting its own result as a floor. Constant-driven output ports go
+> **2 → 0 of 513** and the picker returns a `Node::Constant` on **0 of
+> 28** calls. The index itself is untouched and still carries its stale
+> records — deleting `PoolEntry`'s duplicate `DepSet` is option (v),
+> deferred with its own owner — because what was wrong was never the
+> index, it was reading a guarantee off one.
 
 The constraint ships behind `dynamic_decision_operand_prob`, default
 `0.0` (`UNUSED-BITS-OF-SIGNAL.4a1`), like every comparable capability
@@ -265,7 +272,9 @@ than anticipated. The signal pool is a **stale index** by then —
 `fold_proven_gates` rewrites a gate into a constant in place and the
 pool entry keeps its old dependency record, so the helper that
 "structurally cannot return a constant" returned four of them in ten
-repairs. And `operand_id < gate_id`, which the compaction pass calls an
+repairs — since fixed for both entry points at
+`POOL-INDEX-STALENESS.3`, by asking the node instead. And
+`operand_id < gate_id`, which the compaction pass calls an
 IR invariant and which is the natural guard against substituting a node
 that reads the gate, is **false** on the default artifact. The repair
 therefore takes only a **leaf endpoint** — a node with no operands at

@@ -8788,9 +8788,27 @@ fn gate_categories_are_exercisable_end_to_end() {
         ),
     ];
 
+    // The window is DERIVED from a measurement, not fitted to the first value that
+    // passes. Each category breaks out as soon as it has seen every expected op, so a
+    // generous window costs nothing on the passing path — it is only spent when the
+    // property genuinely fails, which is exactly when a diagnostic wants more seeds.
+    //
+    // Worst first-hit seed per category, measured `2026-08-31` over 128 seeds at these
+    // knobs, before and after `POOL-INDEX-STALENESS.3` moved the RNG stream
+    // (`scripts/category_coverage_margin.py`):
+    //
+    //     bitwise 0 / 0 · arith 0 / 0 · struct 0 / 0 · shift 0 / 0
+    //     compare 14 / 14
+    //     reduce  26 / 38   ← `red_and` fires on ~1 seed in 64 at these knobs
+    //
+    // The old window was 32, so `reduce` was passing with **5 seeds of margin** that
+    // nobody had measured, and a change that merely perturbs the draw order spent it.
+    // 128 is >3x the measured worst; fitting it to 39 would repeat the mistake.
+    const SEED_WINDOW: u64 = 128;
+
     for (name, base_cfg, expected) in category_runs {
         let mut seen = BTreeSet::new();
-        for seed in 0..32u64 {
+        for seed in 0..SEED_WINDOW {
             let cfg = Config {
                 seed,
                 ..base_cfg.clone()
@@ -8810,7 +8828,9 @@ fn gate_categories_are_exercisable_end_to_end() {
         }
         assert_eq!(
             seen, expected,
-            "category {name}: expected to exercise {expected:?}, saw {seen:?}"
+            "category {name}: expected to exercise {expected:?}, saw {seen:?} \
+             in {SEED_WINDOW} seeds — either the category lost an op, or its \
+             first-hit seed has moved past the window (re-measure before widening)"
         );
     }
 }

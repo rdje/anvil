@@ -649,9 +649,13 @@ pub(crate) fn build_comb_mux(
 ///    in scope — the replacement must not reintroduce the node the caller is
 ///    avoiding.
 ///
-/// [`pick_terminal_dep_bearing`] cannot return a `Constant`: it skips pool
-/// entries with an empty `DepSet`, and a `Constant`'s `DepSet` is empty by
-/// construction (`node_deps`). So the result is never foldable.
+/// [`pick_terminal_dep_bearing`] cannot return a `Constant`: both of its tiers
+/// admit through [`is_dep_bearing_source`], which asks the **node** what it is
+/// rather than trusting the `DepSet` the pool recorded when the node was added. So
+/// the result is never foldable. That sentence used to read *"it skips pool entries
+/// with an empty `DepSet`, and a `Constant`'s `DepSet` is empty by construction"* —
+/// a claim about the index, falsified by any write that changes what a node *is*
+/// without rewriting the record (`POOL-INDEX-STALENESS`, decision `0125`).
 fn dynamic_decision_operand(
     g: &mut Generator,
     m: &mut Module,

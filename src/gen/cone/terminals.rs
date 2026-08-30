@@ -13,7 +13,7 @@
 
 use super::{ceil_log2, roll_knob};
 use crate::config::Config;
-use crate::gen::pool::SignalPool;
+use crate::gen::pool::{PoolEntry, SignalPool};
 use crate::gen::Generator;
 use crate::ir::{DepSet, GateOp, KnobId, Module, Node, NodeId};
 use rand::Rng;
@@ -178,6 +178,58 @@ pub(crate) fn pick_signals_with_dup_rate(
     arms
 }
 
+/// **The** admissibility test behind Rule 20's dep-bearing guarantee — one
+/// predicate, read off the **node**, shared by every picker and every pre-check
+/// guard that decides whether a picker will find one (decision
+/// [`0125`](../../../docs/decisions/0125-a-guarantee-is-a-property-of-the-node-not-of-the-index-that-answers-for-it.md)).
+///
+/// **Why the recorded `DepSet` is not enough on its own.** `SignalPool` stores a
+/// *copy* of each node's `DepSet` taken when the node was added, so
+/// `!e.deps.is_empty()` is a statement about the **index**, not about the node.
+/// Two writers falsify it, and neither is reachable from the other's file:
+///
+/// * `ir::compact::fold_proven_gates` rewrites a provably-exact gate into a
+///   `Node::Constant` **in place** — same `NodeId`, stale record — after
+///   construction is over.
+/// * `ir::intern::Module::intern_gate` may return the id of a node it did **not**
+///   create; the caller's `if is_new { pool.add(id, width, deps) }` then files the
+///   *asked-for* gate's `DepSet` against a `Node::Constant`, **during**
+///   construction.
+///
+/// Measured `2026-08-30` over 200 modules, one per seed, at default knobs: the
+/// index named a `Node::Constant` under a non-empty `DepSet` on **4 of 298,975**
+/// entries as construction left it and **6,782 of 298,975** where
+/// `finalize_generated_module`'s repairs read it. Adding the variant check makes
+/// the answer a property of the node, so no writer has to remember anything.
+///
+/// **Who deliberately does not call this.** `pick_terminal` and `try_share` read
+/// the same possibly-stale field and promise nothing a stale record can break —
+/// `pick_terminal` may return a constant from its own tier 2 or mint one at tier 4,
+/// so a stale entry degrades a *preference*; `try_share` runs during construction
+/// and its caller falls back to recursion. `0125` names both, so their absence here
+/// is a decision rather than an oversight.
+pub(crate) fn is_dep_bearing_source(m: &Module, e: &PoolEntry) -> bool {
+    !e.deps.is_empty() && !matches!(m.nodes[e.node as usize], Node::Constant { .. })
+}
+
+/// Whether `pool` holds any entry [`pick_terminal_dep_bearing`] would admit.
+///
+/// This is the **guard** form of [`is_dep_bearing_source`], and it exists so a
+/// pre-check cannot drift away from the picker it guards. `src/gen/hierarchy.rs`
+/// asks this question before eleven of the picker's call sites; if a guard tested
+/// the index while the picker tested the node, the guard could pass where the
+/// picker finds nothing — turning a silent defect into the panic below, which is
+/// strictly worse than the defect (`0125`, *"the picker's `panic!` and the guards
+/// must agree with it"*).
+pub(crate) fn pool_has_dep_bearing_source(
+    m: &Module,
+    pool: &SignalPool,
+    exclude: Option<NodeId>,
+) -> bool {
+    pool.iter()
+        .any(|e| Some(e.node) != exclude && is_dep_bearing_source(m, e))
+}
+
 /// Strict variant of `pick_terminal`: guaranteed to return a
 /// dep-bearing node (transitively driven by a primary input or flop Q).
 /// Use at positions where a constant source would make the surrounding
@@ -191,9 +243,20 @@ pub(crate) fn pick_signals_with_dup_rate(
 /// 2. Width-adapter from the widest dep-bearing pool entry of any
 ///    width.
 ///
-/// Panics if the pool contains no dep-bearing entry at all. Since
-/// primary inputs are always added to the pool with non-empty deps,
-/// this is unreachable in normal generator flow.
+/// **Both tiers admit through [`is_dep_bearing_source`], which reads the node.**
+/// The guarantee used to be *"a `Constant`'s `DepSet` is empty, so it structurally
+/// cannot return one"* — a claim about the pool's recorded copy, false wherever a
+/// node had been rewritten under it (`POOL-INDEX-STALENESS`, decision `0125`).
+/// Tier 2 is covered as well as tier 1 and that is not belt-and-braces: it filters
+/// the *source* entry with the same predicate and would otherwise adapt **from** a
+/// literal, minting a gate whose recorded deps are non-empty. What tier 2 mints
+/// can never itself be a `Node::Constant` — `make_width_adapter` interns only
+/// `Slice` and multi-operand `Concat`, and `intern_gate` folds neither to a
+/// constant unless the operand already is one.
+///
+/// Panics if the pool contains no admissible entry at all. Since
+/// primary inputs are always added to the pool with non-empty deps and are never
+/// rewritten in place, this is unreachable in normal generator flow.
 #[instrument(level = "trace", skip(g, m, pool))]
 pub(crate) fn pick_terminal_dep_bearing(
     g: &mut Generator,
@@ -202,18 +265,18 @@ pub(crate) fn pick_terminal_dep_bearing(
     width: u32,
     exclude: Option<NodeId>,
 ) -> NodeId {
-    let not_excluded = |e: &&crate::gen::pool::PoolEntry| Some(e.node) != exclude;
+    let not_excluded = |e: &&PoolEntry| Some(e.node) != exclude;
 
-    if let Some(node) =
-        pick_pool_entry_of_width(g, pool, width, |e| not_excluded(&e) && !e.deps.is_empty())
-    {
+    if let Some(node) = pick_pool_entry_of_width(g, pool, width, |e| {
+        not_excluded(&e) && is_dep_bearing_source(m, e)
+    }) {
         return node;
     }
 
     let source: Option<(NodeId, u32, DepSet)> = pool
         .iter()
         .filter(not_excluded)
-        .filter(|e| !e.deps.is_empty())
+        .filter(|e| is_dep_bearing_source(m, e))
         .max_by_key(|e| e.width)
         .map(|e| (e.node, e.width, e.deps.clone()));
     if let Some((src_node, src_width, src_deps)) = source {
@@ -236,7 +299,7 @@ fn pick_pool_entry_of_width(
     g: &mut Generator,
     pool: &SignalPool,
     width: u32,
-    admissible: impl Fn(&crate::gen::pool::PoolEntry) -> bool,
+    admissible: impl Fn(&PoolEntry) -> bool,
 ) -> Option<NodeId> {
     let candidates: Vec<NodeId> = pool
         .of_width(width)
@@ -254,22 +317,24 @@ fn pick_pool_entry_of_width(
 /// `gen::module::repair_static_fold_decision_operands`
 /// (`UNUSED-BITS-OF-SIGNAL.4a1a1`, decision `0124`).
 ///
-/// **Two of the construction-time helper's guarantees lapse once
-/// `finalize_generated_module`'s cleanup passes have run, and both are properties
-/// of the POOL rather than of the pick.** That is why this is a separate entry
-/// point rather than a flag on the other one.
+/// **Two of the construction-time helper's guarantees lapsed once
+/// `finalize_generated_module`'s cleanup passes had run, and both were properties
+/// of the POOL rather than of the pick.** The first is now closed for **both**
+/// entry points; the second is still this one's alone, and is why it remains a
+/// separate function rather than a flag on the other.
 ///
-/// 1. **The pool is a stale index, so `!deps.is_empty()` stops being evidence.**
-///    `ir::compact::fold_proven_gates` rewrites a provably-exact gate into a
-///    `Node::Constant` **in place** — same `NodeId` — and the pool entry for that
-///    id keeps its old, non-empty `DepSet`. The documented guarantee that
-///    `pick_terminal_dep_bearing` *"structurally cannot return a `Constant`"* is
-///    therefore true at construction and **false afterwards**. Measured
-///    `2026-08-30` at seed 5, default knobs: 4 of 10 repairs were handed a node
-///    that had become a `Node::Constant`, which left the gate folded — the exact
-///    defect the repair exists to remove. So this variant reads the **node**, not
-///    the index.
-/// 2. **A pick can close a combinational loop.** At the builders the gate does not
+/// 1. **CLOSED at `POOL-INDEX-STALENESS.3` — the stale index is no longer anyone's
+///    admissibility test.** `!deps.is_empty()` was a statement about the pool's
+///    recorded copy: `ir::compact::fold_proven_gates` rewrites a provably-exact
+///    gate into a `Node::Constant` **in place** — same `NodeId` — and the entry
+///    keeps its old, non-empty `DepSet`. Measured `2026-08-30` at seed 5, default
+///    knobs: 4 of 10 repairs here were handed a node that had become a
+///    `Node::Constant`, which left the gate folded — the exact defect the repair
+///    exists to remove. Both this function and [`pick_terminal_dep_bearing`] now
+///    admit through the one [`is_dep_bearing_source`] predicate, which reads the
+///    node; decision `0125` ruled that *"what (i) removes is the need for a second
+///    entry point to answer the dep-bearing question"*.
+/// 2. **A pick can close a combinational loop — still this function's own.** At the builders the gate does not
 ///    exist yet; here the pool holds gates that *read* the gate being repaired, and
 ///    taking one as its operand closes a cycle — which `ir::validate` does not
 ///    catch, since it checks operand ids are in range and asserts nothing about
@@ -291,11 +356,10 @@ fn pick_pool_entry_of_width(
 /// a node whose acyclicity it cannot establish.
 ///
 /// The shipped sibling repair beside the caller, `repair_constant_output_roots`,
-/// has exposure (1) too and is **default-on** — it can install a `Node::Constant`
-/// as a drive root, which is precisely the defect it exists to repair. That is a
-/// live defect with its own owner, `POOL-INDEX-STALENESS`. It is not fixed here
-/// because the fix changes the candidate set on a default path, and therefore the
-/// emitted artifact.
+/// had exposure (1) too and is **default-on** — it installed a `Node::Constant`
+/// as a drive root on 2 of 513 output ports, which is precisely the defect it
+/// exists to repair. Fixed at `POOL-INDEX-STALENESS.3` by the shared predicate
+/// below, in the slice that accepted the resulting snapshot change.
 #[instrument(level = "trace", skip(g, m, pool))]
 pub(crate) fn pick_terminal_dep_bearing_post_construction(
     g: &mut Generator,
@@ -304,7 +368,7 @@ pub(crate) fn pick_terminal_dep_bearing_post_construction(
     width: u32,
 ) -> Option<NodeId> {
     pick_pool_entry_of_width(g, pool, width, |e| {
-        !e.deps.is_empty() && is_acyclic_leaf_endpoint(&m.nodes[e.node as usize])
+        is_dep_bearing_source(m, e) && is_acyclic_leaf_endpoint(&m.nodes[e.node as usize])
     })
 }
 
