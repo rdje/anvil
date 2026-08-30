@@ -550,6 +550,13 @@ DELIVERABLE: an amended docs/live-doc-registry.json record, a decision record ca
   Verification: `pending`
   Commit: `pending`
 
+- ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.69`
+  Status: `pending`
+  Goal: `Decide whether the warning-milestone clause has a PER-PART subject, on a measured case where the binding axis is the one no reported number tracks.`
+  Acceptance: `THE CASE IS MEASURED AND IT IS NOT HYPOTHETICAL: 2 of 109 docs/toolbox/ records sit at exactly the inclusive per-part ceiling of 160 LINES -- dead-signal-attribution.md and constant-output-root-census.md, both already there at cafc711~1, so no one slice caused it -- while live_doc_inventory.py --debt reports the collection at 12,295 of 13,312 BYTES, by-constr and comfortable. The checker is correctly fail-closed at 161, which is what makes the state expensive rather than merely tight: the next author to add ONE LINE to either record is blocked and pays a compression detour before their own subject can land, which is what POOL-INDEX-STALENESS.3 paid when it took a landed record from 188 back to exactly 160. FIRST, SIZE THE CLASS RATHER THAN THE INSTANCE: report the per-part headroom DISTRIBUTION on the binding axis for every partitioned collection, not just docs/toolbox/, because a treatment fitted to two records is fitted to two records. STATE WHICH AXIS BINDS PER COLLECTION and whether any reported mode tracks it -- 0040 (i) named the dead-axis direction (a cap axis that can never bind) and this is its reverse, so the derivation there is a starting point and not the answer. THEN RULE, WITH REFUSALS RECORDED, at least: a per-part warning milestone derived the way the aggregate one is (warning = target - T, where T is the per-part transaction quantum singleton_part_quantum_probe.py already measures); a report-only change that surfaces the binding axis in --debt without minting a milestone; and doing nothing, which is admissible only if the compression detour is judged cheaper than the mechanism -- say so explicitly rather than by omission. IT MAY NOT RAISE THE 160-LINE CEILING: the ratchet forbids it, and fitting a limit to current size is what 0036 (c) and 0040 (c) refuse.`
+  Verification: `pending`
+  Commit: `pending`
+
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.65`
   Status: `done`
   Goal: `Execute the owner's cap directive: close this tree's frontier, defer every open leaf with one stated consequence, and give "strictly needed" a mechanical reopening condition.`
@@ -619,6 +626,7 @@ see in a table's words, so it moves on a measurement and never on taste.
 | Order | Leaf | Status | Why it is next / what it holds |
 | --- | --- | --- | --- |
 | 0c | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.67` | `done` | **Done `2026-08-30`. The whole-file cap is RETIRED, not raised — and the leaf's own central expectation was falsified by its first measurement.** `docs/TASK_TREE.md` is `partitioned_canonical` over its own **17** top-level sections; per-part target 26 lines / 2,048 B / 384 B widest line, ceiling **10,240 B / 80 lines / 768 B** — the same 768 the retired ceiling carried, so the axis that catches `0042`'s 39,591 B row survives byte for byte. **The ceiling IS debt-sized:** the acceptance predicted *target + quantum reproduces without a debt flag* and it does not — a healthy ceiling here is 4,096 B against a 7,273 B worst part, **1.78×**. `file_count` and `aggregate` are **`unmet`**, because the smallest honest derived aggregate this class can mint (14 × 2,048 = **28,672 B**, from `docs/TASK_TREE_README.md`'s 14 kept sections) is already **above** the 20,480 B being retired — so *GONE rather than raised* is satisfiable only by `unmet`. `0060`'s floor answered with a number: **2,967 B = 7 further rows** at budget, 12 at the measured 235 B mean, against **zero** before. |
+| 0e | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.69` | `pending` | **Registered `2026-08-31`, not done.** 2 of 109 `docs/toolbox/` parts sit at **zero** headroom on the per-part LINES axis while `--debt` reports the collection comfortable on BYTES. Size the distribution before sizing a remedy. |
 | 0d | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.68` | `deferred` | **Registered `2026-08-30` from `.67`'s own side effect, and `deferred` with the consequence stated.** No operation removes a top-level section from `docs/TASK_TREE.md`, so both its `file_count` and its `aggregate` are `unmet` — an `unmet` limit is a missing *mechanism*, and `--partitions` fails one whose owner resolves against no node, which is what makes this a declaration rather than a shrug. The parked consequence is exact: after `.67` **nothing bounds the number of sections in this file, and nothing bounds their sum**. The one concrete candidate is [`0069`](../decisions/0069-a-standard-and-a-view-under-one-cap.md) §(b)'s decided-and-unexecuted separation of the view onto its own surface. `0104`'s cap holds — this is not one of the 62 and no census finding promotes it. |
 | 0a | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66a` | `done` | **Done `2026-08-27`. The window is 779–2,524 B, and the upper bound was not expected.** `scripts/tool_matrix_part_budget.py` re-derives every figure the parent published and adds the one that decides the operation: a reduction over **2,524 B** is unlandable, because `_debt_row` fails on stale headroom while [`0084`](../decisions/0084-a-landed-reduction-moves-the-pin-and-a-warning-state-holds-the-record.md) §(a) puts the re-pin in a later commit. At the maximum all **17 of 17** gate bullets fit. No byte of the part moved. |
 | 0b | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.66b` | `done` | **Done `2026-08-27`. `73,215` → `71,060 B`, headroom `0.40` → `2.07` transactions.** The operation the anatomy chose: five focused hierarchy smoke-proof blocks routed out as a **proved** shadow of `book/src/hierarchy.md` — **27 of 27** metric pairs present in the book's own region for their own bank, **0 of 12** fabrications found under two landed mutations, token residue **1** (`numerical`). Every emit-surface gate bullet ever written now fits. |
@@ -702,8 +710,24 @@ see in a table's words, so it moves on a measurement and never on taste.
 
 ## Open Questions
 
-- None native to this tree yet. Every open question the adoption still carries lives in an adopted
-  leaf's own acceptance, in the sealed predecessor.
+- **A `toolbox-members` part at ZERO headroom on the LINES axis, where the mode a reader
+  consults reports the BYTES axis and reports room.** Measured `2026-08-31`, and found by
+  walking into it rather than by any instrument: **2 of 109** records sit at exactly the
+  inclusive per-part ceiling of **160 lines** — `docs/toolbox/dead-signal-attribution.md`
+  and `docs/toolbox/constant-output-root-census.md`, both already there at `HEAD~2`, so this
+  is not one slice's doing. `check_live_doc_containment.py` is correctly fail-closed at 161,
+  which is what makes the state expensive: the next author to add **one line** to either
+  record has the commit blocked and pays a compression detour before their own subject can
+  land. That is what happened at `POOL-INDEX-STALENESS.3`, which had to take a landed record
+  from 188 back to exactly 160 to say what the slice had measured.
+  **What makes it this tree's question rather than a one-off:** `live_doc_inventory.py --debt`
+  reports `docs/toolbox/` at **12,295 of 13,312 bytes** — `by-constr`, comfortable — because
+  it ranks the aggregate on the byte axis, while the axis that actually binds is per-part
+  lines at 0. This is [`0040`](../decisions/0040-overflow-destination-classification-and-the-unmeasured-axis.md)
+  §(i)'s *dead axis* with the roles reversed: not a cap axis that can never bind, but the
+  binding axis being the one no reported number tracks. **Owned by `.69`**, whose first
+  question is whether the doctrine's warning-milestone clause — *"enough capacity for the
+  largest normal update"* — has a **per-part** subject at all, or only an aggregate one.
 
 ## Blockers
 
