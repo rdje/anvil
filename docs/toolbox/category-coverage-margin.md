@@ -96,9 +96,15 @@ python3 scripts/category_coverage_margin.py --self-test # 8 rows, no binary
 
 ## Known limit
 
-**It measures the margin of one test.** The same fixed-window sampling shape occurs **51**
+**It measures the margin of one test.** The same fixed-window sampling shape occurs **50**
 times across `tests/pipeline.rs`, in **11** distinct window sizes (`0..4` through `0..64`),
-and none of the others has a recorded derivation either. **That class is not owned by any
-tree yet** — this paragraph is the whole record of it until one is registered, and the
-limit is stated here rather than left for the next author to discover it the way this one
-was discovered: as a coverage failure naming the wrong cause.
+and none of the others has a recorded derivation either. That class is owned by
+[`COVERAGE-WINDOW-MARGIN`](../tasks/COVERAGE-WINDOW-MARGIN.md), whose `.1` generalises this
+parse; the limit is stated here rather than left for the next author to discover it the way
+this one was discovered: as a coverage failure naming the wrong cause.
+
+**The count was published as 51 one commit earlier and was stale on arrival** — read
+*before* the same slice replaced one of those literals with the named `SEED_WINDOW`.
+Re-derived on the landed tree: **50** sweeps across **46** test functions. Recorded rather
+than quietly fixed, because the instrument on this page exists for exactly that class of
+mistake.

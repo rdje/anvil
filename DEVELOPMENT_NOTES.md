@@ -26824,6 +26824,12 @@ Three things worth carrying past this instance:
 - **The class is larger than the one test.** `tests/pipeline.rs` has **51** fixed-window
   seed sweeps in **11** distinct window sizes (`0..4` through `0..64`), and none of the
   others has a recorded derivation either. Not owned by any tree yet.
+  **[Correction, additive per [`0056`](docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md),
+  `2026-08-31` at `COVERAGE-WINDOW-MARGIN.0`: the count is **50** on the landed tree, not
+  51. The 51 was read *before* this same slice replaced one of those literals with the
+  named `SEED_WINDOW`, so it was stale at the moment it was written — the failure this
+  repository already records as *re-derive at the moment of writing*. The 11 sizes and the
+  conclusion are unchanged; the class is now owned by `COVERAGE-WINDOW-MARGIN`.]**
 
 ## A floor that is off in release is absent where the defect lives (2026-08-31)
 
