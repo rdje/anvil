@@ -37,10 +37,13 @@ set is `0032`'s own `1–5`, checks the result against its published table.
 
 ## Four floors, because every leg here has a way of passing vacuously
 
-- **`S1` unknown key.** `Config` has no `deny_unknown_fields`, so `--config` **silently
-  drops** an unknown key and the run measures the base shape under a different name — the
-  floor `scripts/hunt_sweep.py` already carries (`TOOLBOX.md` §4). Every override key is checked
-  against the key set `--dump-config` really emits.
+- **`S1` unknown key.** Every override key is checked against the key set `--dump-config`
+  really emits — the floor `scripts/hunt_sweep.py` already carries (`TOOLBOX.md` §4). It fires
+  **earlier** than the binary and names the offending profile, where the binary names only the
+  key. It was once the only guard: `Config` carried no `deny_unknown_fields`, so `--config`
+  silently dropped an unknown key and the run measured the base shape under a different name.
+  **Repaired at `KNOB-ERGONOMICS-AND-PRESETS.3` (`2026-08-15`)**; the floor is kept as
+  belt-and-braces.
 - **`S2` metric-map totality.** The knob → metric map is a **table**, because the names do not
   correspond (`function_emit_prob` → `num_emitted_combinational_functions`), and a stale table
   is the failure mode. Asserted total in **both** directions against the derived surface set,

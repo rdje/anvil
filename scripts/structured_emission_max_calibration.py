@@ -24,10 +24,11 @@ EVERYTHING IS DERIVED THROUGH THE BINARY, NEVER COPIED.
     surface joins this experiment by joining the preset, with nothing to re-type.
 
 FOUR FLOORS, because every leg here has a way of passing vacuously:
-  S1  UNKNOWN-KEY. `Config` has no `deny_unknown_fields`, so `--config` SILENTLY DROPS
-      an unknown key and the run measures the base shape under a different name
-      (`hunt_sweep.py`'s own floor). Every override key is checked against the key set
-      `--dump-config` really emits; an unknown one is a hard failure.
+  S1  UNKNOWN-KEY. Every override key is checked against the key set `--dump-config`
+      really emits; an unknown one is a hard failure (`hunt_sweep.py`'s own floor).
+      It fires EARLIER than the binary and names the offending profile. Before
+      `KNOB-ERGONOMICS-AND-PRESETS.3` (2026-08-15) it was the ONLY guard: `Config`
+      carried no `deny_unknown_fields` and `--config` silently dropped an unknown key.
   S2  METRIC-MAP TOTALITY. The knob -> metric map below cannot be derived (the names do
       not correspond: `function_emit_prob` -> `num_emitted_combinational_functions`), so
       it is a table — and a stale table is the failure mode. Asserted total in BOTH

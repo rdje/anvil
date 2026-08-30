@@ -168,17 +168,20 @@ def dump_config(binary: pathlib.Path, preset: str | None) -> dict:
 def derive_config(binary: pathlib.Path, name: str, known_keys: set[str]) -> dict:
     """Derive one profile's `Config`, floored on every override key existing.
 
-    The floor is not defensive tidiness: an unknown key is silently dropped by
-    `anvil --config`, so without it a typo yields the DEFAULT profile under a
-    breadth profile's name and the campaign reports coverage it never had.
+    The floor is not defensive tidiness. `anvil --config` now REJECTS an unknown
+    key by name (`KNOB-ERGONOMICS-AND-PRESETS.3`, 2026-08-15), but this fires
+    EARLIER and names the offending PROFILE where the binary names only the key.
+    Before that repair it was the only guard: a typo yielded the DEFAULT profile
+    under a breadth profile's name and the campaign reported coverage it never had.
     """
     preset, overrides = PROFILES[name]
     unknown = sorted(set(overrides) - known_keys)
     if unknown:
         raise SweepError(
             f"profile {name!r} sets knob(s) the binary does not define: {', '.join(unknown)}. "
-            "`anvil --config` ignores an unknown key silently, so this would have run the "
-            "default profile under this profile's name."
+            "the binary rejects an unknown key by name, but this floor fires first and "
+            "names the profile: without it a typo would have run the default profile "
+            "under this profile's name."
         )
     cfg = dump_config(binary, preset)
     cfg.update(overrides)

@@ -95,7 +95,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `LOCAL-REFERENCE-CACHE` | **None active** — `.1` landed the SV LRM cache; further reference caches would open as new `.N` leaves, and none is queued. |
 | `USABILITY-LANE-OWNERSHIP` | **None active** — `.1` registered the seven owner-directed lanes; those lanes are themselves the live frontiers, picked per PNT. |
 | `DOWNSTREAM-ADAPTER-EXPANSION` | **None active** — `.2` is complete (registry + catalog, `sv2v`, `slang`); `surelog`/UHDM and a generic commercial wrapper are open-ended `.2d+` picks. |
-| `KNOB-ERGONOMICS-AND-PRESETS` | **None active** — the lane API is complete (CLI promotion, `--profile` presets, shared resolver, MCP preset + knob-catalog surfaces); further picks are optional. |
+| `KNOB-ERGONOMICS-AND-PRESETS` | **`.5` next** — can anything watch a published claim the binary has since falsified? `.4` repaired **5 sites in 4 files** still saying `--config` drops an unknown key 15 days after `.3` made it an error; one was a Tier-1 read. |
 | `CI-PACKAGING-DISTRIBUTION` | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. |
 | `PHASE-4-HIERARCHY` | **None active** — `.4` closed `2026-08-15`: multi-clock promotion appended ports to children the planner had already bound. **1 of 96 → 0 of 96**. |
 | `CAPABILITY-BREADTH-EXPANSION` | **`.1` only** — `.5` closed: 960 artifacts, 3 divergences, 1 ANVIL panic. `.1` stays deferred-not-retired. |
