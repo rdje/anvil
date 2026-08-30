@@ -247,6 +247,43 @@ sentence above is rewritten.** Both were found by *implementing* the ruling at
 `UNUSED-BITS-OF-SIGNAL.4a1`, whose acceptance required the §(d) asymmetry to be **asserted in
 a test rather than trusted from this record**. It earned its keep on the first run.
 
+### (E) §(f)'s reach was an UNDER-estimate, and §(i)'s deferral now has evidence against its own premise
+
+Measured `2026-08-30` at `UNUSED-BITS-OF-SIGNAL.4a3a` — the closing measurement — with
+`scripts/dead_signal_attribution.py`, 40 modules one per seed, verilator 5.046, and the
+independent `scripts/unused_bits_census.py --corpus` agreeing on the same artifacts:
+
+| | control (knob at its `0.0` default) | treated (knob at `1.0`) |
+| --- | --- | --- |
+| signals declared | 39,139 | 43,436 |
+| `UNUSEDSIGNAL` warnings | 907 — **2.32 %** of declared | 284 — **0.65 %** |
+| `Signal is not used` (this class) | **591** | **0** |
+| … of which flop `Q` | 5 | **0** |
+| `Bits of signal are not used` (`.2`'s) | 316 | 284 |
+| structured gates statically folded | 1,296 of 3,720 | **0 of 5,129** |
+
+**§(f) predicted 586 of 591 and it reaches all 591.** The prediction was made on the
+attribution's own split — 586 arms of folded structured gates, 5 flop `Q` — and reasoned that
+the constraint cannot touch the second group. On this corpus the class is empty, flop `Q`
+included.
+
+**That is evidence against §(i)'s premise, and it is NOT proof, because the two arms are
+different corpora.** Raising the knob draws from the RNG, so the treated modules are different
+designs rather than the control modules with one property changed — 43,436 declared signals
+against 39,139 says so. A treated corpus with no unread flop `Q` is therefore consistent with
+*the flop `Q` class being a sub-case of this fold* — a flop whose `Q` was read only by an arm
+the emitter dropped — and also with those five simply not recurring. `UNUSED-BITS-OF-SIGNAL.5`
+still owes the attribution, and its own acceptance already named this as the one live
+possibility that *"would change what `.4a` is worth"*. It now has a measurement to start from
+rather than a hypothesis.
+
+**The honest headline is the rate, not the count**, for the same reason: **2.32 % → 0.65 %** of
+declared signals, a 71.8 % reduction in the warning rate, with the surviving class entirely
+`.2`'s and disjoint from this one by construction.
+
+**The accepted limit of §(h) is unchanged and applies to every figure above:** the knob ships
+at `0.0`, so this is a *reachable* state and not the default artifact.
+
 ### (A) §(c) is INCOMPLETE: construction-time is necessary, not sufficient
 
 §(c) says *"constrain `sel` at that point and no arm that will be dropped is ever built."*

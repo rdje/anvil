@@ -89,18 +89,74 @@ def die(message: str, **fields: str) -> None:
 # ---------------------------------------------------------------------------
 
 
-def mcp_session(seeds: list[int]) -> list[dict]:
+KNOB = "dynamic_decision_operand_prob"
+
+
+def derive_knob_config(prob: float) -> dict:
+    """The full `Config` for `--decision-operand-prob`, **derived through the binary**.
+
+    `anvil --dump-config` is the authority on what a `Config` contains, so the config is
+    read out of it rather than hand-written — the rule `scripts/hunt_sweep.py` records,
+    and for the reason it records: a hand-built config that names a key wrong emits output
+    byte-identical to the default and reports success, so the sweep would silently measure
+    the control under the treated label.
+
+    **Floored on the value, not on the exit code.** The derived config must actually carry
+    the knob at `prob`; a rename, a typo or a clamp that silently dropped it is a hard
+    failure here rather than a number published from an untreated corpus.
+    """
+    binary = os.path.join(ROOT, "target", "release", "anvil")
+    if not os.path.isfile(binary):
+        build = subprocess.run(["cargo", "build", "--quiet", "--release", "--bin", "anvil"],
+                               cwd=ROOT, capture_output=True, text=True)
+        if build.returncode != 0:
+            die(f"cargo build --release --bin anvil failed:\n{build.stderr[-2000:]}")
+    proc = subprocess.run(
+        [binary, "--seed", "0", "--dump-config", f"--{KNOB.replace('_', '-')}", str(prob)],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    if proc.returncode != 0:
+        die(f"anvil --dump-config exited {proc.returncode}: {proc.stderr[-1000:]}")
+    try:
+        cfg = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        die(f"--dump-config did not return JSON: {exc}")
+    if KNOB not in cfg:
+        die(f"the derived config has no `{KNOB}` key — the knob has been renamed, and "
+            "measuring the default under a treated label is exactly what this floor exists "
+            "to prevent")
+    if abs(float(cfg[KNOB]) - prob) > 1e-12:
+        die(f"the derived config carries {KNOB} = {cfg[KNOB]}, not the requested {prob}; "
+            "the corpus would be untreated and the number would be the control's")
+    return cfg
+
+
+def _analyze_args(seed: int, config: dict | None) -> dict:
+    """The `analyze` arguments for one seed, with the knob config when there is one.
+
+    `config` is `None` for the default-knob corpus, and the request is then byte-for-byte
+    what it has always been — which is what lets a re-run reproduce `0120`'s published
+    figures rather than merely resemble them.
+    """
+    out: dict = {"seed": seed, "query": "node_drivers"}
+    if config is not None:
+        out["config"] = config
+    return out
+
+
+def mcp_session(seeds: list[int], config: dict | None = None) -> list[dict]:
     """One `anvil-mcp` run: per seed, the `node_drivers` analysis and its own `.sv`.
 
     The artifact is read back through the resource the analysis itself advertises, so the
     text this instrument lints is the text the IR describes — by construction rather than
-    by a matching `(seed, knobs)` argument made twice.
+    by a matching `(seed, knobs)` argument made twice. `config`, when given, rides on the
+    *same* request, so that property survives the knob axis unchanged.
     """
     requests: list[str] = [json.dumps({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {}})]
     for i, seed in enumerate(seeds):
         requests.append(json.dumps({
             "jsonrpc": "2.0", "id": 1000 + i, "method": "tools/call",
-            "params": {"name": "analyze", "arguments": {"seed": seed, "query": "node_drivers"}},
+            "params": {"name": "analyze", "arguments": _analyze_args(seed, config)},
         }))
     proc = subprocess.run(
         [MCP_BIN], input="\n".join(requests) + "\n",
@@ -117,7 +173,7 @@ def mcp_session(seeds: list[int]) -> list[dict]:
     for i, seed in enumerate(seeds):
         requests.append(json.dumps({
             "jsonrpc": "2.0", "id": 1000 + i, "method": "tools/call",
-            "params": {"name": "analyze", "arguments": {"seed": seed, "query": "node_drivers"}},
+            "params": {"name": "analyze", "arguments": _analyze_args(seed, config)},
         }))
     for i, doc in enumerate(analyses):
         requests.append(json.dumps({
@@ -428,11 +484,60 @@ def _emitted_line(sv_text: str, name: str) -> str:
 # ---------------------------------------------------------------------------
 
 
+def classify_empty_class(results: list[dict]) -> tuple[str, str]:
+    """Decide whether a **zero** read-nowhere count is a floor or a result.
+
+    Repaired at `UNUSED-BITS-OF-SIGNAL.4a3a`, by the measurement that made a
+    legitimate zero reachable. This floor used to refuse **any** zero, on the sound
+    reasoning that a broken harness reports one — and `dynamic_decision_operand_prob`
+    at `1.0` then drove the class to a real `0` of 43,436 declared signals, which
+    made the closing measurement unpublishable by the very instrument the leaf's
+    acceptance names.
+
+    **The discriminator is the denominator, never the numerator** — `.1`'s own rule,
+    turned on the instrument that taught it. A broken harness cannot produce a corpus
+    that has modules in it, declares signals, *and* carries verilator's own warnings:
+
+    * no modules, or no declared signals ⇒ nothing was measured ⇒ **floor**;
+    * warnings of **neither** class ⇒ a parse or invocation failure, because the
+      partial-read class is untouched by any treatment this instrument knows about
+      ⇒ **floor**;
+    * warnings parsed, none of them read-nowhere ⇒ the class really is empty ⇒ a
+      **result**, printed as one.
+
+    Returns `(verdict, message)` where verdict is `floor`, `empty-but-live` or `ok`.
+    """
+    modules = len(results)
+    signals = sum(r["signals_declared"] for r in results)
+    warnings = sum(r["warnings"] for r in results)
+    dead = sum(r["dead"] for r in results)
+
+    if modules == 0 or signals == 0:
+        return ("floor",
+                f"the corpus declares {signals} signal(s) across {modules} module(s) — "
+                "nothing was measured, so any count taken from it is a broken harness's zero")
+    if warnings == 0:
+        return ("floor",
+                f"verilator reported no UNUSEDSIGNAL warning of EITHER class across "
+                f"{modules} module(s) and {signals} declared signals. The partial-read class "
+                "is untouched by any treatment this instrument knows about, so an empty "
+                "total is a parse or invocation failure rather than a result")
+    if dead == 0:
+        return ("empty-but-live",
+                f"dead-signal-attribution: the read-nowhere class is EMPTY on this corpus — "
+                f"0 of {signals} declared signals across {modules} module(s), with {warnings} "
+                f"UNUSEDSIGNAL warning(s) parsed and all of them the partial-read class.\n"
+                "dead-signal-attribution: that is a RESULT and not a floor, because the "
+                "denominator is live — modules were generated, signals were declared, and "
+                "verilator's own warnings were read.")
+    return ("ok", "")
+
+
 def pct(n: int, d: int) -> str:
     return f"{100.0 * n / d:5.1f} %" if d else "    — "
 
 
-def report(results: list[dict], seeds: list[int]) -> None:
+def report(results: list[dict], seeds: list[int], knob_prob: float | None = None) -> None:
     out = sys.stdout.write
     total = {
         key: sum(r[key] for r in results)
@@ -457,8 +562,9 @@ def report(results: list[dict], seeds: list[int]) -> None:
             non_gate[key] += n
 
     out("dead-signal-attribution: `Signal is not used` attributed to the emitted form\n")
+    knobs = "default knobs" if knob_prob is None else f"default knobs + {KNOB} = {knob_prob}"
     out(f"dead-signal-attribution: corpus = {len(results)} module(s), one per seed, "
-        f"seeds {seeds[0]}..{seeds[-1]}, default knobs\n\n")
+        f"seeds {seeds[0]}..{seeds[-1]}, {knobs}\n\n")
 
     out("  DENOMINATORS\n")
     out(f"    modules                          {len(results):6d}\n")
@@ -683,6 +789,41 @@ def self_test() -> int:
     code = subprocess.run(
         [sys.executable, os.path.abspath(__file__), "--seeds", "0"],
         cwd=ROOT, capture_output=True, text=True)
+    # D9 — the knob axis (`UNUSED-BITS-OF-SIGNAL.4a3a`). Two properties, and the first
+    # is what keeps a re-run of the DEFAULT arm comparable to `0120`'s published figures.
+    row("D9a the default arm sends no config, so its request is unchanged",
+        _analyze_args(7, None) == {"seed": 7, "query": "node_drivers"},
+        str(_analyze_args(7, None)))
+    row("D9b a knob arm rides the config on the SAME request",
+        _analyze_args(7, {KNOB: 1.0}).get("config") == {KNOB: 1.0}
+        and _analyze_args(7, {KNOB: 1.0})["query"] == "node_drivers")
+    # D9c — the derivation is floored on the VALUE, not on the exit code: a config that
+    # silently came back at the default would publish the control under a treated label.
+    try:
+        derived = derive_knob_config(1.0)
+        row("D9c --dump-config derives the knob at the requested value",
+            abs(float(derived[KNOB]) - 1.0) < 1e-12, f"{KNOB}={derived[KNOB]}")
+    except SystemExit as exc:
+        row("D9c --dump-config derives the knob at the requested value", False, str(exc))
+
+    # D10 — the empty-class discriminator (`UNUSED-BITS-OF-SIGNAL.4a3a`). The floor
+    # used to refuse ANY zero; a treatment then produced a real one. These rows are
+    # what keep the repair from being a weakening: three ways to be a floor, one way
+    # to be a result, and the difference is the DENOMINATOR every time.
+    def _mod(signals: int, warnings: int, dead: int) -> dict:
+        return {"signals_declared": signals, "warnings": warnings, "dead": dead}
+
+    row("D10a an empty corpus is still a floor",
+        classify_empty_class([])[0] == "floor")
+    row("D10b a corpus declaring no signals is still a floor",
+        classify_empty_class([_mod(0, 0, 0)])[0] == "floor")
+    row("D10c warnings of NEITHER class is still a floor — a parse failure, not a result",
+        classify_empty_class([_mod(43436, 0, 0)])[0] == "floor")
+    row("D10d zero dead under a LIVE denominator is a result, not a floor",
+        classify_empty_class([_mod(43436, 284, 0)])[0] == "empty-but-live")
+    row("D10e a nonzero class reports neither",
+        classify_empty_class([_mod(39139, 907, 591)])[0] == "ok")
+
     row("D7a an empty seed set is a floor (exit 2)", code.returncode == EXIT_FLOOR,
         f"exit={code.returncode}")
 
@@ -702,6 +843,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--seed-start", type=int, default=1, help="first seed (default: 1)")
     ap.add_argument("--seeds", type=int, default=40, help="number of seeds (default: 40)")
+    ap.add_argument("--decision-operand-prob", type=float, default=None,
+                    help="run at dynamic_decision_operand_prob = P (default: default knobs)")
     ap.add_argument("--json", action="store_true", help="emit the attribution as JSON")
     ap.add_argument("--self-test", action="store_true", help="run the constructed-payload rows")
     args = ap.parse_args()
@@ -723,27 +866,51 @@ def main() -> int:
             "produces, so it is a floor rather than an empty report")
     seeds = list(range(args.seed_start, args.seed_start + args.seeds))
 
-    corpus_dir = os.path.join(SCRATCH, f"corpus_s{seeds[0]}_n{len(seeds)}")
+    knob_config = None
+    if args.decision_operand_prob is not None:
+        if not 0.0 <= args.decision_operand_prob <= 1.0:
+            die(f"--decision-operand-prob {args.decision_operand_prob} is outside [0, 1]")
+        knob_config = derive_knob_config(args.decision_operand_prob)
+
+    arm = "default" if knob_config is None else f"ddop{args.decision_operand_prob}"
+    corpus_dir = os.path.join(SCRATCH, f"corpus_s{seeds[0]}_n{len(seeds)}_{arm}")
     if os.path.isdir(corpus_dir):
         shutil.rmtree(corpus_dir)
     os.makedirs(corpus_dir, exist_ok=True)
 
-    entries = mcp_session(seeds)
+    entries = mcp_session(seeds, knob_config)
     # The leaf-form vocabulary is derived from the emitter, once, and shared
     # (`unused_bits_census.derive_signal_kinds` is its single owner).
     gate_kinds, minters = census.derive_signal_kinds()
     leaf_kinds = gate_kinds | minters
     results = [attribute_one(entry, corpus_dir, leaf_kinds) for entry in entries]
 
-    dead_total = sum(r["dead"] for r in results)
-    if dead_total == 0:
-        die("zero read-nowhere signals across the whole corpus — that is also what a broken "
-            "harness reports, so it is a floor rather than a clean bill of health")
+    # THE FLOOR ASSERTS THE DENOMINATOR, NOT THE NUMERATOR — repaired at
+    # `UNUSED-BITS-OF-SIGNAL.4a3a`, by the measurement that made a legitimate zero
+    # reachable. It used to refuse ANY zero, on the sound reasoning that a broken
+    # harness reports one; but `dynamic_decision_operand_prob` at `1.0` drives this
+    # class to a real 0 of 43,436 declared signals, and a floor that cannot express
+    # the treatment's success would have made the closing measurement unpublishable
+    # by the very instrument the leaf's acceptance names.
+    #
+    # The discriminator is what a broken harness CANNOT produce: a corpus with
+    # modules in it, signals declared, and verilator's own warnings parsed. A zero
+    # numerator under a live denominator is a result; a zero numerator under a dead
+    # denominator is the floor. This is `.1`'s own rule — assert the denominator —
+    # turned on the instrument that taught it.
+    verdict, message = classify_empty_class(results)
+    if verdict == "floor":
+        die(message)
+    if verdict == "empty-but-live":
+        sys.stdout.write(message + "\n")
 
     if args.json:
-        print(json.dumps({"seeds": seeds, "modules": results}, indent=2, sort_keys=True))
+        print(json.dumps(
+            {"seeds": seeds, "modules": results,
+             KNOB: (args.decision_operand_prob if knob_config is not None else "default")},
+            indent=2, sort_keys=True))
     else:
-        report(results, seeds)
+        report(results, seeds, args.decision_operand_prob)
         # THE CORPUS STAYS. It is the exact text the IR described, so it is the only corpus
         # on which `unused_bits_census.py --corpus` can be run and its class split compared
         # with this attribution — a cross-check that costs nothing and is lost by cleaning up.

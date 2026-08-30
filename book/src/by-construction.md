@@ -210,6 +210,37 @@ and the knob's own test asserts elimination rather than a reduction,
 because a reduction assertion stays green whether the residue is five or
 zero.
 
+**And measured in the artifact, which is what the objective is about.**
+Re-running the dead-signal attribution over the same 40 seeds, with
+`verilator --lint-only -Wall` as the oracle and an independent census
+agreeing on the identical files:
+
+| | default knobs | `dynamic_decision_operand_prob = 1.0` |
+| --- | --- | --- |
+| signals declared | 39,139 | 43,436 |
+| `UNUSEDSIGNAL` warnings | 907 — **2.32 %** of declared | 284 — **0.65 %** |
+| `Signal is not used` (read **nowhere**) | **591** | **0** |
+| … of which flop `Q` | 5 | 0 |
+| `Bits of signal are not used` | 316 | 284 |
+
+The dominant class — 65 % of ANVIL's `UNUSEDSIGNAL` warnings, and the one
+this whole line of work opened on — is **gone** on that corpus, and the
+warning *rate* falls by 71.8 %. The rate is the honest headline rather
+than the raw counts, because raising the knob draws from the RNG: the two
+arms are different designs, not the same modules with one property
+changed.
+
+Everything that survives is the *other* class, `Bits of signal are not
+used` — signals read only in part, which no construction-time choice about
+a decision operand addresses and which is tracked separately.
+
+**Two limits, stated where the number is.** The knob ships at `0.0`, so
+this is a *reachable* state and not what ANVIL emits by default; whether
+the default should move is a separate question nobody has ruled. And the
+five flop `Q` registers reaching zero is **evidence, not proof**, that
+they were a sub-case of the same fold rather than a second form — the
+corpora differ, so their absence is consistent with both.
+
 **Two things the landing found, which are worth more than the fix.**
 Selecting a replacement *after* construction is not the same act as
 selecting one *during* it, and both differences were measured rather

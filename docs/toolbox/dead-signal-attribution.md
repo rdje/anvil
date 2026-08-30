@@ -94,7 +94,7 @@ and worked **examples** naming the dead signal, the gate that reads it in the IR
 position, and that gate's actual emitted line — so a reader checks the classification rather
 than trusting it. `--json` emits the same per-module, sorted.
 
-**21 rung-R1 `--self-test` rows**, over constructed payloads — no file is mutated
+**24 rung-R1 `--self-test` rows**, over constructed payloads — no file is mutated
 ([`0047`](../decisions/0047-negative-control-carrier-is-the-mutation.md) rung R1). `D1` is
 the load-bearing pair: a `case_mux` with a constant selector is a static fold and the same
 gate with a live selector is not, which is the distinction the whole attribution turns on.
@@ -106,7 +106,13 @@ requires the join to stay silent and the bound is measured instead of rotting in
 that the verification is total. `D6` requires verilator itself to agree that the fixture's
 dropped arm is the dead one, so `D5` is not this parser's opinion of itself. `D7a` and
 `D8c` are the floors: an empty seed set exits `2`, and an unrecognised leaf form refuses
-rather than under-counting silently.
+rather than under-counting silently. **`D9a`-`D9c` guard the knob axis**
+(`UNUSED-BITS-OF-SIGNAL.4a3a`): the default arm sends **no** `config` at all, so its request
+is byte-for-byte the one that produced `0120`'s figures and a re-run reproduces them rather
+than resembling them; a knob arm rides its config on the **same** request, so the *"the IR
+and the text came from one call"* property survives the new axis; and the derivation is
+floored on the **value** rather than on `--dump-config`'s exit code, because a config that
+silently came back at the default would publish the control under a treated label.
 
 **NOT A GATE.** Absent from `scripts/check_doctrines.sh`; its exit code is instrument
 health, so a corpus with 591 dead signals exits `0` while a tripped floor exits `2`. It
@@ -130,10 +136,19 @@ second and needs no corpus.
   and `0119`'s ordering claim holds on this structurally different construction too. The
   dead share reads **65.2 %** here against `0119`/`.1a`'s **66.6–71.7 %** band on the other
   construction; the ordering transfers, the exact share is a property of the corpus.
-- **KNOBS ARE UNSWEPT HERE.** Every figure is at **default knobs**. Its sibling census
-  floors at three of the four curated presets ([`unused_bits_census.md`](unused-bits-census.md)),
-  and this instrument shares that census's parse, so it inherits the same bound. It has not
-  been run at a preset and no figure here should be read as covering one.
+- **THE KNOB AXIS IS ONE KNOB, NOT A PRESET SWEEP.** `--decision-operand-prob P` runs the
+  corpus at `dynamic_decision_operand_prob = P`, with the full `Config` **derived through
+  `anvil --dump-config`** rather than hand-written — the rule `scripts/hunt_sweep.py`
+  records, because a hand-built config naming a key wrong emits output byte-identical to the
+  default and exits `0`. That is the *only* knob axis it has. The four curated **presets**
+  remain unswept: its sibling census floors at three of them
+  ([`unused_bits_census.md`](unused-bits-census.md)) and this instrument shares that census's
+  parse, so it inherits the same bound. No figure here should be read as covering a preset.
+- **THE TWO ARMS ARE DIFFERENT CORPORA.** Raising the knob draws from the RNG, so the treated
+  modules are not the control modules with one property changed — they are different designs.
+  Compare shares, not raw counts, and say which arm produced a number. It is the same trap
+  [`static_fold_residue_census.py`](static-fold-residue-census.md) prints beside its own
+  comparison.
 - **THE JOIN IS BLIND TO A PERMUTATION WITHIN A RUN OF IDENTICAL `(op, width)` NODES.**
   Measured as `--self-test` row `D3d`. Such a permutation cannot arise from the emitter as
   written — `build_names` walks nodes in id order — so the exposure is to a future emitter

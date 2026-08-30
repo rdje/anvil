@@ -26631,3 +26631,47 @@ muxes. It is right for attributing a cause and wrong for a share: it reported th
 `5`, which reads as a rare tail, while the population ANVIL actually emits carried **80**
 across **28 of 40** modules. When a number will be published as a proportion, the corpus has
 to be the one the product produces.
+
+## A floor that refuses every zero cannot express a treatment succeeding (2026-08-30)
+
+`UNUSED-BITS-OF-SIGNAL.4a3a`, on `scripts/dead_signal_attribution.py`.
+
+That instrument was built at `.3` with a deliberate floor: **zero read-nowhere signals across
+the corpus is a hard failure, not a clean bill of health**, because a broken harness — an
+extractor that matched nothing, a linter that never ran — reports exactly that. The reasoning
+was right, the floor earned its keep, and this repository has the scar tissue to justify it:
+`.1` found a defect in its own census through a floor, and a walk that never called itself
+published *"0 of 464"* precisely because zero was the plausible answer.
+
+Then the treatment worked. `dynamic_decision_operand_prob` at `1.0` drove the class to a real
+**0 of 43,436** declared signals — and the closing measurement was unpublishable by the very
+instrument the leaf's acceptance told it to use. The floor did not misfire; it fired correctly
+on a case its author had not been able to imagine, because at the time it could not happen.
+
+**The repair is `.1`'s own rule turned on the instrument that taught it: assert the
+DENOMINATOR, not the numerator.** A broken harness cannot produce a corpus that simultaneously
+has modules in it, declares signals, and carries verilator's own warnings. So:
+
+- no modules, or no declared signals ⇒ nothing was measured ⇒ **floor**;
+- warnings of **neither** class ⇒ a parse or invocation failure, because the partial-read
+  class is untouched by any treatment this instrument knows about ⇒ **floor**;
+- warnings parsed, none of them read-nowhere ⇒ the class really is empty ⇒ a **result**.
+
+Three ways to be a floor, one way to be a result, and the difference is a denominator every
+time. The discriminator is extracted as `classify_empty_class` rather than left inline
+precisely so it can be a `--self-test` seam: rows `D10a`–`D10e` fire each branch on a
+constructed payload, because a floor that has been *weakened* and a floor that has been
+*repaired* look identical from the outside.
+
+**The general form, which outlives this instrument:** a floor written when the healthy value
+is known to be nonzero encodes that assumption permanently. When a change makes the healthy
+value reachable at zero, the floor becomes a false positive at exactly the moment the project
+most wants to publish. Write the floor against the thing that cannot be faked — the population
+the measurement is drawn from — rather than against the measurement.
+
+**And a smaller one worth keeping:** the cross-check is what made the repair safe to reason
+about. `scripts/unused_bits_census.py --corpus` was run over the identical artifacts and
+reported `Signal is not used: 0, Bits of signal are not used: 284` — so the zero was
+established by a second instrument, sharing no reporting path, *before* the first one's floor
+was touched. Repairing a floor on the strength of the number it is blocking is how a floor
+becomes a formality.
