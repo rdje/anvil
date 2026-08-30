@@ -133,11 +133,34 @@ IntrospectionDocument {
 }
 
 ResourceRef {                   // a deliberate, fetch-on-demand pointer
-  uri:   string                 // e.g. "anvil://artifact/<run_id>/top.sv"
-                                //   (MCP) or a filesystem path (CLI dump).
+  uri:   string                 // "anvil://artifact/<run_id>/<part>" (MCP) or a
+                                //   filesystem path (CLI dump). `<part>` is one
+                                //   the server RESOLVES: `sv`, `introspection`,
+                                //   `manifest`, `analysis/<query>`.
   bytes: integer | null         // size hint, if known.
 }
 ```
+
+**A `ResourceRef` is a pointer that resolves, and that is a contract rather than a
+convention.** The `uri` must be readable through MCP `resources/read` verbatim, without a
+consumer rewriting it. This example read `"anvil://artifact/<run_id>/top.sv"` until
+`2026-08-30`, and so did the code: the `artifact.sv` descriptor minted `…/<top>.sv` while
+the server has only ever accepted `…/sv`, so following the pointer this document specifies
+returned `INVALID_PARAMS`. Repaired at `MCP-ARTIFACT-URI-RESOLUTION.1`; the scheme is now
+minted in one place (`introspect::artifact_resource_uri`) that the resolver's own part
+constants come from, and `every_published_artifact_uri_resolves` **follows** each URI a
+document publishes rather than reconstructing it.
+
+**This did NOT move `schema_version`, and the argument is here rather than implied.** §7's
+MAJOR clause covers removing/renaming a field, changing its type, units or meaning, and any
+change a pinned consumer could **misread**. None applies: the field, its type and its meaning
+(*where to fetch the SV*) are unchanged — what changed is that the value now satisfies the
+contract this section already stated. Bumping would say the contract changed, when in fact
+the implementation had never met it, and every bug fix would then be a schema event. The
+honest limit, stated rather than hidden: a consumer that **parsed the module name out of the
+URI string** does break — though it was parsing a pointer it could not follow, and
+`artifact.top` has always carried that name. A bump would also churn every `run_id`, since
+§3's content address hashes `schema_version`, for a change that adds no new truth.
 
 `IntrospectionPayload` is the union of the sections in §6; which sections are
 present depends on `lane` and on whether the producing call was a
@@ -324,6 +347,12 @@ adds zero new truth for the non-DUT lanes.
 | **JSON** | `ResourceRef` (pointer, not inlined) |
 | **Source** | `emit::to_sv(&Module)` / `emit::to_sv_in_design(&Module, &Design)`; the lane `LaneArtifact.sv` for non-DUT lanes (`src/umbrella/mod.rs`) |
 | **Rationale** | `0004` "structured queries, not bulk dumps": the agent fetches the full `.sv` deliberately as a resource, not embedded in every introspection reply |
+| **URI** | `anvil://artifact/<run_id>/sv`, minted by `introspect::artifact_resource_uri` and read back verbatim — see §4's `ResourceRef` contract and the `MCP-ARTIFACT-URI-RESOLUTION.1` repair |
+
+**The `bytes` hint describes the resource the `uri` points at, and a test asserts it.**
+That pairing is what turns the descriptor into something a consumer can check: it fetches
+the URI and compares the length. `every_published_artifact_uri_resolves` does exactly that
+for both descriptor mint sites (`kind: "module"` and `kind: "design"`).
 
 ### 6.7 `analysis` — derived-relation queries (the `analyze` surface)
 

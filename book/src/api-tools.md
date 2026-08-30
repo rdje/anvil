@@ -112,7 +112,7 @@ Schemas](api-introspection.md).
   "request": { "seed": 42, "lane": "dut", "knobs": { "…": "Config" },
                "run_id": "ee39c1e3df8192dd" },
   "artifact": { "kind": "module", "top": "mod_42_0000",
-                "sv": { "uri": "anvil://artifact/ee39c1e3df8192dd/mod_42_0000.sv",
+                "sv": { "uri": "anvil://artifact/ee39c1e3df8192dd/sv",
                         "bytes": 80383 } },
   "introspection": { "module_metrics": { "…": "Metrics" },
                      "coverage_readout": { "…": "achieved coverage readout" } },

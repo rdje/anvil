@@ -71,6 +71,32 @@ use serde::{Deserialize, Serialize};
 /// See the schema-doc §7 changelog for the full `1.0 → … → 1.29 → 1.30` history.
 pub const SCHEMA_VERSION: &str = "1.30";
 
+/// The `anvil://artifact/<run_id>/<part>` resource-URI scheme, minted in ONE place.
+///
+/// `MCP-ARTIFACT-URI-RESOLUTION.1`. Every producer used to `format!` this string for
+/// itself, and one of them disagreed with the resolver: the [`ArtifactDescriptor`] minted
+/// `…/<top>.sv` while `resources/read` has only ever accepted `…/sv`, so the pointer every
+/// introspection document published — and the one the schema's own §4 example showed —
+/// returned `INVALID_PARAMS` instead of the SystemVerilog. Five copies of a format string
+/// is what let that happen, so there is now one (`feedback_full_factorization`).
+///
+/// The part names below are the *same constants the resolver matches on*, so the producing
+/// and consuming sides read one vocabulary rather than two that happen to agree. That does
+/// not make a mismatch impossible — nothing type-checks a `&str` against a match arm — it
+/// makes the scheme edit-once, which is the property that was missing.
+pub fn artifact_resource_uri(run_id: &str, part: &str) -> String {
+    format!("anvil://artifact/{run_id}/{part}")
+}
+
+/// The emitted SystemVerilog (`ArtifactDescriptor::sv`, `resources/list`, hunt bundles).
+pub const ARTIFACT_PART_SV: &str = "sv";
+/// The full introspection document for a cached artifact.
+pub const ARTIFACT_PART_INTROSPECTION: &str = "introspection";
+/// The expected-facts manifest — non-DUT lanes only (schema §6.6).
+pub const ARTIFACT_PART_MANIFEST: &str = "manifest";
+/// Prefix of `analysis/<query>` (`SEMANTIC-INTROSPECTION-EXPANSION.2b.2`).
+pub const ARTIFACT_PART_ANALYSIS_PREFIX: &str = "analysis/";
+
 /// The lane string for the DUT artifact lane.
 pub const LANE_DUT: &str = "dut";
 
@@ -339,7 +365,7 @@ pub fn module_document(seed: u64, cfg: &Config, m: &Module) -> IntrospectionDocu
             kind: "module".to_string(),
             top: Some(m.name.clone()),
             sv: ResourceRef {
-                uri: format!("anvil://artifact/{run_id}/{}.sv", m.name),
+                uri: artifact_resource_uri(&run_id, ARTIFACT_PART_SV),
                 bytes: Some(sv_len),
             },
             sv_sha256: None,
@@ -388,7 +414,7 @@ pub fn design_document(seed: u64, cfg: &Config, design: &Design) -> Introspectio
             kind: "design".to_string(),
             top: Some(design.top.clone()),
             sv: ResourceRef {
-                uri: format!("anvil://artifact/{run_id}/{}.sv", design.top),
+                uri: artifact_resource_uri(&run_id, ARTIFACT_PART_SV),
                 bytes: Some(sv_len),
             },
             sv_sha256: None,
@@ -468,12 +494,12 @@ pub fn manifest_lane_document(
             "kind": kind,
             "top": top,
             "sv": {
-                "uri": format!("anvil://artifact/{run_id}/sv"),
+                "uri": artifact_resource_uri(run_id, ARTIFACT_PART_SV),
                 "bytes": sv_len,
             },
             "sv_sha256": serde_json::Value::Null,
             "manifest": {
-                "uri": format!("anvil://artifact/{run_id}/manifest"),
+                "uri": artifact_resource_uri(run_id, ARTIFACT_PART_MANIFEST),
                 "bytes": manifest_len,
             },
         },

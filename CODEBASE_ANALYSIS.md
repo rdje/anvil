@@ -1558,7 +1558,19 @@ src/
 │                     carries the report; not minimized, like `cross_sim_mismatch`).
 │                     Default-off / DUT byte-identical (no generate/emit path).
 ├── introspect/      Agent-introspection emission surface
-│   ├── mod.rs        (`AGENT-INTROSPECTION-MCP.3`). Builds the versioned
+│   ├── mod.rs        Owns the `anvil://artifact/<run_id>/<part>` resource-URI
+│                     scheme in ONE place — `artifact_resource_uri` plus the
+│                     `ARTIFACT_PART_SV` / `_INTROSPECTION` / `_MANIFEST` /
+│                     `_ANALYSIS_PREFIX` constants that `mcp`'s resolver match
+│                     arms read (`MCP-ARTIFACT-URI-RESOLUTION.1`, decision
+│                     `0121`). Five sites across three modules used to mint it
+│                     independently and one disagreed: the `ArtifactDescriptor`
+│                     published `…/<top>.sv`, which `resources/read` refuses, so
+│                     the pointer every introspection document carried resolved
+│                     nowhere. Enforced by `mcp`'s
+│                     `every_published_artifact_uri_resolves`, which FOLLOWS each
+│                     published URI rather than reconstructing it.
+│   │                 (`AGENT-INTROSPECTION-MCP.3`). Builds the versioned
 │                     introspection document specified in
 │                     `docs/AGENT_INTROSPECTION_SCHEMA.md` out of facts ANVIL
 │                     already records (`Config` / `Metrics` /

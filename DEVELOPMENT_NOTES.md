@@ -26169,3 +26169,45 @@ and an instance binding. The usable figure is the intersection: **zero** of the 
 text-dead, so all of them are read in the text, hence non-node-consumed, hence `used`. That
 turns `orphans = 0` from an echo of the generator's own log line into a derivation over the
 emitted graph. **Report the bound with its discharge, or do not report the bound.**
+
+## A test that builds the handle it then resolves is testing one side of a join (2026-08-30)
+
+`MCP-ARTIFACT-URI-RESOLUTION.1`, decision `0121`. Every introspection document ANVIL
+published carried `artifact.sv.uri = anvil://artifact/<run_id>/<top>.sv`. `resources/read`
+has only ever accepted `sv` / `introspection` / `manifest` / `analysis/<query>`, so following
+that pointer returned `INVALID_PARAMS`. It shipped through MCP `analyze`, MCP `introspect`
+and CLI `--introspect`, it was the form `docs/AGENT_INTROSPECTION_SCHEMA.md` §4 documented,
+and three book chapters had copied it into their examples.
+
+**The whole suite passed the entire time, and the shape of the tests is why.** Every resource
+test in `src/mcp/mod.rs` does `format!("anvil://artifact/{run_id}/sv")` and reads *that*. Such
+a test proves the **resolver** works. It cannot say anything about whether a **document**
+points at something real, because it never looks at the document's pointer — and the seam
+between producer and resolver is exactly where the defect lived. The repair is a test that
+carries the handle across: take the URI **out of** the published document and feed that exact
+string back, which is the only thing an agent can do with a pointer.
+
+**The generalisation is the useful part.** Wherever one component publishes a handle and
+another resolves one — a URI, a cache key, a run id, a file path in a manifest, an anchor in a
+generated index — a test that constructs the handle is measuring one endpoint twice. The join
+is only tested when the value crosses. This repository has now met that shape on four axes:
+`TOOLBOX.md` §11's *a mention is not an invocation* (the predicate had to read the **caller**),
+its correction one level deeper (the predicate had to read the **caller**, not the *file*),
+`0071`'s *a number taken from a surface other than the one being reported*, and this one — the
+predicate has to read the **publisher**.
+
+**Two smaller things worth keeping.**
+
+**Five copies of a format string is the enabling condition, not the defect.** The scheme was
+minted independently in `introspect` (×3), `mcp` (×2 plus `resources/list`) and `hunt` (×2);
+one drifted and nothing joined it to the resolver. It is one function now, and the resolver's
+match arms read the same constants. The honest limit is in the doc comment: nothing type-checks
+a `&str` against a match arm, so this is *edit-once*, not *impossible-to-break*.
+
+**A bug fix to a value is not a schema event, and saying so needs the argument written down.**
+`schema_version` did not move. The field, its type and its meaning are unchanged; what changed
+is that the value now satisfies the contract §6.6 already stated. The tempting alternative — a
+MINOR bump "to be safe" — would assert that the contract changed, and would also re-address
+every artifact in the repository, because §3's content-addressed `run_id` hashes
+`schema_version`. The cost is stated rather than hidden: a consumer that parsed the module name
+out of the URI string does break, though it was parsing a pointer it could not follow.

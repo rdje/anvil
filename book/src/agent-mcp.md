@@ -59,7 +59,7 @@ cargo run --release -- --seed 42 --introspect
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/ee39c1e3df8192dd/mod_42_0000.sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/ee39c1e3df8192dd/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },

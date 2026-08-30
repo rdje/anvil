@@ -83,17 +83,25 @@ is only proved by **following it**, and nothing followed this one.
   Commit: `MCP-ARTIFACT-URI-RESOLUTION.0 — a published artifact URI the server refuses to read`
 
 - ID: `MCP-ARTIFACT-URI-RESOLUTION.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Rule the canonical form, repair the mint sites and the schema document, and make a test FOLLOW a published URI so the class cannot return silently.`
   Acceptance: `THE RULING COMES FIRST AND IT IS NOT OBVIOUS IN ONE RESPECT. The direction is clear -- the resolver, resources/list, generate and the hunt bundle all use /sv, and only the ArtifactDescriptor disagrees -- so the repair is to mint /sv at src/introspect/mod.rs:342 and :391. What the leaf OWES A RULING ON is whether that moves schema_version: docs/AGENT_INTROSPECTION_SCHEMA.md's policy calls "changing the meaning of an existing field" a MAJOR bump, and this changes a published VALUE from one that never resolved to one that does. Argue it explicitly against that policy rather than picking the convenient answer, and record the argument; if the honest reading is a bump, take the bump. THE TEST IS THE HALF THAT STOPS THE CLASS RETURNING: an assertion that constructs a URI and reads it proves nothing -- this defect survived a test suite that does exactly that. The test must take the URI OUT OF a published document (analyze's artifact.sv.uri, introspect's, and generate's resources.sv) and feed it to resources/read, so the producer and the resolver are joined by the thing an agent actually does. Check whether the design lane (src/introspect/mod.rs:391) has the same defect and the same test. Also decide what --introspect's CLI consumer is owed, since it publishes a URI to a resource server it is not talking to. Update docs/AGENT_INTROSPECTION_SCHEMA.md section 4 and 6.6 to match what the code emits, and add the schema-history entry if the version moves.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-08-30. RULED, REPAIRED, AND THE REPAIR IS THE FACTORIZATION RATHER THAN THE TWO CHARACTERS -- decision 0121. (a) CANONICAL FORM: .../sv. The resolver, resources/list, generate and the hunt bundle all used it; one struct did not. (b) FIVE MINT SITES ACROSS THREE MODULES became ONE: introspect::artifact_resource_uri(run_id, part) plus ARTIFACT_PART_SV / _INTROSPECTION / _MANIFEST / _ANALYSIS_PREFIX, and the MCP resolver match arms now read those same constants, so producer and consumer share one vocabulary instead of two that happened to agree. THE HONEST LIMIT IS IN THE CODE: nothing type-checks a &str against a match arm, so this is edit-once, not impossible-to-break. (c) SCHEMA_VERSION DOES NOT MOVE, and the argument is recorded rather than assumed. Section 7's MAJOR clause covers removing/renaming a field, changing its type, units or meaning, and any change a pinned consumer could MISREAD; none applies -- the field, its type and its meaning (where to fetch the SV) are unchanged, and what changed is that the value now satisfies the contract section 6.6 ALREADY STATED. A bump would assert the contract changed when the implementation had never met it, and on that reading every bug fix is a schema event. TWO THINGS RECORDED SO A LATER READER CAN DISAGREE WITH THE REASONING RATHER THAN GUESS AT IT: a consumer that parsed the module name OUT OF THE URI STRING does break (it was parsing a pointer it could not follow, and artifact.top has always carried that name) -- stated, not hidden; and a bump would CHURN EVERY run_id, because section 3's content address hashes schema_version, re-addressing every artifact for a change that adds no new truth. (d) THE TEST IS THE HALF THAT STOPS THIS RETURNING AND ITS SHAPE IS THE FINDING: every resource test in src/mcp/mod.rs format!s the URI it then reads, which proves the RESOLVER works and says nothing about whether a DOCUMENT points at something real -- the exact seam this defect lived in, and why an 800-test suite never saw it. every_published_artifact_uri_resolves takes each URI OUT OF the document that published it and feeds that exact string back. It covers introspect, analyze, generate, resources/list, and -- through a hierarchy config -- THE DESIGN DESCRIPTOR, the second mint site, which had the same bug and no test of its own; it also asserts the bytes hint against the fetched length so the descriptor's two fields must describe the same object. THE TEST IS PROVED ABLE TO FIRE: scripts/negative_control.sh restores the old mint and the test fails (PROBE OK: expected fires, observed fires, check exit 101). DOCS BROUGHT INTO LINE: schema section 4's ResourceRef example and its resolvable-part list, section 6.6's URI row and the bytes-hint pairing, and THREE BOOK CHAPTERS that had copied the dangling form into their examples (api-tools.md, agent-mcp.md, api-introspection.md), plus a vocabulary note in api-resources-prompts.md. CLI --introspect: it publishes the same descriptor, so it is repaired by the same change; the pointer names an MCP resource server the CLI is not talking to, which is a property of the scheme rather than a defect, and section 4 now says the uri is an MCP URI or a filesystem path. CHECKS RUN: cargo test (all suites green, tests/snapshots.rs included, ZERO .snap changes -- no src/emit or src/gen touched, so the DUT is byte-identical); cargo check --all-targets; scripts/hygiene.sh EXIT 0 on CI's pinned 1.98.0, after it caught 2 clippy needless-borrow errors and 4 fmt diffs this leaf introduced; scripts/book_gate.sh EXIT 0; scripts/check_doctrines.sh; 0121's reverify executed through scripts/reverify_run.py with ALL FOUR LEGS FALSIFIED via negative_control.sh -- and the reverify itself caught a defect in its own leg 4 before it landed, a grep -qF whose dots were written as if they were wildcards.`
+  Commit: `MCP-ARTIFACT-URI-RESOLUTION.1 — one mint for a resource URI, and a test that follows it`
 
 ## Current Frontier
 
+**No frontier — every leaf is `done` and the tree's Acceptance Criteria are met.** Every
+artifact URI ANVIL publishes now resolves; the repair is ruled and recorded
+([`0121`](../decisions/0121-a-published-pointer-is-proved-by-following-it.md)); the schema
+document and the code agree; and a test **follows** a published URI rather than constructing
+one. **The tree is not sealed:** `0121` §(b)'s limit is real — shared constants make the
+scheme edit-once, not unbreakable — and a further leaf becomes `.2` when one is *picked*,
+which is what the *Splitting Rules* mean by refusing a placeholder.
+
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `MCP-ARTIFACT-URI-RESOLUTION.1` | `pending` | The only open leaf. The repair direction is settled by the evidence; what it owes is the `schema_version` ruling and a test that **follows** a published URI rather than constructing one. |
+| — | `MCP-ARTIFACT-URI-RESOLUTION.1` | `done` | **Ruled, repaired, and the repair is the factorization.** Five mint sites became one that the resolver's own constants come from; `schema_version` does **not** move, argued against §7's policy; and the test now takes the URI **out of** the document that published it. |
 | — | `MCP-ARTIFACT-URI-RESOLUTION.0` | `done` | **Registered on a re-derivation, not on a recollection.** Every figure was re-taken on a clean tree at `e9fc9fb`, after the session that stumbled on it had already landed. |
 
 ## Decisions
@@ -163,12 +171,14 @@ is only proved by **following it**, and nothing followed this one.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-30` | `MCP-ARTIFACT-URI-RESOLUTION.1` | `cargo test` (every suite, `tests/snapshots.rs` included); `cargo check --all-targets`; `scripts/hygiene.sh` on CI's pinned `1.98.0`; `scripts/book_gate.sh`; `scripts/check_doctrines.sh`; `cargo test --lib mcp::tests::every_published_artifact_uri_resolves` run **with and without** the fix through `scripts/negative_control.sh probe`; `0121`'s `reverify:` through `scripts/reverify_run.py` with all four legs falsified. | **Every published artifact URI resolves, and the test proves it can fail.** The negative control restores the old mint and the test goes red (`check exit 101`). `hygiene.sh` caught 2 clippy `needless_borrow` errors and 4 `fmt` diffs this leaf introduced, on the toolchain CI runs — both repaired before the commit. **Zero `.snap` changes**: no `src/emit` or `src/gen` was touched, so the DUT stays byte-identical. |
 | `2026-08-30` | `MCP-ARTIFACT-URI-RESOLUTION.0` | A clean-tree re-derivation at `e9fc9fb`: `analyze`, `introspect` and `generate` over one `anvil-mcp` stdio session; `resources/list`; `resources/read` on both URI forms; `cargo run -- --seed 7 --count 1 --introspect`; a byte comparison of the resolving resource against the on-disk artifact; `git grep` for every `anvil://artifact/` mint site. | **Confirmed on three publishing surfaces.** `analyze`, `introspect` and CLI `--introspect` all publish `…/<top>.sv`, which `resources/read` refuses with `unknown artifact part`; `resources/list`, `generate` and the `hunt` bundle all publish `…/sv`, which resolves and returns the 108,771-byte artifact byte-identical to the emitted file. Two mint sites, `src/introspect/mod.rs:342` and `:391`. **Registering the row breached `docs/TASK_TREE.md`'s ceiling** (20,738 B vs 20,480) and `LIVE-DOC-CONTAINMENT` went RED; repaired by trimming the one row over its 384 B budget (`REVERIFY-EXECUTABILITY`, 578 → 283 B, a `0033` shadow of its own tree file) to **20,415 B**. **And it moved a derived target**: `docs/tasks/`'s measured p90 multiplicand fell 23 → 19 because this tree has 3 nodes and the p90 index sits on a gap, tightening the per-part target 438 → 398 lines / 28,672 → 25,600 B (parts over target 49 → 51). Every refreshed number was taken from the checker's own refusal. All 13 doctrines PASS. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-ARTIFACT-URI-RESOLUTION.1` | `MCP-ARTIFACT-URI-RESOLUTION.1 — one mint for a resource URI, and a test that follows it` | Repairs both descriptor mint sites and factors the scheme into `introspect::artifact_resource_uri` + four part constants the resolver reads; adds `every_published_artifact_uri_resolves`; decision `0121`; schema §4/§6.6 and three book chapters corrected. |
 | `MCP-ARTIFACT-URI-RESOLUTION.0` | `MCP-ARTIFACT-URI-RESOLUTION.0 — a published artifact URI the server refuses to read` | Registers this tree and its `docs/TASK_TREE.md` row. **No `src/` change.** |
 
 ## Re-derivation
@@ -190,6 +200,13 @@ is content-addressed and stable for `(seed 7, default knobs)` at this `schema_ve
 moves, take it from response `1`'s `request.run_id`.
 
 ## Changelog
+
+- `2026-08-30` (`.1`): **Closed on the same day it opened, and the ruling is the durable
+  part.** `schema_version` does **not** move — argued against §7's own policy rather than
+  chosen for convenience, with both costs stated. The scheme is minted once and the resolver
+  reads the same constants. And the test that was missing now **follows** a published URI
+  instead of rebuilding it, which is the shape that let an 800-test suite carry a dangling
+  pointer through three surfaces.
 
 - `2026-08-30`: **Created, from a defect met while using the surface.**
   `UNUSED-BITS-OF-SIGNAL.3` needed to read the artifact it had just analysed and could not

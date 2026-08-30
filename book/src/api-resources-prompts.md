@@ -49,6 +49,8 @@ appear in `resources/list` once cached:
 | `anvil://artifact/<run_id>/manifest` | `application/json` | the lane's expected-facts manifest | **microdesign / frontend** lanes only |
 | `anvil://artifact/<run_id>/analysis/<query>` | `application/json` | a derived-relation analysis (one of the fourteen `analyze` queries: `output_support` / `input_reach` / `flop_reset_provenance` / `module_reachability` / `flop_dependencies` / `memory_provenance` / `fsm_provenance` / `node_drivers` / `node_readers` / `instance_provenance` / `instance_input_bindings` / `longest_path` / `node_reach` / `reach_path`) | once that `analyze` `query` has run on the artifact |
 
+**These four `<part>` names are the whole vocabulary, and the server mints them from the same constants it matches on** (`introspect::artifact_resource_uri`). A URI a document publishes is therefore readable **verbatim** — no consumer should rewrite one. Until `2026-08-30` the `artifact.sv` descriptor published `…/<top>.sv` instead, which resolved nowhere; `MCP-ARTIFACT-URI-RESOLUTION.1` repaired it and added a test that *follows* every published URI rather than reconstructing it.
+
 Because artifacts are content-addressed, `resources/read` on an artifact URI
 always returns the same bytes for the same `(seed, knobs)`. This is how an agent
 reads a reproducer back without ever handling a filesystem path — the MCP path

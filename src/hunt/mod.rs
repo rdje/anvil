@@ -481,8 +481,11 @@ fn write_bundle(
 
     Ok(HuntBundle {
         path: dir.display().to_string(),
-        sv: format!("anvil://artifact/{run_id}/sv"),
-        introspection: format!("anvil://artifact/{run_id}/introspection"),
+        sv: crate::introspect::artifact_resource_uri(run_id, crate::introspect::ARTIFACT_PART_SV),
+        introspection: crate::introspect::artifact_resource_uri(
+            run_id,
+            crate::introspect::ARTIFACT_PART_INTROSPECTION,
+        ),
         manifest: None,
     })
 }

@@ -765,8 +765,14 @@ impl McpServer {
                     "kind": kind,
                     "top": top,
                     "resources": {
-                        "sv": format!("anvil://artifact/{run_id}/sv"),
-                        "introspection": format!("anvil://artifact/{run_id}/introspection"),
+                        "sv": introspect::artifact_resource_uri(
+                            &run_id,
+                            introspect::ARTIFACT_PART_SV,
+                        ),
+                        "introspection": introspect::artifact_resource_uri(
+                            &run_id,
+                            introspect::ARTIFACT_PART_INTROSPECTION,
+                        ),
                     }
                 });
                 match serde_json::to_string_pretty(&summary) {
@@ -1347,12 +1353,15 @@ impl McpServer {
         ];
         for (run_id, art) in &self.cache {
             resources.push(json!({
-                "uri": format!("anvil://artifact/{run_id}/sv"),
+                "uri": introspect::artifact_resource_uri(run_id, introspect::ARTIFACT_PART_SV),
                 "name": format!("{} {} SystemVerilog", art.kind, art.top),
                 "mimeType": "text/x-systemverilog",
             }));
             resources.push(json!({
-                "uri": format!("anvil://artifact/{run_id}/introspection"),
+                "uri": introspect::artifact_resource_uri(
+                    run_id,
+                    introspect::ARTIFACT_PART_INTROSPECTION,
+                ),
                 "name": format!("{} {} introspection", art.kind, art.top),
                 "mimeType": "application/json",
             }));
@@ -1360,7 +1369,10 @@ impl McpServer {
             // manifest, exposed as its own resource (schema §6.6).
             if art.manifest.is_some() {
                 resources.push(json!({
-                    "uri": format!("anvil://artifact/{run_id}/manifest"),
+                    "uri": introspect::artifact_resource_uri(
+                        run_id,
+                        introspect::ARTIFACT_PART_MANIFEST,
+                    ),
                     "name": format!("{} {} expected-facts manifest", art.kind, art.top),
                     "mimeType": "application/json",
                 }));
@@ -1368,7 +1380,10 @@ impl McpServer {
             // Derived-relation analyses (`SEMANTIC-INTROSPECTION-EXPANSION.2b.2`).
             for query in art.analyses.keys() {
                 resources.push(json!({
-                    "uri": format!("anvil://artifact/{run_id}/analysis/{query}"),
+                    "uri": introspect::artifact_resource_uri(
+                        run_id,
+                        &format!("{}{query}", introspect::ARTIFACT_PART_ANALYSIS_PREFIX),
+                    ),
                     "name": format!("{} {} {query} analysis", art.kind, art.top),
                     "mimeType": "application/json",
                 }));
@@ -1437,12 +1452,14 @@ impl McpServer {
             ),
             other => match parse_artifact_uri(other) {
                 Some((run_id, part)) => match self.cache.get(run_id) {
-                    Some(art) if part == "sv" => ("text/x-systemverilog", art.sv.clone()),
-                    Some(art) if part == "introspection" => (
+                    Some(art) if part == introspect::ARTIFACT_PART_SV => {
+                        ("text/x-systemverilog", art.sv.clone())
+                    }
+                    Some(art) if part == introspect::ARTIFACT_PART_INTROSPECTION => (
                         "application/json",
                         serde_json::to_string_pretty(&art.document).unwrap_or_default(),
                     ),
-                    Some(art) if part == "manifest" => match &art.manifest {
+                    Some(art) if part == introspect::ARTIFACT_PART_MANIFEST => match &art.manifest {
                         Some(m) => ("application/json", m.clone()),
                         None => {
                             return err(
@@ -1454,8 +1471,10 @@ impl McpServer {
                     },
                     // `anvil://artifact/<run_id>/analysis/<query>`
                     // (`SEMANTIC-INTROSPECTION-EXPANSION.2b.2`).
-                    Some(art) if part.starts_with("analysis/") => {
-                        let query = part.strip_prefix("analysis/").unwrap_or("");
+                    Some(art) if part.starts_with(introspect::ARTIFACT_PART_ANALYSIS_PREFIX) => {
+                        let query = part
+                            .strip_prefix(introspect::ARTIFACT_PART_ANALYSIS_PREFIX)
+                            .unwrap_or("");
                         match art.analyses.get(query) {
                             Some(a) => (
                                 "application/json",
@@ -1591,9 +1610,15 @@ fn lane_generate_summary(lane: &str, run_id: &str, doc: &Value) -> Value {
         "kind": doc["artifact"]["kind"],
         "top": doc["artifact"]["top"],
         "resources": {
-            "sv": format!("anvil://artifact/{run_id}/sv"),
-            "introspection": format!("anvil://artifact/{run_id}/introspection"),
-            "manifest": format!("anvil://artifact/{run_id}/manifest"),
+            "sv": introspect::artifact_resource_uri(run_id, introspect::ARTIFACT_PART_SV),
+            "introspection": introspect::artifact_resource_uri(
+                run_id,
+                introspect::ARTIFACT_PART_INTROSPECTION,
+            ),
+            "manifest": introspect::artifact_resource_uri(
+                run_id,
+                introspect::ARTIFACT_PART_MANIFEST,
+            ),
         }
     })
 }
@@ -2811,6 +2836,121 @@ mod tests {
         );
         // A tool-level error (isError), not a JSON-RPC protocol error.
         assert_eq!(resp["result"]["isError"], true);
+    }
+
+    /// `MCP-ARTIFACT-URI-RESOLUTION.1` — EVERY PUBLISHED ARTIFACT URI IS FOLLOWED,
+    /// never reconstructed.
+    ///
+    /// This is the test whose absence let the defect ship. Every other resource test in
+    /// this file `format!`s the URI it is about to read, which proves the *resolver*
+    /// works and says nothing about whether a *document* points at something real — and
+    /// the `ArtifactDescriptor` pointed at `…/<top>.sv`, which the resolver has never
+    /// accepted, through `analyze`, `introspect` and the CLI's `--introspect` alike.
+    ///
+    /// So this one takes each URI out of the document that published it and feeds that
+    /// exact string back, which is the only thing an agent can do with a pointer. It
+    /// covers both descriptor mint sites: the module lane and — via a hierarchy config —
+    /// the design lane, which had the same bug and no test of its own.
+    #[test]
+    fn every_published_artifact_uri_resolves() {
+        fn follow(server: &mut McpServer, id: i64, uri: &str, what: &str) -> String {
+            let resp = server
+                .handle(&req(id, "resources/read", json!({ "uri": uri })))
+                .unwrap();
+            assert!(
+                resp.get("error").is_none(),
+                "{what} published `{uri}`, which resources/read refused: {:?}",
+                resp.get("error"),
+            );
+            resp["result"]["contents"][0]["text"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string()
+        }
+
+        let mut s = McpServer::new();
+
+        // (1) `introspect` — a module artifact.
+        let doc: Value = serde_json::from_str(&tool_text_of(&call(
+            &mut s,
+            1,
+            "introspect",
+            json!({"seed": 7}),
+        )))
+        .unwrap();
+        let uri = doc["artifact"]["sv"]["uri"].as_str().unwrap().to_string();
+        let sv = follow(&mut s, 2, &uri, "introspect's artifact.sv.uri");
+        assert!(
+            sv.contains("module "),
+            "the SV resource is the emitted module"
+        );
+        assert_eq!(
+            doc["artifact"]["sv"]["bytes"].as_u64().unwrap() as usize,
+            sv.len(),
+            "the descriptor's size hint must describe the resource it points at",
+        );
+
+        // (2) `analyze` — the same descriptor, reached through the other tool.
+        let doc: Value = serde_json::from_str(&tool_text_of(&call(
+            &mut s,
+            3,
+            "analyze",
+            json!({ "seed": 7, "query": "node_drivers" }),
+        )))
+        .unwrap();
+        let uri = doc["artifact"]["sv"]["uri"].as_str().unwrap().to_string();
+        assert!(follow(&mut s, 4, &uri, "analyze's artifact.sv.uri").contains("module "));
+
+        // (3) `generate` — publishes its pointers under `resources`, not `artifact`.
+        let gen: Value = serde_json::from_str(&tool_text_of(&call(
+            &mut s,
+            5,
+            "generate",
+            json!({"seed": 7}),
+        )))
+        .unwrap();
+        for key in ["sv", "introspection"] {
+            let uri = gen["resources"][key].as_str().unwrap().to_string();
+            assert!(!follow(&mut s, 6, &uri, "generate's resources").is_empty());
+        }
+
+        // (4) THE DESIGN LANE — the second descriptor mint site, which had the same
+        // defect and, until now, no test that followed anything it published.
+        let cfg = Config {
+            seed: 42,
+            hierarchy_depth: 1,
+            num_leaf_modules: 2,
+            num_child_instances: 2,
+            ..Config::default()
+        };
+        let doc: Value = serde_json::from_str(&tool_text_of(&call(
+            &mut s,
+            7,
+            "introspect",
+            json!({ "seed": 42, "config": serde_json::to_value(&cfg).unwrap() }),
+        )))
+        .unwrap();
+        assert_eq!(doc["artifact"]["kind"], "design");
+        let uri = doc["artifact"]["sv"]["uri"].as_str().unwrap().to_string();
+        assert!(follow(&mut s, 8, &uri, "the DESIGN artifact.sv.uri").contains("module "));
+
+        // (5) AND EVERY URI `resources/list` ADVERTISES, for the artifacts now cached —
+        // the surface that was right all along, asserted so the two cannot swap places.
+        let list = s.handle(&req(9, "resources/list", json!({}))).unwrap();
+        let advertised: Vec<String> = list["result"]["resources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["uri"].as_str().unwrap().to_string())
+            .filter(|u| u.starts_with("anvil://artifact/"))
+            .collect();
+        assert!(
+            !advertised.is_empty(),
+            "artifacts were cached, so they are advertised"
+        );
+        for (n, uri) in advertised.iter().enumerate() {
+            follow(&mut s, 100 + n as i64, uri, "resources/list");
+        }
     }
 
     #[test]

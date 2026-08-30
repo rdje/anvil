@@ -43,7 +43,7 @@ Every document is a thin, versioned envelope:
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/3f1cad578805bd04/mod_42_0000.sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/3f1cad578805bd04/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
