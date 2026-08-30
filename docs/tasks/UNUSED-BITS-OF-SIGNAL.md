@@ -77,7 +77,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 - ID: `UNUSED-BITS-OF-SIGNAL`
   Status: `active`
   Goal: `Emitted RTL stops computing bits nobody reads, to whatever level is ruled achievable.`
-  Children: `UNUSED-BITS-OF-SIGNAL.0`, `UNUSED-BITS-OF-SIGNAL.1`, `UNUSED-BITS-OF-SIGNAL.1a`, `UNUSED-BITS-OF-SIGNAL.2`, `UNUSED-BITS-OF-SIGNAL.3`, `UNUSED-BITS-OF-SIGNAL.4`, `UNUSED-BITS-OF-SIGNAL.4a`, `UNUSED-BITS-OF-SIGNAL.5`
+  Children: `UNUSED-BITS-OF-SIGNAL.0`, `UNUSED-BITS-OF-SIGNAL.1`, `UNUSED-BITS-OF-SIGNAL.1a`, `UNUSED-BITS-OF-SIGNAL.2`, `UNUSED-BITS-OF-SIGNAL.3`, `UNUSED-BITS-OF-SIGNAL.4`, `UNUSED-BITS-OF-SIGNAL.4a`, `UNUSED-BITS-OF-SIGNAL.4a1`, `UNUSED-BITS-OF-SIGNAL.4a2`, `UNUSED-BITS-OF-SIGNAL.4a3`, `UNUSED-BITS-OF-SIGNAL.5`
 
 - ID: `UNUSED-BITS-OF-SIGNAL.0`
   Status: `done`
@@ -122,9 +122,28 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
   Commit: `this UNUSED-BITS-OF-SIGNAL.4 commit`
 
 - ID: `UNUSED-BITS-OF-SIGNAL.4a`
+  Status: `active`
+  Goal: `Deliver 0122's ruling to the ten-surface pattern: the construction-time constraint and its knob, the static-fold counter, the repo-owned gate and the closing measurement.`
+  Children: `UNUSED-BITS-OF-SIGNAL.4a1`, `UNUSED-BITS-OF-SIGNAL.4a2`, `UNUSED-BITS-OF-SIGNAL.4a3`
+
+- ID: `UNUSED-BITS-OF-SIGNAL.4a1`
   Status: `pending`
-  Goal: `Implement 0122's ruling: constrain the decision operand of CaseMux / CasezMux / ForFold at construction so a statically folded structured gate is never built, behind a knob at default 0.0.`
-  Acceptance: `THE PREDICATE IS THE EMITTER'S OWN AND THE ARGUMENT MUST STAY CLOSED. Use the emitter's exact condition -- operand 0 is a Node::Constant, matching constant_value(m, operands[0]).is_some() -- and NOT the pool-only sibling's stronger !deps.is_empty(), because the stronger one also rejects an all-constant Gate the emitter is happy with and, worse, declining a Gate strands an orphan gate and trades this tree's defect for count_orphan_gates'. A declined Constant costs nothing: it is not a Node::Gate and is never declared as a wire. THE SITES ARE THE THREE RECURSIVE AND FRAME BUILDERS, not the pool-only three, which already have the property structurally (pick_terminal_dep_bearing filters empty DepSets and Node::Constant has an empty one) -- verify that claim before touching them rather than assuming 0122 got it right. OPT-IN AND BYTE-IDENTICAL: the knob defaults to 0.0 and tests/snapshots.rs must be untouched by the landing commit; an accepted snapshot in this slice is a defect, not an intended output change. CARRY THE TEN-SURFACE PATTERN: the knob, the static-fold counter 0122 (g) rules must land with it (how many constructions emitted no block -- the number ANVIL's own surfaces cannot report today, .3 measuring 1296 of 3720 externally), a repo-owned tool_matrix gate, and the book section. THE CLOSING MEASUREMENT IS RE-RUN AND STATED: scripts/dead_signal_attribution.py at the knob raised, against .3's 591 / 586 baseline, and the leaf reports what actually moved rather than what was predicted to. DO NOT WIDEN SCOPE TO .2's CLASS -- Bits of signal are not used is disjoint and still owed its own ruling.`
+  Goal: `Land the constraint itself: a knob at default 0.0 that stops the recursive and frame builders from giving a CaseMux / CasezMux / ForFold a Constant decision operand, so no arm that will be dropped is ever built.`
+  Acceptance: `THE PREDICATE IS THE EMITTER'S OWN AND THE ARGUMENT MUST STAY CLOSED. Use the emitter's exact condition -- operand 0 is a Node::Constant, matching constant_value(m, operands[0]).is_some() -- and NOT the pool-only sibling's stronger !deps.is_empty(), because the stronger one also rejects an all-constant Gate the emitter is happy with and, worse, declining a Gate strands an orphan gate and trades this tree's defect for count_orphan_gates'. A declined Constant costs nothing: it is not a Node::Gate and is never declared as a wire. THE SITES ARE THE THREE RECURSIVE BUILDERS in src/gen/cone/motifs.rs, which the frame lane also calls, and NOT the pool-only three -- but VERIFY that structural claim rather than trusting 0122: assert in a test that the pool-only lane cannot produce a folded gate, so the asymmetry the ruling rests on is checked and not remembered. OPT-IN AND BYTE-IDENTICAL: default 0.0, and tests/snapshots.rs MUST be untouched by the landing commit -- an accepted snapshot here is a defect, not an intended output change. THE KNOB EARNS ITS TEST AT 1.0, NOT AT THE DEFAULT: a default-off knob is trivially byte-identical, so the leaf owes a test that RAISES it and asserts the property directly over the IR -- no structured gate has a Constant operand 0 -- across several seeds, plus the reproducibility guarantee at the raised value. Carry the knob to USER_GUIDE.md, book/src/knobs.md and every ENUMERATION-PARITY-fenced list it belongs to. DO NOT LAND THE COUNTER, THE GATE OR THE MEASUREMENT HERE -- .4a2 and .4a3 own them.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `UNUSED-BITS-OF-SIGNAL.4a2`
+  Status: `pending`
+  Goal: `Land the static-fold counter 0122 (g) adopts as option (iii)'s surviving residue: how many structured constructions emit no block at all, which no ANVIL surface can report today.`
+  Acceptance: `THE GAP IS NOT THAT A METRIC LIES AND THE LEAF MUST NOT SAY IT DOES. num_case_mux_blocks / num_casez_mux_blocks / num_for_fold_blocks are documented as blocks BUILT, count exactly that, and are the right quantity for the knob-firing check USER_GUIDE.md and book/src/knobs.md use them for. What is missing is the OTHER number -- how many of those constructions the emitter resolves away -- which .3 could only get with an external instrument (1296 of 3720). DERIVE IT OVER THE IR WITH THE EMITTER'S OWN CONDITION so the two cannot drift, and split it per op the way the built counters are. IT IS ALSO WHAT MAKES .4a1's KNOB OBSERVABLE, which is why it is a sibling and not an afterthought: raising the knob must drive it toward zero, and that is a test. Carry it to the introspection schema, docs/AGENT_INTROSPECTION_SCHEMA.md, USER_GUIDE.md and the book, with a schema_version bump if and only if the schema contract actually changes -- 0121 is the precedent for arguing that either way rather than bumping to be safe.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `UNUSED-BITS-OF-SIGNAL.4a3`
+  Status: `pending`
+  Goal: `Close the surface: the repo-owned tool_matrix gate and book section the ten-surface pattern requires, and the closing measurement this tree's acceptance criterion asks for.`
+  Acceptance: `THE MEASUREMENT IS THE TREE'S ACCEPTANCE CRITERION AND IT MUST REPORT WHAT MOVED, NOT WHAT WAS PREDICTED. Re-run scripts/dead_signal_attribution.py at the knob raised against .3's 591 / 586 baseline and state the delta as measured -- if it is not the predicted 586 the leaf reports the shortfall and attributes it, exactly as .1 and .3 did when their own hypotheses failed. Verilator 5.046, Yosys 0.64 and Icarus are available locally, so the corpus run is real and not deferred. THE GATE IS THE REPO-OWNED ONE, in the shape the other emit surfaces already have, with coverage_gaps = [] as the exit criterion. NOTE THE ACCEPTED LIMIT RATHER THAN HIDING IT: the knob ships at 0.0, so this measures a reachable state and not the default artifact, and the leaf must say so where it publishes the number. If the delta warrants revisiting whether the default should move, that is a NEW leaf and a ruling -- do not move a default inside a gate leaf.`
   Verification: `pending`
   Commit: `pending`
 
@@ -139,9 +158,11 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `UNUSED-BITS-OF-SIGNAL.4a` | `pending` | **The ruling is made and the artifact has not moved yet.** `0122` reaches **99.2 %** of the read-nowhere class by constraining one operand at construction, and the shape is fully specified — knob at `0.0`, the emitter's own predicate, the static-fold counter, a gate, a book section. It stays ahead of `.2` for the reason `.3` and `.4` did: this class is the larger one, and its treatment is now the only one in this tree that is *designed*. |
-| 2 | `UNUSED-BITS-OF-SIGNAL.2` | `pending` | The A/B/C ruling, with a **measured and now bounded** reach: at most 28.3 % of 837, and **4.9–5.5 %** across four seeds if it is the retired branch's shape alone. Option A stays void; C is the only one bounded by neither the five categories nor that ceiling. `.3` sharpened the bound from the other side, and `.4` sharpened it again: the class `.2` does **not** cover is one emitted form with its own treatment, so the two are genuinely disjoint. |
-| 3 | `UNUSED-BITS-OF-SIGNAL.5` | `pending` | The **5** flop `Q` registers, deferred to an owner at `0122` §(i) rather than into silence. Attribution first — and its one live possibility is that they are a sub-case of `0122` rather than a second form, which is the answer that would change what `.4a` is worth. Last because it is 0.8 % of the class and may not survive a change of seed. |
+| 1 | `UNUSED-BITS-OF-SIGNAL.4a1` | `pending` | **The constraint itself, and the only child that changes generated RTL.** `0122`'s ruling reaches **99.2 %** of the read-nowhere class; this is the knob that carries it, at default `0.0` and DUT byte-identical, with the property asserted at the *raised* value where it is not trivially true. |
+| 2 | `UNUSED-BITS-OF-SIGNAL.4a2` | `pending` | The static-fold counter — option (iii)'s surviving residue, and what makes `.4a1`'s knob observable. Second because a counter over an unchanged IR is worth less than the change it measures. |
+| 3 | `UNUSED-BITS-OF-SIGNAL.4a3` | `pending` | The repo-owned gate, the book section, and the **closing measurement** this tree's acceptance criterion asks for. Last by construction: it measures what the two before it land. |
+| 4 | `UNUSED-BITS-OF-SIGNAL.2` | `pending` | The A/B/C ruling, with a **measured and now bounded** reach: at most 28.3 % of 837, and **4.9–5.5 %** across four seeds if it is the retired branch's shape alone. Option A stays void; C is the only one bounded by neither the five categories nor that ceiling. `.3` sharpened the bound from the other side, and `.4` sharpened it again: the class `.2` does **not** cover is one emitted form with its own treatment, so the two are genuinely disjoint. |
+| 5 | `UNUSED-BITS-OF-SIGNAL.5` | `pending` | The **5** flop `Q` registers, deferred to an owner at `0122` §(i) rather than into silence. Attribution first — and its one live possibility is that they are a sub-case of `0122` rather than a second form, which is the answer that would change what `.4a` is worth. Last because it is 0.8 % of the class and may not survive a change of seed. |
 | — | `UNUSED-BITS-OF-SIGNAL.4` | `done` | **A fourth option, and the doctrine never had to be weakened.** The decision operand is bound *before* the arms, so the emitter's fold condition is decidable one statement earlier — and the pool-only sibling **already** constrains it. `(i)` refused on three grounds (it re-opens a measured Icarus defect and widens three shipped surfaces), `(ii)` refused **by** the β rejection, `(iii)` adopted as a by-product. Ruling: [`0122`](../decisions/0122-a-dropped-arm-is-not-built-the-fold-condition-is-decidable-before-the-arms.md). |
 | — | `UNUSED-BITS-OF-SIGNAL.3` | `done` | **One form, and the leaf's own hypothesis was wrong.** **586 of 591** read-nowhere signals are gates whose every IR reader is a **statically folded** `case_mux`/`casez_mux`; **0** have a live reader. The two named suspects both consume `Constant` nodes, which are never declared as wires. Producer: [`scripts/dead_signal_attribution.py`](../toolbox/dead-signal-attribution.md); ruling: [`0120`](../decisions/0120-a-statically-folded-case-arm-is-used-in-the-ir-and-dead-in-the-text.md). |
 | — | `UNUSED-BITS-OF-SIGNAL.1a` | `done` | **The findings survive a change of seed and the census refuses to guess past a change of knobs.** Ordering holds at seeds 1/42/999; floors at 3 of 4 presets; every disagreement is `missed`-only, so every published figure is a **lower bound**. Corrected the one limit that was understated — knobs. |
@@ -291,6 +312,15 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 | `UNUSED-BITS-OF-SIGNAL.0` | `UNUSED-BITS-OF-SIGNAL.0 — a stale branch is retired for its premise, not its age` | Registers this tree and decision `0118`; precedes the owner-directed deletion of both worktrees and both branches. **No `src/` change.** |
 
 ## Changelog
+
+- `2026-08-30` (`.4a`): **Split before implementation, and the mis-sizing was mine.** `.4a` was
+  registered one commit earlier carrying `0122` §(h)'s whole shape — the constraint, the
+  counter, the gate, the book section and the closing measurement — which is four
+  independently reviewable things and `docs/TASK_TREE.md`'s splitting criteria 1 and 2 in one
+  node. It is now a container over `.4a1` (the constraint and its knob — the only child that
+  changes generated RTL), `.4a2` (the static-fold counter) and `.4a3` (the gate, the book
+  section and the closing measurement). `0122` §(h) is unamended: the shape is preserved
+  across the three, not reduced.
 
 - `2026-08-30` (`.4`): **Ruled, and the leaf's own three-option framing did not survive it.**
   There is a fourth option: constrain the decision operand at **construction**, one statement
