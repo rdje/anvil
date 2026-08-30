@@ -69,15 +69,36 @@ def _run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, **kw)
 
 
-def emit(seed: int, extra: list[str] | None = None) -> str:
+# A single generated module is sub-second; anything approaching this is a hang, and a
+# hang is a FLOOR rather than a wait. Measured once during `POOL-INDEX-STALENESS.2`: an
+# `anvil --seed 1 --count 1` sat for four minutes at zero CPU and the sweep simply
+# stopped, which from outside is indistinguishable from a slow corpus. A stalled run
+# publishes no number either way, so it should say so.
+BINARY_TIMEOUT_S = 120
+
+
+def _run_binary(args: list[str], what: str) -> subprocess.CompletedProcess:
+    """Invoke the release binary under a deadline; a stall is a floor, not a wait."""
     if not BINARY.exists():
         raise ProbeError(
             f"{BINARY.relative_to(ROOT)} is absent — run `cargo build --release` first"
         )
-    res = _run([str(BINARY), "--seed", str(seed), "--count", "1", *(extra or [])])
+    try:
+        res = _run([str(BINARY), *args], timeout=BINARY_TIMEOUT_S)
+    except subprocess.TimeoutExpired as exc:
+        raise ProbeError(
+            f"{what} did not finish within {BINARY_TIMEOUT_S}s — the sweep is incomplete, "
+            "so no rate from it means anything"
+        ) from exc
     if res.returncode != 0:
-        raise ProbeError(f"anvil exited {res.returncode} at seed {seed}: {res.stderr[-300:]}")
-    return res.stdout
+        raise ProbeError(f"{what} exited {res.returncode}: {res.stderr[-300:]}")
+    return res
+
+
+def emit(seed: int, extra: list[str] | None = None) -> str:
+    return _run_binary(
+        ["--seed", str(seed), "--count", "1", *(extra or [])], f"anvil at seed {seed}"
+    ).stdout
 
 
 def scan_module(sv: str, seed: int) -> dict:
@@ -231,6 +252,22 @@ CALL_SITE = "        let replacement = cone::pick_terminal_dep_bearing(g, m, poo
 CALL_PROBE_TAG = "POOL_STALE_PROBE"
 
 
+# Where `finalize_generated_module` INVOKES the repair — the point at which the pool has
+# been through every cleanup pass and is about to be read. Distinct from `CALL_SITE`,
+# which is the pick inside the repair itself.
+REPAIR_INVOCATION = "    let repaired_constant_drives = repair_constant_output_roots(g, m, pool);"
+
+
+def _call_rate_probe() -> str:
+    """The replacement text for the repair's call-site tag — shared by both modes."""
+    return (
+        CALL_SITE.strip()
+        + r'\n        eprintln!("'
+        + CALL_PROBE_TAG
+        + r' {}", matches!(m.nodes[replacement as usize], Node::Constant { .. }));'
+    )
+
+
 def _call_rate_expr() -> str:
     """Insert a counting line at the repair's call site, tagged and reverted.
 
@@ -239,13 +276,7 @@ def _call_rate_expr() -> str:
     a published figure with no producer — the failure `0122` §(D) records. Applied and
     restored through `negative_control.sh`, so the number is re-runnable by anyone.
     """
-    probe = (
-        CALL_SITE.strip()
-        + r'\n        eprintln!("'
-        + CALL_PROBE_TAG
-        + r' {}", matches!(m.nodes[replacement as usize], Node::Constant { .. }));'
-    )
-    return rf"s/\Q{CALL_SITE.strip()}\E/{probe}/g"
+    return rf"s/\Q{CALL_SITE.strip()}\E/{_call_rate_probe()}/g"
 
 
 def call_rate(seeds: range) -> dict:
@@ -269,9 +300,8 @@ def call_rate(seeds: range) -> dict:
         calls = stale = 0
         modules_calling = 0
         for seed in seeds:
-            out = _run([str(BINARY), "--seed", str(seed), "--count", "1"])
-            if out.returncode != 0:
-                raise ProbeError(f"anvil exited {out.returncode} at seed {seed}")
+            out = _run_binary(["--seed", str(seed), "--count", "1"],
+                              f"the probed anvil at seed {seed}")
             lines = [l for l in out.stderr.splitlines() if l.startswith(CALL_PROBE_TAG)]
             if lines:
                 modules_calling += 1
@@ -290,6 +320,292 @@ def call_rate(seeds: range) -> dict:
         if restore.returncode != 0:
             print(f"constant-output-root: RESTORE FAILED for {MODULE_RS}: "
                   f"{restore.stderr.strip()[:300]}", file=sys.stderr)
+        rebuild = _run(["cargo", "build", "--release"])
+        if rebuild.returncode != 0:
+            print("constant-output-root: rebuild after restore FAILED — "
+                  f"{BINARY.relative_to(ROOT)} is now the MUTATED binary", file=sys.stderr)
+
+
+PTDB_SIG = "pub(crate) fn pick_terminal_dep_bearing("
+PTDB_TAG = "PTDB_PROBE"
+POOL_PRE_TAG = "POOL_PRE"
+POOL_POST_TAG = "POOL_POST"
+FINALIZE_HEAD = "    summarize_flop_mux_metadata(m);"
+
+# The contamination predicate, as one Rust expression, used at both pool probe points.
+_CONTAMINATED = (
+    "pool.iter().filter(|e| !e.deps.is_empty() "
+    "&& matches!(m.nodes[e.node as usize], Node::Constant { .. })).count()"
+)
+
+
+def _guarantee_expr() -> str:
+    """Wrap `pick_terminal_dep_bearing` so EVERY return path reports its variant.
+
+    The subject is the guarantee itself — *"structurally cannot return a
+    `Node::Constant`"* — rather than one caller's exposure, so the probe goes on the
+    helper and covers the tier-1 pool pick and the width-adapter fallback alike. The
+    original body becomes the inner function verbatim; only the entry point is new,
+    which is why the anchor is the signature's first line and nothing else moves.
+    """
+    inner = (
+        PTDB_SIG
+        + r"\n    g: &mut Generator,"
+        + r"\n    m: &mut Module,"
+        + r"\n    pool: &mut SignalPool,"
+        + r"\n    width: u32,"
+        + r"\n    exclude: Option<NodeId>,"
+        + r"\n) -> NodeId {"
+        + r"\n    let picked = pick_terminal_dep_bearing_probe_inner(g, m, pool, width, exclude);"
+        + r'\n    eprintln!("' + PTDB_TAG
+        + r' {}", matches!(m.nodes[picked as usize], Node::Constant { .. }));'
+        + r"\n    picked"
+        + r"\n}"
+        + r"\n"
+        + r"\nfn pick_terminal_dep_bearing_probe_inner("
+    )
+    return rf"s/\Q{PTDB_SIG}\E/{inner}/g"
+
+
+def _module_probe_expr() -> str:
+    """Three probes in ONE expression, because one file gets one backup slot.
+
+    `negative_control.sh` keeps a single backup per subject and refuses a second
+    `apply` over it, which is the right contract — so the three module-side probes are
+    chained with perl's `+`, and the count it asserts is their sum. Any one of them
+    failing to match therefore still trips the exit-9 *the experiment did not run*
+    class only if ALL three miss; the per-probe floor is the tag counts below, each of
+    which is checked for silence separately.
+
+    * `POOL_PRE`  — the pool as CONSTRUCTION left it, before any cleanup pass.
+    * `POOL_POST` — the same pool where the default-on repair reads it.
+    * the repair's own call-site tag, shared verbatim with `--call-rate`.
+    """
+    pre = (
+        FINALIZE_HEAD
+        + r'\n    eprintln!("' + POOL_PRE_TAG + r' {} {}", '
+        + _CONTAMINATED + r", pool.len());"
+    )
+    post = (
+        r'    eprintln!("' + POOL_POST_TAG + r' {} {}", '
+        + _CONTAMINATED + r", pool.len());"
+        + r"\n" + REPAIR_INVOCATION
+    )
+    return (
+        rf"s/\Q{FINALIZE_HEAD}\E/{pre}/g"
+        rf" + s/\Q{REPAIR_INVOCATION}\E/{post}/g"
+        rf" + s/\Q{CALL_SITE}\E/{_call_rate_probe()}/g"
+    )
+
+
+INTERN_RS = "src/ir/intern.rs"
+INTERN_TAG = "INTERN_RET"
+
+# The three points at which `Module::intern_gate` SHORT-CIRCUITS: it may return the id of
+# a node it did not create, and that node can be a `Node::Constant` while the caller is
+# holding a non-empty `DepSet` computed from the operands it asked for. Derived from the
+# source by `--self-test` row S14, not remembered: a fourth short-circuit added later
+# would make an attribution over these three incomplete without saying so.
+INTERN_SHORT_CIRCUITS = (
+    ("flatten_associative", "flat_id"),
+    ("fold_constants", "folded_id"),
+    ("apply_peephole", "rewritten_id"),
+)
+
+
+def _intern_return_line(var: str) -> str:
+    """The verbatim `return` line of one short-circuit — the anchor and the floor."""
+    return f"                return ({var}, is_new);"
+
+
+def _intern_probe_expr() -> str:
+    """Report, at each short-circuit, whether it hands back a CONSTANT under non-empty deps.
+
+    That triple — `is_new`, `deps` non-empty, the returned node is a `Node::Constant` — is
+    exactly a contaminated pool record at construction, because every `pool.add` in the
+    generator is guarded by `if is_new` and passes the `deps` it computed for the gate it
+    ASKED for. It is an upper bound, not the count: not every `intern_gate` caller adds to
+    the pool. An upper bound is what an attribution needs here — a candidate that cannot
+    reach the measured population is cleared by arithmetic alone.
+    """
+    parts = []
+    for callee, var in INTERN_SHORT_CIRCUITS:
+        line = _intern_return_line(var)
+        probe = (
+            r'                eprintln!("' + INTERN_TAG + " " + callee
+            + r' {} {} {}", is_new, !deps.is_empty(), '
+            + rf"matches!(self.nodes[{var} as usize], Node::Constant {{ .. }}));"
+            + r"\n" + line
+        )
+        parts.append(rf"s/\Q{line}\E/{probe}/")
+    return " + ".join(parts)
+
+
+def attribute_construction(seeds: range) -> dict:
+    """WHO contaminates the pool during construction, before any cleanup pass runs?
+
+    `POOL-INDEX-STALENESS.1` recorded, as the fact `.2` should start from, that *"during
+    construction no node has been rewritten in place, so a `Constant` is already excluded
+    by the pool's own empty-`DepSet` record"* — and told `.2` to measure it. It is
+    **false**, and `--guarantee-exposure` measures by how much. This mode names the writer.
+
+    The candidate is not an in-place rewrite at all, which is why `.0`'s and `.1`'s writer
+    set — derived from `compact.rs` — could not contain it: `Module::intern_gate` can
+    return the id of a node it did **not** create, through associative flattening,
+    constant folding or a peephole rewrite. The caller cannot tell, so it runs its
+    `if is_new { pool.add(id, width, deps) }` with the `DepSet` of the gate it asked for
+    while the id names a `Node::Constant`.
+
+    Each short-circuit is counted separately, so *"disabling either changes nothing"*
+    never has to be interpreted (`0122` §(D)).
+    """
+    res = _run([str(NEGATIVE_CONTROL), "apply", INTERN_RS, _intern_probe_expr()])
+    if res.returncode != 0:
+        raise ProbeError(
+            f"apply failed on {INTERN_RS} (exit {res.returncode}) — the construction "
+            f"attribution did not run: {res.stderr.strip()[:300]}"
+        )
+    try:
+        build = _run(["cargo", "build", "--release"])
+        if build.returncode != 0:
+            raise ProbeError(f"the probed tree does not build: {build.stderr.strip()[-400:]}")
+        seen = {callee: 0 for callee, _ in INTERN_SHORT_CIRCUITS}
+        contaminating = {callee: 0 for callee, _ in INTERN_SHORT_CIRCUITS}
+        for seed in seeds:
+            out = _run_binary(["--seed", str(seed), "--count", "1"],
+                              f"the probed anvil at seed {seed}")
+            for line in out.stderr.splitlines():
+                if not line.startswith(INTERN_TAG):
+                    continue
+                _, callee, is_new, has_deps, is_const = line.split()
+                seen[callee] = seen.get(callee, 0) + 1
+                if is_new == "true" and has_deps == "true" and is_const == "true":
+                    contaminating[callee] = contaminating.get(callee, 0) + 1
+        if sum(seen.values()) == 0:
+            raise ProbeError(
+                "no short-circuit fired across the whole sweep — the probe did not land, "
+                "and a silent probe is not a clean result"
+            )
+        return {"short_circuits_taken": seen, "contaminating_returns": contaminating,
+                "modules": len(list(seeds))}
+    finally:
+        restore = _run([str(NEGATIVE_CONTROL), "restore", INTERN_RS])
+        if restore.returncode != 0:
+            print(f"constant-output-root: RESTORE FAILED for {INTERN_RS}: "
+                  f"{restore.stderr.strip()[:300]}", file=sys.stderr)
+        rebuild = _run(["cargo", "build", "--release"])
+        if rebuild.returncode != 0:
+            print("constant-output-root: rebuild after restore FAILED — "
+                  f"{BINARY.relative_to(ROOT)} is now the MUTATED binary", file=sys.stderr)
+
+
+def guarantee_exposure(seeds: range) -> dict:
+    """Is the dep-bearing guarantee intact DURING construction, or only broken after it?
+
+    `POOL-INDEX-STALENESS.1` left `.2` one fact to start from and told it to measure
+    rather than assume it: *"during construction no node has been rewritten in place, so
+    a `Constant` is already excluded by the pool's own empty-`DepSet` record."*
+
+    **That is a claim about the INDEX, so the index is what is read** — not one caller's
+    luck. A call-site probe alone cannot answer it: a helper nothing calls on this corpus
+    reports a comfortable zero whatever the pool contains, and the pool is what the
+    guarantee rests on. So two things are measured on one build and one sweep:
+
+    * the **pool**, at the two points that matter — as construction left it, and where
+      the default-on repair reads it. A `Node::Constant` entry whose recorded `DepSet` is
+      non-empty is a contaminated record, whoever wrote it.
+    * the **helper**, at every call from anywhere, with the one post-construction caller
+      tagged at its own call site so the counts nest and subtract honestly.
+    """
+    res = _run([str(NEGATIVE_CONTROL), "apply", TERMINALS_RS, _guarantee_expr()])
+    if res.returncode != 0:
+        raise ProbeError(
+            f"apply failed on {TERMINALS_RS} (exit {res.returncode}) — the guarantee "
+            f"experiment did not run: {res.stderr.strip()[:300]}"
+        )
+    applied = [TERMINALS_RS]
+    try:
+        res = _run([str(NEGATIVE_CONTROL), "apply", MODULE_RS, _module_probe_expr()])
+        if res.returncode != 0:
+            raise ProbeError(
+                f"apply failed on {MODULE_RS} (exit {res.returncode}) — the guarantee "
+                f"experiment did not run: {res.stderr.strip()[:300]}"
+            )
+        applied.append(MODULE_RS)
+        build = _run(["cargo", "build", "--release"])
+        if build.returncode != 0:
+            raise ProbeError(f"the probed tree does not build: {build.stderr.strip()[-400:]}")
+
+        calls = const_returns = repair_calls = repair_const = 0
+        pre_dirty = pre_entries = post_dirty = post_entries = 0
+        pre_lines = post_lines = 0
+        modules_dirty_pre = modules_dirty_post = 0
+        for seed in seeds:
+            out = _run_binary(["--seed", str(seed), "--count", "1"],
+                              f"the probed anvil at seed {seed}")
+            for line in out.stderr.splitlines():
+                if line.startswith(PTDB_TAG):
+                    calls += 1
+                    const_returns += line.endswith("true")
+                elif line.startswith(CALL_PROBE_TAG):
+                    repair_calls += 1
+                    repair_const += line.endswith("true")
+                elif line.startswith(POOL_PRE_TAG):
+                    _, dirty, total = line.split()
+                    pre_lines += 1
+                    pre_dirty += int(dirty)
+                    pre_entries += int(total)
+                    modules_dirty_pre += int(dirty) > 0
+                elif line.startswith(POOL_POST_TAG):
+                    _, dirty, total = line.split()
+                    post_lines += 1
+                    post_dirty += int(dirty)
+                    post_entries += int(total)
+                    modules_dirty_post += int(dirty) > 0
+        n = len(list(seeds))
+        for tag, seen in ((POOL_PRE_TAG, pre_lines), (POOL_POST_TAG, post_lines)):
+            if seen == 0:
+                raise ProbeError(
+                    f"the {tag} probe printed nothing across the whole sweep — a silent "
+                    "probe and a clean pool are the same output and opposite facts"
+                )
+        if repair_calls == 0:
+            raise ProbeError(
+                "the repair probe printed nothing — the post-construction caller cannot "
+                "be subtracted out, so no construction-time figure may be published"
+            )
+        if repair_const > const_returns:
+            raise ProbeError(
+                f"the repair reported {repair_const} constant(s) but the helper only "
+                f"{const_returns} — the two probes are not nested, so the subtraction "
+                "is meaningless"
+            )
+        if pre_entries == 0 or post_entries == 0:
+            raise ProbeError(
+                "the pool is empty at a probe point — the denominator is missing, so a "
+                "zero numerator says nothing"
+            )
+        return {
+            "modules": n,
+            "calls": calls,
+            "constant_returns": const_returns,
+            "repair_calls": repair_calls,
+            "repair_constant_returns": repair_const,
+            "construction_calls": calls - repair_calls,
+            "construction_constant_returns": const_returns - repair_const,
+            "pool_pre_contaminated": pre_dirty,
+            "pool_pre_entries": pre_entries,
+            "pool_pre_modules": modules_dirty_pre,
+            "pool_post_contaminated": post_dirty,
+            "pool_post_entries": post_entries,
+            "pool_post_modules": modules_dirty_post,
+        }
+    finally:
+        for subject in reversed(applied):
+            restore = _run([str(NEGATIVE_CONTROL), "restore", subject])
+            if restore.returncode != 0:
+                print(f"constant-output-root: RESTORE FAILED for {subject}: "
+                      f"{restore.stderr.strip()[:300]}", file=sys.stderr)
         rebuild = _run(["cargo", "build", "--release"])
         if rebuild.returncode != 0:
             print("constant-output-root: rebuild after restore FAILED — "
@@ -398,6 +714,45 @@ def self_test() -> int:
     row("S10 each candidate has a verbatim disable target",
         all(f"pub fn {c}(m: &mut Module) -> u32 {{" in compact for c in CONSTANT_IZERS))
 
+    # S11 — the guarantee probe's anchor is verbatim AND unique: a wrapper inserted at
+    # the wrong signature would measure the post-construction sibling instead, which
+    # reads the node by construction and would report a comfortable zero.
+    row("S11 the guarantee probe has exactly one verbatim target",
+        src.count(PTDB_SIG) == 1, f"{src.count(PTDB_SIG)} occurrence(s)")
+
+    # S12 — the two pool probe points exist verbatim and are DISTINCT: reading the pool
+    # twice at the same place would report the cleanup passes' own writes as
+    # construction's, which is the exact confusion this mode exists to resolve.
+    row("S12 both pool probe points are verbatim and distinct",
+        module_rs.count(FINALIZE_HEAD) == 1
+        and module_rs.count(REPAIR_INVOCATION) == 1
+        and FINALIZE_HEAD != REPAIR_INVOCATION,
+        f"{module_rs.count(FINALIZE_HEAD)} / {module_rs.count(REPAIR_INVOCATION)}")
+
+    # S14 — the short-circuit set is DERIVED from intern.rs: every `return (x, is_new);`
+    # inside `intern_gate` must be a named candidate, so an attribution over a stale set
+    # fails here rather than in the report.
+    intern = (ROOT / INTERN_RS).read_text(encoding="utf-8")
+    head = intern[intern.index("pub fn intern_gate("):]
+    body = head[: head.index("\n    pub fn ")] if "\n    pub fn " in head else head
+    early = [l for l in body.splitlines() if l.startswith("                return (")]
+    # A short-circuit returning a LITERAL `false` for `is_new` can never reach a
+    # `pool.add`, because every one in the generator is guarded by `if is_new` — so the
+    # dedup-reuse path is excluded BY ITS RETURN VALUE rather than by being overlooked.
+    reachable = [l for l in early if not l.endswith(", false);")]
+    row("S14 every intern_gate short-circuit that can reach a pool.add is a named candidate",
+        len(reachable) == len(INTERN_SHORT_CIRCUITS)
+        and all(_intern_return_line(v) in intern for _, v in INTERN_SHORT_CIRCUITS),
+        f"{len(early)} short-circuit return(s), {len(reachable)} that can be is_new, "
+        f"{len(INTERN_SHORT_CIRCUITS)} candidate(s)")
+
+    # S13 — the pre-cleanup probe really is BEFORE the first in-place constant rewrite.
+    # A probe that drifted below `fold_proven_gates` would attribute that pass's writes
+    # to construction, and the number would look the same either way.
+    row("S13 the pre-cleanup probe precedes the first in-place rewrite",
+        module_rs.index(FINALIZE_HEAD) < module_rs.index("fold_proven_gates(m)")
+        < module_rs.index(REPAIR_INVOCATION))
+
     failed = sum(1 for _, ok, _ in rows if not ok)
     for name, ok, note in rows:
         print(f"  [{'ok' if ok else 'FAIL'}] {name}{(' — ' + note) if note else ''}")
@@ -415,6 +770,12 @@ def main() -> int:
                     help="leave-one-active over the in-place constant-izers (reverted after)")
     ap.add_argument("--call-rate", action="store_true",
                     help="per-call exposure at the repair's call site (probe, reverted after)")
+    ap.add_argument("--attribute-construction", action="store_true",
+                    help="which intern_gate short-circuit contaminates the pool during "
+                         "CONSTRUCTION (probe, reverted after)")
+    ap.add_argument("--guarantee-exposure", action="store_true",
+                    help="does pick_terminal_dep_bearing return a Constant during "
+                         "CONSTRUCTION too? (probe, reverted after)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
@@ -431,6 +792,10 @@ def main() -> int:
             out.update(attribute_writers(seeds))
         if args.call_rate:
             out["call_rate"] = call_rate(seeds)
+        if args.guarantee_exposure:
+            out["guarantee_exposure"] = guarantee_exposure(seeds)
+        if args.attribute_construction:
+            out["attribute_construction"] = attribute_construction(seeds)
     except ProbeError as exc:
         print(f"constant-output-root: FLOOR — {exc}", file=sys.stderr)
         return 2
@@ -447,6 +812,31 @@ def main() -> int:
             print(f"call rate: {c['stale']} of {c['calls']} repair call(s) were handed a "
                   f"node that is now a Node::Constant, across {c['modules_calling']} of "
                   f"{c['modules']} module(s) where the repair fired at all")
+        if "guarantee_exposure" in out:
+            e = out["guarantee_exposure"]
+            print(f"\nthe INDEX, over {e['modules']} module(s) — a pool entry that is a "
+                  f"Node::Constant with a non-empty DepSet:")
+            print(f"    as CONSTRUCTION left it:  {e['pool_pre_contaminated']} of "
+                  f"{e['pool_pre_entries']} entries, in {e['pool_pre_modules']} module(s)")
+            print(f"    where the REPAIR reads it: {e['pool_post_contaminated']} of "
+                  f"{e['pool_post_entries']} entries, in {e['pool_post_modules']} module(s)")
+            print("the READER — pick_terminal_dep_bearing returning a Node::Constant:")
+            print(f"    all call sites:                {e['constant_returns']} of "
+                  f"{e['calls']}")
+            print(f"    post-construction (the repair): {e['repair_constant_returns']} "
+                  f"of {e['repair_calls']}")
+            print(f"    construction:                   "
+                  f"{e['construction_constant_returns']} of {e['construction_calls']}")
+        if "attribute_construction" in out:
+            a = out["attribute_construction"]
+            print(f"\nconstruction-time writer, over {a['modules']} module(s) — an "
+                  f"intern_gate short-circuit returning a Node::Constant under non-empty "
+                  f"deps with is_new:")
+            for callee, _ in INTERN_SHORT_CIRCUITS:
+                print(f"    {callee:<22} {a['contaminating_returns'].get(callee, 0)} of "
+                      f"{a['short_circuits_taken'].get(callee, 0)} short-circuit(s) taken")
+            print("    (an UPPER BOUND on pool contamination: not every intern_gate "
+                  "caller adds to the pool)")
         if "node_truth_filter" in out:
             render("with the pool filter reading the node", out["node_truth_filter"])
             base = out["baseline"]["constant_driven_ports"]

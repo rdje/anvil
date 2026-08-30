@@ -844,6 +844,27 @@ constant except at depth-exhaustion edge cases. If those paths
 start producing folded selects, the fix is to thread a
 `require_deps` flag through `build_cone` recursion.
 
+**And that scope is not reached on the default artifact.** Measured
+`2026-08-30` over 200 modules, one per seed, at default knobs: of the
+**28** `pick_terminal_dep_bearing` calls the whole corpus makes, **0**
+come from construction — every one is
+`gen::module::repair_constant_output_roots`, which runs *after* the
+cleanup passes. The pool-mode helpers named above live in
+`gen::cone::build_graph_first`, and `ConstructionStrategy::GraphFirst`
+is now a silent alias for `Interleaved`, so nothing calls them; the one
+live construction-time caller sits behind `dynamic_decision_operand_prob`,
+default `0.0`.
+
+**The admissibility test is also an index rather than a structural
+property.** It reads the `DepSet` `SignalPool` recorded when the node was
+added, not the node — so a node rewritten in place afterwards is still
+admitted. Measured on the same corpus, **2 of those 28** calls returned a
+`Node::Constant`, which is how a **default-on** repair came to install a
+literal as an output drive root on 2 of 513 output ports. It is being
+repaired at the reader under `POOL-INDEX-STALENESS`; the ruling, the
+option space and the refusals are
+[`0125`](https://github.com/rdje/anvil/blob/main/docs/decisions/0125-a-guarantee-is-a-property-of-the-node-not-of-the-index-that-answers-for-it.md).
+
 ---
 
 ## 19 — Coefficient fits operand width

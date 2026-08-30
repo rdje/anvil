@@ -143,14 +143,31 @@ inside an already-chosen source's width. Both are listed above as α.
 
 **This is not a new discipline — the codebase already had it.** The
 mechanism is `pick_terminal_dep_bearing`, which skips pool entries with
-an empty `DepSet`; a `Constant`'s `DepSet` *is* empty, so it structurally
-cannot return one. It is used throughout the hierarchy builder, and a
+an empty `DepSet`. It is used throughout the hierarchy builder, and a
 regression test already guards the bridge — one whose own comment names
 this very class, *"the `2'h2 == 2'h2` constant-select defect observed in
 sample output"*. The retired pool-only builders applied it to this exact
 operand; the live recursive and frame lanes passed an unconstrained
 `build_cone`, whose terminal fallback mints a fresh constant. So the fix
 is an existing discipline reaching one more site.
+
+> **Correction — that filter is over an INDEX, and this sentence used to
+> claim it was structural.** It read *"a `Constant`'s `DepSet` is empty,
+> so it structurally cannot return one."* `SignalPool` stores a **copy**
+> of each node's `DepSet` taken when the node was added, so the sentence
+> is a claim about the pool rather than about the pick, and any write
+> that changes what a node *is* without rewriting that copy falsifies it.
+> Measured `2026-08-30` over 200 modules, one per seed, at default knobs
+> ([`0125`](https://github.com/rdje/anvil/blob/main/docs/decisions/0125-a-guarantee-is-a-property-of-the-node-not-of-the-index-that-answers-for-it.md)):
+> pool entries naming a `Node::Constant` while recording a non-empty
+> `DepSet` number **4 of 298,975** as construction leaves the pool, and
+> **6,782 of 298,975** — in **182 of 200** modules — where
+> `finalize_generated_module`'s repairs read it. The **construction-time**
+> writer is not a cleanup pass at all: `intern_gate` can return the id of
+> a node it did not create, so the caller records the *asked-for* gate's
+> `DepSet` against a `Node::Constant`. The guarantee is being repaired at
+> the reader — admissibility becomes a property of the node —
+> under `POOL-INDEX-STALENESS`.
 
 The constraint ships behind `dynamic_decision_operand_prob`, default
 `0.0` (`UNUSED-BITS-OF-SIGNAL.4a1`), like every comparable capability

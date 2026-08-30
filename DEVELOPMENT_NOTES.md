@@ -26675,3 +26675,73 @@ reported `Signal is not used: 0, Bits of signal are not used: 284` — so the ze
 established by a second instrument, sharing no reporting path, *before* the first one's floor
 was touched. Repairing a floor on the strength of the number it is blocking is how a floor
 becomes a formality.
+
+## The number that sizes a defect is not always the number that sizes its cause (2026-08-30)
+
+`POOL-INDEX-STALENESS.2`, ruling the treatment for a `SignalPool` record that outlives the
+node it describes.
+
+`.1` had measured the **consequence** carefully — three denominators, `2 of 28` repair
+calls, `2 of 513` output ports, `2 of 200` modules — and that is what a treatment would
+normally be sized against. `.2` measured the **index** instead, because the guarantee is a
+claim about the pool rather than about any caller:
+
+- as construction leaves it: **4 of 298,975** entries name a `Node::Constant` while
+  recording a non-empty `DepSet`, in 4 of 200 modules;
+- where the shipped repair reads it: **6,782 of 298,975**, in **182 of 200** modules.
+
+So the index is wrong in 91 % of modules and the artifact is wrong in 1 % of them. Both
+numbers are correct and they differ by two orders of magnitude, because **almost nothing
+reads the index**: on the default artifact the strict picker is called 28 times, and all 28
+calls come from the one broken caller. Size the fix on the artifact figure and you conclude
+the class is marginal; size it on the index and you conclude it is everywhere. The honest
+reading is that the artifact rate is small *for a reason that can change* — one knob, or one
+new caller, and it moves.
+
+**A call-site probe could not have found this at all.** A helper nothing calls reports a
+comfortable zero whatever the pool contains, which is the same output a healthy pool
+produces. The instrument had to read the *record* against the *node*, at two points chosen
+so the cleanup passes fall between them.
+
+## An open writer set is what refutes a writer-side fix (2026-08-30)
+
+Same leaf. The obvious repair for a stale index is *"the pass that writes the node also
+writes the record"*, and it is the fix closest to the cause. It was refused on arithmetic
+rather than on taste.
+
+`.0` and `.1` had derived the writer set from `src/ir/compact.rs` — and the census asserts
+that derivation in a `--self-test` row, so an attribution over a stale set fails in the
+self-test rather than in the report. `.2` then found a writer **outside** it, and not by
+finding a third pass: `Module::intern_gate` may return the id of a node it did **not**
+create — an associative flatten, a constant fold, a peephole rewrite — so the caller's
+`if is_new { pool.add(id, width, deps) }` records the `DepSet` of the gate it *asked for*
+against a `Node::Constant`. Measured: `fold_constants` **6 of 77,762** short-circuits;
+`apply_peephole` 0 of 61,956; `flatten_associative` 0 of 21.
+
+**The general form:** a fix whose correctness is *"every writer remembers"* is only as good
+as the enumeration of writers, and that enumeration is exactly what a derived check makes
+you *believe* you have. Before adopting one, ask whether the subject can be written by
+something that is not in the class the derivation scans — here, a function that returns an
+id rather than one that rewrites a node. Repairing at the **reader** needs no such
+enumeration, which is why it survived and the writer-side option did not.
+
+**A smaller one, from the same session.** The self-test row that derives the short-circuit
+set found **four** returns where the candidate list had three, and the fourth turned out to
+be excludable for a stated reason — it returns a literal `false` for `is_new`, and every
+`pool.add` in the generator is guarded by `if is_new`. A floor that merely counted would
+have been satisfied by widening the list; the useful version made the *reason* for the
+exclusion explicit in the predicate.
+
+## A stalled run and a clean sweep publish the same number (2026-08-30)
+
+Same leaf, and a smaller lesson than the two above. Mid-measurement, an
+`anvil --seed 1 --count 1` sat for four minutes at **zero CPU** and the 200-seed sweep
+simply stopped. From outside the instrument that is indistinguishable from a slow corpus,
+and had the harness been left to run unattended the partial sweep would have been read as a
+low count rather than as no measurement at all.
+
+Every binary invocation in `scripts/constant_output_root_census.py` now carries a deadline,
+and exceeding it raises the instrument's `ProbeError` — the same class as a mutation that
+matched nothing. The rule generalizes to any harness that shells out in a loop: **a run that
+did not finish must be a floor, never a smaller number**, because the two are the same
+output with opposite meanings.

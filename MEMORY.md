@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `POOL-INDEX-STALENESS`
-- next_action: `POOL-INDEX-STALENESS.2` — rule the treatment; the remedy is measured at 0 of 513.
+- next_action: `POOL-INDEX-STALENESS.3` — implement the ruled node-truth predicate and accept the snapshot.
 - in_flight_uncommitted: none
 - blockers: none
