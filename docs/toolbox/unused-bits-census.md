@@ -71,13 +71,14 @@ opportunity count, and up to five named tractable examples with their driver exp
 a reader checks the classification rather than trusting it. `--json` emits the same as a
 sorted document.
 
-**23 rung-R1 `--self-test` rows.** `S4`/`S5` are the load-bearing pair — a sole `Slice[hi:0]`
+**25 rung-R1 `--self-test` rows.** `S4`/`S5` are the load-bearing pair — a sole `Slice[hi:0]`
 is tractable and a sole `Slice[hi:lo]` with `lo>0` is **not**, which is the distinction the
 whole ruling turns on. `S11` blinds the parse and requires its prediction to change, so the
 oracle check is shown able to fire. `S12` and `S13` are the floors: an **empty corpus** and a
 corpus with **zero warned signals** both exit `2`, because zero is also what a broken harness
 reports and an empty comparison otherwise announces itself as clean. `S14`/`S15` guard the
-input/output asymmetry this instrument shipped wrong.
+input/output asymmetry this instrument shipped wrong, and `S16`/`S17` construct a
+missed-only and an extra-only disagreement so the floor's direction line cannot rot.
 
 **NOT A GATE.** Absent from `scripts/check_doctrines.sh`; its exit code is instrument health,
 so a corpus with 900 warnings exits `0` while a tripped floor exits `2`. It cannot be a
@@ -89,10 +90,53 @@ shells out to an external tool ANVIL does not vendor.
 Wall-clock, so labelled nondeterministic — the census's *numbers* are deterministic for a
 fixed `(seed, count, strategy)`.
 
+## What the two sweeps showed (`.1a`)
+
+**SEED — the finding is tighter than the one seed it was published from.** Four fresh
+`--count 40` corpora on the default strategy, `2026-08-30`:
+
+| seed | warnings | read nowhere | sole `Slice[hi:0]` | rewritable today |
+| --- | --- | --- | --- | --- |
+| 7 | 837 | 600 (71.7 %) | 71 (8.5 %) | 46 (5.5 %) |
+| 1 | 856 | 570 (66.6 %) | 76 (8.9 %) | 47 (5.5 %) |
+| 42 | 1015 | 685 (67.5 %) | 76 (7.5 %) | 50 (4.9 %) |
+| 999 | 776 | 524 (67.5 %) | 63 (8.1 %) | 39 (5.0 %) |
+
+The ordering `dead > sole_slice_offset > sole_slice_lsb` — the stability claim `0119` stakes
+— **holds on every one**, and the rewritable fraction sits in a **4.9–5.5 %** band the
+single seed could not have shown.
+
+**KNOBS — the axis a seed sweep never leaves, and the one that actually stops this
+instrument.** At the four curated presets, `--count 20`, seed 7:
+
+| preset | verdict |
+| --- | --- |
+| `arithmetic-heavy` | runs; **74.5 %** read nowhere, **5.3 %** rewritable — the finding holds and strengthens |
+| `structured-emission-max` | **floor, exit `2`** — `case_mux_*` under the structured-emission surfaces |
+| `deep-hierarchy` | **floor, exit `2`** — multi-module files, where a name is not unique |
+| `sv2023-upopts` | **floor, exit `2`** — the `__u` soft-union overlay |
+
+**Three of four refused to publish, and that is the instrument working.** A regex census
+without the oracle would have printed a number for each.
+
+**EVERY DISAGREEMENT MEASURED IS ONE-DIRECTIONAL, AND THE FLOOR NOW SAYS SO.** All of them
+are `missed` — verilator warned, the parse predicted nothing — never `extra`. The parse
+**over-credits reads**, so where it is wrong the census **under-counts** and cannot invent a
+warning. That is the benign direction, and it means the published figures are lower bounds
+rather than possibly-inflated ones. **Both directions remain reachable**, so the message
+reports what happened rather than asserting the reassuring case, and `--self-test` rows
+`S16`/`S17` construct one of each.
+
 ## Honest limits
 
+- **KNOBS ARE A LIMIT, AND THEY ARE THE BINDING ONE.** Every published figure is at
+  **default knobs**; the instrument runs at `arithmetic-heavy` and floors at three of the
+  four curated presets (table above). This bullet used to name a `(seed, count, strategy)`
+  triple and omit knobs entirely — an understatement corrected at `.1a`, which is also the
+  leaf that measured it. Widening the parse is deliberately **not** done here: a bounded
+  instrument that knows its bound is worth more than one that guesses past it.
 - **It measures the corpus it generated.** Every figure is a property of one
-  `(seed, count, strategy)` triple and moves as the generator grows. The re-run is one
+  `(seed, count, strategy, knobs)` tuple and moves as the generator grows. The re-run is one
   command, which is the point of shipping it rather than a table.
 - **`--strategies all` has three independent columns, not four.** `graph-first` is a
   deprecated alias for `interleaved` (`src/config.rs`, `book/src/construction-strategies.md`),

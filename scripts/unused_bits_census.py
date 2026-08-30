@@ -98,7 +98,15 @@ SHAPE_NOTE = {
 }
 
 
-def die(message: str) -> None:
+# The last floor's structured fields, so `--self-test` can assert what a floor SAID
+# rather than only that one fired. A row that cannot read the message cannot tell a
+# correct floor from a floor with the wrong text in it.
+_last_floor: dict[str, str] = {}
+
+
+def die(message: str, **fields: str) -> None:
+    _last_floor.clear()
+    _last_floor.update(fields)
     sys.stderr.write(f"unused-bits-census: FLOOR: {message}\n")
     sys.exit(EXIT_FLOOR)
 
@@ -475,13 +483,32 @@ def census_one_corpus(corpus: str, kinds: set[str], minters: set[str], label: st
         v_dead, v_partial = verilator_unused(path)
         p_dead, p_partial = parse.predict_unused()
         if v_dead != p_dead or set(v_partial) != set(p_partial):
+            missed = sorted(v_dead - p_dead) + sorted(set(v_partial) - set(p_partial))
+            extra = sorted(p_dead - v_dead) + sorted(set(p_partial) - set(v_partial))
+            # NAME THE DIRECTION, because the two are not equally bad and a reader has
+            # to know which. `missed` means the parse credited a read verilator found
+            # none for, so the census would have UNDER-counted; `extra` means it invented
+            # a warning. Every disagreement measured so far is missed-only (`.1`'s input
+            # ports, and three of four knob presets at `.1a`) — but both directions are
+            # reachable, so the message reports what actually happened rather than
+            # asserting the reassuring one.
+            direction = (
+                "MISSED-ONLY — the parse credits a read verilator finds none for, so the "
+                "census would have UNDER-counted, never invented a warning"
+                if missed and not extra
+                else "EXTRA-ONLY — the parse would have INVENTED warnings verilator does "
+                "not issue" if extra and not missed
+                else "BOTH DIRECTIONS"
+            )
             die(
                 "the parse and verilator disagree on "
                 f"{os.path.relpath(path, ROOT)} — every attribution below would be "
-                f"unfounded.\n  dead   missed={sorted(v_dead - p_dead)[:8]} "
+                f"unfounded.\n  direction: {direction}\n"
+                f"  dead   missed={sorted(v_dead - p_dead)[:8]} "
                 f"extra={sorted(p_dead - v_dead)[:8]}\n"
                 f"  partial missed={sorted(set(v_partial) - set(p_partial))[:8]} "
-                f"extra={sorted(set(p_partial) - set(v_partial))[:8]}"
+                f"extra={sorted(set(p_partial) - set(v_partial))[:8]}",
+                direction=direction,
             )
         result["signals_declared"] += len(parse.decls)
         warned = sorted(v_dead | set(v_partial))
@@ -775,6 +802,36 @@ def self_test() -> int:
     else:
         row("S14b verilator warns on the input port", False, "verilator not on PATH")
         row("S15b verilator does NOT warn on the output port", False, "verilator not on PATH")
+
+    # S16/S17 — the floor NAMES ITS DIRECTION, and both directions are reachable.
+    # `.1a` measured missed-only on every disagreement seen; a row that only checked
+    # the missed case would let the other message rot unexercised.
+    blind = os.path.join(sandbox, "blind")
+    _write_fixture(
+        blind, "fx_blind.sv",
+        "    wire [3:0] and_0;\n    wire [1:0] slice_0;\n"
+        "    assign and_0 = i_0 & 4'hf;\n    assign slice_0 = and_0[1:0];\n"
+        "    assign o_0 = {2'h0, slice_0};\n")
+    real_parse = ModuleParse
+    for label, blinder, want in (
+        ("S16 a missed-only disagreement is named UNDER-counting",
+         lambda pr: pr.reads.__setitem__("and_0", [""]), "MISSED-ONLY"),
+        ("S17 an extra-only disagreement is named INVENTING",
+         lambda pr: pr.reads.__setitem__("slice_0", []), "EXTRA-ONLY"),
+    ):
+        class _Blinded(real_parse):  # noqa: N801 - local shim, one row's scope
+            def __init__(self, path, _b=blinder):
+                super().__init__(path)
+                _b(self)
+        globals()["ModuleParse"] = _Blinded
+        try:
+            census_one_corpus(blind, kinds, minters, "blind")
+            got = "(no floor fired)"
+        except SystemExit:
+            got = _last_floor.get("direction", "(no direction reported)")
+        finally:
+            globals()["ModuleParse"] = real_parse
+        row(label, got.startswith(want), f"got={got!r} want prefix {want!r}")
 
     # S12 — the empty-corpus floor. An empty comparison must not report a clean census.
     empty = os.path.join(sandbox, "empty")

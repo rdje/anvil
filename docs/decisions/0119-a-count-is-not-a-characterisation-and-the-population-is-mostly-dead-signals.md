@@ -15,7 +15,7 @@ date: 2026-08-30
 status: accepted
 tags: [decision, emission, downstream-lint, verilator, measurement, claim-verification, ir]
 evidence: scripts/unused_bits_census.py (the producer, with 23 self-test rows and an oracle floor); docs/toolbox/unused-bits-census.md (its record); docs/tasks/UNUSED-BITS-OF-SIGNAL.md (`.1` this measurement, `.2` the ruling it feeds, `.3` the class it opened); docs/decisions/0118-a-stale-branch-is-retired-for-its-premise-not-its-age.md (the record this one corrects additively, per 0056)
-reverify: "grep -qF 'ConstructionStrategy::Interleaved | ConstructionStrategy::GraphFirst =>' src/gen/module.rs && test -x scripts/unused_bits_census.py && grep -qF 'Deprecated alias for `Interleaved`' src/config.rs   # THE TWO STRUCTURAL LEGS OF THIS RECORD, and nothing else -- both assert, neither prints, and the line exits 1 if either moves. Leg 1 is the correction that matters most: `graph-first` and `interleaved` are ONE match arm, so a four-column strategy table has THREE independent columns. Leg 3 is its declaration. Leg 2 asserts the producer is present and executable, because every OTHER number in this record is that producer's output and a record whose producer is gone is a claim nobody can re-run. THE POPULATION FIGURES ARE DELIBERATELY NOT HERE, exactly as 0118 excluded its strategy table and for the same reason: re-deriving them GENERATES A CORPUS and SHELLS OUT TO VERILATOR, so they are `writes` plus an unvendored tool dependency and sit in the ineligible half 0117 measures. Their command is one line and it is in the ## Re-derivation section. DATED OBSERVATION per 0114, 2026-08-30, verilator 5.046, seed 7: at count 40 on the default interleaved strategy, 837 warnings over 40 files (36 warned), 39032 signals declared -- 600 read NOWHERE (71.7 %) and 237 read only in part (28.3 %); of all 837, the sole-Slice[hi:0] shape is 71 (8.5 %) and the shape-AND-identity intersection is 46 (5.5 %). THE STABLE CLAIM IS THE ORDERING, NOT THE COUNTS: dead > sole_slice_offset > sole_slice_lsb, on every strategy measured. If that ordering ever inverts, this record is to be revisited rather than trusted."
+reverify: "grep -qF 'ConstructionStrategy::Interleaved | ConstructionStrategy::GraphFirst =>' src/gen/module.rs && test -x scripts/unused_bits_census.py && grep -qF 'Deprecated alias for `Interleaved`' src/config.rs   # THE TWO STRUCTURAL LEGS OF THIS RECORD, and nothing else -- both assert, neither prints, and the line exits 1 if either moves. Leg 1 is the correction that matters most: `graph-first` and `interleaved` are ONE match arm, so a four-column strategy table has THREE independent columns. Leg 3 is its declaration. Leg 2 asserts the producer is present and executable, because every OTHER number in this record is that producer's output and a record whose producer is gone is a claim nobody can re-run. THE POPULATION FIGURES ARE DELIBERATELY NOT HERE, exactly as 0118 excluded its strategy table and for the same reason: re-deriving them GENERATES A CORPUS and SHELLS OUT TO VERILATOR, so they are `writes` plus an unvendored tool dependency and sit in the ineligible half 0117 measures. Their command is one line and it is in the ## Re-derivation section. DATED OBSERVATION per 0114, 2026-08-30, verilator 5.046, seed 7: at count 40 on the default interleaved strategy, 837 warnings over 40 files (36 warned), 39032 signals declared -- 600 read NOWHERE (71.7 %) and 237 read only in part (28.3 %); of all 837, the sole-Slice[hi:0] shape is 71 (8.5 %) and the shape-AND-identity intersection is 46 (5.5 %). THE STABLE CLAIM IS THE ORDERING, NOT THE COUNTS: dead > sole_slice_offset > sole_slice_lsb, on every strategy measured. If that ordering ever inverts, this record is to be revisited rather than trusted. [CORROBORATED 2026-08-30 at .1a: the ordering holds at seeds 1, 42 and 999 as well as 7, with the rewritable fraction in a 4.9-5.5 % band, and at the arithmetic-heavy preset (74.5 % read nowhere). The instrument FLOORS at three of the four curated presets, so KNOBS are the binding limit rather than seeds. Every disagreement measured is missed-only, which makes every figure here a LOWER BOUND.]"
 ---
 
 # 0119 — A count is not a characterisation, and the population is mostly dead signals
@@ -58,6 +58,27 @@ census reports the cross-tab because that is the number a ruling needs.
 The rest of the narrowing population, at n=40: **153 (18.3 %)** have a sole consumer
 `Slice[hi:lo]` with `lo > 0` — so bits *below* `lo` are dead too and a `[hi:0]` rewrite does
 not reach them — and **13 (1.6 %)** have several select consumers.
+
+> **[CORROBORATED `2026-08-30` AT `.1a`, ADDITIVELY PER `0056` — the table above was one
+> seed, and a seed sweep never leaves the knob corner.**
+> **Seed axis, `--count 40` on the default strategy:** seed 1 → 856 warnings, 570 (66.6 %)
+> read nowhere, 47 (5.5 %) rewritable; seed 42 → 1015, 685 (67.5 %), 50 (4.9 %); seed 999 →
+> 776, 524 (67.5 %), 39 (5.0 %). **The ordering this record stakes its stability on —
+> `dead > sole_slice_offset > sole_slice_lsb` — holds on all four**, and the rewritable
+> fraction sits in a **4.9–5.5 %** band. Nothing here moves a conclusion; it removes the
+> objection that they rest on one corpus.
+> **Knob axis, the four curated presets at `--count 20`:** `arithmetic-heavy` runs and
+> *strengthens* the finding (**74.5 %** read nowhere, **5.3 %** rewritable);
+> `structured-emission-max`, `deep-hierarchy` and `sv2023-upopts` each trip the oracle floor
+> at exit `2` and publish nothing. **Three of four refusing is the instrument working** — a
+> census without the oracle would have printed a number for each — and it makes **knobs**
+> the binding limit rather than seeds, which the toolbox record now says and previously did
+> not.
+> **Every disagreement measured, here and at `.1`, is `missed`-only:** the parse credits a
+> read verilator finds none for, so where it is wrong the census **under-counts** and cannot
+> invent a warning. Every figure in this record is therefore a **lower bound**. The floor now
+> names the direction it saw, and `--self-test` constructs one of each so the claim is not
+> an assumption.]
 
 ## Decision
 
