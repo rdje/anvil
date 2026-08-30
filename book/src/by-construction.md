@@ -141,18 +141,38 @@ Nothing is produced and then filtered, and no live set is computed: it is
 the same move as forcing a `Mux` selector to 1 bit, or picking `hi`/`lo`
 inside an already-chosen source's width. Both are listed above as α.
 
-The sharpest part is that **this is not a new discipline**. The
-pool-only builders already do it: they take that operand from
-`pick_terminal_dep_bearing`, which skips pool entries with an empty
-`DepSet` — and a `Constant`'s `DepSet` *is* empty, so it structurally
-cannot pick one, and the pool-only lane cannot produce a folded gate at
-all. The recursive and frame lanes pass an unconstrained `build_cone`,
-whose terminal fallback mints a fresh constant. Two siblings disagree
-about one operand; only one of them has the property.
+**This is not a new discipline — the codebase already had it.** The
+mechanism is `pick_terminal_dep_bearing`, which skips pool entries with
+an empty `DepSet`; a `Constant`'s `DepSet` *is* empty, so it structurally
+cannot return one. It is used throughout the hierarchy builder, and a
+regression test already guards the bridge — one whose own comment names
+this very class, *"the `2'h2 == 2'h2` constant-select defect observed in
+sample output"*. The retired pool-only builders applied it to this exact
+operand; the live recursive and frame lanes passed an unconstrained
+`build_cone`, whose terminal fallback mints a fresh constant. So the fix
+is an existing discipline reaching one more site.
 
-The constraint is landing behind its own knob at default `0.0`
-(`UNUSED-BITS-OF-SIGNAL.4a`), like every comparable capability here, so
-default output is byte-identical until someone rules otherwise.
+The constraint ships behind `dynamic_decision_operand_prob`, default
+`0.0` (`UNUSED-BITS-OF-SIGNAL.4a1`), like every comparable capability
+here, so default output is byte-identical until someone rules otherwise.
+
+**It reduces the class rather than eliminating it, and the remainder is a
+second, later producer rather than this constraint failing.** After every
+builder has finished, `finalize_generated_module` runs ANVIL's own
+downstream-clean proof passes, whose stated job is that *"exact constants
+and constant-selector muxes do not survive purely because the proof
+became visible late"*. A decision operand that is structurally
+dep-bearing but **semantically** constant is canonicalized into a
+constant there — re-creating the emitter's fold condition after
+construction is over. Measured over 3 motifs × 3 strategies × 8 seeds:
+**258 → 5** foldable structured gates with the knob raised.
+`UNUSED-BITS-OF-SIGNAL.4a1a` owns the remaining 5.
+
+The general lesson outlives this knob: **a construction-time guarantee
+binds the constructor.** A property of the *emitted artifact* holds end
+to end only if nothing between construction and emission can
+re-establish the condition — so ask what runs in between before claiming
+one.
 
 This is stated here rather than left implied, because *"zero orphan
 gates"* is the kind of sentence a reader carries into the emitted RTL,

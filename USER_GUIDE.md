@@ -200,6 +200,11 @@ shift. Examples:
 - Raising `case_mux_prob` should raise `num_case_mux_blocks` monotonically.
 - Raising `casez_mux_prob` should raise `num_casez_mux_blocks` monotonically.
 - Raising `for_fold_prob` should raise `num_for_fold_blocks` monotonically.
+- Raising `dynamic_decision_operand_prob` should *lower* the number of
+  structured gates the emitter statically folds. It has no `built` counter of
+  its own — it changes which operand a block is given, not how many blocks are
+  built — so the observable is the emitted shape, and the counter that makes it
+  directly visible is `UNUSED-BITS-OF-SIGNAL.4a2`'s.
 - Raising `comb_mux_encoding_prob` should shift the `num_comb_muxes_encoded / (num_comb_muxes_one_hot + num_comb_muxes_encoded)` ratio toward the knob value.
 - `nested_associative_operand_count` measures how many same-op nested
   operand slots are still flattenable under the current duplicate
@@ -341,6 +346,7 @@ separate flag namespace; its flags are tabled under
 | `--case-mux-prob`      | 0.05     | Per-emission probability of a combinational case block; dynamic selectors emit `always_comb case`, constant selectors lower to `assign` |
 | `--casez-mux-prob`     | 0.05     | Per-emission probability of a combinational casez block; dynamic selectors emit `always_comb casez`, constant selectors lower to `assign` |
 | `--for-fold-prob`      | 0.05     | Per-emission probability of a bounded combinational fold; dynamic sources emit `always_comb for`, constant sources lower to `assign` |
+| `--dynamic-decision-operand-prob` | 0.0 | Per-opportunity probability of swapping a structured gate's **constant** decision operand (the `case`/`casez` selector, or the for-fold source) for a dep-bearing terminal, so the emitter cannot statically fold the gate and orphan its arms. Opt-in; `0.0` keeps DUT output byte-identical |
 | `--hierarchy-depth`    | 0        | Legacy exact hierarchy depth. `1` = depth-1 wrapper slice |
 | `--num-leaf-modules`   | 0        | Number of leaf modules pre-generated for the legacy exact depth-1 wrapper slice |
 | `--num-child-instances`| 0        | Child-instance count for the legacy exact depth-1 wrapper slice. `0` preserves exact-once instantiation of every generated leaf |

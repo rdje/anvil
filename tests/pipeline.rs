@@ -9858,3 +9858,145 @@ fn width_parameterization_instances_override_at_multiple_values() {
         "default-off hierarchy SV must contain no instance/param `#(`:\n{sv_off}"
     );
 }
+
+/// `UNUSED-BITS-OF-SIGNAL.4a1` (decision `0122`) — the construction-time
+/// constraint on a structured gate's decision operand, measured end to end.
+///
+/// `render_static_structured_gate` resolves a `CaseMux` / `CasezMux` / `ForFold`
+/// at emit time exactly when operand 0 — the `case`/`casez` selector, or the
+/// for-fold source — is a `Node::Constant`. It then prints only the surviving
+/// arm and names no other operand, leaving every losing arm declared, driven and
+/// read by nobody: **99.2 %** of ANVIL's read-nowhere `UNUSEDSIGNAL` class
+/// (`0120`).
+///
+/// **This asserts a REDUCTION, not elimination, and the difference is a measured
+/// finding rather than a hedge.** The knob removes the *construction-time* cause
+/// — proved directly, on the builders, by
+/// `dynamic_decision_operand_never_builds_a_constant_decision_operand` in
+/// `src/gen/cone.rs`, which is where that property is actually decidable. It
+/// cannot remove the *post-construction* one: `finalize_generated_module` runs
+/// ANVIL's own downstream-clean proof passes (`fold_proven_gates`,
+/// `flatten_posthoc_associative_gates`, `fold_mixed_associative_constants`,
+/// `merge_equivalent_gates`), and a selector that is structurally dep-bearing
+/// but *semantically* constant is canonicalized into a `Node::Constant` there —
+/// re-creating the emitter's fold condition after every builder has finished.
+/// Root-caused by negative control: disabling those four makes the survivors
+/// vanish, and disabling any one of them does not. That residue is
+/// `UNUSED-BITS-OF-SIGNAL.4a1a`'s.
+///
+/// **The control half is what makes this proof worth anything.** If the fixture
+/// produced no foldable gate at all, a "fewer folds" assertion would be a fact
+/// about the fixture — the saturated-instrument trap `TOOLBOX.md` §7 records.
+#[test]
+fn dynamic_decision_operand_reduces_static_folds_end_to_end() {
+    // Returns one description per offender rather than a bare count: a failure
+    // that only says "3" sends the next reader back to the debugger.
+    fn foldable_structured_gates(m: &anvil::ir::Module) -> Vec<String> {
+        m.nodes
+            .iter()
+            .enumerate()
+            .filter_map(|(idx, n)| match n {
+                Node::Gate { op, operands, .. }
+                    if matches!(
+                        op,
+                        GateOp::CaseMux | GateOp::CasezMux | GateOp::ForFold { .. }
+                    ) =>
+                {
+                    match m.nodes[operands[0] as usize] {
+                        Node::Constant { value, width } => Some(format!(
+                            "node {idx} {op:?} operand0=node {} Constant {width}'h{value:x}",
+                            operands[0]
+                        )),
+                        _ => None,
+                    }
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    // One block motif at a time: the rolls are sequential, so
+    // `case_mux_prob = 1.0` would starve the two after it.
+    let motifs: [(&str, f64, f64, f64); 3] = [
+        ("case_mux", 1.0, 0.0, 0.0),
+        ("casez_mux", 0.0, 1.0, 0.0),
+        ("for_fold", 0.0, 0.0, 1.0),
+    ];
+    // `GraphFirst` is a deprecated alias for `Interleaved` (`0119`), so
+    // including it would be a duplicate column rather than a corroboration.
+    let strategies = [
+        ConstructionStrategy::Sequential,
+        ConstructionStrategy::Shuffled,
+        ConstructionStrategy::Interleaved,
+    ];
+
+    let mut control_folds = 0usize;
+    let mut treated_folds = 0usize;
+    for (label, case_p, casez_p, fold_p) in motifs {
+        for strategy in strategies {
+            for seed in 0..8u64 {
+                let cfg = |dynamic: f64| Config {
+                    seed,
+                    case_mux_prob: case_p,
+                    casez_mux_prob: casez_p,
+                    for_fold_prob: fold_p,
+                    comb_mux_prob: 0.0,
+                    priority_encoder_prob: 0.0,
+                    flop_prob: 0.0,
+                    max_depth: 3,
+                    min_mux_arms: 2,
+                    max_mux_arms: 4,
+                    construction_strategy: strategy,
+                    dynamic_decision_operand_prob: dynamic,
+                    ..Config::default()
+                };
+
+                let off = Generator::new(cfg(0.0)).generate_module();
+                control_folds += foldable_structured_gates(&off).len();
+
+                let on = Generator::new(cfg(1.0)).generate_module();
+                anvil::ir::validate::validate(&on).unwrap_or_else(|e| {
+                    panic!("{label}/{strategy:?}/{seed}: forced-on IR must validate: {e}")
+                });
+                treated_folds += foldable_structured_gates(&on).len();
+
+                // Reproducibility is a guarantee at every knob value, not only
+                // at the default (`README.md` principle 3).
+                let again = Generator::new(cfg(1.0)).generate_module();
+                assert_eq!(
+                    anvil::emit::to_sv(&on),
+                    anvil::emit::to_sv(&again),
+                    "{label}/{strategy:?}/{seed}: generation at the raised knob \
+                     must stay byte-reproducible"
+                );
+            }
+        }
+    }
+
+    assert!(
+        control_folds > 0,
+        "the control must contain the defect this knob attacks, or the \
+         comparison below is vacuous — measured 0 foldable structured gates \
+         with the knob off across 3 motifs x 3 strategies x 8 seeds"
+    );
+    assert!(
+        treated_folds < control_folds,
+        "raising dynamic_decision_operand_prob must reduce the number of \
+         statically foldable structured gates: control {control_folds}, \
+         treated {treated_folds}"
+    );
+    eprintln!(
+        "dynamic_decision_operand end-to-end: control {control_folds} -> treated \
+         {treated_folds} foldable structured gates"
+    );
+}
+
+/// The knob is opt-in. Byte-identity of the default artifact is not asserted
+/// here — it is `tests/snapshots.rs`'s job, and an unexplained `.snap` change
+/// is the workflow violation `COMMIT.md` names. What *is* asserted here is the
+/// precondition that makes that oracle meaningful: the default is `0.0`, which
+/// is what keeps the roll site skipped and the RNG stream untouched.
+#[test]
+fn dynamic_decision_operand_is_default_off() {
+    assert_eq!(Config::default().dynamic_decision_operand_prob, 0.0);
+}

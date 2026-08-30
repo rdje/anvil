@@ -19,7 +19,7 @@ use super::{
 };
 use crate::gen::pool::SignalPool;
 use crate::gen::Generator;
-use crate::ir::{DepSet, ForFoldKind, GateOp, KnobId, Module, MuxArm, NodeId};
+use crate::ir::{DepSet, ForFoldKind, GateOp, KnobId, Module, MuxArm, Node, NodeId};
 use rand::Rng;
 use tracing::{instrument, warn};
 
@@ -614,6 +614,69 @@ pub(crate) fn build_comb_mux(
     }
 }
 
+/// `UNUSED-BITS-OF-SIGNAL.4a1` (decision `0122`) — force a structured gate's
+/// **decision operand** to be something the emitter cannot resolve at emit
+/// time.
+///
+/// `render_static_structured_gate` folds a `CaseMux` / `CasezMux` / `ForFold`
+/// exactly when operand 0 — the `case`/`casez` selector, or the for-fold
+/// source — is a [`Node::Constant`]. It then prints only the surviving arm (or
+/// a literal) and names no other operand, which leaves every losing arm
+/// declared, driven by its own `assign`, and read by nobody: **99.2 %** of
+/// ANVIL's read-nowhere `UNUSEDSIGNAL` class.
+///
+/// That operand is chosen *before* the arms, so refusing a constant here means
+/// no arm that will be dropped is ever built. This is construction-time
+/// discipline (α), not the emission-time tree-shake `book/src/by-construction.md`
+/// rejects (β): nothing is produced and then filtered, and no live set is
+/// computed.
+///
+/// Four properties are load-bearing, and each is deliberate:
+///
+/// 1. **The predicate is the emitter's own** — `Node::Constant` — and not the
+///    pool-only sibling's stronger `!deps.is_empty()`. The stronger one also
+///    rejects an all-constant *`Gate`*, which the emitter does **not** fold;
+///    worse, declining a `Gate` would strand a built gate and trade this tree's
+///    defect for `count_orphan_gates`'. A declined `Constant` costs nothing: it
+///    is not a `Node::Gate` and is never declared as a wire.
+/// 2. **The `> 0.0` guard comes first**, so at the default this site draws
+///    nothing from the RNG ⇒ byte-identical stream and output (the
+///    `aggregate_array_prob` idiom).
+/// 3. **The constant check comes before the roll**, so the knob's recorded
+///    attempts are exactly its *opportunities*. Rolling on every structured
+///    gate would dilute the fire rate with gates that are already dynamic.
+/// 4. **`exclude` is honoured**, unlike the pool-only callers which have none
+///    in scope — the replacement must not reintroduce the node the caller is
+///    avoiding.
+///
+/// [`pick_terminal_dep_bearing`] cannot return a `Constant`: it skips pool
+/// entries with an empty `DepSet`, and a `Constant`'s `DepSet` is empty by
+/// construction (`node_deps`). So the result is never foldable.
+fn dynamic_decision_operand(
+    g: &mut Generator,
+    m: &mut Module,
+    pool: &mut SignalPool,
+    operand: NodeId,
+    width: u32,
+    exclude: Option<NodeId>,
+) -> NodeId {
+    if g.cfg.dynamic_decision_operand_prob <= 0.0 {
+        return operand;
+    }
+    if !matches!(m.nodes[operand as usize], Node::Constant { .. }) {
+        return operand;
+    }
+    if !roll_knob(
+        g,
+        m,
+        KnobId::DynamicDecisionOperandProb,
+        g.cfg.dynamic_decision_operand_prob,
+    ) {
+        return operand;
+    }
+    pick_terminal_dep_bearing(g, m, pool, width, exclude)
+}
+
 #[instrument(level = "trace", skip(g, m, pool, worklist))]
 pub(crate) fn build_case_mux_recursive(
     g: &mut Generator,
@@ -629,6 +692,7 @@ pub(crate) fn build_case_mux_recursive(
     let n_arms = g.rng.gen_range(min_arms..=max_arms);
     let sel_width = ceil_log2(n_arms);
     let sel = build_cone(g, m, pool, worklist, sel_width, depth + 1, exclude);
+    let sel = dynamic_decision_operand(g, m, pool, sel, sel_width, exclude);
     let datas: Vec<NodeId> = (0..n_arms)
         .map(|_| build_cone(g, m, pool, worklist, width, depth + 1, exclude))
         .collect();
@@ -652,6 +716,7 @@ pub(crate) fn build_casez_mux_recursive(
     let n_arms = g.rng.gen_range(min_arms..=max_arms);
     let (sel_width, patterns) = build_casez_patterns(n_arms);
     let sel = build_cone(g, m, pool, worklist, sel_width, depth + 1, exclude);
+    let sel = dynamic_decision_operand(g, m, pool, sel, sel_width, exclude);
     let datas: Vec<NodeId> = (0..n_arms)
         .map(|_| build_cone(g, m, pool, worklist, width, depth + 1, exclude))
         .collect();
@@ -673,6 +738,7 @@ pub(crate) fn build_for_fold_recursive(
     let trip_count = pick_for_fold_trip_count(g, width)?;
     let src_width = width.checked_mul(trip_count)?;
     let src = build_cone(g, m, pool, worklist, src_width, depth + 1, exclude);
+    let src = dynamic_decision_operand(g, m, pool, src, src_width, exclude);
     let kind = pick_for_fold_kind(g);
     let root = make_for_fold(m, pool, src, kind, trip_count, width);
     m.for_fold_built += 1;

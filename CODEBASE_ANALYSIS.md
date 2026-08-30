@@ -2475,6 +2475,15 @@ src/
 │   ├── cone/motifs.rs     structured block/motif builders (comb-mux / case /
 │   │                 casez / for-fold recursive + pool-only, priority encoder,
 │   │                 linear-combination, shift, comparand, or_reduce_terms).
+│   │                 `dynamic_decision_operand` (UNUSED-BITS-OF-SIGNAL.4a1,
+│   │                 decision 0122): refuses a `Node::Constant` as the
+│   │                 decision operand of the three RECURSIVE structured
+│   │                 builders — the emitter's own fold condition, tested one
+│   │                 statement before the arms are built. Knob
+│   │                 `dynamic_decision_operand_prob`, default 0.0, guarded
+│   │                 `> 0.0` so the default draws nothing from the RNG.
+│   │                 Necessary but NOT sufficient: the post-construction
+│   │                 proof passes re-create the condition (0122 §(A), .4a1a).
 │   ├── cone/snapshot.rs   construction-snapshot rollback machinery.
 │   │                 Public: FlopWorklist alias, build_cone_with_retry,
 │   │                 build_outputs_interleaved, build_graph_first

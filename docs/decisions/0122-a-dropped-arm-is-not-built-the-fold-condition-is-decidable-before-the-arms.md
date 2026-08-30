@@ -15,7 +15,7 @@ date: 2026-08-30
 status: accepted
 tags: [decision, emission, generation, by-construction, downstream-lint, verilator, iverilog, rejected-alternatives, honest-limits]
 evidence: src/gen/cone/motifs.rs `build_case_mux_recursive` / `build_casez_mux_recursive` / `build_for_fold_recursive` (the decision operand built before the arms, unconstrained) and `build_case_mux_pool_only` / `build_casez_mux_pool_only` / `build_for_fold_pool_only` (the same operand, constrained -- the sibling already doing it); src/gen/cone/terminals.rs `pick_terminal_dep_bearing` (the constraint) + `pick_terminal` (the fresh-constant fallback) + `node_deps` (the bridge); src/emit/sv.rs `render_static_structured_gate` (the fold condition this ruling mirrors); DEVELOPMENT_NOTES.md "Icarus compile axis and static structured-gate lowering" (2026-06-05, why the fold exists); docs/decisions/0120-a-statically-folded-case-arm-is-used-in-the-ir-and-dead-in-the-text.md (the attribution this rules on); book/src/by-construction.md (the option-beta rejection option (ii) collides with); docs/tasks/UNUSED-BITS-OF-SIGNAL.md (`.4` this ruling, `.4a` the implementation, `.5` the deferred flop-Q class)
-reverify: "grep -A1 'let sel = build_cone(g, m, pool, worklist, sel_width, depth + 1, exclude);' src/gen/cone/motifs.rs | grep -qF 'let datas: Vec<NodeId> = (0..n_arms)' && grep -qF 'let sel = pick_terminal_dep_bearing(g, m, pool, sel_width, None);' src/gen/cone/motifs.rs && grep -qF 'Node::Constant { .. } => DepSet::new(),' src/gen/cone/terminals.rs && grep -qF 'filter(|e| !e.deps.is_empty())' src/gen/cone/terminals.rs && grep -qF 'pick_terminal: terminal_reuse_prob missed; emit fresh constant' src/gen/cone/terminals.rs && grep -qF 'let sel = constant_value(m, operands[0])?;' src/emit/sv.rs   # SIX STRUCTURAL LEGS, and together they ARE the ruling's argument rather than decoration. Leg 1 is the whole basis of the decision -- in the recursive builder the decision operand is bound BEFORE the arms vector, so the emitter's fold condition is decidable one statement before the first arm exists; if that ordering is ever inverted the treatment stops being construction-time and this record must be revisited rather than trusted. Leg 2 is the sibling that already applies the constraint, which is why the fix is PARITY and not a new discipline. Legs 3 and 4 are the bridge that makes that sibling airtight -- a Constant's DepSet is empty and the helper filters empty DepSets, so pick_terminal_dep_bearing structurally cannot return a Constant. Leg 5 is the actual producer of the defect -- the unconstrained path mints a FRESH constant when terminal_reuse_prob misses. Leg 6 is the emitter's exact condition, which the ruling adopts verbatim as the generator's predicate so the two are complementary by construction rather than approximately. NO POPULATION FIGURE IS RE-DERIVED HERE, exactly as 0118, 0119 and 0120 excluded theirs and for the same reason: those numbers need a built binary, a written corpus and a shell-out to verilator, so they sit in the ineligible half 0117 measures. Their command is in the ## Re-derivation section. DATED OBSERVATION per 0114, 2026-08-30, carried from 0120's producer and not re-measured here: 586 of 591 read-nowhere signals (99.2 %) are arms of a statically folded case_mux or casez_mux, 5 are flop Q, and 1296 of 3720 emitted structured gates are statically folded."
+reverify: "grep -A2 'let sel = build_cone(g, m, pool, worklist, sel_width, depth + 1, exclude);' src/gen/cone/motifs.rs | grep -qF 'let datas: Vec<NodeId> = (0..n_arms)' && grep -qF 'let sel = pick_terminal_dep_bearing(g, m, pool, sel_width, None);' src/gen/cone/motifs.rs && grep -qF 'Node::Constant { .. } => DepSet::new(),' src/gen/cone/terminals.rs && grep -qF 'filter(|e| !e.deps.is_empty())' src/gen/cone/terminals.rs && grep -qF 'pick_terminal: terminal_reuse_prob missed; emit fresh constant' src/gen/cone/terminals.rs && grep -qF 'let sel = constant_value(m, operands[0])?;' src/emit/sv.rs   # SIX STRUCTURAL LEGS, and together they ARE the ruling's argument rather than decoration. Leg 1 is the whole basis of the decision -- in the recursive builder the decision operand is bound BEFORE the arms vector, so the emitter's fold condition is decidable one statement before the first arm exists; if that ordering is ever inverted the treatment stops being construction-time and this record must be revisited rather than trusted. Leg 2 is the sibling that already applies the constraint, which is why the fix is PARITY and not a new discipline. Legs 3 and 4 are the bridge that makes that sibling airtight -- a Constant's DepSet is empty and the helper filters empty DepSets, so pick_terminal_dep_bearing structurally cannot return a Constant. Leg 5 is the actual producer of the defect -- the unconstrained path mints a FRESH constant when terminal_reuse_prob misses. Leg 6 is the emitter's exact condition, which the ruling adopts verbatim as the generator's predicate so the two are complementary by construction rather than approximately. NO POPULATION FIGURE IS RE-DERIVED HERE, exactly as 0118, 0119 and 0120 excluded theirs and for the same reason: those numbers need a built binary, a written corpus and a shell-out to verilator, so they sit in the ineligible half 0117 measures. Their command is in the ## Re-derivation section. DATED OBSERVATION per 0114, 2026-08-30, carried from 0120's producer and not re-measured here: 586 of 591 read-nowhere signals (99.2 %) are arms of a statically folded case_mux or casez_mux, 5 are flop Q, and 1296 of 3720 emitted structured gates are statically folded."
 ---
 
 # 0122 — A dropped arm is not built
@@ -239,3 +239,78 @@ grep -n -A4 'fn build_case_mux_recursive' -A24 src/gen/cone/motifs.rs   # uncons
 grep -n -A12 'fn build_case_mux_pool_only' src/gen/cone/motifs.rs       # constrained sel
 grep -n -A12 'fn pick_terminal_dep_bearing' src/gen/cone/terminals.rs   # why it cannot be a Constant
 ```
+
+## Corrections
+
+**Additive per [`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md) — no landed
+sentence above is rewritten.** Both were found by *implementing* the ruling at
+`UNUSED-BITS-OF-SIGNAL.4a1`, whose acceptance required the §(d) asymmetry to be **asserted in
+a test rather than trusted from this record**. It earned its keep on the first run.
+
+### (A) §(c) is INCOMPLETE: construction-time is necessary, not sufficient
+
+§(c) says *"constrain `sel` at that point and no arm that will be dropped is ever built."*
+That is **true of construction and false of the emitted artifact**, and the gap is a second
+producer this record did not consider.
+
+`finalize_generated_module` runs ANVIL's own downstream-clean proof passes *after* every
+builder has finished — `fold_proven_gates`, `flatten_posthoc_associative_gates`,
+`fold_mixed_associative_constants` and `merge_equivalent_gates`. A decision operand that is
+**structurally dep-bearing but semantically constant** is canonicalized into a
+`Node::Constant` there, which re-creates the emitter's fold condition. `src/gen/module.rs`
+says as much in its own comment — the passes exist *"so exact constants and constant-selector
+muxes do not survive purely because the proof became visible late"* — and the very lateness
+that motivates them is what puts them downstream of any construction-time guard.
+
+**Root-caused by negative control, not inferred.** Disabling all four makes the survivors
+vanish; disabling any **one** of them does not, because the causes are redundant — which is
+also why a one-at-a-time bisection reported "not it" four times in a row.
+
+Measured `2026-08-30` at `.4a1`, 3 motifs × 3 strategies × 8 seeds: **258 → 5** foldable
+structured gates, a 98.1 % reduction. §(f)'s reach is therefore an **upper bound on the
+construction-time cause**, not a prediction for the artifact; `.4a3`'s closing measurement is
+what settles the artifact figure. The residue is owned by `UNUSED-BITS-OF-SIGNAL.4a1a`.
+
+**The general form, which is the reusable part:** a construction-time guard binds the
+*constructor*, and a property of the *emitted artifact* survives only if nothing between
+construction and emission can re-establish the condition. Ask what runs in between before
+claiming an invariant end to end.
+
+### (B) §(d) OVERSTATES "parity": the sibling lane is RETIRED
+
+§(d) calls the fix *"parity with an existing sibling"*. The pool-only builders do hold the
+property and do constrain exactly this operand — but they are **unreachable**:
+`cone::build_graph_first`, the only path to `grow_pool_one_unit` and hence to
+`build_case_mux_pool_only` / `build_casez_mux_pool_only` / `build_for_fold_pool_only`, has
+**zero callers**, because `ConstructionStrategy::GraphFirst` routes to `Interleaved`
+(`src/gen/module.rs`) after the original implementation was retired for producing
+Rule-18-violating orphan gates. The honest word is **precedent**, not parity.
+
+**What survives is stronger than what is withdrawn, and it is worth stating.** The
+*mechanism* is live and load-bearing — `pick_terminal_dep_bearing` is called throughout
+`src/gen/hierarchy.rs` and from `src/gen/module.rs`'s drive-root repair — and the bridge this
+record rests on is **already asserted by a test**, `pick_terminal_dep_bearing_rejects_constants`
+in `src/gen/cone.rs`, whose own comment names the class: *"Regression guard for the
+`2'h2 == 2'h2` constant-select defect observed in sample output."* This repository has fixed
+this exact class once before, at a different site. §(c)'s ruling is unaffected: it rests on
+the **ordering** in the live recursive builders, which the `reverify:` legs pin directly.
+
+**And the fact was already written down.** `CODEBASE_ANALYSIS.md`'s module map describes
+`build_graph_first` as a *"legacy helper no longer selected by `generate_leaf_module`"* — the
+map `SESSION_BOOTSTRAP.md` Tier 2 names as the thing to read *beside* the source. The claim was
+formed by reading `src/` and grepping for callers, and the grep result (zero) was interpreted as
+"the sibling is there" rather than "the sibling is unreachable". Reading the map would have cost
+one lookup. That is the reusable half of this correction.
+
+### (C) Leg 1's window was widened `-A1` → `-A2`, and the reverify is why anyone noticed
+
+Leg 1 pinned the selector build and the arms vector as **adjacent** lines. `.4a1` inserts the
+constraint call between them, so the leg went red on the very commit that implemented this
+record — correctly, and before the change was staged. The property the leg exists to assert is
+the **ordering** (`sel` bound before `datas`), not the adjacency, so the window moved by one
+line and the assertion is unchanged. Recorded rather than adjusted silently: a leg that is
+edited in the same breath as the code it watches is worth one sentence saying which of the two
+moved.
+
+The word *PARITY* in leg 2's own comment predates correction (B) and is left as landed
+(`0056` — a claim is corrected additively, never rewritten in place); (B) above governs it.

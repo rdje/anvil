@@ -268,6 +268,33 @@ instead of creating fresh logic.
   matching arm or default zero. Dynamic selectors still emit the
   procedural `always_comb casez` surface.
 
+### Dynamic decision operands
+
+- `dynamic_decision_operand_prob` — per-opportunity probability that a
+  structured gate's **decision operand** (the `case` / `casez` selector,
+  or the for-fold source) is swapped for a dep-bearing terminal when
+  construction would otherwise have handed it a constant. Default `0.0`.
+- Why it exists: the emitter resolves a constant-decision-operand block
+  at emit time and prints only the surviving arm, which leaves every
+  other arm declared, driven and read by nobody. That single emitted
+  form accounts for **99.2 %** of the signals Verilator reports as read
+  nowhere (decision `0120`). The knob refuses that operand *at
+  construction*, one statement before the arms are built, so no arm that
+  will be dropped is ever created — see
+  [Generation by Construction](by-construction.md).
+- It is rolled **only when the operand really is a constant**, so its
+  attempt count in the coverage readout is its opportunity count rather
+  than a count of every structured gate.
+- **It reduces the class rather than eliminating it**, and the remainder
+  is not this knob failing. After construction, ANVIL's own
+  downstream-clean proof passes canonicalize a selector that is
+  structurally dep-bearing but *semantically* constant back into a
+  constant, which re-creates the emitter's fold condition. Measured over
+  3 motifs x 3 strategies x 8 seeds: **258 -> 5** foldable structured
+  gates.
+- Default `0.0` leaves the roll site unvisited, so the RNG stream and
+  every emitted byte are unchanged.
+
 ### Bounded for-fold block
 
 - `for_fold_prob` — per-emission probability of a combinational

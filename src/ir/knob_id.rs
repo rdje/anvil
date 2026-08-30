@@ -131,6 +131,13 @@ knob_ids! {
     /// `Config::for_fold_prob` — per-depth chance of a procedural
     /// combinational statically bounded for-fold block.
     ForFoldProb => "for_fold_prob", "selectors";
+    /// `Config::dynamic_decision_operand_prob` — chance that a
+    /// structured gate's **constant** decision operand is swapped for a
+    /// dep-bearing terminal, so the emitter cannot statically fold the
+    /// gate and its arms stay referenced in the emitted text
+    /// (decision `0122`). Rolled only when the operand really is a
+    /// `Constant`, so its attempt count is the opportunity count.
+    DynamicDecisionOperandProb => "dynamic_decision_operand_prob", "selectors";
     /// `Config::coefficient_prob` — chance that an Add/Sub/Mul
     /// becomes a linear-combination motif.
     CoefficientProb => "coefficient_prob", "datapath";

@@ -1712,6 +1712,82 @@ mod tests {
         }
     }
 
+    /// `UNUSED-BITS-OF-SIGNAL.4a1` (decision `0122`) — the property the knob
+    /// actually promises, asserted where it is decidable: **at construction**.
+    ///
+    /// `render_static_structured_gate` folds a `CaseMux` / `CasezMux` /
+    /// `ForFold` exactly when operand 0 is a `Node::Constant`, printing only the
+    /// surviving arm and orphaning every other one in the emitted text. The
+    /// decision operand is chosen *before* the arms, so refusing a constant
+    /// there means no arm that will be dropped is ever built.
+    ///
+    /// This is a unit test rather than an end-to-end one on purpose. Downstream
+    /// of the builders, `finalize_generated_module` runs ANVIL's own
+    /// downstream-clean proof passes, and a selector that is structurally
+    /// dep-bearing but *semantically* constant is canonicalized back into a
+    /// `Node::Constant` there. That residue is real, measured and owned by
+    /// `UNUSED-BITS-OF-SIGNAL.4a1a`; it is not this constraint failing, and a
+    /// whole-pipeline assertion could not tell the two apart.
+    ///
+    /// The knob-off half is the non-vacuity control: the fixture must actually
+    /// be able to produce a constant decision operand, or the knob-on half
+    /// asserts nothing.
+    #[test]
+    fn dynamic_decision_operand_never_builds_a_constant_decision_operand() {
+        fn constant_decision_operands(m: &Module) -> usize {
+            m.nodes
+                .iter()
+                .filter(|n| match n {
+                    Node::Gate { op, operands, .. } => {
+                        matches!(
+                            op,
+                            GateOp::CaseMux | GateOp::CasezMux | GateOp::ForFold { .. }
+                        ) && matches!(m.nodes[operands[0] as usize], Node::Constant { .. })
+                    }
+                    _ => false,
+                })
+                .count()
+        }
+
+        // `constant_prob = 1.0` makes `pick_terminal`'s fresh-constant branch
+        // the norm, which is the pressure that produces constant selectors.
+        let build = |dynamic: f64, seed: u64| {
+            let cfg = Config {
+                seed,
+                constant_prob: 1.0,
+                terminal_reuse_prob: 0.0,
+                dynamic_decision_operand_prob: dynamic,
+                ..Config::default()
+            };
+            let mut g = Generator::new(cfg);
+            let (mut m, mut pool) = fixture_with_inputs(2, 8, 2);
+            let mut worklist: FlopWorklist = Vec::new();
+            for _ in 0..6 {
+                build_case_mux_recursive(&mut g, &mut m, &mut pool, &mut worklist, 8, 0, None);
+                build_casez_mux_recursive(&mut g, &mut m, &mut pool, &mut worklist, 8, 0, None);
+                build_for_fold_recursive(&mut g, &mut m, &mut pool, &mut worklist, 4, 0, None);
+            }
+            constant_decision_operands(&m)
+        };
+
+        let mut control = 0usize;
+        for seed in 0..8u64 {
+            control += build(0.0, seed);
+            assert_eq!(
+                build(1.0, seed),
+                0,
+                "seed {seed}: at dynamic_decision_operand_prob = 1.0 no builder \
+                 may leave a structured gate with a Constant decision operand — \
+                 the emitter would fold it and orphan its arms in the text"
+            );
+        }
+        assert!(
+            control > 0,
+            "the knob-off control must be able to produce a constant decision \
+             operand, or the assertion above is vacuous"
+        );
+    }
+
     /// `pick_terminal_dep_bearing` must never return a dep-empty node
     /// (a constant). Regression guard for the `2'h2 == 2'h2` constant-
     /// select defect observed in sample output.

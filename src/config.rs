@@ -722,6 +722,27 @@ pub struct Config {
     // motif distinct from the expression-level N-ary operators.
     pub for_fold_prob: f64,
 
+    // `UNUSED-BITS-OF-SIGNAL.4a1` (decision `0122`) — chance that a
+    // structured gate's *decision operand* (operand 0: the case/casez
+    // selector, or the for-fold source) is swapped for a dep-bearing
+    // terminal when construction handed it a `Constant`.
+    //
+    // The emitter resolves such a gate at emit time
+    // (`render_static_structured_gate`) and prints only the surviving
+    // arm, leaving every other arm declared, driven and read by nobody —
+    // 99.2 % of ANVIL's read-nowhere `UNUSEDSIGNAL` class. The operand is
+    // chosen *before* the arms, so constraining it here means no arm that
+    // will be dropped is ever built: construction-time (α), not an
+    // emission-time tree-shake (β, rejected — `book/src/by-construction.md`).
+    //
+    // The pool-only builders already have this property structurally, via
+    // `pick_terminal_dep_bearing`; this knob is what gives it to the
+    // recursive and frame lanes. Default `0.0` ⇒ the roll site is skipped
+    // entirely and the RNG stream is untouched, so DUT output is
+    // byte-identical.
+    #[serde(default)]
+    pub dynamic_decision_operand_prob: f64,
+
     // Sequential bounds
     pub max_flops_per_module: u32,
     pub min_mux_arms: u32,
@@ -1394,6 +1415,7 @@ impl Default for Config {
             case_mux_prob: 0.05,
             casez_mux_prob: 0.05,
             for_fold_prob: 0.05,
+            dynamic_decision_operand_prob: 0.0,
             max_flops_per_module: 32,
             min_mux_arms: 1,
             max_mux_arms: 4,
@@ -1786,6 +1808,10 @@ impl Config {
             ("casez_mux_prob", self.casez_mux_prob),
             ("for_fold_prob", self.for_fold_prob),
             (
+                "dynamic_decision_operand_prob",
+                self.dynamic_decision_operand_prob,
+            ),
+            (
                 "hierarchy_sibling_route_prob",
                 self.hierarchy_sibling_route_prob,
             ),
@@ -1982,6 +2008,9 @@ impl Config {
         if let Some(v) = o.for_fold_prob {
             self.for_fold_prob = v;
         }
+        if let Some(v) = o.dynamic_decision_operand_prob {
+            self.dynamic_decision_operand_prob = v;
+        }
         if let Some(v) = o.max_ast_instances {
             self.max_ast_instances = v;
         }
@@ -2176,6 +2205,7 @@ pub struct Overrides {
     pub case_mux_prob: Option<f64>,
     pub casez_mux_prob: Option<f64>,
     pub for_fold_prob: Option<f64>,
+    pub dynamic_decision_operand_prob: Option<f64>,
     pub max_ast_instances: Option<u32>,
     pub mux_arm_duplication_rate: Option<f64>,
     pub operand_duplication_rate: Option<f64>,
@@ -2498,9 +2528,11 @@ fn knob_group(name: &str) -> &'static str {
         "fsm_prob" => return "fsm",
         "fsm_mealy_prob" => return "fsm",
         "multi_clock_prob" | "cdc_synchronizer_stages" => return "multi_clock",
-        "priority_encoder_prob" | "case_mux_prob" | "casez_mux_prob" | "for_fold_prob" => {
-            return "block_motif"
-        }
+        "priority_encoder_prob"
+        | "case_mux_prob"
+        | "casez_mux_prob"
+        | "for_fold_prob"
+        | "dynamic_decision_operand_prob" => return "block_motif",
         // `CAPABILITY-BREADTH-EXPANSION.4b.1` — the IEEE 1800-2017 §12.5.3
         // case qualifiers get their **own** group, deliberately not
         // `structured_emission`.
@@ -2793,6 +2825,7 @@ mod tests {
             case_mux_prob: Some(0.937),
             casez_mux_prob: Some(0.937),
             for_fold_prob: Some(0.937),
+            dynamic_decision_operand_prob: Some(0.937),
             max_ast_instances: Some(4243),
             mux_arm_duplication_rate: Some(0.937),
             operand_duplication_rate: Some(0.937),

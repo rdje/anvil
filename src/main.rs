@@ -306,6 +306,13 @@ struct Cli {
     /// `always_comb for`-fold block over packed chunks.
     #[arg(long)]
     for_fold_prob: Option<f64>,
+    /// Probability of swapping a structured gate's **constant** decision
+    /// operand (the `case`/`casez` selector, or the for-fold source) for a
+    /// dep-bearing terminal, so the emitter cannot statically fold the gate
+    /// and its arms stay referenced in the emitted text. Default `0.0` keeps
+    /// DUT output byte-identical.
+    #[arg(long)]
+    dynamic_decision_operand_prob: Option<f64>,
 
     /// Legacy exact hierarchy depth. `0` keeps the Phase 1/2/3
     /// leaf-module path. `1` enables the legacy exact depth-1 wrapper
@@ -1121,6 +1128,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         priority_encoder_prob: cli.priority_encoder_prob,
         case_mux_prob: cli.case_mux_prob,
         casez_mux_prob: cli.casez_mux_prob,
+        dynamic_decision_operand_prob: cli.dynamic_decision_operand_prob,
         for_fold_prob: cli.for_fold_prob,
         max_ast_instances: cli.max_ast_instances,
         mux_arm_duplication_rate: cli.mux_arm_duplication_rate,

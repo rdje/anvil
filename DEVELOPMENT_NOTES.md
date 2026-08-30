@@ -26271,3 +26271,63 @@ Rejected alternatives, each on evidence rather than taste:
   **emit no block at all** (1,296 of 3,720, measured externally at `.3`). That counter is what
   the ten-surface pattern owes the new knob anyway, so it lands *through* the treatment rather
   than beside it.
+
+## A construction-time guarantee binds the constructor, not the artifact (2026-08-30)
+
+`UNUSED-BITS-OF-SIGNAL.4a1` implemented decision `0122`: refuse a `Node::Constant` as the
+decision operand of a `CaseMux` / `CasezMux` / `ForFold`, at construction, one statement before
+the arms are built, behind `dynamic_decision_operand_prob` at default `0.0`. At the builders the
+property is absolute — measured **0** constant decision operands at `1.0` across 8 seeds. End to
+end it is a **reduction**: **258 → 5** foldable structured gates over 3 motifs × 3 strategies × 8
+seeds.
+
+**The gap is a second producer, downstream of every builder.** `finalize_generated_module` runs
+ANVIL's own downstream-clean proof passes, whose stated purpose is that *"exact constants and
+constant-selector muxes do not survive purely because the proof became visible late"*. A decision
+operand that is **structurally dep-bearing but semantically constant** is canonicalized into a
+`Node::Constant` there — re-creating the emitter's fold condition after construction is over. The
+lateness that motivates those passes is exactly what puts them beyond the reach of any
+construction-time guard, so this is not a fixable oversight in the guard's placement. Generalise
+it: **ask what runs between construction and emission before claiming an invariant end to end.**
+
+**One-at-a-time bisection exonerates every member of a redundant cause, and it did so four times
+here.** `fold_proven_gates`, `flatten_posthoc_associative_gates`, `fold_mixed_associative_constants`
+and `merge_equivalent_gates` each suffice. Disabling any one left the survivors in place and read
+as *"not this pass"*; disabling three still did; all four together silenced it. A negative control
+that clears a suspect is only evidence when the cause is known to be single. When a bisection
+returns "not it" for every candidate, suspect redundancy rather than the candidate list.
+
+**Two claims in `0122` did not survive implementation, and the leaf's acceptance is why they were
+caught.** That acceptance required the record's structural asymmetry to be *asserted in a test
+rather than trusted*, and the test failed on its first run. (a) §(c)'s *"no arm that will be
+dropped is ever built"* is true of construction and false of the artifact, per the paragraph
+above. (b) §(d)'s *"parity with an existing sibling"* overstated: `cone::build_graph_first` — the
+only path to the pool-only builders that already constrain this operand — has **zero callers**,
+because `ConstructionStrategy::GraphFirst` routes to `Interleaved`. The honest word is
+**precedent**. What survives is stronger than what was withdrawn: `pick_terminal_dep_bearing` is
+live and load-bearing, and the bridge is already guarded by
+`pick_terminal_dep_bearing_rejects_constants`, whose own comment names the class — *"the
+`2'h2 == 2'h2` constant-select defect observed in sample output"*. Corrections are additive
+(`0056`) in `0122` §§(A)–(C).
+
+**A probe wired to the wrong function prints a confident zero.** An early instrument reported *no
+casez gates built by the recursive builder*, which would have meant the constrained path was never
+taken. It had been inserted into `build_casez_mux_pool_only`, whose body is **byte-identical** to
+the recursive builder's and appears earlier in the file, so a first-match substitution landed in
+the dead lane. The number that exposed it was the denominator: `casez_mux_built = 24` against
+**0** probe lines. **Print the denominator beside every count an instrument reports**, and be
+particularly careful with a first-match edit in a file that contains two copies of a body.
+
+**Three implementation details of the guard are load-bearing rather than stylistic.** The
+`prob <= 0.0` early return comes *first*, so the default draws nothing from the RNG and DUT output
+stays byte-identical (the `aggregate_array_prob` idiom; `gen_bool(0.0)` still consumes a `u64`).
+The `Node::Constant` check comes *before* the roll, so the knob's recorded attempts are its
+opportunities rather than every structured gate. And `exclude` is threaded through — the pool-only
+callers pass `None` because they have none in scope, but a replacement in the recursive lane must
+not reintroduce the node the caller is avoiding.
+
+**The predicate is the emitter's own, and copying it exactly is what closes the argument.**
+`!deps.is_empty()` is strictly stronger than *is a `Constant`*: it also rejects an all-constant
+`Gate`, which the emitter does not fold — and declining a `Gate` strands an orphan gate, trading
+this tree's defect for `count_orphan_gates`'. A declined `Constant` costs nothing, being neither a
+gate nor a declared wire.
