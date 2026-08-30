@@ -130,6 +130,37 @@ which is what the *Splitting Rules* mean by refusing a placeholder.
   rather than acted on — `0104` §(c) makes a RED registered gate the reopening test for the
   capped containment tree, and whether this transient one counts is the owner's call, not
   this tree's.
+
+> **[CORRECTED `2026-08-30`, ADDITIVELY PER [`0056`](../decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)'s
+> shape — the bullet above is left exactly as written.]** It cites
+> `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.12` **twice and wrongly, in both halves**, and
+> the id it names is real — which is the bad case, because it resolves, to the wrong leaf.
+> Re-derived on the owner's question:
+>
+> - **The prediction belongs to the SEALED PREDECESSOR's `.12`**, not to `-5.12`. The
+>   sentence *"The next tree that opens breaches it"* is in
+>   `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.12`'s acceptance, which also says *"this leaf
+>   owns `docs/TASK_TREE.md`'s debt"*. The `-5` suffix was appended by conflating a sealed
+>   tree with its successor.
+> - **`-5.12` is a different subject entirely** — *"a control row that asserts a DEFECT
+>   expires when the defect is repaired"*. It has nothing to do with this surface.
+> - **The CURRENT owner is `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.41`**, `deferred`,
+>   read from `docs/live-doc-registry.json`'s own `remediation_owner` — the field the gate
+>   reads — rather than from `TOOLBOX.md` §10's prose, which is where the wrong id came
+>   from. `-5.41`'s goal names why: the debt *"was owned by a container that can never act"*.
+>
+> **The finding is unaffected and is now better sourced than when it was written.** The
+> predecessor `.12` names two candidate operations for this surface and **both are already
+> spent**: sealing closed rows (`.10b` sealed every one — re-measured, **0** of the 23 rows
+> is a terminal-status tree, so there is nothing left to seal) and stripping the *File*
+> column's duplicated link text (~900 B — that column no longer exists; `0069`/`-2.27` cut
+> the row contract from five cells to two). The third, spent here, was the one row over its
+> 384 B budget. Measured `2026-08-30`: **20,431 B**, headroom **49**, **0** rows over budget,
+> and the index table is only **26.6 %** of the file — the remaining **14,989 B** is the
+> Tier-1 rule text, which is not this table's to trim. **What may NOT be claimed** is that
+> no reduction exists at all; that is `-5.41`'s question. What is measured is that the three
+> operations the debt's own record names are gone.
+
 - `2026-08-30` (`.0`): **Registering a SMALL tree TIGHTENED `docs/tasks/`'s derived per-part
   target, and the number is worth knowing before the next one.** That target's multiplicand
   is a **measured p90** of nodes-per-tree (`_node_multiplicand`, re-measured on every run and
@@ -161,7 +192,9 @@ which is what the *Splitting Rules* mean by refusing a placeholder.
   `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.12`, which is **deferred** under the
   [`0104`](../decisions/0104-the-containment-adoption-is-capped-and-a-red-gate-is-what-reopens-it.md)
   cap. Whether the RED gate this registration produced satisfies `0104` §(c)'s reopening
-  test is the **owner's** call; it is surfaced, not assumed.
+  test is the **owner's** call; it is surfaced, not assumed. **[Leaf id corrected
+  `2026-08-30` — the owner is `-5.41`, not `-5.12`; see the correction block under
+  `## Decisions`.]**
 
 ## Blockers
 
@@ -200,6 +233,15 @@ is content-addressed and stable for `(seed 7, default knobs)` at this `schema_ve
 moves, take it from response `1`'s `request.run_id`.
 
 ## Changelog
+
+- `2026-08-30` (`.0`, correction): **A citation that resolved, to the wrong leaf.** Asked
+  whether the findings still held, a re-derivation found `.0`'s ceiling-breach decision citing
+  `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.12` for both the prediction and the ownership,
+  and it is neither: the prediction is the **sealed predecessor's** `.12`, and the current
+  owner is **`-5.41`**, read from the registry field the gate actually reads rather than from
+  `TOOLBOX.md` §10's prose. Corrected additively; the wrong text stands. **The finding
+  survived and got better sourced** — the two other operations the debt's own record names are
+  both already spent, re-measured today.
 
 - `2026-08-30` (`.1`): **Closed on the same day it opened, and the ruling is the durable
   part.** `schema_version` does **not** move — argued against §7's own policy rather than
