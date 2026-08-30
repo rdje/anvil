@@ -15,7 +15,7 @@ date: 2026-08-30
 status: accepted
 tags: [decision, ir, emission, downstream-lint, verilator, retention, claim-verification, measurement]
 evidence: docs/tasks/UNUSED-BITS-OF-SIGNAL.md (`.0` this ruling, `.1` the characterisation it defers); docs/decisions/0056-citation-pointer-repair-versus-claim-rewrite.md (why a landed claim is amended, not rewritten); docs/decisions/0053-changes-md-retirement.md and docs/archive/README.md (the retention contract this record deliberately does NOT use, because its locator would be pruned); docs/tasks/STRUCTURED-EMISSION-EXPANSION-2.md (`.1b.1a`, which established that the lane's criterion is a `-Wall` ON-vs-OFF delta and not absolute `-Wall` cleanliness)
-reverify: "n=$(git grep -l fanout_counts -- src/ | wc -l | tr -d ' '); m=$(git ls-tree HEAD --name-only src/ir/ | grep -c narrow); echo fanout_counts_files=$n narrow_rs_files=$m; test $n -eq 0 && test $m -eq 0   # EVERY LEG IS BEFORE THIS COMMENT -- a reverify: is ONE LINE and a shell comment runs to end of line. IT ASSERTS RATHER THAN PRINTS, and that is a repair: the first draft was `cmd; echo x=$?; cmd; echo y=$?`, which is the shape 0117's own field uses, and its exit status is the last echo's -- so it reported ok whatever the legs found. Printing a value a reader must interpret is not a check (DOCTRINE_ENFORCEMENT.md 6.1), so both counts are captured and TESTED, and the line exits 1 if either moves. Verified in both directions before landing. THE TWO LEGS ARE THE DETERMINISTIC HALF of this ruling and are exactly the two grounds that need no tool: n must be 0 because m.fanout_counts -- the field the retired pass's single-consumer predicate read -- does not exist on main (ground (c)); m must be 0 because src/ir/narrow.rs is not in the repository (the ruling itself). THE STRATEGY TABLE IS DELIBERATELY NOT HERE, and that is a classification rather than an omission: re-deriving it GENERATES A CORPUS and SHELLS OUT TO VERILATOR, so it is `writes` plus a tool dependency and belongs in the ineligible half 0117 measures, not in a field a check might run. Its command is in this record's `## Re-derivation` section in full. DATED OBSERVATION per 0114, 2026-08-30, verilator 5.046, 20 modules per strategy at seed 7: sequential 18/20 files and 513 warnings, shuffled 18/20 and 421, interleaved 18/20 and 440, graph-first 18/20 and 440; at 40 modules on the default strategy, 36/40 files and 909 warnings. THE STABLE CLAIM IS THE UNIFORMITY, NOT THE COUNTS -- the branch measured sequential 0 and shuffled 0 over 1000 seeds and scoped its entire pass to graph-first on that asymmetry, and 0 against 513 is categorical rather than sampling. The counts will drift as the generator grows; if the UNIFORMITY ever breaks, ground (a) is back in question and this record is to be revisited rather than trusted."
+reverify: "n=$(git grep -l fanout_counts -- src/ | wc -l | tr -d ' '); m=$(git ls-tree HEAD --name-only src/ir/ | grep -c narrow); echo fanout_counts_files=$n narrow_rs_files=$m; test $n -eq 0 && test $m -eq 0   # EVERY LEG IS BEFORE THIS COMMENT -- a reverify: is ONE LINE and a shell comment runs to end of line. IT ASSERTS RATHER THAN PRINTS, and that is a repair: the first draft was `cmd; echo x=$?; cmd; echo y=$?`, which is the shape 0117's own field uses, and its exit status is the last echo's -- so it reported ok whatever the legs found. Printing a value a reader must interpret is not a check (DOCTRINE_ENFORCEMENT.md 6.1), so both counts are captured and TESTED, and the line exits 1 if either moves. Verified in both directions before landing. THE TWO LEGS ARE THE DETERMINISTIC HALF of this ruling and are exactly the two grounds that need no tool: n must be 0 because m.fanout_counts -- the field the retired pass's single-consumer predicate read -- does not exist on main (ground (c)); m must be 0 because src/ir/narrow.rs is not in the repository (the ruling itself). THE STRATEGY TABLE IS DELIBERATELY NOT HERE, and that is a classification rather than an omission: re-deriving it GENERATES A CORPUS and SHELLS OUT TO VERILATOR, so it is `writes` plus a tool dependency and belongs in the ineligible half 0117 measures, not in a field a check might run. Its command is in this record's `## Re-derivation` section in full. DATED OBSERVATION per 0114, 2026-08-30, verilator 5.046, 20 modules per strategy at seed 7: sequential 18/20 files and 513 warnings, shuffled 18/20 and 421, interleaved 18/20 and 440, graph-first 18/20 and 440; at 40 modules on the default strategy, 36/40 files and 909 warnings. THE STABLE CLAIM IS THE UNIFORMITY, NOT THE COUNTS -- the branch measured sequential 0 and shuffled 0 over 1000 seeds and scoped its entire pass to graph-first on that asymmetry, and 0 against 513 is categorical rather than sampling. The counts will drift as the generator grows; if the UNIFORMITY ever breaks, ground (a) is back in question and this record is to be revisited rather than trusted. [CORRECTED 2026-08-30 at UNUSED-BITS-OF-SIGNAL.1, additively per 0056, see 0119: every count in this observation is over by 2 x files-with-warnings -- the real figures are 477 / 385 / 404 / 404 and 837 -- because grep -c UNUSEDSIGNAL counts verilator's two per-file trailer lines as warnings; and graph-first is a DEPRECATED ALIAS for interleaved, so the fourth column is the third measured twice, byte-identical. The uniformity claim survives both corrections and so does the ruling.]"
 ---
 
 # 0118 — A stale branch is retired for its premise, not its age
@@ -65,7 +65,25 @@ default knobs:
 | `interleaved` (default) | 18 / 20 | 440 |
 | `graph-first` | 18 / 20 | 440 |
 
-At 40 modules on the default strategy: **36 of 40 files, 909 warnings.** This is not a
+At 40 modules on the default strategy: **36 of 40 files, 909 warnings.**
+
+> **[CORRECTED `2026-08-30`, ADDITIVELY AND NON-SILENTLY PER [`0056`](0056-citation-pointer-repair-versus-claim-rewrite.md), AT `UNUSED-BITS-OF-SIGNAL.1` — see [`0119`](0119-a-count-is-not-a-characterisation-and-the-population-is-mostly-dead-signals.md).**
+> **Every number above is over by exactly `2 × files-with-warnings`.** The real figures are
+> `477 / 385 / 404 / 404` and **837**, measured by
+> [`scripts/unused_bits_census.py`](../toolbox/unused-bits-census.md), whose parse is checked
+> against verilator on every file before a figure is printed. The cause is the counting rule:
+> `grep -c UNUSEDSIGNAL` counts the **two trailer lines** verilator prints per warned file as
+> warnings (`2 × 18 = 36` per strategy at n=20; `2 × 36 = 72` at n=40). Re-derive it in one
+> command — over the n=40 corpus `grep -c UNUSEDSIGNAL` returns 909 and
+> `grep -c '^%Warning-UNUSEDSIGNAL'` returns 837.
+> **AND THE TABLE HAS THREE INDEPENDENT COLUMNS, NOT FOUR.** `graph-first` is a deprecated
+> alias for `interleaved` — one match arm in `src/gen/module.rs` — and the two corpora are
+> **byte-identical** at seed 7, n=20, every `.sv` file. The `440 / 440` pair that reads as
+> corroboration is one corpus measured twice.
+> **THE RULING IS UNTOUCHED.** An 8.6 % over-count does not move `0` against `477`, and
+> grounds (a)–(d) are categorical. What the correction costs is the counts' usability as a
+> baseline, which is what `.1` needed them for — so `.1` re-measured with a producer rather
+> than a one-liner.] This is not a
 rejection — the shipped adapter is `verilator --lint-only` **without** `-Wall`, and it
 accepts (`STRUCTURED-EMISSION-EXPANSION-2.1b.1a` established that the lane's criterion is a
 nonzero `-Wall` **ON-vs-OFF delta**, not absolute `-Wall` cleanliness). It is a **quality
@@ -83,6 +101,17 @@ asymmetry over 1000 seeds — `sequential = 0`, `shuffled = 0`, `interleaved = 1
 picking widths blind to output demand. The table above shows the problem is now **uniform
 across all four strategies**. `0` against `513` is categorical, not a sampling artifact. A
 pass scoped by a premise that no longer holds would be re-scoped before it was re-used.
+
+**[SHARPENED `2026-08-30` AT `UNUSED-BITS-OF-SIGNAL.1`, ADDITIVELY PER `0056` — the ground is
+stronger than this paragraph states.** *"Does not reproduce"* invites the reading that the
+generator drifted. What actually happened is categorical: the `GraphFirst` implementation the
+branch measured — a speculative pool grown before drive-roots were picked — **was retired**,
+for producing 13–27 % orphan gates per module (a Rule 18 violation;
+`book/src/construction-strategies.md`, *"Retired: `graph-first`"*). The CLI value survives as
+a silent alias for `interleaved`. So the branch scoped its entire pass to a strategy this
+repository **deleted**, and a premise cannot be re-measured against an implementation that no
+longer exists. That is a stronger ground than a failed reproduction, and it is why the fourth
+column of the table above is not a fourth measurement.]
 
 **(b) Its own cheapest remedy is void.** The branch's Option A was a one-line config change:
 switch the default away from `graph-first` because `sequential`/`shuffled` measured zero.

@@ -129,7 +129,13 @@ All three strategies preserve the structural rules catalog:
   `process_signal_frame` (the interleaved frame machine) delivers
   an existing operand as the anti-collapse fallback rather than
   creating a new node. Zero orphans across 4 strategies × 6 seeds
-  at default knobs.
+  at default knobs. Two cautions on that sentence, both
+  measured `2026-08-30`: *"4 strategies"* counts `graph-first`, which is
+  an alias for `interleaved` and emits byte-identical files, so it is
+  **3** independent strategies; and *"zero orphans"* is the **IR
+  one-hop** predicate, not *"every emitted wire is referenced"* — see
+  the *By construction* chapter, "What 'zero orphans' is a claim about,
+  precisely".
 
 ## Retired: `graph-first`
 

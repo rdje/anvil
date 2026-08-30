@@ -22,7 +22,7 @@ co-staging the checklist in Part 2 depends on; the acceptance gate itself is the
 All instruments are deterministic for a fixed `(seed, knobs)` and emit no wall-clock /
 thread / colour noise, so their output is itself re-checkable evidence.
 
-**How to read a catalogue row, and where the rest of it lives.** Sections 5–7 and 9–11
+**How to read a catalogue row, and where the rest of it lives.** Sections 5–7 and 9–12
 carry one row per **member**: the instrument, a one-line summary of what it pinpoints, and
 its invocation. That row is the whole front door — the full account of what the instrument
 pinpoints, and what it emits, is its record under [`docs/toolbox/`](docs/toolbox), reached
@@ -686,6 +686,23 @@ at E3 or E4**. That gap is the paragraph's own point arriving one level deeper: 
 **proxy** measuring whether the string is *present in a gated file*, and presence is a
 **mention**, not an **invocation** — the same distinction `0071` draws, on a fourth axis. A
 predicate about execution must read the **caller**, which is what the corrected derivation does.
+
+### 12. Emitted-artifact quality — *"is ANVIL's own RTL boringly clean, and where is it not?"*
+
+Sections 1–4 ask what a tool *says* about one artifact. This one asks what a **population**
+of artifacts is made of when a tool complains about it — the difference between a count and a
+characterisation. It exists because `UNUSED-BITS-OF-SIGNAL.0` produced the first and
+`0118` then reasoned about the treatment space from it.
+
+| Instrument | Pinpoints | Invocation |
+|---|---|---|
+| [`scripts/unused_bits_census.py`](docs/toolbox/unused-bits-census.md) | **which emitted shapes carry Verilator's `UNUSEDSIGNAL` warnings, in what proportion** — per gate op, per consumer shape, per construction strategy, denominators stated. Its parse is checked against **verilator itself** on every file, in both warning classes, and a disagreement aborts before a number is published — which is how it found its own first defect (an `input` port is in the population; an `output` is not). Op names are derived from `src/emit/sv.rs` on every run, never copied, and an unknown prefix is a hard failure. Measured `2026-08-30`: **71.7 %** of warnings are signals read **nowhere**, which narrowing does not address at all, against **8.5 %** for the sole-`Slice[hi:0]` case the retired branch's pass covered. **Refuses to force a warning into one of `0118`'s five categories** — they are properties of a rewrite's reach, and cat 5 describes signals that are never warned. **NOT a gate**: it writes a corpus and shells out. | `python3 scripts/unused_bits_census.py` · `--seed N` · `--count N` · `--strategies all` · `--corpus DIR` · `--json` · `--self-test` |
+
+**`--strategies all` HAS THREE INDEPENDENT COLUMNS, NOT FOUR.** `graph-first` is a
+deprecated alias for `interleaved` and the two corpora are byte-identical (verified at seed
+7, `n=20`, every `.sv`). The instrument still runs it, because the value is still legal at
+the CLI and a reader who sees it in a report needs to know which column is a duplicate
+rather than a corroboration.
 
 ## Part 2 — The acceptance checklist a code change must satisfy
 

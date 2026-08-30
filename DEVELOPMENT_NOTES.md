@@ -26043,3 +26043,85 @@ times the symptom was a plausible number rather than an error. **Ask what the ha
 guaranteed before the subject ever ran — and when the answer is a mechanism, test it instead
 of asserting it.** `.4d` had already written the sentence this violates: *a re-audit that
 samples is a re-audit that ratifies.*
+
+## A token count is not a warning count, and the excess is a clean multiple (2026-08-30)
+
+`UNUSED-BITS-OF-SIGNAL.1`. Decision `0118` published five figures measured with
+`grep -c UNUSEDSIGNAL` over a verilator `-Wall` run. Every one of them is over by exactly
+`2 × files-with-warnings` — `513 / 421 / 440 / 440` are `477 / 385 / 404 / 404`, and `909`
+is `837` — because verilator prints **two trailer lines** per warned file that contain the
+warning's name:
+
+```
+... For warning description see https://verilator.org/warn/UNUSEDSIGNAL?v=5.046
+... Use "/* verilator lint_off UNUSEDSIGNAL */" and lint_on around source to disable this message.
+```
+
+**What makes this worth a note is not the mistake; it is the shape of the error.** The excess
+is not noise — it is a **clean linear function of the corpus** (`2n`), so the numbers stayed
+plausible, stayed internally consistent, scaled correctly between the n=20 and n=40 runs, and
+preserved every ordering the ruling depended on. An 8.6 % inflation that tracks the
+denominator is invisible to every sanity check a reader would apply to the table.
+
+**The general form: a `grep -c` for a *name* counts a vocabulary, not a population.** A tool's
+own documentation lines, its `lint_off` advice, its summary line and its per-warning body all
+contain the warning's identifier. The counting rule has to key on the thing that occurs **once
+per member** — here `^%Warning-UNUSEDSIGNAL` — and an instrument should refuse a line matching
+the vocabulary that it cannot parse as a member, rather than silently counting or silently
+dropping it. `scripts/unused_bits_census.py` does both: it counts only `%Warning-` lines and
+exits `2` on an unparsed one.
+
+**And the repair is a producer, not more care.** `0118`'s numbers came from a one-liner run
+once. Three separate properties of them were wrong and none was visible in the output. What
+replaced them is a script whose parse must agree with verilator on **every file, in both
+warning classes**, before a single figure prints — which then found a defect in *itself* on
+the first real corpus.
+
+## A deprecated alias makes a comparison column that corroborates nothing (2026-08-30)
+
+`UNUSED-BITS-OF-SIGNAL.1`. `0118`'s strategy table has four rows and the last two read
+`440 / 440`. That looks like two independent measurements agreeing. It is one corpus
+measured twice: `ConstructionStrategy::GraphFirst` is a **deprecated alias** that shares a
+match arm with `Interleaved` in `src/gen/module.rs`, and the two runs' emitted `.sv` files
+are byte-identical — only `manifest.json` differs, because it records the strategy name.
+
+**A retired-but-accepted CLI value is a live trap for exactly this reason.** It is legal to
+pass, it produces output, it produces a *column*, and nothing about the run says the column
+is a duplicate. The book documents the retirement clearly (`construction-strategies.md`,
+*"Retired: `graph-first`"*); what no surface said is that a **measurement** enumerating
+strategies will silently double-count.
+
+**It also sharpened the ruling it appeared in, in the opposite direction to what a
+correction usually does.** `0118` ground (a) said the retired branch's `graph-first`-only
+asymmetry *"does not reproduce"*, which reads as generator drift. The truth is categorical:
+the implementation the branch measured **was deleted**, for producing 13–27 % orphan gates.
+A premise cannot be re-measured against code that no longer exists, and that is a stronger
+ground than a failed reproduction.
+
+**Carry-forward:** when an instrument iterates a value set that includes deprecated members,
+it should say which members are aliases in its own output. `scripts/unused_bits_census.py`
+prints that beside its `--strategies all` table, and `TOOLBOX.md` §12 repeats it, because a
+reader meets the number before they meet the enum.
+
+## Two predicates for one word: "orphan" in the IR and "unread" in the emitted text (2026-08-30)
+
+`UNUSED-BITS-OF-SIGNAL.1`, opening `.3`. ANVIL enforces Rule 18 — *no orphan gates* — with
+`count_orphan_gates` in `src/gen/module.rs`, run after `compact_node_ids`. For
+`mod_7_0000` at seed 7 it logs `orphans=0 compacted=662 nodes=1674`. Verilator, on the
+**byte-identical** file, reports **27** signals it can find no reader for, plus 10 read only
+in part.
+
+Both are correct about what they measure. `count_orphan_gates` asks whether any node in
+`m.nodes` lists this node as an operand — a **one-hop IR predicate**. Verilator asks whether
+the emitted **text** references the signal. These come apart wherever a rendering does not
+turn an IR operand into a textual reference, and `src/emit/sv.rs` has such forms (a `Slice`
+of a `Constant` folds to a literal; `CaseMux` / `CasezMux` render some operands as case
+*labels* through `always_comb`). **That is a hypothesis with a mechanism, not a finding** —
+attributing the 600 to specific emitted forms is `.3`'s work.
+
+**The note that generalises past this tree:** an invariant is only as strong as the predicate
+that checks it, and a predicate named after a *concept* invites the reader to believe the
+concept is enforced. Nothing in the repository compared the two readings of Rule 18, and the
+gap surfaced only because an external tool was pointed at the same artifact. **When an
+internal check and an external tool both have an opinion about the same property, run both
+and diff them** — that comparison is where this class lives, and it is cheap.

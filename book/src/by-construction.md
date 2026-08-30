@@ -76,6 +76,31 @@ strategies × 6 seeds at default knobs.
 See `DEVELOPMENT_NOTES.md` "Rule 18 α construction-time" for the
 decision record.
 
+**What "zero orphans" is a claim about, precisely.** The check is
+`count_orphan_gates` in `src/gen/module.rs`: a gate is an orphan when
+**no node in the IR lists it as an operand**, and no flop field, output
+drive or child-instance input holds it. That is a one-hop predicate over
+the IR, and it is what Rule 18 has always meant here.
+
+It is **not** the same question as *"does the emitted SystemVerilog
+reference every wire it declares?"*, and the two give different answers
+today. Measured `2026-08-30` on `mod_7_0000` at seed 7 — the same file
+under both readings — ANVIL logs `orphans=0` after compaction while
+`verilator --lint-only -Wall` reports 27 signals it finds no reader for.
+Both are right about what they ask. They separate wherever a rendering
+does not turn an IR operand into a textual reference: `render_gate`
+folds a `Slice` of a `Constant` to a literal, and `CaseMux` /
+`CasezMux` render some operands as `case` **labels**.
+
+Attributing that gap to specific emitted forms is open work
+(`UNUSED-BITS-OF-SIGNAL.3`). It is stated here rather than left implied,
+because *"zero orphan gates"* is the kind of sentence a reader carries
+into the emitted RTL, where it does not hold in the form they expect.
+
+A second caution on the same sentence: *"4 strategies"* counts
+`graph-first`, which is a deprecated alias for `interleaved` and
+produces byte-identical output, so it is **3** independent strategies.
+
 ### Grandfather clause: bounded retry
 
 Exactly one construction-time retry exists in the generator:
