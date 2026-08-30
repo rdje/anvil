@@ -10010,12 +10010,14 @@ fn dynamic_decision_operand_is_default_off() {
 /// different claims — a knob that worked but was invisible would pass the first
 /// and fail this one — which is why both exist.
 ///
-/// The reduction is asserted, never elimination: `.4a1` measured that the
-/// post-construction proof passes (`fold_proven_gates`,
-/// `merge_equivalent_gates`) canonicalize a semantically constant operand back
-/// into a `Node::Constant` after every builder has finished — the residue
-/// `.4a1a` owns. Asserting zero here would be false, and would also fail to
-/// distinguish the constraint not working from those passes acting.
+/// A reduction is asserted here, and deliberately still is. When this test was
+/// written elimination would have been *false* — the post-construction proof
+/// passes re-created the fold condition after every builder had finished, the
+/// residue `.4a1a` then owned. `.4a1a1` closed that residue, so this assertion
+/// is now weaker than the truth; it is kept as written because a reduction is
+/// the claim this test exists to make, and elimination is asserted by
+/// `dynamic_decision_operand_repair_eliminates_static_folds` on the corpus
+/// `0124`'s falsifiable claim actually names.
 #[test]
 fn static_fold_counter_falls_when_the_dynamic_decision_operand_knob_is_raised() {
     fn folds(m: &anvil::ir::Module) -> u32 {
@@ -10075,5 +10077,192 @@ fn static_fold_counter_falls_when_the_dynamic_decision_operand_knob_is_raised() 
     eprintln!(
         "static-fold counter under the knob: {control} -> {treated} folded \
          structured gates"
+    );
+}
+
+/// `UNUSED-BITS-OF-SIGNAL.4a1a1` — decision `0124`'s falsifiable claim, asserted
+/// as **elimination** and not as a reduction.
+///
+/// The two tests above assert a *reduction*, which `.4a1b` measured cannot
+/// attribute: disabling a cleanup pass moves both arms, so `treated < control`
+/// is green at residue `5` and at `0` alike. This one asserts the property the
+/// repair actually claims — after `repair_static_fold_decision_operands`, no
+/// structured gate in the finished IR has a `Node::Constant` decision operand,
+/// so ANVIL's own published counters read **zero**.
+///
+/// **The corpus is default knobs**, not the forced-motif fixture the two tests
+/// above use. That is the whole point of `.4a1a`: the fixture forces one block
+/// motif at `1.0` with `max_depth = 3`, no flops and no combinational muxes, and
+/// it understated the residue's prevalence — measured, `80` folds in 28 of 40
+/// default-knob modules against `5` over the fixture's 72.
+///
+/// The non-vacuity floor is not optional: `treated == 0` is satisfied by a corpus
+/// with no structured gates at all, so the control must carry the defect.
+#[test]
+fn dynamic_decision_operand_repair_eliminates_static_folds() {
+    fn folds(m: &anvil::ir::Module) -> u32 {
+        let x = anvil::metrics::compute(m);
+        x.num_statically_folded_case_mux_blocks
+            + x.num_statically_folded_casez_mux_blocks
+            + x.num_statically_folded_for_fold_blocks
+    }
+
+    let (mut control, mut treated, mut modules_with_control_folds) = (0u32, 0u32, 0u32);
+    for seed in 1..=12u64 {
+        let cfg = |dynamic: f64| Config {
+            seed,
+            dynamic_decision_operand_prob: dynamic,
+            ..Config::default()
+        };
+
+        let off = Generator::new(cfg(0.0)).generate_module();
+        let off_folds = folds(&off);
+        control += off_folds;
+        if off_folds > 0 {
+            modules_with_control_folds += 1;
+        }
+
+        let on = Generator::new(cfg(1.0)).generate_module();
+        anvil::ir::validate::validate(&on)
+            .unwrap_or_else(|e| panic!("seed {seed}: the repaired IR must validate: {e}"));
+        treated += folds(&on);
+
+        // Reproducibility is a guarantee at every knob value, and the repair
+        // draws from the RNG — so it is asserted at the raised value, where a
+        // nondeterministic pick would show up (`README.md` principle 3).
+        let again = Generator::new(cfg(1.0)).generate_module();
+        assert_eq!(
+            anvil::emit::to_sv(&on),
+            anvil::emit::to_sv(&again),
+            "seed {seed}: generation at the raised knob must stay byte-reproducible"
+        );
+    }
+
+    assert!(
+        control > 0 && modules_with_control_folds > 0,
+        "the control must carry the defect this repair attacks, or the assertion \
+         below is satisfied by a corpus with no structured gates — measured \
+         {control} folds across {modules_with_control_folds} of 12 default-knob modules"
+    );
+    assert_eq!(
+        treated, 0,
+        "with dynamic_decision_operand_prob raised, no structured gate may keep a \
+         constant decision operand: control {control} folds in \
+         {modules_with_control_folds} of 12 modules, treated {treated}. A nonzero \
+         residue means some pass downstream of the repair's slot also creates the \
+         condition — attribute it (0124 Consequences), do not move the call and \
+         re-measure until it passes"
+    );
+    eprintln!(
+        "static-fold repair at default knobs: control {control} folds in \
+         {modules_with_control_folds} of 12 modules -> treated {treated}"
+    );
+}
+
+/// `UNUSED-BITS-OF-SIGNAL.4a1a1` — the one hazard the repair introduces that its
+/// builder-time sibling cannot have.
+///
+/// At the builders the gate does not exist yet, so its decision operand may be any
+/// pool entry. The repair substitutes into an **existing** gate, and by then the
+/// pool holds gates that *read* that gate — taking one would close a
+/// **combinational loop**. `ir::validate` does not catch it: it checks operand ids
+/// are in range and asserts nothing about order or acyclicity.
+///
+/// So this asserts the hazard itself rather than a proxy for it: the combinational
+/// gate graph of a repaired module has **no cycle**. `FlopQ` / `MemRead` /
+/// `FsmOut` / `InstanceOutput` / `PrimaryInput` / `Constant` are leaves of that
+/// walk — a flop breaks a loop, which is what makes sequential feedback legal.
+///
+/// **The control is asserted too**, and not for symmetry: if a default module were
+/// already cyclic, a failure here would say nothing about the repair. Both arms
+/// clean is what makes this attributable.
+///
+/// **It deliberately does not assert `operand_id < gate_id`.** That is the cheap
+/// proxy, `ir::compact::compact_node_ids` states it as an IR invariant, and the
+/// tree does not satisfy it — measured at seed 1 with the knob **off**, gate 665
+/// (`And`) reads operand 823. That false claim is owned by `IR-NODE-ORDER-CLAIM`;
+/// asserting it here would fail for a reason unrelated to this repair, which is
+/// why `pick_terminal_dep_bearing_post_construction` does not rely on it either.
+#[test]
+fn dynamic_decision_operand_repair_introduces_no_combinational_cycle() {
+    /// Iterative DFS with a three-colour marking; returns the first node found on
+    /// a cycle. Only `Node::Gate` has operands, so every other variant is a leaf
+    /// of this walk — which is exactly why a flop breaks a combinational loop.
+    fn first_combinational_cycle(m: &anvil::ir::Module) -> Option<usize> {
+        #[derive(Clone, Copy, PartialEq)]
+        enum Mark {
+            White,
+            Grey,
+            Black,
+        }
+        let mut mark = vec![Mark::White; m.nodes.len()];
+        for root in 0..m.nodes.len() {
+            if mark[root] != Mark::White {
+                continue;
+            }
+            let mut stack: Vec<(usize, usize)> = vec![(root, 0)];
+            mark[root] = Mark::Grey;
+            while let Some((node, next)) = stack.pop() {
+                let operands: &[anvil::ir::NodeId] = match &m.nodes[node] {
+                    Node::Gate { operands, .. } => operands,
+                    _ => &[],
+                };
+                if next < operands.len() {
+                    stack.push((node, next + 1));
+                    let child = operands[next] as usize;
+                    match mark[child] {
+                        Mark::Grey => return Some(child),
+                        Mark::White => {
+                            mark[child] = Mark::Grey;
+                            stack.push((child, 0));
+                        }
+                        Mark::Black => {}
+                    }
+                } else {
+                    mark[node] = Mark::Black;
+                }
+            }
+        }
+        None
+    }
+
+    fn folds(m: &anvil::ir::Module) -> u32 {
+        let x = anvil::metrics::compute(m);
+        x.num_statically_folded_case_mux_blocks
+            + x.num_statically_folded_casez_mux_blocks
+            + x.num_statically_folded_for_fold_blocks
+    }
+
+    let mut repairs_available = 0u32;
+    for seed in 1..=8u64 {
+        let cfg = |dynamic: f64| Config {
+            seed,
+            dynamic_decision_operand_prob: dynamic,
+            ..Config::default()
+        };
+
+        let off = Generator::new(cfg(0.0)).generate_module();
+        repairs_available += folds(&off);
+        assert_eq!(
+            first_combinational_cycle(&off),
+            None,
+            "seed {seed}: the DEFAULT module is already combinationally cyclic, so \
+             the treated assertion below could not attribute a failure to the repair"
+        );
+
+        let on = Generator::new(cfg(1.0)).generate_module();
+        assert_eq!(
+            first_combinational_cycle(&on),
+            None,
+            "seed {seed}: the repaired module has a combinational cycle — the \
+             decision-operand substitution took a node that transitively reads the \
+             gate it was substituted into. validate cannot see this."
+        );
+    }
+
+    assert!(
+        repairs_available > 0,
+        "no seed in the sample had a fold for the repair to act on, so the \
+         acyclicity assertions passed on untouched modules and proved nothing"
     );
 }

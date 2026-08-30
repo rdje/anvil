@@ -693,6 +693,13 @@ pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool:
     // late proof-cleanup passes.
     let repaired_constant_drives = repair_constant_output_roots(g, m, pool);
 
+    // Structured-gate decision operands must likewise remain non-constant after
+    // the same late proof-cleanup passes, or the emitter statically folds the
+    // gate and its losing arms stay declared, driven and read by nobody.
+    // Default-off; the sibling above is default-on.
+    let (repaired_decision_operands, skipped_decision_operands) =
+        repair_static_fold_decision_operands(g, m, pool);
+
     // Parent-planned exact data interfaces are load-bearing in Phase 4:
     // if a profiled input would otherwise shrink or prune away, make it
     // genuinely live at full width by threading a reduction of that
@@ -738,6 +745,8 @@ pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool:
         orphans,
         compacted,
         repaired_constant_drives,
+        repaired_decision_operands,
+        skipped_decision_operands,
         repaired_profiled_inputs,
         enforced_profiled_interface,
         "✅ module finalized"
@@ -786,6 +795,111 @@ fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut Si
     }
 
     repairs.len() as u32
+}
+
+/// Re-establish `dynamic_decision_operand_prob`'s guarantee where the cleanup
+/// passes above undo it (`UNUSED-BITS-OF-SIGNAL.4a1a1`, decision `0124`).
+///
+/// `gen::cone::motifs::dynamic_decision_operand` removes a `Node::Constant`
+/// decision operand **at the builders**. `fold_proven_gates` puts one back by
+/// rewriting a provably-exact gate into a `Node::Constant` in place, and
+/// `merge_equivalent_gates` by remapping a gate onto an existing constant with the
+/// same proof — each individually sufficient (`0122` §(D)). Both are downstream of
+/// any construction-time guard by design: their whole purpose is the proof that
+/// *"became visible late"*.
+///
+/// This is the **same act at the second point where the condition can arise**: the
+/// emitter's own predicate (operand 0 is a `Node::Constant`, matching
+/// `emit::sv::resolve_static_structured_gate`) and the same dep-bearing terminal
+/// as a replacement. One mechanism, two call sites.
+///
+/// **It is α, not β** (`book/src/by-construction.md`): nothing built is discarded.
+/// The losing arms were dead in the emitted *text*, and after the substitution
+/// every one of them is referenced by a real `case` / `casez` / `for` block — the
+/// emitted logic goes up, which is the opposite of a tree-shake. No liveness set is
+/// computed; the test is one node and one variant check, exactly as at the builders.
+///
+/// Three properties are load-bearing:
+///
+/// 1. **The `> 0.0` guard comes first**, so at the default this function draws
+///    nothing from the RNG and touches no node ⇒ DUT output is byte-identical
+///    (`.4a1`'s `aggregate_array_prob` idiom, and the reason `tests/snapshots.rs`
+///    is untouched by the landing commit).
+/// 2. **Selection goes through the post-construction picker**, which reads the node
+///    rather than the pool's stale `DepSet` and takes only a leaf endpoint, so the
+///    substitution cannot close a combinational loop. Both differences answer
+///    *measured* defects rather than caution — see
+///    [`cone::pick_terminal_dep_bearing_post_construction`].
+/// 3. **The repaired gate's `DepSet` is recomputed**, because `intern_gate`
+///    supplies it once and swapping an operand afterwards leaves it stale. Only
+///    the gate's own set is refreshed; its readers keep theirs, exactly as the
+///    cleanup passes above leave them. That staleness is *conservative* here — the
+///    displaced operand was a `Constant` with an empty `DepSet`, so a repaired
+///    gate's deps can only grow, and an under-reported set can never tell a
+///    consumer that a node is constant when it is not.
+///
+/// The displaced `Node::Constant` is not a `Node::Gate`, so it can strand no orphan
+/// gate; if nothing else reads it, `compact_node_ids` below removes it.
+///
+/// Returns `(substituted, skipped)`. A skip is a gate for which the pool held no
+/// admissible source below it; the count is returned rather than swallowed,
+/// because a nonzero skip is exactly the residue `0124`'s falsifiable claim
+/// forbids.
+fn repair_static_fold_decision_operands(
+    g: &mut Generator,
+    m: &mut Module,
+    pool: &mut SignalPool,
+) -> (u32, u32) {
+    if g.cfg.dynamic_decision_operand_prob <= 0.0 {
+        return (0, 0);
+    }
+
+    // Collect first: the scan borrows `m.nodes` twice (the gate and its operand).
+    let candidates: Vec<(NodeId, u32)> = (0..m.nodes.len() as NodeId)
+        .filter_map(|node_id| {
+            let Node::Gate { op, operands, .. } = &m.nodes[node_id as usize] else {
+                return None;
+            };
+            if !matches!(
+                op,
+                GateOp::CaseMux | GateOp::CasezMux | GateOp::ForFold { .. }
+            ) {
+                return None;
+            }
+            let decision = *operands.first()?;
+            matches!(m.nodes[decision as usize], Node::Constant { .. })
+                .then(|| (node_id, m.nodes[decision as usize].width()))
+        })
+        .collect();
+
+    let (mut repaired, mut skipped) = (0u32, 0u32);
+    for (node_id, operand_width) in candidates {
+        if !g.roll_knob(
+            m,
+            KnobId::DynamicDecisionOperandProb,
+            g.cfg.dynamic_decision_operand_prob,
+        ) {
+            continue;
+        }
+        let Some(replacement) =
+            cone::pick_terminal_dep_bearing_post_construction(g, m, pool, operand_width)
+        else {
+            skipped += 1;
+            continue;
+        };
+        let Node::Gate { operands, .. } = &mut m.nodes[node_id as usize] else {
+            unreachable!("candidate ids were filtered to Node::Gate");
+        };
+        operands[0] = replacement;
+        let refreshed: Vec<NodeId> = operands.clone();
+        let deps_vec: Vec<DepSet> = refreshed.iter().map(|id| cone::node_deps(m, *id)).collect();
+        let deps = DepSet::union(&deps_vec.iter().collect::<Vec<_>>());
+        if let Node::Gate { deps: slot, .. } = &mut m.nodes[node_id as usize] {
+            *slot = deps;
+        }
+        repaired += 1;
+    }
+    (repaired, skipped)
 }
 
 fn output_root_has_empty_deps(m: &Module, root: NodeId) -> bool {

@@ -26549,3 +26549,85 @@ draft of this leaf's measurement divided the fold count by the built count and g
 arriving through two counters that sit in the same JSON object and read like a matched pair.
 **When a metric lands without its denominator, say which set divides it**; the census now prints
 built, present and folded side by side and floors on `folded > present`.
+
+## A guarantee implemented by an index is only as true as the index (2026-08-30)
+
+`UNUSED-BITS-OF-SIGNAL.4a1a1`, which needed
+`gen::cone::pick_terminal_dep_bearing` one pass later than anyone had needed it before.
+
+That helper is documented as *"guaranteed to return a dep-bearing node"*, and three decision
+records lean on the stronger reading — that it **structurally cannot** return a
+`Node::Constant`. The mechanism is a single filter, `!e.deps.is_empty()`, over `SignalPool`
+entries: a `Constant`'s `DepSet` is empty, so a constant is never admissible.
+
+That is a statement about **the pool**, not about the pick. `ir::compact::fold_proven_gates`
+rewrites a provably-exact gate into a `Node::Constant` **in place** — the `NodeId` does not
+change — and the pool entry for that id keeps the `DepSet` recorded when the node was added.
+After the cleanup passes the filter is reading *what the node used to be*, and the guarantee
+is silently gone.
+
+**Measured, and the default-on caller is the one that matters.** At default knobs,
+`repair_constant_output_roots` — whose entire job is to stop an output root being a
+constant — was handed a node that had become a `Node::Constant` on **2 of 200** seeds. It
+therefore replaced a constant output root with a constant. Nothing observed it, and nothing
+could: a repair that does nothing looks exactly like a repair that had nothing to do. Owned
+by `POOL-INDEX-STALENESS`.
+
+**The general form is worth more than this instance.** When a property is enforced by
+filtering a *derived record* rather than by reading the *thing itself*, every in-place
+rewrite of the thing is a silent hole in the property. Ask, of any structural guarantee:
+*what does the check actually read, and who may write the subject without writing that?*
+
+## A cheap acyclicity guard rested on an invariant the tree does not satisfy (2026-08-30)
+
+Same leaf, and it is the second half of why substituting an operand **after** construction is
+not the same act as choosing one during it.
+
+At the builders a decision operand may be any pool entry, because the gate does not exist
+yet. A repair substitutes into an **existing** gate, and by then the pool holds gates that
+*read* that gate — taking one closes a combinational loop. `ir::validate` does not catch it:
+it checks operand ids are in range and asserts nothing about order or acyclicity, so the
+first symptom would be a downstream tool's `UNOPTFLAT`, or nothing at all.
+
+The obvious guard is `operand_id < gate_id`: a node below the gate has its whole fan-in below
+it, so it cannot reach the gate. `ir::compact::compact_node_ids` states exactly that, in the
+comment that justifies its remapping being order-preserving, and calls it an **IR invariant**.
+
+It is false. Measured on the **default** artifact, knob off: seed 1, gate 665 (`And`) reads
+operand 823. The comment is not load-bearing for compaction itself — a consistent renumbering
+is correct either way, which is precisely why it survived — but it is the natural thing for
+the next author to trust, and this leaf was that author. Owned by `IR-NODE-ORDER-CLAIM`.
+
+**The repair took a strictly stronger route instead:** it admits only a node with **no
+operands** — `PrimaryInput` / `FlopQ` / `MemRead` / `FsmOut` / `InstanceOutput`. An empty
+fan-in cannot reach anything, so no reachability question arises and no invariant is relied
+on. `Constant` is excluded despite also having no operands, because a constant is the defect
+being repaired.
+
+**And the test asserts the hazard, not a proxy for it.** The first draft asserted
+`operand_id < gate_id` over the repaired module and failed on a gate the repair never
+touched; the second asserted that every structured gate's decision operand is a leaf endpoint
+and failed on the majority that were never repaired. Both were assertions about *how* the
+property is achieved. The property is **acyclicity**, so the test now runs a three-colour DFS
+over the combinational graph and asserts no cycle — in the treated arm *and* in the control,
+because a control that was already cyclic would make a treated failure unattributable.
+
+## Elimination and reduction are different claims, and only one of them can be falsified here (2026-08-30)
+
+`0124`'s falsifiable claim is that after the repair, `num_statically_folded_*_blocks` summed
+over the corpus at `1.0` is **zero**. The two tests that already existed assert
+`treated < control`, and `.4a1b` had measured exactly why that cannot stand in: disabling a
+cleanup pass moves **both** arms, so a reduction assertion is green at residue `5` and at `0`
+alike. A reduction is a real claim and those tests still make it; it is simply not this one.
+
+Writing the elimination test is what found both entries above — it failed twice, on two
+different real problems, before it passed. **The stronger assertion is the cheaper
+instrument:** `treated < control` would have gone green over a repair that silently failed
+four times in ten.
+
+**And the corpus is part of the claim.** Both older tests use a fixture that forces one block
+motif at a time at probability `1.0`, with `max_depth = 3`, no flops and no combinational
+muxes. It is right for attributing a cause and wrong for a share: it reported the residue as
+`5`, which reads as a rare tail, while the population ANVIL actually emits carried **80**
+across **28 of 40** modules. When a number will be published as a proportion, the corpus has
+to be the one the product produces.

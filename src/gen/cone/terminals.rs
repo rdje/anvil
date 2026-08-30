@@ -204,15 +204,10 @@ pub(crate) fn pick_terminal_dep_bearing(
 ) -> NodeId {
     let not_excluded = |e: &&crate::gen::pool::PoolEntry| Some(e.node) != exclude;
 
-    let with_deps: Vec<_> = pool
-        .of_width(width)
-        .filter(not_excluded)
-        .filter(|e| !e.deps.is_empty())
-        .map(|e| e.node)
-        .collect();
-    if !with_deps.is_empty() {
-        let idx = g.rng.gen_range(0..with_deps.len());
-        return with_deps[idx];
+    if let Some(node) = pick_pool_entry_of_width(g, pool, width, |e| {
+        not_excluded(&e) && !e.deps.is_empty()
+    }) {
+        return node;
     }
 
     let source: Option<(NodeId, u32, DepSet)> = pool
@@ -230,6 +225,105 @@ pub(crate) fn pick_terminal_dep_bearing(
          generator invariant violated (primary inputs should always \
          be present in the pool with non-empty deps)"
     );
+}
+
+/// The uniform pick both dep-bearing selectors make over the pool's
+/// matching-width entries. Factored so the *selection* is one implementation and
+/// only **admissibility** differs between them — the construction-time caller and
+/// the post-construction one below disagree about which entries are admissible,
+/// never about how one is chosen.
+fn pick_pool_entry_of_width(
+    g: &mut Generator,
+    pool: &SignalPool,
+    width: u32,
+    admissible: impl Fn(&crate::gen::pool::PoolEntry) -> bool,
+) -> Option<NodeId> {
+    let candidates: Vec<NodeId> = pool
+        .of_width(width)
+        .filter(|e| admissible(e))
+        .map(|e| e.node)
+        .collect();
+    if candidates.is_empty() {
+        return None;
+    }
+    let idx = g.rng.gen_range(0..candidates.len());
+    Some(candidates[idx])
+}
+
+/// The post-construction sibling of [`pick_terminal_dep_bearing`], for
+/// `gen::module::repair_static_fold_decision_operands`
+/// (`UNUSED-BITS-OF-SIGNAL.4a1a1`, decision `0124`).
+///
+/// **Two of the construction-time helper's guarantees lapse once
+/// `finalize_generated_module`'s cleanup passes have run, and both are properties
+/// of the POOL rather than of the pick.** That is why this is a separate entry
+/// point rather than a flag on the other one.
+///
+/// 1. **The pool is a stale index, so `!deps.is_empty()` stops being evidence.**
+///    `ir::compact::fold_proven_gates` rewrites a provably-exact gate into a
+///    `Node::Constant` **in place** — same `NodeId` — and the pool entry for that
+///    id keeps its old, non-empty `DepSet`. The documented guarantee that
+///    `pick_terminal_dep_bearing` *"structurally cannot return a `Constant`"* is
+///    therefore true at construction and **false afterwards**. Measured
+///    `2026-08-30` at seed 5, default knobs: 4 of 10 repairs were handed a node
+///    that had become a `Node::Constant`, which left the gate folded — the exact
+///    defect the repair exists to remove. So this variant reads the **node**, not
+///    the index.
+/// 2. **A pick can close a combinational loop.** At the builders the gate does not
+///    exist yet; here the pool holds gates that *read* the gate being repaired, and
+///    taking one as its operand closes a cycle — which `ir::validate` does not
+///    catch, since it checks operand ids are in range and asserts nothing about
+///    order or acyclicity.
+///
+/// **Exposure (2) is closed by taking only a LEAF ENDPOINT — a node with no
+/// operands at all**, so its transitive fan-in is empty and it cannot reach
+/// anything, let alone the gate. That is stronger than it needs to be, and
+/// deliberately so: the obvious cheaper guard — *"take any node with a smaller
+/// `NodeId`"* — rests on `operand_id < gate_id`, which
+/// `ir::compact::compact_node_ids` **states as an IR invariant and which the tree
+/// does not satisfy.** Measured `2026-08-30` at seed 1, default knobs, knob **off**:
+/// gate 665 (`And`) reads operand 823. The false claim has its own owner,
+/// `IR-NODE-ORDER-CLAIM`; this function does not rely on it.
+///
+/// **It never mints a node**, which is a third difference rather than an omission:
+/// `make_width_adapter` appends a fresh gate, and a *gate* is not a leaf endpoint.
+/// It returns `None` instead, so the caller reports a skip rather than reaching for
+/// a node whose acyclicity it cannot establish.
+///
+/// The shipped sibling repair beside the caller, `repair_constant_output_roots`,
+/// has exposure (1) too and is **default-on** — it can install a `Node::Constant`
+/// as a drive root, which is precisely the defect it exists to repair. That is a
+/// live defect with its own owner, `POOL-INDEX-STALENESS`. It is not fixed here
+/// because the fix changes the candidate set on a default path, and therefore the
+/// emitted artifact.
+#[instrument(level = "trace", skip(g, m, pool))]
+pub(crate) fn pick_terminal_dep_bearing_post_construction(
+    g: &mut Generator,
+    m: &Module,
+    pool: &SignalPool,
+    width: u32,
+) -> Option<NodeId> {
+    pick_pool_entry_of_width(g, pool, width, |e| {
+        !e.deps.is_empty() && is_acyclic_leaf_endpoint(&m.nodes[e.node as usize])
+    })
+}
+
+/// A node with **no operands**: its transitive fan-in is empty, so substituting it
+/// into any gate's operand list cannot close a combinational loop, whatever the
+/// rest of the graph looks like.
+///
+/// `Node::Constant` is deliberately **not** in this set even though it has no
+/// operands either — a constant decision operand is the defect the caller exists to
+/// remove, so admitting one would make the repair a no-op.
+fn is_acyclic_leaf_endpoint(node: &Node) -> bool {
+    match node {
+        Node::PrimaryInput { .. }
+        | Node::FlopQ { .. }
+        | Node::MemRead { .. }
+        | Node::FsmOut { .. }
+        | Node::InstanceOutput { .. } => true,
+        Node::Constant { .. } | Node::Gate { .. } => false,
+    }
 }
 
 /// Build a Slice or replicating Concat (+ Slice) that adapts a source

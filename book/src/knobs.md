@@ -285,13 +285,26 @@ instead of creating fresh logic.
 - It is rolled **only when the operand really is a constant**, so its
   attempt count in the coverage readout is its opportunity count rather
   than a count of every structured gate.
-- **It reduces the class rather than eliminating it**, and the remainder
-  is not this knob failing. After construction, ANVIL's own
-  downstream-clean proof passes canonicalize a selector that is
-  structurally dep-bearing but *semantically* constant back into a
+- **The constraint alone reduced the class rather than eliminating it,
+  and the remainder was never this knob failing.** After construction,
+  ANVIL's own downstream-clean proof passes canonicalize a selector that
+  is structurally dep-bearing but *semantically* constant back into a
   constant, which re-creates the emitter's fold condition. Measured over
   3 motifs x 3 strategies x 8 seeds: **258 -> 5** foldable structured
-  gates.
+  gates; and on the population ANVIL actually emits, **80** survivors
+  across **28 of 40** default-knob modules.
+- **The knob now closes it, because the same constraint runs twice.**
+  The identical test and the identical replacement are re-applied once
+  more after the last pass that can re-create the condition — one
+  mechanism at two call sites, decision `0124`. Re-measured over 40
+  modules, one per seed, at default knobs: **34.8 % -> 0.0 %** of the
+  structured gates present, **0** folds in **0 of 40** modules. That is
+  elimination on that corpus and not a reduction, and the test asserts
+  it as such.
+- **It is still α.** Substituting an operand discards nothing: the arms
+  that were dead in the emitted *text* become referenced by a real
+  `case` / `casez` / `for` block, so the emitted logic goes **up**. See
+  [Generation by Construction](by-construction.md).
 - **How to watch it, from ANVIL's own surfaces.** `--introspect` publishes
   `num_statically_folded_case_mux_blocks`,
   `num_statically_folded_casez_mux_blocks` and
@@ -1592,7 +1605,7 @@ which are bugs worth investigating.
 | `case_mux_prob`               | `num_case_mux_blocks` — live counter, monotone in the knob |
 | `casez_mux_prob`              | `num_casez_mux_blocks` — live counter, monotone in the knob |
 | `for_fold_prob`               | `num_for_fold_blocks` — live counter, monotone in the knob |
-| `dynamic_decision_operand_prob` | `num_statically_folded_case_mux_blocks` + `num_statically_folded_casez_mux_blocks` + `num_statically_folded_for_fold_blocks` — **anti**-monotone: raising the knob drives the emitter's static folds down (measured 258 → 5) |
+| `dynamic_decision_operand_prob` | `num_statically_folded_case_mux_blocks` + `num_statically_folded_casez_mux_blocks` + `num_statically_folded_for_fold_blocks` — **anti**-monotone: raising the knob drives the emitter's static folds down, and since `0124` **to zero** on the corpora measured (40 default-knob modules: 1,296 of 3,720 → 0 of 5,129) |
 | `comb_mux_prob`               | `num_muxes_2to1`, `num_comb_muxes_one_hot` + `num_comb_muxes_encoded` (sum) |
 | `comb_mux_encoding_prob`      | `num_comb_muxes_encoded / (num_comb_muxes_one_hot + num_comb_muxes_encoded)` ratio — converges to the knob over large sweeps |
 | `coefficient_prob`            | `gates_by_kind["mul"]` uptick (each coefficient → `Mul`)   |

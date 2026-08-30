@@ -207,9 +207,13 @@ shift. Examples:
   structured gates the **emitter resolves away** into a plain `assign`. It has
   no `built` counter of its own, because it changes which operand a block is
   given rather than how many blocks are built; these three are the observable.
-  Measured 258 → 5 over 3 motifs × 3 strategies × 8 seeds. They do **not**
-  correct the three `..._blocks` counters above: those count blocks built, and
-  these count what the emitter does with them.
+  Since decision `0124` the constraint is applied **twice** — at the builders and
+  again after the cleanup passes that used to re-create the condition — so on the
+  corpora measured it drives them to **zero**, not merely down: 1,296 of 3,720
+  structured gates folded at the default, **0** of 5,129 at `1.0`, over 40
+  modules one per seed. They do **not** correct the three `..._blocks` counters
+  above: those count blocks built, and these count what the emitter does with
+  them.
 - Raising `comb_mux_encoding_prob` should shift the `num_comb_muxes_encoded / (num_comb_muxes_one_hot + num_comb_muxes_encoded)` ratio toward the knob value.
 - `nested_associative_operand_count` measures how many same-op nested
   operand slots are still flattenable under the current duplicate

@@ -190,17 +190,40 @@ one of the 40 modules**. There is no third producer, and no builder ANVIL
 forgot to constrain.
 
 The treatment, ruled at
-[`0124`](https://github.com/rdje/anvil/blob/main/docs/decisions/0124-an-operand-is-substituted-not-filtered.md),
-is the **same act at a second call site**: the emitter's own predicate
-and `pick_terminal_dep_bearing` again, run once more after the last pass
-that can re-create the condition. **That is still α.** Substituting an
-operand is not filtering — nothing built is discarded, and the arms that
-were dead in the text become *referenced* by a real `case` / `casez` /
-`for` block, so the emitted logic goes **up**. It is also parity with a
-repair this pipeline already ships default-on:
-`repair_constant_output_roots` re-establishes a construction-time
-property broken by the *same* passes, with the *same* helper, in the
-*same* slot. `UNUSED-BITS-OF-SIGNAL.4a1a1` owns the landing.
+[`0124`](https://github.com/rdje/anvil/blob/main/docs/decisions/0124-an-operand-is-substituted-not-filtered.md)
+and landed at `UNUSED-BITS-OF-SIGNAL.4a1a1`, is the **same act at a
+second call site**: the emitter's own predicate and a dep-bearing
+terminal again, run once more after the last pass that can re-create the
+condition. **That is still α.** Substituting an operand is not
+filtering — nothing built is discarded, and the arms that were dead in
+the text become *referenced* by a real `case` / `casez` / `for` block, so
+the emitted logic goes **up**. It is also parity with a repair this
+pipeline already ships default-on: `repair_constant_output_roots`
+re-establishes a construction-time property broken by the *same* passes,
+in the *same* slot.
+
+**Measured after it landed**, 40 modules one per seed at default knobs:
+the structured gates the emitter resolves away go from **1,296 of 3,720
+(34.8 %)** at the default to **0 of 5,129** with the knob raised — in
+**0 of 40** modules rather than 28. The class is closed on that corpus,
+and the knob's own test asserts elimination rather than a reduction,
+because a reduction assertion stays green whether the residue is five or
+zero.
+
+**Two things the landing found, which are worth more than the fix.**
+Selecting a replacement *after* construction is not the same act as
+selecting one *during* it, and both differences were measured rather
+than anticipated. The signal pool is a **stale index** by then —
+`fold_proven_gates` rewrites a gate into a constant in place and the
+pool entry keeps its old dependency record, so the helper that
+"structurally cannot return a constant" returned four of them in ten
+repairs. And `operand_id < gate_id`, which the compaction pass calls an
+IR invariant and which is the natural guard against substituting a node
+that reads the gate, is **false** on the default artifact. The repair
+therefore takes only a **leaf endpoint** — a node with no operands at
+all, whose fan-in is empty — so no reachability question arises. Both
+findings have their own trees: `POOL-INDEX-STALENESS` and
+`IR-NODE-ORDER-CLAIM`.
 
 The general lesson outlives this knob: **a construction-time guarantee
 binds the constructor.** A property of the *emitted artifact* holds end
