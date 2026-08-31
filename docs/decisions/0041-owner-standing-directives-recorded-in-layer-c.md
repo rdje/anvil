@@ -659,6 +659,35 @@ are appended to and superseded, never overwritten.
   installs the byte cap).
 - The four directives **already** recorded, pointed at rather than restated:
   [`0031`](0031-ssd-volume-exclusivity.md).
+### (i) Amendment `2026-08-31` — PRODUCT WORK FIRST; GOVERNANCE RESUMES WHEN IT IS DONE
+
+**Owner-set, `2026-08-31`, verbatim:** *"We should stop doing administrative or governance work
+and complete all the remaining feature or product work, when done we can still come back to these
+administrative and governance work. Let's try to stay focus on the product work."*
+
+**What prompted it, measured rather than impressionistic.** The owner asked whether the project
+had stopped working on the product. It had: **0 of the session's 8 commits** touched `src/`,
+`tests/` or `examples/`, and over the preceding **60** commits only **7 (12 %)** did. Of 32
+workable leaves, **29** sat in Workflow / Quality-meta / Live-doc-hygiene lanes and **2** in
+Capability — the lane whose own label reads *north star*.
+
+**The mechanism, because this was not simple inattention.** PNT selects *the first eligible leaf
+in `docs/TASK_TREE.md`*, and that table is ordered with governance trees at the top. An audit
+finds a real defect; `0041` §(a) requires it be owned by a tree; the new tree is meta and lands
+near the top; PNT picks it next; working it produces more findings. **Every step is locally
+correct and the loop never surfaces the generator** — which is precisely what a per-leaf
+selection rule cannot see.
+
+**What this binds.** While product work remains, a session picks a leaf whose acceptance implies
+a change under `src/`, `tests/` or `examples/`, in preference to table order. Governance work is
+**deferred, not forbidden**: it resumes when the product queue is empty, and a defect found along
+the way is still registered per §(a) — registering is cheap, *working* it is what waits.
+
+**What it does not license.** It is not permission to skip the task-tree gate, the `COMMIT.md`
+checklist, or the doctrine driver. Those are the conditions under which a `src/` change may land
+at all, not governance work competing with it — and §(a) still binds: a defect found while doing
+product work gets a row.
+
 - Why a pointer and never a second copy: [`0033`](0033-shadow-enumeration-classification.md)
   (the three-question shadow rule and rung R1),
   [`0038`](0038-changes-md-position-repair-by-pointer.md) §(b) (re-publication rejected for the
