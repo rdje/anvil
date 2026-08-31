@@ -218,6 +218,60 @@ discovered at `.3`:
 | `R3` | 8 | `UNGATED-PRACTICE-AUDIT.md:470` | `behavioural` | `cannot` | every carrier must be a head or a named exemption, floored, so the next one cannot land unguarde | *pending* | *pending* |
 | `R3` | 9 | `hooks-block-status-destroying-pipe.md:24` | `behavioural` | `impossible` | `commit_slice.sh` is exempt outright — ruled at `.4`, **not reversed** at `.13` — because the me | *pending* | *pending* |
 
+## Re-Audit of Rounds 1–3 (owner-directed, `2026-08-31`)
+
+**THE OWNER SET THIS METHOD AND IT IS NOT THE ONE THE TREE WAS DESIGNED AROUND.** `.0`
+scoped the adjudication to *should this have been an assertion* — a judgement. The owner
+directed instead: *re-audit, re-verify each of them, make sure they still hold, then compare
+the outcome with the prediction of the claims' assertion.* That is **does the claim hold**, a
+**re-derivation**, and it is the better axis: objective, re-runnable, and it is what the
+founding defect actually was. Recorded as **re-derived by the author at the owner's
+direction** — not as an independent audit, since the author wrote the claims and the detector.
+
+**RESULT OVER THE 19 DISTINCT CLAIMS: 12 HOLD · 4 FALSE · 1 OVERCLAIMED · 2 NOT TRUTH-APT.**
+
+| # | The claim, in short | Tool said | Re-audit |
+| --- | --- | --- | --- |
+| 01 | 13 green doctrines, none reading a claim in prose | `behavioural` | **HOLDS** — 13 registered at `cafc711`; the second half restates §9's own standing sentence, which the file still carries at L323 beside §10's opposite phrasing at L363. The tension is the repository's. |
+| 02 | `behavioural` is not derivable from source text **at all** | `behavioural` | **NOT TRUTH-APT** — a design premise. *"at all"* is stronger than anything measured. |
+| 03 | sentence-scope 1,715; widening +81 (+1.4 %) | `cardinality` | **FALSE** — at `2b14f74`: **1,792** and **+82**. |
+| 04 | three of `intern_gate`'s **four** foreign-id paths | `behavioural` | **HOLDS** — `POOL-INDEX-STALENESS.4` established four. |
+| 05 | a claim which can be an assertion should never be a sentence | `behavioural` | **NOT TRUTH-APT** — normative; the tree's thesis, not a claim about the program. |
+| 06 | 6,014 fires against sentence's 1,715; +81, +1.4 % | `behavioural` | **FALSE** — **6,021 / 1,792 / +82**. |
+| 07 | a historical blob cannot move | `behavioural` | **HOLDS** — content-addressed; two reads byte-identical. |
+| 08 | the range's floor is *both corpora empty* | `behavioural` | **HOLDS** — verified both directions. |
+| 09 | a floor is a claim about which zeros are impossible, a property of the SCAN | `behavioural` | **HOLDS** — demonstrated by `.1a`'s own defect. |
+| 10 | the floor that is impossible for it — both corpora empty | `behavioural` | **HOLDS** — fires by name. |
+| 11 | *(duplicate of 05)* | `behavioural` | **NOT TRUTH-APT** |
+| 12 | exactly one was a head | `cardinality` | **HOLDS** — 9 carriers, 1 head. |
+| 13 | message-destruction structurally impossible through `commit_slice.sh` | `behavioural` | **HOLDS** — the brief is cleared only after a status-0 commit. |
+| 14 | `cargo test \| tail` reports tail's status, always `0` | `behavioural` | **HOLDS** for the pipe; `tail` returns 1 on its own errors, never from the left side. |
+| 15 | *(near-duplicate of 12, different file)* | `cardinality` | **HOLDS** |
+| 16 | so the next carrier **cannot** land unguarded | `behavioural` | **FALSE** — nothing re-runs the probe: **0** references in the driver, the hook, `ci.yml`, or any registered check. |
+| 17 | *(duplicate of 13)* | `behavioural` | **HOLDS** |
+| 18 | a **family** cannot fall out of date the way `.4`'s member list did | `behavioural` | **OVERCLAIMED** — a carrier named neither `control_*` nor `measure_*` nor in the list is still not a head. |
+| 19 | *(duplicate of 16)* | `behavioural` | **FALSE** |
+| 20 | *(duplicate of 13)* | `behavioural` | **HOLDS** |
+
+**THE COMPARISON THE OWNER ASKED FOR, AND IT IS A NEGATIVE RESULT.** The tool's verdict is a
+**kind** label, and it does **not** separate true from false. `cardinality`: 1 false of 3.
+`behavioural`: 3 false + 1 overclaimed of 16. **No predictive relationship**, which is the
+honest reading of the numbers rather than a defence of the tool: it was never built to
+predict truth, and now that is measured instead of assumed.
+
+**THE SHARPEST FINDING IS THAT ONE HIT WAS LUCK, AND IT MUST NOT BE COUNTED AS SIGNAL.**
+Claim 03 fired `cardinality` on *"the single"* inside **`the single-word-type-name`** — a
+hyphenated adjective, not a cardinality claim at all. The **kind** verdict is wrong. The
+sentence is false anyway, for an unrelated reason: its numbers. Claim 06 is the same shape —
+the `cannot` clause it fired on is true; the **numbers** beside it are what failed. So on 2
+of the 4 false claims the tool pointed at a sentence that was wrong **for a reason it cannot
+see**, and `.3` must not read those as detections.
+
+**AND THE MISS CELL IS STILL EMPTY, WHICH IS THE LIMIT ON EVERYTHING ABOVE.** All four false
+claims were inside the flagged set — but only the flagged set was re-verified, so that is
+circular. Whether the **unflagged** prose of those three commits carries false claims is
+unmeasured, and it is the cell `.0` said must be read first. `.3` cannot rule without it.
+
 ## Decisions
 
 - `2026-08-31` (`.1`): **THE DEPLOYMENT CRITERION, WRITTEN BEFORE ROUND 1 AND NOT REVISABLE
