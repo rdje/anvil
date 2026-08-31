@@ -27035,3 +27035,49 @@ the ruling's reason still holds before treating the contradiction as the finding
 **And how it was found: by using the guard wrongly, not by reading it.** A stray piped
 invocation went through, and the question *"why did the hook not fire?"* is what produced the
 measurement. The hook had been read many times.
+
+## A ratchet on three axes and a report on one (2026-08-31)
+
+`live_doc_inventory.py --debt` holds every partitioned collection's per-part debt baseline
+**monotonic on three axes** — `DEBT_MONOTONIC_KEYS["per_part"]` names `worst_lines`,
+`worst_bytes` and `worst_max_line_bytes` — and then prints headroom for exactly one of them:
+`_debt_row`'s `per_part` branch reads `worst_bytes` against `ceiling["bytes"]`.
+
+That is not a gap in coverage. The untracked axes are **ratcheted and silent**, which is the
+worse of the two shapes: a part can walk to zero headroom on the axis that binds it while the
+report beside it reads comfortable, and the first person to learn is the author whose next
+commit is refused. `docs/toolbox/` reached **0 lines of 160** on two records that way, with
+`--debt` reporting the collection at 12,295 of 13,312 bytes.
+
+**Sizing the class before sizing the remedy is what made the leaf worth doing.** Fitted to its
+registered instance the answer is *give `docs/toolbox/` a line milestone*. Measured across all
+20 partitioned collections it is that **13 of 20 bind on an axis nothing reports**, and the
+registered instance is **not** the tightest: `docs/tasks/` sits at **223 B of 585,728**,
+`docs/doctrines/` at **47 B**, and `docs/decisions/` and `docs/knowledge/` at **10** and **11**
+bytes of max-content-line headroom — a *third* axis, with seven parts each inside 10 %.
+
+**A relative comparison is the only honest one, and it inverts the obvious reading.** The
+three axes are incommensurable, so absolute headroom cannot rank them: `0 lines of 160` and
+`223 B of 585,728` are both at the wall, and the byte figure is larger by three orders of
+magnitude. `headroom / ceiling` is what makes the question answerable at all.
+
+**The refusal is the load-bearing half.** The obvious remedy is the aggregate warning
+milestone applied per part: `warning = target − T`. It cannot be derived, and the reason is
+already recorded in this repository: `T` is the transaction quantum and the quantum is
+measured in **bytes by construction**, because `docs/TASK_TREE.md`'s row contract makes one
+whole task tree **one line** — its line-delta distribution reports a median update of 1 where
+the real update is several KB. So the axis that binds most often is precisely the one with no
+`T` to subtract, and minting a line quantum to close that would mint a unit the repository has
+already measured as meaningless on a governed surface.
+
+**The general form: before deriving a milestone, check that its derivation input exists on the
+axis that binds.** A milestone formula validated on one axis is not portable to another merely
+because the ceiling has an entry there. Where the input is missing, the honest treatment is to
+**report the axis** — no new limit, no new ratchet, nothing fitted — and let the author see the
+wall before they hit it.
+
+**And a placement rule worth carrying.** The report-only change went into a *new mode* plus one
+line in `--debt`, rather than into `--debt` alone, because `--debt`'s exit code feeds
+`check_live_doc_containment.py`'s delegation leg. A report-only change belongs outside a
+compliance path; putting it inside one makes the next author reason about whether a new column
+can fail.

@@ -76,7 +76,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 
 | Tree | Current frontier |
 | --- | --- |
-| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **`.69` next** — 2 of 109 `docs/toolbox/` parts sit at **zero** headroom on the per-part LINES axis while `--debt` reports the collection comfortable on BYTES. Registered `2026-08-31`: size the distribution across every partitioned collection before sizing a remedy; the ratchet forbids raising the 160. |
+| `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active** — `.69` closed `2026-08-31`: **13 of 20** partitioned collections bind on an axis `--debt` does not report; report-only adopted, a per-part warning milestone **refused**, no ceiling raised. The cap holds — reopening needs a **registered** check to go RED. |
 | `CI-GATE-HEALTH` | **`.25` next** — is *the tree being formatted* a doctrine? `fmt` was red at `HEAD` for **five** commits and only `ci.yml` watches it. Start from [`0108`](decisions/0108-a-gate-that-fails-closed-at-the-point-of-use-does-not-need-a-doctrine.md), which refused an **act**, not a state. |
 | `MCP-ARTIFACT-URI-RESOLUTION` | **None active** — `.1` closed: five mint sites became one the resolver's constants come from, `schema_version` unmoved ([`0121`](decisions/0121-a-published-pointer-is-proved-by-following-it.md)), and a test now **follows** a published URI. |
 | `CLAIM-SHAPE-SHADOW-RUN` | **`.2` in progress** — ledger declared, rounds 1–3 **captured and unscored**: 20 claims, 0 adjudicated. `.1`'s denominator is met and the criterion is not, because a round is an **owner-triggered** re-audit. |

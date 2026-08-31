@@ -1391,6 +1391,142 @@ def departure_breach(path: str, rec: dict, nav_label: str, nav_past: dict) -> st
     return None
 
 
+# The axis `--debt`'s `per_part` arithmetic actually measures. DERIVED rather than typed:
+# `_debt_row` reads `baseline["worst_bytes"]` / `live["worst_bytes"]` against
+# `ceiling["bytes"]`, so a reader who changes that arithmetic and forgets this constant is
+# caught by `--binding-axis`'s own floor below, which re-derives the same key from
+# `DEBT_BASELINE_KEYS` and refuses if it stops naming exactly one axis.
+PER_PART_REPORTED_AXIS = "bytes"
+
+
+def binding_axis_report(as_json: bool) -> int:
+    """Which per-part axis will block an author FIRST, per partitioned collection.
+
+    `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.69`. `--debt` holds a per-part baseline
+    monotonic on **all three** axes (`DEBT_MONOTONIC_KEYS["per_part"]`), and then reports
+    headroom on **one** of them: `_debt_row`'s per_part branch reads `worst_bytes` against
+    `ceiling["bytes"]`. So a collection whose LINE headroom reaches zero shows nothing at
+    all in the mode that exists to watch per-part pressure — which is how
+    `docs/toolbox/` came to sit at **0** lines of headroom on two records while `--debt`
+    reported it comfortable at 12,295 of 13,312 bytes.
+
+    THE COMPARISON IS RELATIVE, AND THAT IS A DECISION RATHER THAN A CONVENIENCE. Lines,
+    bytes and max-content-line bytes are incommensurable units, so "which binds first"
+    cannot be answered in absolute headroom — 223 B of 585,728 and 0 lines of 160 are both
+    at the wall, and the byte figure is numerically the larger. Each axis's worst part is
+    therefore scored as `headroom / ceiling`, and the binding axis is the smallest. The
+    absolute figure is printed beside it so the reading is checkable.
+
+    IT MINTS NO LIMIT AND CHANGES NO VERDICT. The exit code is instrument health — a floor,
+    never a compliance judgement — because the ratchet forbids raising the ceiling this
+    would otherwise be an argument for, and `.69` rules that surfacing the axis is the whole
+    treatment. Deterministic, reads the repository, mutates nothing.
+    """
+    with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
+        reg = json.load(fh)
+
+    # FLOOR 0 — the reported axis is re-derived, not trusted. If `_debt_row`'s per_part
+    # branch ever stops pinning exactly one `worst_<axis>` key this mode's whole premise
+    # ("one axis is reported, three are ratcheted") is false and it must refuse.
+    pinned = [k[len("worst_"):] for k in DEBT_BASELINE_KEYS["per_part"]
+              if k.startswith("worst_") and k[len("worst_"):] in AXES]
+    if PER_PART_REPORTED_AXIS not in pinned or len(pinned) < 2:
+        raise SystemExit(
+            "live-doc-binding-axis: FLOOR: the per_part baseline pins "
+            f"{pinned} — this mode exists because THREE axes ratchet while ONE is "
+            "reported, and that premise no longer holds")
+
+    rows: list[dict] = []
+    for rec in reg.get("surfaces", []):
+        lim = rec.get("limits") or {}
+        blk = _per_part_block(lim)
+        if not blk or not lim.get("part_selector"):
+            continue
+        ceiling = blk.get("ceiling") or {}
+        if not ceiling:
+            continue
+        parts = _measure_parts(lim)
+        if not parts:
+            raise SystemExit(
+                f"live-doc-binding-axis: FLOOR: {rec['path']}'s part selector matched 0 "
+                "parts — the selector is broken, not the repository")
+        axes: dict[str, dict] = {}
+        for axis in AXES:
+            cap = ceiling.get(axis)
+            if cap is None:
+                continue
+            head = sorted((cap - p[axis], p["name"]) for p in parts)
+            axes[axis] = {
+                "ceiling": cap,
+                "worst_headroom": head[0][0],
+                "worst_part": head[0][1],
+                "relative": head[0][0] / cap,
+                "at_or_past": sum(1 for h, _ in head if h <= 0),
+                # the distribution `.69` asks for, in the only bucketing that survives
+                # three incommensurable units: fraction of the ceiling still free
+                "within_10pct": sum(1 for h, _ in head if h <= cap * 0.10),
+                "within_25pct": sum(1 for h, _ in head if h <= cap * 0.25),
+            }
+        if not axes:
+            raise SystemExit(
+                f"live-doc-binding-axis: FLOOR: {rec['path']} declares a per-part ceiling "
+                "naming none of the three axes")
+        binding = min(axes, key=lambda a: axes[a]["relative"])
+        rows.append({
+            "path": rec["path"], "surface_id": rec.get("surface_id"),
+            "parts": len(parts), "binding_axis": binding,
+            "reported_axis": PER_PART_REPORTED_AXIS,
+            "tracked": binding == PER_PART_REPORTED_AXIS,
+            "axes": axes,
+        })
+
+    # FLOOR 1 — an empty population reads exactly like a healthy one.
+    if not rows:
+        raise SystemExit("live-doc-binding-axis: FLOOR: 0 partitioned collections found — "
+                         "the registry walk is broken, not the repository")
+
+    if as_json:
+        json.dump({"reported_axis": PER_PART_REPORTED_AXIS, "collections": rows},
+                  sys.stdout, indent=2, sort_keys=True)
+        print()
+        return 0
+
+    untracked = [r for r in rows if not r["tracked"]]
+    print(f"per-part BINDING AXIS over {len(rows)} partitioned collection(s); `--debt` "
+          f"reports `{PER_PART_REPORTED_AXIS}` for every one of them")
+    print(f"\n{'COLLECTION':<34}{'PARTS':>7}{'BINDS ON':>17}{'HEADROOM':>11}"
+          f"{'OF CEILING':>12}{'AT/PAST':>9}{'<=10%':>7}  TRACKED  WORST PART")
+    for r in sorted(rows, key=lambda r: r["axes"][r["binding_axis"]]["relative"]):
+        a = r["axes"][r["binding_axis"]]
+        print(f"{r['path']:<34}{r['parts']:>7}{r['binding_axis']:>17}"
+              f"{a['worst_headroom']:>11}{100 * a['relative']:>11.1f}%"
+              f"{a['at_or_past']:>9}{a['within_10pct']:>7}  "
+              f"{'yes    ' if r['tracked'] else 'NO     '}  "
+              f"{os.path.basename(a['worst_part'])[:38]}")
+    print(f"\n{len(rows) - len(untracked)} of {len(rows)} collection(s) bind on the axis "
+          f"`--debt` reports; {len(untracked)} bind on an axis NO reported mode tracks.")
+    print("The per-part baseline is held monotonic on all THREE axes "
+          "(DEBT_MONOTONIC_KEYS), so the")
+    print("untracked axes are RATCHETED but their headroom is never printed — a part can "
+          "reach zero")
+    print("without any report saying so, and the next author to add one line pays a "
+          "compression detour.")
+    print("\nRELATIVE, not absolute: the three axes are incommensurable, so `headroom / "
+          "ceiling` is what makes")
+    print("`0 lines of 160` and `223 B of 585,728` comparable. Both are at the wall; the "
+          "byte figure is larger.")
+    print("\nNOT A GATE, and no limit is minted: the exit code is instrument health. "
+          "`-5.69` ruled that")
+    print("surfacing the axis is the treatment, and that a per-part WARNING milestone is "
+          "refused — the")
+    print("derivation `warning = target - T` needs a per-part quantum, and the quantum is "
+          "measured in")
+    print("BYTES by construction (a line is not a unit on every surface), so the axis that "
+          "binds most often")
+    print("is the one with no T to subtract.")
+    return 0
+
+
 def debt_report(surfaces: dict, nav: list, prev_path: str | None, as_json: bool) -> int:
     """Verify every transition-debt declaration, and report the live gap it covers."""
     with open(os.path.join(ROOT, REGISTRY), encoding="utf-8") as fh:
@@ -1594,6 +1730,10 @@ def debt_report(surfaces: dict, nav: list, prev_path: str | None, as_json: bool)
     print(f"\n  the measured axis per dimension: aggregate_axes = the surface's bytes; "
           "per_part = its worst part's\n  bytes against the frozen per-part ceiling; "
           "navigation = steps below the front door (no ceiling exists).")
+    print("  THE per_part BASELINE RATCHETS ON THREE AXES AND THIS COLUMN REPORTS ONE "
+          "(`-5.69`): lines and\n  max-content-line headroom are held monotonic and never "
+          "printed, so a part can reach ZERO on\n  the axis that binds it while this row "
+          "reads comfortable. Run `--binding-axis` for which one\n  binds per collection.")
     starved = [r for r in rows if r["allowance_verdict"] == "OVER"]
     covered = sum(1 for _p, (_d, lb, _m) in measured.items() if lb not in (None, "ok"))
     print(f"\n{len(debts)} transition-debt record(s) over {len(limited)} limited surface(s) "
@@ -4561,6 +4701,9 @@ def main() -> int:
     ap.add_argument("--update-profile", action="store_true",
                     help="per-surface ordinary-update size in BYTES, from this "
                          "repository's own history — the transaction quantum (leaf .4b)")
+    ap.add_argument("--binding-axis", action="store_true",
+                    help="which per-part axis blocks an author FIRST, per partitioned "
+                         "collection — the axis `--debt` does not report")
     ap.add_argument("--debt", action="store_true",
                     help="verify every transition-debt declaration and report the live "
                          "gap it covers (leaf .5a)")
@@ -4634,6 +4777,9 @@ def main() -> int:
 
     if args.update_profile:
         return update_profile_report(surfaces, args.json)
+
+    if args.binding_axis:
+        return binding_axis_report(args.json)
 
     if args.debt:
         return debt_report(surfaces, nav_edges(docs), args.prev_registry, args.json)
