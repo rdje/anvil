@@ -68,6 +68,53 @@ probe allow 'echo hi || true'
 probe allow 'git diff --stat | tail -20'
 probe allow 'bash scripts/check_markdown_tables.sh > .cache/m.log 2>&1; echo "EXIT=$?"; tail -2 .cache/m.log'
 
+echo "=== MUST BLOCK — the verdict scripts added since .4 (UNGATED-PRACTICE-AUDIT.13) ==="
+echo "    (.4 fixed the script half of the head list; the repository kept minting"
+echo "     verdict carriers, and hygiene.sh --with-tests RUNS cargo test — so the"
+echo "     guard was bypassable by wrapping the very head it blocks)"
+probe BLOCK 'scripts/hygiene.sh --with-tests | tail -5'
+probe BLOCK 'scripts/hygiene.sh 2>&1 | tail -3'
+probe BLOCK 'bash scripts/book_gate.sh | tail -5'
+probe BLOCK 'scripts/ci_verdict.sh | tail -3'
+probe BLOCK 'scripts/pin_freshness.sh | tail -3'
+probe BLOCK 'bash scripts/control_km_evidence.sh | tail -2'
+# Segment splitting still applies to the new heads: the offender is the SECOND
+# segment, so a head reached through `;` must block exactly as it does alone.
+probe BLOCK 'true; scripts/hygiene.sh --with-tests | tail -1'
+
+echo "=== MUST ALLOW — the cry-wolf surface those heads newly create ==="
+probe allow 'scripts/hygiene.sh --with-tests'
+probe allow 'scripts/hygiene.sh --print-toolchain'
+probe allow 'scripts/hygiene.sh > .cache/h.log 2>&1; echo "EXIT=$?"; tail -6 .cache/h.log'
+probe allow 'ls scripts/ | grep hygiene'
+probe allow "echo 'redirect, never pipe hygiene' >> .cache/notes.txt"
+
+echo "=== THE DERIVATION — every '<name>: EXIT' carrier is a head or a NAMED exemption ==="
+echo "    (the join that had no subject: .4's member list could not fall out of"
+echo "     date against anything, which is why four carriers landed unguarded)"
+carriers=0
+for f in scripts/*.sh; do
+  grep -Eq '(printf|echo).*[a-z_]+: EXIT' "$f" || continue
+  carriers=$((carriers+1))
+  case "$(basename "$f")" in
+    # ram_guard is exempt WITH --log (the log keeps the transcript); probed here
+    # WITHOUT it, which must still block.
+    ram_guard.sh)    probe BLOCK "$f --threshold 90 -- cargo test | tail -3" ;;
+    # commit_slice was ruled ALLOWED at .4 and is NOT reversed at .13. Asserted
+    # as a row so reversing the exemption becomes a visible act.
+    commit_slice.sh) probe allow "$f | tail -3" ;;
+    *)               probe BLOCK "$f | tail -1" ;;
+  esac
+done
+if [ "$carriers" -lt 6 ]; then
+  fail=$((fail+1))
+  printf '  FAIL floor: only %s verdict carrier(s) derived — the grep matched almost\n' "$carriers"
+  printf '        nothing, so every row in this section is vacuous (TOOLBOX.md §7)\n'
+else
+  pass=$((pass+1))
+  printf '  ok   floor: %s verdict carrier(s) derived, each probed\n' "$carriers"
+fi
+
 echo "=== THE REGRESSION THAT PROMPTED THE REPAIR (heredoc pipes + safe redirect) ==="
 probe allow "$(printf 'python3 - <<PYEOF\nrow=("| 2026-08-08 | .3 | ran scripts/ram_guard.sh and cargo test | ok |")\nprint(row)\nPYEOF\nbash scripts/check_markdown_tables.sh > .cache/m.log 2>&1; echo "EXIT=$?"')"
 

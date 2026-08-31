@@ -26993,3 +26993,45 @@ diff selector matched nothing — while either corpus alone may legitimately be 
 comments at all is exit 2"*. It was satisfied literally and still produced a wrong instrument,
 because it named one scan while the deliverable had two. When an acceptance names a floor,
 name the **universe** it is a floor over.
+
+## An allowlist of members ages; the population it was drawn from does not (2026-08-31)
+
+`UNGATED-PRACTICE-AUDIT.3` wrote the `PreToolUse` hook that blocks a verification command
+piped into anything, and `.4` widened its head list to `git commit` / `git push`. The head
+list is, in the hook's own words, *"deliberately a short, explicit allowlist"* — and that was
+the right call for speed and for keeping `git log | tail` out of it.
+
+Between `.4` (`2026-08-08`) and `2026-08-31` the repository minted four more verdict-carrying
+scripts — `hygiene.sh`, `book_gate.sh`, `ci_verdict.sh`, `pin_freshness.sh` — and none became
+a head. The result was not a gap but a **bypass**: `scripts/hygiene.sh --with-tests` runs
+`cargo +<pin> test`, so the hook blocked the bare command and allowed the wrapper around it.
+Nine tracked `scripts/*.sh` print the `<name>: EXIT` verdict line; exactly one was a head.
+
+**What made it invisible is the shape of the list, not anyone's care.** An explicit allowlist
+has nothing to fall out of date *against*. `ENUMERATION-PARITY` exists in this repository
+precisely because a list mirroring a derivable set can be held at parity with it — and the
+head list mirrored no set at all, so there was no parity to check and no way for the omission
+to become loud. Decision `0033`'s shadow test asks whether a list is derivable from an
+authoritative set; here the answer was *yes, and nobody had written the derivation down*.
+
+**The repair is the derivation, not the four additions.** The four names would have gone stale
+again on the fifth script. What was added instead is a probe section that greps every
+`scripts/*.sh` for the verdict-line convention and requires each member to be a head or one of
+two **named** exemptions, with a floor at six carriers so a broken grep is loud rather than
+comfortable. And two of the additions are **families** (`control_*`, `measure_*`) rather than
+members, because in this repository those prefixes name negative controls and measurement
+instruments whose entire output *is* the evidence — a family cannot age the way a member list
+does.
+
+**The exemption that survived is worth as much as the ones that were added.** The first
+framing of this finding was that `commit_slice.sh` should be a head. The probe already
+asserted it as a MUST-ALLOW row — `.4` had *ruled* it — and the ruling still holds: the
+message-destruction fault is structurally impossible through that script, and its transcript
+is the doctrine driver's, which is cheap and idempotent, not a `cargo test` run. So the
+exemption stayed, and is now asserted as a row so that reversing it would be a visible act
+rather than a silent widening. **When a measurement contradicts a landed ruling, check whether
+the ruling's reason still holds before treating the contradiction as the finding.**
+
+**And how it was found: by using the guard wrongly, not by reading it.** A stray piped
+invocation went through, and the question *"why did the hook not fire?"* is what produced the
+measurement. The hook had been read many times.

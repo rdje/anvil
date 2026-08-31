@@ -89,7 +89,31 @@ cmd="$(printf '%s' "${input}" | jq -r '.tool_input.command // empty' 2>/dev/null
 # unsafe one, which is why this belongs in THIS hook rather than a second one.
 # `git log`, `git diff`, `git grep`, `git status` are NOT heads and must stay
 # out: `git log | tail` is a legitimate, extremely common read.
-VERIFY_HEAD='^[[:space:]]*(cargo[[:space:]]+(test|check|clippy|build|fmt|insta|run)|mdbook[[:space:]]+build|git[[:space:]]+(--no-pager[[:space:]]+)?(commit|push)([[:space:]]|$)|(bash[[:space:]]+|sh[[:space:]]+|\./)?scripts/(check_[a-z_]+|negative_control|verify_[a-z_]+|ram_guard)\.sh|(bash[[:space:]]+|sh[[:space:]]+|\./)?knowledge-map/scripts/check_[a-z_]+\.sh)'
+#
+# THE SCRIPT HALF WAS FIXED AT `.4` AND THE REPOSITORY KEPT MINTING VERDICT
+# CARRIERS (`UNGATED-PRACTICE-AUDIT.13`). Measured `2026-08-31`: of the nine
+# tracked `scripts/*.sh` that print the `<name>: EXIT` verdict line, exactly ONE
+# was a head. The consequence is not theoretical — `scripts/hygiene.sh
+# --with-tests` runs `cargo +<pin> test`, so `cargo test | tail` was BLOCKED
+# while the wrapper around it was ALLOWED, and the guard was bypassable by
+# wrapping. `book_gate.sh` wraps `mdbook build` the same way.
+#
+# `control_*` and `measure_*` are added as FAMILIES rather than as members,
+# because in this repository those two prefixes name negative controls and
+# measurement instruments, whose entire output IS the evidence — a control that
+# prints `4 RED` and loses which four has told you nothing. A family cannot fall
+# out of date the way `.4`'s member list did.
+#
+# TWO EXEMPTIONS, each with a reason rather than by omission:
+#   · `ram_guard.sh --log` — the clause below; the log keeps the transcript.
+#   · `commit_slice.sh` — ruled ALLOWED at `.4` and NOT reversed here. The
+#     message-destruction fault is structurally impossible through it (it clears
+#     the brief itself, only on a landed commit), its `EXIT <n>` line carries the
+#     status, and its transcript is the doctrine driver's — cheap, idempotent and
+#     re-runnable. That is a different cost from a lost `cargo test` transcript.
+#     The probe asserts this exemption as a MUST-ALLOW row so reversing it is a
+#     visible act.
+VERIFY_HEAD='^[[:space:]]*(cargo[[:space:]]+(test|check|clippy|build|fmt|insta|run)|mdbook[[:space:]]+build|git[[:space:]]+(--no-pager[[:space:]]+)?(commit|push)([[:space:]]|$)|(bash[[:space:]]+|sh[[:space:]]+|\./)?scripts/(check_[a-z_]+|control_[a-z_]+|measure_[a-z_]+|verify_[a-z_]+|negative_control|ram_guard|book_gate|ci_verdict|hygiene|pin_freshness)\.sh|(bash[[:space:]]+|sh[[:space:]]+|\./)?knowledge-map/scripts/check_[a-z_]+\.sh)'
 
 # Split into pipeline segments on ; && || and newlines, then test each one.
 offender=""
