@@ -249,10 +249,30 @@ pub(crate) fn pool_has_dep_bearing_source(
 /// node had been rewritten under it (`POOL-INDEX-STALENESS`, decision `0125`).
 /// Tier 2 is covered as well as tier 1 and that is not belt-and-braces: it filters
 /// the *source* entry with the same predicate and would otherwise adapt **from** a
-/// literal, minting a gate whose recorded deps are non-empty. What tier 2 mints
-/// can never itself be a `Node::Constant` — `make_width_adapter` interns only
-/// `Slice` and multi-operand `Concat`, and `intern_gate` folds neither to a
-/// constant unless the operand already is one.
+/// literal, minting a gate whose recorded deps are non-empty.
+///
+/// **Filtering the candidate is not sufficient, and the returned node is therefore
+/// checked** (`POOL-INDEX-STALENESS.4`). Tier 2 interns through
+/// [`make_width_adapter`], and `intern_gate` can return the id of a node it did not
+/// create in **four** ways, not three. Three are folds and none of them can turn a
+/// `Slice` / multi-operand `Concat` over a non-constant source into a constant:
+/// `flatten_associative` and `fold_constants` return `None` for those ops outright,
+/// and `apply_peephole`'s `Slice` / `Concat` branches each require a
+/// `Node::Constant` operand — its full-width-`Slice` and single-operand-`Concat`
+/// identities being unreachable for the shapes this adapter builds. **The fourth is
+/// the AST-cap dedup table, and it is not excluded by any of that.**
+/// `gate_instances` maps `(op, operands, width)` to a `NodeId`;
+/// `ir::compact::fold_proven_gates` rewrites a node to `Node::Constant` **in place**
+/// without touching that table, and `rebuild_instance_tables` runs inside
+/// `compact_node_ids`, *after* the repairs. At the default `max_ast_instances = 1`
+/// the dedup path is the **common** case, so a `Slice` key can resolve to a node
+/// that is now a constant — this module's own stale-index class, one level down.
+///
+/// Measured `2026-08-31`, both tiers, both lanes: **0 of 7,671** calls returned a
+/// `Node::Constant` (flat default knobs, 200 seeds — 21 tier 1 + 7 tier 2;
+/// `deep-hierarchy`, 120 seeds — 3,866 + 3,777). That is evidence, not exclusion,
+/// which is why the assertion below exists rather than a sentence claiming it
+/// cannot happen.
 ///
 /// Panics if the pool contains no admissible entry at all. Since
 /// primary inputs are always added to the pool with non-empty deps and are never
@@ -280,7 +300,22 @@ pub(crate) fn pick_terminal_dep_bearing(
         .max_by_key(|e| e.width)
         .map(|e| (e.node, e.width, e.deps.clone()));
     if let Some((src_node, src_width, src_deps)) = source {
-        return make_width_adapter(m, pool, src_node, src_width, src_deps, width);
+        let adapted = make_width_adapter(m, pool, src_node, src_width, src_deps, width);
+        // The guarantee is enforced where it is PROMISED — on the node this function
+        // returns — so every caller inherits it instead of the one caller whose
+        // repair happens to carry a floor. That is decision `0125`'s own argument for
+        // option (i), applied to the exit rather than to the candidate set, and it
+        // subsumes `repair_constant_output_roots`' result-side assertion rather than
+        // duplicating it. Live in release for the reason `0125` option (vi) is: every
+        // gate, census and corpus run builds `--release`, which is exactly where a
+        // `debug_assert!` would be absent.
+        assert!(
+            !matches!(m.nodes[adapted as usize], Node::Constant { .. }),
+            "pick_terminal_dep_bearing: the width adapter for {width} bits resolved to \
+             a Node::Constant; intern_gate's AST-cap dedup returned a node that a \
+             cleanup pass had rewritten in place (POOL-INDEX-STALENESS.4)"
+        );
+        return adapted;
     }
 
     panic!(

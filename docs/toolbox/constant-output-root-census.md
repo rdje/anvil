@@ -8,32 +8,30 @@ Part 1, which carries this instrument's one-line summary and its invocation.
 **a module output driven by a constant literal** — the artifact-level consequence of the
 stale signal pool, and a defect in a **default-on** repair whose failure is otherwise
 invisible.
-`gen::module::repair_constant_output_roots` exists so that output roots stay functions of
-primary inputs or leaf endpoints rather than collapsing to literals after the late
-proof-cleanup passes. It replaces such a root through `gen::cone::pick_terminal_dep_bearing`,
-whose guarantee was implemented by a filter over **`SignalPool` entries** rather than over
-nodes — and `ir::compact::fold_proven_gates` rewrites a gate into a `Node::Constant` **in
-place**, keeping the `NodeId`, so the entry records what the node *used to be*. The repair
-was therefore handed the very thing it repairs. Mechanism in full:
+`gen::module::repair_constant_output_roots` exists so output roots stay functions of primary
+inputs or leaf endpoints rather than collapsing to literals after the late proof-cleanup
+passes. It replaces such a root through `gen::cone::pick_terminal_dep_bearing`, whose
+guarantee was a filter over **`SignalPool` entries** rather than over nodes — and
+`fold_proven_gates` rewrites a gate to `Node::Constant` **in place**, keeping the `NodeId`,
+so the entry records what the node *used to be*. The repair was handed the very thing it
+repairs. Mechanism in full:
 [`0125`](../decisions/0125-a-guarantee-is-a-property-of-the-node-not-of-the-index-that-answers-for-it.md).
 
 ## Why it reads the artifact and not the generator
-The defect was first seen with a temporary `eprintln!` inside the repair, then reverted —
-leaving a published number with **no producer**, the failure `0122` §(D) and
-`CLAIM_VERIFICATION.md` leg 3 both name. The consequence is externally visible (a drive
-root that is a `Node::Constant` emits as `assign o_N = <literal>;`), so the headline needs
-no probe and cannot go stale against a refactor. Where a probe genuinely is the only route
-— the per-call exposure and the index modes below — the census **owns** the mutation and
-reverts it, so the number stays re-runnable.
+The defect was first seen with a temporary `eprintln!` that was then reverted, leaving a
+published number with **no producer** — the failure `0122` §(D) and `CLAIM_VERIFICATION.md`
+leg 3 both name. The consequence is externally visible (a `Node::Constant` drive root emits
+as `assign o_N = <literal>;`), so the headline needs no probe. Where a probe *is* the only
+route, the census **owns** the mutation and reverts it, so the number stays re-runnable.
 
 ## Measured `2026-08-30`, 200 modules one per seed, default knobs
-**Three denominators, because they are three different facts and the smallest one is the
-most flattering** — `.1`'s acceptance warned against reusing `2 of 200 seeds` as a rate:
+**Three denominators, three different facts, and the smallest one flatters** — `.1`'s
+acceptance warned against reusing `2 of 200 seeds` as a rate:
 
 | unit | figure | |
 | --- | --- | --- |
-| per **repair call** | **2 of 28** | 7.1 % — the exposure, across 27 of 200 modules where the repair fires at all |
-| per **output port** | **2 of 513** | 0.39 % — `seed 3: assign o_2 = 8'h0;` · `seed 38: assign o_1 = 2'h0;` |
+| per **repair call** | **2 of 28** | 7.1 % — the exposure, across 27 of 200 modules where the repair fires |
+| per **output port** | **2 of 513** | 0.39 % — `seed 3: o_2 = 8'h0;` · `seed 38: o_1 = 2'h0;` |
 | per **module** | **2 of 200** | 1.0 % — seeds 3 and 38 |
 
 ## Attribution — measured, and one candidate cleared
@@ -51,27 +49,30 @@ result.
 | `--attribute` — the whole treatment removed | **2** — seeds 3, 38, `assign o_2 = 8'h0;` and `assign o_1 = 2'h0;` |
 
 **The post-construction writer is `fold_proven_gates`, alone.** `compact.rs` has **two**
-production in-place constant rewrites, and the second — `flatten_posthoc_associative_gates`'
-`Xor` all-cancel case — is **not a cause** here. Found by *reading* the source after the
-tree had been registered naming one writer, and cleared by *measuring*. The sweep is
-**leave-one-active**, not disable-one: with two candidates *"disabling either changes
-nothing"* is consistent with one cause and with two (`0122` §(D)).
+in-place constant rewrites; the second — `flatten_posthoc_associative_gates`' `Xor`
+all-cancel case — is **not a cause**, found by *reading* and cleared by *measuring*. The
+sweep is **leave-one-active**: with two candidates *"disabling either changes nothing"* is
+consistent with one cause and with two (`0122` §(D)).
 
-**The arm INVERTED when `.3` landed (`2026-08-31`), because applying a landed repair is
-not an experiment.** `--attribute` now **removes** the treatment —
-`DOCTRINE_ENFORCEMENT.md` §9's *delete the subject and re-run it*, the only form that can
-still fail — and the identical two ports return. It takes out **two** subjects, forced
-rather than thorough: `0125` adopted option (i) *with* option (vi), so *"the treatment"* is
-the predicate **and** the repair's result-side assertion, and with only the predicate gone
-the assertion fires and the generator aborts, leaving nothing to count. That is why
-`--floor-fires` is its own arm; it fired at **seed 3 in a `--release` build**, which settles
-the `debug_assert!` question by observation.
+**The arm INVERTED when `.3` landed, because applying a landed repair is not an
+experiment.** `--attribute` now **removes** the treatment — `DOCTRINE_ENFORCEMENT.md` §9's
+*delete the subject and re-run it* — and the identical two ports return. It takes out
+**two** subjects, forced rather than thorough: `0125` adopted (i) *with* (vi), and with only
+the predicate gone the floor fires and the generator aborts, leaving nothing to count. So
+`--floor-fires` is its own arm; it fired at **seed 3 in a `--release` build**, settling the
+`debug_assert!` question by observation.
 
-**Tier 2 was a new claim, not an extension of this zero.** The validated mutation covered
-tier 1 only; the width-adapter fallback filters its *source* entry with the same predicate,
-so `.3` covered both and gave tier 2 its own `#[test]`. **The INDEX is deliberately
-unchanged and still stale** — 4 and 6,782 of 298,975, re-derived unmoved on the landed tree
-— because what was wrong was never the index; it was reading a guarantee off one.
+**Tier 2 was a new claim, and FILTERING THE CANDIDATE TURNED OUT NOT TO BE ENOUGH.** `.3`
+covered both tiers and argued tier 2 could not mint a constant, from the three fold paths in
+`intern_gate`. There is a **fourth** — the AST-cap dedup table, the common path at the
+default `max_ast_instances = 1`, which `fold_proven_gates`' in-place rewrite does not
+maintain. `.4` enforces the guarantee at the picker's **exit** instead, and `--tier-split`
+measures it: **0 of 7,671** (flat `21 + 7 = 28`; `deep-hierarchy` `3,866 + 3,777 = 7,643`,
+of which **7,533 construction-time**). **Its floor is a reconciliation** — the tiers must
+account for every repair call — and that is the only reason a first run reporting
+`tier 1 = 0`, from an anchor that also matched `pick_terminal`'s byte-identical tier-3 line,
+was caught rather than published. **The INDEX is deliberately unchanged and still stale** —
+4 and 6,782 of 298,975 — because what was wrong was never the index.
 
 ## The index itself — `--guarantee-exposure` / `--attribute-construction` (`.2`)
 Everything above measures a **consequence**; the guarantee is a claim about the **pool**,
@@ -137,13 +138,11 @@ wrong artifact (0.39 % of ports), because almost nothing reads it. Ruled at
   health, never compliance — check `git status` after a run.
 - **The corpus is one leaf module per seed at default knobs.** Hierarchical designs run the
   same `finalize_generated_module`, so the exposure is present there too and **unmeasured**.
-- **`2 of 28` is a rate over calls that FIRED**, not over modules — the repair fires at all
-  in only 27 of 200 — so the per-call and per-module rates describe different populations
-  and neither converts into the other.
+- **`2 of 28` is a rate over calls that FIRED**, not over modules — the repair fires in only
+  27 of 200 — so per-call and per-module describe different populations, neither convertible.
 - **It measures one consequence.** A stale entry handed to a *different* caller would
   produce a different artifact defect this census would not see; the exposure table above
   bounds that, and is a reading of the source rather than a measurement.
-- **The index is still stale by design.** These modes measure the guarantee, not the record.
 
 ## Invocation
 
@@ -154,6 +153,7 @@ python3 scripts/constant_output_root_census.py                    # the artifact
 python3 scripts/constant_output_root_census.py --attribute-writers # leave-one-active
 python3 scripts/constant_output_root_census.py --attribute         # the treatment removed
 python3 scripts/constant_output_root_census.py --floor-fires       # does option (vi) fire?
+python3 scripts/constant_output_root_census.py --tier-split        # which tier, both lanes
 python3 scripts/constant_output_root_census.py --call-rate         # the per-call exposure
 python3 scripts/constant_output_root_census.py --guarantee-exposure      # the index + reader
 python3 scripts/constant_output_root_census.py --attribute-construction  # its writer

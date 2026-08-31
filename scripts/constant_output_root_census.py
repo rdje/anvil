@@ -693,6 +693,131 @@ def floor_fires(seeds: range) -> dict:
                   f"{BINARY.relative_to(ROOT)} is now the MUTATED binary", file=sys.stderr)
 
 
+# --- the TIER SPLIT, and the reconciliation that makes it trustworthy ------------
+#
+# `--guarantee-exposure` answers *"does the picker return a Constant?"* over the whole
+# function. It cannot say WHICH TIER returned it, and tier 2 is the one whose exclusion
+# is not structural: it interns through `make_width_adapter`, and `intern_gate`'s
+# AST-cap dedup can hand back a node `fold_proven_gates` rewrote in place.
+#
+# TWO ANCHORS THAT MUST EACH MATCH EXACTLY ONCE. `pick_terminal`'s tier-3 adapter call
+# line is BYTE-IDENTICAL to `pick_terminal_dep_bearing`'s tier-2 one, indentation
+# included, so a `/g` on the bare line instruments the general picker too and inflates
+# the tier-2 count by two orders of magnitude. `negative_control.sh` refuses a
+# substitution matching NOTHING; it does not refuse one matching TWICE. The tier-2
+# anchor therefore carries its following `panic!`.
+TIER1_ANCHOR = (
+    "        not_excluded(&e) && is_dep_bearing_source(m, e)\n"
+    "    }) {\n        return node;\n    }"
+)
+TIER2_ANCHOR = (
+    "    if let Some((src_node, src_width, src_deps)) = source {\n"
+    "        let adapted = make_width_adapter(m, pool, src_node, src_width, src_deps, width);"
+)
+TIER_TAG = "PTDB_TIER"
+
+# The lanes. The flat one is this census's own corpus; `deep-hierarchy` is the lane
+# `0125`'s honest limits recorded as UNMEASURED, and it is where tier 2 actually lives.
+TIER_LANES = (("flat / default knobs", (), 200), ("deep-hierarchy", ("--profile", "deep-hierarchy"), 120))
+
+
+def _tier_expr() -> str:
+    t1 = (
+        '        not_excluded(\\&e) \\&\\& is_dep_bearing_source(m, e)\\n'
+        '    }) {\\n'
+        '        eprintln!("' + TIER_TAG + ' 1 {}", matches!(m.nodes[node as usize], Node::Constant { .. }));\\n'
+        '        return node;\\n    }'
+    )
+    t2 = (
+        '    if let Some((src_node, src_width, src_deps)) = source {\\n'
+        '        let adapted = make_width_adapter(m, pool, src_node, src_width, src_deps, width);\\n'
+        '        eprintln!("' + TIER_TAG + ' 2 {}", matches!(m.nodes[adapted as usize], Node::Constant { .. }));'
+    )
+    return rf"s/\Q{TIER1_ANCHOR}\E/{t1}/g + s/\Q{TIER2_ANCHOR}\E/{t2}/g"
+
+
+def tier_split() -> dict:
+    """WHICH TIER returns what, reconciled against the caller's own count.
+
+    **The reconciliation is the point.** A first run of this probe reported `tier 1 = 0`
+    and would have been published; it was caught only because `21 + 7` had to equal the
+    28 calls the repair's own probe counts. So the floor is not *"did the probe print
+    something"* — that passed — it is *"do the two independent instruments agree on the
+    denominator"*, which is `CLAIM_VERIFICATION.md`'s re-derive leg made mechanical.
+    """
+    src = (ROOT / TERMINALS_RS).read_text(encoding="utf-8")
+    for name, anchor in (("tier 1", TIER1_ANCHOR), ("tier 2", TIER2_ANCHOR)):
+        if src.count(anchor) != 1:
+            raise ProbeError(
+                f"the {name} anchor matches {src.count(anchor)} time(s), not 1 — a /g "
+                "would instrument the wrong function and publish an inflated count"
+            )
+    applied: list[str] = []
+    for subject, expr in ((TERMINALS_RS, _tier_expr()), (MODULE_RS, _call_rate_expr())):
+        res = _run([str(NEGATIVE_CONTROL), "apply", subject, expr])
+        if res.returncode != 0:
+            for done in reversed(applied):
+                _run([str(NEGATIVE_CONTROL), "restore", done])
+            raise ProbeError(
+                f"apply failed on {subject} (exit {res.returncode}) — the tier split did "
+                f"not run: {res.stderr.strip()[:300]}"
+            )
+        applied.append(subject)
+    try:
+        mutated = (ROOT / TERMINALS_RS).read_text(encoding="utf-8")
+        for tier in ("1", "2"):
+            if mutated.count(f"{TIER_TAG} {tier} ") != 1:
+                raise ProbeError(f"the tier-{tier} probe did not land in the mutated source")
+        build = _run(["cargo", "build", "--release"])
+        if build.returncode != 0:
+            raise ProbeError(f"the probed tree does not build: {build.stderr.strip()[-400:]}")
+        out: dict[str, dict] = {}
+        for label, extra, n in TIER_LANES:
+            t = {"tier1": 0, "tier2": 0, "tier1_const": 0, "tier2_const": 0, "repair_calls": 0}
+            for seed in range(1, n + 1):
+                res = _run_binary(["--seed", str(seed), "--count", "1", *extra],
+                                  f"the probed anvil at seed {seed} ({label})")
+                for line in res.stderr.splitlines():
+                    if line.startswith(TIER_TAG):
+                        _, tier, is_const = line.split()
+                        t[f"tier{tier}"] += 1
+                        t[f"tier{tier}_const"] += is_const == "true"
+                    elif line.startswith(CALL_PROBE_TAG):
+                        t["repair_calls"] += 1
+            total = t["tier1"] + t["tier2"]
+            if total == 0:
+                raise ProbeError(f"{label}: the picker was never called — the probe did not land")
+            # THE RECONCILIATION. Every picker call exits through one of the two tiers or
+            # panics, so the tiers must ACCOUNT FOR every call the repair makes. On the
+            # flat lane `.2` measured every call as the repair's, so equality is required;
+            # elsewhere the construction-time callers make it a lower bound.
+            if t["repair_calls"] > total:
+                raise ProbeError(
+                    f"{label}: the repair made {t['repair_calls']} call(s) but the tiers "
+                    f"account for {total} — the split is missing returns, so no tier "
+                    "figure may be published"
+                )
+            if not extra and t["repair_calls"] != total:
+                raise ProbeError(
+                    f"{label}: {t['repair_calls']} repair call(s) against {total} tier "
+                    "return(s); on this lane every call is the repair's, so they must be "
+                    "equal (this is the check that caught a published tier 1 = 0)"
+                )
+            t["seeds"] = n
+            out[label] = t
+        return out
+    finally:
+        for subject in reversed(applied):
+            restore = _run([str(NEGATIVE_CONTROL), "restore", subject])
+            if restore.returncode != 0:
+                print(f"constant-output-root: RESTORE FAILED for {subject}: "
+                      f"{restore.stderr.strip()[:300]}", file=sys.stderr)
+        rebuild = _run(["cargo", "build", "--release"])
+        if rebuild.returncode != 0:
+            print("constant-output-root: rebuild after restore FAILED — "
+                  f"{BINARY.relative_to(ROOT)} is now the MUTATED binary", file=sys.stderr)
+
+
 def attribute(seeds: range) -> dict:
     """Re-measure with the whole treatment taken back out.
 
@@ -893,6 +1018,9 @@ def main() -> int:
     ap.add_argument("--attribute", action="store_true",
                     help="re-measure with the whole treatment taken back out — the "
                          "negative control on the landed fix (reverted after)")
+    ap.add_argument("--tier-split", action="store_true",
+                    help="which TIER of the picker returns what, reconciled against the "
+                         "caller's own count, over both lanes (probe, reverted after)")
     ap.add_argument("--floor-fires", action="store_true",
                     help="does the repair's result-side assertion fire when the "
                          "predicate alone is re-broken? (reverted after)")
@@ -916,6 +1044,8 @@ def main() -> int:
     try:
         seeds = range(args.seed_start, args.seed_start + args.seeds)
         out = {"baseline": sweep(seeds)}
+        if args.tier_split:
+            out["tier_split"] = tier_split()
         if args.floor_fires:
             out["floor_fires"] = floor_fires(seeds)
         if args.attribute:
@@ -969,6 +1099,15 @@ def main() -> int:
                       f"{a['short_circuits_taken'].get(callee, 0)} short-circuit(s) taken")
             print("    (an UPPER BOUND on pool contamination: not every intern_gate "
                   "caller adds to the pool)")
+        if "tier_split" in out:
+            print("\ntier split — which tier returns, and does either return a Constant:")
+            for label, t in out["tier_split"].items():
+                print(f"    {label} ({t['seeds']} seeds): tier 1 {t['tier1']} "
+                      f"({t['tier1_const']} const) + tier 2 {t['tier2']} "
+                      f"({t['tier2_const']} const) = {t['tier1'] + t['tier2']}, "
+                      f"repair calls {t['repair_calls']}")
+            print("    (the tiers must ACCOUNT FOR every repair call, or nothing is "
+                  "published — the floor that caught a wrong tier 1 = 0)")
         if "floor_fires" in out:
             f = out["floor_fires"]
             print(f"\nresult-side floor (0125 option (vi)), predicate removed and floor "

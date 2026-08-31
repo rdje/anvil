@@ -26858,3 +26858,65 @@ takes one call deeper, where it panics in release on the sibling precondition.
 **The general form:** before choosing `debug_assert!`, ask which build the thing you are
 guarding against actually happens in. If the answer is *release*, the assertion has to
 be live there or it is documentation.
+
+## Three of four paths is not an enumeration, and a print check passes a probe that matched twice (2026-08-31)
+
+Two failures in one leaf, both mine, both caught by something other than my own reading.
+
+**The claim.** `POOL-INDEX-STALENESS.3` narrowed the dep-bearing picker's admissibility
+test and wrote, in the doc comment and in the task record, that *"what tier 2 mints can
+never itself be a `Node::Constant` — `make_width_adapter` interns only `Slice` and
+multi-operand `Concat`, and `intern_gate` folds neither to a constant unless the operand
+already is one."*
+
+The reading behind it is correct. `flatten_associative` and `fold_constants` return `None`
+for `Slice`/`Concat` outright; `apply_peephole`'s branches for those ops each require a
+`Node::Constant` operand, and its full-width-`Slice` and single-operand-`Concat` identities
+are unreachable for the shapes the adapter builds.
+
+**The enumeration is not.** `intern_gate` returns the id of a node it did not create in
+**four** ways, not three. The fourth is the AST-cap dedup table — and at the default
+`max_ast_instances = 1` it is the *common* path, not a corner. `gate_instances` maps
+`(op, operands, width)` to a `NodeId`; `ir::compact::fold_proven_gates` rewrites a node to
+`Node::Constant` **in place** without touching that table, and `rebuild_instance_tables`
+runs inside `compact_node_ids`, *after* the repairs. So a `Slice` key can resolve to a node
+that is now a constant.
+
+That is the tree's own subject — a stale index consulted for a guarantee — one level down,
+inside the leaf that closed the tree. And it repeats `.1`'s own `S9` lesson: **a writer set
+derived from one file cannot contain a writer in another.** `.1` learned it about
+`compact.rs` versus `ir::intern`; `.4` learned it about the fold paths versus the dedup
+table.
+
+The repair is to stop arguing. `pick_terminal_dep_bearing` now asserts its own returned
+node, live in release, at the **exit** rather than at the candidate set — decision `0125`'s
+argument for option (i) applied one step later, so all eleven `hierarchy.rs` call sites
+inherit a guarantee that only `repair_constant_output_roots` had a floor for. Measured
+**0 of 7,671** calls across both tiers and both lanes, so it is byte-identical and the
+snapshots did not move.
+
+**The second failure is the one worth carrying.** The tier figures came from a scratch
+probe, and its first run reported `tier 1 = 0`. That number is wrong, it was about to be
+published, and **every floor the probe had passed** — it printed plenty of lines, it built,
+it restored cleanly. The anchor for the tier-2 probe was
+`        return make_width_adapter(m, pool, src_node, src_width, src_deps, width);`, which
+is **byte-identical, indentation included, to `pick_terminal`'s tier-3 call**, so `/g`
+instrumented both functions.
+
+`negative_control.sh` refuses a substitution that matches **nothing**. It does not refuse
+one that matches **twice** — and it should not have to, because the census's own `S11` row
+already exists for exactly this: *"the guarantee probe has exactly one verbatim target"*. I
+wrote a probe without that row.
+
+What caught it was neither floor but an **arithmetic reconciliation**: the picker exits
+through one of two tiers or panics, so the tiers must account for every call the repair
+makes, and `0 + 7` is not `28`. The mode is now `--tier-split` and that reconciliation is
+its floor.
+
+**The general form, and it is sharper than "add a floor":** a floor that asks *"did the
+instrument produce output?"* cannot distinguish a working instrument from one measuring the
+wrong thing — both are loud. A floor that asks *"does this number agree with a number
+derived some other way?"* can. When an instrument reports a partition, assert the partition
+sums to a denominator someone else measured. That is `CLAIM_VERIFICATION.md`'s re-derive
+leg made mechanical, and it is the only reason this paragraph is a note rather than a
+correction to a published figure.

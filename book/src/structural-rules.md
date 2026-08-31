@@ -845,6 +845,18 @@ the node could pass where the picker finds nothing, which turns a
 silent defect into the panic above; sharing the predicate is what
 makes that divergence unrepresentable rather than merely absent.
 
+**And the returned node is checked, because filtering the candidate
+is not enough.** Tier 2 builds its adapter through `intern_gate`,
+which can hand back the id of a node it did not create in **four**
+ways. Three are folds and none of them applies here. The fourth is
+the AST-cap dedup table, which `fold_proven_gates`' in-place rewrite
+does not maintain — the same stale-index class this rule was just
+repaired for, one level down. So the picker asserts its own result,
+live in release. Measured `2026-08-31`: **0 of 7,671** calls return a
+constant, across both tiers and both lanes — including **7,643** in
+the hierarchy lane, where **7,533** come from construction, a
+population the flat corpus does not exercise at all.
+
 **Scope (today):** the pool-mode dispatch paths
 (`graph-first` / `pool_only` helpers) — where the defect was
 directly observed. The recursive and interleaved paths construct
