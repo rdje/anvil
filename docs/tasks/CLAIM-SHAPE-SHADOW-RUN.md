@@ -181,6 +181,20 @@ discovered at `.3`:
   here says whether it discriminates. A bucket that never fires is neither validated nor
   refuted, and `.3` must not read its emptiness as agreement.
 
+- **THE 20 ARE 20 `(round, claim)` PAIRS AND ONLY 19 DISTINCT SENTENCES** (`.1b2`, found
+  while re-formatting the ledger for the owner). *"a claim which can be an assertion should
+  never be a sentence"* at `docs/toolbox/claim-shape-census.md:13` is counted in **both** R1
+  and R2, because R2's commit re-touched that line. **So `.1`'s cumulative minimum of 20 is
+  NOT met on distinct claims — it is short by one**, and a reader who took the round totals
+  at face value would have scored a criterion that had not been reached. Which denominator
+  `.3` uses is its ruling; the arithmetic is recorded here so it cannot be assumed.
+- **The duplicate is also the one piece of evidence FOR the predicate that the rounds
+  produced by accident.** `DOCTRINE_ENFORCEMENT.md` §9's cheap test for any predicate over
+  prose is *find a claim published twice and check both copies get the same verdict* — the
+  test `0075` failed. Both copies here read `behavioural`. Claims 12 and 15 are a second,
+  independent instance: near-identical sentences in **two different files**, both
+  `cardinality`. Two instances is not a rate, and neither was constructed as a test.
+
 | Round | # | Published at | Predicate verdict | Marker | The claim (excerpt) | Adjudication | Cell |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `R1` | 1 | `TOOLBOX.md:649` | `behavioural` | `can never` | [`scripts/claim_shape_census.py`](docs/toolbox/claim-shape-census.md) \| **a published universal  | *pending* | *pending* |
