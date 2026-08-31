@@ -299,6 +299,110 @@ def main() -> int:
     rc, _, err = run_gen(["--check"])
     row("J6", "silent", "…and --check agrees the set reproduces", rc, err)
 
+    # --- K. THE DATE KEY READS BOTH EDGES, AND THE SEAM IS A FLOOR --------------------
+    # `DEV-NOTES-INDEX-DATE-SEAM.2`. The key used to read a leading ISO date only, and the
+    # front door told its reader the `undated` bucket held sections that PREDATE the dating
+    # convention. Measured at `.0`: 78 of that bucket's 89 members carried a date, 68 of them
+    # from `2026-08`. These rows are the two halves of the repair — the routing, and the floor
+    # that stops a THIRD convention arriving in silence the same way.
+    #
+    # THE CARRIERS ARE FABRICATED MEMBER SETS (rung R1), so nothing on disk moves and there is
+    # no `sed` whose match can fail — `0047`'s preferred carrier.
+
+    def route_of(target: str, others: list[str]) -> str:
+        """Which shard a member lands in, under the LIVE key. `''` if it is not emitted."""
+        saved = gen.members
+        gen.members = lambda: sorted([target, *others])
+        try:
+            _root, files, _names = gen.build()
+        finally:
+            gen.members = saved
+        for path, text in files.items():
+            if f"\n- Section: {target}\n" in text + "\n":
+                return os.path.basename(path)
+        return ""
+
+    # A spread wide enough to force sharding, in months the carriers do not use, so a carrier
+    # is never merged into a filler's node. THE ASSERTION IS THE KEY PATH, NOT THE FILENAME:
+    # the planner is path-compressed, so how DEEP a node sits is its own decision and pinning
+    # a full basename would be asserting the planner's arithmetic instead of the key's.
+    spread = [f"2026-{m:02d}-{d:02d} — filler {m}/{d}: " + "x" * 160
+              for m in (1, 2, 3, 7, 9, 10, 11, 12) for d in range(1, 29)]
+
+    # THE PROPERTY IS THE EQUIVALENCE, NOT THE FILENAME. The planner is path-compressed, so
+    # a month with one member is emitted as `05.md` and not `2026__05.md` — pinning a
+    # basename would assert the planner's arithmetic rather than the key's, and the first
+    # draft of these rows did exactly that and failed for a reason unrelated to their claim.
+    # What the either-edge key CLAIMS is that the two written forms of one date are the same
+    # key, so that is what is asserted: both land in the SAME shard, and it is not `undated`.
+
+    def same_shard(a: str, b: str) -> tuple[str, str]:
+        return route_of(a, spread + [b]), route_of(b, spread + [a])
+
+    got, want = same_shard("A trailing-dated entry (2026-05-04)",
+                           "2026-05-04 — a leading-dated entry")
+    assert_eq("K1", True, bool(got) and got == want and got != "undated.md",
+              f"a TRAILING-dated heading keys with its LEADING twin ({got or 'nowhere'}), "
+              "not to `undated`")
+    assert_eq("K2", "undated.md", route_of("A heading with no date at all", spread),
+              "…and a genuinely undated heading still routes to `undated`")
+    # THE LIVE CASE THAT WIDENED THE KEY. One real heading ends `(2026-04-15 → 2026-04-16)`.
+    # A trailing pattern demanding a LONE date would leave it in `undated` while the seam
+    # floor below flagged it — the repair would have shipped with a live false positive.
+    got, want = same_shard("Construction-time CSE (2026-04-15 → 2026-04-16)",
+                           "2026-04-15 — a leading-dated entry")
+    assert_eq("K3", True, bool(got) and got == want and got != "undated.md",
+              f"a trailing date RANGE keys on the range's START ({got or 'nowhere'})")
+    got, want = same_shard("2026-06-09 — a leading-dated entry",
+                           "A heading with no date at all")
+    assert_eq("K4", True, bool(got) and bool(want) and got != want and want == "undated.md",
+              f"…and the key still DISCRIMINATES: dated {got or 'nowhere'} against "
+              f"undated {want or 'nowhere'}")
+
+    # THE SEAM FLOOR. A third convention — a date at an edge the key cannot read — must FIRE
+    # rather than arrive in `undated` unannounced, which is exactly how 78 sections lost their
+    # route for twelve days.
+    rc, _, err = with_members(sorted(["[2026-09-01] a bracketed date the key cannot read",
+                                      *spread]))
+    row("K5", "fires", "a THIRD dating convention trips the seam floor", rc, err,
+        "cannot read")
+    # …AND THE CRY-WOLF CASE THE FLOOR IS ANCHORED TO AVOID. A date QUOTED mid-heading is not
+    # the heading's date; flagging one is how a floor earns its deletion.
+    rc, _, err = with_members(sorted(["Notes on the 2026-04-21 run and what it showed",
+                                      *spread]), argv=["--stdout"])
+    row("K6", "silent", "…and a date quoted MID-heading is not a seam", rc, err)
+    # AND THE FLOOR DOES NOT MANDATE A DATE — `COMMIT.md` step 4 does not, and minting that
+    # rule was refused at `.1` as the owner's call. An undated heading renders.
+    rc, _, err = with_members(sorted(["A heading with no date at all", *spread]),
+                              argv=["--stdout"])
+    row("K7", "silent", "…and an UNDATED heading is legal, not a floor", rc, err)
+
+    # THE CHANGE IS A RE-ROUTE AND NOTHING ELSE: the emitted MEMBER set must be identical
+    # under the old leading-only key and the live one. Parity pair 10 holds this against the
+    # ledger; this row holds it against the key's own predecessor, which is the direction that
+    # says no member moved — only where a reader finds it.
+    def sections_under(keyfn) -> set:
+        saved_keys, saved_members = gen.keys_of, gen.members
+        gen.keys_of, gen.members = keyfn, lambda: sorted(saved_members())
+        try:
+            _root, files, _names = gen.build()
+        finally:
+            gen.keys_of, gen.members = saved_keys, saved_members
+        out = set()
+        for text in files.values():
+            out |= {l[len("- Section: "):] for l in text.split("\n")
+                    if l.startswith("- Section: ")}
+        return out
+
+    def legacy_keys(name: str) -> list:
+        m = gen.LEADING_DATED.match(name)
+        head = [m.group(1), m.group(2), m.group(3)] if m else [gen.UNDATED_KEY]
+        body = [tok for tok in re.split(r"[^0-9A-Za-z]+", name.lower()) if tok]
+        return head + body + [name.lower(), name]
+
+    assert_eq("K8", True, sections_under(legacy_keys) == sections_under(gen.keys_of),
+              "the either-edge key re-routes members and adds or drops none")
+
     # --- T. every carrier above is restored ---------------------------------------------
     assert_eq("T1", before_tree, porcelain(),
               "the working tree is byte-identical either side of this control")

@@ -6,7 +6,12 @@ Catalogued under **10. Live-document containment** of [`TOOLBOX.md`](../../TOOLB
 ## What it pinpoints
 
 whether the ledger index's floors can **fire**, and — the half that matters more — whether
-they stay **silent** on a near miss. **22 rows**, rung R1 wherever the carrier allows it:
+they stay **silent** on a near miss. **30 rows**, rung R1 wherever the carrier allows it —
+the last eight added at `DEV-NOTES-INDEX-DATE-SEAM.2` for the either-edge date key and its
+seam floor. **What those eight assert is the key's EQUIVALENCE, never a shard filename**:
+the planner is path-compressed, so a month holding one member is emitted as `05.md`, and
+pinning `2026__05.md` would have asserted the planner's arithmetic instead of the key's.
+The first draft did exactly that and failed for a reason unrelated to its claim:
 the member floor at `n-1` **and** at `n`; the duplicate floor against two headings differing
 by **one character**; the per-file bound rebound in process so the split is forced; the trie
 key held **total under case**, which is the one hazard the folded keys create; a `##` inside

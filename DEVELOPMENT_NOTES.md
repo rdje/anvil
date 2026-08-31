@@ -10,6 +10,50 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-31 — DEV-NOTES-INDEX-DATE-SEAM.2: a phrase-keyed census cannot see a paraphrase
+
+The repair itself was small — read the heading's ISO date at either edge instead of only the
+leading one — and it took `undated` from **89 members to 10** while touching no landed ledger
+byte. Three things it turned up are worth more than the diff.
+
+**A census keyed on a phrase found four sites; the fifth was a paraphrase.** `git grep` over
+*"predate that convention"*, *"closed and shrinking"* and *"step 4 mandates"* returned six
+files, of which two were correct sentences that merely shared a phrase and four were the
+claim. It missed `docs/toolbox/gen-dev-notes-index.md`, which says the same thing in
+different words — *"`undated` for the pre-convention sections — so the levels read
+chronologically"* — and which no string in the census could reach. It was found by opening
+the record for an unrelated reason.
+
+That is the general shape and it is worth carrying: **a string census bounds what it can
+find by its own vocabulary, and a claim that has been re-worded once has escaped it.** The
+same run also showed the other direction — two of the six hits were true sentences about a
+real `COMMIT.md` requirement (*"a new entry on five named triggers"*), so the raw count was
+6 for a real population of 5, wrong in both directions at once. Resolve hits by reading, and
+report the resolved count, never the grep's.
+
+**The floor was nearly shipped with a live false positive, and one heading caught it.** The
+seam floor fires when a heading looks dated at an edge and the key cannot read it. Drafted
+against a trailing pattern of `(YYYY-MM-DD)`, it fired on the real heading
+*"Construction-time CSE via `Module::intern_gate` (2026-04-15 → 2026-04-16)"* — a **date
+range**. A heading dated by a range is dated, so the pattern now matches a trailing
+parenthesis that *starts* with a date. **Run a new floor over the whole live population
+before landing it**; one member is all it takes, and it is cheaper to find now than in the
+commit of whoever writes the next range.
+
+**A control must assert the property, not the artefact that happens to carry it.** The first
+draft of the routing rows pinned shard filenames — `2026__05.md` — and failed. The planner is
+path-compressed, so a month holding one member is emitted as `05.md`: the rows were asserting
+the planner's arithmetic, which is not what the key claims. Rewritten to assert the
+**equivalence** the key is *for* — a trailing-dated heading and its leading-dated twin land in
+the same shard, and it is not `undated` — they pass and are immune to any future change in how
+the planner names a node. **When a control fails, ask whether it was testing the claim or
+testing a coincidence of the implementation.**
+
+**And the sibling index does not have this class, checked rather than assumed.**
+`docs/TASK_TREE_INDEX.md` keys on each node id's own hyphen and dot tokens, terminating in the
+full id — a total sequence derived from the member itself, with **no catch-all key at all**.
+The seam needs a bucket whose description can go false, and that index has none.
+
 ## 2026-08-31 — DEV-NOTES-INDEX-DATE-SEAM.1: price the status quo before you price the fix
 
 Reading a date in either position — the repair for a front door that routes 78 dated sections

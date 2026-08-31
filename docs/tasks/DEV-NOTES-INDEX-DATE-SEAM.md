@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `DEV-NOTES-INDEX-DATE-SEAM`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: `Live-doc hygiene / retrieval-layer quality`
 - Created: `2026-08-31`
 - Last updated: `2026-08-31`
@@ -99,7 +99,7 @@ watched. A prediction resting on a rule nobody wrote is not a prediction.
 ## Task Tree
 
 - ID: `DEV-NOTES-INDEX-DATE-SEAM`
-  Status: `active`
+  Status: `done`
   Goal: `The front door of a 438-section mandatory index routes every section to a key a reader can actually reach, and no sentence in it asserts otherwise.`
   Children: `DEV-NOTES-INDEX-DATE-SEAM.0`, `DEV-NOTES-INDEX-DATE-SEAM.1`, `DEV-NOTES-INDEX-DATE-SEAM.2`
 
@@ -118,18 +118,18 @@ watched. A prediction resting on a rule nobody wrote is not a prediction.
   Commit: `this DEV-NOTES-INDEX-DATE-SEAM.1 commit`
 
 - ID: `DEV-NOTES-INDEX-DATE-SEAM.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Execute .1's ruling and repair the three false sentences under 0056.`
   Acceptance: `THREE REPAIRS, THREE DIFFERENT RULES, AND CONFLATING THEM IS THE FAILURE. (a) DEVELOPMENT_NOTES_INDEX.md is GENERATED, so its text is repaired in scripts/gen_dev_notes_index.py and the artifact regenerated -- editing the artifact is editing a derived surface and will be overwritten. (b) LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md carries the claim as a LANDED layer-B Verification field: it takes an ADDITIVE correction and is not rewritten (0056), because the landed verdict is what that record is for. (c) THE FALSE COMMIT.md CITATION IS REMOVED, NOT MADE TRUE. Editing COMMIT.md to mandate the date the index claims it mandates would be fitting the rule to the sentence that misread it, which is the shape 0036 (c) and 0040 (c) refuse in a different unit; if a date convention SHOULD be mandated, that is a separate owner-facing decision with its own record, not a repair. VERIFY AT THE RESULT: the regenerated index carries no falsified sentence; ENUMERATION-PARITY still holds in both directions; the shard set is re-derived and its member counts reported before and after; and if the splitter changed, a negative control proves the new key routes a trailing-dated heading by date AND still routes a genuinely undated one to undated.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-08-31. THE KEY READS BOTH EDGES AND THE SEAM IS A FLOOR. scripts/gen_dev_notes_index.py: LEADING_DATED and TRAILING_DATED behind one date_of(), and a SEAM_DATED floor that refuses any heading looking dated at an EDGE that the key cannot read. RESULT: undated 89 -> 10 -- exactly the ten headings that carry no date at all -- shards 5 -> 26, depth 2 -> 3, worst shard 26,623 B (81.2 percent of bound) -> 16,216 B (49.5 percent), 440 sections, NO LANDED LEDGER BYTE TOUCHED. THE FLOOR DOES NOT MANDATE A DATE, which .1 refused as the owner's call: it fires only on the CONTRADICTION between two independent readings of one string. An undated heading is legal and renders. ONE HEADING STOPPED THE FLOOR SHIPPING WITH A LIVE FALSE POSITIVE. Drafted against a trailing `(YYYY-MM-DD)`, it fired on Construction-time CSE via Module::intern_gate (2026-04-15 -> 2026-04-16) -- a date RANGE. A heading dated by a range is dated, so the trailing pattern now matches a parenthesis that STARTS with a date. RUN A NEW FLOOR OVER THE WHOLE LIVE POPULATION BEFORE LANDING IT: one member was all it took. FIVE SITES REPAIRED, NOT FOUR, AND THE FIFTH IS THE LESSON. .0 said three, .1 corrected to four by census, and .2 found a fifth by opening a record for an unrelated reason: docs/toolbox/gen-dev-notes-index.md says the same thing in DIFFERENT WORDS (`undated` for the pre-convention sections -- so the levels read chronologically) and no string in the census could reach it. A PHRASE-KEYED CENSUS CANNOT SEE A PARAPHRASE. The same run was wrong in the other direction too: 6 raw hits for a real population of 5, because two were TRUE sentences about a real COMMIT.md requirement (a new entry on five named triggers). Resolve hits by reading; report the resolved count. EACH SITE UNDER ITS OWN RULE, as the acceptance requires: the generated prose repaired in the GENERATOR and regenerated; the LANDED layer-B claim in LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.md corrected ADDITIVELY and not rewritten (0056); the two byte-identical registry derivation copies repaired in place, since they describe the OPERATION in the present tense; the two docs/toolbox/ records repaired as live catalogue (0039 (a)). THE FALSE COMMIT.md CITATION IS DELETED, NOT MADE TRUE -- editing COMMIT.md to mandate the date the index claimed it mandated would be fitting the rule to the sentence that misread it. THE CONTROL IS 30 ROWS, 0 FAILED, EIGHT OF THEM NEW, AND WHAT THEY ASSERT IS THE KEY'S EQUIVALENCE RATHER THAN A SHARD FILENAME. The first draft pinned 2026__05.md and FAILED: the planner is path-compressed, so a month holding one member emits as 05.md, and the rows were asserting the planner's arithmetic instead of the key's. Rewritten to assert that a trailing-dated heading and its leading-dated twin land in the SAME shard and it is not undated -- immune to any future change in how a node is named. K5 fires the seam floor on a THIRD convention ([2026-09-01] ...), K6 stays SILENT on a date quoted MID-heading (the cry-wolf the anchoring exists to avoid), K7 proves an undated heading is legal, and K8 proves the emitted MEMBER set is identical under the old leading-only key and the new one -- so the change is a RE-ROUTE and nothing else. THE SIBLING INDEX DOES NOT HAVE THIS CLASS, CHECKED RATHER THAN ASSUMED (this tree's second open question): scripts/gen_task_index.py keys each node id on its OWN hyphen and dot tokens terminating in the full id -- a total sequence derived from the member, with NO catch-all key. The seam needs a bucket whose description can go false. CHECKS RUN: python3 scripts/control_dev_notes_index.py 30/30 with the working tree proved byte-identical either side; python3 scripts/gen_dev_notes_index.py --check exit 0 over 440 sections and 26 shards; bash scripts/check_enumeration_parity.sh (pair 10 exact parity, both directions); python3 scripts/check_live_doc_containment.py -- which CAUGHT a 534 B line against the 512 B per-part toolbox ceiling before it could land; bash scripts/check_doctrines.sh 14/14; python3 scripts/frontier_integrity.py; python3 scripts/index_frontier_agreement.py. NO src/ CHANGE.`
+  Commit: `this DEV-NOTES-INDEX-DATE-SEAM.2 commit`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | — | `DEV-NOTES-INDEX-DATE-SEAM.1` | `done` | **Ruled `2026-08-31`: `(i)` + `(iii)`.** **349 of 438** sections are reachable by a date descent; **78** carry a date and are not. The either-position key takes `undated` **89 → 11** and the worst shard **81.2 % → 49.5 %** of its bound — and **depth 3 is the CURRENT key's trajectory**, reached in ~65 more August entries against 68 last month. |
-| 1 | `DEV-NOTES-INDEX-DATE-SEAM.2` | `pending` | Execute `(i)` + `(iii)`: the either-position key with its generator floor and negative control, then **four** sites repaired — the generated prose at its generator, the landed layer-B claim **additively**, and the two byte-identical registry `derivation` copies. The false `COMMIT.md` citation is **deleted, not made true**. |
+| — | `DEV-NOTES-INDEX-DATE-SEAM.2` | `done` | **Landed `2026-08-31`; tree closed, no frontier.** The key reads both edges: `undated` **89 → 10**, worst shard **81.2 % → 49.5 %** of its bound, **no landed ledger byte touched**. **Five** sites repaired, not four — the fifth was a paraphrase no phrase-keyed census could reach. Control **30/30**. |
 | — | `DEV-NOTES-INDEX-DATE-SEAM.0` | `done` | **Registered `2026-08-31`.** 438 headings · 349 leading-dated · **78 trailing-dated** · 11 undated; the `undated` bucket is **89**, of which **78 are dated and 68 are from `2026-08`**. |
 
 ## Decisions
@@ -187,9 +187,14 @@ watched. A prediction resting on a rule nobody wrote is not a prediction.
   needs a total key sequence. Whether those eleven deserve a named bucket or fall through to
   the alphabetical tokens is `.1`'s, and it is the question the current key's *description*
   was silently answering.
-- **Does the same seam exist in the sibling index?** `docs/TASK_TREE_INDEX.md` is built by
-  the shared path-compressed planner (`-3.4c1`) over a different key. It is not swept here,
-  and this tree does not claim it is clean.
+- ~~**Does the same seam exist in the sibling index?**~~ **ANSWERED `2026-08-31` at `.2`, by
+  reading the key rather than by assuming.** `scripts/gen_task_index.py` keys each node id on
+  its **own** hyphen and dot tokens, terminating in the full id — a total sequence derived
+  from the member itself, with **no catch-all key at all**. The seam needs a bucket whose
+  description can go false, and that index has none.
+- ~~**Is the `undated` key worth keeping at all?**~~ **ANSWERED `2026-08-31` at `.2`:
+  yes, and it now holds what it says.** Ten headings carry no date and the trie needs a total
+  key sequence; after the repair the bucket's membership *is* its description.
 
 ## Blockers
 
@@ -199,6 +204,7 @@ watched. A prediction resting on a rule nobody wrote is not a prediction.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-31` | `DEV-NOTES-INDEX-DATE-SEAM.2` | **Repair, then try to break the repair.** `python3 scripts/control_dev_notes_index.py` (**30 rows, 0 failed**, working tree proved byte-identical either side); `python3 scripts/gen_dev_notes_index.py --check`; `bash scripts/check_enumeration_parity.sh`; `python3 scripts/check_live_doc_containment.py`; `bash scripts/check_doctrines.sh`; `scripts/frontier_integrity.py`; `scripts/index_frontier_agreement.py`. No `src/` change. | **`undated` 89 → 10, shards 5 → 26, depth 2 → 3, worst shard 26,623 B (81.2 %) → 16,216 B (49.5 %), 440 sections, no landed ledger byte touched.** **One live heading stopped the floor shipping with a false positive** — a trailing date *range*, `(2026-04-15 → 2026-04-16)`, so the trailing pattern matches a parenthesis that **starts** with a date. **Five sites, not four**: the fifth is a **paraphrase** in `docs/toolbox/gen-dev-notes-index.md` that no string in the census could reach, and the same census was wrong the other way too — **6 raw hits for a real population of 5**, two being true sentences sharing a phrase. **The control's first draft failed for a reason unrelated to its claim**: it pinned shard filenames, and the planner is path-compressed, so it now asserts the key's **equivalence** instead. **And the containment gate caught a 534 B line against the 512 B per-part toolbox ceiling** before it could land. |
 | `2026-08-31` | `DEV-NOTES-INDEX-DATE-SEAM.1` | **Measure the route, then model each option against the REAL planner rather than estimating it.** The reachability split over the registry's own part selector; `gen_dev_notes_index.render` driven in-process through `scripts/shard_planner.py` under both keys; a synthetic-growth sweep at `+0/10/20/30/40/50/60/70/80/100` leading-dated August sections; the registry re-read for declared navigation targets; `scripts/frontier_integrity.py`; `scripts/index_frontier_agreement.py`; `scripts/check_doctrines.sh`. No `src/` change, and **no generated index regenerated** — the models ran in memory. | **349 of 438 (79.7 %) reachable by date · 78 (17.8 %) carry a date and are not · 11 (2.5 %) genuinely undated.** The either-position key takes `undated` **89 → 11**, shards **5 → 26**, depth **2 → 3**, worst shard **26,623 B (81.2 % of bound) → 16,216 B (49.5 %)**, and changes **no landed ledger byte**. **THE MEASUREMENT THAT DECIDED THE RULING IS OF THE CURRENT KEY.** Its apparent price — depth 3, ~25 shards — is reached by the *present* key at **+70** synthetic August sections (still 5 shards at +60, `2026__08.md` = 32,493 B), so about **65** more August entries against the **68** August actually took. The fix arrives at a cost the status quo pays anyway, ~one month out. **No declared target is breached** — neither index surface declares `index_depth`, `entry_hops` or a member count, checked rather than assumed because raising a target to dissolve a breach is what `.17` forbids. **And every based number in the registry's paragraphs is still true while the one unbased sentence beside them is false** — `CLAIM_VERIFICATION.md` §4 and `0067` paying off inside the paragraph that breached them. |
 | `2026-08-31` | `DEV-NOTES-INDEX-DATE-SEAM.0` | **Re-derive every number at the moment of writing, one command each**, over the landed tree: `grep -c '^## ' DEVELOPMENT_NOTES.md`; `grep -cE '^## [0-9]{4}-'`; `grep -c '^- Section: '` and the two dated greps over `DEVELOPMENT_NOTES_INDEX-shards/undated.md`; `COMMIT.md` step 4 read **verbatim** rather than recalled; `python3 scripts/gen_dev_notes_index.py --check`; `bash scripts/check_enumeration_parity.sh`; `scripts/frontier_integrity.py`; `scripts/check_doctrines.sh`. No `src/` change. | **438 headings — 349 leading-dated, 78 trailing-dated, 11 undated — and the `undated` shard holds 89 of which 78 are dated.** `68` of those are from `2026-08` and the newest is `2026-08-31`, so the bucket three sentences call *closed and shrinking* took **68 entries in one month**. **The root is a citation, not a count**: `-3.4b` argued the seam was closed *because `COMMIT.md` step 4's entries carry dates*, and step 4 mandates **no date in any position**. **The index is not incomplete and this leaf does not say it is** — `ENUMERATION-PARITY` holds all 438 in both directions and passes; what fails is the route. Found by **using** the ledger, not by auditing it: an entry appended this session landed in `undated` under a `2026-08-31` heading. |
 
@@ -206,10 +212,13 @@ watched. A prediction resting on a rule nobody wrote is not a prediction.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `DEV-NOTES-INDEX-DATE-SEAM.2` | `DEV-NOTES-INDEX-DATE-SEAM.2 — a phrase-keyed census cannot see a paraphrase` | Either-edge key + seam floor + 8 control rows; five sites repaired. **Tree closed.** **No `src/` change.** |
 | `DEV-NOTES-INDEX-DATE-SEAM.1` | `DEV-NOTES-INDEX-DATE-SEAM.1 — the fix costs what the status quo costs, one month out` | Measures the route, models both keys, rules `(i)` + `(iii)`. **No repair executed.** **No `src/` change.** |
 | `DEV-NOTES-INDEX-DATE-SEAM.0` | `DEV-NOTES-INDEX-DATE-SEAM.0 — a bucket declared closed and shrinking took 68 entries in one month` | Registers the class. **No `src/` change.** |
 
 ## Changelog
+
+- `2026-08-31` (`.2`, **a phrase-keyed census cannot see a paraphrase**): the key reads the heading's ISO date at **either edge**, `undated` falls **89 → 10** — exactly the ten headings that carry no date — and the worst shard drops from **81.2 %** of its bound to **49.5 %**, with **no landed ledger byte touched**. A heading that *looks* dated at an edge the key cannot read is now a **hard floor**; requiring a date at all stays refused, because `COMMIT.md` step 4 mandates none. **Three things cost more than the diff.** A real heading ending `(2026-04-15 → 2026-04-16)` — a date **range** — would have made the floor cry wolf on the day it landed. The false sentence had **five** sites and the fifth was a **paraphrase**, unreachable by any string the census used, while two of its six raw hits were true sentences sharing a phrase. And the control's first draft asserted **shard filenames** against a path-compressed planner, so it failed for a reason unrelated to its claim and now asserts the key's **equivalence** instead. **Tree closed**: both open questions answered, the sibling index checked and free of the class.
 
 - `2026-08-31` (`.1`, **the cost of the fix is the cost of the status quo, one month out**):
   the route is measured — **349 of 438** reachable by date, **78** carrying a date and

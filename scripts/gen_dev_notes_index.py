@@ -111,8 +111,46 @@ MEMBER_FLOOR = 6
 # words, and `0040` called it "the axis nobody measures".
 WRAP = 92
 
-DATED = re.compile(r"^(\d{4})-(\d{2})-(\d{2})\b")
+# THE DATE KEY READS BOTH POSITIONS THE LEDGER ACTUALLY WRITES, and the second one was added
+# at `DEV-NOTES-INDEX-DATE-SEAM.2` after the first cost 78 sections their route. This file
+# used to key on a leading ISO date alone and send everything else to `undated`, while telling
+# its reader that key held *"the early-era topical sections that predate that convention"* and
+# was *"a closed, shrinking bucket."* Measured at `.0`: **78 of the 89** members of that bucket
+# carried a date, **68** of them from `2026-08` — so the current era was being routed to the
+# key that says it predates the current era, and a reader descending BY DATE could not reach
+# 17.8 % of the ledger. The reason the seam was declared closed is the root: `-3.4b` argued it
+# *"because `COMMIT.md` step 4's entries carry dates"*, and step 4 mandates no date, in no
+# position. An explanation resting on a rule nobody wrote cannot fail loudly.
+#
+# THE TRAILING FORM MATCHES A PARENTHESISED GROUP THAT *STARTS* WITH A DATE, not a bare
+# `(YYYY-MM-DD)`, and that is measured rather than generous: one heading ends
+# `(2026-04-15 → 2026-04-16)`. A key that demanded a lone date would leave that one member in
+# `undated` while the seam floor below flagged it — the fix would have shipped with a live
+# false positive. A heading dated by a RANGE is dated; its key is the range's start.
+LEADING_DATED = re.compile(r"^(\d{4})-(\d{2})-(\d{2})\b")
+TRAILING_DATED = re.compile(r"\((\d{4})-(\d{2})-(\d{2})[^)]*\)\s*$")
+
+# THE SEAM FLOOR'S OWN DETECTOR, DELIBERATELY INDEPENDENT OF THE KEY ABOVE. It asks a weaker
+# question — *does this heading carry an ISO date at either EDGE?* — so a THIRD convention
+# nobody has invented yet (`[2026-09-01] …`, a trailing date without parentheses) trips it
+# instead of silently joining `undated`. It is anchored to the edges rather than matching
+# anywhere, because a date quoted mid-sentence is not a heading's date and flagging one would
+# be the cry-wolf that gets a floor deleted. Verified silent on all 439 live members.
+#
+# WHAT THIS FLOOR IS NOT: it does not require a heading to carry a date. `COMMIT.md` step 4
+# mandates none, and minting that rule is the owner's call, not this generator's —
+# `DEV-NOTES-INDEX-DATE-SEAM.1` refused it explicitly and surfaced it instead. The floor fires
+# only on the CONTRADICTION: a heading that looks dated at an edge and that the key could not
+# date. An undated heading is still a legal heading and still routes to `undated`.
+SEAM_DATED = re.compile(r"^\W*\d{4}-\d{2}-\d{2}|\d{4}-\d{2}-\d{2}\W*$")
+
 UNDATED_KEY = "undated"
+
+
+def date_of(name: str) -> tuple[str, str, str] | None:
+    """`(YYYY, MM, DD)` for a heading dated at either edge, else `None`."""
+    m = LEADING_DATED.match(name) or TRAILING_DATED.search(name)
+    return (m.group(1), m.group(2), m.group(3)) if m else None
 
 
 def shard_dir() -> str:
@@ -157,8 +195,8 @@ def keys_of(name: str) -> list[str]:
     sequence would be undividable, and an undividable node is an unbounded file wearing a
     bound (`0076` §(3)).
     """
-    m = DATED.match(name)
-    head = [m.group(1), m.group(2), m.group(3)] if m else [UNDATED_KEY]
+    d = date_of(name)
+    head = list(d) if d else [UNDATED_KEY]
     body = [t for t in re.split(r"[^0-9A-Za-z]+", name.lower()) if t]
     # TWO TERMINAL KEYS, and the second is not redundant: every key before it is
     # case-folded, so two headings differing ONLY in case share the whole folded sequence
@@ -265,11 +303,16 @@ def _root_prose(names: list[str], sharded: bool) -> list[str]:
     out.append("")
     out += _wrap(
         "**How to reach one section.** The key is the heading's own ISO date — `YYYY`, then "
-        "`MM`, then `DD` — for the dated entries `COMMIT.md` step 4 mandates, and the single "
-        "key `undated` for the early-era topical sections that predate that convention. So "
-        "the levels below read chronologically, and `undated` is a closed, shrinking bucket. "
-        "Descend by those tokens and scan the shard you land on. **Do not bookmark a shard "
-        "path:** the split is a pure recomputation, so a path moves when a node divides."
+        "`MM`, then `DD` — read at EITHER edge of the heading, because this ledger writes "
+        "the date both as a prefix and as a trailing parenthetical, and neither is "
+        "mandated: `COMMIT.md` step 4 asks for an entry and says nothing about a date. "
+        "The single key "
+        "`undated` holds the sections that carry no date at all, and a heading that LOOKS "
+        "dated at an edge but that the key cannot read is a hard floor in the generator "
+        "rather than a silent arrival here. So the levels below read chronologically for "
+        "every dated section, whichever convention it was written in. Descend by those "
+        "tokens and scan the shard you land on. **Do not bookmark a shard path:** the split "
+        "is a pure recomputation, so a path moves when a node divides."
         if sharded else
         "**How to reach one section.** The set is small enough to sit in this file, which is "
         "the same rule as the sharded case with nothing to split: every emitted file stays "
@@ -334,6 +377,27 @@ def build() -> tuple[str, dict[str, str], list[str]]:
             f"({'; '.join(d[:60] for d in dupes[:3])}) — a set-based completeness proof cannot "
             "name a member twice, so the heading must be made unique rather than the floor "
             "relaxed"
+        )
+    # THE SEAM FLOOR (`DEV-NOTES-INDEX-DATE-SEAM.2`). A heading that looks dated at either
+    # EDGE and that `date_of` could not key would land in `undated` — which is exactly how 78
+    # sections lost their route for twelve days with three sentences asserting they had not.
+    # It is a contradiction between two independent readings of the same string, so it is
+    # assertable without minting any convention: the seam is what is watched, never the
+    # presence of a date.
+    #
+    # ITS LIMIT, STATED WHERE IT LIVES: this fires when the GENERATOR runs, which
+    # `.githooks/pre-commit` does with derive-and-stage on every commit — so it is E3-gated
+    # and not E4-gated. Weaker than a registered doctrine; stronger than the nothing that
+    # watched while the bucket took 68 entries in one month.
+    seam = sorted(n for n in names if date_of(n) is None and SEAM_DATED.search(n))
+    if seam:
+        raise SystemExit(
+            f"dev-notes-index: FLOOR: {len(seam)} heading(s) carry an ISO date at an edge "
+            f"that the trie key cannot read, so they would route to `{UNDATED_KEY}` and be "
+            f"unreachable by a date descent: {'; '.join(s[:70] for s in seam[:3])} — widen "
+            "`LEADING_DATED` / `TRAILING_DATED` to the convention actually in use, or write "
+            "the heading in one this key reads. An UNDATED heading is legal and is not what "
+            "this floor is about."
         )
     try:
         root, files = render(names)
