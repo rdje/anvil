@@ -57,9 +57,15 @@ sentence.** The detector's job is only to find the convertible ones.
 
 ## Acceptance Criteria
 
-- The predicate is a **tracked script the owner can run**, not a verdict the agent reports.
-  A self-reported detector verdict is the self-tick `DOCTRINE_ENFORCEMENT.md` §6.1
+- The predicate is a **tracked, re-runnable script**, not a verdict the agent reports. A
+  self-reported detector verdict is the self-tick `DOCTRINE_ENFORCEMENT.md` §6.1
   disqualifies, arriving inside the experiment built to eliminate it.
+  **Corrected `2026-08-31`, owner directive, before `.1` ran:** this said *"a tracked
+  script the owner can run"*. The owner does not need to run it, and requiring that
+  overstated the property doing the work — **§6.1's oracle is earned by being
+  re-executable, not by who executes it**, and `CLAIM_VERIFICATION.md` leg 3 asks for a
+  producer anyone can run, not for a particular runner. Tracked and re-runnable is the
+  requirement; who invokes it is free.
 - Every round records **four** numbers, not a score: true positives, cry-wolf, **misses**,
   true negatives — plus the **denominator**, how many universal-shaped claims the round
   published at all.
@@ -77,7 +83,7 @@ sentence.** The detector's job is only to find the convertible ones.
 - ID: `CLAIM-SHAPE-SHADOW-RUN`
   Status: `active`
   Goal: `The claim-shape detector is deployed, or refused, on a measured confusion matrix from live rounds rather than on a static corpus.`
-  Children: `CLAIM-SHAPE-SHADOW-RUN.0`, `CLAIM-SHAPE-SHADOW-RUN.1`, `CLAIM-SHAPE-SHADOW-RUN.2`, `CLAIM-SHAPE-SHADOW-RUN.3`, `CLAIM-SHAPE-SHADOW-RUN.4`
+  Children: `CLAIM-SHAPE-SHADOW-RUN.0`, `CLAIM-SHAPE-SHADOW-RUN.0a`, `CLAIM-SHAPE-SHADOW-RUN.1`, `CLAIM-SHAPE-SHADOW-RUN.2`, `CLAIM-SHAPE-SHADOW-RUN.3`, `CLAIM-SHAPE-SHADOW-RUN.4`
 
 - ID: `CLAIM-SHAPE-SHADOW-RUN.0`
   Status: `done`
@@ -86,10 +92,17 @@ sentence.** The detector's job is only to find the convertible ones.
   Verification: `DONE 2026-08-31. Registered on an owner directive of 2026-08-31 that arrived after the owner's challenge found a defect no registered doctrine could see -- the fourth such instance, and the first on a src/ doc comment rather than layer-C prose. THE METHOD IMPROVES ON 0075's: that record refused a prose predicate on a ONE-SHOT STATIC measurement over a corpus the predicate was designed against; this is prospective, on claims not yet written, adjudicated by a party that did not write them. THREE FLOORS ARE PART OF THE REGISTRATION RATHER THAN OF .3, because each one is a way the experiment reports success without having run: (i) the DENOMINATOR -- the agent now carries the shape rule in memory, so its own error rate falls, and a round with no universal-shaped claims would report perfect agreement over an empty comparison; (ii) the MISS CELL -- a rating collapses four outcomes into one number, and cry-wolf and misses have opposite consequences, a nuisance against a false assurance; (iii) the STOPPING RULE, written before round 1, or the deployment threshold gets fitted to whatever the data turns out to be, which is what 0036 (c) and 0040 (c) refuse. AND ONE CORRECTION TO THE DIRECTIVE AS STATED: the agent reporting what the tool would have said is a self-tick (DOCTRINE_ENFORCEMENT.md section 6.1) arriving inside the experiment built to eliminate one -- so the predicate is a TRACKED SCRIPT the owner can run, from round 1, which .1 delivers. WHAT IS NOT ESTABLISHED: the predicate's population figures so far are 73 of 12,510 src/ doc-comment lines (0.58 %) and 1 real of 7 fires over one commit's added prose lines; neither is an accuracy, both are populations, and .1 owes the producer. NO src/ CHANGE.`
   Commit: `this CLAIM-SHAPE-SHADOW-RUN.0 commit`
 
+
+- ID: `CLAIM-SHAPE-SHADOW-RUN.0a`
+  Status: `done`
+  Goal: `Correct an acceptance criterion that demanded a RUNNER where the requirement is RE-RUNNABILITY, before .1 built to it.`
+  Acceptance: `The corrected criterion says tracked and re-runnable, the reason is recorded rather than the wording quietly swapped, and no landed Verification is rewritten (0056).`
+  Verification: `DONE 2026-08-31, on an owner directive during the same session. .0 wrote that the predicate must be "a tracked script the owner can run". The owner ruled they do not need to run it and can adjudicate live in-session instead, and they are right: DOCTRINE_ENFORCEMENT.md section 6.1's oracle is earned by being RE-EXECUTABLE, not by who executes it, and CLAIM_VERIFICATION.md leg 3 asks for a producer anyone can run rather than for a particular runner. WHAT SURVIVES: the self-tick argument is unchanged -- an agent reporting its own tool's verdict is still leg 1 without leg 3, and the script is still required. WHAT WAS WRONG: the strength. The criterion asked for owner labour the property does not need, and it did so inside the tree registered to catch requirements stated stronger than what is established -- which is why this is a node rather than a silent edit. Corrected additively in the acceptance, .1's acceptance and the frontier row. CHECKS RUN: scripts/frontier_integrity.py; scripts/check_doctrines.sh 13/13. NO src/ CHANGE.`
+  Commit: `this CLAIM-SHAPE-SHADOW-RUN.0a commit`
 - ID: `CLAIM-SHAPE-SHADOW-RUN.1`
   Status: `pending`
-  Goal: `Build the predicate as a tracked, owner-runnable script, and write the deployment criterion before any round is scored.`
-  Acceptance: `THE PREDICATE IS A SCRIPT, NOT A REPORTED VERDICT -- scripts/claim_shape_census.py, runnable by the owner over a commit range or the working tree, so the tool's decision is re-derivable rather than asserted. IT REPORTS TWO POPULATIONS SEPARATELY because they have different treatments: CARDINALITY over a derivable set (the only X in Y, spelled in exactly one place) is a JOIN and is gate-able -- PASS-ORDER-CLAIMS is already exactly that shape and is the only registered doctrine whose subject is a claim in prose; BEHAVIOURAL universals (never returns X, always emits exactly one Y) are not derivable from source text and are ASSERTABLE instead. A fire that is neither is a third bucket and is REPORTED, never forced into one of the two -- 0118's refusal to force a warning into five categories is the precedent. FLOORS: state the denominator (doc-comment lines scanned, prose lines scanned) beside every count, because a comfortable zero is what a mis-scoped extractor reports; and a scan finding no doc comments at all is exit 2, not a clean bill. THE DEPLOYMENT CRITERION IS WRITTEN IN THIS LEAF and names rounds, minimum claims per round, and the miss tolerance -- before any round is scored, so it cannot be fitted. DO NOT SCORE A ROUND IN THIS LEAF.`
+  Goal: `Build the predicate as a tracked, re-runnable script, and write the deployment criterion before any round is scored.`
+  Acceptance: `THE PREDICATE IS A SCRIPT, NOT A REPORTED VERDICT -- scripts/claim_shape_census.py, TRACKED AND RE-RUNNABLE over a commit range or the working tree, so the tool's decision is re-derivable rather than asserted. Re-runnable by ANYONE is the property, not run by the owner: section 6.1's oracle is earned by being re-executable, and an acceptance demanding a particular runner asks for work the requirement does not need. IT REPORTS TWO POPULATIONS SEPARATELY because they have different treatments: CARDINALITY over a derivable set (the only X in Y, spelled in exactly one place) is a JOIN and is gate-able -- PASS-ORDER-CLAIMS is already exactly that shape and is the only registered doctrine whose subject is a claim in prose; BEHAVIOURAL universals (never returns X, always emits exactly one Y) are not derivable from source text and are ASSERTABLE instead. A fire that is neither is a third bucket and is REPORTED, never forced into one of the two -- 0118's refusal to force a warning into five categories is the precedent. FLOORS: state the denominator (doc-comment lines scanned, prose lines scanned) beside every count, because a comfortable zero is what a mis-scoped extractor reports; and a scan finding no doc comments at all is exit 2, not a clean bill. THE DEPLOYMENT CRITERION IS WRITTEN IN THIS LEAF and names rounds, minimum claims per round, and the miss tolerance -- before any round is scored, so it cannot be fitted. DO NOT SCORE A ROUND IN THIS LEAF.`
   Verification: `pending`
   Commit: `pending`
 
@@ -118,10 +131,11 @@ sentence.** The detector's job is only to find the convertible ones.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `CLAIM-SHAPE-SHADOW-RUN.1` | `pending` | The predicate must be **runnable by the owner** before round 1, or the tool's verdict is the agent's word — a self-tick inside the experiment built to eliminate one. The deployment criterion is written here, before any data. |
+| 1 | `CLAIM-SHAPE-SHADOW-RUN.1` | `pending` | The predicate must be **tracked and re-runnable** before round 1, or the tool's verdict is the agent's word — a self-tick inside the experiment built to eliminate one. The deployment criterion is written here, before any data. |
 | 2 | `CLAIM-SHAPE-SHADOW-RUN.2` | `pending` | The rounds themselves. Blocked on `.1` only because a round scored against an unwritten criterion cannot be un-scored. |
 | 3 | `CLAIM-SHAPE-SHADOW-RUN.3` | `pending` | Score and rule. Reads the **miss** column first. |
 | 4 | `CLAIM-SHAPE-SHADOW-RUN.4` | `pending` | Deploy with a control, or record the refusal. |
+| — | `CLAIM-SHAPE-SHADOW-RUN.0a` | `done` | **Corrected `2026-08-31`.** The acceptance asked for a *runner* where the requirement is *re-runnability* — owner labour the property does not need, specified inside the tree registered to catch exactly that overstatement. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.0` | `done` | **Registered `2026-08-31`** on an owner directive, with the three floors that separate a measured matrix from a comfortable one. |
 
 ## Decisions
@@ -171,6 +185,15 @@ sentence.** The detector's job is only to find the convertible ones.
 | `CLAIM-SHAPE-SHADOW-RUN.0` | `CLAIM-SHAPE-SHADOW-RUN.0 — shadow-run the claim detector against an adjudicator that does not share its priors` | Registers the owner-directed protocol. **No `src/` change.** |
 
 ## Changelog
+
+- `2026-08-31` (`.0a`): **the acceptance asked for a runner where the requirement is
+  re-runnability.** `.0` specified *"a tracked script the owner can run"*; the owner
+  ruled they do not need to run it, and they are right — `DOCTRINE_ENFORCEMENT.md` §6.1's
+  oracle is earned by being **re-executable**, not by who executes it, and
+  `CLAIM_VERIFICATION.md` leg 3 asks for a producer *anyone* can run. Corrected before
+  `.1` built to it. Worth recording rather than quietly fixing: it is a requirement
+  stated stronger than the one established, inside the tree registered to catch exactly
+  that.
 
 - `2026-08-31` (`.0`): **registered.** The owner's challenge found a defect in a `src/` doc
   comment that every registered doctrine was structurally unable to see — the fourth
