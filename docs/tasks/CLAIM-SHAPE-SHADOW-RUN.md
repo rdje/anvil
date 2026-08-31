@@ -114,11 +114,11 @@ sentence.** The detector's job is only to find the convertible ones.
   Commit: `this CLAIM-SHAPE-SHADOW-RUN.1a commit`
 
 - ID: `CLAIM-SHAPE-SHADOW-RUN.2`
-  Status: `pending`
+  Status: `in_progress`
   Goal: `Run the shadow rounds: publish as normal, record the predicate's verdict per claim, record the owner's adjudication, and keep the ledger.`
   Acceptance: `ONE ROW PER CLAIM, NOT PER ROUND: the claim, where it was published, the predicate's verdict, the adjudication, and the resulting cell. THE DENOMINATOR IS A ROW TOO -- a round publishing no universal-shaped claim is recorded as no denominator and scores nothing, which is the difference between this ledger and one that converges on a comfortable number. THE PREDICATE RUNS BEFORE THE ADJUDICATION and its output is captured verbatim, because a verdict recorded after knowing the answer is not a verdict. The ledger lives in this tree's Verification Log, one round per row, and the per-claim rows accumulate under a section this leaf declares -- it is layer-B history and is not retro-edited, so a corrected adjudication is appended per 0056 rather than rewritten. Runs until .1's criterion is met or refuted.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `IN PROGRESS 2026-08-31 -- the ledger is declared and rounds 1-3 are CAPTURED AND UNSCORED. This leaf spans rounds by construction and does not close in one slice. WHAT LANDED: the Shadow-Run Ledger section, 20 rows over three commits, one row per CLAIM. R1 (2b14f74, .1) 7 fires; R2 (736bc04, .1a) 4; R3 (64ec2c9, UNGATED-PRACTICE-AUDIT.13) 9. Every round clears .1's 3-fire minimum and the three together reach its 20 cumulative -- WHICH SCORES NOTHING, because .1 defines a round as one OWNER-TRIGGERED re-audit and no adjudication has happened. Adjudication and Cell are pending on every row, and this is stated so a later reader cannot mistake a met denominator for a met criterion. WHY CAPTURE BEFORE THE TRIGGER: .2's own acceptance requires the predicate to run BEFORE the adjudication, so the rows must be frozen while the answer is unknown; doing it afterwards would produce a verdict recorded with knowledge of the answer, which is not a verdict. THE PRODUCER IS NAMED WITH ITS BASIS rather than pasted: claim_shape_census.py --range <sha> at census revision 64ec2c9, both operands immutable, so every row re-derives -- a paste would be a copy of what a command still produces. TWO LIMITS DERIVED AND STATED IN ADVANCE rather than left for .3: 0 of 20 fires are in src/ (all three rounds are docs-only, so the doc-comment corpus contributed 0 lines and the half of the detector that reads source doc comments -- the surface the exemplar defect lived on -- is untested by these rounds); and 0 of 20 are unclassified, so the third bucket has no population and its emptiness is neither validation nor refutation. I DID NOT ADJUDICATE ANY ROW, and that is the design rather than an omission: the adjudicator must not share the detector's priors, and an agent scoring its own tool is the self-tick this tree exists to eliminate. CHECKS RUN: python3 scripts/claim_shape_census.py --range for each of the three commits, all exit 0; scripts/frontier_integrity.py; scripts/index_frontier_agreement.py; scripts/check_doctrines.sh. NO src/ CHANGE.`
+  Commit: `this CLAIM-SHAPE-SHADOW-RUN.2 capture commit (leaf stays open across rounds)`
 
 - ID: `CLAIM-SHAPE-SHADOW-RUN.3`
   Status: `pending`
@@ -138,13 +138,63 @@ sentence.** The detector's job is only to find the convertible ones.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `CLAIM-SHAPE-SHADOW-RUN.2` | `pending` | The rounds themselves, now unblocked: the predicate is a tracked script and the criterion is written. Declare the per-claim ledger's section, then run round 1. |
+| 1 | `CLAIM-SHAPE-SHADOW-RUN.2` | `in_progress` | **Ledger declared; rounds 1–3 captured and UNSCORED.** 20 rows, adjudication *pending* on every one — `.1` defines a round as an **owner-triggered** re-audit, so a met denominator is not a met criterion. Next: the owner's trigger, then score. |
 | 2 | `CLAIM-SHAPE-SHADOW-RUN.3` | `pending` | Score and rule. Reads the **miss** column first. |
 | 3 | `CLAIM-SHAPE-SHADOW-RUN.4` | `pending` | Deploy with a control, or record the refusal. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.1a` | `done` | **Repaired `2026-08-31`, by USING the instrument.** The first real `--range` run exited 2 on a docs-only commit: a floor calibrated for the whole-tree scan, where an empty corpus can only be a broken extractor. The range's own floor is the **conjunction**. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.1` | `done` | **Landed `2026-08-31`.** `scripts/claim_shape_census.py` — 6,014 fires at HEAD over a stated ladder, two populations separated, both swept defaults favouring the miss, and the deployment criterion fixed before any data. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.0a` | `done` | **Corrected `2026-08-31`.** The acceptance asked for a *runner* where the requirement is *re-runnability* — owner labour the property does not need, specified inside the tree registered to catch exactly that overstatement. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.0` | `done` | **Registered `2026-08-31`** on an owner directive, with the three floors that separate a measured matrix from a comfortable one. |
+
+## Shadow-Run Ledger
+
+**Declared by `.2`.** One row per **claim**, never per round — a round-level score collapses
+the four cells `.0` floored. **The predicate ran BEFORE any adjudication and its rows are
+frozen here**, because a verdict recorded after knowing the answer is not a verdict.
+`Adjudication` and `Cell` stay *pending* until the owner triggers a re-audit; **capturing is
+not scoring**, and no round below counts toward `.1`'s five until it is adjudicated.
+
+**PRODUCER, WITH ITS BASIS** (`CLAIM_VERIFICATION.md` §4): `python3
+scripts/claim_shape_census.py --range <sha>`, run at census revision `64ec2c9`. Both operands
+are immutable, so every row re-derives — a paste would be a copy of what a command still
+produces (`0033`).
+
+**A CORRECTED ADJUDICATION IS APPENDED, NEVER REWRITTEN.** This is layer-B history; `0056`
+governs it — the pointer may be repaired, the landed verdict may not.
+
+**TWO LIMITS ON WHAT THESE ROUNDS CAN CONCLUDE, DERIVED AND STATED IN ADVANCE** rather than
+discovered at `.3`:
+
+- **`0 of 20` fires are in `src/`.** All three rounds are docs-only, so the doc-comment corpus
+  contributed **0 lines** and the behavioural population is being sampled entirely from prose.
+  The half of the detector that reads source doc comments — the surface the exemplar defect
+  lived on — is **untested by these rounds**.
+- **`0 of 20` fires are `unclassified`.** The third bucket has no population yet, so nothing
+  here says whether it discriminates. A bucket that never fires is neither validated nor
+  refuted, and `.3` must not read its emptiness as agreement.
+
+| Round | # | Published at | Predicate verdict | Marker | The claim (excerpt) | Adjudication | Cell |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `R1` | 1 | `TOOLBOX.md:649` | `behavioural` | `can never` | [`scripts/claim_shape_census.py`](docs/toolbox/claim-shape-census.md) \| **a published universal  | *pending* | *pending* |
+| `R1` | 2 | `TOOLBOX.md:649` | `behavioural` | `never` | `cardinality` is a JOIN over a derivable set and is gate-able; `behavioural` is not derivable fr | *pending* | *pending* |
+| `R1` | 3 | `CLAIM-SHAPE-SHADOW-RUN.md:206` | `cardinality` | `the single` | `--referent-scope sentence` gives **1,715**, and the single-word-type-name widening costs **+81  | *pending* | *pending* |
+| `R1` | 4 | `claim-shape-census.md:8` | `behavioural` | `can never` | `POOL-INDEX-STALENESS.3` wrote, in a `src/` doc comment, *"what tier 2 mints can never itself be | *pending* | *pending* |
+| `R1` | 5 | `claim-shape-census.md:13` | `behavioural` | `never` | **a claim which can be an assertion should never be a sentence**. | *pending* | *pending* |
+| `R1` | 6 | `claim-shape-census.md:37` | `behavioural` | `cannot` | `--referent-scope` defaults to the **wider** `block` window (6,014 fires against `sentence`'s 1, | *pending* | *pending* |
+| `R1` | 7 | `claim-shape-census.md:43` | `behavioural` | `cannot` | Two exemplars are pinned at the landed revision `cafc711`, one per population, each required to  | *pending* | *pending* |
+| `R2` | 1 | `CLAIM-SHAPE-SHADOW-RUN.md:113` | `behavioural` | `impossible` | a range with no floor at all would report a comfortable zero for a wrong revision, so the range  | *pending* | *pending* |
+| `R2` | 2 | `CLAIM-SHAPE-SHADOW-RUN.md:113` | `behavioural` | `impossible` | a floor is a claim about which zeros are impossible, and that set is a property of the SCAN, not | *pending* | *pending* |
+| `R2` | 3 | `CLAIM-SHAPE-SHADOW-RUN.md:214` | `behavioural` | `impossible` | The range now carries the floor that **is** impossible for it — **both** corpora empty. | *pending* | *pending* |
+| `R2` | 4 | `claim-shape-census.md:13` | `behavioural` | `never` | **a claim which can be an assertion should never be a sentence**. | *pending* | *pending* |
+| `R3` | 1 | `DEVELOPMENT_NOTES.md:27008` | `cardinality` | `exactly one` | EXIT` verdict line; exactly one was a head. | *pending* | *pending* |
+| `R3` | 2 | `DEVELOPMENT_NOTES.md:27028` | `behavioural` | `impossible` | the message-destruction fault is structurally impossible through that script, and its transcript | *pending* | *pending* |
+| `R3` | 3 | `TOOLBOX.md:79` | `behavioural` | `always` | [`scripts/hooks/block_status_destroying_pipe.sh`](docs/toolbox/hooks-block-status-destroying-pip | *pending* | *pending* |
+| `R3` | 4 | `UNGATED-PRACTICE-AUDIT.md:459` | `cardinality` | `exactly one` | EXIT verdict line, exactly ONE (ram_guard.sh) was a head. | *pending* | *pending* |
+| `R3` | 5 | `UNGATED-PRACTICE-AUDIT.md:459` | `behavioural` | `cannot` | Fix the head set, keep the two exemptions NAMED rather than implied, and add the join that had n | *pending* | *pending* |
+| `R3` | 6 | `UNGATED-PRACTICE-AUDIT.md:460` | `behavioural` | `impossible` | The first framing was that commit_slice.sh should be a head; the probe already asserts it as a M | *pending* | *pending* |
+| `R3` | 7 | `UNGATED-PRACTICE-AUDIT.md:460` | `behavioural` | `cannot` | control_* and measure_* are added as prefixes rather than members, because in this repository th | *pending* | *pending* |
+| `R3` | 8 | `UNGATED-PRACTICE-AUDIT.md:470` | `behavioural` | `cannot` | every carrier must be a head or a named exemption, floored, so the next one cannot land unguarde | *pending* | *pending* |
+| `R3` | 9 | `hooks-block-status-destroying-pipe.md:24` | `behavioural` | `impossible` | `commit_slice.sh` is exempt outright — ruled at `.4`, **not reversed** at `.13` — because the me | *pending* | *pending* |
 
 ## Decisions
 
@@ -211,6 +261,7 @@ sentence.** The detector's job is only to find the convertible ones.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-31` | `CLAIM-SHAPE-SHADOW-RUN.2` | **Declare the ledger; capture rounds 1–3 without scoring them.** `python3 scripts/claim_shape_census.py --range 2b14f74 \| 736bc04 \| 64ec2c9` (three runs, each exit 0), at census revision `64ec2c9`; `scripts/frontier_integrity.py`; `scripts/index_frontier_agreement.py`; `scripts/check_doctrines.sh`. No `src/` change. | **20 rows captured, 0 adjudicated, and the second number is the one that matters.** R1 **7** fires (1 cardinality · 6 behavioural), R2 **4** (0 · 4), R3 **9** (2 · 7). Each round clears `.1`'s 3-fire minimum and the three reach its 20 cumulative — **which scores nothing**: `.1` defines a round as an **owner-triggered** re-audit, and none has occurred. **Two limits derived in advance**: **0 of 20** fires are in `src/` (every round was docs-only, so the doc-comment corpus contributed **0 lines** and the half of the detector that reads source doc comments — the exemplar defect's own surface — is untested here), and **0 of 20** are `unclassified`, so the third bucket has no population and `.3` must not read its emptiness as agreement. The producer is named **with its basis** rather than pasted; both operands are immutable, so every row re-derives. |
 | `2026-08-31` | `CLAIM-SHAPE-SHADOW-RUN.1a` | **Repair the mis-scoped floor.** `python3 scripts/claim_shape_census.py --self-test` (26 rows); `--range 2b14f74`; the live census re-run unchanged; `scripts/check_doctrines.sh`. No `src/` change. | **The census refused its own first real use, and the extractor was fine.** `--range 2b14f74` — the `.1` commit, which is docs-only — exited **2** on *"ZERO `src/` doc-comment lines scanned"*. The floor was the whole-tree one: over the working tree an empty corpus can only be a broken extractor, over a range it is a fact about the commit, and `TASK-TREE-OWNERSHIP` makes docs-only the **ordinary** shape here. `.1` had already guarded the *prose* floor with `rev_range is None` and not the doc floor, so the asymmetry was in the source and reading did not catch it. The range now carries the floor that **is** impossible for it — **both** corpora empty. `--self-test` **24 → 26 rows, 0 failed**; `--range 2b14f74` now exit 0 with **7 fires**; the working-tree census is unchanged at **6,014**. |
 | `2026-08-31` | `CLAIM-SHAPE-SHADOW-RUN.1` | **Build the producer and fix the criterion.** `python3 scripts/claim_shape_census.py --self-test` (24 rows); the live census and `--range cafc711`; two `--json` runs compared byte for byte; `cargo check --all-targets`; `cargo test`; `scripts/frontier_integrity.py`; `scripts/live_doc_inventory.py --authority`; `scripts/check_doctrines.sh`. No `src/` change. | **The predicate is a script, and the number it reports is not `.0`'s.** `--self-test` **24 rows, 0 failed**; the two `--json` runs are byte-identical and `git status` shows no mutation. At HEAD: **6,014 fires** from **9,165** marker-carrying sentences of **141,422**, 3,151 naming no code referent — `src/` **559** (163 · 310 · 86), `*.md` **5,455** (1,264 · 3,683 · 508). **The doc-comment denominator reproduces `.0`'s 12,510 exactly; its numerator 73 does not reproduce and is superseded** — it came from an ad-hoc predicate with no producer, which is why `.0` wrote that `.1` owes one, and tuning until 73 returned is the fit `0036` §(c) refuses. `--range cafc711` reports **29 fires** and `POOL-INDEX-STALENESS.3`'s real defect is among them, classified `behavioural` at `terminals.rs:252` — **a floor and a demonstration, not a round**, since it is retrospective on the corpus the predicate was designed against, which is `0075`'s refused measurement. Swept: `--referent-scope sentence` gives **1,715**, and the single-word-type-name widening costs **+81 (+1.4 %)**. `cargo check` 0; `cargo test` 0 (808 lib, 132, 139, snapshots 6/6). |
 | `2026-08-31` | `CLAIM-SHAPE-SHADOW-RUN.0` | **Register the protocol with its floors.** Populations re-derived at the moment of writing: universal-shaped lines in `src/` doc comments, and fires over one commit's added prose lines. `scripts/frontier_integrity.py`; `scripts/check_doctrines.sh`. No `src/` change. | **Registered, and the two numbers in hand are populations rather than accuracies.** **73 of 12,510** `src/` doc-comment lines carry a universal (**0.58 %**) — small enough for a leaf to read every one; and over the commit that landed the defect, the narrow predicate fired **7** times for **1** real. Neither is a hit rate, and `.1` owes the producer. The design's three failure modes are floored in the acceptance rather than left to `.3`: an empty denominator reporting perfect agreement, a rating collapsing a nuisance and a false assurance into one number, and a criterion fitted after the data. |
@@ -219,11 +270,23 @@ sentence.** The detector's job is only to find the convertible ones.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CLAIM-SHAPE-SHADOW-RUN.2` | `CLAIM-SHAPE-SHADOW-RUN.2 — the ledger is declared and the rounds are captured, which is not the same as scored` | Leaf stays **open**: it spans rounds by construction. **No `src/` change.** |
 | `CLAIM-SHAPE-SHADOW-RUN.1a` | `CLAIM-SHAPE-SHADOW-RUN.1a — a floor is a claim about which zeros are impossible, and that is a property of the scan` | Repairs `.1`'s range mode. **No `src/` change.** |
 | `CLAIM-SHAPE-SHADOW-RUN.1` | `CLAIM-SHAPE-SHADOW-RUN.1 — the predicate is a script, and the criterion is fixed before the data` | Adds `scripts/claim_shape_census.py` + its `docs/toolbox/` record and catalogue row. **No `src/` change.** |
 | `CLAIM-SHAPE-SHADOW-RUN.0` | `CLAIM-SHAPE-SHADOW-RUN.0 — shadow-run the claim detector against an adjudicator that does not share its priors` | Registers the owner-directed protocol. **No `src/` change.** |
 
 ## Changelog
+
+- `2026-08-31` (`.2`, **capturing is not scoring**): the Shadow-Run Ledger is declared and
+  rounds 1–3 are frozen into it — **20 rows, one per claim, 0 adjudicated**. The denominator
+  `.1` set is already reached (3 rounds ≥ 3 fires each, 20 cumulative) and **that scores
+  nothing**, because `.1` defines a round as an *owner-triggered* re-audit. Recording the met
+  denominator beside the unmet criterion is deliberate: it is exactly the place a later reader
+  would otherwise mistake one for the other. Two limits are derived **in advance** rather than
+  found at `.3`: **0 of 20** fires are in `src/`, so the half of the detector that reads source
+  doc comments is untested by these rounds; and **0 of 20** are `unclassified`, so the third
+  bucket's emptiness is neither validation nor refutation. **No row was adjudicated by the
+  agent that wrote the claims**, which is the design and not an omission.
 
 - `2026-08-31` (`.1a`): **the census refused its own first real use, and the extractor was
   fine.** `--range` over the `.1` commit — docs-only, like most commits in a repository whose
