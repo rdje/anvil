@@ -58,6 +58,8 @@ not fade out; it came back, and it is what most recent entries use.
    the citation — *"the dated entries `COMMIT.md` step 4 mandates"* — and it is not there to
    be read.
 
+**[CORRECTED `2026-08-31` at `.1`, additively — it is FOUR SITES, not three.** `docs/live-doc-registry.json` carries the same sentence **twice more**, in the `derivation` of the `DEVELOPMENT_NOTES_INDEX-shards/` record and again, byte-identically, in the `DEVELOPMENT_NOTES_INDEX.md` record — a duplicated paragraph inside one file, which is a [`0033`](../decisions/0033-shadow-enumeration-classification.md) shadow in its own right. `.2` repairs four sites, and the count was wrong in the direction that under-states the work.]**
+
 **That third one is the class `UNGATED-PRACTICE-AUDIT.9` is named after** — *the explanation
 was a constraint that did not exist* — and it is why the seam was declared closed rather than
 watched. A prediction resting on a rule nobody wrote is not a prediction.
@@ -109,11 +111,11 @@ watched. A prediction resting on a rule nobody wrote is not a prediction.
   Commit: `this DEV-NOTES-INDEX-DATE-SEAM.0 commit`
 
 - ID: `DEV-NOTES-INDEX-DATE-SEAM.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure the read-path cost, then rule the treatment with the refusals recorded.`
   Acceptance: `MEASURE FIRST, AND THE MEASUREMENT IS OF THE ROUTE, NOT OF THE FILE. State how many of the 438 sections a reader descending the front door BY DATE cannot reach, and whether any other STATED route reaches them -- the undated shard's own ordering is a route only if the file says so, and a route a reader has to infer is not one. THEN RULE, AT LEAST FOUR OPTIONS AND THE LEAF OWES THE ENUMERATION: (i) teach the splitter to read a date in EITHER position, which reroutes 78 members and changes no landed byte of the ledger; (ii) declare ONE heading convention and gate new entries on it, which fixes the future and leaves the 78; (iii) correct the three sentences and leave the routing, which is honest and gives up the chronological read for 17.8 percent of the ledger; (iv) retire the date key for a partition the headings actually share. EACH OPTION STATES WHAT IT COSTS AND WHAT IT LEAVES BEHIND. A MASS RETRO-EDIT OF THE 78 LANDED HEADINGS IS PRESUMPTIVELY REFUSED (0031, 0038) and may only be adopted with an explicit argument, because an append-only ledger's history is not the place a routing bug gets fixed. WHETHER ANYTHING WATCHES THE SEAM IS PART OF THE RULING, and if the answer is nothing, the accepted risk is stated beside the decision -- a bucket that grew by 68 in one month while three sentences called it shrinking is the evidence for how long an unwatched seam stays unnoticed.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-08-31. THE ROUTE IS MEASURED AND THE COST ARGUMENT INVERTED. READ-PATH COST, against the descent the front door instructs (YYYY / MM / DD, or the key undated): 349 of 438 sections (79.7 percent) are reachable by date; 89 (20.3 percent) are not; of those, 78 (17.8 percent) CARRY a date the reader could have descended by and 11 (2.5 percent) genuinely have none -- which is exactly what the key describes and exactly what it should hold. THE OTHER STATED ROUTE REACHES ALL 89 AND MISDIRECTS: the undated key exists and its shard is ordered by the heading's own tokens, so the 78 are reachable BY TITLE; the front door tells the reader that key holds sections that PREDATE the dating convention, so a reader looking for a 2026-08 entry has no reason to descend it. The route exists; the description is what fails. OPTION (i) MODELLED AGAINST THE REAL PLANNER, not estimated -- scripts/shard_planner.py driven through gen_dev_notes_index.render with the key reading a date in EITHER position: undated 89 -> 11 (precisely the genuinely undated), shards 5 -> 26, depth 2 -> 3, worst shard 26,623 B (81.2 percent of the 32,768 B bound) -> 16,216 B (49.5 percent). NO LANDED LEDGER BYTE CHANGES. AND THE COST THAT LOOKED LIKE OPTION (i)'s IS THE CURRENT KEY'S, WHICH IS THE MEASUREMENT THAT DECIDED THE RULING. Depth 3 and a ~25-shard set look like what (i) buys with the fix; they are not. Synthetic leading-dated August sections appended until the node splits: at +60 the tree is still 5 shards at depth 2 (2026__08.md = 32,493 B); at +70 it is 25 shards at depth 3, day-split. So the current key reaches the same shape in roughly 65 more August entries -- and August took 68. AT THE OBSERVED RATE THAT IS ABOUT ONE MONTH. Option (i) does not add depth, it arrives there now and for the right reason, and it takes the worst shard from 81.2 percent of its bound to 49.5. NO DECLARED TARGET IS BREACHED: re-derived from docs/live-doc-registry.json, neither DEVELOPMENT_NOTES_INDEX.md nor DEVELOPMENT_NOTES_INDEX-shards/ declares index_depth, entry_hops, a depth target or a member count, so the depth change costs no declaration -- checked rather than assumed, because raising a target to make a breach disappear is what LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.17 forbids and it was worth knowing there was nothing to raise. RULED: (i) AND (iii) TOGETHER; (ii) SURFACED, NOT ADOPTED; (iv) AND THE RETRO-EDIT REFUSED. (iii) is not optional under any option -- four sites assert something false and correcting them is the floor. (ii) declare ONE heading convention and gate new entries: REFUSED HERE, and the reason is authority rather than cost. It changes what every future author must write, COMMIT.md step 4 mandates no date today, and a tree does not get to mint a workflow rule for the owner; it is surfaced. It also buys less after (i) than before: both shapes then route correctly, so what remains is uniformity, which is taste with an author cost. (iv) retire the date key for another partition: REFUSED ON A MEASUREMENT -- 427 of 438 headings carry a date, so the date IS the shared boundary 0090 already ruled, and replacing a working partition to fix a reader of it is the wrong end. A MASS RETRO-EDIT OF THE 78 LANDED HEADINGS: REFUSED, and now for a better reason than the doctrinal one .0 stated in advance -- (i) reaches identical routing while touching zero landed bytes, so the retro-edit buys nothing at all (0031, 0038). WHAT WATCHES THE SEAM, because .1's acceptance requires an answer: a FLOOR IN THE GENERATOR, not a doctrine. After (i), a heading carrying an ISO date in ANY position that still routes to `undated` is a contradiction the generator can assert in one line -- deterministic, network-free, and already the shape MEMBER_FLOOR uses. ACCEPTED LIMIT, STATED BESIDE IT: it fires only when the generator runs, which .githooks/pre-commit does with derive-and-stage on every commit, so it is E3-gated and not E4-gated. That is weaker than a registered doctrine and stronger than the nothing that watched it while the bucket took 68 entries. ONE THING THE MEASUREMENT SETTLED THAT NOBODY ASKED: EVERY NUMBER IN THOSE REGISTRY PARAGRAPHS NAMED ITS BASIS AND IS STILL TRUE AS HISTORY -- `MEASURED AT THE RESULTING TREE of -3.4c2 ... 301 sections ... 5 shards, largest 16,216 B (49.5 percent), depth 2` -- while the ONE sentence in the same paragraph that named no basis is the one that went false. CLAIM_VERIFICATION.md section 4's command-at-basis rider and 0067, paying off in the same paragraph that breached them. NO REPAIR EXECUTED HERE, deliberately: .2 owns it. CHECKS RUN: the route measurement and both plan models through scripts/shard_planner.py in-process at .cache/scratch/; the synthetic-growth sweep at +0/10/20/30/40/50/60/70/80/100; the registry re-read for declared navigation targets; scripts/frontier_integrity.py; scripts/index_frontier_agreement.py; scripts/check_doctrines.sh. NO src/ CHANGE, and no generated index regenerated -- the models ran in memory.`
+  Commit: `this DEV-NOTES-INDEX-DATE-SEAM.1 commit`
 
 - ID: `DEV-NOTES-INDEX-DATE-SEAM.2`
   Status: `pending`
@@ -126,8 +128,8 @@ watched. A prediction resting on a rule nobody wrote is not a prediction.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `DEV-NOTES-INDEX-DATE-SEAM.1` | `pending` | Measure the **route**, then rule. The treatment space is four options with different costs, and the cheapest edit — correcting the sentences — is also the one that gives up the chronological read for **17.8 %** of the ledger. |
-| 2 | `DEV-NOTES-INDEX-DATE-SEAM.2` | `pending` | Execute the ruling and repair the three sentences, each under its own rule: regenerate, correct additively, delete the false citation. |
+| — | `DEV-NOTES-INDEX-DATE-SEAM.1` | `done` | **Ruled `2026-08-31`: `(i)` + `(iii)`.** **349 of 438** sections are reachable by a date descent; **78** carry a date and are not. The either-position key takes `undated` **89 → 11** and the worst shard **81.2 % → 49.5 %** of its bound — and **depth 3 is the CURRENT key's trajectory**, reached in ~65 more August entries against 68 last month. |
+| 1 | `DEV-NOTES-INDEX-DATE-SEAM.2` | `pending` | Execute `(i)` + `(iii)`: the either-position key with its generator floor and negative control, then **four** sites repaired — the generated prose at its generator, the landed layer-B claim **additively**, and the two byte-identical registry `derivation` copies. The false `COMMIT.md` citation is **deleted, not made true**. |
 | — | `DEV-NOTES-INDEX-DATE-SEAM.0` | `done` | **Registered `2026-08-31`.** 438 headings · 349 leading-dated · **78 trailing-dated** · 11 undated; the `undated` bucket is **89**, of which **78 are dated and 68 are from `2026-08`**. |
 
 ## Decisions
@@ -148,6 +150,37 @@ watched. A prediction resting on a rule nobody wrote is not a prediction.
   [`0038`](../decisions/0038-changes-md-position-repair-by-pointer.md) forbids, and it is
   named here in advance so `.1` has to argue for it rather than reach for it.
 
+- `2026-08-31` (`.1`): **The ruling is `(i)` + `(iii)`, and the measurement that decided it
+  was of the CURRENT key, not of the fix.** Reading a date in either position looks like it
+  buys routing at the price of depth 3 and 26 shards. It does not: appending synthetic
+  leading-dated August sections splits `2026__08` at **+70** (25 shards, depth 3, day-level),
+  so the present key reaches the same shape in about **65** more August entries — and August
+  took **68**. The fix arrives at a cost the status quo pays anyway, roughly one month out,
+  and takes the worst shard from **81.2 %** of its bound to **49.5 %** on the way.
+- `2026-08-31` (`.1`): **`(ii)` — declare one heading convention and gate new entries — is
+  refused here on AUTHORITY, not on cost, and is surfaced instead.** It changes what every
+  future author must write; `COMMIT.md` step 4 mandates no date today; and a tree does not
+  mint a workflow rule for the owner. It also buys less *after* `(i)` than before, because
+  both heading shapes then route correctly — what is left is uniformity.
+- `2026-08-31` (`.1`): **`(iv)` — retire the date key — is refused on a measurement.** **427
+  of 438** headings carry a date, so the date *is* the shared boundary
+  [`0090`](../decisions/0090-rule-5s-three-choices-are-applied-per-class-not-per-file.md) already
+  ruled. Replacing a working partition to repair a reader of it is the wrong end.
+- `2026-08-31` (`.1`): **The seam is watched by a FLOOR IN THE GENERATOR, not by a doctrine —
+  and the limit is stated beside it.** After `(i)`, a heading carrying an ISO date in any
+  position that still routes to `undated` is a contradiction the generator can assert in one
+  line, deterministic and network-free, in the shape `MEMBER_FLOOR` already uses. It fires
+  only when the generator runs — which `.githooks/pre-commit` does with derive-and-stage on
+  every commit, so it is **E3-gated and not E4-gated**. Weaker than a registered doctrine;
+  stronger than the nothing that watched while the bucket took 68 entries.
+- `2026-08-31` (`.1`): **Every number in the registry's paragraphs named its basis and is
+  still true; the one sentence that named none is the one that went false.** *"MEASURED AT
+  THE RESULTING TREE of `-3.4c2` … 301 sections … 5 shards, largest 16,216 B (49.5 %), depth
+  2"* is honest history and reads correctly today. *"the early-era topical sections that
+  predate that convention"* named no basis and is false. `CLAIM_VERIFICATION.md` §4's
+  *command @ basis* rider and [`0067`](../decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md)
+  paying off **inside the same paragraph that breached them**.
+
 ## Open Questions
 
 - **Is the `undated` key worth keeping at all?** Eleven headings carry no date, and the trie
@@ -166,15 +199,29 @@ watched. A prediction resting on a rule nobody wrote is not a prediction.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-31` | `DEV-NOTES-INDEX-DATE-SEAM.1` | **Measure the route, then model each option against the REAL planner rather than estimating it.** The reachability split over the registry's own part selector; `gen_dev_notes_index.render` driven in-process through `scripts/shard_planner.py` under both keys; a synthetic-growth sweep at `+0/10/20/30/40/50/60/70/80/100` leading-dated August sections; the registry re-read for declared navigation targets; `scripts/frontier_integrity.py`; `scripts/index_frontier_agreement.py`; `scripts/check_doctrines.sh`. No `src/` change, and **no generated index regenerated** — the models ran in memory. | **349 of 438 (79.7 %) reachable by date · 78 (17.8 %) carry a date and are not · 11 (2.5 %) genuinely undated.** The either-position key takes `undated` **89 → 11**, shards **5 → 26**, depth **2 → 3**, worst shard **26,623 B (81.2 % of bound) → 16,216 B (49.5 %)**, and changes **no landed ledger byte**. **THE MEASUREMENT THAT DECIDED THE RULING IS OF THE CURRENT KEY.** Its apparent price — depth 3, ~25 shards — is reached by the *present* key at **+70** synthetic August sections (still 5 shards at +60, `2026__08.md` = 32,493 B), so about **65** more August entries against the **68** August actually took. The fix arrives at a cost the status quo pays anyway, ~one month out. **No declared target is breached** — neither index surface declares `index_depth`, `entry_hops` or a member count, checked rather than assumed because raising a target to dissolve a breach is what `.17` forbids. **And every based number in the registry's paragraphs is still true while the one unbased sentence beside them is false** — `CLAIM_VERIFICATION.md` §4 and `0067` paying off inside the paragraph that breached them. |
 | `2026-08-31` | `DEV-NOTES-INDEX-DATE-SEAM.0` | **Re-derive every number at the moment of writing, one command each**, over the landed tree: `grep -c '^## ' DEVELOPMENT_NOTES.md`; `grep -cE '^## [0-9]{4}-'`; `grep -c '^- Section: '` and the two dated greps over `DEVELOPMENT_NOTES_INDEX-shards/undated.md`; `COMMIT.md` step 4 read **verbatim** rather than recalled; `python3 scripts/gen_dev_notes_index.py --check`; `bash scripts/check_enumeration_parity.sh`; `scripts/frontier_integrity.py`; `scripts/check_doctrines.sh`. No `src/` change. | **438 headings — 349 leading-dated, 78 trailing-dated, 11 undated — and the `undated` shard holds 89 of which 78 are dated.** `68` of those are from `2026-08` and the newest is `2026-08-31`, so the bucket three sentences call *closed and shrinking* took **68 entries in one month**. **The root is a citation, not a count**: `-3.4b` argued the seam was closed *because `COMMIT.md` step 4's entries carry dates*, and step 4 mandates **no date in any position**. **The index is not incomplete and this leaf does not say it is** — `ENUMERATION-PARITY` holds all 438 in both directions and passes; what fails is the route. Found by **using** the ledger, not by auditing it: an entry appended this session landed in `undated` under a `2026-08-31` heading. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `DEV-NOTES-INDEX-DATE-SEAM.1` | `DEV-NOTES-INDEX-DATE-SEAM.1 — the fix costs what the status quo costs, one month out` | Measures the route, models both keys, rules `(i)` + `(iii)`. **No repair executed.** **No `src/` change.** |
 | `DEV-NOTES-INDEX-DATE-SEAM.0` | `DEV-NOTES-INDEX-DATE-SEAM.0 — a bucket declared closed and shrinking took 68 entries in one month` | Registers the class. **No `src/` change.** |
 
 ## Changelog
+
+- `2026-08-31` (`.1`, **the cost of the fix is the cost of the status quo, one month out**):
+  the route is measured — **349 of 438** reachable by date, **78** carrying a date and
+  unreachable by it, **11** genuinely undated — and the treatment is ruled `(i)` + `(iii)`.
+  The either-position key takes `undated` **89 → 11**, the worst shard **81.2 % → 49.5 %** of
+  its bound, and **changes no landed ledger byte**. Its apparent price — depth 3, 26 shards —
+  is what the **current** key reaches at **+70** synthetic August entries, against **68**
+  actually written last month. `(ii)` is refused on authority and surfaced; `(iv)` and the
+  retro-edit are refused on measurement. The seam gets a **generator floor**, E3-gated, with
+  the limit stated. **And the count in `.0` was wrong in the direction that under-states the
+  work**: the false sentence has **four** sites, not three — `docs/live-doc-registry.json`
+  carries it twice, byte-identically.
 
 - `2026-08-31` (`.0`): **registered.** The mandatory front door of a 438-section ledger tells
   its reader to descend **by date** and routes **78** dated sections to a key it describes as

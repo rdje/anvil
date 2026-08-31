@@ -10,6 +10,48 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-31 — DEV-NOTES-INDEX-DATE-SEAM.1: price the status quo before you price the fix
+
+Reading a date in either position — the repair for a front door that routes 78 dated sections
+to its `undated` key — looks like it buys correct routing at the price of a deeper trie: 5
+shards become 26, depth 2 becomes 3. That framing survived until the *status quo* was
+modelled too.
+
+Appending synthetic leading-dated August sections and re-running the real planner: at **+60**
+the tree is still 5 shards at depth 2 (`2026__08.md` = 32,493 B against a 32,768 B bound); at
+**+70** it is 25 shards at depth 3, day-split. **The current key reaches the same shape in
+about 65 more August entries, and August took 68.** So the depth was never the fix's cost. It
+is the status quo's cost, roughly one month out, and the fix merely arrives there now — while
+taking the worst shard from **81.2 %** of its bound to **49.5 %**.
+
+**The transferable move is to model both arms of a change, not one.** A cost attributed to an
+option is only a cost if the alternative does not also pay it, and the arithmetic that shows
+this takes one sweep. The habit it replaces is comparing *the option* against *today*, which
+silently assumes today is stationary — and a growing ledger never is.
+
+**A second thing the same measurement settled, and it was not the question being asked.**
+`docs/live-doc-registry.json` carries a paragraph about this index in which *every number*
+names its basis — *"MEASURED AT THE RESULTING TREE of `-3.4c2` … 301 sections … 5 shards,
+largest 16,216 B (49.5 %), depth 2"* — and every one of them is still true, as history,
+against a tree that now holds 438 sections and a 26,623 B worst shard. In the **same
+paragraph**, one sentence names no basis — *"the single key `undated` for the early-era
+topical sections that predate that convention"* — and it is the one that went false.
+
+That is `CLAIM_VERIFICATION.md` §4's *command @ basis* rider and
+[`0067`](docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md) paying
+off **inside the paragraph that breached them**, which is a cleaner demonstration than any
+constructed example: the two kinds of sentence sat side by side for twelve days and only one
+rotted. **A dated measurement is safe. A tenseless characterisation of a growing set is a
+prediction, and it needs something that re-runs.**
+
+**And the same sentence turned out to have four sites, not the three the registration
+counted** — the registry carries it twice, byte-identically, in two records' `derivation`
+fields. The count was wrong in the direction that under-states the work, which is the
+direction to prefer being wrong in, but it is still worth noting *why*: the registration
+enumerated the sites it had read, and the two registry copies were found only when the
+measurement went looking for declared navigation targets. **A site census taken while
+answering a different question is not a census.**
+
 ## 2026-08-31 — CLAIM-SHAPE-SHADOW-RUN.2b1: a by-hand re-audit will adjudicate a sentence that has no truth value
 
 Closing the challenger's selection gap meant converting the seven captured claims that had
