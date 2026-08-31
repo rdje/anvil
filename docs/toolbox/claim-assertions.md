@@ -48,11 +48,18 @@ skew moves to, and the mechanical output makes that residue **harder** to see, n
 The real reductions are to author the assertion **at claim time**, under uncertainty, and to
 have a **different author** write it from the sentence alone.
 
+**THE SECOND FLAW WAS THE SELECTION, AND IT IS CLOSED** — by
+[`--challenge`](claim-assertions-challenge.md), which enumerates the fired population itself
+and refuses any claim carrying no answer. The registry above was the author's choice of what
+to test until `CLAIM-SHAPE-SHADOW-RUN.2b1`; **7 of 20** captured pairs had no answer at all.
+Authorship coupling stays open and is `.2b2`'s.
+
 ## Output
 
 one block per convertible claim — verdict, child pid, declared basis, the claim as published,
 and the measured value — then the tally and the **non-convertible** bucket, reported and never
-forced (`0118`): a design premise and a normative thesis, neither settled by re-derivation.
+forced (`0118`): a design premise, a normative thesis, and a definition carrying a normative
+consequence — none settled by re-derivation.
 `--run-one ID` is the child mode: one assertion, fresh interpreter, verdict as the **exit
 code** (`0` holds · `1` fails · `3` withdrawn · `9` could not run), so the verdict survives a
 pipe and the parent could be any language. **NOT a gate**: the exit code is harness health.

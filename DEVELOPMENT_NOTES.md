@@ -10,6 +10,59 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-31 — CLAIM-SHAPE-SHADOW-RUN.2b1: a by-hand re-audit will adjudicate a sentence that has no truth value
+
+Closing the challenger's selection gap meant converting the seven captured claims that had
+no answer at all. Six became assertions. **The seventh is the one worth keeping.**
+
+`.2`'s by-hand re-audit ruled claim 09 — *"a floor is a claim about which zeros are
+impossible, and that set is a property of the SCAN, not of the instrument — an instrument
+with two scan modes **needs** its floors partitioned"* — **HOLDS**. Trying to write an
+assertion for it is what showed the ruling has no subject: the first clause is a
+**definition**, the second a **normative consequence**. Nothing re-derives either. The
+concrete instance the sentence generalizes is real and is asserted twice (`C08`, `C10`); the
+generalization is not the kind of thing that holds or fails.
+
+**The failure mode is specific and it is not carelessness.** A re-audit asks *does this still
+hold?* of every sentence in front of it, and a sentence that reads like a finding gets an
+answer whether or not the question applies. An assertion mechanism cannot do that — it either
+computes something or refuses — which is why the non-convertible bucket is an **answer** in
+the parity join rather than a footnote. `0118`'s refusal to force a warning into five
+categories is the same shape, one class over. **Two of nineteen was the number `.2` measured
+for that bucket; three is the number after one of its own HOLDS was re-read.**
+
+**The join key had to be `path:line#ordinal`, and the reason is measured rather than
+defensive.** `docs/tasks/CLAIM-SHAPE-SHADOW-RUN.md:113` carries **two** fires, both marked
+`impossible`, so neither `path:line` nor the marker separates them. Sentence text cannot be
+the key either: the census truncates at 220 characters, and `C01`'s claim sits past that
+inside a long `TOOLBOX.md` row. The ordinal is assigned in the census's own emission order at
+an **immutable** revision, so it is stable — and an identity carrying two *different*
+sentences across rounds is a **floor**, so the key cannot quietly stop being one.
+
+**A number found by hand once is a number nothing re-derives.** `.1b2` counted *20
+`(round, claim)` pairs, 19 distinct sentences* while re-formatting the ledger for the owner,
+and it mattered: it meant `.1`'s cumulative minimum of 20 was **short by one**, and a reader
+taking the round totals at face value would have scored a criterion that had not been
+reached. That arithmetic is now the join's own output, printed on every `--challenge` run.
+**The hand count was right. What it lacked was a producer** — which is
+`CLAIM_VERIFICATION.md` leg 3 applied to a number that had already earned its keep.
+
+**And the same insertion pass that caused a recorded defect was about to run again.** `.2a`
+records it: a pass that put the needle ahead of the body left the reader still indexing the
+body at position 4, so **every** child died — caught only by the no-pid floor, without which
+it would have printed a clean sweep. This leaf adds a sixth field to the same tuples. Moving
+the registry to a `NamedTuple` makes the class **unrepresentable** rather than survivable a
+second time. **When a defect's cause is an index, the repair is to delete the index, not to
+be more careful with it.**
+
+**A duplicate-verdict test came free and is worth naming.** `DOCTRINE_ENFORCEMENT.md` §9's
+cheap test for any predicate over prose is *find a claim published twice and check both
+copies get the same verdict* — the test `0075` failed. Converting the duplicates gives two
+instances **executed** rather than read: `C16`/`C19` both FAILS, `C13`/`C17`/`C20` all HOLDS,
+each in its own process, each re-deriving independently. Two instances is not a rate, and
+neither was constructed as a test — but a disagreement would have been a real finding, and
+that is what makes running them worth the lines.
+
 ## 2026-08-31 — CLAIM-SHAPE-SHADOW-RUN.2b: independence is a property of what the executor has READ, not of the process boundary
 
 `CLAIM-SHAPE-SHADOW-RUN.2a` engineered independence between a claim and the assertion that
