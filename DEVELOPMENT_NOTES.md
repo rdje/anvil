@@ -10,6 +10,54 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-31 — CLAIM-SHAPE-SHADOW-RUN.2b1b: name a predicate for what it computes, not for what you hope to conclude
+
+The previous entry ended with *"a verification predicate fired wrong inside the
+verification."* The owner asked what caused the wrong firing. **Nothing did — it did not
+happen**, and the premise was mine.
+
+`re.search(r'date', s, re.I)` ran to completion and returned the **correct** answer to the
+question that expression asks: *does the substring `date` occur?* It does, inside `updated`.
+No malfunction, no exit-code confusion, no experiment that failed to run. There is no cause
+to supply, and supplying one would have manufactured exactly the thing this tree exists to
+stop.
+
+**The false thing was the label.** Beside a four-character substring test I printed
+`contains an ISO-date requirement` — a strictly stronger property than the operation
+computes. The gap between the two is the whole defect, and it is an **authoring** error: bad
+prose about correct code.
+
+**Why the word is not pedantry.** *Fired wrong* relocates the defect from the author to the
+instrument, and exonerates a tool that behaved perfectly. This repository's discipline is
+that a wrong reading must not hide behind a tool — so a sentence that hides one behind a
+tool, **inside an audit about wrong readings**, is the failure wearing the costume of the
+finding.
+
+**The citation was wrong for the same reason, one level up.** I called it an instance of
+`TOOLBOX.md` §6's *a nonzero exit is not the check firing*. Reading §6 rather than recalling
+it: its subject is a check that **never ran** — `control_markdown_tables.sh` exiting `2` on
+an unescaped backtick in its own failure message, so *"nonzero means it fired"* read a gate
+that never executed as a gate firing on four defects. That is decision `0047`'s *the
+experiment never ran*. Mine executed and was right; there is no exit code in it at all. A
+citation is a label too, and that one outran what had been established.
+
+**And the weighting was wrong.** The three defects beside it were claims **published** in a
+summary. This was a scratch check caught in the same terminal output seconds later, from
+which no number ever reached a sentence. Presenting it as *worth its own line* flattened the
+distinction between a claim that was wrong and a working note corrected before use — and
+inflating a caught-in-flight non-event into a finding is a way of **looking** rigorous that
+costs the reader their sense of proportion.
+
+**The reusable part is the cause of the bad check, not of the non-existent firing.** It was
+an afterthought bolted onto a `print(s)` whose real job was to let me *read* the section, so
+it inherited no scrutiny — and I named it for the **conclusion I wanted** rather than the
+**operation I performed**. Had the label read `substring 'date' present`, the `True` would
+have been unremarkable and correct.
+
+**Name a predicate for what it computes, not for what you hope to conclude. Where the two
+differ, the difference is the bug** — and print what it matched, so the gap is visible in the
+output rather than only in the author's head.
+
 ## 2026-08-31 — CLAIM-SHAPE-SHADOW-RUN.2b1a: a partial log and a finished one are the same characters
 
 The owner asked *"do your findings hold?"* — the content-free trigger this tree exists to
