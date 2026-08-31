@@ -128,7 +128,16 @@ beside a list is a second copy of it):
   re-measured at `-2.4d`: **1.31 s warm** (median of 4) against the driver's **21.48 s**
   uncontended — the published 1.08 s and 31.02 s were single samples and neither
   reproduced — with a rebuild after a real source edit observed at **97.56 s**, the case
-  the original cost argument never measured (`-2.4f`).<!--/enum:doctrine-ids-->
+  the original cost argument never measured (`-2.4f`).
+- `TREE-FORMATTED` → `scripts/check_tree_formatted.sh` (structural, scope-aware). The
+  tracked Rust source is formatted under the toolchain `ci.yml` pins, READ through
+  `scripts/workflow_env.sh` rather than remembered. `cargo fmt --all --check` was red at
+  `HEAD` for **five** commits and only E4 could see it. `0108` refused a doctrine over an
+  **act**; *is the tree formatted* is a **state** of tracked files. **The only check here
+  that shells to a toolchain**, so scope-awareness is what makes it affordable: a
+  pure-docs commit is exempt and needs no `rustup`. Cost **0.40 s** median against the
+  driver's **22.26 s** — 1.8 %, and not a compile. Three outcomes (`0`/`1`/`2`); the
+  driver sees two, and §4(2)'s message separates them.<!--/enum:doctrine-ids-->
 
 The two code-scoped checks exempt pure docs / workflow commits (they govern only
 `src/`/`tests/`/`examples/`/`build.rs`/`Cargo.toml`/`Cargo.lock`). `.githooks/pre-commit`

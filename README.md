@@ -117,7 +117,7 @@ requires reading it.
   `TASK-TREE-OWNERSHIP`, `NO-BOOT-VOLUME-REFS`, `EVIDENCE-CITATIONS`,
   `ENUMERATION-PARITY`, `README-GROWTH`, `TABLE-RENDER-FIDELITY`,
   `BOOK-LINK-TARGETS`, `ARCHIVE-RETRIEVAL`, `LIVE-DOC-CONTAINMENT`,
-  `WORKFLOW-PARSE`, and `PASS-ORDER-CLAIMS`<!--/enum:doctrine-ids--> (`README-GROWTH` keeps *this*
+  `WORKFLOW-PARSE`, `PASS-ORDER-CLAIMS`, and `TREE-FORMATTED`<!--/enum:doctrine-ids--> (`README-GROWTH` keeps *this*
   file a landing page) — a list itself gated by `ENUMERATION-PARITY`.
 
 ## Where content goes

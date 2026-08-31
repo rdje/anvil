@@ -27128,3 +27128,55 @@ checks running all of them. An invocation predicate — a command at the head of
 statement, comment lines excluded — reports **0 of 6** at E3, with `fmt`, `clippy`, `test` and
 `mdbook build` invoked only by `ci.yml`. Same trap `TOOLBOX.md` §11 measured at 3.7×, hit
 again by the first predicate that came to hand.
+
+## A predicted percentage that the resulting tree does not show (2026-08-31)
+
+`CI-GATE-HEALTH.25` ruled that the tree-is-formatted check should be registered, and costed
+it: `cargo +1.98.0 fmt --all --check` at **0.40 s** median against `scripts/check_doctrines.sh`
+at **22.26 s** median, therefore **1.8 %** added to the driver. Both measured figures are
+sound. The **1.8 %** is arithmetic on top of them, and it is a prediction about a tree that
+did not exist yet.
+
+`.26` registered the check and re-measured on the resulting tree, because that is what the
+acceptance asked for. Thirteen doctrines had read `21.89 / 22.26 / 22.57` s; fourteen read
+`21.76 / 21.51 / 21.49`. The addition is **below the run-to-run spread** — the fourteen-check
+median is *lower* than the thirteen-check one — so the predicted 1.8 % is **not observable**,
+and the honest number is the direct one: `fmt`'s own 0.40 s.
+
+**Nothing was wrong with the arithmetic. What was wrong was the shape of the claim.** A ratio
+of two measurements is not itself a measurement, and this repository's own fixpoint rule
+already says so about sizes — *a pin must be taken on the resulting tree, because the commit
+that writes it is one of the commits that change it*. The same applies to a cost: the tree
+you predict about is not the tree you measured, and a percentage is the form in which that
+gap survives, because a percentage looks like a reading.
+
+**A predicted number is the one most likely to go unchecked**, precisely because it is
+derived from figures that were checked. If `.26` had not been told to re-measure, `1.8 %`
+would have entered the record as a fact about a driver nobody had timed with the new check in
+it — and it would have been *wrong in the direction that flattered the decision*, since the
+real effect is smaller than predicted.
+
+**The rule worth carrying: when a leaf predicts an effect and a later leaf produces it, the
+later leaf owes the measurement, and the prediction is corrected rather than quietly
+inherited.** Write the correction even when it favours you. This one does.
+
+## The exit-9 class caught four rows that would have read as a clean silence (2026-08-31)
+
+`scripts/control_tree_formatted.sh` mutates `src/lib.rs` through `negative_control.sh` to
+make the tree unformatted, then asserts the check stays **silent** on a docs-only staged set
+and **fires** on a code one. Its first run reported the mutation had never landed — exit
+**9**, *the experiment did not run*.
+
+The cause is documented in `TOOLBOX.md` §6 and was walked into anyway: `apply` slurps the
+whole file with `perl -0777`, so `^` and `$` anchor to the **file**, and
+`s/^pub mod config;$/…/` matches only if that text starts the file. The fix is `/m`.
+
+**The instrument earned its place in the four rows it refused to let pass.** Without the
+exit-9 refusal, the two *silent* rows would have reported silence on an **unmutated** tree —
+which is what they report anyway — and the two *firing* rows would have failed for a reason
+that looks exactly like the check being broken. Half the control would have read as a clean
+result and half as a defect in the subject, and neither would have been about the check.
+
+**The general form: a control whose expected verdict is SILENCE cannot distinguish "the
+subject is correct" from "the experiment did not happen".** Only the mutation step can, which
+is why `0047` puts the carrier — not the assertion — at the centre of a negative control.

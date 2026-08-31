@@ -3105,7 +3105,11 @@ In `ir::validate::validate_design`:
   `PASS-ORDER-CLAIMS` → `scripts/check_pass_order_claims.sh`, which shells out to
   `scripts/pass_order_census.py --check` and is the first check whose subject is a claim
   in prose — registrable because it is a JOIN against the pass order `src/gen/mod.rs`
-  executes rather than a predicate over prose<!--/enum:doctrine-ids-->). The driver
+  executes rather than a predicate over prose;
+  `TREE-FORMATTED` → `scripts/check_tree_formatted.sh`, scope-aware on the ownership
+  check's own `code_re` and the only registered check that shells to a **toolchain** —
+  the pin is read out of `ci.yml` through `scripts/workflow_env.sh`, so E3 and E4 cannot
+  fork, and a pure-docs commit is exempt and needs no `rustup`<!--/enum:doctrine-ids-->). The driver
   collects all results, meta-checks each registered check exists+executable,
   and exits nonzero on any breach. `.githooks/pre-commit` (E3) and
   `.github/workflows/ci.yml` (E4) both run it; the two code-scoped checks are

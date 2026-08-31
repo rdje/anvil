@@ -694,7 +694,15 @@ Knowledge Map. The live registry:
   from one file, and a sentence's subject is read off the declaration, call site
   or filename it belongs to — never off what the sentence means. A subject that
   can only be guessed from surrounding prose is **reported and not gated**, and
-  the layers whose contract forbids an in-place claim repair are exempt.<!--/enum:doctrine-ids-->
+  the layers whose contract forbids an in-place claim repair are exempt.
+- **`TREE-FORMATTED`** — the tracked Rust source is formatted under the toolchain
+  `ci.yml` pins, **read** rather than remembered. It exists because
+  `cargo fmt --all --check` was red at `HEAD` for **five** commits and only CI
+  could see it: the hook runs the driver and nothing else, and at the owner's
+  300-commit push cadence the class can stay unobserved that long. It is the one
+  check here that shells to a **toolchain**, so it is **scope-aware** on the
+  ownership check's own code predicate — a pure-docs commit stays exempt and needs
+  no `rustup`, which is the whole reason it can be registered at all.<!--/enum:doctrine-ids-->
 
 **How that list is checked, and what it took to make the check real**
 (decision `0037`). Each site that publishes a registry marks its
