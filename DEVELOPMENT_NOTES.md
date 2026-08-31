@@ -10,6 +10,50 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-31 — SIGNOFF-AUTOMATION-EXPANSION.4c: a task file is history, and I read one as status
+
+I spent about ninety minutes measuring a defect that had been fixed sixteen days earlier,
+and every fact needed to prevent it was already on my screen.
+
+**What happened.** `CAPABILITY-BREADTH-EXPANSION.5c` recorded, on `2026-08-15`, that its
+campaign found **F6** — ANVIL building a design that fails its own `validate_design` — and
+that *"F6 and F8a are BLOCKED … no live lane owns them and no row is free to reopen one."* I
+read that sentence as the current state of the repository, registered a leaf to own the
+defect, derived the campaign's config through the binary, swept 440 seeds, built a
+campaign-era worktree, and replayed the campaign's own invocation. Everything came back
+clean. Only then did I run `git log --grep` and find **`a99aab8 — own the all-live generator
+defect (F6)`**, dated the same day, which root-caused and fixed it: `1 of 96 → 0 of 96`.
+
+**The rule.** *A task file records what was true at a leaf. It never records what is true
+now.* `.5c`'s BLOCKED note was accurate when written and discharged hours later by a sibling
+tree, and nothing rewrote it — correctly, because layer B is not retro-edited. What carries
+the present is the **index row** and the **tree statuses**, which is exactly what
+`docs/TASK_TREE.md` is for.
+
+**Two artefacts of the answer were already in front of me, which is the part worth
+recording.** I grepped `docs/tasks/` for the defect string and `PHASE-4-HIERARCHY.md` came
+back as the **first hit** — and I opened `SIGNOFF-AUTOMATION-EXPANSION.md` instead, because
+that is where I had already decided the answer lived. And earlier in the same session I had
+**printed** the Active Task Trees table, which reads: *"`PHASE-4-HIERARCHY` — `.4` closed
+`2026-08-15`: multi-clock promotion appended ports to children the planner had already
+bound. **1 of 96 → 0 of 96**."*
+
+**So the failure is not "I lacked the information."** It is that a grep result was filtered
+by an expectation before it was read, and a table was scanned for the row I was looking for
+rather than the row that answered the question. **Read the whole result set of a search you
+ran to settle a question — a hit you skip because it is in the "wrong" file is the one that
+would have stopped you.**
+
+**And attribution belongs before measurement, not after it.** The whole excursion was framed
+as *does this defect still reproduce?* The cheaper question — *has anything already claimed
+to fix it?* — is one `git log --grep '<leaf-id>'` away, is `SESSION_BOOTSTRAP.md`'s own Tier-3
+instruction, and would have cost seconds. **When a record says a defect is open, check
+whether history says it was closed before you spend anything measuring it.**
+
+**What survives:** `.4`'s fix is confirmed at a wider window than it claimed — 0 of 440 at
+`P(0 | unchanged) = 0.01`, plus a campaign-era replay of 96 of 96 clean with no panic. That
+is corroboration of a landed fix. It is worth having and it is not worth ninety minutes.
+
 ## 2026-08-31 — CLAIM-SHAPE-SHADOW-RUN.2b1b: name a predicate for what it computes, not for what you hope to conclude
 
 The previous entry ended with *"a verification predicate fired wrong inside the
