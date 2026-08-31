@@ -27586,3 +27586,42 @@ repository runs over its own documents.
 `CLAIM_VERIFICATION.md` §4's *command @ basis* rider says so, and `0067` says it of gates; the
 repair is to name the immutable revision, after which the claim cannot go stale at all. Every
 corrected figure now cites `2b14f74`.
+
+## The suspect was the pass that carried the claim, and it was the one pass that could not be guilty (2026-09-01)
+
+`IR-NODE-ORDER-CLAIM.1`. `ir::compact::compact_node_ids` justifies its remap with a
+parenthesised *"(IR invariant)"* — a `Gate`'s operands always carry a smaller `NodeId` than
+the gate. `.0` had measured that false at two seeds. The obvious next move is to look at the
+pass the sentence is written in, and that move is wrong here in a way worth keeping.
+
+**Measured at default knobs over 40 seeds:** **197 of 37,809** gates (0.52 %) in **35 of 40**
+modules, over **197 of 113,077** operand edges — one violating operand per gate, and **197 of
+197** of them `Node::Constant`. Disabling `compact_node_ids` *raises* the count to **250 of
+46,526**; run alone it produces **0 of 44,014**. It is a net **remover** of 53. The producer
+is `fold_mixed_associative_constants`: it aggregates a gate's constant operands and calls
+`intern_constant`, which **appends** a value the arena does not hold and writes it back into
+an associative gate that sits earlier. Disable that one pass: **197 → 0**, gate denominator
+**37,830** against 37,809.
+
+**The transferable shape: an append-only arena makes "created later" and "read by an earlier
+node" independent, and only construction couples them.** `intern_gate` cannot break the
+ordering, because a gate is interned after its operands exist. Any pass that *rewrites an
+existing node's operand to a node it just created* breaks it, and the arena offers no way to
+insert in the middle. So the question to ask of a `NodeId`-ordering claim is never *"is this
+pass order-preserving?"* — most are — but *"does anything downstream of construction mint a
+node and hand it backwards?"*
+
+**And the methodological half, which is `0122` §(D) applied rather than cited.** That record
+rules leave-one-active the discriminating experiment, and it is — for *sufficiency*. All
+**15** isolation arms here measure **0**, which read alone says *"no pass produces this"*, and
+that is false. Disable-one supplies the other half: exactly one pass closes the class, three
+reduce it, eight are inert to the byte. **Neither arm subsumes the other**, because a pass can
+be necessary and still produce nothing alone when an earlier pass creates what it acts on.
+Reporting one arm as *the* attribution is the same error `0122` records, arriving from the
+opposite side.
+
+**A denominator held constant is what turns a moved class into a result.** 197 → 0 with the
+gate count at 37,830 against 37,809 says the class moved. The same row without that second
+number is equally consistent with the generator having stopped producing gates — which is why
+the census test asserts its denominators and asserts nothing at all about the numerator: the
+ruling belongs to `.2`, and a test that pre-empted it would be a fix wearing a floor's clothes.

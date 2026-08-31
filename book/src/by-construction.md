@@ -282,6 +282,25 @@ all, whose fan-in is empty — so no reachability question arises. Both
 findings have their own trees: `POOL-INDEX-STALENESS` and
 `IR-NODE-ORDER-CLAIM`.
 
+**How false, and why.** Measured `2026-09-01` at default knobs over 40
+seeds: **197 of 37,809 gates (0.52 %)**, in **35 of 40 modules**, read
+an operand whose `NodeId` is at or above their own — and **197 of 197**
+of those operands are constants. One post-construction pass accounts
+for the whole class. `fold_mixed_associative_constants` aggregates a
+gate's constant operands into one value and interns it; a value the
+arena does not already hold is **appended at the end** and then written
+back into an associative gate that sits earlier in the arena, which is
+`operand_id > gate_id` by construction. Disable that one pass and the
+class is `0`, with the gate denominator unmoved.
+
+The compaction pass whose comment states the invariant is the one pass
+measured *not* to break it: it removes 53 of these gates as unreachable
+and produces none on its own. So the arena is a valid DAG that is
+simply not stored in topological order — the ordering is an artefact of
+construction that a later pass is free to disturb, and nothing today
+re-establishes it. Whether that is repaired, narrowed to what is true,
+or recorded as harmless is `IR-NODE-ORDER-CLAIM.2`'s ruling.
+
 The general lesson outlives this knob: **a construction-time guarantee
 binds the constructor.** A property of the *emitted artifact* holds end
 to end only if nothing between construction and emission can

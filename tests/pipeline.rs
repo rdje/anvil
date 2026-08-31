@@ -10286,3 +10286,133 @@ fn dynamic_decision_operand_repair_introduces_no_combinational_cycle() {
          acyclicity assertions passed on untouched modules and proved nothing"
     );
 }
+
+/// `IR-NODE-ORDER-CLAIM.1` — the population behind `.0`'s two instances.
+///
+/// `ir::compact::compact_node_ids` justifies its order-preserving remap with a
+/// parenthesised *"(IR invariant)"*: that every `Gate`'s operands carry a
+/// strictly smaller `NodeId` than the gate itself. `.0` measured that false on
+/// the **default** artifact at two seeds. Two instances are not a population,
+/// so this test is the durable **producer** of the census figure — `.0`'s pair
+/// came from a probe that was reverted, which is a published number with no
+/// command a reader can run (`POOL-INDEX-STALENESS.1` corrected exactly that).
+///
+/// **The count is the subject; a verdict is not.** This test deliberately does
+/// not assert the violation count is zero. Whether the invariant is restored,
+/// the claim narrowed, or the whole thing recorded as harmless is
+/// `IR-NODE-ORDER-CLAIM.2`'s ruling, and an assertion here would pre-empt it.
+/// What it *does* assert is the **denominator**: a scan that matched no gate at
+/// all reports the same comfortable `0` as a clean tree.
+///
+/// The `ir_node_order census:` line is machine-read by
+/// `scripts/ir_node_order_attribution.py`, which re-runs this test under
+/// leave-one-active mutations of the candidate operand-rewriting passes.
+#[test]
+fn ir_node_order_violation_census() {
+    const SEEDS: u64 = 40;
+
+    let mut modules = 0usize;
+    let mut modules_with_violation = 0usize;
+    let mut gates = 0usize;
+    let mut violating_gates = 0usize;
+    let mut operand_edges = 0usize;
+    let mut violating_edges = 0usize;
+    let mut witness: Option<String> = None;
+    // The violating operand's node kind. If the producer is an aggregate constant
+    // interned onto the end of the arena and written back into an earlier gate,
+    // this partition is entirely `Constant`; any other kind falsifies that.
+    let mut by_kind: BTreeMap<&'static str, usize> = BTreeMap::new();
+
+    for seed in 0..SEEDS {
+        let m = Generator::new(Config {
+            seed,
+            ..Config::default()
+        })
+        .generate_module();
+        modules += 1;
+
+        let mut module_hit = false;
+        for (idx, node) in m.nodes.iter().enumerate() {
+            let Node::Gate { op, operands, .. } = node else {
+                continue;
+            };
+            gates += 1;
+            let mut gate_hit = false;
+            for &operand in operands {
+                operand_edges += 1;
+                if operand as usize >= idx {
+                    violating_edges += 1;
+                    gate_hit = true;
+                    *by_kind
+                        .entry(match m.nodes[operand as usize] {
+                            Node::PrimaryInput { .. } => "PrimaryInput",
+                            Node::Constant { .. } => "Constant",
+                            Node::FlopQ { .. } => "FlopQ",
+                            Node::MemRead { .. } => "MemRead",
+                            Node::FsmOut { .. } => "FsmOut",
+                            Node::InstanceOutput { .. } => "InstanceOutput",
+                            Node::Gate { .. } => "Gate",
+                        })
+                        .or_default() += 1;
+                    if witness.is_none() {
+                        witness = Some(format!(
+                            "seed {seed} gate {idx} {op:?} reads operand {operand} ({:?})",
+                            m.nodes[operand as usize]
+                        ));
+                    }
+                }
+            }
+            if gate_hit {
+                violating_gates += 1;
+                module_hit = true;
+            }
+        }
+        if module_hit {
+            modules_with_violation += 1;
+        }
+    }
+
+    // The floor, asserted beside the hit count: without it a scan that matched
+    // nothing reports the same `0` as a clean tree.
+    assert_eq!(
+        modules, SEEDS as usize,
+        "the sweep must have generated one module per seed"
+    );
+    assert!(
+        gates > 0,
+        "the scan matched no Node::Gate across {SEEDS} default-knob modules, so \
+         any violation count below is vacuous"
+    );
+    assert!(
+        operand_edges > 0,
+        "the scan matched no gate operand across {SEEDS} default-knob modules, so \
+         any violation count below is vacuous"
+    );
+
+    eprintln!(
+        "ir_node_order census: modules {modules_with_violation}/{modules} \
+         gates {violating_gates}/{gates} operands {violating_edges}/{operand_edges}"
+    );
+    let kinds = by_kind
+        .iter()
+        .map(|(k, n)| format!("{k} {n}"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    eprintln!(
+        "ir_node_order operand kinds: {}",
+        if kinds.is_empty() {
+            "none".to_string()
+        } else {
+            kinds
+        }
+    );
+    match &witness {
+        Some(w) => eprintln!("ir_node_order witness: {w}"),
+        None => eprintln!("ir_node_order witness: none"),
+    }
+    assert_eq!(
+        by_kind.values().sum::<usize>(),
+        violating_edges,
+        "the kind partition must account for every violating operand edge"
+    );
+}
