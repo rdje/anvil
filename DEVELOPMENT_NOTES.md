@@ -10,6 +10,49 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-31 — COVERAGE-WINDOW-MARGIN.1a: a classifier is only as good as the region it reads
+
+Partitioning 56 seed sweeps by whether their window is a *budget* or a *sample size* took one
+criterion and three repairs, and **all three repairs were to the REGION the classifier read,
+never to the criterion itself.**
+
+1. The criterion says *the enclosing `#[test] fn`*; the code took the **innermost** `fn`. Two
+   inner helpers that *return* their accumulated counts to the asserting test therefore read
+   as *"asserts nothing at all"* — which the first run reported as a **finding**. It was an
+   artefact of scope.
+2. The existential pattern put `\b` before an alternation whose branch begins with `>`. That
+   boundary can never hold: the character before `>` is a space and `>` itself is non-word.
+   The pattern could not match `total_fires > 0` **at all**, and 9 sweeps sat in the residue
+   because of it.
+3. Four `#[test] fn`s hold **two** sweeps each. An after-region running to the end of the test
+   swallowed the second loop and read *its* in-loop assertions as the first loop's post-loop
+   ones — one sweep's verdict decided by another sweep's code.
+
+**Why this is worth an entry rather than a shrug: every one of the three was fixable only
+because it was provable WITHOUT the counts.** A regex that cannot match a literal string is
+demonstrable on that string. A region containing another loop is the wrong region whatever it
+reports. That test — *can I show this is wrong without looking at what it changed?* — is the
+line between repairing a predicate and tuning it, and it is the line this tree exists on,
+because a criterion adjusted after its numbers are known is fitted to them.
+
+**The residue that survived all three is the interesting one, and it was left alone.** Four
+sweeps assert a post-loop threshold that is a **function of `N`** — `total_mem >=
+strategies.len() * 6`. Both sides shrink together, so nothing can be starved: they are
+invariants written as counts. That is a **fourth shape the pre-declared criterion did not
+name**, and adding a detector for it *after seeing which sweeps failed* is exactly the fit the
+criterion was written early to avoid. They are ruled **by reading**, recorded per sweep, and
+the predicate is left as it stands — the report-a-population-and-rule-by-reading shape this
+repository already uses for `INSTRUMENT-CATALOGUE-MEMBERSHIP`'s 15 orphans.
+
+**And the denominator moved before the first count was taken.** `.0` measured *50 sweeps in
+`tests/pipeline.rs`* and said, accurately, that it had counted `for seed in 0..<literal>u64` in
+that one file — its own Open Questions even recorded that `src/` was unswept and the figure was
+a lower bound. Sweeping every tracked `*.rs` gives **56**, and **two** windows are named
+constants rather than one. Nothing was wrong with `.0`'s sentence; what happened is that a
+**scope stated honestly was later read as the population**. When a later leaf inherits a count,
+it inherits the scope with it — and the cheapest guard is to re-run the enumeration under the
+scope the *new* leaf needs, before using the old number for anything.
+
 ## 2026-08-31 — DEV-NOTES-INDEX-DATE-SEAM.2: a phrase-keyed census cannot see a paraphrase
 
 The repair itself was small — read the heading's ISO date at either edge instead of only the
