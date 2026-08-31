@@ -1,0 +1,183 @@
+# CLAIM-SHAPE-SHADOW-RUN: calibrate the claim→assertion detector against an independent adjudicator before deploying it
+
+## Metadata
+
+- Tree ID: `CLAIM-SHAPE-SHADOW-RUN`
+- Status: `active`
+- Roadmap lane: `Workflow / doctrine adoption — claim verification`
+- Created: `2026-08-31`
+- Last updated: `2026-08-31`
+- Owner: repo-local workflow (owner-directed protocol, `2026-08-31`)
+
+## Goal
+
+A detector for **claims that should have been assertions** exists only as a predicate with
+an unmeasured accuracy. This tree runs it in **shadow** — firing but never gating — beside
+an adjudicator that does not share its priors, records both verdicts per claim, and decides
+from the resulting confusion matrix whether it may be deployed.
+
+## The owner directive this executes
+
+**Owner-set, `2026-08-31`, in substance:** *continue publishing findings as now; the owner
+triggers the re-audit; for each finding, display the tool's decision and outcome; rate the
+tool's behaviour post-audit; continue until there is confidence the tool is sound, then
+deploy.*
+
+**This is a stronger method than the one this repository already used on the neighbouring
+class.** [`0075`](../decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md)
+refused to gate a prose predicate on a **one-shot static** measurement — 18 existing
+interval claims, 3 fires, 1 real, 2 cries. That measures a detector against a corpus it was
+designed on. This measures it **prospectively**, on claims not yet written, adjudicated by
+a party that did not write them.
+
+## The finding that opened it
+
+`POOL-INDEX-STALENESS.3` published, in a `src/` doc comment, *"what tier 2 mints can never
+itself be a `Node::Constant`"*, argued from three of `intern_gate`'s four foreign-id return
+paths. Every registered doctrine was green; none reads a claim in prose
+(`DOCTRINE_ENFORCEMENT.md` §9). It was caught by the owner asking whether the findings held
+— the **fourth** recorded instance of that pattern, and the first on a source doc comment
+rather than layer-C prose. `.4` repaired it by making the program assert it.
+
+The generalisation under test: **a claim that can be an assertion should never be a
+sentence.** The detector's job is only to find the convertible ones.
+
+## Non-Goals
+
+- **Not automating the conversion.** Placing an assertion needs three decisions — where the
+  property is decidable, what happens on violation, whether it survives `--release`. That is
+  design. This repository's habit is to report a **population** and let a leaf **rule by
+  reading** (`INSTRUMENT-CATALOGUE-MEMBERSHIP.1` over 15 orphans); this tree keeps it.
+- **Not a doctrine, yet.** Registering a detector whose miss rate is unknown is the false
+  assurance §9 warns about. Deployment is `.4`'s decision on `.3`'s matrix.
+- **Not claims about measurements or history.** *"2 of 513"*, *"26 → 38"* are facts about a
+  run, not properties of the program, and no assertion can hold them. They are out of scope
+  and are probably the larger class — stated here so the scope is a decision, not an
+  oversight.
+
+## Acceptance Criteria
+
+- The predicate is a **tracked script the owner can run**, not a verdict the agent reports.
+  A self-reported detector verdict is the self-tick `DOCTRINE_ENFORCEMENT.md` §6.1
+  disqualifies, arriving inside the experiment built to eliminate it.
+- Every round records **four** numbers, not a score: true positives, cry-wolf, **misses**,
+  true negatives — plus the **denominator**, how many universal-shaped claims the round
+  published at all.
+- **A round with a zero denominator is recorded as `no denominator`, never as agreement.**
+  The agent now carries the shape rule in memory, so its own error rate falls and an empty
+  comparison would report perfect agreement — the failure already recorded as *an empty
+  comparison reports identical*.
+- The deployment criterion is **written before round 1** and not revised to fit the data
+  (`0036` §(c), `0040` §(c)).
+- The ruling states what happens to the **misses**: a detector with cry-wolf is a nuisance,
+  one with misses is a false assurance, and only the second disqualifies deployment.
+
+## Task Tree
+
+- ID: `CLAIM-SHAPE-SHADOW-RUN`
+  Status: `active`
+  Goal: `The claim-shape detector is deployed, or refused, on a measured confusion matrix from live rounds rather than on a static corpus.`
+  Children: `CLAIM-SHAPE-SHADOW-RUN.0`, `CLAIM-SHAPE-SHADOW-RUN.1`, `CLAIM-SHAPE-SHADOW-RUN.2`, `CLAIM-SHAPE-SHADOW-RUN.3`, `CLAIM-SHAPE-SHADOW-RUN.4`
+
+- ID: `CLAIM-SHAPE-SHADOW-RUN.0`
+  Status: `done`
+  Goal: `Register the protocol so it survives a session reset, with the three floors that separate a real number from a comfortable one.`
+  Acceptance: `The tree file exists with its Goal, Non-Goals and Acceptance Criteria, docs/TASK_TREE.md carries its row, and the owner directive is recorded with what the method improves on.`
+  Verification: `DONE 2026-08-31. Registered on an owner directive of 2026-08-31 that arrived after the owner's challenge found a defect no registered doctrine could see -- the fourth such instance, and the first on a src/ doc comment rather than layer-C prose. THE METHOD IMPROVES ON 0075's: that record refused a prose predicate on a ONE-SHOT STATIC measurement over a corpus the predicate was designed against; this is prospective, on claims not yet written, adjudicated by a party that did not write them. THREE FLOORS ARE PART OF THE REGISTRATION RATHER THAN OF .3, because each one is a way the experiment reports success without having run: (i) the DENOMINATOR -- the agent now carries the shape rule in memory, so its own error rate falls, and a round with no universal-shaped claims would report perfect agreement over an empty comparison; (ii) the MISS CELL -- a rating collapses four outcomes into one number, and cry-wolf and misses have opposite consequences, a nuisance against a false assurance; (iii) the STOPPING RULE, written before round 1, or the deployment threshold gets fitted to whatever the data turns out to be, which is what 0036 (c) and 0040 (c) refuse. AND ONE CORRECTION TO THE DIRECTIVE AS STATED: the agent reporting what the tool would have said is a self-tick (DOCTRINE_ENFORCEMENT.md section 6.1) arriving inside the experiment built to eliminate one -- so the predicate is a TRACKED SCRIPT the owner can run, from round 1, which .1 delivers. WHAT IS NOT ESTABLISHED: the predicate's population figures so far are 73 of 12,510 src/ doc-comment lines (0.58 %) and 1 real of 7 fires over one commit's added prose lines; neither is an accuracy, both are populations, and .1 owes the producer. NO src/ CHANGE.`
+  Commit: `this CLAIM-SHAPE-SHADOW-RUN.0 commit`
+
+- ID: `CLAIM-SHAPE-SHADOW-RUN.1`
+  Status: `pending`
+  Goal: `Build the predicate as a tracked, owner-runnable script, and write the deployment criterion before any round is scored.`
+  Acceptance: `THE PREDICATE IS A SCRIPT, NOT A REPORTED VERDICT -- scripts/claim_shape_census.py, runnable by the owner over a commit range or the working tree, so the tool's decision is re-derivable rather than asserted. IT REPORTS TWO POPULATIONS SEPARATELY because they have different treatments: CARDINALITY over a derivable set (the only X in Y, spelled in exactly one place) is a JOIN and is gate-able -- PASS-ORDER-CLAIMS is already exactly that shape and is the only registered doctrine whose subject is a claim in prose; BEHAVIOURAL universals (never returns X, always emits exactly one Y) are not derivable from source text and are ASSERTABLE instead. A fire that is neither is a third bucket and is REPORTED, never forced into one of the two -- 0118's refusal to force a warning into five categories is the precedent. FLOORS: state the denominator (doc-comment lines scanned, prose lines scanned) beside every count, because a comfortable zero is what a mis-scoped extractor reports; and a scan finding no doc comments at all is exit 2, not a clean bill. THE DEPLOYMENT CRITERION IS WRITTEN IN THIS LEAF and names rounds, minimum claims per round, and the miss tolerance -- before any round is scored, so it cannot be fitted. DO NOT SCORE A ROUND IN THIS LEAF.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CLAIM-SHAPE-SHADOW-RUN.2`
+  Status: `pending`
+  Goal: `Run the shadow rounds: publish as normal, record the predicate's verdict per claim, record the owner's adjudication, and keep the ledger.`
+  Acceptance: `ONE ROW PER CLAIM, NOT PER ROUND: the claim, where it was published, the predicate's verdict, the adjudication, and the resulting cell. THE DENOMINATOR IS A ROW TOO -- a round publishing no universal-shaped claim is recorded as no denominator and scores nothing, which is the difference between this ledger and one that converges on a comfortable number. THE PREDICATE RUNS BEFORE THE ADJUDICATION and its output is captured verbatim, because a verdict recorded after knowing the answer is not a verdict. The ledger lives in this tree's Verification Log, one round per row, and the per-claim rows accumulate under a section this leaf declares -- it is layer-B history and is not retro-edited, so a corrected adjudication is appended per 0056 rather than rewritten. Runs until .1's criterion is met or refuted.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CLAIM-SHAPE-SHADOW-RUN.3`
+  Status: `pending`
+  Goal: `Score the matrix and rule on deployment against .1's pre-written criterion.`
+  Acceptance: `THE FOUR CELLS, WITH THEIR DENOMINATOR, AND THE MISS COLUMN READ FIRST. A cry-wolf rate disqualifies nothing on its own -- 0075 refused a gate at 1 real of 3 and kept the instrument, which is a live option here and must be named among the refusals. A MISS DOES DISQUALIFY, because a gate that stays silent on a real defect converts an absent check into a false assurance, and section 9 already records what that costs. The ruling states which of the two populations .1 separated may deploy INDEPENDENTLY: the join half may be gate-able while the behavioural half is not, and collapsing them would refuse a sound gate on the other half's evidence. IF THE CRITERION IS NOT MET, SAY SO AND KEEP THE INSTRUMENT rather than widening the criterion.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CLAIM-SHAPE-SHADOW-RUN.4`
+  Status: `pending`
+  Goal: `Deploy whatever .3 admits, with its negative control, or record the refusal.`
+  Acceptance: `A DEPLOYED CHECK NEEDS ITS CONTROL BEFORE IT NEEDS ITS ROW: DOCTRINE_ENFORCEMENT.md section 9's acceptance test for any coverage-shaped check is delete the subject and re-run it, and section 4's contract requires determinism, network-freedom and scope-awareness. A control must prove the check FIRES on a planted unearned universal and stays SILENT on the repository's own correct ones -- the second half is the one that matters, and it is measured against the 73-line population .0 sized. If .3 refuses deployment, this leaf records the refusal and the instrument's home instead, and closes.`
+  Verification: `pending`
+  Commit: `pending`
+
+## Current Frontier
+
+| Order | Leaf | Status | Why next |
+| --- | --- | --- | --- |
+| 1 | `CLAIM-SHAPE-SHADOW-RUN.1` | `pending` | The predicate must be **runnable by the owner** before round 1, or the tool's verdict is the agent's word — a self-tick inside the experiment built to eliminate one. The deployment criterion is written here, before any data. |
+| 2 | `CLAIM-SHAPE-SHADOW-RUN.2` | `pending` | The rounds themselves. Blocked on `.1` only because a round scored against an unwritten criterion cannot be un-scored. |
+| 3 | `CLAIM-SHAPE-SHADOW-RUN.3` | `pending` | Score and rule. Reads the **miss** column first. |
+| 4 | `CLAIM-SHAPE-SHADOW-RUN.4` | `pending` | Deploy with a control, or record the refusal. |
+| — | `CLAIM-SHAPE-SHADOW-RUN.0` | `done` | **Registered `2026-08-31`** on an owner directive, with the three floors that separate a measured matrix from a comfortable one. |
+
+## Decisions
+
+- `2026-08-31` (`.0`): **The adjudicator must not share the detector's priors, and that is
+  the whole reason this design beats a static sweep.** The agent evaluates its own output
+  with the reasoning that produced it; the reconciliation that caught a wrong `tier 1 = 0`
+  during `POOL-INDEX-STALENESS.4` worked only because it compared against a number from a
+  **different instrument**. An owner challenge has the same property, and it has one the
+  agent cannot supply: it is **content-free**, so it cannot be satisfied by addressing what
+  it points at.
+- `2026-08-31` (`.0`): **The two claim populations are separated from the start, because
+  they have different ceilings.** A cardinality over a derivable set is a **join** and is
+  gate-able — `PASS-ORDER-CLAIMS` is the standing proof. A behavioural universal is not
+  derivable from source text at all; its treatment is an assertion in the program, and its
+  detector can only ever nominate. Scoring them together would refuse a sound gate on the
+  other half's evidence.
+- `2026-08-31` (`.0`): **Cry-wolf and misses are not two points on one scale.** `0075`
+  refused a gate at 1 real of 3 and kept the instrument — a nuisance rate is a *cost*. A
+  miss is a *false assurance*, and `DOCTRINE_ENFORCEMENT.md` §9 already records that a check
+  passing with its subject removed is checking nothing. The matrix is read miss-column
+  first.
+
+## Open Questions
+
+- **What is the deployment criterion?** Rounds, minimum claims per round, miss tolerance.
+  Owner-set; `.1` records it before any round is scored. Until then this tree can gather
+  rows but cannot conclude.
+- **Where does the per-claim ledger live once it outgrows a Verification Log?**
+  `docs/evidence/` is the closure-evidence surface and `LIVE-DOC-CONTAINMENT` governs its
+  growth. Not urgent at one round; decided before the ledger's part reaches its ceiling.
+
+## Blockers
+
+- None.
+
+## Verification Log
+
+| Date | Leaf | Checks | Result |
+| --- | --- | --- | --- |
+| `2026-08-31` | `CLAIM-SHAPE-SHADOW-RUN.0` | **Register the protocol with its floors.** Populations re-derived at the moment of writing: universal-shaped lines in `src/` doc comments, and fires over one commit's added prose lines. `scripts/frontier_integrity.py`; `scripts/check_doctrines.sh`. No `src/` change. | **Registered, and the two numbers in hand are populations rather than accuracies.** **73 of 12,510** `src/` doc-comment lines carry a universal (**0.58 %**) — small enough for a leaf to read every one; and over the commit that landed the defect, the narrow predicate fired **7** times for **1** real. Neither is a hit rate, and `.1` owes the producer. The design's three failure modes are floored in the acceptance rather than left to `.3`: an empty denominator reporting perfect agreement, a rating collapsing a nuisance and a false assurance into one number, and a criterion fitted after the data. |
+
+## Commit Log
+
+| Leaf | Commit subject or reference | Notes |
+| --- | --- | --- |
+| `CLAIM-SHAPE-SHADOW-RUN.0` | `CLAIM-SHAPE-SHADOW-RUN.0 — shadow-run the claim detector against an adjudicator that does not share its priors` | Registers the owner-directed protocol. **No `src/` change.** |
+
+## Changelog
+
+- `2026-08-31` (`.0`): **registered.** The owner's challenge found a defect in a `src/` doc
+  comment that every registered doctrine was structurally unable to see — the fourth
+  recorded instance of that pattern. The generalisation under test is that **a claim which
+  can be an assertion should never be a sentence**, and the open part is detecting the
+  convertible ones. The detector runs in **shadow** against the owner's adjudication until a
+  pre-written criterion is met, with three floors: a stated denominator, a four-cell matrix
+  read miss-first, and a criterion fixed before the data. The predicate is a tracked script
+  the owner runs, because an agent reporting its own tool's verdict is the self-tick the
+  experiment exists to eliminate.
