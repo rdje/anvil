@@ -453,6 +453,46 @@ record. It is not a `COMMIT.md` checklist item, so it is reported outside the de
 > path-shaped predicate over a command string: a `PreToolUse` hook on this shape must read
 > the tool's **arguments**, not a shell line, which is a design input `.9` did not have.
 > This note adds a case and a constraint to `.9`; it does not decide it.
+>
+> **CORRECTED `2026-08-31` ON AN OWNER CHALLENGE, ADDITIVELY AND WITH NO LANDED BYTE
+> REWRITTEN ([`0056`](../decisions/0056-citation-pointer-repair-versus-claim-rewrite.md)).**
+> The session first explained this occurrence to the owner as a *constraint*: the writing
+> tool requires an ABSOLUTE path, and the only absolute scratch root in context was the one
+> the harness advertises. **The owner refused that account in one sentence — any absolute
+> path here is under the repository volume — and the file mtimes settle it.** The same tool
+> had been handed an absolute `/Volumes/SSD/…` path **four times in the preceding eleven
+> minutes**, the last of them **52 seconds earlier**: `scripts/claim_shape_census.py`
+> (13:18:21), `docs/toolbox/claim-shape-census.md` (13:20:01),
+> `scripts/hooks/probe_block_status_destroying_pipe.sh` (13:26:54) and
+> `docs/toolbox/hooks-block-status-destroying-pipe.md` (13:28:59), against the off-volume
+> write at **13:29:51**. There was no missing option and no constraint.
+>
+> **THE CORRECTED CAUSE IS A CATEGORY CUE, AND IT IS A DIFFERENT DESIGN INPUT FOR `.9`
+> THAN THE ONE ABOVE.** The routing was done on the KIND of file rather than on the
+> VOLUME rule: a *repository file* cued the repository root, which the session had just
+> typed four times, while a *scratch file* cued the harness block — whose text is phrased
+> as precisely that, the destination for temporary files. Both paths were absolute, both
+> were present, and the rule that separates them is about the volume, which is the one
+> axis the cue does not carry.
+>
+> **WHY THIS MATTERS TO THE HOOK'S DESIGN RATHER THAN ONLY TO THE COUNT.** The reading a
+> designer would otherwise take from the note above is *the agent lacked the on-volume
+> path*, which suggests a remedy in discovery — name the path in one more surface. That
+> remedy is already at 8 of 10 surfaces and is what failed. The measured cause is that E1
+> prose loses to a **category association** at the moment of routing, in a session that had
+> the correct path in hand and had used it a minute earlier. Only a check at the point of
+> the write can see that, which is `.9`'s proposal — but the argument for it is now
+> stronger and different, and the weaker version is left standing above rather than
+> replaced.
+>
+> **AND THE SHAPE OF THE WRONG EXPLANATION IS ITSELF THE RECORD'S BUSINESS.** It located
+> the cause in a constraint rather than in a choice, it was consistent with every fact the
+> session had in hand, and it was never tested against the facts the session could have
+> got in one command. That is the third instance in one session of a claim that fitted the
+> available evidence and had not been asked of the obtainable evidence — the other two
+> being a toolchain argument at `CI-GATE-HEALTH.25` and a census figure at
+> `CLAIM-SHAPE-SHADOW-RUN.1`, both also caught by the owner. An explanation that exonerates
+> its author is a claim, and it takes the same re-derivation as a number.
 
 - ID: `UNGATED-PRACTICE-AUDIT.10`
   Status: `pending`
