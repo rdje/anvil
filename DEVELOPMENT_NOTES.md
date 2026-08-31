@@ -10,6 +10,57 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-31 — CLAIM-SHAPE-SHADOW-RUN.2b1a: a partial log and a finished one are the same characters
+
+The owner asked *"do your findings hold?"* — the content-free trigger this tree exists to
+replicate — and of 21 claims published in that session's summary, **18 held and 3 did not.**
+None of the three was a defect in the work; all three were defects in how a result was **read**
+or **reported**.
+
+**A grep taken while a run is in flight returns a number, not a partial number.** I published
+`cargo test 0 (808 lib + 132 + 16, snapshots green)` from a log that was still being written.
+At the moment I read it, four `test result:` lines existed. The finished run has **seventeen**,
+over **sixteen** targets, **1,142 passed** — the published breakdown understated by 186 tests,
+and the `16` I reported as a target count was a small target I had mistaken for
+`tests/pipeline.rs`'s 139.
+
+**What makes this worth an entry is that nothing in the output was wrong.** Every line I read
+was true; the file simply had not finished being written, and a partial log is
+character-for-character indistinguishable from a complete one until the last line lands. The
+verdict — green — was correct throughout, which is precisely why the wrong breakdown survived:
+it agreed with the thing I could confirm. **Read a run only after its exit status exists.** That
+is what `ram_guard.sh`'s trailing `EXIT <n>` line is for, and it is why the block-status hook
+refuses a piped verification command — both mechanisms exist to make "is this finished?"
+unmissable, and I read around them by tailing a file instead.
+
+**It then happened a second time in the same hour, while repairing the first.** Two doctrine-driver
+runs were writing one log path; the reader saw `all 14 registered doctrines hold` and
+`FAIL ENUMERATION-PARITY` in the same output and reported both. A log path is a shared mutable
+resource, and two writers make it meaningless — the same hazard `TOOLBOX.md` §6 records for a
+control sweep reading a tree that is being edited underneath it.
+
+**Two denominators in one arrow.** *"Parity went 13 of 20 answered → 19 of 19"* pairs a count of
+`(round, claim)` **pairs** with a count of **distinct identities**. Each leaf field had named its
+unit every time it used a number; the summary compressed two of them into a single sentence and
+the units went with the compression. **An arrow needs one unit on both ends**, and a summary is
+exactly where that gets lost, because a summary's job is to drop qualifiers.
+
+**And an illustration that concealed the construction choice it was illustrating.** `C18` was
+published as *"same sentence, two honest tests, opposite verdicts, one author."* Executed: the
+author's test FAILS, and the alternative **as literally phrased** also FAILS — 8 heads of 9
+carriers, the single non-head being `commit_slice.sh`, a **named exemption**. It HOLDS only
+under a *third* phrasing that excludes named exemptions. So the pair is a triple and the
+discriminator is the exemption handling, which was never stated. **The illustration survives and
+gets sharper**: an unstated construction choice *is* the authorship coupling the leaf exists to
+measure, so an example of that coupling which itself hid one is the class demonstrating itself.
+
+**Finally, a verification predicate fired wrong inside the verification.** Checking that
+`COMMIT.md` step 4 mandates no date, a case-insensitive search for `date` returned `True` — by
+matching **updated** in *"has not been updated"*. The claim held; the predicate did not.
+`TOOLBOX.md` §6's *a nonzero exit is not the check firing* now has an instance one level up: **a
+re-audit's own instruments need the same scepticism as the claims they audit**, and the cheapest
+guard is to make the predicate print what it matched.
+
 ## 2026-08-31 — COVERAGE-WINDOW-MARGIN.1a: a classifier is only as good as the region it reads
 
 Partitioning 56 seed sweeps by whether their window is a *budget* or a *sample size* took one
