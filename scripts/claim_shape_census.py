@@ -364,13 +364,28 @@ def census(referent_scope: str = "block", rev_range: str | None = None,
                     continue
                 rows.append(hit)
 
-    # F1 — THE FLOOR THE ACCEPTANCE NAMES: a scan finding no doc comments at all is exit 2,
-    # not a clean bill. It reads exactly like a repository that publishes no claims.
-    if corpora is None and not scanned["doc"]["lines"]:
-        raise Floor("ZERO `src/` doc-comment lines scanned — the doc-comment extractor is "
-                    "broken, so every count below is vacuous")
-    if corpora is None and rev_range is None and not scanned["prose"]["lines"]:
-        raise Floor("ZERO markdown prose lines scanned — the prose extractor is broken")
+    # THE FLOORS, AND WHICH SCAN THEY BELONG TO. Over the WORKING TREE a corpus that comes
+    # back empty is a broken extractor and nothing else — the acceptance names the
+    # doc-comment case explicitly, and it reads exactly like a repository that publishes no
+    # claims. Over a RANGE the same zero is a fact about the commit: a docs-only commit
+    # touches no `src/` file, and this repository's `TASK-TREE-OWNERSHIP` doctrine makes
+    # docs-only the *ordinary* shape. Shipped without that distinction at `.1` and it fired
+    # on the census's own first real use (`.1a`); the whole-tree floors are unchanged.
+    if corpora is None and rev_range is None:
+        if not scanned["doc"]["lines"]:
+            raise Floor("ZERO `src/` doc-comment lines scanned — the doc-comment extractor "
+                        "is broken, so every count below is vacuous")
+        if not scanned["prose"]["lines"]:
+            raise Floor("ZERO markdown prose lines scanned — the prose extractor is broken")
+    # THE RANGE'S OWN FLOOR IS THE CONJUNCTION, because that is the only zero a range cannot
+    # legitimately produce: every commit in this repository changes at least one tracked
+    # `src/` or `*.md` file, so both corpora empty means the diff selector matched nothing
+    # or the revision is wrong — never that the round published nothing.
+    if corpora is None and rev_range is not None \
+            and not (scanned["doc"]["files"] or scanned["prose"]["files"]):
+        raise Floor(f"range `{rev_range}` selects NO `src/` or `*.md` file at all — the "
+                    "diff selector matched nothing or the revision is wrong; this is not a "
+                    "round that published nothing")
     if corpora is None and rev_range is None and not rows:
         raise Floor("ZERO marker-carrying sentences over a non-empty corpus — the marker "
                     "vocabulary matched nothing, which reads exactly like a clean "
@@ -643,6 +658,37 @@ def self_test() -> int:
         row("F2b", True, "a pinned member that DOES contribute ⇒ no floor (the pin is live)")
     except Floor as exc:
         row("F2b", False, f"a satisfied floor member still fired: {exc}")
+
+    # F5 — THE DEFECT `.1a` REPAIRED, replayed against the commit that produced it. `2b14f74`
+    # is `.1` itself: docs-only, so the doc corpus is legitimately empty, and the whole-tree
+    # floor fired on the census's own first real use. A range must report that zero, and the
+    # `*.md` half must still be populated.
+    try:
+        r = census(rev_range="2b14f74")
+        row("F5", r["scanned"]["doc"]["lines"] == 0 and r["scanned"]["prose"]["files"] > 0,
+            "a docs-only range reports a ZERO doc corpus rather than tripping a floor")
+    except Floor as exc:
+        row("F5", False, f"a docs-only range still trips a floor: {exc}")
+
+    # F5b — and the range's OWN floor, the conjunction, is live: a range selecting neither
+    # corpus is the diff selector matching nothing, which is exit 2.
+    real_rs2, real_md2 = RS_GLOB, MD_GLOB
+    try:
+        globals()["RS_GLOB"] = "src/no-such-*.rs"
+        globals()["MD_GLOB"] = "no-such-*.md"
+        # the range path derives its files from the diff, so neuter that instead
+        real_added = added_lines
+        globals()["added_lines"] = lambda rng: ("0" * 40, {})
+        try:
+            census(rev_range="2b14f74")
+            row("F5b", False, "a range selecting NO file ⇒ floor did NOT fire")
+        except Floor as exc:
+            row("F5b", "selects NO" in str(exc),
+                "a range selecting NO file at all ⇒ floor fires by name")
+        finally:
+            globals()["added_lines"] = real_added
+    finally:
+        globals()["RS_GLOB"], globals()["MD_GLOB"] = real_rs2, real_md2
 
     # F4 — the PROSE half of the ladder, reached through the real code path for the same
     # reason `F1b` is: a corpus that goes empty must refuse, and the `corpora=` seam is a

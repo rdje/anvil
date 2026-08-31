@@ -26958,3 +26958,38 @@ was measured rather than assumed**: block scope over sentence scope is 6,014 fir
 which `Config`, `Slice`, `Concat` and `Node` — four identifiers the exemplar defect's own
 sentence names — were invisible. **Set a tuning default from the direction of the criterion's
 disqualifier, not from the tidier number.**
+
+## A floor is a claim about which zeros are impossible, and that set belongs to the scan (2026-08-31)
+
+`claim_shape_census.py` shipped at `CLAIM-SHAPE-SHADOW-RUN.1` with the floor its acceptance
+named: *a scan finding no `src/` doc comments at all is exit 2, not a clean bill.* That is
+right for the mode the acceptance was written about — a **whole-tree** scan, where an empty
+corpus can only mean the extractor is broken, and where a comfortable zero is exactly what a
+mis-scoped extractor reports.
+
+The census has a **second** scan mode, `--range`, which is the one the owning tree actually
+runs each round. Its **first real invocation** — over the commit that had just landed the
+census itself — exited `2`. The extractor was fine. The commit was **docs-only**, so it
+touched no `src/` file, and in this repository docs-only is not a corner: `TASK-TREE-OWNERSHIP`
+exempts pure-docs work from co-staging code, so most commits have exactly that shape.
+
+**The asymmetry was already in the source and reading did not catch it.** The prose floor was
+written `if corpora is None and rev_range is None and not scanned["prose"]["lines"]`; the
+doc-comment floor beside it omitted the `rev_range` clause. Both lines were reviewed. What
+found the defect was **running the tool for its intended purpose**, which is the cheapest
+oracle available and the one an author skips when the thing under test is the instrument
+rather than the artifact.
+
+**The general form, and it generalises past floors.** A floor encodes *which zeros are
+impossible*. That set is a property of the **scan**, not of the instrument: the same predicate
+over a different universe has a different impossible-set. So an instrument with two scan modes
+needs its floors **partitioned before either mode is used**, and the partition is worth writing
+down explicitly rather than inheriting by omission. The repair here is not merely a guard: a
+range with no floor at all would report a comfortable zero for a **wrong revision**, so the
+range gets the floor that genuinely is impossible for it — *both* corpora empty, meaning the
+diff selector matched nothing — while either corpus alone may legitimately be zero.
+
+**And the corollary for acceptance criteria.** `.1`'s acceptance said *"a scan finding no doc
+comments at all is exit 2"*. It was satisfied literally and still produced a wrong instrument,
+because it named one scan while the deliverable had two. When an acceptance names a floor,
+name the **universe** it is a floor over.
