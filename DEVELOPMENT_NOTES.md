@@ -10,6 +10,48 @@ a reader can know what is here without reading all of it.
 
 ---
 
+## 2026-08-31 — CLAIM-SHAPE-SHADOW-RUN.2b: independence is a property of what the executor has READ, not of the process boundary
+
+`CLAIM-SHAPE-SHADOW-RUN.2a` engineered independence between a claim and the assertion that
+challenges it by putting them in **different processes**: one child per assertion, seeded
+launch order, the distinct-pid count asserted as a floor. That is real, and it closed the
+coupling it was aimed at — shared globals, shared cwd, one body's side effects visible to the
+next. Its own verification then recorded the residue plainly: *process separation removes
+STATE coupling, not AUTHORSHIP coupling.*
+
+Splitting `.2b` forced that residue to be priced, and the pricing produced a rule worth
+carrying past this tree. **The disqualifying act is reading the body, and it is committed by
+the very session that would execute the leaf.** `.2b`'s verify-at-the-result asks for an
+assertion authored by a context given *only* the published sentence. A session cannot supply
+that for a claim whose author-written check it has already read — and it must read
+`scripts/claim_assertions.py` to know which claims are answered at all. So the requirement is
+not a quantity of work left in the leaf; it is a constraint on **who runs it**, which is why
+it became its own node with the constraint written into the acceptance rather than a
+paragraph inside a node any executor could satisfy by trying harder.
+
+**The rejected alternative is the one that looks obviously right.** Fork the authoring
+context — spawn a sub-agent, hand it the task, let it write the check. It buys a process
+boundary and nothing else that matters here: a fork *inherits the reasoning that chose the
+test*, which is precisely the quantity under measurement. `C18` is the measured case and it is
+not hypothetical — the author chose *"is a carrier outside both families a head"* (FAILS) and
+could as honestly have chosen *"does the family cover every carrier in the tree"* (HOLDS).
+Same sentence, two defensible tests, opposite verdicts, one author. A fork would have chosen
+the first for the same reasons the author did.
+
+**What does supply the property is cheap and already available: a later session, handed the
+sentence and its site and nothing else** — not the tree, not the registry, not the re-audit
+table. That is strictly stronger than a fork, and it costs one hand-off rather than one
+mechanism. The general form: when an experiment's subject is *the author's judgement*, no
+boundary the author erects inside their own run is a control. Move the boundary to a party
+that never saw the reasoning, and state in the acceptance what must be withheld.
+
+**And a smaller thing the same pass measured.** Re-running `scripts/claim_assertions.py`
+before deciding anything reproduced `.2a`'s verdicts with one change — `C06` came back
+`WITHDRAWN` rather than `FAILS`, because `.1b` corrected its sentence out of
+`docs/toolbox/claim-shape-census.md`. That is the fourth outcome `.2a` designed for, arriving
+from a later run instead of from its author, which is the whole point of the needle binding.
+**Re-run the instrument before sizing the work; the answer had already moved.**
+
 ## 2026-08-30 — VALIDATE-RULE-NEGATIVE-CONTROLS.0: two findings that did not survive being asked about, and what each one cost
 
 The owner asked whether five published findings still held. Three did, on re-derivation. **Two
