@@ -26920,3 +26920,41 @@ derived some other way?"* can. When an instrument reports a partition, assert th
 sums to a denominator someone else measured. That is `CLAIM_VERIFICATION.md`'s re-derive
 leg made mechanical, and it is the only reason this paragraph is a note rather than a
 correction to a published figure.
+
+## A published numerator with no producer does not survive contact with one (2026-08-31)
+
+`CLAIM-SHAPE-SHADOW-RUN.0` registered a protocol and published two figures beside it: **73
+of 12,510** `src/` doc-comment lines carrying a universal, and **1 real of 7** fires over one
+commit's added prose. It labelled both **populations rather than accuracies** and wrote that
+`.1` owed the producer. `.1` built the producer. The **denominator reproduces exactly** —
+12,510 is every line of `src/` where `///` or `//!` appears, and it is the same number by a
+second derivation. The **numerator does not**: the ruled predicate reports **559** fires in
+`src/`, and 6,014 across the whole tree.
+
+**The gap is the point, and the temptation it created is the note.** It would have taken
+twenty minutes to narrow the marker vocabulary until the count landed near 73 — and the
+result would have been a predicate whose scope was chosen by a number rather than by an
+argument. That is exactly the fit `0036` §(c) and `0040` §(c) refuse, arriving from a
+direction neither record anticipated: not *fitting a cap to current size*, but **fitting a
+classifier to a previously published count**. The predicate's scope is therefore ruled on
+its own terms — four exclusions, each with a measurement or a named owner — and the old
+number is recorded as superseded.
+
+**The general form: a figure with no producer is not a baseline, it is a memory.** When a
+later leaf builds the producer the earlier figure was promised, the two will disagree unless
+the first was itself derived. The correct move is to publish the disagreement and say which
+one has legs; the incorrect one is to make them agree. `CLAIM_VERIFICATION.md` leg 1 asks
+*does it reproduce, by command, from the source* — and a number that never had a command
+cannot fail that question, which is precisely why it needs asking about the number that
+replaces it.
+
+**A second rule this leaf fixed in advance, because the shape recurs.** The detector has two
+tunable choices — how wide a window the code referent may sit in, and what counts as an
+identifier — and both trade cry-wolf against misses. The owning tree's criterion is
+**miss-intolerant and cry-wolf-tolerant** (a nuisance is a cost; a miss converts an absent
+check into a false assurance), so **both defaults were set to the wider option and the price
+was measured rather than assumed**: block scope over sentence scope is 6,014 fires against
+1,715, and admitting single-word type names costs **+81, +1.4 %** while closing a class in
+which `Config`, `Slice`, `Concat` and `Node` — four identifiers the exemplar defect's own
+sentence names — were invisible. **Set a tuning default from the direction of the criterion's
+disqualifier, not from the tidier number.**

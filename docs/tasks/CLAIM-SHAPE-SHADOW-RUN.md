@@ -100,11 +100,11 @@ sentence.** The detector's job is only to find the convertible ones.
   Verification: `DONE 2026-08-31, on an owner directive during the same session. .0 wrote that the predicate must be "a tracked script the owner can run". The owner ruled they do not need to run it and can adjudicate live in-session instead, and they are right: DOCTRINE_ENFORCEMENT.md section 6.1's oracle is earned by being RE-EXECUTABLE, not by who executes it, and CLAIM_VERIFICATION.md leg 3 asks for a producer anyone can run rather than for a particular runner. WHAT SURVIVES: the self-tick argument is unchanged -- an agent reporting its own tool's verdict is still leg 1 without leg 3, and the script is still required. WHAT WAS WRONG: the strength. The criterion asked for owner labour the property does not need, and it did so inside the tree registered to catch requirements stated stronger than what is established -- which is why this is a node rather than a silent edit. Corrected additively in the acceptance, .1's acceptance and the frontier row. CHECKS RUN: scripts/frontier_integrity.py; scripts/check_doctrines.sh 13/13. NO src/ CHANGE.`
   Commit: `this CLAIM-SHAPE-SHADOW-RUN.0a commit`
 - ID: `CLAIM-SHAPE-SHADOW-RUN.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Build the predicate as a tracked, re-runnable script, and write the deployment criterion before any round is scored.`
   Acceptance: `THE PREDICATE IS A SCRIPT, NOT A REPORTED VERDICT -- scripts/claim_shape_census.py, TRACKED AND RE-RUNNABLE over a commit range or the working tree, so the tool's decision is re-derivable rather than asserted. Re-runnable by ANYONE is the property, not run by the owner: section 6.1's oracle is earned by being re-executable, and an acceptance demanding a particular runner asks for work the requirement does not need. IT REPORTS TWO POPULATIONS SEPARATELY because they have different treatments: CARDINALITY over a derivable set (the only X in Y, spelled in exactly one place) is a JOIN and is gate-able -- PASS-ORDER-CLAIMS is already exactly that shape and is the only registered doctrine whose subject is a claim in prose; BEHAVIOURAL universals (never returns X, always emits exactly one Y) are not derivable from source text and are ASSERTABLE instead. A fire that is neither is a third bucket and is REPORTED, never forced into one of the two -- 0118's refusal to force a warning into five categories is the precedent. FLOORS: state the denominator (doc-comment lines scanned, prose lines scanned) beside every count, because a comfortable zero is what a mis-scoped extractor reports; and a scan finding no doc comments at all is exit 2, not a clean bill. THE DEPLOYMENT CRITERION IS WRITTEN IN THIS LEAF and names rounds, minimum claims per round, and the miss tolerance -- before any round is scored, so it cannot be fitted. DO NOT SCORE A ROUND IN THIS LEAF.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-08-31. THE PREDICATE IS A TRACKED SCRIPT: scripts/claim_shape_census.py, re-runnable over the working tree or a commit range, deterministic, network-free, mutating nothing -- verified by running it twice and comparing the JSON byte for byte, and by git status being clean of everything but the new file. THE SCOPE RULING IS THE FIRST DELIVERABLE: a sentence carrying a declared universal marker AND a code referent, over two corpora with two denominators. FOUR EXCLUSIONS, EACH MEASURED OR REASONED rather than left to taste -- bare every and only (488 and 459 of 12,510 doc-comment lines, this register's two commonest universals, which would put cry-wolf below the instrument's resolution), ordering claims (PASS-ORDER-CLAIMS already joins them, and a second mechanism for one job is what feedback_full_factorization forbids), claims about runs or history (the tree's own Non-Goal; no assertion can hold one), and fenced code. THE TWO POPULATIONS ARE REPORTED SEPARATELY and the third bucket is reported rather than forced, with its reason named. MEASURED AT HEAD 2026-08-31: 6,014 fires from 9,165 marker-carrying sentences of 141,422, 3,151 naming no referent -- src/ 559 (163 cardinality, 310 behavioural, 86 unclassified) and *.md 5,455 (1,264, 3,683, 508). THE DOC-COMMENT DENOMINATOR REPRODUCES .0 EXACTLY at 12,510; THE NUMERATOR DOES NOT, and that is stated rather than fitted -- .0 published 73 from an ad-hoc predicate with no producer, which is precisely why it wrote that .1 owes one, and tuning this predicate until it returned 73 is the fit 0036 (c) and 0040 (c) refuse. The producer's figure supersedes it. BOTH SWEPT DEFAULTS FAVOUR THE MISS because this experiment's only disqualifier is the miss: --referent-scope defaults to block (6,014 fires against sentence-scope 1,715), and the referent shape admits single-word type names at +81 fires (+1.4 %), closing a class in which Config, Slice, Concat and Node -- four identifiers the exemplar's own sentence names -- were invisible. THE EXEMPLAR FIRES: --range cafc711 reports 29 fires over that commit's added lines and the defect POOL-INDEX-STALENESS.3 published is among them, classified behavioural, at terminals.rs line 252. THAT IS A FLOOR AND A DEMONSTRATION, NOT A ROUND -- it is retrospective, on the corpus the predicate was designed against, which is exactly the measurement 0075 refused to gate on; .2 runs the prospective rounds. FLOORS: the doc-comment floor the acceptance names (a scan finding none is exit 2, proved through the real code path at F1b, not through the test seam), the prose floor (F4), the marker floor, and a MEMBERSHIP floor pinning two exemplars at the landed revision cafc711, one per population, each required to contribute a hit OF ITS OWN CLASS -- prose_interval_census.py shipped after a count floor stayed green over three defects that nearly cancelled. THE DEPLOYMENT CRITERION IS WRITTEN IN THE DECISIONS SECTION BELOW, before any round is scored. CHECKS RUN: python3 scripts/claim_shape_census.py --self-test, 24 rows, 0 failed; the live census and the range census, both exit 0; two identical --json runs; cargo check --all-targets and cargo test green at this HEAD (808 lib + 132 + 139 + the snapshot guard, 0 failed); scripts/frontier_integrity.py; scripts/live_doc_inventory.py --authority; scripts/check_doctrines.sh. NO src/ CHANGE.`
+  Commit: `this CLAIM-SHAPE-SHADOW-RUN.1 commit`
 
 - ID: `CLAIM-SHAPE-SHADOW-RUN.2`
   Status: `pending`
@@ -131,14 +131,40 @@ sentence.** The detector's job is only to find the convertible ones.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `CLAIM-SHAPE-SHADOW-RUN.1` | `pending` | The predicate must be **tracked and re-runnable** before round 1, or the tool's verdict is the agent's word — a self-tick inside the experiment built to eliminate one. The deployment criterion is written here, before any data. |
-| 2 | `CLAIM-SHAPE-SHADOW-RUN.2` | `pending` | The rounds themselves. Blocked on `.1` only because a round scored against an unwritten criterion cannot be un-scored. |
-| 3 | `CLAIM-SHAPE-SHADOW-RUN.3` | `pending` | Score and rule. Reads the **miss** column first. |
-| 4 | `CLAIM-SHAPE-SHADOW-RUN.4` | `pending` | Deploy with a control, or record the refusal. |
+| 1 | `CLAIM-SHAPE-SHADOW-RUN.2` | `pending` | The rounds themselves, now unblocked: the predicate is a tracked script and the criterion is written. Declare the per-claim ledger's section, then run round 1. |
+| 2 | `CLAIM-SHAPE-SHADOW-RUN.3` | `pending` | Score and rule. Reads the **miss** column first. |
+| 3 | `CLAIM-SHAPE-SHADOW-RUN.4` | `pending` | Deploy with a control, or record the refusal. |
+| — | `CLAIM-SHAPE-SHADOW-RUN.1` | `done` | **Landed `2026-08-31`.** `scripts/claim_shape_census.py` — 6,014 fires at HEAD over a stated ladder, two populations separated, both swept defaults favouring the miss, and the deployment criterion fixed before any data. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.0a` | `done` | **Corrected `2026-08-31`.** The acceptance asked for a *runner* where the requirement is *re-runnability* — owner labour the property does not need, specified inside the tree registered to catch exactly that overstatement. |
 | — | `CLAIM-SHAPE-SHADOW-RUN.0` | `done` | **Registered `2026-08-31`** on an owner directive, with the three floors that separate a measured matrix from a comfortable one. |
 
 ## Decisions
+
+- `2026-08-31` (`.1`): **THE DEPLOYMENT CRITERION, WRITTEN BEFORE ROUND 1 AND NOT REVISABLE
+  TO FIT THE DATA** (`0036` §(c), `0040` §(c)). It names the three quantities `.1`'s
+  acceptance requires, and `.3` rules against exactly this text.
+  - **Rounds: at least 5 scored.** A round is one owner-triggered re-audit of the findings
+    a session published.
+  - **Minimum per round: 3 fires.** A round in which `claim_shape_census.py --range` reports
+    fewer than 3 is recorded `no denominator` and does **not** count toward the 5. This is
+    `.0`'s first floor made numeric: an empty or near-empty comparison reports agreement.
+  - **Cumulative minimum: 20 adjudicated fires** across the scored rounds. Five rounds of
+    three is fifteen, and a matrix over fifteen cannot separate a 5 % miss rate from a 0 %
+    one — so the round count alone is not the bar.
+  - **Miss tolerance: ZERO, per population, across the whole run.** One miss — a claim the
+    adjudicator rules should have been an assertion and the predicate did not fire on —
+    refuses deployment **of the population it occurred in**, and the tree keeps the
+    instrument. That outcome is `0075`'s and it is named here in advance as a live result,
+    not as a failure.
+  - **Cry-wolf tolerance: none set, deliberately.** A nuisance rate is a cost, not a
+    disqualifier; `.3` reports it and rules on it. Setting a threshold on the one number
+    with no consequence is where fitting would enter.
+  - **The two populations are scored independently and may deploy independently.**
+    Collapsing them would refuse a sound gate on the other half's evidence.
+  - **If the criterion is not met, `.3` says so and keeps the instrument** rather than
+    widening the criterion. In particular: 5 clean rounds with a cumulative denominator
+    under 20 is **not met**.
+
 
 - `2026-08-31` (`.0`): **The adjudicator must not share the detector's priors, and that is
   the whole reason this design beats a static sweep.** The agent evaluates its own output
@@ -161,9 +187,10 @@ sentence.** The detector's job is only to find the convertible ones.
 
 ## Open Questions
 
-- **What is the deployment criterion?** Rounds, minimum claims per round, miss tolerance.
-  Owner-set; `.1` records it before any round is scored. Until then this tree can gather
-  rows but cannot conclude.
+- ~~**What is the deployment criterion?**~~ **RESOLVED `2026-08-31` at `.1`**, before any
+  round was scored: 5 rounds, 3 fires minimum per round, 20 cumulative, zero miss tolerance
+  per population, no cry-wolf threshold. Written in full in the Decisions section above and
+  not restated here — one mechanism, never two.
 - **Where does the per-claim ledger live once it outgrows a Verification Log?**
   `docs/evidence/` is the closure-evidence surface and `LIVE-DOC-CONTAINMENT` governs its
   growth. Not urgent at one round; decided before the ledger's part reaches its ceiling.
@@ -176,15 +203,28 @@ sentence.** The detector's job is only to find the convertible ones.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-08-31` | `CLAIM-SHAPE-SHADOW-RUN.1` | **Build the producer and fix the criterion.** `python3 scripts/claim_shape_census.py --self-test` (24 rows); the live census and `--range cafc711`; two `--json` runs compared byte for byte; `cargo check --all-targets`; `cargo test`; `scripts/frontier_integrity.py`; `scripts/live_doc_inventory.py --authority`; `scripts/check_doctrines.sh`. No `src/` change. | **The predicate is a script, and the number it reports is not `.0`'s.** `--self-test` **24 rows, 0 failed**; the two `--json` runs are byte-identical and `git status` shows no mutation. At HEAD: **6,014 fires** from **9,165** marker-carrying sentences of **141,422**, 3,151 naming no code referent — `src/` **559** (163 · 310 · 86), `*.md` **5,455** (1,264 · 3,683 · 508). **The doc-comment denominator reproduces `.0`'s 12,510 exactly; its numerator 73 does not reproduce and is superseded** — it came from an ad-hoc predicate with no producer, which is why `.0` wrote that `.1` owes one, and tuning until 73 returned is the fit `0036` §(c) refuses. `--range cafc711` reports **29 fires** and `POOL-INDEX-STALENESS.3`'s real defect is among them, classified `behavioural` at `terminals.rs:252` — **a floor and a demonstration, not a round**, since it is retrospective on the corpus the predicate was designed against, which is `0075`'s refused measurement. Swept: `--referent-scope sentence` gives **1,715**, and the single-word-type-name widening costs **+81 (+1.4 %)**. `cargo check` 0; `cargo test` 0 (808 lib, 132, 139, snapshots 6/6). |
 | `2026-08-31` | `CLAIM-SHAPE-SHADOW-RUN.0` | **Register the protocol with its floors.** Populations re-derived at the moment of writing: universal-shaped lines in `src/` doc comments, and fires over one commit's added prose lines. `scripts/frontier_integrity.py`; `scripts/check_doctrines.sh`. No `src/` change. | **Registered, and the two numbers in hand are populations rather than accuracies.** **73 of 12,510** `src/` doc-comment lines carry a universal (**0.58 %**) — small enough for a leaf to read every one; and over the commit that landed the defect, the narrow predicate fired **7** times for **1** real. Neither is a hit rate, and `.1` owes the producer. The design's three failure modes are floored in the acceptance rather than left to `.3`: an empty denominator reporting perfect agreement, a rating collapsing a nuisance and a false assurance into one number, and a criterion fitted after the data. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CLAIM-SHAPE-SHADOW-RUN.1` | `CLAIM-SHAPE-SHADOW-RUN.1 — the predicate is a script, and the criterion is fixed before the data` | Adds `scripts/claim_shape_census.py` + its `docs/toolbox/` record and catalogue row. **No `src/` change.** |
 | `CLAIM-SHAPE-SHADOW-RUN.0` | `CLAIM-SHAPE-SHADOW-RUN.0 — shadow-run the claim detector against an adjudicator that does not share its priors` | Registers the owner-directed protocol. **No `src/` change.** |
 
 ## Changelog
+
+- `2026-08-31` (`.1`): **the producer landed, and it does not reproduce `.0`'s numerator.**
+  `scripts/claim_shape_census.py` reports **6,014** fires at HEAD against `.0`'s **73**, on
+  the same **12,510**-line denominator, which the producer reproduces exactly. The gap is
+  the point rather than an embarrassment: `.0`'s figure came from an ad-hoc predicate no
+  reader could run, `.0` itself wrote that `.1` owes the producer, and fitting this
+  predicate until it returned 73 is what `0036` §(c) and `0040` §(c) refuse. **The
+  deployment criterion is fixed in the Decisions section before any round is scored** — 5
+  rounds, 3 fires minimum, 20 cumulative, **zero** miss tolerance per population, no
+  cry-wolf threshold. **Both swept defaults deliberately favour the miss**, because a
+  nuisance is a cost and a miss is a false assurance, and `.3` reads that column first.
 
 - `2026-08-31` (`.0a`): **the acceptance asked for a runner where the requirement is
   re-runnability.** `.0` specified *"a tracked script the owner can run"*; the owner
