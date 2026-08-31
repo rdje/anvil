@@ -27081,3 +27081,50 @@ line in `--debt`, rather than into `--debt` alone, because `--debt`'s exit code 
 `check_live_doc_containment.py`'s delegation leg. A report-only change belongs outside a
 compliance path; putting it inside one makes the next author reason about whether a new column
 can fail.
+
+## The argument I expected to carry the refusal did not survive being run (2026-08-31)
+
+`CI-GATE-HEALTH.25` asks whether *the tree being formatted* should become a registered
+doctrine. Its acceptance names the shape of the answer carefully: start from `0108`, cost the
+alternative separately from `.22`'s clippy refusal, and treat the toolchain as **part of the
+check** rather than an aside.
+
+I began with a clean-looking refusal. `cargo fmt`'s verdict is a function of the rustfmt
+version; `hygiene.sh` exists because the default toolchain is a *different lint set*, measured
+at `CI-GATE-HEALTH.19` as **9** lints invisible on this workstation; the driver maps any
+nonzero to FAIL, so a registered fmt check would either print a green for a lint set CI does
+not run, or make the pin a hard prerequisite of committing. That argument is tidy, it cites
+real records, and it is **wrong for `fmt`**.
+
+Running it: `stable` (rustfmt 1.9.0, build `59807616e1`), `1.95.0` (same build) and the
+`1.98.0` pin (build `88d9e12ae1`) all return **exit 0 with empty output** on this tree. The
+divergence `.19` measured was **clippy's**. Generalising it to `fmt` was reasoning from a
+sibling instead of from a run — `CLAIM_VERIFICATION.md`'s leg 2 in the one direction that is
+easy to miss, because the evidence I had was *consistent* with my hypothesis and had simply
+never been asked about the subject.
+
+**The lesson is narrower than "measure things" and worth stating that way: when an argument
+transfers a measurement from one tool to another, the transfer is the claim, and it is the
+part that has not been measured.** `fmt` and `clippy` are both "the lint gate" in prose and
+two different programs in fact.
+
+**What survived is the objection I had not thought of, and it is the one that shaped the
+ruling.** A registered check requiring `rustup` would make a **pure-docs** commit need the
+Rust toolchain, which today it does not — every one of the 13 registered checks is bash or
+python over files. §4(5) already licenses a scope-aware check, and
+`check_task_tree_ownership.sh`'s `code_re` is the exact predicate, so the toolchain is
+required only when Rust is being changed. The instance confirms the scope rather than merely
+permitting it: the unformatted hunk arrived in a **code** commit.
+
+**Two numbers the acceptance demanded, and both changed the answer.** `cargo fmt --all
+--check` is **0.40 s** median against `check_doctrines.sh`'s **22.26 s** — **1.8 %** — and it
+takes no cargo build lock and writes nothing under `target/`, so `.22`'s throughput refusal
+(about a clippy *compile*) does not reach it. And the do-nothing option costs, at the current
+cadence, up to **300** commits of exposure; the observed instance survived five.
+
+**A mention is not an invocation, in miniature.** Asking which `COMMIT.md` step-1 oracles each
+enforcement layer actually runs, a substring predicate reports the driver and its registered
+checks running all of them. An invocation predicate — a command at the head of a shell
+statement, comment lines excluded — reports **0 of 6** at E3, with `fmt`, `clippy`, `test` and
+`mdbook build` invoked only by `ci.yml`. Same trap `TOOLBOX.md` §11 measured at 3.7×, hit
+again by the first predicate that came to hand.
