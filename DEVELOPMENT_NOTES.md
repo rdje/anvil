@@ -27180,3 +27180,42 @@ result and half as a defect in the subject, and neither would have been about th
 **The general form: a control whose expected verdict is SILENCE cannot distinguish "the
 subject is correct" from "the experiment did not happen".** Only the mutation step can, which
 is why `0047` puts the carrier — not the assertion — at the centre of a negative control.
+
+## Correction: the fixpoint rule was quoted in one leaf and not applied in the next (2026-08-31)
+
+The entry *"A published numerator with no producer does not survive contact with one"* above
+reports `claim_shape_census.py` measuring **6,014** fires across the tree and **559** in
+`src/`. **The first of those is wrong at its own commit and the second is right, and the pair
+is the whole lesson.**
+
+Re-derived on an owner challenge, in a worktree at `2b14f74` — the commit that published the
+number: that tree measures **6,021**. Every markdown-derived figure moved with it (markers
+9,165 → 9,176, sentences 141,422 → 141,566, no-referent 3,151 → 3,155, `*.md` 5,455 → 5,462,
+sentence-scope 1,715 → **1,792**, the referent widening +81 → +82). `src/` **559** and its
+163 · 310 · 86 split were exactly right.
+
+**Why `src/` held is the proof rather than the consolation.** That commit changed no `src/`
+file, so the doc-comment corpus could not move. The markdown corpus grew by precisely the
+prose the commit was adding — the toolbox record and the task file that *carry the number*.
+A census of a surface counts the document that publishes its own result.
+
+`TOOLBOX.md` §10 states this in advance: *"a debt baseline is pinned at the RESULTING tree …
+The pin is therefore a fixpoint: edit, re-measure, re-write, until `--debt` prints drift 0."*
+**This session quoted that rule the same day**, closing
+`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.69`, and re-took that leaf's reading after staging
+for exactly this reason. It did not do so three commits earlier.
+
+**The transferable part is not "remember the fixpoint".** It is that a rule invoked while
+reasoning about one surface does not transfer to the next surface by having been read. The
+`-5.69` reading was re-taken because the leaf's own acceptance was *about* pinning a number;
+the `.1` reading was not, because that leaf's subject was a predicate and the number felt
+like a by-product. **The trigger is not the topic, it is the shape: any published measurement
+of a surface the publishing commit also edits.** That set includes almost every census this
+repository runs over its own documents.
+
+**And a second defect of the same family, corrected in the same pass.** The record read
+*"Measured `2026-08-31` at HEAD"*. HEAD has since moved seven commits and the live figure is
+**6,073** — so the sentence became false with nobody editing it. **A date is not a basis.**
+`CLAIM_VERIFICATION.md` §4's *command @ basis* rider says so, and `0067` says it of gates; the
+repair is to name the immutable revision, after which the claim cannot go stale at all. Every
+corrected figure now cites `2b14f74`.

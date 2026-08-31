@@ -14,34 +14,35 @@ by making the program **assert** it. Under test: **a claim which can be an asser
 never be a sentence**. This instrument only nominates.
 
 **THE SCOPE RULING IS THE FIRST DELIVERABLE**, since *"a universal in prose"* is unbounded: a
-sentence carrying a declared universal marker **and** a code referent — a backticked token
-with an identifier shape — over two corpora with two denominators, `src/**/*.rs` doc comments
-and tracked `*.md` body prose. Four exclusions, each reasoned: bare `every` / `only` on a
-measurement (**488** and **459** of 12,510 doc-comment lines, the register's commonest
-universals, putting cry-wolf below resolution); ordering claims, already joined by
-`PASS-ORDER-CLAIMS`; claims about runs; and fenced code.
+sentence carrying a declared universal marker **and** a code referent — a backticked token with
+an identifier shape — over two corpora with two denominators, `src/**/*.rs` doc comments and
+tracked `*.md` body prose. Four exclusions, each reasoned: bare `every` / `only` on a
+measurement (**488** and **459** of 12,510 doc-comment lines, putting cry-wolf below
+resolution); ordering claims, already joined by `PASS-ORDER-CLAIMS`; runs; and fenced code.
 
 **THE TWO POPULATIONS ARE SEPARATED FROM THE START, BECAUSE THEIR CEILINGS DIFFER.**
-`cardinality` (*the only*, *exactly one*, *no other*) is a **join** over a derivable set and is
-gate-able — `PASS-ORDER-CLAIMS` is the standing proof. `behavioural` (*never returns*, *cannot
-be*) is not derivable from source text at all; its treatment is an assertion in the program. A
-fire that is neither is a **third bucket, reported and never forced**, its reason named.
+`cardinality` (*the only*, *exactly one*) is a **join** over a derivable set and is gate-able —
+`PASS-ORDER-CLAIMS` is the standing proof. `behavioural` (*never returns*, *cannot be*) is not
+derivable from source text; its treatment is an assertion. A fire that is neither is a **third
+bucket, reported and never forced**, its reason named.
 
 **EVERY COUNT STATES WHAT IT IS A FRACTION OF, PER CORPUS AS WELL AS IN TOTAL**, since a
-percentage over 6,702 doc-comment and 134,720 prose sentences is a fact about the prose.
-Measured `2026-08-31` at HEAD: **6,014 fires** from **9,165** marker-carrying sentences of
-**141,422**, 3,151 naming no referent — `src/` **559** (163 · 310 · 86), `*.md` **5,455**.
+percentage over doc-comment and prose sentences is a fact about the prose. Measured **at the
+immutable basis `2b14f74`**, never *"at HEAD"*: **6,021 fires** from **9,176** marker-carrying
+sentences of **141,566**, 3,155 naming no referent — `src/` **559** (163 · 310 · 86), `*.md`
+**5,462**. *(`.1b`: `.1` published 6,014 / 9,165 / 141,422 / 3,151 / 5,455, taken **before**
+the commit whose own prose it counts — the `TOOLBOX.md` §10 fixpoint. `src/` was the one
+figure that held, because no `src/` file changed.)*
 
 **BOTH SWEPT DEFAULTS FAVOUR THE MISS** — the tree reads its matrix miss-column first, and a
-nuisance is a cost where a miss is a false assurance. `--referent-scope` defaults to the wider
-`block` window (6,014 fires against `sentence`'s 1,715); the referent admits single-word type
-names (`Config`, `Slice`, `Node`) at **+81 fires, +1.4 %**.
+nuisance is a cost where a miss is a false assurance. At `2b14f74`, `--referent-scope` defaults
+to the wider `block` window (**6,021** fires against `sentence`'s **1,792**), and the referent
+admits single-word type names (`Config`, `Slice`, `Node`) at **+82 fires, +1.4 %**.
 
 **THE MEMBERSHIP FLOOR IS THE PART TO STEAL** — `prose_interval_census.py`'s lesson re-used,
 since a count floor stays green over a predicate whose membership is wrong. Two exemplars are
-pinned at the landed revision `cafc711`, one per population, each required to contribute a hit
-**of its own class**; a historical blob cannot move, so the pin needs no no-rewrite rule over
-`src/`. **NOT A GATE**: deployment is `CLAIM-SHAPE-SHADOW-RUN.3`'s ruling.
+pinned at `cafc711`, one per population, each required to contribute a hit **of its own class**;
+a historical blob cannot move. **NOT A GATE**: deployment is `CLAIM-SHAPE-SHADOW-RUN.3`'s.
 
 ## Output
 
