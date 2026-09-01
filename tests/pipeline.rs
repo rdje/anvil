@@ -10310,6 +10310,15 @@ fn dynamic_decision_operand_repair_introduces_no_combinational_cycle() {
 #[test]
 fn ir_node_order_violation_census() {
     const SEEDS: u64 = 40;
+    // The window is a SAMPLE, and a point estimate from one window is the gap
+    // `CLAIM_VERIFICATION.md` §4 names. The default stays `0` so the published
+    // figure's producer is the same command every time; `IR_NODE_ORDER_SEED_START`
+    // moves the window so a reader can falsify the rate rather than take it
+    // (`IR-NODE-ORDER-CLAIM.1a`).
+    let seed_start: u64 = std::env::var("IR_NODE_ORDER_SEED_START")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
 
     let mut modules = 0usize;
     let mut modules_with_violation = 0usize;
@@ -10323,7 +10332,7 @@ fn ir_node_order_violation_census() {
     // this partition is entirely `Constant`; any other kind falsifies that.
     let mut by_kind: BTreeMap<&'static str, usize> = BTreeMap::new();
 
-    for seed in 0..SEEDS {
+    for seed in seed_start..seed_start + SEEDS {
         let m = Generator::new(Config {
             seed,
             ..Config::default()
@@ -10392,6 +10401,10 @@ fn ir_node_order_violation_census() {
     eprintln!(
         "ir_node_order census: modules {modules_with_violation}/{modules} \
          gates {violating_gates}/{gates} operands {violating_edges}/{operand_edges}"
+    );
+    eprintln!(
+        "ir_node_order window: seeds {seed_start}..{}",
+        seed_start + SEEDS
     );
     let kinds = by_kind
         .iter()

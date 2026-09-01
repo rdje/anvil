@@ -57,6 +57,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -107,6 +108,29 @@ NON_CANDIDATES = {
     FINALIZE: "the function under inspection itself",
 }
 
+# `--attribute-intern`. `.1` published a MECHANISM sentence — that the aggregate is a
+# value the arena does not hold, appended at its end. `intern_constant` has TWO
+# branches and `max_ast_instances` defaults to **1**, so the reuse branch (return
+# `vec.last()`, the most recently created instance of that width/value) fires whenever
+# the value already exists, and it too can outrank the gate. `197 of 197 operands are
+# Constant` is satisfied by both, which is `0122` §(D)'s does-not-discriminate failure.
+# This mode measures the split at the call site instead of reasoning it.
+INTERN_SITE = "let (cid, _is_new) = m.intern_constant(width, const_acc);"
+INTERN_PROBE_EXPR = (
+    r"s/let \(cid, _is_new\) = m\.intern_constant\(width, const_acc\);"
+    r"/let (cid, _is_new) = m.intern_constant(width, const_acc); "
+    r"{ let same: Vec<NodeId> = m.nodes.iter().enumerate()"
+    r".filter(|(_, n)| matches!(n, Node::Constant { width: w, value: v } "
+    r"if *w == width \&\& *v == const_acc)).map(|(i, _)| i as NodeId).collect(); "
+    r'eprintln!("ir_node_order_intern is_new={} cid={} gate={} outranks={} '
+    r'same={} max_same={}", _is_new, cid, node_id, cid > node_id, same.len(), '
+    r"same.iter().copied().max().unwrap_or(cid)); }/gs"
+)
+INTERN_LINE_RE = re.compile(
+    r"ir_node_order_intern is_new=(true|false) cid=(\d+) gate=(\d+) "
+    r"outranks=(true|false) same=(\d+) max_same=(\d+)"
+)
+
 MEASURE_RE = re.compile(
     r"ir_node_order census:\s+modules\s+(\d+)/(\d+)\s+"
     r"gates\s+(\d+)/(\d+)\s+operands\s+(\d+)/(\d+)"
@@ -118,8 +142,39 @@ class ProbeError(RuntimeError):
     """A floor tripped: the experiment did not run, so no number may be published."""
 
 
+# Set by `--seed-start`; forwarded to the census test, whose window is a SAMPLE.
+SEED_START: int | None = None
+
+# Every child gets a deadline, per `0126`: on this workstation a freshly built
+# binary can stall **before `main`** in `_dyld_start` at zero CPU while
+# `syspolicyd` validates it, and a loop without a deadline waits forever. A
+# timeout here is a FLOOR — it raises `ProbeError`, so the configuration is
+# recorded UNMEASURABLE and never prints a digit. This loop runs `cargo test`
+# once per configuration, which is exactly the shape `0126` names as unprotected.
+CHILD_TIMEOUT_S = 900
+
+
 def _run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, **kw)
+    env = None
+    if SEED_START is not None:
+        env = dict(os.environ, IR_NODE_ORDER_SEED_START=str(SEED_START))
+    try:
+        return subprocess.run(
+            cmd,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=CHILD_TIMEOUT_S,
+            **kw,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise ProbeError(
+            f"`{' '.join(cmd[:4])}` did not finish within {CHILD_TIMEOUT_S}s. "
+            "A stalled run and a clean sweep publish the same number, so this is a "
+            "FLOOR and not a measurement — see decision 0126 (a freshly built "
+            "binary can stall before `main` at zero CPU)."
+        ) from exc
 
 
 def _disable_exprs(names: list[str]) -> dict[str, str]:
@@ -199,6 +254,75 @@ def measure(disabled: list[str]) -> dict:
                     f"{res.stderr.strip()[:300]}",
                     file=sys.stderr,
                 )
+
+
+def attribute_intern() -> int:
+    """Measure which `intern_constant` branch installs the outranking operand.
+
+    The probe prints one line per aggregate `fold_mixed_associative_constants`
+    installs, carrying `is_new` and whether the returned id outranks the gate. It
+    is deliberately reported ALONGSIDE the census figure rather than instead of
+    it: the probe sees installs at pass time, the census sees violations in the
+    FINISHED module, and the passes between them remove some. A split that did
+    not reconcile with 197 would be a number from another population.
+    """
+    applied = False
+    try:
+        res = _run([str(NEGATIVE_CONTROL), "apply", COMPACT, INTERN_PROBE_EXPR])
+        if res.returncode != 0:
+            raise ProbeError(
+                f"apply failed for the intern probe (exit {res.returncode}): "
+                f"{res.stderr.strip()[:300]}"
+            )
+        applied = True
+        run = _run(["cargo", "test", "--test", "pipeline", TEST, "--", "--nocapture"])
+        out = run.stdout + run.stderr
+        rows = INTERN_LINE_RE.findall(out)
+        census = MEASURE_RE.search(out)
+        if not rows or not census:
+            raise ProbeError(
+                "the probe printed no install line, or the census line is missing — "
+                "a configuration that prints nothing is a FLOOR, not a zero. "
+                f"cargo exit {run.returncode}. tail: {out.strip()[-400:]}"
+            )
+    finally:
+        if applied:
+            r = _run([str(NEGATIVE_CONTROL), "restore", COMPACT])
+            if r.returncode != 0:
+                print(
+                    f"ir-node-order-attribution: RESTORE FAILED for {COMPACT}: "
+                    f"{r.stderr.strip()[:300]}",
+                    file=sys.stderr,
+                )
+
+    installs = len(rows)
+    outranking = [r for r in rows if r[3] == "true"]
+    fresh = [r for r in outranking if r[0] == "true"]
+    reused = [r for r in outranking if r[0] == "false"]
+    # Does the dedup table hand back the NEWEST duplicate? `vec.last()` is the
+    # table's last entry, and `rebuild_instance_tables` repopulates it from the
+    # arena in ascending id order WITHOUT applying the cap — so the reading is
+    # that `last` means highest id. This measures it instead.
+    newest = [r for r in reused if r[1] == r[5]]
+    multi = [r for r in reused if int(r[4]) > 1]
+    surviving = int(census.group(3))
+
+    print(f"  aggregate installs                        {installs}")
+    print(f"  ... whose returned id OUTRANKS its gate   {len(outranking)}")
+    print(f"      via a FRESH append    (is_new=true)   {len(fresh)}")
+    print(f"      via dedup-table REUSE (is_new=false)  {len(reused)}")
+    print(f"          ... where the key has >1 instance {len(multi)}")
+    print(f"          ... where the reused id is the HIGHEST of its key"
+          f"        {len(newest)}")
+    print(f"  violating gates in the FINISHED module    {surviving}")
+    print()
+    print(
+        "  The last row is a DIFFERENT POPULATION from the ones above it and the "
+        "gap is not an error: those count installs (the pass runs three times per "
+        "module), this counts violating gates in the finished module, and later "
+        "passes remove some. Read the split, never the difference."
+    )
+    return 0
 
 
 def _finalize_body() -> str:
@@ -325,6 +449,14 @@ def self_test() -> int:
         )
     )
 
+    rows.append(
+        (
+            "S8 the intern probe targets the real call site, verbatim",
+            INTERN_SITE in (ROOT / COMPACT).read_text(encoding="utf-8"),
+            f"`{INTERN_SITE}` present in {COMPACT}",
+        )
+    )
+
     for name, ok, detail in rows:
         print(f"{'PASS' if ok else 'FAIL'}  {name}  ({detail})")
     bad = sum(1 for _, ok, _ in rows if not ok)
@@ -345,9 +477,20 @@ def main() -> int:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument(
+        "--attribute-intern",
+        action="store_true",
+        help="measure which intern_constant branch installs the outranking operand",
+    )
+    ap.add_argument(
         "--quick",
         action="store_true",
         help="baseline + leave-one-active + all-disabled (skips the disable-one arm)",
+    )
+    ap.add_argument(
+        "--seed-start",
+        type=int,
+        default=None,
+        help="move the census window (default 0); the window is a sample, not the population",
     )
     ap.add_argument(
         "--only",
@@ -356,8 +499,18 @@ def main() -> int:
     )
     args = ap.parse_args()
 
+    global SEED_START
+    SEED_START = args.seed_start
+
     if args.self_test:
         return self_test()
+
+    if args.attribute_intern:
+        try:
+            return attribute_intern()
+        except ProbeError as exc:
+            print(f"ir-node-order-attribution: FLOOR: {exc}", file=sys.stderr)
+            return 2
 
     picked = [
         n for n in CANDIDATE_NAMES if args.only is None or args.only in n

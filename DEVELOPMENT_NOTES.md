@@ -27625,3 +27625,52 @@ gate count at 37,830 against 37,809 says the class moved. The same row without t
 number is equally consistent with the generator having stopped producing gates — which is why
 the census test asserts its denominators and asserts nothing at all about the numerator: the
 ruling belongs to `.2`, and a test that pre-empted it would be a fix wearing a floor's clothes.
+
+## The rule was in the leaf's own Decisions section, applied one level too high (2026-09-01)
+
+`IR-NODE-ORDER-CLAIM.1a`, on an owner challenge — *"does the finding hold?"* — with no gate
+red. `.1` had landed the day before, through 14 doctrines, 963 tests and two lint gates.
+
+**`.1`'s Decisions section states `0122` §(D)'s rule** — where a claim is *X causes Y*, the
+experiment must discriminate — and applies it correctly to the **pass** question, reporting
+all three arms. In the same commit it published a **mechanism**: *"a value the arena does not
+hold is appended at the end and written back into an earlier gate."* Its evidence for that was
+**197 of 197 violating operands are `Node::Constant`** — which is satisfied by **both** branches
+of `intern_constant`. The rule was applied one level too high and the same failure recurred
+underneath it.
+
+**Measured:** of 505 aggregate installs, 279 return an id that outranks their gate. **35
+(12.5 %)** are the fresh append; **244 (87.5 %)** are the **reuse** branch, which appends
+nothing. `max_ast_instances` defaults to `1`, so reuse fires whenever that `(width, value)`
+already exists.
+
+**The corrected mechanism is better than the one it replaces, which is the usual shape of this
+correction.** *"A new node is appended"* is an accident of how a `Vec` grows. The truth is a
+design property with a name: **a value-keyed dedup table hands back the newest duplicate.**
+`intern_constant`'s reuse branch returns `vec.last()`, and `rebuild_instance_tables` — run by
+four passes — repopulates `const_instances` from the arena **in ascending id order and without
+applying the cap**, so `last` is the highest id. Measured at **244 of 244**, with **228** having
+more than one instance to choose from. A table keyed by *value* has no notion of *position*.
+
+**Two more, both self-found once the first was.** `0.52 %` and `35 of 40` were properties of
+seeds `0..40` published as the population; three windows give **0.41–0.52 %** over **32–36 of
+40**. And *"`compact_node_ids` removes 53"* is `250 − 197` across two different graphs, so it
+measures `removed − created`; this file said **net** and three other surfaces said **removes**.
+
+**The transferable rule: a discriminating-experiment discipline binds at every level of the
+claim, not at the level you happened to be arguing about.** `.1` was arguing about passes, so it
+armed the rule there. The sentence that shipped wrong was about **branches inside one pass**,
+and nothing carried the discipline down. The cheap test is mechanical: for each published
+*because*, ask what else would produce the same evidence — and if the answer is *"the other
+branch of the function I just read"*, the evidence is an illustration.
+
+**And a fourth finding, from the machine.** The first re-run of window `0..40` **stalled before
+`main` at 0:00.00 CPU** and was floored by its deadline at `EXIT 124` instead of reporting a
+smaller number. That is [`0126`](docs/decisions/0126-a-freshly-built-binary-can-stall-before-main-and-a-gate-cannot-tell.md)'s
+quirk, confirmed live rather than assumed: `syspolicyd` at 12 % CPU with **3,718 minutes**
+accumulated, against the **3,155** `0126` recorded on `2026-08-30` — the condition has worsened.
+`0126` names loops that shell out without a deadline as unprotected and deliberately does not
+enumerate them. `scripts/ir_node_order_attribution.py` was one, running `cargo test` 32 times
+per sweep, and it now carries `CHILD_TIMEOUT_S`. The 32-configuration table it published was
+taken before that guard existed: it completed, so the numbers stand, but they were luckier than
+they should have been.

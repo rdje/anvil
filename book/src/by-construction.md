@@ -282,20 +282,30 @@ all, whose fan-in is empty — so no reachability question arises. Both
 findings have their own trees: `POOL-INDEX-STALENESS` and
 `IR-NODE-ORDER-CLAIM`.
 
-**How false, and why.** Measured `2026-09-01` at default knobs over 40
-seeds: **197 of 37,809 gates (0.52 %)**, in **35 of 40 modules**, read
-an operand whose `NodeId` is at or above their own — and **197 of 197**
-of those operands are constants. One post-construction pass accounts
-for the whole class. `fold_mixed_associative_constants` aggregates a
-gate's constant operands into one value and interns it; a value the
-arena does not already hold is **appended at the end** and then written
-back into an associative gate that sits earlier in the arena, which is
-`operand_id > gate_id` by construction. Disable that one pass and the
-class is `0`, with the gate denominator unmoved.
+**How false.** Measured `2026-09-01` at default knobs over three
+windows of 40 seeds: **0.41 %–0.52 % of gates**, in **32–36 of 40
+modules**, read an operand whose `NodeId` is at or above their own.
+The rate is given as an interval because it is one — a single window
+reads as more precise than it is. What does *not* vary is the kind:
+**540 of 540** of those operands, across all three windows, are
+constants.
+
+**And why.** One post-construction pass accounts for the whole class:
+disable `fold_mixed_associative_constants` and the count is `0`, with
+the gate denominator unmoved. It aggregates a gate's constant operands
+into a single value and interns it — and the interning is where the
+ordering is lost, in a way worth stating precisely, because the
+obvious guess is wrong. The obvious guess is that a new constant is
+appended at the end of the arena; that happens, but it is only **35 of
+279** cases. In **244 of 279**, the value already exists and the
+dedup table simply **hands it back** — returning the **highest-id**
+duplicate of that `(width, value)`, measured in **244 of 244** reuse
+cases. A table keyed by *value* has no notion of *position*, so it can
+give a gate a node that did not exist when the gate was built.
 
 The compaction pass whose comment states the invariant is the one pass
-measured *not* to break it: it removes 53 of these gates as unreachable
-and produces none on its own. So the arena is a valid DAG that is
+measured *not* to break it: it is a **net** remover of 53 of these
+gates and produces none on its own. So the arena is a valid DAG that is
 simply not stored in topological order — the ordering is an artefact of
 construction that a later pass is free to disturb, and nothing today
 re-establishes it. Whether that is repaired, narrowed to what is true,
