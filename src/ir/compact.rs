@@ -2374,12 +2374,30 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
         return 0;
     }
 
-    // 3. Build old-id → new-id mapping. Order-preserving so
-    //    topological order is preserved: node at old index i with
-    //    reachable[i] == true goes to the next available new
-    //    index. Operands of any Gate keep `new_id < parent_new_id`
-    //    because they had `old_id < parent_old_id` (IR invariant)
-    //    and both survived.
+    // 3. Build old-id → new-id mapping. The mapping is **monotone**:
+    //    surviving nodes are visited in ascending old index and take
+    //    the next available new index, so `old_i < old_j` implies
+    //    `new_i < new_j` for any two survivors. That is the whole
+    //    guarantee, and it is enough — this pass PRESERVES whatever
+    //    relative order it is given and never needs to know what that
+    //    order is.
+    //
+    //    It used to say operands keep `new_id < parent_new_id`
+    //    "because they had `old_id < parent_old_id` (IR invariant)".
+    //    THAT PREMISE IS FALSE and was measured so
+    //    (`IR-NODE-ORDER-CLAIM`, decision `0127`): 0.41–0.52 % of gates
+    //    read an operand whose id is at or above their own, in 32–36 of
+    //    40 default-knob modules. Monotonicity does not depend on it —
+    //    it maps a violation forward unchanged, exactly as it maps a
+    //    well-ordered pair forward unchanged.
+    //
+    //    The invariant that IS true, and that
+    //    `ir_node_order_outranking_operands_are_constants` gates:
+    //    **a gate's operands precede it, unless the operand is a
+    //    `Node::Constant`.** That is what `emit`'s projections and
+    //    `metrics`' depth pass actually rely on, because a constant
+    //    renders as an inline literal and never needs a statement, a
+    //    wire, or a depth entry.
     let mut old_to_new: HashMap<NodeId, NodeId> = HashMap::with_capacity(n);
     let mut next_new_id: NodeId = 0;
     for old_id in 0..n as NodeId {

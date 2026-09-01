@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `IR-NODE-ORDER-CLAIM`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: `Quality / signoff-grade emission — generator correctness`
 - Created: `2026-08-30`
 - Last updated: `2026-09-01`
@@ -72,7 +72,7 @@ author to reach for the id comparison will find the same comment asserting it is
 ## Task Tree
 
 - ID: `IR-NODE-ORDER-CLAIM`
-  Status: `active`
+  Status: `done`
   Goal: `The comment justifying compact_node_ids' order-preservation says something true, and anything that relies on node order is known.`
   Children: `IR-NODE-ORDER-CLAIM.0`, `IR-NODE-ORDER-CLAIM.1`, `IR-NODE-ORDER-CLAIM.1a`, `IR-NODE-ORDER-CLAIM.2`
 
@@ -98,7 +98,7 @@ author to reach for the id comparison will find the same comment asserting it is
   Commit: `this IR-NODE-ORDER-CLAIM.1a commit`
 
 - ID: `IR-NODE-ORDER-CLAIM.2`
-  Status: `active`
+  Status: `done`
   Goal: `Enumerate what depends on node order, then rule: restore the invariant, narrow the claim, or record that nothing depends on it.`
   Acceptance: `THE ENUMERATION COMES FIRST AND IT IS THE LEAF'S REAL WORK. At least: emit/sv.rs's statement order; the projection surfaces that lower a cone into PROCEDURAL code, where order is NOT free (function / task / cone-function / multi-output-task / always_comb); compact_node_ids' own correctness argument; and any consumer that walks m.nodes assuming operands precede their gate. For each, state whether it is affected and how it was checked. THEN RULE. (i) Restore the invariant by topologically renumbering -- total, and it changes EVERY emitted artifact, so it is an intended output change under COMMIT.md's snapshot-acceptance protocol and needs its own justification beyond tidiness. (ii) Narrow the comment to what is true and state what compact_node_ids actually guarantees (a consistent renumbering), which costs nothing and fixes the thing that is actually wrong. (iii) Assert the invariant somewhere so it cannot silently rot -- only honest if (i) makes it true first. IF THE ANSWER IS THAT NOTHING DEPENDS ON IT, SAY SO PLAINLY AND CLOSE THE TREE: a false comment removed is a real repair, and inventing work to justify the tree would be worse than closing it.`
   Verification: `pending`
@@ -113,19 +113,20 @@ author to reach for the id comparison will find the same comment asserting it is
   Commit: `this IR-NODE-ORDER-CLAIM.2a commit`
 
 - ID: `IR-NODE-ORDER-CLAIM.2b`
-  Status: `in_progress`
+  Status: `done`
   Goal: `Measure the candidate treatments, then rule: restore the invariant, narrow the claim, or record that nothing depends on it.`
   Acceptance: `MEASURE THE TREATMENT, DO NOT PRICE IT BY REASONING -- .1a's Open Question asked how much intern_constant returning vec.first() instead of vec.last() would recover and REFUSED to estimate it; the owner's answer is that refusing to measure what is measurable is not humility. Run it: substitute first() for last() through negative_control.sh, measure the class in the FINISHED module (which counts the remap-propagated route as well as the direct one), and run tests/snapshots.rs, which is the byte-identity ORACLE for the cost. THE COST QUESTION HAS A STRUCTURAL HALF ALREADY: emit/sv.rs's node_ref renders Node::Constant as const_literal(width, value), so a constant NodeId never appears in the emitted text -- but the id still participates in dynamic.sort_unstable() and in structural signatures, so output CAN still move and the snapshot oracle decides it, not that reading. THEN RULE, on .2a's enumeration plus this measurement, and state what the ruling does NOT claim -- the hierarchy lane, the curated knob profiles and the non-DUT lanes stay unmeasured.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-09-01, decision 0127. TWO TREATMENTS REFUSED WITH NUMBERS, ONE ADOPTED, AND THE ADOPTED ONE IS NOT THE ONE .2 EXPECTED TO BE HONEST. REFUSED (i), TOPOLOGICAL RENUMBERING: it changes EVERY emitted artifact to establish a property .2a measured that nothing depends on. README.md principle 3 makes byte-identical output a guarantee rather than a preference, so spending it needs a beneficiary and the enumeration found none. REFUSED (iv), intern_constant returning vec.first() instead of vec.last() -- THE OPTION .1a RAISED AND DECLINED TO ESTIMATE, MEASURED HERE BECAUSE DECLINING TO MEASURE WHAT IS MEASURABLE IS NOT HUMILITY. Substituted through negative_control.sh, tree restored: 197 -> 34 violating gates, 35 of 40 -> 21 of 40 modules, denominator held at 37,812 against 37,809. It recovers 83 percent AND DOES NOT REACH 0, so it makes the strong invariant no truer and buys no gate. Its cost came from the BYTE-IDENTITY ORACLE rather than from an argument: tests/snapshots.rs moves 3 of 6, and every change is COMMUTATIVE-OPERAND REORDERING (mux_20 ^ and_75 ^ 3 h4 becomes 3 h4 ^ mux_20 ^ and_75) because dynamic.sort_unstable() orders operands by id and a lower-id constant sorts to the front. Semantically neutral, textually real. Paying an intended-output change for 83 percent of a property nothing consumes is the wrong trade, refused on that arithmetic and not on taste. ADOPTED (ii) PLUS (iii), AND (iii) IS THE PART THAT MATTERS. The comment now states what the pass actually guarantees -- the mapping is MONOTONE, survivors visited ascending and taking the next new index, so old_i < old_j implies new_i < new_j -- and says explicitly that the old premise was false, so the sentence cannot be read back as an invariant. THE WEAKER INVARIANT THAT IS TRUE IS NOW GATED: a gate's operands precede it UNLESS the operand is a Node::Constant. .2 said option (iii) was only honest if (i) made the invariant true first, which is correct OF THE STRONG ONE; the weak one is true today without (i), and it is exactly what the consumers rely on -- node_ref renders a Constant as an inline literal needing no statement, wire or name, and metrics.rs never assigns a depth[] entry to a non-gate. ir_node_order_outranking_operands_are_constants is the tripwire and BOTH ITS FLOORS WERE MADE TO GO RED ON PURPOSE (negative_control.sh probe, exit 101 twice, tree restored byte-identical): widening the predicate so non-constants qualify fires the offender assertion, and making the class unreachable fires the vacuity floor, so a window that stopped sampling the class cannot pass silently. WHAT THIS RULING DOES NOT CLAIM, stated rather than left implied: the population is the flat DUT lane at default knobs -- hierarchy_depth > 0, the curated knob profiles and the microdesign/frontend lanes are UNMEASURED; 540 of 540 is an observation over three 40-seed windows and not a proof, which is precisely why the property is gated rather than assumed; and the first() figure is one run of one treatment, not an enumeration of the treatment space. CHECKS RUN: cargo test --test pipeline ir_node_order (3 passed); two negative-control probes; scripts/reverify_run.py --changed re-running 0127's six structural legs; cargo check --all-targets; cargo test; scripts/hygiene.sh; scripts/check_doctrines.sh.`
+  Commit: `this IR-NODE-ORDER-CLAIM.2b commit`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `IR-NODE-ORDER-CLAIM.2b` | `in_progress` | Measure the `first()`-for-`last()` treatment rather than pricing it — `.1a` refused to estimate it, and refusing to measure what is measurable is not humility. |
+| — | **None active — tree `done`** | `done` | All four Acceptance Criteria met. `0127` narrows the claim and gates the weaker invariant that is true; the two renumbering-shaped treatments are refused **with their numbers**. |
+| — | `IR-NODE-ORDER-CLAIM.2b` | `done` | **Ruled `2026-09-01`** ([`0127`](../decisions/0127-the-invariant-is-false-nothing-depends-on-it-and-the-weaker-true-one-is-gated.md)). `first()` measured at **197 → 34** (83 %, reaches no gate, moves 3 of 6 snapshots) and **refused**. |
 | — | `IR-NODE-ORDER-CLAIM.2a` | `done` | **Enumerated `2026-09-01`.** Four consumers immune by construction; **`metrics.rs`'s depth pass is not** — it is saved only by the class being 100 % `Constant`, now measured at **40/40** modules agreeing with an order-independent recomputation. |
-| — | `IR-NODE-ORDER-CLAIM.2` | `active` | The ruling, which depends on what turns out to consume node order — and the honest outcome may be to narrow a comment and close. It waits on `.1a`: a ruling built on `.1`'s mechanism sentence would inherit its defect. |
+| — | `IR-NODE-ORDER-CLAIM.2` | `done` | The ruling, which depends on what turns out to consume node order — and the honest outcome may be to narrow a comment and close. It waits on `.1a`: a ruling built on `.1`'s mechanism sentence would inherit its defect. |
 | — | `IR-NODE-ORDER-CLAIM.1a` | `done` | **Corrected `2026-09-01`.** `.1`'s mechanism was the **minority** branch: **244 of 279** outranking operands come from dedup-table **reuse**, **35** from the append it published. `244/244` reuse cases return the **highest** id of their key. Rate is an interval, **0.41–0.52 %**. |
 | — | `IR-NODE-ORDER-CLAIM.1` | `done` | **Measured `2026-09-01`.** **197 of 37,809** gates in **35 of 40** modules; **197 of 197** violating operands are `Constant`; sole necessary producer `fold_mixed_associative_constants` (**197 → 0**), and `compact_node_ids` **removes 53** rather than creating any. |
 | — | `IR-NODE-ORDER-CLAIM.0` | `done` | **Registered `2026-08-30`.** `compact_node_ids` calls `operand_id < gate_id` an IR invariant; measured false on the **default** artifact at seed 1 (gate 665 reads operand 823). |
@@ -181,28 +182,26 @@ author to reach for the id comparison will find the same comment asserting it is
 
 ## Open Questions
 
-- **Does any procedural projection depend on it?** Continuous assignments are
-  order-independent, but `function` / `task` / `cone-function` / `always_comb` lowering emits
-  statements whose order can matter. `.2` owes the answer per surface.
+- ~~**Does any procedural projection depend on it?**~~ **ANSWERED by `.2a`: no, and structurally.**
+  `cone_function_emit` builds its body by a **post-order fan-in walk**, deriving a topological
+  order rather than assuming the arena is one. The order-dependent consumer turned out to be
+  `metrics.rs`'s depth pass, which the tree had not suspected.
 - ~~**Is the violation reachable at construction, or only through the cleanup passes?**~~
   **ANSWERED by `.1`, `2026-09-01`: only through the cleanup passes.** Every violating operand
   is a `Node::Constant` (**197 of 197**) and the sole necessary producer is
   `fold_mixed_associative_constants`, which runs after every builder. Construction interns a
   gate only once its operands exist, so *"operands precede their gate"* holds of a
   freshly-built module and is broken by a later aggregate.
-- ~~**Does a fresh `intern_constant` have to append?**~~ **SUPERSEDED by `.1a`: the question was
-  about the wrong branch.** The live question is narrower and has a lead. `intern_constant`'s
-  reuse branch returns `vec.last()` — measured at the **highest** id of its key in **244 of
-  244** cases, with a real choice in **228** of them. `vec.first()` is a one-word alternative
-  that is *position-aware in the right direction*. **How much it would actually recover is
-  unmeasured and must not be assumed**: the lowest-id instance of a key can still have been
-  minted after the gate, and 16 of 244 keys hold only one instance, so `first == last` there.
-  `.2` owns whether to measure it, and whether the byte-identical output change it would force
-  is worth it.
-- **Is the class a fact about the flat lane only?** `.1` measured `generate_module` at default
-  knobs and `.1a` added two more seed windows on the same lane. `hierarchy_depth > 0`, the
-  curated knob profiles and the non-DUT lanes remain unmeasured, and `.2` should say whether
-  its ruling claims them.
+- ~~**Would `vec.first()` recover the class?**~~ **ANSWERED by `.2b`, and the deferral was the
+  mistake.** `.1a` called it *"unmeasured and must not be assumed"* and handed it on; it was
+  measurable in one experiment. **Measured: 197 → 34** (83 %, 35 of 40 → 21 of 40 modules,
+  denominator held), which **reaches no gate**, and **3 of 6** snapshots move by commutative-operand
+  reordering. **Refused with the number** ([`0127`](../decisions/0127-the-invariant-is-false-nothing-depends-on-it-and-the-weaker-true-one-is-gated.md) §(b)).
+- **Is the class a fact about the flat lane only?** **Still open, and `0127` says so in terms
+  rather than claiming otherwise.** `hierarchy_depth > 0`, the curated knob profiles and the
+  microdesign / frontend lanes are unmeasured. The gate
+  `ir_node_order_outranking_operands_are_constants` samples the flat lane only, so a hierarchy
+  design breaking the weak invariant would not be caught. A successor tree would own that.
 
 ## Blockers
 
@@ -212,6 +211,7 @@ author to reach for the id comparison will find the same comment asserting it is
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-09-01` | `IR-NODE-ORDER-CLAIM.2b` | `cargo test --test pipeline ir_node_order -- --nocapture` (3 passed); two `negative_control.sh probe` runs making the new gate's offender path and vacuity floor go **RED** (exit 101 each, tree restored byte-identical); the `vec.first()` treatment measured under `negative_control.sh` with `tests/snapshots.rs` as the cost oracle; `python3 scripts/reverify_run.py --changed` re-running `0127`'s six structural legs; `cargo check --all-targets`; `cargo test`; `scripts/hygiene.sh`; `scripts/check_doctrines.sh`. | **Two treatments refused with numbers, one adopted.** Topological renumbering **refused** — it changes every artifact for a property with no measured beneficiary. `vec.first()` **measured at 197 → 34** (83 %, 35/40 → 21/40 modules, denominator held at 37,812 vs 37,809): recovers most of the class, **reaches no gate**, and moves **3 of 6** snapshots by commutative-operand reordering — **refused on that arithmetic**. **Adopted:** the comment now states the pass's real guarantee (a **monotone** remap) and that the old premise was false, and the weaker true invariant — *operands precede their gate unless the operand is a `Constant`* — is **gated**, with both floors proved RED on purpose. |
 | `2026-09-01` | `IR-NODE-ORDER-CLAIM.2a` | `cargo test --test pipeline ir_node_order -- --nocapture` (2 passed, the new depth-agreement test among them); `cargo check --all-targets`; `cargo test`; `scripts/hygiene.sh`; `scripts/check_doctrines.sh`. | **Four of five consumers are immune by construction; the fifth is immune only by a property of the population.** `emit/sv.rs`'s continuous assigns are order-independent and a `Constant` operand renders as an **inline literal** (`node_ref` → `const_literal`), needing no statement. The procedural projections build their bodies by a **post-order fan-in walk**, deriving topological order rather than assuming it. `compact_node_ids`' remap is order-*preserving*, so the invariant is not load-bearing for its output. `validate.rs` / `analyze.rs` walks are per-node or memoized. **`metrics.rs`'s ascending depth pass reads `depth[operand]` while filling `depth[gate]`** and is sound only because a `Constant` never gets a `depth[]` entry — measured by recomputing with memoized recursion: **40/40 modules agree, deepest 94**, floored on the window containing a gate. |
 | `2026-09-01` | `IR-NODE-ORDER-CLAIM.1a` | `scripts/ir_node_order_attribution.py --self-test` (8/8, S8 added for the new probe); `--attribute-intern` (the branch split, measured at the call site through `negative_control.sh`); the census at three seed windows under a 300–420 s deadline; `cargo check --all-targets`; `cargo test`; `scripts/hygiene.sh`; `scripts/check_doctrines.sh`; tree verified clean after every mutation. | **Three of `.1`'s claims fail; the conclusion holds.** (1) **Mechanism wrong**: of **505** aggregate installs, **279** outrank their gate — **35 (12.5 %)** by the fresh append `.1` published, **244 (87.5 %)** by dedup-table **reuse**. **244 of 244** reuse cases return the **highest** id of their key, **228** with more than one instance to choose from. (2) **Point estimate**: 0.52 % is seeds `0..40`; three windows give **197/37,809 · 164/40,278 · 179/35,792** → **0.41–0.52 %** over **32–36 of 40** modules. The `Constant` partition **replicated at 540 of 540**. (3) **Net reported as gross** on `compact_node_ids removes 53`. (4) From the machine: window 0 first **floored at `EXIT 124`** on `0126`'s pre-`main` stall (`syspolicyd` 12 % CPU, **3,718 min** vs `0126`'s 3,155) — the instrument now carries `CHILD_TIMEOUT_S`. Unchanged on re-derivation: window-0 census to the digit, sole necessary producer, three reducers, eight inert passes, 15 isolation arms at 0, compaction cleared. |
 | `2026-09-01` | `IR-NODE-ORDER-CLAIM.1` | `scripts/ir_node_order_attribution.py --self-test` (7/7); `negative_control.sh probe` over that self-test, confirming S6 goes RED when a candidate is dropped; the full 32-configuration sweep, tree verified clean after it; `cargo test --test pipeline ir_node_order_violation_census -- --nocapture`; `cargo check --all-targets`; `cargo test`; `scripts/hygiene.sh`; `scripts/check_doctrines.sh`. | **The population, and a producer that is not the pass the claim is in.** 40 seeds, default knobs, flat lane: **197 of 37,809 gates (0.52 %)** in **35 of 40 modules**, **197 of 113,077 operand edges**, one violating operand per gate, **197 of 197** of them `Node::Constant`. Disabling `fold_mixed_associative_constants` alone takes it **197 → 0** with the denominator held at **37,830** vs 37,809; `fold_proven_gates` → **29**, `merge_equivalent_gates` → **178**, `flatten_posthoc_associative_gates` → **193**; eight passes return the baseline numerator *and* denominator to the byte. `compact_node_ids` disabled → **250 of 46,526** (it removes **53**); alone → **0 of 44,014**. All **15** leave-one-active arms are **0**, so nothing is sufficient alone. Both producers are tracked — the census test and the instrument — which is what `.0`'s reverted probe was not. |
@@ -221,6 +221,7 @@ author to reach for the id comparison will find the same comment asserting it is
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `IR-NODE-ORDER-CLAIM.2b` | `IR-NODE-ORDER-CLAIM.2b — the invariant is false, nothing depends on it, and the weaker true one gets the gate` | The ruling (`0127`). Narrows `compact_node_ids`' comment and gates the weak invariant. **The only leaf in this tree that touches `src/`** — a comment. |
 | `IR-NODE-ORDER-CLAIM.2a` | `IR-NODE-ORDER-CLAIM.2a — four consumers are immune by construction, one by a property of the population` | Enumerates every consumer of node order and measures the only order-dependent one. **No `src/` change.** |
 | `IR-NODE-ORDER-CLAIM.1a` | `IR-NODE-ORDER-CLAIM.1a — the mechanism was the minority branch, and the rate was one window` | Corrects three of `.1`'s claims additively per `0056`; promotes `--attribute-intern`, `--seed-start` and a `0126` deadline. **No `src/` change.** |
 | `IR-NODE-ORDER-CLAIM.1` | `IR-NODE-ORDER-CLAIM.1 — 197 of 37,809, and the producer is not the pass that claims it` | Ships `ir_node_order_violation_census` (`tests/pipeline.rs`) and `scripts/ir_node_order_attribution.py` + its record. **No `src/` change** — the ruling is `.2`'s. |
@@ -254,3 +255,9 @@ author to reach for the id comparison will find the same comment asserting it is
   receives a `depth[]` entry. Now measured at **40/40** against an order-independent
   recomputation. The projections turned out immune *structurally* — they topologically sort —
   which is the opposite of what the leaf expected to find.
+
+- `2026-09-01` (`.2b`): **Closed.** `0127` rules: the invariant is false, nothing depends on it,
+  topological renumbering and `vec.first()` are both **refused with their measured numbers**, and
+  what lands is the weaker invariant that is true — *operands precede their gate unless the
+  operand is a `Constant`* — with a gate whose floors were made to go RED on purpose. All four
+  Acceptance Criteria met. The tree opened on a false comment and closes on a true gate.

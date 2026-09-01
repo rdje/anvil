@@ -10521,3 +10521,89 @@ fn ir_node_order_metrics_depth_is_order_independent() {
     );
     eprintln!("ir_node_order depth agreement: {checked}/{checked} modules, deepest {deepest}");
 }
+
+/// `IR-NODE-ORDER-CLAIM.2b` — the invariant that is true, gated so it cannot rot.
+///
+/// `compact_node_ids` used to call `operand_id < gate_id` an *IR invariant*. It is
+/// false: `.1` measured 0.41–0.52 % of gates reading an operand at or above their
+/// own id. Restoring it would mean topologically renumbering the arena, which
+/// changes every emitted artifact for a property `.2a` measured that **nothing
+/// depends on** — so the ruling (`0127`) refuses that, and asserts the weaker
+/// statement that is both true and load-bearing:
+///
+/// > a gate's operands precede it, **unless the operand is a `Node::Constant`**.
+///
+/// This is what the consumers actually need. `emit/sv.rs`'s `node_ref` renders a
+/// `Node::Constant` as `const_literal(width, value)` — an inline literal that needs
+/// no preceding statement, no wire and no name — so a constant operand is invisible
+/// to statement ordering. `metrics.rs`'s ascending depth pass never assigns a
+/// `depth[]` entry to a non-gate, so a constant reads `0` whether it has been
+/// visited or not.
+///
+/// **The day a non-constant outranks its gate, both of those stop holding** —
+/// silently, in a metric and in a procedural projection. This test is the tripwire,
+/// and it is deliberately a *separate* test from the census: the census reports
+/// counts and asserts only its denominators, because `scripts/ir_node_order_attribution.py`
+/// re-runs it under mutated pipelines where the class legitimately moves.
+#[test]
+fn ir_node_order_outranking_operands_are_constants() {
+    let seed_start: u64 = std::env::var("IR_NODE_ORDER_SEED_START")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    const SEEDS: u64 = 40;
+
+    let mut offenders: Vec<String> = Vec::new();
+    let mut outranking = 0usize;
+    let mut gates = 0usize;
+
+    for seed in seed_start..seed_start + SEEDS {
+        let m = Generator::new(Config {
+            seed,
+            ..Config::default()
+        })
+        .generate_module();
+
+        for (idx, node) in m.nodes.iter().enumerate() {
+            let Node::Gate { op, operands, .. } = node else {
+                continue;
+            };
+            gates += 1;
+            for &operand in operands {
+                if operand as usize >= idx {
+                    outranking += 1;
+                    if !matches!(m.nodes[operand as usize], Node::Constant { .. }) {
+                        offenders.push(format!(
+                            "seed {seed}: gate {idx} {op:?} reads operand {operand}, which is                              {:?} — not a Constant",
+                            m.nodes[operand as usize]
+                        ));
+                    }
+                }
+            }
+        }
+    }
+
+    // Two floors. Without the first, a scan that matched no gate would report the
+    // same clean pass as a compliant tree; without the second, so would a window in
+    // which the class happened not to appear, and this test would be asserting
+    // nothing on the very population it exists for.
+    assert!(
+        gates > 0,
+        "the scan matched no Node::Gate across {SEEDS} modules"
+    );
+    assert!(
+        outranking > 0,
+        "no gate in seeds {seed_start}..{} read an operand at or above its own id, so the          Constant assertion below held vacuously. Either the class has been repaired — in          which case `0127`'s ruling should be revisited, since it is built on the class          existing and being harmless — or the window no longer samples it.",
+        seed_start + SEEDS
+    );
+    assert!(
+        offenders.is_empty(),
+        "a NON-CONSTANT operand now outranks its gate, which breaks the invariant          `0127` relies on. `metrics.rs`'s ascending depth pass will under-report          max_gate_depth for that gate, and a procedural projection that emits a          statement per operand can emit it before the operand is assigned.          {} offender(s), first 5:\n{}",
+        offenders.len(),
+        offenders.iter().take(5).cloned().collect::<Vec<_>>().join("\n")
+    );
+    eprintln!(
+        "ir_node_order weak invariant: {outranking} outranking operand(s) across {gates} \
+         gates, all Constant"
+    );
+}

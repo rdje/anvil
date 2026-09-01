@@ -27712,3 +27712,44 @@ emitted text. That single fact is why the falsified invariant is harmless across
 enumeration: a constant operand never needs a preceding statement, a wire, or a `depth[]` entry.
 The class is benign **because** of what it is made of, and the weaker invariant that is actually
 load-bearing is *operands precede their gate **unless** the operand is a `Constant`*.
+
+## Refusing a fix that works, on arithmetic rather than taste (2026-09-01)
+
+`IR-NODE-ORDER-CLAIM.2b`, decision `0127`. The tree ends by **declining** a change that
+demonstrably improves the thing it was opened about, and the reasoning is worth keeping because
+the tempting move was the other way.
+
+**The candidate.** `intern_constant`'s reuse branch returns `vec.last()` — the *newest* duplicate
+of a `(width, value)`, which is the one most likely to outrank the gate being rewritten.
+`vec.first()` is a one-word change pointing the other way. `IR-NODE-ORDER-CLAIM.1a` raised it,
+called it *"unmeasured and must not be assumed"*, and handed it on. **That deferral was the
+error**: it was measurable in a single experiment, and declining to measure what is measurable is
+not humility.
+
+**Measured**, substituted through `negative_control.sh`: **197 → 34** violating gates, **35 of 40
+→ 21 of 40** modules, denominator held at 37,812 against 37,809. It removes **83 %** of the class.
+
+**And it is still refused.** Three numbers decide it, none of them a preference:
+
+1. **It reaches no threshold.** 34 ≠ 0, so the strong invariant stays false and no gate becomes
+   available that was not available before. An 83 % reduction in a property with **no measured
+   consumer** buys nothing that can be asserted.
+2. **The cost is real and came from an oracle, not an argument.** `tests/snapshots.rs` moves
+   **3 of 6**. Every diff is commutative-operand reordering — `mux_20 ^ and_75 ^ 3'h4` becomes
+   `3'h4 ^ mux_20 ^ and_75` — because `dynamic.sort_unstable()` orders by id and a lower-id
+   constant sorts to the front. Semantically neutral; textually an **intended output change** under
+   `COMMIT.md`'s snapshot protocol.
+3. **`README.md` principle 3 makes byte-identical output a guarantee, not a preference.** Spending
+   it requires a beneficiary, and `.2a`'s enumeration found none.
+
+**What landed instead is the better outcome and it was not on `.2`'s option list.** `.2` offered
+(i) restore, (ii) narrow the comment, (iii) assert it *"only honest if (i) makes it true first"*.
+That is right **about the strong invariant** and wrong about the weak one: **operands precede
+their gate unless the operand is a `Constant`** is true today, needs no renumbering, and is
+*exactly* what the consumers rely on. So (iii) became honest by a route the leaf that wrote it did
+not anticipate — and the tree closes with a **gate** where it opened with a false comment.
+
+**The transferable rule: a fix that reduces a metric is not thereby worth landing.** Ask what
+threshold it crosses, what assertion it makes available, and what guarantee it spends. Here the
+answers were *none*, *none*, and *byte-identical output* — and the refusal is stronger evidence of
+having understood the class than the fix would have been.

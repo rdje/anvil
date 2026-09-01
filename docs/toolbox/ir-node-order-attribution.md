@@ -39,8 +39,11 @@ it.** Disabling `compact_node_ids` *raises* the count to **250 of 46,526**; run 
 produces **0 of 44,014**. On this population it is a **net** remover of **53** — the word
 is load-bearing, because 250 − 197 is a difference between two graphs and what it measures
 is `removed − created`, not `removed`. Neither arm can exclude its creating one while
-removing another; that it cannot is a reading of its monotone remap, not a measurement,
-and it is `IR-NODE-ORDER-CLAIM.2`'s to rule on.
+removing another; that it cannot is a reading of its monotone remap, not a measurement.
+**Ruled at [`0127`](../decisions/0127-the-invariant-is-false-nothing-depends-on-it-and-the-weaker-true-one-is-gated.md):**
+the comment is narrowed to the monotonicity the pass really guarantees, both renumbering-shaped
+treatments are refused with their measured numbers, and the weaker invariant that *is* true —
+*operands precede their gate unless the operand is a `Constant`* — is gated instead.
 
 **The producer is a value-keyed dedup table handing back the newest duplicate — NOT an
 append.** `.1` published *"a value the arena does not hold is appended at its end"*, which

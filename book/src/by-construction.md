@@ -308,8 +308,27 @@ measured *not* to break it: it is a **net** remover of 53 of these
 gates and produces none on its own. So the arena is a valid DAG that is
 simply not stored in topological order — the ordering is an artefact of
 construction that a later pass is free to disturb, and nothing today
-re-establishes it. Whether that is repaired, narrowed to what is true,
-or recorded as harmless is `IR-NODE-ORDER-CLAIM.2`'s ruling.
+re-establishes it.
+
+**The ruling, and why it is not "fix the ordering".** Every consumer of
+node order was enumerated and only one assumes it: `metrics`' depth
+pass, which walks the arena ascending. It is sound *because* the
+outranking operands are all constants — a constant is emitted as an
+inline literal, so it needs no statement, no wire and no depth entry,
+and the procedural projections derive their own topological order
+rather than assuming one. Nothing depends on the invariant, so
+renumbering the arena to restore it would change every emitted artifact
+for no beneficiary, and is refused. A one-word alternative — have the
+constant dedup table hand back the *oldest* duplicate instead of the
+newest — was **measured rather than argued**: it removes 83 % of the
+class, reaches no threshold worth gating, and moves the emitted text by
+reordering commutative operands. Refused with the number.
+
+What replaces the false claim is the weaker one that is **true**, and
+it is now gated: **a gate's operands precede it, unless the operand is
+a constant.** That is the property the emitter and the metrics actually
+rely on. The day a non-constant outranks its gate, a test fails instead
+of a depth being silently under-reported.
 
 The general lesson outlives this knob: **a construction-time guarantee
 binds the constructor.** A property of the *emitted artifact* holds end
