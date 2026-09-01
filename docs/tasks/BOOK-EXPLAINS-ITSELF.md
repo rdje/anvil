@@ -1,0 +1,149 @@
+# BOOK-EXPLAINS-ITSELF: the owner's only window explains itself in identifiers only the repository can resolve
+
+## Metadata
+
+- Tree ID: `BOOK-EXPLAINS-ITSELF`
+- Status: `active`
+- Roadmap lane: `Quality / documentation and continuity`
+- Created: `2026-09-01`
+- Last updated: `2026-09-01`
+- Owner: repo-local workflow (opened on an owner report: *"I do not understand your findings"*)
+
+## Goal
+
+The owner reviews the **book**, not the code. A finding published in the book must be
+understandable by someone who has read **none** of the task trees and **none** of the decision
+records — because that is the reader the book actually has.
+
+Today it is not. Measured `2026-09-01` over the 30 tracked chapters of `book/src`:
+
+| what | count |
+| --- | ---: |
+| chapters citing an identifier a book reader cannot resolve | **16 of 30** |
+| task-tree leaf-id citations (`SOME-TREE.4a1b`) | **57** |
+| decision-record number citations (`0127`) | **83** |
+| **total unresolvable citations** | **140** |
+
+`knobs.md` alone carries **40**. This is a **house style**, not one bad edit: the chapter this
+tree was opened over (`by-construction.md`, 5 + 5) is mid-pack, and its offending sentences were
+written by the same session that then failed to explain itself.
+
+## The argument, which is decision `0046`'s one level further
+
+[`0046`](../decisions/0046-book-never-links-outside-book-src.md) already ruled that the book
+**names** repo-root files rather than linking to them, because an `.md` link outside `book/src`
+renders dead — *"which is the surface the owner reviews"*. A **leaf id** or a **record number** is
+the same defect with the link removed: it is a citation to a surface the rendered book has no path
+to, and because it is not markdown, `BOOK-LINK-TARGETS` cannot see it.
+
+`0046` fixed the **form** of an outward reference. It did not ask whether the reference **explains
+anything to a book reader**. A filename at least names a real file; `IR-NODE-ORDER-CLAIM.2b` is an
+index into a tracking system the book reader has no map for.
+
+## Non-Goals
+
+- **Not a ban on provenance.** Where a claim came from is worth keeping. The rule is about where it
+  may sit, not whether it may exist.
+- **Not a prose-quality gate.** `DOCTRINE_ENFORCEMENT.md` §9 measures three separate refusals of
+  predicates over prose. Nothing here reads a sentence for clarity, and this tree must not pretend
+  otherwise: removing the crutch is not the same as writing well.
+- **Not a book rewrite.** The backlog drains under a ratchet; no slice rewrites chapters wholesale.
+- **Not the short-form live docs.** `TOOLBOX.md`, the task files and the decision records are read
+  *inside* the repository, where these identifiers resolve. The book is the surface with an outside
+  reader, and it is the only subject here.
+
+## Acceptance Criteria
+
+- The rule is stated in a decision record, with the measured class and its honest limits.
+- Explanatory prose in `book/src` stands without repo-internal identifiers; provenance is allowed
+  in a marked region.
+- A registered doctrine check pins the current count and lets it move **down only**, so the class
+  cannot grow while the backlog drains.
+- The chapter that produced the owner's report reads correctly to someone who has read nothing else.
+
+## Task Tree
+
+- ID: `BOOK-EXPLAINS-ITSELF`
+  Status: `active`
+  Goal: `A finding published in the book is understandable by a reader who has read none of the trees and none of the decision records.`
+  Children: `BOOK-EXPLAINS-ITSELF.0`, `BOOK-EXPLAINS-ITSELF.1`, `BOOK-EXPLAINS-ITSELF.2`, `BOOK-EXPLAINS-ITSELF.3`
+
+- ID: `BOOK-EXPLAINS-ITSELF.0`
+  Status: `done`
+  Goal: `Register this tree on an owner report, with the class measured rather than described.`
+  Acceptance: `The tree file exists with its Goal, Non-Goals and Acceptance Criteria; docs/TASK_TREE.md carries its row; and the class is stated as a COUNT over a named universe, not as an impression. State plainly what the measurement does NOT establish.`
+  Verification: `DONE 2026-09-01. OPENED ON AN OWNER REPORT -- "I do not understand your findings" -- which is not a failing gate, and could not be: nothing in this repository reads a book sentence. MEASURED over the 30 tracked chapters of book/src: 16 of 30 cite an identifier a book reader cannot resolve; 57 task-tree leaf ids and 83 decision-record numbers, 140 total. knobs.md carries 40, architecture.md 25, structured-emission.md 21. THE FINDING THAT MATTERS IS THAT IT IS SYSTEMIC: by-construction.md, the chapter whose new section produced the report, carries 5 and 5 and sits MID-PACK -- so the session that failed to explain itself was following the house style, not departing from it. WHAT THIS DOES NOT ESTABLISH, stated rather than left implied: a chapter with zero such citations is not thereby clear, and a chapter with many is not thereby unclear. The count measures a CRUTCH -- prose that leans on a reference the reader cannot follow -- and nothing here reads a sentence. That limit is DOCTRINE_ENFORCEMENT.md section 9's, measured there three times over three different prose predicates, and this tree inherits it rather than hoping to be the exception. NOT RULED HERE: the rule, the repair and the ratchet are .1, .2 and .3.`
+  Commit: `this BOOK-EXPLAINS-ITSELF.0 commit`
+
+- ID: `BOOK-EXPLAINS-ITSELF.1`
+  Status: `pending`
+  Goal: `Rule: explanatory prose stands without repo-internal identifiers, provenance moves to a marked region — and repair the chapter that produced the report, as the worked example.`
+  Acceptance: `THE RULING IS A DECISION RECORD, and it extends 0046 rather than restating it: 0046 fixed the FORM of an outward reference and this fixes whether the reference carries the explanation. THE REPAIR IS THE PROOF: rewrite by-construction.md's node-order section so a reader who has read no tree and no record understands what was found, what it means and what was decided -- conclusion first, in the book's own vocabulary, with provenance in a marked region at the end. DO NOT SUMMARIZE THE TREE; state the finding. A reader must not need to know what a leaf id is. STATE THE HONEST LIMIT IN THE RECORD: this removes a crutch and cannot make prose clear, and a sentence that is unreadable WITHOUT citing anything is invisible to every mechanism this tree installs.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `BOOK-EXPLAINS-ITSELF.2`
+  Status: `pending`
+  Goal: `Install the ratchet: a registered doctrine that pins the current count and lets it move down only.`
+  Acceptance: `THE CHECK IS LEXICAL, NOT SEMANTIC, and that is what makes it registrable where three prose predicates were refused: it asks whether a SYMBOL APPEARS outside a marked region, exactly as BOOK-LINK-TARGETS asks whether a link resolves. A DEBT RATCHET, not a wall: 140 sites cannot be repaired in one slice, so pin the measured count, fail on any INCREASE, and let the pin move DOWN only -- the pattern README-GROWTH and LIVE-DOC-CONTAINMENT already use, for the same reason. WRITE THE CONTROL: the check must be made to go RED on purpose, on a chapter that adds one citation and on a pin that is raised, and it must stay SILENT on a chapter that only removes them. Register it in the driver, the section 10 table and docs/doctrines/, or ENUMERATION-PARITY fails the commit.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `BOOK-EXPLAINS-ITSELF.3`
+  Status: `pending`
+  Goal: `Drain the backlog, worst chapter first, ratcheting the pin down as it goes.`
+  Acceptance: `ONE CHAPTER PER SLICE, heaviest first (knobs.md 40, architecture.md 25, structured-emission.md 21). Each slice REWRITES the sentence to carry its own explanation and moves the citation into the provenance region -- deleting a citation without replacing what it was standing in for makes the chapter shorter and no clearer, which is the failure mode to watch for. Ratchet the pin down in the same commit, or the ratchet is decorative.`
+  Verification: `pending`
+  Commit: `pending`
+
+## Current Frontier
+
+| Order | Leaf | Status | Why next |
+| --- | --- | --- | --- |
+| 1 | `BOOK-EXPLAINS-ITSELF.1` | `pending` | Rule and repair the chapter the owner actually read. The ratchet is worth nothing if the worked example does not exist. |
+| 2 | `BOOK-EXPLAINS-ITSELF.2` | `pending` | The ratchet, once there is a repaired chapter to show what compliance looks like. |
+| 3 | `BOOK-EXPLAINS-ITSELF.3` | `pending` | Drain, heaviest chapter first. |
+| — | `BOOK-EXPLAINS-ITSELF.0` | `done` | **Registered `2026-09-01`.** **16 of 30** chapters, **140** unresolvable citations. Systemic, not one bad edit. |
+
+## Decisions
+
+- `2026-09-01` (`.0`): **The report is the oracle, because no mechanism can be.** Nothing in this
+  repository reads a book sentence, and `DOCTRINE_ENFORCEMENT.md` §9 records three separate
+  refusals of predicates over prose. So this class had no way to surface except an owner saying so
+  — which is exactly what happened, and is the same blind spot that let three wrong claims land
+  earlier the same day.
+- `2026-09-01` (`.0`): **Measure before repairing, because the instinct was to apologise for one
+  edit.** The chapter that produced the report is mid-pack. Had the tree opened on that chapter it
+  would have fixed a symptom and left 135 sites.
+
+## Open Questions
+
+- **Is a bare identifier worse than no provenance at all?** The rule assumes a reader is better
+  served by a self-contained sentence plus an unobtrusive citation than by a sentence that leans on
+  the citation. That is a judgement, not a measurement, and it is stated here so it can be argued
+  with.
+- **Does the rule reach `USER_GUIDE.md`?** It is user-facing and read outside the repository too,
+  but it is not the surface the owner reports on, and widening the universe before the first
+  chapter is repaired would be scope invented rather than found.
+
+## Blockers
+
+- None.
+
+## Verification Log
+
+| Date | Leaf | Checks | Result |
+| --- | --- | --- | --- |
+| `2026-09-01` | `BOOK-EXPLAINS-ITSELF.0` | A census over `git ls-files book/src` — leaf-id and decision-number token counts per chapter; `scripts/check_doctrines.sh`. | **16 of 30** chapters carry an identifier a book reader cannot resolve: **57** leaf ids + **83** decision numbers = **140**. Worst: `knobs.md` 40, `architecture.md` 25, `structured-emission.md` 21. `by-construction.md` — the chapter that produced the owner's report — carries 10 and is **mid-pack**, which is what makes the class systemic rather than a single bad edit. Explicitly **not** established: that citation count measures clarity in either direction. |
+
+## Commit Log
+
+| Leaf | Commit subject or reference | Notes |
+| --- | --- | --- |
+| `BOOK-EXPLAINS-ITSELF.0` | `BOOK-EXPLAINS-ITSELF.0 — the book explains itself in ids only the repo can resolve` | Registers the tree from an owner report. **No `src/` change.** |
+
+## Changelog
+
+- `2026-09-01`: **Created, on an owner report rather than a gate.** *"I do not understand your
+  findings."* The book is the owner's only window, and 16 of its 30 chapters explain themselves
+  with identifiers that resolve only inside the repository.
