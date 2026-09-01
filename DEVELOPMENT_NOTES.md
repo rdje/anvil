@@ -27674,3 +27674,41 @@ enumerate them. `scripts/ir_node_order_attribution.py` was one, running `cargo t
 per sweep, and it now carries `CHILD_TIMEOUT_S`. The 32-configuration table it published was
 taken before that guard existed: it completed, so the numbers stand, but they were luckier than
 they should have been.
+
+## The order-dependent consumer was in the metrics, not the emitter (2026-09-01)
+
+`IR-NODE-ORDER-CLAIM.2a`. The tree opened expecting the risk to sit in the **procedural
+projection surfaces** — `function` / `task` / `cone-function` / `multi-output-task` /
+`always_comb` — because those lower a cone into *statements*, where order is not free, and a
+gate emitted before its operand's assignment is a use-before-assign. That expectation was
+wrong in both directions, and the correction is worth keeping.
+
+**The projections are immune structurally, not by luck.** `cone_function_emit` builds its body
+by a **post-order fan-in walk**, pushing each absorbable interior gate *after* its children — it
+**derives** a topological order rather than assuming the arena is one. A pass that sorts what it
+needs cannot be broken by an arena that is not sorted.
+
+**The one consumer that does assume it is `metrics.rs`'s combinational-depth pass** — a single
+ascending walk that reads `depth[operand]` while filling `depth[gate]`. An operand that outranks
+its gate has not been visited, reads `0`, and the gate's depth is under-computed. Nothing in the
+emitter, the validator or the analyzer has this shape; the depth pass is the whole class.
+
+**It is sound today for a reason that belongs to the population, not to the pass.** Every
+outranking operand is a `Node::Constant`, and a `Constant` never receives a `depth[]` entry at
+all — so reading it early and reading it late both yield `0`. That is a coincidence the pass
+does not know it is relying on, which is exactly the kind of thing that should be measured
+rather than reasoned about: `ir_node_order_metrics_depth_is_order_independent` recomputes the
+same quantity by memoized recursion and requires agreement. **40 of 40 modules, deepest 94.**
+
+**The transferable rule: enumerate consumers by SHAPE, not by where the risk feels like it
+lives.** The shape that is vulnerable is *a single forward pass over the arena carrying an
+operand-indexed accumulator* — one `grep` finds every candidate, and it found seven, of which
+six turned out to be per-node checks or memoized recursions. Reasoning about *"where would bad
+ordering hurt?"* pointed at the emitter and would have missed the metrics entirely.
+
+**And the second-order point.** `emit/sv.rs`'s `node_ref` renders a `Node::Constant` as
+`const_literal(width, value)` — an **inline literal** whose `NodeId` never appears in the
+emitted text. That single fact is why the falsified invariant is harmless across the *whole*
+enumeration: a constant operand never needs a preceding statement, a wire, or a `depth[]` entry.
+The class is benign **because** of what it is made of, and the weaker invariant that is actually
+load-bearing is *operands precede their gate **unless** the operand is a `Constant`*.

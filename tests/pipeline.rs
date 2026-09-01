@@ -10429,3 +10429,95 @@ fn ir_node_order_violation_census() {
         "the kind partition must account for every violating operand edge"
     );
 }
+
+/// `IR-NODE-ORDER-CLAIM.2a` — the one consumer of node order that is not
+/// structurally immune, measured rather than reasoned about.
+///
+/// `metrics.rs`'s combinational-depth pass is a **single ascending forward walk**
+/// that reads `depth[operand]` while filling `depth[gate]`. It therefore assumes
+/// exactly the invariant `compact_node_ids` states and `.1` measured false: an
+/// operand whose id outranks its gate has not been visited yet, so its depth
+/// reads `0` and the gate's depth is under-computed.
+///
+/// Every other consumer enumerated by `.2a` is immune by construction, not by
+/// luck — `emit/sv.rs` emits continuous assigns, which SystemVerilog evaluates
+/// order-independently; the procedural projections (`cone_function_emit` and its
+/// siblings) build their bodies by a **post-order fan-in walk**, deriving a
+/// topological order instead of assuming one; `validate.rs` and `analyze.rs`
+/// either check per node or recurse with a memo.
+///
+/// This test is the measurement for the one that is not. It recomputes the same
+/// quantity by **memoized recursion**, which cannot depend on arena order, and
+/// requires the two to agree. Today they do — because every outranking operand is
+/// a `Node::Constant` and a `Constant` never receives a `depth[]` entry at all, so
+/// reading it early and reading it late both yield `0`. **That is a property of
+/// the population, not of the pass**, which is exactly why it is asserted here:
+/// the day a non-constant outranks its gate, this test fails and `metrics.rs`
+/// stops silently under-reporting `max_gate_depth`.
+#[test]
+fn ir_node_order_metrics_depth_is_order_independent() {
+    /// Order-independent depth of `id`: 1 + the max depth of a gate's operands,
+    /// 0 for any leaf. Memoized, so the arena's ordering cannot reach it.
+    fn depth_of(m: &anvil::ir::Module, id: u32, memo: &mut BTreeMap<u32, usize>) -> usize {
+        if let Some(d) = memo.get(&id) {
+            return *d;
+        }
+        // Insert a provisional 0 first: the IR is acyclic, but a guard here keeps
+        // a hypothetical cycle from recursing forever rather than reporting it as
+        // a stack overflow.
+        memo.insert(id, 0);
+        let d = match &m.nodes[id as usize] {
+            Node::Gate { operands, .. } => {
+                operands
+                    .iter()
+                    .map(|o| depth_of(m, *o, memo))
+                    .max()
+                    .unwrap_or(0)
+                    + 1
+            }
+            _ => 0,
+        };
+        memo.insert(id, d);
+        d
+    }
+
+    let seed_start: u64 = std::env::var("IR_NODE_ORDER_SEED_START")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    const SEEDS: u64 = 40;
+
+    let mut checked = 0usize;
+    let mut deepest = 0usize;
+    for seed in seed_start..seed_start + SEEDS {
+        let m = Generator::new(Config {
+            seed,
+            ..Config::default()
+        })
+        .generate_module();
+
+        let mut memo: BTreeMap<u32, usize> = BTreeMap::new();
+        let independent = (0..m.nodes.len() as u32)
+            .filter(|id| matches!(m.nodes[*id as usize], Node::Gate { .. }))
+            .map(|id| depth_of(&m, id, &mut memo))
+            .max()
+            .unwrap_or(0);
+
+        let forward = anvil::metrics::compute(&m).max_gate_depth;
+        assert_eq!(
+            forward, independent,
+            "seed {seed}: metrics.rs's ascending forward depth pass disagrees with an              order-independent recomputation ({forward} vs {independent}). That pass reads              depth[operand] while filling depth[gate], so it is sound only while every              outranking operand is a Node::Constant — which never receives a depth entry.              A non-constant now outranks its gate, and max_gate_depth is under-reported."
+        );
+        checked += 1;
+        deepest = deepest.max(independent);
+    }
+
+    // The floor: without it, a sweep that generated only leaf-only modules would
+    // compare 0 against 0 across the window and report a comfortable agreement.
+    assert_eq!(checked, SEEDS as usize);
+    assert!(
+        deepest > 0,
+        "no module in the window contained a gate, so the agreement above is vacuous"
+    );
+    eprintln!("ir_node_order depth agreement: {checked}/{checked} modules, deepest {deepest}");
+}
