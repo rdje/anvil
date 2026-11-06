@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+"""How much of a generated design moves? Per profile, the nets that never change after reset, and why.
+
+`TRUST-HARDENING.35`. A net that never moves cannot reveal a wrong value, so this bounds what every oracle here can see:
+simulator agreement and an equivalence proof both say little about logic that holds one value. A file's size says even
+less. Nothing else reports this.
+
+THE STIMULUS IS STATED, BECAUSE THE ANSWER DEPENDS ON IT. Each design runs in Icarus under the testbench `--diff-sim` uses,
+from the same defined start, for `--vectors` samples: all-zeros, all-ones, walking-1, then seeded pseudo-random. So
+"never moved" means under this stimulus, which is a lead and not a proof.
+
+THE SPLIT SAYS WHOSE PROBLEM IT IS. Each net that never moved is looked up in the netlist Yosys writes through the harness's
+own plan. `constant`: Yosys drives it from a literal, so no stimulus can move it there, which points at the generator.
+`computed`: Yosys still computes it, so a stimulus might, as with `a == 64'h...`, which points at the stimulus. `gone`: Yosys
+removed it, as unused or an alias of another net, which says nothing either way. `constant` can undercount for that reason.
+
+A MEMORY GETS ITS OWN ROW, since a campaign that says it exercised memories should mean it. A read register that never leaves
+its starting zero is `stuck`, and the reason is read from its ports: `never written`, `only zero written`, or `never reads a
+word written non-zero`. Anything else reads `unexplained`, which would be a bug in this tool's reasoning.
+
+A RUN MEASURES NOTHING IF IT CANNOT FAIL. A small design with one net of each kind goes through the real tools first, and a
+wrong answer is a floor, and so is an empty denominator. Exit `0` measured, `2` a floor.
+
+NOT A GATE: it builds and shells out, and a full run takes over ten minutes. Scratch goes under
+`.cache/scratch/activity-census/`, which each run wipes first.
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import hunt_sweep  # noqa: E402
+import rtl_netlist_equiv as rne  # noqa: E402
+import yosys_warning_census as ywc  # noqa: E402
+
+SCRATCH = ROOT / ".cache" / "scratch" / "activity-census"
+BINARY = ROOT / "target" / "release" / "anvil"
+BENCH = ROOT / "target" / "release" / "examples" / "diff_sim_bench"
+# Icarus cannot parse union soft, so this profile has no run to measure here.
+SKIP_PROFILES = {"sv2023-upopts"}
+# The harness holds reset through 4 rising edges, then waits 2 more, before its first vector.
+FIRST_RISE_AFTER_RESET = 5
+
+
+class Floor(Exception):
+    """A condition under which the run's numbers would mean nothing."""
+
+
+def parse_vcd(path: pathlib.Path) -> dict[str, list[tuple[int, str]]]:
+    """Each net's changes, by its full dotted name. Every alias of one code gets every change."""
+    ids: dict[str, list[str]] = {}
+    scope: list[str] = []
+    series: dict[str, list[tuple[int, str]]] = {}
+    time = 0
+    for raw in path.open(errors="replace"):
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("$scope"):
+            scope.append(line.split()[2])
+        elif line.startswith("$upscope"):
+            scope.pop()
+        elif line.startswith("$var"):
+            parts = line.split()
+            full = ".".join([*scope, parts[4]])
+            ids.setdefault(parts[3], []).append(full)
+            series[full] = []
+        elif line[0] == "#":
+            time = int(line[1:])
+        elif line[0] in "01xzXZ":
+            for full in ids.get(line[1:], ()):
+                series[full].append((time, line[0].lower()))
+        elif line[0] in "bB":
+            value, code = line[1:].split()
+            for full in ids.get(code, ()):
+                series[full].append((time, value.lower()))
+    return series
+
+
+def moved(events: list[tuple[int, str]], after: int) -> bool:
+    """Did it hold more than one value from `after` on? What it held going in counts as the first."""
+    inside = {value for time, value in events if time >= after}
+    before = [value for time, value in events if time < after]
+    return len(inside | set(before[-1:])) > 1
+
+
+def reset_end(series: dict[str, list[tuple[int, str]]], vectors: int) -> int:
+    """When reset is over. A combinational testbench has no clock and no reset to wait for."""
+    clk = next((name for name in series if name.endswith("dut.clk")), None)
+    if clk is None:
+        return 0
+    rises = [time for time, value in series[clk] if value == "1"]
+    if len(rises) < vectors:
+        raise Floor(f"the testbench ran {len(rises)} clock edges for {vectors} vectors")
+    return rises[FIRST_RISE_AFTER_RESET]
+
+
+def top_of(text: str) -> str:
+    """The one module nothing instantiates."""
+    span = rne.top_span(text)
+    if span is None:
+        raise Floor("no single top module")
+    match = re.match(r"module\s+(\w+)", text[span[0]:span[1]])
+    assert match is not None
+    return match.group(1)
+
+
+def split_still(still: list[str], netlist: str) -> collections.Counter:
+    """Each net that never moved, by what the netlist does with it. VCD says tb.dut.u_1.x, and the netlist u_1.x."""
+    constant = set(re.findall(r"^\s*assign\s+\\?(\S+)\s*=\s*\d+'[bdh][0-9a-fxz_]+\s*;", netlist, re.M))
+    declared = set(re.findall(r"^\s*(?:wire|reg)(?:\s+\[[^\]]*\])?\s+\\?(\S+)\s*;", netlist, re.M))
+    counts: collections.Counter = collections.Counter()
+    for name in still:
+        flat = name.split("tb.dut.", 1)[1]
+        counts["constant" if flat in constant else "computed" if flat in declared else "gone"] += 1
+    return counts
+
+
+def sample(events: list[tuple[int, str]], times: list[int]) -> list[int | None]:
+    """The value at each time, as a number, or None when it is not fully defined. Both lists are sorted."""
+    out: list[int | None] = []
+    index = 0
+    value = None
+    for time in times:
+        while index < len(events) and events[index][0] <= time:
+            value = events[index][1]
+            index += 1
+        out.append(None if value is None or set(value) & {"x", "z"} else int(value, 2))
+    return out
+
+
+def memory_reason(series: dict[str, list[tuple[int, str]]], name: str, times: list[int]) -> str:
+    """Why this read register never left zero, from what its ports did before each rising edge."""
+    scope = name.rsplit(".", 1)[0]
+    # A single-port memory reads through its one address.
+    raddr_name = f"{scope}.raddr" if f"{scope}.raddr" in series else f"{scope}.waddr"
+    we, waddr, wdata, raddr = (sample(series[n], times) for n in (f"{scope}.we", f"{scope}.waddr", f"{scope}.wdata", raddr_name))
+    written: dict[int | None, int | None] = {}
+    writes = nonzero = hits = 0
+    for index in range(len(times)):
+        # The read takes the word as it stood before this edge's write.
+        if written.get(raddr[index]):
+            hits += 1
+        if we[index]:
+            writes += 1
+            nonzero += 1 if wdata[index] else 0
+            written[waddr[index]] = wdata[index]
+    if writes == 0:
+        return "never written"
+    if nonzero == 0:
+        return "only zero written"
+    if hits == 0:
+        return "never reads a word written non-zero"
+    return "unexplained"
+
+
+def measure(text: str, plan: str, vectors: int, work: pathlib.Path) -> dict:
+    """One design through the real tools. Raises Floor if the measurement itself failed."""
+    work.mkdir(parents=True, exist_ok=True)
+    joined = work / "joined.sv"
+    joined.write_text(text)
+    top = top_of(text)
+    bench = subprocess.run([str(BENCH), str(joined), top, str(work), str(vectors)], capture_output=True, text=True, timeout=120)
+    if bench.returncode == 3:
+        return {"skipped": bench.stderr.strip()[:160]}
+    if bench.returncode:
+        raise Floor(f"diff_sim_bench failed: {bench.stderr[-200:]}")
+    dump = work / "dump.vcd"
+    tb = (work / "tb.sv").read_text().rstrip()
+    (work / "tb_dump.sv").write_text(tb[: -len("endmodule")] + f'    initial begin $dumpfile("{dump}"); $dumpvars(0, dut); end\nendmodule\n')
+    compiled = subprocess.run(["iverilog", "-g2012", "-o", str(work / "d.vvp"), str(work / "dut_zeroed.sv"), str(work / "tb_dump.sv")], capture_output=True, text=True, timeout=600)
+    if compiled.returncode:
+        return {"skipped": f"icarus: {compiled.stderr[:160]}"}
+    ran = subprocess.run(["vvp", str(work / "d.vvp")], capture_output=True, text=True, timeout=900, cwd=work)
+    if ran.returncode:
+        raise Floor(f"vvp failed: {ran.stderr[-200:]}")
+    series = parse_vcd(dump)
+    if not series:
+        raise Floor("the dump holds no nets")
+    after = reset_end(series, vectors)
+    nets = [name for name in series if name.rsplit(".", 1)[1] not in ("clk", "rst_n")]
+    if not nets:
+        raise Floor("no net to measure")
+    still = [name for name in nets if not moved(series[name], after)]
+    script = work / "net.ys"
+    netlist = work / "net.v"
+    script.write_text("\n".join([f'read_verilog -sv "{joined}"', "hierarchy -auto-top", *rne.plan_steps(plan), f'write_verilog -noattr "{netlist}"', ""]))
+    yosys = subprocess.run(["yosys", "-q", "-s", str(script)], capture_output=True, text=True, timeout=900, env={**rne.os.environ, "TMPDIR": str(work)}, stdin=subprocess.DEVNULL)
+    if yosys.returncode:
+        return {"skipped": f"yosys: {yosys.stderr[-160:].strip()}"}
+    net_text = netlist.read_text()
+    split = split_still(still, net_text)
+    outputs = [f"tb.dut.{name}" for name in rne.top_outputs(text) if f"tb.dut.{name}" in series]
+    outputs_still = [name for name in outputs if not moved(series[name], after)]
+    row = {"nets": len(nets), "still": len(still), **{key: split.get(key, 0) for key in ("constant", "computed", "gone")},
+           "outputs": len(outputs), "outputs_still": len(outputs_still), "outputs_constant": split_still(outputs_still, net_text).get("constant", 0), "bytes": len(text)}
+    clk = next((name for name in series if name.endswith("dut.clk")), None)
+    rises = [time - 1 for time, value in series[clk] if value == "1"] if clk else []
+    reasons: collections.Counter = collections.Counter()
+    for name in (n for n in series if re.search(r"\.memrd_\d+$", n)):
+        if all(set(value) <= {"0"} for _, value in series[name]):
+            reasons[memory_reason(series, name, rises)] += 1
+        else:
+            reasons["live"] += 1
+    row["memories"] = dict(reasons)
+    dump.unlink()
+    return row
+
+
+KNOWN_ANSWERS = """module t (
+    input logic clk,
+    input logic rst_n,
+    input logic [7:0] a,
+    input logic [63:0] b,
+    output logic [7:0] moves,
+    output logic [7:0] literal,
+    output logic [7:0] masked,
+    output logic rare,
+    output logic [7:0] q
+);
+    logic [7:0] flop;
+    logic [7:0] rdata;
+    logic [7:0] mem_0 [0:3];
+    logic [7:0] memrd_0;
+    logic we;
+    logic [1:0] waddr;
+    logic [1:0] raddr;
+    logic [7:0] wdata;
+    assign we = 1'b0;
+    assign waddr = a[1:0];
+    assign raddr = a[1:0];
+    assign wdata = a;
+    always_ff @(posedge clk) begin
+        if (we) mem_0[waddr] <= wdata;
+        memrd_0 <= mem_0[raddr];
+    end
+    assign rdata = memrd_0;
+    assign moves = a ^ rdata;
+    assign literal = 8'h5a;
+    assign masked = a & 8'h00;
+    assign rare = b == 64'h0123456789abcdef;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) flop <= 8'h00;
+        else flop <= a;
+    end
+    assign q = flop;
+endmodule
+"""
+
+
+def known_answers(plan: str, work: pathlib.Path) -> list[tuple[str, bool, str]]:
+    """One net of each kind, through the real tools, against answers stated in advance."""
+    row = measure(KNOWN_ANSWERS, plan, 32, work)
+    netlist = (work / "net.v").read_text()
+    constant = set(re.findall(r"^\s*assign\s+\\?(\S+)\s*=\s*\d+'[bdh][0-9a-fxz_]+\s*;", netlist, re.M))
+    declared = set(re.findall(r"^\s*(?:wire|reg)(?:\s+\[[^\]]*\])?\s+\\?(\S+)\s*;", netlist, re.M))
+    checks = [
+        ("a literal output is constant in the netlist", "literal" in constant, ""),
+        ("an output masked to zero is constant in the netlist", "masked" in constant, ""),
+        ("a comparison the stimulus never satisfies is still computed", "rare" in declared and "rare" not in constant, ""),
+        ("the top has 5 outputs, and 3 never move: literal, masked, rare", (row.get("outputs"), row.get("outputs_still")) == (5, 3), str(row)),
+        ("of those, 2 are provably constant, and rare is not", row.get("outputs_constant") == 2, str(row)),
+        ("a memory nothing writes reads as never written", row.get("memories") == {"never written": 1}, str(row.get("memories"))),
+        ("some nets moved and some did not", 0 < row.get("still", 0) < row.get("nets", 0), str(row)),
+    ]
+    return checks
+
+
+def self_test() -> int:
+    failures = 0
+
+    def check(label: str, ok: bool, detail: str = "") -> None:
+        nonlocal failures
+        print(f"{'PASS' if ok else 'FAIL'}  {label}" + (f"  {detail}" if detail and not ok else ""))
+        failures += 0 if ok else 1
+
+    check("S1 one value is not moved", not moved([(0, "0")], 0))
+    check("S2 two values are moved", moved([(0, "0"), (5, "1")], 0))
+    check("S3 a change only in reset is not moved", not moved([(0, "0"), (5, "1")], 10))
+    check("S4 a change after reset against what it held going in is moved", moved([(0, "0"), (15, "1")], 10))
+    check("S5 unknown to a value is moved, since it is a change", moved([(0, "x"), (5, "1")], 0))
+    check("S6 no events is not moved", not moved([], 0))
+    netlist = "  wire [7:0] \\u_1.x ;\n  wire y;\n  assign \\u_1.x  = 8'h00;\n  assign y = a & b;\n"
+    split = split_still(["tb.dut.u_1.x", "tb.dut.y", "tb.dut.z"], netlist)
+    check("S7 a net splits into constant, computed and gone", split == {"constant": 1, "computed": 1, "gone": 1}, str(split))
+    check("S8 sampling holds the last value, and an unknown is no number", sample([(0, "x"), (5, "101")], [1, 5, 9]) == [None, 5, 5])
+    check("S9 no clock means nothing to wait for", reset_end({"tb.dut.a": []}, 8) == 0)
+    try:
+        reset_end({"tb.dut.clk": [(1, "1")]}, 8)
+        check("S10 too few clock edges is a floor", False)
+    except Floor:
+        check("S10 too few clock edges is a floor", True)
+    series = {f"s.{p}": [(0, v)] for p, v in (("we", "0"), ("waddr", "0"), ("wdata", "0"))}
+    check("S11 a memory with no write reads as never written", memory_reason(series, "s.memrd_0", [1]) == "never written")
+    series = {"s.we": [(0, "1")], "s.waddr": [(0, "1")], "s.wdata": [(0, "0")], "s.raddr": [(0, "1")]}
+    check("S12 a memory storing zero reads as only zero written", memory_reason(series, "s.memrd_0", [1, 2]) == "only zero written")
+    series = {"s.we": [(0, "1")], "s.waddr": [(0, "11")], "s.wdata": [(0, "1")], "s.raddr": [(0, "00")]}
+    check("S13 reading another word reads as never reading what was written", memory_reason(series, "s.memrd_0", [1, 2]) == "never reads a word written non-zero")
+    series = {"s.we": [(0, "1")], "s.waddr": [(0, "1")], "s.wdata": [(0, "1")]}
+    check("S14 a single-port memory reads through its one address", memory_reason(series, "s.memrd_0", [1, 2]) == "unexplained")
+    total = 14
+    tools = all(shutil.which(tool) for tool in ("iverilog", "vvp", "yosys"))
+    if tools and BENCH.exists():
+        plan = ywc.plans_from_source(ywc.DOWNSTREAM.read_text(encoding="utf-8"))["without-abc"]
+        work = SCRATCH.parent / "activity-census-selftest"
+        shutil.rmtree(work, ignore_errors=True)
+        for label, ok, detail in known_answers(plan, work):
+            check(f"S15 on the real tools: {label}", ok, detail)
+            total += 1
+    else:
+        print("SKIP  S15 iverilog, yosys or the bench example is missing, so the known answers did not run")
+    print(f"activity-census self-test: {total - failures} of {total} rows passed")
+    return 1 if failures else 0
+
+
+def census(seeds: int, vectors: int, profiles: list[str]) -> list[dict]:
+    for tool in ("iverilog", "vvp", "yosys"):
+        if shutil.which(tool) is None:
+            raise Floor(f"{tool} is not installed")
+    subprocess.run(["cargo", "build", "--release", "--bin", "anvil", "--example", "diff_sim_bench", "--quiet"], cwd=ROOT, check=True, timeout=1800)
+    plan = ywc.plans_from_source(ywc.DOWNSTREAM.read_text(encoding="utf-8"))["without-abc"]
+    shutil.rmtree(SCRATCH, ignore_errors=True)
+    SCRATCH.mkdir(parents=True)
+    for label, ok, detail in known_answers(plan, SCRATCH / "known-answers"):
+        if not ok:
+            raise Floor(f"a design with known answers got the wrong one, so this tool is wrong: {label}: {detail}")
+    configs = hunt_sweep.derive_all(BINARY, profiles)
+    rows: list[dict] = []
+    progress = (SCRATCH / "rows.jsonl").open("a", encoding="utf-8")
+    for profile in profiles:
+        config = SCRATCH / f"{profile}.json"
+        config.write_text(json.dumps(configs[profile]))
+        for seed in range(1, seeds + 1):
+            out = SCRATCH / profile / str(seed)
+            out.mkdir(parents=True)
+            subprocess.run([str(BINARY), "--seed", str(seed), "--config", str(config), "--out", str(out)], cwd=ROOT, check=True, capture_output=True, timeout=600)
+            designs = sorted(out.glob("*.sv"))
+            if not designs:
+                raise Floor(f"{profile} seed {seed} wrote nothing")
+            text = "\n".join(d.read_text(encoding="utf-8") for d in designs)
+            row = {"profile": profile, "seed": seed, **measure(text, plan, vectors, out / "run")}
+            rows.append(row)
+            progress.write(json.dumps(row) + "\n")
+            progress.flush()
+            print(f"{profile}/{seed}: {row.get('still', '-')} of {row.get('nets', '-')} never moved {row.get('skipped', '')}", flush=True)
+            shutil.rmtree(out, ignore_errors=True)
+    measured = [row for row in rows if "nets" in row]
+    if not measured:
+        raise Floor("no design was measured")
+    return rows
+
+
+def summarize(rows: list[dict]) -> dict:
+    summary = {}
+    for profile in dict.fromkeys(row["profile"] for row in rows):
+        group = [row for row in rows if row["profile"] == profile and "nets" in row]
+        if not group:
+            summary[profile] = {"designs": 0, "skipped": sum(1 for row in rows if row["profile"] == profile)}
+            continue
+        totals = {key: sum(row[key] for row in group) for key in ("nets", "still", "constant", "computed", "gone", "outputs", "outputs_still", "outputs_constant")}
+        memories: collections.Counter = collections.Counter()
+        for row in group:
+            memories.update(row["memories"])
+        summary[profile] = {"designs": len(group), "skipped": sum(1 for row in rows if row["profile"] == profile) - len(group), **totals, "memories": dict(memories)}
+    return summary
+
+
+def render(summary: dict) -> str:
+    lines = [f"{'profile':26} {'designs':>7} {'nets':>8} {'still':>6} {'constant':>9} {'computed':>9} {'gone':>6} {'outs still':>11} {'constant':>9}  memories"]
+    for profile, s in summary.items():
+        if not s["designs"]:
+            lines.append(f"{profile:26} {0:7} (all {s['skipped']} skipped)")
+            continue
+        still = s["still"] or 1
+        lines.append(
+            f"{profile:26} {s['designs']:7} {s['nets']:8} {100 * s['still'] / s['nets']:5.1f}% {100 * s['constant'] / still:8.1f}% {100 * s['computed'] / still:8.1f}% "
+            f"{100 * s['gone'] / still:5.1f}% {s['outputs_still']:>5} of {s['outputs']:<3} {s['outputs_constant']:>9}  {s['memories'] or '-'}"
+        )
+    return "\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser.add_argument("--seeds", type=int, default=5)
+    parser.add_argument("--vectors", type=int, default=256)
+    parser.add_argument("--profiles", help="comma-separated subset of hunt_sweep's profiles")
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test:
+        return self_test()
+    profiles = args.profiles.split(",") if args.profiles else [p for p in hunt_sweep.PROFILES if p not in SKIP_PROFILES]
+    try:
+        rows = census(args.seeds, args.vectors, profiles)
+    except Floor as exc:
+        print(f"activity-census: FLOOR: {exc}", file=sys.stderr)
+        return 2
+    summary = summarize(rows)
+    (SCRATCH / "summary.json").write_text(json.dumps({"vectors": args.vectors, "seeds": args.seeds, "summary": summary, "rows": rows}, indent=1))
+    print(json.dumps(summary, indent=1) if args.json else render(summary))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

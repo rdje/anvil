@@ -203,6 +203,53 @@ other shifts zero in every state, and neither ANVIL nor a Yosys warning
 flags them. How common that is across all gates, and whether those gates
 should fold, has not been measured yet.
 
+## How much of a design moves
+
+Everything above is about whether an output depends on an input by its structure.
+It does not promise that the logic moves when the design runs, and a net that holds
+one value cannot reveal a wrong one, to a simulator or to a proof.
+`scripts/activity_census.py` measures this. Each design runs under the same stimulus
+as `--diff-sim`, and each net that never changes after reset is then looked up in the
+netlist Yosys writes:
+
+<!-- book-test: skip — requires Icarus and Yosys on PATH, and a full run takes over ten minutes; measured in docs/toolbox/activity-census.md -->
+```bash
+python3 scripts/activity_census.py --seeds 5
+```
+
+This is 5 seeds per profile over 256 vectors, measured on 2026-11-06:
+
+| Profile | Nets that never move | Of those, constant in the netlist | Top outputs that never move | Of those, constant |
+| --- | --- | --- | --- | --- |
+| `arithmetic-heavy` | 27.9 % | 63.4 % | 3 of 10 | 2 |
+| `default` | 28.2 % | 57.4 % | 2 of 10 | 2 |
+| `types-max` | 39.2 % | 59.7 % | 0 of 7 | 0 |
+| `duplication` | 39.8 % | 43.4 % | 3 of 10 | 0 |
+| `deep-hierarchy` | 43.5 % | 43.7 % | 14 of 145 | 8 |
+| `dedup-identity` | 62.5 % | 56.6 % | 30 of 157 | 22 |
+| `motif-max` | 63.3 % | 45.9 % | 0 of 8 | 0 |
+| `qualifiers-max` | 65.5 % | 55.1 % | 3 of 10 | 0 |
+| `structured-emission-max` | 66.4 % | 49.5 % | 3 of 10 | 0 |
+| `all-live` | 85.2 % | 44.2 % | 7 of 26 | 6 |
+
+So a large design tests much less logic than its size suggests, and the profile that
+turns the most on moves the least. Most of what stands still is the generator's doing
+and not the stimulus's: Yosys can prove it constant. The rest is either still computed,
+so a better stimulus might move it, or removed as unused, which says nothing either way.
+
+**A top output can be constant too.** 40 of those 393 top outputs are, which is what
+[Rule 9](structural-rules.md) says is useless. Rule 9 counts dependencies and not
+values, and this shows the gap. Here is `--seed 2` at default knobs:
+
+```systemverilog
+assign case_mux_0 = 28'hbbd81a3;   // a CaseMux with a constant selector and a literal arm
+assign o_0 = case_mux_0;
+```
+
+That `case_mux` still lists its other arms as dependencies, so the structural check
+passes, though it can never select them. This is an open defect in the generator, and
+not a limit of the tools.
+
 ## Why not use the oracle to filter?
 
 An earlier design sketched an oracle (a Rust evaluator) that would run

@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -301,9 +301,16 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.35`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure how much of a generated design moves, as a tool, and say it in the book.`
   Acceptance: `From .33: 27.9 % to 85.2 % of nets never change after reset, and most of those are constant after synthesis. It lives in scratch scripts today. Promote them to scripts/activity_census.py, with a self-test, floors on an empty denominator, a control that a net made constant reads as constant and one made to toggle does not, and the stimulus stated. Give book/src/non-triviality.md a section saying what the promise covers and what it does not, with the table, since the owner reviews the book and a reader would assume a 3 MB design tests 3 MB of logic. Then ask whether a campaign should report it, and whether the generator should steer on it, in CAPABILITY-PROPOSALS: an obvious cheap oracle-strength number that nothing reports today.`
+  Verification: `DONE 2026-11-06. scripts/activity_census.py, 21 of 21 self-test rows, 7 of them on real tools, with a small design holding one net of each kind and the answers stated in advance. It takes the --diff-sim testbench and defined start from a new diff_sim_bench example, so there is no second port parser. MEASURED at dfb5282a, 5 seeds, 256 vectors, 50 designs, none skipped. Never moved: arithmetic-heavy 27.9 %, default 28.2 %, types-max 39.2 %, duplication 39.8 %, deep-hierarchy 43.5 %, dedup-identity 62.5 %, motif-max 63.3 %, qualifiers-max 65.5 %, structured-emission-max 66.4 %, all-live 85.2 %. Of those nets, 43.4 % to 63.4 % are provably constant in Yosys's netlist. THE NUMBER THAT MATTERS MOST: 65 of 393 top outputs never moved, and 40 are provably constant, about a tenth, including default. Rule 9 says of such an output that synthesis reduces it to a wire tied to the constant and nothing downstream is exercised, and it is enforced on structural dependencies, which can be non-empty while the value is fixed. default seed 2 shows it in the emitted text: assign case_mux_0 = 28'hbbd81a3 and assign o_0 = case_mux_0, a CaseMux with a constant selector and a literal arm. scripts/constant_output_root_census.py reads only assign o_N = literal, and reports 0 of 97 where that alias form gives 3 of 512 over 200 seeds. NOT A REGRESSION: the commit before today's fold work gives the same 3, by a build in a separate worktree. .36 owns it. The book's non-triviality chapter and Rule 9 now say what the promise covers and what it does not, with this table. CAPABILITY-PROPOSALS.31 owns reporting this in a campaign and steering on it. NOT COVERED: never-moved is a lead on a computed net; constant is one tool's folding and undercounts, since a net Yosys removed reads gone; only Icarus runs. Checks: --self-test; a full census; scripts/rtl_netlist_equiv.py --self-test after sharing its plan reader; scripts/hygiene.sh; scripts/book_gate.sh; scripts/check_doctrines.sh.`
+  Commit: `TRUST-HARDENING.35 — a tool now says how much of a design moves, and a tenth of top outputs turned out to be constant`
+
+- ID: `TRUST-HARDENING.36`
+  Status: `pending`
+  Goal: `Stop a top output being a constant behind a name, which Rule 9 exists to prevent.`
+  Acceptance: `MEASURED 2026-11-06. By scripts/activity_census.py, 40 of 393 top outputs are provably constant after synthesis, 2 of 10 in default. In the emitted text, over 200 default seeds, 3 of 512 ports chase through plain assigns to a literal: seed 2 o_0 through case_mux_0, seeds 96 and 171 through casez_mux, while repair_constant_output_roots and scripts/constant_output_root_census.py see none, since the root is a gate with non-empty structural dependencies, from arms it can never select. CAUSE KNOWN FOR THOSE 3: emit prints a CaseMux with a constant selector as a continuous assign of the selected arm, and that arm is a literal. UNKNOWN FOR THE REST: why Yosys finds 40 and the text shows far fewer. Measure how many fold through a stuck flop or a chain of gates. FIX THE EASY CLASS FIRST: why fold_proven_gates leaves that gate standing, whether the repair should use the same proof, and teach the census to chase names. Then measure how far the 40 falls with the tool, and state what remains and why. Rule 9's text must then match what is enforced. Not a regression: the commit before today's fold work gives the same 3.`
   Verification: `pending`
   Commit: `pending`
 
@@ -314,7 +321,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.35` | `pending` | **Most of a generated design does not move**, and nothing reports that. |
+| 1 | `TRUST-HARDENING.36` | `pending` | **A tenth of top outputs are provably constant**, which Rule 9 exists to prevent. |
 | 2 | `TRUST-HARDENING.34` | `pending` | A campaign says it exercised memories, and in one profile most do nothing. |
 | 3 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
 | 4 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
@@ -352,6 +359,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.27` | `done` | **A missing tool was filed as a bug in that tool.** It is now reported as not having run, and a job that checked nothing cannot go green. |
 | — | `TRUST-HARDENING.25` | `done` | **A memory's unknown read was producing false simulator mismatches.** Both simulators now start from one defined state, and only the real mismatches remain. |
 | — | `TRUST-HARDENING.33` | `done` | **Most memories in `all-live` do nothing.** One case of a wider finding: 27.9 % to 85.2 % of nets never change. A coverage defect, owned by `.34` and `.35`. |
+| — | `TRUST-HARDENING.35` | `done` | **Nothing reported how much of a design moves.** A tool does now: 27.9 % to 85.2 % of nets never change, and 40 of 393 top outputs are constant. |
 
 ## Decisions
 
@@ -416,6 +424,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.35` | `scripts/activity_census.py --self-test` and a full census; `scripts/rtl_netlist_equiv.py --self-test`; a build of the commit before today's fold work; `scripts/hygiene.sh`; `scripts/book_gate.sh`; `scripts/check_doctrines.sh`. | 50 designs. 65 of 393 outputs never moved, 40 provably constant. Not a regression. |
 | `2026-11-06` | `TRUST-HARDENING.33` | Three measurements over real tools, figures asserted by the closing script. | 19 of 27 memories stuck, all explained. 27.9 % to 85.2 % of nets never change. |
 | `2026-11-06` | `TRUST-HARDENING.25` | `cargo test --lib diff_sim::`, `--test diff_sim` with `--ignored`; 64 designs before and after; a regression sweep; a re-measured vector table; 6 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 2 false mismatches gone, 0 masked, 2 real mismatches kept. |
 | `2026-11-06` | `TRUST-HARDENING.27` | `cargo test --lib`, `--test hunt_missing_tool`, `--test action_flags`, `--test hunt_simulator_faults`, `--test hunt_diff_sim_report`, `--test divergence_e2e`; the real command; 9 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | The command now reads 0 failures, 1 declined. A real sweep is unchanged. |
@@ -436,6 +445,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.35` | `TRUST-HARDENING.35 — a tool now says how much of a design moves, and a tenth of top outputs turned out to be constant` | A tool, an example and the book. No generated output moves. |
 | `TRUST-HARDENING.33` | `TRUST-HARDENING.33 — most memories in all-live do nothing, and that turned out to be one case of how little of a design moves` | Records only. |
 | `TRUST-HARDENING.25` | `TRUST-HARDENING.25 — a memory's unknown read was producing false simulator mismatches, and both simulators now start from one defined state` | Changes what the simulator check compares, and no generated output. |
 | `TRUST-HARDENING.27` | `TRUST-HARDENING.27 — a missing tool was filed as a candidate bug in that tool, and is now reported as not having run` | Changes output only where a tool could not start. |
@@ -454,6 +464,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-06`: `.36` registered from `.35`.
 - `2026-11-06`: `.34` and `.35` registered from `.33`.
 - `2026-11-06`: `.33` registered from `.25`'s census.
 - `2026-11-06`: `.31` and `.32` registered while doing `.29`.

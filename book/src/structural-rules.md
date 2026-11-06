@@ -375,6 +375,11 @@ rejected and regenerated (bounded retry, 4 attempts).
 it to a wire tied to the constant, and no downstream tooling is
 meaningfully exercised.
 
+**What this enforces is structure, not value.** A cone can have dependencies and
+still hold one value, and 40 of 393 top outputs across the profiles are provably
+constant after synthesis. See
+[How much of a design moves](non-triviality.md#how-much-of-a-design-moves).
+
 **Where enforced:** `src/gen/cone.rs` — `build_cone_with_retry`
 checks `node_deps(root).is_empty()` and rewinds the module state if
 so. `ir::validate::validate` rejects the IR entirely if an output

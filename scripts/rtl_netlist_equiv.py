@@ -70,13 +70,18 @@ START_ZERO = "-set-init-zero"
 START_UNKNOWN = "-set-init-undef -set-def-inputs -enable_undef"
 
 
-def equiv_script(gold: pathlib.Path, gate: pathlib.Path, plan: str, cycles: int, resets: list[str], sat_timeout: int,
-                 start: str = START_ZERO) -> str:
-    """The Yosys script. `plan` is the harness's script with its reporting passes removed."""
+def plan_steps(plan: str) -> list[str]:
+    """The harness's script as passes, flattened, with its reporting passes removed."""
     # A `;` inside a quoted argument is part of that argument: abc's script has them.
     steps = [s.strip() for s in re.split(r';(?=(?:[^"]*"[^"]*")*[^"]*$)', plan)]
     steps = [s for s in steps if s and not s.startswith(("stat", "check"))]
-    steps = ["synth -flatten -noabc" if s == "synth -noabc" else s for s in steps]
+    return ["synth -flatten -noabc" if s == "synth -noabc" else s for s in steps]
+
+
+def equiv_script(gold: pathlib.Path, gate: pathlib.Path, plan: str, cycles: int, resets: list[str], sat_timeout: int,
+                 start: str = START_ZERO) -> str:
+    """The Yosys script. `plan` is the harness's script with its reporting passes removed."""
+    steps = plan_steps(plan)
     held = " ".join(f"-set-at 1 in_{r} 0" for r in resets)
     return "\n".join([
         f'read_verilog -sv "{gold}"',
