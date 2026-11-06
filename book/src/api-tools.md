@@ -406,7 +406,7 @@ This is the same sweep with `iverilog` missing:
 | `n_not_run` | Seeds where it could not run. `skip_reason` on the verdict says why |
 | `n_faulted` | Seeds where a simulator failed on the design. Each is also a finding, named `crash`, `timeout`, `interrupted` or `reject`, with the simulator's own name in `failing_tool` and the details in `diff_sim.fault` |
 | `compared_tokens` | Comparisons performed |
-| `masked_tokens` | Comparisons skipped because one side was unknown. A high share means weak agreement |
+| `masked_tokens` | Comparisons skipped because one side was unknown. Both simulators start memories at zero, so this is normally 0, and anything else means unreset state the check does not know about |
 
 ### `divergence`
 

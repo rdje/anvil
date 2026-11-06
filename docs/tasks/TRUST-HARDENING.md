@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -231,11 +231,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.25`
-  Status: `pending`
+  Status: `done`
   Goal: `Say what a memory's unknown read can reach, and whether a generated design should allow it.`
   Acceptance: `FOUND 2026-11-06 reading all-live seed 2. Memory u_1.u_0 writes word 3 and reads word 0, both constant once Yosys folds them, and it only ever stores 13'h06fd, so its read is unknown for ever in a simulator. That read feeds the write enable of memory u_1.u_1, so the second memory is never written in a 4-state simulator and one 13-bit top output is unknown on all 4 replayed cycles. NOT A CLAIMED BUG: the LRM allows it, and diff_sim already masks an unknown on either side and says why. THE HAZARD: an unknown in a condition does not stay unknown. A 4-state simulator takes the else branch and prints a defined value, while a 2-state one may take the other, which diff_sim would not mask and would report as a false mismatch. MEASURE: how often a read port can never see a written word, how many output bits stay unknown after warmup, and whether any defined-versus-defined difference comes from this. It needs .26 first, because today's hunt cannot show whether the check ran or what it masked. Then rule on whether all-live should be allowed to call such a memory live.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. THE HAZARD WAS REAL AND WAS PRODUCING FALSE FINDINGS. Over motif-max and all-live, 32 seeds each, all-live seeds 6 and 10 gave cross_sim_mismatch and survived the known Verilator pass being off, so that bug did not explain them. Zeroing every memory in Icarus made them agree exactly, 64 of 64 rows on both, and without the zeroing they differ on defined values. An unknown selector takes a case's default and prints a defined value, while a 2-state simulator reading 0 takes a real arm, and the LRM allows both. Seed 10 printed no unknown digit at all and differed on 54 of 64 rows, so no masking could ever have seen it. hunt would have filed both as candidate tool bugs. THE FIX: both simulators now start memories from one defined state, Verilator by --x-initial 0 and Icarus by initial statements in its own copy of the text, since it has no such option. Across every profile the emitter writes 45 memories, 45 read registers and 45 unreset blocks, so that is all the unreset state there is. Verilator keeps the verbatim text. AFTER: the same 64 designs, 256 vectors: 0 mismatches, 0 faults, 52,224 compared, 0 masked, against 12,447 compared and 609 masked at 64 vectors before. A sweep of 11 profiles, seeds 1 to 5: 55 asked, 50 ran, 5 not run for union soft, 0 faulted, 25,280 compared, 0 masked, and only the 2 known mismatches. So a real difference still reads as one, also by test on the known Verilator bug. VECTORS RE-MEASURED, since .29's table quoted masked figures this makes stale: 8 took 159.9 s and compared 3,160. 64 took 171.2 s and compared 25,280, which is 7.1 % more time. 512 took 369.9 s and compared 202,240. All masked 0 and found the same 2. The book and the constant's comment now say this. THE RULING THIS LEAF ASKED FOR: nothing to change on all-live's name. There, live means the default-off surfaces are on together in one design, per hunt_sweep's own comment, and not that each memory does anything. Whether they do is a real and separate question, because from the defined start 19 of 27 memories in all-live have a read register that never leaves zero over 256 vectors, in 11 of 13 designs, against 0 of 15 in motif-max. .33 owns that. WHAT THIS GIVES UP: nothing here compares how two simulators treat unknowns, which is allowed to differ, so that was never a finding. masked_tokens stays reported, and a non-zero count now means unreset state the emitter added and this does not know about. No gate watches that yet. 6 strict controls, each making a named test fail: the zeroed copy not used, read registers not zeroed, names matched loosely, memories not zeroed, every comparison reading agree, and Icarus reading the plain text. NOT CONTROLLED: --x-initial 0, since Verilator already reads 0 by default here, so removing it changes nothing to observe. Checks: cargo test --lib diff_sim::, --test diff_sim with --ignored; scripts/hygiene.sh; scripts/book_gate.sh.`
+  Commit: `TRUST-HARDENING.25 — a memory's unknown read was producing false simulator mismatches, and both simulators now start from one defined state`
 
 - ID: `TRUST-HARDENING.26`
   Status: `done`
@@ -286,13 +286,20 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `DONE 2026-11-06. BEFORE: any failure in the simulator check read ran false with a skip reason, the same as a simulator not being installed. AFTER: each step runs under the tool deadline, and a failure on the design becomes a ToolInvocation in diff_sim.fault, read by tool_verdict with no second classifier, so hunt reports a finding named crash, timeout, interrupted or reject, with failing_tool iverilog-compile, vvp, verilator or verilator-model. The summary counts n_faulted apart from n_not_run. A tool that cannot start is still a skip, since that says nothing about the design. repro.sh says a simulator failed, and not that two simulators disagreed. PROVED ON REAL TOOL BUGS: the do...while reproducer from .24 on Verilator 5.050 gives tool verilator, internal_fault true, exit 1, and the error names V3Cfg.cpp. The break reproducer on Icarus 13.0 gives tool iverilog-compile, internal_fault true and exit 0, so reading the exit status alone would have called it clean. PROVED ON ANY HOST by stub simulators first on PATH, with a real SIGSEGV from vvp and from a compiled model, a real SIGTERM, a real hang under a 2 s deadline, a refusal, and internal errors. Well-behaved stubs agree, a disagreement stays a mismatch, and a missing vvp is a skip. NO FALSE FINDING: a sweep of 11 profiles, seeds 1 to 5, gave 55 asked, 50 ran, 5 not run, 0 faulted, 25,123 compared and 157 masked, and the same 2 known mismatches. The 5 not run are sv2023-upopts, from .31. THAT SWEEP RAN BEFORE THE VERSION FIX BELOW, which only touches fault reports. ALSO FIXED, FOUND READING THE REAL OUTPUT: tool_version ran --version on Icarus, which refuses it, so the recorded version read iverilog: illegal option -- -. It now uses -V for iverilog and vvp, and reads Icarus Verilog version 13.0. My first version of this step also ran the model that had just crashed in order to ask its version, and no longer does. 10 strict controls, each making a named test fail: a fault not read as a finding, every fault called reject, the fault dropped from the report, the internal-fault check removed, a fault counted as a skip, a hang not read as a timeout, repro.sh calling it a mismatch, a missing tool read as run, vvp run outside the step, and the version flag. NOT COVERED: tool_matrix carries diff_sim.fault in its report but does not fail on it, matching how it treats a mismatch, so a column run reads the same as before unless someone reads the field. Checks: cargo test --lib, --test hunt_simulator_faults, --test hunt_diff_sim_report, --test diff_sim, --test hunt_e2e with --ignored; hunt_sweep --self-test; a real sweep; scripts/hygiene.sh; scripts/book_gate.sh.`
   Commit: `TRUST-HARDENING.32 — a simulator that crashed read as one that was absent, and now reads as a finding`
 
+- ID: `TRUST-HARDENING.33`
+  Status: `pending`
+  Goal: `Find out why most memories in all-live never affect anything, and whether the generator should allow that.`
+  Acceptance: `MEASURED 2026-11-06, from a defined start over 256 vectors. motif-max: 15 memories, 0 with a read register that never leaves zero. all-live: 27 memories in 13 designs, 19 never leave zero, in 11 of those 13 designs. NOT A PROOF: 256 vectors can miss a long sequence, and a memory storing only zeros looks the same. all-live seed 2 is provable and worked through in .8a: Yosys folds one write enable to 0, and the other memory writes word 3 and reads word 0, both constant. UNMEASURED GUESS: in motif-max a memory's ports reach the outside, while in all-live a parent drives them from logic that folds constant, and ANVIL's own fold passes do not see across an instance. MEASURE: for each stuck read, are its write enable, addresses and write data constant under Yosys; compare the shapes with motif-max. THEN RULE: fix the wiring, count it as a generation-quality defect, or state it as a limit, and check what book/src/non-triviality.md promises against it. It matters for trust, since a campaign saying it exercised memories mostly did not.`
+  Verification: `pending`
+  Commit: `pending`
+
 
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.25` | `pending` | An unknown read can steer a branch, and two simulators may take different ones. |
+| 1 | `TRUST-HARDENING.33` | `pending` | **Most memories in one profile may do nothing**, while the campaign says it exercised them. |
 | 2 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
 | 3 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
 | 4 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
@@ -327,6 +334,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.31` | `done` | **Hunt tested different text from what the CLI emits.** They now match at every target, and `union soft` has had its first real hunt. |
 | — | `TRUST-HARDENING.32` | `done` | **A simulator that crashed read as one that was absent.** It is now a finding, proved on two real tool bugs and on stubs with real signals. |
 | — | `TRUST-HARDENING.27` | `done` | **A missing tool was filed as a bug in that tool.** It is now reported as not having run, and a job that checked nothing cannot go green. |
+| — | `TRUST-HARDENING.25` | `done` | **A memory's unknown read was producing false simulator mismatches.** Both simulators now start from one defined state, and only the real mismatches remain. |
 
 ## Decisions
 
@@ -391,6 +399,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.25` | `cargo test --lib diff_sim::`, `--test diff_sim` with `--ignored`; 64 designs before and after; a regression sweep; a re-measured vector table; 6 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 2 false mismatches gone, 0 masked, 2 real mismatches kept. |
 | `2026-11-06` | `TRUST-HARDENING.27` | `cargo test --lib`, `--test hunt_missing_tool`, `--test action_flags`, `--test hunt_simulator_faults`, `--test hunt_diff_sim_report`, `--test divergence_e2e`; the real command; 9 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | The command now reads 0 failures, 1 declined. A real sweep is unchanged. |
 | `2026-11-06` | `TRUST-HARDENING.32` | `cargo test --lib`, `--test hunt_simulator_faults`, `--test hunt_diff_sim_report`, `--test diff_sim`, `--test hunt_e2e` with `--ignored`; `hunt_sweep --self-test`; two real tool bugs; a real sweep; 10 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Both real bugs read as faults. 0 faulted across 55 designs, so no false finding. |
 | `2026-11-06` | `TRUST-HARDENING.31` | `cargo test --lib`, `--test hunt_e2e` with `--ignored`, `--test hunt_diff_sim_report`, `--test snapshots`, `--test divergence_e2e`; a real 32-seed hunt; a hand 2017-versus-2023 comparison; 9 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 32 clean, 31 with the overlay. 16 of 16 seeds computed the same at both targets. |
@@ -409,6 +418,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.25` | `TRUST-HARDENING.25 — a memory's unknown read was producing false simulator mismatches, and both simulators now start from one defined state` | Changes what the simulator check compares, and no generated output. |
 | `TRUST-HARDENING.27` | `TRUST-HARDENING.27 — a missing tool was filed as a candidate bug in that tool, and is now reported as not having run` | Changes output only where a tool could not start. |
 | `TRUST-HARDENING.32` | `TRUST-HARDENING.32 — a simulator that crashed read as one that was absent, and now reads as a finding` | Off the wire when nothing failed. |
 | `TRUST-HARDENING.31` | `TRUST-HARDENING.31 — hunt tested different text from what the CLI emits, so union soft had never been hunted, and now it has` | Text and argv move only where `sv_version` is not the default. |
@@ -425,6 +435,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-06`: `.33` registered from `.25`'s census.
 - `2026-11-06`: `.31` and `.32` registered while doing `.29`.
 - `2026-11-06`: `.30` registered from `.28`, and `.26`'s compared total corrected additively.
 - `2026-11-06`: `.28` and `.29` registered from the first sweep that read `.26`'s report. `.27` registered while testing `.26`.

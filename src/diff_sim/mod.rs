@@ -46,11 +46,9 @@ use std::process::Command;
 
 /// How many input vectors a check drives through each design.
 ///
-/// Measured on 55 designs across every profile: 64 costs 5.0 % more time than 8,
-/// since building dominates, compares 8 times as much, and cuts the share of
-/// comparisons `motif-max` loses to a memory's unknown contents from 18.8 % to
-/// 5.7 %. It found no mismatch that 8 missed on those designs. 512 costs 130.8 %
-/// more and found none either.
+/// Measured on 55 designs across every profile, of which 50 ran: 64 costs 7.1 % more
+/// time than 8, since building dominates, and compares 8 times as much. It found no
+/// mismatch that 8 missed on those designs. 512 costs 131.3 % more and found none either.
 pub const DIFF_SIM_VECTORS: usize = 64;
 
 /// A deterministic input-vector sequence baked into the testbench
@@ -358,15 +356,77 @@ fn simulator_step(tool: &str, command: &mut Command, binary: &str) -> Result<Str
     })))
 }
 
+/// The same text with every memory and read register started at zero, for Icarus.
+///
+/// **Two simulators cannot be compared from unknown state, and masking does not fix it.**
+/// A memory has no reset, so its first reads are unknown in a 4-state simulator, and a
+/// 2-state one reads a value. Where that reaches a condition the unknown does not stay
+/// unknown: `case (x)` takes `default` and prints a defined value, while the other
+/// simulator takes a real arm. Both are legal, and no masking can see it. Measured on
+/// `all-live`: seed 10 printed no unknown digit at all and differed on 54 of 64 rows,
+/// and with memories zeroed it agreed on 64 of 64. So both simulators start from the
+/// same defined state: Verilator by `--x-initial 0`, and Icarus by this, in its own copy
+/// of the text, since it has no such option. The memory is the only unreset state the
+/// emitter writes: across every profile, 45 memories, 45 read registers, 45 unreset blocks.
+pub fn zero_unreset_state(sv: &str) -> String {
+    let mut out = String::with_capacity(sv.len());
+    for line in sv.lines() {
+        out.push_str(line);
+        out.push('\n');
+        let tokens: Vec<&str> = line.split_whitespace().collect();
+        let Some((&"logic", rest)) = tokens.split_first() else {
+            continue;
+        };
+        // An optional packed range comes first, and the name is what the emitter writes.
+        let rest = match rest.first() {
+            Some(range) if range.starts_with('[') => &rest[1..],
+            _ => rest,
+        };
+        match rest {
+            [name, dimension] if is_numbered(name, "mem_") => {
+                let bounds = dimension
+                    .strip_prefix('[')
+                    .and_then(|d| d.strip_suffix("];"))
+                    .and_then(|d| d.split_once(':'));
+                if let Some((low, high)) = bounds {
+                    out.push_str(&format!(
+                        "    initial for (int i = {low}; i <= {high}; i++) {name}[i] = '0;\n"
+                    ));
+                }
+            }
+            [name] if is_numbered(name.trim_end_matches(';'), "memrd_") => {
+                let name = name.trim_end_matches(';');
+                out.push_str(&format!("    initial {name} = '0;\n"));
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// `mem_12` for the prefix `mem_`, and not `mem_a` or `memrd_12`.
+fn is_numbered(name: &str, prefix: &str) -> bool {
+    name.strip_prefix(prefix)
+        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Icarus reads its zero-started copy when one is written, and `dut.sv` otherwise, so
+/// the plain helpers still work on a directory holding only the text under test.
 fn simulate_iverilog(dir: &Path) -> Result<String, SimFailure> {
     let vvp_out = dir.join("sim.vvp");
+    let zeroed = dir.join("dut_zeroed.sv");
+    let dut = if zeroed.exists() {
+        zeroed
+    } else {
+        dir.join("dut.sv")
+    };
     simulator_step(
         "iverilog-compile",
         Command::new("iverilog")
             .arg("-g2012")
             .arg("-o")
             .arg(&vvp_out)
-            .arg(dir.join("dut.sv"))
+            .arg(dut)
             .arg(dir.join("tb.sv")),
         "iverilog",
     )?;
@@ -377,7 +437,17 @@ fn simulate_verilator(dir: &Path) -> Result<String, SimFailure> {
     simulator_step(
         "verilator",
         Command::new("verilator")
-            .args(["--binary", "-j", "0", "-sv", "--top-module", "tb", "--Mdir"])
+            .args([
+                "--binary",
+                "-j",
+                "0",
+                "-sv",
+                "--x-initial",
+                "0",
+                "--top-module",
+                "tb",
+                "--Mdir",
+            ])
             .arg(dir.join("obj_dir"))
             .arg(dir.join("dut.sv"))
             .arg(dir.join("tb.sv"))
@@ -938,7 +1008,11 @@ pub fn run_agreement(
     let dut_path = work_dir.join("dut.sv");
     let tb_path = work_dir.join("tb.sv");
     let tb_text = emit_testbench_for_ports(top_name, &ports, n_vectors);
-    if std::fs::write(&dut_path, sv_text).is_err() || std::fs::write(&tb_path, &tb_text).is_err() {
+    let zeroed_path = work_dir.join("dut_zeroed.sv");
+    if std::fs::write(&dut_path, sv_text).is_err()
+        || std::fs::write(&zeroed_path, zero_unreset_state(sv_text)).is_err()
+        || std::fs::write(&tb_path, &tb_text).is_err()
+    {
         return DiffSimReport::not_run("write dut.sv / tb.sv failed".to_string());
     }
     let iv = match simulate_iverilog(work_dir) {
@@ -1035,6 +1109,48 @@ endmodule\n";
         assert_eq!(ports[4].width, 16);
         assert!(ports[0].is_input);
         assert!(!ports[4].is_input);
+    }
+
+    /// Each memory and read register starts at zero, in either declared form, and
+    /// nothing else in the text moves.
+    #[test]
+    fn every_memory_starts_at_zero_and_nothing_else_moves() {
+        let sv = "\
+module top (\n\
+    input logic clk\n\
+);\n\
+    logic [12:0] mem_0 [0:3];\n\
+    logic [12:0] memrd_0;\n\
+    logic mem_1 [0:7];\n\
+    logic memrd_1;\n\
+    logic [12:0] mem_a [0:3];\n\
+    logic [12:0] other;\n\
+    logic [7:0] memrd_x;\n\
+endmodule\n";
+        let out = zero_unreset_state(sv);
+        assert!(out.contains("logic [12:0] mem_0 [0:3];\n    initial for (int i = 0; i <= 3; i++) mem_0[i] = '0;\n"), "{out}");
+        assert!(
+            out.contains("logic [12:0] memrd_0;\n    initial memrd_0 = '0;\n"),
+            "{out}"
+        );
+        assert!(
+            out.contains(
+                "logic mem_1 [0:7];\n    initial for (int i = 0; i <= 7; i++) mem_1[i] = '0;\n"
+            ),
+            "{out}"
+        );
+        assert!(
+            out.contains("logic memrd_1;\n    initial memrd_1 = '0;\n"),
+            "{out}"
+        );
+        assert_eq!(out.matches("initial").count(), 4, "{out}");
+        // The original lines are all still there, in order.
+        let kept: String = out
+            .lines()
+            .filter(|l| !l.contains("initial"))
+            .map(|l| format!("{l}\n"))
+            .collect();
+        assert_eq!(kept, sv);
     }
 
     /// A width named by a parameter is read at the parameter's default, which is

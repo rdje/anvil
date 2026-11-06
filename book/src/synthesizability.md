@@ -224,7 +224,9 @@ For each module in the subset the harness:
    `@(negedge clk)` drive → `@(posedge clk)` latch →
    `@(negedge clk)` sample). The post-reset canonical sample
    neutralises iverilog's pre-reset 4-state (`x`) vs Verilator's
-   2-state-default (`0`) divergence.
+   2-state-default (`0`) divergence. A memory has no reset, so both
+   simulators start it at zero, for the reason
+   [below](#why-both-simulators-start-memories-at-zero).
 4. Shells `iverilog -g2012 + vvp` and `verilator --binary` on
    the *same* testbench file, normalizes the fixed-width-hex
    traces, and byte-compares.
@@ -275,22 +277,56 @@ real downstream-tool bug — both are valuable signal per the
 project's north star (surface downstream-tool bugs via
 valid-by-construction + downstream-acceptance-quality output).
 
+### Why both simulators start memories at zero
+
+A memory has no reset, so what it holds before the first write is unknown. Icarus
+represents that as `x`, and Verilator, being 2-state, reads a value. You might expect
+that to stay harmless, since a comparison can skip any `x`. It does not stay `x`:
+
+```systemverilog
+always_ff @(posedge clk) begin
+    memrd_0 <= mem_0[raddr];      // never written, so unknown in Icarus
+end
+always_comb begin
+    case (memrd_0)
+        1'b0:    y = a;
+        default: y = b;
+    endcase
+end
+```
+
+Icarus matches no arm on an unknown selector, takes `default`, and prints `b`, a
+defined value. Verilator reads 0 and prints `a`. The LRM allows both, so neither is
+wrong, and the two traces differ on defined digits, which nothing can mask.
+
+This is what happened on two `all-live` seeds, measured on 2026-11-06:
+
+| Seed | Rows differing, plain | Unknown digits Icarus printed | Rows equal with memories zeroed |
+| --- | --- | --- | --- |
+| 6 | 1 on a defined digit, 17 in all | 143 | 64 of 64 |
+| 10 | 54 | 0 | 64 of 64 |
+
+Seed 10 is the one to look at: Icarus printed no `x` at all, so a mismatch looked
+real. So both simulators now start every memory from the same defined state, and the
+check compares what the design does from there. Over the same 64 designs, 2 false
+mismatches and 609 masked comparisons became 0 and 0, and a real difference, such as
+the Verilator bug below, still reads as one. What it does not compare is how the two
+treat unknowns, which they are allowed to do differently.
+
 ### How many vectors is enough?
 
 Building dominates the cost of this check, so more vectors cost little until the
 testbench itself gets large. This is 55 designs across every profile, of which
 50 ran, measured on 2026-11-06:
 
-| Vectors | Seconds | Compared | Masked | Masked in `motif-max` | Mismatches |
-| --- | --- | --- | --- | --- | --- |
-| 8 | 135.6 | 3,132 | 28 | 18.8 % | 2 |
-| 64 | 142.4 | 25,123 | 157 | 5.7 % | 2 |
-| 512 | 312.9 | 201,170 | 1,070 | 1.1 % | 2 |
+| Vectors | Seconds | Compared | Mismatches |
+| --- | --- | --- | --- |
+| 8 | 159.9 | 3,160 | 2 |
+| 64 | 171.2 | 25,280 | 2 |
+| 512 | 369.9 | 202,240 | 2 |
 
 More vectors found no new mismatch on these designs. The default is 64 anyway,
-because it costs 5 % more than 8, compares 8 times as much, and spends less of the
-run comparing memory nothing has written yet, which is what the `motif-max` column
-shows.
+because it costs 7 % more than 8 and compares 8 times as much.
 
 ### A real mismatch, worked through
 
@@ -413,10 +449,10 @@ agrees: over 4 cycles the RTL defines 348 of 400 output bits, the netlist matche
 all 348, and the other 52 are unknown in both.
 
 Yosys did nothing wrong here. The design is still worth a second look: a memory's
-unknown read reaches a write enable, so that output stays unknown. An unknown in a
-condition is a real hazard between simulators, because a 4-state one takes the
-else branch and prints a defined value while a 2-state one may take the other.
-That question is open.
+unknown read reaches a write enable, so that output stays unknown, and a memory that
+only stores one value at a word nothing reads may be doing nothing at all. Over 256
+vectors, 19 of 27 memories in `all-live` had a read that never left zero, against 0 of
+15 in `motif-max`. That question is open.
 
 What this does not tell you:
 

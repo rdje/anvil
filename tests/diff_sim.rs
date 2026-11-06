@@ -321,3 +321,90 @@ fn a_relative_work_directory_still_compares() {
     assert!(report.success, "{:?}", report.mismatch_excerpt);
     assert_eq!(report.compared_tokens, 8);
 }
+
+/// The shape that made a false mismatch. Nothing writes this memory, so in a 4-state
+/// simulator its read is unknown, `case` takes `default` and prints a defined value,
+/// and a 2-state simulator reading 0 takes the other arm. Neither is wrong.
+const UNKNOWN_STEERS_A_BRANCH: &str = "\
+module top (
+    input logic clk,
+    input logic rst_n,
+    input logic [1:0] raddr,
+    input logic [7:0] a,
+    input logic [7:0] b,
+    output logic [7:0] y
+);
+    logic [0:0] mem_0 [0:3];
+    logic [0:0] memrd_0;
+    always_ff @(posedge clk) begin
+        memrd_0 <= mem_0[raddr];
+    end
+    always_comb begin
+        case (memrd_0)
+            1'b0: y = a;
+            default: y = b;
+        endcase
+    end
+endmodule
+";
+
+/// Both simulators start from the same state, so an unknown cannot steer them apart,
+/// and with nothing unknown nothing is masked.
+#[test]
+#[ignore]
+fn an_unknown_read_cannot_steer_the_simulators_apart() {
+    if !tools_present() {
+        eprintln!(
+            "an_unknown_read_cannot_steer_the_simulators_apart: a simulator is absent (skipping)"
+        );
+        return;
+    }
+    let dir = scratch("unknown-branch");
+    let report = run_agreement(&dir.join("run"), "top", UNKNOWN_STEERS_A_BRANCH, 16);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(report.ran, "{}", report.skip_reason);
+    assert!(report.success, "{:?}", report.mismatch_excerpt);
+    assert_eq!(report.masked_tokens, 0);
+    assert_eq!(report.compared_tokens, 16);
+}
+
+/// The comparison still catches a real difference from that same defined start, so a
+/// clean row above is not because it stopped looking. Which simulator is right is not
+/// the point here: only that a design where they differ still reads as differing.
+#[test]
+#[ignore]
+fn a_defined_start_does_not_hide_a_real_difference() {
+    if !tools_present() {
+        eprintln!(
+            "a_defined_start_does_not_hide_a_real_difference: a simulator is absent (skipping)"
+        );
+        return;
+    }
+    // Verilator 5.048 to 5.050 miscompile this. On a fixed version it agrees, so this
+    // only asserts on the versions known to be wrong.
+    let version = anvil::downstream::tool_version("verilator").unwrap_or_default();
+    if !version.contains("5.048") && !version.contains("5.050") {
+        eprintln!(
+            "a_defined_start_does_not_hide_a_real_difference: {version} is not affected (skipping)"
+        );
+        return;
+    }
+    let sv = "\
+module top (
+    input logic [21:0] a,
+    output logic [21:0] y
+);
+    logic [21:0] s;
+    assign s = a >> 3'h4;
+    assign y = s >> 3'h4;
+endmodule
+";
+    let dir = scratch("real-difference");
+    let report = run_agreement(&dir.join("run"), "top", sv, 16);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(report.ran, "{}", report.skip_reason);
+    assert!(
+        !report.success,
+        "the known Verilator bug should still read as a mismatch"
+    );
+}

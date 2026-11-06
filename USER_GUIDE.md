@@ -1616,11 +1616,12 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   4-state-aware** (`SIGNOFF-AUTOMATION-EXPANSION.3`): iverilog is 4-state and
   prints `x`/`z` for bits Verilator's 2-state `--binary` model cannot
   represent, so a token that is unknown on either side is **masked** rather
-  than counted as a disagreement — otherwise every inferrable memory, whose
-  reads before the first write are unknown by construction, would report a
-  permanent false mismatch. The masking is reported, not silent:
-  `masked_tokens` and `compared_tokens` accompany the verdict, because
-  agreement with most tokens masked is agreement about very little. A
+  than counted as a disagreement. Both simulators also start every memory
+  from zero, because an unknown read can steer a `case` to a defined value
+  that no masking sees (book: "Why both simulators start memories at zero"),
+  so a non-zero masked count now means unreset state this does not know about.
+  The masking is reported, not silent: `masked_tokens` and
+  `compared_tokens` accompany the verdict. A
   **length** difference remains a genuine finding — the testbench issues the
   same number of `$display` calls to both simulators. It records each
   module's outcome under `diff_sim`
