@@ -1,7 +1,7 @@
 # MEMORY — resume pointer (layer A)
 
 ## Current state
-- active_work_unit: `UNUSED-BITS-OF-SIGNAL`
-- next_action: `UNUSED-BITS-OF-SIGNAL.5` — attribute the flop Q registers nothing reads, before any treatment.
+- active_work_unit: `YOSYS-ABC-COMPAT`
+- next_action: `YOSYS-ABC-COMPAT.2` — reduce the module that stalls ABC's default script and say what it is.
 - in_flight_uncommitted: none
 - blockers: none. Product work comes before governance work until the product queue is empty.

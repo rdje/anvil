@@ -279,13 +279,14 @@ nothing about this.
 A repo-owned gate, `tool_matrix --decision-operand-gate`, holds this in the
 downstream tools. It is described in the [knobs chapter](knobs.md).
 
-**Two limits.** The knob ships at `0.0`, so this is a state ANVIL can
-reach and not what it emits by default. Whether the default should move
-is an open question. And the five flop `Q` registers reaching zero is
-evidence, not proof, of their cause. A flop read only by a dropped arm
-would disappear along with the fold, and that may be what happened. But
-the two columns are different designs, so those five may simply not have
-recurred.
+**The five flop `Q` registers are this same fold, not a second form.** Over
+four windows, 160 modules holding 4,357 flops, all 16 unread flops are read in
+the IR only by statically folded structured gates. So a dropped arm was their
+only reader, and with the fold gone they have one in the text.
+
+**One limit.** The knob ships at `0.0`, so this is a state ANVIL can reach and
+not what it emits by default. Whether the default should move is an open
+question.
 
 ### Signals read only in part
 
@@ -473,6 +474,7 @@ where the measurements and rulings are recorded in the repository, under
 - The closing measurement in the emitted text: `UNUSED-BITS-OF-SIGNAL.4a3a`.
 - The gate, and the selector widths no leaf has: `UNUSED-BITS-OF-SIGNAL.4a3b1`,
   `UNUSED-BITS-OF-SIGNAL.4a3b2`.
+- The unread flop registers: `UNUSED-BITS-OF-SIGNAL.5`.
 - Signals read only in part: `UNUSED-BITS-OF-SIGNAL.2`, `UNUSED-BITS-OF-SIGNAL.2a`,
   `UNUSED-BITS-OF-SIGNAL.2b`, decision `0131`.
 - The stale signal pool: `POOL-INDEX-STALENESS.3`, decision `0125`.

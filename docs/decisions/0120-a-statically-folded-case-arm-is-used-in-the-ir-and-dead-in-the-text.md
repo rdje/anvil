@@ -149,3 +149,11 @@ on a **structurally different** corpus — 40 seeds × 1 module rather than 1 se
 The dead share reads **65.2 %** here against the **66.6–71.7 %** band `0119`/`.1a` measured
 on the other construction; the ordering is what transfers, and the exact share is a property
 of the corpus, as both records say.
+
+## Amendment `2026-11-06`, additive, at `UNUSED-BITS-OF-SIGNAL.5`
+
+The 5 flop `Q` registers this record set aside as a smaller second form are not a second form.
+`scripts/dead_signal_attribution.py` now joins each unread flop to its IR readers, and over seeds `1..40`,
+`41..80`, `201..240` and `301..340` all **16 of 16** are read only by statically folded structured gates, out of
+4,357 flops. So a dropped arm was their only reader. The fold this record names is the whole class.
+

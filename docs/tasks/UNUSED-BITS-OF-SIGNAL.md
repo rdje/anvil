@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `UNUSED-BITS-OF-SIGNAL`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: `Quality / signoff-grade emission — downstream lint cleanliness`
 - Created: `2026-08-30`
 - Last updated: `2026-11-06`
@@ -75,7 +75,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 ## Task Tree
 
 - ID: `UNUSED-BITS-OF-SIGNAL`
-  Status: `active`
+  Status: `done`
   Goal: `Emitted RTL stops computing bits nobody reads, to whatever level is ruled achievable.`
   Children: `UNUSED-BITS-OF-SIGNAL.0`, `UNUSED-BITS-OF-SIGNAL.1`, `UNUSED-BITS-OF-SIGNAL.1a`, `UNUSED-BITS-OF-SIGNAL.2`, `UNUSED-BITS-OF-SIGNAL.2a`, `UNUSED-BITS-OF-SIGNAL.2b`, `UNUSED-BITS-OF-SIGNAL.3`, `UNUSED-BITS-OF-SIGNAL.4`, `UNUSED-BITS-OF-SIGNAL.4a`, `UNUSED-BITS-OF-SIGNAL.4a1`, `UNUSED-BITS-OF-SIGNAL.4a2`, `UNUSED-BITS-OF-SIGNAL.4a3`, `UNUSED-BITS-OF-SIGNAL.5`
 
@@ -136,7 +136,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
   Commit: `this UNUSED-BITS-OF-SIGNAL.4 commit`
 
 - ID: `UNUSED-BITS-OF-SIGNAL.4a`
-  Status: `active`
+  Status: `done`
   Goal: `Deliver 0122's ruling to the ten-surface pattern: the construction-time constraint and its knob, the static-fold counter, the repo-owned gate and the closing measurement.`
   Children: `UNUSED-BITS-OF-SIGNAL.4a1`, `UNUSED-BITS-OF-SIGNAL.4a1a`, `UNUSED-BITS-OF-SIGNAL.4a1a1`, `UNUSED-BITS-OF-SIGNAL.4a1a2`, `UNUSED-BITS-OF-SIGNAL.4a1a3`, `UNUSED-BITS-OF-SIGNAL.4a1b`, `UNUSED-BITS-OF-SIGNAL.4a2`, `UNUSED-BITS-OF-SIGNAL.4a3`, `UNUSED-BITS-OF-SIGNAL.4a3a`, `UNUSED-BITS-OF-SIGNAL.4a3b`
 
@@ -223,13 +223,19 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
   Verification: `DONE 2026-11-06. RUN FOR REAL, BANKED anvil-decision-operand-gate-r3: 9 scenarios (three structured motifs x three strategies), 36 modules, 454 structured gates present, 0 statically folded, coverage_gaps empty, Verilator 36/0, Yosys without-abc 36/0, Yosys with-abc 36/0, Icarus 36/0, on Verilator 5.050 and Yosys 0.68. Its digest's commit field names the parent, which already holds the fallback this gate's numbers depend on. THE GATE CAN FAIL, AND THE REAL GATE WAS MADE TO, NOT ONLY A UNIT TEST: scripts/negative_control.sh probe set the focus config's knob to 0.0 and the whole gate command exited 1, restored byte-identical. The unit floor of 4 per scenario is the sibling gates' figure. It gives a scenario enough modules that a seed with few structured gates does not read as a pass, and decision_operand_sweep_scenarios_are_non_vacuous_and_fold_nothing fails if any scenario holds none. THIS GATE'S SHAPE DIFFERS AND THAT IS THE LEAF'S POINT: the knob adds no construct, so there is no token to see, and the contract is two conditions: a structured gate present and accepted, and no fold anywhere. Either alone would be vacuous or blind. THE GATE EARNED ITS KEEP THREE TIMES BEFORE LANDING. Its first run found the comb-only fold .4a3b1 closed. The same run found YOSYS-ABC-COMPAT, 36 of 36 with-abc failures on a removed flag. And its non-vacuity test caught my own bug: for-fold gates are keyed by fold kind in gates_by_kind, so looking up for_fold read zero and that motif's zero folds meant nothing, for which the count now matches a prefix and the row reading it covers every scenario. FOLLOWED .4a3a's STANDING INSTRUCTION: dynamic_decision_operand_prob stays at 0.0, so this measures a reachable state and not the default artifact, and the book says so. A seed outside the gate's window can land on a selector width with no admissible source; that is a real fold and a real red, and USER_GUIDE.md says how to read it. The new --resume checkpoint fields are serde-defaulted. Checks: cargo test --bin tool_matrix, all pass; the real gate; the negative control; scripts/hygiene.sh; mdbook build; book_link_scan.py; check_doctrines.sh via the hook.`
   Commit: `UNUSED-BITS-OF-SIGNAL.4a3b2 — a gate for a knob that adds nothing, so it proves an absence`
 - ID: `UNUSED-BITS-OF-SIGNAL.5`
-  Status: `pending`
+  Status: `done`
   Goal: `Attribute the second, smaller read-nowhere form -- the 5 flop Q registers nothing reads -- to an emitted form or a construction path, before any treatment is designed.`
   Acceptance: `ATTRIBUTION FIRST, AND THAT IS THE WHOLE OF THIS LEAF. 0120 registered 5 of 591 read-nowhere signals as flop Q registers and 0122 (i) deferred them here precisely because their cause is UNMEASURED; a fix written now would repeat what .3's own acceptance forbade. NO EXISTING AUDIT SEES THEM: count_orphan_gates counts gates, so a flop whose Q nobody reads is outside its population by construction, and scripts/dead_signal_attribution.py classifies them by exclusion (not a gate node) rather than by explaining them. THE LEAF MUST SAY WHICH IT IS: a flop the generator built that no consumer ever took, or a flop whose only consumer was itself dropped at emission -- and the second would make this a sub-case of 0122 rather than a separate form, which is the answer that would change what .4a is worth. [CORRECTED 2026-08-30 AT .4a3a, ADDITIVELY PER 0056 -- THIS LEAF NOW HAS A MEASUREMENT AND NOT ONLY A HYPOTHESIS: the closing measurement ran the attribution at dynamic_decision_operand_prob = 1.0 over the same 40 seeds and found 0 read-nowhere signals of ANY kind, flop Q included, against the control's 5. That is EVIDENCE for the sub-case answer and NOT proof, because raising the knob draws from the RNG and the two arms are different corpora (43436 declared signals against 39139), so their absence is equally consistent with those five not recurring. THIS LEAF'S FIRST JOB IS UNCHANGED -- attribute, do not assume -- but the cheapest discriminating experiment is now obvious: check whether a control-corpus dead flop Q's only reader was an arm of a statically folded structured gate, which is a question about ONE corpus and needs no cross-corpus comparison at all.] STATE THE DENOMINATOR AND WHETHER 5 SURVIVES A CHANGE OF SEED: five on one corpus is a number that may be noise, and .1a already established that this tree tests its findings on fresh seeds before publishing them. DO NOT WRITE A FIX IN THIS LEAF; if the attribution warrants one it is this leaf's child, and if the class turns out to be immaterial say so and close it.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. THE ANSWER IS THE SECOND OF THE LEAF'S TWO: a flop whose only consumer was itself dropped at emission, so this is a sub-case of 0122's fold and not a separate form. MEASURED with scripts/dead_signal_attribution.py, default knobs, 40 modules per window, seeds 1..40 / 41..80 / 201..240 / 301..340: unread flop Q registers 5 / 1 / 6 / 4, of which every IR reader is a statically folded structured gate 5 / 1 / 6 / 4, so 16 of 16, out of 4,357 flops. THE JOIN WAS THE PROBLEM AND IT IS VERIFIED PER FILE: node_drivers carries no flop id, so flop_N is read as the Nth flop_q row, which holds because a flop and its Q are allocated together and compaction preserves order, and the tool stops if any declared flop's id or width disagrees. A FIRST ATTEMPT OVER-COUNTED AND WAS DISCARDED: counting flop_q rows with no live reader gave 11 candidates against 5 warned on the first window, because a fold's surviving arm is read in the text and a Q held only by a flop's D has no gate reader; that predicate does not identify these flops, so it is not what is published. WHAT THIS SETTLES: .4a3a could only call the 5 reaching zero evidence, because the arms are different corpora. This reads the control arm directly, so the answer needs no comparison between corpora. NO TREATMENT IS OWED: dynamic_decision_operand_prob removes the fold, and the class goes with it. The book's limit on this point is removed. Self-test 31 of 31, with rows D10a and D10b on the join and its refusal. THE TREE'S CLOSING MEASUREMENT, its fourth acceptance criterion, re-runs the opening table with scripts/unused_bits_census.py at seed 7, 20 modules per strategy. Baseline reproduces it to the unit: sequential 477, shuffled 385, interleaved 404, with warnings in 18 of 20 files each. With dynamic_decision_operand_prob and slice_read_source_prob both at 1.0: sequential 10, shuffled 11, interleaved 24, with warnings in 9, 9 and 15 of 20 files, and all of them partial reads. Both knobs stay at 0.0, so this is a reachable state and not the default artifact. No src/ change.`
+  Commit: `UNUSED-BITS-OF-SIGNAL.5 — the unread flops are the same fold, 16 of 16`
 
 ## Current Frontier
+
+**No frontier: every leaf is `done` and the tree's Acceptance Criteria are met.** The population is
+characterised and attributed, the treatment is ruled and refuses all three of `0118`'s options as written,
+both knobs are opt-in and gated, and the closing table moved from 477 / 385 / 404 to 10 / 11 / 24 with both
+raised. **Whether a default should move is not decided here.** It needs a ruling of its own that measures
+what the second knob costs the generator, and no leaf owns that yet because nothing has asked for it.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
@@ -244,7 +250,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 | — | `UNUSED-BITS-OF-SIGNAL.2a` | `done` | **Landed.** `slice_read_source_prob`: with both knobs raised, `UNUSEDSIGNAL` falls from 2.3 % of declared signals to about 0.1 %, measured by a tracked producer over three windows. |
 | — | `UNUSED-BITS-OF-SIGNAL.2b` | `done` | **Banked.** 12 modules, 35 slices took a read source, all four tool columns clean, red with the knob off. It does not prove the warning reduction, which the census measures. |
 | — | `UNUSED-BITS-OF-SIGNAL.2` | `done` | **Ruled in `0131`.** A slice takes a source something else already reads: partial reads down **81–83 %** where narrowing's reach was 5.5 %. |
-| 4 | `UNUSED-BITS-OF-SIGNAL.5` | `pending` | The **5** flop `Q` registers, deferred to an owner at `0122` §(i) rather than into silence. Attribution first — and its one live possibility is that they are a sub-case of `0122` rather than a second form, which is the answer that would change what `.4a` is worth. Last because it is 0.8 % of the class and may not survive a change of seed. |
+| — | `UNUSED-BITS-OF-SIGNAL.5` | `done` | **Attributed.** All 16 unread flop `Q` registers over four windows are read only by statically folded gates, so they are the same fold. No treatment owed. |
 | — | `UNUSED-BITS-OF-SIGNAL.4a1b` | `done` | **Four of five findings hold; the pass attribution did not.** The causes are **two**, not four — `fold_proven_gates` and `merge_equivalent_gates`, each individually sufficient. `.4a1` inferred redundancy from *disable one*, which cannot separate two causes from four; the sweep that would have settled it was then run against a **pass/fail** test that moves both arms. **A verdict cannot attribute.** Producer promoted; ruling [`0122`](../decisions/0122-a-dropped-arm-is-not-built-the-fold-condition-is-decidable-before-the-arms.md) §(D). |
 | — | `UNUSED-BITS-OF-SIGNAL.4a1` | `done` | **Landed, and it corrected two claims in the ruling it implements.** The knob removes the construction-time cause outright (**0** at the builders); end to end **258 → 5**, because the post-construction proof passes re-create the condition — root-caused by negative control, four passes redundantly. `0122` §(d)'s *parity* also overstated: the pool-only sibling lane is **retired**. Corrections are additive in [`0122`](../decisions/0122-a-dropped-arm-is-not-built-the-fold-condition-is-decidable-before-the-arms.md) §§(A)–(C). |
 | — | `UNUSED-BITS-OF-SIGNAL.4` | `done` | **A fourth option, and the doctrine never had to be weakened.** The decision operand is bound *before* the arms, so the emitter's fold condition is decidable one statement earlier — and the pool-only sibling **already** constrains it. `(i)` refused on three grounds (it re-opens a measured Icarus defect and widens three shipped surfaces), `(ii)` refused **by** the β rejection, `(iii)` adopted as a by-product. Ruling: [`0122`](../decisions/0122-a-dropped-arm-is-not-built-the-fold-condition-is-decidable-before-the-arms.md). |
@@ -346,6 +352,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
   in its place is recorded — a criterion is the owner's text, and `0056` makes a correction
   additive.
 
+- `2026-11-06`: Closed. Both knobs gated and banked; closing table 477 / 385 / 404 → 10 / 11 / 24.
 - `2026-08-30`: The orphaned branch is retired for its **premise**, not its age —
   [`0118`](../decisions/0118-a-stale-branch-is-retired-for-its-premise-not-its-age.md). Had
   its measurement still held and its predicate still compiled, porting would have been the
@@ -397,6 +404,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `UNUSED-BITS-OF-SIGNAL.5` | `scripts/dead_signal_attribution.py` over four windows and `--self-test`. | **16 of 16** unread flops read only by statically folded gates, of 4,357 flops. Self-test 31 of 31. |
 | `2026-11-06` | `UNUSED-BITS-OF-SIGNAL.2b` | `tool_matrix --slice-read-source-gate --yosys-mode both --iverilog-compile`; `negative_control.sh probe` on the same command; `cargo test --bin tool_matrix`; `scripts/hygiene.sh`; `mdbook build`; `scripts/book_link_scan.py`. | Bank `anvil-slice-read-source-gate-r1`: 12/0 on all four columns, `coverage_gaps = []`. Knob off: the gate exits 1. 144 tests pass. |
 | `2026-11-06` | `UNUSED-BITS-OF-SIGNAL.2a` | `scripts/dead_signal_attribution.py` over three windows and four arms; a throwaway residue probe; `cargo test` under `ram_guard`; two instrument `--self-test`s; `scripts/hygiene.sh`. | `UNUSEDSIGNAL` **907 / 952 / 835 → 33 / 35 / 35**. 17 suites green, snapshots untouched. |
 | `2026-11-06` | `UNUSED-BITS-OF-SIGNAL.2` | `scripts/unused_bits_census.py --seed 7 --count 40`; a throwaway build linted with `verilator -Wall` over two windows, four arms each; `scripts/reverify_run.py` on `0131`. | Partial reads **316 → 53** and **315 → 59**. With both knobs all warnings **70** and **75**. |
@@ -418,6 +426,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `UNUSED-BITS-OF-SIGNAL.5` | `UNUSED-BITS-OF-SIGNAL.5 — the unread flops are the same fold, 16 of 16` | The tool gains the join. No `src/` change. |
 | `UNUSED-BITS-OF-SIGNAL.2b` | `UNUSED-BITS-OF-SIGNAL.2b — the read-source gate, and what it can and cannot prove` | Banked `anvil-slice-read-source-gate-r1`. |
 | `UNUSED-BITS-OF-SIGNAL.2a` | `UNUSED-BITS-OF-SIGNAL.2a — the read-source knob, and UNUSEDSIGNAL falls to 0.1 % with both knobs` | Default off. Corrects `0131`'s table. |
 | `UNUSED-BITS-OF-SIGNAL.2` | `UNUSED-BITS-OF-SIGNAL.2 — a slice reads a source something else already reads` | Decision `0131`. Registers `.2a` and `.2b`. |

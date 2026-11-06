@@ -48,6 +48,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -340,6 +341,25 @@ def non_gate_class(name: str, parse, leaf_kinds: set[str]) -> str:
     }.get(kind, f"{kind} (leaf form)")
 
 
+def flop_q_rows(nodes: list[dict], parse, label: str) -> list[dict]:
+    """The `flop_q` rows, indexed by flop id: `flop_N` is the Nth in node order.
+
+    `node_drivers` carries no flop id, so this join is positional, and it holds because a
+    flop and its `Q` are allocated together and compaction preserves relative order. **It is
+    verified per file rather than assumed**: every declared `flop_N` must exist and match its
+    row's width, or the attribution stops, since a wrong join would name the wrong readers.
+    """
+    rows = [row for row in nodes if row.get("kind") == "flop_q"]
+    declared = sorted(int(name[5:]) for name in parse.decls if re.fullmatch(r"flop_\d+", name))
+    if declared != list(range(len(rows))):
+        die(f"{label}: declared flops {declared} do not line up with {len(rows)} flop_q rows")
+    for index, row in enumerate(rows):
+        width = int(parse.decls[f"flop_{index}"][1])
+        if width != row["width"]:
+            die(f"{label}: flop_{index} is {width} bits but its flop_q row is {row['width']}")
+    return rows
+
+
 def is_static_fold(row: dict) -> bool:
     """Does `render_static_structured_gate` resolve this gate at emit time?
 
@@ -402,6 +422,8 @@ def attribute_one(entry: dict, corpus_dir: str, leaf_kinds: set[str]) -> dict:
         "gates_without_node_reader": 0,
         "gates_without_node_reader_and_text_dead": 0,
         "dead_not_a_gate": 0,
+        "flop_q_dead": 0,
+        "flop_q_dead_all_readers_folded": 0,
         "dead_no_ir_reader": 0,
         "dead_all_readers_static_fold": 0,
         "dead_some_reader_not_static_fold": 0,
@@ -438,6 +460,13 @@ def attribute_one(entry: dict, corpus_dir: str, leaf_kinds: set[str]) -> dict:
             # output, a child-instance output, or an input port whose bits go unread.
             result["dead_not_a_gate"] += 1
             result["non_gate_dead"][non_gate_class(name, parse, leaf_kinds)] += 1
+            flop = re.fullmatch(r"flop_(\d+)", name)
+            if flop:
+                q_rows = flop_q_rows(nodes, parse, label)
+                q_readers = readers.get(q_rows[int(flop.group(1))]["node"], [])
+                result["flop_q_dead"] += 1
+                result["flop_q_dead_all_readers_folded"] += bool(q_readers) and all(
+                    is_static_fold(row_of[reader]) for reader, _ in q_readers)
             result["by_reader"]["(not a gate node — see the non-gate split)"] += 1
             continue
         consumers = readers.get(node, [])
@@ -548,7 +577,8 @@ def report(results: list[dict], seeds: list[int], knob_label: str | None = None)
     total = {
         key: sum(r[key] for r in results)
         for key in ("nodes", "gates", "signals_declared", "warnings", "dead", "partial",
-                    "dead_not_a_gate", "dead_no_ir_reader", "dead_all_readers_static_fold",
+                    "dead_not_a_gate", "flop_q_dead", "flop_q_dead_all_readers_folded",
+                    "dead_no_ir_reader", "dead_all_readers_static_fold",
                     "dead_some_reader_not_static_fold", "folded_emitted_as_assign",
                     "unfolded_emitted_as_assign", "gates_without_node_reader",
                     "gates_without_node_reader_and_text_dead")
@@ -617,6 +647,10 @@ def report(results: list[dict], seeds: list[int], knob_label: str | None = None)
         f"{pct(total['dead_not_a_gate'], total['dead'])}\n")
     out("  THE NON-GATE REMAINDER, NAMED (a different emitted form, and outside\n"
         "  `count_orphan_gates`' population by construction — it counts gates)\n")
+    if total["flop_q_dead"]:
+        out(f"  AN UNREAD FLOP Q, BY ITS IR READERS (joined per file, and refused on a mismatch)\n"
+            f"    every reader is a statically folded structured gate   "
+            f"{total['flop_q_dead_all_readers_folded']:6d} of {total['flop_q_dead']}\n")
     if non_gate:
         for key, n in sorted(non_gate.items(), key=lambda kv: (-kv[1], kv[0])):
             out(f"    {key:<52s} {n:6d}\n")
@@ -797,6 +831,17 @@ def self_test() -> int:
         cwd=ROOT, capture_output=True, text=True)
     # D9 — the knob axis (`UNUSED-BITS-OF-SIGNAL.4a3a`). Two properties, and the first
     # is what keeps a re-run of the DEFAULT arm comparable to `0120`'s published figures.
+    # D10 — the positional flop join refuses a file it does not fit.
+    class _Parse:
+        decls = {"flop_0": (0, 4, "net"), "flop_1": (0, 2, "net")}
+    q = [{"node": 5, "kind": "flop_q", "width": 4}, {"node": 7, "kind": "flop_q", "width": 2}]
+    row("D10a the flop join reads flop_N as the Nth flop_q row",
+        [r["node"] for r in flop_q_rows(q, _Parse, "t")] == [5, 7])
+    try:
+        flop_q_rows([{"node": 5, "kind": "flop_q", "width": 9}, q[1]], _Parse, "t")
+        row("D10b a width mismatch refuses the join", False)
+    except SystemExit:
+        row("D10b a width mismatch refuses the join", True)
     row("D9a the default arm sends no config, so its request is unchanged",
         _analyze_args(7, None) == {"seed": 7, "query": "node_drivers"},
         str(_analyze_args(7, None)))
