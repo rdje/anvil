@@ -564,8 +564,10 @@ sharing step; `compact_node_ids` then:
 2. When the walk reaches a live `FlopQ`, mark the owning flop
    live and pull in its `d` / mux-held nodes.
 3. Marks reachable nodes and reachable flops.
-4. Rewrites `m.nodes` in topological order, keeping only
-   reachable nodes.
+4. Rewrites `m.nodes`, keeping only reachable nodes in their
+   existing relative order. That order is not fully topological:
+   a gate's constant operand can have a higher id than the gate
+   (see [Generation by Construction](by-construction.md)).
 5. Rewrites `m.flops`, dropping dead state elements whose `Q`
    was never reached by the live graph.
 6. Remaps every `NodeId` / `FlopId` holder plus virtual flop

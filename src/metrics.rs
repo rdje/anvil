@@ -166,8 +166,9 @@ pub struct Metrics {
     // --- Combinational depth ------------------------------------
     /// Combinational depth of each `Node::Gate`: longest path from
     /// the gate back to a leaf (primary input, constant, or flop Q).
-    /// Computed by bottom-up walk over `m.nodes`, which is always
-    /// in topological order (no forward references by construction).
+    /// Computed by a forward walk over `m.nodes`. The arena is not in
+    /// topological order, but a gate's non-constant operands precede it,
+    /// which is all this walk needs (decision `0127`).
     ///
     /// **Relationship to the `max_depth` knob:** the knob bounds
     /// the recursion depth of `build_cone`, not the IR gate-chain
@@ -1174,13 +1175,19 @@ pub fn compute(m: &Module) -> Metrics {
         }
     }
 
-    // Combinational-depth pass. `m.nodes` is in topological order by
-    // construction (Rule 1: combinational no-loop, arena-index
-    // monotonicity). A single forward walk assigns each node its
-    // depth as `max(operand depth) + 1`. Leaves (PrimaryInput,
-    // Constant, FlopQ) are depth 0 — FlopQ acts as a leaf because
-    // the clock edge breaks the Q→D loop temporally, so for
-    // combinational depth reasoning the Q is a zero-depth source.
+    // Combinational-depth pass. A single forward walk assigns each node
+    // its depth as `max(operand depth) + 1`. Leaves (PrimaryInput,
+    // Constant, FlopQ) are depth 0 — FlopQ acts as a leaf because the
+    // clock edge breaks the Q→D loop temporally, so for combinational
+    // depth reasoning the Q is a zero-depth source.
+    //
+    // `m.nodes` is NOT in topological order: a gate can read a
+    // `Node::Constant` with a higher id (decision `0127`). This walk is
+    // still right because a constant never receives a depth entry, so it
+    // reads 0 whether visited yet or not. A NON-constant operand outranking
+    // its gate would be under-counted here without any error, which is what
+    // `ir_node_order_outranking_operands_are_constants` and
+    // `ir_node_order_metrics_depth_is_order_independent` watch for.
     let mut depth = vec![0usize; m.nodes.len()];
     for (idx, node) in m.nodes.iter().enumerate() {
         if let Node::Gate { operands, .. } = node {

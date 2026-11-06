@@ -46,11 +46,11 @@
 //! member checked against *every* current member, [`independent_of_all`]) makes the
 //! co-emitted task cycle-free by construction at any group size — the multi-output
 //! analogue of the cone function's single-use rule. The check is a bounded backward
-//! DFS over the operand DAG;
-//! because `Module::intern_gate` appends a gate after its operands, a gate's
-//! operands always have strictly smaller `NodeId`, so for `ga < gb` the direction
-//! `gb ∈ fanin(ga)` is automatically false — but both directions are checked for
-//! robustness against any future invariant change.
+//! DFS over the operand DAG. A gate's non-constant operands have a smaller
+//! `NodeId` (decision `0127`; only a `Node::Constant` can outrank its gate, and a
+//! constant has no fan-in), so for gates `ga < gb` the direction `gb ∈ fanin(ga)`
+//! is false on every module measured. That property is tested rather than proved,
+//! so both directions are checked.
 //!
 //! **Rules-first, never generate-then-filter.** The task re-expresses two gates
 //! that are already valid in the flat emission; selection happens here at

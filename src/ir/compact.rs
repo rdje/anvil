@@ -75,10 +75,12 @@
 //!   rebuilt against the new `NodeId` space. Entries whose target
 //!   was unreachable are dropped; surviving entries reference the
 //!   new indices.
-//! - Topological order is preserved: operands of any Gate in
-//!   `m.nodes[i]` live at indices `< i`. This matches the invariant
-//!   exploited by `Metrics::compute` (forward-walk depth
-//!   computation).
+//! - Relative order is preserved: two surviving nodes keep their
+//!   order. The pass does not establish topological order, because a
+//!   gate's `Node::Constant` operand can outrank it before and after
+//!   the pass (decision `0127`). What `Metrics::compute`'s forward walk
+//!   needs is the weaker property that a gate's non-constant operands
+//!   precede it.
 //!
 //! ## Non-goals
 //!
@@ -2830,8 +2832,10 @@ mod tests {
         assert_eq!(count_orphan_gates(&m), 0);
     }
 
-    /// Compaction preserves topological order: every gate's
-    /// operands have smaller NodeId than itself.
+    /// Compaction preserves relative order: on this well-ordered input,
+    /// every gate's operands still have a smaller NodeId afterwards. The
+    /// pass does not establish that order on an input that lacks it
+    /// (decision `0127`).
     #[test]
     fn compact_preserves_topological_order() {
         let mut m = Module {
