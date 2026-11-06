@@ -1526,6 +1526,17 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   four `union soft` modules being the recorded Yosys/Icarus no-op. Measured shape:
   **9 surfaces** reached in 2–3 of 4 modules of each universal scenario, **10** in the
   2023 scenario, **exactly 3** under saturation.
+- `--decision-operand-gate` to run the repo-owned **dynamic decision operand** gate
+  (`UNUSED-BITS-OF-SIGNAL.4a3b2`). It forces `dynamic_decision_operand_prob = 1.0` over comb-only
+  DUTs biased to one structured motif at a time (`case_mux`, `casez_mux`, `for_fold`) across the three
+  construction strategies: 9 scenarios, 4 modules each. This knob adds no emitted construct, so the
+  gate proves an **absence**, and the contract has two halves: a downstream-accepted module must hold a
+  structured gate (`saw_structured_gate_with_no_static_fold`), and **any** statically folded gate is a
+  coverage gap (`saw_static_fold`). Banked on Verilator 5.050 and Yosys 0.68
+  (`docs/evidence/anvil-decision-operand-gate-r3.md`): `coverage_gaps = []`, 36/0 on Verilator, both
+  Yosys modes and Icarus. The gate reads fixed seeds. A different `--seed` can in principle land on a
+  selector width with no admissible source, which is a real fold and a real red: see
+  `skipped_decision_operands` on the `module finalized` trace line.
 - `--nested-generate-loop-gate` to run the repo-owned **two-level (nested) `generate for`**
   emit gate (`STRUCTURED-EMISSION-EXPANSION-2.1b.2`) and fail unless the report proves the
   tenth richer-structured emission surface (decision `0105`) fires **by construction** and is
@@ -1665,6 +1676,9 @@ cargo run --bin tool_matrix -- --out ./tm-se7 --mux-if-gate
 cargo run --bin tool_matrix -- --out ./tm-se8 --case-mux-if-gate
 cargo run --bin tool_matrix -- --out ./tm-se9 --casez-mux-if-gate
 cargo run --bin tool_matrix -- --out ./tm-se10 --nested-generate-loop-gate
+
+# The decision-operand gate — proves an absence, so a fold anywhere is a coverage gap.
+cargo run --bin tool_matrix -- --out ./tm-do --decision-operand-gate
 
 # The case QUALIFIER gate — an assertion, not a rendering (decision 0044).
 cargo run --bin tool_matrix -- --out ./tm-cq --case-qualifier-gate

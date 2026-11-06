@@ -201,6 +201,14 @@ into four explicit gaps:
    emitted functions, `coverage_gaps = []`, `12/0` Verilator + both Yosys
    modes + Icarus compile). Default `function_emit_prob = 0.0` emission
    stays byte-identical.
+   The DYNAMIC DECISION OPERAND gate landed the same way as
+   `UNUSED-BITS-OF-SIGNAL.4a3b2`: `ScenarioSet::DecisionOperandSweep` + the opt-in
+   `--decision-operand-gate` flag + `build_decision_operand_sweep_scenarios` (three
+   structured motifs x three strategies). Unlike every other gate its contract is an
+   absence, so `compute_coverage_gaps` requires `saw_structured_gate_with_no_static_fold`
+   and treats `saw_static_fold` as a gap; both read `structured_gate_counts`, which keys
+   off `Metrics::gates_by_kind` and the `num_statically_folded_*` metrics. Banked
+   `anvil-decision-operand-gate-r3`.
    The TWO-LEVEL (nested) `generate for` emit gate landed the same way as
    `STRUCTURED-EMISSION-EXPANSION-2.1b.2`: a new
    `ScenarioSet::NestedGenerateLoopSweep` + the opt-in

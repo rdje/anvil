@@ -317,6 +317,18 @@ instead of creating fresh logic.
   count what the emitter then does with them. Both are derived from the
   same condition the emitter renders from, so the number and the emitted
   text cannot disagree.
+- **Proven downstream by a repo-owned gate.** `tool_matrix
+  --decision-operand-gate` forces the knob to `1.0` over comb-only DUTs
+  biased to each structured block in turn, across the three construction
+  strategies. This knob adds no construct to look for, so the gate proves
+  an absence: a downstream-accepted module must hold a structured gate,
+  and any statically folded gate fails the run. Measured on 36 modules
+  holding 454 structured gates: 0 folded, and Verilator, both Yosys modes
+  and Icarus accept all 36. With the knob at `0.0` in the same scenarios,
+  the same gate fails.
+- **The zero is a result on those seeds, not a guarantee.** A selector
+  width with no admissible source stays folded and is reported as a skip.
+  See [Generation by Construction](by-construction.md) for how often.
 - Default `0.0` leaves the roll site unvisited, so the RNG stream and
   every emitted byte are unchanged.
 

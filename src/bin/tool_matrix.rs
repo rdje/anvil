@@ -53,6 +53,7 @@ const CASEZ_MUX_IF_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
 const CASE_QUALIFIER_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
 const EMIT_SURFACE_INTERACTION_MIN_UNITS_PER_SCENARIO: usize = 4;
 const NESTED_GENERATE_LOOP_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
+const DECISION_OPERAND_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
 
 /// `EMIT-SURFACE-INTERACTION-GATE.3` (decision `0032`) — the number of
 /// distinct emit-projections that must co-occur in one accepted module for
@@ -265,6 +266,15 @@ struct Cli {
     /// modes (+ Icarus when `--iverilog-compile` is also set).
     #[arg(long)]
     nested_generate_loop_gate: bool,
+
+    /// Elevate the run to the repo-owned **dynamic decision operand** gate
+    /// (`UNUSED-BITS-OF-SIGNAL.4a3b`): force `dynamic_decision_operand_prob = 1.0`
+    /// over comb-only DUTs biased to each structured block motif across the three
+    /// construction strategies. Requires a downstream-accepted module holding a
+    /// structured gate, and **fails on any statically folded one**, because this
+    /// knob adds no emitted construct and its whole claim is that absence.
+    #[arg(long)]
+    decision_operand_gate: bool,
 
     /// Print the built-in scenario list and exit.
     #[arg(long)]
@@ -565,6 +575,17 @@ struct ModuleReport {
     /// the full Verilator + Yosys (+ Icarus) plan.
     #[serde(default)]
     emitted_nested_generate_loop: bool,
+    /// `UNUSED-BITS-OF-SIGNAL.4a3b` — `case_mux` + `casez_mux` + `for_fold` gates
+    /// present in the finished module, from `Metrics::gates_by_kind`. The denominator
+    /// for `statically_folded_structured_gates`: the built counters include gates
+    /// later passes removed, so dividing by them flatters the share.
+    #[serde(default)]
+    structured_gates_present: u32,
+    /// `UNUSED-BITS-OF-SIGNAL.4a3b` — how many of those the emitter resolves away at
+    /// emit time, from the `num_statically_folded_*` metrics, which are derived through
+    /// the emitter's own predicate rather than approximated here.
+    #[serde(default)]
+    statically_folded_structured_gates: u32,
     /// `CAPABILITY-BREADTH-EXPANSION.4b.2b` — `true` iff this module emitted at
     /// least one `case` / `casez` statement carrying the IEEE 1800-2017 §12.5.3
     /// **`unique`** qualifier (the `unique_case_prob` decoration; decision `0044`).
@@ -986,6 +1007,14 @@ struct CoverageSummary {
     /// richer-structured surface fires by construction and is downstream-clean, not
     /// just that the knob was requested.
     saw_nested_generate_loop_emit: bool,
+    /// `UNUSED-BITS-OF-SIGNAL.4a3b` — at least one downstream-accepted module holds a
+    /// structured gate and none of its structured gates is statically folded. Proves
+    /// the population the decision-operand knob acts on was really there.
+    saw_structured_gate_with_no_static_fold: bool,
+    /// `UNUSED-BITS-OF-SIGNAL.4a3b` — at least one module, accepted or not, holds a
+    /// statically folded structured gate. Informational on other runs and a **gap** on
+    /// `--decision-operand-gate`, where the knob's claim is that this never happens.
+    saw_static_fold: bool,
     /// `CAPABILITY-BREADTH-EXPANSION.4b.2b` — at least one module emitted a
     /// `case` / `casez` statement carrying the IEEE 1800-2017 §12.5.3 **`unique`**
     /// qualifier (`unique_case_prob`; decision `0044`) **and** that module was
@@ -1300,6 +1329,17 @@ enum ScenarioSet {
     /// byte-identical; the gate is the opt-in proof axis for the non-default
     /// surface.
     NestedGenerateLoopSweep,
+    /// `UNUSED-BITS-OF-SIGNAL.4a3b` — the repo-owned **dynamic decision operand** gate.
+    /// Forces `dynamic_decision_operand_prob = 1.0` over comb-only DUTs biased to one
+    /// structured block motif at a time, across all three construction strategies.
+    ///
+    /// **This surface adds no emitted construct**, so unlike every other gate here it
+    /// cannot be proved by seeing a token. It changes which operand an existing block
+    /// gets, and its claim is an absence: no structured gate is statically folded.
+    /// So the coverage contract has two halves, a structured gate must be present and
+    /// accepted, and any fold anywhere is a gap. Default
+    /// `dynamic_decision_operand_prob = 0.0` emission stays byte-identical.
+    DecisionOperandSweep,
 }
 
 #[derive(Debug, Clone, Serialize, Default)]
@@ -1430,6 +1470,11 @@ struct MatrixReport {
     /// `saw_nested_generate_loop_emit` fact is enforced under `coverage_gaps`.
     #[serde(default)]
     nested_generate_loop_gate: bool,
+    /// `UNUSED-BITS-OF-SIGNAL.4a3b` — whether `--decision-operand-gate` drove this run.
+    /// When `true`, every scenario forced `dynamic_decision_operand_prob = 1.0` and a
+    /// statically folded structured gate is a `coverage_gaps` entry.
+    #[serde(default)]
+    decision_operand_gate: bool,
     yosys_mode: String,
     coverage: CoverageSummary,
     coverage_gaps: Vec<String>,
@@ -1637,6 +1682,7 @@ fn main() -> Result<()> {
         case_qualifier_gate: cli.case_qualifier_gate,
         emit_surface_interaction_gate: cli.emit_surface_interaction_gate,
         nested_generate_loop_gate: cli.nested_generate_loop_gate,
+        decision_operand_gate: cli.decision_operand_gate,
         yosys_mode: yosys_mode_slug(cli.yosys_mode).to_string(),
         coverage: global_coverage,
         coverage_gaps,
@@ -1904,6 +1950,12 @@ static GATES: &[GateSpec] = &[
         scenario_set: ScenarioSet::NestedGenerateLoopSweep,
         unit_floor: UnitFloor::PerScenario(NESTED_GENERATE_LOOP_SWEEP_MIN_UNITS_PER_SCENARIO),
     },
+    GateSpec {
+        flag: "--decision-operand-gate",
+        enabled: |c| c.decision_operand_gate,
+        scenario_set: ScenarioSet::DecisionOperandSweep,
+        unit_floor: UnitFloor::PerScenario(DECISION_OPERAND_SWEEP_MIN_UNITS_PER_SCENARIO),
+    },
 ];
 
 /// The registered gates this invocation enabled, in [`GATES`] order.
@@ -1969,6 +2021,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::NestedGenerateLoopSweep => {
             build_nested_generate_loop_sweep_scenarios(base_seed)?
         }
+        ScenarioSet::DecisionOperandSweep => build_decision_operand_sweep_scenarios(base_seed)?,
     };
 
     let mut seen = BTreeSet::new();
@@ -4648,6 +4701,98 @@ fn nested_generate_loop_focus_config(strategy: ConstructionStrategy, seed: u64) 
     }
 }
 
+/// `UNUSED-BITS-OF-SIGNAL.4a3b` — the structured block motifs the decision-operand gate
+/// biases toward, one per scenario: `(slug, case_mux_prob, casez_mux_prob, for_fold_prob)`.
+/// One at a time because the motif rolls are sequential, so a `case_mux_prob` of `1.0`
+/// would starve the two after it.
+const DECISION_OPERAND_MOTIFS: [(&str, f64, f64, f64); 3] = [
+    ("case_mux", 1.0, 0.0, 0.0),
+    ("casez_mux", 0.0, 1.0, 0.0),
+    ("for_fold", 0.0, 0.0, 1.0),
+];
+
+/// `UNUSED-BITS-OF-SIGNAL.4a3b` scenario builder: one comb-only DUT per structured motif
+/// per construction strategy, with `dynamic_decision_operand_prob = 1.0`. The caller
+/// (`--decision-operand-gate`) runs the full Verilator + both Yosys modes (+ Icarus when
+/// `--iverilog-compile` is set) plan and fails on any statically folded structured gate.
+fn build_decision_operand_sweep_scenarios(base_seed: u64) -> Result<Vec<Scenario>> {
+    let mut scenarios = Vec::new();
+
+    for (motif_index, (motif, case_p, casez_p, fold_p)) in
+        DECISION_OPERAND_MOTIFS.into_iter().enumerate()
+    {
+        for (strategy_index, strategy) in [
+            ConstructionStrategy::Sequential,
+            ConstructionStrategy::Shuffled,
+            ConstructionStrategy::Interleaved,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let seed = base_seed + (motif_index * 3 + strategy_index) as u64;
+            let strategy_slug = strategy_slug(strategy);
+            let strategy_label = construction_strategy_name(strategy);
+            scenarios.push(make_scenario(
+                &format!("{strategy_slug}_{motif}_decision_operand"),
+                &format!(
+                    "{strategy_label} strategy, comb-only DUT biased to {motif} with \
+                     dynamic_decision_operand_prob=1.0"
+                ),
+                decision_operand_focus_config(strategy, seed, case_p, casez_p, fold_p),
+            )?);
+        }
+    }
+
+    Ok(scenarios)
+}
+
+/// `UNUSED-BITS-OF-SIGNAL.4a3b` anchor config for the decision-operand gate: the shape of
+/// the knob's own elimination test, comb-only with shallow cones so the structured block
+/// is a large share of each module, at default identity and factorization because the
+/// cleanup passes that can bring a constant back are part of what is under test.
+fn decision_operand_focus_config(
+    strategy: ConstructionStrategy,
+    seed: u64,
+    case_mux_prob: f64,
+    casez_mux_prob: f64,
+    for_fold_prob: f64,
+) -> Config {
+    Config {
+        seed,
+        construction_strategy: strategy,
+        dynamic_decision_operand_prob: 1.0,
+        case_mux_prob,
+        casez_mux_prob,
+        for_fold_prob,
+        comb_mux_prob: 0.0,
+        priority_encoder_prob: 0.0,
+        flop_prob: 0.0,
+        max_depth: 3,
+        min_mux_arms: 2,
+        max_mux_arms: 4,
+        ..Config::default()
+    }
+}
+
+/// `UNUSED-BITS-OF-SIGNAL.4a3b` — `(present, statically folded)` structured gates in a
+/// finished module. `gates_by_kind` is the denominator because the `num_*_blocks` counters
+/// count gates built, including ones later passes removed. A `ForFold` is keyed by its fold
+/// kind (`for_fold_xor` and so on), which is why this matches a prefix.
+fn structured_gate_counts(metrics: &anvil::metrics::Metrics) -> (u32, u32) {
+    let present = metrics
+        .gates_by_kind
+        .iter()
+        .filter(|(kind, _)| {
+            matches!(kind.as_str(), "case_mux" | "casez_mux") || kind.starts_with("for_fold")
+        })
+        .map(|(_, count)| *count as u32)
+        .sum();
+    let folded = metrics.num_statically_folded_case_mux_blocks
+        + metrics.num_statically_folded_casez_mux_blocks
+        + metrics.num_statically_folded_for_fold_blocks;
+    (present, folded)
+}
+
 /// `CAPABILITY-BREADTH-EXPANSION.4b.2b` — which case qualifier a scenario forces.
 /// A gate scenario turns on exactly one, because the annotation pass rolls
 /// `unique` first and **skips** the `priority` roll on a hit: with both at `1.0`
@@ -6716,6 +6861,11 @@ fn materialize_prepared_module(
     // from disjoint marks rather than from overlapping text.
     let emitted_nested_generate_loop = prepared.metrics.num_emitted_nested_generate_loops > 0;
 
+    // `UNUSED-BITS-OF-SIGNAL.4a3b` — the decision-operand gate's evidence. This surface
+    // adds no construct, so the proof is two counts rather than a token.
+    let (structured_gates_present, statically_folded_structured_gates) =
+        structured_gate_counts(&prepared.metrics);
+
     // `CAPABILITY-BREADTH-EXPANSION.4b.2b` — real evidence a case **qualifier** was
     // actually emitted (not just requested by `unique_case_prob` /
     // `priority_case_prob`).
@@ -6802,6 +6952,8 @@ fn materialize_prepared_module(
         emitted_case_mux_if,
         emitted_casez_mux_if,
         emitted_nested_generate_loop,
+        structured_gates_present,
+        statically_folded_structured_gates,
         emitted_unique_case_qualifier,
         emitted_priority_case_qualifier,
     };
@@ -7868,6 +8020,24 @@ fn summarize_coverage(
             && all_yosys_invocations_ok(&module.yosys)
         {
             coverage.saw_nested_generate_loop_emit = true;
+        }
+
+        // `UNUSED-BITS-OF-SIGNAL.4a3b` — the two halves of the decision-operand gate. A
+        // fold counts whether or not the tools accepted the module, because the knob's
+        // claim is about the IR and a rejected module does not excuse it. The positive
+        // half needs acceptance like every other surface fact here.
+        if module.statically_folded_structured_gates > 0 {
+            coverage.saw_static_fold = true;
+        } else if module.structured_gates_present > 0
+            && module
+                .verilator
+                .as_ref()
+                .map(|t| t.success)
+                .unwrap_or(false)
+            && !module.yosys.is_empty()
+            && all_yosys_invocations_ok(&module.yosys)
+        {
+            coverage.saw_structured_gate_with_no_static_fold = true;
         }
 
         // `CAPABILITY-BREADTH-EXPANSION.4b.2b` — a genuinely-emitted case
@@ -9463,6 +9633,8 @@ fn merge_coverage(dst: &mut CoverageSummary, src: &CoverageSummary) {
     dst.saw_case_mux_if_emit |= src.saw_case_mux_if_emit;
     dst.saw_casez_mux_if_emit |= src.saw_casez_mux_if_emit;
     dst.saw_nested_generate_loop_emit |= src.saw_nested_generate_loop_emit;
+    dst.saw_structured_gate_with_no_static_fold |= src.saw_structured_gate_with_no_static_fold;
+    dst.saw_static_fold |= src.saw_static_fold;
     dst.saw_unique_case_qualifier |= src.saw_unique_case_qualifier;
     dst.saw_priority_case_qualifier |= src.saw_priority_case_qualifier;
     dst.saw_case_qualifier_beside_if_chain |= src.saw_case_qualifier_beside_if_chain;
@@ -9932,6 +10104,27 @@ fn compute_coverage_gaps(
         return gaps;
     }
 
+    // `UNUSED-BITS-OF-SIGNAL.4a3b` — the decision-operand gate's contract is an absence,
+    // so it has two conditions and neither can stand alone. Without a structured gate
+    // present and accepted, *no folds* would be vacuous. And any fold falsifies the knob's
+    // claim, on an accepted module or not.
+    if scenario_set == ScenarioSet::DecisionOperandSweep {
+        if !coverage.saw_structured_gate_with_no_static_fold {
+            gaps.push(
+                "matrix never proved dynamic_decision_operand_prob (a downstream-accepted \
+                 module holding a structured gate with no static fold)"
+                    .to_string(),
+            );
+        }
+        if coverage.saw_static_fold {
+            gaps.push(
+                "dynamic_decision_operand_prob=1.0 left a statically folded structured gate"
+                    .to_string(),
+            );
+        }
+        return gaps;
+    }
+
     // `CAPABILITY-BREADTH-EXPANSION.4b.2b` (decision `0044`) — the case-qualifier
     // gate's sole contract is that both qualifiers fire by construction, are
     // downstream-accepted, and co-occur with the chain surfaces they exclude. The
@@ -10084,7 +10277,8 @@ fn compute_coverage_gaps(
         | ScenarioSet::CasezMuxIfSweep
         | ScenarioSet::CaseQualifierSweep
         | ScenarioSet::EmitSurfaceInteraction
-        | ScenarioSet::NestedGenerateLoopSweep => {}
+        | ScenarioSet::NestedGenerateLoopSweep
+        | ScenarioSet::DecisionOperandSweep => {}
     }
 
     let required_categories: &[&str] = match scenario_set {
@@ -10119,7 +10313,8 @@ fn compute_coverage_gaps(
         | ScenarioSet::CasezMuxIfSweep
         | ScenarioSet::CaseQualifierSweep
         | ScenarioSet::EmitSurfaceInteraction
-        | ScenarioSet::NestedGenerateLoopSweep => &[],
+        | ScenarioSet::NestedGenerateLoopSweep
+        | ScenarioSet::DecisionOperandSweep => &[],
     };
     for &category in required_categories {
         if !coverage.gate_categories.contains(category) {
@@ -10939,7 +11134,8 @@ fn compute_coverage_gaps(
         | ScenarioSet::CasezMuxIfSweep
         | ScenarioSet::CaseQualifierSweep
         | ScenarioSet::EmitSurfaceInteraction
-        | ScenarioSet::NestedGenerateLoopSweep => &[],
+        | ScenarioSet::NestedGenerateLoopSweep
+        | ScenarioSet::DecisionOperandSweep => &[],
     };
     for &knob in required_knobs {
         if !coverage.knob_attempts_seen.contains(knob) {
@@ -11085,6 +11281,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::CaseQualifierSweep => "case-qualifier-sweep",
         ScenarioSet::EmitSurfaceInteraction => "emit-surface-interaction",
         ScenarioSet::NestedGenerateLoopSweep => "nested-generate-loop-sweep",
+        ScenarioSet::DecisionOperandSweep => "decision-operand-sweep",
     }
 }
 
@@ -11110,7 +11307,8 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::CasezMuxIfSweep
         | ScenarioSet::CaseQualifierSweep
         | ScenarioSet::EmitSurfaceInteraction
-        | ScenarioSet::NestedGenerateLoopSweep => "module",
+        | ScenarioSet::NestedGenerateLoopSweep
+        | ScenarioSet::DecisionOperandSweep => "module",
     }
 }
 
@@ -11162,6 +11360,7 @@ mod tests {
             case_qualifier_gate: false,
             emit_surface_interaction_gate: false,
             nested_generate_loop_gate: false,
+            decision_operand_gate: false,
             list_scenarios: false,
             skip_verilator: false,
             skip_yosys: false,
@@ -11405,6 +11604,8 @@ mod tests {
             saw_case_mux_if_emit: true,
             saw_casez_mux_if_emit: true,
             saw_nested_generate_loop_emit: true,
+            saw_structured_gate_with_no_static_fold: true,
+            saw_static_fold: true,
             saw_unique_case_qualifier: true,
             saw_priority_case_qualifier: true,
             saw_case_qualifier_beside_if_chain: true,
@@ -12806,6 +13007,195 @@ mod tests {
     }
 
     // ===============================================================
+    // UNUSED-BITS-OF-SIGNAL.4a3b — cargo-portable proofs of the repo-owned
+    // decision-operand gate's wiring, its non-vacuity, and above all that it can
+    // FAIL. This surface adds no construct and its claim is an absence, so a gate that
+    // could not see a fold would pass on a broken knob. The downstream-clean bank is
+    // the repo-owned report, run separately with real Verilator + Yosys.
+    // ===============================================================
+    #[test]
+    fn decision_operand_gate_flag_defaults_false_and_parses() {
+        use clap::Parser;
+        let no_flag =
+            Cli::try_parse_from(["tool_matrix", "--out", ".cache/anvil-sandbox/x"]).expect("parse");
+        assert!(!no_flag.decision_operand_gate);
+        let with_flag = Cli::try_parse_from([
+            "tool_matrix",
+            "--decision-operand-gate",
+            "--out",
+            ".cache/anvil-sandbox/x",
+        ])
+        .expect("parse");
+        assert!(with_flag.decision_operand_gate);
+    }
+
+    #[test]
+    fn decision_operand_gate_selects_set_and_raises_units() {
+        let mut cli = test_cli();
+        cli.decision_operand_gate = true;
+        assert_eq!(
+            select_scenario_set(&cli).expect("select"),
+            ScenarioSet::DecisionOperandSweep
+        );
+        let scenarios = build_scenarios(0, ScenarioSet::DecisionOperandSweep).expect("build");
+        // three structured motifs x three construction strategies.
+        assert_eq!(scenarios.len(), 9);
+        let plan = derive_run_plan(&cli, scenarios.len());
+        assert_eq!(
+            plan.modules_per_scenario,
+            DECISION_OPERAND_SWEEP_MIN_UNITS_PER_SCENARIO
+        );
+        assert_eq!(
+            plan.total_modules,
+            9 * DECISION_OPERAND_SWEEP_MIN_UNITS_PER_SCENARIO
+        );
+        assert!(plan.fail_on_coverage_gap);
+    }
+
+    #[test]
+    fn decision_operand_gate_is_mutually_exclusive_with_other_gates() {
+        let mut cli = test_cli();
+        cli.decision_operand_gate = true;
+        cli.generate_loop_gate = true;
+        assert!(select_scenario_set(&cli).is_err());
+    }
+
+    #[test]
+    fn decision_operand_sweep_scenarios_force_the_knob_over_comb_only_duts() {
+        let scenarios = build_scenarios(0, ScenarioSet::DecisionOperandSweep).expect("build");
+        let mut strategies = BTreeSet::new();
+        for scenario in &scenarios {
+            strategies.insert(construction_strategy_slug(
+                scenario.config.construction_strategy,
+            ));
+            let cfg = &scenario.config;
+            assert_eq!(cfg.dynamic_decision_operand_prob, 1.0);
+            assert_eq!(cfg.flop_prob, 0.0);
+            assert!(cfg.effective_hierarchy_depth_range().is_none());
+            let raised = [cfg.case_mux_prob, cfg.casez_mux_prob, cfg.for_fold_prob]
+                .iter()
+                .filter(|p| **p == 1.0)
+                .count();
+            assert_eq!(raised, 1, "{}: one motif at a time", scenario.name);
+        }
+        assert_eq!(
+            strategies,
+            BTreeSet::from(["sequential", "shuffled", "interleaved"])
+        );
+    }
+
+    /// Every scenario must hold structured gates and fold none of them, or the gate
+    /// carries a permanent coverage gap or a permanent false pass.
+    #[test]
+    fn decision_operand_sweep_scenarios_are_non_vacuous_and_fold_nothing() {
+        let scenarios = build_scenarios(0, ScenarioSet::DecisionOperandSweep).expect("build");
+        for scenario in &scenarios {
+            let mut generator = Generator::new(scenario.config.clone());
+            let mut present_total = 0u32;
+            for index in 0..DECISION_OPERAND_SWEEP_MIN_UNITS_PER_SCENARIO {
+                let module = generator.generate_module();
+                anvil::ir::validate::validate(&module)
+                    .expect("decision-operand anchor module must validate");
+                let (present, folded) = structured_gate_counts(&anvil::metrics::compute(&module));
+                assert_eq!(
+                    folded, 0,
+                    "scenario {} module {index} folded a structured gate with the knob raised",
+                    scenario.name
+                );
+                present_total += present;
+            }
+            assert!(
+                present_total > 0,
+                "scenario {} held no structured gate in {} modules, so its zero folds mean nothing",
+                scenario.name,
+                DECISION_OPERAND_SWEEP_MIN_UNITS_PER_SCENARIO
+            );
+        }
+    }
+
+    /// THE GATE CAN FAIL. The same scenarios with the knob back at its `0.0` default must
+    /// produce the folds the gate forbids, and those folds must reach the gap computation.
+    /// Without this, a detector that always read zero would pass everything above.
+    #[test]
+    fn decision_operand_gate_fires_on_the_same_scenarios_with_the_knob_off() {
+        let scenarios = build_scenarios(0, ScenarioSet::DecisionOperandSweep).expect("build");
+        let mut folded_total = 0u32;
+        for scenario in &scenarios {
+            let mut config = scenario.config.clone();
+            config.dynamic_decision_operand_prob = 0.0;
+            let mut generator = Generator::new(config);
+            for _ in 0..DECISION_OPERAND_SWEEP_MIN_UNITS_PER_SCENARIO {
+                let module = generator.generate_module();
+                let (_, folded) = structured_gate_counts(&anvil::metrics::compute(&module));
+                folded_total += folded;
+            }
+        }
+        assert!(
+            folded_total > 0,
+            "the knob-off control held no fold, so the gate could not have caught one"
+        );
+
+        let mut coverage = CoverageSummary {
+            saw_structured_gate_with_no_static_fold: true,
+            saw_static_fold: true,
+            ..CoverageSummary::default()
+        };
+        for strategy in ["sequential", "shuffled", "interleaved"] {
+            coverage
+                .construction_strategies
+                .insert(strategy.to_string());
+        }
+        let gaps = compute_coverage_gaps(ScenarioSet::DecisionOperandSweep, &coverage, None);
+        assert!(
+            gaps.iter().any(|g| g.contains("statically folded")),
+            "a fold must be a gap: {gaps:?}"
+        );
+
+        coverage.saw_static_fold = false;
+        let gaps = compute_coverage_gaps(ScenarioSet::DecisionOperandSweep, &coverage, None);
+        assert!(gaps.is_empty(), "unexpected gaps: {gaps:?}");
+
+        coverage.saw_structured_gate_with_no_static_fold = false;
+        let gaps = compute_coverage_gaps(ScenarioSet::DecisionOperandSweep, &coverage, None);
+        assert!(
+            gaps.iter().any(|g| g.contains("never proved")),
+            "no structured gate means nothing was proved: {gaps:?}"
+        );
+    }
+
+    /// Every motif, because a `ForFold`'s metric key carries its fold kind: a lookup of
+    /// `for_fold` read zero and made that motif's zero folds vacuous.
+    #[test]
+    fn structured_gate_counts_read_present_from_the_finished_module() {
+        let scenarios = build_scenarios(0, ScenarioSet::DecisionOperandSweep).expect("build");
+        for scenario in &scenarios {
+            let module = Generator::new(scenario.config.clone()).generate_module();
+            let metrics = anvil::metrics::compute(&module);
+            let (present, _) = structured_gate_counts(&metrics);
+            let from_the_ir = module
+                .nodes
+                .iter()
+                .filter(|n| {
+                    matches!(
+                        n,
+                        anvil::ir::Node::Gate {
+                            op: anvil::ir::GateOp::CaseMux
+                                | anvil::ir::GateOp::CasezMux
+                                | anvil::ir::GateOp::ForFold { .. },
+                            ..
+                        }
+                    )
+                })
+                .count() as u32;
+            assert_eq!(
+                present, from_the_ir,
+                "{}: the denominator is the finished module's gates",
+                scenario.name
+            );
+        }
+    }
+
+    // ===============================================================
     // STRUCTURED-EMISSION-EXPANSION-2.1b.2 — cargo-portable proofs of the
     // repo-owned two-level (nested) `generate for` emit gate's wiring (CLI
     // flag, scenario set, run plan, knob forcing, non-vacuity, gap
@@ -13643,6 +14033,8 @@ mod tests {
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
             emitted_nested_generate_loop: false,
+            structured_gates_present: 0,
+            statically_folded_structured_gates: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         }
@@ -14892,6 +15284,8 @@ mod tests {
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
             emitted_nested_generate_loop: false,
+            structured_gates_present: 0,
+            statically_folded_structured_gates: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         }];
@@ -14948,6 +15342,8 @@ mod tests {
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
             emitted_nested_generate_loop: false,
+            structured_gates_present: 0,
+            statically_folded_structured_gates: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
             yosys: vec![],
@@ -15023,6 +15419,8 @@ mod tests {
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
             emitted_nested_generate_loop: false,
+            structured_gates_present: 0,
+            statically_folded_structured_gates: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
             yosys: vec![],
@@ -15095,6 +15493,8 @@ mod tests {
                 emitted_case_mux_if: false,
                 emitted_casez_mux_if: false,
                 emitted_nested_generate_loop: false,
+                structured_gates_present: 0,
+                statically_folded_structured_gates: 0,
                 emitted_unique_case_qualifier: false,
                 emitted_priority_case_qualifier: false,
             };
@@ -15581,6 +15981,8 @@ mod tests {
                 emitted_case_mux_if: false,
                 emitted_casez_mux_if: false,
                 emitted_nested_generate_loop: false,
+                structured_gates_present: 0,
+                statically_folded_structured_gates: 0,
                 emitted_unique_case_qualifier: false,
                 emitted_priority_case_qualifier: false,
             })
@@ -15764,6 +16166,8 @@ mod tests {
                 emitted_case_mux_if: false,
                 emitted_casez_mux_if: false,
                 emitted_nested_generate_loop: false,
+                structured_gates_present: 0,
+                statically_folded_structured_gates: 0,
                 emitted_unique_case_qualifier: false,
                 emitted_priority_case_qualifier: false,
             })
@@ -15834,6 +16238,8 @@ mod tests {
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
             emitted_nested_generate_loop: false,
+            structured_gates_present: 0,
+            statically_folded_structured_gates: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         };
@@ -16005,6 +16411,8 @@ mod tests {
             emitted_case_mux_if: false,
             emitted_casez_mux_if: false,
             emitted_nested_generate_loop: false,
+            structured_gates_present: 0,
+            statically_folded_structured_gates: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         }];

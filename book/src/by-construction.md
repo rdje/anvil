@@ -276,6 +276,9 @@ No choice about a decision operand addresses those, so they are a separate
 problem. The move from 316 to 284 is between different designs, so it says
 nothing about this.
 
+A repo-owned gate, `tool_matrix --decision-operand-gate`, holds this in the
+downstream tools. It is described in the [knobs chapter](knobs.md).
+
 **Two limits.** The knob ships at `0.0`, so this is a state ANVIL can
 reach and not what it emits by default. Whether the default should move
 is an open question. And the five flop `Q` registers reaching zero is
@@ -442,6 +445,8 @@ where the measurements and rulings are recorded in the repository, under
   decision `0122`.
 - The second step: `UNUSED-BITS-OF-SIGNAL.4a1a1`, decision `0124`.
 - The closing measurement in the emitted text: `UNUSED-BITS-OF-SIGNAL.4a3a`.
+- The gate, and the selector widths no leaf has: `UNUSED-BITS-OF-SIGNAL.4a3b1`,
+  `UNUSED-BITS-OF-SIGNAL.4a3b2`.
 - The stale signal pool: `POOL-INDEX-STALENESS.3`, decision `0125`.
 - Node order: `IR-NODE-ORDER-CLAIM`, decision `0127`.
 - The sweep's size, its causes and the ruling on them: `RULE-18-COMPACTION.1`,
