@@ -100,3 +100,20 @@ findings="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sum
 
 last=$(( SEED + SEEDS - 1 ))
 echo "ANVIL hunt: ${findings} finding(s) across seeds ${SEED}..${last} on tools [${TOOLS}]."
+
+# --- 4. A check that was asked for and never ran is not a clean result -------
+# `findings` says nothing about it, so a job that asked for --diff-sim on a runner
+# with no iverilog would otherwise go green having compared nothing.
+if [ "$DIFF_SIM" = "true" ]; then
+  outcome="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["summary"].get("diff_sim") or {}; print(d.get("n_asked",0), d.get("n_ran",0), d.get("n_not_run",0))' "$report")"
+  read -r asked ran not_run <<< "$outcome"
+  echo "diff-sim-not-run=${not_run}" >> "${GITHUB_OUTPUT:-/dev/stdout}"
+  echo "ANVIL hunt: --diff-sim ran on ${ran} of ${asked} clean seed(s)."
+  if [ "$asked" -gt 0 ] && [ "$ran" -eq 0 ]; then
+    echo "::error::--diff-sim was requested and ran on none of ${asked} clean seed(s). Install iverilog and verilator, or drop the input."
+    exit 1
+  fi
+  if [ "$not_run" -gt 0 ]; then
+    echo "::warning::--diff-sim did not run on ${not_run} of ${asked} clean seed(s). Each verdict's diff_sim.skip_reason in the report says why."
+  fi
+fi

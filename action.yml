@@ -94,6 +94,9 @@ outputs:
   bundle-dir:
     description: 'Directory holding the HuntReport + per-finding reproducer bundles.'
     value: ${{ steps.hunt.outputs.bundle-dir }}
+  diff-sim-not-run:
+    description: 'Clean seeds the requested cross-simulator check could not run on. Set only when diff-sim is true.'
+    value: ${{ steps.hunt.outputs.diff-sim-not-run }}
 
 runs:
   using: composite

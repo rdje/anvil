@@ -110,6 +110,95 @@ fn hunt_cli_clean_sweep_against_real_verilator() {
     eprintln!("hunt_cli_clean_sweep_against_real_verilator: clean 3-seed sweep, run_ids={ids:?}");
 }
 
+/// With both simulators there, `--diff-sim` says it ran and what it compared.
+#[test]
+#[ignore]
+fn hunt_diff_sim_says_what_it_compared() {
+    if !tool_present("verilator") || !tool_present("iverilog") {
+        eprintln!("hunt_diff_sim_says_what_it_compared: a simulator is not on $PATH (skipping)");
+        return;
+    }
+    let out = Command::new(anvil())
+        .args([
+            "hunt",
+            "--seed",
+            "1",
+            "--seeds",
+            "2",
+            "--tools",
+            "verilator",
+            "--diff-sim",
+            "--no-minimize",
+        ])
+        .output()
+        .expect("run anvil hunt");
+    assert!(out.status.success());
+    let report: anvil::hunt::HuntReport = serde_json::from_slice(&out.stdout).unwrap();
+    let summary = report.summary.diff_sim.expect("the check was asked for");
+    assert_eq!(
+        (summary.n_asked, summary.n_ran, summary.n_not_run),
+        (2, 2, 0)
+    );
+    assert!(summary.compared_tokens > 0, "nothing was compared");
+    assert!(
+        !String::from_utf8_lossy(&out.stderr).contains("--diff-sim did not run"),
+        "a check that ran must not read as skipped"
+    );
+}
+
+/// Hide `iverilog` and keep `verilator`, so the sweep reaches the check and it cannot
+/// run. The report says so, and so does the terminal, since the exit stays 0.
+#[cfg(unix)]
+#[test]
+#[ignore]
+fn hunt_diff_sim_with_a_simulator_hidden_says_so() {
+    if !tool_present("verilator") {
+        eprintln!(
+            "hunt_diff_sim_with_a_simulator_hidden_says_so: verilator is not on $PATH (skipping)"
+        );
+        return;
+    }
+    let dir = work_dir("diff-sim-hidden");
+    let path = std::env::var("PATH").unwrap();
+    for tool in ["verilator", "verilator_bin", "perl"] {
+        if let Some(found) = std::env::split_paths(&path)
+            .map(|p| p.join(tool))
+            .find(|p| p.exists())
+        {
+            std::os::unix::fs::symlink(found, dir.join(tool)).unwrap();
+        }
+    }
+    let out = Command::new(anvil())
+        .env("PATH", &dir)
+        .args([
+            "hunt",
+            "--seed",
+            "1",
+            "--seeds",
+            "1",
+            "--tools",
+            "verilator",
+            "--diff-sim",
+            "--no-minimize",
+        ])
+        .output()
+        .expect("run anvil hunt");
+    let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
+    let report: anvil::hunt::HuntReport = serde_json::from_slice(&out.stdout).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(out.status.success());
+    assert_eq!(report.summary.n_clean, 1, "{:?}", report.failures);
+    let summary = report.summary.diff_sim.expect("the check was asked for");
+    assert_eq!(
+        (summary.n_asked, summary.n_ran, summary.n_not_run),
+        (1, 0, 1)
+    );
+    assert!(
+        stderr.contains("--diff-sim did not run on 1 of 1"),
+        "{stderr}"
+    );
+}
+
 /// The reproducer **recipe** a finding's `repro.sh` runs is byte-identical-
 /// faithful against the real binary + tool: `anvil --seed S --config <dumped
 /// knobs>` regenerates exactly what `anvil --seed S` produced (step 1), and the

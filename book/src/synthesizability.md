@@ -210,7 +210,8 @@ For each module in the subset the harness:
 1. Emits a generic SystemVerilog testbench from the parsed port
    section of the already-emitted DUT (whitespace-robust strict
    subset — handles aggregate ports as "skip diff-sim for this
-   module").
+   module"). So far every `types-max` design goes uncompared this way:
+   5 of 5 seeds, measured on 2026-11-06.
 2. Drives a deterministic baked stimulus (canonical edge cases —
    all-zeros, all-ones, walking-1 — then seeded `ChaCha8`
    pseudo-random). `$random` is intentionally *not* used:
@@ -243,6 +244,14 @@ The per-module outcome is recorded under
 On mismatch, `mismatch_excerpt` retains the first 10 lines from
 each side side-by-side — a **retained counterexample** per the
 Phase-7 doctrine; never a silent pass.
+
+`anvil hunt --diff-sim` reports the same thing per seed, under `diff_sim` on each
+verdict and in the summary, since a seed stays `ok` when the check could not run. If it
+did not run on a seed, the terminal says so too:
+
+```text
+anvil hunt: --diff-sim did not run on 1 of 1 clean seeds, so they were not compared: iverilog and/or verilator absent from $PATH
+```
 
 The `saw_design_with_cross_simulator_agreement` coverage fact
 fires when at least one DUT in the subset achieves byte-equal

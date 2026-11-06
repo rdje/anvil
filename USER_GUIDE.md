@@ -2491,7 +2491,7 @@ against the struct, so a new hunt flag cannot ship undocumented. clap's built-in
 | `--yosys-mode <m>` | `without-abc` | Yosys mode when `yosys` runs (`without-abc` / `with-abc` / `both`). |
 | `--no-minimize` | (minimize on) | Report failures as-found instead of shrinking them. |
 | `--budget N` | `200` | Per-failure ceiling on minimize `validate` evaluations. |
-| `--diff-sim` | off | Also assert cross-simulator trace agreement on each clean artifact. |
+| `--diff-sim` | off | Also assert cross-simulator trace agreement on each clean artifact. Each seed reports whether it ran and what it compared, and if it did not run on a seed the terminal says so. |
 | `--divergence` | off | Also classify cross-**tool** acceptance divergence on each artifact — a finding where some tool accepted while another warned/rejected becomes a `detection = "acceptance_divergence"` finding (not minimized: the `validate` oracle can't preserve a cross-tool *disagreement*). |
 | `--out <dir>` | (none) | Write a self-contained reproducer bundle directory per finding (`repro.sv`, `knobs.json`, `introspection.json`, `hunt-verdict.json`, `tool-logs/`, a one-command `repro.sh`). |
 
@@ -2579,9 +2579,12 @@ The Action's inputs are the `anvil hunt` flags mapped 1:1
 | `fail-on-finding` | `true` | Fail the job when the hunt reports ≥ 1 finding. |
 
 It exposes `findings` (the `HuntReport.summary.n_failures` count), `report`
-(the saved `HuntReport` JSON path), and `bundle-dir` as step outputs.
+(the saved `HuntReport` JSON path), `bundle-dir`, and with `diff-sim: true`
+`diff-sim-not-run`, as step outputs.
 Because `anvil hunt` always exits 0 and prints the report, the Action decides
-red/green from `findings`. A clean sweep (`findings = 0`) is the **expected**
+red/green from `findings`. With `diff-sim: true` it also fails the job if the check
+ran on none of the clean seeds, whatever `fail-on-finding` says, and warns if it
+missed some. A clean sweep (`findings = 0`) is the **expected**
 result — a finding is a candidate downstream-tool bug, reproducible locally from
 the uploaded bundle's `repro.sh`. Prebuilt binaries come from the tag-triggered
 release workflow (`.github/workflows/release.yml`); see `book/src/recipes.md`

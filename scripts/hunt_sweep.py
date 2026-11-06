@@ -445,6 +445,17 @@ def render(result: dict) -> str:
                 f"{s.get('n_seeds', '-'):>6} {s.get('n_clean', '-'):>6} "
                 f"{s.get('n_failures', '-'):>5} {s.get('n_declined', '-'):>9}"
             )
+        # A clean row can mean the simulators agreed or that one was never there.
+        checked = [(r["profile"], (r["summary"] or {}).get("diff_sim")) for r in result["runs"]]
+        if any(d is not None for _, d in checked):
+            lines.append("")
+            lines.append(f"{'profile':<26} {'diff-sim asked':>14} {'ran':>5} {'not-run':>8} {'compared':>10} {'masked':>8}")
+            for profile, d in checked:
+                d = d or {}
+                lines.append(
+                    f"{profile:<26} {d.get('n_asked', '-'):>14} {d.get('n_ran', '-'):>5} {d.get('n_not_run', '-'):>8} "
+                    f"{d.get('compared_tokens', '-'):>10} {d.get('masked_tokens', '-'):>8}"
+                )
         findings = [(r["profile"], f) for r in result["runs"] for f in r["failures"]]
         lines.append("")
         lines.append(f"findings: {len(findings)}")
@@ -593,6 +604,17 @@ def self_test(binary: pathlib.Path) -> int:
             f"all_never_rolled={len(all_capable['declared_never_rolled'])}")
     except SweepError as e:
         row("S9 silence buckets track the probe", False, str(e))
+
+    # S10 — the table says whether a requested simulator check ran, and only then.
+    sweep = {"axes": {"divergence": False, "diff_sim": True, "minimize": False}, "profiles": ["p"], "seeds": 1, "base_seed": 0,
+             "tools": "verilator", "yosys_mode": "without-abc", "firing_census": {},
+             "runs": [{"profile": "p", "seconds": 1, "timed_out": False, "exit_code": 0, "failures": [],
+                       "summary": {"n_seeds": 1, "n_clean": 1, "n_failures": 0, "n_declined": 0,
+                                   "diff_sim": {"n_asked": 1, "n_ran": 0, "n_not_run": 1, "compared_tokens": 0, "masked_tokens": 0}}}]}
+    shown = render(sweep)
+    del sweep["runs"][0]["summary"]["diff_sim"]
+    row("S10 the table reports a check that did not run, and is silent when none was asked",
+        "not-run" in shown and "not-run" not in render(sweep))
 
     width = max(len(r[0]) for r in rows)
     failed = 0

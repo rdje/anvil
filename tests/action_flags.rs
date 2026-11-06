@@ -103,3 +103,96 @@ fn an_unknown_profile_is_refused_by_name() {
     assert!(stderr.contains("no-such-preset"), "{stderr}");
     assert!(stderr.contains("arithmetic-heavy"), "{stderr}");
 }
+
+/// What the real script decides from a report a stub prints, so this needs no tool.
+#[cfg(unix)]
+fn action_outcome(tag: &str, summary: &str, diff_sim: bool) -> (bool, String) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("action-diff-sim-{tag}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let stub = dir.join("anvil-stub");
+    std::fs::write(
+        &stub,
+        format!("#!/bin/sh\necho '{{\"summary\":{summary}}}'\n"),
+    )
+    .unwrap();
+    std::fs::set_permissions(&stub, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let run = Command::new("bash")
+        .arg(SCRIPT)
+        .env("INPUT_ANVIL_BIN", &stub)
+        .env("INPUT_DIFF_SIM", if diff_sim { "true" } else { "false" })
+        .env("INPUT_OUT", dir.join("bundles"))
+        .env("GITHUB_OUTPUT", dir.join("output.txt"))
+        .output()
+        .unwrap();
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&run.stdout),
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+    (run.status.success(), text)
+}
+
+/// A job that asked for the check and compared nothing must not go green.
+#[cfg(unix)]
+#[test]
+fn a_requested_check_that_ran_on_nothing_fails_the_job() {
+    let (ok, text) = action_outcome(
+        "none",
+        r#"{"n_failures":0,"diff_sim":{"n_asked":3,"n_ran":0,"n_not_run":3}}"#,
+        true,
+    );
+    assert!(!ok, "{text}");
+    assert!(text.contains("::error::--diff-sim was requested"), "{text}");
+}
+
+/// Part of a sweep going uncompared is worth a warning, and the job's verdict stays
+/// with what the rest of it found.
+#[cfg(unix)]
+#[test]
+fn a_check_that_ran_on_some_seeds_warns() {
+    let (ok, text) = action_outcome(
+        "some",
+        r#"{"n_failures":0,"diff_sim":{"n_asked":3,"n_ran":2,"n_not_run":1}}"#,
+        true,
+    );
+    assert!(ok, "{text}");
+    assert!(
+        text.contains("::warning::--diff-sim did not run on 1 of 3"),
+        "{text}"
+    );
+}
+
+/// A check that ran everywhere is quiet. A sweep with every seed rejected reached the
+/// check on nothing, which is not the check failing to run.
+#[cfg(unix)]
+#[test]
+fn a_check_that_ran_or_was_never_reached_says_nothing() {
+    for (tag, asked, ran) in [("all", 3, 3), ("unreached", 0, 0)] {
+        let summary = format!(
+            r#"{{"n_failures":0,"diff_sim":{{"n_asked":{asked},"n_ran":{ran},"n_not_run":0}}}}"#
+        );
+        let (ok, text) = action_outcome(tag, &summary, true);
+        assert!(ok, "{text}");
+        assert!(
+            !text.contains("::error::") && !text.contains("::warning::"),
+            "{text}"
+        );
+    }
+}
+
+/// A job that did not ask is not read for it, even from a report carrying the field.
+#[cfg(unix)]
+#[test]
+fn a_job_that_did_not_ask_is_not_held_to_it() {
+    let (ok, text) = action_outcome(
+        "unasked",
+        r#"{"n_failures":0,"diff_sim":{"n_asked":3,"n_ran":0,"n_not_run":3}}"#,
+        false,
+    );
+    assert!(ok, "{text}");
+    assert!(!text.contains("--diff-sim ran on"), "{text}");
+}

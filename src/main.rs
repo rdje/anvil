@@ -1000,6 +1000,16 @@ fn run_hunt_command(args: &HuntCommand) -> anyhow::Result<()> {
     let req = build_hunt_request(args)?;
     let report = anvil::hunt::run(&req)?;
     println!("{}", serde_json::to_string_pretty(&report)?);
+    // Stdout is the report, and the exit stays 0, so this is the one place a
+    // person running it by hand sees that a check they asked for did not happen.
+    if let Some(notice) = report
+        .summary
+        .diff_sim
+        .as_ref()
+        .and_then(|d| d.not_run_notice(&report.verdicts))
+    {
+        eprintln!("anvil hunt: {notice}");
+    }
     Ok(())
 }
 

@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `TRUST-HARDENING`
-- next_action: `TRUST-HARDENING.26` — hunt reads clean when diff-sim never ran. Then `.25`, `.8b`, `.8c`, `.8d`, `.20`, `.19`, `CAPABILITY-BREADTH-EXPANSION.6e`, `.7a`.
+- next_action: `TRUST-HARDENING.28` — two simulators disagree on `dedup-identity` seeds 2 and 4. Then `.29`, `.27`, `.25`, `.8b`, `.8c`, `.8d`, `.20`, `.19`.
 - in_flight_uncommitted: none
 - blockers: none. Product work comes before governance work until the product queue is empty.

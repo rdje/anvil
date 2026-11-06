@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -238,39 +238,63 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.26`
-  Status: `pending`
+  Status: `done`
   Goal: `Make anvil hunt --diff-sim say whether it ran and how much it masked.`
   Acceptance: `MEASURED 2026-11-06: anvil hunt --seed 1 --seeds 1 --tools verilator --diff-sim prints byte-identical output with iverilog on PATH and with it hidden, ok true both ways. cross_sim_mismatch returns only a mismatch, so a run with ran false, for any of its skip reasons, reads as clean, and masked_tokens, documented as what makes weak agreement visible, is dropped on the floor for every clean seed. So a user who asked for the check cannot tell it never happened. My own six clean all-live seeds are unusable as evidence for this reason. ACCEPTANCE: each seed reports ran, the skip reason and the compared and masked counts, the summary counts seeds that did not run, and a requested check that ran on nothing is not a silent success. Control: hide a simulator and read the report. Also look at the same silence in the MCP hunt tool and the GitHub Action, which read the same report.`
+  Verification: `DONE 2026-11-06. BEFORE: anvil hunt --seed 1 --seeds 1 --tools verilator --diff-sim printed byte-identical output with iverilog hidden, ok true both ways, and masked_tokens was dropped for every clean seed. AFTER: each seed that reaches the check carries a diff_sim report, the summary tallies asked, ran, not-run, compared and masked, and both stay off the wire when the check was not asked for, so banked reports do not move. The terminal says so when a seed goes uncompared, since the exit stays 0. The Action fails a job that asked for the check and ran it on nothing, whatever fail-on-finding says, and warns on part of a sweep. The MCP schema and audit log carry it, and hunt_sweep prints a table. MEASURED across 11 profiles, seeds 1 to 5, verilator and iverilog: 55 asked, 49 ran, 6 not run, 2,148 tokens compared, 20 masked. types-max ran on 0 of 5 and all-live on 4 of 5, because the port parser refuses a packed-struct port, so that whole profile had never been compared and read as clean: .29. motif-max masked 12 of 64 and all-live 8 of 208: .25. dedup-identity seeds 2 and 4 are real defined-versus-defined mismatches between the simulators: .28. 7 strict controls, each making a named test fail, where a compile error would read as silent: the report dropped from a clean verdict, the tally miscounted, the summary on when not asked, the terminal notice removed, the notice always firing, the Action's failure disabled, and the Action reading a job that did not ask. The empty-PATH test holds on any host, since the MCP hunt tool takes an empty tool list. Checks: cargo test --lib hunt::, --test action_flags, --test hunt_diff_sim_report, --test hunt_e2e -- --ignored hunt_diff_sim; hunt_sweep --self-test; scripts/hygiene.sh; scripts/book_gate.sh.`
+  Commit: `TRUST-HARDENING.26 — hunt --diff-sim read clean when it never ran, and saying so found an unchecked profile and a real mismatch`
+
+- ID: `TRUST-HARDENING.27`
+  Status: `pending`
+  Goal: `Stop filing a missing tool as a candidate bug in that tool.`
+  Acceptance: `MEASURED 2026-11-06: anvil hunt --seed 1 --seeds 1 --tools verilator --no-minimize with verilator hidden from PATH gives n_failures 1, failing_tool verilator, first_error No such file or directory (os error 2), detection reject. The module docs call a finding a candidate downstream-tool bug, so an installation problem is filed as a bug in a tool that never ran. It is at least loud, which is why it is not first. Give it its own outcome, say so in the report and the book, and decide what a sweep with nothing to run should say. Read the same path through validate, tool_matrix, the MCP tools and the Action, since they share it. Control: hide each tool and read the report.`
   Verification: `pending`
   Commit: `pending`
+
+- ID: `TRUST-HARDENING.28`
+  Status: `pending`
+  Goal: `Root-cause the real mismatches between Icarus and Verilator on dedup-identity seeds 2 and 4.`
+  Acceptance: `FOUND 2026-11-06, the first sweep that read this report: anvil hunt --seed 2 --seeds 1 --config <dedup-identity> --tools verilator,iverilog --diff-sim gives cross_sim_mismatch with 0 masked of 216 tokens, so both simulators printed defined values and disagree. One output column differs on the shown rows of seed 2, for example 00027f against 027f80 and 2e99fa against 365113. Seed 4 differs on three columns, for example 16ffb5 against 16fdbd and a497a1 against abbe59. Hunts have reported these since the check existed, and the run I relied on before .26 happened not to include them. NOT YET A TOOL BUG: it may be either simulator or ANVIL's own width or expression emission. Find the output and its cone, minimize, ask a third opinion from Yosys, and read the LRM on the construct before naming a culprit. An ANVIL defect gets fixed here with a control. A tool bug gets a reproducer, and filing stays the owner's call.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.29`
+  Status: `pending`
+  Goal: `Compare the designs the simulator check cannot read today, and give it enough stimulus to mean something.`
+  Acceptance: `MEASURED 2026-11-06: types-max ran on 0 of 5 seeds and all-live on 4 of 5, because parse_dut_ports refuses an input or output typed as a packed struct, so every types-max design has gone uncompared and read as clean. Drive such ports through a flat testbench derived from the type, or say in a measured way what stays out. ALSO: DIFF_SIM_VECTORS is 8 in hunt, so each design gets 8 samples, which is thin for a bug hunt, as the mismatch in .28 shows, since it needed the right seeds to appear. Measure what more vectors find against what they cost, and do not raise it on a guess.`
+  Verification: `pending`
+  Commit: `pending`
+
 
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.26` | `pending` | A requested check that never ran reads as clean, byte for byte. |
-| 2 | `TRUST-HARDENING.25` | `pending` | An unknown read can steer a branch, and two simulators may take different ones. |
-| 3 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
-| 4 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
-| 5 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
-| 6 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 7 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 8 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 9 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 10 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 11 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 12 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 13 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 14 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 15 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 16 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 17 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 18 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 19 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 20 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 21 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 22 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 1 | `TRUST-HARDENING.28` | `pending` | **Two simulators disagree on defined values.** This is what the project exists to find, or a defect of ours. |
+| 2 | `TRUST-HARDENING.29` | `pending` | A whole profile has never been compared, and 8 samples per design is thin. |
+| 3 | `TRUST-HARDENING.27` | `pending` | A missing tool is filed as a candidate bug in that tool. |
+| 4 | `TRUST-HARDENING.25` | `pending` | An unknown read can steer a branch, and two simulators may take different ones. |
+| 5 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
+| 6 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
+| 7 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
+| 8 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 9 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 10 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 11 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 12 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 13 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 14 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 15 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 16 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 17 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 18 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 19 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 20 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 21 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 22 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 23 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 24 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -278,6 +302,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.2` | `done` | **The chapter described things ANVIL now does.** Differential testing, a private testbench, coverage readouts. No boundary moved. |
 | — | `TRUST-HARDENING.23` | `done` | **A tool's internal fault could read as a clean accept.** Now a crash, proved on the real reproducers, with a real gate staying clean. |
 | — | `TRUST-HARDENING.8a` | `done` | **Accept-or-reject could never see a wrong-code bug.** A bounded proof now asks, with 68 of 100 cases proved, 30 with no answer, and no counterexample. |
+| — | `TRUST-HARDENING.26` | `done` | **A check that never ran read as clean.** It now says so, per seed and in the summary, and saying so found `.28` and `.29` at once. |
 
 ## Decisions
 
@@ -326,6 +351,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.26` | `cargo test --lib hunt::`, `--test action_flags`, `--test hunt_diff_sim_report`, `--test hunt_e2e -- --ignored hunt_diff_sim`; `hunt_sweep --self-test`; a sweep of 11 profiles; 7 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 55 asked, 49 ran, 6 not run. 2 real mismatches and 1 unchecked profile found. |
 | `2026-11-06` | `TRUST-HARDENING.8a` | `scripts/rtl_netlist_equiv.py --self-test`; two full censuses; a hand replay in Icarus from real unknowns; `scripts/book_gate.sh`; `scripts/check_doctrines.sh`. | 100 cases: 68 proved, 2 `refines_unknown`, 30 timeout. Controls caught in all 10 profiles. |
 | `2026-11-06` | `TRUST-HARDENING.23` | Real reproducers on real tools; a real gate; 5 strict controls; `cargo test --lib`, `--test snapshots`, `--test divergence_e2e`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Both read `crash`. Gate 12/0. All 5 controls are real failing tests. |
 | `2026-11-06` | `TRUST-HARDENING.2` | Each sentence read against the code; `scripts/book_gate.sh`. | Five descriptions corrected, four non-goals hold as written, and no boundary moved. |
@@ -338,6 +364,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.26` | `TRUST-HARDENING.26 — hunt --diff-sim read clean when it never ran, and saying so found an unchecked profile and a real mismatch` | Off the wire when not asked for, so banked reports do not move. |
 | `TRUST-HARDENING.8a` | `TRUST-HARDENING.8a — a bounded proof now asks whether synthesis preserves behaviour, and its one difference was the bench's starting state` | A script; no generated output moves. |
 | `TRUST-HARDENING.23` | `TRUST-HARDENING.23 — a tool reporting its own internal fault could read as a clean accept, and now reads as a crash` | Banked reports do not move. |
 | `TRUST-HARDENING.2` | `TRUST-HARDENING.2 — the non-goals chapter described things ANVIL now does, and its boundaries still hold` | Book only. |
@@ -348,6 +375,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-06`: `.28` and `.29` registered from the first sweep that read `.26`'s report. `.27` registered while testing `.26`.
 - `2026-11-06`: `.8` split into `.8a` to `.8d`. `.25` and `.26` registered from reading its one counterexample.
 - `2026-11-06`: `.22` registered. A strict re-run found all 29 of today's Rust controls are real failing tests, and the tool could not have told me.
 - `2026-11-06`: `.17` to `.20` registered from an inventory scan of 300 generated artifacts, each main claim re-checked by hand first. One claim did not hold as reported: `use_async_reset` has no CLI flag and is documented unused, so it is a dead knob and not a misbehaving one.

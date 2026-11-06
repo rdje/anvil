@@ -347,7 +347,7 @@ over `validate`/`minimize` — no detector or minimizer of its own. Each failing
 | `yosys_mode` | enum | no | `"without-abc"` | |
 | `minimize` | boolean | no | `true` | auto-minimize each failure |
 | `max_oracle_calls` | integer ≥ 1 | no | `200` | per-failure minimize ceiling |
-| `diff_sim` | boolean | no | `false` | also check cross-simulator trace agreement (no-op if a simulator is absent) |
+| `diff_sim` | boolean | no | `false` | also check cross-simulator trace agreement. If a simulator is absent the seed stays clean and was not compared, and the result says so |
 | `divergence` | boolean | no | `false` | also classify cross-tool acceptance divergence on each finding |
 
 **Result** — a `HuntReport`: `lane`, `base_seed`, `seeds`, a `verdicts` array
@@ -366,6 +366,29 @@ steady state. `detection` names what happened, including `reject`, `warning`, `c
   "verdicts": [ { "seed": 1, "run_id": "…", "ok": true }, "…" ],
   "failures": [], "summary": { "n_clean": 16, "n_failures": 0 } }
 ```
+
+**With `diff_sim: true`, `ok` alone does not say the simulators agreed.** A seed stays
+`ok` when the check could not run, so each verdict that reached it carries a `diff_sim`
+object and the summary tallies them. Neither appears when the check was not asked for.
+This is the same sweep with `iverilog` missing:
+
+```json
+{ "verdicts": [ { "seed": 1, "run_id": "…", "ok": true,
+    "diff_sim": { "ran": false, "success": false, "n_samples": 0,
+                  "skip_reason": "iverilog and/or verilator absent from $PATH",
+                  "masked_tokens": 0, "compared_tokens": 0 } } ],
+  "summary": { "n_clean": 1, "n_failures": 0,
+    "diff_sim": { "n_asked": 1, "n_ran": 0, "n_not_run": 1,
+                  "compared_tokens": 0, "masked_tokens": 0 } } }
+```
+
+| Field | Meaning |
+| --- | --- |
+| `n_asked` | Seeds that reached the check, which are those every tool accepted |
+| `n_ran` | Seeds where both simulators ran and their traces were compared |
+| `n_not_run` | Seeds where it could not run. `skip_reason` on the verdict says why |
+| `compared_tokens` | Comparisons performed |
+| `masked_tokens` | Comparisons skipped because one side was unknown. A high share means weak agreement |
 
 ### `divergence`
 

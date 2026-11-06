@@ -112,6 +112,13 @@ pub struct HuntVerdict {
     /// is neither clean nor a confirmed finding.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub declined: Option<String>,
+    /// What `--diff-sim` did for this seed: whether it ran, the reason if not,
+    /// and how many tokens it compared and masked. Absent when the check was
+    /// not asked for, or the seed never reached it because a tool rejected the
+    /// artifact first. `ok` says nothing about this, and a seed where the check
+    /// did not run is still `ok`, so this is the only place to read it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diff_sim: Option<DiffSimReport>,
 }
 
 /// The minimize result for one failure, projected from [`MinimizeReport`].
@@ -220,6 +227,61 @@ pub struct HuntBundle {
     pub manifest: Option<String>,
 }
 
+/// What `--diff-sim` did across a sweep (`n_asked == n_ran + n_not_run`).
+///
+/// A clean sweep can mean the two simulators agreed, or that one was never
+/// there, and a caller who asked for the check needs to tell those apart.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HuntDiffSimSummary {
+    /// Seeds that reached the check, which are those every tool accepted.
+    pub n_asked: usize,
+    /// Seeds where both simulators ran and their traces were compared.
+    pub n_ran: usize,
+    /// Seeds where it could not run. Each verdict's `diff_sim.skip_reason` says why.
+    pub n_not_run: usize,
+    /// Token comparisons performed, over the seeds that ran.
+    pub compared_tokens: usize,
+    /// Comparisons skipped because one side was unknown. Agreement is only about
+    /// what was compared, so a high share here is a weak result.
+    pub masked_tokens: usize,
+}
+
+impl HuntDiffSimSummary {
+    /// Tally the per-seed reports.
+    pub fn from_verdicts(verdicts: &[HuntVerdict]) -> Self {
+        let mut summary = Self::default();
+        for report in verdicts.iter().filter_map(|v| v.diff_sim.as_ref()) {
+            summary.n_asked += 1;
+            if report.ran {
+                summary.n_ran += 1;
+            } else {
+                summary.n_not_run += 1;
+            }
+            summary.compared_tokens += report.compared_tokens;
+            summary.masked_tokens += report.masked_tokens;
+        }
+        summary
+    }
+
+    /// The line a person should see when the check they asked for did not run,
+    /// or `None` when it ran on every seed that reached it.
+    pub fn not_run_notice(&self, verdicts: &[HuntVerdict]) -> Option<String> {
+        if self.n_not_run == 0 {
+            return None;
+        }
+        let reason = verdicts
+            .iter()
+            .filter_map(|v| v.diff_sim.as_ref())
+            .find(|d| !d.ran)
+            .map(|d| d.skip_reason.as_str())
+            .unwrap_or("no reason recorded");
+        Some(format!(
+            "--diff-sim did not run on {} of {} clean seeds, so they were not compared: {reason}",
+            self.n_not_run, self.n_asked
+        ))
+    }
+}
+
 /// Aggregate counts over the sweep (`n_seeds == n_clean + n_failures +
 /// n_declined`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -230,6 +292,9 @@ pub struct HuntSummary {
     pub n_declined: usize,
     /// Of the failures, how many minimized to a reproducer that still fails.
     pub n_reproduced: usize,
+    /// What `--diff-sim` did. Absent when it was not asked for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diff_sim: Option<HuntDiffSimSummary>,
 }
 
 /// The structured result of a [`run`] sweep — entirely `SCHEMA-DERIVED` from
@@ -293,11 +358,24 @@ fn seed_config(req: &HuntRequest, seed: u64) -> Config {
 /// two simulators see exactly the artifact `validate` accepted. The work dir is
 /// a per-run sandbox under the caller-set `sandbox_root` (never agent-supplied,
 /// decision `0004`), removed after the run unless `keep_sandbox`.
-fn cross_sim_mismatch(req: &HuntRequest, cfg: &Config, run_id: &str) -> Option<DiffSimReport> {
+fn cross_sim_report(req: &HuntRequest, cfg: &Config, run_id: &str) -> DiffSimReport {
     // A validate-clean artifact reached this point, so regeneration cannot fail —
-    // but it is handled rather than unwrapped: `None` means "no cross-sim verdict",
-    // which is exactly what a generator defect should yield here.
-    let (_kind, top, sv) = generate_dut_artifact(cfg).ok()?;
+    // but it is handled rather than unwrapped, and it is reported as not having
+    // run, which is exactly what a generator defect should yield here.
+    let (_kind, top, sv) = match generate_dut_artifact(cfg) {
+        Ok(artifact) => artifact,
+        Err(e) => {
+            return DiffSimReport {
+                ran: false,
+                success: false,
+                n_samples: 0,
+                skip_reason: format!("could not regenerate the artifact: {e}"),
+                mismatch_excerpt: None,
+                masked_tokens: 0,
+                compared_tokens: 0,
+            }
+        }
+    };
     // Per-process for the reason `prepare_dut_sandbox` states: `run_id` is a
     // content address, so two concurrent sweeps at one seed derived the same
     // work dir under the same root and one removed it under the other
@@ -312,11 +390,7 @@ fn cross_sim_mismatch(req: &HuntRequest, cfg: &Config, run_id: &str) -> Option<D
     if !req.validate.keep_sandbox {
         let _ = std::fs::remove_dir_all(&work_dir);
     }
-    if ds.ran && !ds.success {
-        Some(ds)
-    } else {
-        None
-    }
+    ds
 }
 
 /// What `tool-logs/NOTE.txt` says: ANVIL's `validate` runs each tool in an
@@ -539,6 +613,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                     run_id: run_id.clone(),
                     ok: false,
                     declined: None,
+                    diff_sim: None,
                 });
                 failures.push(HuntFailure {
                     seed,
@@ -566,6 +641,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                 run_id,
                 ok: false,
                 declined: Some(reason.clone()),
+                diff_sim: None,
             });
             continue;
         }
@@ -575,13 +651,21 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
             // artifact. A mismatch is a *new* kind of finding (a tool accepted
             // it, but two simulators disagree on its semantics); a no-op (a
             // simulator absent) leaves the artifact clean.
+            let mut clean_diff_sim = None;
             if req.diff_sim {
-                if let Some(ds) = cross_sim_mismatch(req, &cfg, &run_id) {
+                let ds = cross_sim_report(req, &cfg, &run_id);
+                // The excerpt belongs to the finding, which carries the full report.
+                let line = DiffSimReport {
+                    mismatch_excerpt: None,
+                    ..ds.clone()
+                };
+                if ds.ran && !ds.success {
                     verdicts.push(HuntVerdict {
                         seed,
                         run_id: run_id.clone(),
                         ok: false,
                         declined: None,
+                        diff_sim: Some(line),
                     });
                     let mut failure = HuntFailure {
                         seed,
@@ -605,12 +689,14 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                     failures.push(failure);
                     continue;
                 }
+                clean_diff_sim = Some(line);
             }
             verdicts.push(HuntVerdict {
                 seed,
                 run_id,
                 ok: true,
                 declined: None,
+                diff_sim: clean_diff_sim,
             });
             continue;
         }
@@ -622,6 +708,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
             run_id: run_id.clone(),
             ok: false,
             declined: None,
+            diff_sim: None,
         });
 
         let (failing_tool, failing_argv, first_error, detection) =
@@ -700,6 +787,9 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
     }
 
     let summary = HuntSummary {
+        diff_sim: req
+            .diff_sim
+            .then(|| HuntDiffSimSummary::from_verdicts(&verdicts)),
         n_seeds: verdicts.len(),
         n_clean: verdicts.iter().filter(|v| v.ok).count(),
         n_failures: failures.len(),
@@ -949,6 +1039,7 @@ mod tests {
                 run_id: "abc".to_string(),
                 ok: false,
                 declined: None,
+                diff_sim: None,
             }],
             failures: vec![HuntFailure {
                 seed: 1,
@@ -968,6 +1059,7 @@ mod tests {
                 n_failures: 1,
                 n_declined: 0,
                 n_reproduced: 0,
+                diff_sim: None,
             },
         };
         let json = serde_json::to_string(&report).expect("serialize");
@@ -1010,6 +1102,81 @@ mod tests {
         assert!(report.verdicts.iter().all(|v| v.ok));
         assert_eq!(report.summary.n_clean, 2);
         assert_eq!(report.summary.n_failures, 0);
+        // A no-op is not silent: `tests/hunt_diff_sim_report.rs` holds this on any host.
+        assert_eq!(
+            report.summary.diff_sim.as_ref().map(|d| d.n_not_run),
+            Some(2)
+        );
+    }
+
+    fn verdict_with(diff_sim: Option<DiffSimReport>) -> HuntVerdict {
+        HuntVerdict {
+            seed: 0,
+            run_id: String::new(),
+            ok: true,
+            declined: None,
+            diff_sim,
+        }
+    }
+
+    fn diff_sim_line(
+        ran: bool,
+        compared: usize,
+        masked: usize,
+        skip_reason: &str,
+    ) -> DiffSimReport {
+        DiffSimReport {
+            ran,
+            success: ran,
+            n_samples: 0,
+            skip_reason: skip_reason.to_string(),
+            mismatch_excerpt: None,
+            masked_tokens: masked,
+            compared_tokens: compared,
+        }
+    }
+
+    /// Each seed lands in exactly one bucket, a seed that never reached the check
+    /// lands in none, and the tokens add up over the seeds that ran.
+    #[test]
+    fn the_diff_sim_summary_tallies_what_each_seed_did() {
+        let verdicts = vec![
+            verdict_with(Some(diff_sim_line(true, 10, 2, ""))),
+            verdict_with(Some(diff_sim_line(true, 5, 1, ""))),
+            verdict_with(Some(diff_sim_line(false, 0, 0, "iverilog absent"))),
+            verdict_with(None),
+        ];
+        let summary = HuntDiffSimSummary::from_verdicts(&verdicts);
+        assert_eq!(
+            summary,
+            HuntDiffSimSummary {
+                n_asked: 3,
+                n_ran: 2,
+                n_not_run: 1,
+                compared_tokens: 15,
+                masked_tokens: 3,
+            }
+        );
+    }
+
+    /// The notice appears exactly when a seed went uncompared, and it gives the reason.
+    #[test]
+    fn the_notice_names_how_many_seeds_went_uncompared_and_why() {
+        let partial = vec![
+            verdict_with(Some(diff_sim_line(true, 10, 0, ""))),
+            verdict_with(Some(diff_sim_line(false, 0, 0, "iverilog absent"))),
+        ];
+        let notice = HuntDiffSimSummary::from_verdicts(&partial)
+            .not_run_notice(&partial)
+            .expect("one seed did not run");
+        assert!(notice.contains("1 of 2"), "{notice}");
+        assert!(notice.contains("iverilog absent"), "{notice}");
+
+        let all_ran = vec![verdict_with(Some(diff_sim_line(true, 10, 0, "")))];
+        assert_eq!(
+            HuntDiffSimSummary::from_verdicts(&all_ran).not_run_notice(&all_ran),
+            None
+        );
     }
 
     /// The `divergence` flag is inert on a clean sweep: with no tools every seed

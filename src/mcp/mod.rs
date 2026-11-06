@@ -502,7 +502,8 @@ impl McpServer {
                     "type": "boolean",
                     "description": "Also run the cross-simulator agreement check (iverilog vs verilator) \
                                     on each downstream-clean artifact; a post-reset trace disagreement is \
-                                    a finding (default false). Friendly no-op when a simulator is absent."
+                                    a finding (default false). If a simulator is absent the seed stays \
+                                    clean and was not compared: read summary.diff_sim.n_not_run."
                 },
                 "divergence": {
                     "type": "boolean",
@@ -958,6 +959,7 @@ impl McpServer {
             "n_failures": report.summary.n_failures,
             "n_declined": report.summary.n_declined,
             "n_reproduced": report.summary.n_reproduced,
+            "diff_sim": report.summary.diff_sim,
             "failures": report
                 .failures
                 .iter()
@@ -4492,6 +4494,7 @@ mod tests {
                 run_id: run_id.clone(),
                 ok: false,
                 declined: None,
+                diff_sim: None,
             }],
             failures: vec![hunt::HuntFailure {
                 seed: 1,
@@ -4511,6 +4514,7 @@ mod tests {
                 n_failures: 1,
                 n_declined: 0,
                 n_reproduced: 0,
+                diff_sim: None,
             },
         };
         s.cache_hunt_failures(&base, &report);
