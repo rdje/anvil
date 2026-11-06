@@ -134,8 +134,8 @@ All three strategies preserve the structural rules catalog:
   an alias for `interleaved` and emits byte-identical files, so it is
   **3** independent strategies; and *"zero orphans"* is the **IR
   one-hop** predicate, not *"every emitted wire is referenced"* — see
-  the *By construction* chapter, "What 'zero orphans' is a claim about,
-  precisely".
+  the *By construction* chapter, "What 'zero orphans' is a claim
+  about".
 
 ## Retired: `graph-first`
 

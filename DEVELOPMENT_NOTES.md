@@ -27753,3 +27753,24 @@ not anticipate — and the tree closes with a **gate** where it opened with a fa
 threshold it crosses, what assertion it makes available, and what guarantee it spends. Here the
 answers were *none*, *none*, and *byte-identical output* — and the refusal is stronger evidence of
 having understood the class than the fix would have been.
+
+## A reader found what the gates could not (2026-11-06)
+
+**Removing the identifiers from a chapter did not make it correct, and the proof is what two readers
+with no context found in the id-free draft.** The rule is `0128`. The earned lesson is about the
+oracle, because no mechanism here reads a sentence. The first reader understood all four findings and
+still quoted a real contradiction: *"the property the emitter and the metrics rely on"* beside
+*"only one consumer assumes the order"*, a wording this project had carried since the ruling. The
+second reader asked why the repair substitutes only a leaf when the weaker order property would clear
+any lower-id gate, which is a sound argument the text had no answer to. The answer is that the
+property is observed rather than proved, so the chapter now says that.
+
+**The same reader then pointed at something the chapter should have said long ago.** It asked whether
+`orphans=0` is option β in disguise if compaction removes dead nodes. `compact_node_ids` is a
+reachability sweep, and that log value is read after it. The chapter now states this using only the
+shipped log line. Sizing it is its own tree, opened right after this leaf.
+
+**A reviewer who may read one file is a cheap test of whether a chapter stands alone.** Each read cost
+about 50,000 tokens and returned quoted sentences rather than impressions. Give the reader the chapter
+and the questions, and never the conclusion.
+

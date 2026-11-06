@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Quality / documentation and continuity`
 - Created: `2026-09-01`
-- Last updated: `2026-09-01`
+- Last updated: `2026-11-06`
 - Owner: repo-local workflow (opened on an owner report: *"I do not understand your findings"*)
 
 ## Goal
@@ -76,11 +76,11 @@ index into a tracking system the book reader has no map for.
   Commit: `this BOOK-EXPLAINS-ITSELF.0 commit`
 
 - ID: `BOOK-EXPLAINS-ITSELF.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Rule: explanatory prose stands without repo-internal identifiers, provenance moves to a marked region — and repair the chapter that produced the report, as the worked example.`
   Acceptance: `THE RULING IS A DECISION RECORD, and it extends 0046 rather than restating it: 0046 fixed the FORM of an outward reference and this fixes whether the reference carries the explanation. THE REPAIR IS THE PROOF: rewrite by-construction.md's node-order section so a reader who has read no tree and no record understands what was found, what it means and what was decided -- conclusion first, in the book's own vocabulary, with provenance in a marked region at the end. DO NOT SUMMARIZE THE TREE; state the finding. A reader must not need to know what a leaf id is. STATE THE HONEST LIMIT IN THE RECORD: this removes a crutch and cannot make prose clear, and a sentence that is unreadable WITHOUT citing anything is invisible to every mechanism this tree installs.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. THE RULING IS 0128, extending 0046. Explanatory prose stands alone, ids go to a fenced provenance region at the chapter's end, absolute host links leave altogether, source and script names stay. A CENSUS AT THIS TREE reads 139 citations (58 leaf ids, 81 record numbers) where .0 read 140 (57, 83); .0's ad hoc pattern was never recorded, so .2 must define the count and pin that. THE REPAIR: by-construction.md's findings run is rewritten conclusion-first under four headings, and its 10 citations and 2 GitHub links outside the region go to 0, measured by 0128's reverify. EVERY NUMBER KEPT WAS RE-DERIVED AT THIS TREE BEFORE IT WAS RESTATED, by running the producer rather than copying the sentence: dead_signal_attribution.py at both knob settings, static_fold_residue_census.py, ir_node_order_attribution.py at --quick over windows starting 0, 40 and 200 plus --only fold_mixed and --only compact_node_ids and --attribute-intern, constant_output_root_census.py at baseline and --guarantee-exposure and --attribute, verilator -Wall on mod_7_0000. ALL REPRODUCED EXCEPT ONE: signals declared at the raised knob is now 43,437 where the chapter said 43,436, and the chapter now says 43,437. The earlier reading predates POOL-INDEX-STALENESS.3, the likely reason, not attributed. NOT RE-RUN: the 80 of 5,129 figure and the two-pass attribution predate the second step, so they are dated in the prose; the 83 % and 3 of 6 refusal figures rest on 0127. THE ORACLE WAS A READER, because nothing mechanical can be. Two agents with no context, each limited to this one file, answered what was found, what it means and what was decided. Both got all four sections right. THEY ALSO FOUND DEFECTS THE GATES COULD NOT: the emitter-and-metrics contradiction, which came from 0127's own wording; denominators explained fifteen lines after they appear; a heading claiming closure while the default still emits the signals; default-output changes not separated from the knob; a true-versus-only-tested inconsistency; and two logical holes, leaf-only substitution and whether orphans=0 is option beta in disguise. All were repaired in the text. THE LAST ONE IS A FINDING AND NOT A WORDING FIX: orphans=0 is read after compact_node_ids, a reachability sweep, and seed 7's own log reads compacted=662. The chapter now says so using only that shipped log line. A throwaway probe sized it and is deliberately NOT published here because it has no tracked producer; a new tree owns that next. ALSO FOUND AND NOT FIXED HERE: src/ir/compact.rs's module docs still state the topological-order invariant 0127 ruled false, a defect for IR-NODE-ORDER-CLAIM to own. WHAT THIS DOES NOT ESTABLISH: that the chapter is now clear in any general sense. Two readers is two readers, and the second round still found real problems after the first round's repairs, so a third would likely find more. Checks: mdbook build, book_link_scan.py with 0 dead, scripts/reverify_run.py on 0128, check_doctrines.sh via the hook. No src/ change.`
+  Commit: `BOOK-EXPLAINS-ITSELF.1 — the chapter stands alone, and two readers found what no gate could`
 
 - ID: `BOOK-EXPLAINS-ITSELF.2`
   Status: `pending`
@@ -100,9 +100,9 @@ index into a tracking system the book reader has no map for.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK-EXPLAINS-ITSELF.1` | `pending` | Rule and repair the chapter the owner actually read. The ratchet is worth nothing if the worked example does not exist. |
-| 2 | `BOOK-EXPLAINS-ITSELF.2` | `pending` | The ratchet, once there is a repaired chapter to show what compliance looks like. |
-| 3 | `BOOK-EXPLAINS-ITSELF.3` | `pending` | Drain, heaviest chapter first. |
+| 1 | `BOOK-EXPLAINS-ITSELF.2` | `pending` | The ratchet. `0128` defines the region it reads, and `.1` found that `.0`'s count was never reproducible, so this leaf defines the count before pinning it. Bare tree ids belong in the count, joined against the id domain rather than guessed by regex. |
+| 2 | `BOOK-EXPLAINS-ITSELF.3` | `pending` | Drain, heaviest chapter first. |
+| — | `BOOK-EXPLAINS-ITSELF.1` | `done` | **`0128` ruled and `by-construction.md` repaired**, 10 citations to 0 outside the region. Two context-free readers found a contradiction and two logical holes the gates could not see. |
 | — | `BOOK-EXPLAINS-ITSELF.0` | `done` | **Registered `2026-09-01`.** **16 of 30** chapters, **140** unresolvable citations. Systemic, not one bad edit. |
 
 ## Decisions
@@ -115,6 +115,10 @@ index into a tracking system the book reader has no map for.
 - `2026-09-01` (`.0`): **Measure before repairing, because the instinct was to apologise for one
   edit.** The chapter that produced the report is mid-pack. Had the tree opened on that chapter it
   would have fixed a symptom and left 135 sites.
+
+- `2026-11-06` (`.1`): **The acceptance test for clarity is a reader, and two were used.** The leaf
+  asks whether the chapter reads correctly to someone who has read nothing else, and only a reader
+  can answer that. Each was an agent limited to this one file, and neither saw the conclusions.
 
 ## Open Questions
 
@@ -135,15 +139,18 @@ index into a tracking system the book reader has no map for.
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
 | `2026-09-01` | `BOOK-EXPLAINS-ITSELF.0` | A census over `git ls-files book/src` — leaf-id and decision-number token counts per chapter; `scripts/check_doctrines.sh`. | **16 of 30** chapters carry an identifier a book reader cannot resolve: **57** leaf ids + **83** decision numbers = **140**. Worst: `knobs.md` 40, `architecture.md` 25, `structured-emission.md` 21. `by-construction.md` — the chapter that produced the owner's report — carries 10 and is **mid-pack**, which is what makes the class systemic rather than a single bad edit. Explicitly **not** established: that citation count measures clarity in either direction. |
+| `2026-11-06` | `BOOK-EXPLAINS-ITSELF.1` | `mdbook build book`; `scripts/book_link_scan.py`; `scripts/reverify_run.py` on `0128`; the chapter's numbers re-derived with four instruments and `verilator`; two context-free readers; `scripts/check_doctrines.sh` via the hook. | 10 citations and 2 host links outside the region → **0**. Link scan 0 dead. Every re-run number reproduced except signals declared at the raised knob, **43,436 → 43,437**. Both readers got all four sections right and found the defects listed in the leaf. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
 | `BOOK-EXPLAINS-ITSELF.0` | `BOOK-EXPLAINS-ITSELF.0 — the book explains itself in ids only the repo can resolve` | Registers the tree from an owner report. **No `src/` change.** |
+| `BOOK-EXPLAINS-ITSELF.1` | `BOOK-EXPLAINS-ITSELF.1 — the chapter stands alone, and two readers found what no gate could` | Decision `0128`, the worked example. **No `src/` change.** |
 
 ## Changelog
 
+- `2026-11-06`: `.1` landed; `.2` is next, and its acceptance now has to define the count `.0` did not record.
 - `2026-09-01`: **Created, on an owner report rather than a gate.** *"I do not understand your
   findings."* The book is the owner's only window, and 16 of its 30 chapters explain themselves
   with identifiers that resolve only inside the repository.
