@@ -77,6 +77,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | Tree | Current frontier |
 | --- | --- |
 | `BOOK-EXPLAINS-ITSELF` | **`.2` next** — the ratchet, defining the count before pinning it. `.1` landed `2026-11-06`: decision `0128` and one repaired chapter, 10 citations to 0, and two context-free readers found defects no gate could see. |
+| `RULE-18-COMPACTION` | **`.1` next** — give the stage counts a tracked producer. Registered `2026-11-06`: `orphans=0` is read after a reachability sweep, seed 7 logs `compacted=662`, and the by-construction claim has never been sized against it. |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active** — `.69` closed `2026-08-31`: **13 of 20** partitioned collections bind on an axis `--debt` does not report; report-only adopted, a per-part warning milestone **refused**, no ceiling raised. The cap holds — reopening needs a **registered** check to go RED. |
 | `CI-GATE-HEALTH` | **None active** — `.26` landed `2026-08-31`: `TREE-FORMATTED` is the **14th** doctrine, scope-aware, control **11/11**. `.25`'s predicted **1.8 %** driver cost proved **not observable** (14 doctrines median 21.51 s against 13 at 22.26 s). |
 | `MCP-ARTIFACT-URI-RESOLUTION` | **None active** — `.1` closed: five mint sites became one the resolver's constants come from, `schema_version` unmoved ([`0121`](decisions/0121-a-published-pointer-is-proved-by-following-it.md)), and a test now **follows** a published URI. |
