@@ -58,6 +58,7 @@ OUTPUT_DECL = re.compile(r"^\s*output\s+logic\s*(?:\[[^\]]*\]\s*)?([A-Za-z_][A-Z
 # `assign o_2 = 8'h0;`
 ASSIGN = re.compile(r"^\s*assign\s+([A-Za-z_][A-Za-z_0-9]*)\s*=\s*(.+?);\s*$")
 # A sized literal and nothing else: `8'h0`, `20'd12`, `1'b1`.
+IDENTIFIER_ONLY = re.compile(r"^\s*[A-Za-z_][A-Za-z_0-9]*\s*$")
 LITERAL_ONLY = re.compile(r"^\s*[0-9]+'[hbdoHBDO][0-9a-fA-FxXzZ_]+\s*$")
 
 
@@ -119,11 +120,15 @@ def scan_module(sv: str, seed: int) -> dict:
             if hit:
                 outputs.append(hit.group(1))
 
-    drivers: dict[str, str] = {}
+    # Every plain assign, so a literal behind names is found too. `assign o_0 = case_mux_0;` with
+    # `assign case_mux_0 = 28'hbbd81a3;` is the same defect, and reading only the output's own line
+    # counted it as clean: 0 found where this reads 3 of 512 ports over 200 seeds (TRUST-HARDENING.36).
+    every_drive: dict[str, str] = {}
     for line in sv.splitlines():
         hit = ASSIGN.match(line)
-        if hit and hit.group(1) in outputs:
-            drivers[hit.group(1)] = hit.group(2)
+        if hit:
+            every_drive[hit.group(1)] = hit.group(2)
+    drivers = {o: every_drive[o] for o in outputs if o in every_drive}
 
     if not outputs:
         raise ProbeError(
@@ -138,12 +143,21 @@ def scan_module(sv: str, seed: int) -> dict:
             "its hit count is a lower bound of unknown depth rather than a measurement"
         )
 
-    constant = sorted(o for o in outputs if LITERAL_ONLY.match(drivers[o]))
+    def final_driver(output: str) -> str:
+        """Follow plain names to what finally drives this output. Chains are short, and the bound is a backstop."""
+        at = drivers[output]
+        for _ in range(64):
+            if not IDENTIFIER_ONLY.match(at) or at not in every_drive:
+                break
+            at = every_drive[at]
+        return at
+
+    constant = sorted(o for o in outputs if LITERAL_ONLY.match(final_driver(o)))
     return {
         "seed": seed,
         "outputs": len(outputs),
         "constant_driven": constant,
-        "drivers": {o: drivers[o] for o in constant},
+        "drivers": {o: final_driver(o) for o in constant},
     }
 
 

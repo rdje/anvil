@@ -817,7 +817,15 @@ fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut Si
         .collect();
 
     for (idx, width) in &repairs {
-        let replacement = cone::pick_terminal_dep_bearing(g, m, pool, *width, None);
+        // The pool's filter reads dependencies, and a gate that prints as a literal has
+        // them, so what it hands back gets the same question as the root it replaces.
+        let mut replacement = cone::pick_terminal_dep_bearing(g, m, pool, *width, None);
+        for _ in 0..REPAIR_PICKS {
+            if !emits_as_literal(m, replacement) {
+                break;
+            }
+            replacement = cone::pick_terminal_dep_bearing(g, m, pool, *width, Some(replacement));
+        }
         assert!(
             !matches!(m.nodes[replacement as usize], Node::Constant { .. }),
             "repair_constant_output_roots: the dep-bearing picker returned a \
@@ -945,8 +953,42 @@ fn output_root_has_empty_deps(m: &Module, root: NodeId) -> bool {
         | Node::FsmOut { .. }
         | Node::InstanceOutput { .. } => false,
         Node::Constant { .. } => true,
-        Node::Gate { deps, .. } => deps.is_empty(),
+        Node::Gate { deps, .. } => deps.is_empty() || emits_as_literal(m, root),
     }
+}
+
+/// How many times a repair asks again for a root that does not print as a literal.
+const REPAIR_PICKS: usize = 8;
+
+/// Whether the emitter prints this node as a literal, however its dependencies read.
+///
+/// **A gate's `DepSet` counts operands, and an arm it can never select is still an
+/// operand.** A `CaseMux` with a constant selector and a literal arm has dependencies
+/// from its other arms and prints as `assign case_mux_0 = 28'hbbd81a3;`, which is what
+/// Rule 9 exists to prevent. `fold_proven_gates` does not catch it: it has a rule for a
+/// constant-selector `Mux` and none for these, and its prover's cost bound counts the
+/// dead arms' leaves. So this asks the emitter's own predicate, and follows a selected
+/// arm that is itself one of these, leaving one definition of what resolves statically.
+pub(crate) fn emits_as_literal(m: &Module, node: NodeId) -> bool {
+    let mut at = node;
+    // Operands have lower ids, so a chain ends, and this bound is only a backstop.
+    for _ in 0..m.nodes.len() {
+        match &m.nodes[at as usize] {
+            Node::Constant { .. } => return true,
+            Node::Gate {
+                op,
+                operands,
+                width,
+                ..
+            } => match crate::emit::sv::resolve_static_structured_gate(*op, operands, *width, m) {
+                Some(crate::emit::sv::StaticStructuredFold::Literal { .. }) => return true,
+                Some(crate::emit::sv::StaticStructuredFold::Arm(arm)) => at = arm,
+                None => return false,
+            },
+            _ => return false,
+        }
+    }
+    false
 }
 
 /// Shrink each surviving primary data input down to the highest bit

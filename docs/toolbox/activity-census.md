@@ -45,27 +45,27 @@ rows appended to `rows.jsonl` as they arrive and the total in `summary.json`.
 
 ## How to read it
 
-**Measured `2026-11-06`** at `dfb5282a`, on Icarus 13.0 and Yosys 0.68, 5 seeds, 256 vectors. `sv2023-upopts` is skipped,
+**Measured `2026-11-06`** at the commit after `57829feb`, on Icarus 13.0 and Yosys 0.68, 5 seeds, 256 vectors. `sv2023-upopts` is skipped,
 since Icarus cannot parse `union soft`.
 
 | Profile | Nets | Never moved | Of those, `constant` | `computed` | `gone` | Top outputs that never moved | Of those, `constant` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `default` | 5,458 | 28.2 % | 57.4 % | 26.4 % | 16.2 % | 2 of 10 | 2 |
+| `default` | 5,458 | 28.1 % | 57.4 % | 26.4 % | 16.2 % | 1 of 10 | 1 |
 | `arithmetic-heavy` | 13,652 | 27.9 % | 63.4 % | 16.4 % | 20.3 % | 3 of 10 | 2 |
 | `types-max` | 3,407 | 39.2 % | 59.7 % | 21.1 % | 19.3 % | 0 of 7 | 0 |
 | `duplication` | 10,969 | 39.8 % | 43.4 % | 37.7 % | 18.8 % | 3 of 10 | 0 |
-| `deep-hierarchy` | 114,418 | 43.5 % | 43.7 % | 31.7 % | 24.6 % | 14 of 145 | 8 |
-| `dedup-identity` | 87,448 | 62.5 % | 56.6 % | 20.7 % | 22.8 % | 30 of 157 | 22 |
+| `deep-hierarchy` | 114,410 | 43.5 % | 43.7 % | 31.7 % | 24.6 % | 14 of 145 | 8 |
+| `dedup-identity` | 87,451 | 62.5 % | 56.6 % | 20.7 % | 22.8 % | 25 of 157 | 17 |
 | `motif-max` | 3,455 | 63.3 % | 45.9 % | 26.4 % | 27.7 % | 0 of 8 | 0 |
 | `qualifiers-max` | 29,551 | 65.5 % | 55.1 % | 19.8 % | 25.1 % | 3 of 10 | 0 |
 | `structured-emission-max` | 36,979 | 66.4 % | 49.5 % | 19.1 % | 31.3 % | 3 of 10 | 0 |
-| `all-live` | 143,936 | 85.2 % | 44.2 % | 11.0 % | 44.8 % | 7 of 26 | 6 |
+| `all-live` | 137,709 | 85.5 % | 44.0 % | 12.3 % | 43.7 % | 2 of 20 | 2 |
 
-Across all of them, 65 of 393 top outputs never moved and 40 are provably constant. The memory column is separate and
+Across all of them, 54 of 387 top outputs never moved and 30 are provably constant. That was 40 of 393 before `TRUST-HARDENING.36`. The memory column is separate and
 small on 5 seeds. `TRUST-HARDENING.33` read 27 memories over 32 `all-live` seeds and 15 over `motif-max`: 19 stuck and
 0 stuck.
 
-**The wider designs move less.** `all-live` has 85.2 % of its nets still, against 28.2 % at `default`, and it is the
+**The wider designs move less.** `all-live` has 85.5 % of its nets still, against 28.1 % at `default`, and it is the
 profile meant to turn the most on.
 
 ## Honest limits

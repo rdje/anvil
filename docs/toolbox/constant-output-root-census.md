@@ -15,7 +15,7 @@ guarantee was a filter over **`SignalPool` entries** rather than over nodes — 
 `fold_proven_gates` rewrites a gate to `Node::Constant` **in place**, keeping the `NodeId`,
 so the entry records what the node *used to be*. The repair was handed the very thing it
 repairs. Mechanism in full:
-[`0125`](../decisions/0125-a-guarantee-is-a-property-of-the-node-not-of-the-index-that-answers-for-it.md).
+[`0125`](../decisions/0125-a-guarantee-is-a-property-of-the-node-not-of-the-index-that-answers-for-it.md). **It follows names since `TRUST-HARDENING.36`:** `assign o_0 = case_mux_0;` with `assign case_mux_0 = 28'hbbd81a3;` is the same defect, which reads 3 of 512 ports over 200 seeds before that fix and 0 after. The figures below predate it.
 
 ## Why it reads the artifact and not the generator
 The defect was first seen with a temporary `eprintln!` that was then reverted, leaving a

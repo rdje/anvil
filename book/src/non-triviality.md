@@ -222,33 +222,39 @@ This is 5 seeds per profile over 256 vectors, measured on 2026-11-06:
 | Profile | Nets that never move | Of those, constant in the netlist | Top outputs that never move | Of those, constant |
 | --- | --- | --- | --- | --- |
 | `arithmetic-heavy` | 27.9 % | 63.4 % | 3 of 10 | 2 |
-| `default` | 28.2 % | 57.4 % | 2 of 10 | 2 |
+| `default` | 28.1 % | 57.4 % | 1 of 10 | 1 |
 | `types-max` | 39.2 % | 59.7 % | 0 of 7 | 0 |
 | `duplication` | 39.8 % | 43.4 % | 3 of 10 | 0 |
 | `deep-hierarchy` | 43.5 % | 43.7 % | 14 of 145 | 8 |
-| `dedup-identity` | 62.5 % | 56.6 % | 30 of 157 | 22 |
+| `dedup-identity` | 62.5 % | 56.6 % | 25 of 157 | 17 |
 | `motif-max` | 63.3 % | 45.9 % | 0 of 8 | 0 |
 | `qualifiers-max` | 65.5 % | 55.1 % | 3 of 10 | 0 |
 | `structured-emission-max` | 66.4 % | 49.5 % | 3 of 10 | 0 |
-| `all-live` | 85.2 % | 44.2 % | 7 of 26 | 6 |
+| `all-live` | 85.5 % | 44.0 % | 2 of 20 | 2 |
 
 So a large design tests much less logic than its size suggests, and the profile that
 turns the most on moves the least. Most of what stands still is the generator's doing
 and not the stimulus's: Yosys can prove it constant. The rest is either still computed,
 so a better stimulus might move it, or removed as unused, which says nothing either way.
 
-**A top output can be constant too.** 40 of those 393 top outputs are, which is what
+**A top output can be constant too.** 30 of those 387 top outputs are, which is what
 [Rule 9](structural-rules.md) says is useless. Rule 9 counts dependencies and not
-values, and this shows the gap. Here is `--seed 2` at default knobs:
+values, and this shows the gap. One way it happened is now closed. A `case` whose
+selector is a constant prints as just the arm it selects, and when that arm was a
+literal, an output came out like this, on three of 200 default seeds:
 
 ```systemverilog
-assign case_mux_0 = 28'hbbd81a3;   // a CaseMux with a constant selector and a literal arm
+assign case_mux_0 = 28'hbbd81a3;
 assign o_0 = case_mux_0;
 ```
 
-That `case_mux` still lists its other arms as dependencies, so the structural check
-passes, though it can never select them. This is an open defect in the generator, and
-not a limit of the tools.
+The gate still listed its other arms as dependencies, though it could never select
+them, so the structural check passed. The repair for constant outputs now asks the
+emitter whether a root will print as a literal.
+
+The other 30 are open. Yosys folds 24 of them with combinational rules alone, and the
+other 6 need it to prove a flop never leaves its reset value, which no reading of one
+cone at a time can see.
 
 ## Why not use the oracle to filter?
 
