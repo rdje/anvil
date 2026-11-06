@@ -228,7 +228,7 @@ pub struct HuntBundle {
     pub manifest: Option<String>,
 }
 
-/// What `--diff-sim` did across a sweep (`n_asked == n_ran + n_not_run`).
+/// What `--diff-sim` did across a sweep (`n_asked == n_ran + n_not_run + n_faulted`).
 ///
 /// A clean sweep can mean the two simulators agreed, or that one was never
 /// there, and a caller who asked for the check needs to tell those apart.
@@ -240,6 +240,9 @@ pub struct HuntDiffSimSummary {
     pub n_ran: usize,
     /// Seeds where it could not run. Each verdict's `diff_sim.skip_reason` says why.
     pub n_not_run: usize,
+    /// Seeds where a simulator failed on the design. Each is also a finding.
+    #[serde(default)]
+    pub n_faulted: usize,
     /// Token comparisons performed, over the seeds that ran.
     pub compared_tokens: usize,
     /// Comparisons skipped because one side was unknown. Agreement is only about
@@ -277,7 +280,9 @@ impl HuntDiffSimSummary {
         let mut summary = Self::default();
         for report in verdicts.iter().filter_map(|v| v.diff_sim.as_ref()) {
             summary.n_asked += 1;
-            if report.ran {
+            if report.fault.is_some() {
+                summary.n_faulted += 1;
+            } else if report.ran {
                 summary.n_ran += 1;
             } else {
                 summary.n_not_run += 1;
@@ -393,15 +398,7 @@ fn cross_sim_report(req: &HuntRequest, cfg: &Config, run_id: &str) -> DiffSimRep
     let (_kind, top, sv) = match generate_dut_artifact(cfg) {
         Ok(artifact) => artifact,
         Err(e) => {
-            return DiffSimReport {
-                ran: false,
-                success: false,
-                n_samples: 0,
-                skip_reason: format!("could not regenerate the artifact: {e}"),
-                mismatch_excerpt: None,
-                masked_tokens: 0,
-                compared_tokens: 0,
-            }
+            return DiffSimReport::not_run(format!("could not regenerate the artifact: {e}"));
         }
     };
     // Per-process for the reason `prepare_dut_sandbox` states: `run_id` is a
@@ -508,9 +505,18 @@ fn repro_script(seed: u64, repro_validate: &ValidateReport, detection: &str) -> 
             s.push('\n');
         }
         None => {
-            // A cross_sim_mismatch on a validate-clean artifact: no tool
-            // rejected it, so there is nothing to replay. The trace
-            // disagreement is in hunt-verdict.json (diff_sim).
+            // No tool in the selected set rejected it, so there is nothing to
+            // replay here: the trace disagreement or the failing simulator is in
+            // hunt-verdict.json (diff_sim).
+            if detection != "cross_sim_mismatch" {
+                s.push_str(&format!(
+                    "echo 'a simulator failed during the cross-simulator check ({detection}) — see hunt-verdict.json (diff_sim.fault);'\n"
+                ));
+                s.push_str(
+                    "echo 'reproduce by simulating repro.sv under iverilog + verilator (ANVIL --diff-sim).'\n",
+                );
+                return s;
+            }
             s.push_str(
                 "echo 'cross-simulator mismatch — see hunt-verdict.json (diff_sim) for the excerpt;'\n",
             );
@@ -689,7 +695,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                     mismatch_excerpt: None,
                     ..ds.clone()
                 };
-                if ds.ran && !ds.success {
+                if (ds.ran && !ds.success) || ds.fault.is_some() {
                     verdicts.push(HuntVerdict {
                         seed,
                         run_id: run_id.clone(),
@@ -698,13 +704,29 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                         diff_sim: Some(line),
                         tools_not_run: report.tools_not_run.clone(),
                     });
+                    // A simulator that failed names itself, in the words a tool run
+                    // gets. Only a real disagreement is a mismatch.
+                    let (failing_tool, failing_argv, first_error, detection) = match &ds.fault {
+                        Some(fault) => (
+                            fault.tool.clone(),
+                            fault.argv.clone(),
+                            fault.error.clone(),
+                            classify_detection(fault).to_string(),
+                        ),
+                        None => (
+                            "diff-sim".to_string(),
+                            Vec::new(),
+                            ds.mismatch_excerpt.clone(),
+                            "cross_sim_mismatch".to_string(),
+                        ),
+                    };
                     let mut failure = HuntFailure {
                         seed,
                         run_id: run_id.clone(),
-                        failing_tool: "diff-sim".to_string(),
-                        failing_argv: Vec::new(),
-                        first_error: ds.mismatch_excerpt.clone(),
-                        detection: "cross_sim_mismatch".to_string(),
+                        failing_tool,
+                        failing_argv,
+                        first_error,
+                        detection,
                         // The validate-based minimize oracle can't reproduce a
                         // trace disagreement, so cross-sim findings aren't shrunk.
                         minimized: None,
@@ -1174,7 +1196,31 @@ mod tests {
             mismatch_excerpt: None,
             masked_tokens: masked,
             compared_tokens: compared,
+            fault: None,
         }
+    }
+
+    /// A simulator that failed is counted as that, and not as a seed it skipped.
+    #[test]
+    fn a_failed_simulator_is_counted_apart_from_a_skip() {
+        let verdicts = vec![
+            verdict_with(Some(DiffSimReport {
+                fault: Some(tool_inv(false, Some(1))),
+                ..diff_sim_line(false, 0, 0, "verilator failed on this design")
+            })),
+            verdict_with(Some(diff_sim_line(false, 0, 0, "iverilog absent"))),
+            verdict_with(Some(diff_sim_line(true, 8, 0, ""))),
+        ];
+        let summary = HuntDiffSimSummary::from_verdicts(&verdicts);
+        assert_eq!(
+            (
+                summary.n_asked,
+                summary.n_ran,
+                summary.n_not_run,
+                summary.n_faulted
+            ),
+            (3, 1, 1, 1)
+        );
     }
 
     /// Each seed lands in exactly one bucket, a seed that never reached the check
@@ -1194,6 +1240,7 @@ mod tests {
                 n_asked: 3,
                 n_ran: 2,
                 n_not_run: 1,
+                n_faulted: 0,
                 compared_tokens: 15,
                 masked_tokens: 3,
             }
@@ -1404,6 +1451,28 @@ mod tests {
         assert!(script.contains("anvil --seed 9 --config knobs.json > repro.sv"));
         assert!(script.contains("cross-simulator mismatch"));
         assert!(script.contains("hunt-verdict.json"));
+    }
+
+    /// A simulator that failed has no selected tool to replay, and the script says
+    /// what actually happened and not that the two simulators disagreed.
+    #[test]
+    fn repro_script_names_a_failed_simulator() {
+        let clean = ValidateReport {
+            run_id: "deadbeef".to_string(),
+            lane: "dut".to_string(),
+            kind: "module".to_string(),
+            top: "mod_x".to_string(),
+            sandbox: "anvil-validate-deadbeef".to_string(),
+            tools: vec![],
+            ok: true,
+            declined: None,
+            tools_not_run: Vec::new(),
+        };
+        let script = repro_script(9, &clean, "crash");
+        assert!(script.contains("a simulator failed"), "{script}");
+        assert!(script.contains("(crash)"), "{script}");
+        assert!(script.contains("diff_sim.fault"), "{script}");
+        assert!(!script.contains("cross-simulator mismatch"), "{script}");
     }
 
     /// With `bundle_root` set but no tools selected, the sweep is all-clean, so

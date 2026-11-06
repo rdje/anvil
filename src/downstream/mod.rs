@@ -44,8 +44,7 @@ use crate::introspect::content_run_id;
 use crate::mem_guard::{AbortReason, MemGuard, MemLimits};
 use crate::{emit, Generator};
 use anyhow::{anyhow, Context, Result};
-pub(crate) use bounded::bounded_output;
-use bounded::{run_bounded, signal_of, Bounded};
+pub(crate) use bounded::{bounded_output, run_bounded, signal_of, Bounded};
 pub use bounded::{tool_deadline, DEFAULT_TOOL_DEADLINE, TOOL_DEADLINE_ENV};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -654,7 +653,14 @@ fn run_tool_within(
 /// their [`ToolInvocation`] wire shape stays byte-identical. Version capture is a
 /// label for the report, never a gate — a missing version never blocks a run.
 pub fn tool_version(binary: &str) -> Option<String> {
-    let output = bounded_output(Command::new(binary).arg("--version")).ok()?;
+    // Icarus and vvp refuse `--version`, and printed that refusal as their version.
+    let name = Path::new(binary).file_stem().and_then(|stem| stem.to_str());
+    let flag = if matches!(name, Some("iverilog" | "vvp")) {
+        "-V"
+    } else {
+        "--version"
+    };
+    let output = bounded_output(Command::new(binary).arg(flag)).ok()?;
     let first_non_empty = |text: &str| -> Option<String> {
         text.lines()
             .map(str::trim)

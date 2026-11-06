@@ -254,6 +254,12 @@ did not run on a seed, the terminal says so too:
 anvil hunt: --diff-sim did not run on 1 of 1 clean seeds, so they were not compared: iverilog and/or verilator absent from $PATH
 ```
 
+A simulator that is missing and a simulator that fails are different things. A
+crash, a hang or a refusal of legal RTL during the check is a finding in `anvil hunt`,
+named the way any tool failure is: `failing_tool` is `iverilog-compile`, `vvp`,
+`verilator` or `verilator-model`, and `detection` is `crash`, `timeout`, `interrupted`
+or `reject`. In a `tool_matrix` report the same details sit under `diff_sim.fault`.
+
 The `saw_design_with_cross_simulator_agreement` coverage fact
 fires when at least one DUT in the subset achieves byte-equal
 post-reset traces. The column is a **friendly no-op when either

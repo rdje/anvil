@@ -449,11 +449,11 @@ def render(result: dict) -> str:
         checked = [(r["profile"], (r["summary"] or {}).get("diff_sim")) for r in result["runs"]]
         if any(d is not None for _, d in checked):
             lines.append("")
-            lines.append(f"{'profile':<26} {'diff-sim asked':>14} {'ran':>5} {'not-run':>8} {'compared':>10} {'masked':>8}")
+            lines.append(f"{'profile':<26} {'diff-sim asked':>14} {'ran':>5} {'not-run':>8} {'faulted':>8} {'compared':>10} {'masked':>8}")
             for profile, d in checked:
                 d = d or {}
                 lines.append(
-                    f"{profile:<26} {d.get('n_asked', '-'):>14} {d.get('n_ran', '-'):>5} {d.get('n_not_run', '-'):>8} "
+                    f"{profile:<26} {d.get('n_asked', '-'):>14} {d.get('n_ran', '-'):>5} {d.get('n_not_run', '-'):>8} {d.get('n_faulted', '-'):>8} "
                     f"{d.get('compared_tokens', '-'):>10} {d.get('masked_tokens', '-'):>8}"
                 )
         findings = [(r["profile"], f) for r in result["runs"] for f in r["failures"]]

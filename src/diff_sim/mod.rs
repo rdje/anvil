@@ -33,7 +33,10 @@
 //!   the parity gates). The `#[ignore]` gates live in
 //!   `tests/diff_sim.rs`; this module is the library API surface.
 
-use crate::downstream::bounded_output;
+use crate::downstream::{
+    bounded_output, run_bounded, signal_of, tool_deadline, tool_internal_fault, tool_version,
+    Bounded, ToolInvocation,
+};
 use crate::ir::{Module, Port};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
@@ -283,67 +286,110 @@ fn emit_display_outputs(s: &mut String, outputs: &[Port]) {
 /// when either step fails (caller logs the diagnostic via
 /// `eprintln!` already attached to stderr).
 pub fn run_iverilog(dir: &Path) -> Option<String> {
-    let dut = dir.join("dut.sv");
-    let tb = dir.join("tb.sv");
-    let vvp_out = dir.join("sim.vvp");
-    let compile = bounded_output(
-        Command::new("iverilog")
-            .arg("-g2012")
-            .arg("-o")
-            .arg(&vvp_out)
-            .arg(&dut)
-            .arg(&tb),
-    )
-    .ok()?;
-    if !compile.status.success() {
-        eprintln!(
-            "iverilog compile failed: stderr=\n{}",
-            String::from_utf8_lossy(&compile.stderr)
-        );
-        return None;
-    }
-    let run = bounded_output(Command::new("vvp").arg(&vvp_out)).ok()?;
-    if !run.status.success() {
-        eprintln!(
-            "vvp run failed: stderr=\n{}",
-            String::from_utf8_lossy(&run.stderr)
-        );
-        return None;
-    }
-    Some(String::from_utf8_lossy(&run.stdout).into_owned())
+    simulate_iverilog(dir).ok()
 }
 
 /// Run verilator --binary: build + run + capture stdout. Returns
 /// `None` when either step fails (caller logs via `eprintln!`).
 pub fn run_verilator(dir: &Path) -> Option<String> {
-    let dut = dir.join("dut.sv");
-    let tb = dir.join("tb.sv");
-    let build = bounded_output(
+    simulate_verilator(dir).ok()
+}
+
+/// Why a simulator step did not give a trace. The two are different facts, and
+/// reading them as one is how a simulator that crashed could look like one that
+/// was never installed.
+enum SimFailure {
+    /// It could not be started at all, which says nothing about the design.
+    NotRun(String),
+    /// It started and failed on this design, which is a finding.
+    Fault(Box<ToolInvocation>),
+}
+
+/// Run one simulator step under the tool deadline, and describe a failure with the
+/// same [`ToolInvocation`] a tool run gets, so [`crate::downstream::tool_verdict`]
+/// names it and there is no second classifier. `tool` picks the internal-fault
+/// patterns, which come from real output only, and `binary` is what to ask for a
+/// version, since a report on a known bug is only useful with that.
+fn simulator_step(tool: &str, command: &mut Command, binary: &str) -> Result<String, SimFailure> {
+    let program = command.get_program().to_string_lossy().into_owned();
+    let argv: Vec<String> = std::iter::once(program.clone())
+        .chain(command.get_args().map(|a| a.to_string_lossy().into_owned()))
+        .collect();
+    let deadline = tool_deadline();
+    let Bounded { output, timed_out } = run_bounded(command, deadline)
+        .map_err(|e| SimFailure::NotRun(format!("{program} could not start: {e}")))?;
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+    let fault = tool_internal_fault(tool, &stdout, &stderr);
+    if output.status.success() && !timed_out && fault.is_none() {
+        return Ok(stdout);
+    }
+    let signal = signal_of(&output.status);
+    let error = if let Some(fault) = &fault {
+        Some(fault.clone())
+    } else if timed_out {
+        Some(format!(
+            "{tool} passed its {} s deadline and was killed",
+            deadline.as_secs()
+        ))
+    } else if let Some(signal) = signal {
+        Some(format!("{tool} was ended by signal {signal}"))
+    } else {
+        stderr
+            .lines()
+            .chain(stdout.lines())
+            .map(str::trim)
+            .find(|line| !line.is_empty())
+            .map(|line| line.chars().take(300).collect())
+    };
+    eprintln!("{tool} failed: stderr=\n{stderr}");
+    Err(SimFailure::Fault(Box::new(ToolInvocation {
+        tool: tool.to_string(),
+        argv,
+        success: false,
+        exit_code: output.status.code(),
+        stdout_log: None,
+        stderr_log: None,
+        error,
+        version: tool_version(binary),
+        signal,
+        timed_out,
+        internal_fault: fault.is_some(),
+    })))
+}
+
+fn simulate_iverilog(dir: &Path) -> Result<String, SimFailure> {
+    let vvp_out = dir.join("sim.vvp");
+    simulator_step(
+        "iverilog-compile",
+        Command::new("iverilog")
+            .arg("-g2012")
+            .arg("-o")
+            .arg(&vvp_out)
+            .arg(dir.join("dut.sv"))
+            .arg(dir.join("tb.sv")),
+        "iverilog",
+    )?;
+    simulator_step("vvp", Command::new("vvp").arg(&vvp_out), "vvp")
+}
+
+fn simulate_verilator(dir: &Path) -> Result<String, SimFailure> {
+    simulator_step(
+        "verilator",
         Command::new("verilator")
             .args(["--binary", "-j", "0", "-sv", "--top-module", "tb", "--Mdir"])
             .arg(dir.join("obj_dir"))
-            .arg(&dut)
-            .arg(&tb)
+            .arg(dir.join("dut.sv"))
+            .arg(dir.join("tb.sv"))
             .current_dir(dir),
+        "verilator",
+    )?;
+    simulator_step(
+        "verilator-model",
+        &mut Command::new(dir.join("obj_dir").join("Vtb")),
+        // The model that just failed is not asked its version: it would run again.
+        "verilator",
     )
-    .ok()?;
-    if !build.status.success() {
-        eprintln!(
-            "verilator build failed: stderr=\n{}",
-            String::from_utf8_lossy(&build.stderr)
-        );
-        return None;
-    }
-    let bin = dir.join("obj_dir").join("Vtb");
-    let run = bounded_output(&mut Command::new(&bin)).ok()?;
-    if !run.status.success() {
-        eprintln!(
-            "verilator run failed: stderr=\n{}",
-            String::from_utf8_lossy(&run.stderr)
-        );
-        return None;
-    }
-    Some(String::from_utf8_lossy(&run.stdout).into_owned())
 }
 
 /// Is `c` a character `$display("%h", …)` can put in a sample value?
@@ -519,6 +565,39 @@ pub struct DiffSimReport {
     /// Token comparisons actually performed — the denominator for the above.
     #[serde(default)]
     pub compared_tokens: usize,
+    /// The simulator step that failed on this design, when one did. `ran` is then
+    /// `false`, and unlike a skip this is a finding: a crash, a hang or a refusal of
+    /// legal RTL. Off the wire otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fault: Option<ToolInvocation>,
+}
+
+impl DiffSimReport {
+    /// The check did not run, for a reason that says nothing about the design.
+    pub fn not_run(skip_reason: String) -> Self {
+        Self {
+            ran: false,
+            success: false,
+            n_samples: 0,
+            skip_reason,
+            mismatch_excerpt: None,
+            masked_tokens: 0,
+            compared_tokens: 0,
+            fault: None,
+        }
+    }
+
+    /// A simulator failed on this design.
+    fn from_failure(failure: SimFailure) -> Self {
+        match failure {
+            SimFailure::NotRun(reason) => Self::not_run(reason),
+            SimFailure::Fault(fault) => Self {
+                skip_reason: format!("{} failed on this design", fault.tool),
+                fault: Some(*fault),
+                ..Self::not_run(String::new())
+            },
+        }
+    }
 }
 
 /// A port declaration parsed from an ANVIL-emitted SV header.
@@ -826,55 +905,25 @@ pub fn run_agreement(
     n_vectors: usize,
 ) -> DiffSimReport {
     if crate::downstream::holds_soft_union(sv_text) {
-        return DiffSimReport {
-            ran: false,
-            success: false,
-            n_samples: 0,
-            skip_reason: format!(
-                "iverilog cannot compare this: {}",
-                crate::downstream::SOFT_UNION_NOT_READ
-            ),
-            mismatch_excerpt: None,
-            masked_tokens: 0,
-            compared_tokens: 0,
-        };
+        return DiffSimReport::not_run(format!(
+            "iverilog cannot compare this: {}",
+            crate::downstream::SOFT_UNION_NOT_READ
+        ));
     }
     if !tools_present() {
-        return DiffSimReport {
-            ran: false,
-            success: false,
-            n_samples: 0,
-            skip_reason: "iverilog and/or verilator absent from $PATH".to_string(),
-            masked_tokens: 0,
-            compared_tokens: 0,
-            mismatch_excerpt: None,
-        };
+        return DiffSimReport::not_run("iverilog and/or verilator absent from $PATH".to_string());
     }
     let ports = match read_dut_ports(sv_text, top_name) {
         Ok(ports) => ports,
         Err(why) => {
-            return DiffSimReport {
-                ran: false,
-                success: false,
-                n_samples: 0,
-                skip_reason: format!("could not read the ports of `{top_name}`: {why}"),
-                mismatch_excerpt: None,
-                masked_tokens: 0,
-                compared_tokens: 0,
-            };
+            return DiffSimReport::not_run(format!(
+                "could not read the ports of `{top_name}`: {why}"
+            ));
         }
     };
 
     if let Err(e) = std::fs::create_dir_all(work_dir) {
-        return DiffSimReport {
-            ran: false,
-            success: false,
-            n_samples: 0,
-            skip_reason: format!("create diff-sim work dir failed: {e}"),
-            mismatch_excerpt: None,
-            masked_tokens: 0,
-            compared_tokens: 0,
-        };
+        return DiffSimReport::not_run(format!("create diff-sim work dir failed: {e}"));
     }
     // Verilator builds from inside this directory, so a relative path would be
     // resolved twice and find nothing. `tool_matrix --out ./x` reached this, where
@@ -882,15 +931,7 @@ pub fn run_agreement(
     let work_dir = match std::fs::canonicalize(work_dir) {
         Ok(path) => path,
         Err(e) => {
-            return DiffSimReport {
-                ran: false,
-                success: false,
-                n_samples: 0,
-                skip_reason: format!("resolve diff-sim work dir failed: {e}"),
-                mismatch_excerpt: None,
-                masked_tokens: 0,
-                compared_tokens: 0,
-            };
+            return DiffSimReport::not_run(format!("resolve diff-sim work dir failed: {e}"));
         }
     };
     let work_dir = work_dir.as_path();
@@ -898,50 +939,20 @@ pub fn run_agreement(
     let tb_path = work_dir.join("tb.sv");
     let tb_text = emit_testbench_for_ports(top_name, &ports, n_vectors);
     if std::fs::write(&dut_path, sv_text).is_err() || std::fs::write(&tb_path, &tb_text).is_err() {
-        return DiffSimReport {
-            ran: false,
-            success: false,
-            n_samples: 0,
-            skip_reason: "write dut.sv / tb.sv failed".to_string(),
-            masked_tokens: 0,
-            compared_tokens: 0,
-            mismatch_excerpt: None,
-        };
+        return DiffSimReport::not_run("write dut.sv / tb.sv failed".to_string());
     }
-    let Some(iv) = run_iverilog(work_dir) else {
-        return DiffSimReport {
-            ran: false,
-            success: false,
-            n_samples: 0,
-            skip_reason: "iverilog compile/run failed (see stderr)".to_string(),
-            masked_tokens: 0,
-            compared_tokens: 0,
-            mismatch_excerpt: None,
-        };
+    let iv = match simulate_iverilog(work_dir) {
+        Ok(trace) => trace,
+        Err(failure) => return DiffSimReport::from_failure(failure),
     };
-    let Some(vl) = run_verilator(work_dir) else {
-        return DiffSimReport {
-            ran: false,
-            success: false,
-            n_samples: 0,
-            skip_reason: "verilator compile/run failed (see stderr)".to_string(),
-            masked_tokens: 0,
-            compared_tokens: 0,
-            mismatch_excerpt: None,
-        };
+    let vl = match simulate_verilator(work_dir) {
+        Ok(trace) => trace,
+        Err(failure) => return DiffSimReport::from_failure(failure),
     };
     let norm_iv = normalize_trace(&iv);
     let norm_vl = normalize_trace(&vl);
     if norm_iv.is_empty() {
-        return DiffSimReport {
-            ran: false,
-            success: false,
-            n_samples: 0,
-            skip_reason: "iverilog produced no hex trace lines".to_string(),
-            masked_tokens: 0,
-            compared_tokens: 0,
-            mismatch_excerpt: None,
-        };
+        return DiffSimReport::not_run("iverilog produced no hex trace lines".to_string());
     }
     // `SIGNOFF-AUTOMATION-EXPANSION.3` — position-preserving, 4-state-aware.
     // A raw `norm_iv == norm_vl` byte-compare cannot express "these agree wherever
@@ -956,6 +967,7 @@ pub fn run_agreement(
             mismatch_excerpt: None,
             masked_tokens: agreement.masked_tokens,
             compared_tokens: agreement.compared_tokens,
+            fault: None,
         }
     } else {
         // Retained counterexample per the Phase-7 doctrine. First
@@ -988,6 +1000,7 @@ pub fn run_agreement(
             mismatch_excerpt: Some(excerpt),
             masked_tokens: agreement.masked_tokens,
             compared_tokens: agreement.compared_tokens,
+            fault: None,
         }
     }
 }

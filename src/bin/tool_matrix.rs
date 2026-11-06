@@ -16255,6 +16255,7 @@ mod tests {
             mismatch_excerpt: Some("iverilog | verilator\nA | B\n".to_string()),
             masked_tokens: 0,
             compared_tokens: 8,
+            fault: None,
         });
         let cov1 = summarize_coverage(&scenario, &modules, false);
         assert!(!cov1.saw_design_with_cross_simulator_agreement);
@@ -16267,6 +16268,7 @@ mod tests {
             mismatch_excerpt: None,
             masked_tokens: 0,
             compared_tokens: 8,
+            fault: None,
         });
         let cov2 = summarize_coverage(&scenario, &modules, false);
         assert!(cov2.saw_design_with_cross_simulator_agreement);

@@ -392,7 +392,7 @@ This is the same sweep with `iverilog` missing:
                   "skip_reason": "iverilog and/or verilator absent from $PATH",
                   "masked_tokens": 0, "compared_tokens": 0 } } ],
   "summary": { "n_clean": 1, "n_failures": 0,
-    "diff_sim": { "n_asked": 1, "n_ran": 0, "n_not_run": 1,
+    "diff_sim": { "n_asked": 1, "n_ran": 0, "n_not_run": 1, "n_faulted": 0,
                   "compared_tokens": 0, "masked_tokens": 0 } } }
 ```
 
@@ -401,6 +401,7 @@ This is the same sweep with `iverilog` missing:
 | `n_asked` | Seeds that reached the check, which are those every tool accepted |
 | `n_ran` | Seeds where both simulators ran and their traces were compared |
 | `n_not_run` | Seeds where it could not run. `skip_reason` on the verdict says why |
+| `n_faulted` | Seeds where a simulator failed on the design. Each is also a finding, named `crash`, `timeout`, `interrupted` or `reject`, with the simulator's own name in `failing_tool` and the details in `diff_sim.fault` |
 | `compared_tokens` | Comparisons performed |
 | `masked_tokens` | Comparisons skipped because one side was unknown. A high share means weak agreement |
 
