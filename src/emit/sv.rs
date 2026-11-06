@@ -1,8 +1,9 @@
 //! SystemVerilog pretty-printer. Assumes IR invariants hold; does not
 //! validate.
 //!
-//! Synchronous-design discipline: a single CLK (posedge) and a single
-//! RST_N (async, active-low) drive every flop in the module.
+//! Synchronous-design discipline: each declared domain's CLK (posedge) and RST_N
+//! (async, active-low) drive its flops. One domain by default, and a multi-clock module
+//! declares more. A memory's block has the clock and no reset.
 
 use crate::config::SvVersion;
 use crate::ir::{
@@ -86,9 +87,8 @@ fn to_sv_with_modules(
     // `sv_version` is the threaded down-gating capability bound
     // (`SV-VERSION-TARGETING.2b.1`): construct-emission sites consult
     // `sv_version.permits(introduced_standard)` before emitting a
-    // version-distinctive construct. Today every construct below is
-    // 1800-2012-valid, so the bound is real but vacuous and every target
-    // emits byte-identical text; the first up-opt site lands at `.3`.
+    // version-distinctive construct. `union soft` (1800-2023) is the one construct
+    // above 2012 today; every other construct below is permitted at every target.
     //
     // Emitter is a dumb serialiser. It assumes all IR invariants —
     // including Rule 18 (no orphan gates) — were enforced upstream

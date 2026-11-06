@@ -121,8 +121,9 @@ PROFILES: dict[str, tuple[str | None, dict]] = {
         "operand_duplication_rate": 0.5, "mux_arm_duplication_rate": 0.5,
         "comb_mux_prob": 0.3, "share_prob": 0.5,
     }),
-    # The campaign's primary hypothesis: every default-off surface live in one
-    # design at once. The gates test surfaces in isolation (decision `0032`
+    # The campaign's primary hypothesis: default-off surfaces live in one design at
+    # once. Not every one is: nested generate and soft union stay off here and the
+    # target stays 2012, which TRUST-HARDENING.20 owns. The gates test surfaces in isolation (decision `0032`
     # widened that to the nine emit-projections and stopped there), so a
     # cross-surface interaction has no oracle today.
     "all-live": (None, {

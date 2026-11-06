@@ -49,7 +49,7 @@ appear in output.
 
 ## The flop pattern
 
-Exactly one canonical flop template:
+Flops have one template:
 
 ```systemverilog
 always_ff @(posedge clk or negedge rst_n) begin
@@ -62,23 +62,35 @@ end
 
 Every flop in a module shares this single block with `clk` and
 `rst_n` — one async-active-low reset, posedge clock, per
-[Rule 5 (Single-clock / single-reset discipline)](structural-rules.md).
-No sync-reset or no-reset variants are generated; per-flop clock or
-reset polarity doesn't exist in the IR. No other `always_ff` shapes
-are emitted.
+[Rule 5 (Declared-domain synchronous discipline)](structural-rules.md).
+No sync-reset or no-reset flops are generated; per-flop clock or reset
+polarity doesn't exist in the IR. A multi-clock module has one such block per
+declared domain, so it adds `always_ff @(posedge clk_b or negedge rst_n_b)`.
+
+**Memories are the one other shape.** Their block has no reset, as the next
+section shows. Over 327 files from all 11 campaign profiles, measured on
+2026-11-06, 241 blocks had the template above and 13 were memories.
 
 ## Memories (delivered, advanced motif)
 
 Memories are a delivered Phase 6 motif behind the opt-in
 `memory_prob` knob (default `0.0` → byte-identical output). They
-follow inferrable patterns only:
+follow inferrable patterns only. This is what `--seed 1` emits:
+
+```bash
+cargo run --release -- --seed 1 --memory-prob 1
+```
 
 ```systemverilog
-reg [W-1:0] mem [0:DEPTH-1];
+logic [13:0] mem_0 [0:7];
+logic [13:0] memrd_0;
+
 always_ff @(posedge clk) begin
-    if (we) mem[addr] <= wdata;
-    rdata <= mem[addr];
+    if (we) mem_0[waddr] <= wdata;
+    memrd_0 <= mem_0[raddr];
 end
+
+assign rdata = memrd_0;
 ```
 
 The generator templates these from a first-class `Memory` block

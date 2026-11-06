@@ -152,11 +152,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.17 — the Action's documented profile input failed every job that set it, and now works`
 
 - ID: `TRUST-HARDENING.18`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct what the book and comments claim about generated output, where the corpus says otherwise.`
   Acceptance: `Checked 2026-11-06. book/src/structural-rules.md Rule 11 says no tasks, always_comb is not emitted for datapaths, and the emitter has no code path for them: default seeds 1 to 3 emit 66, 84 and 62 always_comb lines, and one structured-emission-max module has 707 task automatic. book/src/synthesizability.md shows reg for memories and says there is exactly one flop template: the emitter writes logic, memories have their own always_ff, and FSMs and multi-clock write more. Also to read and fix: book/src/structured-emission.md still listing shipped task and nested generate as future, and declined interface as likely; src/emit/sv.rs header saying single clock and its comment that every construct is 1800-2012; the same comment in src/config.rs; USER_GUIDE.md saying eight coarse categories; its aggregate-array row not saying the knob is inert alone; scripts/hunt_sweep.py saying every default-off surface is live. Rule 11 is a claim of structural absence, so check its other clauses too. The owner reviews the book, so this ranks high. Each correction needs an example run at the time of writing. CAPABILITY-BREADTH-EXPANSION.6e owns stopping these drifting again.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. EACH CORRECTION RE-MEASURED AT WRITING, over 327 files from 10 seeds of each of the 11 campaign profiles at the current binary. Rule 11 said no tasks, that always_comb is not emitted for datapaths, and that the emitter has no code path for them: always_comb is in 299 files and task automatic in 39. Rule 11's real list holds: initial, delays, system tasks, dynamic arrays, class, event, fork, wait, plain always, always_latch and reg are in 0 of 327. It now says what it asks of a procedural block, and that the diff-sim testbench uses some of these and never ships. synthesizability.md said exactly one flop template and no other always_ff shapes: 241 blocks have the template and 13 are memories, with 1 reset-shaped block per file at most, plus a second per domain on a multi-clock module, shown for seed 5. Its memory example used reg, which is in 0 of 327, and it now shows what seed 1 actually emits, with the command, under the book's runnable-example test. Its link named Rule 5 by a title that no longer exists. structured-emission.md listed shipped task and nested generate as future and declined interface as likely; Icarus 13.0 re-probed still rejects a modport port. Comments in src/emit/sv.rs and src/config.rs described one clock and no construct above 2012; USER_GUIDE.md said eight steer categories where the binary has nine; its aggregate-array row did not say the knob does nothing alone, and alone it is byte-identical on seed 1; hunt_sweep.py said every default-off surface is live. NOT DONE: the rest of the book was not read against the corpus, so other stale claims can remain, and CAPABILITY-BREADTH-EXPANSION.6e owns a check that stops this drifting. The non-goals chapter is .2. No generated output moves; the only code touched is comments. Checks: cargo test --test book_examples; cargo test --lib; scripts/hygiene.sh; scripts/book_gate.sh.`
+  Commit: `TRUST-HARDENING.18 — the book said no tasks and no always_comb, and every generated corpus disagrees`
 
 - ID: `TRUST-HARDENING.19`
   Status: `pending`
@@ -190,28 +190,28 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.18` | `pending` | **The book says things the corpus contradicts**, and the owner reviews the book. |
-| 2 | `TRUST-HARDENING.2` | `pending` | The chapter that says what ANVIL refuses, and it looks stale. |
-| 3 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 4 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 5 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 6 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 7 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 8 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 9 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 10 | `TRUST-HARDENING.8` | `pending` | Accept-or-reject can never see a wrong-code bug. |
-| 11 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 12 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 13 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 14 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 15 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 16 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 17 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 18 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 19 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 1 | `TRUST-HARDENING.2` | `pending` | The chapter that says what ANVIL refuses, and it looks stale. |
+| 2 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 3 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 4 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 5 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 6 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 7 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 8 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 9 | `TRUST-HARDENING.8` | `pending` | Accept-or-reject can never see a wrong-code bug. |
+| 10 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 11 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 12 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 13 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 14 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 15 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 16 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 17 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 18 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
+| — | `TRUST-HARDENING.18` | `done` | **The book said no tasks and no `always_comb`.** 299 and 39 of 327 files disagreed. Rule 11, the flop and memory templates and the future-surface list now say what is true. |
 
 ## Decisions
 
@@ -230,6 +230,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.18` | A fresh corpus of 327 files, keyword and `always_ff` scan with comments stripped; Icarus re-probe; `cargo test --test book_examples`, `--lib`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 11 forbidden constructs in 0 of 327; `always_comb` in 299; `task automatic` in 39. |
 | `2026-11-06` | `TRUST-HARDENING.17` | The real script and binary with real tools; `cargo test --test action_flags`, `--bin anvil hunt`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Exit 0, 0 findings, 2 clean, with `--profile` on the command line. |
 | `2026-11-06` | `TRUST-HARDENING.1` | Two builds timed over 7 alternating rounds; 47 outputs compared; `cargo test --test trace_levels`; two `negative_control.sh probe` runs; `cargo test --lib`, `--test snapshots`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Cost within noise. 0 of 47 outputs moved. Controls exit 101. |
 | `2026-11-06` | `TRUST-HARDENING.21` | A real Yosys stall at a 5 s deadline; a real `tool_matrix` gate; 11 `negative_control.sh probe` runs; `cargo test --lib`, `--test snapshots`, `--test divergence_e2e`, `--test diff_sim`, `--test hunt_e2e`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Stall killed with `yosys-abc`, nothing left. Gate 12/0 across every tool. All 11 controls exit 101. |
@@ -238,6 +239,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.18` | `TRUST-HARDENING.18 — the book said no tasks and no always_comb, and every generated corpus disagrees` | Book and comments only. |
 | `TRUST-HARDENING.17` | `TRUST-HARDENING.17 — the Action's documented profile input failed every job that set it, and now works` | Adds a flag; no output moves. |
 | `TRUST-HARDENING.1` | `TRUST-HARDENING.1 — --trace did nothing in release, and lifting the cap costs nothing measurable` | Removes a compile-time cap. |
 | `TRUST-HARDENING.21` | `TRUST-HARDENING.21 — a segfault was reading as a rejection and a hang stalled the sweep, and both have verdicts now` | With `YOSYS-ABC-COMPAT.3`. |

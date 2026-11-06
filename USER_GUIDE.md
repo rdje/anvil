@@ -407,7 +407,7 @@ separate flag namespace; its flags are tabled under
 | `--priority-case-prob`  | 0.0      | Per-qualifying-gate probability of the `priority` qualifier — asserts FULL only, first-match semantics. Rolled **after** `--unique-case-prob`, and skipped for a gate `unique` already claimed (decision `0044`) |
 | `--width-parameterization-prob` | 0.0 | Per-module probability of width parameterization (Phase 5) |
 | `--aggregate-prob`      | 0.0      | Per-module probability of packed-`struct` aggregate emission (Phase 5b) |
-| `--aggregate-array-prob` | 0.0     | Per-module probability of packed-array aggregate emission |
+| `--aggregate-array-prob` | 0.0     | Given an aggregate-projected module, the probability a uniform-width group becomes a packed array. Does nothing unless `--aggregate-prob` projects the module first. |
 | `--memory-prob`         | 0.0      | Per-module probability of an inferrable memory block (Phase 6) |
 | `--fsm-prob`            | 0.0      | Per-module probability of a generated-encoding FSM block (Phase 6) |
 | `--fsm-mealy-prob`      | 0.0      | Per-FSM probability the FSM output is Mealy (depends on the current input too), not Moore; only effective with `--fsm-prob > 0` (decision `0024`) |
@@ -492,7 +492,7 @@ generation toward under-exercised constructs at **construction time** — a
 probability **prior**, never a generate-then-filter. ANVIL multiplies the named
 roll's probability by `weight` before its single seeded draw; with no `--steer`
 (or a neutral `=1.0`) the output is byte-identical to today. `key` is either a
-**knob name** (e.g. `flop_prob`, `coefficient_prob`) or one of the eight coarse
+**knob name** (e.g. `flop_prob`, `coefficient_prob`) or one of the nine coarse
 **categories** — <!--enum:steer-categories-->`state` / `selectors` / `datapath` / `terminals` / `sharing` /
 `hierarchy` / `motifs` / `emission` / `qualifiers`<!--/enum:steer-categories--> — so one entry can emphasise a whole family; `weight` is a
 non-negative multiplier (`>1` emphasises, `<1` de-emphasises, `0` suppresses).

@@ -430,9 +430,8 @@ impl SvVersion {
     /// Whether emission targeting `self` permits a construct introduced by
     /// `introduced` — the down-gating capability bound: a construct is legal
     /// only when the target is at least the standard that introduced it.
-    /// Today every emitted construct's introducing standard is `Sv2012`, so
-    /// this is `true` for every target; the bound is real but vacuous until
-    /// the first up-opted construct (`SV-VERSION-TARGETING.3`).
+    /// `union soft` is the one construct introduced after `Sv2012` today, so this
+    /// is `true` at every target for every other construct.
     pub fn permits(self, introduced: SvVersion) -> bool {
         self >= introduced
     }
@@ -470,8 +469,8 @@ impl SvVersion {
 /// - `per_knob` — keyed by `KnobId::name()` (`"flop_prob"`,
 ///   `"casez_mux_prob"`, …): steer one knob.
 /// - `per_category` — keyed by `KnobId::category()` (`"state"`,
-///   `"selectors"`, `"datapath"`, `"terminals"`, `"sharing"`,
-///   `"hierarchy"`): steer a whole family in one entry.
+///   `"selectors"`, `"datapath"`, `"terminals"`, `"sharing"`, `"hierarchy"`,
+///   `"motifs"`, `"emission"`, `"qualifiers"`): steer a whole family in one entry.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct SteeringConfig {
     /// Per-knob emphasis weights, keyed by `KnobId::name()`. Takes

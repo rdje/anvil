@@ -14,8 +14,8 @@ construction in a richer SystemVerilog surface — today, across ten surfaces: a
 single-gate `function`, a `generate for` loop, a `task`, a wider-lane `generate
 for` part-select, a whole-cone `function`, a multi-output `task`, a procedural
 `if`/`else`, an `if`/`else if` priority chain, a masked `if`/`else if`
-priority chain, and a **two-level (nested) `generate for`**, and later perhaps an
-`interface` — so the tools have more legal structural variety to ingest,
+priority chain, and a **two-level (nested) `generate for`** — so the tools have more
+legal structural variety to ingest,
 and more places to trip over a real bug. (That bug-surfacing purpose is the
 [project's north star](core-idea.md); structured emission adds
 *shape*, never *behaviour*.)
@@ -156,11 +156,12 @@ they are recorded in full in decision `0012`
   call are a real new thing for a tool to parse, elaborate, and lower —
   not a cosmetic rewrite.
 
-`task`, nested `generate`, and `interface` / `modport` each remain
-candidate *future* surfaces, to be decided on their own merits when
-picked. Consistent with anvil's
-[scope discipline](non-goals.md), each lands as its own opt-in knob and
-none of today's inline shapes is removed when they do.
+`task` and nested `generate` have shipped since this surface did, each on its own
+merits. Consistent with anvil's [scope discipline](non-goals.md), each landed as its
+own opt-in knob and no inline shape was removed. `interface` / `modport` was measured
+and declined: Icarus rejects an interface used as a module port in any form, so every
+such file would fail its Icarus column by construction. That was still so on Icarus
+13.0, checked on 2026-11-06.
 
 ## How anvil proves it
 

@@ -417,19 +417,27 @@ variants (`GateArity`, `GateOperandWidth`, `GateOutputWidth`,
 
 ## 11 — Synthesizable subset
 
-**Rule:** The current leaf-RTL lane's gate set, flop pattern, and
-emitter cover only the synthesizable subset of SystemVerilog. No
-`initial`, no delays (`#N`), no `$display` / `$finish`, no dynamic
-arrays, no classes, no events, no tasks, no fork/join, no `wait`, and
-no latch-emitting datapath form in this lane (`always_comb` is not
-emitted for datapaths — `assign` is used instead and always fully
-defines its target). Future artifact families may broaden the source
-surface, but they must remain valid-by-construction and synthesizable
-too.
+**Rule:** Everything the generator emits is in the synthesizable subset
+of SystemVerilog. There is no `initial`, no delay (`#N`), no `$display` or
+`$finish`, no dynamic array, no class, no event, no fork/join, no `wait`,
+no plain `always`, no `always_latch` and no `reg`. Future artifact families
+may broaden the source surface, but they must remain valid-by-construction
+and synthesizable too.
 
-**Where enforced:** the IR has no node kinds for these constructs;
-the emitter has no code path that produces them. Absence is
-structural.
+**Procedural code is part of that subset, so it does appear.** `always_comb`
+is in most modules, and `function automatic` and `task automatic` come with
+the structured-emission knobs. What the rule asks of a procedural block is
+that it assigns its target on every path, so no latch is inferred: `case` and
+`casez` blocks always carry a `default`.
+
+Measured on 2026-11-06 over 327 files, from 10 seeds of each of the 11
+campaign profiles: `always_comb` in 299 and `task automatic` in 39, and every
+construct in the list above in none.
+
+**Where enforced:** the IR has no node kinds for those constructs, and the
+emitter has no code path that writes them. Absence is structural. The testbench
+`--diff-sim` wraps around a design does use `initial`, `$display` and `#1`, but it
+belongs to the harness and is never part of an artifact.
 
 ---
 
