@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -287,11 +287,26 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.32 — a simulator that crashed read as one that was absent, and now reads as a finding`
 
 - ID: `TRUST-HARDENING.33`
-  Status: `pending`
+  Status: `done`
   Goal: `Find out why most memories in all-live never affect anything, and whether the generator should allow that.`
   Acceptance: `MEASURED 2026-11-06, from a defined start over 256 vectors. motif-max: 15 memories, 0 with a read register that never leaves zero. all-live: 27 memories in 13 designs, 19 never leave zero, in 11 of those 13 designs. NOT A PROOF: 256 vectors can miss a long sequence, and a memory storing only zeros looks the same. all-live seed 2 is provable and worked through in .8a: Yosys folds one write enable to 0, and the other memory writes word 3 and reads word 0, both constant. UNMEASURED GUESS: in motif-max a memory's ports reach the outside, while in all-live a parent drives them from logic that folds constant, and ANVIL's own fold passes do not see across an instance. MEASURE: for each stuck read, are its write enable, addresses and write data constant under Yosys; compare the shapes with motif-max. THEN RULE: fix the wiring, count it as a generation-quality defect, or state it as a limit, and check what book/src/non-triviality.md promises against it. It matters for trust, since a campaign saying it exercised memories mostly did not.`
+  Verification: `DONE 2026-11-06, A MEASUREMENT AND A RULING, NO CODE. WHY A MEMORY'S READ NEVER LEAVES ZERO, classified over 256 vectors from a defined start, sampled before each rising edge: motif-max, 15 memories, all 15 live. all-live, 27 memories: 8 live, 8 never written, 5 only ever store zero, 6 never read a word written non-zero, and 0 unexplained. motif-max's ports reach the top level. all-live's are driven by a parent, through its existing routes for a child input, and many take 1 or 2 distinct values. THAT ASKED A BIGGER QUESTION, SO I MEASURED IT: is this memories, or is it everything? The share of nets that never change after reset, 5 seeds each: default 28.2 %, arithmetic-heavy 27.9 %, types-max 39.2 %, duplication 39.8 %, deep-hierarchy 43.5 %, dedup-identity 62.5 %, motif-max 63.3 %, qualifiers-max 65.5 %, structured-emission-max 66.4 %, all-live 85.2 %. A net that never moves cannot reveal a wrong value, so this bounds what every oracle here can see. MOSTLY THE GENERATOR, NOT THE STIMULUS: split against Yosys's own netlist, 3 seeds each, of the nets that never moved, 43.4 % to 63.0 % are driven by a literal, 13.0 % to 30.1 % are still computed and were merely not reached, and the rest are gone from the netlist, unused or aliases, which says nothing either way. In default that is about 18 % of all nets constant after synthesis. THE RULING: a coverage defect, not a correctness one. book/src/non-triviality.md promises that an output's cone is not wholly constant, and nothing here breaks that. But a campaign saying it exercised memories mostly did not, and a file's size says little about how much logic it tests. So .35 makes this a tool and tells the book, and .34 fixes the memory wiring and measures the result with that tool, in that order. LIMITS: 256 vectors can miss a long sequence, so never-moved is a lead on a computed net and not a proof. gone can undercount constants. Scratch scripts only: .35 makes them reproducible. Checks: three measurements, with the figures asserted by the closing script.`
+  Commit: `TRUST-HARDENING.33 — most memories in all-live do nothing, and that turned out to be one case of how little of a design moves`
+
+- ID: `TRUST-HARDENING.34`
+  Status: `pending`
+  Goal: `Make a generated memory do something, by driving its ports from logic that moves.`
+  Acceptance: `From .33: in all-live 19 of 27 memories never affect anything, and in motif-max 0 of 15 do not, and the difference is what drives the ports. src/gen/hierarchy.rs picks a route for each child input, and a memory's write enable, addresses and write data take that route like any other. DESIGN QUESTION: exposing every memory port to the parent makes it live and loses the cross-module driving those routes exist to test. Try keeping the data route and exposing only the write enable and addresses, then measure both against the tool from .35 before choosing. CARE: memory_prob defaults to 0, so default output must stay byte-identical, by snapshot. It moves every profile with memories in a hierarchy, so re-read the campaign figures. ACCEPTANCE: the stuck share in all-live falls measurably, 0 new mismatches or faults, tools stay clean, and a control.`
   Verification: `pending`
   Commit: `pending`
+
+- ID: `TRUST-HARDENING.35`
+  Status: `pending`
+  Goal: `Measure how much of a generated design moves, as a tool, and say it in the book.`
+  Acceptance: `From .33: 27.9 % to 85.2 % of nets never change after reset, and most of those are constant after synthesis. It lives in scratch scripts today. Promote them to scripts/activity_census.py, with a self-test, floors on an empty denominator, a control that a net made constant reads as constant and one made to toggle does not, and the stimulus stated. Give book/src/non-triviality.md a section saying what the promise covers and what it does not, with the table, since the owner reviews the book and a reader would assume a 3 MB design tests 3 MB of logic. Then ask whether a campaign should report it, and whether the generator should steer on it, in CAPABILITY-PROPOSALS: an obvious cheap oracle-strength number that nothing reports today.`
+  Verification: `pending`
+  Commit: `pending`
+
 
 
 
@@ -299,28 +314,29 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.33` | `pending` | **Most memories in one profile may do nothing**, while the campaign says it exercised them. |
-| 2 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
-| 3 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
-| 4 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
-| 5 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 6 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 7 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 8 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 9 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 10 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 11 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 12 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 13 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 14 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 15 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 16 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 17 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 18 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 19 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 20 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 21 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
-| 22 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
+| 1 | `TRUST-HARDENING.35` | `pending` | **Most of a generated design does not move**, and nothing reports that. |
+| 2 | `TRUST-HARDENING.34` | `pending` | A campaign says it exercised memories, and in one profile most do nothing. |
+| 3 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
+| 4 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
+| 5 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
+| 6 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 7 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 8 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 9 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 10 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 11 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 12 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 13 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 14 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 15 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 16 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 17 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 18 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 19 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 20 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 21 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 22 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 23 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -335,6 +351,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.32` | `done` | **A simulator that crashed read as one that was absent.** It is now a finding, proved on two real tool bugs and on stubs with real signals. |
 | — | `TRUST-HARDENING.27` | `done` | **A missing tool was filed as a bug in that tool.** It is now reported as not having run, and a job that checked nothing cannot go green. |
 | — | `TRUST-HARDENING.25` | `done` | **A memory's unknown read was producing false simulator mismatches.** Both simulators now start from one defined state, and only the real mismatches remain. |
+| — | `TRUST-HARDENING.33` | `done` | **Most memories in `all-live` do nothing.** One case of a wider finding: 27.9 % to 85.2 % of nets never change. A coverage defect, owned by `.34` and `.35`. |
 
 ## Decisions
 
@@ -399,6 +416,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.33` | Three measurements over real tools, figures asserted by the closing script. | 19 of 27 memories stuck, all explained. 27.9 % to 85.2 % of nets never change. |
 | `2026-11-06` | `TRUST-HARDENING.25` | `cargo test --lib diff_sim::`, `--test diff_sim` with `--ignored`; 64 designs before and after; a regression sweep; a re-measured vector table; 6 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 2 false mismatches gone, 0 masked, 2 real mismatches kept. |
 | `2026-11-06` | `TRUST-HARDENING.27` | `cargo test --lib`, `--test hunt_missing_tool`, `--test action_flags`, `--test hunt_simulator_faults`, `--test hunt_diff_sim_report`, `--test divergence_e2e`; the real command; 9 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | The command now reads 0 failures, 1 declined. A real sweep is unchanged. |
 | `2026-11-06` | `TRUST-HARDENING.32` | `cargo test --lib`, `--test hunt_simulator_faults`, `--test hunt_diff_sim_report`, `--test diff_sim`, `--test hunt_e2e` with `--ignored`; `hunt_sweep --self-test`; two real tool bugs; a real sweep; 10 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Both real bugs read as faults. 0 faulted across 55 designs, so no false finding. |
@@ -418,6 +436,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.33` | `TRUST-HARDENING.33 — most memories in all-live do nothing, and that turned out to be one case of how little of a design moves` | Records only. |
 | `TRUST-HARDENING.25` | `TRUST-HARDENING.25 — a memory's unknown read was producing false simulator mismatches, and both simulators now start from one defined state` | Changes what the simulator check compares, and no generated output. |
 | `TRUST-HARDENING.27` | `TRUST-HARDENING.27 — a missing tool was filed as a candidate bug in that tool, and is now reported as not having run` | Changes output only where a tool could not start. |
 | `TRUST-HARDENING.32` | `TRUST-HARDENING.32 — a simulator that crashed read as one that was absent, and now reads as a finding` | Off the wire when nothing failed. |
@@ -435,6 +454,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-06`: `.34` and `.35` registered from `.33`.
 - `2026-11-06`: `.33` registered from `.25`'s census.
 - `2026-11-06`: `.31` and `.32` registered while doing `.29`.
 - `2026-11-06`: `.30` registered from `.28`, and `.26`'s compared total corrected additively.
