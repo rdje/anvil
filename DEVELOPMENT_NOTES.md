@@ -27774,3 +27774,26 @@ shipped log line. Sizing it is its own tree, opened right after this leaf.
 about 50,000 tokens and returned quoted sentences rather than impressions. Give the reader the chapter
 and the questions, and never the conclusion.
 
+## Editing core-idea.md, and the rule that was never about validity (2026-11-06)
+
+**`COMMIT.md` asks for the reason whenever `book/src/core-idea.md` changes, so here it is.** Its
+sentence *"No post-hoc filtering"* was true of validity and read as true of everything, while a
+reachability sweep removes 15.1 % to 18.7 % of gates after construction. Only that sentence moved.
+*"No generate-then-filter. Validity is structural, not checked"* further down is about validity and
+was left alone.
+
+**I started out expecting a leak and found a design.** The frame machine's fallback has a comment
+admitting it can strand a selector, so that was my suspect. It accounts for 0 to 0.1 % of the orphans.
+The rewrite layers account for more than 91 %, and the factorization chapter had described that design
+all along. What was missing was the size, and a statement that the sweep is doing work rather than
+standing by as a safety net.
+
+**The question that settled the wording was whether the sweep is needed for validity, and I almost
+assumed the answer.** A code comment said the orphan *"just wastes a wire"*, but a comment is what this
+whole tree was about. `--without-sweep` measured it: 80 of 80 modules accepted with thousands of
+orphans left in.
+
+**And `0127`'s rule repaid itself.** Checking a mux's arms before building its comparison looked like a
+free fix to a real rejection-path violation. Measured, it moves the orphan rate half a point and four
+of six snapshots. *A fix that reduces a metric is not thereby worth landing.*
+

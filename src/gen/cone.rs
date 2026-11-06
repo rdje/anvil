@@ -709,8 +709,9 @@ fn deliver(
                 // NodeId, so any choice works. For the `mux(s,a,a)`
                 // case we choose `operands[1]` (= operands[2]); the
                 // `sel` operand may be orphaned if it had no other
-                // consumers, which is a bounded edge case tracked in
-                // the Rule-18 audit.
+                // consumers, which is a bounded edge case. The Rule-18
+                // audit runs after the sweep and cannot see it;
+                // `scripts/orphan_sweep_census.py --attribute` can.
                 if violates_anti_collapse(gf.op, &operands, m) {
                     // Fallback must have the gate's output width, not
                     // the operand width. For most ops the two match

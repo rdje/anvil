@@ -139,11 +139,28 @@ changes what gets built. The rest comes from a builder that builds a cone and
 only then learns it is not needed. Anti-collapse, the case option α was
 written for, is almost absent.
 
-So option α does its job on the sub-trees that anti-collapse rejects, and it
-does not mean construction hands over a module with no dead gates. *"Zero
-orphan gates"* is true of the finished module, and it is achieved partly by
-the option β shape this chapter otherwise refuses: computing what is live and
-keeping only that.
+**By construction is a promise about validity, and the sweep is not part of
+keeping it.** With the sweep turned off, all 80 modules across two windows still
+generate, and Verilator and Yosys reject none, even with thousands of orphans
+left in. The validator has no orphan rule at all. So the sweep repairs nothing
+invalid. It is dead-code elimination, and *"zero orphan gates"* is true of the
+finished module because of it. Option α does its own job on the sub-trees that
+anti-collapse rejects, but it does not mean construction hands over a module
+with no dead gates.
+
+The sweep has the same shape as option β, computing what is live and keeping
+only that, and the difference that matters is what it follows. The sweep removes
+what nothing in the IR reaches, so afterward the IR and the emitted text agree.
+Pruning the dead arms of a folded `case`, which stays refused below, would have
+the emitter drop gates the IR still lists as operands, so the text would disagree
+with the IR.
+
+ANVIL keeps the design. Turning the rewrites off lowers the orphan rate to 0.8 %
+but raises the gates entering finalization by 77.5 %. Checking a mux's arms before
+building its selector comparison, measured on one window, moves the orphan rate
+from 7.7 % to 7.2 %, leaves the sweep's work about the same, and changes four of
+the six modules the test suite pins byte for byte. Neither buys anything a reader
+of the output could see.
 
 **Where the two separate.** `CaseMux`, `CasezMux` and `ForFold` are the
 *structured gates*, the ones that emit as a `case`, `casez` or `for`
@@ -416,6 +433,7 @@ where the measurements and rulings are recorded in the repository, under
 - The closing measurement in the emitted text: `UNUSED-BITS-OF-SIGNAL.4a3a`.
 - The stale signal pool: `POOL-INDEX-STALENESS.3`, decision `0125`.
 - Node order: `IR-NODE-ORDER-CLAIM`, decision `0127`.
-- The sweep's size and its causes: `RULE-18-COMPACTION.1`, `RULE-18-COMPACTION.2`.
+- The sweep's size, its causes and the ruling on them: `RULE-18-COMPACTION.1`,
+  `RULE-18-COMPACTION.2`, `RULE-18-COMPACTION.3`, decision `0129`.
 - Why these references sit here and not in the prose: decision `0128`.
 <!--/provenance-->

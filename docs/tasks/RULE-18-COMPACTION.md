@@ -3,7 +3,7 @@
 ## Metadata
 
 - Tree ID: `RULE-18-COMPACTION`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: `Quality / signoff-grade emission — generator correctness`
 - Created: `2026-11-06`
 - Last updated: `2026-11-06`
@@ -69,7 +69,7 @@ frame machine's fallback keeps one existing operand and says nothing about the o
 ## Task Tree
 
 - ID: `RULE-18-COMPACTION`
-  Status: `active`
+  Status: `done`
   Goal: `State truthfully how much of zero orphan gates is construction and how much is the sweep, and align the claims and the code.`
   Children: `RULE-18-COMPACTION.0`, `RULE-18-COMPACTION.1`, `RULE-18-COMPACTION.2`, `RULE-18-COMPACTION.3`
 
@@ -95,17 +95,19 @@ frame machine's fallback keeps one existing operand and says nothing about the o
   Commit: `RULE-18-COMPACTION.2 — 92 % of the dead gates are the rewrite layers, and anti-collapse is almost none`
 
 - ID: `RULE-18-COMPACTION.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Rule on the claim, and align every surface that states it.`
   Acceptance: `A decision record says what Rule 18 and the by-construction doctrine actually guarantee given .1 and .2. It names each surface carrying the stronger claim, including README.md principle 2 and the book's option alpha and beta account, and either narrows them or registers the construction repair that makes them true. State what is refused and why.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. THE RULING IS 0129. By construction is a promise about validity, and the sweep is not part of keeping it: scripts/orphan_sweep_census.py --without-sweep builds a copy with compact_node_ids off, and over seeds 1..40 and 201..240 all 80 modules generate and Verilator and Yosys reject none, with 4,855 and 3,992 orphans left in. It floors if no orphan survives, so the zero rejections cannot come from a sweep that was never removed. src/ir/validate.rs has no orphan rule. THE SWEEP IS DEAD-CODE ELIMINATION AND THE BOOK NOW SAYS SO, including that it shares option beta's shape and differs in following the IR's own reachability, where pruning a folded case's arms would make the text disagree with the IR. TWO TREATMENTS REFUSED WITH NUMBERS, ON A THROWAWAY BUILD EACH: turning the rewrites off gives 0.8 % at 87,823 gates against 7.7 % at 49,466, so 77.5 % more gates; checking mux arms before building the comparison, patched at all three comparator sites, gives 3,710 of 51,331 against 3,800 of 49,466 (7.2 % against 7.7 %), the sweep's removal 8,729 against 8,694, and tests/snapshots.rs moves 4 of 6. That second patch is not retained, so its figures rest on this record and have no tracked producer. SURFACES NARROWED: README.md principle 2, book/src/core-idea.md, book/src/structural-rules.md Rule 18 and its audit paragraph, book/src/by-construction.md, the audit and sweep comments in src/gen/module.rs, src/ir/compact.rs's module docs, and the frame fallback's comment in src/gen/cone.rs. The Rule 18 audit paragraph's claim that the count was consistently zero as evidence about construction was the sharpest of these. NOT NARROWED, READ AND LEFT: core-idea.md's No generate-then-filter line, which concerns validity, and the rules-first notes on emit surfaces, which concern those surfaces. NOT ESTABLISHED: hierarchy, curated profiles and the other lanes, which --without-sweep did not run; two tools accepting a module is evidence about validity and no proof of it. DEFAULT OUTPUT DID NOT MOVE: tests/snapshots.rs passes with no snapshot touched. The src/ changes in this leaf are comments only. Checks: --self-test 17 of 17; --without-sweep over two windows; cargo fmt --check; cargo check --all-targets; cargo test --test snapshots; scripts/hygiene.sh; mdbook build; book_link_scan.py; reverify_run.py --changed; check_doctrines.sh via the hook.`
+  Commit: `RULE-18-COMPACTION.3 — by construction is a promise about validity, and the sweep is not part of keeping it`
 
 ## Current Frontier
 
+**No frontier: every leaf is `done` and the tree's Acceptance Criteria are met.**
+
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `RULE-18-COMPACTION.3` | `pending` | The ruling, on `.1` and `.2`. |
+| — | `RULE-18-COMPACTION.3` | `done` | **Ruled in `0129`.** By construction is a promise about validity: with the sweep off, 80 of 80 modules are still accepted. README principle 2 and Rule 18 are narrowed, and two treatments are refused with numbers. |
 | — | `RULE-18-COMPACTION.2` | `done` | **Attributed, with nothing unexplained.** Rewrites are 91.4 to 91.9 % of entry orphans, two builder short-circuits are the rest, and anti-collapse is 0 to 0.1 %. |
 | — | `RULE-18-COMPACTION.1` | `done` | **Measured.** 7.5 % to 7.7 % of gates are one-hop orphans when construction hands over, and the sweep removes 15.1 % to 18.7 %. |
 
@@ -117,9 +119,9 @@ frame machine's fallback keeps one existing operand and says nothing about the o
 
 ## Open Questions
 
-- **Does a dead flop's input cone count against Rule 18?** `count_orphan_gates` treats `flop.d` as a
-  reader, so those gates are not orphans by that predicate and the sweep still removes them. `.1`
-  measured the two as different things. Whether Rule 18 should cover them is for `.3`.
+- None open. Rule 18's text already covers a dead flop's cone: a flop's Q must be read by a live gate
+  for that flop to count as a consumer, and the one-hop `count_orphan_gates` is the audit's narrower
+  view of it. `0129` records why the audit is not the measure of construction.
 
 ## Blockers
 
@@ -129,6 +131,7 @@ frame machine's fallback keeps one existing operand and says nothing about the o
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `RULE-18-COMPACTION.3` | `orphan_sweep_census.py --self-test` and `--without-sweep` over two windows; a throwaway mux-arm patch with `cargo test --test snapshots`; `cargo check --all-targets`; `scripts/hygiene.sh`; `mdbook build`; `scripts/book_link_scan.py`; `scripts/reverify_run.py --changed`. | 80 of 80 modules accepted with the sweep off. Mux-arm patch moves the orphan rate 7.7 % → 7.2 % and **4 of 6** snapshots, refused. Default output unmoved. |
 | `2026-11-06` | `RULE-18-COMPACTION.2` | `orphan_sweep_census.py --self-test` and `--attribute` over three windows, at level `none` and at `sequential`; six `--factorization-level` arms; `git status` after each run; `scripts/check_doctrines.sh` via the hook. | 16 of 16 rows. Rewrites **91.4–91.9 %**, equal mux arms **4.5–4.8 %**, proved comparison **3.3–4.1 %**, anti-collapse **0–0.1 %**, unexplained **0**. Labels reconcile with the trace line. |
 | `2026-11-06` | `RULE-18-COMPACTION.1` | `scripts/orphan_sweep_census.py` over three windows and `--self-test`; `cargo fmt --check`; `cargo test --test snapshots`; `cargo test --lib gen::module`; `scripts/hygiene.sh`; `mdbook build`; `scripts/book_link_scan.py`. | Entry orphans **7.5 % to 7.7 %** of gates, gates removed **15.1 % to 18.7 %**, flops removed **2.6 % to 6.2 %**, orphans after **0 of 120 modules**. No snapshot moved. |
 | `2026-11-06` | `RULE-18-COMPACTION.0` | `anvil --seed 7 --trace medium`; `scripts/check_doctrines.sh` via the hook. | `orphans=0 compacted=662`. Registration only; no `src/` change. |
@@ -137,10 +140,11 @@ frame machine's fallback keeps one existing operand and says nothing about the o
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `RULE-18-COMPACTION.3` | `RULE-18-COMPACTION.3 — by construction is a promise about validity, and the sweep is not part of keeping it` | Decision `0129`; README principle 2 and Rule 18 narrowed. |
 | `RULE-18-COMPACTION.2` | `RULE-18-COMPACTION.2 — 92 % of the dead gates are the rewrite layers, and anti-collapse is almost none` | The census gains `--attribute`. No `src/` change. |
 | `RULE-18-COMPACTION.1` | `RULE-18-COMPACTION.1 — construction leaves 7.5 % of gates orphaned, and the sweep removes 15 % to 19 %` | Adds trace fields and the census. No output moved. |
 | `RULE-18-COMPACTION.0` | `RULE-18-COMPACTION.0 — orphans=0 is read after a sweep, and nothing says how many it removes` | Registered on a reader's question. |
 
 ## Changelog
 
-- `2026-11-06`: Created.
+- `2026-11-06`: Created, measured, attributed and ruled the same day.

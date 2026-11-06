@@ -939,8 +939,11 @@ shape.
 **Rule:** Every `Node::Gate` in a finalised `Module` has at least
 one consumer: an output drive-root, a flop's D input, a flop's Q
 read by a live gate, or an operand of another live gate. Gates
-that would be orphaned by a rejection path must never make it
-into `m.nodes`.
+that an anti-collapse rejection would orphan must never make it
+into `m.nodes`. The rule is about the finished module. Rewrites
+such as `Not(Not(x)) → x` run on operands already built, so they
+do leave dead gates during construction, and `compact_node_ids`
+removes them.
 
 **Motivation:** a signal with no reader serves no purpose. It is
 an artifact of speculative construction, not a real piece of the
@@ -974,12 +977,14 @@ and indicate the generator did work that wasn't driven by demand.
    for `Interleaved` for CLI / config backward compatibility;
    the speculative code is unreachable.
 
-**Safety-net audit.** `generate_leaf_module` runs
-`count_orphan_gates` after flop drain and emits
-`tracing::warn!` if any Gate lacks a consumer. In the current
-implementation across 4 strategies × many seeds the audit
-count is consistently zero; the warning exists to catch future
-regressions.
+**Safety-net audit.** `finalize_generated_module` runs
+`count_orphan_gates` after `compact_node_ids` and emits
+`tracing::warn!` if any Gate lacks a consumer. That count is zero
+because the sweep has just run, so it catches a bug in the sweep and
+says nothing about what construction produced. For that, see
+[Generation by Construction](by-construction.md), which measures both:
+7.5 % to 7.7 % of gates are orphans when construction hands over, and
+the sweep removes 15.1 % to 18.7 %.
 
 **Emitter is dumb.** The emitter does not filter. Per doctrine,
 by the time the emitter runs it is too late to roll back —

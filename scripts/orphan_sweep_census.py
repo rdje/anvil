@@ -28,6 +28,10 @@ cause, so a gate declined by one site and read elsewhere until later still carri
 patch anchor must match exactly once or the run stops at exit 2: a probe that silently failed to
 apply would report zero orphans explained.
 
+`--without-sweep` ASKS WHETHER THE SWEEP IS A VALIDITY REPAIR. It builds a copy with
+`compact_node_ids` off and has Verilator and Yosys read each module. It stops at exit 2 if no orphan
+survives, because that would mean the sweep was never removed and the answer is about nothing.
+
 NOT A GATE: it builds a binary and shells out. Exit `0` measured, `2` refused or a floor tripped.
 A zero is a result only with a live denominator, so an empty corpus or a line missing a field is a
 floor. Deterministic for fixed arguments. Paths are repository-relative.
@@ -130,6 +134,9 @@ PATCHES = [
      "        }\n"
      "    }\n"),
 ]
+SWEEP_FILE = "src/gen/module.rs"
+SWEEP_CALL = "    let compacted = crate::ir::compact::compact_node_ids(m);\n"
+SWEEP_OFF = "    let compacted = 0u32;\n"
 # Rollback hands an id to a different gate, so a fresh gate clears any label on its id.
 CLEAR_ANCHOR = "self.nodes.push(Node::Gate {"
 CLEAR_LINE = "DECLINED.lock().unwrap().remove(&(self.nodes.len() as NodeId));\n"
@@ -258,25 +265,96 @@ def tally_orphan_lines(text: str, why: collections.Counter, ops: dict) -> None:
             ops[match.group(1)][match.group(2)] += 1
 
 
-def attribute(first: int, last: int, extra: list[str], title: str, as_json: bool) -> int:
-    """Build the probe in a throwaway worktree and report the partition."""
-    os.makedirs(ATTRIBUTE_ROOT, exist_ok=True)
+def remove_worktree() -> None:
     subprocess.run(["git", "worktree", "remove", "--force", WORKTREE], cwd=ROOT,
                    capture_output=True)
     shutil.rmtree(WORKTREE, ignore_errors=True)
     subprocess.run(["git", "worktree", "prune"], cwd=ROOT, capture_output=True)
+
+
+def build_patched(patch) -> str:
+    """Build a patched copy in a fresh worktree and return its binary. The caller removes it."""
+    os.makedirs(ATTRIBUTE_ROOT, exist_ok=True)
+    remove_worktree()
     added = subprocess.run(["git", "worktree", "add", "--detach", WORKTREE, "HEAD"], cwd=ROOT,
                            capture_output=True, text=True)
     if added.returncode:
         raise Floor(f"could not add the worktree: {added.stderr[-300:]}")
+    patch(WORKTREE)
+    built = subprocess.run(["cargo", "build", "--quiet", "--bin", "anvil"], cwd=WORKTREE,
+                           capture_output=True, text=True, timeout=1800,
+                           env={**os.environ, "CARGO_TARGET_DIR": ATTRIBUTE_TARGET})
+    if built.returncode:
+        raise Floor(f"the probe did not build: {built.stderr[-500:]}")
+    return os.path.join(ATTRIBUTE_TARGET, "debug", "anvil")
+
+
+def patch_out_sweep(root: str) -> None:
+    path = os.path.join(root, SWEEP_FILE)
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    if text.count(SWEEP_CALL) != 1:
+        raise Floor(f"the sweep call matched {text.count(SWEEP_CALL)} times, wanted 1")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text.replace(SWEEP_CALL, SWEEP_OFF))
+
+
+def without_sweep(first: int, last: int, extra: list[str], title: str, as_json: bool) -> int:
+    """Is the sweep needed for validity? Generate with it off and ask the tools."""
+    for tool in ("verilator", "yosys"):
+        if shutil.which(tool) is None:
+            raise Floor(f"{tool} is not installed, and this mode's whole question needs it")
+    scratch = os.path.join(ATTRIBUTE_ROOT, "without-sweep")
+    shutil.rmtree(scratch, ignore_errors=True)
+    os.makedirs(scratch)
+    generated = verilator_rejects = yosys_rejects = gates = orphans = 0
     try:
-        apply_patches(WORKTREE)
-        built = subprocess.run(["cargo", "build", "--quiet", "--bin", "anvil"], cwd=WORKTREE,
-                               capture_output=True, text=True, timeout=1800,
-                               env={**os.environ, "CARGO_TARGET_DIR": ATTRIBUTE_TARGET})
-        if built.returncode:
-            raise Floor(f"the probe did not build: {built.stderr[-500:]}")
-        binary = os.path.join(ATTRIBUTE_TARGET, "debug", "anvil")
+        binary = build_patched(patch_out_sweep)
+        for seed in range(first, last + 1):
+            proc = subprocess.run([binary, "--seed", str(seed), "--trace", "medium", *extra],
+                                  cwd=ROOT, capture_output=True, text=True,
+                                  timeout=DEADLINE_SECONDS)
+            if proc.returncode:
+                continue
+            rows = parse_finalized_lines(proc.stderr)
+            gates += sum(r["gates_after_compact"] for r in rows)
+            orphans += sum(r["orphans"] for r in rows)
+            generated += 1
+            design = os.path.join(scratch, f"seed_{seed}.sv")
+            with open(design, "w", encoding="utf-8") as fh:
+                fh.write(proc.stdout)
+            verilator = subprocess.run(["verilator", "--lint-only", "-Wno-fatal", "--quiet", design],
+                                       capture_output=True, timeout=DEADLINE_SECONDS)
+            verilator_rejects += verilator.returncode != 0
+            yosys = subprocess.run(["yosys", "-q", "-p",
+                                    f"read_verilog -sv {design}; hierarchy -auto-top; proc"],
+                                   capture_output=True, timeout=DEADLINE_SECONDS)
+            yosys_rejects += yosys.returncode != 0
+    finally:
+        remove_worktree()
+    seeds = last - first + 1
+    if generated == 0 or gates == 0:
+        raise Floor("nothing was generated, so a zero below would mean nothing")
+    if orphans == 0:
+        raise Floor("no orphans survived with the sweep off, so the sweep was not actually removed")
+    result = {"corpus": title, "seeds": seeds, "generated": generated,
+              "verilator_rejects": verilator_rejects, "yosys_rejects": yosys_rejects,
+              "gates": gates, "orphans_left_in": orphans}
+    if as_json:
+        print(json.dumps(result, indent=2))
+        return 0
+    print(f"orphan-sweep-census --without-sweep: {title}")
+    print(f"  generated                {generated} of {seeds}")
+    print(f"  verilator rejects        {verilator_rejects} of {generated}")
+    print(f"  yosys rejects            {yosys_rejects} of {generated}")
+    print(f"  orphans left in          {orphans} of {gates} gates")
+    return 0
+
+
+def attribute(first: int, last: int, extra: list[str], title: str, as_json: bool) -> int:
+    """Build the probe in a throwaway worktree and report the partition."""
+    try:
+        binary = build_patched(apply_patches)
         why: collections.Counter = collections.Counter()
         ops: dict = collections.defaultdict(collections.Counter)
         rows: list[dict[str, int]] = []
@@ -290,9 +368,7 @@ def attribute(first: int, last: int, extra: list[str], title: str, as_json: bool
             raise Floor(f"the probe labelled {total} orphans but the trace line counts "
                         f"{summary['orphans_at_entry']}: the partition does not reconcile")
     finally:
-        subprocess.run(["git", "worktree", "remove", "--force", WORKTREE], cwd=ROOT,
-                       capture_output=True)
-        subprocess.run(["git", "worktree", "prune"], cwd=ROOT, capture_output=True)
+        remove_worktree()
     if as_json:
         print(json.dumps({"corpus": title, "orphans_at_entry": total,
                           "gates_at_entry": summary["gates_at_entry"], "by_mechanism": dict(why),
@@ -386,7 +462,11 @@ def self_test() -> int:
     check("S16 an anchor that moved stops the run rather than reporting nothing", refused)
     shutil.rmtree(fixture, ignore_errors=True)
 
-    print(f"orphan-sweep-census self-test: {16 - failures} of 16 rows passed")
+    with open(os.path.join(ROOT, SWEEP_FILE), encoding="utf-8") as fh:
+        check("S17 the sweep call still matches the live source once",
+              fh.read().count(SWEEP_CALL) == 1)
+
+    print(f"orphan-sweep-census self-test: {17 - failures} of 17 rows passed")
     return 1 if failures else 0
 
 
@@ -400,6 +480,9 @@ def main() -> int:
     parser.add_argument("--attribute", action="store_true",
                         help="build a patched copy in a worktree and say which mechanism left each "
                              "orphan")
+    parser.add_argument("--without-sweep", action="store_true",
+                        help="build a copy with the sweep off and ask verilator and yosys whether "
+                             "the output is still accepted")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
@@ -412,6 +495,8 @@ def main() -> int:
     try:
         if args.attribute:
             return attribute(args.seed_start, last, extra, title, args.json)
+        if args.without_sweep:
+            return without_sweep(args.seed_start, last, extra, title, args.json)
         build()
         rows: list[dict[str, int]] = []
         for seed in range(args.seed_start, last + 1):

@@ -680,17 +680,10 @@ pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool:
     crate::ir::compact::flatten_posthoc_associative_gates(m);
     crate::ir::compact::fold_mixed_associative_constants(m);
 
-    // Safety-net claimed-set audit (Rule 18): demand-driven
-    // construction should leave zero orphan gates, but if the snapshot/
-    // rollback in build_cone or the frame machine in build_outputs_
-    // interleaved misses a case, this check surfaces it instead of
-    // silently emitting the orphan. In release builds the audit is a
-    // cheap fanout walk; on violation it logs a warning with the
-    // orphan count, then leaves the IR untouched (the emitter would
-    // otherwise produce valid SV that validator accepts — the orphan
-    // just wastes a wire). Future work may promote this to a hard
-    // assertion once the anti-collapse rollback is provably complete
-    // for every strategy.
+    // One-hop orphans about to reach the sweep. Construction does not hand
+    // over a module free of them: the rewrite layers run on operands already
+    // built and account for most (decision `0129`). This is measurement, so
+    // nothing here warns; `scripts/orphan_sweep_census.py` reads it.
     let orphans_before_compact = count_orphan_gates(m);
 
     // Output roots must remain functions of primary inputs and/or leaf
@@ -712,12 +705,12 @@ pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool:
     let repaired_profiled_inputs = repair_profiled_input_coverage(m, pool);
 
     // NodeId compaction pass: remove any nodes that are unreachable
-    // from roots (drives, flop fields). Idempotent — a no-op when
-    // the IR is already Rule-18-clean. Exists primarily to let
-    // construction-time rewrites (e.g. the `Not(Not(x)) → x`
-    // peephole) orphan intermediate gates safely; this pass cleans
-    // them up. The count is surfaced via `Metrics::nodes_compacted`
-    // for empirical measurement.
+    // from roots (drives, flop fields). Idempotent. It lets construction-
+    // time rewrites (e.g. the `Not(Not(x)) → x` peephole) orphan intermediate
+    // gates safely, and it removes 15 % to 19 % of gates at default knobs
+    // (decision `0129`), so it is not a rare safety net. It is dead-code
+    // elimination rather than a validity repair: output stays valid without
+    // it. The count is surfaced via `Metrics::nodes_compacted`.
     let gates_before_compact = count_gates(m);
     let flops_before_compact = m.flops.len();
     let compacted = crate::ir::compact::compact_node_ids(m);
@@ -725,7 +718,8 @@ pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool:
 
     // Post-compaction safety net. Should always be 0 — if compaction
     // leaves an orphan, it's a BFS or holder-enumeration bug in
-    // `compact_node_ids`. Keep the warning (not an assertion) so a
+    // `compact_node_ids`. It audits the sweep and says nothing about what
+    // construction produced. Keep the warning (not an assertion) so a
     // release build degrades gracefully.
     let orphans = count_orphan_gates(m);
     let gates_after_compact = count_gates(m);

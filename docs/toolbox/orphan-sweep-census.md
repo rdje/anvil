@@ -59,6 +59,11 @@ first cause:** a gate declined at one site and read elsewhere until later still 
 **Raising a knob draws from the random stream**, so two runs with different `--pass-arg` values are
 different designs. Compare rates, never counts.
 
+**`--without-sweep` asks whether the sweep is a validity repair.** It builds a copy with
+`compact_node_ids` off and has Verilator and Yosys read each module. Over seeds `1..40` and `201..240`,
+80 of 80 are accepted with 3,992 to 4,855 orphans left in. It stops at exit `2` if no orphan survives,
+because that would mean the sweep was never removed and the zero rejections mean nothing.
+
 **NOT a gate:** it builds a binary and shells out. A zero is a result only with a live denominator,
 so an empty corpus, a line missing a field, or counts that cannot be true each stop at exit `2`.
 
@@ -67,9 +72,9 @@ so an empty corpus, a line missing a field, or counts that cannot be true each s
 The per-stage counts with their denominators, the module counts, the worst module, what the sweep
 removed, and what is left. `--json` gives the same fields.
 
-**16 rung-R1 `--self-test` rows** on constructed lines, with no build needed. `S7` to `S11` are the
+**17 rung-R1 `--self-test` rows** on constructed lines, with no build needed. `S7` to `S11` are the
 floors, `S13` proves a field name is matched whole, so `orphans=` cannot read `orphans_at_entry=`,
-and `S15` and `S16` hold the probe's anchors against the live source.
+and `S15` to `S17` hold the probes' anchors against the live source.
 
 ## Running it
 
@@ -78,5 +83,6 @@ python3 scripts/orphan_sweep_census.py --self-test             # no build needed
 python3 scripts/orphan_sweep_census.py                         # seeds 1..40, default knobs
 python3 scripts/orphan_sweep_census.py --seed-start 201        # move the window
 python3 scripts/orphan_sweep_census.py --attribute             # which mechanism left each orphan
+python3 scripts/orphan_sweep_census.py --without-sweep         # does output need the sweep to be valid?
 python3 scripts/orphan_sweep_census.py --pass-arg=--factorization-level --pass-arg=none
 ```

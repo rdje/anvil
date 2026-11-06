@@ -32,7 +32,7 @@ opt-in and keep their generators decoupled from the DUT path.
 
 **Three load-bearing principles:**
 1. **Recursion is the core algorithm.** The generator answers one question — *"what drives this signal?"* — and recurses. Every level of abstraction (gate, cone, module, hierarchy) is the same recursion with a richer choice set. Iteration is the exception; recursion is the default. Anything that can be expressed as a recursive descent over a typed circuit graph should be.
-2. **Every emitted module is valid by construction.** No generate-then-filter. No post-hoc repair. If a generator output fails semantic validation or synthesis, that is a generator bug, not expected behavior.
+2. **Every emitted module is valid by construction.** Nothing is generated and then filtered for validity, and invalid output is never repaired: if a generator output fails semantic validation or synthesis, that is a generator bug, not expected behavior. Passes after construction simplify the graph and remove logic nothing reads, and they do not decide validity.
 3. **Every output is reproducible.** Byte-identical output for the same `(seed, knobs)` pair, across platforms, forever. Seeded ChaCha8; no `thread_rng`; no wall-clock entropy; no hash-map iteration order in output paths.
 
 ## Prerequisites and quick start

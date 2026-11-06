@@ -145,9 +145,12 @@ the invariants we care about:
   generator rejects output cones whose dep-set is empty.
 
 Because every step preserves these invariants, the finished graph is
-valid by construction. No post-hoc filtering. No validator that might
-reject output. The graph *cannot* be invalid, because there was never
-a moment in its construction when it could become invalid.
+valid by construction. Nothing is filtered for validity, and no validator
+stands between construction and output. The graph *cannot* be invalid,
+because there was never a moment in its construction when it could become
+invalid. Passes after construction do simplify the graph and remove logic
+nothing reads. That concerns how clean the output is rather than whether it
+is valid, and [Generation by Construction](by-construction.md) measures it.
 
 ## Two levels of abstraction
 

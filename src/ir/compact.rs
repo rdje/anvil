@@ -40,7 +40,8 @@
 //!   cleanup that aggregates multiple constant operands inside settled
 //!   associative gates after remap passes expose opportunities that did
 //!   not exist at original intern time.
-//! - `compact_node_ids(&mut m)`: a defensive reachability pass that
+//! - `compact_node_ids(&mut m)`: a reachability pass, removing 15 % to
+//!   19 % of gates at default knobs (decision `0129`), that
 //!   walks from roots, identifies any node that became orphaned by a
 //!   construction-time rewrite (e.g. the `Not(Not(x)) → x`
 //!   peephole, which leaves the inner `Not` referenced only by the
