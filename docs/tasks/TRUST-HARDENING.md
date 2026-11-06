@@ -168,12 +168,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING.20`
   Status: `pending`
   Goal: `Make the hunt profiles do what their names say.`
-  Acceptance: `MEASURED 2026-11-06. motif-max seed 1 is 466 bytes and types-max 383, against about 80 KB for a default module (median over 20 seeds: 427 and 495 bytes against 80110 stripped), because the lanes they enable return small template modules with no cone. all-live has nested generate at 0.0, soft union at 0.0 and stays at SV 2012, under a comment saying every default-off surface is live. The scan also finds 50 of 96 config keys identical in all 11 profiles, and thin sampling: multi-clock in 1 of 220 artifacts, struct 8, FSM 11, memory 20. Every campaign and census reads through these profiles, including the 440-run census and the earlier 960-artifact campaign, so their knob-space reach is smaller than it sounds, and records describing that reach need checking. Fix the set, state what each profile exercises from a measurement, and add a check that a profile generates what its name promises. Relates to .7.`
+  Acceptance: `MEASURED 2026-11-06. motif-max seed 1 is 466 bytes and types-max 383, against about 80 KB for a default module (median over 20 seeds: 427 and 495 bytes against 80110 stripped), because the lanes they enable return small template modules with no cone. all-live has nested generate at 0.0, soft union at 0.0 and stays at SV 2012, under a comment saying every default-off surface is live. The scan also finds 50 of 96 config keys identical in all 11 profiles, and thin sampling: multi-clock in 1 of 220 artifacts, struct 8, FSM 11, memory 20. Every campaign and census reads through these profiles, including the warning census (SIGNOFF-AUTOMATION-EXPANSION.4j) and the earlier 960-artifact campaign, so their knob-space reach is smaller than it sounds, and records describing that reach need checking. Fix the set, state what each profile exercises from a measurement, and add a check that a profile generates what its name promises. Relates to .7.`
   Verification: `pending`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.21`
-  Status: `pending`
+  Status: `in_progress`
   Goal: `Report a tool crash as a crash and a tool hang as a hang, and put a deadline on every tool.`
   Acceptance: `READ 2026-11-06. src/downstream/mod.rs run_tool calls Command output with no deadline, so one hung tool stalls a whole sweep with no verdict. A signal death has status.code() None, and tool_verdict falls through to Reject, so a segfault in Yosys reads as an ordinary rejection, and classify_detection in src/hunt/mod.rs labels it reject. A crash or a hang is an unambiguous tool bug and is the most valuable non-wrong-code finding there is, and published fuzzers report both as their own classes. Add Crash and Timeout verdicts with a per-tool deadline that kills the process group, which YOSYS-ABC-COMPAT.3 also needs, so do those together. Thread the new verdicts through hunt, tool_matrix and MCP with the schema bump. Prove with a stub tool that segfaults and one that sleeps, each with a negative control. The deadline must not turn the ABC default-script cost into a false positive, so it needs a stated default and an override.`
   Verification: `pending`
@@ -203,7 +203,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 18 | `TRUST-HARDENING.18` | `pending` | **The book says things the corpus contradicts**, and the owner reviews the book. |
 | 19 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
 | 20 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 21 | `TRUST-HARDENING.21` | `pending` | **A segfault reads as a rejection, and a hang stalls the sweep.** |
+| 21 | `TRUST-HARDENING.21` | `in_progress` | **A segfault reads as a rejection, and a hang stalls the sweep.** |
 
 ## Decisions
 

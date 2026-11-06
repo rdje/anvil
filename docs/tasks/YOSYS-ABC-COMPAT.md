@@ -67,9 +67,9 @@ last banked `with-abc` run predates the upgrade.
   Commit: `YOSYS-ABC-COMPAT.2 — the ABC stall terminates, it is extreme cost and not a hang, and 7 lines reproduce it`
 
 - ID: `YOSYS-ABC-COMPAT.3`
-  Status: `pending`
+  Status: `in_progress`
   Goal: `Keep Yosys temporary files on this volume, and leave nothing behind a run that times out.`
-  Acceptance: `Neither src/downstream/mod.rs nor src/bin/tool_matrix.rs sets TMPDIR, so abc's yosys-abc temporary directories land in the system temp, off this volume, against 0031. A timed-out or killed yosys was seen to leave yosys-abc running with its directory behind. Reproduce both. Then give each run a temporary root under its own sandbox, and kill the whole process group at a deadline. Prove with a test that a timed-out run leaves no process and no directory. Directories already in the system temp whose ownership cannot be proved stay where they are. [ADDED 2026-11-06, MEASURED: the trigger is wider than a timeout. A clean census run left 401 yosys-abc directories in its own TMPDIR, and that directory had reached 1,606 entries and 1.1 GB, with no timeout, since a census timeout aborts it. Each held abc.script and input.blif. Yet one clean with-abc run left 0, both on an 8-bit module and on default seed 1. So something about some designs leaves them behind, and that is what to reproduce first. scripts/yosys_warning_census.py also never clears its TMPDIR and should.]`
+  Acceptance: `Neither src/downstream/mod.rs nor src/bin/tool_matrix.rs sets TMPDIR, so abc's yosys-abc temporary directories land in the system temp, off this volume, against 0031. A timed-out or killed yosys was seen to leave yosys-abc running with its directory behind. Reproduce both. Then give each run a temporary root under its own sandbox, and kill the whole process group at a deadline. Prove with a test that a timed-out run leaves no process and no directory. Directories already in the system temp whose ownership cannot be proved stay where they are. [ADDED 2026-11-06, MEASURED: the trigger is wider than a timeout. A clean census run left 401 yosys-abc directories in its own TMPDIR, and that directory had reached 1,606 entries and 1.1 GB, with no timeout, since a census timeout aborts it. Each held abc.script and input.blif. Yet one clean with-abc run left 0, both on an 8-bit module and on default seed 1. So something about some designs leaves them behind, and that is what to reproduce first. scripts/yosys_warning_census.py also never clears its TMPDIR and should.] [CORRECTED 2026-11-06, ADDITIVELY (0056): that reading is wrong. Those were not clean runs. The census had a truncated plan, so every one failed at ABC, and a failed ABC step is what leaves the directory. Five real runs of the correct plan, up to 2.6 MB and 7 ABC runs, left 0. So the trigger to cover is a tool that fails or is killed, which a per-run temporary root removed afterward handles whatever the cause. The census now clears its own (SIGNOFF-AUTOMATION-EXPANSION.4j).]`
   Verification: `pending`
   Commit: `pending`
 
@@ -84,7 +84,7 @@ last banked `with-abc` run predates the upgrade.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `YOSYS-ABC-COMPAT.3` | `pending` | Project data leaving the volume, and processes left running on a shared host. |
+| 1 | `YOSYS-ABC-COMPAT.3` | `in_progress` | Project data leaving the volume, and processes left running on a shared host. |
 | 2 | `YOSYS-ABC-COMPAT.4` | `deferred` | The owner decides whether to file. |
 | — | `YOSYS-ABC-COMPAT.2` | `done` | **It terminates: cost, not a hang.** `&fraig -x` takes 495 s to remove 21 of 13,977 ANDs, and 7 lines reproduce it at 418 s against 0.52 s. |
 | — | `YOSYS-ABC-COMPAT.1` | `done` | **`with-abc` runs again**: 12/0 on a real gate, 17 test suites green on the host's new tools. |

@@ -17,9 +17,14 @@ message never seen before gets its own class and cannot be swallowed by a patter
 class's count, the artifacts and profiles carrying it, and one verbatim example. It classifies nothing:
 which of them report a defect is the ruling's job.
 
-NOT A GATE: it builds and shells out. Exit `0` measured, `2` a floor: no artifact reached Yosys, or the
-plan could not be read out of the source. Paths are repository-relative, and Yosys's temporary files go
-under `.cache/scratch/` through `TMPDIR`.
+A RUN THAT DID NOT FINISH IS COUNTED, NOT ASSUMED AWAY. Warnings say nothing about a stage that never ran,
+and a plan whose every run fails is a broken instrument and not a clean result, so that is a floor. This
+tool once read `abc -script \\` out of the source, a truncated plan, and reported zero warnings for 220 runs
+that had all stopped at ABC (`SIGNOFF-AUTOMATION-EXPANSION.4j`).
+
+NOT A GATE: it builds and shells out. Exit `0` measured, `2` a floor: no artifact reached Yosys, the plan
+could not be read out of the source, or every run of a plan failed. Paths are repository-relative, and
+Yosys's temporary files go under `.cache/scratch/` through `TMPDIR`, which is cleared after the run.
 """
 
 from __future__ import annotations
@@ -43,7 +48,9 @@ SCRATCH = ROOT / ".cache" / "scratch" / "yosys-warning-census"
 DOWNSTREAM = ROOT / "src" / "downstream" / "mod.rs"
 BINARY = ROOT / "target" / "release" / "anvil"
 DEADLINE_SECONDS = 300
-PLAN_LINE = re.compile(r'"read_verilog -sv \\"\{escaped\}\\"; (synth -noabc; [^"]*)"')
+# The script is a Rust string literal, so it ends at the first UNESCAPED quote. `abc -script \"...\"` has
+# escaped ones inside it.
+PLAN_LINE = re.compile(r'"read_verilog -sv \\"\{escaped\}\\"; (synth -noabc; (?:[^"\\]|\\.)*)"')
 
 
 class Floor(Exception):
@@ -57,6 +64,10 @@ def plans_from_source(text: str) -> dict[str, str]:
     with_abc = [s for s in scripts if " abc" in s]
     if len(without) != 1 or len(with_abc) != 1:
         raise Floor(f"expected one script per mode in {DOWNSTREAM.name}, read {sorted(scripts)}")
+    for script in scripts:
+        # Both real plans end by reporting. One that stops short was read wrongly.
+        if script.count('"') % 2 or not re.search(r"\b(stat|check)$", script):
+            raise Floor(f"a plan read out of {DOWNSTREAM.name} looks truncated: {script!r}")
     return {"without-abc": without[0], "with-abc": with_abc[0]}
 
 
@@ -91,14 +102,22 @@ def tally(records: list[tuple[str, str, str, str]]) -> dict[str, dict]:
     return classes
 
 
-def run_yosys(script: str, design: pathlib.Path) -> str:
+def assess_runs(by_plan: dict[str, dict[str, int]]) -> None:
+    """A plan whose every run failed measured nothing about anything after the failure."""
+    for plan, counts in by_plan.items():
+        if counts["runs"] and counts["failed"] == counts["runs"]:
+            raise Floor(f"every one of {counts['runs']} `{plan}` runs exited non-zero, so its warning "
+                        "count means nothing: the plan is broken")
+
+
+def run_yosys(script: str, design: pathlib.Path) -> tuple[str, int]:
     env = {**os.environ, "TMPDIR": str(SCRATCH / "tmp")}
     try:
         proc = subprocess.run(["yosys", "-p", f'read_verilog -sv "{design}"; {script}'], cwd=ROOT,
                               capture_output=True, text=True, timeout=DEADLINE_SECONDS, env=env)
     except subprocess.TimeoutExpired as exc:
         raise Floor(f"yosys passed the {DEADLINE_SECONDS} s deadline on {design.name}") from exc
-    return proc.stdout + "\n" + proc.stderr
+    return proc.stdout + "\n" + proc.stderr, proc.returncode
 
 
 def build() -> None:
@@ -117,6 +136,8 @@ def census(profiles: list[str], seeds: int) -> tuple[dict, dict]:
     configs = hunt_sweep.derive_all(BINARY, profiles)
     records: list[tuple[str, str, str, str]] = []
     artifacts = runs = 0
+    by_plan = {mode: {"runs": 0, "failed": 0} for mode in plans}
+    failures: list[str] = []
     for profile in profiles:
         config_path = SCRATCH / f"{profile}.json"
         config_path.write_text(json.dumps(configs[profile]), encoding="utf-8")
@@ -141,17 +162,28 @@ def census(profiles: list[str], seeds: int) -> tuple[dict, dict]:
             label = f"{profile}/{seed}"
             for mode, script in plans.items():
                 runs += 1
-                for line in warnings_in(run_yosys(script, joined)):
+                by_plan[mode]["runs"] += 1
+                output, status = run_yosys(script, joined)
+                if status:
+                    by_plan[mode]["failed"] += 1
+                    failures.append(f"{label} {mode} exit {status}")
+                for line in warnings_in(output):
                     records.append((profile, label, mode, line))
             shutil.rmtree(out_dir, ignore_errors=True)
+    shutil.rmtree(SCRATCH / "tmp", ignore_errors=True)
     if artifacts == 0 or runs == 0:
         raise Floor("no artifact reached Yosys")
+    assess_runs(by_plan)
     return tally(records), {"profiles": len(profiles), "seeds_per_profile": seeds,
-                            "artifacts": artifacts, "yosys_runs": runs, "warning_lines": len(records)}
+                            "artifacts": artifacts, "yosys_runs": runs, "warning_lines": len(records),
+                            "by_plan": by_plan, "failed_runs": failures}
 
 
 def report(classes: dict, denominators: dict) -> None:
-    print("yosys-warning-census:", ", ".join(f"{k}={v}" for k, v in denominators.items()))
+    print("yosys-warning-census:", ", ".join(f"{k}={v}" for k, v in denominators.items()
+                                             if k != "failed_runs"))
+    for failure in denominators["failed_runs"]:
+        print(f"  did not finish: {failure}")
     print(f"  {len(classes)} distinct message class(es), most frequent first\n")
     for message, entry in sorted(classes.items(), key=lambda kv: (-kv[1]["count"], kv[0])):
         print(f"  {entry['count']:>6} lines  {len(entry['artifacts']):>4} artifacts  "
@@ -204,7 +236,26 @@ def self_test() -> int:
     check("S10 the corpus is hunt_sweep's profile set and it is not empty",
           len(hunt_sweep.PROFILES) > 1)
 
-    print(f"yosys-warning-census self-test: {10 - failures} of 10 rows passed")
+    check("S11 the abc plan keeps its quoted script and everything after it",
+          '"+strash;dretime;map"' in plans["with-abc"] and plans["with-abc"].endswith("check"))
+    truncated = 'x "read_verilog -sv \\"{escaped}\\"; synth -noabc; abc -script \\" y'
+    try:
+        plans_from_source(truncated + '\n"read_verilog -sv \\"{escaped}\\"; synth -noabc; stat"')
+        check("S12 a plan that stops short is a floor", False)
+    except Floor:
+        check("S12 a plan that stops short is a floor", True)
+    try:
+        assess_runs({"with-abc": {"runs": 3, "failed": 3}})
+        check("S13 a plan whose every run failed is a floor", False)
+    except Floor:
+        check("S13 a plan whose every run failed is a floor", True)
+    try:
+        assess_runs({"with-abc": {"runs": 3, "failed": 1}, "without-abc": {"runs": 0, "failed": 0}})
+        check("S14 one failed run is reported and is not a floor", True)
+    except Floor:
+        check("S14 one failed run is reported and is not a floor", False)
+
+    print(f"yosys-warning-census self-test: {14 - failures} of 14 rows passed")
     return 1 if failures else 0
 
 

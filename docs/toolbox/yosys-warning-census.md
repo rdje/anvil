@@ -21,13 +21,16 @@ so a message never seen before gets its own row. It classifies nothing: which ro
 for a ruling.
 
 **Measured `2026-11-06`** on Yosys 0.68, 11 profiles at 20 seeds, both plans: 220 artifacts, 440 runs, 2
-warning lines, 1 class, `result of shift operation is always constant`, on one artifact.
+warning lines, 1 class, `result of shift operation is always constant`, on one artifact. **[Corrected the same
+day: the `with-abc` runs in this figure all stopped at ABC, because the tool read a truncated plan and ignored exit
+status. It covers `synth -noabc` only. The tool now counts runs that do not finish, and a plan whose every run fails
+is a floor. `SIGNOFF-AUTOMATION-EXPANSION.4j` holds the re-measurement.]**
 
 **A zero for a rarer message is not exhaustion.** The `shiftadd` hint that opened this work appeared 0
 times here and once in 960 artifacts on an older Yosys.
 
 **NOT a gate:** it builds and shells out. Exit `0` measured, `2` a floor: no artifact reached Yosys, a
-Yosys run passed its deadline, or the plans could not be read from the source. Yosys's temporary files
+Yosys run passed its deadline, every run of a plan failed, or the plans could not be read from the source. Yosys's temporary files
 go under `.cache/scratch/` through `TMPDIR`.
 
 ## Output
