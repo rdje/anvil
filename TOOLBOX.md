@@ -227,9 +227,8 @@ the list signature **FIRES** on the changed content SHA. That blindness is by co
 
 **The census is deliberately not a gate**, and is absent from `scripts/check_doctrines.sh`. Its
 1,500-character default was read off a distribution — a reporting convenience, not a derived limit.
-Whether anything should *watch* paragraph size is `BOOK-PARAGRAPH-BLOBS.2`'s question, and decision
-[`0047`](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) prefers removing the need
-over watching harder.
+Nothing watches paragraph size and nothing may: the owner's `2026-11-04` instruction puts no size
+limit on the book (`LIVE_DOCUMENT_SIZE_CONTAINMENT.md`, user-facing book exception; `BOOK-PARAGRAPH-BLOBS.2`).
 
 ### 8. Retrieval-layer quality — *"does this card's evidence actually lead anywhere?"*
 

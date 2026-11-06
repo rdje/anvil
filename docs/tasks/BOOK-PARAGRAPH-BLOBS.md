@@ -3,10 +3,10 @@
 ## Metadata
 
 - Tree ID: `BOOK-PARAGRAPH-BLOBS`
-- Status: `active`
+- Status: `done`
 - Roadmap lane: Live-doc hygiene / book fidelity
 - Created: `2026-08-02`
-- Last updated: `2026-08-02` (`.4` instruments durable; `.3a` applied `0048` to the three verified duplications; frontier `.3b`)
+- Last updated: `2026-11-06` (`.4` instruments durable; `.3a` applied `0048` to the three verified duplications; frontier `.3b`)
 - Owner: repo-local live-doc hygiene
 
 ## Goal
@@ -77,7 +77,7 @@ independent instance of that rule since it was written, arriving from an owner r
 ## Task Tree
 
 - ID: `BOOK-PARAGRAPH-BLOBS`
-  Status: `active`
+  Status: `done`
   Goal: `The rendered book has no wall-of-text paragraphs, and the repair is whitespace-only.`
   Children: `.0` (register the tree), `.1` (repair the splittable blobs, **done**), `.4` (make the instruments durable, **done**), `.3a` (link the verified duplications, **done**), `.3b` (the capability roll-calls, which are *not* duplications, **done**), `.3c` (the twice-carried fourteen-query `analyze` roll-call, **done**), `.2` (decide whether anything watches this)
 
@@ -131,11 +131,11 @@ independent instance of that rule since it was written, arriving from an owner r
   Commit: `d825eb4`
 
 - ID: `BOOK-PARAGRAPH-BLOBS.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Decide whether paragraph size should be watched, and by what — a gate, a by-product route, or a recorded acceptance.`
   Acceptance: `States the by-product alternative considered before any gate is proposed. Over-gating is a defect in its own right (DOCTRINE_ENFORCEMENT.md §9, decision 0033 test (2)). "Recorded acceptance" is a legitimate outcome; a threshold, if any, must be derived rather than fitted.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. RECORDED ACCEPTANCE: NOTHING WATCHES PARAGRAPH SIZE, AND THE OWNER HAS RULED THAT NOTHING MAY. The owner's 2026-11-04 instruction, now in LIVE_DOCUMENT_SIZE_CONTAINMENT.md's user-facing book exception, says no chapter, line, byte, line-width, summary, file-count, aggregate or growth limit applies to the book, and nothing is shortened to satisfy a size gate. A paragraph-size gate would be exactly that. THE BY-PRODUCT ALTERNATIVE THE ACCEPTANCE ASKS FOR is what already exists: scripts/book_prose_census.py stays an on-demand instrument, absent from the driver, for an author who wants to find a wall of text. Measured at this tree: 3894 prose blocks across 30 chapters, worst block 2900 characters, oversized mass 7967 at a threshold of 1,500. No threshold is derived, because none is used. WHAT THIS DOES NOT ESTABLISH: that long paragraphs are fine to read. Readability stays an authoring concern, and the wall-of-text finding that opened this tree was a real one, which is why the census survives.`
+  Commit: `BOOK-PARAGRAPH-BLOBS.2 — nothing watches paragraph size, and the owner has ruled that nothing may`
 
 ## Findings (`.1`, measured `2026-08-02`)
 
@@ -541,7 +541,7 @@ resource-URI line (`agent-mcp.md:255`).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `BOOK-PARAGRAPH-BLOBS.2` | `pending` | **Next, and now against a fully repaired baseline.** Every oversized block that any repair can reach is gone: the **2** that remain are both `.3b` **recorded acceptances**. `.3a`→`.3b`→`.3c` cut the mass a threshold would be fitted to from 43,092 → 21,954 → 8,210 → **3,519**. `.2` must still derive a threshold rather than fit one, and must not treat the census as a quality metric — [[paragraph-split-can-cut-a-sentence-in-half]] is the companion predicate. |
+| — | `BOOK-PARAGRAPH-BLOBS.2` | `done` | **Recorded acceptance `2026-11-06`.** The owner's instruction rules out a size gate on the book, and the census stays on demand. |
 | — | `BOOK-PARAGRAPH-BLOBS.3c` | `done` | Lifted the fourteen-query roll-call out of its table cell `2026-08-02`; oversized blocks 4 → 2, mass −57.1 %, and **no unaccepted oversized block remains in the book**. |
 | — | `BOOK-PARAGRAPH-BLOBS.3b` | `done` | Converted the four capability roll-calls to lists `2026-08-02`; oversized blocks 9 → 4, mass −62.6 %. Repaired four **mid-sentence** breaks `.1` had shipped, and gave all nine blocks a verdict. |
 | — | `BOOK-PARAGRAPH-BLOBS.3a` | `done` | Applied `0048` to the three verified duplications `2026-08-02`; worst block −49.2 %, mass −49.1 %. |
@@ -743,6 +743,7 @@ may not pivot dirty; `RESUME-POINTER-CONTRACT` is the nearest existing owner.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `.2` | `mdbook build book`; `scripts/book_prose_census.py --threshold 1500`; the book exception read in `LIVE_DOCUMENT_SIZE_CONTAINMENT.md`. | 3894 blocks across 30 chapters, worst 2900, oversized mass 7967. No gate. |
 | `2026-08-02` | `.3c` | `Oversized blocks 4 -> 2; worst rendered block 3,071 -> 1,901 chars (-38.2 %); oversized mass 8,210 -> 3,519 (-57.1 %). BOTH survivors are .3b's recorded acceptances, so no UNACCEPTED oversized block remains. PRECONDITION RE-MEASURED PER GLOSS, and the first attempt was WRONG: a line-wise grep over a hard-wrapped book reported a gloss as unique that sits at agent-mcp.md:937 split across two lines. Redone whole-file and whitespace-normalized: 10 of 14 glosses exist NOWHERE else in the repository, so 0048's link-and-delete would have destroyed 10 pieces of book-only prose - the route declined on measurement, not inheritance. THE LIFT IS PROVEN IN TWO HALVES because no single instrument expresses it: content (the 14 items extracted from the before-<td> and the after-list, byte-identical in sequence, 14/14) and remainder (the file with that run excised on both sides, 54,791 = 54,791 normalized chars, modulo two stated additions of 136 chars). api-introspection.md needs no split and passes the PLAIN clause proof outright: 11,593 normalized chars, byte-identical sequence. NEW --allow-move MODE, and its first design CRIED WOLF: a clause multiset reported 10 clauses destroyed and 1 created on a correct edit, because a list conversion deletes the separators that DEFINE a clause boundary. Rebuilt on the word multiset, which is invariant under both the separator removal and the move: agent-mcp.md +15 words / ZERO REMOVED with every added word printed, api-introspection.md multiset IDENTICAL (1,648 words). FOUR controls, every substitution count asserted: drop a query -> FIRES; reword -> FIRES; invent a word -> FIRES (after its first carrier REFUSED to apply, defeated by the same hard wrap); REORDER two adjacent bullets -> SILENT under --allow-move and FIRES under the default, the complementarity proven on ONE UNSATURATED carrier after the first attempt was saturated by this leaf's own additions. STRUCTURE RECONCILED TERM BY TERM: prose blocks 3,671 -> 3,698 (+27) = 14 lifted <li> + 11 schema <li> + 1 lead-in <p> + 1 section-split <p>; book_list_signature.py 1,493 -> 1,518 (+25 = 14 + 11) moving in exactly the 2 edited chapters of 31. Zero mid-sentence breaks book-wide (0 of 2,190). Anchor #derived-relation-queries-analyze present in the rendered HTML. mdbook build exit 0; scripts/check_doctrines.sh 11/11; cargo test --test book_examples 4 passed / 0 failed.` | `lifted, not deleted; the third copy measured NOT to be a shadow and left alone with a recorded verdict` (book + `scripts/` + docs only; DUT byte-identical) |
 | `2026-08-02` | `.3b` | `Oversized blocks 9 -> 4; worst rendered block 4,419 -> 3,071 chars (-30.5 %); oversized mass 21,954 -> 8,210 (-62.6 %). All four capability roll-calls left the over-threshold set. CLAUSE PRESERVATION PROVEN by the new scripts/prove_clauses_unchanged.py: architecture.md 43,542 -> 43,542 and hierarchy.md 101,051 -> 101,051 normalized chars, byte-identical SEQUENCES (order-sensitive, so a reorder cannot pass - the clause SET the acceptance named would have been blind to it). FOUR controls via scripts/negative_control.sh, every substitution count asserted: drop a clause -> FIRES; reword -> FIRES; reorder two adjacent clauses -> FIRES; add a connective -> SILENT (the stated blind spot), its carrier verified by READING the mutated file because prove_words_unchanged.py is saturated by the conversion and cannot discriminate. STRUCTURE RECONCILED TERM BY TERM: prose blocks 3,501 -> 3,671 (+170) = 168 new <li> + 2 new <p>; book_list_signature.py moved in exactly the 2 edited chapters of 31 and no others; the ir.md split left <li> UNCHANGED, proving its continuation stayed inside its item. NEW FINDING, measured with a denominator: .1 shipped FOUR paragraph breaks INSIDE a sentence (4 of 2,181 breaks book-wide, all in architecture.md, all from df7bc6e) - invisible to both of .1's proofs and REWARDED by the census, which reports the smaller block as progress. Repaired by moving each break to the true sentence boundary; ir.md whitespace-only, prove_words_unchanged.py OK (30,768 -> 30,768). mdbook build exit 0; scripts/check_doctrines.sh 11/11; knowledge-map check OK.` | `repaired; all 9 blocks carry a verdict (2 repaired classes, 2 recorded acceptances, 2 moved to the new .3c) and the acceptance's own list was 2 blocks short` (book + scripts + docs only; DUT byte-identical) |
 | `2026-08-02` | `.3a` | `Oversized blocks 12 -> 9; worst rendered block 8,704 -> 4,419 chars (-49.2 %); oversized mass 43,092 -> 21,954 (-49.1 %), measured with the promoted scripts/book_prose_census.py. PRECONDITION MEASURED EXHAUSTIVELY BEFORE DELETION, not sampled: 73/77 bank ids glossed in ROADMAP.md (r7 still mentioned there; r8's gloss deliberately KEPT in both chapters as a lesson; r11/r12 survive in CHANGES.md x25/x18 and CODEBASE_ANALYSIS.md), 77/77 saw_* flags still defined in src/ and 62/77 still named elsewhere in the book - nothing left the repository. STRUCTURE: n_li 1,325 across 31 chapters UNCHANGED, only hierarchy.html's content SHA moved, the exact signature of text removed from inside an <li> without escaping it. LINKS: 3 absolute targets render with .md intact, 0 relative .md escapes, target returns HTTP 200, BOOK-LINK-TARGETS ok (186 local of 231). mdbook build exit 0; scripts/check_doctrines.sh 11/11.` | `repaired by link per 0048; the 53-84 %-book-only capability roll-calls moved to .3b rather than being deleted under a decision that does not cover them` (book-only; DUT byte-identical) |
@@ -754,6 +755,7 @@ may not pivot dirty; `RESUME-POINTER-CONTRACT` is the nearest existing owner.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `.2` | `BOOK-PARAGRAPH-BLOBS.2 — nothing watches paragraph size, and the owner has ruled that nothing may` | Closes the tree. |
 | `.0` (registration) | `ebd7869` — `BOOK-PARAGRAPH-BLOBS.0 — register the owner finding on wall-of-text paragraphs` | Docs-only; no work leaf executed yet. `.0` is this repo's registration-commit convention, required because `.githooks/commit-msg` rejects a subject naming no leaf. |
 | `.1` | `df7bc6e` — `BOOK-PARAGRAPH-BLOBS.1 — split the wall-of-text paragraphs; worst block down 62 %` | Book-only ⇒ DUT byte-identical. Whitespace-only, proven twice. |
 | `.3a` | `a385b76` — `BOOK-PARAGRAPH-BLOBS.3a — link the registers the book stopped duplicating` | Book-only ⇒ DUT byte-identical. Three `0048` links; worst block −49.2 %, mass −49.1 %. |

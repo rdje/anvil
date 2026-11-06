@@ -89,7 +89,6 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `REVERIFY-EXECUTABILITY` | **None active** — `.3b` ruled a gate *structurally* impossible and answered with a change-scoped `COMMIT.md` step ([`0117`](decisions/0117-a-published-command-is-re-run-when-its-card-is-staged.md)). **Not sealed:** its accepted limit is a live risk. |
 | `INSTRUMENT-CATALOGUE-MEMBERSHIP` | **`.1` next** — classify the 15 orphans by reading them, before any remedy is sized. `ENUMERATION-PARITY` pair 11 holds the catalogue against **itself** in both directions, so nothing compares it to the instruments that exist. |
 | `TASK-LEAF-COMMIT-SHADOW` | **`.1` next** — prove the `git log --grep` derivation is total and state its residue, before `.2` edits 82 files. |
-| `BOOK-PARAGRAPH-BLOBS` | **`.2` next** — decide what, if anything, watches paragraph size, against `.3c`'s fully repaired baseline. |
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | **`.4` next** — carry the corrected rule into the portable policy. `.9` **superseded** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2`, which executed it. |
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **`.4b` next** — an optimization *hint* classified as a failure. `.4c` was registered in error `2026-08-31` and superseded: F6 was fixed by `PHASE-4-HIERARCHY.4` on `2026-08-15`, the day it was found. |
