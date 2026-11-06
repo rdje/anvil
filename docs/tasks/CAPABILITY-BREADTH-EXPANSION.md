@@ -238,11 +238,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `pending`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6c`
-  Status: `pending`
+  Status: `done`
   Goal: `Write the value criteria before reading the results.`
   Acceptance: `What makes a construct worth adding: does it reach tool code the current surface does not (CAPABILITY-PROPOSALS.3 can measure this); can tools plausibly disagree on it; is a valid-by-construction argument available; what is the tool acceptance story, all, or per-tool with a plan as in the union soft precedent; how does it interact with the structural rules; what does it cost. Commit the criteria and the method first, so they cannot be fitted to a favourite. HONEST LIMIT: the emission half of the inventory was read on 2026-11-06 before these criteria exist, so they cannot be blind to which constructs are missing. They can still be blind to tool probes and tool-code coverage, which have not been run, so write them before those. Published evidence on operator breadth is held at CAPABILITY-PROPOSALS.22.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06, as decision 0134, ahead of .6b on purpose: the tree listed probes first, and this leaf says criteria come before results. Four gates, any failure a decline: synthesizable, valid by construction, accepted somewhere, not a synonym. Five value questions in words rather than a score: semantics carried, tool code reached, bugs carried, room to disagree, whether an oracle ANVIL has would see it. Stated costs. Accepted rows carry the standing obligations and declined rows say what would reopen them. BLIND TO: per-construct tool probes, none of which had been run. NOT BLIND TO, and the record says so: the emission census and the survey of published work, both already read. reverify shows the order of the two commits.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.6c — the criteria for adding a construct, committed before any tool probe is read`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6d`
   Status: `pending`
@@ -262,13 +262,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| — | `CAPABILITY-BREADTH-EXPANSION.6c` | `done` | **Criteria committed before the probes run**: four gates, five value questions, stated costs. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6a` | `done` | **167 of 271 construct rows are never emitted**, including every signed type, system function, directive and attribute. The book now lists them. |
 | — | `CAPABILITY-BREADTH-EXPANSION.5c` | `done` | **Pass A ran: 960 artifacts, 957 clean, 3 divergences — and `all-live` crashed ANVIL's own emitter.** Findings homed at [`SIGNOFF-AUTOMATION-EXPANSION.4`](SIGNOFF-AUTOMATION-EXPANSION.md); **F6 and F8a are BLOCKED on `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27`** — no live lane owns them and no row is free to reopen one. |
 | 1 | `CAPABILITY-BREADTH-EXPANSION.6b` | `pending` | Emission and tool acceptance, measured per row. |
-| 2 | `CAPABILITY-BREADTH-EXPANSION.6c` | `pending` | Criteria committed before results are read. |
-| 3 | `CAPABILITY-BREADTH-EXPANSION.6d` | `pending` | Every row ruled and every accepted construct owned. |
-| 4 | `CAPABILITY-BREADTH-EXPANSION.6e` | `pending` | Keeps the result true. |
-| 5 | `CAPABILITY-BREADTH-EXPANSION.1` | `pending` | **The only remaining original child, and it is deferred-not-retired.** The whole `.3`/`.4` case-qualifier strand closed `2026-08-01` (`.4b.3` shipped the docs; digest `commit` backfilled). SV up-opt breadth — **deferred-not-retired**, and deferred on evidence twice (the `.2a` and pre-`.1` probes): the named candidates (enum/typedef, packed multidim arrays) are accepted at every Verilator `--language` mode + Yosys + Icarus ⇒ not version-distinctive, no down-gating teeth, and post-2012 SV additions are overwhelmingly verification features a synthesizable generator cannot emit. The genuinely-2023 clean space with the installed tools is essentially `union soft`, shipped. Unblocks when a tool gains real 2023 synthesizable coverage. Its question was **not** folded into `.3` — see decision `0044` Context. |
+| 2 | `CAPABILITY-BREADTH-EXPANSION.6d` | `pending` | Every row ruled and every accepted construct owned. |
+| 3 | `CAPABILITY-BREADTH-EXPANSION.6e` | `pending` | Keeps the result true. |
+| 4 | `CAPABILITY-BREADTH-EXPANSION.1` | `pending` | **The only remaining original child, and it is deferred-not-retired.** The whole `.3`/`.4` case-qualifier strand closed `2026-08-01` (`.4b.3` shipped the docs; digest `commit` backfilled). SV up-opt breadth — **deferred-not-retired**, and deferred on evidence twice (the `.2a` and pre-`.1` probes): the named candidates (enum/typedef, packed multidim arrays) are accepted at every Verilator `--language` mode + Yosys + Icarus ⇒ not version-distinctive, no down-gating teeth, and post-2012 SV additions are overwhelmingly verification features a synthesizable generator cannot emit. The genuinely-2023 clean space with the installed tools is essentially `union soft`, shipped. Unblocks when a tool gains real 2023 synthesizable coverage. Its question was **not** folded into `.3` — see decision `0044` Context. |
 
 ## Decisions
 
