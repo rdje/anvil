@@ -287,6 +287,32 @@ would disappear along with the fold, and that may be what happened. But
 the two columns are different designs, so those five may simply not have
 recurred.
 
+### Signals read only in part
+
+What survives the fix above is Verilator's other `UNUSEDSIGNAL` message, for a
+signal read only in part. **Nearly all of it comes from one operator, and a
+second knob closes most of it the same way: by choosing before anything is
+built.**
+
+A selectable `Slice` always reads part of its source, because a full-width
+slice would be an identity. When the source is a fresh cone built for that
+slice, nothing reads its other bits. But a signal with one full-width reader
+has no unread bits at all. So with `slice_read_source_prob` raised, a slice
+takes as its source a signal that something other than a slice already reads,
+when one is wide enough, and otherwise builds a source as before.
+
+With both knobs raised, over three windows of 40 modules, `UNUSEDSIGNAL` falls
+from about 2.3 % of declared signals to about 0.1 %: 907, 952 and 835 warnings
+down to 33, 35 and 35. Both knobs ship at `0.0`, so this too is a state ANVIL
+can reach and not what it emits by default, and the [knobs chapter](knobs.md)
+has what is left and what is not yet known.
+
+Narrowing was the alternative: a pass after construction that computes which
+bits of each gate are live and shrinks the widths. It would reach less for far
+more machinery, so it is refused on cost and reach. Asking for a source only as
+wide as the slice needs would make the full-width identity the operator exists
+to avoid.
+
 **The general lesson outlives this knob: a construction-time guarantee
 binds the constructor.** A property of the emitted artifact holds end to
 end only if nothing between construction and emission can bring the
@@ -447,6 +473,8 @@ where the measurements and rulings are recorded in the repository, under
 - The closing measurement in the emitted text: `UNUSED-BITS-OF-SIGNAL.4a3a`.
 - The gate, and the selector widths no leaf has: `UNUSED-BITS-OF-SIGNAL.4a3b1`,
   `UNUSED-BITS-OF-SIGNAL.4a3b2`.
+- Signals read only in part: `UNUSED-BITS-OF-SIGNAL.2`, `UNUSED-BITS-OF-SIGNAL.2a`,
+  `UNUSED-BITS-OF-SIGNAL.2b`, decision `0131`.
 - The stale signal pool: `POOL-INDEX-STALENESS.3`, decision `0125`.
 - Node order: `IR-NODE-ORDER-CLAIM`, decision `0127`.
 - The sweep's size, its causes and the ruling on them: `RULE-18-COMPACTION.1`,

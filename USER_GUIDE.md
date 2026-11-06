@@ -1527,6 +1527,13 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   four `union soft` modules being the recorded Yosys/Icarus no-op. Measured shape:
   **9 surfaces** reached in 2–3 of 4 modules of each universal scenario, **10** in the
   2023 scenario, **exactly 3** under saturation.
+- `--slice-read-source-gate` to run the repo-owned **slice read source** gate
+  (`UNUSED-BITS-OF-SIGNAL.2b`). It forces `slice_read_source_prob = 1.0` over a comb-only DUT with
+  the structured gate bucket raised, across the three construction strategies: 3 scenarios, 4 modules
+  each. This knob adds no emitted construct either, so `saw_slice_read_source` reads the knob's fire
+  count on a downstream-accepted module. Banked (`docs/evidence/anvil-slice-read-source-gate-r1.md`):
+  `coverage_gaps = []`, 12/0 on Verilator, both Yosys modes and Icarus, 35 slices taking a read source
+  in 10 of 12 modules. With the knob off, the same gate fails.
 - `--decision-operand-gate` to run the repo-owned **dynamic decision operand** gate
   (`UNUSED-BITS-OF-SIGNAL.4a3b2`). It forces `dynamic_decision_operand_prob = 1.0` over comb-only
   DUTs biased to one structured motif at a time (`case_mux`, `casez_mux`, `for_fold`) across the three
@@ -1680,6 +1687,9 @@ cargo run --bin tool_matrix -- --out ./tm-se10 --nested-generate-loop-gate
 
 # The decision-operand gate — proves an absence, so a fold anywhere is a coverage gap.
 cargo run --bin tool_matrix -- --out ./tm-do --decision-operand-gate
+
+# The slice-read-source gate — reads the knob's fire count, since it adds no construct.
+cargo run --bin tool_matrix -- --out ./tm-srs --slice-read-source-gate
 
 # The case QUALIFIER gate — an assertion, not a rendering (decision 0044).
 cargo run --bin tool_matrix -- --out ./tm-cq --case-qualifier-gate

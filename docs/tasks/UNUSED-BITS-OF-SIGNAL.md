@@ -115,11 +115,11 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
   Commit: `UNUSED-BITS-OF-SIGNAL.2a — the read-source knob, and UNUSEDSIGNAL falls to 0.1 % with both knobs`
 
 - ID: `UNUSED-BITS-OF-SIGNAL.2b`
-  Status: `pending`
+  Status: `done`
   Goal: `The repo-owned gate and book section for the source rule.`
   Acceptance: `A tool_matrix gate in the established shape, run for real, with coverage_gaps empty and a fact keyed on the metric, and a real failure when the knob is off. The book's knobs and by-construction chapters state what it does, the measured reach and the limits, conclusion first and without tracker ids in the prose. Whether the default moves is left to a separate ruling.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. RUN FOR REAL, BANKED anvil-slice-read-source-gate-r1: 3 scenarios, 12 modules, 35 slices took a read source in 10 of the 12, coverage_gaps empty, Verilator 12/0, Yosys both modes 12/0, Icarus 12/0. THE REAL GATE WAS MADE TO FAIL through negative_control.sh, with the focus config's knob at 0.0: the whole gate command exited 1, tree restored byte-identical. A unit test covers the same both ways per scenario: every scenario fires with the knob raised and none fires with it off. The floor of 4 per scenario is the sibling gates'. The fact reads the knob's own fire count, because the knob adds no construct and it rolls only when a source exists, so fires are slices. THE BOOK: by-construction.md gains a section on signals read only in part, conclusion first with its citations in the provenance region; knobs.md has the knob, its gate and its limits. The knob stays at 0.0 and no default is moved. WHAT THE GATE DOES NOT PROVE: this gate shows the knob fires and the output is accepted. It does not show the warning reduction, because the shipped Verilator lane is not -Wall. That figure comes from scripts/dead_signal_attribution.py, which is not a gate. Checks: cargo test --bin tool_matrix, 144 passed; the real gate; the negative control; scripts/hygiene.sh; mdbook build; book_link_scan.py; check_doctrines.sh via the hook.`
+  Commit: `UNUSED-BITS-OF-SIGNAL.2b — the read-source gate, and what it can and cannot prove`
 
 - ID: `UNUSED-BITS-OF-SIGNAL.3`
   Status: `done`
@@ -242,7 +242,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 | — | `UNUSED-BITS-OF-SIGNAL.4a1a1` | `done` | **Landed, and verifying the slot found two defects — neither of them in the slot.** **0** folds across 40 default-knob modules at `1.0` (was 80, in 28 of 40). `pick_terminal_dep_bearing`'s *cannot return a `Constant`* is a property of the **stale pool** and fails on a **default-on** repair ([`POOL-INDEX-STALENESS`](POOL-INDEX-STALENESS.md)); `operand_id < gate_id` is **false** on the default artifact ([`IR-NODE-ORDER-CLAIM`](IR-NODE-ORDER-CLAIM.md)). The repair relies on neither. |
 | — | `UNUSED-BITS-OF-SIGNAL.4a1a` | `done` | **Ruled, and the fixture had understated the prevalence.** On the population ANVIL emits the residue is **80 of 5,129** (1.6 %) in **28 of 40** modules, not a rare tail; and **0 of 5,358 in 0 of 40** with the two causal passes disabled, closing `0122`'s falsifiable claim — no third producer. The control row reproduces `0120`'s six cells **to the unit** from a surface sharing no code with it. Ruling: [`0124`](../decisions/0124-an-operand-is-substituted-not-filtered.md) — **substituting an operand is not filtering**. |
 | — | `UNUSED-BITS-OF-SIGNAL.2a` | `done` | **Landed.** `slice_read_source_prob`: with both knobs raised, `UNUSEDSIGNAL` falls from 2.3 % of declared signals to about 0.1 %, measured by a tracked producer over three windows. |
-| 2 | `UNUSED-BITS-OF-SIGNAL.2b` | `pending` | The gate and book section. |
+| — | `UNUSED-BITS-OF-SIGNAL.2b` | `done` | **Banked.** 12 modules, 35 slices took a read source, all four tool columns clean, red with the knob off. It does not prove the warning reduction, which the census measures. |
 | — | `UNUSED-BITS-OF-SIGNAL.2` | `done` | **Ruled in `0131`.** A slice takes a source something else already reads: partial reads down **81–83 %** where narrowing's reach was 5.5 %. |
 | 4 | `UNUSED-BITS-OF-SIGNAL.5` | `pending` | The **5** flop `Q` registers, deferred to an owner at `0122` §(i) rather than into silence. Attribution first — and its one live possibility is that they are a sub-case of `0122` rather than a second form, which is the answer that would change what `.4a` is worth. Last because it is 0.8 % of the class and may not survive a change of seed. |
 | — | `UNUSED-BITS-OF-SIGNAL.4a1b` | `done` | **Four of five findings hold; the pass attribution did not.** The causes are **two**, not four — `fold_proven_gates` and `merge_equivalent_gates`, each individually sufficient. `.4a1` inferred redundancy from *disable one*, which cannot separate two causes from four; the sweep that would have settled it was then run against a **pass/fail** test that moves both arms. **A verdict cannot attribute.** Producer promoted; ruling [`0122`](../decisions/0122-a-dropped-arm-is-not-built-the-fold-condition-is-decidable-before-the-arms.md) §(D). |
@@ -397,6 +397,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `UNUSED-BITS-OF-SIGNAL.2b` | `tool_matrix --slice-read-source-gate --yosys-mode both --iverilog-compile`; `negative_control.sh probe` on the same command; `cargo test --bin tool_matrix`; `scripts/hygiene.sh`; `mdbook build`; `scripts/book_link_scan.py`. | Bank `anvil-slice-read-source-gate-r1`: 12/0 on all four columns, `coverage_gaps = []`. Knob off: the gate exits 1. 144 tests pass. |
 | `2026-11-06` | `UNUSED-BITS-OF-SIGNAL.2a` | `scripts/dead_signal_attribution.py` over three windows and four arms; a throwaway residue probe; `cargo test` under `ram_guard`; two instrument `--self-test`s; `scripts/hygiene.sh`. | `UNUSEDSIGNAL` **907 / 952 / 835 → 33 / 35 / 35**. 17 suites green, snapshots untouched. |
 | `2026-11-06` | `UNUSED-BITS-OF-SIGNAL.2` | `scripts/unused_bits_census.py --seed 7 --count 40`; a throwaway build linted with `verilator -Wall` over two windows, four arms each; `scripts/reverify_run.py` on `0131`. | Partial reads **316 → 53** and **315 → 59**. With both knobs all warnings **70** and **75**. |
 | `2026-11-06` | `UNUSED-BITS-OF-SIGNAL.4a3b2` | `tool_matrix --decision-operand-gate --yosys-mode both --iverilog-compile`; `negative_control.sh probe` on the same command; `cargo test --bin tool_matrix`; `scripts/hygiene.sh`; `mdbook build`; `scripts/book_link_scan.py`. | Bank `anvil-decision-operand-gate-r3`: 36/0 on all four columns, 0 of 454 folded, `coverage_gaps = []`. Knob off: the gate exits 1. |
@@ -417,6 +418,7 @@ cleanliness — and every emit surface has been held to that. So this tree is ab
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `UNUSED-BITS-OF-SIGNAL.2b` | `UNUSED-BITS-OF-SIGNAL.2b — the read-source gate, and what it can and cannot prove` | Banked `anvil-slice-read-source-gate-r1`. |
 | `UNUSED-BITS-OF-SIGNAL.2a` | `UNUSED-BITS-OF-SIGNAL.2a — the read-source knob, and UNUSEDSIGNAL falls to 0.1 % with both knobs` | Default off. Corrects `0131`'s table. |
 | `UNUSED-BITS-OF-SIGNAL.2` | `UNUSED-BITS-OF-SIGNAL.2 — a slice reads a source something else already reads` | Decision `0131`. Registers `.2a` and `.2b`. |
 | `UNUSED-BITS-OF-SIGNAL.4a3b2` | `UNUSED-BITS-OF-SIGNAL.4a3b2 — a gate for a knob that adds nothing, so it proves an absence` | Banked `anvil-decision-operand-gate-r3`. |

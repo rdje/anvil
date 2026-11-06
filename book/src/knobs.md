@@ -354,6 +354,17 @@ instead of creating fresh logic.
 - It is rolled only when a qualifying source exists, so
   `knob_roll_attempts["slice_read_source_prob"]` counts opportunities and
   `knob_roll_fires` counts the slices that took one.
+- **Proven downstream by a repo-owned gate.** `tool_matrix
+  --slice-read-source-gate` forces the knob to `1.0` across the three
+  construction strategies and requires an accepted module where a slice really
+  took such a source. Measured on 12 modules: 35 slices took one, in 10 of the
+  modules, and Verilator, both Yosys modes and Icarus accept all 12. With the
+  knob off, the same gate fails.
+- **Declared signals move too.** With this knob alone the generator declared
+  0.2 % to 11.4 % fewer signals over those windows. Those are different designs,
+  so this is not a saving and may not be a loss. Whether it costs anything the
+  generator is for has not been measured, and it is one reason the knob stays
+  off by default.
 - Default `0.0` returns before any scan or roll, so the RNG stream and every
   emitted byte are unchanged.
 

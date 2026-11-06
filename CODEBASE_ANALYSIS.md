@@ -201,6 +201,11 @@ into four explicit gaps:
    emitted functions, `coverage_gaps = []`, `12/0` Verilator + both Yosys
    modes + Icarus compile). Default `function_emit_prob = 0.0` emission
    stays byte-identical.
+   The SLICE READ SOURCE gate landed the same way as `UNUSED-BITS-OF-SIGNAL.2b`:
+   `ScenarioSet::SliceReadSourceSweep` + `--slice-read-source-gate` +
+   `build_slice_read_source_sweep_scenarios` (three strategies); `saw_slice_read_source`
+   reads `Metrics::knob_roll_fires`, because `pick_slice_read_source` rolls only when a
+   source exists. Banked `anvil-slice-read-source-gate-r1`.
    The DYNAMIC DECISION OPERAND gate landed the same way as
    `UNUSED-BITS-OF-SIGNAL.4a3b2`: `ScenarioSet::DecisionOperandSweep` + the opt-in
    `--decision-operand-gate` flag + `build_decision_operand_sweep_scenarios` (three

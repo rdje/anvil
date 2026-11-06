@@ -54,6 +54,7 @@ const CASE_QUALIFIER_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
 const EMIT_SURFACE_INTERACTION_MIN_UNITS_PER_SCENARIO: usize = 4;
 const NESTED_GENERATE_LOOP_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
 const DECISION_OPERAND_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
+const SLICE_READ_SOURCE_SWEEP_MIN_UNITS_PER_SCENARIO: usize = 4;
 
 /// `EMIT-SURFACE-INTERACTION-GATE.3` (decision `0032`) — the number of
 /// distinct emit-projections that must co-occur in one accepted module for
@@ -275,6 +276,13 @@ struct Cli {
     /// knob adds no emitted construct and its whole claim is that absence.
     #[arg(long)]
     decision_operand_gate: bool,
+
+    /// Elevate the run to the repo-owned **slice read source** gate
+    /// (`UNUSED-BITS-OF-SIGNAL.2b`): force `slice_read_source_prob = 1.0` over comb-only
+    /// DUTs across the three construction strategies, and require a downstream-accepted
+    /// module in which a selectable `Slice` really took a source something else reads.
+    #[arg(long)]
+    slice_read_source_gate: bool,
 
     /// Print the built-in scenario list and exit.
     #[arg(long)]
@@ -586,6 +594,11 @@ struct ModuleReport {
     /// the emitter's own predicate rather than approximated here.
     #[serde(default)]
     statically_folded_structured_gates: u32,
+    /// `UNUSED-BITS-OF-SIGNAL.2b` — selectable `Slice` gates that took a source something
+    /// else reads, from the knob's own fire count. The knob rolls only when such a source
+    /// exists, so this counts slices rather than chances.
+    #[serde(default)]
+    slice_read_sources_taken: u64,
     /// `CAPABILITY-BREADTH-EXPANSION.4b.2b` — `true` iff this module emitted at
     /// least one `case` / `casez` statement carrying the IEEE 1800-2017 §12.5.3
     /// **`unique`** qualifier (the `unique_case_prob` decoration; decision `0044`).
@@ -1015,6 +1028,10 @@ struct CoverageSummary {
     /// statically folded structured gate. Informational on other runs and a **gap** on
     /// `--decision-operand-gate`, where the knob's claim is that this never happens.
     saw_static_fold: bool,
+    /// `UNUSED-BITS-OF-SIGNAL.2b` — at least one downstream-accepted module holds a
+    /// selectable `Slice` that took a source something else reads. Proves the knob fired,
+    /// which no emitted token could, since it changes which operand a slice is given.
+    saw_slice_read_source: bool,
     /// `CAPABILITY-BREADTH-EXPANSION.4b.2b` — at least one module emitted a
     /// `case` / `casez` statement carrying the IEEE 1800-2017 §12.5.3 **`unique`**
     /// qualifier (`unique_case_prob`; decision `0044`) **and** that module was
@@ -1340,6 +1357,12 @@ enum ScenarioSet {
     /// accepted, and any fold anywhere is a gap. Default
     /// `dynamic_decision_operand_prob = 0.0` emission stays byte-identical.
     DecisionOperandSweep,
+    /// `UNUSED-BITS-OF-SIGNAL.2b` — the repo-owned **slice read source** gate. Forces
+    /// `slice_read_source_prob = 1.0` over a comb-only DUT with the structured gate bucket
+    /// raised, so selectable slices are common, across all three construction strategies.
+    /// Like the decision-operand gate this surface adds no emitted construct, so the fact
+    /// reads the knob's fire count. Default `0.0` emission stays byte-identical.
+    SliceReadSourceSweep,
 }
 
 #[derive(Debug, Clone, Serialize, Default)]
@@ -1475,6 +1498,9 @@ struct MatrixReport {
     /// statically folded structured gate is a `coverage_gaps` entry.
     #[serde(default)]
     decision_operand_gate: bool,
+    /// `UNUSED-BITS-OF-SIGNAL.2b` — whether `--slice-read-source-gate` drove this run.
+    #[serde(default)]
+    slice_read_source_gate: bool,
     yosys_mode: String,
     coverage: CoverageSummary,
     coverage_gaps: Vec<String>,
@@ -1683,6 +1709,7 @@ fn main() -> Result<()> {
         emit_surface_interaction_gate: cli.emit_surface_interaction_gate,
         nested_generate_loop_gate: cli.nested_generate_loop_gate,
         decision_operand_gate: cli.decision_operand_gate,
+        slice_read_source_gate: cli.slice_read_source_gate,
         yosys_mode: yosys_mode_slug(cli.yosys_mode).to_string(),
         coverage: global_coverage,
         coverage_gaps,
@@ -1956,6 +1983,12 @@ static GATES: &[GateSpec] = &[
         scenario_set: ScenarioSet::DecisionOperandSweep,
         unit_floor: UnitFloor::PerScenario(DECISION_OPERAND_SWEEP_MIN_UNITS_PER_SCENARIO),
     },
+    GateSpec {
+        flag: "--slice-read-source-gate",
+        enabled: |c| c.slice_read_source_gate,
+        scenario_set: ScenarioSet::SliceReadSourceSweep,
+        unit_floor: UnitFloor::PerScenario(SLICE_READ_SOURCE_SWEEP_MIN_UNITS_PER_SCENARIO),
+    },
 ];
 
 /// The registered gates this invocation enabled, in [`GATES`] order.
@@ -2022,6 +2055,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
             build_nested_generate_loop_sweep_scenarios(base_seed)?
         }
         ScenarioSet::DecisionOperandSweep => build_decision_operand_sweep_scenarios(base_seed)?,
+        ScenarioSet::SliceReadSourceSweep => build_slice_read_source_sweep_scenarios(base_seed)?,
     };
 
     let mut seen = BTreeSet::new();
@@ -4774,6 +4808,63 @@ fn decision_operand_focus_config(
     }
 }
 
+/// `UNUSED-BITS-OF-SIGNAL.2b` scenario builder: one comb-only DUT per construction strategy
+/// with `slice_read_source_prob = 1.0`. The caller (`--slice-read-source-gate`) runs the
+/// full Verilator + both Yosys modes (+ Icarus when `--iverilog-compile` is set) plan.
+fn build_slice_read_source_sweep_scenarios(base_seed: u64) -> Result<Vec<Scenario>> {
+    let mut scenarios = Vec::new();
+    for (index, strategy) in [
+        ConstructionStrategy::Sequential,
+        ConstructionStrategy::Shuffled,
+        ConstructionStrategy::Interleaved,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let seed = base_seed + index as u64;
+        let strategy_slug = strategy_slug(strategy);
+        let strategy_label = construction_strategy_name(strategy);
+        scenarios.push(make_scenario(
+            &format!("{strategy_slug}_slice_read_source"),
+            &format!(
+                "{strategy_label} strategy, comb-only DUT with the structured bucket raised and \
+                 slice_read_source_prob=1.0"
+            ),
+            slice_read_source_focus_config(strategy, seed),
+        )?);
+    }
+    Ok(scenarios)
+}
+
+/// `UNUSED-BITS-OF-SIGNAL.2b` anchor config: comb-only, with `gate_struct_weight` raised
+/// because `pick_structured_gate` is the only place a selectable `Slice` comes from, at
+/// default factorization because the cleanup passes that can remove a qualifying reader are
+/// part of what is under test.
+fn slice_read_source_focus_config(strategy: ConstructionStrategy, seed: u64) -> Config {
+    Config {
+        seed,
+        construction_strategy: strategy,
+        slice_read_source_prob: 1.0,
+        gate_struct_weight: 8,
+        flop_prob: 0.0,
+        max_depth: 6,
+        min_inputs: 4,
+        max_inputs: 8,
+        min_outputs: 2,
+        max_outputs: 4,
+        ..Config::default()
+    }
+}
+
+/// `UNUSED-BITS-OF-SIGNAL.2b` — the slices that took a read source in a finished module.
+fn slice_read_sources_taken(metrics: &anvil::metrics::Metrics) -> u64 {
+    metrics
+        .knob_roll_fires
+        .get("slice_read_source_prob")
+        .copied()
+        .unwrap_or(0)
+}
+
 /// `UNUSED-BITS-OF-SIGNAL.4a3b` — `(present, statically folded)` structured gates in a
 /// finished module. `gates_by_kind` is the denominator because the `num_*_blocks` counters
 /// count gates built, including ones later passes removed. A `ForFold` is keyed by its fold
@@ -6865,6 +6956,7 @@ fn materialize_prepared_module(
     // adds no construct, so the proof is two counts rather than a token.
     let (structured_gates_present, statically_folded_structured_gates) =
         structured_gate_counts(&prepared.metrics);
+    let slice_read_sources_taken = slice_read_sources_taken(&prepared.metrics);
 
     // `CAPABILITY-BREADTH-EXPANSION.4b.2b` — real evidence a case **qualifier** was
     // actually emitted (not just requested by `unique_case_prob` /
@@ -6954,6 +7046,7 @@ fn materialize_prepared_module(
         emitted_nested_generate_loop,
         structured_gates_present,
         statically_folded_structured_gates,
+        slice_read_sources_taken,
         emitted_unique_case_qualifier,
         emitted_priority_case_qualifier,
     };
@@ -8038,6 +8131,20 @@ fn summarize_coverage(
             && all_yosys_invocations_ok(&module.yosys)
         {
             coverage.saw_structured_gate_with_no_static_fold = true;
+        }
+
+        // `UNUSED-BITS-OF-SIGNAL.2b` — the knob's fire count on an accepted module. Its
+        // fires are slices rather than chances, because it rolls only when a source exists.
+        if module.slice_read_sources_taken > 0
+            && module
+                .verilator
+                .as_ref()
+                .map(|t| t.success)
+                .unwrap_or(false)
+            && !module.yosys.is_empty()
+            && all_yosys_invocations_ok(&module.yosys)
+        {
+            coverage.saw_slice_read_source = true;
         }
 
         // `CAPABILITY-BREADTH-EXPANSION.4b.2b` — a genuinely-emitted case
@@ -9635,6 +9742,7 @@ fn merge_coverage(dst: &mut CoverageSummary, src: &CoverageSummary) {
     dst.saw_nested_generate_loop_emit |= src.saw_nested_generate_loop_emit;
     dst.saw_structured_gate_with_no_static_fold |= src.saw_structured_gate_with_no_static_fold;
     dst.saw_static_fold |= src.saw_static_fold;
+    dst.saw_slice_read_source |= src.saw_slice_read_source;
     dst.saw_unique_case_qualifier |= src.saw_unique_case_qualifier;
     dst.saw_priority_case_qualifier |= src.saw_priority_case_qualifier;
     dst.saw_case_qualifier_beside_if_chain |= src.saw_case_qualifier_beside_if_chain;
@@ -10125,6 +10233,19 @@ fn compute_coverage_gaps(
         return gaps;
     }
 
+    // `UNUSED-BITS-OF-SIGNAL.2b` — the slice-read-source gate's sole contract: the knob
+    // fired on a module the downstream tools accepted.
+    if scenario_set == ScenarioSet::SliceReadSourceSweep {
+        if !coverage.saw_slice_read_source {
+            gaps.push(
+                "matrix never proved slice_read_source_prob (a downstream-accepted module \
+                 where a selectable Slice took a source something else reads)"
+                    .to_string(),
+            );
+        }
+        return gaps;
+    }
+
     // `CAPABILITY-BREADTH-EXPANSION.4b.2b` (decision `0044`) — the case-qualifier
     // gate's sole contract is that both qualifiers fire by construction, are
     // downstream-accepted, and co-occur with the chain surfaces they exclude. The
@@ -10278,7 +10399,8 @@ fn compute_coverage_gaps(
         | ScenarioSet::CaseQualifierSweep
         | ScenarioSet::EmitSurfaceInteraction
         | ScenarioSet::NestedGenerateLoopSweep
-        | ScenarioSet::DecisionOperandSweep => {}
+        | ScenarioSet::DecisionOperandSweep
+        | ScenarioSet::SliceReadSourceSweep => {}
     }
 
     let required_categories: &[&str] = match scenario_set {
@@ -10314,7 +10436,8 @@ fn compute_coverage_gaps(
         | ScenarioSet::CaseQualifierSweep
         | ScenarioSet::EmitSurfaceInteraction
         | ScenarioSet::NestedGenerateLoopSweep
-        | ScenarioSet::DecisionOperandSweep => &[],
+        | ScenarioSet::DecisionOperandSweep
+        | ScenarioSet::SliceReadSourceSweep => &[],
     };
     for &category in required_categories {
         if !coverage.gate_categories.contains(category) {
@@ -11135,7 +11258,8 @@ fn compute_coverage_gaps(
         | ScenarioSet::CaseQualifierSweep
         | ScenarioSet::EmitSurfaceInteraction
         | ScenarioSet::NestedGenerateLoopSweep
-        | ScenarioSet::DecisionOperandSweep => &[],
+        | ScenarioSet::DecisionOperandSweep
+        | ScenarioSet::SliceReadSourceSweep => &[],
     };
     for &knob in required_knobs {
         if !coverage.knob_attempts_seen.contains(knob) {
@@ -11282,6 +11406,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::EmitSurfaceInteraction => "emit-surface-interaction",
         ScenarioSet::NestedGenerateLoopSweep => "nested-generate-loop-sweep",
         ScenarioSet::DecisionOperandSweep => "decision-operand-sweep",
+        ScenarioSet::SliceReadSourceSweep => "slice-read-source-sweep",
     }
 }
 
@@ -11308,7 +11433,8 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::CaseQualifierSweep
         | ScenarioSet::EmitSurfaceInteraction
         | ScenarioSet::NestedGenerateLoopSweep
-        | ScenarioSet::DecisionOperandSweep => "module",
+        | ScenarioSet::DecisionOperandSweep
+        | ScenarioSet::SliceReadSourceSweep => "module",
     }
 }
 
@@ -11361,6 +11487,7 @@ mod tests {
             emit_surface_interaction_gate: false,
             nested_generate_loop_gate: false,
             decision_operand_gate: false,
+            slice_read_source_gate: false,
             list_scenarios: false,
             skip_verilator: false,
             skip_yosys: false,
@@ -11606,6 +11733,7 @@ mod tests {
             saw_nested_generate_loop_emit: true,
             saw_structured_gate_with_no_static_fold: true,
             saw_static_fold: true,
+            saw_slice_read_source: true,
             saw_unique_case_qualifier: true,
             saw_priority_case_qualifier: true,
             saw_case_qualifier_beside_if_chain: true,
@@ -13007,6 +13135,106 @@ mod tests {
     }
 
     // ===============================================================
+    // UNUSED-BITS-OF-SIGNAL.2b — cargo-portable proofs of the repo-owned slice-read-source
+    // gate's wiring, its non-vacuity and that it can fail. The downstream-clean bank is the
+    // repo-owned report, run separately with real Verilator + Yosys.
+    // ===============================================================
+    #[test]
+    fn slice_read_source_gate_flag_defaults_false_and_parses() {
+        use clap::Parser;
+        let no_flag =
+            Cli::try_parse_from(["tool_matrix", "--out", ".cache/anvil-sandbox/x"]).expect("parse");
+        assert!(!no_flag.slice_read_source_gate);
+        let with_flag = Cli::try_parse_from([
+            "tool_matrix",
+            "--slice-read-source-gate",
+            "--out",
+            ".cache/anvil-sandbox/x",
+        ])
+        .expect("parse");
+        assert!(with_flag.slice_read_source_gate);
+    }
+
+    #[test]
+    fn slice_read_source_gate_selects_set_and_raises_units() {
+        let mut cli = test_cli();
+        cli.slice_read_source_gate = true;
+        assert_eq!(
+            select_scenario_set(&cli).expect("select"),
+            ScenarioSet::SliceReadSourceSweep
+        );
+        let scenarios = build_scenarios(0, ScenarioSet::SliceReadSourceSweep).expect("build");
+        assert_eq!(scenarios.len(), 3);
+        let plan = derive_run_plan(&cli, scenarios.len());
+        assert_eq!(
+            plan.modules_per_scenario,
+            SLICE_READ_SOURCE_SWEEP_MIN_UNITS_PER_SCENARIO
+        );
+        assert!(plan.fail_on_coverage_gap);
+    }
+
+    #[test]
+    fn slice_read_source_gate_is_mutually_exclusive_with_other_gates() {
+        let mut cli = test_cli();
+        cli.slice_read_source_gate = true;
+        cli.decision_operand_gate = true;
+        assert!(select_scenario_set(&cli).is_err());
+    }
+
+    /// Each scenario must really fire the knob, or `saw_slice_read_source` is unreachable.
+    /// The same scenarios with the knob off must not fire it, or the fact proves nothing.
+    #[test]
+    fn slice_read_source_sweep_fires_with_the_knob_and_not_without() {
+        let scenarios = build_scenarios(0, ScenarioSet::SliceReadSourceSweep).expect("build");
+        for scenario in &scenarios {
+            assert_eq!(scenario.config.slice_read_source_prob, 1.0);
+            assert_eq!(scenario.config.flop_prob, 0.0);
+            let mut generator = Generator::new(scenario.config.clone());
+            let mut taken = 0u64;
+            for _ in 0..SLICE_READ_SOURCE_SWEEP_MIN_UNITS_PER_SCENARIO {
+                let module = generator.generate_module();
+                anvil::ir::validate::validate(&module)
+                    .expect("slice-read-source anchor module must validate");
+                taken += slice_read_sources_taken(&anvil::metrics::compute(&module));
+            }
+            assert!(
+                taken > 0,
+                "scenario {} never took a read source",
+                scenario.name
+            );
+
+            let mut off = scenario.config.clone();
+            off.slice_read_source_prob = 0.0;
+            let mut generator = Generator::new(off);
+            for _ in 0..SLICE_READ_SOURCE_SWEEP_MIN_UNITS_PER_SCENARIO {
+                let module = generator.generate_module();
+                assert_eq!(
+                    slice_read_sources_taken(&anvil::metrics::compute(&module)),
+                    0,
+                    "scenario {} fired with the knob off",
+                    scenario.name
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn slice_read_source_gap_requires_the_fact() {
+        let mut coverage = CoverageSummary::default();
+        for strategy in ["sequential", "shuffled", "interleaved"] {
+            coverage
+                .construction_strategies
+                .insert(strategy.to_string());
+        }
+        let gaps = compute_coverage_gaps(ScenarioSet::SliceReadSourceSweep, &coverage, None);
+        assert_eq!(gaps.len(), 1, "unexpected gaps: {gaps:?}");
+        assert!(gaps[0].contains("slice_read_source_prob"));
+        coverage.saw_slice_read_source = true;
+        let gaps = compute_coverage_gaps(ScenarioSet::SliceReadSourceSweep, &coverage, None);
+        assert!(gaps.is_empty(), "unexpected gaps: {gaps:?}");
+    }
+
+    // ===============================================================
     // UNUSED-BITS-OF-SIGNAL.4a3b — cargo-portable proofs of the repo-owned
     // decision-operand gate's wiring, its non-vacuity, and above all that it can
     // FAIL. This surface adds no construct and its claim is an absence, so a gate that
@@ -14035,6 +14263,7 @@ mod tests {
             emitted_nested_generate_loop: false,
             structured_gates_present: 0,
             statically_folded_structured_gates: 0,
+            slice_read_sources_taken: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         }
@@ -15286,6 +15515,7 @@ mod tests {
             emitted_nested_generate_loop: false,
             structured_gates_present: 0,
             statically_folded_structured_gates: 0,
+            slice_read_sources_taken: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         }];
@@ -15344,6 +15574,7 @@ mod tests {
             emitted_nested_generate_loop: false,
             structured_gates_present: 0,
             statically_folded_structured_gates: 0,
+            slice_read_sources_taken: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
             yosys: vec![],
@@ -15421,6 +15652,7 @@ mod tests {
             emitted_nested_generate_loop: false,
             structured_gates_present: 0,
             statically_folded_structured_gates: 0,
+            slice_read_sources_taken: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
             yosys: vec![],
@@ -15495,6 +15727,7 @@ mod tests {
                 emitted_nested_generate_loop: false,
                 structured_gates_present: 0,
                 statically_folded_structured_gates: 0,
+                slice_read_sources_taken: 0,
                 emitted_unique_case_qualifier: false,
                 emitted_priority_case_qualifier: false,
             };
@@ -15983,6 +16216,7 @@ mod tests {
                 emitted_nested_generate_loop: false,
                 structured_gates_present: 0,
                 statically_folded_structured_gates: 0,
+                slice_read_sources_taken: 0,
                 emitted_unique_case_qualifier: false,
                 emitted_priority_case_qualifier: false,
             })
@@ -16168,6 +16402,7 @@ mod tests {
                 emitted_nested_generate_loop: false,
                 structured_gates_present: 0,
                 statically_folded_structured_gates: 0,
+                slice_read_sources_taken: 0,
                 emitted_unique_case_qualifier: false,
                 emitted_priority_case_qualifier: false,
             })
@@ -16240,6 +16475,7 @@ mod tests {
             emitted_nested_generate_loop: false,
             structured_gates_present: 0,
             statically_folded_structured_gates: 0,
+            slice_read_sources_taken: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         };
@@ -16413,6 +16649,7 @@ mod tests {
             emitted_nested_generate_loop: false,
             structured_gates_present: 0,
             statically_folded_structured_gates: 0,
+            slice_read_sources_taken: 0,
             emitted_unique_case_qualifier: false,
             emitted_priority_case_qualifier: false,
         }];
