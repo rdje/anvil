@@ -41,11 +41,11 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `this MCP-COMPLETENESS.0 commit`
 
 - ID: `MCP-COMPLETENESS.1`
-  Status: `in_progress`
+  Status: `done`
   Goal: `Fix the transport and file-read exposure: Origin, report_path, authentication, limits.`
   Acceptance: `Reproduce first. A hostile Origin gets 200 and report_path reads any file, including from a network client when --http binds beyond loopback. Write the threat model as a decision: who can reach this server on loopback, through a browser or DNS rebinding, and on a non-loopback bind. Then reject an invalid Origin with 403 as the specification requires, confine report_path to an allowed root or drop it for inline reports, refuse a non-loopback bind without authentication, and state the limits on body size, concurrency and run time. Prove each with a test that a negative control turns red. Report honestly what was and was not exploitable; do not assume either way.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06, with the threat model at 0133. MEASURED ON THE REAL BINARY, SAME PROBE BEFORE AND AFTER, raw requests carrying a browser's headers: hostile Origin with JSON, 200 then 403; hostile Origin with text/plain, the shape a browser sends cross-site with no preflight, 200 then 403; no Origin with text/plain, 200 then 415; null Origin, 200 then 403; rebinding Host, 200 then 403; localhost Origin and a normal client, 200 and 200. report_path over HTTP opened Cargo.toml and now refuses. An 8 MiB header line was accepted and is now cut off under 448 KiB. One idle client held the next client 30.0 s and now 5.0 s. Token mode: missing 401, wrong 401, right 200. A non-loopback bind with no token exits 2. Over stdio report_path refuses Cargo.toml and /etc/hosts and still reads a real tool_matrix_report.json. FOUND BY READING, BEYOND WHAT .0 MEASURED: no Content-Type check, unbounded header lines, and a read timeout a client could outlast one byte at a time, now a 30 s whole-request deadline. PROVED: 10 negative controls, one per guard (origin, host, content type, token, bind, header cap, deadline, the HTTP server being the network one, report_path over HTTP, report_path file name), each exit 101 with its guard disabled. THE EXPOSURE, STATED HONESTLY: no real browser was run, so this does not show a working exploit; it shows the server did nothing to stop one. The current specification requires this: servers MUST validate Origin and MUST answer 403. THE BREAK IS DELIBERATE: a client omitting Content-Type now gets 415, including curl -d as the book's examples did, and they are corrected; a non-loopback bind now needs a token. NOT COVERED: any local process can connect without a token; a running tool has no time limit and seeds no upper bound, so one hunt holds every client, owned by .7 and TRUST-HARDENING.21; reconnecting can still degrade the single-threaded loop; the token travels in clear without a TLS proxy; no conformance suite was run, owned by .6. So this transport is not fit for a public service yet. Checks: cargo test --lib, 828 passed; cargo test --test hunt_e2e; scripts/hygiene.sh; scripts/book_gate.sh; check_doctrines.sh via the hook.`
+  Commit: `MCP-COMPLETENESS.1 — loopback is not private, so the HTTP transport now judges who is asking`
 
 - ID: `MCP-COMPLETENESS.2`
   Status: `pending`
@@ -78,7 +78,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 - ID: `MCP-COMPLETENESS.6`
   Status: `pending`
   Goal: `Move to a current MCP protocol revision without breaking existing clients.`
-  Acceptance: `The server pins 2024-11-05. Current is 2026-07-28, which removes the initialize handshake and sessions, requires server/discover and resultType, and adds CacheableResult fields. Read each revision between them, tabulate what ANVIL must change, and decide which revisions to support and how negotiation works. Decide with evidence whether to keep the hand-rolled transport or adopt an SDK, measuring dependency and binary cost. Test against the official conformance tooling and at least one real host client.`
+  Acceptance: `The server pins 2024-11-05. Current is 2026-07-28, which removes the initialize handshake and sessions, requires server/discover and resultType, and adds CacheableResult fields. Read each revision between them, tabulate what ANVIL must change, and decide which revisions to support and how negotiation works. Decide with evidence whether to keep the hand-rolled transport or adopt an SDK, measuring dependency and binary cost. Test against the official conformance tooling and at least one real host client. [ADDED 2026-11-06, read from the 2026-07-28 Streamable HTTP page: a notification answers 202 where this transport says 204; clients send MCP-Protocol-Version, Mcp-Method and Mcp-Name, and a server must check them against the body; Accept must list both JSON and event-stream; an unknown method answers 404, and GET answers 405, which this already does.]`
   Verification: `pending`
   Commit: `pending`
 
@@ -100,14 +100,14 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `MCP-COMPLETENESS.1` | `in_progress` | **A real exposure, measured.** It comes before any new surface. |
-| 2 | `MCP-COMPLETENESS.2` | `pending` | `0017` is a sentence today, and this makes it a check. |
-| 3 | `MCP-COMPLETENESS.3` | `pending` | The 19 gate modes alone are out of an automating agent's reach. |
-| 4 | `MCP-COMPLETENESS.4` | `pending` | Depends on `TRUST-HARDENING.1`. |
-| 5 | `MCP-COMPLETENESS.5` | `pending` | Small, and required by a host's published rules. |
-| 6 | `MCP-COMPLETENESS.6` | `pending` | Several revisions behind, and hosts move with the specification. |
-| 7 | `MCP-COMPLETENESS.7` | `pending` | Gates and sweeps over MCP need it. |
-| 8 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
+| 1 | `MCP-COMPLETENESS.2` | `pending` | `0017` is a sentence today, and this makes it a check. |
+| 2 | `MCP-COMPLETENESS.3` | `pending` | The 19 gate modes alone are out of an automating agent's reach. |
+| 3 | `MCP-COMPLETENESS.4` | `pending` | Depends on `TRUST-HARDENING.1`. |
+| 4 | `MCP-COMPLETENESS.5` | `pending` | Small, and required by a host's published rules. |
+| 5 | `MCP-COMPLETENESS.6` | `pending` | Several revisions behind, and hosts move with the specification. |
+| 6 | `MCP-COMPLETENESS.7` | `pending` | Gates and sweeps over MCP need it. |
+| 7 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
+| — | `MCP-COMPLETENESS.1` | `done` | **Loopback is not private.** Hostile `Origin` and rebinding `Host` went `200` to `403`, and `report_path` no longer opens any file. 10 controls fire. |
 | — | `MCP-COMPLETENESS.0` | `done` | **Knobs complete, actions not, and nothing enforces it.** |
 
 ## Decisions
@@ -127,14 +127,17 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `MCP-COMPLETENESS.1` | The same live probe before and after; 10 `negative_control.sh probe` runs; `cargo test --lib`; `--test hunt_e2e`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Hostile requests `200` → `403`/`415`. Idle hold 30.0 s → 5.0 s. All 10 controls exit 101. |
 | `2026-11-06` | `MCP-COMPLETENESS.0` | The measurements quoted in this leaf's Verification field. | **Knobs complete, actions not, and nothing enforces it.** |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `MCP-COMPLETENESS.1` | `MCP-COMPLETENESS.1 — loopback is not private, so the HTTP transport now judges who is asking` | Threat model at `0133`. Deliberately breaks clients omitting `Content-Type`, and non-loopback binds with no token. |
 | `MCP-COMPLETENESS.0` | this registration commit | Registers the tree. |
 
 ## Changelog
 
+- `2026-11-06` (`.1`): Fixed, and wider than registered: reading the transport found three more issues than `.0` measured.
 - `2026-11-06`: Created from the owner's question and a live measurement of the server.

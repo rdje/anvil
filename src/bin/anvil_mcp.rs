@@ -50,14 +50,21 @@ fn main() -> std::io::Result<()> {
         Some(arg) => {
             let (addr, non_loopback) = mcp::resolve_http_addr(&arg)
                 .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e))?;
+            let token = std::env::var(mcp::HTTP_TOKEN_ENV).ok();
+            let policy = match mcp::HttpPolicy::for_bind(addr, token) {
+                Ok(policy) => policy,
+                Err(refusal) => {
+                    eprintln!("anvil-mcp: {refusal}");
+                    std::process::exit(2);
+                }
+            };
             if non_loopback {
                 eprintln!(
-                    "anvil-mcp: WARNING: binding the non-loopback address {addr} exposes the \
-                     controlled validate/minimize tools over the network. Prefer a loopback bind \
-                     (a bare PORT binds 127.0.0.1) unless you trust everyone who can reach it."
+                    "anvil-mcp: WARNING: serving {addr} beyond this machine. Clients must present \
+                     the token, and this transport does not encrypt it, so put TLS in front."
                 );
             }
-            mcp::serve_http(addr)
+            mcp::serve_http(addr, policy)
         }
         None => serve_stdio(),
     }
@@ -88,7 +95,8 @@ fn print_usage() {
          USAGE:\n    \
          anvil-mcp                 speak JSON-RPC 2.0 over stdio (default)\n    \
          anvil-mcp --http <ADDR>   speak JSON-RPC 2.0 over HTTP POST; <ADDR> is a\n                              \
-         bare PORT (binds 127.0.0.1:PORT, loopback) or IP:PORT\n    \
+         bare PORT (binds 127.0.0.1:PORT, loopback) or IP:PORT.\n                           \
+         A non-loopback address needs ANVIL_MCP_TOKEN set.\n    \
          anvil-mcp --help          show this help"
     );
 }

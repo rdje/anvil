@@ -2724,13 +2724,18 @@ dispatcher (no extra dependencies). `<addr>` is a bare port (binds loopback,
 
 ```bash
 ./target/debug/anvil-mcp --http 8765          # binds 127.0.0.1:8765 (loopback)
-curl -s -X POST http://127.0.0.1:8765/ -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+curl -s -X POST http://127.0.0.1:8765/ -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
 The HTTP transport **binds loopback by default** because the controlled
-`validate` / `minimize` tools run real downstream tools; binding a non-loopback
-address (e.g. `0.0.0.0:8765`) exposes them to the network and prints a warning.
-The per-call guardrails are identical on both transports.
+`validate` / `minimize` tools run real downstream tools, and a non-loopback address
+(e.g. `0.0.0.0:8765`) is refused at startup unless `ANVIL_MCP_TOKEN` is set. Loopback
+is not private, since a browser can reach it, so a request also needs
+`Content-Type: application/json` and is refused when its `Origin` or loopback `Host`
+is not this machine. Over HTTP, `coverage_gaps` takes `report` and refuses
+`report_path`. The per-call guardrails are identical on both transports. A running tool
+has no time limit, so one long `hunt` holds every other client.
 
 The agent is an experiment driver and explainer, never a signoff oracle: a
 downstream tool rejecting valid-by-construction RTL is the bug signal; ANVIL's

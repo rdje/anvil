@@ -226,7 +226,7 @@ recompute — the single gap computation stays in `tool_matrix`.
 | Name | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `report` | object | one of | the parsed `tool_matrix_report.json`, inline (no filesystem access) |
-| `report_path` | string | one of | path to a `tool_matrix_report.json`, read + parsed read-only (never executed) |
+| `report_path` | string | one of | path to a file named `tool_matrix_report.json`, read + parsed read-only (never executed). Any other file name is refused, and so is any path over HTTP, where a client passes `report` instead. |
 
 **Result** — the recorded `coverage_gaps` array, a `gap_count`, the dark `saw_*`
 coverage facts (recorded booleans still `false`), and the downstream tool

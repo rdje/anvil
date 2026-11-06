@@ -45,7 +45,7 @@ use std::collections::BTreeMap;
 /// (`AGENT-MCP-EXPANSION.4b`). It drives the same [`McpServer::handle_line`]
 /// dispatcher; see the module for the framing/security contract.
 mod http;
-pub use http::{resolve_http_addr, serve_http};
+pub use http::{resolve_http_addr, serve_http, HttpPolicy, HTTP_TOKEN_ENV};
 
 /// Default `n_params` for the non-DUT lanes over MCP, matching the
 /// `--lane-n-params` CLI default (`AGENT-MCP-EXPANSION.3b`).
@@ -94,11 +94,23 @@ pub struct McpServer {
     /// reproducible `(run_id, seed)` and the exact command line of every tool
     /// spawned. Exposed read-only as the `anvil://audit/log` resource.
     audit: Vec<Value>,
+    /// The client came over a network transport, so it does not get to name files
+    /// on this machine (decision `0133`).
+    network_client: bool,
 }
 
 impl McpServer {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// A server whose clients arrive over a network transport. It offers the same
+    /// tools, and refuses arguments that name files on this machine.
+    pub fn for_network() -> Self {
+        Self {
+            network_client: true,
+            ..Self::default()
+        }
     }
 
     /// Drive one line of the stdio transport: parse a JSON-RPC message,
@@ -359,8 +371,10 @@ impl McpServer {
                 },
                 "report_path": {
                     "type": "string",
-                    "description": "Path to a recorded tool_matrix_report.json. The file is read and \
-                                    parsed read-only, never executed. Provide this OR report."
+                    "description": "Path to a recorded report, whose file name must be \
+                                    tool_matrix_report.json. The file is read and parsed read-only, \
+                                    never executed. Refused over HTTP, where a client passes `report` \
+                                    instead. Provide this OR report."
                 }
             },
             "additionalProperties": false
@@ -678,7 +692,7 @@ impl McpServer {
         // recorded tool_matrix report; it takes no `(seed, config)`, so it is
         // dispatched before the knob parse those tools share.
         if name == "coverage_gaps" {
-            return match project_coverage_gaps(&args) {
+            return match project_coverage_gaps(&args, self.network_client) {
                 Ok(text) => ok(id, tool_text(&text)),
                 Err(e) => ok(id, tool_error(&e)),
             };
@@ -1781,17 +1795,22 @@ fn parse_bool_arg(args: &Value, key: &str, default: bool) -> Result<bool, String
 /// (`compute_coverage_gaps`), so this adapter cannot become a second source of
 /// truth. The report is supplied inline (`report`, zero filesystem) or by path
 /// (`report_path`, a plain read of the JSON file — never executed).
-fn project_coverage_gaps(args: &Value) -> Result<String, String> {
-    let report = load_coverage_report(args)?;
+fn project_coverage_gaps(args: &Value, network_client: bool) -> Result<String, String> {
+    let report = load_coverage_report(args, network_client)?;
     let projection = coverage_gaps_projection(&report)?;
     serde_json::to_string_pretty(&projection).map_err(|e| format!("serialize projection: {e}"))
 }
 
+/// The only file `report_path` reads: the name `tool_matrix` writes. Without this a
+/// client could ask about any file, since even the error says whether it exists and
+/// where parsing stopped (decision `0133`).
+const REPORT_FILE_NAME: &str = "tool_matrix_report.json";
+
 /// Resolve the recorded report `Value` from exactly one of `report` (inline) or
-/// `report_path` (a JSON file read). Reading a path is a side-effect-free read,
-/// not the controlled-tool "no arbitrary path/shell" surface (no process is
-/// spawned); the inline form needs no filesystem at all.
-fn load_coverage_report(args: &Value) -> Result<Value, String> {
+/// `report_path` (a JSON file read). A network client cannot use the path form, and
+/// a local one can only name a file called [`REPORT_FILE_NAME`]. The inline form
+/// needs no filesystem at all.
+fn load_coverage_report(args: &Value, network_client: bool) -> Result<Value, String> {
     let inline = args.get("report").filter(|v| !v.is_null());
     let path = args
         .get("report_path")
@@ -1802,6 +1821,22 @@ fn load_coverage_report(args: &Value) -> Result<Value, String> {
             Err("provide exactly one of `report` or `report_path`, not both".to_string())
         }
         (Some(report), None) => Ok(report.clone()),
+        (None, Some(_)) if network_client => Err(
+            "report_path is refused over HTTP: a network client does not name files on this \
+             machine. Pass the report inline as `report`."
+                .to_string(),
+        ),
+        (None, Some(path))
+            if std::path::Path::new(path)
+                .file_name()
+                .and_then(|name| name.to_str())
+                != Some(REPORT_FILE_NAME) =>
+        {
+            Err(format!(
+                "report_path must name a file called {REPORT_FILE_NAME}, which is what \
+                 tool_matrix writes"
+            ))
+        }
         (None, Some(path)) => {
             let text = std::fs::read_to_string(path)
                 .map_err(|e| format!("cannot read report_path `{path}`: {e}"))?;
@@ -3530,7 +3565,7 @@ mod tests {
         // (`CI-GATE-HEALTH.10`).
         let dir = crate::paths::process_scratch("anvil-mcp-coverage-gaps-test");
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("report.json");
+        let path = dir.join(REPORT_FILE_NAME);
         std::fs::write(&path, serde_json::to_string(&sample_report()).unwrap()).unwrap();
 
         let mut s = McpServer::new();
@@ -3545,6 +3580,52 @@ mod tests {
         let out: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
         assert_eq!(out["gap_count"], 2);
         assert_eq!(out["artifact_kind"], "design");
+    }
+
+    /// `report_path` answers only for the file `tool_matrix` writes. It used to open
+    /// anything, and its errors said whether a file existed and where parsing stopped.
+    #[test]
+    fn coverage_gaps_report_path_reads_only_a_report_file() {
+        let mut s = McpServer::new();
+        for path in ["Cargo.toml", "/etc/hosts", "tool_matrix_report.json.bak"] {
+            let resp = call(&mut s, 42, "coverage_gaps", json!({ "report_path": path }));
+            assert_eq!(resp["result"]["isError"], true);
+            let text = tool_text_of(&resp);
+            assert!(text.contains(REPORT_FILE_NAME), "{path}: {text}");
+            assert!(
+                !text.contains("not valid JSON"),
+                "{path} was opened: {text}"
+            );
+        }
+    }
+
+    /// A network client cannot name a file at all, including a real report, and it
+    /// keeps the inline form.
+    #[test]
+    fn coverage_gaps_report_path_is_refused_for_a_network_client() {
+        let dir = crate::paths::process_scratch("anvil-mcp-coverage-gaps-network-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(REPORT_FILE_NAME);
+        std::fs::write(&path, serde_json::to_string(&sample_report()).unwrap()).unwrap();
+
+        let mut s = McpServer::for_network();
+        let resp = call(
+            &mut s,
+            43,
+            "coverage_gaps",
+            json!({ "report_path": path.to_str().unwrap() }),
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(resp["result"]["isError"], true);
+        assert!(tool_text_of(&resp).contains("refused over HTTP"));
+
+        let inline = call(
+            &mut s,
+            44,
+            "coverage_gaps",
+            json!({ "report": sample_report() }),
+        );
+        assert_eq!(inline["result"]["isError"], false);
     }
 
     #[test]

@@ -61,14 +61,20 @@ dispatcher is identical, so every method behaves the same on both.
   <!-- book-test: skip — POSTs to a running anvil-mcp HTTP server over the network -->
   ```bash
   curl -s -X POST http://127.0.0.1:8765/ \
+    -H 'Content-Type: application/json' \
     -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
   ```
 
 > **Security.** The *controlled* tools (`validate` / `minimize` / `hunt` /
-> `divergence`) run real downstream tools, so HTTP **binds loopback by default**.
-> Binding a non-loopback address exposes them to anyone who can reach the socket;
-> `anvil-mcp` prints a warning when you do. The per-call guardrails (fixed
-> allow-list, sandboxed temp dir, RAM guard, audit log) apply on both transports.
+> `divergence`) run real downstream tools, so HTTP **binds loopback by default**, and
+> a non-loopback address is refused at startup unless `ANVIL_MCP_TOKEN` is set. A
+> request answers `403` for an `Origin` or loopback `Host` that is not this machine,
+> `415` without `Content-Type: application/json`, `401` without a set token, and `431`
+> over 64 KiB of headers. Over HTTP, `coverage_gaps` refuses `report_path`. The
+> per-call guardrails (fixed allow-list, sandboxed temp dir, RAM guard, audit log)
+> apply on both transports. A running tool has no time limit, and one long `hunt`
+> holds every other client. See [Who the HTTP transport will talk
+> to](agent-mcp.md#who-the-http-transport-will-talk-to).
 
 ## The JSON-RPC envelope
 

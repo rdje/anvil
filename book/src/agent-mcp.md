@@ -159,15 +159,59 @@ Then POST JSON-RPC to it — each call is one request:
 <!-- book-test: skip — talks to a running anvil-mcp HTTP server over the network -->
 ```bash
 curl -s -X POST http://127.0.0.1:8765/ \
+  -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-> **Security.** The controlled `validate` / `minimize` tools run real downstream
-> tools, so the HTTP transport **binds loopback by default**. Binding a
-> non-loopback address (e.g. `0.0.0.0:8765`) exposes those tools to anyone who
-> can reach the socket; `anvil-mcp` prints a warning when you do, and you should
-> only do it on a network you trust. The per-call guardrails (fixed allow-list,
-> sandboxed temp dir, RAM guard, audit log) apply on both transports.
+#### Who the HTTP transport will talk to
+
+The controlled tools run real downstream programs, and loopback is not private:
+a web page open in your own browser can send requests to `127.0.0.1`. So the
+transport checks who is asking before it reads the body:
+
+| The request has | Answer | Why |
+| --- | --- | --- |
+| An `Origin` that is not this machine, such as `https://evil.example` or `null` | `403` | A page on another site is asking. |
+| A `Host` that is not loopback, on a loopback bind | `403` | DNS rebinding: an attacker's domain made to resolve to `127.0.0.1`. |
+| A `Content-Type` other than `application/json` | `415` | `text/plain` is how a browser posts cross-site with no preflight. |
+| No token, or the wrong one, when a token is set | `401` | |
+| Over 64 KiB of headers | `431` | One header line could otherwise grow without limit. |
+
+A client that is not a browser sends no `Origin`, so scripts and agents only need
+the `Content-Type` shown above. A page served from this machine, such as
+`http://localhost:3000`, is still allowed.
+
+**Files.** Over HTTP, `coverage_gaps` refuses `report_path`, since a network client
+does not get to name files on this machine, so pass the report inline as `report`.
+Over stdio, `report_path` must name a file called `tool_matrix_report.json`. Before
+this rule it would open any path, and its error said whether the file existed.
+
+**Beyond this machine.** A non-loopback address is refused at startup unless a token
+is set. Read from the environment, it stays out of the process list:
+
+<!-- book-test: skip — starts the long-lived anvil-mcp HTTP server, not the generator CLI -->
+```bash
+ANVIL_MCP_TOKEN=change-me ./target/release/anvil-mcp --http 0.0.0.0:8765
+curl -s -X POST http://server:8765/ \
+  -H 'Authorization: Bearer change-me' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+This transport does not encrypt anything, including the token, so put TLS in front
+of it on any network you do not fully trust.
+
+**What this does not cover:**
+
+- Any process on this machine can reach a loopback port. Set a token if you share
+  the machine.
+- The transport serves one client at a time. A silent client holds the others for up
+  to 5 seconds, and a request must finish arriving within 30.
+- **A tool has no time limit once it is running.** A long `hunt` holds every other
+  client until it ends, and `seeds` has no upper bound.
+
+The per-call guardrails (fixed allow-list, sandboxed temp dir, RAM guard, audit log)
+apply on both transports.
 
 ### Tools
 
