@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`
 
 - ID: `TRUST-HARDENING.1`
   Status: `pending`
@@ -172,6 +172,13 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `pending`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.21`
+  Status: `pending`
+  Goal: `Report a tool crash as a crash and a tool hang as a hang, and put a deadline on every tool.`
+  Acceptance: `READ 2026-11-06. src/downstream/mod.rs run_tool calls Command output with no deadline, so one hung tool stalls a whole sweep with no verdict. A signal death has status.code() None, and tool_verdict falls through to Reject, so a segfault in Yosys reads as an ordinary rejection, and classify_detection in src/hunt/mod.rs labels it reject. A crash or a hang is an unambiguous tool bug and is the most valuable non-wrong-code finding there is, and published fuzzers report both as their own classes. Add Crash and Timeout verdicts with a per-tool deadline that kills the process group, which YOSYS-ABC-COMPAT.3 also needs, so do those together. Thread the new verdicts through hunt, tool_matrix and MCP with the schema bump. Prove with a stub tool that segfaults and one that sleeps, each with a negative control. The deadline must not turn the ABC default-script cost into a false positive, so it needs a stated default and an override.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -196,6 +203,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 18 | `TRUST-HARDENING.18` | `pending` | **The book says things the corpus contradicts**, and the owner reviews the book. |
 | 19 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
 | 20 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 21 | `TRUST-HARDENING.21` | `pending` | **A segfault reads as a rejection, and a hang stalls the sweep.** |
 
 ## Decisions
 

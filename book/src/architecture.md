@@ -253,7 +253,8 @@ than accidental:
    which is what the `abc -fast` flag ran before Yosys removed it) rather
    than using ABC's default. The default first emitted a non-actionable
    warning bucket on extracted combinational subnetworks, and on Yosys 0.68
-   it stalled for over 300 seconds on a 58-line generated module. The path to
+   it took 495 seconds on a 58-line generated module, against 0.30 seconds
+   for the short script, to remove 21 of 13,977 AND gates. The path to
    the current green state needed construction-time comparison proofs,
    a post-construction exact-value cleanup pass on the settled graph,
    a repo-owned ABC script choice, and static structured-gate lowering

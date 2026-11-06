@@ -41,7 +41,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
   Commit: `this MCP-COMPLETENESS.0 commit`
 
 - ID: `MCP-COMPLETENESS.1`
-  Status: `pending`
+  Status: `in_progress`
   Goal: `Fix the transport and file-read exposure: Origin, report_path, authentication, limits.`
   Acceptance: `Reproduce first. A hostile Origin gets 200 and report_path reads any file, including from a network client when --http binds beyond loopback. Write the threat model as a decision: who can reach this server on loopback, through a browser or DNS rebinding, and on a non-loopback bind. Then reject an invalid Origin with 403 as the specification requires, confine report_path to an allowed root or drop it for inline reports, refuse a non-loopback bind without authentication, and state the limits on body size, concurrency and run time. Prove each with a test that a negative control turns red. Report honestly what was and was not exploitable; do not assume either way.`
   Verification: `pending`
@@ -100,7 +100,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `MCP-COMPLETENESS.1` | `pending` | **A real exposure, measured.** It comes before any new surface. |
+| 1 | `MCP-COMPLETENESS.1` | `in_progress` | **A real exposure, measured.** It comes before any new surface. |
 | 2 | `MCP-COMPLETENESS.2` | `pending` | `0017` is a sentence today, and this makes it a check. |
 | 3 | `MCP-COMPLETENESS.3` | `pending` | The 19 gate modes alone are out of an automating agent's reach. |
 | 4 | `MCP-COMPLETENESS.4` | `pending` | Depends on `TRUST-HARDENING.1`. |

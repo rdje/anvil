@@ -379,9 +379,9 @@ pub fn run_yosys_design(
 /// The Yosys `-p` script(s) for a single module under `mode`. `without-abc`
 /// is the stable baseline (`synth -noabc; stat`); `with-abc` is the warning-clean ABC
 /// path. Its script is spelled out because Yosys removed `abc -fast`, and this is what
-/// that flag ran: `strash; dretime; map`. ABC's current default script stalled for over
-/// 300 s on a 58-line generated module, so plain `abc` is not an equivalent
-/// (`YOSYS-ABC-COMPAT.1`).
+/// that flag ran: `strash; dretime; map`. ABC's current default script took 495 s on a
+/// 58-line generated module, in `&fraig -x`, against 0.30 s for this one, so plain `abc`
+/// is not an equivalent (`YOSYS-ABC-COMPAT.1`, `.2`).
 pub fn yosys_invocations(mode: YosysMode, sv_path: &Path) -> Vec<(&'static str, String)> {
     let escaped = escape_for_double_quotes(sv_path);
     match mode {

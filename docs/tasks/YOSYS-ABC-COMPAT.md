@@ -60,16 +60,16 @@ last banked `with-abc` run predates the upgrade.
   Commit: `YOSYS-ABC-COMPAT.1 — name the script abc -fast ran, since plain abc stalls`
 
 - ID: `YOSYS-ABC-COMPAT.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Reduce the stall in ABC's default script to a minimal reproducer and say what it is.`
   Acceptance: `A 58-line ANVIL module takes over 300 s under Yosys 0.68's plain abc and 0.72 s under the short script. This may be the kind of finding ANVIL exists to produce, and it may be ordinary cost. So: state whether it terminates given more time; minimize it with ANVIL's own tooling if the oracle can express a timeout, or by hand if not; name the ABC command in the default script responsible, by running the script's stages separately. Reproducer: --decision-operand-gate's int_for_fold_decision_operand scenario, module 1, SHA-256 prefix 5b21e4818fd652e0, at the commit that lands that gate. Report it upstream only with the owner's say, since filing is outward-facing.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. IT TERMINATES, SO IT IS COST AND NOT A HANG. The 58-line module's network, run in yosys-abc directly to a 900 s deadline: exit 0 at 494.95 s, 440.80 s user, 165 MB peak. THE RESPONSIBLE COMMAND IS &fraig -x. Running the default script's stages cumulatively on that 13,977-AND network, strash takes 0.03 s, and every stage from &fraig -x onward passes a 45 s limit; the short script takes 0.30 s. What it buys: 13,977 ANDs become 13,956, 21 fewer, about 0.15 %. REDUCED BY HAND TO 7 LINES, since no reducer oracle can express too slow yet (CAPABILITY-PROPOSALS.4 owns that): a 22-bit input replicated four times, sliced to 81 bits, multiplied by an 81-bit constant. Plain abc: exit 0 at 418.29 s, 398.95 s user, 97 MB. The short script: 0.52 s. THE REPLICATION IS WHAT MATTERS: the same multiply of a plain 81-bit input takes 2.17 s under plain abc and 0.87 s under the short script, and a 41-bit one 0.53 s and 0.33 s. NOT MEASURED: stage timings on the 7-line form, so naming &fraig -x rests on the 58-line network. Why replication costs this much is a hypothesis only: replicated inputs create many candidate equivalences, each needing a SAT proof on a multiplier. WHETHER IT IS A BUG IS NOT SETTLED BY THIS: it finishes and it is correct as far as measured, so I would call it a performance finding at most. Upstream filing is the owner's call, held by .4. Tool versions: Yosys 0.68, ABC 1.01 as built with it. Checks: the runs above, files under .cache/scratch/yac/stall, which is scratch; the 7-line source is quoted in this tree's Decisions so the reproducer survives.`
+  Commit: `YOSYS-ABC-COMPAT.2 — the ABC stall terminates, it is extreme cost and not a hang, and 7 lines reproduce it`
 
 - ID: `YOSYS-ABC-COMPAT.3`
   Status: `pending`
   Goal: `Keep Yosys temporary files on this volume, and leave nothing behind a run that times out.`
-  Acceptance: `Neither src/downstream/mod.rs nor src/bin/tool_matrix.rs sets TMPDIR, so abc's yosys-abc temporary directories land in the system temp, off this volume, against 0031. A timed-out or killed yosys was seen to leave yosys-abc running with its directory behind. Reproduce both. Then give each run a temporary root under its own sandbox, and kill the whole process group at a deadline. Prove with a test that a timed-out run leaves no process and no directory. Directories already in the system temp whose ownership cannot be proved stay where they are.`
+  Acceptance: `Neither src/downstream/mod.rs nor src/bin/tool_matrix.rs sets TMPDIR, so abc's yosys-abc temporary directories land in the system temp, off this volume, against 0031. A timed-out or killed yosys was seen to leave yosys-abc running with its directory behind. Reproduce both. Then give each run a temporary root under its own sandbox, and kill the whole process group at a deadline. Prove with a test that a timed-out run leaves no process and no directory. Directories already in the system temp whose ownership cannot be proved stay where they are. [ADDED 2026-11-06, MEASURED: the trigger is wider than a timeout. A clean census run left 401 yosys-abc directories in its own TMPDIR, and that directory had reached 1,606 entries and 1.1 GB, with no timeout, since a census timeout aborts it. Each held abc.script and input.blif. Yet one clean with-abc run left 0, both on an 8-bit module and on default seed 1. So something about some designs leaves them behind, and that is what to reproduce first. scripts/yosys_warning_census.py also never clears its TMPDIR and should.]`
   Verification: `pending`
   Commit: `pending`
 
@@ -84,15 +84,27 @@ last banked `with-abc` run predates the upgrade.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `YOSYS-ABC-COMPAT.2` | `pending` | A possible real downstream finding, and the reproducer exists now. |
-| 2 | `YOSYS-ABC-COMPAT.3` | `pending` | Project data leaving the volume, and processes left running on a shared host. |
-| 3 | `YOSYS-ABC-COMPAT.4` | `deferred` | The owner decides whether to file. |
+| 1 | `YOSYS-ABC-COMPAT.3` | `pending` | Project data leaving the volume, and processes left running on a shared host. |
+| 2 | `YOSYS-ABC-COMPAT.4` | `deferred` | The owner decides whether to file. |
+| — | `YOSYS-ABC-COMPAT.2` | `done` | **It terminates: cost, not a hang.** `&fraig -x` takes 495 s to remove 21 of 13,977 ANDs, and 7 lines reproduce it at 418 s against 0.52 s. |
 | — | `YOSYS-ABC-COMPAT.1` | `done` | **`with-abc` runs again**: 12/0 on a real gate, 17 test suites green on the host's new tools. |
 
 ## Decisions
 
 - `2026-11-06` (`.0`): **Register before fixing.** The defect turned up mid-way through another tree's
   leaf, whose work is set aside so that this fix lands on a clean tree of its own.
+- `2026-11-06` (`.2`): **Recorded as a performance finding, not a bug.** It finishes and is correct as far as measured. The reproducer, kept here because scratch does not last:
+
+  ```systemverilog
+  module min3(input logic [21:0] i_1, output logic [80:0] y);
+      wire [87:0] concat_0;
+      assign concat_0 = {4{i_1}};
+      wire [80:0] slice_2;
+      assign slice_2 = concat_0[80:0];
+      assign y = slice_2 * 81'he851e6bd676eb97cb38;
+  endmodule
+  ```
+
 - `2026-11-06` (`.1`): **The plan names its script.** A flag's meaning belongs to Yosys and can change or
   vanish between releases, as this one did. A named script is what the harness actually wants.
 
@@ -108,6 +120,7 @@ last banked `with-abc` run predates the upgrade.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `YOSYS-ABC-COMPAT.2` | `yosys-abc` to a 900 s deadline; stage timings at 45 s; `min3.sv` under plain `abc` to a 1500 s deadline and under the short script. | Terminates: 494.95 s, and 418.29 s for the 7-line form, against 0.30 s and 0.52 s. 13,977 → 13,956 ANDs. |
 | `2026-11-06` | `YOSYS-ABC-COMPAT.1` | `cargo test` under `ram_guard`; `tool_matrix --nested-generate-loop-gate --yosys-mode both --iverilog-compile`; the stalled module under both scripts; `scripts/hygiene.sh`. | 17 suites green. Gate 12/0 on all four tool columns, `coverage_gaps = []`. Module: over 300 s under plain `abc`, 0.72 s under the short script. |
 | `2026-11-06` | `YOSYS-ABC-COMPAT.0` | The failing script and plain `abc` on one module; `yosys -h abc`. | `abc -fast` exits 1 with a syntax error; plain `abc` exits 0. |
 
@@ -115,10 +128,12 @@ last banked `with-abc` run predates the upgrade.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `YOSYS-ABC-COMPAT.2` | `YOSYS-ABC-COMPAT.2 — the ABC stall terminates, it is extreme cost and not a hang, and 7 lines reproduce it` | Records a finding; the only code change is a corrected comment. |
 | `YOSYS-ABC-COMPAT.1` | `YOSYS-ABC-COMPAT.1 — name the script abc -fast ran, since plain abc stalls` | The downstream plan and its docs. |
 | `YOSYS-ABC-COMPAT.0` | `YOSYS-ABC-COMPAT.0 — every with-abc Yosys run fails, because abc -fast no longer exists` | Registration only. |
 
 ## Changelog
 
 - `2026-11-06`: Created.
+- `2026-11-06` (`.2`): Recorded, including a run to termination the leaf had only assumed for the 7-line form.
 - `2026-11-06`: `.3` and `.4` registered, because both sat in prose with no owner. The fresh gate sweep this tree's Non-Goals defer is owned by `TRUST-HARDENING.6`.
