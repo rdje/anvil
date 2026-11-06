@@ -24,7 +24,11 @@ for a ruling.
 warning lines, 1 class, `result of shift operation is always constant`, on one artifact. **[Corrected the same
 day: the `with-abc` runs in this figure all stopped at ABC, because the tool read a truncated plan and ignored exit
 status. It covers `synth -noabc` only. The tool now counts runs that do not finish, and a plan whose every run fails
-is a floor. `SIGNOFF-AUTOMATION-EXPANSION.4j` holds the re-measurement.]**
+is a floor.]**
+
+**Re-measured the same day with the whole plan:** 440 runs, 402 finished, 0 warning lines, 0 classes. The other 38
+are the 19 `sv2023-upopts` artifacts holding `union soft`, a syntax error to Yosys, as documented, so the census reads
+nothing from Yosys on those.
 
 **A zero for a rarer message is not exhaustion.** The `shiftadd` hint that opened this work appeared 0
 times here and once in 960 artifacts on an older Yosys.
