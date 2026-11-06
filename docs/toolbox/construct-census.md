@@ -20,6 +20,11 @@ fixture and that identifiers and comments do not trigger them.
 **A stage regenerates what it reads.** A corpus left from an older binary would report stale numbers as
 current, so `generate` and `sweep` clear their own output first.
 
+**`probe` asks every tool about what the corpus lacks.** `scripts/construct_probes.py` holds a small source for
+each such row, with its LRM clause. Each goes through Verilator in three language modes, Yosys in both plans and
+Icarus, under the harness's verdict rules, with an added `internal error` verdict. It refuses a probe that does
+not fire its own row's detector, a row with neither a probe nor a stated waiver, and a run whose controls fail.
+
 ## How to run it
 
 ```bash
@@ -28,7 +33,7 @@ python3 scripts/construct_census.py all        # builds, generates, sweeps, scan
 ```
 
 The output is `book/src/construct-inventory.md`, which is generated: edit the tool, not the chapter.
-Stage commands are `generate`, `sweep`, `scan` and `chapter`. Scratch goes under
+Stage commands are `generate`, `sweep`, `scan`, `probe` and `chapter`. Scratch goes under
 `.cache/scratch/construct-census/`.
 
 **NOT a gate:** it builds and shells out, and it asserts its denominators rather than checking the book. A
@@ -55,7 +60,10 @@ hierarchy mode.
   and a separate scan of 327 files agreed with it.
 - **The corpus is finite.** A construct rarer than the corpus can see reads as absent, though each zero
   also has a source-reading note in the tool.
-- **It measures emission, not value or acceptance.** Whether tools accept a construct is
-  `CAPABILITY-BREADTH-EXPANSION.6b`, and whether it is worth adding is `.6c` and `.6d`.
+- **A probe verdict is about one small form**, and `accept` says nothing about computing the right answer. Non-accept
+  notes were read by hand, and fixing what that found took the rows all three accept from 96 to 110, so others may remain.
+- **Some detectors are narrower than their labels.** They fit the shapes ANVIL writes, such as a memory named `mem_N`
+  or `typedef struct` only. That is fine for measuring ANVIL, which cannot write another shape without a source change.
+- **It does not say what is worth adding.** That is decision `0134` and `CAPABILITY-BREADTH-EXPANSION.6d`.
 - **The 11 profiles are themselves thin.** See `TRUST-HARDENING.20`: two barely generate, so "behind a knob"
   can mean "in one profile, one artifact in 220".

@@ -35,6 +35,7 @@ from __future__ import annotations
 import collections
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -1920,6 +1921,184 @@ def scan() -> int:
     return 0
 
 
+PROBES = HERE / "probes.json"
+PROBE_DIR = HERE / "probes"
+PROBE_DEADLINE_S = 60
+VERILATOR_MODES = ("1800-2012", "1800-2017", "1800-2023")
+LRM = ROOT / ".cache" / "local-references" / "sv"
+
+
+def probe_verdict(tool: str, argv: list[str], cwd: pathlib.Path, env: dict) -> tuple[str, str]:
+    """Run one tool and name what happened, using the rules the harness's verdicts use."""
+    try:
+        p = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True, errors="replace",
+                           timeout=PROBE_DEADLINE_S, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return "timeout", ""
+    lines = [line.strip() for line in (p.stdout + "\n" + p.stderr).splitlines()]
+    if p.returncode < 0:
+        return "crash", f"signal {-p.returncode}"
+    internal = next((line for line in lines if re.search(r"internal error|assertion failed|assert.*failed", line, re.I)), "")
+    if internal:
+        return "internal error", internal[:140]
+    if p.returncode:
+        # Verilator exits non-zero on any warning, so "Exiting due to N warning(s)" is a warning, and not a refusal.
+        warning = next((line for line in lines if line.startswith("%Warning-")), "")
+        real_error = next((line for line in lines if line.startswith("%Error") and "Exiting due to" not in line), "")
+        if tool == "verilator" and warning and not real_error:
+            return "warn", warning[:140]
+        problem = next((line for line in lines if re.search(r"error|syntax|unsupported", line, re.I)), "")
+        return "reject", problem[:140]
+    if tool == "verilator":
+        warning = next((line for line in lines if line.startswith("%Warning-")), "")
+    elif tool == "yosys":
+        warning = next((line for line in lines if line.startswith("Warning:") or ": Warning:" in line), "")
+    else:
+        warning = next((line for line in lines if "warning:" in line.lower()), "")
+    return ("warn", warning[:140]) if warning else ("accept", "")
+
+
+def run_form(name: str, source: str, plans: dict[str, str], where: pathlib.Path, env: dict) -> dict:
+    """Every tool, on one source file, in every mode the harness uses."""
+    where.mkdir(parents=True, exist_ok=True)
+    (where / "construct_probe_inc.svh").write_text("// included by the include probe\n")
+    design = where / "probe.sv"
+    design.write_text(source)
+    notes = {}
+
+    def run(key, tool, argv):
+        verdict, note = probe_verdict(tool, argv, where, env)
+        if note:
+            notes[key] = note
+        return verdict
+
+    return {
+        "form": name,
+        "verilator": {mode: run(f"verilator {mode}", "verilator", ["verilator", "--lint-only", "--language", mode, "probe.sv"])
+                      for mode in VERILATOR_MODES},
+        "yosys": {plan: run(f"yosys {plan}", "yosys", ["yosys", "-p", f'read_verilog -sv "probe.sv"; {script}'])
+                  for plan, script in plans.items()},
+        "iverilog": run("iverilog", "iverilog", ["iverilog", "-g2012", "-o", "probe.vvp", "probe.sv"]),
+        "notes": notes,
+    }
+
+
+def form_verdict(form: dict, tool: str) -> str:
+    """One word for one tool on one form, saying so when its modes differ."""
+    if tool == "iverilog":
+        return form["iverilog"]
+    values = form[tool]
+    if len(set(values.values())) == 1:
+        return next(iter(values.values()))
+    if tool == "verilator":
+        accepted = [m for m in VERILATOR_MODES if values[m] == "accept"]
+        return f"accept from {accepted[0]}" if accepted else "/".join(sorted(set(values.values())))
+    return f"{values['without-abc']}, {values['with-abc']} with abc"
+
+
+def row_cell(forms: list[dict], tool: str) -> str:
+    """One cell for a row: the shared verdict, or how many of its forms each tool accepts."""
+    verdicts = [form_verdict(form, tool) for form in forms]
+    if len(set(verdicts)) == 1:
+        return verdicts[0]
+    return f"{sum(v == 'accept' for v in verdicts)} of {len(verdicts)} accept"
+
+
+def clause_check(label: str, clause: str) -> dict:
+    """Does the LRM section this row cites exist, and mention the construct?"""
+    section = clause.split(".")[0]
+    out = {"clause": clause}
+    words = [w.strip("`$ ") for w in re.findall(r"`+\s*([^`]+?)\s*`+", label)]
+    words = [w for w in (re.match(r"[`$]?([a-z_][a-z0-9_]*)", w) for w in words) if w]
+    files = sorted((LRM / "2023").glob(f"section-{section}-*.md"))
+    if not files:
+        out["2023"] = "no section"
+    else:
+        text = "\n".join(f.read_text(errors="replace") for f in files)
+        out["2023"] = "found" if not words or any(w.group(1) in text for w in words) else "not found"
+    # The 2017 copy is split into different files, so section numbers do not line up: search all of it.
+    whole = "\n".join(f.read_text(errors="replace") for f in sorted((LRM / "2017").glob("section-*.md")))
+    out["2017"] = "found" if not words or any(w.group(1) in whole for w in words) else "not found"
+    return out
+
+
+def probe() -> int:
+    """`CAPABILITY-BREADTH-EXPANSION.6b`: every construct the corpus lacks, through every tool."""
+    import construct_probes as cp
+    import yosys_warning_census as ywc
+
+    for tool in ("verilator", "yosys", "iverilog"):
+        if shutil.which(tool) is None:
+            print(f"construct-census: FLOOR: {tool} is not installed", file=sys.stderr)
+            return 2
+    rows = json.loads(RESULTS.read_text())["family_rows"]
+    needed = [r["construct"] for r in rows if not r["status"].startswith(("EMITTED", "BEHIND KNOB"))]
+    assert len(needed) == len(set(needed))
+    missing = sorted(set(needed) - set(cp.P) - set(cp.WAIVED))
+    extra = sorted((set(cp.P) | set(cp.WAIVED)) - set(needed))
+    if missing or extra:
+        print(f"construct-census: FLOOR: rows with no probe {missing}; probes with no row {extra}", file=sys.stderr)
+        return 2
+
+    # A probe must contain what its row claims, or its verdict is about something else.
+    detectors = {label: dets for _family, label, dets, _gate, _src in F}
+    unproved = []
+    for label, (_clause, forms) in cp.P.items():
+        for name, source in forms:
+            found = analyze(strip_comments(source))
+            raw_comment = "comment" in " ".join(detectors[label]) and "//" in source
+            if not (set(detectors[label]) & set(found)) and not raw_comment:
+                unproved.append(f"{label} / {name}")
+    if unproved:
+        print(f"construct-census: FLOOR: {len(unproved)} probe(s) do not fire their own row's detector:", file=sys.stderr)
+        for item in unproved:
+            print(f"  {item}", file=sys.stderr)
+        return 2
+
+    shutil.rmtree(PROBE_DIR, ignore_errors=True)
+    tmp = PROBE_DIR / "tmp"
+    tmp.mkdir(parents=True)
+    env = {**os.environ, "TMPDIR": str(tmp)}
+    plans = ywc.plans_from_source((ROOT / "src" / "downstream" / "mod.rs").read_text())
+
+    # Controls: a run whose controls fail measured nothing.
+    failed_controls = []
+    for name, (source, expected) in cp.CONTROLS.items():
+        result = run_form(name, source, plans, PROBE_DIR / "controls" / re.sub(r"\W+", "_", name), env)
+        for tool, want in expected.items():
+            got = form_verdict(result, tool)
+            if got != want:
+                failed_controls.append(f"{name}: {tool} read {got}, expected {want}")
+    if failed_controls:
+        print("construct-census: FLOOR: controls failed:", *failed_controls, sep="\n  ", file=sys.stderr)
+        return 2
+
+    out = {}
+    for index, label in enumerate(needed):
+        if label in cp.WAIVED:
+            out[label] = {"waived": cp.WAIVED[label]}
+            continue
+        clause, forms = cp.P[label]
+        out[label] = {"check": clause_check(label, clause), "forms": [
+            run_form(name, source, plans, PROBE_DIR / str(index) / str(number), env)
+            for number, (name, source) in enumerate(forms)]}
+        print(f"{index + 1}/{len(needed)} {label[:60]}", flush=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+    versions = {
+        "verilator": subprocess.run(["verilator", "--version"], capture_output=True, text=True).stdout.strip()[:40],
+        "yosys": subprocess.run(["yosys", "--version"], capture_output=True, text=True).stdout.strip()[:30],
+        "iverilog": subprocess.run(["iverilog", "-V"], capture_output=True, text=True).stdout.splitlines()[0][:40],
+    }
+    PROBES.write_text(json.dumps({"versions": versions, "controls": list(cp.CONTROLS), "rows": out}, indent=1))
+    forms_run = sum(len(v.get("forms", [])) for v in out.values())
+    print(f"probed {len(out)} rows, {forms_run} forms; {len(cp.WAIVED)} waived; {len(cp.CONTROLS)} controls passed")
+    bad = {label: v["check"] for label, v in out.items() if "check" in v and "not found" in v["check"].get("2023", "") + v["check"].get("2017", "") or ("check" in v and "no section" in v["check"].get("2023", ""))}
+    print(f"clause checks with a problem: {len(bad)}")
+    for label, check in bad.items():
+        print(f"  {label[:60]}: {check}")
+    return 0
+
+
 STATUS_WORDS = {
     "EMITTED": "emitted by default",
     "BEHIND KNOB": "behind a knob",
@@ -1942,6 +2121,19 @@ def chapter() -> int:
     assert denominator == 220, denominator
     tally = collections.Counter(status_word(r["status"]) for r in rows)
     assert sum(tally.values()) == len(rows)
+    probes = json.loads(PROBES.read_text())
+    probed = probes["rows"]
+    for row in rows:
+        if not row["status"].startswith(("EMITTED", "BEHIND KNOB")):
+            assert row["construct"] in probed, row["construct"]
+    measured = {label: r for label, r in probed.items() if "forms" in r}
+    forms = [f for r in measured.values() for f in r["forms"]]
+    assert all(len(set(f["verilator"].values())) == 1 for f in forms), "Verilator's modes now differ: rewrite that sentence"
+    assert all(r["check"]["2023"] == "found" and r["check"]["2017"] == "found" for r in measured.values()), "a clause check failed"
+    all_accept = [l for l, r in measured.items() if all(row_cell(r["forms"], t) == "accept" for t in ("verilator", "yosys", "iverilog"))]
+    yosys_accepts = [l for l, r in measured.items() if row_cell(r["forms"], "yosys") == "accept"]
+    bad_verdicts = [(l, f, t) for l, r in measured.items() for f in r["forms"] for t in ("verilator", "yosys", "iverilog")
+                    if form_verdict(f, t) in ("internal error", "crash", "timeout")]
     out = [
         "<!-- Generated by scripts/construct_census.py. Edit the tool, not this file. -->",
         "",
@@ -1976,8 +2168,41 @@ def chapter() -> int:
         "**What this does not tell you.** The keyword list is checked against the standard, but the rows for",
         "forms such as a wildcard port connection are a hand-written walk of the language, so a form nobody",
         "listed has no row. The corpus is finite, so a rare construct could be missed, though the source reading",
-        "behind each zero makes that unlikely. How much tools accept, and which of these are worth adding,",
-        "are separate questions.",
+        "behind each zero makes that unlikely. Which of these are worth adding is a separate question.",
+        "",
+        "## What tools make of the constructs ANVIL does not emit",
+        "",
+        f"Each construct ANVIL lacks was written as a small source file and given to {probes['versions']['verilator'].split(' 20')[0]}, "
+        f"{probes['versions']['yosys'].split(' (')[0]} and Icarus Verilog 13.0, using the same plans and the same verdict rules as ANVIL's gates: {len(measured)} rows,",
+        f"{len(forms)} forms, and {len(probed) - len(measured)} rows waived with a stated reason. {len(all_accept)} rows are accepted by all three, and Yosys accepts {len(yosys_accepts)}.",
+        "",
+        "| Verdict | What it means |",
+        "| --- | --- |",
+        "| accept | Ran clean, with no warning. |",
+        "| warn | Finished with a warning. ANVIL's gates treat any warning as a failure. |",
+        "| reject | Refused the file. |",
+        "| internal error | Reported a fault in the tool itself. This is a tool bug. |",
+        "| `N of M accept` | The row has M forms, because `time` and `real` need not behave alike. |",
+        "",
+        "**None of these is new to a recent standard.** Every construct's word appears in the 1800-2017 LRM, and Verilator's",
+        "verdict did not change between 1800-2012, 2017 and 2023 on any form. So adding them is breadth inside what every",
+        "tool here already reads, and none would exercise version targeting.",
+        "",
+        "**A verdict is about one small form.** `accept` shows a tool took this spelling, and says nothing about whether it",
+        "computed the right answer, or about how it behaves in a large design. A probe has to contain its construct before",
+        "its verdict counts, and every run holds controls that must read as expected: known-good code, garbage, `union soft`",
+        "in Yosys and an interface port in Icarus. The reject and warn notes were read by hand, and fixing what that found in",
+        "the snippets and the classifier took the rows all three accept from 96 to 110, so other mistakes may remain.",
+        "",
+        "### Tool bugs this found",
+        "",
+        "Asking tools about constructs nothing here had ever sent them turned up faults in legal code:",
+        "",
+        "| Construct | Tool | What it reported |",
+        "| --- | --- | --- |",
+        *[f"| {l}: `{f['form']}` | {t} | {next((n for k, n in f['notes'].items() if k.startswith(t)), '').replace('|', chr(92) + '|')} |" for l, f, t in bad_verdicts],
+        "",
+        "The Icarus report on `break` and `continue` is the harder kind to see, because Icarus prints it and then exits 0.",
         "",
         "To reproduce it:",
         "",
@@ -2001,8 +2226,15 @@ def chapter() -> int:
             how = row["how"]
             if how in ("", "-") or status_word(row["status"]) == "not emitted":
                 how = ""
-            table.append([row["construct"], status_word(row["status"]), count, how])
-        out += [md_table(["Construct", "Status", f"Artifacts of {denominator}", "What turns it on"], table), ""]
+            entry = probed.get(row["construct"], {})
+            if "forms" in entry:
+                cells = [entry["check"]["clause"]] + [row_cell(entry["forms"], t) for t in ("verilator", "yosys", "iverilog")]
+            elif "waived" in entry:
+                cells = ["", "not probed", "not probed", "not probed"]
+            else:
+                cells = ["", "", "", ""]
+            table.append([row["construct"], status_word(row["status"]), count, how, *cells])
+        out += [md_table(["Construct", "Status", f"Artifacts of {denominator}", "What turns it on", "Clause", "Verilator", "Yosys", "Icarus"], table), ""]
     CHAPTER.write_text("\n".join(out))
     print(f"wrote {CHAPTER.relative_to(ROOT)}: {len(rows)} rows, tally {dict(tally)}")
     return 0
@@ -2014,6 +2246,8 @@ def main():
         return selftest()
     if cmd == "chapter":
         return chapter()
+    if cmd == "probe":
+        return probe()
     if cmd == "generate":
         return generate()
     if cmd == "sweep":
@@ -2024,7 +2258,7 @@ def main():
         if selftest():
             return 1
         build()
-        return generate() or sweep() or scan() or chapter()
+        return generate() or sweep() or scan() or probe() or chapter()
     raise SystemExit(__doc__)
 
 

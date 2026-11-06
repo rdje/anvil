@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -186,6 +186,20 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `pending`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.23`
+  Status: `pending`
+  Goal: `Recognise a tool's own report of an internal fault, whatever its exit code.`
+  Acceptance: `Measured 2026-11-06. Icarus 13.0 prints internal error: NetProc::nex_input not implemented and exits 0, so tool_verdict reads Accept, since first_tool_warning scans Icarus output for warning: only. Verilator 5.050 prints %Error: Internal Error and exits 1, which reads Reject. Yosys and ABC reporting a failed child read the same way. So the clearest tool bugs are filed as clean or as ordinary rejections, and TRUST-HARDENING.21's crash verdict only sees signals and 128-plus exits. Extend tool_verdict per tool, from patterns read out of real output, so these read Crash. Test against the three reproducers in .24, with negative controls, and confirm no current gate's clean output matches.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.24`
+  Status: `deferred`
+  Goal: `Report three tool bugs upstream, if the owner says so.`
+  Acceptance: `Deferred to the owner, since filing is outward-facing; the consequence of waiting is that maintainers stay unaware. Found 2026-11-06 by CAPABILITY-BREADTH-EXPANSION.6b, all in legal code, on Verilator 5.050 and Icarus 13.0. Before filing, search each tracker directly, since my searches found no report and cannot prove there is none, and retest on current master. Reproducers are in this tree's Decisions.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -207,6 +221,8 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 15 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
 | 16 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
 | 17 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 18 | `TRUST-HARDENING.23` | `pending` | **An internal error with exit 0 reads as a clean accept.** |
+| 19 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -217,6 +233,36 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 - `2026-11-06`: **Defects first.** `.1` and `.2` are wrong today, and the rest are missing defenses.
 - `2026-11-06`: **Each leaf confirms absence before building.** A keyword search of 114 trees can miss the words a tree actually uses.
+
+- `2026-11-06`: **The three reproducers for `.24`, kept here because scratch does not last.** All are legal code.
+
+  Verilator 5.050, `verilator --lint-only`: `%Error: Internal Error: ../V3Cfg.cpp:226: Non-convergent branch - multiple Exit blocks?`, exit 1. The same loop in a function is fine, and so is `while`.
+
+  ```systemverilog
+  module p(input logic [7:0] a, output logic [7:0] y);
+  always_comb begin
+      y = a;
+      do y = y + 8'd1; while (y < 8'd2);
+  end
+  endmodule
+  ```
+
+  Icarus 13.0, `iverilog -g2012`: `internal error: NetProc::nex_input not implemented` on `NetBreak`, then **exit 0**. `continue` gives the same on `NetContinue`. Fine in a function and in `always_ff`.
+
+  ```systemverilog
+  module p(input logic [7:0] a, input logic [7:0] b, output logic [7:0] y);
+  always_comb begin y = a; for (int i = 0; i < 4; i++) begin if (i == 2) break; y = y + b; end end
+  endmodule
+  ```
+
+  Icarus 13.0, `iverilog -g2012`: `Assertion failed: (ivl_expr_value(expr) == IVL_VT_STRING), function draw_sfunc_string, file eval_string.c, line 177`, exit 134.
+
+  ```systemverilog
+  module p(input logic [7:0] a, output logic [7:0] y);
+  assign y = a;
+  string s = $typename(a);
+  endmodule
+  ```
 
 ## Open Questions
 

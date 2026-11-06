@@ -231,11 +231,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.6a — 167 of 271 construct rows are never emitted, and the book now says which`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6b`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure each row: does ANVIL emit it, and which tools accept it?`
   Acceptance: `scripts/capability_census.py: emission read from a generated corpus across every profile with comments stripped, compared against the emitter source, with any disagreement reported; the knob that gates it; and a probe per row through Verilator in its language modes, Yosys both plans and Icarus, recording versions and verdicts. Controls: a known-rejected construct must read rejected, a known-emitted one must read emitted. It must be re-runnable, since tools move, as the Icarus interface-port boundary could. [ADDED 2026-11-06 from .6a: this leaf also carries LRM clause, earliest standard and synthesizable-or-not per row, on whose say, since a probe through Yosys answers the last one. The emission half is done, in scripts/construct_census.py.]`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. scripts/construct_probes.py holds a source for each of the 179 rows the corpus lacks, with its LRM clause; 4 are waived with a stated reason. Each form goes through Verilator 5.050 in three language modes, Yosys 0.68 in both plans read from the source, and Icarus 13.0 in harness verdict rules. RESULT, 175 rows, 228 forms: 110 accepted by all three, 0 crashes or timeouts in the runner. REFUSALS BUILT IN AND USED: the run refuses a probe that does not fire its own row's detector, which caught 7 snippets, and a run whose controls fail; 4 controls pass, known-good, garbage, union soft in Yosys and an interface port in Icarus. READ BY HAND: I read every non-accept note, and it changed the result: the first pass read 96 rows clean, because Verilator exits non-zero on any warning and my snippets mixed widths, and $clog2 on a non-constant and $past with an explicit clock were my errors. Fixing those gave 110. Others may remain. VERSION: every construct's word is in the 1800-2017 LRM, and Verilator's verdict never changed across 1800-2012, 2017 and 2023, which answers .1's contested premise: this is breadth, and none of it is version-distinctive. All clauses check against the 2023 LRM. The chapter asserts all of that against the data instead of stating it. THREE TOOL BUGS, all from legal code, which this repository owes an owner: TRUST-HARDENING.24. A second gap: Icarus prints internal error and exits 0, which the harness reads as accept: TRUST-HARDENING.23. 2012 has no LRM copy here, so earliest-standard is 2017-or-before and no finer. Checks: construct_census.py selftest, probe and chapter; scripts/book_gate.sh; cargo test --test book_examples.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.6b — every missing construct probed through every tool, and three real tool bugs found`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6c`
   Status: `done`
@@ -262,13 +262,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| — | `CAPABILITY-BREADTH-EXPANSION.6b` | `done` | **Every missing construct probed through every tool.** 110 of 175 rows pass all three, none is version-distinctive, and three real tool bugs turned up. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6c` | `done` | **Criteria committed before the probes run**: four gates, five value questions, stated costs. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6a` | `done` | **167 of 271 construct rows are never emitted**, including every signed type, system function, directive and attribute. The book now lists them. |
 | — | `CAPABILITY-BREADTH-EXPANSION.5c` | `done` | **Pass A ran: 960 artifacts, 957 clean, 3 divergences — and `all-live` crashed ANVIL's own emitter.** Findings homed at [`SIGNOFF-AUTOMATION-EXPANSION.4`](SIGNOFF-AUTOMATION-EXPANSION.md); **F6 and F8a are BLOCKED on `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27`** — no live lane owns them and no row is free to reopen one. |
-| 1 | `CAPABILITY-BREADTH-EXPANSION.6b` | `pending` | Emission and tool acceptance, measured per row. |
-| 2 | `CAPABILITY-BREADTH-EXPANSION.6d` | `pending` | Every row ruled and every accepted construct owned. |
-| 3 | `CAPABILITY-BREADTH-EXPANSION.6e` | `pending` | Keeps the result true. |
-| 4 | `CAPABILITY-BREADTH-EXPANSION.1` | `pending` | **The only remaining original child, and it is deferred-not-retired.** The whole `.3`/`.4` case-qualifier strand closed `2026-08-01` (`.4b.3` shipped the docs; digest `commit` backfilled). SV up-opt breadth — **deferred-not-retired**, and deferred on evidence twice (the `.2a` and pre-`.1` probes): the named candidates (enum/typedef, packed multidim arrays) are accepted at every Verilator `--language` mode + Yosys + Icarus ⇒ not version-distinctive, no down-gating teeth, and post-2012 SV additions are overwhelmingly verification features a synthesizable generator cannot emit. The genuinely-2023 clean space with the installed tools is essentially `union soft`, shipped. Unblocks when a tool gains real 2023 synthesizable coverage. Its question was **not** folded into `.3` — see decision `0044` Context. |
+| 1 | `CAPABILITY-BREADTH-EXPANSION.6d` | `pending` | Every row ruled and every accepted construct owned. |
+| 2 | `CAPABILITY-BREADTH-EXPANSION.6e` | `pending` | Keeps the result true. |
+| 3 | `CAPABILITY-BREADTH-EXPANSION.1` | `pending` | **The only remaining original child, and it is deferred-not-retired.** The whole `.3`/`.4` case-qualifier strand closed `2026-08-01` (`.4b.3` shipped the docs; digest `commit` backfilled). SV up-opt breadth — **deferred-not-retired**, and deferred on evidence twice (the `.2a` and pre-`.1` probes): the named candidates (enum/typedef, packed multidim arrays) are accepted at every Verilator `--language` mode + Yosys + Icarus ⇒ not version-distinctive, no down-gating teeth, and post-2012 SV additions are overwhelmingly verification features a synthesizable generator cannot emit. The genuinely-2023 clean space with the installed tools is essentially `union soft`, shipped. Unblocks when a tool gains real 2023 synthesizable coverage. Its question was **not** folded into `.3` — see decision `0044` Context. |
 
 ## Decisions
 
