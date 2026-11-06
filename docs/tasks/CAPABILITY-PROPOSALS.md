@@ -32,7 +32,7 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 - ID: `CAPABILITY-PROPOSALS`
   Status: `active`
   Goal: `proposals that would make ANVIL more powerful, efficient and flexible, each kept alive until adopted or declined`
-  Children: `CAPABILITY-PROPOSALS.1`, `CAPABILITY-PROPOSALS.2`, `CAPABILITY-PROPOSALS.3`, `CAPABILITY-PROPOSALS.4`, `CAPABILITY-PROPOSALS.5`, `CAPABILITY-PROPOSALS.6`, `CAPABILITY-PROPOSALS.7`, `CAPABILITY-PROPOSALS.8`, `CAPABILITY-PROPOSALS.9`, `CAPABILITY-PROPOSALS.10`, `CAPABILITY-PROPOSALS.11`, `CAPABILITY-PROPOSALS.12`, `CAPABILITY-PROPOSALS.13`, `CAPABILITY-PROPOSALS.14`, `CAPABILITY-PROPOSALS.15`
+  Children: `CAPABILITY-PROPOSALS.1`, `CAPABILITY-PROPOSALS.2`, `CAPABILITY-PROPOSALS.3`, `CAPABILITY-PROPOSALS.4`, `CAPABILITY-PROPOSALS.5`, `CAPABILITY-PROPOSALS.6`, `CAPABILITY-PROPOSALS.7`, `CAPABILITY-PROPOSALS.8`, `CAPABILITY-PROPOSALS.9`, `CAPABILITY-PROPOSALS.10`, `CAPABILITY-PROPOSALS.11`, `CAPABILITY-PROPOSALS.12`, `CAPABILITY-PROPOSALS.13`, `CAPABILITY-PROPOSALS.14`, `CAPABILITY-PROPOSALS.15`, `CAPABILITY-PROPOSALS.16`
 
 - ID: `CAPABILITY-PROPOSALS.1`
   Status: `proposed`
@@ -139,6 +139,13 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
   Verification: `pending`
   Commit: `pending`
 
+- ID: `CAPABILITY-PROPOSALS.16`
+  Status: `proposed`
+  Goal: `Compose motifs inside one module, so a tool sees a memory or FSM next to real logic.`
+  Acceptance: `POWER. src/gen/module.rs returns early into separate lanes for parameterized, memory and FSM modules, and the source says they are mutually exclusive. An inventory scan of 680 modules finds memory with flops 0, memory with case 0, memory with FSM 0, parameter with flops 0, parameter with case 0, and a memory module of 470 bytes that holds nothing else. So no tool has seen these constructs interact, and interaction is where optimizers tend to break. It is a large change that must stay valid by construction. EXPERIMENT: let a memory read and FSM output feed a cone as a terminal and a cone drive their inputs, on a branch, and measure downstream verdicts and bytes moved. Default stays byte-identical behind a knob.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -158,6 +165,7 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 | 13 | `CAPABILITY-PROPOSALS.13` | `proposed` | **Needs an owner ruling.** |
 | 14 | `CAPABILITY-PROPOSALS.14` | `proposed` | Later, and conditional on real use. |
 | 15 | `CAPABILITY-PROPOSALS.15` | `proposed` | More findings per hour, if it pays. |
+| 16 | `CAPABILITY-PROPOSALS.16` | `proposed` | No tool has seen a memory next to real logic from ANVIL. |
 
 ## Decisions
 

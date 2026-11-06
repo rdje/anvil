@@ -226,7 +226,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 - ID: `CAPABILITY-BREADTH-EXPANSION.6a`
   Status: `pending`
   Goal: `Enumerate the synthesizable SystemVerilog universe with an asserted denominator.`
-  Acceptance: `From the local LRM cache (LOCAL-REFERENCE-CACHE) and stated synthesis-subset sources, one row per construct: family, LRM clause, earliest standard, synthesizable or not and on whose say. Data types, operators, procedural statements, hierarchy, sequential forms, preprocessor, attributes, system functions. State the source and the walk, so a reader can see what is outside it. The inventory in .cache/scratch/capability-inventory/report.md is a starting point only.`
+  Acceptance: `From the local LRM cache (LOCAL-REFERENCE-CACHE) and stated synthesis-subset sources, one row per construct: family, LRM clause, earliest standard, synthesizable or not and on whose say. Data types, operators, procedural statements, hierarchy, sequential forms, preprocessor, attributes, system functions. State the source and the walk, so a reader can see what is outside it. A scan of 300 artifacts on 2026-11-06 found 271 family rows: 48 emitted by default, 44 behind a knob, 9 lane only, 3 reachable in no profile, 167 not emitted, including every signed type, all system functions, all preprocessor directives and all attributes. Its script and tables are in .cache/scratch/capability-inventory (scan.py, results.json, tables/), which is scratch and not durable, so this leaf lands a tracked inventory built from them after re-checking. There is no report.md there: the harness refused that write to the subagent, and the path this field first cited was wrong.`
   Verification: `pending`
   Commit: `pending`
 
@@ -240,7 +240,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 - ID: `CAPABILITY-BREADTH-EXPANSION.6c`
   Status: `pending`
   Goal: `Write the value criteria before reading the results.`
-  Acceptance: `What makes a construct worth adding: does it reach tool code the current surface does not (CAPABILITY-PROPOSALS.3 can measure this); can tools plausibly disagree on it; is a valid-by-construction argument available; what is the tool acceptance story, all, or per-tool with a plan as in the union soft precedent; how does it interact with the structural rules; what does it cost. Commit the criteria and the method first, so they cannot be fitted to a favourite.`
+  Acceptance: `What makes a construct worth adding: does it reach tool code the current surface does not (CAPABILITY-PROPOSALS.3 can measure this); can tools plausibly disagree on it; is a valid-by-construction argument available; what is the tool acceptance story, all, or per-tool with a plan as in the union soft precedent; how does it interact with the structural rules; what does it cost. Commit the criteria and the method first, so they cannot be fitted to a favourite. HONEST LIMIT: the emission half of the inventory was read on 2026-11-06 before these criteria exist, so they cannot be blind to which constructs are missing. They can still be blind to tool probes and tool-code coverage, which have not been run, so write them before those.`
   Verification: `pending`
   Commit: `pending`
 

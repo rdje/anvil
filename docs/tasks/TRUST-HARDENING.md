@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`
 
 - ID: `TRUST-HARDENING.1`
   Status: `pending`
@@ -144,6 +144,34 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `pending`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.17`
+  Status: `pending`
+  Goal: `Make the GitHub Action's documented profile input work.`
+  Acceptance: `action.yml documents a profile input, and USER_GUIDE.md shows it in an example. scripts/anvil_hunt_action.sh passes it as anvil hunt --profile, and the binary answers: error: unexpected argument --profile found, exit 2 (reproduced 2026-11-06 on the CLI; the Action itself was not run). So anyone using that input gets a failed job. Decide: give hunt a profile, which also needs an MCP path for 0017, or remove the input and the example. Then run the script end to end with the input set, and add a test that fails if the Action passes a flag the binary does not accept.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.18`
+  Status: `pending`
+  Goal: `Correct what the book and comments claim about generated output, where the corpus says otherwise.`
+  Acceptance: `Checked 2026-11-06. book/src/structural-rules.md Rule 11 says no tasks, always_comb is not emitted for datapaths, and the emitter has no code path for them: default seeds 1 to 3 emit 66, 84 and 62 always_comb lines, and one structured-emission-max module has 707 task automatic. book/src/synthesizability.md shows reg for memories and says there is exactly one flop template: the emitter writes logic, memories have their own always_ff, and FSMs and multi-clock write more. Also to read and fix: book/src/structured-emission.md still listing shipped task and nested generate as future, and declined interface as likely; src/emit/sv.rs header saying single clock and its comment that every construct is 1800-2012; the same comment in src/config.rs; USER_GUIDE.md saying eight coarse categories; its aggregate-array row not saying the knob is inert alone; scripts/hunt_sweep.py saying every default-off surface is live. Rule 11 is a claim of structural absence, so check its other clauses too. The owner reviews the book, so this ranks high. Each correction needs an example run at the time of writing. CAPABILITY-BREADTH-EXPANSION.6e owns stopping these drifting again.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.19`
+  Status: `pending`
+  Goal: `Reach or remove what generation never produces.`
+  Acceptance: `An inventory scan on 2026-11-06 reports: the for_fold_src_N local in src/emit/sv.rs looks unreachable; ResetKind None and Sync exist in the IR while generators set Async and the emitter never reads them; lane printers can write 13 operators the builders never construct, so the evaluator arms for them are never exercised by generated artifacts; typedef logic [N][W] appears in 0 of 220 artifacts and no gate covers it; CDC N-flop appears in none of the profiles. library_prob and use_async_reset are settable over MCP and documented as unused, so the 96 of 96 knobs include dead ones. Confirm each by reading, since these come from a scan plus source reading. Then each gets a profile and a gate, or is deleted, or keeps a stated reason. Unreached code passes every gate by never running.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.20`
+  Status: `pending`
+  Goal: `Make the hunt profiles do what their names say.`
+  Acceptance: `MEASURED 2026-11-06. motif-max seed 1 is 466 bytes and types-max 383, against about 80 KB for a default module (median over 20 seeds: 427 and 495 bytes against 80110 stripped), because the lanes they enable return small template modules with no cone. all-live has nested generate at 0.0, soft union at 0.0 and stays at SV 2012, under a comment saying every default-off surface is live. The scan also finds 50 of 96 config keys identical in all 11 profiles, and thin sampling: multi-clock in 1 of 220 artifacts, struct 8, FSM 11, memory 20. Every campaign and census reads through these profiles, including the 440-run census and the earlier 960-artifact campaign, so their knob-space reach is smaller than it sounds, and records describing that reach need checking. Fix the set, state what each profile exercises from a measurement, and add a check that a profile generates what its name promises. Relates to .7.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -164,6 +192,10 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 14 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
 | 15 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
 | 16 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 17 | `TRUST-HARDENING.17` | `pending` | **A measured defect:** a documented Action input exits 2. |
+| 18 | `TRUST-HARDENING.18` | `pending` | **The book says things the corpus contradicts**, and the owner reviews the book. |
+| 19 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 20 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
 
 ## Decisions
 
@@ -190,4 +222,5 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-06`: `.17` to `.20` registered from an inventory scan of 300 generated artifacts, each main claim re-checked by hand first. One claim did not hold as reported: `use_async_reset` has no CLI flag and is documented unused, so it is a dead knob and not a misbehaving one.
 - `2026-11-06`: Created from the owner's directive and from today's measured failures.

@@ -32,7 +32,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 - ID: `NOTHING-LEFT-HANGING`
   Status: `active`
   Goal: `every unfinished thing the records name has an owner, or a reason it needs none`
-  Children: `NOTHING-LEFT-HANGING.1`, `NOTHING-LEFT-HANGING.2`, `NOTHING-LEFT-HANGING.3`
+  Children: `NOTHING-LEFT-HANGING.1`, `NOTHING-LEFT-HANGING.2`, `NOTHING-LEFT-HANGING.3`, `NOTHING-LEFT-HANGING.4`
 
 - ID: `NOTHING-LEFT-HANGING.1`
   Status: `pending`
@@ -55,6 +55,13 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
   Verification: `pending`
   Commit: `pending`
 
+- ID: `NOTHING-LEFT-HANGING.4`
+  Status: `pending`
+  Goal: `Find the leaves whose status disagrees with their own record.`
+  Acceptance: `A scan reports KNOB-ERGONOMICS-AND-PRESETS.2, SEMANTIC-INTROSPECTION-EXPANSION.12b and .13b, and STRUCTURED-EMISSION-EXPANSION.10 as marked pending while a Result field says they are done, and the four presets KNOB-ERGONOMICS-AND-PRESETS.2 describes do ship. The opposite direction matters more: done with nothing behind it. Measure both over every tree, correct additively, and tell frontier_integrity.py about it if the shape is mechanical. A status that lies makes every count of open work wrong.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -62,6 +69,7 @@ Records are full of sentences that name something unfinished: `.4d`'s *"NOT DONE
 | 1 | `NOTHING-LEFT-HANGING.1` | `pending` | It turns about 1,700 loose hits into a real number. |
 | 2 | `NOTHING-LEFT-HANGING.2` | `pending` | The actual work of the directive. |
 | 3 | `NOTHING-LEFT-HANGING.3` | `pending` | Without this, the count grows back. |
+| 4 | `NOTHING-LEFT-HANGING.4` | `pending` | A status that lies makes every count of open work wrong. |
 
 ## Decisions
 
