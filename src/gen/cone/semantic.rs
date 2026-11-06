@@ -139,15 +139,19 @@ pub(crate) fn obvious_unsigned_compare_from_bounds(
     }
 }
 
-pub(crate) fn exact_gate_value(
+fn exact_gate_value(
     m: &Module,
     op: GateOp,
     operands: &[NodeId],
     width: u32,
     memo: &mut HashMap<NodeId, (u128, u128)>,
+    or_bound: OrBound,
 ) -> Option<u128> {
+    // The policy has to come through here too. This runs before the interval match and
+    // shares its memo, so reading operands at a different policy would cache the looser
+    // answer and the tighter one would never reach the cone above it.
     let exact_operand = |memo: &mut HashMap<NodeId, (u128, u128)>, id: NodeId| {
-        exact_bound(node_unsigned_bounds(m, id, memo))
+        exact_bound(bounds_with_policy(m, id, memo, or_bound))
     };
 
     match op {
@@ -980,7 +984,7 @@ fn bounds_with_policy(
             width,
             ..
         } => {
-            if let Some(value) = exact_gate_value(m, *op, operands, *width, memo) {
+            if let Some(value) = exact_gate_value(m, *op, operands, *width, memo, or_bound) {
                 (value, value)
             } else {
                 let default = (0, width_mask(*width));

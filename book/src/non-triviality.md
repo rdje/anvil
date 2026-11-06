@@ -166,6 +166,43 @@ See `book/src/structural-rules.md` Rule 21c for the dial, and
 `DEVELOPMENT_NOTES.md` "Full factorization doctrine" for the
 `NodeId = expression identity` framing.
 
+### A shift that can only produce zero
+
+Some constants only appear when you reason about value ranges across
+several gates. Here is the shape, reduced from a generated module:
+
+```systemverilog
+wire [7:0] masked_b = {8{b}} & 8'h4e;
+wire [7:0] masked_c = {8{c}} & 8'h4b;
+wire [7:0] amount   = (masked_b | masked_c) + 8'h1f;
+assign y = x >> amount;   // x and y are 17 bits wide
+```
+
+`y` is always zero. An `Or` cannot set a bit above the highest bit any
+operand can have, so `masked_b | masked_c` is at most `8'h7f`. Adding
+`8'h1f` gives at most `8'h9e`, so the sum cannot wrap, and `amount` is
+at least 31. Shifting a 17-bit value right by 31 or more leaves nothing.
+
+Yosys proves this and warns *"result of shift operation is always
+constant"*. ANVIL's cleanup pass, which runs after construction, proves
+this shape too and replaces the shift with a literal, and the gates that
+only fed it are then swept away.
+
+**Two readings of the same `Or`.** Construction reads that `Or` more
+loosely, as anything up to all-ones. Tightening it there changes which
+comparisons get built, and it changed 27 of 200 default modules when
+measured on 2026-11-06. So only the cleanup pass uses the tighter
+reading. That still moves some output: 3 of the same 200 modules gained a
+fold. In each one a SAT check confirmed the replaced shift is zero in
+every state, with flops left free, and simulating the module before and
+after over 4,000 random cycles found no output difference.
+
+**The proof is one-sided.** What it folds is true, but it does not find
+every constant. In those same three modules SAT still proves 4, 2 and 3
+other shifts zero in every state, and neither ANVIL nor a Yosys warning
+flags them. How common that is across all gates, and whether those gates
+should fold, has not been measured yet.
+
 ## Why not use the oracle to filter?
 
 An earlier design sketched an oracle (a Rust evaluator) that would run

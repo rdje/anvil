@@ -4005,6 +4005,63 @@ mod tests {
         );
     }
 
+    /// The exact shape from the module Yosys warned on: a term that is provably zero through a
+    /// replicated `And`, an `Or` of masked replicated bits, and a constant. The zero term sends the
+    /// walk through `exact_gate_value`, which shares the bounds memo, so this also proves the
+    /// tighter `Or` bound survives that path rather than being cached over.
+    #[test]
+    fn fold_proven_gates_proves_overshift_past_a_zero_term_and_masked_replicas() {
+        let mut m = Module {
+            max_ast_instances: 1,
+            factorization_level: FactorizationLevel::None,
+            ..Module::default()
+        };
+        let source = push_primary(&mut m, 0, 17);
+        let wide = push_primary(&mut m, 1, 32);
+        let bit_a = push_primary(&mut m, 2, 1);
+        let bit_b = push_primary(&mut m, 3, 1);
+        let bit_c = push_primary(&mut m, 4, 1);
+        let free = push_gate(&mut m, GateOp::Slice { hi: 7, lo: 0 }, vec![wide], 8);
+
+        let zero_bit = push_constant(&mut m, 1, 0);
+        let one_bit = push_constant(&mut m, 1, 1);
+        let dead = push_gate(&mut m, GateOp::And, vec![zero_bit, bit_a], 1);
+        let still_dead = push_gate(&mut m, GateOp::And, vec![dead, one_bit], 1);
+        let replicated_dead = push_gate(&mut m, GateOp::Concat, vec![still_dead; 8], 8);
+        let zero_term = push_gate(&mut m, GateOp::And, vec![replicated_dead, free], 8);
+
+        let m1 = push_constant(&mut m, 8, 0x4e);
+        let m2 = push_constant(&mut m, 8, 0x4b);
+        let rep_b = push_gate(&mut m, GateOp::Concat, vec![bit_b; 8], 8);
+        let rep_c = push_gate(&mut m, GateOp::Concat, vec![bit_c; 8], 8);
+        let masked_b = push_gate(&mut m, GateOp::And, vec![rep_b, m1], 8);
+        let masked_c = push_gate(&mut m, GateOp::And, vec![rep_c, m2], 8);
+        let or = push_gate(&mut m, GateOp::Or, vec![masked_b, masked_c], 8);
+
+        let c31 = push_constant(&mut m, 8, 0x1f);
+        let amount = push_gate(&mut m, GateOp::Add, vec![zero_term, or, c31], 8);
+        let shr = push_gate(&mut m, GateOp::Shr, vec![source, amount], 17);
+        m.outputs.push(Port {
+            id: 5,
+            name: "o_0".into(),
+            width: 17,
+            dir: Direction::Out,
+        });
+        m.drives.push((5, shr));
+
+        fold_proven_gates(&mut m);
+        assert!(
+            matches!(
+                &m.nodes[shr as usize],
+                Node::Constant {
+                    width: 17,
+                    value: 0
+                }
+            ),
+            "a shift by at least 31 of a 17-bit source is 0, as Yosys reports for this shape"
+        );
+    }
+
     /// The tighter `Or` bound must not prove what is not so. Here a mask reaches the top bit, so
     /// the sum really can wrap and the shift really can read the source.
     #[test]
