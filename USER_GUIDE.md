@@ -116,13 +116,14 @@ built-in trace with `--trace <level>`:
 
 | Level    | What you see                                                             |
 |----------|--------------------------------------------------------------------------|
-| `none`   | Silent (default). No overhead, no output. `off` accepted as alias.       |
+| `none`   | Silent (default). No output. `off` accepted as alias.                    |
 | `low`    | Module start/done, strategy chosen, retry / fallback warnings.           |
 | `medium` | Phase transitions inside each strategy, flop drain milestones.           |
 | `high`   | Per-frame / per-cone events, motif dispatch, terminal-tier picks, anti-collapse rollbacks. |
 | `debug`  | Strict super-set of `high`: every `pick_gate` return, every `intern_gate` / `intern_constant` create-or-reuse, with depth + width + node id. Use when you need to answer "who created this node?" |
 
-Trace output goes to stderr (so stdout stays clean for generated SV)
+Every level works in any build, including `--release`, and tracing never changes the
+generated design. Trace output goes to stderr (so stdout stays clean for generated SV)
 or to a file with `--trace-file <path>`:
 
 ```bash

@@ -33,11 +33,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`
 
 - ID: `TRUST-HARDENING.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Make --trace levels mean what the guide says in the build people run.`
   Acceptance: `MEASURED 2026-11-06, seed 1. Release build: low, medium, high and debug are byte-identical at 34 lines. Debug build: 34, 145, 3984 and 10349 lines. Cargo.toml sets tracing release_max_level_info, so everything below info is compiled out of release, while USER_GUIDE.md tabulates what each level shows and book/src/architecture.md says debug is strictly more verbose than high, with no mention of a build. Measure what lifting the cap costs in generation time, then either lift it, or make the flag refuse or warn and correct every document. Records that advise --trace debug for root-causing need checking too. A test must fail if the levels collapse again.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. THE DEFECT: Cargo.toml set tracing release_max_level_info, so low, medium, high and debug were byte-identical in release at 34 lines on seed 1, while USER_GUIDE.md tabulated what each shows and every build instruction says --release. It had been that way since tracing landed at b533288b, and every test of it ran in the dev profile, which the cap does not touch. MEASURED BEFORE DECIDING, two builds of one source, 7 alternating rounds so host drift lands on both: default 40 seeds -0.8 %, structured-emission-max 5 seeds +3.0 %, all-live 2 seeds +1.4 %, with overlapping spreads, so within noise on this shared host; binary 3,688,768 to 3,735,424 bytes. So the cap is lifted rather than the flag made to warn. THE RESULT: release now shows 34, 145, 3984 and 10349 lines at the four levels, and its debug trace is byte-identical to the debug build's. Generated output: 47 compared across three workloads, 0 differ, and tracing does not change it at any level. Two release runs give the same trace bytes, as the guide promises. GUARDS, tests/trace_levels.rs: the manifest may not cap levels, since a dev-profile test cannot see a release-only cap, and each level must show more than the one below while leaving the output alone. Two negative controls exit 101: putting the cap back, and disabling the debug flag. RECORDS THAT ADVISED --trace debug FOR ROOT-CAUSING are now true in release, and RULE-18-COMPACTION.2, which placed its stage counts at info level because debug was compiled out, is dated and stays. NOT DONE: an MCP path for the trace, MCP-COMPLETENESS.4. A worst-case workload for cost was not sought, so a very small module or a hotter path could show more than this. Checks: cargo test --test trace_levels; cargo test --lib; --test snapshots; scripts/hygiene.sh; scripts/book_gate.sh.`
+  Commit: `TRUST-HARDENING.1 — --trace did nothing in release, and lifting the cap costs nothing measurable`
 
 - ID: `TRUST-HARDENING.2`
   Status: `pending`
@@ -183,27 +183,27 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.1` | `pending` | **A measured defect:** a documented flag does nothing in the shipped build. |
-| 2 | `TRUST-HARDENING.2` | `pending` | The chapter that says what ANVIL refuses, and it looks stale. |
-| 3 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 4 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 5 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 6 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 7 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 8 | `TRUST-HARDENING.8` | `pending` | Accept-or-reject can never see a wrong-code bug. |
-| 9 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 10 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 11 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 12 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 13 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 14 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 15 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 16 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 17 | `TRUST-HARDENING.17` | `pending` | **A measured defect:** a documented Action input exits 2. |
-| 18 | `TRUST-HARDENING.18` | `pending` | **The book says things the corpus contradicts**, and the owner reviews the book. |
-| 19 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 20 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 1 | `TRUST-HARDENING.17` | `pending` | **A measured defect:** a documented Action input exits 2. |
+| 2 | `TRUST-HARDENING.18` | `pending` | **The book says things the corpus contradicts**, and the owner reviews the book. |
+| 3 | `TRUST-HARDENING.2` | `pending` | The chapter that says what ANVIL refuses, and it looks stale. |
+| 4 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 5 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 6 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 7 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 8 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 9 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 10 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 11 | `TRUST-HARDENING.8` | `pending` | Accept-or-reject can never see a wrong-code bug. |
+| 12 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 13 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 14 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 15 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 16 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 17 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 18 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 19 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
+| — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 
 ## Decisions
 
@@ -222,12 +222,14 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.1` | Two builds timed over 7 alternating rounds; 47 outputs compared; `cargo test --test trace_levels`; two `negative_control.sh probe` runs; `cargo test --lib`, `--test snapshots`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Cost within noise. 0 of 47 outputs moved. Controls exit 101. |
 | `2026-11-06` | `TRUST-HARDENING.21` | A real Yosys stall at a 5 s deadline; a real `tool_matrix` gate; 11 `negative_control.sh probe` runs; `cargo test --lib`, `--test snapshots`, `--test divergence_e2e`, `--test diff_sim`, `--test hunt_e2e`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Stall killed with `yosys-abc`, nothing left. Gate 12/0 across every tool. All 11 controls exit 101. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.1` | `TRUST-HARDENING.1 — --trace did nothing in release, and lifting the cap costs nothing measurable` | Removes a compile-time cap. |
 | `TRUST-HARDENING.21` | `TRUST-HARDENING.21 — a segfault was reading as a rejection and a hang stalled the sweep, and both have verdicts now` | With `YOSYS-ABC-COMPAT.3`. |
 
 ## Changelog
