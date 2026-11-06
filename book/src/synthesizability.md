@@ -268,6 +268,55 @@ real downstream-tool bug — both are valuable signal per the
 project's north star (surface downstream-tool bugs via
 valid-by-construction + downstream-acceptance-quality output).
 
+### A real mismatch, worked through
+
+On 2026-11-06, `anvil hunt --diff-sim` reported this on two `dedup-identity` seeds,
+with both simulators printing defined values on the same output:
+
+```text
+iverilog | verilator
+... 00027f ... | ... 027f80 ...
+```
+
+The cone of that output contained two shifts in a row. On its own, the shape is
+this, and it is legal code:
+
+```systemverilog
+module m(input logic [21:0] a, output logic [21:0] y);
+    logic [21:0] s;
+    assign s = a >> 3'h4;
+    assign y = s >> 3'h4;
+endmodule
+```
+
+Shifting right by 4 twice is a shift by 8, so for `a = 22'h13f800` the answer is
+`0013f8`:
+
+| Tool | `y` |
+| --- | --- |
+| Icarus 13.0 | `0013f8` |
+| Yosys 0.68 `eval` | `0013f8` |
+| Verilator 5.050 with `-fno-dfg-peephole` | `0013f8` |
+| Verilator 5.050 | `13f800`, wrong |
+
+Verilator folds the pair into one shift by the sum, and computes the sum in the
+3 bits of the literal, so 4 + 4 wraps to 0. Over 174 pairs of amounts on 2, 3, 4
+and 32-bit literals, in both directions, each built alone and checked against
+arithmetic, all 98 whose sum fits were right, and all 76 whose sum does not fit
+were wrong by exactly that wrap. ANVIL usually writes the narrowest literal that
+holds an amount, 313 of the 317 shifts in these two designs, which is how it reached this.
+
+This is a [known Verilator bug](https://github.com/verilator/verilator/issues/7955).
+It came in with 5.048 and its fix is in 5.052, according to upstream, so nothing here
+needs filing. If you run 5.048 or 5.050, expect `--diff-sim` to report it. Two more
+things worth knowing if you chase one of these yourself:
+
+- **`--trace` hides it.** Turning tracing on changes what Verilator optimizes, so a
+  waveform of the failing run shows every net agreeing. Check that a mismatch
+  survives your debugging flags before you read them.
+- **Surroundings hide it too.** The same pair of shifts read right when 1,696 such
+  modules shared one file, and wrong in a module of its own.
+
 ## Does synthesis preserve behaviour?
 
 Every check above asks whether a tool **accepts** a design. A synthesis tool
