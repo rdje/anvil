@@ -290,7 +290,7 @@ one of six verdicts:
 | `accept` | Clean, with no warnings | no finding |
 | `warn` | Exit 0, with a warning | `warning` |
 | `reject` | A non-zero exit | `reject` |
-| `crash` | Died on a fault such as a segmentation fault or abort, or exited `128` plus that signal as a wrapper script reports one | `crash` |
+| `crash` | Died on a fault such as a segmentation fault or abort, exited `128` plus that signal as a wrapper script reports one, or reported an internal fault in itself | `crash` |
 | `timeout` | Passed its deadline and was killed | `timeout` |
 | `interrupted` | Stopped from outside, by the memory guard or Ctrl-C | `interrupted` |
 
@@ -314,9 +314,13 @@ ANVIL_TOOL_DEADLINE_SECS=1800 cargo run --bin tool_matrix -- --out ./tool-matrix
 output directory, removed when the tool ends however it ended. A failed Yosys leaves
 its working directory behind, so without this those would build up on the system disk.
 
-**One limit.** A crash inside something a tool starts, and survives, reads as `reject`.
-If `yosys-abc` dies and Yosys reports that as an error and exits 1, the verdict is what
-Yosys said.
+**An exit code does not always show a fault.** Verilator exits 1 on an internal error,
+the same as an ordinary refusal, and Icarus prints `internal error:` and exits 0, which
+would otherwise read as clean. So ANVIL reads their output for that report.
+
+**Two limits.** Yosys has no such pattern yet, since no run has shown what its report looks
+like. And a crash inside something a tool starts, and survives, reads as `reject`: if
+`yosys-abc` dies and Yosys reports that as an error and exits 1, the verdict is what Yosys said.
 
 It is surfaced three ways over the one detector (decision `0017`: one
 home, no drift):

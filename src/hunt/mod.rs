@@ -741,6 +741,7 @@ mod tests {
         ToolInvocation {
             signal: None,
             timed_out: false,
+            internal_fault: false,
             tool: "verilator".to_string(),
             argv: vec!["verilator".to_string(), "--lint-only".to_string()],
             success,
@@ -1067,6 +1068,7 @@ mod tests {
         let failing = ToolInvocation {
             signal: None,
             timed_out: false,
+            internal_fault: false,
             tool: "verilator".to_string(),
             argv: vec![
                 "verilator".to_string(),

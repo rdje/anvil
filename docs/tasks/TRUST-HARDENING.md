@@ -187,11 +187,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.23`
-  Status: `pending`
+  Status: `done`
   Goal: `Recognise a tool's own report of an internal fault, whatever its exit code.`
   Acceptance: `Measured 2026-11-06. Icarus 13.0 prints internal error: NetProc::nex_input not implemented and exits 0, so tool_verdict reads Accept, since first_tool_warning scans Icarus output for warning: only. Verilator 5.050 prints %Error: Internal Error and exits 1, which reads Reject. Yosys and ABC reporting a failed child read the same way. So the clearest tool bugs are filed as clean or as ordinary rejections, and TRUST-HARDENING.21's crash verdict only sees signals and 128-plus exits. Extend tool_verdict per tool, from patterns read out of real output, so these read Crash. Test against the three reproducers in .24, with negative controls, and confirm no current gate's clean output matches.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. BEFORE: Icarus 13.0 prints internal error and exits 0, so tool_verdict read Accept, since first_tool_warning scans Icarus output for warning: only. Verilator 5.050 prints %Error: Internal Error and exits 1, which read Reject. AFTER: tool_internal_fault reads each tool's output, internal_fault goes on the invocation and off the wire when false, success goes false, and the verdict is Crash, so hunt reports crash. PATTERNS COME FROM REAL OUTPUT ONLY. Yosys has none, since no run has shown what its report looks like, and a guess could turn a real refusal into a false crash; the book says so. PROVED ON REAL TOOLS: the do...while and break reproducers from .24 on Verilator 5.050 and Icarus 13.0 both read Crash, with Icarus still exiting 0, by an ignored-by-default test. A real gate through every tool stays clean, so no false crash: tool_matrix --nested-generate-loop-gate --yosys-mode both --iverilog-compile, 12/0 across Verilator, both Yosys modes and Icarus. 5 strict controls, each a named failing test and not a compile error: the verdict ignoring the field, success ignoring it, each pattern disabled, and a pattern widened to any %Error, which must not read a real refusal as a fault. NOT COVERED: Yosys; a child's crash a tool survives and reports as its own error; sv2v and slang, which have no reproducer. Checks: cargo test --lib; --test snapshots; --test divergence_e2e; scripts/hygiene.sh; scripts/book_gate.sh.`
+  Commit: `TRUST-HARDENING.23 — a tool reporting its own internal fault could read as a clean accept, and now reads as a crash`
 
 - ID: `TRUST-HARDENING.24`
   Status: `deferred`
@@ -204,14 +204,14 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 2 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 3 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 4 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 5 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 6 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 7 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 8 | `TRUST-HARDENING.8` | `pending` | Accept-or-reject can never see a wrong-code bug. |
+| 1 | `TRUST-HARDENING.8` | `pending` | Accept-or-reject can never see a wrong-code bug. |
+| 2 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 3 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 4 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 5 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 6 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 7 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 8 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
 | 9 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
 | 10 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
 | 11 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
@@ -221,13 +221,13 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 15 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
 | 16 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
 | 17 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 18 | `TRUST-HARDENING.23` | `pending` | **An internal error with exit 0 reads as a clean accept.** |
-| 19 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 18 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
 | — | `TRUST-HARDENING.18` | `done` | **The book said no tasks and no `always_comb`.** 299 and 39 of 327 files disagreed. Rule 11, the flop and memory templates and the future-surface list now say what is true. |
 | — | `TRUST-HARDENING.2` | `done` | **The chapter described things ANVIL now does.** Differential testing, a private testbench, coverage readouts. No boundary moved. |
+| — | `TRUST-HARDENING.23` | `done` | **A tool's internal fault could read as a clean accept.** Now a crash, proved on the real reproducers, with a real gate staying clean. |
 
 ## Decisions
 
@@ -276,6 +276,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.23` | Real reproducers on real tools; a real gate; 5 strict controls; `cargo test --lib`, `--test snapshots`, `--test divergence_e2e`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Both read `crash`. Gate 12/0. All 5 controls are real failing tests. |
 | `2026-11-06` | `TRUST-HARDENING.2` | Each sentence read against the code; `scripts/book_gate.sh`. | Five descriptions corrected, four non-goals hold as written, and no boundary moved. |
 | `2026-11-06` | `TRUST-HARDENING.18` | A fresh corpus of 327 files, keyword and `always_ff` scan with comments stripped; Icarus re-probe; `cargo test --test book_examples`, `--lib`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 11 forbidden constructs in 0 of 327; `always_comb` in 299; `task automatic` in 39. |
 | `2026-11-06` | `TRUST-HARDENING.17` | The real script and binary with real tools; `cargo test --test action_flags`, `--bin anvil hunt`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Exit 0, 0 findings, 2 clean, with `--profile` on the command line. |
@@ -286,6 +287,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.23` | `TRUST-HARDENING.23 — a tool reporting its own internal fault could read as a clean accept, and now reads as a crash` | Banked reports do not move. |
 | `TRUST-HARDENING.2` | `TRUST-HARDENING.2 — the non-goals chapter described things ANVIL now does, and its boundaries still hold` | Book only. |
 | `TRUST-HARDENING.18` | `TRUST-HARDENING.18 — the book said no tasks and no always_comb, and every generated corpus disagrees` | Book and comments only. |
 | `TRUST-HARDENING.17` | `TRUST-HARDENING.17 — the Action's documented profile input failed every job that set it, and now works` | Adds a flag; no output moves. |

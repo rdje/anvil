@@ -67,6 +67,7 @@ fn inv(tool: &str, accept: bool) -> ToolInvocation {
     ToolInvocation {
         signal: None,
         timed_out: false,
+        internal_fault: false,
         tool: tool.to_string(),
         argv: vec![tool.to_string()],
         success: accept,

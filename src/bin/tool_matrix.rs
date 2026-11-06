@@ -14227,6 +14227,7 @@ mod tests {
         ToolInvocation {
             signal: None,
             timed_out: false,
+            internal_fault: false,
             tool: "probe".to_string(),
             argv: vec![],
             success: true,
@@ -15443,6 +15444,7 @@ mod tests {
             verilator: Some(ToolInvocation {
                 signal: None,
                 timed_out: false,
+                internal_fault: false,
                 tool: "verilator".to_string(),
                 argv: vec![],
                 success: true,
@@ -15456,6 +15458,7 @@ mod tests {
                 ToolInvocation {
                     signal: None,
                     timed_out: false,
+                    internal_fault: false,
                     tool: "yosys-without-abc".to_string(),
                     argv: vec![],
                     success: true,
@@ -15468,6 +15471,7 @@ mod tests {
                 ToolInvocation {
                     signal: None,
                     timed_out: false,
+                    internal_fault: false,
                     tool: "yosys-with-abc".to_string(),
                     argv: vec![],
                     success: false,
@@ -15481,6 +15485,7 @@ mod tests {
             iverilog_compile: Some(ToolInvocation {
                 signal: None,
                 timed_out: false,
+                internal_fault: false,
                 tool: "iverilog-compile".to_string(),
                 argv: vec![],
                 success: true,
@@ -15493,6 +15498,7 @@ mod tests {
             sv2v: Some(ToolInvocation {
                 signal: None,
                 timed_out: false,
+                internal_fault: false,
                 tool: "sv2v".to_string(),
                 argv: vec![],
                 success: true,
@@ -15505,6 +15511,7 @@ mod tests {
             slang: Some(ToolInvocation {
                 signal: None,
                 timed_out: false,
+                internal_fault: false,
                 tool: "slang".to_string(),
                 argv: vec![],
                 success: true,
@@ -16295,6 +16302,7 @@ mod tests {
         ToolInvocation {
             signal: None,
             timed_out: false,
+            internal_fault: false,
             tool: tool.to_string(),
             argv: vec![tool.to_string()],
             success,

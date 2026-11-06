@@ -324,6 +324,7 @@ mod tests {
         ToolInvocation {
             signal: None,
             timed_out: false,
+            internal_fault: false,
             tool: tool.to_string(),
             argv: vec![tool.to_string()],
             success,
@@ -345,6 +346,7 @@ mod tests {
         ToolInvocation {
             signal: None,
             timed_out: false,
+            internal_fault: false,
             version: Some(ver.to_string()),
             ..inv(tool, success, exit_code)
         }

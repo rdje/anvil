@@ -107,6 +107,28 @@ pub struct ToolInvocation {
     /// The tool passed its deadline and was killed. Off the wire when false.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub timed_out: bool,
+    /// The tool reported a fault in itself ([`tool_internal_fault`]), whatever it exited
+    /// with. Off the wire when false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub internal_fault: bool,
+}
+
+/// A tool's own report of a fault in itself, as opposed to a verdict on the input
+/// (`TRUST-HARDENING.23`). Exit codes do not show this. Verilator exits 1, which is the
+/// same as an ordinary refusal, and Icarus prints `internal error:` and exits 0, which
+/// reads as a clean accept.
+///
+/// Each pattern comes from real output on a reproducer. Yosys has none, because no run
+/// has shown what its report looks like, and guessing could turn a real refusal into a
+/// false crash.
+pub fn tool_internal_fault(tool_name: &str, stdout: &str, stderr: &str) -> Option<String> {
+    let mut lines = stdout.lines().chain(stderr.lines()).map(str::trim_start);
+    match tool_name {
+        "verilator" => lines.find(|line| line.starts_with("%Error: Internal Error")),
+        "iverilog-compile" => lines.find(|line| line.contains(": internal error:")),
+        _ => None,
+    }
+    .map(ToOwned::to_owned)
 }
 
 /// True for the signals a process gets from its own fault, as opposed to being told
@@ -144,8 +166,9 @@ pub enum ToolVerdict {
     Warn,
     /// The tool rejects the artifact: a non-zero (or unknown) exit code.
     Reject,
-    /// The tool died of its own fault, on a signal such as `SIGSEGV` or `SIGABRT`, or
-    /// exited `128 + signal` as a wrapper script reports one. Always a tool bug.
+    /// The tool died of its own fault, on a signal such as `SIGSEGV` or `SIGABRT`, exited
+    /// `128 + signal` as a wrapper script reports one, or reported an internal fault.
+    /// Always a tool bug.
     Crash,
     /// The tool passed its deadline and was killed. A hang, or a tool too slow for the
     /// deadline, which is what `ANVIL_TOOL_DEADLINE_SECS` is for.
@@ -167,7 +190,7 @@ pub fn tool_verdict(inv: &ToolInvocation) -> ToolVerdict {
         .is_some_and(|code| code > 128 && is_fault_signal(code - 128));
     if inv.timed_out {
         ToolVerdict::Timeout
-    } else if inv.signal.is_some_and(is_fault_signal) || wrapper_fault {
+    } else if inv.internal_fault || inv.signal.is_some_and(is_fault_signal) || wrapper_fault {
         ToolVerdict::Crash
     } else if inv.signal.is_some() {
         ToolVerdict::Interrupted
@@ -552,8 +575,17 @@ fn run_tool_within(
                 String::from_utf8_lossy(&output.stderr).as_ref(),
             );
             let signal = signal_of(&output.status);
-            let success = !timed_out && output.status.success() && warning.is_none();
-            let error = if timed_out {
+            let fault = tool_internal_fault(
+                tool_name,
+                String::from_utf8_lossy(&output.stdout).as_ref(),
+                String::from_utf8_lossy(&output.stderr).as_ref(),
+            );
+            let internal_fault = fault.is_some();
+            let success =
+                !timed_out && !internal_fault && output.status.success() && warning.is_none();
+            let error = if let Some(fault) = fault {
+                Some(fault)
+            } else if timed_out {
                 Some(format!(
                     "{tool_name} passed its {} s deadline and was killed",
                     deadline.as_secs()
@@ -592,11 +624,13 @@ fn run_tool_within(
                 version: None,
                 signal,
                 timed_out,
+                internal_fault,
             })
         }
         Err(err) => Ok(ToolInvocation {
             signal: None,
             timed_out: false,
+            internal_fault: false,
             tool: tool_name.to_string(),
             argv: std::iter::once(binary.to_string()).chain(argv).collect(),
             success: false,
@@ -1685,6 +1719,7 @@ fn run_tool_spec(
         .unwrap_or_else(|| ToolInvocation {
             signal: None,
             timed_out: false,
+            internal_fault: false,
             tool: spec.kind.binary().to_string(),
             argv: vec![spec.binary.clone()],
             success: false,
@@ -2369,6 +2404,110 @@ mod tests {
         .unwrap()
     }
 
+    /// The patterns come from real output, and a verdict on the input does not match them.
+    #[test]
+    fn an_internal_fault_is_told_from_a_verdict_on_the_input() {
+        let verilator =
+            "%Error: Internal Error: x.sv:3:51: ../V3Cfg.cpp:226: Non-convergent branch";
+        assert!(tool_internal_fault("verilator", verilator, "").is_some());
+        let icarus = "x.sv:3: internal error: NetProc::nex_input not implemented";
+        assert!(tool_internal_fault("iverilog-compile", "", icarus).is_some());
+        for clean in [
+            "%Error: x.sv:3:1: syntax error, unexpected endmodule",
+            "%Warning-WIDTH: x.sv:3:1: Operator ASSIGN expects 8 bits",
+            "x.sv:3: syntax error",
+            "a wire called internal_error_0 is not a report",
+        ] {
+            assert!(
+                tool_internal_fault("verilator", clean, "").is_none(),
+                "{clean}"
+            );
+            assert!(
+                tool_internal_fault("iverilog-compile", clean, "").is_none(),
+                "{clean}"
+            );
+        }
+        assert!(tool_internal_fault("yosys-with-abc", verilator, icarus).is_none());
+    }
+
+    /// Icarus prints its fault and exits 0, which used to read as a clean accept.
+    #[cfg(unix)]
+    #[test]
+    fn a_fault_printed_with_exit_zero_is_a_crash_and_not_an_accept() {
+        let dir = crate::paths::process_scratch("anvil-run-tool-fault-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let run = run_tool_within(
+            "iverilog-compile",
+            "sh",
+            vec![
+                "-c".to_string(),
+                "echo 'x.sv:3: internal error: NetProc::nex_input not implemented' >&2; exit 0"
+                    .to_string(),
+            ],
+            &dir,
+            "m",
+            Duration::from_secs(60),
+        )
+        .unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(run.exit_code, Some(0));
+        assert!(!run.success);
+        assert!(run.internal_fault);
+        assert_eq!(tool_verdict(&run), ToolVerdict::Crash);
+        assert!(run.error.unwrap().contains("internal error"));
+    }
+
+    /// The real reproducers, on the real tools. Run on demand:
+    /// `cargo test --lib -- --ignored real_internal_faults`.
+    #[cfg(unix)]
+    #[test]
+    #[ignore = "needs Verilator and Icarus"]
+    fn real_internal_faults_read_as_crashes() {
+        let dir = crate::paths::process_scratch("anvil-run-tool-real-fault-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let verilator = dir.join("do_while.sv");
+        std::fs::write(
+            &verilator,
+            "module p(input logic [7:0] a, output logic [7:0] y);\n\
+             always_comb begin\n y = a;\n do y = y + 8'd1; while (y < 8'd2);\nend\nendmodule\n",
+        )
+        .unwrap();
+        let icarus = dir.join("break.sv");
+        std::fs::write(
+            &icarus,
+            "module p(input logic [7:0] a, input logic [7:0] b, output logic [7:0] y);\n\
+             always_comb begin y = a; for (int i = 0; i < 4; i++) begin if (i == 2) break; y = y + b; end end\nendmodule\n",
+        )
+        .unwrap();
+        let v = run_tool_within(
+            "verilator",
+            "verilator",
+            vec!["--lint-only".to_string(), verilator.display().to_string()],
+            &dir,
+            "v",
+            Duration::from_secs(120),
+        )
+        .unwrap();
+        let (argv, _) = iverilog_module_argv(&dir, &icarus, "i");
+        let i = run_tool_within(
+            "iverilog-compile",
+            "iverilog",
+            argv,
+            &dir,
+            "i",
+            Duration::from_secs(120),
+        )
+        .unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(tool_verdict(&v), ToolVerdict::Crash, "{v:?}");
+        assert_eq!(tool_verdict(&i), ToolVerdict::Crash, "{i:?}");
+        assert_eq!(
+            i.exit_code,
+            Some(0),
+            "Icarus exits 0 on this, which is the point"
+        );
+    }
+
     /// A real segfault, end to end. This read `Reject` before, with no exit code.
     #[cfg(unix)]
     #[test]
@@ -2493,6 +2632,7 @@ mod tests {
         ToolInvocation {
             signal: None,
             timed_out: false,
+            internal_fault: false,
             tool: "verilator".to_string(),
             argv: vec!["verilator".to_string(), "--lint-only".to_string()],
             success,
@@ -2967,6 +3107,7 @@ mod tests {
         let inv = ToolInvocation {
             signal: None,
             timed_out: false,
+            internal_fault: false,
             tool: "slang".to_string(),
             argv: vec!["slang".to_string()],
             success: true,
