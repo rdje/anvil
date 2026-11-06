@@ -15,7 +15,7 @@ The owner asked for proposals that make ANVIL more powerful, efficient and flexi
 
 Every leaf here is `proposed`, which means captured and **not accepted**. Each states the idea, why it might be worth it, what evidence exists, and the cheapest experiment that would decide it. A search of the records on `2026-11-06` found no earlier tree for the ideas marked *absent*, but a keyword search can miss a differently worded record, so each leaf's first step is to confirm that.
 
-**Three of these press on stated non-goals** (`.11`, `.12`, `.13`). They are captured anyway, flagged for the owner's ruling, and not built without it. Construct breadth (*which SystemVerilog is missing*) is `CAPABILITY-BREADTH-EXPANSION.6`'s question, and robustness defects are `TRUST-HARDENING`'s; this tree holds what is left.
+**Six of these press on stated non-goals** (`.11`, `.12`, `.13`, `.24`, `.25`, `.26`). They are captured anyway, flagged for the owner's ruling, and not built without it. Construct breadth (*which SystemVerilog is missing*) is `CAPABILITY-BREADTH-EXPANSION.6`'s question, and robustness defects are `TRUST-HARDENING`'s; this tree holds what is left.
 
 ## Non-Goals
 
@@ -32,12 +32,12 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 - ID: `CAPABILITY-PROPOSALS`
   Status: `active`
   Goal: `proposals that would make ANVIL more powerful, efficient and flexible, each kept alive until adopted or declined`
-  Children: `CAPABILITY-PROPOSALS.1`, `CAPABILITY-PROPOSALS.2`, `CAPABILITY-PROPOSALS.3`, `CAPABILITY-PROPOSALS.4`, `CAPABILITY-PROPOSALS.5`, `CAPABILITY-PROPOSALS.6`, `CAPABILITY-PROPOSALS.7`, `CAPABILITY-PROPOSALS.8`, `CAPABILITY-PROPOSALS.9`, `CAPABILITY-PROPOSALS.10`, `CAPABILITY-PROPOSALS.11`, `CAPABILITY-PROPOSALS.12`, `CAPABILITY-PROPOSALS.13`, `CAPABILITY-PROPOSALS.14`, `CAPABILITY-PROPOSALS.15`, `CAPABILITY-PROPOSALS.16`
+  Children: `CAPABILITY-PROPOSALS.1`, `CAPABILITY-PROPOSALS.2`, `CAPABILITY-PROPOSALS.3`, `CAPABILITY-PROPOSALS.4`, `CAPABILITY-PROPOSALS.5`, `CAPABILITY-PROPOSALS.6`, `CAPABILITY-PROPOSALS.7`, `CAPABILITY-PROPOSALS.8`, `CAPABILITY-PROPOSALS.9`, `CAPABILITY-PROPOSALS.10`, `CAPABILITY-PROPOSALS.11`, `CAPABILITY-PROPOSALS.12`, `CAPABILITY-PROPOSALS.13`, `CAPABILITY-PROPOSALS.14`, `CAPABILITY-PROPOSALS.15`, `CAPABILITY-PROPOSALS.16`, `CAPABILITY-PROPOSALS.17`, `CAPABILITY-PROPOSALS.18`, `CAPABILITY-PROPOSALS.19`, `CAPABILITY-PROPOSALS.20`, `CAPABILITY-PROPOSALS.21`, `CAPABILITY-PROPOSALS.22`, `CAPABILITY-PROPOSALS.23`, `CAPABILITY-PROPOSALS.24`, `CAPABILITY-PROPOSALS.25`, `CAPABILITY-PROPOSALS.26`, `CAPABILITY-PROPOSALS.27`, `CAPABILITY-PROPOSALS.28`
 
 - ID: `CAPABILITY-PROPOSALS.1`
   Status: `proposed`
   Goal: `Metamorphic pairs: render one design through different surfaces and require the tool to agree with itself.`
-  Acceptance: `POWER. ANVIL already renders the same logic many ways: assign versus always_comb, case versus if, function versus inline, generate versus flat. Emit one IR through two renderings and any difference a single tool reports between them is a wrong-code bug, found with no simulator of ours and no second tool. Absent from the records. This is the hardware form of equivalence modulo inputs. EXPERIMENT: pair 100 seeds by hand and compare with Yosys sat and simulation. It needs renderings that do not shift the RNG, so .2 helps.`
+  Acceptance: `POWER. ANVIL already renders the same logic many ways: assign versus always_comb, case versus if, function versus inline, generate versus flat. Emit one IR through two renderings and any difference a single tool reports between them is a wrong-code bug, found with no simulator of ours and no second tool. Absent from the records. This is the hardware form of equivalence modulo inputs. EXPERIMENT: pair 100 seeds by hand and compare with Yosys sat and simulation. It needs renderings that do not shift the RNG, so .2 helps. [CORRECTED 2026-11-06, ADDITIVELY (0056): the label is wrong. These pairs are equal on all inputs, which makes this metamorphic testing, as in VeriEQ (33 new bugs, all confirmed, 27 fixed, read from its abstract only); EMI proper is .23. And it need not wait for .2: the survey found flop declarations unchanged in all 262 differing sequential pairs. MEASURED, NOT A BUG HUNT: 438 pairs across 9 surfaces gave 429 proved, 9 timeouts (all one seed), 0 counterexamples, each knob alone at 1.0 on small modules; my own re-run proved 3 of 3 with mux_if_emit_prob. Not yet tried in simulation, which is the half that sees Verilator and Icarus.]`
   Verification: `pending`
   Commit: `pending`
 
@@ -51,14 +51,14 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 - ID: `CAPABILITY-PROPOSALS.3`
   Status: `proposed`
   Goal: `Measure which tool code a corpus reaches, and steer toward what it misses.`
-  Acceptance: `POWER. Build Verilator and Yosys with coverage instrumentation under this volume, run the corpus, and read which tool code each knob adds. That gives CAPABILITY-BREADTH-EXPANSION.6 a measured answer to what a construct is worth instead of an argument. Absent from the records. EXPERIMENT: one tool, 11 profiles, coverage per profile. The tools are read as black boxes and nothing outside this repository is modified.`
+  Acceptance: `POWER. Build Verilator and Yosys with coverage instrumentation under this volume, run the corpus, and read which tool code each knob adds. That gives CAPABILITY-BREADTH-EXPANSION.6 a measured answer to what a construct is worth instead of an argument. Absent from the records. EXPERIMENT: one tool, 11 profiles, coverage per profile. The tools are read as black boxes and nothing outside this repository is modified. [ADDED 2026-11-06: I ranked this among the strongest when proposing it, and the evidence for closing the loop does not support that. In GrayC's own ablation, guidance moved coverage under 1 percent and bugs 6 versus 4; the large gain came from program validity, which ANVIL has by construction. AFL on Yosys found no crash in 144 CPU-hours. It stays worth doing as a measurement to rank constructs, and not as a feedback loop.]`
   Verification: `pending`
   Commit: `pending`
 
 - ID: `CAPABILITY-PROPOSALS.4`
   Status: `proposed`
   Goal: `Treat pathological tool cost as a finding, and reduce on it.`
-  Acceptance: `POWER. A 58-line ANVIL module takes ABC default script past 300 s, finishing at 494.95 s to shave 13977 ANDs to 13956, and 7 lines reproduce a stall (YOSYS-ABC-COMPAT.2). That is a tool bug class hunts do not look for on purpose. Add time and memory verdicts against a size-scaled baseline, a reducer oracle that can express too slow, and a finding class for it. EXPERIMENT: run the corpus under per-tool time limits and report outliers against size.`
+  Acceptance: `POWER. A 58-line ANVIL module takes ABC default script past 300 s, finishing at 494.95 s to shave 13977 ANDs to 13956, and 7 lines reproduce a stall (YOSYS-ABC-COMPAT.2). That is a tool bug class hunts do not look for on purpose, and published work reports it: VeriEQ 4 hangs, TransFuzz 2 performance bugs. Add time and memory verdicts against a size-scaled baseline, a reducer oracle that can express too slow, and a finding class for it. EXPERIMENT: run the corpus under per-tool time limits and report outliers against size.`
   Verification: `pending`
   Commit: `pending`
 
@@ -146,35 +146,134 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
   Verification: `pending`
   Commit: `pending`
 
+- ID: `CAPABILITY-PROPOSALS.17`
+  Status: `proposed`
+  Goal: `Compare one tool with itself under different settings.`
+  Acceptance: `POWER, CHEAP. verilator -O0 against -O3, and -fno-<optimization>, flags confirmed in verilator --help on 5.050. Both sides are 2-state, so X masking disappears, and it needs no generator work. Evidence: different optimization levels was the most efficient technique and the most effective at optimization bugs in the one head-to-head found, on C only; DeLoSo reports 19 faults, 15 fixed on Vivado and Yosys from configuration diversity, read from its abstract only. ANVIL today compares verdicts across Yosys modes and has one Verilator argv. EXPERIMENT: a column over the existing corpus.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-PROPOSALS.18`
+  Status: `proposed`
+  Goal: `Make differential simulation deep enough to see state.`
+  Acceptance: `POWER. DIFF_SIM_VECTORS is 8 in src/hunt/mod.rs, 3 of them fixed edge cases, so a sequential module is observed for 8 clocks after reset. TransFuzz measured throughput peaks at 38 to 2420 stimuli per circuit. Make the count a knob and measure mismatch yield against it rather than importing a number. Add CXXRTL as a third simulator, which accounts for 8 of TransFuzz 31 bugs and which the local Yosys can write, and post-synthesis simulation. No record found shows diff-sim run at campaign scale.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-PROPOSALS.19`
+  Status: `proposed`
+  Goal: `A reducer that shrinks the RTL, not just the knobs.`
+  Acceptance: `EFFICIENCY. downstream minimize holds the seed and shrinks knobs by coordinate descent, and each knob change shifts the RNG, so a candidate is a different design. Published reducers work on the design: Verismith AST reducer median 11 lines against C-Reduce 61 on mis-synthesis, and FuzNet starts from the failing output fan-in cone, which fits this IR closely. Options: keep only the disagreeing output cone in the IR, run the existing compaction, re-validate; and bundle sv-bugpoint, which is slang-based. A reduced artifact is not reproducible from seed and knobs, so ship it as derived evidence with provenance and re-check it with slang and Verilator. Needed before upstream reports read well.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-PROPOSALS.20`
+  Status: `proposed`
+  Goal: `Group findings, so a campaign reports bugs rather than failures.`
+  Acceptance: `EFFICIENCY. HuntReport is per seed and a finding is labelled only reject or warning. Verismith saw 7224 failing cases on one Yosys commit that were 4 distinct bugs, and FuzNet analysed 1730 failures to find 2 functional bugs. Group by tool, verdict and normalized first error line as a floor, and keep a known-bug suppression list. Note stack-hash dedup can also drop real bugs (Klees et al.), so state what grouping can hide. Depends on TRUST-HARDENING.21 for crash and timeout classes.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-PROPOSALS.21`
+  Status: `proposed`
+  Goal: `Run a campaign at the scale that finds bugs, and say what it could have detected.`
+  Acceptance: `POWER AND TRUST. The largest on record here is 960 artifacts, about 1.3 hours, acceptance only, which can easily miss a class rarer than about 0.31 percent per artifact (rule of three). Verismith used 18000 CPU-hours and TransFuzz about 9216 process-hours. A search of the records finds no confirmed upstream bug from ANVIL. That is the strongest evidence gap in this project and should be said plainly. Sequence after TRUST-HARDENING.8 and .21, and .17, .18 and .20, within the shared host limit: this may need a dedicated machine, which is the owner decision. State power, bank results, and report what was found including nothing.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-PROPOSALS.22`
+  Status: `proposed`
+  Goal: `Operator breadth with by-construction guards: signed, divide, modulo, power, arithmetic shift.`
+  Acceptance: `POWER. GateOp has none of them and 200 default modules contain 0 signed, /, %, ** or >>>. By title, at least 5 of TransFuzz 31 bugs involve an operator ANVIL never emits. Csmith precedent: guard undefined cases by construction, since a division by zero yields X and masks bugs. Costs: Verismith removed division and modulo for most testing because of solver cost, so this pushes against TRUST-HARDENING.8; and / % ** need checking against the synthesizable-only rule per tool. Feeds CAPABILITY-BREADTH-EXPANSION.6, whose rows include them; this leaf holds the IR-level design and evidence.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-PROPOSALS.23`
+  Status: `proposed`
+  Goal: `Equivalence modulo inputs proper: input-guarded variants.`
+  Acceptance: `POWER. EMI found 147 confirmed bugs in GCC and LLVM in 11 months, but was the least efficient of three in the only head-to-head found. In the IR, a guard driven by a free input cannot be pruned by synthesis, which avoids simulation profiling. Friction: ANVIL removes logic nothing reads, though a guard input counts as a read. Sequence after .1, which has a stronger oracle.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-PROPOSALS.24`
+  Status: `proposed`
+  Goal: `NON-GOAL: a separate lane of deliberately invalid inputs.`
+  Acceptance: `POWER. ChiGen finds parser crashes and error-path bugs that maintainers acknowledged. CONFLICTS with README principle 2 and validity by construction, so it could only ever be a separate lane. A caution from the survey: Clang-Proto-Fuzzer was abandoned because developers were reluctant to fix what it found. Needs an owner ruling.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-PROPOSALS.25`
+  Status: `proposed`
+  Goal: `NON-GOAL: injecting real code into generated designs.`
+  Acceptance: `POWER. Creal has the strongest number in this group, 132 reported, 121 confirmed unknown, 101 fixed in nine months, mostly miscompilations, but on C. CONFLICTS with no realistic designs and raises licensing questions on what is injected. Needs an owner ruling.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-PROPOSALS.26`
+  Status: `proposed`
+  Goal: `NON-GOAL: LLM-assisted generation.`
+  Acceptance: `The weakest evidence in the survey: GI-RTL-Fuzz has no maintainer status, one run and a metric of its own. CONFLICTS with byte reproducibility and validity by construction. Captured so it is not lost; I do not recommend it.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-PROPOSALS.27`
+  Status: `proposed`
+  Goal: `Run the tools under sanitizers.`
+  Acceptance: `POWER. A sanitized build can turn silent memory errors into crashes: ChiGen moved Verilator crashes from 47 to 52. A CAUTION with teeth: under ASan every ChiGen population, including human-written designs, shows 712 to 754 Yosys crashes, which suggests noise a generator should not claim. So baseline against human-written designs before counting anything. Build under this volume and treat the tools as black boxes. After TRUST-HARDENING.21.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-PROPOSALS.28`
+  Status: `proposed`
+  Goal: `Tune module size per oracle.`
+  Acceptance: `EFFICIENCY. Default modules are a median 2636 lines over 40 seeds. Verismith found about 700 lines best overall, with shorter finding mis-synthesis and longer finding crashes, and equivalence checking times out on default-size modules. Line counts do not compare across generators, so measure yield and cost per oracle here. Interacts with .15.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `CAPABILITY-PROPOSALS.1` | `proposed` | Finds wrong-code bugs with no oracle of ours. |
-| 2 | `CAPABILITY-PROPOSALS.2` | `proposed` | Would make knob-off bisection valid, which the records say it is not today. |
-| 3 | `CAPABILITY-PROPOSALS.3` | `proposed` | Turns *worth adding* into a measurement. |
-| 4 | `CAPABILITY-PROPOSALS.4` | `proposed` | Evidence from today: a real stall found by accident. |
-| 5 | `CAPABILITY-PROPOSALS.5` | `proposed` | Regression across tool versions, which nothing does today. |
-| 6 | `CAPABILITY-PROPOSALS.6` | `proposed` | Partly exists, so the gap needs naming. |
-| 7 | `CAPABILITY-PROPOSALS.7` | `proposed` | Widens who ANVIL can stress. |
-| 8 | `CAPABILITY-PROPOSALS.8` | `proposed` | Large, and captured so it is not lost. |
-| 9 | `CAPABILITY-PROPOSALS.9` | `proposed` | Reach beyond agents and the CLI. |
-| 10 | `CAPABILITY-PROPOSALS.10` | `proposed` | The natural interface for an agent. |
-| 11 | `CAPABILITY-PROPOSALS.11` | `proposed` | **Needs an owner ruling.** |
-| 12 | `CAPABILITY-PROPOSALS.12` | `proposed` | **Needs an owner ruling.** |
-| 13 | `CAPABILITY-PROPOSALS.13` | `proposed` | **Needs an owner ruling.** |
-| 14 | `CAPABILITY-PROPOSALS.14` | `proposed` | Later, and conditional on real use. |
+| 2 | `CAPABILITY-PROPOSALS.17` | `proposed` | Well evidenced, cheap and independent. |
+| 3 | `CAPABILITY-PROPOSALS.18` | `proposed` | Eight clocks cannot reach most state. |
+| 4 | `CAPABILITY-PROPOSALS.20` | `proposed` | Scaling up without this drowns the results. |
+| 5 | `CAPABILITY-PROPOSALS.19` | `proposed` | Needed before scale. |
+| 6 | `CAPABILITY-PROPOSALS.21` | `proposed` | Establishes whether ANVIL finds real bugs. |
+| 7 | `CAPABILITY-PROPOSALS.22` | `proposed` | Direct evidence, real cost. |
+| 8 | `CAPABILITY-PROPOSALS.4` | `proposed` | Evidence from today: a real stall found by accident. |
+| 9 | `CAPABILITY-PROPOSALS.5` | `proposed` | Regression across tool versions, which nothing does today. |
+| 10 | `CAPABILITY-PROPOSALS.2` | `proposed` | Would make knob-off bisection valid, which the records say it is not today. |
+| 11 | `CAPABILITY-PROPOSALS.3` | `proposed` | Turns *worth adding* into a measurement. |
+| 12 | `CAPABILITY-PROPOSALS.16` | `proposed` | No tool has seen a memory next to real logic from ANVIL. |
+| 13 | `CAPABILITY-PROPOSALS.28` | `proposed` | Equivalence already times out at default size. |
+| 14 | `CAPABILITY-PROPOSALS.6` | `proposed` | Partly exists, so the gap needs naming. |
 | 15 | `CAPABILITY-PROPOSALS.15` | `proposed` | More findings per hour, if it pays. |
-| 16 | `CAPABILITY-PROPOSALS.16` | `proposed` | No tool has seen a memory next to real logic from ANVIL. |
+| 16 | `CAPABILITY-PROPOSALS.10` | `proposed` | The natural interface for an agent. |
+| 17 | `CAPABILITY-PROPOSALS.7` | `proposed` | Widens who ANVIL can stress. |
+| 18 | `CAPABILITY-PROPOSALS.9` | `proposed` | Reach beyond agents and the CLI. |
+| 19 | `CAPABILITY-PROPOSALS.8` | `proposed` | Large, and captured so it is not lost. |
+| 20 | `CAPABILITY-PROPOSALS.23` | `proposed` | Weaker than `.1` on the evidence. |
+| 21 | `CAPABILITY-PROPOSALS.27` | `proposed` | After crash verdicts exist. |
+| 22 | `CAPABILITY-PROPOSALS.14` | `proposed` | Later, and conditional on real use. |
+| 23 | `CAPABILITY-PROPOSALS.11` | `proposed` | **Needs an owner ruling.** |
+| 24 | `CAPABILITY-PROPOSALS.12` | `proposed` | **Needs an owner ruling.** |
+| 25 | `CAPABILITY-PROPOSALS.13` | `proposed` | **Needs an owner ruling.** |
+| 26 | `CAPABILITY-PROPOSALS.24` | `proposed` | **Needs an owner ruling.** |
+| 27 | `CAPABILITY-PROPOSALS.25` | `proposed` | **Needs an owner ruling.** |
+| 28 | `CAPABILITY-PROPOSALS.26` | `proposed` | Weak evidence, and not recommended. |
 
 ## Decisions
 
 - `2026-11-06`: **`proposed` until its experiment says otherwise.** A proposal's appeal is not evidence.
 - `2026-11-06`: **Non-goal conflicts are surfaced, not resolved here.**
 
+- `2026-11-06`: **Ordered by evidence, not by when I thought of it.** A survey of published work finds ANVIL's biggest gap is its oracle and not its generator: wrong-code bugs are most of what fuzzers report, and the default loop asks only whether a tool accepted the input. So the cheap oracles come first (`.1`, `.17`, `.18`, with `TRUST-HARDENING.8` and `.21`), then what makes scale usable (`.20`, `.19`), then scale itself (`.21`). I withdrew my ranking of `.3` near the top on what the evidence says, and `.2` rests on this repository's own records, with no outside evidence either way. **Limits:** nearly every published comparison is run by its winner, and bug counts do not compare across tools. Local probes show feasibility and are not a bug hunt.
+- `2026-11-06`: **Sources, kept here because the full survey sits in scratch** (`.cache/scratch/capability-inventory/sota.md`): [Verismith](https://johnwickerson.github.io/papers/verismith_fpga20.pdf), [TransFuzz](https://www.usenix.org/system/files/conference/usenixsecurity25/sec24winter-prepub-328-solt.pdf), [VeriEQ](https://2026.splashcon.org/details/oopsla-2026/37/VeriEQ-Finding-Verilog-Simulators-and-Synthesizers-Bugs-with-Equivalence-Circuit-Tra), [FuzNet](https://www.doc.ic.ac.uk/~afd/papers/2026/FPGA.pdf), [ChiGen](https://arxiv.org/abs/2504.06295), [Swarm, via Regehr](https://experts.nau.edu/en/publications/swarm-testing/), [EMI](https://www.cs.ucdavis.edu/~su/publications/emi.pdf), [Csmith](https://users.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf), [GrayC](https://www.doc.ic.ac.uk/~afd/papers/2023/ISSTA.pdf).
+
 ## Open Questions
 
-- The owner's rulings on `.11`, `.12` and `.13`.
+- The owner's rulings on `.11`, `.12`, `.13`, `.24`, `.25` and `.26`.
 
 ## Blockers
 

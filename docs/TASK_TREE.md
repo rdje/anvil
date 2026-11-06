@@ -94,7 +94,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `AGENT-APP-INTEGRATION` | **`.0` next** — a dated requirement matrix per host from primary sources. Local before remote, and no listing without the owner's say. |
 | `TRUST-HARDENING` | **`.1` next** — `--trace` levels are byte-identical in a release build. Twenty-one named ways to be wrong silently. |
 | `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
-| `CAPABILITY-PROPOSALS` | **`.1` next** — sixteen proposals, none accepted yet, each with the experiment that decides it. Three need an owner ruling on a non-goal. |
+| `CAPABILITY-PROPOSALS` | **`.1` next** — twenty-eight proposals, none accepted yet, ordered by evidence, each with the experiment that decides it. Six need an owner ruling on a non-goal. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **`.4f` next** — Xor's bound, left in a sentence with no owner. `.4e` closed `2026-11-06`: `.4d`'s census claim was false, and the fix now reaches its module, reading 0 warnings over 440 runs and moving 3 of 200 default modules, each reviewed. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
 | `STRUCTURED-EMISSION-EXPANSION-2` | **`.4f` next** — a pre-commit doctrine costed on its cheap cases only; `.4d` observed a **97.56 s** rebuild against a **21.48 s** driver. `.4e1a` closed: on an owner challenge, two `.4e` findings hold and the third's **reason** was false — the sweep is blind by its own **ordering**, not structurally, which makes it fixable. |
