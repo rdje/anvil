@@ -533,11 +533,32 @@ pub fn tool_version(binary: &str) -> Option<String> {
         .or_else(|| first_non_empty(String::from_utf8_lossy(&output.stderr).as_ref()))
 }
 
+/// Whether a Yosys warning reports an optimization Yosys chose not to apply, rather than
+/// anything about the RTL (`SIGNOFF-AUTOMATION-EXPANSION.4b`). `peepopt`'s `shiftadd` rule
+/// declines a rewrite whose padding would exceed its resource limit and says so:
+///
+/// ```text
+/// candiate for shiftadd optimization (shifting 'a' by 'b - 3' bits) was ignored to avoid
+/// high resource usage, see help peepopt
+/// ```
+///
+/// Yosys spells it `candiate`, so the match starts after that word and survives a spelling
+/// fix. **Both phrases are required**, so this exempts that one sentence and no other
+/// shiftadd message. `scripts/yosys_warning_census.py` found no other message of this kind,
+/// and `result of shift operation is always constant` is a true statement about generated
+/// logic that must stay a failure.
+fn is_yosys_ignored_optimization(line: &str) -> bool {
+    line.contains("for shiftadd optimization")
+        && line.contains("was ignored to avoid high resource usage")
+}
+
 /// The first warning line a tool emitted, per-tool. A warning is a *failure*
 /// for ANVIL's signoff bar (the generated RTL must be boringly clean), so
 /// `run_tool` folds a non-`None` result into `success = false`. Verilator uses
 /// `%Warning-…`; Yosys uses `Warning:` / `: Warning:`; iverilog is matched
 /// case-insensitively on `warning:`.
+///
+/// One Yosys message is exempt, by its exact wording: [`is_yosys_ignored_optimization`].
 pub fn first_tool_warning(tool_name: &str, stdout: &str, stderr: &str) -> Option<String> {
     match tool_name {
         "verilator" => stdout
@@ -550,7 +571,10 @@ pub fn first_tool_warning(tool_name: &str, stdout: &str, stderr: &str) -> Option
             .lines()
             .chain(stderr.lines())
             .map(str::trim_start)
-            .find(|line| line.starts_with("Warning:") || line.contains(": Warning:"))
+            .find(|line| {
+                (line.starts_with("Warning:") || line.contains(": Warning:"))
+                    && !is_yosys_ignored_optimization(line)
+            })
             .map(ToOwned::to_owned),
         "iverilog-compile" => stdout
             .lines()
@@ -2322,6 +2346,52 @@ mod tests {
         assert_eq!(yosys_mode_slug(YosysMode::WithoutAbc), "without-abc");
         assert_eq!(yosys_mode_slug(YosysMode::WithAbc), "with-abc");
         assert_eq!(yosys_mode_slug(YosysMode::Both), "both");
+    }
+
+    /// The hint's wording is Yosys 0.68's, read out of its binary. It is exempt on its own and
+    /// must not hide a real warning beside it, and its sibling messages stay failures.
+    #[test]
+    fn yosys_ignored_optimization_hint_is_exempt_and_nothing_else_is() {
+        const HINT: &str = "Warning: at x.sv:3.1-3.9: candiate for shiftadd optimization \
+                            (shifting 'a' by 'b - 3' bits) was ignored to avoid high resource \
+                            usage, see help peepopt";
+        assert_eq!(first_tool_warning("yosys-with-abc", HINT, ""), None);
+        assert_eq!(
+            first_tool_warning(
+                "yosys-without-abc",
+                &HINT.replace("candiate", "candidate"),
+                ""
+            ),
+            None,
+            "a spelling fix in a later Yosys must not turn the hint into a failure"
+        );
+
+        let shift = "Warning: at x.sv:4.1-4.9: result of shift operation is always constant \
+                     (shifting 'a' by 'b + 31' bits)";
+        assert_eq!(
+            first_tool_warning("yosys-with-abc", shift, "").as_deref(),
+            Some(shift),
+            "a true statement about generated logic stays a failure"
+        );
+        let both = format!("{HINT}\n{shift}");
+        assert_eq!(
+            first_tool_warning("yosys-with-abc", &both, "").as_deref(),
+            Some(shift),
+            "the exemption must not hide the real warning after it"
+        );
+        assert!(
+            first_tool_warning(
+                "yosys-with-abc",
+                "Warning: candiate for shiftadd optimization failed",
+                ""
+            )
+            .is_some(),
+            "both phrases are required"
+        );
+        assert!(
+            first_tool_warning("verilator", HINT, "").is_none(),
+            "verilator keys on its own form, so this line is not a verilator warning either way"
+        );
     }
 
     #[test]

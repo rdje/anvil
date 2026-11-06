@@ -1,0 +1,47 @@
+# `scripts/yosys_warning_census.py`
+
+Catalogued under **12. Emitted-artifact quality** of [`TOOLBOX.md`](../../TOOLBOX.md) Part 1,
+which carries this instrument's one-line summary and its invocation.
+
+## What it pinpoints
+
+**which `Warning:` lines Yosys actually says about ANVIL's RTL, across the knob space.**
+`downstream::first_tool_warning` fails a Yosys run on any such line, so a message that is not about
+the design needs measuring before anything is exempted. A narrowing picked from one observed message
+would be a rule fitted to a sample of one.
+
+**The corpus is the knob space, not the seed axis.** It reuses `hunt_sweep.py`'s profiles, because a
+seed sweep at default knobs re-measures what every gate already covers.
+
+**It runs the harness's own plans**, read out of `src/downstream/mod.rs`, so it cannot measure a
+different script from the one that decides pass or fail.
+
+**Messages are normalized, not matched against a list.** Identifiers and numbers become placeholders,
+so a message never seen before gets its own row. It classifies nothing: which rows report a defect is
+for a ruling.
+
+**Measured `2026-11-06`** on Yosys 0.68, 11 profiles at 20 seeds, both plans: 220 artifacts, 440 runs, 2
+warning lines, 1 class, `result of shift operation is always constant`, on one artifact.
+
+**A zero for a rarer message is not exhaustion.** The `shiftadd` hint that opened this work appeared 0
+times here and once in 960 artifacts on an older Yosys.
+
+**NOT a gate:** it builds and shells out. Exit `0` measured, `2` a floor: no artifact reached Yosys, a
+Yosys run passed its deadline, or the plans could not be read from the source. Yosys's temporary files
+go under `.cache/scratch/` through `TMPDIR`.
+
+## Output
+
+For each class: its line count, the artifacts and profiles carrying it, the plans it appeared under, the
+normalized message and one verbatim example. `--json` gives the same.
+
+**10 rung-R1 `--self-test` rows**, with no build and no tool. `S1` reads the plans from the live source,
+`S3` makes a source with no plan a floor, and `S9` proves a new message gets its own row.
+
+## Running it
+
+```bash
+python3 scripts/yosys_warning_census.py --self-test
+python3 scripts/yosys_warning_census.py                        # 11 profiles, 20 seeds each
+python3 scripts/yosys_warning_census.py --seeds 3 --profiles all-live
+```
