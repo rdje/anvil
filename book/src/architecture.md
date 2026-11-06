@@ -194,7 +194,7 @@ main  ->  lib  ->  gen  ->  ir
   Verilator/Yosys/Icarus acceptance checks, and write an aggregated
   report. Yosys is an explicit harness axis: the binary can run the
   current stable `synth -noabc` path, the explicit ABC-enabled
-  `synth -noabc; abc -fast; opt -fast; check` path, or both as
+  `synth -noabc; abc -script "+strash;dretime;map"; opt -fast; check` path, or both as
   separate sub-runs per generated file. Icarus is opt-in through
   `--iverilog-compile`, which shells `iverilog -g2012` and records a
   warning-clean compile/elaboration result without running a testbench.
@@ -249,9 +249,11 @@ than accidental:
    so "green" means no errors and no warnings. It has explicit Yosys
    mode selection (`without-abc`, `with-abc`, or `both`) and an
    explicit `--iverilog-compile` acceptance column. The Yosys
-   ABC-enabled path uses `abc -fast` rather than Yosys's raw default
-   `synth` script because the latter was emitting a non-actionable ABC
-   warning bucket on extracted combinational subnetworks. The path to
+   ABC-enabled path names its own short script (`strash; dretime; map`,
+   which is what the `abc -fast` flag ran before Yosys removed it) rather
+   than using ABC's default. The default first emitted a non-actionable
+   warning bucket on extracted combinational subnetworks, and on Yosys 0.68
+   it stalled for over 300 seconds on a 58-line generated module. The path to
    the current green state needed construction-time comparison proofs,
    a post-construction exact-value cleanup pass on the settled graph,
    a repo-owned ABC script choice, and static structured-gate lowering

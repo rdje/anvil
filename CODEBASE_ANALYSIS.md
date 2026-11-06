@@ -2199,7 +2199,7 @@ src/
 │                     `--yosys-mode <without-abc|with-abc|both>`
 │                     selects the current stable `synth -noabc`
 │                     baseline, the explicit ABC-enabled
-│                     `synth -noabc; abc -fast; opt -fast; check`
+│                     `synth -noabc; abc -script "+strash;dretime;map"; opt -fast; check`
 │                     harness path, or both as separate sub-runs per
 │                     file. `--iverilog-compile` shells
 │                     `iverilog -g2012` and records a warning-clean

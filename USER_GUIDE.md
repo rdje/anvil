@@ -1542,7 +1542,7 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   modes / Icarus compile 12/0.
 - `--yosys-mode <without-abc|with-abc|both>` to choose the current
   stable `synth -noabc` path, the explicit ABC-enabled
-  `abc -fast` path, or both as separate sub-runs per generated file.
+  `abc -script "+strash;dretime;map"` path, or both as separate sub-runs per generated file.
 - `--iverilog-compile` to add an Icarus Verilog compile/elaboration
   column. The harness shells `iverilog -g2012` for each emitted module
   or design and records the result under `iverilog_compile` in the
@@ -2381,7 +2381,7 @@ iverilog -g2012 -s <top-module> -o generated-hier/design.vvp generated-hier/*.sv
 To probe the ABC-enabled path explicitly:
 
 ```bash
-yosys -p "read_verilog -sv generated/mod_42_0000.sv; synth -noabc; abc -fast; opt -fast; stat; check"
+yosys -p "read_verilog -sv generated/mod_42_0000.sv; synth -noabc; abc -script \"+strash;dretime;map\"; opt -fast; stat; check"
 ```
 
 All enabled smoke tools should succeed on every generated file. If one

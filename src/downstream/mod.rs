@@ -377,8 +377,11 @@ pub fn run_yosys_design(
 }
 
 /// The Yosys `-p` script(s) for a single module under `mode`. `without-abc`
-/// is the stable baseline (`synth -noabc; stat`); `with-abc` is the
-/// warning-clean ABC path (`synth -noabc; abc -fast; opt -fast; stat; check`).
+/// is the stable baseline (`synth -noabc; stat`); `with-abc` is the warning-clean ABC
+/// path. Its script is spelled out because Yosys removed `abc -fast`, and this is what
+/// that flag ran: `strash; dretime; map`. ABC's current default script stalled for over
+/// 300 s on a 58-line generated module, so plain `abc` is not an equivalent
+/// (`YOSYS-ABC-COMPAT.1`).
 pub fn yosys_invocations(mode: YosysMode, sv_path: &Path) -> Vec<(&'static str, String)> {
     let escaped = escape_for_double_quotes(sv_path);
     match mode {
@@ -389,7 +392,7 @@ pub fn yosys_invocations(mode: YosysMode, sv_path: &Path) -> Vec<(&'static str, 
         YosysMode::WithAbc => vec![(
             "yosys-with-abc",
             format!(
-                "read_verilog -sv \"{escaped}\"; synth -noabc; abc -fast; opt -fast; stat; check"
+                "read_verilog -sv \"{escaped}\"; synth -noabc; abc -script \"+strash;dretime;map\"; opt -fast; stat; check"
             ),
         )],
         YosysMode::Both => vec![
@@ -400,7 +403,7 @@ pub fn yosys_invocations(mode: YosysMode, sv_path: &Path) -> Vec<(&'static str, 
             (
                 "yosys-with-abc",
                 format!(
-                    "read_verilog -sv \"{escaped}\"; synth -noabc; abc -fast; opt -fast; stat; check"
+                    "read_verilog -sv \"{escaped}\"; synth -noabc; abc -script \"+strash;dretime;map\"; opt -fast; stat; check"
                 ),
             ),
         ],
@@ -425,7 +428,7 @@ pub fn yosys_design_invocations(
         YosysMode::WithAbc => vec![(
             "yosys-with-abc",
             format!(
-                "read_verilog -sv {escaped_files}; synth -top {top} -noabc; abc -fast; opt -fast; stat; check"
+                "read_verilog -sv {escaped_files}; synth -top {top} -noabc; abc -script \"+strash;dretime;map\"; opt -fast; stat; check"
             ),
         )],
         YosysMode::Both => vec![
@@ -438,7 +441,7 @@ pub fn yosys_design_invocations(
             (
                 "yosys-with-abc",
                 format!(
-                    "read_verilog -sv {escaped_files}; synth -top {top} -noabc; abc -fast; opt -fast; stat; check"
+                    "read_verilog -sv {escaped_files}; synth -top {top} -noabc; abc -script \"+strash;dretime;map\"; opt -fast; stat; check"
                 ),
             ),
         ],
@@ -2218,8 +2221,10 @@ mod tests {
         assert_eq!(with[0].0, "yosys-with-abc");
         assert!(with[0]
             .1
-            .contains("synth -noabc; abc -fast; opt -fast; stat; check"));
-        assert!(with[0].1.contains("abc -fast"));
+            .contains("synth -noabc; abc -script \"+strash;dretime;map\"; opt -fast; stat; check"));
+        // Yosys removed `abc -fast`, and its default script stalled for over 300 s on a
+        // 58-line module, so the plan names the fast script itself (`YOSYS-ABC-COMPAT.1`).
+        assert!(!with[0].1.contains("abc -fast"));
 
         let both = yosys_invocations(YosysMode::Both, path);
         assert_eq!(both.len(), 2);
@@ -2248,7 +2253,7 @@ mod tests {
         assert_eq!(with.len(), 1);
         assert!(with[0]
             .1
-            .contains("synth -top top_mod -noabc; abc -fast; opt -fast; stat; check"));
+            .contains("synth -top top_mod -noabc; abc -script \"+strash;dretime;map\"; opt -fast; stat; check"));
     }
 
     #[test]
