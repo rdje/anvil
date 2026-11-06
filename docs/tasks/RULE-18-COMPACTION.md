@@ -81,11 +81,11 @@ frame machine's fallback keeps one existing operand and says nothing about the o
   Commit: `this RULE-18-COMPACTION.0 commit`
 
 - ID: `RULE-18-COMPACTION.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Give the counts a tracked producer: report them from finalize_generated_module and census them with a tracked instrument.`
   Acceptance: `The module-finalized trace line carries the stage counts, read rather than recomputed by the instrument. No RNG is drawn and no byte of generated RTL moves, proved by tests/snapshots.rs. scripts/orphan_sweep_census.py runs a stated corpus, prints its denominators, floors on an empty run and has a self-test. The probe's table is re-derived and any difference is reported rather than reconciled by assumption. The book states the measured size in the by-construction chapter.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. MEASURED by scripts/orphan_sweep_census.py, which reads the module-finalized trace line and holds no second definition of an orphan. The three windows, seeds 1..40 / 41..80 / 201..240 at default knobs: one-hop orphans entering finalization 3,800 of 49,466 (7.7 %, 38 of 40 modules) / 3,847 of 50,622 (7.6 %, 39 of 40) / 3,230 of 43,246 (7.5 %, 32 of 40); just before the sweep 4,854 of 46,491 (10.4 %) / 4,769 of 47,790 (10.0 %) / 3,993 of 40,792 (9.8 %); gates the sweep removes 8,694 (18.7 %) / 7,387 (15.5 %) / 6,146 (15.1 %); other nodes removed 7,143 / 7,102 / 6,018; flops removed 73 of 1,183 (6.2 %) / 34 of 1,156 (2.9 %) / 26 of 994 (2.6 %); orphans after the sweep 0 in all 120 modules. THE REVERTED PROBE'S TABLE REPRODUCES TO THE UNIT on seeds 1..40, from a new counting path on a build with the fields permanent. THE FIRST-WINDOW FIGURE WAS THE HIGH END of the gate-removal range, which is why the book publishes an interval. THE ANSWER TO THE TREE'S OPEN QUESTION: the one-hop predicate and the sweep are measuring different things, with roughly twice as many gates removed as there are one-hop orphans, and the instrument reports them side by side and asserts no nesting. NO OUTPUT MOVED: count_orphan_gates and count_gates only read the module, no RNG is drawn, and tests/snapshots.rs passes with no snapshot touched. NOT ESTABLISHED: why the gates are dead, which is .2. One thing for .2 to check: in all three windows the count of modules with entry orphans equals the count the sweep removes gates from (38, 39, 32). That is equal counts, and whether they are the same modules has not been checked. THE BOOK NOW SAYS the sweep is partly the option beta shape it refuses; the ruling on what that means is .3. Checks: --self-test 13 of 13; three census windows; cargo fmt --check; cargo test --test snapshots; cargo test --lib gen::module; scripts/hygiene.sh; mdbook build; book_link_scan.py; check_doctrines.sh via the hook.`
+  Commit: `RULE-18-COMPACTION.1 — construction leaves 7.5 % of gates orphaned, and the sweep removes 15 % to 19 %`
 
 - ID: `RULE-18-COMPACTION.2`
   Status: `pending`
@@ -105,9 +105,9 @@ frame machine's fallback keeps one existing operand and says nothing about the o
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `RULE-18-COMPACTION.1` | `pending` | A number with no producer cannot be published, and every later leaf depends on this one. |
-| 2 | `RULE-18-COMPACTION.2` | `pending` | Size without cause rules nothing. |
-| 3 | `RULE-18-COMPACTION.3` | `pending` | The ruling, on `.1` and `.2`. |
+| 1 | `RULE-18-COMPACTION.2` | `pending` | Size without cause rules nothing. |
+| 2 | `RULE-18-COMPACTION.3` | `pending` | The ruling, on `.1` and `.2`. |
+| — | `RULE-18-COMPACTION.1` | `done` | **Measured.** 7.5 % to 7.7 % of gates are one-hop orphans when construction hands over, and the sweep removes 15.1 % to 18.7 %. |
 
 ## Decisions
 
@@ -117,10 +117,9 @@ frame machine's fallback keeps one existing operand and says nothing about the o
 
 ## Open Questions
 
-- **Does a flop dropped by the sweep count against Rule 18?** `count_orphan_gates` treats `flop.d` as
-  a reader, so a dead flop's input cone is not an orphan by that predicate and is still removed. The
-  one-hop predicate and the sweep may be measuring quite different things, and `.1` should show them
-  separately.
+- **Does a dead flop's input cone count against Rule 18?** `count_orphan_gates` treats `flop.d` as a
+  reader, so those gates are not orphans by that predicate and the sweep still removes them. `.1`
+  measured the two as different things. Whether Rule 18 should cover them is for `.3`.
 
 ## Blockers
 
@@ -130,12 +129,14 @@ frame machine's fallback keeps one existing operand and says nothing about the o
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `RULE-18-COMPACTION.1` | `scripts/orphan_sweep_census.py` over three windows and `--self-test`; `cargo fmt --check`; `cargo test --test snapshots`; `cargo test --lib gen::module`; `scripts/hygiene.sh`; `mdbook build`; `scripts/book_link_scan.py`. | Entry orphans **7.5 % to 7.7 %** of gates, gates removed **15.1 % to 18.7 %**, flops removed **2.6 % to 6.2 %**, orphans after **0 of 120 modules**. No snapshot moved. |
 | `2026-11-06` | `RULE-18-COMPACTION.0` | `anvil --seed 7 --trace medium`; `scripts/check_doctrines.sh` via the hook. | `orphans=0 compacted=662`. Registration only; no `src/` change. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `RULE-18-COMPACTION.1` | `RULE-18-COMPACTION.1 — construction leaves 7.5 % of gates orphaned, and the sweep removes 15 % to 19 %` | Adds trace fields and the census. No output moved. |
 | `RULE-18-COMPACTION.0` | `RULE-18-COMPACTION.0 — orphans=0 is read after a sweep, and nothing says how many it removes` | Registered on a reader's question. |
 
 ## Changelog

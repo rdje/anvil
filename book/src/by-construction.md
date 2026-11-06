@@ -99,9 +99,30 @@ roots and drops every node it cannot reach, and
 `orphans=0 compacted=662`: 662 nodes were removed first. The sweep exists
 so that rewrites such as `Not(Not(x)) → x` can leave an inner gate unread
 and have it cleaned up, as the
-[factorization chapter](factorization.md) describes. So option α governs
-the sub-trees that anti-collapse rejects. It does not mean construction
-never leaves a dead gate.
+[factorization chapter](factorization.md) describes.
+
+**The sweep does a lot of the work.** Over three windows of 40 seeds at
+default knobs, `scripts/orphan_sweep_census.py` reads these stage counts
+from the same log line:
+
+| at this point | measured |
+| --- | --- |
+| orphan gates when construction hands over | 7.5 % to 7.7 % of gates, in 32 to 39 of 40 modules |
+| gates the sweep removes | 15.1 % to 18.7 % of gates |
+| flops the sweep removes | 2.6 % to 6.2 % of flops |
+| orphan gates after the sweep | 0 |
+
+The first two rows measure different things, and neither contains the
+other. An orphan is a gate nothing holds, while the sweep also removes
+everything behind a flop whose output is never read, because that flop's
+input holds those gates.
+
+So option α governs the sub-trees that anti-collapse rejects, and it does
+not mean construction hands over a module with no dead gates. *"Zero orphan
+gates"* is true of the finished module, and it is achieved partly by the
+option β shape this chapter otherwise refuses: computing what is live and
+keeping only that. Which construction paths leave these gates has not been
+measured yet.
 
 **Where the two separate.** `CaseMux`, `CasezMux` and `ForFold` are the
 *structured gates*, the ones that emit as a `case`, `casez` or `for`
@@ -374,5 +395,6 @@ where the measurements and rulings are recorded in the repository, under
 - The closing measurement in the emitted text: `UNUSED-BITS-OF-SIGNAL.4a3a`.
 - The stale signal pool: `POOL-INDEX-STALENESS.3`, decision `0125`.
 - Node order: `IR-NODE-ORDER-CLAIM`, decision `0127`.
+- The sweep's size: `RULE-18-COMPACTION.1`.
 - Why these references sit here and not in the prose: decision `0128`.
 <!--/provenance-->

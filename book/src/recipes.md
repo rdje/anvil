@@ -847,8 +847,22 @@ cargo run --release -- --seed 42 --trace low 2>log && head log
 INFO anvil: 🚀 anvil start seed=42 count=1
 INFO generate_leaf_module{index=0 seed=42}: anvil::gen::module: 🚀 build module n_in=3 n_out=4 strategy=Interleaved
 WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
-INFO generate_leaf_module{index=0 seed=42}: anvil::gen::module: ✅ module finalized module=mod_42_0000 nodes=1104 flops=32 semantic_gates_merged=4 flops_merged=0 fsms_merged=0 drives=4 orphans=0 compacted=360 repaired_constant_drives=0 repaired_profiled_inputs=0 enforced_profiled_interface=0
-INFO to_sv{module=mod_42_0000}: anvil::emit::sv: ✍️ emit SV gates=971 flops=32 instances=0 inputs=5 outputs=4
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=1
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=2
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+WARN generate_leaf_module{index=0 seed=42}: anvil::gen::cone: 🔁 cone root empty-dep, retrying attempt=0
+INFO generate_leaf_module{index=0 seed=42}: anvil::gen::module: ✅ module finalized module=mod_42_0000 nodes=1206 flops=31 semantic_gates_merged=10 flops_merged=0 fsms_merged=0 drives=4 orphans=0 compacted=297 orphans_at_entry=109 orphans_before_compact=115 gates_at_entry=1298 gates_before_compact=1234 gates_after_compact=1061 flops_before_compact=32 repaired_constant_drives=0 repaired_decision_operands=0 skipped_decision_operands=0 repaired_profiled_inputs=0 enforced_profiled_interface=0
+INFO to_sv_versioned{module=mod_42_0000 sv_version=Sv2012}: anvil::emit::sv: ✍️ emit SV gates=1061 flops=31 instances=0 inputs=4 outputs=4 sv_version=Sv2012
 INFO anvil: ✅ anvil done
 ```
 

@@ -612,6 +612,11 @@ pub(super) fn sample_leaf_interface_profile(g: &mut Generator) -> ModuleInterfac
 }
 
 pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool: &mut SignalPool) {
+    // Stage counts for the Rule-18 audit (`RULE-18-COMPACTION.1`): what construction
+    // handed over, before any cleanup pass runs. Read-only, so no RNG and no output moves.
+    let orphans_at_entry = count_orphan_gates(m);
+    let gates_at_entry = count_gates(m);
+
     // Flop-mux operand NodeIds are construction-time metadata only:
     // once D has been assembled, emission and validation care about
     // `flop.d`, not the intermediate select/data leaves that happened
@@ -713,6 +718,8 @@ pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool:
     // peephole) orphan intermediate gates safely; this pass cleans
     // them up. The count is surfaced via `Metrics::nodes_compacted`
     // for empirical measurement.
+    let gates_before_compact = count_gates(m);
+    let flops_before_compact = m.flops.len();
     let compacted = crate::ir::compact::compact_node_ids(m);
     m.nodes_compacted = compacted;
 
@@ -721,6 +728,7 @@ pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool:
     // `compact_node_ids`. Keep the warning (not an assertion) so a
     // release build degrades gracefully.
     let orphans = count_orphan_gates(m);
+    let gates_after_compact = count_gates(m);
     if orphans > 0 {
         tracing::warn!(
             orphans,
@@ -744,6 +752,12 @@ pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool:
         drives = m.drives.len(),
         orphans,
         compacted,
+        orphans_at_entry,
+        orphans_before_compact,
+        gates_at_entry,
+        gates_before_compact,
+        gates_after_compact,
+        flops_before_compact,
         repaired_constant_drives,
         repaired_decision_operands,
         skipped_decision_operands,
@@ -1255,6 +1269,14 @@ fn count_orphan_gates(m: &Module) -> usize {
         .iter()
         .enumerate()
         .filter(|(i, n)| matches!(n, Node::Gate { .. }) && !used[*i])
+        .count()
+}
+
+/// Count `Node::Gate` entries, for the Rule-18 stage counts in the finalization trace line.
+fn count_gates(m: &Module) -> usize {
+    m.nodes
+        .iter()
+        .filter(|n| matches!(n, crate::ir::Node::Gate { .. }))
         .count()
 }
 
