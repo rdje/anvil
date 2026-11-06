@@ -65,7 +65,12 @@ pub(crate) fn prove_node_exact_value(m: &Module, id: NodeId) -> Option<u128> {
 
 pub(crate) fn prove_node_exact_value_from_bounds(m: &Module, id: NodeId) -> Option<u128> {
     let mut bound_memo = HashMap::new();
-    exact_bound(node_unsigned_bounds(m, id, &mut bound_memo))
+    exact_bound(bounds_with_policy(
+        m,
+        id,
+        &mut bound_memo,
+        OrBound::Covering,
+    ))
 }
 
 pub(crate) fn obvious_unsigned_compare_from_bounds(
@@ -916,10 +921,47 @@ pub(crate) fn small_value_set_min_at_least(m: &Module, id: NodeId, threshold: u1
         .unwrap_or(false)
 }
 
+/// The smallest all-ones value at or above every interval's upper bound. An `Or` cannot
+/// set a bit above the highest bit any operand can have, so this bounds its result
+/// (`SIGNOFF-AUTOMATION-EXPANSION.4d`). Reading all-ones there instead left a following
+/// `Add` looking as if it might wrap, so a shift amount with a constant addend lost its
+/// lower bound, and Yosys reported a shift ANVIL had failed to prove constant.
+fn covering_mask(intervals: &[(u128, u128)]) -> u128 {
+    let highest = intervals.iter().map(|(_, max)| *max).max().unwrap_or(0);
+    if highest == 0 {
+        0
+    } else {
+        u128::MAX >> highest.leading_zeros()
+    }
+}
+
+/// How an interval is computed for an `Or` of more than one live operand.
+///
+/// `SIGNOFF-AUTOMATION-EXPANSION.4d`. Construction reads these bounds to decide what to
+/// build, through `build_comparison_gate`, so tightening them there moves the seeded design
+/// of 27 of 200 default-knob modules, measured. Only the post-construction proof uses the
+/// tighter form, where a newly proved gate changes that gate and draws nothing.
+#[derive(Clone, Copy)]
+enum OrBound {
+    /// Everything up to all-ones. What construction has always read.
+    AllOnes,
+    /// Up to the smallest all-ones value covering every operand's upper bound.
+    Covering,
+}
+
 pub(crate) fn node_unsigned_bounds(
     m: &Module,
     id: NodeId,
     memo: &mut HashMap<NodeId, (u128, u128)>,
+) -> (u128, u128) {
+    bounds_with_policy(m, id, memo, OrBound::AllOnes)
+}
+
+fn bounds_with_policy(
+    m: &Module,
+    id: NodeId,
+    memo: &mut HashMap<NodeId, (u128, u128)>,
+    or_bound: OrBound,
 ) -> (u128, u128) {
     if let Some(&bounds) = memo.get(&id) {
         return bounds;
@@ -948,7 +990,7 @@ pub(crate) fn node_unsigned_bounds(
                         let mut saw_zero = false;
                         let mut live = Vec::new();
                         for &operand in operands {
-                            let bounds = node_unsigned_bounds(m, operand, memo);
+                            let bounds = bounds_with_policy(m, operand, memo, or_bound);
                             match exact_bound(bounds) {
                                 Some(0) => {
                                     saw_zero = true;
@@ -974,7 +1016,7 @@ pub(crate) fn node_unsigned_bounds(
                         let mut saw_all_ones = false;
                         let mut live = Vec::new();
                         for &operand in operands {
-                            let bounds = node_unsigned_bounds(m, operand, memo);
+                            let bounds = bounds_with_policy(m, operand, memo, or_bound);
                             match exact_bound(bounds) {
                                 Some(v) if v == all_ones => {
                                     saw_all_ones = true;
@@ -992,7 +1034,13 @@ pub(crate) fn node_unsigned_bounds(
                             live[0]
                         } else {
                             let lower = live.iter().map(|(min, _)| *min).max().unwrap_or(0);
-                            (lower, all_ones)
+                            (
+                                lower,
+                                match or_bound {
+                                    OrBound::AllOnes => all_ones,
+                                    OrBound::Covering => covering_mask(&live) & all_ones,
+                                },
+                            )
                         }
                     }
                     GateOp::Xor => {
@@ -1001,7 +1049,7 @@ pub(crate) fn node_unsigned_bounds(
                         let mut live_parity = HashMap::<NodeId, bool>::new();
                         let mut live_bounds = HashMap::<NodeId, (u128, u128)>::new();
                         for &operand in operands {
-                            let bounds = node_unsigned_bounds(m, operand, memo);
+                            let bounds = bounds_with_policy(m, operand, memo, or_bound);
                             if let Some(v) = exact_bound(bounds) {
                                 exact_xor ^= v;
                             } else {
@@ -1028,7 +1076,7 @@ pub(crate) fn node_unsigned_bounds(
                     }
                     GateOp::Not if operands.len() == 1 => {
                         let all_ones = width_mask(*width);
-                        let (src_min, src_max) = node_unsigned_bounds(m, operands[0], memo);
+                        let (src_min, src_max) = bounds_with_policy(m, operands[0], memo, or_bound);
                         (all_ones ^ src_max, all_ones ^ src_min)
                     }
                     GateOp::Add => {
@@ -1036,7 +1084,7 @@ pub(crate) fn node_unsigned_bounds(
                         let mut exact_sum = 0u128;
                         let mut live = Vec::new();
                         for &operand in operands {
-                            let bounds = node_unsigned_bounds(m, operand, memo);
+                            let bounds = bounds_with_policy(m, operand, memo, or_bound);
                             match exact_bound(bounds) {
                                 Some(0) => {}
                                 Some(value) => exact_sum = exact_sum.wrapping_add(value) & mask,
@@ -1075,8 +1123,8 @@ pub(crate) fn node_unsigned_bounds(
                         if operands[0] == operands[1] {
                             (0, 0)
                         } else {
-                            let lhs = node_unsigned_bounds(m, operands[0], memo);
-                            let rhs = node_unsigned_bounds(m, operands[1], memo);
+                            let lhs = bounds_with_policy(m, operands[0], memo, or_bound);
+                            let rhs = bounds_with_policy(m, operands[1], memo, or_bound);
                             if exact_bound(rhs) == Some(0) {
                                 lhs
                             } else if lhs.0 >= rhs.1 {
@@ -1090,7 +1138,7 @@ pub(crate) fn node_unsigned_bounds(
                         let mut saw_zero = false;
                         let mut live = Vec::new();
                         for &operand in operands {
-                            let bounds = node_unsigned_bounds(m, operand, memo);
+                            let bounds = bounds_with_policy(m, operand, memo, or_bound);
                             match exact_bound(bounds) {
                                 Some(0) => {
                                     saw_zero = true;
@@ -1133,14 +1181,14 @@ pub(crate) fn node_unsigned_bounds(
                     | GateOp::Ge
                         if operands.len() == 2 =>
                     {
-                        let lhs = node_unsigned_bounds(m, operands[0], memo);
-                        let rhs = node_unsigned_bounds(m, operands[1], memo);
+                        let lhs = bounds_with_policy(m, operands[0], memo, or_bound);
+                        let rhs = bounds_with_policy(m, operands[1], memo, or_bound);
                         obvious_unsigned_compare_from_bounds(*op, lhs, rhs)
                             .map(|v| (v, v))
                             .unwrap_or((0, 1))
                     }
                     GateOp::RedAnd if operands.len() == 1 => {
-                        let src = node_unsigned_bounds(m, operands[0], memo);
+                        let src = bounds_with_policy(m, operands[0], memo, or_bound);
                         let all_ones = width_mask(m.nodes[operands[0] as usize].width());
                         if src.0 == all_ones {
                             (1, 1)
@@ -1151,7 +1199,7 @@ pub(crate) fn node_unsigned_bounds(
                         }
                     }
                     GateOp::RedOr if operands.len() == 1 => {
-                        let src = node_unsigned_bounds(m, operands[0], memo);
+                        let src = bounds_with_policy(m, operands[0], memo, or_bound);
                         if src.1 == 0 {
                             (0, 0)
                         } else if src.0 > 0 {
@@ -1162,23 +1210,23 @@ pub(crate) fn node_unsigned_bounds(
                     }
                     GateOp::RedXor => (0, 1),
                     GateOp::Mux if operands.len() == 3 => {
-                        let sel = exact_bound(node_unsigned_bounds(m, operands[0], memo));
+                        let sel = exact_bound(bounds_with_policy(m, operands[0], memo, or_bound));
                         if let Some(sel) = sel {
                             let arm = if sel == 0 { operands[2] } else { operands[1] };
-                            node_unsigned_bounds(m, arm, memo)
+                            bounds_with_policy(m, arm, memo, or_bound)
                         } else {
-                            let on_true = node_unsigned_bounds(m, operands[1], memo);
-                            let on_false = node_unsigned_bounds(m, operands[2], memo);
+                            let on_true = bounds_with_policy(m, operands[1], memo, or_bound);
+                            let on_false = bounds_with_policy(m, operands[2], memo, or_bound);
                             (on_true.0.min(on_false.0), on_true.1.max(on_false.1))
                         }
                     }
                     GateOp::CaseMux if operands.len() >= 3 => {
-                        let sel_bounds = node_unsigned_bounds(m, operands[0], memo);
+                        let sel_bounds = bounds_with_policy(m, operands[0], memo, or_bound);
                         let data_arms = operands.len() - 1;
                         if let Some(sel) = exact_bound(sel_bounds) {
                             let arm_idx = usize::try_from(sel).ok();
                             match arm_idx.and_then(|idx| operands.get(idx + 1).copied()) {
-                                Some(data) => node_unsigned_bounds(m, data, memo),
+                                Some(data) => bounds_with_policy(m, data, memo, or_bound),
                                 None => (0, 0),
                             }
                         } else {
@@ -1195,7 +1243,7 @@ pub(crate) fn node_unsigned_bounds(
                                 if idx < sel_bounds.0 || idx > sel_bounds.1 {
                                     continue;
                                 }
-                                let bounds = node_unsigned_bounds(m, data, memo);
+                                let bounds = bounds_with_policy(m, data, memo, or_bound);
                                 saw_value = true;
                                 min = min.min(bounds.0);
                                 max = max.max(bounds.1);
@@ -1210,15 +1258,15 @@ pub(crate) fn node_unsigned_bounds(
                     GateOp::CasezMux
                         if operands.len() >= 7 && (operands.len() - 1).is_multiple_of(3) =>
                     {
-                        let sel_bounds = node_unsigned_bounds(m, operands[0], memo);
+                        let sel_bounds = bounds_with_policy(m, operands[0], memo, or_bound);
                         let sel_width = m.nodes[operands[0] as usize].width();
                         if let Some(sel) = exact_bound(sel_bounds) {
                             let mut chosen = None;
                             for arm in operands[1..].as_chunks::<3>().0 {
                                 let pattern_value =
-                                    exact_bound(node_unsigned_bounds(m, arm[0], memo));
+                                    exact_bound(bounds_with_policy(m, arm[0], memo, or_bound));
                                 let wildcard_mask =
-                                    exact_bound(node_unsigned_bounds(m, arm[1], memo));
+                                    exact_bound(bounds_with_policy(m, arm[1], memo, or_bound));
                                 if let (Some(pattern_value), Some(wildcard_mask)) =
                                     (pattern_value, wildcard_mask)
                                 {
@@ -1234,13 +1282,13 @@ pub(crate) fn node_unsigned_bounds(
                                 }
                             }
                             chosen
-                                .map(|data| node_unsigned_bounds(m, data, memo))
+                                .map(|data| bounds_with_policy(m, data, memo, or_bound))
                                 .unwrap_or((0, 0))
                         } else {
                             let mut min = 0u128;
                             let mut max = 0u128;
                             for arm in operands[1..].as_chunks::<3>().0 {
-                                let bounds = node_unsigned_bounds(m, arm[2], memo);
+                                let bounds = bounds_with_policy(m, arm[2], memo, or_bound);
                                 min = min.min(bounds.0);
                                 max = max.max(bounds.1);
                             }
@@ -1258,7 +1306,7 @@ pub(crate) fn node_unsigned_bounds(
                                 supported = false;
                                 break;
                             }
-                            let (op_min, op_max) = node_unsigned_bounds(m, operand, memo);
+                            let (op_min, op_max) = bounds_with_policy(m, operand, memo, or_bound);
                             min = (min << operand_width) | (op_min & width_mask(operand_width));
                             max = (max << operand_width) | (op_max & width_mask(operand_width));
                         }
@@ -1269,9 +1317,9 @@ pub(crate) fn node_unsigned_bounds(
                         }
                     }
                     GateOp::Shl if operands.len() == 2 => {
-                        let lhs = node_unsigned_bounds(m, operands[0], memo);
+                        let lhs = bounds_with_policy(m, operands[0], memo, or_bound);
                         let src_width = u128::from(m.nodes[operands[0] as usize].width());
-                        let rhs_bounds = node_unsigned_bounds(m, operands[1], memo);
+                        let rhs_bounds = bounds_with_policy(m, operands[1], memo, or_bound);
                         let rhs = exact_bound(rhs_bounds);
                         let rhs_all_overshift = rhs_bounds.0 >= src_width
                             || small_value_set_min_at_least(m, operands[1], src_width);
@@ -1294,9 +1342,9 @@ pub(crate) fn node_unsigned_bounds(
                         }
                     }
                     GateOp::Shr if operands.len() == 2 => {
-                        let lhs = node_unsigned_bounds(m, operands[0], memo);
+                        let lhs = bounds_with_policy(m, operands[0], memo, or_bound);
                         let src_width = u128::from(m.nodes[operands[0] as usize].width());
-                        let rhs_bounds = node_unsigned_bounds(m, operands[1], memo);
+                        let rhs_bounds = bounds_with_policy(m, operands[1], memo, or_bound);
                         let rhs = exact_bound(rhs_bounds);
                         let rhs_all_overshift = rhs_bounds.0 >= src_width
                             || small_value_set_min_at_least(m, operands[1], src_width);

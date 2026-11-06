@@ -3961,6 +3961,85 @@ mod tests {
         ));
     }
 
+    /// `SIGNOFF-AUTOMATION-EXPANSION.4d`, the shape Yosys reported as always constant: a shift
+    /// amount summing masked values and a constant. The `Or` of two masked values cannot exceed
+    /// their covering mask, so the sum cannot wrap, and the constant term is a lower bound above
+    /// the source's width. With `Or` read as all-ones the `Add` looked as if it might wrap.
+    #[test]
+    fn fold_proven_gates_proves_overshift_through_an_or_of_masked_terms() {
+        let mut m = Module {
+            max_ast_instances: 1,
+            factorization_level: FactorizationLevel::None,
+            ..Module::default()
+        };
+        // Separate wide inputs, so no exhaustive small-support proof can answer this and the
+        // interval bounds have to.
+        let source = push_primary(&mut m, 0, 6);
+        let first = push_primary(&mut m, 1, 32);
+        let second = push_primary(&mut m, 2, 32);
+        let third = push_primary(&mut m, 3, 32);
+        let low = push_constant(&mut m, 32, 0x0f);
+        let high = push_constant(&mut m, 32, 0x4b);
+        let masked_first = push_gate(&mut m, GateOp::And, vec![first, low], 32);
+        let masked_second = push_gate(&mut m, GateOp::And, vec![second, low], 32);
+        let masked_third = push_gate(&mut m, GateOp::And, vec![third, high], 32);
+        let or = push_gate(&mut m, GateOp::Or, vec![masked_second, masked_third], 32);
+        let c31 = push_constant(&mut m, 32, 0x1f);
+        let amount = push_gate(&mut m, GateOp::Add, vec![masked_first, or, c31], 32);
+        let shr = push_gate(&mut m, GateOp::Shr, vec![source, amount], 6);
+        m.outputs.push(Port {
+            id: 4,
+            name: "o_0".into(),
+            width: 6,
+            dir: Direction::Out,
+        });
+        m.drives.push((4, shr));
+
+        assert!(fold_proven_gates(&mut m) > 0);
+        assert!(
+            matches!(
+                &m.nodes[shr as usize],
+                Node::Constant { width: 6, value: 0 }
+            ),
+            "a shift by at least 31 of a 6-bit source is 0, as Yosys says"
+        );
+    }
+
+    /// The tighter `Or` bound must not prove what is not so. Here a mask reaches the top bit, so
+    /// the sum really can wrap and the shift really can read the source.
+    #[test]
+    fn fold_proven_gates_keeps_a_shift_whose_or_can_wrap_its_amount() {
+        let mut m = Module {
+            max_ast_instances: 1,
+            factorization_level: FactorizationLevel::None,
+            ..Module::default()
+        };
+        let source = push_primary(&mut m, 0, 6);
+        let first = push_primary(&mut m, 1, 8);
+        let second = push_primary(&mut m, 2, 8);
+        let high = push_constant(&mut m, 8, 0xf0);
+        let low = push_constant(&mut m, 8, 0x0f);
+        let masked_first = push_gate(&mut m, GateOp::And, vec![first, high], 8);
+        let masked_second = push_gate(&mut m, GateOp::And, vec![second, low], 8);
+        let or = push_gate(&mut m, GateOp::Or, vec![masked_first, masked_second], 8);
+        let c31 = push_constant(&mut m, 8, 0x1f);
+        let amount = push_gate(&mut m, GateOp::Add, vec![or, c31], 8);
+        let shr = push_gate(&mut m, GateOp::Shr, vec![source, amount], 6);
+        m.outputs.push(Port {
+            id: 3,
+            name: "o_0".into(),
+            width: 6,
+            dir: Direction::Out,
+        });
+        m.drives.push((3, shr));
+
+        fold_proven_gates(&mut m);
+        assert!(
+            matches!(&m.nodes[shr as usize], Node::Gate { .. }),
+            "`or + 31` wraps when `or` is 0xe1 or above, so this shift is not constant"
+        );
+    }
+
     #[test]
     fn fold_proven_gates_revisits_dynamic_overshift_through_wide_slice() {
         let mut m = Module {
