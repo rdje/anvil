@@ -23,16 +23,17 @@
   fall silently out of date against anything local, so it fails that test outright and is not
   a shadow. `0071` §(e) named the gap; this file closes it.
 - **The neutral body below is UNEDITED and that is a measured claim, not a promise.** The
-  bytes outside this fence are byte-identical to the owner-named source, proved with
-  `shasum -a 256` at `.1e` and re-provable by anyone with the source in hand. In particular
-  its §0 table counts this standard as the **fifth** portable architecture, which is correct
-  for the roster that table describes and **wrong for ANVIL's**, where it is the **sixth** —
+  bytes outside this fence hash to `9f99df25209c43af`, the SHA-256 prefix of the source at revision
+  `178251cce`, adopted at `POLICY-SOURCE-SYNC.1` (`2026-11-06`). Re-provable by anyone with the
+  source in hand. **This claim was false from `2026-08-18` until that leaf**: two ANVIL-specific
+  bullets had been written into section 4. They now live in
+  [`0130`](docs/decisions/0130-two-local-riders-on-claim-verification.md), which is where a local
+  ruling on this standard belongs. Where the body says *director*, ANVIL says *owner*. Its §0 table
+  counts this standard as the **fifth** portable architecture, which is right for the roster it
+  describes and wrong for ANVIL's, where it is the **sixth**, since
   `LIVE_DOCUMENT_SIZE_CONTAINMENT.md` holds fifth
-  ([`0052`](docs/decisions/0052-live-document-size-containment-adoption.md)). The ordinal is
-  **not** corrected in the body: renumbering another project's roster would be an edit to
-  neutral prose, and the ANVIL ordinal is
-  [`0071`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) §(d)'s business. This
-  bullet is the correction.
+  ([`0052`](docs/decisions/0052-live-document-size-containment-adoption.md)). The body is left as it
+  is and this bullet is the correction.
 - **What vendoring does NOT change, stated so it is not read as more than it is.** It fixes
   *where the text lives*. It does not make any published claim re-runnable: the **267** of
   479 `Verification:` fields naming no producer at all are exactly as they were, and
@@ -92,6 +93,13 @@ unverified measurement enforces the wrong thing precisely and forever.
 If you remember one rule: **re-derive · falsify · make durable — three different questions, in that
 order.**
 
+⛔ **State every rule in domain-free terms first; an example is an instance, never the statement.**
+If an illustration needs machinery a reader may not have — a scheduler, a GPU, a query planner — the
+rule above it must already be complete without it, and the illustration must be *labelled* as an
+instance so a reader in another domain knows they may skip it. This applies to the rules you write
+from this standard as much as to the ones in it: a rule stated only through an example is a rule only
+its author can apply.
+
 ---
 
 ## 1. The problem: "check it again" does not work
@@ -129,6 +137,7 @@ permit?**
 | a hash of the inputs | stale inputs | ❌ every logic bug downstream of them |
 | tests written from the spec, over an implementation written from the same spec | typos | ❌ **every misreading of the spec** |
 | a ticked checklist box | "I forgot the step" | ❌ the step being done wrong |
+| **a per-X fact checked against per-Y data**, where Y *contains* X | dropped items, wrong values | ❌ **every item whose own answer differs from its container's** — and the check reproduces perfectly while getting it wrong |
 | **per-bucket agreement with an independent source** | ✅ misassignment, redistribution, wrong bucketing | genuinely little |
 
 **The general form: a check and the thing it checks must not share a parent.** When the test and the
@@ -145,6 +154,18 @@ evidence about a **specification** error.
 Not *"do I remember measuring this"*, and not *"is it written consistently in three places"* —
 consistency propagates errors faithfully. Run the command; keep the output.
 
+- ⛔ **Before re-deriving, ask what you are re-deriving.** A command that reproduces reliably still
+  answers only the question it was given. When your claim is about an item and your data is about
+  that item's **container** — a row and its table, a test and its suite, a member and its group — the
+  container's answer is an over-approximation, and the check will confirm it faithfully. **Match the
+  granularity of the evidence to the granularity of the claim, and say which level you used.**
+  Measured in the reference deployment: a per-item property checked against its container's attribute
+  reported **8 failures, all 8 false**; moved to the item's own level, the same population reported
+  **0**. Every leg passed. The defect was upstream of all three.
+- **When a check goes red, attribute it by revert-and-re-apply, not by reading.** Restore the prior
+  state, confirm the check passes, re-apply, confirm it fails. One minute, and it replaces an
+  argument about whose change it was with a fact — including the case where the answer is *yours*.
+
 - Applies to numbers you are **quoting from your own project's documentation**. In the reference
   deployment a live status line had been stale in **two of its three numbers** for days: everyone
   read it, nobody re-ran it.
@@ -153,12 +174,27 @@ consistency propagates errors faithfully. Run the command; keep the output.
 
 ### Leg 2 — FALSIFY. What would make this false, and is there an oracle you did not build?
 
-- **Name the competing hypothesis, then find evidence that separates them.** "10 families, 1 symbol"
-  is equally consistent with *the linker merged them* and *this family's copy was inlined away*. A
-  symbol census cannot separate those; a **call-target address** can. ⛔ If your evidence is
-  consistent with both hypotheses, you have not tested — you have illustrated.
-- **Prefer an oracle you did not build.** A profiler's own per-symbol table caught an 8× error that
-  the author's own control had passed. Look for one already sitting in your inputs; it is free.
+- **Name the competing hypothesis, then find evidence that separates them.** Two explanations that
+  predict the same observation are not distinguished by *more* of that observation. ⛔ If your
+  evidence is consistent with both hypotheses, you have not tested — you have **illustrated**.
+  *Instance (reference deployment): "10 units, 1 emitted definition" is equally consistent with "the
+  toolchain merged them" and "this unit's copy was eliminated". A census of definitions cannot
+  separate those; a record of which definition each call actually reaches can.*
+- ⛔ **A claim about a SET carries its enumeration, in BOTH directions.** *"Nothing checks X"*, *"no
+  test covers Y"*, *"this is the only caller"* — each is refuted by a single counterexample, so it is
+  a census, not an impression, and the command that enumerated it belongs beside it. **The mirror is
+  equally wrong**: a search returning N hits gives you a **population**, not a count of defects.
+  Classify the N before publishing it, or you have traded a false negative for a false positive.
+  Measured in the reference deployment: the same session published *"nothing does X"* (refuted by an
+  existing mechanism found on the first look) and nearly published a raw search count of **62** as a
+  defect class that classification reduced to **3**, of which **1** was actionable.
+- **Prefer an oracle you did not build.** Look for one already sitting in your inputs; it is free.
+  An independent instrument's own breakdown caught an 8× error that the author's own control had
+  passed. ⭐ **The cheapest such oracle is your own project's history**: before publishing a finding,
+  check whether a case of the same shape has already been adjudicated. If it was ruled the other way,
+  your finding must **name the difference** — and if you cannot name one, the earlier ruling wins.
+  Measured: a finding was published about one item while its **sibling items under the same parent**
+  had been adjudicated the opposite way one commit earlier, and nothing distinguished them.
 - **Make the control go RED on purpose.** A control never observed failing is not known to work. A
   21-case suite became trustworthy only once it was run against the *old, broken* predicate and
   correctly missed **8 of 21**.
@@ -191,55 +227,50 @@ the defect.** Two riders:
 - **Intervals, not point estimates, for anything stochastic.** A single run per arm produced *"these
   agree within 0.6 points"* — when the within-arm spread alone was **3.1 points**. The agreement was
   luck, and it read as precision.
-- **Every claim carries `command @ basis`, or says it is an inference — measured across three
-  audits, not proposed.** Over `-3.35` (16 figures), `-3.37` (5 mechanism claims) and `-3.41`
-  (18 claims), **no defect occurred in a claim that had been executed at the basis the claim is
-  about.** All three failure modes stop one step short of that: **never executed** (`-3.35`'s
-  *"666 lines later"*, which passed through no tool and measured **1,389**), **read instead of
-  run** (`-3.37`'s five, every one a claim about *which caller runs a file* or *what a predicate
-  would do*), and **executed at a stale basis** (`-3.35`'s *"49 commits"*, taken before the commit
-  that registered the leaf counting it — **50**). This is
-  [`0067`](docs/decisions/0067-a-change-scoped-gate-must-name-its-comparison-basis.md)'s ruling —
-  *a change-scoped gate must name its comparison basis* — lifted from a **gate** to a **sentence**,
-  and it is the same rule because it fails the same way. **Honest limit:** it is E1 discovery, and
-  [`0047`](docs/decisions/0047-negative-control-carrier-is-the-mutation.md) holds — a helper cannot
-  compel its own use — so it changes what a correct claim *looks like*, never whether a wrong one is
-  made. **Reversal trigger, named rather than left to judgement:** a fourth audit finding a defect
-  in a claim that carried a command **and** a basis falsifies this and it is withdrawn, not tightened.
-  **NARROWED AND DISCLOSED AT `-3.43`, on this repository's own record rather than on review:**
-  [`0071`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) §(b) DECLINED an inline claim
-  tag on three measured grounds, and two of them reach this rider. **(1) The `command` half is a
-  duplicate.** The `CHECKS: <named commands>` convention already carries one — measured over this
-  tree's live records at **14 of 14** — so requiring a command is *"a second mechanism for a job
-  that has one"*. **The operative half is the BASIS, which only 1 of those 14 carries**, and a
-  stale basis is exactly `-3.35`'s measured defect (*"49 commits"*, which is **50**). Read the rider
-  as *name your basis*; the command was already convention. **(2) It is a SELF-TICK and that is
-  admitted, not glossed** — `DOCTRINE_ENFORCEMENT.md` §6.1: *a checklist `[x]` an author writes is a
-  claim, not proof.* Nothing verifies I ran anything at the basis I name. It is admissible **only**
-  because `-3.42` measured that no oracle exists for this subject (three refusals), so unlike
-  `0071`'s case — where `git ls-files` could simply be asked — it **displaces no measurement**. That
-  is the whole of the difference, and it is narrow. **(3) `0071`'s third ground bites too:** *"or
-  says it is an inference"* is satisfiable by labelling everything an inference, which is *"a tag
-  that documents the absence"* changing nothing. What it buys is reader calibration, not proof.
-- **Gating the prose itself is REFUSED, and the refusal is now three independent measurements.**
-  [`0075`](docs/decisions/0075-a-proximity-predicate-is-not-an-endpoint-binding.md): a proximity
-  predicate over 18 interval claims fires **3** times — 1 real, 2 cries — and gives **opposite
-  verdicts to two verbatim copies of one sentence**.
-  [`0071`](docs/decisions/0071-a-provenance-tag-is-a-self-tick.md) §(c): the narrow producer
-  predicate fires on **0.8 %**, the wide one cries wolf on **55.7 %**. `-3.42`: a
-  citation-must-quote-its-record predicate over the live tree leaves **79.6 %** unresolved
-  (43 of 54 at a 160-char attribution window), and hand-classifying the sample finds them dominated
-  by **scare-quotes and self-quotes** — correct prose. Three subjects, three shapes, one failure:
-  a predicate over prose reads the claim's **neighbours**, never the claim. **Do not propose a
-  fourth without new evidence.** `scripts/verify_reported_claim.py` is what survives, and it is
-  deliberately **not** a gate: it decides whether a reported sentence was *committed* or *composed
-  at output time*, which is a fact about **process**. Scored against `-3.41`'s five real defects it
-  catches **0 of 5** — all five were written to a leaf, passed twelve doctrines and committed — and
-  it prints that limit itself so `IN TREE` can never be read as corroboration. **It had never actually run green, and that is recorded here because this document is what offers it to a reader** (`-3.62`, `2026-08-19`): its three *must-be-absent* needles were written as literals in its own source, and its corpus is **every tracked file** — so each one was present *because the assertion that it was absent was written down*. Three of six rows had failed at the only revision the file had ever had. The needles are now assembled at run time, the corpus is searched **per file** (so a needle cannot be found straddling two), and a hit **names the carrying file** — which is what an owner checking a claim actually wants.
 - ⛔ **The auditor's asymmetry.** When a re-derivation disagrees with a published number, **the
   re-derivation is the newer instrument and carries the heavier burden of proof.** It has been run
   once; the thing it contradicts has at least been read. A reviewer who forgets this writes *"your
   number is wrong"* when the correct sentence is *"one of these two is wrong, and it might be mine."*
+
+### 4.1 How a published claim is GRADED when it is challenged
+
+Agreed with the director, 2026-08-30, and the reason it is written down is that the legs above say
+how to *check* a claim and said nothing about how to *score* one that has already shipped.
+
+**The acceptance test the author must be able to pass in one word.** When asked *"do you stand by
+it?"*, the answer is **yes**, immediately, with no keyboard. A re-audit triggered by that question
+is itself the evidence the claim was published before it was earned — the cost of the gap is paid by
+the reader, in trust, not by the author.
+
+**The three grading axes**, in the order a challenge exposes them:
+
+| axis | standard | why |
+|---|---|---|
+| **PROSE** | must stay true across every re-verification | it is the claim; the numbers are only its evidence. Prose that flips was never established |
+| **NUMBER** | must stay **close on the aspect it measures** | a judgement number supports a qualitative call, and re-deriving it a different-but-defensible way should not move the decision |
+| **NAMED INSTANCE** | **exact — no tolerance band** | an aggregate may be an estimate; a named row is an assertion, and it is the first thing a reader checks |
+
+⛔ **Grade a re-audit on all three, separately.** *"Two of five were wrong"* is the lazy score and it
+is usually the wrong one: it over-punishes a finding whose rate moved 3.6 points and under-punishes
+the one that named a row which disagrees with nothing.
+
+**Two riders, and the first is a correction to the usual framing of *why* numbers move.**
+
+1. ⛔ **Model-authored numbers here are DEFINITIONAL, not stochastic.** *"Re-verify N times and you
+   get N values"* is true of generated prose and **false** of a number produced by a command:
+   `git grep` returns the same count every run. When such a number moves, it is because the
+   POPULATION or the PATTERN changed — the two numbers answer **different questions**, and one of
+   them is not the reader's. ⇒ the author's own acceptance test stays **same question,
+   re-derivable, deterministic**; *close enough* is the READER's tolerance, never the author's
+   target, because an author who aims at *close enough* stops noticing when a number silently
+   changes meaning.
+2. ⭐ **Tolerance is TIERED, because two classes of number live in a repository like this.**
+   A **judgement** number supports a call and ±a few points changes no decision — trajectory-grade.
+   A **contract** number *is* the claim: a corpus pass count behind a release statement, a doctrine
+   count two meta-checks hold equal, an AST-dump schema version in a shipped integration contract.
+   For that class a small error is the entire defect — the founding example is a parser book
+   publishing schema `10` and `13` while its contract carried `26`. **Trajectory-grade is never
+   extended to a contract number: those are exact and gate-held, or they are not published.**
 
 ---
 
@@ -268,7 +299,7 @@ live=$(cat $(cat inputs.list) | sha256sum | cut -d' ' -f1)
 ```
 
 ⛔ **Name every input the ARTIFACT depends on, not every input the HEADLINE METRIC depends on.** A
-baseline whose identity covered grammar + binary + inputs was still silently staled by a change to
+baseline whose identity covered its source inputs and the binary that consumed them was still silently staled by a change to
 *the instrument that wrote it* — the identity was sound for the headline number and insufficient for
 the file.
 
@@ -284,6 +315,9 @@ the file.
 - ❌ Correcting a stale constant to a fresh constant and changing nothing about *why* it went stale.
 - ❌ A comment reading *"do not edit by hand — re-derive it"*. That is prose; write the check.
 - ❌ A point estimate for a stochastic quantity.
+- ❌ *"Nothing checks X"* published without the command that enumerated the checkers.
+- ❌ A search hit-count published as a defect count, unclassified.
+- ❌ A claim about an item, evidenced by data about that item's container.
 - ❌ Treating your own re-derivation as automatically authoritative over the thing it contradicts.
 
 ---
@@ -298,6 +332,10 @@ the file.
 4. **Fire every control**: run each against a known-bad input and confirm it goes RED. Delete or fix
    any that cannot.
 5. Add the claim tag (§5A) to your review or pull-request template.
+6. ⭐ **Read §1–§6 substituting your own domain for every example.** Any rule you cannot restate in
+   your project's terms is **under-specified for you** — the example is carrying weight the rule
+   should carry. Rewrite that rule for yourself before adopting it, or you will apply it only to
+   cases that happen to look like the illustration.
 
 ---
 

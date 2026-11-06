@@ -286,7 +286,7 @@ def _a20():
 # not merely a different process, but no shared context THAT COULD SKEW THE OUTCOME. A body
 # reading the LIVE tree is skewed by whatever the session has changed since the claim was
 # made, so the basis is part of the assertion rather than an accident of when it runs —
-# `CLAIM_VERIFICATION.md` §4's *command @ basis*, applied to the assertion instead of the
+# decision `0130`'s *command @ basis*, applied to the assertion instead of the
 # sentence. A pinned revision cannot move; `HEAD` is admissible ONLY where the claim asserts
 # an ONGOING property, and then the reason is written here where a reader sees it.
 #

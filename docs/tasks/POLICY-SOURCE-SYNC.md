@@ -58,11 +58,11 @@ ANVIL-specific bullets were written into the body's section 4.
   Commit: `this POLICY-SOURCE-SYNC.0 commit`
 
 - ID: `POLICY-SOURCE-SYNC.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Bring CLAIM_VERIFICATION.md's body back to byte-identity with its source, and rehome the two local bullets.`
   Acceptance: `The body outside the fence hashes equal to the source file. The two bullets, on stating a basis and on refusing a prose gate, move to a decision record with their measurements intact, and the fence points at it. The fence states the revision adopted and that its earlier byte-identity claim was false from 2026-08-18. Containment checks stay green with no baseline raised, or the leaf says exactly why not.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. THE BODY OUTSIDE THE FENCE NOW HASHES EQUAL TO THE SOURCE: SHA-256 9f99df25209c43af, pgen revision 178251cce, checked by a script that strips the fence and compares against the source file. WHAT THE SOURCE ADDED AND ANVIL NOW CARRIES: state every rule in domain-free terms first; the per-X fact checked against per-Y data row; ask what you are re-deriving, and attribute a red check by revert-and-re-apply; a claim about a set carries its enumeration both ways; the project's own history as the cheapest oracle; section 4.1 on how a published claim is graded when challenged; and the adoption step to read the standard in your own domain. THE TWO LOCAL BULLETS MOVED VERBATIM to decision 0130, 4,947 bytes, so nothing they said is lost; 0130's reverify shows each present in the old body and the record and absent from the standard. THE FENCE NOW STATES THE REVISION AND THAT ITS EARLIER CLAIM WAS FALSE from 2026-08-18. scripts/claim_assertions.py's comment cited the moved bullet and now cites 0130. CONTAINMENT STAYS GREEN WITH NO BASELINE RAISED: check_live_doc_containment.py exit 0; --debt reads this surface's worst part 6,020 B against its pinned 5,911 B and a 9,216 B ceiling, inside its allowance; the worst part is now the fence and no longer section 4. Checks: the hash comparison; reverify_run.py on 0130; claim_assertions.py and verify_reported_claim.py --self-test; live_doc_inventory.py --debt and --partitions; check_doctrines.sh via the hook. Docs only.`
+  Commit: `POLICY-SOURCE-SYNC.1 — the body matches its source again, and two local rulings get their own record`
 
 - ID: `POLICY-SOURCE-SYNC.2`
   Status: `pending`
@@ -75,8 +75,8 @@ ANVIL-specific bullets were written into the body's section 4.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `POLICY-SOURCE-SYNC.1` | `pending` | Direct merge, and it removes a false claim. |
-| 2 | `POLICY-SOURCE-SYNC.2` | `pending` | Same, plus the obligations the update adds. |
+| 1 | `POLICY-SOURCE-SYNC.2` | `pending` | Same merge, plus the obligations the update adds. |
+| — | `POLICY-SOURCE-SYNC.1` | `done` | **Hash-equal to source `178251cce`.** Two local rulings moved to `0130` verbatim. |
 
 ## Decisions
 
@@ -95,12 +95,14 @@ ANVIL-specific bullets were written into the body's section 4.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `POLICY-SOURCE-SYNC.1` | hash comparison of the body against the source; `scripts/reverify_run.py` on `0130`; two `--self-test`s; `live_doc_inventory.py --debt` and `--partitions`; `check_live_doc_containment.py`. | Body hash `9f99df25209c43af` equals the source. Worst part 6,020 B against a 9,216 B ceiling. No baseline raised. |
 | `2026-11-06` | `POLICY-SOURCE-SYNC.0` | `diff` of each body against its source with the fences removed; `git log` on both sources, read only. | Both have moved. `CLAIM_VERIFICATION.md`'s byte-identity claim is false. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `POLICY-SOURCE-SYNC.1` | `POLICY-SOURCE-SYNC.1 — the body matches its source again, and two local rulings get their own record` | Decision `0130`. Docs only. |
 | `POLICY-SOURCE-SYNC.0` | `POLICY-SOURCE-SYNC.0 — two adopted standards moved at their source` | Registration only. |
 
 ## Changelog
