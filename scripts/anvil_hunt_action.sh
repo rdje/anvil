@@ -101,7 +101,20 @@ findings="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sum
 last=$(( SEED + SEEDS - 1 ))
 echo "ANVIL hunt: ${findings} finding(s) across seeds ${SEED}..${last} on tools [${TOOLS}]."
 
-# --- 4. A check that was asked for and never ran is not a clean result -------
+# --- 4. A sweep that checked nothing is not a clean result --------------------
+# A missing tool is no longer filed as a finding, so `findings=0` alone would turn a
+# runner with no tools installed green. Every seed declined means nothing was checked.
+outcome="$(python3 -c 'import json,sys; s=json.load(open(sys.argv[1]))["summary"]; print(s.get("n_seeds",0), s.get("n_clean",0), s.get("n_failures",0), ",".join(f"{k}:{v}" for k,v in sorted((s.get("tools_not_run") or {}).items())) or "-")' "$report")"
+read -r n_seeds n_clean n_failures not_run_tools <<< "$outcome"
+if [ "$not_run_tools" != "-" ]; then
+  echo "::warning::Selected tools that did not run, as tool:seeds: ${not_run_tools}. The report's tools_not_run says why."
+fi
+if [ "$n_seeds" -gt 0 ] && [ "$n_clean" -eq 0 ] && [ "$n_failures" -eq 0 ]; then
+  echo "::error::No seed was checked: all ${n_seeds} were declined. Install the selected tools, or see the report."
+  exit 1
+fi
+
+# --- 5. A check that was asked for and never ran is not a clean result -------
 # `findings` says nothing about it, so a job that asked for --diff-sim on a runner
 # with no iverilog would otherwise go green having compared nothing.
 if [ "$DIFF_SIM" = "true" ]; then

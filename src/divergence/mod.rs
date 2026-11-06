@@ -300,14 +300,20 @@ fn classify_divergences(verdicts: &[ToolDecision]) -> Vec<Divergence> {
 /// still surfaced as a `version_mismatch` (kind-grouped reporting is open-ended
 /// future breadth, nothing retired).
 fn classify_version_mismatch(verdicts: &[ToolDecision]) -> Vec<Divergence> {
-    if verdicts.len() < 2 {
+    // A version that never started gave no answer, so there is nothing to disagree
+    // with. A mistyped shim path used to read as the two versions disagreeing.
+    let answered: Vec<&ToolDecision> = verdicts
+        .iter()
+        .filter(|d| d.verdict != ToolVerdict::NotStarted)
+        .collect();
+    if answered.len() < 2 {
         return Vec::new();
     }
-    let first = verdicts[0].verdict;
-    if verdicts.iter().all(|d| d.verdict == first) {
+    let first = answered[0].verdict;
+    if answered.iter().all(|d| d.verdict == first) {
         return Vec::new();
     }
-    let mut tools: Vec<String> = verdicts.iter().map(|d| d.tool.clone()).collect();
+    let mut tools: Vec<String> = answered.iter().map(|d| d.tool.clone()).collect();
     tools.sort();
     tools.dedup();
     vec![Divergence {
@@ -606,6 +612,33 @@ mod tests {
     }
 
     /// Fewer than two versions cannot diverge.
+    /// One version that never started is not a version that disagrees.
+    #[test]
+    fn a_version_that_never_started_is_not_a_mismatch() {
+        let decision = |tool: &str, verdict| ToolDecision {
+            tool: tool.to_string(),
+            verdict,
+            exit_code: None,
+            first_message: None,
+            version: None,
+        };
+        assert!(classify_version_mismatch(&[
+            decision("verilator-vA", ToolVerdict::Accept),
+            decision("verilator-vB", ToolVerdict::NotStarted),
+        ])
+        .is_empty());
+        // Two that answered still count, whichever third one did not.
+        assert_eq!(
+            classify_version_mismatch(&[
+                decision("verilator-vA", ToolVerdict::Accept),
+                decision("verilator-vB", ToolVerdict::Reject),
+                decision("verilator-vC", ToolVerdict::NotStarted),
+            ])[0]
+                .tools,
+            vec!["verilator-vA", "verilator-vB"]
+        );
+    }
+
     #[test]
     fn classify_version_mismatch_needs_two_versions() {
         let one = vec![to_decision(&versioned(
@@ -637,7 +670,7 @@ mod tests {
 
     /// End-to-end (portable): `run` with a non-empty `tool_specs` takes the
     /// version axis. Two nonexistent binaries for the same allow-listed kind both
-    /// fail to spawn ⇒ both reject ⇒ they *agree* ⇒ no false `version_mismatch`,
+    /// fail to spawn ⇒ neither answers ⇒ no false `version_mismatch`,
     /// while still proving the axis produces two distinctly-labelled rows and the
     /// version-axis classifier (not the cross-tool one) was applied. No real tool
     /// required.
@@ -661,11 +694,11 @@ mod tests {
         assert_eq!(report.verdicts.len(), 2);
         assert_eq!(report.verdicts[0].tool, "verilator-vA");
         assert_eq!(report.verdicts[1].tool, "verilator-vB");
-        // Both missing ⇒ both Reject ⇒ agreement ⇒ no divergence.
+        // Both missing ⇒ neither answered ⇒ nothing to disagree about.
         assert!(report
             .verdicts
             .iter()
-            .all(|d| d.verdict == ToolVerdict::Reject));
+            .all(|d| d.verdict == ToolVerdict::NotStarted));
         assert!(!report.diverged);
         assert!(report.divergences.is_empty());
     }

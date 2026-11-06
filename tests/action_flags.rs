@@ -196,3 +196,54 @@ fn a_job_that_did_not_ask_is_not_held_to_it() {
     assert!(ok, "{text}");
     assert!(!text.contains("--diff-sim ran on"), "{text}");
 }
+
+/// A sweep where every seed was declined checked nothing, so it must not go green on
+/// `findings=0`, which is what a runner with no tools installed would otherwise read.
+#[cfg(unix)]
+#[test]
+fn a_sweep_that_checked_nothing_fails_the_job() {
+    let (ok, text) = action_outcome(
+        "nothing-checked",
+        r#"{"n_seeds":3,"n_clean":0,"n_failures":0,"n_declined":3,"tools_not_run":{"verilator":3}}"#,
+        false,
+    );
+    assert!(!ok, "{text}");
+    assert!(text.contains("::error::No seed was checked"), "{text}");
+    assert!(text.contains("verilator:3"), "{text}");
+}
+
+/// A sweep where one of two tools was missing still checked something, so it warns,
+/// and the job's verdict stays with what the other tool found.
+#[cfg(unix)]
+#[test]
+fn a_sweep_missing_one_tool_warns() {
+    let (ok, text) = action_outcome(
+        "one-missing",
+        r#"{"n_seeds":3,"n_clean":3,"n_failures":0,"n_declined":0,"tools_not_run":{"yosys":3}}"#,
+        false,
+    );
+    assert!(ok, "{text}");
+    assert!(
+        text.contains("::warning::Selected tools that did not run"),
+        "{text}"
+    );
+    assert!(text.contains("yosys:3"), "{text}");
+    assert!(!text.contains("::error::"), "{text}");
+}
+
+/// A clean sweep says nothing extra, and an all-findings sweep is not "nothing checked".
+#[cfg(unix)]
+#[test]
+fn a_sweep_that_checked_something_says_nothing_extra() {
+    for (tag, summary) in [
+        ("clean", r#"{"n_seeds":3,"n_clean":3,"n_failures":0}"#),
+        ("found", r#"{"n_seeds":3,"n_clean":0,"n_failures":3}"#),
+    ] {
+        let (ok, text) = action_outcome(tag, summary, false);
+        assert!(ok, "{text}");
+        assert!(
+            !text.contains("::error::") && !text.contains("::warning::"),
+            "{text}"
+        );
+    }
+}

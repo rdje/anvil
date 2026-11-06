@@ -2584,7 +2584,9 @@ It exposes `findings` (the `HuntReport.summary.n_failures` count), `report`
 Because `anvil hunt` always exits 0 and prints the report, the Action decides
 red/green from `findings`. With `diff-sim: true` it also fails the job if the check
 ran on none of the clean seeds, whatever `fail-on-finding` says, and warns if it
-missed some. A clean sweep (`findings = 0`) is the **expected**
+missed some. It also fails the job if no seed was checked at all, which is what a
+runner without the selected tools gets, and warns if some selected tool did not run. A
+missing tool is not a finding, so `findings = 0` alone would not show this. A clean sweep (`findings = 0`) is the **expected**
 result — a finding is a candidate downstream-tool bug, reproducible locally from
 the uploaded bundle's `repro.sh`. Prebuilt binaries come from the tag-triggered
 release workflow (`.github/workflows/release.yml`); see `book/src/recipes.md`

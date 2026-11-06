@@ -175,6 +175,17 @@ pub enum ToolVerdict {
     /// Something outside the tool stopped it, such as `ram_guard` or a user. Says
     /// nothing about the artifact or the tool.
     Interrupted,
+    /// It never started, which says nothing about the design: an installation
+    /// problem, and not an answer from the tool.
+    NotStarted,
+}
+
+/// Whether a run never got as far as being a process. A process that ran has an
+/// exit code, or on Unix a signal in its place, so having neither means the spawn
+/// failed. Read from the result and not from a `PATH` search, which would have to
+/// know about `.exe` and would race with the run.
+pub fn never_started(inv: &ToolInvocation) -> bool {
+    !inv.success && !inv.timed_out && inv.exit_code.is_none() && inv.signal.is_none()
 }
 
 /// Classify one [`ToolInvocation`] into its [`ToolVerdict`]. The single source of
@@ -193,6 +204,8 @@ pub fn tool_verdict(inv: &ToolInvocation) -> ToolVerdict {
         ToolVerdict::Crash
     } else if inv.signal.is_some() {
         ToolVerdict::Interrupted
+    } else if never_started(inv) {
+        ToolVerdict::NotStarted
     } else if inv.success {
         ToolVerdict::Accept
     } else if inv.exit_code == Some(0) {
@@ -1646,12 +1659,25 @@ pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<Valid
             yosys_mode: opts.yosys_mode,
             language: sb.verilator_language,
         };
-        tools.extend(adapter.run(&cx)?);
+        // A tool that never started has said nothing about this design, so it is a
+        // recorded absence and not a rejection. `both` modes give one row, not two.
+        let (absent, ran): (Vec<_>, Vec<_>) =
+            adapter.run(&cx)?.into_iter().partition(never_started);
+        if let Some(first) = absent.first() {
+            let detail = first.error.as_deref().unwrap_or("no error recorded");
+            tools_not_run.push(ToolNotRun {
+                tool: adapter.binary().to_string(),
+                reason: format!("{} could not start: {detail}", adapter.binary()),
+            });
+        }
+        tools.extend(ran);
     }
-    // Nothing that was asked for could read it, so this is neither clean nor a finding.
+    // Nothing that was asked for could run, so this is neither clean nor a finding.
     if declined.is_none() && tools.is_empty() && !tools_not_run.is_empty() {
+        let first = &tools_not_run[0];
         declined = Some(format!(
-            "no selected tool can read this: {SOFT_UNION_NOT_READ}"
+            "no selected tool could run: {}: {}",
+            first.tool, first.reason
         ));
     }
 
@@ -2431,6 +2457,45 @@ mod tests {
         );
     }
 
+    /// A run that ended has an exit code or a signal, so only a failed spawn has neither.
+    #[test]
+    fn only_a_failed_spawn_reads_as_never_started() {
+        let run = |exit_code, signal, timed_out, success| ToolInvocation {
+            tool: "t".to_string(),
+            argv: Vec::new(),
+            success,
+            exit_code,
+            stdout_log: None,
+            stderr_log: None,
+            error: None,
+            version: None,
+            signal,
+            timed_out,
+            internal_fault: false,
+        };
+        assert!(never_started(&run(None, None, false, false)));
+        assert!(
+            !never_started(&run(Some(1), None, false, false)),
+            "a rejection"
+        );
+        assert!(
+            !never_started(&run(Some(0), None, false, true)),
+            "an accept"
+        );
+        assert!(
+            !never_started(&run(None, Some(11), false, false)),
+            "a crash"
+        );
+        assert!(
+            !never_started(&run(None, Some(9), true, false)),
+            "a timeout"
+        );
+        assert!(
+            !never_started(&run(None, None, true, false)),
+            "killed at its deadline"
+        );
+    }
+
     /// A tool that cannot read the text is recorded and not run, whether or not it is
     /// installed, and with nothing left to run the seed is neither clean nor a finding.
     #[test]
@@ -2799,7 +2864,7 @@ mod tests {
         assert_eq!(tool_verdict(&inv(true, Some(0))), ToolVerdict::Accept);
         assert_eq!(tool_verdict(&inv(false, Some(0))), ToolVerdict::Warn);
         assert_eq!(tool_verdict(&inv(false, Some(1))), ToolVerdict::Reject);
-        assert_eq!(tool_verdict(&inv(false, None)), ToolVerdict::Reject);
+        assert_eq!(tool_verdict(&inv(false, None)), ToolVerdict::NotStarted);
         // A non-zero exit that somehow reports success is still treated as accept
         // (the verdict keys on `success`, which already folds warning-as-failure).
         assert_eq!(tool_verdict(&inv(true, Some(2))), ToolVerdict::Accept);

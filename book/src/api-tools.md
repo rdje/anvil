@@ -371,8 +371,11 @@ steady state. `detection` names what happened, including `reject`, `warning`, `c
 for the same `(seed, config)`, at the config's `sv_version`, and Verilator runs in the
 matching `--language` when that is not the default. Yosys and Icarus cannot parse
 `union soft`, so on a seed that holds it they are not run, and `tools_not_run` says so,
-per verdict and in the summary. A seed where no selected tool can read it is `declined`.
-Neither field appears when every tool ran:
+per verdict and in the summary. A tool that could not start at all is reported the same
+way, since it has said nothing about the design: a missing tool is not a bug in that
+tool, and one tool answering while another never started is not a disagreement. A seed
+where no selected tool could run is `declined`, neither clean nor a finding. Neither
+field appears when every tool ran:
 
 ```json
 { "verdicts": [ { "seed": 1, "run_id": "…", "ok": true,

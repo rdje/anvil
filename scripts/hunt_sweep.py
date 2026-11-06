@@ -456,6 +456,10 @@ def render(result: dict) -> str:
                     f"{profile:<26} {d.get('n_asked', '-'):>14} {d.get('n_ran', '-'):>5} {d.get('n_not_run', '-'):>8} {d.get('n_faulted', '-'):>8} "
                     f"{d.get('compared_tokens', '-'):>10} {d.get('masked_tokens', '-'):>8}"
                 )
+        for r in result["runs"]:
+            missing = (r["summary"] or {}).get("tools_not_run")
+            if missing:
+                lines.append(f"{r['profile']}: tools that did not run, as tool:seeds: {missing}")
         findings = [(r["profile"], f) for r in result["runs"] for f in r["failures"]]
         lines.append("")
         lines.append(f"findings: {len(findings)}")

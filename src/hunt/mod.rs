@@ -368,6 +368,7 @@ fn classify_detection(t: &ToolInvocation) -> &'static str {
         ToolVerdict::Crash => "crash",
         ToolVerdict::Timeout => "timeout",
         ToolVerdict::Interrupted => "interrupted",
+        ToolVerdict::NotStarted => "not_started",
         ToolVerdict::Accept | ToolVerdict::Reject => "reject",
     }
 }
@@ -1070,7 +1071,7 @@ mod tests {
     fn classify_detection_distinguishes_warning_from_reject() {
         assert_eq!(classify_detection(&tool_inv(false, Some(0))), "warning");
         assert_eq!(classify_detection(&tool_inv(false, Some(1))), "reject");
-        assert_eq!(classify_detection(&tool_inv(false, None)), "reject");
+        assert_eq!(classify_detection(&tool_inv(false, None)), "not_started");
     }
 
     /// `first_failing_tool` returns the first non-success invocation.
