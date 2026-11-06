@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -82,11 +82,41 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.8`
-  Status: `pending`
+  Status: `active`
   Goal: `Check that synthesis preserves behaviour, not only that it finishes.`
   Acceptance: `Downstream gates ask whether a tool accepts the RTL. A synthesis tool that silently changes behaviour passes every one. A search of the records finds no RTL-versus-netlist equivalence check. Yosys own equiv and sat passes are installed, and on 2026-11-06 sat settled all 159 shift queries on three default modules with none reaching a 20 s limit. Build it as a tool-matrix column, state its bound, and plant a known mismatch as the control. This is the check most likely to find wrong-code bugs, which is the point of a generator like this. Read it against the bundled-oracle non-goal first, since it uses downstream tools and not ANVIL own evaluator. [CORRECTED 2026-11-06, ADDITIVELY (0056): most likely is not established. A survey of the literature finds wrong-code bugs are the majority of what fuzzers report (Verismith 7 of 11, TransFuzz 20 of 31, VeriEQ 29 of 33), but TransFuzz split Verilator 18, CXXRTL 8, Icarus 3, Yosys 2, so simulation differentials matter as much: CAPABILITY-PROPOSALS.17 and .18. FEASIBILITY MEASURED, NOT A BUG HUNT: the survey's bounded Yosys miter proved 38 of 41 depth-3 modules at 4 cycles and 39 of 46 at 8, caught 52 of 52 inverted-output controls, and timed out on default-size seeds 100 to 102 at 20 s. My own re-run: seeds 101 and 103 proved, 104 timed out at 60 s, and every inverted-output control gave a counterexample. So cost is heavy-tailed and needs a per-case timeout and a verdict for it. TRAPS: equiv_opt -assert left 872 cells unproven on one module and is not a drop-in; a module with no reset has no in_rst_n, so the script errors on it; both sides share Yosys's front end, a known blind spot, so replay each counterexample in simulation.]`
+  Children: `TRUST-HARDENING.8a`, `TRUST-HARDENING.8b`, `TRUST-HARDENING.8c`, `TRUST-HARDENING.8d`
   Verification: `pending`
   Commit: `pending`
+
+- ID: `TRUST-HARDENING.8a`
+  Status: `done`
+  Goal: `Ask whether synthesis preserves behaviour, by a bounded proof with its bound and its controls stated.`
+  Acceptance: `scripts/rtl_netlist_equiv.py runs RTL against its own netlist through both plans, over every profile Yosys can parse. A timeout is no answer, an error is never a proof, a planted mismatch must be caught, and small designs with known answers run first on the real tool. A difference from all-zero state is asked again from unknown state, because a synthesis tool may pick a value for what the RTL leaves unknown, and it is dismissed only if a mismatch planted in that same design is still caught.`
+  Verification: `DONE 2026-11-06. scripts/rtl_netlist_equiv.py, 24 of 24 self-test rows. MEASURED at a462242b on Yosys 0.68, 5 seeds, 4 cycles, 30 s per question, both plans, 2,192 s: 100 cases, 68 proved, 2 refines_unknown, 30 timeout, 0 counterexample, 0 error. 13 planted mismatches: every one of the 10 profiles caught one and 3 were timeouts. THREE THINGS THIS HAD TO GET RIGHT, EACH FOUND BY RUNNING IT. (1) With free initial values, every design holding a memory read as a difference with no tool at fault, so both sides start from zero. (2) Zero is not what Yosys assumed. all-live seed 2 differed on both plans. Replayed in Icarus from real unknowns, RTL and netlist agree on all 348 of 400 output bits the RTL defines and the other 52 are unknown in both. Memory u_1.u_0 stores only 13'h06fd, so Yosys reads it as that constant, which folds the next memory's write enable to 0, while from zero the RTL writes it. So a difference from zero is asked again from unknown state, and dismissed only if that proves and a mismatch planted in that same design is caught. (3) I misread miter -equiv as ignoring bits the RTL leaves unknown, and the real design's proof looked like confirmation. It proved only because the netlist was unknown on those same bits. A small design with a known answer disagreed, and -ignore_gold_x asks the question I meant. A control now reaches designs written as several files, since all-live had none of its own. NOT COVERED: beyond 4 cycles; 30 cases with no answer, .8d; a proof from zero is not asked again; the shared front end; sv2023-upopts, which Yosys cannot parse; replay by hand, .8b; a tool_matrix column, .8c. Checks: --self-test; two full censuses; a hand replay; scripts/book_gate.sh; scripts/check_doctrines.sh.`
+  Commit: `TRUST-HARDENING.8a — a bounded proof now asks whether synthesis preserves behaviour, and its one difference was the bench's starting state`
+
+- ID: `TRUST-HARDENING.8b`
+  Status: `pending`
+  Goal: `Replay every counterexample in a simulator automatically.`
+  Acceptance: `The tool says a counterexample is a lead until replayed, and today that replay is by hand: I did it once for all-live seed 2 with a scratch script. Parse the model's stimulus, write the netlist, run RTL and netlist in Icarus from real unknowns, and compare bit by bit, with a planted mismatch proving the comparison can fail. A difference on a bit the RTL defines is a confirmed finding; anything else stays a lead, with the reason. WATCH: async2sync keeps clocking its register during reset, so after reset release the model's state can differ from a simulator's. Both sides share it, so it creates no false difference, but a replay can stop matching the model's values at that step, and the replay must say which step it can vouch for.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.8c`
+  Status: `pending`
+  Goal: `Make the equivalence check a tool_matrix column.`
+  Acceptance: `The parent's Acceptance asks for a column, and .8a is a standalone census. Add an opt-in column with the same verdicts, off the wire when not asked for, and the bound in the report. Its cost is the design question: a census of 100 cases took over half an hour, so it cannot join a default run.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.8d`
+  Status: `pending`
+  Goal: `Get an answer on the profiles that only time out.`
+  Acceptance: `On the census before .8a closed, 30 of 100 cases were a timeout: dedup-identity and deep-hierarchy every time, arithmetic-heavy 8 of 10, types-max 2 of 10. A timeout is reported honestly as no answer, but it means this check says nothing about those profiles at all. Measure what the time goes on, then try the cheap routes first: a longer limit on a few cases to find out whether they ever finish, a smaller generation size, fewer cycles, or proving one module at a time. State what remains unanswered.`
+  Verification: `pending`
+  Commit: `pending`
+
 
 - ID: `TRUST-HARDENING.9`
   Status: `pending`
@@ -200,34 +230,54 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `pending`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.25`
+  Status: `pending`
+  Goal: `Say what a memory's unknown read can reach, and whether a generated design should allow it.`
+  Acceptance: `FOUND 2026-11-06 reading all-live seed 2. Memory u_1.u_0 writes word 3 and reads word 0, both constant once Yosys folds them, and it only ever stores 13'h06fd, so its read is unknown for ever in a simulator. That read feeds the write enable of memory u_1.u_1, so the second memory is never written in a 4-state simulator and one 13-bit top output is unknown on all 4 replayed cycles. NOT A CLAIMED BUG: the LRM allows it, and diff_sim already masks an unknown on either side and says why. THE HAZARD: an unknown in a condition does not stay unknown. A 4-state simulator takes the else branch and prints a defined value, while a 2-state one may take the other, which diff_sim would not mask and would report as a false mismatch. MEASURE: how often a read port can never see a written word, how many output bits stay unknown after warmup, and whether any defined-versus-defined difference comes from this. It needs .26 first, because today's hunt cannot show whether the check ran or what it masked. Then rule on whether all-live should be allowed to call such a memory live.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.26`
+  Status: `pending`
+  Goal: `Make anvil hunt --diff-sim say whether it ran and how much it masked.`
+  Acceptance: `MEASURED 2026-11-06: anvil hunt --seed 1 --seeds 1 --tools verilator --diff-sim prints byte-identical output with iverilog on PATH and with it hidden, ok true both ways. cross_sim_mismatch returns only a mismatch, so a run with ran false, for any of its skip reasons, reads as clean, and masked_tokens, documented as what makes weak agreement visible, is dropped on the floor for every clean seed. So a user who asked for the check cannot tell it never happened. My own six clean all-live seeds are unusable as evidence for this reason. ACCEPTANCE: each seed reports ran, the skip reason and the compared and masked counts, the summary counts seeds that did not run, and a requested check that ran on nothing is not a silent success. Control: hide a simulator and read the report. Also look at the same silence in the MCP hunt tool and the GitHub Action, which read the same report.`
+  Verification: `pending`
+  Commit: `pending`
+
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.8` | `pending` | Accept-or-reject can never see a wrong-code bug. |
-| 2 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 3 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 4 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 5 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 6 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 7 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 8 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 9 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 10 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 11 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 12 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 13 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 14 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 15 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 16 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 17 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 18 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 1 | `TRUST-HARDENING.26` | `pending` | A requested check that never ran reads as clean, byte for byte. |
+| 2 | `TRUST-HARDENING.25` | `pending` | An unknown read can steer a branch, and two simulators may take different ones. |
+| 3 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
+| 4 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
+| 5 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
+| 6 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 7 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 8 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 9 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 10 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 11 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 12 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 13 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 14 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 15 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 16 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 17 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 18 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 19 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 20 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 21 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 22 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
 | — | `TRUST-HARDENING.18` | `done` | **The book said no tasks and no `always_comb`.** 299 and 39 of 327 files disagreed. Rule 11, the flop and memory templates and the future-surface list now say what is true. |
 | — | `TRUST-HARDENING.2` | `done` | **The chapter described things ANVIL now does.** Differential testing, a private testbench, coverage readouts. No boundary moved. |
 | — | `TRUST-HARDENING.23` | `done` | **A tool's internal fault could read as a clean accept.** Now a crash, proved on the real reproducers, with a real gate staying clean. |
+| — | `TRUST-HARDENING.8a` | `done` | **Accept-or-reject could never see a wrong-code bug.** A bounded proof now asks, with 68 of 100 cases proved, 30 with no answer, and no counterexample. |
 
 ## Decisions
 
@@ -276,6 +326,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.8a` | `scripts/rtl_netlist_equiv.py --self-test`; two full censuses; a hand replay in Icarus from real unknowns; `scripts/book_gate.sh`; `scripts/check_doctrines.sh`. | 100 cases: 68 proved, 2 `refines_unknown`, 30 timeout. Controls caught in all 10 profiles. |
 | `2026-11-06` | `TRUST-HARDENING.23` | Real reproducers on real tools; a real gate; 5 strict controls; `cargo test --lib`, `--test snapshots`, `--test divergence_e2e`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Both read `crash`. Gate 12/0. All 5 controls are real failing tests. |
 | `2026-11-06` | `TRUST-HARDENING.2` | Each sentence read against the code; `scripts/book_gate.sh`. | Five descriptions corrected, four non-goals hold as written, and no boundary moved. |
 | `2026-11-06` | `TRUST-HARDENING.18` | A fresh corpus of 327 files, keyword and `always_ff` scan with comments stripped; Icarus re-probe; `cargo test --test book_examples`, `--lib`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 11 forbidden constructs in 0 of 327; `always_comb` in 299; `task automatic` in 39. |
@@ -287,6 +338,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.8a` | `TRUST-HARDENING.8a — a bounded proof now asks whether synthesis preserves behaviour, and its one difference was the bench's starting state` | A script; no generated output moves. |
 | `TRUST-HARDENING.23` | `TRUST-HARDENING.23 — a tool reporting its own internal fault could read as a clean accept, and now reads as a crash` | Banked reports do not move. |
 | `TRUST-HARDENING.2` | `TRUST-HARDENING.2 — the non-goals chapter described things ANVIL now does, and its boundaries still hold` | Book only. |
 | `TRUST-HARDENING.18` | `TRUST-HARDENING.18 — the book said no tasks and no always_comb, and every generated corpus disagrees` | Book and comments only. |
@@ -296,6 +348,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-06`: `.8` split into `.8a` to `.8d`. `.25` and `.26` registered from reading its one counterexample.
 - `2026-11-06`: `.22` registered. A strict re-run found all 29 of today's Rust controls are real failing tests, and the tool could not have told me.
 - `2026-11-06`: `.17` to `.20` registered from an inventory scan of 300 generated artifacts, each main claim re-checked by hand first. One claim did not hold as reported: `use_async_reset` has no CLI flag and is documented unused, so it is a dead knob and not a misbehaving one.
 - `2026-11-06`: Created from the owner's directive and from today's measured failures.

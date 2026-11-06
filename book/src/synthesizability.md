@@ -259,6 +259,91 @@ real downstream-tool bug — both are valuable signal per the
 project's north star (surface downstream-tool bugs via
 valid-by-construction + downstream-acceptance-quality output).
 
+## Does synthesis preserve behaviour?
+
+Every check above asks whether a tool **accepts** a design. A synthesis tool
+that accepts one and changes what it computes passes all of them.
+`scripts/rtl_netlist_equiv.py` asks the other question. It builds both sides
+from the same source, the RTL through `proc` and the netlist through the plan
+the harness runs, and asks Yosys's own SAT solver whether any output can differ
+within 4 clock cycles of reset.
+
+<!-- book-test: skip — requires Yosys on PATH, and a full run takes over half an hour; measured in docs/toolbox/rtl-netlist-equiv.md -->
+```bash
+python3 scripts/rtl_netlist_equiv.py --seeds 2 --profiles default
+```
+
+```text
+default/0 without-abc: proved 5.61s
+default/0 with-abc: proved 5.46s
+default/1 without-abc: proved 1.17s
+default/1 with-abc: proved 1.44s
+rtl-netlist-equiv: {'proved': 4} over 4 cases, within 4 cycles
+```
+
+There are five possible answers:
+
+| Answer | What it means |
+| --- | --- |
+| `proved` | No output differs within 4 cycles of reset, with inputs free, from all-zero state |
+| `refines_unknown` | It differs from zero, and the netlist only picked a value where the RTL leaves one unknown, which is legal |
+| `counterexample` | It still differs. A lead until it has been replayed in a simulator |
+| `timeout` | No answer in the time allowed, which says nothing either way |
+| `error` | Yosys failed, which is never a proof |
+
+This table is 5 seeds in each profile through both plans, measured on
+2026-11-06 with Yosys 0.68. No case gave a counterexample or an error:
+
+| Profile | `proved` | `refines_unknown` | `timeout` |
+| --- | --- | --- | --- |
+| `all-live` | 8 | 2 | 0 |
+| `arithmetic-heavy` | 2 | 0 | 8 |
+| `dedup-identity` | 0 | 0 | 10 |
+| `deep-hierarchy` | 0 | 0 | 10 |
+| `default` | 10 | 0 | 0 |
+| `duplication` | 10 | 0 | 0 |
+| `motif-max` | 10 | 0 | 0 |
+| `qualifiers-max` | 10 | 0 | 0 |
+| `structured-emission-max` | 10 | 0 | 0 |
+| `types-max` | 8 | 0 | 2 |
+
+A run can fail. Every profile caught a mismatch planted by inverting one top
+output, and five small designs with known answers run first on the real tool.
+
+**A worked example: why zero is only a question.** Both sides start at zero so
+that an unreset memory holds the same contents in each. But to Yosys, as to the
+LRM, that memory starts unknown, and it may pick any value for an unknown. In
+`all-live` seed 2, memory `u_1.u_0` only ever stores `13'h06fd`, and bit 0 of its
+read feeds the next memory's write enable, `we = ge_4 + read[0]`, a 1-bit add with
+`ge_4` at 1:
+
+| Run | First memory reads | `we` | Next memory | Top output `u_1__u_0__rdata` |
+| --- | --- | --- | --- | --- |
+| RTL from all-zero | `0` | `1` | written | `1111111011111` |
+| Netlist | constant `13'h06fd` | `0` | never written | `xxxxxxxxxxxxx` |
+| RTL from real unknowns | `x` | `x` | never written | `xxxxxxxxxxxxx` |
+
+The first two rows differ, so the first question reports a difference. The tool
+then asks again from unknown state, where a bit the RTL leaves unknown is free and
+a bit it defines must match. That proves, and a mismatch planted in this same
+design is still caught, so the answer is `refines_unknown`. A replay in Icarus
+agrees: over 4 cycles the RTL defines 348 of 400 output bits, the netlist matches
+all 348, and the other 52 are unknown in both.
+
+Yosys did nothing wrong here. The design is still worth a second look: a memory's
+unknown read reaches a write enable, so that output stays unknown. An unknown in a
+condition is a real hazard between simulators, because a 4-state one takes the
+else branch and prints a defined value while a 2-state one may take the other.
+That question is open.
+
+What this does not tell you:
+
+- **The bound is part of the answer.** `proved` is within 4 cycles of reset, not for all time.
+- **30 of the 100 cases got no answer**, and `dedup-identity` and `deep-hierarchy` none at all.
+- **Both sides share Yosys's front end**, so a bug in how it reads the source hits both and stays invisible.
+- **`sv2023-upopts` is skipped**, because Yosys cannot parse `union soft`.
+- **It is a script, not a `tool_matrix` column** yet, and replaying a counterexample is still by hand.
+
 ## Acceptance divergence across tools
 
 `--diff-sim` asks *do two simulators compute the same values?* — a
