@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -259,16 +259,30 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.28 — the simulator mismatch is a real Verilator wrong-code bug, found independently, and already fixed upstream`
 
 - ID: `TRUST-HARDENING.29`
-  Status: `pending`
+  Status: `done`
   Goal: `Compare the designs the simulator check cannot read today, and give it enough stimulus to mean something.`
   Acceptance: `MEASURED 2026-11-06: types-max ran on 0 of 5 seeds and all-live on 4 of 5, because parse_dut_ports refuses an input or output typed as a packed struct, so every types-max design has gone uncompared and read as clean. Drive such ports through a flat testbench derived from the type, or say in a measured way what stays out. ALSO: DIFF_SIM_VECTORS is 8 in hunt, so each design gets 8 samples, which is thin for a bug hunt, as the mismatch in .28 shows, since it needed the right seeds to appear. Measure what more vectors find against what they cost, and do not raise it on a guess.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. MEASURED across 11 profiles, seeds 1 to 5, through hunt: 55 asked, 55 ran, 0 not run, 25,763 tokens compared, 157 masked, where .26's sweep read 49 ran, 6 not run and 3,148 compared. The only findings are the 2 known mismatches from .28. PORTS: a corpus of 110 designs across every profile holds three shapes, so the parser now reads plain logic, a width named by a parameter, and a packed struct with plain fields. The testbench drives each as a flat vector, and what it cannot size it names in the report. VECTORS, ON 55 DESIGNS OF WHICH 50 RAN: 8 took 135.6 s, compared 3,132 and masked 28. 64 took 142.4 s, compared 25,123 and masked 157. 512 took 312.9 s, compared 201,170 and masked 1,070. All three found the same 2 mismatches, so more vectors found nothing new on these designs. 64 is still worth it at 5.0 % more time, since it compares 8 times as much and cuts motif-max's masked share from 18.8 % to 5.7 %. all-live stays at 7.4 % at every count, which is the permanently unknown output in .25. hunt and tool_matrix now share one constant. FOUND ON THE WAY: run_agreement resolved a relative work directory twice, so the book's own tool_matrix --diff-sim --out ./x compared nothing: 2 rows, both ran false, exit 0. It now gives 2 rows that ran and 320 comparisons, and the coverage fact fires. A relative path can also be a skip no longer. The 5 that did not run in the vector measurement are sv2023-upopts through the CLI's text, which is .31. 8 strict controls, each making a named test fail: a struct field miscounted, a parameter ignored, a module matched by substring, a typed port not sized, the reason dropped from the report, stimulus zeroed, hunt at 8 vectors, and the relative path. One first read silent, since the stimulus line appears 4 times and my substitution changed only the first, which was on another path, so the probe was right to refuse it. NOT COVERED: a typedef field that is not plain logic, which is a named skip, though the corpus holds none. Struct ports wider than 128 bits get zeros above bit 127, since vectors are 128 bits per port. Checks: cargo test --lib diff_sim::, --test diff_sim with --ignored, --test hunt_e2e -- --ignored hunt_diff_sim; a real sweep; a real tool_matrix run before and after; scripts/hygiene.sh; scripts/book_gate.sh.`
+  Commit: `TRUST-HARDENING.29 — every profile now reaches the simulator check, with 64 vectors, and the book's own example had been comparing nothing`
 
 - ID: `TRUST-HARDENING.30`
   Status: `deferred`
   Goal: `Move this host to a Verilator without the known wrong-code bug, if the owner says so, and retest.`
   Acceptance: `Deferred to the owner, since it changes a tool on a shared machine, and every banked figure names Verilator 5.050. The newest release is 5.054, dated 2026-11-01. THE CONSEQUENCE OF WAITING: a hunt here with --diff-sim keeps reporting a bug upstream fixed in 5.052, and that known mismatch can hide a new one in the same output. AFTER THE MOVE: run the reproducer in this tree's Decisions on it, since .28 rests on upstream's statement that it is fixed; re-run the sweep from .26 and see what is left on dedup-identity; retest the three reproducers in .24 before anyone files them; re-run scripts/construct_census.py probe, which CAPABILITY-PROPOSALS.29 already wants when a tool moves; and update what the book and USER_GUIDE.md say about versions, one of which still says 5.046.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.31`
+  Status: `pending`
+  Goal: `Make hunt and the shared artifact path emit the SystemVerilog version the config asks for.`
+  Acceptance: `MEASURED 2026-11-06, found because sv2023-upopts ran in hunt and failed in Icarus through the CLI. generate_dut_artifact calls emit::to_sv and to_sv_design, which use the default version, while src/main.rs calls the versioned forms with cfg.sv_version. On sv2023-upopts seed 1, hunt's artifact has 0 union soft in 70,940 bytes, and anvil --seed 1 --config has 15 in 72,403. THREE CONSEQUENCES: hunt --profile sv2023-upopts has never exercised the one feature it exists for, and reads clean; a finding's repro.sh recipe is not the text that was tested, on any config with a non-default sv_version; and validate, tool_matrix --diff-sim and the MCP tools share this path. CARE: only passing the version through turns every run into a reject from Icarus and Yosys, which cannot parse union soft, and a tool not supporting a target is not a bug in that tool. So the fix has to decide how a target maps to tools, matching what tool_matrix --sv-version-gate already does with --language, and say which tools declined. Check run_id, the banked reports and hunt_reproducer_recipe_is_byte_identical, which only covers defaults. Control: a recipe test on a 2023 config, which fails today.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.32`
+  Status: `pending`
+  Goal: `Tell a simulator that failed from a simulator that was not there.`
+  Acceptance: `FOUND 2026-11-06 reading run_agreement for .29. run_iverilog and run_verilator return None on any failure, printing to stderr, and the report then reads ran false with a skip reason, the same outcome as a simulator being absent. .21 and .23 gave tool runs crash, timeout and internal-fault verdicts, and none of that reaches this path. So a Verilator segfault on legal RTL, or a compiled model that dies, would read as a skip on the check most likely to meet one, since --binary compiles and runs C++ the lint-only gate never does. MEASURED SO FAR: 0 such rows in the .29 sweep, so this is a hole and not a known miss. Carry the failing side, its exit status and signal and first error into DiffSimReport, count them apart from not-run in the hunt summary, and read a fault as a finding. Control: a stub simulator that crashes, and one that exits 1.`
   Verification: `pending`
   Commit: `pending`
 
@@ -278,30 +292,31 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.29` | `pending` | A whole profile has never been compared, and 8 samples per design is thin. |
-| 2 | `TRUST-HARDENING.27` | `pending` | A missing tool is filed as a candidate bug in that tool. |
-| 3 | `TRUST-HARDENING.25` | `pending` | An unknown read can steer a branch, and two simulators may take different ones. |
-| 4 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
-| 5 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
-| 6 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
-| 7 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 9 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 10 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 11 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 12 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 13 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 14 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 15 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 16 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 17 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 18 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 19 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 20 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 21 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 22 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 23 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
-| 24 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
+| 1 | `TRUST-HARDENING.31` | `pending` | **Hunt tests different text from what the CLI emits**, so one profile's whole feature has never been hunted. |
+| 2 | `TRUST-HARDENING.32` | `pending` | A simulator that crashes reads as one that was absent. |
+| 3 | `TRUST-HARDENING.27` | `pending` | A missing tool is filed as a candidate bug in that tool. |
+| 4 | `TRUST-HARDENING.25` | `pending` | An unknown read can steer a branch, and two simulators may take different ones. |
+| 5 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
+| 6 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
+| 7 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
+| 8 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 9 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 10 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 11 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 12 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 13 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 14 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 15 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 16 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 17 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 18 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 19 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 20 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 21 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 22 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 23 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 24 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 25 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -311,6 +326,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.8a` | `done` | **Accept-or-reject could never see a wrong-code bug.** A bounded proof now asks, with 68 of 100 cases proved, 30 with no answer, and no counterexample. |
 | — | `TRUST-HARDENING.26` | `done` | **A check that never ran read as clean.** It now says so, per seed and in the summary, and saying so found `.28` and `.29` at once. |
 | — | `TRUST-HARDENING.28` | `done` | **Two simulators disagreed on defined values.** A real Verilator wrong-code bug, found independently and already fixed upstream. |
+| — | `TRUST-HARDENING.29` | `done` | **A whole profile had never been compared, and the book's own example compared nothing.** 55 of 55 designs now reach the check, with 64 vectors. |
 
 ## Decisions
 
@@ -375,6 +391,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.29` | `cargo test --lib diff_sim::`, `--test diff_sim` with `--ignored`, `--test hunt_e2e -- --ignored hunt_diff_sim`; a real sweep; a real `tool_matrix` run before and after; 8 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 55 of 55 ran, 25,763 compared. `tool_matrix` went from comparing nothing to 320. |
 | `2026-11-06` | `TRUST-HARDENING.28` | The harness's exact testbench; 36 Verilator flag builds; 174 lone-module builds against arithmetic; Yosys `eval`; upstream's issue and PR read; `scripts/book_gate.sh`; `scripts/check_doctrines.sh`. | 98 of 98 right when the sum fits, 76 of 76 wrong when it does not. Nothing to file. |
 | `2026-11-06` | `TRUST-HARDENING.26` | `cargo test --lib hunt::`, `--test action_flags`, `--test hunt_diff_sim_report`, `--test hunt_e2e -- --ignored hunt_diff_sim`; `hunt_sweep --self-test`; a sweep of 11 profiles; 7 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 55 asked, 49 ran, 6 not run. 2 real mismatches and 1 unchecked profile found. |
 | `2026-11-06` | `TRUST-HARDENING.8a` | `scripts/rtl_netlist_equiv.py --self-test`; two full censuses; a hand replay in Icarus from real unknowns; `scripts/book_gate.sh`; `scripts/check_doctrines.sh`. | 100 cases: 68 proved, 2 `refines_unknown`, 30 timeout. Controls caught in all 10 profiles. |
@@ -389,6 +406,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.29` | `TRUST-HARDENING.29 — every profile now reaches the simulator check, with 64 vectors, and the book's own example had been comparing nothing` | `n_samples` moves from 8 to 64 where the check is asked for. |
 | `TRUST-HARDENING.28` | `TRUST-HARDENING.28 — the simulator mismatch is a real Verilator wrong-code bug, found independently, and already fixed upstream` | Book and records only. No code moves. |
 | `TRUST-HARDENING.26` | `TRUST-HARDENING.26 — hunt --diff-sim read clean when it never ran, and saying so found an unchecked profile and a real mismatch` | Off the wire when not asked for, so banked reports do not move. |
 | `TRUST-HARDENING.8a` | `TRUST-HARDENING.8a — a bounded proof now asks whether synthesis preserves behaviour, and its one difference was the bench's starting state` | A script; no generated output moves. |
@@ -401,6 +419,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-06`: `.31` and `.32` registered while doing `.29`.
 - `2026-11-06`: `.30` registered from `.28`, and `.26`'s compared total corrected additively.
 - `2026-11-06`: `.28` and `.29` registered from the first sweep that read `.26`'s report. `.27` registered while testing `.26`.
 - `2026-11-06`: `.8` split into `.8a` to `.8d`. `.25` and `.26` registered from reading its one counterexample.

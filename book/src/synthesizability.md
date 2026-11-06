@@ -208,15 +208,16 @@ agree on output a parse/synth tool already rejected.
 For each module in the subset the harness:
 
 1. Emits a generic SystemVerilog testbench from the parsed port
-   section of the already-emitted DUT (whitespace-robust strict
-   subset — handles aggregate ports as "skip diff-sim for this
-   module"). So far every `types-max` design goes uncompared this way:
-   5 of 5 seeds, measured on 2026-11-06.
+   section of the already-emitted DUT. Every port is driven as a flat
+   vector, so all it needs is a width. It reads a plain `logic` port, a
+   width named by a parameter, sized at the parameter's default, and a
+   packed struct, sized by adding up its fields. Anything else skips the
+   module and the report names what stopped it.
 2. Drives a deterministic baked stimulus (canonical edge cases —
    all-zeros, all-ones, walking-1 — then seeded `ChaCha8`
-   pseudo-random). `$random` is intentionally *not* used:
-   iverilog and verilator have different `$random` streams, which
-   would inject false mismatches.
+   pseudo-random), 64 vectors by default. `$random` is intentionally
+   *not* used: iverilog and verilator have different `$random` streams,
+   which would inject false mismatches.
 3. Holds reset, deasserts at a known negedge, runs a fixed
    warmup, then samples outputs at a single canonical post-reset
    cycle offset (combinational: `#1` settle + sample; sequential:
@@ -235,7 +236,7 @@ The per-module outcome is recorded under
 {
   "ran": true,
   "success": true,
-  "n_samples": 8,
+  "n_samples": 64,
   "skip_reason": "",
   "mismatch_excerpt": null
 }
@@ -267,6 +268,23 @@ Any disagreement is either a generator bug (file with seed) or a
 real downstream-tool bug — both are valuable signal per the
 project's north star (surface downstream-tool bugs via
 valid-by-construction + downstream-acceptance-quality output).
+
+### How many vectors is enough?
+
+Building dominates the cost of this check, so more vectors cost little until the
+testbench itself gets large. This is 55 designs across every profile, of which
+50 ran, measured on 2026-11-06:
+
+| Vectors | Seconds | Compared | Masked | Masked in `motif-max` | Mismatches |
+| --- | --- | --- | --- | --- | --- |
+| 8 | 135.6 | 3,132 | 28 | 18.8 % | 2 |
+| 64 | 142.4 | 25,123 | 157 | 5.7 % | 2 |
+| 512 | 312.9 | 201,170 | 1,070 | 1.1 % | 2 |
+
+More vectors found no new mismatch on these designs. The default is 64 anyway,
+because it costs 5 % more than 8, compares 8 times as much, and spends less of the
+run comparing memory nothing has written yet, which is what the `motif-max` column
+shows.
 
 ### A real mismatch, worked through
 

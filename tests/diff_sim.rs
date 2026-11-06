@@ -14,8 +14,8 @@
 //! helpers without pulling in the generator).
 
 use anvil::diff_sim::{
-    baked_input_vectors, emit_testbench, is_sequential, normalize_trace, run_iverilog,
-    run_verilator, tools_present,
+    baked_input_vectors, emit_testbench, emit_testbench_for_ports, is_sequential, normalize_trace,
+    read_dut_ports, run_agreement, run_iverilog, run_verilator, tools_present,
 };
 use anvil::ir::Module;
 use anvil::{Config, Generator};
@@ -171,4 +171,153 @@ fn emit_testbench_has_the_documented_shape() {
     assert!(sv.contains("$display("));
     assert!(sv.contains("$finish;"));
     assert!(sv.contains("endmodule"));
+}
+
+// ===================================================================
+// The port shapes `types-max` writes: a width named by a parameter, and a packed
+// struct. A flat vector drives both, so these prove the bits really arrive.
+// ===================================================================
+
+const STRUCT_DUT: &str = "\
+typedef struct packed {
+    logic [3:0] i_0;
+    logic [7:0] i_1;
+} top_in_t;
+
+typedef struct packed {
+    logic [11:0] o_0;
+} top_out_t;
+
+module top (
+    input  top_in_t top_in,
+    output top_out_t top_out
+);
+    assign top_out.o_0 = {top_in.i_0, top_in.i_1};
+endmodule
+";
+
+const PARAMETER_DUT: &str = "\
+module top #(
+    parameter int W = 12
+) (
+    input  logic [W-1:0] i_0,
+    output logic [W-1:0] o_0
+);
+    assign o_0 = ~i_0;
+endmodule
+";
+
+fn scratch(tag: &str) -> std::path::PathBuf {
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("diff-sim-{tag}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+/// The first two rows of a real Icarus run: all inputs 0, then all inputs 1.
+fn first_two_rows(tag: &str, sv: &str) -> Option<(String, String)> {
+    if std::process::Command::new("iverilog")
+        .arg("-V")
+        .output()
+        .is_err()
+    {
+        eprintln!("first_two_rows: iverilog is not on $PATH (skipping)");
+        return None;
+    }
+    let ports = read_dut_ports(sv, "top").unwrap();
+    let dir = scratch(tag);
+    std::fs::write(dir.join("dut.sv"), sv).unwrap();
+    std::fs::write(
+        dir.join("tb.sv"),
+        emit_testbench_for_ports("top", &ports, 4),
+    )
+    .unwrap();
+    let trace = run_iverilog(&dir).expect("icarus runs the testbench");
+    let _ = std::fs::remove_dir_all(&dir);
+    let rows = normalize_trace(&trace);
+    assert_eq!(rows.len(), 4, "{trace}");
+    Some((rows[0].clone(), rows[1].clone()))
+}
+
+/// Every field of a struct port is driven, in the order the struct declares.
+#[test]
+fn a_struct_port_is_really_driven() {
+    if let Some(rows) = first_two_rows("struct", STRUCT_DUT) {
+        assert_eq!(rows, ("000".to_string(), "fff".to_string()));
+    }
+}
+
+/// A parameterised port is driven at the parameter's full default width.
+#[test]
+fn a_parameterised_port_is_really_driven() {
+    if let Some(rows) = first_two_rows("parameter", PARAMETER_DUT) {
+        assert_eq!(rows, ("fff".to_string(), "000".to_string()));
+    }
+}
+
+/// Both simulators take both shapes through the real comparison, and it compares.
+#[test]
+#[ignore]
+fn both_simulators_compare_the_shapes_types_max_writes() {
+    if !tools_present() {
+        eprintln!(
+            "both_simulators_compare_the_shapes_types_max_writes: a simulator is absent (skipping)"
+        );
+        return;
+    }
+    for (tag, sv) in [
+        ("agree-struct", STRUCT_DUT),
+        ("agree-parameter", PARAMETER_DUT),
+    ] {
+        let dir = scratch(tag);
+        let report = run_agreement(&dir.join("run"), "top", sv, 8);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(report.ran, "{tag}: {}", report.skip_reason);
+        assert!(report.success, "{tag}: {:?}", report.mismatch_excerpt);
+        assert_eq!(report.compared_tokens, 8, "{tag}");
+        assert_eq!(report.masked_tokens, 0, "{tag}");
+    }
+}
+
+/// A shape it cannot size is reported with its name, and is not a clean comparison.
+#[test]
+#[ignore]
+fn a_port_it_cannot_size_is_a_named_skip() {
+    if !tools_present() {
+        eprintln!("a_port_it_cannot_size_is_a_named_skip: a simulator is absent (skipping)");
+        return;
+    }
+    let sv = "module top (\n    input some_t a\n);\nendmodule\n";
+    let dir = scratch("named-skip");
+    let report = run_agreement(&dir.join("run"), "top", sv, 8);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(!report.ran);
+    assert!(
+        report.skip_reason.contains("some_t"),
+        "{}",
+        report.skip_reason
+    );
+}
+
+/// A relative work directory still runs both simulators. `tool_matrix --out ./x`
+/// takes this path, and it used to compare nothing while exiting clean.
+#[test]
+#[ignore]
+fn a_relative_work_directory_still_compares() {
+    if !tools_present() {
+        eprintln!("a_relative_work_directory_still_compares: a simulator is absent (skipping)");
+        return;
+    }
+    let absolute = scratch("relative");
+    let here = std::env::current_dir().unwrap();
+    let relative = absolute
+        .strip_prefix(&here)
+        .expect("the target directory is under the crate root")
+        .join("run");
+    assert!(relative.is_relative());
+    let report = run_agreement(&relative, "top", PARAMETER_DUT, 8);
+    let _ = std::fs::remove_dir_all(&absolute);
+    assert!(report.ran, "{}", report.skip_reason);
+    assert!(report.success, "{:?}", report.mismatch_excerpt);
+    assert_eq!(report.compared_tokens, 8);
 }

@@ -41,6 +41,15 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 use std::process::Command;
 
+/// How many input vectors a check drives through each design.
+///
+/// Measured on 55 designs across every profile: 64 costs 5.0 % more time than 8,
+/// since building dominates, compares 8 times as much, and cuts the share of
+/// comparisons `motif-max` loses to a memory's unknown contents from 18.8 % to
+/// 5.7 %. It found no mismatch that 8 missed on those designs. 512 costs 130.8 %
+/// more and found none either.
+pub const DIFF_SIM_VECTORS: usize = 64;
+
 /// A deterministic input-vector sequence baked into the testbench
 /// from the seed. Per `.2a`'s design — never `$random`. The first
 /// few vectors are canonical edge cases (all-zeros, all-ones,
@@ -520,90 +529,151 @@ pub struct DutPort {
     pub is_input: bool,
 }
 
-/// Parse the port section of an ANVIL-emitted DUT module
-/// (`BUG-HUNT-ORCHESTRATION.2a`, lifted from `tool_matrix`'s
-/// `DIFFERENTIAL-SIMULATION.3b.2` path). ANVIL's emitter writes ports
-/// as `input  logic [W-1:0] name,` or 1-bit `input  logic  name,`
-/// (with *two* spaces between `input` and `logic` — see
-/// `src/emit/sv.rs::write!("    input  logic {} {}")`). The parser
-/// whitespace-normalises each line via `split_whitespace` rather than
-/// fixed-prefix matching, so it's robust to any internal-whitespace
-/// variation. Aggregate ports (`input <type> <name>`, no `logic`
-/// keyword — Phase 5b) are treated as unrecognised and the function
-/// returns `None`; the caller treats that as "skip diff-sim for this
-/// module" (the generic testbench cannot type-correctly drive an
-/// aggregate without the struct definition in scope).
+/// Parse the port section of an ANVIL-emitted DUT module, or `None` if it cannot
+/// be read. [`read_dut_ports`] says why, and that reason is what a report carries.
 pub fn parse_dut_ports(sv: &str, top_name: &str) -> Option<Vec<DutPort>> {
-    let mut in_module = false;
-    let mut in_port_list = false;
-    let mut ports: Vec<DutPort> = Vec::new();
-    for raw in sv.lines() {
-        let line = raw.trim();
-        if !in_module {
-            if (line.starts_with("module ") || line.starts_with(&format!("module {top_name}")))
-                && line.contains(top_name)
-            {
-                in_module = true;
-                if line.contains('(') {
-                    in_port_list = true;
-                }
+    read_dut_ports(sv, top_name).ok()
+}
+
+/// Read the port section of an ANVIL-emitted DUT module
+/// (`BUG-HUNT-ORCHESTRATION.2a`, lifted from `tool_matrix`'s
+/// `DIFFERENTIAL-SIMULATION.3b.2` path), flattening every port to a width.
+///
+/// The testbench only ever drives a flat vector, which SystemVerilog lets a
+/// packed port take, so a width is all it needs. Three shapes are read, which are
+/// the three a corpus across every profile holds:
+///
+/// - `input logic name` and `input logic [7:0] name`,
+/// - `input logic [W-1:0] name`, sized from `parameter int W = 32` in the header,
+///   since the testbench leaves the parameter at its default,
+/// - `input some_t name`, sized by adding up the fields of `typedef struct packed`.
+///
+/// Anything else is an `Err` naming what stopped it, and the caller reports that
+/// as the reason the check did not run. Lines are whitespace-normalised with
+/// `split_whitespace` rather than matched by prefix.
+pub fn read_dut_ports(sv: &str, top_name: &str) -> Result<Vec<DutPort>, String> {
+    let mut lines = sv.lines().map(str::trim).skip_while(|line| {
+        let mut tokens = line.split_whitespace();
+        !(tokens.next() == Some("module")
+            && tokens
+                .next()
+                .is_some_and(|name| name.trim_end_matches(['(', '#']) == top_name))
+    });
+    let module_line = lines
+        .next()
+        .ok_or_else(|| format!("no module named `{top_name}`"))?;
+    let mut params: Vec<(String, i64)> = Vec::new();
+    if module_line.contains('#') {
+        loop {
+            let line = lines
+                .next()
+                .ok_or_else(|| format!("parameter list of `{top_name}` never ends"))?;
+            if line.starts_with(')') {
+                break;
             }
-            continue;
+            params.push(read_parameter(line)?);
         }
-        if !in_port_list {
-            if line.contains('(') {
-                in_port_list = true;
-            }
-            continue;
-        }
+    } else if !module_line.contains('(') {
+        // `module top` with the port list opening on a later line.
+        lines
+            .next()
+            .ok_or_else(|| format!("port list of `{top_name}` never opens"))?;
+    }
+    let mut ports = Vec::new();
+    for line in lines {
         if line.starts_with(");") || line == ")" {
-            return Some(ports);
+            return Ok(ports);
         }
         let stripped = line.trim_start_matches('(').trim();
-        if stripped.is_empty() {
-            continue;
+        if !stripped.is_empty() {
+            ports.push(read_port(sv, stripped, &params)?);
         }
-        let trimmed_comma = stripped.trim_end_matches(',').trim();
-        let tokens: Vec<&str> = trimmed_comma.split_whitespace().collect();
-        // Expected shapes (after split_whitespace):
-        //   `input logic <name>`           → 3 tokens, width=1
-        //   `input logic [W-1:0] <name>`    → 4 tokens, width from bracket
-        //   `output logic <name>`          → 3 tokens, width=1
-        //   `output logic [W-1:0] <name>`   → 4 tokens, width from bracket
-        // Anything else (Phase-5b aggregate `input <type> <name>`
-        // without `logic`, etc.) → bail to caller.
-        let (is_input, rest_tokens) = match tokens.first().copied() {
-            Some("input") => (true, &tokens[1..]),
-            Some("output") => (false, &tokens[1..]),
-            _ => return None,
-        };
-        let after_logic = match rest_tokens.first().copied() {
-            Some("logic") => &rest_tokens[1..],
-            _ => return None,
-        };
-        let (width, name) = match after_logic.len() {
-            1 => (1u32, after_logic[0].to_string()),
-            2 => {
-                let bracket = after_logic[0];
-                let inner = bracket.strip_prefix('[')?.strip_suffix(']')?;
-                let (msb, lsb) = inner.split_once(':')?;
-                let msb_val: i64 = msb.trim().parse().ok()?;
-                let lsb_val: i64 = lsb.trim().parse().ok()?;
-                let width = (msb_val - lsb_val + 1).max(1) as u32;
-                (width, after_logic[1].to_string())
-            }
-            _ => return None,
-        };
-        if name.is_empty() {
-            return None;
-        }
-        ports.push(DutPort {
-            name,
-            width,
-            is_input,
-        });
     }
-    None
+    Err(format!("port list of `{top_name}` never closes"))
+}
+
+/// `parameter int W = 32,` to `("W", 32)`.
+fn read_parameter(line: &str) -> Result<(String, i64), String> {
+    let tokens: Vec<&str> = line.trim_end_matches(',').split_whitespace().collect();
+    if let ["parameter", "int", name, "=", value] = tokens.as_slice() {
+        if let Ok(value) = value.parse() {
+            return Ok(((*name).to_string(), value));
+        }
+    }
+    Err(format!("a parameter it cannot read: `{line}`"))
+}
+
+/// One port line, without its trailing whitespace.
+fn read_port(sv: &str, line: &str, params: &[(String, i64)]) -> Result<DutPort, String> {
+    let tokens: Vec<&str> = line.trim_end_matches(',').split_whitespace().collect();
+    let cannot_read = || format!("a port it cannot read: `{line}`");
+    let (is_input, rest) = match tokens.split_first() {
+        Some((&"input", rest)) => (true, rest),
+        Some((&"output", rest)) => (false, rest),
+        _ => return Err(cannot_read()),
+    };
+    let (width, name) = match rest {
+        ["logic", name] => (1, *name),
+        ["logic", range, name] => (range_width(range, params).ok_or_else(cannot_read)?, *name),
+        [type_name, name] => (struct_width(sv, type_name)?, *name),
+        _ => return Err(cannot_read()),
+    };
+    Ok(DutPort {
+        name: name.to_string(),
+        width,
+        is_input,
+    })
+}
+
+/// The width of `[msb:lsb]`, whose bounds may name a parameter.
+fn range_width(range: &str, params: &[(String, i64)]) -> Option<u32> {
+    let inner = range.strip_prefix('[')?.strip_suffix(']')?;
+    let (msb, lsb) = inner.split_once(':')?;
+    let width = bound_value(msb, params)? - bound_value(lsb, params)? + 1;
+    u32::try_from(width).ok().filter(|width| *width > 0)
+}
+
+/// A range bound: `7`, `W` or `W-1`.
+fn bound_value(bound: &str, params: &[(String, i64)]) -> Option<i64> {
+    let bound = bound.trim();
+    if let Ok(value) = bound.parse() {
+        return Some(value);
+    }
+    let (name, less) = match bound.split_once('-') {
+        Some((name, less)) => (name.trim(), less.trim().parse::<i64>().ok()?),
+        None => (bound, 0),
+    };
+    let value = params.iter().find(|(p, _)| p == name)?.1;
+    Some(value - less)
+}
+
+/// The total width of `typedef struct packed { logic ...; } type_name;`.
+fn struct_width(sv: &str, type_name: &str) -> Result<u32, String> {
+    let end = sv
+        .find(&format!("}} {type_name};"))
+        .ok_or_else(|| format!("a port type with no packed struct to size it: `{type_name}`"))?;
+    let start = sv[..end]
+        .rfind("typedef struct packed {")
+        .ok_or_else(|| format!("a port type that is not a packed struct: `{type_name}`"))?;
+    let body = &sv[start + "typedef struct packed {".len()..end];
+    let mut total = 0;
+    for field in body.lines().map(str::trim).filter(|f| !f.is_empty()) {
+        let tokens: Vec<&str> = field.trim_end_matches(';').split_whitespace().collect();
+        total += match tokens.as_slice() {
+            ["logic", _] => 1,
+            ["logic", range, _] => range_width(range, &[])
+                .ok_or_else(|| format!("a field of `{type_name}` it cannot size: `{field}`"))?,
+            _ => {
+                return Err(format!(
+                    "a field of `{type_name}` it cannot size: `{field}`"
+                ))
+            }
+        };
+    }
+    if total == 0 {
+        return Err(format!("a port type with no fields: `{type_name}`"));
+    }
+    Ok(total)
 }
 
 /// Emit a parameter-less SV testbench from a `Vec<DutPort>` (the
@@ -766,16 +836,19 @@ pub fn run_agreement(
             mismatch_excerpt: None,
         };
     }
-    let Some(ports) = parse_dut_ports(sv_text, top_name) else {
-        return DiffSimReport {
-            ran: false,
-            success: false,
-            n_samples: 0,
-            skip_reason: format!("could not parse DUT port section for top `{top_name}`"),
-            mismatch_excerpt: None,
-            masked_tokens: 0,
-            compared_tokens: 0,
-        };
+    let ports = match read_dut_ports(sv_text, top_name) {
+        Ok(ports) => ports,
+        Err(why) => {
+            return DiffSimReport {
+                ran: false,
+                success: false,
+                n_samples: 0,
+                skip_reason: format!("could not read the ports of `{top_name}`: {why}"),
+                mismatch_excerpt: None,
+                masked_tokens: 0,
+                compared_tokens: 0,
+            };
+        }
     };
 
     if let Err(e) = std::fs::create_dir_all(work_dir) {
@@ -789,6 +862,24 @@ pub fn run_agreement(
             compared_tokens: 0,
         };
     }
+    // Verilator builds from inside this directory, so a relative path would be
+    // resolved twice and find nothing. `tool_matrix --out ./x` reached this, where
+    // every row read `ran: false` and the run still exited clean.
+    let work_dir = match std::fs::canonicalize(work_dir) {
+        Ok(path) => path,
+        Err(e) => {
+            return DiffSimReport {
+                ran: false,
+                success: false,
+                n_samples: 0,
+                skip_reason: format!("resolve diff-sim work dir failed: {e}"),
+                mismatch_excerpt: None,
+                masked_tokens: 0,
+                compared_tokens: 0,
+            };
+        }
+    };
+    let work_dir = work_dir.as_path();
     let dut_path = work_dir.join("dut.sv");
     let tb_path = work_dir.join("tb.sv");
     let tb_text = emit_testbench_for_ports(top_name, &ports, n_vectors);
@@ -917,6 +1008,90 @@ endmodule\n";
         assert_eq!(ports[4].width, 16);
         assert!(ports[0].is_input);
         assert!(!ports[4].is_input);
+    }
+
+    /// A width named by a parameter is read at the parameter's default, which is
+    /// what the testbench leaves it at.
+    #[test]
+    fn a_parameterised_port_is_sized_from_the_header() {
+        let sv = "\
+module top #(\n\
+    parameter int W = 32\n\
+) (\n\
+    input  logic [W-1:0] i_0,\n\
+    input  logic  i_1,\n\
+    output logic [W-1:0] o_0\n\
+);\n\
+endmodule\n";
+        let ports = read_dut_ports(sv, "top").expect("parse should succeed");
+        let widths: Vec<_> = ports.iter().map(|p| (p.name.as_str(), p.width)).collect();
+        assert_eq!(widths, vec![("i_0", 32), ("i_1", 1), ("o_0", 32)]);
+    }
+
+    /// A packed struct port is its fields added up, which is all a flat vector needs.
+    #[test]
+    fn a_struct_port_is_sized_from_its_typedef() {
+        let sv = "\
+typedef struct packed {\n\
+    logic [1:0] i_0;\n\
+    logic [7:0] i_2;\n\
+    logic i_3;\n\
+} top_in_t;\n\
+\n\
+typedef struct packed {\n\
+    logic [26:0] o_0;\n\
+} top_out_t;\n\
+\n\
+module top (\n\
+    input  logic  clk,\n\
+    input  top_in_t top_in,\n\
+    output top_out_t top_out\n\
+);\n\
+endmodule\n";
+        let ports = read_dut_ports(sv, "top").expect("parse should succeed");
+        let widths: Vec<_> = ports
+            .iter()
+            .map(|p| (p.name.as_str(), p.width, p.is_input))
+            .collect();
+        assert_eq!(
+            widths,
+            vec![
+                ("clk", 1, true),
+                ("top_in", 11, true),
+                ("top_out", 27, false)
+            ]
+        );
+    }
+
+    /// What it cannot size, it says, and a report carries that as the reason the
+    /// check did not run. A guessed width would drive the wrong number of bits.
+    #[test]
+    fn what_it_cannot_size_it_names() {
+        let reason = |sv: &str| read_dut_ports(sv, "top").unwrap_err();
+        assert!(reason("").contains("no module named `top`"));
+        assert!(reason("module top (\n    input some_t a\n);\n")
+            .contains("no packed struct to size it: `some_t`"));
+        assert!(reason(
+            "typedef struct packed {\n    some_t x;\n} t;\nmodule top (\n    input t a\n);\n"
+        )
+        .contains("a field of `t` it cannot size"));
+        assert!(reason("module top (\n    input logic [N-1:0] a\n);\n")
+            .contains("a port it cannot read"));
+        assert!(
+            reason("module top #(\n    parameter type T = int\n) (\n);\n")
+                .contains("a parameter it cannot read")
+        );
+        assert!(reason("module top (\n    inout logic a\n);\n").contains("a port it cannot read"));
+        assert!(reason("module top (\n    input logic a\n").contains("never closes"));
+    }
+
+    /// The module is matched by its whole name, so a shorter name inside a longer one
+    /// does not read the wrong module's ports.
+    #[test]
+    fn a_module_is_found_by_its_whole_name() {
+        let sv = "module top_b (\n    input logic wrong\n);\nendmodule\nmodule top (\n    input logic right\n);\nendmodule\n";
+        let ports = read_dut_ports(sv, "top").unwrap();
+        assert_eq!(ports[0].name, "right");
     }
 
     /// `emit_testbench_for_ports` renders the combinational and

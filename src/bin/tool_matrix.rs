@@ -7205,7 +7205,7 @@ fn run_diff_sim_for_module(
     sv_text: &str,
 ) -> DiffSimReport {
     let dir = scenario_dir.join(format!("{stem}-diff-sim"));
-    anvil::diff_sim::run_agreement(&dir, top_name, sv_text, 8)
+    anvil::diff_sim::run_agreement(&dir, top_name, sv_text, anvil::diff_sim::DIFF_SIM_VECTORS)
 }
 
 /// `DIFFERENTIAL-SIMULATION.3b.2` — per-axis subset selector per

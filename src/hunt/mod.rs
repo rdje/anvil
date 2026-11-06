@@ -31,7 +31,7 @@
 //! max_oracle_calls)`.
 
 use crate::config::Config;
-use crate::diff_sim::{run_agreement, DiffSimReport};
+use crate::diff_sim::{run_agreement, DiffSimReport, DIFF_SIM_VECTORS};
 use crate::divergence::{classify_report, DivergenceReport};
 use crate::downstream::{
     generate_dut_artifact, introspect_dut_artifact, minimize, tool_verdict, validate,
@@ -41,10 +41,6 @@ use crate::downstream::{
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
-
-/// Baked input-vector count for the optional cross-simulator agreement check
-/// (matches `tool_matrix`'s `--diff-sim` column).
-const DIFF_SIM_VECTORS: usize = 8;
 
 /// One bug-hunt request: a deterministic seed sweep over a fixed knob profile,
 /// validated against a chosen set of downstream tools, with optional

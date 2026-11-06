@@ -140,6 +140,13 @@ fn hunt_diff_sim_says_what_it_compared() {
         (2, 2, 0)
     );
     assert!(summary.compared_tokens > 0, "nothing was compared");
+    for verdict in &report.verdicts {
+        let line = verdict
+            .diff_sim
+            .as_ref()
+            .expect("each seed reached the check");
+        assert_eq!(line.n_samples, anvil::diff_sim::DIFF_SIM_VECTORS);
+    }
     assert!(
         !String::from_utf8_lossy(&out.stderr).contains("--diff-sim did not run"),
         "a check that ran must not read as skipped"
