@@ -50,7 +50,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 - ID: `MCP-COMPLETENESS.2`
   Status: `pending`
   Goal: `A census of the surface and a check that keeps it complete.`
-  Acceptance: `scripts/mcp_surface_census.py reads the live tools/list and every binary help text, and classifies each flag and action as: has an MCP path, or exempt with a recorded reason. Assert its denominators. A check fails when an entry has neither, and a negative control proves it fails. This is what makes 0017 true over time, and without it the next feature reopens the gap.`
+  Acceptance: `scripts/mcp_surface_census.py reads the live tools/list and every binary help text, and classifies each flag and action as: has an MCP path, or exempt with a recorded reason. Assert its denominators. A check fails when an entry has neither, and a negative control proves it fails. This is what makes 0017 true over time, and without it the next feature reopens the gap. [ADDED 2026-11-06: ANVIL_TOOL_DEADLINE_SECS is process-level, so an MCP client cannot set it per call, and the census must classify it.]`
   Verification: `pending`
   Commit: `pending`
 
@@ -85,7 +85,7 @@ The numbers are in `.0`. This tree closes the gaps and adds the check that keeps
 - ID: `MCP-COMPLETENESS.7`
   Status: `pending`
   Goal: `Long-running tools: progress, cancellation, and a server that is not wedged.`
-  Acceptance: `HTTP serving is single-threaded with one shared server, and hunt, minimize and validate run downstream tools. Measure what a client sees during a long hunt, including whether a second client is blocked. Add progress and cancellation, and evaluate the tasks extension. State a deadline for every tool.`
+  Acceptance: `HTTP serving is single-threaded with one shared server, and hunt, minimize and validate run downstream tools. Measure what a client sees during a long hunt, including whether a second client is blocked. Add progress and cancellation, and evaluate the tasks extension. State a deadline for every tool. [ADDED 2026-11-06: TRUST-HARDENING.21 gave each downstream program a deadline. A whole hunt call still has none, and seeds no upper bound, which is what remains here.]`
   Verification: `pending`
   Commit: `pending`
 

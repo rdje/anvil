@@ -14225,6 +14225,8 @@ mod tests {
     /// half of every coverage fact's acceptance bar.
     fn passing_invocation() -> ToolInvocation {
         ToolInvocation {
+            signal: None,
+            timed_out: false,
             tool: "probe".to_string(),
             argv: vec![],
             success: true,
@@ -15439,6 +15441,8 @@ mod tests {
             name: "mod_0_0000".to_string(),
             metrics: Metrics::default(),
             verilator: Some(ToolInvocation {
+                signal: None,
+                timed_out: false,
                 tool: "verilator".to_string(),
                 argv: vec![],
                 success: true,
@@ -15450,6 +15454,8 @@ mod tests {
             }),
             yosys: vec![
                 ToolInvocation {
+                    signal: None,
+                    timed_out: false,
                     tool: "yosys-without-abc".to_string(),
                     argv: vec![],
                     success: true,
@@ -15460,6 +15466,8 @@ mod tests {
                     version: None,
                 },
                 ToolInvocation {
+                    signal: None,
+                    timed_out: false,
                     tool: "yosys-with-abc".to_string(),
                     argv: vec![],
                     success: false,
@@ -15471,6 +15479,8 @@ mod tests {
                 },
             ],
             iverilog_compile: Some(ToolInvocation {
+                signal: None,
+                timed_out: false,
                 tool: "iverilog-compile".to_string(),
                 argv: vec![],
                 success: true,
@@ -15481,6 +15491,8 @@ mod tests {
                 version: None,
             }),
             sv2v: Some(ToolInvocation {
+                signal: None,
+                timed_out: false,
                 tool: "sv2v".to_string(),
                 argv: vec![],
                 success: true,
@@ -15491,6 +15503,8 @@ mod tests {
                 version: None,
             }),
             slang: Some(ToolInvocation {
+                signal: None,
+                timed_out: false,
                 tool: "slang".to_string(),
                 argv: vec![],
                 success: true,
@@ -16279,6 +16293,8 @@ mod tests {
     /// spawned — the column is a pure projection of already-run invocations).
     fn divergence_test_inv(tool: &str, success: bool, exit_code: Option<i32>) -> ToolInvocation {
         ToolInvocation {
+            signal: None,
+            timed_out: false,
             tool: tool.to_string(),
             argv: vec![tool.to_string()],
             success,

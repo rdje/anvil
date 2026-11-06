@@ -173,11 +173,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.21`
-  Status: `in_progress`
+  Status: `done`
   Goal: `Report a tool crash as a crash and a tool hang as a hang, and put a deadline on every tool.`
   Acceptance: `READ 2026-11-06. src/downstream/mod.rs run_tool calls Command output with no deadline, so one hung tool stalls a whole sweep with no verdict. A signal death has status.code() None, and tool_verdict falls through to Reject, so a segfault in Yosys reads as an ordinary rejection, and classify_detection in src/hunt/mod.rs labels it reject. A crash or a hang is an unambiguous tool bug and is the most valuable non-wrong-code finding there is, and published fuzzers report both as their own classes. Add Crash and Timeout verdicts with a per-tool deadline that kills the process group, which YOSYS-ABC-COMPAT.3 also needs, so do those together. Thread the new verdicts through hunt, tool_matrix and MCP with the schema bump. Prove with a stub tool that segfaults and one that sleeps, each with a negative control. The deadline must not turn the ABC default-script cost into a false positive, so it needs a stated default and an override.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06, together with YOSYS-ABC-COMPAT.3. BEFORE: run_tool called Command output with no deadline, so one hung tool stalled a sweep with no verdict. A signal death has no exit code and fell through to Reject, so a segfault was filed with ordinary rejections. AFTER: six verdicts, adding crash, timeout and interrupted. Crash is a fault signal or an exit of 128 plus one, since wrapper scripts report that way. Interrupted is a stop from outside, such as ram_guard, which must not be filed as a tool bug. hunt names all three in detection. In divergence, a crash or timeout counts on the rejecting side with its own verdict shown, and an interrupted tool sides with nobody. THE DEADLINE: 600 s per tool, ANVIL_TOOL_DEADLINE_SECS overrides, a bad value is reported and the default used. It covers run_tool, tool_version and all of diff_sim. Past it the tool and everything it started are killed. THE DESIGN CHOICE: this walks the process tree instead of giving the tool its own process group, because ram_guard aborts by signalling the job's group and Ctrl-C the foreground one, so a separate group would escape both while holding its memory. The cost is a small window where a process started just after the walk survives. Output is drained on threads, so a tool writing more than a pipe holds cannot deadlock, and a descendant holding the pipe cannot become the same hang: it costs 5 s. PROVED BY REAL RUNS: a real Yosys stalled in yosys-abc on the 7-line module, at a 5 s deadline, was killed with abc still running under it, in 5.43 s, with no process and no directory left, by an ignored-by-default test. A real gate through real tools, tool_matrix --nested-generate-loop-gate --yosys-mode both --iverilog-compile: Verilator 12/0, Yosys both modes 12/0, Icarus 12/0, with 0 temporary roots left and the count of yosys-abc directories in the system temp unchanged across the run. BANKED REPORTS DO NOT MOVE: both fields stay off the wire on a normal exit, and an old report still reads. 11 negative controls, one per guard, each exit 101: crash, interrupted, timeout, wire shape, deadline, tree kill, pipe hold, TMPDIR set, temporary root removed, hunt detection, divergence. NOT COVERED: a crash inside something a tool starts and survives reads as reject, such as yosys-abc dying while Yosys reports an error and exits 1, and the book says so. The whole of one hunt call still has no time limit, and seeds no upper bound, MCP-COMPLETENESS.7. The deadline is a process setting and not per call, so MCP-COMPLETENESS.2 has to classify it. The minimizer treats any failure as still failing, and a timeout can now cost up to the deadline per oracle call, which is unmeasured. Windows kills only the direct child, and no one has run that path here. Checks: cargo test --lib; --test snapshots; --test divergence_e2e; --test diff_sim; --test hunt_e2e; scripts/hygiene.sh; scripts/book_gate.sh.`
+  Commit: `TRUST-HARDENING.21 — a segfault was reading as a rejection and a hang stalled the sweep, and both have verdicts now`
 
 ## Current Frontier
 
@@ -203,7 +203,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 18 | `TRUST-HARDENING.18` | `pending` | **The book says things the corpus contradicts**, and the owner reviews the book. |
 | 19 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
 | 20 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 21 | `TRUST-HARDENING.21` | `in_progress` | **A segfault reads as a rejection, and a hang stalls the sweep.** |
+| — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 
 ## Decisions
 
@@ -222,11 +222,13 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.21` | A real Yosys stall at a 5 s deadline; a real `tool_matrix` gate; 11 `negative_control.sh probe` runs; `cargo test --lib`, `--test snapshots`, `--test divergence_e2e`, `--test diff_sim`, `--test hunt_e2e`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Stall killed with `yosys-abc`, nothing left. Gate 12/0 across every tool. All 11 controls exit 101. |
 
 ## Commit Log
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.21` | `TRUST-HARDENING.21 — a segfault was reading as a rejection and a hang stalled the sweep, and both have verdicts now` | With `YOSYS-ABC-COMPAT.3`. |
 
 ## Changelog
 

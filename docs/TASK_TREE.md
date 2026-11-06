@@ -92,7 +92,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
 | `MCP-COMPLETENESS` | **`.2` next** — a census of the surface and a check that keeps `0017` true. `.1` closed `2026-11-06`: hostile requests now get `403`, `report_path` no longer opens any file, and 10 controls fire. A running tool still has no time limit. |
 | `AGENT-APP-INTEGRATION` | **`.0` next** — a dated requirement matrix per host from primary sources. Local before remote, and no listing without the owner's say. |
-| `TRUST-HARDENING` | **`.1` next** — `--trace` levels are byte-identical in a release build. Twenty-one named ways to be wrong silently. |
+| `TRUST-HARDENING` | **`.1` next** — `--trace` levels are byte-identical in a release build. Twenty-one named ways to be wrong silently, and `.21` is closed: a segfault no longer reads as a rejection. |
 | `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
 | `CAPABILITY-PROPOSALS` | **`.1` next** — twenty-eight proposals, none accepted yet, ordered by evidence, each with the experiment that decides it. Six need an owner ruling on a non-goal. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **`.4j` in progress** — the warning census read a truncated `with-abc` plan and ignored exit status, so its 440 runs covered `synth -noabc` only. Fixed, and being re-measured. `.4f`–`.4i` queued behind it. |
@@ -106,7 +106,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `CI-PACKAGING-DISTRIBUTION` | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. |
 | `PHASE-4-HIERARCHY` | **None active** — `.4` closed `2026-08-15`: multi-clock promotion appended ports to children the planner had already bound. **1 of 96 → 0 of 96**. |
 | `CAPABILITY-BREADTH-EXPANSION` | **`.6a` next** — on the owner's request, enumerate the synthesizable construct space and rule on every row, rather than picking one construct. `.1` closes through `.6d`. |
-| `YOSYS-ABC-COMPAT` | **`.3` next** — keep Yosys temp files on this volume and find why some runs leave them behind. `.2` closed `2026-11-06`: the ABC stall terminates, so it is extreme cost and not a hang. |
+| `YOSYS-ABC-COMPAT` | **`.4` deferred** — whether to report the ABC stall upstream is the owner's call. `.3` closed `2026-11-06`: temporary files stay with the run, and a killed Yosys takes `yosys-abc` with it. |
 | `POLICY-SOURCE-SYNC` | **None active** — both bodies hash equal to their sources as of `2026-11-06`. `.3`, `.4` and `.5` own what the containment update newly obliges, deferred behind the product-first order. |
 | `ARTIFACT-CLEANUP` | **None active** — recurring: a run is due when `docs/ARTIFACT_CLEANUP.md`'s date is over 24 hours old. `.1` landed the instrument and removed 3,695 logs and 6,191.0 MiB of incremental state. |
 

@@ -207,8 +207,9 @@ of it on any network you do not fully trust.
   the machine.
 - The transport serves one client at a time. A silent client holds the others for up
   to 5 seconds, and a request must finish arriving within 30.
-- **A tool has no time limit once it is running.** A long `hunt` holds every other
-  client until it ends, and `seeds` has no upper bound.
+- **A call has no overall time limit.** Each downstream program stops at its deadline,
+  but a long `hunt` holds every other client until it ends, and `seeds` has no upper
+  bound.
 
 The per-call guardrails (fixed allow-list, sandboxed temp dir, RAM guard, audit log)
 apply on both transports.

@@ -255,7 +255,12 @@ fn classify_divergences(verdicts: &[ToolDecision]) -> Vec<Divergence> {
     };
     let accepts = tools_with(ToolVerdict::Accept);
     let warns = tools_with(ToolVerdict::Warn);
-    let rejects = tools_with(ToolVerdict::Reject);
+    // A crash or a hang is also a tool not accepting what another accepted, and each
+    // tool's own verdict in the report says which it was. An interrupted run gave no
+    // opinion, so it sides with nobody.
+    let mut rejects = tools_with(ToolVerdict::Reject);
+    rejects.extend(tools_with(ToolVerdict::Crash));
+    rejects.extend(tools_with(ToolVerdict::Timeout));
 
     let mk = |kind: &str, a: &[String], b: &[String]| -> Option<Divergence> {
         if a.is_empty() || b.is_empty() {
@@ -317,6 +322,8 @@ mod tests {
 
     fn inv(tool: &str, success: bool, exit_code: Option<i32>) -> ToolInvocation {
         ToolInvocation {
+            signal: None,
+            timed_out: false,
             tool: tool.to_string(),
             argv: vec![tool.to_string()],
             success,
@@ -336,6 +343,8 @@ mod tests {
     /// tool-version-vs-version shape.
     fn versioned(tool: &str, success: bool, exit_code: Option<i32>, ver: &str) -> ToolInvocation {
         ToolInvocation {
+            signal: None,
+            timed_out: false,
             version: Some(ver.to_string()),
             ..inv(tool, success, exit_code)
         }
@@ -389,6 +398,37 @@ mod tests {
         assert_eq!(divs.len(), 1);
         assert_eq!(divs[0].kind, "accept_reject");
         assert_eq!(divs[0].tools, vec!["verilator", "yosys-without-abc"]);
+    }
+
+    /// A tool crashing or hanging on what another accepts is a disagreement, reported
+    /// under the same kind with its own verdict alongside. A tool stopped from outside
+    /// gave no opinion, so it disagrees with nobody.
+    #[test]
+    fn a_crash_or_hang_diverges_and_a_stop_from_outside_does_not() {
+        let accepted = || to_decision(&inv("verilator", true, Some(0)));
+        let crashed = ToolInvocation {
+            signal: Some(11),
+            ..inv("yosys-with-abc", false, None)
+        };
+        let divs = classify_divergences(&[accepted(), to_decision(&crashed)]);
+        assert_eq!(divs.len(), 1);
+        assert_eq!(divs[0].kind, "accept_reject");
+        assert_eq!(to_decision(&crashed).verdict, ToolVerdict::Crash);
+
+        let hung = ToolInvocation {
+            signal: Some(9),
+            timed_out: true,
+            ..inv("yosys-with-abc", false, None)
+        };
+        let divs = classify_divergences(&[accepted(), to_decision(&hung)]);
+        assert_eq!(divs.len(), 1);
+        assert_eq!(to_decision(&hung).verdict, ToolVerdict::Timeout);
+
+        let stopped = ToolInvocation {
+            signal: Some(15),
+            ..inv("yosys-with-abc", false, None)
+        };
+        assert!(classify_divergences(&[accepted(), to_decision(&stopped)]).is_empty());
     }
 
     /// All tools agree (all accept) ⇒ no divergence — the valid-by-construction

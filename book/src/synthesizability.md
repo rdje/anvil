@@ -270,6 +270,42 @@ disagreement. The unit of comparison is a *labelled tool*, so
 `--yosys-mode both` contributes two labelled verdicts and a
 without-abc-vs-with-abc disagreement is itself a divergence.
 
+A tool can also fail in ways that are not an opinion on the artifact, so a run gets
+one of six verdicts:
+
+| Verdict | What happened | `anvil hunt` reports it as |
+| --- | --- | --- |
+| `accept` | Clean, with no warnings | no finding |
+| `warn` | Exit 0, with a warning | `warning` |
+| `reject` | A non-zero exit | `reject` |
+| `crash` | Died on a fault such as a segmentation fault or abort, or exited `128` plus that signal as a wrapper script reports one | `crash` |
+| `timeout` | Passed its deadline and was killed | `timeout` |
+| `interrupted` | Stopped from outside, by the memory guard or Ctrl-C | `interrupted` |
+
+A crash is a tool bug whatever the input was, so it no longer hides among ordinary
+rejections. An interrupted run says nothing about the tool or the artifact. In the
+divergence classes below, a crash or a timeout counts on the rejecting side, with
+the tool's own verdict shown next to it, and an interrupted tool sides with nobody.
+
+**Every tool has a deadline of 600 seconds**, so one hung tool cannot stall a sweep.
+Change it with `ANVIL_TOOL_DEADLINE_SECS`. Past the deadline the tool is killed along
+with everything it started, so a Yosys waiting on `yosys-abc` takes `yosys-abc` with
+it. ABC's default script is why this matters: it once took 495 seconds on one 58-line
+module, though the plans here use a short script instead.
+
+<!-- book-test: skip — opt-in column requires verilator + yosys on PATH -->
+```bash
+ANVIL_TOOL_DEADLINE_SECS=1800 cargo run --bin tool_matrix -- --out ./tool-matrix
+```
+
+**Temporary files stay with the run.** Each tool's `TMPDIR` is a directory inside its
+output directory, removed when the tool ends however it ended. A failed Yosys leaves
+its working directory behind, so without this those would build up on the system disk.
+
+**One limit.** A crash inside something a tool starts, and survives, reads as `reject`.
+If `yosys-abc` dies and Yosys reports that as an error and exits 1, the verdict is what
+Yosys said.
+
 It is surfaced three ways over the one detector (decision `0017`: one
 home, no drift):
 

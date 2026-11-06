@@ -65,6 +65,8 @@ fn sandbox_root(tag: &str) -> PathBuf {
 /// shape: `accept` ⇒ a clean success; otherwise a non-zero-exit reject.
 fn inv(tool: &str, accept: bool) -> ToolInvocation {
     ToolInvocation {
+        signal: None,
+        timed_out: false,
         tool: tool.to_string(),
         argv: vec![tool.to_string()],
         success: accept,

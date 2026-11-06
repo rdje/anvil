@@ -38,15 +38,20 @@
 //! delta-debugger ([`minimize`]) is `.5.3`. Both build on this surface, reusing
 //! the one hardened invocation set rather than forking a second.
 
+mod bounded;
 use crate::config::Config;
 use crate::introspect::content_run_id;
 use crate::mem_guard::{AbortReason, MemGuard, MemLimits};
 use crate::{emit, Generator};
 use anyhow::{anyhow, Context, Result};
+pub(crate) use bounded::bounded_output;
+use bounded::{run_bounded, signal_of, Bounded};
+pub use bounded::{tool_deadline, DEFAULT_TOOL_DEADLINE, TOOL_DEADLINE_ENV};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::Duration;
 
 /// Yosys synthesis mode: keep the current no-ABC path, run the warning-clean
 /// ABC-enabled harness path, or run both. Carries `clap::ValueEnum` so the
@@ -95,12 +100,31 @@ pub struct ToolInvocation {
     /// field off the wire when `None` and lets pre-`.2e` checkpoints deserialize.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<String>,
+    /// The signal that ended the tool, if one did (`TRUST-HARDENING.21`). Off the wire
+    /// when `None`, so a banked report of tools that exited normally is byte-identical.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signal: Option<i32>,
+    /// The tool passed its deadline and was killed. Off the wire when false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub timed_out: bool,
+}
+
+/// True for the signals a process gets from its own fault, as opposed to being told
+/// to stop by something outside it: illegal instruction, abort, bus error, arithmetic
+/// fault, segmentation fault. `SIGBUS` is numbered differently on Linux.
+fn is_fault_signal(signal: i32) -> bool {
+    let bus = if cfg!(target_os = "linux") { 7 } else { 10 };
+    matches!(signal, 4 | 6 | 8 | 11) || signal == bus
 }
 
 /// A per-tool **acceptance verdict** — the trinary the downstream tools actually
 /// express, derived from one [`ToolInvocation`]. `SCHEMA-DERIVED`: a pure
 /// projection of the recorded invocation (no new computed truth, no behavioural
 /// oracle — decision `0004`/`0011`).
+///
+/// A tool that dies on a fault or passes its deadline has not given an opinion on the
+/// artifact, so those get verdicts of their own (`TRUST-HARDENING.21`). They were all
+/// `Reject` once, which filed a segfault with ordinary rejections.
 ///
 /// This is the **single accept/warn/reject classifier** in ANVIL. The `hunt`
 /// loop's finding detection (`BUG-HUNT-ORCHESTRATION`) and the
@@ -120,6 +144,15 @@ pub enum ToolVerdict {
     Warn,
     /// The tool rejects the artifact: a non-zero (or unknown) exit code.
     Reject,
+    /// The tool died of its own fault, on a signal such as `SIGSEGV` or `SIGABRT`, or
+    /// exited `128 + signal` as a wrapper script reports one. Always a tool bug.
+    Crash,
+    /// The tool passed its deadline and was killed. A hang, or a tool too slow for the
+    /// deadline, which is what `ANVIL_TOOL_DEADLINE_SECS` is for.
+    Timeout,
+    /// Something outside the tool stopped it, such as `ram_guard` or a user. Says
+    /// nothing about the artifact or the tool.
+    Interrupted,
 }
 
 /// Classify one [`ToolInvocation`] into its [`ToolVerdict`]. The single source of
@@ -129,7 +162,16 @@ pub enum ToolVerdict {
 /// forked. Byte-identical in effect to the prior inline `hunt::classify_detection`
 /// for a non-succeeding invocation (`exit_code == Some(0)` ⇒ warn, else reject).
 pub fn tool_verdict(inv: &ToolInvocation) -> ToolVerdict {
-    if inv.success {
+    let wrapper_fault = inv
+        .exit_code
+        .is_some_and(|code| code > 128 && is_fault_signal(code - 128));
+    if inv.timed_out {
+        ToolVerdict::Timeout
+    } else if inv.signal.is_some_and(is_fault_signal) || wrapper_fault {
+        ToolVerdict::Crash
+    } else if inv.signal.is_some() {
+        ToolVerdict::Interrupted
+    } else if inv.success {
         ToolVerdict::Accept
     } else if inv.exit_code == Some(0) {
         ToolVerdict::Warn
@@ -460,15 +502,67 @@ pub fn run_tool(
     out_dir: &Path,
     stem: &str,
 ) -> Result<ToolInvocation> {
-    let output = Command::new(binary).args(&argv).output();
-    match output {
-        Ok(output) => {
+    run_tool_within(tool_name, binary, argv, out_dir, stem, tool_deadline())
+}
+
+/// A temporary directory for one tool run, inside its output directory, gone when this
+/// drops. Tools put their temporary files where `TMPDIR` says, and otherwise those land
+/// on the system disk, off this volume (`0031`). A failed or killed Yosys leaves its
+/// `yosys-abc` directory behind, and removing the whole root covers that whatever the
+/// cause (`YOSYS-ABC-COMPAT.3`).
+struct RunTempRoot(PathBuf);
+
+impl RunTempRoot {
+    fn create(out_dir: &Path, stem: &str, tool_name: &str) -> Result<Self> {
+        let path = out_dir.join(format!(".tmp-{stem}-{tool_name}-{}", std::process::id()));
+        std::fs::create_dir_all(&path)?;
+        // Absolute, since a tool may change directory before it uses this.
+        Ok(Self(path.canonicalize()?))
+    }
+}
+
+impl Drop for RunTempRoot {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn run_tool_within(
+    tool_name: &str,
+    binary: &str,
+    argv: Vec<String>,
+    out_dir: &Path,
+    stem: &str,
+    deadline: Duration,
+) -> Result<ToolInvocation> {
+    let temp_root = RunTempRoot::create(out_dir, stem, tool_name)?;
+    let mut command = Command::new(binary);
+    command
+        .args(&argv)
+        .env("TMPDIR", &temp_root.0)
+        .env("TMP", &temp_root.0)
+        .env("TEMP", &temp_root.0);
+    let run = run_bounded(&mut command, deadline);
+    drop(temp_root);
+    match run {
+        Ok(Bounded { output, timed_out }) => {
             let warning = first_tool_warning(
                 tool_name,
                 String::from_utf8_lossy(&output.stdout).as_ref(),
                 String::from_utf8_lossy(&output.stderr).as_ref(),
             );
-            let success = output.status.success() && warning.is_none();
+            let signal = signal_of(&output.status);
+            let success = !timed_out && output.status.success() && warning.is_none();
+            let error = if timed_out {
+                Some(format!(
+                    "{tool_name} passed its {} s deadline and was killed",
+                    deadline.as_secs()
+                ))
+            } else if let Some(signal) = signal {
+                Some(format!("{tool_name} was ended by signal {signal}"))
+            } else {
+                warning
+            };
             let stdout_log = write_tool_log_if_needed(
                 out_dir,
                 stem,
@@ -492,13 +586,17 @@ pub fn run_tool(
                 exit_code: output.status.code(),
                 stdout_log,
                 stderr_log,
-                error: warning,
+                error,
                 // Version is captured only on the opt-in version-vs-version axis
                 // (`validate_tool_specs`); the default path stays byte-identical.
                 version: None,
+                signal,
+                timed_out,
             })
         }
         Err(err) => Ok(ToolInvocation {
+            signal: None,
+            timed_out: false,
             tool: tool_name.to_string(),
             argv: std::iter::once(binary.to_string()).chain(argv).collect(),
             success: false,
@@ -522,7 +620,7 @@ pub fn run_tool(
 /// their [`ToolInvocation`] wire shape stays byte-identical. Version capture is a
 /// label for the report, never a gate — a missing version never blocks a run.
 pub fn tool_version(binary: &str) -> Option<String> {
-    let output = Command::new(binary).arg("--version").output().ok()?;
+    let output = bounded_output(Command::new(binary).arg("--version")).ok()?;
     let first_non_empty = |text: &str| -> Option<String> {
         text.lines()
             .map(str::trim)
@@ -1585,6 +1683,8 @@ fn run_tool_spec(
         .into_iter()
         .next()
         .unwrap_or_else(|| ToolInvocation {
+            signal: None,
+            timed_out: false,
             tool: spec.kind.binary().to_string(),
             argv: vec![spec.binary.clone()],
             success: false,
@@ -2194,8 +2294,205 @@ pub fn minimize(seed: u64, cfg: &Config, opts: &MinimizeOptions) -> Result<Minim
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_fault_signal_is_a_crash_and_not_a_reject() {
+        for signal in [4, 6, 8, 11] {
+            let crashed = ToolInvocation {
+                signal: Some(signal),
+                ..inv(false, None)
+            };
+            assert_eq!(
+                tool_verdict(&crashed),
+                ToolVerdict::Crash,
+                "signal {signal}"
+            );
+        }
+        // A wrapper script reports the same crash as 128 + signal.
+        assert_eq!(tool_verdict(&inv(false, Some(139))), ToolVerdict::Crash);
+        assert_eq!(tool_verdict(&inv(false, Some(134))), ToolVerdict::Crash);
+        // An ordinary refusal stays a refusal, including one that exits high.
+        assert_eq!(tool_verdict(&inv(false, Some(1))), ToolVerdict::Reject);
+        assert_eq!(tool_verdict(&inv(false, Some(127))), ToolVerdict::Reject);
+        assert_eq!(tool_verdict(&inv(false, Some(130))), ToolVerdict::Reject);
+    }
+
+    /// Being told to stop says nothing about the tool, so `ram_guard` killing a job must
+    /// not be filed as a tool bug.
+    #[test]
+    fn a_stop_from_outside_is_interrupted() {
+        for signal in [2, 9, 15] {
+            let stopped = ToolInvocation {
+                signal: Some(signal),
+                ..inv(false, None)
+            };
+            assert_eq!(
+                tool_verdict(&stopped),
+                ToolVerdict::Interrupted,
+                "signal {signal}"
+            );
+        }
+    }
+
+    /// The deadline kills with `SIGKILL`, and that must read as the timeout it is.
+    #[test]
+    fn a_passed_deadline_is_a_timeout_whatever_killed_it() {
+        let timed_out = ToolInvocation {
+            signal: Some(9),
+            timed_out: true,
+            ..inv(false, None)
+        };
+        assert_eq!(tool_verdict(&timed_out), ToolVerdict::Timeout);
+    }
+
+    /// Banked reports must not move for tools that exited normally.
+    #[test]
+    fn a_normal_exit_keeps_the_new_fields_off_the_wire() {
+        let text = serde_json::to_string(&inv(true, Some(0))).unwrap();
+        assert!(!text.contains("signal"), "{text}");
+        assert!(!text.contains("timed_out"), "{text}");
+        let old = r#"{"tool":"t","argv":[],"success":true,"exit_code":0,"stdout_log":null,"stderr_log":null,"error":null}"#;
+        let read: ToolInvocation = serde_json::from_str(old).unwrap();
+        assert_eq!(read.signal, None);
+        assert!(!read.timed_out);
+    }
+
+    #[cfg(unix)]
+    fn run_sh(dir: &Path, script: &str, deadline: Duration) -> ToolInvocation {
+        run_tool_within(
+            "stub",
+            "sh",
+            vec!["-c".to_string(), script.to_string()],
+            dir,
+            "m",
+            deadline,
+        )
+        .unwrap()
+    }
+
+    /// A real segfault, end to end. This read `Reject` before, with no exit code.
+    #[cfg(unix)]
+    #[test]
+    fn run_tool_reports_a_real_segfault_as_a_crash() {
+        let dir = crate::paths::process_scratch("anvil-run-tool-crash-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let run = run_sh(&dir, "kill -SEGV $$", Duration::from_secs(60));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(run.signal, Some(11));
+        assert_eq!(run.exit_code, None);
+        assert!(!run.success);
+        assert_eq!(tool_verdict(&run), ToolVerdict::Crash);
+        assert!(run.error.unwrap().contains("signal 11"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn run_tool_reports_a_hang_as_a_timeout_and_keeps_its_log() {
+        let dir = crate::paths::process_scratch("anvil-run-tool-timeout-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let run = run_sh(&dir, "echo partial; sleep 300", Duration::from_millis(300));
+        let log = run
+            .stdout_log
+            .clone()
+            .map(|name| std::fs::read_to_string(dir.join(name)));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(run.timed_out);
+        assert!(!run.success);
+        assert_eq!(tool_verdict(&run), ToolVerdict::Timeout);
+        assert!(run.error.unwrap().contains("deadline"));
+        assert_eq!(log.unwrap().unwrap(), "partial\n");
+    }
+
+    /// `TMPDIR` points inside the output directory, and what a tool leaves there goes
+    /// when the run ends: on success, on failure and when it is killed.
+    #[cfg(unix)]
+    #[test]
+    fn a_run_leaves_nothing_in_its_temporary_root() {
+        let dir = crate::paths::process_scratch("anvil-run-tool-tmp-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let root = dir.canonicalize().unwrap();
+        let cases = [
+            ("exit 0", Duration::from_secs(60)),
+            ("exit 1", Duration::from_secs(60)),
+            ("sleep 300", Duration::from_millis(300)),
+        ];
+        for (ending, deadline) in cases {
+            let script = format!(
+                "echo \"$TMPDIR\" > where.txt; mkdir \"$TMPDIR/yosys-abc-x\"; \
+                 touch \"$TMPDIR/yosys-abc-x/input.blif\"; pwd >> where.txt; {ending}"
+            );
+            let script = format!("cd {} && {script}", root.display());
+            let _ = run_sh(&dir, &script, deadline);
+            let recorded = std::fs::read_to_string(root.join("where.txt")).unwrap();
+            let tmpdir = recorded.lines().next().unwrap();
+            assert!(
+                tmpdir.starts_with(root.to_str().unwrap()),
+                "{tmpdir} is off the output dir"
+            );
+            let left: Vec<_> = std::fs::read_dir(&root)
+                .unwrap()
+                .flatten()
+                .map(|entry| entry.file_name().to_string_lossy().into_owned())
+                .filter(|name| name.starts_with(".tmp-"))
+                .collect();
+            assert!(left.is_empty(), "`{ending}` left {left:?}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The case that opened this: Yosys waiting on an expensive `yosys-abc`. Needs a real
+    /// Yosys and takes 5 s, so it runs on demand: `cargo test --lib -- --ignored
+    /// a_real_yosys_stall`.
+    #[cfg(unix)]
+    #[test]
+    #[ignore = "needs Yosys"]
+    fn a_real_yosys_stall_is_killed_with_abc_and_leaves_nothing() {
+        let dir = crate::paths::process_scratch("anvil-run-tool-real-yosys-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let sv = dir.join("stall.sv");
+        std::fs::write(
+            &sv,
+            "module stall(input logic [21:0] i_1, output logic [80:0] y);\n\
+             wire [87:0] c = {4{i_1}};\n wire [80:0] s = c[80:0];\n\
+             assign y = s * 81'he851e6bd676eb97cb38;\nendmodule\n",
+        )
+        .unwrap();
+        let script = format!("read_verilog -sv {}; synth -noabc; abc", sv.display());
+        let run = run_tool_within(
+            "yosys",
+            "yosys",
+            vec!["-p".to_string(), script],
+            &dir,
+            "stall",
+            Duration::from_secs(5),
+        )
+        .unwrap();
+        assert!(run.timed_out, "{run:?}");
+        assert_eq!(tool_verdict(&run), ToolVerdict::Timeout);
+        std::thread::sleep(Duration::from_millis(300));
+        let left: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .flatten()
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .filter(|name| name.starts_with(".tmp-"))
+            .collect();
+        let tmp = dir.canonicalize().unwrap();
+        let abc = Command::new("pgrep")
+            .args(["-f", &format!("yosys-abc.*{}", tmp.display())])
+            .output()
+            .unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(left.is_empty(), "left {left:?}");
+        assert!(
+            abc.stdout.is_empty(),
+            "yosys-abc survived: {:?}",
+            abc.stdout
+        );
+    }
+
     fn inv(success: bool, exit_code: Option<i32>) -> ToolInvocation {
         ToolInvocation {
+            signal: None,
+            timed_out: false,
             tool: "verilator".to_string(),
             argv: vec!["verilator".to_string(), "--lint-only".to_string()],
             success,
@@ -2668,6 +2965,8 @@ mod tests {
         // Missing side file ⇒ clean None.
         let adapter = AcceptanceTool::Slang.adapter();
         let inv = ToolInvocation {
+            signal: None,
+            timed_out: false,
             tool: "slang".to_string(),
             argv: vec!["slang".to_string()],
             success: true,

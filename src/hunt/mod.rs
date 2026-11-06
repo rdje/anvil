@@ -259,12 +259,17 @@ fn first_failing_tool(tools: &[ToolInvocation]) -> Option<&ToolInvocation> {
 /// — one accept/warn/reject definition, no second classifier): a clean exit
 /// (`Some(0)`) that still didn't succeed is a **warning** (warning-clean output is
 /// the by-construction contract, so any warning is a finding); a non-zero /
-/// unknown exit is a **reject**. `first_failing_tool` only yields a non-succeeding
+/// unknown exit is a **reject**; a fault signal is a **crash**, a passed deadline a
+/// **timeout**, and a stop from outside is **interrupted**, which is no finding about
+/// the tool. `first_failing_tool` only yields a non-succeeding
 /// invocation, so `Accept` is unreachable here; it is treated as a reject
 /// defensively. Byte-identical to the prior inline classification.
 fn classify_detection(t: &ToolInvocation) -> &'static str {
     match tool_verdict(t) {
         ToolVerdict::Warn => "warning",
+        ToolVerdict::Crash => "crash",
+        ToolVerdict::Timeout => "timeout",
+        ToolVerdict::Interrupted => "interrupted",
         ToolVerdict::Accept | ToolVerdict::Reject => "reject",
     }
 }
@@ -734,6 +739,8 @@ mod tests {
 
     fn tool_inv(success: bool, exit_code: Option<i32>) -> ToolInvocation {
         ToolInvocation {
+            signal: None,
+            timed_out: false,
             tool: "verilator".to_string(),
             argv: vec!["verilator".to_string(), "--lint-only".to_string()],
             success,
@@ -889,6 +896,26 @@ mod tests {
     /// A clean exit with a warning is a `warning`; a non-zero (or unknown) exit
     /// is a `reject`.
     #[test]
+    fn classify_detection_names_a_crash_a_hang_and_a_stop_from_outside() {
+        let crashed = ToolInvocation {
+            signal: Some(11),
+            ..tool_inv(false, None)
+        };
+        assert_eq!(classify_detection(&crashed), "crash");
+        let hung = ToolInvocation {
+            signal: Some(9),
+            timed_out: true,
+            ..tool_inv(false, None)
+        };
+        assert_eq!(classify_detection(&hung), "timeout");
+        let stopped = ToolInvocation {
+            signal: Some(15),
+            ..tool_inv(false, None)
+        };
+        assert_eq!(classify_detection(&stopped), "interrupted");
+    }
+
+    #[test]
     fn classify_detection_distinguishes_warning_from_reject() {
         assert_eq!(classify_detection(&tool_inv(false, Some(0))), "warning");
         assert_eq!(classify_detection(&tool_inv(false, Some(1))), "reject");
@@ -1038,6 +1065,8 @@ mod tests {
             .to_string();
         let sv_in_sandbox = format!("{sandbox}/{top}.sv");
         let failing = ToolInvocation {
+            signal: None,
+            timed_out: false,
             tool: "verilator".to_string(),
             argv: vec![
                 "verilator".to_string(),

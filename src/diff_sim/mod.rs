@@ -33,6 +33,7 @@
 //!   the parity gates). The `#[ignore]` gates live in
 //!   `tests/diff_sim.rs`; this module is the library API surface.
 
+use crate::downstream::bounded_output;
 use crate::ir::{Module, Port};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
@@ -276,14 +277,15 @@ pub fn run_iverilog(dir: &Path) -> Option<String> {
     let dut = dir.join("dut.sv");
     let tb = dir.join("tb.sv");
     let vvp_out = dir.join("sim.vvp");
-    let compile = Command::new("iverilog")
-        .arg("-g2012")
-        .arg("-o")
-        .arg(&vvp_out)
-        .arg(&dut)
-        .arg(&tb)
-        .output()
-        .ok()?;
+    let compile = bounded_output(
+        Command::new("iverilog")
+            .arg("-g2012")
+            .arg("-o")
+            .arg(&vvp_out)
+            .arg(&dut)
+            .arg(&tb),
+    )
+    .ok()?;
     if !compile.status.success() {
         eprintln!(
             "iverilog compile failed: stderr=\n{}",
@@ -291,7 +293,7 @@ pub fn run_iverilog(dir: &Path) -> Option<String> {
         );
         return None;
     }
-    let run = Command::new("vvp").arg(&vvp_out).output().ok()?;
+    let run = bounded_output(Command::new("vvp").arg(&vvp_out)).ok()?;
     if !run.status.success() {
         eprintln!(
             "vvp run failed: stderr=\n{}",
@@ -307,14 +309,15 @@ pub fn run_iverilog(dir: &Path) -> Option<String> {
 pub fn run_verilator(dir: &Path) -> Option<String> {
     let dut = dir.join("dut.sv");
     let tb = dir.join("tb.sv");
-    let build = Command::new("verilator")
-        .args(["--binary", "-j", "0", "-sv", "--top-module", "tb", "--Mdir"])
-        .arg(dir.join("obj_dir"))
-        .arg(&dut)
-        .arg(&tb)
-        .current_dir(dir)
-        .output()
-        .ok()?;
+    let build = bounded_output(
+        Command::new("verilator")
+            .args(["--binary", "-j", "0", "-sv", "--top-module", "tb", "--Mdir"])
+            .arg(dir.join("obj_dir"))
+            .arg(&dut)
+            .arg(&tb)
+            .current_dir(dir),
+    )
+    .ok()?;
     if !build.status.success() {
         eprintln!(
             "verilator build failed: stderr=\n{}",
@@ -323,7 +326,7 @@ pub fn run_verilator(dir: &Path) -> Option<String> {
         return None;
     }
     let bin = dir.join("obj_dir").join("Vtb");
-    let run = Command::new(&bin).output().ok()?;
+    let run = bounded_output(&mut Command::new(&bin)).ok()?;
     if !run.status.success() {
         eprintln!(
             "verilator run failed: stderr=\n{}",
@@ -450,14 +453,10 @@ pub fn compare_traces(iv: &[String], vl: &[String]) -> TraceAgreement {
 /// `tool_matrix --diff-sim` mode (`.3b.2`) to no-op gracefully when
 /// either is absent.
 pub fn tools_present() -> bool {
-    let iv = Command::new("iverilog")
-        .arg("-V")
-        .output()
+    let iv = bounded_output(Command::new("iverilog").arg("-V"))
         .map(|o| o.status.success())
         .unwrap_or(false);
-    let vl = Command::new("verilator")
-        .arg("--version")
-        .output()
+    let vl = bounded_output(Command::new("verilator").arg("--version"))
         .map(|o| o.status.success())
         .unwrap_or(false);
     iv && vl

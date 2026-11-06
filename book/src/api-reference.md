@@ -72,7 +72,7 @@ dispatcher is identical, so every method behaves the same on both.
 > `415` without `Content-Type: application/json`, `401` without a set token, and `431`
 > over 64 KiB of headers. Over HTTP, `coverage_gaps` refuses `report_path`. The
 > per-call guardrails (fixed allow-list, sandboxed temp dir, RAM guard, audit log)
-> apply on both transports. A running tool has no time limit, and one long `hunt`
+> apply on both transports. A call has no overall time limit, so one long `hunt`
 > holds every other client. See [Who the HTTP transport will talk
 > to](agent-mcp.md#who-the-http-transport-will-talk-to).
 

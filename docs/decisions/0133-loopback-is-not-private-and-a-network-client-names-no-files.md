@@ -80,6 +80,8 @@ on other files.
 - **Any local process can still connect** unless a token is set.
 - **A running tool has no time limit.** One long `hunt` holds every other client, and `seeds` has no upper bound.
   `MCP-COMPLETENESS.7` and `TRUST-HARDENING.21` own that, so this transport is not fit for a public service yet.
+  [Corrected the same day, additively: `TRUST-HARDENING.21` gave each downstream program a 600 s deadline. A whole
+  call still has no limit, which `MCP-COMPLETENESS.7` owns.]
 - **One client can still degrade it** by reconnecting, since each silent connection holds the loop for up to 5 s.
 - **The token is sent in clear** without a TLS proxy in front.
 - **No real browser and no conformance suite was run.** `MCP-COMPLETENESS.6` owns conformance.

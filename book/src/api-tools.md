@@ -353,7 +353,9 @@ over `validate`/`minimize` — no detector or minimizer of its own. Each failing
 (per-seed `run_id` + verdict), a `failures` array (each with `seed`, `run_id`,
 `failing_tool`, `detection`, the minimized reproducer, …), and a `summary`
 (`n_clean`, `n_failures`). A clean sweep (`n_failures = 0`) is the expected
-steady state.
+steady state. `detection` names what happened, including `reject`, `warning`, `crash`,
+`timeout` and `interrupted`. A run that exits normally carries neither `signal` nor
+`timed_out`.
 
 ```json
 { "name": "hunt", "arguments": { "seed": 1, "seeds": 16, "tools": ["verilator","yosys"] } }
@@ -387,7 +389,8 @@ itself a divergence).
 > [Acceptance divergence across tools](synthesizability.md#acceptance-divergence-across-tools).
 
 **Result** — a `DivergenceReport`: `run_id`, `lane`, `kind`, `top`, `sandbox`, a
-`verdicts` array of per-tool `accept`/`warn`/`reject` decisions, `diverged`, the
+`verdicts` array of per-tool `accept`/`warn`/`reject`/`crash`/`timeout`/`interrupted`
+decisions, `diverged`, the
 classified `divergences` (each `{ kind, tools }` with `kind` =
 `accept_reject` / `accept_warn` / `warn_reject`), and `declined`.
 

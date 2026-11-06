@@ -2450,6 +2450,9 @@ reject **or** warning (and, with `--diff-sim`, a cross-simulator trace mismatch)
 as a finding, auto-minimizes each failure, and prints a structured `HuntReport`
 as JSON to stdout. It is a thin shim over the same loop the MCP `hunt` tool
 drives — the CLI is never a superset of the API (decision `0017`).
+A tool that crashes or hangs is reported as `crash` or `timeout` rather than `reject`, and one
+stopped from outside as `interrupted`. Each tool has a 600 s deadline, which
+`ANVIL_TOOL_DEADLINE_SECS` overrides.
 
 ```bash
 # Fuzz seeds 1..3 against Verilator + Yosys; print a JSON HuntReport.
@@ -2734,8 +2737,8 @@ The HTTP transport **binds loopback by default** because the controlled
 is not private, since a browser can reach it, so a request also needs
 `Content-Type: application/json` and is refused when its `Origin` or loopback `Host`
 is not this machine. Over HTTP, `coverage_gaps` takes `report` and refuses
-`report_path`. The per-call guardrails are identical on both transports. A running tool
-has no time limit, so one long `hunt` holds every other client.
+`report_path`. The per-call guardrails are identical on both transports. A call has no
+overall time limit, so one long `hunt` holds every other client.
 
 The agent is an experiment driver and explainer, never a signoff oracle: a
 downstream tool rejecting valid-by-construction RTL is the bug signal; ANVIL's
