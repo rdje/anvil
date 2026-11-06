@@ -8583,6 +8583,115 @@ fn compaction_preserves_rule_18_and_records_removals() {
     );
 }
 
+/// `UNUSED-BITS-OF-SIGNAL.2a` (decision `0131`): how many selectable `Slice` gates have a
+/// source nothing but slices read, of how many slices. That is the IR shape behind
+/// Verilator's `Bits of signal are not used`, since a full-width reader marks every bit.
+fn slices_whose_source_only_slices_read(m: &anvil::ir::Module) -> (usize, usize) {
+    use anvil::ir::{GateOp, Node};
+    let mut read_whole = vec![false; m.nodes.len()];
+    let mut slice_sources = Vec::new();
+    for node in &m.nodes {
+        if let Node::Gate { op, operands, .. } = node {
+            if matches!(op, GateOp::Slice { .. }) {
+                slice_sources.push(operands[0]);
+            } else {
+                for &operand in operands {
+                    read_whole[operand as usize] = true;
+                }
+            }
+        }
+    }
+    for flop in &m.flops {
+        if let Some(d) = flop.d {
+            read_whole[d as usize] = true;
+        }
+    }
+    for (_, root) in &m.drives {
+        read_whole[*root as usize] = true;
+    }
+    let total = slice_sources.len();
+    let unread = slice_sources
+        .iter()
+        .filter(|source| !read_whole[**source as usize])
+        .count();
+    (unread, total)
+}
+
+/// The knob changes what a slice reads: raising it must lower the share of slices whose
+/// source nothing else reads, must validate, and must stay byte-reproducible. The control
+/// has to hold the shape, or the comparison means nothing.
+#[test]
+fn slice_read_source_prob_gives_slices_sources_something_else_reads() {
+    let (mut control_unread, mut control_total) = (0usize, 0usize);
+    let (mut treated_unread, mut treated_total) = (0usize, 0usize);
+    let (mut attempts, mut fires) = (0u64, 0u64);
+    for seed in 1..=12u64 {
+        let cfg = |prob: f64| Config {
+            seed,
+            slice_read_source_prob: prob,
+            ..Config::default()
+        };
+        let off = Generator::new(cfg(0.0)).generate_module();
+        let (unread, total) = slices_whose_source_only_slices_read(&off);
+        control_unread += unread;
+        control_total += total;
+        assert_eq!(
+            anvil::metrics::compute(&off)
+                .knob_roll_attempts
+                .get("slice_read_source_prob")
+                .copied()
+                .unwrap_or(0),
+            0,
+            "seed {seed}: the knob at 0.0 must not roll, or default output would move"
+        );
+
+        let on = Generator::new(cfg(1.0)).generate_module();
+        anvil::ir::validate::validate(&on)
+            .unwrap_or_else(|e| panic!("seed {seed}: the treated IR must validate: {e}"));
+        let (unread, total) = slices_whose_source_only_slices_read(&on);
+        treated_unread += unread;
+        treated_total += total;
+        let metrics = anvil::metrics::compute(&on);
+        attempts += metrics
+            .knob_roll_attempts
+            .get("slice_read_source_prob")
+            .copied()
+            .unwrap_or(0);
+        fires += metrics
+            .knob_roll_fires
+            .get("slice_read_source_prob")
+            .copied()
+            .unwrap_or(0);
+
+        let again = Generator::new(cfg(1.0)).generate_module();
+        assert_eq!(
+            anvil::emit::to_sv(&on),
+            anvil::emit::to_sv(&again),
+            "seed {seed}: generation at the raised knob must stay byte-reproducible"
+        );
+    }
+
+    assert!(
+        control_unread > 0 && control_total > 0,
+        "the control must hold the shape this knob attacks: {control_unread} of {control_total}"
+    );
+    assert!(
+        attempts > 0 && fires == attempts,
+        "at 1.0 every opportunity fires: {fires} of {attempts}"
+    );
+    assert!(
+        treated_total > 0,
+        "the treated corpus must still hold slices, or a zero below means nothing"
+    );
+    assert!(
+        (treated_unread as f64 / treated_total as f64)
+            < (control_unread as f64 / control_total as f64) / 2.0,
+        "raising the knob must at least halve the share of slices whose source nothing else \
+         reads: control {control_unread} of {control_total}, treated {treated_unread} of \
+         {treated_total}"
+    );
+}
+
 /// Doctrine guard: every probability knob that the generator
 /// actually consults must show up in `knob_roll_attempts`, and the
 /// empirical fire-rate should be bounded by the configured

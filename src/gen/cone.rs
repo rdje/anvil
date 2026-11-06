@@ -646,6 +646,20 @@ fn process_signal_frame(
         dest: frame.dest,
     }));
     for (slot, w) in operand_widths.into_iter().enumerate() {
+        if let GateOp::Slice { hi, .. } = op {
+            if let Some(source) = pick_slice_read_source(g, m, pool, hi, frame.exclude) {
+                deliver(
+                    g,
+                    m,
+                    pool,
+                    source,
+                    Dest::Slot { frame_id, slot },
+                    gate_frames,
+                    per_output_drive,
+                );
+                continue;
+            }
+        }
         // DAG-sharing fork (Rule 16 / share_prob): same as recursive path.
         let shared = if roll_knob(g, m, KnobId::ShareProb, g.cfg.share_prob) {
             try_share(g, pool, w, frame.exclude)
@@ -873,6 +887,12 @@ pub fn build_cone(
     let operand_widths = input_widths_for(op, width, &g.cfg, &mut g.rng);
     let mut operands = Vec::with_capacity(operand_widths.len());
     for w in operand_widths {
+        if let GateOp::Slice { hi, .. } = op {
+            if let Some(source) = pick_slice_read_source(g, m, pool, hi, exclude) {
+                operands.push(source);
+                continue;
+            }
+        }
         // DAG-sharing fork (Phase 2): with probability share_prob, terminate
         // this operand at an existing matching-width pool entry instead of
         // recursing to create fresh logic. Falls back to recursion if no
@@ -1904,6 +1924,69 @@ mod tests {
                 "the adapter must land on the requested width"
             );
         }
+    }
+
+    /// `UNUSED-BITS-OF-SIGNAL.2a`: the source rule admits only a dep-bearing signal wide
+    /// enough for `hi` that something other than a slice already reads, and it rolls only
+    /// when one exists, so the knob's attempts count opportunities.
+    #[test]
+    fn slice_read_source_takes_only_a_wide_signal_a_non_slice_reads() {
+        let mut g = Generator::new(Config {
+            seed: 0x51CE,
+            slice_read_source_prob: 1.0,
+            ..Config::default()
+        });
+        let (mut m, mut pool) = fixture_with_inputs(2, 8, 0);
+        let deps = node_deps(&m, 0);
+
+        // Input 0 is read by a non-slice and input 1 by a slice only.
+        let read_whole = push_gate(&mut m, vec![0], 8, deps.clone());
+        m.nodes.push(Node::Gate {
+            op: GateOp::Slice { hi: 3, lo: 0 },
+            operands: vec![1],
+            width: 4,
+            deps: deps.clone(),
+        });
+        pool.add(read_whole, 8, deps.clone());
+
+        assert_eq!(
+            pick_slice_read_source(&mut g, &mut m, &pool, 9, None),
+            None,
+            "nothing is wide enough for hi = 9, and a slice past its source's width is invalid"
+        );
+        assert_eq!(
+            m.knob_rolls
+                .attempts()
+                .get(&KnobId::SliceReadSourceProb)
+                .copied()
+                .unwrap_or(0),
+            0,
+            "with no candidate there is no opportunity, so no roll"
+        );
+        for _ in 0..50 {
+            assert_eq!(
+                pick_slice_read_source(&mut g, &mut m, &pool, 3, None),
+                Some(0),
+                "only input 0 has a non-slice reader, and read_whole itself has none"
+            );
+        }
+        assert_eq!(
+            pick_slice_read_source(&mut g, &mut m, &pool, 3, Some(0)),
+            None,
+            "an excluded node is not a candidate"
+        );
+
+        // A knob at 0.0 must return before anything is scanned or rolled.
+        let mut off = Generator::new(Config {
+            seed: 0x51CF,
+            ..Config::default()
+        });
+        let before = off.rng.clone();
+        assert_eq!(
+            pick_slice_read_source(&mut off, &mut m, &pool, 3, None),
+            None
+        );
+        assert_eq!(off.rng, before, "the default must draw nothing");
     }
 
     /// A hand-built gate, so a fixture can hold an order no interning path produces.

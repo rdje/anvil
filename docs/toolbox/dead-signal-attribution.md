@@ -136,7 +136,7 @@ second and needs no corpus.
   and `0119`'s ordering claim holds on this structurally different construction too. The
   dead share reads **65.2 %** here against `0119`/`.1a`'s **66.6–71.7 %** band on the other
   construction; the ordering transfers, the exact share is a property of the corpus.
-- **THE KNOB AXIS IS ONE KNOB, NOT A PRESET SWEEP.** `--decision-operand-prob P` runs the
+- **`--slice-read-source-prob` (`.2a`) IS A SECOND KNOB, COMBINABLE AND DERIVED THE SAME WAY. THE KNOB AXIS IS ONE KNOB, NOT A PRESET SWEEP.** `--decision-operand-prob P` runs the
   corpus at `dynamic_decision_operand_prob = P`, with the full `Config` **derived through
   `anvil --dump-config`** rather than hand-written — the rule `scripts/hunt_sweep.py`
   records, because a hand-built config naming a key wrong emits output byte-identical to the

@@ -138,6 +138,11 @@ knob_ids! {
     /// (decision `0122`). Rolled only when the operand really is a
     /// `Constant`, so its attempt count is the opportunity count.
     DynamicDecisionOperandProb => "dynamic_decision_operand_prob", "selectors";
+    /// `Config::slice_read_source_prob` — chance that a selectable `Slice` takes a
+    /// source something other than a slice already reads (decision `0131`). Rolled
+    /// only when such a source exists, so attempts count opportunities and fires count
+    /// the slices that took one.
+    SliceReadSourceProb => "slice_read_source_prob", "selectors";
     /// `Config::coefficient_prob` — chance that an Add/Sub/Mul
     /// becomes a linear-combination motif.
     CoefficientProb => "coefficient_prob", "datapath";

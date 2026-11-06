@@ -356,6 +356,7 @@ separate flag namespace; its flags are tabled under
 | `--casez-mux-prob`     | 0.05     | Per-emission probability of a combinational casez block; dynamic selectors emit `always_comb casez`, constant selectors lower to `assign` |
 | `--for-fold-prob`      | 0.05     | Per-emission probability of a bounded combinational fold; dynamic sources emit `always_comb for`, constant sources lower to `assign` |
 | `--dynamic-decision-operand-prob` | 0.0 | Per-opportunity probability of swapping a structured gate's **constant** decision operand (the `case`/`casez` selector, or the for-fold source) for a dep-bearing terminal, so the emitter cannot statically fold the gate and orphan its arms. Opt-in; `0.0` keeps DUT output byte-identical |
+| `--slice-read-source-prob` | 0.0 | Per-opportunity probability that a selectable `Slice` takes as its source a signal something other than a slice already reads, when one is wide enough, so its unread bits are not dead. Rolled only when such a source exists. |
 | `--hierarchy-depth`    | 0        | Legacy exact hierarchy depth. `1` = depth-1 wrapper slice |
 | `--num-leaf-modules`   | 0        | Number of leaf modules pre-generated for the legacy exact depth-1 wrapper slice |
 | `--num-child-instances`| 0        | Child-instance count for the legacy exact depth-1 wrapper slice. `0` preserves exact-once instantiation of every generated leaf |

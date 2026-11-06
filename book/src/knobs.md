@@ -332,6 +332,31 @@ instead of creating fresh logic.
 - Default `0.0` leaves the roll site unvisited, so the RNG stream and
   every emitted byte are unchanged.
 
+### Slice source
+
+- `slice_read_source_prob` — per-opportunity probability that a selectable
+  `Slice` takes as its source a signal something other than a slice already
+  reads, when one is wide enough. Default `0.0`.
+- Why it exists: a selectable `Slice` always reads part of its source, because
+  a full-width slice would be an identity. When the source is a fresh cone built
+  for that slice, nothing reads its other bits, and Verilator reports them with
+  `Bits of signal are not used`. A signal with a full-width reader is never
+  warned, so reading one leaves nothing to report. The choice is made before the
+  operand is built, so nothing is built and thrown away.
+- Measured over three windows of 40 modules at default knobs, with
+  `verilator --lint-only -Wall` and `scripts/dead_signal_attribution.py`:
+  partial-read warnings fall from 277 to 316 down to 42 to 65. Together with
+  `dynamic_decision_operand_prob = 1.0`, every `UNUSEDSIGNAL` warning falls from
+  2.3 % of declared signals to 0.08 % to 0.10 %.
+- **What remains.** About 95 % of slices then have a source something else
+  reads. Of the rest, some sources qualified when chosen and later lost that
+  reader to the cleanup passes, and a few had no qualifying source when built.
+- It is rolled only when a qualifying source exists, so
+  `knob_roll_attempts["slice_read_source_prob"]` counts opportunities and
+  `knob_roll_fires` counts the slices that took one.
+- Default `0.0` returns before any scan or roll, so the RNG stream and every
+  emitted byte are unchanged.
+
 ### Bounded for-fold block
 
 - `for_fold_prob` — per-emission probability of a combinational

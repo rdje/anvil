@@ -743,6 +743,17 @@ pub struct Config {
     #[serde(default)]
     pub dynamic_decision_operand_prob: f64,
 
+    // `UNUSED-BITS-OF-SIGNAL.2a` (decision `0131`) — chance that a selectable
+    // `Slice` takes as its source a signal something other than a slice already
+    // reads, when one is wide enough. `pick_slice_gate` makes every such slice a
+    // strict subset of its source, so a fresh source built for it has dead bits
+    // the moment it exists, which is nearly all of Verilator's
+    // `Bits of signal are not used`. A signal with a full-width reader is never
+    // warned. Chosen before the operand is built, so nothing is discarded.
+    // Default `0.0` ⇒ no scan and no roll, so DUT output is byte-identical.
+    #[serde(default)]
+    pub slice_read_source_prob: f64,
+
     // Sequential bounds
     pub max_flops_per_module: u32,
     pub min_mux_arms: u32,
@@ -1416,6 +1427,7 @@ impl Default for Config {
             casez_mux_prob: 0.05,
             for_fold_prob: 0.05,
             dynamic_decision_operand_prob: 0.0,
+            slice_read_source_prob: 0.0,
             max_flops_per_module: 32,
             min_mux_arms: 1,
             max_mux_arms: 4,
@@ -1811,6 +1823,7 @@ impl Config {
                 "dynamic_decision_operand_prob",
                 self.dynamic_decision_operand_prob,
             ),
+            ("slice_read_source_prob", self.slice_read_source_prob),
             (
                 "hierarchy_sibling_route_prob",
                 self.hierarchy_sibling_route_prob,
@@ -2011,6 +2024,9 @@ impl Config {
         if let Some(v) = o.dynamic_decision_operand_prob {
             self.dynamic_decision_operand_prob = v;
         }
+        if let Some(v) = o.slice_read_source_prob {
+            self.slice_read_source_prob = v;
+        }
         if let Some(v) = o.max_ast_instances {
             self.max_ast_instances = v;
         }
@@ -2206,6 +2222,7 @@ pub struct Overrides {
     pub casez_mux_prob: Option<f64>,
     pub for_fold_prob: Option<f64>,
     pub dynamic_decision_operand_prob: Option<f64>,
+    pub slice_read_source_prob: Option<f64>,
     pub max_ast_instances: Option<u32>,
     pub mux_arm_duplication_rate: Option<f64>,
     pub operand_duplication_rate: Option<f64>,
@@ -2532,7 +2549,8 @@ fn knob_group(name: &str) -> &'static str {
         | "case_mux_prob"
         | "casez_mux_prob"
         | "for_fold_prob"
-        | "dynamic_decision_operand_prob" => return "block_motif",
+        | "dynamic_decision_operand_prob"
+        | "slice_read_source_prob" => return "block_motif",
         // `CAPABILITY-BREADTH-EXPANSION.4b.1` — the IEEE 1800-2017 §12.5.3
         // case qualifiers get their **own** group, deliberately not
         // `structured_emission`.
@@ -2826,6 +2844,7 @@ mod tests {
             casez_mux_prob: Some(0.937),
             for_fold_prob: Some(0.937),
             dynamic_decision_operand_prob: Some(0.937),
+            slice_read_source_prob: Some(0.937),
             max_ast_instances: Some(4243),
             mux_arm_duplication_rate: Some(0.937),
             operand_duplication_rate: Some(0.937),

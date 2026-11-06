@@ -94,3 +94,40 @@ populations and not a before and after on one module.
 - **The rule narrows what the operator can reach.** A slice no longer builds a fresh cone when a source exists,
   so a share of logic moves. The knob stays default-off until that is measured against what the generator is for.
 - **Flat lane, default knobs, two windows.** Nothing here covers hierarchy or the curated profiles.
+
+## Correction `2026-11-06`, additive, at `UNUSED-BITS-OF-SIGNAL.2a`
+
+**Re-derived with the tracked knob and `scripts/dead_signal_attribution.py`.** The table above came from a
+throwaway build, and the ruling stands. Two things it said do not.
+
+**Its *all warnings* column was inflated by my own harness.** Writing every module to one file named `m.sv`
+gave 40 `DECLFILENAME` warnings per window, one per file, and none of them about the RTL. The tool lints a
+correctly named file, and the column that means anything is `UNUSEDSIGNAL`:
+
+| arm | seeds | declared | `UNUSEDSIGNAL` | read nowhere | partial | rate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| baseline | `1..40` | 39,139 | 907 | 591 | 316 | 2.32 % |
+| source rule | `1..40` | 39,046 | 638 | 580 | 58 | 1.63 % |
+| decision-operand knob | `1..40` | 43,437 | 284 | 0 | 284 | 0.65 % |
+| both | `1..40` | 41,415 | 33 | 0 | 33 | 0.08 % |
+| baseline | `41..80` | 41,776 | 952 | 637 | 315 | 2.28 % |
+| source rule | `41..80` | 38,173 | 630 | 565 | 65 | 1.65 % |
+| decision-operand knob | `41..80` | 46,988 | 300 | 0 | 300 | 0.64 % |
+| both | `41..80` | 43,577 | 35 | 0 | 35 | 0.08 % |
+| baseline | `201..240` | 35,842 | 835 | 558 | 277 | 2.33 % |
+| source rule | `201..240` | 31,754 | 516 | 474 | 42 | 1.62 % |
+| decision-operand knob | `201..240` | 36,776 | 242 | 0 | 242 | 0.66 % |
+| both | `201..240` | 35,880 | 35 | 0 | 35 | 0.10 % |
+
+**So partial reads fall 79.4 % to 84.8 % alone**, against 81 % to 83 % as first stated, and 85.5 % to 88.4 % on top
+of the other knob. Together the knobs take `UNUSEDSIGNAL` from about 2.3 % of declared signals to about 0.1 %. The figures
+moved because the real knob rolls where the prototype did not, so it draws a different random stream.
+
+**The residue is now attributed**, on a throwaway probe over the same three windows with both knobs at `1.0`. Of
+1,801 / 1,860 / 1,564 slices, 1,732 / 1,763 / 1,469 have a source something else reads (93.9 % to 96.2 %). Of the
+rest: a source that qualified when chosen and later lost that reader, 25 / 35 / 34; an offset slice with no
+qualifying source when built, 6 / 2 / 7; and `lo = 0` slices, 38 / 60 / 54, which are either that same case or
+the width adapter and which the probe cannot separate. An offset slice cannot come from the adapter, so the
+adapter accounts for at most that last group. These count slices. Fewer warn, because several slices of one source
+can cover it. The census reads 27 of the 33 warnings on the first window as offset slices.
+

@@ -407,6 +407,74 @@ pub(crate) fn pick_terminal_dep_bearing_post_construction(
     })
 }
 
+/// A source for a selectable `Slice` that its unread bits will not make dead
+/// (`UNUSED-BITS-OF-SIGNAL.2a`, decision `0131`).
+///
+/// `pick_slice_gate` makes every selectable slice a strict subset of its source, and a
+/// fresh source has that slice as its only reader, so Verilator reports its other bits
+/// as unused. A signal some other gate reads whole has no unread bits at all. So this
+/// offers a dep-bearing pool entry wide enough for `hi` that a non-`Slice` reader already
+/// holds, and `None` sends the caller back to building a source as before.
+///
+/// **The knob is rolled only when a candidate exists**, so its attempt count is the
+/// opportunity count and its fires are the slices that took one, which is how a run
+/// reads whether this did anything. At the default `0.0` it returns before the scan, so
+/// neither the RNG stream nor any emitted byte moves.
+pub(crate) fn pick_slice_read_source(
+    g: &mut Generator,
+    m: &mut Module,
+    pool: &SignalPool,
+    hi: u32,
+    exclude: Option<NodeId>,
+) -> Option<NodeId> {
+    if g.cfg.slice_read_source_prob <= 0.0 {
+        return None;
+    }
+    let read = read_by_a_non_slice(m);
+    let candidates: Vec<NodeId> = pool
+        .iter()
+        .filter(|e| e.width > hi && Some(e.node) != exclude)
+        .filter(|e| is_dep_bearing_source(m, e) && read[e.node as usize])
+        .map(|e| e.node)
+        .collect();
+    if candidates.is_empty() {
+        return None;
+    }
+    if !g.roll_knob(m, KnobId::SliceReadSourceProb, g.cfg.slice_read_source_prob) {
+        return None;
+    }
+    Some(candidates[g.rng.gen_range(0..candidates.len())])
+}
+
+/// Per node, whether something other than a `Slice` already reads it: a non-`Slice`
+/// gate's operand, a flop's `D`, an output drive or a child-instance input.
+fn read_by_a_non_slice(m: &Module) -> Vec<bool> {
+    let mut read = vec![false; m.nodes.len()];
+    for node in &m.nodes {
+        if let Node::Gate { op, operands, .. } = node {
+            if !matches!(op, GateOp::Slice { .. }) {
+                for &operand in operands {
+                    read[operand as usize] = true;
+                }
+            }
+        }
+    }
+    for flop in &m.flops {
+        if let Some(d) = flop.d {
+            read[d as usize] = true;
+        }
+    }
+    for (_, root) in &m.drives {
+        read[*root as usize] = true;
+    }
+    for instance in &m.instances {
+        for (_, node) in &instance.inputs {
+            read[*node as usize] = true;
+        }
+    }
+    read
+}
+
 /// The fallback for [`pick_terminal_dep_bearing_post_construction`], for a decision
 /// operand width no leaf endpoint has (`UNUSED-BITS-OF-SIGNAL.4a3b1`). A comb-only
 /// module's only leaves are its primary inputs, so a selector width none of them has

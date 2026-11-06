@@ -90,10 +90,11 @@ def die(message: str, **fields: str) -> None:
 
 
 KNOB = "dynamic_decision_operand_prob"
+SLICE_KNOB = "slice_read_source_prob"
 
 
-def derive_knob_config(prob: float) -> dict:
-    """The full `Config` for `--decision-operand-prob`, **derived through the binary**.
+def derive_knob_config(prob: float | None, slice_prob: float | None = None) -> dict:
+    """The full `Config` for the knob arguments, **derived through the binary**.
 
     `anvil --dump-config` is the authority on what a `Config` contains, so the config is
     read out of it rather than hand-written — the rule `scripts/hunt_sweep.py` records,
@@ -111,8 +112,12 @@ def derive_knob_config(prob: float) -> dict:
                                cwd=ROOT, capture_output=True, text=True)
         if build.returncode != 0:
             die(f"cargo build --release --bin anvil failed:\n{build.stderr[-2000:]}")
+    requested = {name: value for name, value in ((KNOB, prob), (SLICE_KNOB, slice_prob))
+                 if value is not None}
+    flags = [arg for name, value in requested.items()
+             for arg in (f"--{name.replace('_', '-')}", str(value))]
     proc = subprocess.run(
-        [binary, "--seed", "0", "--dump-config", f"--{KNOB.replace('_', '-')}", str(prob)],
+        [binary, "--seed", "0", "--dump-config", *flags],
         cwd=ROOT, capture_output=True, text=True,
     )
     if proc.returncode != 0:
@@ -121,13 +126,14 @@ def derive_knob_config(prob: float) -> dict:
         cfg = json.loads(proc.stdout)
     except json.JSONDecodeError as exc:
         die(f"--dump-config did not return JSON: {exc}")
-    if KNOB not in cfg:
-        die(f"the derived config has no `{KNOB}` key — the knob has been renamed, and "
-            "measuring the default under a treated label is exactly what this floor exists "
-            "to prevent")
-    if abs(float(cfg[KNOB]) - prob) > 1e-12:
-        die(f"the derived config carries {KNOB} = {cfg[KNOB]}, not the requested {prob}; "
-            "the corpus would be untreated and the number would be the control's")
+    for name, value in requested.items():
+        if name not in cfg:
+            die(f"the derived config has no `{name}` key — the knob has been renamed, and "
+                "measuring the default under a treated label is exactly what this floor exists "
+                "to prevent")
+        if abs(float(cfg[name]) - value) > 1e-12:
+            die(f"the derived config carries {name} = {cfg[name]}, not the requested {value}; "
+                "the corpus would be untreated and the number would be the control's")
     return cfg
 
 
@@ -537,7 +543,7 @@ def pct(n: int, d: int) -> str:
     return f"{100.0 * n / d:5.1f} %" if d else "    — "
 
 
-def report(results: list[dict], seeds: list[int], knob_prob: float | None = None) -> None:
+def report(results: list[dict], seeds: list[int], knob_label: str | None = None) -> None:
     out = sys.stdout.write
     total = {
         key: sum(r[key] for r in results)
@@ -562,7 +568,7 @@ def report(results: list[dict], seeds: list[int], knob_prob: float | None = None
             non_gate[key] += n
 
     out("dead-signal-attribution: `Signal is not used` attributed to the emitted form\n")
-    knobs = "default knobs" if knob_prob is None else f"default knobs + {KNOB} = {knob_prob}"
+    knobs = "default knobs" if knob_label is None else f"default knobs + {knob_label}"
     out(f"dead-signal-attribution: corpus = {len(results)} module(s), one per seed, "
         f"seeds {seeds[0]}..{seeds[-1]}, {knobs}\n\n")
 
@@ -845,6 +851,8 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, default=40, help="number of seeds (default: 40)")
     ap.add_argument("--decision-operand-prob", type=float, default=None,
                     help="run at dynamic_decision_operand_prob = P (default: default knobs)")
+    ap.add_argument("--slice-read-source-prob", type=float, default=None,
+                    help="run at slice_read_source_prob = P (default: default knobs)")
     ap.add_argument("--json", action="store_true", help="emit the attribution as JSON")
     ap.add_argument("--self-test", action="store_true", help="run the constructed-payload rows")
     args = ap.parse_args()
@@ -867,12 +875,20 @@ def main() -> int:
     seeds = list(range(args.seed_start, args.seed_start + args.seeds))
 
     knob_config = None
-    if args.decision_operand_prob is not None:
-        if not 0.0 <= args.decision_operand_prob <= 1.0:
-            die(f"--decision-operand-prob {args.decision_operand_prob} is outside [0, 1]")
-        knob_config = derive_knob_config(args.decision_operand_prob)
+    for flag, value in (("--decision-operand-prob", args.decision_operand_prob),
+                        ("--slice-read-source-prob", args.slice_read_source_prob)):
+        if value is not None and not 0.0 <= value <= 1.0:
+            die(f"{flag} {value} is outside [0, 1]")
+    if args.decision_operand_prob is not None or args.slice_read_source_prob is not None:
+        knob_config = derive_knob_config(args.decision_operand_prob, args.slice_read_source_prob)
 
-    arm = "default" if knob_config is None else f"ddop{args.decision_operand_prob}"
+    knob_label = ", ".join(f"{name} = {value}" for name, value in (
+        (KNOB, args.decision_operand_prob), (SLICE_KNOB, args.slice_read_source_prob))
+        if value is not None) or None
+    arm = "default" if knob_config is None else "".join(
+        f"{tag}{value}" for tag, value in (("ddop", args.decision_operand_prob),
+                                           ("srs", args.slice_read_source_prob))
+        if value is not None)
     corpus_dir = os.path.join(SCRATCH, f"corpus_s{seeds[0]}_n{len(seeds)}_{arm}")
     if os.path.isdir(corpus_dir):
         shutil.rmtree(corpus_dir)
@@ -907,10 +923,11 @@ def main() -> int:
     if args.json:
         print(json.dumps(
             {"seeds": seeds, "modules": results,
-             KNOB: (args.decision_operand_prob if knob_config is not None else "default")},
+             KNOB: (args.decision_operand_prob if knob_config is not None else "default"),
+             SLICE_KNOB: (args.slice_read_source_prob if knob_config is not None else "default")},
             indent=2, sort_keys=True))
     else:
-        report(results, seeds, args.decision_operand_prob)
+        report(results, seeds, knob_label)
         # THE CORPUS STAYS. It is the exact text the IR described, so it is the only corpus
         # on which `unused_bits_census.py --corpus` can be run and its class split compared
         # with this attribution — a cross-check that costs nothing and is lost by cleaning up.

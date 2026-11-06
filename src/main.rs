@@ -313,6 +313,11 @@ struct Cli {
     /// DUT output byte-identical.
     #[arg(long)]
     dynamic_decision_operand_prob: Option<f64>,
+    /// Probability that a selectable `Slice` takes as its source a signal something
+    /// other than a slice already reads, when one is wide enough, so its unread bits
+    /// are not dead. Default `0.0` keeps DUT output byte-identical.
+    #[arg(long)]
+    slice_read_source_prob: Option<f64>,
 
     /// Legacy exact hierarchy depth. `0` keeps the Phase 1/2/3
     /// leaf-module path. `1` enables the legacy exact depth-1 wrapper
@@ -1129,6 +1134,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         case_mux_prob: cli.case_mux_prob,
         casez_mux_prob: cli.casez_mux_prob,
         dynamic_decision_operand_prob: cli.dynamic_decision_operand_prob,
+        slice_read_source_prob: cli.slice_read_source_prob,
         for_fold_prob: cli.for_fold_prob,
         max_ast_instances: cli.max_ast_instances,
         mux_arm_duplication_rate: cli.mux_arm_duplication_rate,
