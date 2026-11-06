@@ -112,17 +112,38 @@ from the same log line:
 | flops the sweep removes | 2.6 % to 6.2 % of flops |
 | orphan gates after the sweep | 0 |
 
-The first two rows measure different things, and neither contains the
-other. An orphan is a gate nothing holds, while the sweep also removes
-everything behind a flop whose output is never read, because that flop's
-input holds those gates.
+The first two rows measure different things. An orphan is a gate nothing
+holds. The sweep also removes what only an orphan held, and everything behind
+a flop whose output is never read, so it removes more. Cleanup passes run in
+between and raised the orphan count in all three windows, by 763 to 1,054
+gates, and that rise is not attributed pass by pass.
 
-So option α governs the sub-trees that anti-collapse rejects, and it does
-not mean construction hands over a module with no dead gates. *"Zero orphan
-gates"* is true of the finished module, and it is achieved partly by the
-option β shape this chapter otherwise refuses: computing what is live and
-keeping only that. Which construction paths leave these gates has not been
-measured yet.
+**Why they are dead.** Every orphan present when construction hands over
+traces to a site that was given a gate already built and then did not use it.
+This is the first site to decline each one, over the same three windows:
+
+| what declined the gate | share of orphans |
+| --- | --- |
+| associative flattening, which splices a same-op gate into its parent | 42.0 % to 43.9 % |
+| constant folding | 27.6 % to 29.9 % |
+| peephole rewrites | 19.7 % to 21.0 % |
+| a mux whose two arms turned out equal, which drops its selector | 4.5 % to 4.8 % |
+| a comparison proved constant, which drops what it compared | 3.3 % to 4.1 % |
+| the frame machine's anti-collapse fallback | 0 % to 0.1 % |
+| no recorded site | 0 |
+
+More than 91 % comes from the rewrite layers, the design the factorization
+chapter describes. With those layers off (`--factorization-level none`) the
+orphan rate falls from 7.7 % to 0.8 %, on different designs because the level
+changes what gets built. The rest comes from a builder that builds a cone and
+only then learns it is not needed. Anti-collapse, the case option α was
+written for, is almost absent.
+
+So option α does its job on the sub-trees that anti-collapse rejects, and it
+does not mean construction hands over a module with no dead gates. *"Zero
+orphan gates"* is true of the finished module, and it is achieved partly by
+the option β shape this chapter otherwise refuses: computing what is live and
+keeping only that.
 
 **Where the two separate.** `CaseMux`, `CasezMux` and `ForFold` are the
 *structured gates*, the ones that emit as a `case`, `casez` or `for`
@@ -395,6 +416,6 @@ where the measurements and rulings are recorded in the repository, under
 - The closing measurement in the emitted text: `UNUSED-BITS-OF-SIGNAL.4a3a`.
 - The stale signal pool: `POOL-INDEX-STALENESS.3`, decision `0125`.
 - Node order: `IR-NODE-ORDER-CLAIM`, decision `0127`.
-- The sweep's size: `RULE-18-COMPACTION.1`.
+- The sweep's size and its causes: `RULE-18-COMPACTION.1`, `RULE-18-COMPACTION.2`.
 - Why these references sit here and not in the prose: decision `0128`.
 <!--/provenance-->

@@ -88,11 +88,11 @@ frame machine's fallback keeps one existing operand and says nothing about the o
   Commit: `RULE-18-COMPACTION.1 — construction leaves 7.5 % of gates orphaned, and the sweep removes 15 % to 19 %`
 
 - ID: `RULE-18-COMPACTION.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Attribute the dead gates to what leaves them.`
   Acceptance: `Separate at least the rewrite layers the factorization chapter names, the anti-collapse paths and post-construction cleanup, and report a residue rather than forcing every gate into a bucket. An experiment that cannot separate two causes is reported as such. Raising or disabling a knob draws from the RNG, so compare rates and say so.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. A COMPLETE PARTITION OF THE ENTRY ORPHANS, RECONCILED AGAINST THE TRACE LINE, WITH NOTHING UNEXPLAINED. scripts/orphan_sweep_census.py --attribute builds a patched copy in a throwaway worktree where each site that declines a gate records its id, and it stops at exit 2 unless the labels sum to the trace line's own count. Seeds 1..40 / 41..80 / 201..240: associative-flatten 1,605 (42.2 %) / 1,614 (42.0 %) / 1,419 (43.9 %); constant-fold 1,090 (28.7 %) / 1,150 (29.9 %) / 893 (27.6 %); peephole 797 (21.0 %) / 759 (19.7 %) / 639 (19.8 %); equal-mux-arms 182 (4.8 %) / 178 (4.6 %) / 144 (4.5 %); proved-comparison 126 (3.3 %) / 143 (3.7 %) / 134 (4.1 %); frame-fallback 0 / 3 / 1; unexplained 0 / 0 / 0. REWRITES ARE 91.4 TO 91.9 %, which is the design book/src/factorization.md describes. AN INDEPENDENT ARM AGREES, and it does not share the probe's reasoning: over seeds 1..40 the entry rate by --factorization-level reads none 0.8, commutative 0.9, associative 5.4, constant-fold 5.8, peephole 7.7, e-graph 7.7 %. The jump lands on the layer the probe names, and Or, the most-flattened op, is 1,133 of associative-flatten's 1,605. Levels change what gets built, so those are rates over different designs. WITH THE REWRITES OFF THE REMAINDER IS ALL ONE SITE: at level none every one of the 665 entry orphans is proved-comparison, where small-value-set analysis proves a comparison and its operand cone goes unread. THE STRATEGY IS NOT THE VARIABLE: sequential reads 7.4 % against interleaved's 7.7 %, with the same partition shape, which disposes of my starting suspect. I EXPECTED THE FRAME MACHINE'S ANTI-COLLAPSE FALLBACK, whose comment calls a stranded selector a bounded edge case, and it is 0 to 0.1 %. WHAT THIS DOES NOT ESTABLISH. A label is a first cause: a gate declined at one site and read elsewhere until later still carries that site. Cleanup passes raise the one-hop count by 1,054 / 922 / 763 between entry and the sweep, and that rise is not split by pass. Why the sweep removes roughly twice the one-hop count is stated rather than measured: transitive closure plus dead flops, and the census does not separate those two. The equal counts of modules from .1 were not pursued, because nothing turned on them. A THROWAWAY VERSION OF THIS PROBE reported all-zero by-op tallies first, and an empty-looking clean result was the trap: tracing's release_max_level_info compiles debug events out of release builds, which is why the tracked mode prints with eprintln on its own build. Checks: --self-test 16 of 16; --attribute over three windows, at level none and at the sequential strategy; six --factorization-level census arms; the live tree unmodified after each run, by git status; check_doctrines.sh via the hook. No src/ change: the probe's patches exist only in its worktree.`
+  Commit: `RULE-18-COMPACTION.2 — 92 % of the dead gates are the rewrite layers, and anti-collapse is almost none`
 
 - ID: `RULE-18-COMPACTION.3`
   Status: `pending`
@@ -105,8 +105,8 @@ frame machine's fallback keeps one existing operand and says nothing about the o
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `RULE-18-COMPACTION.2` | `pending` | Size without cause rules nothing. |
-| 2 | `RULE-18-COMPACTION.3` | `pending` | The ruling, on `.1` and `.2`. |
+| 1 | `RULE-18-COMPACTION.3` | `pending` | The ruling, on `.1` and `.2`. |
+| — | `RULE-18-COMPACTION.2` | `done` | **Attributed, with nothing unexplained.** Rewrites are 91.4 to 91.9 % of entry orphans, two builder short-circuits are the rest, and anti-collapse is 0 to 0.1 %. |
 | — | `RULE-18-COMPACTION.1` | `done` | **Measured.** 7.5 % to 7.7 % of gates are one-hop orphans when construction hands over, and the sweep removes 15.1 % to 18.7 %. |
 
 ## Decisions
@@ -129,6 +129,7 @@ frame machine's fallback keeps one existing operand and says nothing about the o
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `RULE-18-COMPACTION.2` | `orphan_sweep_census.py --self-test` and `--attribute` over three windows, at level `none` and at `sequential`; six `--factorization-level` arms; `git status` after each run; `scripts/check_doctrines.sh` via the hook. | 16 of 16 rows. Rewrites **91.4–91.9 %**, equal mux arms **4.5–4.8 %**, proved comparison **3.3–4.1 %**, anti-collapse **0–0.1 %**, unexplained **0**. Labels reconcile with the trace line. |
 | `2026-11-06` | `RULE-18-COMPACTION.1` | `scripts/orphan_sweep_census.py` over three windows and `--self-test`; `cargo fmt --check`; `cargo test --test snapshots`; `cargo test --lib gen::module`; `scripts/hygiene.sh`; `mdbook build`; `scripts/book_link_scan.py`. | Entry orphans **7.5 % to 7.7 %** of gates, gates removed **15.1 % to 18.7 %**, flops removed **2.6 % to 6.2 %**, orphans after **0 of 120 modules**. No snapshot moved. |
 | `2026-11-06` | `RULE-18-COMPACTION.0` | `anvil --seed 7 --trace medium`; `scripts/check_doctrines.sh` via the hook. | `orphans=0 compacted=662`. Registration only; no `src/` change. |
 
@@ -136,6 +137,7 @@ frame machine's fallback keeps one existing operand and says nothing about the o
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `RULE-18-COMPACTION.2` | `RULE-18-COMPACTION.2 — 92 % of the dead gates are the rewrite layers, and anti-collapse is almost none` | The census gains `--attribute`. No `src/` change. |
 | `RULE-18-COMPACTION.1` | `RULE-18-COMPACTION.1 — construction leaves 7.5 % of gates orphaned, and the sweep removes 15 % to 19 %` | Adds trace fields and the census. No output moved. |
 | `RULE-18-COMPACTION.0` | `RULE-18-COMPACTION.0 — orphans=0 is read after a sweep, and nothing says how many it removes` | Registered on a reader's question. |
 

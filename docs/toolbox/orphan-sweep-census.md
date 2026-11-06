@@ -35,9 +35,28 @@ all three windows below.
 
 **The first window is the high end of the gate-removal range**, so quote the interval.
 
-**It does not say why a gate is dead.** That takes attribution, and `RULE-18-COMPACTION.2` owns it.
+**`--attribute` says why, by mechanism.** It builds a patched copy in a throwaway worktree, so the
+live tree is never touched. Every site that declines a gate it was handed records that gate's id,
+and each orphan entering finalization takes the label of the first site to decline it. Over the same
+three windows:
 
-**Raising a knob draws from the random stream**, so two `--strategy` or `--config` runs are
+| site | share of orphans |
+| --- | --- |
+| `associative-flatten` | 42.0 % to 43.9 % |
+| `constant-fold` | 27.6 % to 29.9 % |
+| `peephole` | 19.7 % to 21.0 % |
+| `equal-mux-arms` | 4.5 % to 4.8 % |
+| `proved-comparison` | 3.3 % to 4.1 % |
+| `frame-fallback` | 0 % to 0.1 % |
+| `unexplained` | 0 |
+
+**The partition has to reconcile**: the labels must sum to the trace line's own orphan count or the
+run stops. **Every patch anchor must match exactly once**, because a probe that silently failed to
+apply would report nothing explained. Row `S15` checks them against the live source, so a refactor
+fails the self-test without any build. A rollback reusing an id clears its label. **A label is a
+first cause:** a gate declined at one site and read elsewhere until later still carries that site.
+
+**Raising a knob draws from the random stream**, so two runs with different `--pass-arg` values are
 different designs. Compare rates, never counts.
 
 **NOT a gate:** it builds a binary and shells out. A zero is a result only with a live denominator,
@@ -48,9 +67,9 @@ so an empty corpus, a line missing a field, or counts that cannot be true each s
 The per-stage counts with their denominators, the module counts, the worst module, what the sweep
 removed, and what is left. `--json` gives the same fields.
 
-**13 rung-R1 `--self-test` rows** on constructed lines, with no build needed. `S7` to `S11` are the
-floors, and `S13` proves a field name is matched whole, so `orphans=` cannot read
-`orphans_at_entry=`.
+**16 rung-R1 `--self-test` rows** on constructed lines, with no build needed. `S7` to `S11` are the
+floors, `S13` proves a field name is matched whole, so `orphans=` cannot read `orphans_at_entry=`,
+and `S15` and `S16` hold the probe's anchors against the live source.
 
 ## Running it
 
@@ -58,5 +77,6 @@ floors, and `S13` proves a field name is matched whole, so `orphans=` cannot rea
 python3 scripts/orphan_sweep_census.py --self-test             # no build needed
 python3 scripts/orphan_sweep_census.py                         # seeds 1..40, default knobs
 python3 scripts/orphan_sweep_census.py --seed-start 201        # move the window
-python3 scripts/orphan_sweep_census.py --strategy sequential   # a different strategy's designs
+python3 scripts/orphan_sweep_census.py --attribute             # which mechanism left each orphan
+python3 scripts/orphan_sweep_census.py --pass-arg=--factorization-level --pass-arg=none
 ```
