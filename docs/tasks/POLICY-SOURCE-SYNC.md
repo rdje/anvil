@@ -48,7 +48,7 @@ ANVIL-specific bullets were written into the body's section 4.
 - ID: `POLICY-SOURCE-SYNC`
   Status: `active`
   Goal: `Apply the source updates to both adopted standards and own what they newly oblige.`
-  Children: `POLICY-SOURCE-SYNC.0`, `POLICY-SOURCE-SYNC.1`, `POLICY-SOURCE-SYNC.2`
+  Children: `POLICY-SOURCE-SYNC.0`, `POLICY-SOURCE-SYNC.1`, `POLICY-SOURCE-SYNC.2`, `POLICY-SOURCE-SYNC.3`, `POLICY-SOURCE-SYNC.4`, `POLICY-SOURCE-SYNC.5`
 
 - ID: `POLICY-SOURCE-SYNC.0`
   Status: `done`
@@ -65,9 +65,30 @@ ANVIL-specific bullets were written into the body's section 4.
   Commit: `POLICY-SOURCE-SYNC.1 — the body matches its source again, and two local rulings get their own record`
 
 - ID: `POLICY-SOURCE-SYNC.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Bring LIVE_DOCUMENT_SIZE_CONTAINMENT.md's body to its source, apply the book exception, and own the new obligations.`
   Acceptance: `The body hashes equal to the source's body at a named revision. The owner's instruction that the book carries no size limits is reflected in the book's registry record. The derived-state classification and the task-narration bound are each met or owned by a named leaf, with the reason recorded.`
+  Verification: `DONE 2026-11-06. THE BODY HASHES EQUAL TO THE SOURCE'S BODY: SHA-256 1ba14d30477188ed, fsmgen revision 58d5edef7, with each file's adoption fence stripped. WHAT ANVIL NOW CARRIES: the derived-state containment section; the user-facing book exception; compare a duplicate with its authority before demoting it; the task-narration bound; and the matching adoption-checklist step and fail-list entry. THE BOOK EXCEPTION IS MET AS IT STANDS: book/src's registry record names no size limit of any kind, and the record now says so with the owner's 2026-11-04 instruction. That also settles BOOK-PARAGRAPH-BLOBS.2, which asked whether anything should watch paragraph size. THE FENCE'S ADOPTION-STATE BULLET WAS STALE, saying no leaf had landed since 2026-08-08, and is replaced by the revision and the two owned obligations. THE RATCHET CANNOT REPRESENT A RE-ADOPTION, AND THIS IS NOT BYPASSED. The revision takes the surface to 13 parts with 7 over the 2,048 B target and a widest line of 355 B, and the per-part baseline is monotonic non-increasing with no route for an authorised rise, which --debt enforced by failing. So worst_bytes 4,050 to 3,734 and worst_lines 59 to 55 are lowered as the ratchet requires, parts_over_target stays at 4 and worst_max_line_bytes at 308 although both now measure higher, and the record's note says so in its own words. Ceilings are untouched and hold: 3,734 B of 4,096 and 355 B of 768. Leaf .5 owns the fact that nothing compares those two pinned axes to the tree. PRE-EXISTING AND NOT CAUSED HERE: control_debt_declarations.sh fails rows G and M on a clean worktree of HEAD too, and CONTROL-SURFACE-HEALTH already owns them. Checks: the hash comparison; live_doc_inventory.py --debt with the prior registry, --authority, --partitions and --classify; check_live_doc_containment.py; the control on both trees; check_doctrines.sh via the hook. Docs and registry only.`
+  Commit: `POLICY-SOURCE-SYNC.2 — the containment doctrine matches its source, and the book carries no size limit`
+
+- ID: `POLICY-SOURCE-SYNC.3`
+  Status: `deferred`
+  Goal: `Meet the derived-state containment section: declare the governed fields, each as derive-on-read or verified copy, and have the checker execute that.`
+  Acceptance: `The doctrine requires an explicit bounded list of governed paths and exact field markers, with no heuristic discovery, and a failure when a derive-on-read marker stays stored or a verified copy's verifier is absent, unexecuted or failing. Start from what exists: the registry's index_entries is a verified copy that --authority already executes, and MEMORY.md's closed field set already excludes derived hashes. Deferred on the owner's 2026-08-31 product-first order, recorded in decision 0041 section (i). It resumes when the product queue is empty.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `POLICY-SOURCE-SYNC.4`
+  Status: `deferred`
+  Goal: `Meet the task-narration bound: bound live narrative fields independently of file and collection ceilings.`
+  Acceptance: `Measure first, because ANVIL already bounds a part by sealing a tree and this may satisfy the clause or may not. The doctrine's clause keeps the complete node graph, stops at one exact predecessor, and replaces only a historical suffix with a verified manifest pointer. Report which it is before writing anything. Deferred on the same order as .3.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `POLICY-SOURCE-SYNC.5`
+  Status: `deferred`
+  Goal: `Decide how a debt baseline represents an authorised re-adoption, and whether its unreported axes should be compared to the tree at all.`
+  Acceptance: `--debt holds a per-part baseline monotonic against the prior registry and compares only worst_bytes to the tree, so parts_over_target and worst_max_line_bytes can drift above their pin with nothing reading them. This surface now does exactly that, disclosed in its note. Measure how many records have such drift, then rule. Deferred on the same order as .3.`
   Verification: `pending`
   Commit: `pending`
 
@@ -75,7 +96,10 @@ ANVIL-specific bullets were written into the body's section 4.
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `POLICY-SOURCE-SYNC.2` | `pending` | Same merge, plus the obligations the update adds. |
+| — | `POLICY-SOURCE-SYNC.2` | `done` | **Hash-equal to source `58d5edef7`.** The book's no-size-limit instruction is recorded, and three obligations are owned below. |
+| — | `POLICY-SOURCE-SYNC.3` | `deferred` | Derived-state classification and its checker leg. Behind the owner's product-first order. |
+| — | `POLICY-SOURCE-SYNC.4` | `deferred` | Task-narration bound, which needs measuring first. Same order. |
+| — | `POLICY-SOURCE-SYNC.5` | `deferred` | Re-adoption route and the unreported debt axes. Same order. |
 | — | `POLICY-SOURCE-SYNC.1` | `done` | **Hash-equal to source `178251cce`.** Two local rulings moved to `0130` verbatim. |
 
 ## Decisions
@@ -95,6 +119,7 @@ ANVIL-specific bullets were written into the body's section 4.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `POLICY-SOURCE-SYNC.2` | hash comparison; `live_doc_inventory.py --debt`, `--authority`, `--partitions`, `--classify`; `check_live_doc_containment.py`; `control_debt_declarations.sh` on this tree and on a clean worktree of `HEAD`. | Body hash `1ba14d30477188ed` equals the source. Ceilings hold. Control rows G and M fail identically on both trees, so they are not from this leaf. |
 | `2026-11-06` | `POLICY-SOURCE-SYNC.1` | hash comparison of the body against the source; `scripts/reverify_run.py` on `0130`; two `--self-test`s; `live_doc_inventory.py --debt` and `--partitions`; `check_live_doc_containment.py`. | Body hash `9f99df25209c43af` equals the source. Worst part 6,020 B against a 9,216 B ceiling. No baseline raised. |
 | `2026-11-06` | `POLICY-SOURCE-SYNC.0` | `diff` of each body against its source with the fences removed; `git log` on both sources, read only. | Both have moved. `CLAIM_VERIFICATION.md`'s byte-identity claim is false. |
 
@@ -102,6 +127,7 @@ ANVIL-specific bullets were written into the body's section 4.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `POLICY-SOURCE-SYNC.2` | `POLICY-SOURCE-SYNC.2 — the containment doctrine matches its source, and the book carries no size limit` | Docs and registry only. |
 | `POLICY-SOURCE-SYNC.1` | `POLICY-SOURCE-SYNC.1 — the body matches its source again, and two local rulings get their own record` | Decision `0130`. Docs only. |
 | `POLICY-SOURCE-SYNC.0` | `POLICY-SOURCE-SYNC.0 — two adopted standards moved at their source` | Registration only. |
 

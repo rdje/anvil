@@ -103,7 +103,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `CI-PACKAGING-DISTRIBUTION` | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. |
 | `PHASE-4-HIERARCHY` | **None active** — `.4` closed `2026-08-15`: multi-clock promotion appended ports to children the planner had already bound. **1 of 96 → 0 of 96**. |
 | `CAPABILITY-BREADTH-EXPANSION` | **`.1` only** — `.5` closed: 960 artifacts, 3 divergences, 1 ANVIL panic. `.1` stays deferred-not-retired. |
-| `POLICY-SOURCE-SYNC` | **`.2` next** — `LIVE_DOCUMENT_SIZE_CONTAINMENT.md`. `.1` landed `2026-11-06`: `CLAIM_VERIFICATION.md`'s body hashes equal to its source again, and two local rulings moved to `0130`. |
+| `POLICY-SOURCE-SYNC` | **None active** — both bodies hash equal to their sources as of `2026-11-06`. `.3`, `.4` and `.5` own what the containment update newly obliges, deferred behind the product-first order. |
 | `ARTIFACT-CLEANUP` | **None active** — recurring: a run is due when `docs/ARTIFACT_CLEANUP.md`'s date is over 24 hours old. `.1` landed the instrument and removed 3,695 logs and 6,191.0 MiB of incremental state. |
 
 ## Directory Layout
