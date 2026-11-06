@@ -32,7 +32,7 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
 - ID: `CAPABILITY-PROPOSALS`
   Status: `active`
   Goal: `proposals that would make ANVIL more powerful, efficient and flexible, each kept alive until adopted or declined`
-  Children: `CAPABILITY-PROPOSALS.1`, `CAPABILITY-PROPOSALS.2`, `CAPABILITY-PROPOSALS.3`, `CAPABILITY-PROPOSALS.4`, `CAPABILITY-PROPOSALS.5`, `CAPABILITY-PROPOSALS.6`, `CAPABILITY-PROPOSALS.7`, `CAPABILITY-PROPOSALS.8`, `CAPABILITY-PROPOSALS.9`, `CAPABILITY-PROPOSALS.10`, `CAPABILITY-PROPOSALS.11`, `CAPABILITY-PROPOSALS.12`, `CAPABILITY-PROPOSALS.13`, `CAPABILITY-PROPOSALS.14`, `CAPABILITY-PROPOSALS.15`, `CAPABILITY-PROPOSALS.16`, `CAPABILITY-PROPOSALS.17`, `CAPABILITY-PROPOSALS.18`, `CAPABILITY-PROPOSALS.19`, `CAPABILITY-PROPOSALS.20`, `CAPABILITY-PROPOSALS.21`, `CAPABILITY-PROPOSALS.22`, `CAPABILITY-PROPOSALS.23`, `CAPABILITY-PROPOSALS.24`, `CAPABILITY-PROPOSALS.25`, `CAPABILITY-PROPOSALS.26`, `CAPABILITY-PROPOSALS.27`, `CAPABILITY-PROPOSALS.28`
+  Children: `CAPABILITY-PROPOSALS.1`, `CAPABILITY-PROPOSALS.2`, `CAPABILITY-PROPOSALS.3`, `CAPABILITY-PROPOSALS.4`, `CAPABILITY-PROPOSALS.5`, `CAPABILITY-PROPOSALS.6`, `CAPABILITY-PROPOSALS.7`, `CAPABILITY-PROPOSALS.8`, `CAPABILITY-PROPOSALS.9`, `CAPABILITY-PROPOSALS.10`, `CAPABILITY-PROPOSALS.11`, `CAPABILITY-PROPOSALS.12`, `CAPABILITY-PROPOSALS.13`, `CAPABILITY-PROPOSALS.14`, `CAPABILITY-PROPOSALS.15`, `CAPABILITY-PROPOSALS.16`, `CAPABILITY-PROPOSALS.17`, `CAPABILITY-PROPOSALS.18`, `CAPABILITY-PROPOSALS.19`, `CAPABILITY-PROPOSALS.20`, `CAPABILITY-PROPOSALS.21`, `CAPABILITY-PROPOSALS.22`, `CAPABILITY-PROPOSALS.23`, `CAPABILITY-PROPOSALS.24`, `CAPABILITY-PROPOSALS.25`, `CAPABILITY-PROPOSALS.26`, `CAPABILITY-PROPOSALS.27`, `CAPABILITY-PROPOSALS.28`, `CAPABILITY-PROPOSALS.29`
 
 - ID: `CAPABILITY-PROPOSALS.1`
   Status: `proposed`
@@ -230,38 +230,46 @@ Every leaf here is `proposed`, which means captured and **not accepted**. Each s
   Verification: `pending`
   Commit: `pending`
 
+- ID: `CAPABILITY-PROPOSALS.29`
+  Status: `proposed`
+  Goal: `Keep the construct probes as a recurring tool-bug check.`
+  Acceptance: `POWER, AND CHEAP. A one-file probe per construct, run once, found three real tool bugs in legal code, including constructs ANVIL must decline for its own output because one tool refuses them. A DUT must suit every tool, and a probe corpus need not. So re-run scripts/construct_probes.py when a tool moves, compare to the last result, and report any new internal error or changed verdict, with TRUST-HARDENING.5 as the trigger. EXPERIMENT: grow the corpus with combinations of the constructs that found bugs, such as loop control inside always_comb, and see whether more appear.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `CAPABILITY-PROPOSALS.1` | `proposed` | Finds wrong-code bugs with no oracle of ours. |
-| 2 | `CAPABILITY-PROPOSALS.17` | `proposed` | Well evidenced, cheap and independent. |
-| 3 | `CAPABILITY-PROPOSALS.18` | `proposed` | Eight clocks cannot reach most state. |
-| 4 | `CAPABILITY-PROPOSALS.20` | `proposed` | Scaling up without this drowns the results. |
-| 5 | `CAPABILITY-PROPOSALS.19` | `proposed` | Needed before scale. |
-| 6 | `CAPABILITY-PROPOSALS.21` | `proposed` | Establishes whether ANVIL finds real bugs. |
-| 7 | `CAPABILITY-PROPOSALS.22` | `proposed` | Direct evidence, real cost. |
-| 8 | `CAPABILITY-PROPOSALS.4` | `proposed` | Evidence from today: a real stall found by accident. |
-| 9 | `CAPABILITY-PROPOSALS.5` | `proposed` | Regression across tool versions, which nothing does today. |
-| 10 | `CAPABILITY-PROPOSALS.2` | `proposed` | Would make knob-off bisection valid, which the records say it is not today. |
-| 11 | `CAPABILITY-PROPOSALS.3` | `proposed` | Turns *worth adding* into a measurement. |
-| 12 | `CAPABILITY-PROPOSALS.16` | `proposed` | No tool has seen a memory next to real logic from ANVIL. |
-| 13 | `CAPABILITY-PROPOSALS.28` | `proposed` | Equivalence already times out at default size. |
-| 14 | `CAPABILITY-PROPOSALS.6` | `proposed` | Partly exists, so the gap needs naming. |
-| 15 | `CAPABILITY-PROPOSALS.15` | `proposed` | More findings per hour, if it pays. |
-| 16 | `CAPABILITY-PROPOSALS.10` | `proposed` | The natural interface for an agent. |
-| 17 | `CAPABILITY-PROPOSALS.7` | `proposed` | Widens who ANVIL can stress. |
-| 18 | `CAPABILITY-PROPOSALS.9` | `proposed` | Reach beyond agents and the CLI. |
-| 19 | `CAPABILITY-PROPOSALS.8` | `proposed` | Large, and captured so it is not lost. |
-| 20 | `CAPABILITY-PROPOSALS.23` | `proposed` | Weaker than `.1` on the evidence. |
-| 21 | `CAPABILITY-PROPOSALS.27` | `proposed` | After crash verdicts exist. |
-| 22 | `CAPABILITY-PROPOSALS.14` | `proposed` | Later, and conditional on real use. |
-| 23 | `CAPABILITY-PROPOSALS.11` | `proposed` | **Needs an owner ruling.** |
-| 24 | `CAPABILITY-PROPOSALS.12` | `proposed` | **Needs an owner ruling.** |
-| 25 | `CAPABILITY-PROPOSALS.13` | `proposed` | **Needs an owner ruling.** |
-| 26 | `CAPABILITY-PROPOSALS.24` | `proposed` | **Needs an owner ruling.** |
-| 27 | `CAPABILITY-PROPOSALS.25` | `proposed` | **Needs an owner ruling.** |
-| 28 | `CAPABILITY-PROPOSALS.26` | `proposed` | Weak evidence, and not recommended. |
+| 2 | `CAPABILITY-PROPOSALS.29` | `proposed` | **It already found three real tool bugs**, in minutes. |
+| 3 | `CAPABILITY-PROPOSALS.17` | `proposed` | Well evidenced, cheap and independent. |
+| 4 | `CAPABILITY-PROPOSALS.18` | `proposed` | Eight clocks cannot reach most state. |
+| 5 | `CAPABILITY-PROPOSALS.20` | `proposed` | Scaling up without this drowns the results. |
+| 6 | `CAPABILITY-PROPOSALS.19` | `proposed` | Needed before scale. |
+| 7 | `CAPABILITY-PROPOSALS.21` | `proposed` | Establishes whether ANVIL finds real bugs. |
+| 8 | `CAPABILITY-PROPOSALS.22` | `proposed` | Direct evidence, real cost. |
+| 9 | `CAPABILITY-PROPOSALS.4` | `proposed` | Evidence from today: a real stall found by accident. |
+| 10 | `CAPABILITY-PROPOSALS.5` | `proposed` | Regression across tool versions, which nothing does today. |
+| 11 | `CAPABILITY-PROPOSALS.2` | `proposed` | Would make knob-off bisection valid, which the records say it is not today. |
+| 12 | `CAPABILITY-PROPOSALS.3` | `proposed` | Turns *worth adding* into a measurement. |
+| 13 | `CAPABILITY-PROPOSALS.16` | `proposed` | No tool has seen a memory next to real logic from ANVIL. |
+| 14 | `CAPABILITY-PROPOSALS.28` | `proposed` | Equivalence already times out at default size. |
+| 15 | `CAPABILITY-PROPOSALS.6` | `proposed` | Partly exists, so the gap needs naming. |
+| 16 | `CAPABILITY-PROPOSALS.15` | `proposed` | More findings per hour, if it pays. |
+| 17 | `CAPABILITY-PROPOSALS.10` | `proposed` | The natural interface for an agent. |
+| 18 | `CAPABILITY-PROPOSALS.7` | `proposed` | Widens who ANVIL can stress. |
+| 19 | `CAPABILITY-PROPOSALS.9` | `proposed` | Reach beyond agents and the CLI. |
+| 20 | `CAPABILITY-PROPOSALS.8` | `proposed` | Large, and captured so it is not lost. |
+| 21 | `CAPABILITY-PROPOSALS.23` | `proposed` | Weaker than `.1` on the evidence. |
+| 22 | `CAPABILITY-PROPOSALS.27` | `proposed` | After crash verdicts exist. |
+| 23 | `CAPABILITY-PROPOSALS.14` | `proposed` | Later, and conditional on real use. |
+| 24 | `CAPABILITY-PROPOSALS.11` | `proposed` | **Needs an owner ruling.** |
+| 25 | `CAPABILITY-PROPOSALS.12` | `proposed` | **Needs an owner ruling.** |
+| 26 | `CAPABILITY-PROPOSALS.13` | `proposed` | **Needs an owner ruling.** |
+| 27 | `CAPABILITY-PROPOSALS.24` | `proposed` | **Needs an owner ruling.** |
+| 28 | `CAPABILITY-PROPOSALS.25` | `proposed` | **Needs an owner ruling.** |
+| 29 | `CAPABILITY-PROPOSALS.26` | `proposed` | Weak evidence, and not recommended. |
 
 ## Decisions
 

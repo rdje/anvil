@@ -69,10 +69,10 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Children: `CAPABILITY-BREADTH-EXPANSION.1`, `CAPABILITY-BREADTH-EXPANSION.2`, `CAPABILITY-BREADTH-EXPANSION.3`, `CAPABILITY-BREADTH-EXPANSION.4` (itself `.4a` design-detail + `.4b` impl), `CAPABILITY-BREADTH-EXPANSION.6`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.1`
-  Status: `pending`
+  Status: `superseded`
   Goal: `SV up-opt breadth — design/decision leaf (ADR, no code): pick the NEXT version-distinctive up-opt after union soft (candidates: enum/typedef, packed multidimensional arrays, other 2017/2023 constructs), grounded in a fresh empirical probe (Verilator matching --language mode + Yosys both modes + Icarus + iverilog sim-equiv where applicable) and the local SV LRM cache for legality; pin its own default-off knob + sv_version gate + down-gate fallback + the num_emitted_* metric + the --sv-version-gate (or dedicated) coverage fact + the MCP selectability/queryability (decision 0017). Reuses src/ir/soft_union.rs + the SvVersion::permits gate as the template. Record as the next decision record + pre-split impl.`
   Acceptance: `A decision record + a tree entry pinning the chosen up-opt, the probe evidence, the knob/gate/metric, and the MCP surface; docs-only; INDEX + this tree + docs/TASK_TREE.md updated.`
-  Verification: `pending` — **deferred-not-retired**, twice on measurement: the `.2a` probe (`2026-06-22`) and the pre-`.1` probe (`2026-08-01`) both found the version-distinctive seam close to exhausted after `union soft`. `.3` (decision `0044`) opened the *synthesizable-breadth* question as a THIRD strand rather than rewriting this leaf's goal, so the question this leaf asks — *which post-2012 construct is both synthesizable and distinctive?* — is still asked, and is still the only place in the repo that asks it.
+  Verification: `pending [SUPERSEDED 2026-11-06 by CAPABILITY-BREADTH-EXPANSION.6d, ADDITIVELY (0056). Its premise, the next version-distinctive up-opt, does not hold: every probed construct is in the 1800-2017 LRM, and Verilator's verdict never changes across 1800-2012, 2017 and 2023. Its candidates are ruled: enum and packed multi-dim arrays are accepted under data types, at .7g.]` — **deferred-not-retired**, twice on measurement: the `.2a` probe (`2026-06-22`) and the pre-`.1` probe (`2026-08-01`) both found the version-distinctive seam close to exhausted after `union soft`. `.3` (decision `0044`) opened the *synthesizable-breadth* question as a THIRD strand rather than rewriting this leaf's goal, so the question this leaf asks — *which post-2012 construct is both synthesizable and distinctive?* — is still asked, and is still the only place in the repo that asks it.
   Commit: `pending`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.2`
@@ -245,11 +245,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.6c — the criteria for adding a construct, committed before any tool probe is read`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6d`
-  Status: `pending`
+  Status: `done`
   Goal: `Rule on every row, and own every accepted construct.`
   Acceptance: `Each row ends accepted, already delivered, or declined. An accepted row gets its own leaf or tree with the standing obligations: default-off knob, sv_version gate where needed, metric, tool_matrix gate, MCP reach, book section, in the order the criteria give. A declined row states the reason and what would reopen it, as STRUCTURED-EMISSION-EXPANSION-2.2 does for interface ports. No row stays unknown. Then close .1 additively by pointing at the result. Surface the ranked result to the owner in the book or a report the owner reads.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06, against decision 0134, whose criteria predate the probes. scripts/construct_rulings.py rules all 179 rows the corpus lacks, by group, and the chapter refuses to write if a row has no ruling or a ruling has no row. The other 92 are delivered. ACCEPTED, in order, each with its own leaf below: flop forms, signed arithmetic, divide/modulo/power, memory forms, hierarchy and elaboration forms, logical and reduction operators, data types, elaboration-time system functions, preprocessor and attributes, parameter and package forms in the DUT lane, if qualifiers, spelling variety. DECLINED, each with what would reopen it: Yosys refuses, several tools refuse, a tool warns, X and Z values, adds nothing, not synthesizable, assertions, general CDC fabric, little to gain. THE RESULT I DID NOT EXPECT: the first pick is not a language feature. ANVIL has one flop template, and negedge clock, active-high reset, sync reset, no reset and enable all pass every tool. CROSS-CHECKED AGAINST THE PROBES, which caught three rulings whose reason did not fit and moved them: repeat, static task, and interface. Exceptions kept deliberately: unbased 'x and 'z fall to the X group, and `if` qualifiers take the per-tool plan `unique` has. THE OVERRIDE, STATED: the roadmap's note that enums add no distinct stress value is overridden on evidence, since probing enum showed Icarus demanding a cast where the others did not. .1 IS ANSWERED: its version-distinctive premise does not hold, as .6b measured, and its candidates are ruled here. These are my rulings against written criteria, so the owner can overturn any at a named step. Breadth competes with oracle work, which the survey favours, and the chapter says so; the order across trees is the owner's to change.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.6d — every construct ruled, and the first to add is flop forms, not a new language feature`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6e`
   Status: `pending`
@@ -258,17 +258,121 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Verification: `pending`
   Commit: `pending`
 
+- ID: `CAPABILITY-BREADTH-EXPANSION.7`
+  Status: `active`
+  Goal: `Add what .6d accepted, in its order, each with the standing obligations: default-off knob, sv_version gate where it applies, metric, tool_matrix gate, MCP reach, book section.`
+  Acceptance: `Each child ends delivered with those obligations, or reruled with the reason. The order may change on the owner's word or on evidence.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7a`, `CAPABILITY-BREADTH-EXPANSION.7b`, `CAPABILITY-BREADTH-EXPANSION.7c`, `CAPABILITY-BREADTH-EXPANSION.7d`, `CAPABILITY-BREADTH-EXPANSION.7e`, `CAPABILITY-BREADTH-EXPANSION.7f`, `CAPABILITY-BREADTH-EXPANSION.7g`, `CAPABILITY-BREADTH-EXPANSION.7h`, `CAPABILITY-BREADTH-EXPANSION.7i`, `CAPABILITY-BREADTH-EXPANSION.7j`, `CAPABILITY-BREADTH-EXPANSION.7k`, `CAPABILITY-BREADTH-EXPANSION.7l`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a`
+  Status: `pending`
+  Goal: `Flop forms: negedge clock, active-high async reset, sync reset, no reset, and if (en) enable.`
+  Acceptance: `ANVIL has one flop template. Ruled first in 0134's order: all three tools accept every form, each reaches inference paths the current surface does not, and the IR already has a reset kind. Check the books non-goals and structural Rule 5 as you go, since Rule 5 covers per-flop polarity. Measure what each form reaches in Yosys, such as opt_dff producing enable and sync-reset cells, so the claim is shown and not assumed.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7b`
+  Status: `pending`
+  Goal: `Signed arithmetic: signed types, $signed, arithmetic shifts, signed literals, unary minus and casts.`
+  Acceptance: `The IR has no signedness, so this starts with a design: what a signed node is, how widths and extension work, and a by-construction argument for mixed expressions. Interacts with interval analysis in src/gen/cone/semantic.rs, which assumes unsigned. Evidence at CAPABILITY-PROPOSALS.22.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7c`
+  Status: `pending`
+  Goal: `Divide, modulo and power, guarded by construction.`
+  Acceptance: `A zero divisor yields X and masks bugs, so a guard rule comes first, such as forcing a low bit of the divisor. Constant exponent for power. Verismith removed division and modulo for most testing because of solver cost, so measure the effect on TRUST-HARDENING.8. Evidence at CAPABILITY-PROPOSALS.22.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d`
+  Status: `pending`
+  Goal: `Memory forms: true dual port, partial write, asynchronous read.`
+  Acceptance: `New memory kinds beyond the two fixed templates, kept inferrable. Compare what Yosys infers against each form.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e`
+  Status: `pending`
+  Goal: `Hierarchy and elaboration forms.`
+  Acceptance: `Generate if and case in the DUT lane, inline genvar, bare generate, positional override, non-ANSI ports, implicit, wildcard and positional connections, instance arrays, several modules in one file, gate primitives, no-port modules, defparam. Each is one opt-in surface. Most are renderings, so build them to feed CAPABILITY-PROPOSALS.1.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7f`
+  Status: `pending`
+  Goal: `Logical, reduction and comparison operators.`
+  Acceptance: `&&, ||, negated reductions, xnor, === and !==. === needs care: with no X in a design it equals ==, so say what it exercises.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7g`
+  Status: `pending`
+  Goal: `Data types: enum, FSM states as enum, two-state types, packed multi-dim, union packed.`
+  Acceptance: `Keep enum assignments legal by construction, since Icarus demanded a cast on a ternary that the others took. This overrides the roadmap note that enums add no stress value, so correct that note. Two-state types change what a value can be, so decide how they meet 4-state tools and differential simulation.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7h`
+  Status: `pending`
+  Goal: `Elaboration-time system functions.`
+  Acceptance: `$clog2 and $bits at elaboration, with constant arguments where needed, as the probe found; $countones, $onehot and similar as combinational functions.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7i`
+  Status: `pending`
+  Goal: `Preprocessor and attributes.`
+  Acceptance: `An emission pass that wraps existing output with directives and macros, and attributes chosen so they cannot change validity. The generator stays deterministic, and `include needs a file on disk, so decide what that means for an artifact.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7j`
+  Status: `pending`
+  Goal: `Parameter and package forms in the DUT lane.`
+  Acceptance: `localparam int, package, package-qualified references, untyped and logic parameters, and unbased '0 and '1, which the lanes already write.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7k`
+  Status: `pending`
+  Goal: `if qualifiers.`
+  Acceptance: `unique if, priority if and unique0 if, with the per-tool plan unique case has, since Icarus refuses them, and a proof that arms are full and parallel.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7l`
+  Status: `pending`
+  Goal: `Spelling variety.`
+  Acceptance: `reg, const, var, literal forms, compound assignment, always @*, static functions and more. Lowest value, so add only alongside CAPABILITY-PROPOSALS.1, where a spelling pair is an oracle.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| 1 | `CAPABILITY-BREADTH-EXPANSION.7a` | `pending` | **First among constructs:** one flop template today, and every form passes every tool. |
+| 2 | `CAPABILITY-BREADTH-EXPANSION.7b` | `pending` | Changes what a design computes, and it is where tools disagree. |
+| 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
+| 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
+| 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
+| 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
+| 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
+| 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
+| 9 | `CAPABILITY-BREADTH-EXPANSION.7i` | `pending` | No directive appears today. |
+| 10 | `CAPABILITY-BREADTH-EXPANSION.7j` | `pending` | The lanes already write them. |
+| 11 | `CAPABILITY-BREADTH-EXPANSION.7k` | `pending` | Needs the per-tool plan. |
+| 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `pending` | Lowest value. |
+| — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
+| — | `CAPABILITY-BREADTH-EXPANSION.1` | `superseded` | By `.6d`: its version-distinctive premise does not hold. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6b` | `done` | **Every missing construct probed through every tool.** 110 of 175 rows pass all three, none is version-distinctive, and three real tool bugs turned up. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6c` | `done` | **Criteria committed before the probes run**: four gates, five value questions, stated costs. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6a` | `done` | **167 of 271 construct rows are never emitted**, including every signed type, system function, directive and attribute. The book now lists them. |
 | — | `CAPABILITY-BREADTH-EXPANSION.5c` | `done` | **Pass A ran: 960 artifacts, 957 clean, 3 divergences — and `all-live` crashed ANVIL's own emitter.** Findings homed at [`SIGNOFF-AUTOMATION-EXPANSION.4`](SIGNOFF-AUTOMATION-EXPANSION.md); **F6 and F8a are BLOCKED on `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27`** — no live lane owns them and no row is free to reopen one. |
-| 1 | `CAPABILITY-BREADTH-EXPANSION.6d` | `pending` | Every row ruled and every accepted construct owned. |
-| 2 | `CAPABILITY-BREADTH-EXPANSION.6e` | `pending` | Keeps the result true. |
-| 3 | `CAPABILITY-BREADTH-EXPANSION.1` | `pending` | **The only remaining original child, and it is deferred-not-retired.** The whole `.3`/`.4` case-qualifier strand closed `2026-08-01` (`.4b.3` shipped the docs; digest `commit` backfilled). SV up-opt breadth — **deferred-not-retired**, and deferred on evidence twice (the `.2a` and pre-`.1` probes): the named candidates (enum/typedef, packed multidim arrays) are accepted at every Verilator `--language` mode + Yosys + Icarus ⇒ not version-distinctive, no down-gating teeth, and post-2012 SV additions are overwhelmingly verification features a synthesizable generator cannot emit. The genuinely-2023 clean space with the installed tools is essentially `union soft`, shipped. Unblocks when a tool gains real 2023 synthesizable coverage. Its question was **not** folded into `.3` — see decision `0044` Context. |
+| 13 | `CAPABILITY-BREADTH-EXPANSION.6e` | `pending` | Keeps the result true. |
 
 ## Decisions
 
@@ -490,6 +594,7 @@ control. Point 3 was withdrawn, above.
 
 ## Changelog
 
+- `2026-11-06` (`.6d`): **Every construct ruled.** `.1` superseded, and `.7` holds 12 accepted groups in order.
 - `2026-11-06` (`.6`): **Registered on the owner's request to elaborate this lane systematically.** `.1`'s contested premise gets answered by walking the whole construct space, and `.1` closes through `.6d`.
 - `2026-06-17`: Created task tree (registration via `USABILITY-LANE-OWNERSHIP.1`).
 - `2026-06-22`: `.2a` done — Mealy FSM output design ADR (decision `0024`); `.2`

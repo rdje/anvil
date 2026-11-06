@@ -1,0 +1,110 @@
+"""A ruling for every construct row, against decision 0134 (`CAPABILITY-BREADTH-EXPANSION.6d`).
+
+Rows are ruled by group, since one argument usually covers several. `construct_census.py chapter` refuses to write
+the book if any row has no ruling, or if a ruling names a row that does not exist. A row the corpus already holds is
+`delivered` and is not listed here.
+
+The order of the accepted groups is an argument in words, per 0134, and not a score. Breadth competes with oracle work,
+which the evidence favours, so "first" means first among constructs.
+"""
+
+from __future__ import annotations
+
+# id: (order or None, ruling, name, reason, what would reopen it or what it needs)
+GROUPS = {
+    "flops": (1, "accepted", "Flop forms",
+              "ANVIL has one flop template, so no tool ever sees its other flop inference paths. All three tools accept every form. Each reaches code the current surface does not, such as enable and sync-reset extraction, and it needs little generator work, since the IR already has a reset kind.",
+              "Default-off knobs, with the standing obligations."),
+    "signed": (2, "accepted", "Signed arithmetic",
+               "Changes what a design computes: extension rules, arithmetic shift and comparison all change with signedness, and it is where tools can really disagree. Published bugs involve it. All three tools accept it. The cost is real, since the IR has no signedness and every width rule has to consider it.",
+               "A signedness design in the IR, and a by-construction argument for mixed expressions."),
+    "divide": (3, "accepted", "Divide, modulo and power",
+               "Reaches arithmetic the current operators do not, and published bugs involve these. All three tools accept them. Needs a by-construction guard, since a zero divisor yields X and masks bugs, and it raises solver cost for equivalence checking.",
+               "A guard rule, such as forcing a low bit of the divisor, and a constant exponent."),
+    "memory": (4, "accepted", "Memory forms",
+               "Memory inference is a distinct path in every synthesis tool, and ANVIL has only two fixed templates. All three accept true dual port, partial write and asynchronous read.",
+               "New memory kinds, with the rules kept valid by construction."),
+    "hierarchy": (5, "accepted", "Hierarchy and elaboration forms",
+                  "Elaboration handles each of these differently, and generate if and case exist only in the non-DUT lanes today. All three accept them. Most are renderings of the same design, so two of them can also be compared with each other to catch a tool disagreeing with itself.",
+                  "One opt-in surface per form, on the existing structured-emission pattern."),
+    "logic": (6, "accepted", "Logical, reduction and comparison operators",
+              "Cheap and accepted by all three. `&&` and `||` have their own truthiness semantics, and negated reductions reach different gate paths. `===` needs care: with no X in a design it equals `==`, so it matters most once X is allowed.",
+              "New gate kinds or emission choices."),
+    "types": (7, "accepted", "Data types",
+              "Two-state types change what a value can be, which a 4-state tool must handle, and `enum` brings stricter assignment rules. Probing `enum` already showed Icarus demanding a cast on a ternary that the others took, so tools differ here. This overrides the older note that enums add no stress value, on that evidence.",
+              "A rule that keeps enum assignments legal by construction, with the standing obligations."),
+    "sysfn": (8, "accepted", "Elaboration-time system functions",
+              "`$clog2` and `$bits` are evaluated at elaboration, and `$countones` and `$onehot` are combinational functions tools must implement. Zero appear today. All three accept them.",
+              "Constant arguments where the function needs them, as the probe found for `$clog2`."),
+    "preproc": (9, "accepted", "Preprocessor and attributes",
+                "A preprocessor is its own front-end path, and no directive appears today. `(* keep *)` changes what synthesis may do. All three accept these. Mostly cheap, and a `define` chain could stress macro expansion.",
+                "An emission pass that wraps existing output, with attributes chosen so they cannot change validity."),
+    "lane": (10, "accepted", "Parameter and package forms in the DUT lane",
+             "Lanes already write these and all three tools accept them, but the large DUT designs never contain them. Low cost. For the unbased literals, only `'0` and `'1`, since `'x` and `'z` belong with X and Z values.",
+             "Bring them into the DUT emitter."),
+    "qualifiers": (11, "accepted", "`if` qualifiers",
+                   "Extends what `unique case` already does, and Verilator and Yosys accept them. Icarus refuses, so this needs the per-tool plan `unique` already has.",
+                   "The `unique` per-tool plan, and a proof that arms are full and parallel."),
+    "spelling": (12, "accepted", "Spelling variety",
+                 "All accepted, and each mostly exercises a parser path, so the value is lowest here. They are cheap as renderings, and useful mainly as metamorphic pairs.",
+                 "Add only alongside that comparison of renderings, where a spelling pair checks something."),
+    "reach": (None, "delivered", "Reachable, in no profile",
+              "ANVIL can already emit these, and no campaign does. No new feature is needed, only reach.",
+              "Needs a gate and a campaign profile that reach them."),
+    "yosys": (None, "declined", "Yosys refuses",
+              "Verilator accepts, and the only synthesis tool here refuses, so a DUT with it fails its Yosys column by construction. That is a self-inflicted failure, and not a finding.",
+              "Reopens if Yosys accepts it, or if a slang front end replaces its parser here."),
+    "tools": (None, "declined", "Several tools refuse",
+              "Refused or warned about by at least two tools in a tested form. An interface used as a port is the known case: Icarus has not implemented it.",
+              "Reopens if the tools accept it. Re-run `construct_census.py probe`."),
+    "warns": (None, "declined", "A tool warns",
+              "ANVIL's gates treat any warning as failure, and these warn. `casex` draws Verilator's own warning, a latch draws Yosys's, and a loop or a static task in `always_comb` draws Icarus's.",
+              "Reopens with a plan that scopes the warning, stated per tool."),
+    "x": (None, "declined", "X and Z values",
+          "An X in a design breaks the comparison differential simulation rests on, and Z needs tristate rules. The value is real, since X handling is a classic source of disagreement.",
+          "Reopens with an oracle that handles 4-state, or a lane of its own."),
+    "synonym": (None, "declined", "Adds nothing",
+                "`unique0` is a strict subset here, since every case already has a `default`. No distinct behaviour is reachable.",
+                "Reopens if a case without `default` is ever generated."),
+    "nonsynth": (None, "declined", "Not synthesizable",
+                 "A stated non-goal: generated output stays synthesizable. Simulation-only and verification constructs land here.",
+                 "Reopens only if the owner moves that non-goal."),
+    "assertions": (None, "declined", "Assertions",
+                   "A stated non-goal for now. The case for changing that is recorded for the owner to rule on.",
+                   "Reopens on the owner's ruling."),
+    "fabric": (None, "declined", "General CDC fabric",
+               "A stated non-goal. This is a design pattern and not a construct, and it needs a feature of its own.",
+               "Reopens if the owner opens that lane."),
+    "rare": (None, "declined", "Little to gain",
+             "Rarely used, or tied to a form with its own problems, and the cost of a rule is not repaid. Some would need multi-driver rules ANVIL deliberately avoids.",
+             "Reopens with evidence of bugs in it."),
+}
+
+R = {
+    "flops": ["Negedge clock", "Async reset, active high `or posedge r`", "Sync reset `@(posedge c)` + `if (!r)`", "Flop with no reset", "Enable as `if (en) q <= d` on a flop"],
+    "signed": ["`signed` / `unsigned` keyword", "`$signed`", "`$unsigned`", "`>>>`", "`<<<`", "Signed literal `N'sh`", "Unary `-`", "Cast `T'(x)` / `N'(x)`"],
+    "divide": ["`/`", "`%`", "`**`"],
+    "memory": ["RAM: true dual port / partial write / async read"],
+    "hierarchy": ["Generate `if`/`else`", "Generate `case`", "Generate construct without `generate` keyword", "`for (genvar i...)` inline", "Positional param override `#(n)`", "Port style non-ANSI", "Connection: implicit `.a`", "Connection: wildcard `.*`", "Connection: positional", "Instance array `u [3:0] (...)`", "Multiple modules in one .sv", "Gate primitives `and or nand nor xor xnor not buf`", "No-port module `module m;` or `m #(...);`", "Instance with no port list `u ();`", "`defparam`"],
+    "logic": ["Logical `&&`", "Logical `||`", "Reduction `~&` `~|` `~^` `^~`", "Binary `~^` / `^~` / `~&` / `~|`", "`===`", "`!==`"],
+    "types": ["`enum`", "FSM states as `enum`", "`bit` (2-state)", "`byte`", "`shortint`", "`int` as a data signal or port", "`longint`", "`integer`", "packed multi-dim declared outside a typedef", "`union packed`"],
+    "sysfn": ["`$clog2`", "`$bits`", "`$size`", "`$left`", "`$right`", "`$low`", "`$high`", "`$increment`", "`$dimensions`", "`$unpacked_dimensions`", "`$countones`", "`$countbits`", "`$onehot`", "`$onehot0`", "`$isunknown`"],
+    "preproc": ["`` `define ``", "`` `ifdef ``", "`` `ifndef ``", "`` `else ``", "`` `elsif ``", "`` `endif ``", "`` `include ``", "`` `default_nettype ``", "`` `timescale ``", "`` `resetall ``", "`` `undef ``", "`` `line ``", "`` `celldefine ``", "`` `endcelldefine ``", "`(* ... *)` attribute instance", "any macro use `` `NAME ``"],
+    "lane": ["`localparam int`", "`package...endpackage`", "Package-qualified `p::K`", "`parameter logic` / untyped `parameter`", "Unbased unsized `'0` / `'1` / `'x` / `'z`"],
+    "qualifiers": ["`unique if` / `priority if` / `unique0 if`"],
+    "spelling": ["`reg`", "`const` variable", "`var` keyword", "Octal literal `N'o`", "Unsized based `'h1`", "`_` digit separator", "Unary `+`", "Compound assign `+=` `-=` `*=` `/=` `%=` `&=` `|=` `^=` `<<=` `>>=` `<<<=` `>>>=`", "`--`", "Indexed part-select `-:`", "Symbolic part-select `x[W-1:0]`", "`always @*` / `always @(*)`", "Plain `always @(...)`", "Local variable in a procedural block", "Non-automatic `function`", "`function void`"],
+    "reach": ["`typedef logic [N][W]` packed array", "`typedef logic [N:0]` packed 1-D (1-bit element)", "CDC N-flop synchronizer"],
+    "yosys": ["`parameter type`", "Wildcard `==?`", "Wildcard `!=?`", "Implication `->`", "Equivalence `<->`", "`foreach`", "`break` / `continue`", "`return`", "`while` / `do...while`", "`import p::*`", "`` `unconnected_drive ``", "`` `nounconnected_drive ``", "`` `begin_keywords ``", "`` `end_keywords ``", "`edge` both-edge event", "UDP `primitive...table`", "`struct` unpacked"],
+    "tools": ["Streaming `{<<{x}}`", "`inside`", "`case ... inside`", "`alias`", "`let`", "`union tagged`", "`case ... matches`", "`uwire` / `interconnect` / `nettype`", "`` `pragma ``", "`` `undefineall ``", "`interface` / `modport`", "`virtual` interface"],
+    "warns": ["`casex`", "`always_latch`", "Latch by any form", "Comment other than the one header line (e.g. `// synopsys full_case`)", "Assignment pattern `'{...}`", "Hierarchical reference `a.b`, other than aggregate ports or the soft-union overlay", "`repeat` / `forever`", "Non-automatic `task`"],
+    "x": ["`x` or `z` in a literal", "`inout` / tristate `1'bz`", "`tri` / `tri0` / `tri1` / `triand` / `trior` / `trireg`"],
+    "synonym": ["`unique0` on case"],
+    "nonsynth": ["`time` / `real` / `realtime` / `shortreal`", "`string` / `chandle` / `event` / `void`", "`dist`", "`initial` / `final`", "`force` / `release` / `deassign` / `disable` / `wait`", "`config` / `library`", "`specify` / `specparam`", "`$typename`", "`$cast`", "`$display` / `$finish` / `$stop` / `$monitor` / `$random` / `$error` / `$fatal` / `$info` / `$warning`", "any `$` token", "`class` / `extends` / `new` / `rand` / `constraint`", "`program` / `clocking`", "`fork` / `join` / `join_any` / `join_none`", "`timeunit` / `timeprecision`", "`#delay`"],
+    "assertions": ["Immediate `assert (x)`", "`assume` / `cover`", "Concurrent `assert property`", "`sequence` / `expect` / `restrict`", "`covergroup`", "`checker`", "`$past`", "`$rose`", "`$fell`", "`$stable`", "`$sampled`"],
+    "fabric": ["Async FIFO / gray-pointer / req-ack / pulse sync / reset sync"],
+    "rare": ["`wand` / `wor`", "`supply0` / `supply1`", "`bufif*` / `notif*` / MOS / `tran*` / `pullup` / `pulldown`", "`bind`", "Clock gating / derived clock", "Implicit net (undeclared)"],
+}
+R["divide"] = ["`/`", "`%`", "`**`"]
+
+RULINGS = {label: group for group, labels in R.items() for label in labels}
+assert sum(len(v) for v in R.values()) == len(RULINGS), "a row is ruled twice"

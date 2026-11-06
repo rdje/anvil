@@ -2121,8 +2121,13 @@ def chapter() -> int:
     assert denominator == 220, denominator
     tally = collections.Counter(status_word(r["status"]) for r in rows)
     assert sum(tally.values()) == len(rows)
+    import construct_rulings as cr
+
     probes = json.loads(PROBES.read_text())
     probed = probes["rows"]
+    unruled = sorted(r["construct"] for r in rows if not r["status"].startswith(("EMITTED", "BEHIND KNOB")) and r["construct"] not in cr.RULINGS)
+    unknown = sorted(set(cr.RULINGS) - {r["construct"] for r in rows})
+    assert not unruled and not unknown, (unruled, unknown)
     for row in rows:
         if not row["status"].startswith(("EMITTED", "BEHIND KNOB")):
             assert row["construct"] in probed, row["construct"]
@@ -2204,6 +2209,27 @@ def chapter() -> int:
         "",
         "The Icarus report on `break` and `continue` is the harder kind to see, because Icarus prints it and then exits 0.",
         "",
+        "## What should be added, in order",
+        "",
+        "Every row is ruled below: delivered, accepted or declined. The criteria were committed before any tool was probed, so",
+        "they could not be fitted to the results. They ask four gating questions, whether it is synthesizable, valid by",
+        "construction, accepted somewhere, and more than a synonym, and then what it would do. The order is an argument in words",
+        "and not a score, so you can disagree with a specific step.",
+        "",
+        "**Breadth is not the most valuable next step.** A survey of published work finds that ANVIL's largest gap is checking",
+        "results, not generating constructs: most bugs fuzzers report are wrong answers, and ANVIL's main loop asks only whether",
+        "a tool accepted the input. So \"first\" here means first among constructs.",
+        "",
+        "| Order | Group | Rows | Why | What it needs |",
+        "| --- | --- | --- | --- | --- |",
+        *md_table(["Order", "Group", "Rows", "Why", "What it needs"], [[g[0], g[2], len(cr.R[gid]), g[3], g[4]] for gid, g in sorted(((i, x) for i, x in cr.GROUPS.items() if x[1] == "accepted"), key=lambda kv: kv[1][0])]).splitlines()[2:],
+        "",
+        "Declined rows keep a stated reason and what would reopen them:",
+        "",
+        "| Group | Rows | Why | What would reopen it |",
+        "| --- | --- | --- | --- |",
+        *md_table(["Group", "Rows", "Why", "What would reopen it"], [[g[2], len(cr.R[gid]), g[3], g[4]] for gid, g in cr.GROUPS.items() if g[1] == "declined"]).splitlines()[2:],
+        "",
         "To reproduce it:",
         "",
         "<!-- book-test: skip — builds the release binary and generates a large corpus -->",
@@ -2233,8 +2259,10 @@ def chapter() -> int:
                 cells = ["", "not probed", "not probed", "not probed"]
             else:
                 cells = ["", "", "", ""]
-            table.append([row["construct"], status_word(row["status"]), count, how, *cells])
-        out += [md_table(["Construct", "Status", f"Artifacts of {denominator}", "What turns it on", "Clause", "Verilator", "Yosys", "Icarus"], table), ""]
+            group = cr.GROUPS.get(cr.RULINGS.get(row["construct"]))
+            ruling = "delivered" if group is None else (f"accepted: {group[2].lower()}" if group[1] == "accepted" else f"{group[1]}: {group[2].lower()}")
+            table.append([row["construct"], status_word(row["status"]), count, how, *cells, ruling])
+        out += [md_table(["Construct", "Status", f"Artifacts of {denominator}", "What turns it on", "Clause", "Verilator", "Yosys", "Icarus", "Ruling"], table), ""]
     CHAPTER.write_text("\n".join(out))
     print(f"wrote {CHAPTER.relative_to(ROOT)}: {len(rows)} rows, tally {dict(tally)}")
     return 0
