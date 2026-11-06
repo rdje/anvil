@@ -387,8 +387,8 @@ fn pick_pool_entry_of_width(
 ///
 /// **It never mints a node**, which is a third difference rather than an omission:
 /// `make_width_adapter` appends a fresh gate, and a *gate* is not a leaf endpoint.
-/// It returns `None` instead, so the caller reports a skip rather than reaching for
-/// a node whose acyclicity it cannot establish.
+/// It returns `None` instead, and the caller then tries
+/// [`pick_existing_source_below_gate`] before reporting a skip.
 ///
 /// The shipped sibling repair beside the caller, `repair_constant_output_roots`,
 /// had exposure (1) too and is **default-on** — it installed a `Node::Constant`
@@ -405,6 +405,53 @@ pub(crate) fn pick_terminal_dep_bearing_post_construction(
     pick_pool_entry_of_width(g, pool, width, |e| {
         is_dep_bearing_source(m, e) && is_acyclic_leaf_endpoint(&m.nodes[e.node as usize])
     })
+}
+
+/// The fallback for [`pick_terminal_dep_bearing_post_construction`], for a decision
+/// operand width no leaf endpoint has (`UNUSED-BITS-OF-SIGNAL.4a3b1`). A comb-only
+/// module's only leaves are its primary inputs, so a selector width none of them has
+/// used to leave the structured gate folded, and the repair reported a skip.
+///
+/// It takes an **existing** gate, under two conditions. The id must be below `gate`, so
+/// the replacement does not become a non-constant operand that outranks its reader,
+/// which is the one thing `Metrics::compute`'s forward walk cannot survive (decision
+/// `0127`). And walking its fan-in must not reach `gate`. Given the first condition the
+/// second is implied by the order property, but that property is tested over sampled
+/// seeds and not proved, and a false negative here would close a combinational loop,
+/// so the walk asks the graph directly.
+///
+/// It still never mints a node: an adapter appended now would outrank `gate`.
+#[instrument(level = "trace", skip(g, m, pool))]
+pub(crate) fn pick_existing_source_below_gate(
+    g: &mut Generator,
+    m: &Module,
+    pool: &SignalPool,
+    width: u32,
+    gate: NodeId,
+) -> Option<NodeId> {
+    pick_pool_entry_of_width(g, pool, width, |e| {
+        is_dep_bearing_source(m, e) && e.node < gate && !fan_in_reaches(m, e.node, gate)
+    })
+}
+
+/// Whether `from`'s combinational fan-in reaches `target`, by walking gate operands.
+/// Every other node kind ends the walk: a flop's `Q` is a clock-edge boundary and the
+/// rest have no operands.
+fn fan_in_reaches(m: &Module, from: NodeId, target: NodeId) -> bool {
+    let mut stack = vec![from];
+    let mut seen = vec![false; m.nodes.len()];
+    while let Some(id) = stack.pop() {
+        if id == target {
+            return true;
+        }
+        if std::mem::replace(&mut seen[id as usize], true) {
+            continue;
+        }
+        if let Node::Gate { operands, .. } = &m.nodes[id as usize] {
+            stack.extend(operands.iter().copied());
+        }
+    }
+    false
 }
 
 /// A node with **no operands**: its transitive fan-in is empty, so substituting it

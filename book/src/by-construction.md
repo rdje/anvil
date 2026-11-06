@@ -320,10 +320,21 @@ a guarantee off them.
 matters here because a replacement that reads the gate it replaces would
 close a combinational loop, and ruling that out would be easy if every
 operand had a smaller id than its gate. They do not. So the second step
-only substitutes a **leaf**, a node with no operands at all, which needs
-no assumption about order. The weaker property in the next section would
-also clear a lower-id gate, but that property is observed and tested over
-sampled seeds rather than proved, so the repair does not rest on it.
+prefers a **leaf**, a node with no operands at all, which needs no
+assumption about order.
+
+**When no leaf has the selector's width, it takes an existing gate instead**,
+which happens in a comb-only module whose only leaves are its inputs. The
+gate must have a lower id, and the step walks its fan-in to confirm it does
+not read the gate being repaired. The weaker property in the next section
+would make that walk redundant, but that property is observed and tested
+over sampled seeds rather than proved, so the repair does not rest on it.
+The step never creates a node, because a new one would outrank its reader.
+
+If neither exists the step reports a skip and that gate stays folded. On 40
+default-knob modules that is 0 of 99 repairs. On 360 comb-only modules biased
+to one structured motif it is 2 of 35, down from 13 of 35 when only a leaf
+could be used.
 
 ### Why a gate can read a node with a higher id
 

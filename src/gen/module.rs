@@ -859,10 +859,12 @@ fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut Si
 ///    (`.4a1`'s `aggregate_array_prob` idiom, and the reason `tests/snapshots.rs`
 ///    is untouched by the landing commit).
 /// 2. **Selection goes through the post-construction picker**, which reads the node
-///    rather than the pool's stale `DepSet` and takes only a leaf endpoint, so the
+///    rather than the pool's stale `DepSet` and prefers a leaf endpoint, so the
 ///    substitution cannot close a combinational loop. Both differences answer
 ///    *measured* defects rather than caution — see
-///    [`cone::pick_terminal_dep_bearing_post_construction`].
+///    [`cone::pick_terminal_dep_bearing_post_construction`]. When no leaf has the
+///    width, an existing lower-id gate is used instead, after its fan-in is walked —
+///    [`cone::pick_existing_source_below_gate`].
 /// 3. **The repaired gate's `DepSet` is recomputed**, because `intern_gate`
 ///    supplies it once and swapping an operand afterwards leaves it stale. Only
 ///    the gate's own set is refreshed; its readers keep theirs, exactly as the
@@ -875,9 +877,8 @@ fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut Si
 /// gate; if nothing else reads it, `compact_node_ids` below removes it.
 ///
 /// Returns `(substituted, skipped)`. A skip is a gate for which the pool held no
-/// admissible source below it; the count is returned rather than swallowed,
-/// because a nonzero skip is exactly the residue `0124`'s falsifiable claim
-/// forbids.
+/// admissible source of that width, leaf or lower-id gate. The count is returned
+/// rather than swallowed, because a skip leaves a statically folded gate behind.
 fn repair_static_fold_decision_operands(
     g: &mut Generator,
     m: &mut Module,
@@ -914,8 +915,9 @@ fn repair_static_fold_decision_operands(
         ) {
             continue;
         }
-        let Some(replacement) =
-            cone::pick_terminal_dep_bearing_post_construction(g, m, pool, operand_width)
+        let leaf = cone::pick_terminal_dep_bearing_post_construction(g, m, pool, operand_width);
+        let Some(replacement) = leaf
+            .or_else(|| cone::pick_existing_source_below_gate(g, m, pool, operand_width, node_id))
         else {
             skipped += 1;
             continue;

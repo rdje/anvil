@@ -304,3 +304,14 @@ grep -n -B4 -A12 'fn repair_constant_output_roots' src/gen/module.rs   # the shi
 grep -n -A22 'fn dynamic_decision_operand' src/gen/cone/motifs.rs      # the act it re-applies
 grep -n -A20 'if op == GateOp::Mux && operands.len() == 3' src/ir/compact.rs  # Mux only
 ```
+
+## Amendment `2026-11-06`, additive, at `UNUSED-BITS-OF-SIGNAL.4a3b1`
+
+The falsifiable claim above stays true of the corpus it names: **0 of 5,129** on 40 default-knob
+modules, re-measured. A comb-only corpus found a residue this record did not anticipate, and its
+cause is a third one: not a downstream pass and not the slot, but a selector width no leaf has. A
+comb-only module's only leaves are its inputs. The repair now falls back to an existing lower-id gate
+whose fan-in has been walked. Over 360 comb-only modules, skips go **13 → 2 of 35**, and default-knob
+repairs stay **0 of 99** skipped. The remaining 2 have no admissible source of that width at all, so
+those two gates stay folded and the count stays reported.
+

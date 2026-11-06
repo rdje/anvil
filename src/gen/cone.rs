@@ -1906,6 +1906,87 @@ mod tests {
         }
     }
 
+    /// A hand-built gate, so a fixture can hold an order no interning path produces.
+    fn push_gate(m: &mut Module, operands: Vec<NodeId>, width: u32, deps: DepSet) -> NodeId {
+        let id = m.nodes.len() as NodeId;
+        m.nodes.push(Node::Gate {
+            op: GateOp::Not,
+            operands,
+            width,
+            deps,
+        });
+        id
+    }
+
+    /// `UNUSED-BITS-OF-SIGNAL.4a3b1`: the fallback admits an existing gate below the one
+    /// being repaired, and refuses a constant and anything at or above it. An outranking
+    /// non-constant is the one thing the metrics depth walk cannot survive (`0127`).
+    #[test]
+    fn existing_source_fallback_takes_a_lower_id_gate_and_nothing_else() {
+        let mut g = Generator::new(Config {
+            seed: 0x4A3B,
+            ..Config::default()
+        });
+        let (mut m, mut pool) = fixture_with_inputs(1, 4, 0);
+        let deps = node_deps(&m, 0);
+
+        let low = push_gate(&mut m, vec![0], 2, deps.clone());
+        pool.add(low, 2, deps.clone());
+        let (constant, _) = m.intern_constant(2, 1);
+        pool.add(constant, 2, deps.clone());
+        let gate = push_gate(&mut m, vec![low], 2, deps.clone());
+        pool.add(gate, 2, deps.clone());
+        let above = push_gate(&mut m, vec![low], 2, deps.clone());
+        pool.add(above, 2, deps);
+
+        for _ in 0..50 {
+            assert_eq!(
+                pick_existing_source_below_gate(&mut g, &m, &pool, 2, gate),
+                Some(low)
+            );
+        }
+        assert_eq!(
+            pick_existing_source_below_gate(&mut g, &m, &pool, 3, gate),
+            None,
+            "no gate of that width means a skip, never a mismatched operand"
+        );
+    }
+
+    /// The walk is what makes the fallback safe if the order property ever fails. This
+    /// fixture holds exactly that failure, a lower-id gate reading a higher-id one, so the
+    /// id check alone would admit a candidate that closes a combinational loop.
+    #[test]
+    fn existing_source_fallback_refuses_a_candidate_that_reads_the_gate() {
+        let mut g = Generator::new(Config {
+            seed: 0x4A3C,
+            ..Config::default()
+        });
+        let (mut m, mut pool) = fixture_with_inputs(1, 4, 0);
+        let deps = node_deps(&m, 0);
+
+        let safe = push_gate(&mut m, vec![0], 2, deps.clone());
+        let reads_the_gate = push_gate(&mut m, vec![0], 2, deps.clone());
+        let gate = push_gate(&mut m, vec![0], 2, deps.clone());
+        if let Node::Gate { operands, .. } = &mut m.nodes[reads_the_gate as usize] {
+            *operands = vec![gate];
+        }
+
+        pool.add(reads_the_gate, 2, deps.clone());
+        assert_eq!(
+            pick_existing_source_below_gate(&mut g, &m, &pool, 2, gate),
+            None,
+            "the only candidate reads the gate, so a pick would close a loop"
+        );
+
+        pool.add(safe, 2, deps);
+        for _ in 0..50 {
+            assert_eq!(
+                pick_existing_source_below_gate(&mut g, &m, &pool, 2, gate),
+                Some(safe)
+            );
+        }
+    }
+
     /// The guard and the picker must answer the same question. `hierarchy.rs`
     /// pre-checks a pool before calling the picker; if the guard tested the record
     /// while the picker tests the node, the guard could pass where the picker finds
