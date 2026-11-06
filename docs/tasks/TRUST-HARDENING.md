@@ -40,11 +40,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.1 — --trace did nothing in release, and lifting the cap costs nothing measurable`
 
 - ID: `TRUST-HARDENING.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Check the non-goals chapter against what is actually delivered.`
   Acceptance: `book/src/non-goals.md says there is no coverage model and no gap analysis, no bundled oracle, no testbenches and that users run differential testing themselves. ANVIL ships coverage_gaps, coverage steering, a diff-sim column and modules_sequentially_equivalent, a bounded evaluator inside dedup. Read each non-goal against the code, then correct the chapter or the code, one claim at a time. The owner directive to do a systematic gap analysis also needs that sentence revisited, and CAPABILITY-BREADTH-EXPANSION.6 depends on it. The owner reviews this chapter, so the changes get surfaced.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06, each sentence read against the code. FACTUAL CORRECTIONS, NO BOUNDARY MOVED. Bundled oracle: it told users to run differential testing themselves while --diff-sim and hunt --diff-sim deliver it, on installed tools, so the boundary, no simulator of ours saying what a design ought to compute, stands. It also said no evaluator of its own, while src/ir/compact.rs evaluates cones exhaustively up to 12 support bits and dedup proves equality by bisimulation; those decide whether ANVIL's own rewrite is sound and never judge a tool, and the chapter now says so and says that using them to judge a tool would need a decision. Testbenches: no artifact holds one, which is the boundary, but src/diff_sim builds one privately with initial and $display, holding no expected values. Header: it promised seed, knobs, node count and generation time, and the real line names the generator and module, and a generation time would break reproducibility. Coverage: it said no coverage model and no gap analysis while coverage, coverage_gaps and --steer ship and a construct census is under way; no guarantee is the boundary, and it stands. Realistic designs: memory and FSM motifs use recognized shapes, now said. HELD AS WRITTEN: no non-synthesizable output, 0 of 327 at TRUST-HARDENING.18; no grammar engine; no general CDC fabric; no formal proof. FOR THE OWNER, NOT DECIDED HERE: CAPABILITY-PROPOSALS .11 to .13 and .24 to .26 press on these boundaries, and TRUST-HARDENING.8 drives installed tools and looks inside this line, though the owner may want to say so. Checks: scripts/book_gate.sh; check_doctrines.sh via the hook.`
+  Commit: `TRUST-HARDENING.2 — the non-goals chapter described things ANVIL now does, and its boundaries still hold`
 
 - ID: `TRUST-HARDENING.3`
   Status: `pending`
@@ -190,28 +190,28 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.2` | `pending` | The chapter that says what ANVIL refuses, and it looks stale. |
-| 2 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 3 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 4 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 5 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 6 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 7 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 8 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 9 | `TRUST-HARDENING.8` | `pending` | Accept-or-reject can never see a wrong-code bug. |
-| 10 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 11 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 12 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 13 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 14 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 15 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 16 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 17 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 18 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 1 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 2 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 3 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 4 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 5 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 6 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 7 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 8 | `TRUST-HARDENING.8` | `pending` | Accept-or-reject can never see a wrong-code bug. |
+| 9 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 10 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 11 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 12 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 13 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 14 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 15 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 16 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 17 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
 | — | `TRUST-HARDENING.18` | `done` | **The book said no tasks and no `always_comb`.** 299 and 39 of 327 files disagreed. Rule 11, the flop and memory templates and the future-surface list now say what is true. |
+| — | `TRUST-HARDENING.2` | `done` | **The chapter described things ANVIL now does.** Differential testing, a private testbench, coverage readouts. No boundary moved. |
 
 ## Decisions
 
@@ -230,6 +230,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.2` | Each sentence read against the code; `scripts/book_gate.sh`. | Five descriptions corrected, four non-goals hold as written, and no boundary moved. |
 | `2026-11-06` | `TRUST-HARDENING.18` | A fresh corpus of 327 files, keyword and `always_ff` scan with comments stripped; Icarus re-probe; `cargo test --test book_examples`, `--lib`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 11 forbidden constructs in 0 of 327; `always_comb` in 299; `task automatic` in 39. |
 | `2026-11-06` | `TRUST-HARDENING.17` | The real script and binary with real tools; `cargo test --test action_flags`, `--bin anvil hunt`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Exit 0, 0 findings, 2 clean, with `--profile` on the command line. |
 | `2026-11-06` | `TRUST-HARDENING.1` | Two builds timed over 7 alternating rounds; 47 outputs compared; `cargo test --test trace_levels`; two `negative_control.sh probe` runs; `cargo test --lib`, `--test snapshots`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Cost within noise. 0 of 47 outputs moved. Controls exit 101. |
@@ -239,6 +240,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.2` | `TRUST-HARDENING.2 — the non-goals chapter described things ANVIL now does, and its boundaries still hold` | Book only. |
 | `TRUST-HARDENING.18` | `TRUST-HARDENING.18 — the book said no tasks and no always_comb, and every generated corpus disagrees` | Book and comments only. |
 | `TRUST-HARDENING.17` | `TRUST-HARDENING.17 — the Action's documented profile input failed every job that set it, and now works` | Adds a flag; no output moves. |
 | `TRUST-HARDENING.1` | `TRUST-HARDENING.1 — --trace did nothing in release, and lifting the cap costs nothing measurable` | Removes a compile-time cap. |
