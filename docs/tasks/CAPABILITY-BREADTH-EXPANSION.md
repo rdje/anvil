@@ -224,16 +224,16 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `pending`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6a`
-  Status: `pending`
+  Status: `done`
   Goal: `Enumerate the synthesizable SystemVerilog universe with an asserted denominator.`
   Acceptance: `From the local LRM cache (LOCAL-REFERENCE-CACHE) and stated synthesis-subset sources, one row per construct: family, LRM clause, earliest standard, synthesizable or not and on whose say. Data types, operators, procedural statements, hierarchy, sequential forms, preprocessor, attributes, system functions. State the source and the walk, so a reader can see what is outside it. A scan of 300 artifacts on 2026-11-06 found 271 family rows: 48 emitted by default, 44 behind a knob, 9 lane only, 3 reachable in no profile, 167 not emitted, including every signed type, all system functions, all preprocessor directives and all attributes. Its script and tables are in .cache/scratch/capability-inventory (scan.py, results.json, tables/), which is scratch and not durable, so this leaf lands a tracked inventory built from them after re-checking. There is no report.md there: the harness refused that write to the subagent, and the path this field first cited was wrong.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. scripts/construct_census.py, promoted from a subagent's scratch scan after reading its rows and runner and changing what a tracked tool needs: it regenerates its corpus, since a leftover one would report stale numbers as current, derives its configs through hunt_sweep, and writes book/src/construct-inventory.md. MEASURED AT c9aebe52: 220 artifacts, 20 seeds of each of 11 profiles, 680 files, 125,731,286 stripped bytes, 0 failed DUT runs, plus 80 lane artifacts. 271 rows: 48 emitted by default, 44 behind a knob, 3 reachable in no profile, 9 non-DUT lanes only, 167 not emitted. 39 of 248 reserved words appear, and the list matches Annex B of the local LRM. 20 of 64 operators appear. No artifact holds a system function, directive, attribute or signed type, which is asserted against the rows. CROSS-CHECKED: the same result as the scratch run, on a regenerated corpus; a raw-text recount of four constructs; and a separate keyword scan of 327 files at TRUST-HARDENING.18. Self-test: 238 detectors fire and identifiers and comments do not. NARROWER THAN THE ACCEPTANCE: rows carry family and status, and LRM clause, earliest standard and synthesizability per row move to .6b, because those are best answered with the tool probes there. A form nobody listed has no row, so the walk is stated as hand-written. ONE DISAGREEMENT REPORTED: the emitter can write a packed-array typedef that no profile produces, already owned at TRUST-HARDENING.19. Checks: construct_census.py selftest and all; cargo test --test book_examples; scripts/book_gate.sh; check_doctrines.sh via the hook.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.6a — 167 of 271 construct rows are never emitted, and the book now says which`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.6b`
   Status: `pending`
   Goal: `Measure each row: does ANVIL emit it, and which tools accept it?`
-  Acceptance: `scripts/capability_census.py: emission read from a generated corpus across every profile with comments stripped, compared against the emitter source, with any disagreement reported; the knob that gates it; and a probe per row through Verilator in its language modes, Yosys both plans and Icarus, recording versions and verdicts. Controls: a known-rejected construct must read rejected, a known-emitted one must read emitted. It must be re-runnable, since tools move, as the Icarus interface-port boundary could.`
+  Acceptance: `scripts/capability_census.py: emission read from a generated corpus across every profile with comments stripped, compared against the emitter source, with any disagreement reported; the knob that gates it; and a probe per row through Verilator in its language modes, Yosys both plans and Icarus, recording versions and verdicts. Controls: a known-rejected construct must read rejected, a known-emitted one must read emitted. It must be re-runnable, since tools move, as the Icarus interface-port boundary could. [ADDED 2026-11-06 from .6a: this leaf also carries LRM clause, earliest standard and synthesizable-or-not per row, on whose say, since a probe through Yosys answers the last one. The emission half is done, in scripts/construct_census.py.]`
   Verification: `pending`
   Commit: `pending`
 
@@ -262,13 +262,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
+| — | `CAPABILITY-BREADTH-EXPANSION.6a` | `done` | **167 of 271 construct rows are never emitted**, including every signed type, system function, directive and attribute. The book now lists them. |
 | — | `CAPABILITY-BREADTH-EXPANSION.5c` | `done` | **Pass A ran: 960 artifacts, 957 clean, 3 divergences — and `all-live` crashed ANVIL's own emitter.** Findings homed at [`SIGNOFF-AUTOMATION-EXPANSION.4`](SIGNOFF-AUTOMATION-EXPANSION.md); **F6 and F8a are BLOCKED on `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27`** — no live lane owns them and no row is free to reopen one. |
-| 1 | `CAPABILITY-BREADTH-EXPANSION.6a` | `pending` | **The owner asked for this to be systematic.** Enumerate the space before ranking any of it. |
-| 2 | `CAPABILITY-BREADTH-EXPANSION.6b` | `pending` | Emission and tool acceptance, measured per row. |
-| 3 | `CAPABILITY-BREADTH-EXPANSION.6c` | `pending` | Criteria committed before results are read. |
-| 4 | `CAPABILITY-BREADTH-EXPANSION.6d` | `pending` | Every row ruled and every accepted construct owned. |
-| 5 | `CAPABILITY-BREADTH-EXPANSION.6e` | `pending` | Keeps the result true. |
-| 6 | `CAPABILITY-BREADTH-EXPANSION.1` | `pending` | **The only remaining original child, and it is deferred-not-retired.** The whole `.3`/`.4` case-qualifier strand closed `2026-08-01` (`.4b.3` shipped the docs; digest `commit` backfilled). SV up-opt breadth — **deferred-not-retired**, and deferred on evidence twice (the `.2a` and pre-`.1` probes): the named candidates (enum/typedef, packed multidim arrays) are accepted at every Verilator `--language` mode + Yosys + Icarus ⇒ not version-distinctive, no down-gating teeth, and post-2012 SV additions are overwhelmingly verification features a synthesizable generator cannot emit. The genuinely-2023 clean space with the installed tools is essentially `union soft`, shipped. Unblocks when a tool gains real 2023 synthesizable coverage. Its question was **not** folded into `.3` — see decision `0044` Context. |
+| 1 | `CAPABILITY-BREADTH-EXPANSION.6b` | `pending` | Emission and tool acceptance, measured per row. |
+| 2 | `CAPABILITY-BREADTH-EXPANSION.6c` | `pending` | Criteria committed before results are read. |
+| 3 | `CAPABILITY-BREADTH-EXPANSION.6d` | `pending` | Every row ruled and every accepted construct owned. |
+| 4 | `CAPABILITY-BREADTH-EXPANSION.6e` | `pending` | Keeps the result true. |
+| 5 | `CAPABILITY-BREADTH-EXPANSION.1` | `pending` | **The only remaining original child, and it is deferred-not-retired.** The whole `.3`/`.4` case-qualifier strand closed `2026-08-01` (`.4b.3` shipped the docs; digest `commit` backfilled). SV up-opt breadth — **deferred-not-retired**, and deferred on evidence twice (the `.2a` and pre-`.1` probes): the named candidates (enum/typedef, packed multidim arrays) are accepted at every Verilator `--language` mode + Yosys + Icarus ⇒ not version-distinctive, no down-gating teeth, and post-2012 SV additions are overwhelmingly verification features a synthesizable generator cannot emit. The genuinely-2023 clean space with the installed tools is essentially `union soft`, shipped. Unblocks when a tool gains real 2023 synthesizable coverage. Its question was **not** folded into `.3` — see decision `0044` Context. |
 
 ## Decisions
 
