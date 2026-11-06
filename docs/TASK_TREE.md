@@ -90,17 +90,22 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `TASK-LEAF-COMMIT-SHADOW` | **`.1` next** — prove the `git log --grep` derivation is total and state its residue, before `.2` edits 82 files. |
 | `OVERFLOW-DESTINATION-INSTRUMENTATION` | **`.4` next** — carry the corrected rule into the portable policy. `.9` **superseded** by `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION.10c2`, which executed it. |
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
-| `SIGNOFF-AUTOMATION-EXPANSION` | **None active** — `.4d` closed `2026-11-06`: the shift Yosys proves constant is now proved here too, moving **0 of 200** default modules; a first fix moving 27 of 200 was rejected. The census reads 0 warnings over 440 runs. |
+| `MCP-COMPLETENESS` | **`.1` next** — a hostile `Origin` gets `200` and `report_path` reads any file. `.0` measured `2026-11-06`: knobs complete at 96 of 96, actions not, and nothing enforces `0017`. |
+| `AGENT-APP-INTEGRATION` | **`.0` next** — a dated requirement matrix per host from primary sources. Local before remote, and no listing without the owner's say. |
+| `TRUST-HARDENING` | **`.1` next** — `--trace` levels are byte-identical in a release build. Sixteen named ways to be wrong silently. |
+| `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
+| `CAPABILITY-PROPOSALS` | **`.1` next** — fifteen proposals, none accepted yet, each with the experiment that decides it. Three need an owner ruling on a non-goal. |
+| `SIGNOFF-AUTOMATION-EXPANSION` | **`.4e` in progress** — `.4d` recorded a census of 0 warnings; the run read 2, so its fix missed the module it was written for. `.4f`–`.4i` queued behind it. |
 | `IDENTITY-DEEPENING` | **None active** — the cross-module sequential-equivalence sub-tree is closed; the deeper module-equivalence boundaries (memory / FSM / wrapper / retimed-state) are named, not-started leaves. |
 | `STRUCTURED-EMISSION-EXPANSION-2` | **`.4f` next** — a pre-commit doctrine costed on its cheap cases only; `.4d` observed a **97.56 s** rebuild against a **21.48 s** driver. `.4e1a` closed: on an owner challenge, two `.4e` findings hold and the third's **reason** was false — the sweep is blind by its own **ordering**, not structurally, which makes it fixable. |
-| `SEMANTIC-INTROSPECTION-EXPANSION` | **None active** — `.16` closed the flat-lane motif-metrics hole at schema `1.29`; fourteen derived queries delivered; further kinds remain open-ended breadth, none retired. |
+| `SEMANTIC-INTROSPECTION-EXPANSION` | **`.17` next** — all 14 query kinds are structural. What can an agent still not learn, and where does the ceiling sit? The owner rules on the ceiling. |
 | `LOCAL-REFERENCE-CACHE` | **None active** — `.1` landed the SV LRM cache; further reference caches would open as new `.N` leaves, and none is queued. |
 | `USABILITY-LANE-OWNERSHIP` | **None active** — `.1` registered the seven owner-directed lanes; those lanes are themselves the live frontiers, picked per PNT. |
 | `DOWNSTREAM-ADAPTER-EXPANSION` | **None active** — `.2` is complete (registry + catalog, `sv2v`, `slang`); `surelog`/UHDM and a generic commercial wrapper are open-ended `.2d+` picks. |
 | `KNOB-ERGONOMICS-AND-PRESETS` | **`.5` next** — can anything watch a published claim nothing re-reads? **Two** classes since the owner's `2026-08-30` ruling: one the binary falsified (`.4`), and a **causal** claim whose experiment does not discriminate (`0122` §(D)) — whose tell reads the **producer**, not the prose. |
 | `CI-PACKAGING-DISTRIBUTION` | **None active** — `.2` is complete (release workflow + composite Action + docs); more targets, a Marketplace listing and an MCP-driven variant are optional `.N` picks. |
 | `PHASE-4-HIERARCHY` | **None active** — `.4` closed `2026-08-15`: multi-clock promotion appended ports to children the planner had already bound. **1 of 96 → 0 of 96**. |
-| `CAPABILITY-BREADTH-EXPANSION` | **`.1` only** — `.5` closed: 960 artifacts, 3 divergences, 1 ANVIL panic. `.1` stays deferred-not-retired. |
+| `CAPABILITY-BREADTH-EXPANSION` | **`.6a` next** — on the owner's request, enumerate the synthesizable construct space and rule on every row, rather than picking one construct. `.1` closes through `.6d`. |
 | `YOSYS-ABC-COMPAT` | **`.2` next** — reduce a 58-line module that stalls ABC's default script for over 300 s. `.1` landed `2026-11-06`: `with-abc` runs again on Yosys 0.68, by naming the script the removed `-fast` flag ran. |
 | `POLICY-SOURCE-SYNC` | **None active** — both bodies hash equal to their sources as of `2026-11-06`. `.3`, `.4` and `.5` own what the containment update newly obliges, deferred behind the product-first order. |
 | `ARTIFACT-CLEANUP` | **None active** — recurring: a run is due when `docs/ARTIFACT_CLEANUP.md`'s date is over 24 hours old. `.1` landed the instrument and removed 3,695 logs and 6,191.0 MiB of incremental state. |

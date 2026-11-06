@@ -1,0 +1,140 @@
+# MCP-COMPLETENESS: make decision 0017 true: everything in ANVIL controllable, invocable and queryable over MCP, and safe to expose
+
+## Metadata
+
+- Tree ID: `MCP-COMPLETENESS`
+- Status: `active`
+- Roadmap lane: `Agent surface / API completeness`
+- Created: `2026-11-06`
+- Last updated: `2026-11-06`
+- Owner: repo-local workflow (owner question 2026-11-06: is every aspect of ANVIL controllable via MCP)
+
+## Goal
+
+Decision `0017` says a feature that is not fully reachable over MCP is not done. Asked whether that holds, the answer measured on `2026-11-06` is **no**. Knobs are complete. Actions are not, nothing enforces the rule, and the HTTP transport accepted a hostile `Origin`.
+
+The numbers are in `.0`. This tree closes the gaps and adds the check that keeps them closed. `AGENT-MCP-EXPANSION` delivered the surface and `SEMANTIC-INTROSPECTION-EXPANSION` owns the query kinds; this tree owns whether the whole adds up.
+
+## Non-Goals
+
+- **Not a free-form query language and not a behavioural oracle.** `0017`'s ceiling stands unless the owner rules otherwise, which `SEMANTIC-INTROSPECTION-EXPANSION.17` asks.
+- **Not hosting.** Whether ANVIL runs as a public service is `AGENT-APP-INTEGRATION`'s question.
+
+## Acceptance Criteria
+
+- Every CLI flag and every action has an MCP path, or a recorded reason it has none.
+- A check goes red when a new flag, gate or action arrives with neither.
+- The transports meet the current MCP specification's security requirements, each proved by a test that fails without the fix.
+
+## Task Tree
+
+- ID: `MCP-COMPLETENESS`
+  Status: `active`
+  Goal: `make decision 0017 true: everything in ANVIL controllable, invocable and queryable over MCP, and safe to expose`
+  Children: `MCP-COMPLETENESS.0`, `MCP-COMPLETENESS.1`, `MCP-COMPLETENESS.2`, `MCP-COMPLETENESS.3`, `MCP-COMPLETENESS.4`, `MCP-COMPLETENESS.5`, `MCP-COMPLETENESS.6`, `MCP-COMPLETENESS.7`, `MCP-COMPLETENESS.8`
+
+- ID: `MCP-COMPLETENESS.0`
+  Status: `done`
+  Goal: `Measure the surface against the CLI, by asking the running server.`
+  Acceptance: `Measure, do not read the docs: tools/list, resources/list, prompts/list and a real HTTP request.`
+  Verification: `DONE 2026-11-06, MEASURED: 10 tools, 6 resources, 5 prompts, 0 resource templates; tool annotations on 0 of 10 and outputSchema on 0 of 10. KNOBS COMPLETE: dump_config and the knob catalog list the same keys, none missing either way. analyze offers 14 relational query kinds. ACTIONS NOT COMPLETE: of anvil's flags with no knob, count, out, trace and trace-file have no MCP path; hunt's budget and out have none; tool_matrix has 40 flags and 19 gate modes and no MCP tool runs any of them; the sweep is a script only. ENFORCEMENT: the two code references to the API-completeness gate concern knob steerability; nothing compares the tool surface to the CLI. PROTOCOL: the server answers 2024-11-05 when asked for 2025-06-18, the current specification is 2026-07-28, and server/discover, a MUST there, returns method not found. HTTP: a POST with Origin https://evil.example returns 200 with the full tool list; GET returns 405; no authentication exists. coverage_gaps report_path reads any path: it opened Cargo.toml and reported a JSON parse error. The tool allowlist does hold: validate with tools [sh] is refused.`
+  Commit: `this MCP-COMPLETENESS.0 commit`
+
+- ID: `MCP-COMPLETENESS.1`
+  Status: `pending`
+  Goal: `Fix the transport and file-read exposure: Origin, report_path, authentication, limits.`
+  Acceptance: `Reproduce first. A hostile Origin gets 200 and report_path reads any file, including from a network client when --http binds beyond loopback. Write the threat model as a decision: who can reach this server on loopback, through a browser or DNS rebinding, and on a non-loopback bind. Then reject an invalid Origin with 403 as the specification requires, confine report_path to an allowed root or drop it for inline reports, refuse a non-loopback bind without authentication, and state the limits on body size, concurrency and run time. Prove each with a test that a negative control turns red. Report honestly what was and was not exploitable; do not assume either way.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.2`
+  Status: `pending`
+  Goal: `A census of the surface and a check that keeps it complete.`
+  Acceptance: `scripts/mcp_surface_census.py reads the live tools/list and every binary help text, and classifies each flag and action as: has an MCP path, or exempt with a recorded reason. Assert its denominators. A check fails when an entry has neither, and a negative control proves it fails. This is what makes 0017 true over time, and without it the next feature reopens the gap.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.3`
+  Status: `pending`
+  Goal: `Close the action gaps the census names.`
+  Acceptance: `At minimum: count, out, hunt budget, the 19 tool_matrix gate modes, and the sweep. Each gets an MCP path with the same sandboxed, allow-listed, audit-logged discipline as validate, or a recorded reason it needs none. Long gates must not wedge the server, so this depends on .7.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.4`
+  Status: `pending`
+  Goal: `Generation trace over MCP.`
+  Acceptance: `An agent diagnosing a generator decision has no way to ask for the trace. Expose it through a tool or resource, after TRUST-HARDENING.1 makes the levels mean something in the shipped build.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.5`
+  Status: `pending`
+  Goal: `Titles, annotations and output schemas on every tool.`
+  Acceptance: `0 of 10 tools carry any. Give each a title, readOnlyHint or destructiveHint, and an outputSchema, and add a test that fails when a tool lacks them. Anthropic directory listing requires the title and the hint, and hosts use them for approval prompts, so this helps every client whether or not ANVIL is ever listed.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.6`
+  Status: `pending`
+  Goal: `Move to a current MCP protocol revision without breaking existing clients.`
+  Acceptance: `The server pins 2024-11-05. Current is 2026-07-28, which removes the initialize handshake and sessions, requires server/discover and resultType, and adds CacheableResult fields. Read each revision between them, tabulate what ANVIL must change, and decide which revisions to support and how negotiation works. Decide with evidence whether to keep the hand-rolled transport or adopt an SDK, measuring dependency and binary cost. Test against the official conformance tooling and at least one real host client.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.7`
+  Status: `pending`
+  Goal: `Long-running tools: progress, cancellation, and a server that is not wedged.`
+  Acceptance: `HTTP serving is single-threaded with one shared server, and hunt, minimize and validate run downstream tools. Measure what a client sees during a long hunt, including whether a second client is blocked. Add progress and cancellation, and evaluate the tasks extension. State a deadline for every tool.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `MCP-COMPLETENESS.8`
+  Status: `pending`
+  Goal: `Decide whether artifacts and catalog entries should be resource templates.`
+  Acceptance: `0 resource templates are registered while the server mints artifact URIs. Decide from what clients do with them, and if templates help, add them with the URI resolver as the one source.`
+  Verification: `pending`
+  Commit: `pending`
+
+## Current Frontier
+
+| Order | Leaf | Status | Why next |
+| --- | --- | --- | --- |
+| 1 | `MCP-COMPLETENESS.1` | `pending` | **A real exposure, measured.** It comes before any new surface. |
+| 2 | `MCP-COMPLETENESS.2` | `pending` | `0017` is a sentence today, and this makes it a check. |
+| 3 | `MCP-COMPLETENESS.3` | `pending` | The 19 gate modes alone are out of an automating agent's reach. |
+| 4 | `MCP-COMPLETENESS.4` | `pending` | Depends on `TRUST-HARDENING.1`. |
+| 5 | `MCP-COMPLETENESS.5` | `pending` | Small, and required by a host's published rules. |
+| 6 | `MCP-COMPLETENESS.6` | `pending` | Several revisions behind, and hosts move with the specification. |
+| 7 | `MCP-COMPLETENESS.7` | `pending` | Gates and sweeps over MCP need it. |
+| 8 | `MCP-COMPLETENESS.8` | `pending` | Small discoverability question. |
+| — | `MCP-COMPLETENESS.0` | `done` | **Knobs complete, actions not, and nothing enforces it.** |
+
+## Decisions
+
+- `2026-11-06`: **Security first.** `.1` precedes every new surface, because new tools on an exposed transport widen the exposure.
+- `2026-11-06`: **The check is the deliverable, not the current list.** `.2` outlasts any list written today.
+
+## Open Questions
+
+- None.
+
+## Blockers
+
+- None.
+
+## Verification Log
+
+| Date | Leaf | Checks | Result |
+| --- | --- | --- | --- |
+| `2026-11-06` | `MCP-COMPLETENESS.0` | The measurements quoted in this leaf's Verification field. | **Knobs complete, actions not, and nothing enforces it.** |
+
+## Commit Log
+
+| Leaf | Commit subject or reference | Notes |
+| --- | --- | --- |
+| `MCP-COMPLETENESS.0` | this registration commit | Registers the tree. |
+
+## Changelog
+
+- `2026-11-06`: Created from the owner's question and a live measurement of the server.

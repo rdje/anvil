@@ -66,7 +66,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 - ID: `CAPABILITY-BREADTH-EXPANSION`
   Status: `active`
   Goal: `Three breadth strands — more SV-2017/2023 up-opts (continuing the union soft / SV-VERSION-TARGETING pattern), Mealy FSM outputs (extending the Phase-6 Moore-only Fsm), and 2012-legal synthesizable breadth constructs the emitter does not produce at all (added 2026-08-01, decision 0044) — each default-off, proven, API-selectable + introspectable.`
-  Children: `CAPABILITY-BREADTH-EXPANSION.1`, `CAPABILITY-BREADTH-EXPANSION.2`, `CAPABILITY-BREADTH-EXPANSION.3`, `CAPABILITY-BREADTH-EXPANSION.4` (itself `.4a` design-detail + `.4b` impl)
+  Children: `CAPABILITY-BREADTH-EXPANSION.1`, `CAPABILITY-BREADTH-EXPANSION.2`, `CAPABILITY-BREADTH-EXPANSION.3`, `CAPABILITY-BREADTH-EXPANSION.4` (itself `.4a` design-detail + `.4b` impl), `CAPABILITY-BREADTH-EXPANSION.6`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.1`
   Status: `pending`
@@ -215,12 +215,60 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Verification: `done -- PASS A RAN AND IT WAS NOT AN HONEST ZERO. Command: scripts/ram_guard.sh --threshold 90 --log .cache/scratch/hunt/passA/run.log -- python3 scripts/hunt_sweep.py --base-seed 1 --seeds 96 --tools verilator,yosys,iverilog --yosys-mode without-abc --divergence --timeout 5400 --out .cache/scratch/hunt/passA/bundles. Verilator 5.046 / Yosys 0.64 / Icarus 13.0. RESULT: 10 profiles x 96 seeds = 960 artifacts validated, 957 clean, 3 findings, 0 declined, ram_guard EXIT 0 (no RAM stop). ~4,802 s against the ~6,336 s .5a predicted at 66 s per seed-across-profiles -- UNDER budget, so that derived figure was conservative. Per profile (s): default 91, arithmetic-heavy 970, deep-hierarchy 1429, structured-emission-max 303, sv2023-upopts 85, motif-max 38, types-max 38, qualifiers-max 201, dedup-identity 1008, duplication 98, all-live 541. THE HEADLINE IS NOT A DOWNSTREAM FINDING, IT IS ANVIL: the all-live profile ABORTED at exit 101 -- a PANIC in ANVIL's own emitter, thread main panicked at src/emit/sv.rs:857 "child input is bound by validated design". It is the only profile that did not complete, and it is precisely the profile .5a built to put every default-off surface in one design at once, which no gate covers. TWO DISTINCT DEFECTS FALL OUT AND THE SECOND IS PROVEN BY AN A/B ON ONE SEED. (F6) THE GENERATOR BUILDS AN INVALID DESIGN: anvil --config all-live --seed 47 --count 1 exits 1 with `module mod_47_0003 instance u_0 is missing child input port 8` -- ANVIL failing its OWN validate_design (DesignValidateError::MissingChildInputBinding). Census over all 96 seeds: 1 of 96 (1.0 %), one distinct failure mode. NOT ROOT-CAUSED HERE, and the obvious method is a trap worth recording: a knob-off bisect SHIFTS THE SEEDED RNG STREAM, so setting a knob to 0.0 rebuilds a DIFFERENT design and "it stopped failing" proves nothing -- I ran that bisect and the result is DISCARDED rather than reported. A sound diagnosis compares FAILURE RATES over many seeds per configuration, or reads the composition step at --trace debug. (F7) THE SAME SEED CRASHES OR ERRORS DEPENDING ON THE CALLER, which is the defect proper: seed 47 through the CLI exits 1 with the named error because main.rs validates before emitting, while the SAME seed through anvil hunt exits 101 with the panic, because downstream::generate_dut_artifact (src/downstream/mod.rs:1233) emits with NO validate_design call. The emitter's expect message asserts a precondition -- "child input is bound by validated design" -- that its own caller never establishes. Validator and emitter AGREE on the port set (both call Module::emitted_input_ports_in(Some(modules))), so this is not a set disagreement; it is a missing precondition on the unvalidated path. (F8) THREE ACCEPTANCE DIVERGENCES, all yosys-without-abc warning while verilator AND iverilog accept -- deep-hierarchy seed 88, dedup-identity seed 15, duplication seed 20. Two are `result of shift operation is always constant` (a NON-TRIVIALITY signal about generated RTL, README's stated product property) and one is `candiate for shiftadd optimization` (Yosys's own typo), which is an OPTIMIZATION HINT classified as a failure by first_tool_warning matching any Yosys line starting with `Warning:`. ZERO PLAIN REJECTIONS ACROSS ALL 960 ARTIFACTS, which corroborates .1's twice-measured conclusion that bare acceptance is saturated AND shows the divergence axis is the live one -- .5a's axis choice is vindicated by the run rather than by argument. EVIDENCE DISPOSITION, honoured as decided at .5a: F4 is unrepaired, so this run is declared a THROWAWAY PROBE and is cited by NO bare anvil-<name> token anywhere; its artifacts sit under .cache/scratch/hunt/passA/ (gitignored, repository volume) and the numbers above are the durable record. NO src/ CHANGE in this leaf -- it reads generated RTL; cargo test was green at .5a.`
   Commit: `CAPABILITY-BREADTH-EXPANSION.5c`
 
+- ID: `CAPABILITY-BREADTH-EXPANSION.6`
+  Status: `active`
+  Goal: `Answer systematically whether more constructs ought to be added, and which, leaving no construct unruled.`
+  Acceptance: `The owner asked for this to be elaborated in a very systematic way (2026-11-06). .1 asks to pick one next construct, and this tree already records that premise as contested and unruled: the version-distinctive space is near exhausted while the 2012-legal gap is real. So walk the whole space instead of picking from memory. Children: .6a universe, .6b measured state, .6c criteria, .6d rulings, .6e the check. .1 closes through .6d.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.6a`, `CAPABILITY-BREADTH-EXPANSION.6b`, `CAPABILITY-BREADTH-EXPANSION.6c`, `CAPABILITY-BREADTH-EXPANSION.6d`, `CAPABILITY-BREADTH-EXPANSION.6e`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.6a`
+  Status: `pending`
+  Goal: `Enumerate the synthesizable SystemVerilog universe with an asserted denominator.`
+  Acceptance: `From the local LRM cache (LOCAL-REFERENCE-CACHE) and stated synthesis-subset sources, one row per construct: family, LRM clause, earliest standard, synthesizable or not and on whose say. Data types, operators, procedural statements, hierarchy, sequential forms, preprocessor, attributes, system functions. State the source and the walk, so a reader can see what is outside it. The inventory in .cache/scratch/capability-inventory/report.md is a starting point only.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.6b`
+  Status: `pending`
+  Goal: `Measure each row: does ANVIL emit it, and which tools accept it?`
+  Acceptance: `scripts/capability_census.py: emission read from a generated corpus across every profile with comments stripped, compared against the emitter source, with any disagreement reported; the knob that gates it; and a probe per row through Verilator in its language modes, Yosys both plans and Icarus, recording versions and verdicts. Controls: a known-rejected construct must read rejected, a known-emitted one must read emitted. It must be re-runnable, since tools move, as the Icarus interface-port boundary could.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.6c`
+  Status: `pending`
+  Goal: `Write the value criteria before reading the results.`
+  Acceptance: `What makes a construct worth adding: does it reach tool code the current surface does not (CAPABILITY-PROPOSALS.3 can measure this); can tools plausibly disagree on it; is a valid-by-construction argument available; what is the tool acceptance story, all, or per-tool with a plan as in the union soft precedent; how does it interact with the structural rules; what does it cost. Commit the criteria and the method first, so they cannot be fitted to a favourite.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.6d`
+  Status: `pending`
+  Goal: `Rule on every row, and own every accepted construct.`
+  Acceptance: `Each row ends accepted, already delivered, or declined. An accepted row gets its own leaf or tree with the standing obligations: default-off knob, sv_version gate where needed, metric, tool_matrix gate, MCP reach, book section, in the order the criteria give. A declined row states the reason and what would reopen it, as STRUCTURED-EMISSION-EXPANSION-2.2 does for interface ports. No row stays unknown. Then close .1 additively by pointing at the result. Surface the ranked result to the owner in the book or a report the owner reads.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.6e`
+  Status: `pending`
+  Goal: `Keep the inventory honest as the generator grows.`
+  Acceptance: `A check that the inventory emitted column agrees with a generated corpus, and that an emitted construct with no row fails, with a negative control. Correct the book non-goal that says there is no gap analysis, jointly with TRUST-HARDENING.2.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | — | `CAPABILITY-BREADTH-EXPANSION.5c` | `done` | **Pass A ran: 960 artifacts, 957 clean, 3 divergences — and `all-live` crashed ANVIL's own emitter.** Findings homed at [`SIGNOFF-AUTOMATION-EXPANSION.4`](SIGNOFF-AUTOMATION-EXPANSION.md); **F6 and F8a are BLOCKED on `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.27`** — no live lane owns them and no row is free to reopen one. |
-| 1 | `CAPABILITY-BREADTH-EXPANSION.1` | `pending` | **The only remaining original child, and it is deferred-not-retired.** The whole `.3`/`.4` case-qualifier strand closed `2026-08-01` (`.4b.3` shipped the docs; digest `commit` backfilled). SV up-opt breadth — **deferred-not-retired**, and deferred on evidence twice (the `.2a` and pre-`.1` probes): the named candidates (enum/typedef, packed multidim arrays) are accepted at every Verilator `--language` mode + Yosys + Icarus ⇒ not version-distinctive, no down-gating teeth, and post-2012 SV additions are overwhelmingly verification features a synthesizable generator cannot emit. The genuinely-2023 clean space with the installed tools is essentially `union soft`, shipped. Unblocks when a tool gains real 2023 synthesizable coverage. Its question was **not** folded into `.3` — see decision `0044` Context. |
+| 1 | `CAPABILITY-BREADTH-EXPANSION.6a` | `pending` | **The owner asked for this to be systematic.** Enumerate the space before ranking any of it. |
+| 2 | `CAPABILITY-BREADTH-EXPANSION.6b` | `pending` | Emission and tool acceptance, measured per row. |
+| 3 | `CAPABILITY-BREADTH-EXPANSION.6c` | `pending` | Criteria committed before results are read. |
+| 4 | `CAPABILITY-BREADTH-EXPANSION.6d` | `pending` | Every row ruled and every accepted construct owned. |
+| 5 | `CAPABILITY-BREADTH-EXPANSION.6e` | `pending` | Keeps the result true. |
+| 6 | `CAPABILITY-BREADTH-EXPANSION.1` | `pending` | **The only remaining original child, and it is deferred-not-retired.** The whole `.3`/`.4` case-qualifier strand closed `2026-08-01` (`.4b.3` shipped the docs; digest `commit` backfilled). SV up-opt breadth — **deferred-not-retired**, and deferred on evidence twice (the `.2a` and pre-`.1` probes): the named candidates (enum/typedef, packed multidim arrays) are accepted at every Verilator `--language` mode + Yosys + Icarus ⇒ not version-distinctive, no down-gating teeth, and post-2012 SV additions are overwhelmingly verification features a synthesizable generator cannot emit. The genuinely-2023 clean space with the installed tools is essentially `union soft`, shipped. Unblocks when a tool gains real 2023 synthesizable coverage. Its question was **not** folded into `.3` — see decision `0044` Context. |
 
 ## Decisions
 
@@ -442,6 +490,7 @@ control. Point 3 was withdrawn, above.
 
 ## Changelog
 
+- `2026-11-06` (`.6`): **Registered on the owner's request to elaborate this lane systematically.** `.1`'s contested premise gets answered by walking the whole construct space, and `.1` closes through `.6d`.
 - `2026-06-17`: Created task tree (registration via `USABILITY-LANE-OWNERSHIP.1`).
 - `2026-06-22`: `.2a` done — Mealy FSM output design ADR (decision `0024`); `.2`
   split into `.2a` (design, done) + `.2b` (impl, active); frontier advanced to

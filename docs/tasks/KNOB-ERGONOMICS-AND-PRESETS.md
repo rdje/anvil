@@ -50,7 +50,7 @@ defaults, validation ranges, and presets first-class queryable facts).
 - ID: `KNOB-ERGONOMICS-AND-PRESETS`
   Status: `active`
   Goal: `CLI flags for high-value knobs + a curated --profile preset registry + full MCP/config knob steerability + an API-queryable knob catalog & preset registry.`
-  Children: `KNOB-ERGONOMICS-AND-PRESETS.1`, `KNOB-ERGONOMICS-AND-PRESETS.3`, `KNOB-ERGONOMICS-AND-PRESETS.4`
+  Children: `KNOB-ERGONOMICS-AND-PRESETS.1`, `KNOB-ERGONOMICS-AND-PRESETS.3`, `KNOB-ERGONOMICS-AND-PRESETS.4`, `KNOB-ERGONOMICS-AND-PRESETS.5`, `KNOB-ERGONOMICS-AND-PRESETS.6`
 
 - ID: `KNOB-ERGONOMICS-AND-PRESETS.1`
   Status: `done`
@@ -140,11 +140,19 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
   Verification: `pending`
   Commit: `pending`
 
+- ID: `KNOB-ERGONOMICS-AND-PRESETS.6`
+  Status: `pending`
+  Goal: `Rule on whether dynamic_decision_operand_prob and slice_read_source_prob stay default-off.`
+  Acceptance: `0131 says whether the default moves is a separate ruling, and no leaf held it. Both knobs default to 0.0. Together they take partial-read warnings from 477, 385 and 404 to 10, 11 and 24 at seed 7 across the strategies, but the slice rule narrows what the operator can reach. Measure what default-on costs: bytes moved, gate mix, construct coverage, downstream verdicts, generation time, over a stated corpus. A default move changes every seed's output, so this produces a recommendation with the numbers, and the owner rules.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 7 | `KNOB-ERGONOMICS-AND-PRESETS.5` | `pending` | Whether anything can **watch** a published claim nothing re-reads, over **two** measured classes — **(A)** one the binary has since falsified (`.4`), **(B)** a **causal** claim whose experiment does not discriminate (`0122` §(D)). **Widened `2026-08-30` on an owner ruling.** Class B's tractability is that its tell reads the **producer**, not the prose. Default is still **no** (`DOCTRINE_ENFORCEMENT.md` §9; `0075`); beat it with a measurement or record the refusal with one. |
+| 8 | `KNOB-ERGONOMICS-AND-PRESETS.6` | `pending` | A default ruling two decisions pointed at and nobody held. |
 | — | `KNOB-ERGONOMICS-AND-PRESETS.4` | `done` | **`.3` ticked the box on the surface it was looking at.** Its acceptance said the floor's *comment should say so*; its verification said *its header says so* — truthfully, of the header. **5 sites in 4 files** still asserted the pre-repair behaviour 15 days later, two of them inside that same file and one in a Tier-1 mandatory-in-full read. Every floor kept; only the justification rewritten. |
 | 1 | `KNOB-ERGONOMICS-AND-PRESETS.1` | `done` | Design-first ADR (decision `0021`) audited the knob surface + pinned the promotion set, the 4 presets, the declarative registry shape, the resolution order, and the API-queryable knob-catalog/preset surface (decision `0017`). |
 | 2 | `KNOB-ERGONOMICS-AND-PRESETS.2a` | `done` | Impl design-detail: `Overrides` reused as the preset carrier, the `presets()` registry, the shared `resolve_config` (CLI = shim over the same resolver), and the completeness-gated knob catalog; `.2b` re-split. |
@@ -224,6 +232,7 @@ DO NOT WIDEN FURTHER without a third measured instance. Two classes with one mea
 
 ## Changelog
 
+- `2026-11-06` (`.6`): Registered, because 0131 points at a default ruling that no leaf held.
 - `2026-08-30` (`.5`, owner ruling): **Scope widened from one class to two.** The owner
   adopted the proposal to include **(B)** *a causal claim whose experiment does not
   discriminate*, on the ground that it carries a mechanical tell — *a root-cause claim citing

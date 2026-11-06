@@ -43,7 +43,7 @@ last banked `with-abc` run predates the upgrade.
 - ID: `YOSYS-ABC-COMPAT`
   Status: `active`
   Goal: `The downstream with-abc plan works on current Yosys.`
-  Children: `YOSYS-ABC-COMPAT.0`, `YOSYS-ABC-COMPAT.1`, `YOSYS-ABC-COMPAT.2`
+  Children: `YOSYS-ABC-COMPAT.0`, `YOSYS-ABC-COMPAT.1`, `YOSYS-ABC-COMPAT.2`, `YOSYS-ABC-COMPAT.3`, `YOSYS-ABC-COMPAT.4`
 
 - ID: `YOSYS-ABC-COMPAT.0`
   Status: `done`
@@ -66,11 +66,27 @@ last banked `with-abc` run predates the upgrade.
   Verification: `pending`
   Commit: `pending`
 
+- ID: `YOSYS-ABC-COMPAT.3`
+  Status: `pending`
+  Goal: `Keep Yosys temporary files on this volume, and leave nothing behind a run that times out.`
+  Acceptance: `Neither src/downstream/mod.rs nor src/bin/tool_matrix.rs sets TMPDIR, so abc's yosys-abc temporary directories land in the system temp, off this volume, against 0031. A timed-out or killed yosys was seen to leave yosys-abc running with its directory behind. Reproduce both. Then give each run a temporary root under its own sandbox, and kill the whole process group at a deadline. Prove with a test that a timed-out run leaves no process and no directory. Directories already in the system temp whose ownership cannot be proved stay where they are.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `YOSYS-ABC-COMPAT.4`
+  Status: `deferred`
+  Goal: `Report the ABC stall upstream, if the owner says so.`
+  Acceptance: `Deferred to the owner's decision, since filing is outward-facing. The consequence of leaving it: ABC's maintainers stay unaware. It reopens when the owner says to file. Depends on .2's record. Before filing: check for an existing report, and state plainly that it terminates, at what cost, with the 7-line reproducer. A decision not to file closes this leaf with that reason.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 1 | `YOSYS-ABC-COMPAT.2` | `pending` | A possible real downstream finding, and the reproducer exists now. |
+| 2 | `YOSYS-ABC-COMPAT.3` | `pending` | Project data leaving the volume, and processes left running on a shared host. |
+| 3 | `YOSYS-ABC-COMPAT.4` | `deferred` | The owner decides whether to file. |
 | — | `YOSYS-ABC-COMPAT.1` | `done` | **`with-abc` runs again**: 12/0 on a real gate, 17 test suites green on the host's new tools. |
 
 ## Decisions
@@ -105,3 +121,4 @@ last banked `with-abc` run predates the upgrade.
 ## Changelog
 
 - `2026-11-06`: Created.
+- `2026-11-06`: `.3` and `.4` registered, because both sat in prose with no owner. The fresh gate sweep this tree's Non-Goals defer is owned by `TRUST-HARDENING.6`.
