@@ -1010,6 +1010,9 @@ fn run_hunt_command(args: &HuntCommand) -> anyhow::Result<()> {
     {
         eprintln!("anvil hunt: {notice}");
     }
+    for notice in report.tools_not_run_notices() {
+        eprintln!("anvil hunt: {notice}");
+    }
     Ok(())
 }
 

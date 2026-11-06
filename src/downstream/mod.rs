@@ -814,7 +814,39 @@ pub enum AcceptanceTool {
     Slang,
 }
 
+/// Why a selected tool was not run on an artifact, recorded so that a clean result
+/// says what it covers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ToolNotRun {
+    pub tool: String,
+    pub reason: String,
+}
+
+/// Why Yosys and Icarus are recorded as not run on a `union soft` artifact, on the
+/// ruling in decision `0010`. Neither has a 1800-2023 mode, and a tool not reading a
+/// standard it does not claim is not a bug in that tool.
+pub const SOFT_UNION_NOT_READ: &str =
+    "the artifact holds union soft, an IEEE 1800-2023 construct this tool cannot parse";
+
+/// Whether this emitted text holds the `union soft` overlay. Read from the artifact
+/// and not from the knobs, since a probability below 1 may not fire on a given seed.
+pub fn holds_soft_union(sv: &str) -> bool {
+    sv.contains("union soft")
+}
+
+/// The Verilator `--language` selector for a config's target, or `None` at the
+/// default target, which keeps the argv byte-identical to what it has always been.
+pub fn verilator_language_for(cfg: &Config) -> Option<&'static str> {
+    (cfg.sv_version != crate::config::SvVersion::default()).then(|| cfg.sv_version.ieee_standard())
+}
+
 impl AcceptanceTool {
+    /// Whether this tool can parse `union soft`. `sv2v` and `slang` are not on this
+    /// host and have never been measured on it, so they run, and answer for themselves.
+    pub fn reads_soft_union(&self) -> bool {
+        !matches!(self, Self::Yosys | Self::Iverilog)
+    }
+
     /// Parse the agent-facing tool name. Returns `None` for anything off the
     /// allow-list — the caller turns that into a clean error, never a spawn.
     pub fn from_name(name: &str) -> Option<Self> {
@@ -1367,8 +1399,13 @@ pub struct ValidateReport {
     /// `true` iff no tool was declined and every run tool succeeded.
     pub ok: bool,
     /// Set when the run stopped before completing all tools (e.g. the memory
-    /// guard tripped before a spawn). `None` on a complete run.
+    /// guard tripped before a spawn), or when no selected tool can read the
+    /// artifact at all. `None` on a complete run.
     pub declined: Option<String>,
+    /// Selected tools that were not run on this artifact, and why. `ok` covers
+    /// only the tools in [`tools`](Self::tools). Off the wire when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tools_not_run: Vec<ToolNotRun>,
 }
 
 /// Validate the DUT artifact for `(seed, cfg)` against the selected downstream
@@ -1433,7 +1470,7 @@ pub fn generate_dut_artifact(cfg: &Config) -> Result<(String, String, String)> {
         Ok((
             "design".to_string(),
             design.top.clone(),
-            emit::to_sv_design(&design),
+            emit::to_sv_design_versioned(&design, cfg.sv_version),
         ))
     } else {
         let module = generator.generate_module();
@@ -1446,7 +1483,7 @@ pub fn generate_dut_artifact(cfg: &Config) -> Result<(String, String, String)> {
         Ok((
             "module".to_string(),
             module.name.clone(),
-            emit::to_sv(&module),
+            emit::to_sv_versioned(&module, cfg.sv_version),
         ))
     }
 }
@@ -1494,6 +1531,10 @@ pub struct DutSandbox {
     pub dir: PathBuf,
     /// The written `<top>.sv` inside [`dir`](Self::dir).
     pub sv_path: PathBuf,
+    /// Whether the written text holds the `union soft` overlay.
+    pub soft_union: bool,
+    /// Verilator's `--language` for this config's target.
+    pub verilator_language: Option<&'static str>,
 }
 
 impl DutSandbox {
@@ -1545,6 +1586,8 @@ pub fn prepare_dut_sandbox(
         top,
         dir,
         sv_path,
+        soft_union: holds_soft_union(&sv),
+        verilator_language: verilator_language_for(cfg),
     })
 }
 
@@ -1555,6 +1598,7 @@ pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<Valid
     let guard = MemGuard::from_limits(opts.mem_limits);
     let is_design = sb.is_design();
     let mut tools = Vec::new();
+    let mut tools_not_run = Vec::new();
     let mut declined = None;
 
     // One module-vs-design target for every selected adapter (`Copy`, built once).
@@ -1582,14 +1626,27 @@ pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<Valid
             break;
         }
         let adapter = tool.adapter();
+        if sb.soft_union && !tool.reads_soft_union() {
+            tools_not_run.push(ToolNotRun {
+                tool: adapter.binary().to_string(),
+                reason: SOFT_UNION_NOT_READ.to_string(),
+            });
+            continue;
+        }
         let cx = AdapterRunCx {
             binary: adapter.binary(),
             out_dir: &sb.dir,
             target,
             yosys_mode: opts.yosys_mode,
-            language: None,
+            language: sb.verilator_language,
         };
         tools.extend(adapter.run(&cx)?);
+    }
+    // Nothing that was asked for could read it, so this is neither clean nor a finding.
+    if declined.is_none() && tools.is_empty() && !tools_not_run.is_empty() {
+        declined = Some(format!(
+            "no selected tool can read this: {SOFT_UNION_NOT_READ}"
+        ));
     }
 
     let ok = declined.is_none() && tools.iter().all(|t| t.success);
@@ -1607,6 +1664,7 @@ pub fn validate(seed: u64, cfg: &Config, opts: &ValidateOptions) -> Result<Valid
         tools,
         ok,
         declined,
+        tools_not_run,
     })
 }
 
@@ -1637,12 +1695,20 @@ pub fn validate_tool_specs(
     let guard = MemGuard::from_limits(opts.mem_limits);
     let is_design = sb.is_design();
     let mut tools = Vec::new();
+    let mut tools_not_run = Vec::new();
     let mut declined = None;
 
     for spec in specs {
         if let Some(reason) = guard.check() {
             declined = Some(decline_message(&reason));
             break;
+        }
+        if sb.soft_union && !spec.kind.reads_soft_union() {
+            tools_not_run.push(ToolNotRun {
+                tool: spec.label.clone(),
+                reason: SOFT_UNION_NOT_READ.to_string(),
+            });
+            continue;
         }
         let mut inv = run_tool_spec(spec, opts.yosys_mode, &sb, is_design)?;
         // Relabel so two versions of one kind are distinct rows, and stamp the
@@ -1667,6 +1733,7 @@ pub fn validate_tool_specs(
         tools,
         ok,
         declined,
+        tools_not_run,
     })
 }
 
@@ -1708,7 +1775,7 @@ fn run_tool_spec(
         out_dir: &sb.dir,
         target,
         yosys_mode: single_yosys_mode,
-        language: None,
+        language: sb.verilator_language,
     };
     Ok(spec
         .kind
@@ -2328,6 +2395,74 @@ pub fn minimize(seed: u64, cfg: &Config, opts: &MinimizeOptions) -> Result<Minim
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn soft_union_config() -> Config {
+        Config {
+            seed: 1,
+            sv_version: crate::config::SvVersion::Sv2023,
+            soft_union_slice_prob: 1.0,
+            ..Config::default()
+        }
+    }
+
+    /// The shared path emits the version the config asks for. It used to ignore it,
+    /// so every caller tested a down-gated file while the CLI wrote the real one.
+    #[test]
+    fn the_shared_path_emits_the_config_target() {
+        let (_, _, sv) = generate_dut_artifact(&soft_union_config()).unwrap();
+        assert!(
+            holds_soft_union(&sv),
+            "the 2023 overlay did not reach the text"
+        );
+        let below = Config {
+            sv_version: crate::config::SvVersion::Sv2017,
+            ..soft_union_config()
+        };
+        let (_, _, sv) = generate_dut_artifact(&below).unwrap();
+        assert!(
+            !holds_soft_union(&sv),
+            "below 2023 the overlay must down-gate"
+        );
+    }
+
+    /// A tool that cannot read the text is recorded and not run, whether or not it is
+    /// installed, and with nothing left to run the seed is neither clean nor a finding.
+    #[test]
+    fn tools_that_cannot_read_the_overlay_are_recorded_and_not_run() {
+        let root = crate::paths::sandbox_root().join(format!("soft-union-{}", std::process::id()));
+        let opts = ValidateOptions {
+            tools: vec![AcceptanceTool::Yosys, AcceptanceTool::Iverilog],
+            sandbox_root: root.clone(),
+            ..ValidateOptions::default()
+        };
+        let report = validate(1, &soft_union_config(), &opts).unwrap();
+        let _ = std::fs::remove_dir_all(&root);
+        assert!(report.tools.is_empty(), "{:?}", report.tools);
+        let names: Vec<_> = report
+            .tools_not_run
+            .iter()
+            .map(|n| n.tool.as_str())
+            .collect();
+        assert_eq!(names, vec!["yosys", "iverilog"]);
+        assert!(!report.ok, "nothing ran, so this is not clean");
+        assert!(report.declined.unwrap().contains("union soft"));
+    }
+
+    /// The same tools run as usual on text without the overlay, and the default
+    /// target adds no selector, so every banked argv stays as it was.
+    #[test]
+    fn the_default_target_changes_nothing() {
+        assert_eq!(verilator_language_for(&Config::default()), None);
+        assert_eq!(
+            verilator_language_for(&soft_union_config()),
+            Some("1800-2023")
+        );
+        let (_, _, sv) = generate_dut_artifact(&Config::default()).unwrap();
+        assert!(!holds_soft_union(&sv));
+        assert!(!AcceptanceTool::Yosys.reads_soft_union());
+        assert!(!AcceptanceTool::Iverilog.reads_soft_union());
+        assert!(AcceptanceTool::Verilator.reads_soft_union());
+    }
 
     #[test]
     fn a_fault_signal_is_a_crash_and_not_a_reject() {

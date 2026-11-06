@@ -110,6 +110,149 @@ fn hunt_cli_clean_sweep_against_real_verilator() {
     eprintln!("hunt_cli_clean_sweep_against_real_verilator: clean 3-seed sweep, run_ids={ids:?}");
 }
 
+/// A finding's recipe regenerates the text that was tested, at every target. It did
+/// not: the shared path ignored `sv_version`, so at 2023 the CLI wrote 15 `union soft`
+/// overlays into a file hunt had never seen. This needs no downstream tool.
+#[test]
+fn the_recipe_regenerates_the_text_hunt_tested_at_every_target() {
+    let dir = work_dir("recipe-targets");
+    let cases: [(&str, &[&str], bool); 4] = [
+        ("default", &["--seed", "1"], false),
+        ("2017", &["--seed", "1", "--sv-version", "2017"], false),
+        (
+            "2023-module",
+            &["--seed", "1", "--profile", "sv2023-upopts"],
+            true,
+        ),
+        (
+            "2023-design",
+            &[
+                "--seed",
+                "1",
+                "--profile",
+                "deep-hierarchy",
+                "--sv-version",
+                "2023",
+                "--soft-union-slice-prob",
+                "1",
+            ],
+            true,
+        ),
+    ];
+    for (tag, flags, overlay) in cases {
+        let dumped = Command::new(anvil())
+            .args(flags)
+            .arg("--dump-config")
+            .output()
+            .expect("dump the config");
+        assert!(dumped.status.success(), "{tag}");
+        let path = dir.join(format!("{tag}.json"));
+        std::fs::write(&path, &dumped.stdout).unwrap();
+        let cfg: anvil::Config = serde_json::from_slice(&dumped.stdout).unwrap();
+        let (_kind, _top, tested) = anvil::downstream::generate_dut_artifact(&cfg).unwrap();
+        let recipe = Command::new(anvil())
+            .args(["--seed", "1", "--config"])
+            .arg(&path)
+            .output()
+            .expect("run the recipe");
+        assert!(recipe.status.success(), "{tag}");
+        assert_eq!(
+            String::from_utf8_lossy(&recipe.stdout),
+            tested,
+            "{tag}: the recipe wrote different text from what hunt tested"
+        );
+        assert_eq!(
+            anvil::downstream::holds_soft_union(&tested),
+            overlay,
+            "{tag}: this case does not test what it says"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// At 2023 the text that reaches Verilator holds the overlay, in the matching language
+/// mode, and at the default target the argv stays what it has always been.
+#[test]
+#[ignore]
+fn validate_runs_verilator_at_the_config_target() {
+    if !tool_present("verilator") {
+        eprintln!(
+            "validate_runs_verilator_at_the_config_target: verilator is not on $PATH (skipping)"
+        );
+        return;
+    }
+    let dumped = Command::new(anvil())
+        .args(["--seed", "1", "--profile", "sv2023-upopts", "--dump-config"])
+        .output()
+        .unwrap();
+    let cfg: anvil::Config = serde_json::from_slice(&dumped.stdout).unwrap();
+    let opts = anvil::downstream::ValidateOptions {
+        tools: vec![anvil::downstream::AcceptanceTool::Verilator],
+        ..Default::default()
+    };
+    let report = anvil::downstream::validate(1, &cfg, &opts).unwrap();
+    assert!(report.ok, "{:?}", report.tools);
+    let argv = report.tools[0].argv.join(" ");
+    assert!(argv.contains("--language 1800-2023"), "{argv}");
+
+    let default = anvil::downstream::validate(1, &anvil::Config::default(), &opts).unwrap();
+    let argv = default.tools[0].argv.join(" ");
+    assert!(!argv.contains("--language"), "{argv}");
+}
+
+/// `hunt` on the 2023 preset says which tools did not run and why, and still fuzzes
+/// Verilator on the overlay it exists to exercise.
+#[test]
+#[ignore]
+fn hunt_at_2023_says_which_tools_did_not_run() {
+    if !tool_present("verilator") {
+        eprintln!(
+            "hunt_at_2023_says_which_tools_did_not_run: verilator is not on $PATH (skipping)"
+        );
+        return;
+    }
+    let out = Command::new(anvil())
+        .args([
+            "hunt",
+            "--seed",
+            "1",
+            "--seeds",
+            "1",
+            "--profile",
+            "sv2023-upopts",
+            "--tools",
+            "verilator,yosys,iverilog",
+            "--diff-sim",
+            "--no-minimize",
+        ])
+        .output()
+        .expect("run anvil hunt");
+    assert!(out.status.success());
+    let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
+    let report: anvil::hunt::HuntReport = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(report.summary.n_clean, 1, "{:?}", report.failures);
+    let counts: Vec<_> = report.summary.tools_not_run.iter().collect();
+    assert_eq!(
+        counts,
+        vec![(&"iverilog".to_string(), &1), (&"yosys".to_string(), &1)]
+    );
+    assert!(
+        stderr.contains("yosys did not run on 1 of 1 seeds"),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("iverilog did not run on 1 of 1 seeds"),
+        "{stderr}"
+    );
+    let line = report.verdicts[0].diff_sim.as_ref().unwrap();
+    assert!(!line.ran);
+    assert!(
+        line.skip_reason.contains("union soft"),
+        "{}",
+        line.skip_reason
+    );
+}
+
 /// With both simulators there, `--diff-sim` says it ran and what it compared.
 #[test]
 #[ignore]

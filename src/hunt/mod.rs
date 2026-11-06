@@ -33,6 +33,7 @@
 use crate::config::Config;
 use crate::diff_sim::{run_agreement, DiffSimReport, DIFF_SIM_VECTORS};
 use crate::divergence::{classify_report, DivergenceReport};
+use crate::downstream::ToolNotRun;
 use crate::downstream::{
     generate_dut_artifact, introspect_dut_artifact, minimize, tool_verdict, validate,
     InvalidGeneratedArtifact, KnobReduction, MinimizeOptions, MinimizeReport, ToolInvocation,
@@ -115,6 +116,10 @@ pub struct HuntVerdict {
     /// did not run is still `ok`, so this is the only place to read it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diff_sim: Option<DiffSimReport>,
+    /// Selected tools that were not run on this seed's artifact, and why. `ok`
+    /// covers only the tools that ran. Off the wire when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tools_not_run: Vec<ToolNotRun>,
 }
 
 /// The minimize result for one failure, projected from [`MinimizeReport`].
@@ -242,6 +247,30 @@ pub struct HuntDiffSimSummary {
     pub masked_tokens: usize,
 }
 
+impl HuntReport {
+    /// One line per selected tool that did not run on every seed, for a person
+    /// reading a terminal, since the report goes to stdout and the exit stays 0.
+    pub fn tools_not_run_notices(&self) -> Vec<String> {
+        self.summary
+            .tools_not_run
+            .iter()
+            .map(|(tool, count)| {
+                let reason = self
+                    .verdicts
+                    .iter()
+                    .flat_map(|v| &v.tools_not_run)
+                    .find(|n| &n.tool == tool)
+                    .map(|n| n.reason.as_str())
+                    .unwrap_or("no reason recorded");
+                format!(
+                    "{tool} did not run on {count} of {} seeds: {reason}",
+                    self.summary.n_seeds
+                )
+            })
+            .collect()
+    }
+}
+
 impl HuntDiffSimSummary {
     /// Tally the per-seed reports.
     pub fn from_verdicts(verdicts: &[HuntVerdict]) -> Self {
@@ -291,6 +320,9 @@ pub struct HuntSummary {
     /// What `--diff-sim` did. Absent when it was not asked for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diff_sim: Option<HuntDiffSimSummary>,
+    /// How many seeds each selected tool was not run on. Off the wire when empty.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub tools_not_run: std::collections::BTreeMap<String, usize>,
 }
 
 /// The structured result of a [`run`] sweep — entirely `SCHEMA-DERIVED` from
@@ -610,6 +642,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                     ok: false,
                     declined: None,
                     diff_sim: None,
+                    tools_not_run: Vec::new(),
                 });
                 failures.push(HuntFailure {
                     seed,
@@ -638,6 +671,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                 ok: false,
                 declined: Some(reason.clone()),
                 diff_sim: None,
+                tools_not_run: report.tools_not_run.clone(),
             });
             continue;
         }
@@ -662,6 +696,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                         ok: false,
                         declined: None,
                         diff_sim: Some(line),
+                        tools_not_run: report.tools_not_run.clone(),
                     });
                     let mut failure = HuntFailure {
                         seed,
@@ -693,6 +728,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                 ok: true,
                 declined: None,
                 diff_sim: clean_diff_sim,
+                tools_not_run: report.tools_not_run.clone(),
             });
             continue;
         }
@@ -705,6 +741,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
             ok: false,
             declined: None,
             diff_sim: None,
+            tools_not_run: report.tools_not_run.clone(),
         });
 
         let (failing_tool, failing_argv, first_error, detection) =
@@ -782,7 +819,12 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
         failures.push(failure);
     }
 
+    let mut tools_not_run = std::collections::BTreeMap::new();
+    for not_run in verdicts.iter().flat_map(|v| &v.tools_not_run) {
+        *tools_not_run.entry(not_run.tool.clone()).or_insert(0) += 1;
+    }
     let summary = HuntSummary {
+        tools_not_run,
         diff_sim: req
             .diff_sim
             .then(|| HuntDiffSimSummary::from_verdicts(&verdicts)),
@@ -1036,6 +1078,7 @@ mod tests {
                 ok: false,
                 declined: None,
                 diff_sim: None,
+                tools_not_run: Vec::new(),
             }],
             failures: vec![HuntFailure {
                 seed: 1,
@@ -1056,6 +1099,7 @@ mod tests {
                 n_declined: 0,
                 n_reproduced: 0,
                 diff_sim: None,
+                tools_not_run: Default::default(),
             },
         };
         let json = serde_json::to_string(&report).expect("serialize");
@@ -1112,6 +1156,7 @@ mod tests {
             ok: true,
             declined: None,
             diff_sim,
+            tools_not_run: Vec::new(),
         }
     }
 
@@ -1254,6 +1299,7 @@ mod tests {
             tools: vec![failing.clone()],
             ok: false,
             declined: None,
+            tools_not_run: Vec::new(),
         };
         let failure = HuntFailure {
             seed,
@@ -1352,6 +1398,7 @@ mod tests {
             tools: vec![], // validate-clean: no rejecting tool to replay
             ok: true,
             declined: None,
+            tools_not_run: Vec::new(),
         };
         let script = repro_script(9, &clean, "cross_sim_mismatch");
         assert!(script.contains("anvil --seed 9 --config knobs.json > repro.sv"));

@@ -1303,7 +1303,8 @@ a rich shape in one word:
   ["Combining the surfaces"](structured-emission.md#combining-the-surfaces)
   for why that emits *fewer* shapes, not more.
 - `sv2023-upopts` — `--sv-version 2023` + the `union soft` low-bits-slice
-  up-opt.
+  up-opt. Only Verilator can read the overlay, so `anvil hunt` runs it alone on
+  those seeds, in `--language 1800-2023`, and reports Yosys and Icarus as not run.
 
 **Resolution order** (lowest → highest precedence): `Config::default()` →
 `--config <json>` → `--profile <name>` → explicit CLI flags → `--seed`. An

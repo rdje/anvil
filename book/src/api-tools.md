@@ -367,6 +367,20 @@ steady state. `detection` names what happened, including `reject`, `warning`, `c
   "failures": [], "summary": { "n_clean": 16, "n_failures": 0 } }
 ```
 
+**`ok` covers the tools that ran.** `hunt` and `validate` test the text the CLI writes
+for the same `(seed, config)`, at the config's `sv_version`, and Verilator runs in the
+matching `--language` when that is not the default. Yosys and Icarus cannot parse
+`union soft`, so on a seed that holds it they are not run, and `tools_not_run` says so,
+per verdict and in the summary. A seed where no selected tool can read it is `declined`.
+Neither field appears when every tool ran:
+
+```json
+{ "verdicts": [ { "seed": 1, "run_id": "…", "ok": true,
+    "tools_not_run": [ { "tool": "yosys",
+      "reason": "the artifact holds union soft, an IEEE 1800-2023 construct this tool cannot parse" } ] } ],
+  "summary": { "n_clean": 1, "n_failures": 0, "tools_not_run": { "yosys": 1 } } }
+```
+
 **With `diff_sim: true`, `ok` alone does not say the simulators agreed.** A seed stays
 `ok` when the check could not run, so each verdict that reached it carries a `diff_sim`
 object and the summary tallies them. Neither appears when the check was not asked for.

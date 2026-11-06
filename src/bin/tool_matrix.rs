@@ -7188,6 +7188,7 @@ fn unit_divergence(
         tools,
         ok,
         declined: None,
+        tools_not_run: Vec::new(),
     };
     Some(divergence::classify_report(&report))
 }

@@ -4495,6 +4495,7 @@ mod tests {
                 ok: false,
                 declined: None,
                 diff_sim: None,
+                tools_not_run: Vec::new(),
             }],
             failures: vec![hunt::HuntFailure {
                 seed: 1,
@@ -4515,6 +4516,7 @@ mod tests {
                 n_declined: 0,
                 n_reproduced: 0,
                 diff_sim: None,
+                tools_not_run: Default::default(),
             },
         };
         s.cache_hunt_failures(&base, &report);

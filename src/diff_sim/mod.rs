@@ -825,6 +825,20 @@ pub fn run_agreement(
     sv_text: &str,
     n_vectors: usize,
 ) -> DiffSimReport {
+    if crate::downstream::holds_soft_union(sv_text) {
+        return DiffSimReport {
+            ran: false,
+            success: false,
+            n_samples: 0,
+            skip_reason: format!(
+                "iverilog cannot compare this: {}",
+                crate::downstream::SOFT_UNION_NOT_READ
+            ),
+            mismatch_excerpt: None,
+            masked_tokens: 0,
+            compared_tokens: 0,
+        };
+    }
     if !tools_present() {
         return DiffSimReport {
             ran: false,
@@ -1092,6 +1106,28 @@ endmodule\n";
         let sv = "module top_b (\n    input logic wrong\n);\nendmodule\nmodule top (\n    input logic right\n);\nendmodule\n";
         let ports = read_dut_ports(sv, "top").unwrap();
         assert_eq!(ports[0].name, "right");
+    }
+
+    /// Only one simulator can read the 2023 overlay, so there is nothing to compare,
+    /// and the report says so whether or not either simulator is installed.
+    #[test]
+    fn the_overlay_is_a_named_skip_of_the_comparison() {
+        // Under the sandbox root, since a broken guard reaches this path and writes.
+        let work_dir =
+            crate::paths::sandbox_root().join(format!("overlay-skip-{}", std::process::id()));
+        let report = run_agreement(
+            &work_dir,
+            "top",
+            "module top (\n    input logic a\n);\n    union soft { logic a; logic [1:0] b; } u;\nendmodule\n",
+            8,
+        );
+        let _ = std::fs::remove_dir_all(&work_dir);
+        assert!(!report.ran);
+        assert!(
+            report.skip_reason.contains("union soft"),
+            "{}",
+            report.skip_reason
+        );
     }
 
     /// `emit_testbench_for_ports` renders the combinational and

@@ -506,6 +506,7 @@ mod tests {
             ],
             ok: false,
             declined: None,
+            tools_not_run: Vec::new(),
         };
         let dr = classify_report(&report);
         assert_eq!(dr.run_id, "rid");

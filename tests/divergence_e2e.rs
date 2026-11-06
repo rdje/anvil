@@ -102,6 +102,7 @@ fn injected_accept_reject_pair_classifies_accept_reject() {
         tools: vec![inv("verilator", true), inv("yosys-without-abc", false)],
         ok: false,
         declined: None,
+        tools_not_run: Vec::new(),
     };
 
     let dr: DivergenceReport = divergence::classify_report(&report);
