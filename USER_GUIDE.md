@@ -2486,6 +2486,7 @@ against the struct, so a new hunt flag cannot ship undocumented. clap's built-in
 | `--seed N` | `0` | Base seed; the sweep fuzzes `N .. N+seeds`. |
 | `--seeds K` | `16` | Number of consecutive seeds to fuzz (≥ 1). |
 | `--config <path>` | defaults | A full `Config` JSON (as `--dump-config` emits) — the knob profile every seed is generated under. |
+| `--profile <name>` | none | A curated knob preset, layered on `--config` as the top-level `--profile` is. |
 | `--tools <list>` | `verilator,yosys` | Comma-separated vetted tools (`verilator` / `yosys` / `iverilog` / `sv2v` / `slang`). A fixed allow-list. (`sv2v` is a SystemVerilog→Verilog-2005 transpile accept/reject column; `slang` is a strict independent SystemVerilog elaborator — the first fact-bearing adapter (it also projects an `--ast-json` view of ports + child instances). Both absent on most hosts ⇒ a friendly no-op until installed.) |
 | `--yosys-mode <m>` | `without-abc` | Yosys mode when `yosys` runs (`without-abc` / `with-abc` / `both`). |
 | `--no-minimize` | (minimize on) | Report failures as-found instead of shrinking them. |

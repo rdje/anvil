@@ -473,6 +473,9 @@ impl McpServer {
                                           The sweep fuzzes seed .. seed+seeds." },
                 "seeds": { "type": "integer", "minimum": 1,
                            "description": "Number of consecutive seeds to fuzz (default 16)." },
+                "profile": { "type": "string",
+                             "description": "A curated knob preset, layered on `config`. See \
+                                             anvil://catalog/presets." },
                 "config": { "type": "object",
                             "description": "Full effective Config (as emitted by dump_config) — the \
                                             knob profile every seed is generated under. Omit for defaults." },
@@ -3580,6 +3583,24 @@ mod tests {
         let out: Value = serde_json::from_str(&tool_text_of(&resp)).unwrap();
         assert_eq!(out["gap_count"], 2);
         assert_eq!(out["artifact_kind"], "design");
+    }
+
+    /// The shared parser honours `profile` on every tool, so the `hunt` schema has to
+    /// advertise it, or an agent reading the schema never learns it can.
+    #[test]
+    fn the_hunt_schema_advertises_profile() {
+        let mut s = McpServer::new();
+        let resp = s
+            .handle_line(r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#)
+            .unwrap();
+        let list: Value = serde_json::from_str(&resp).unwrap();
+        let hunt = list["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|tool| tool["name"] == "hunt")
+            .unwrap();
+        assert!(hunt["inputSchema"]["properties"]["profile"].is_object());
     }
 
     /// `report_path` answers only for the file `tool_matrix` writes. It used to open

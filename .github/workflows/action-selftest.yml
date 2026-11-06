@@ -77,6 +77,7 @@ jobs:
           tools: ${{ steps.probe.outputs.tools }}
           seed: '1'
           seeds: '4'
+          profile: arithmetic-heavy
           budget: '50'
           fail-on-finding: 'false'
           artifact-name: anvil-hunt-selftest-bundles

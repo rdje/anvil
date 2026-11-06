@@ -145,11 +145,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.17`
-  Status: `pending`
+  Status: `done`
   Goal: `Make the GitHub Action's documented profile input work.`
   Acceptance: `action.yml documents a profile input, and USER_GUIDE.md shows it in an example. scripts/anvil_hunt_action.sh passes it as anvil hunt --profile, and the binary answers: error: unexpected argument --profile found, exit 2 (reproduced 2026-11-06 on the CLI; the Action itself was not run). So anyone using that input gets a failed job. Decide: give hunt a profile, which also needs an MCP path for 0017, or remove the input and the example. Then run the script end to end with the input set, and add a test that fails if the Action passes a flag the binary does not accept.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-06. THE DEFECT: action.yml documents a profile input, USER_GUIDE.md shows it, and scripts/anvil_hunt_action.sh passed it as anvil hunt --profile, which the binary refused with exit 2. Any job setting it failed. Nothing noticed because the self-test never set it. THE FIX: anvil hunt takes --profile through resolve_config, the same resolver as the top-level flag, so a preset layers the same way, and an unknown name is refused listing what exists. With no profile it stays the seed stamp and validate it was. MCP's shared parser already honoured profile on hunt, and only its schema failed to say so, so that half was a schema fix. PROVED WITH REAL TOOLS: the real script with the real binary, INPUT_PROFILE=arithmetic-heavy, seeds 5 to 6, Verilator and Yosys: it ran hunt with --profile arithmetic-heavy, exit 0, 0 findings, n_clean 2. The Action itself on a GitHub runner was not run, since nothing is pushed; the self-test workflow now sets the input, so CI covers it on the next push. GUARD: tests/action_flags.rs reads every flag from the script instead of listing them and checks it against hunt --help, so a flag added there is checked the day it appears; it also drives the real script against a stub binary. Controls: see the commit that re-verifies them, since this leaf found that a control can go red on a compile error. NOT DONE: profile on validate, minimize and divergence, whose schemas also omit it while the parser accepts it, MCP-COMPLETENESS.2. Checks: cargo test --test action_flags; --bin anvil hunt; --lib the_hunt_schema_advertises; scripts/hygiene.sh; scripts/book_gate.sh.`
+  Commit: `TRUST-HARDENING.17 — the Action's documented profile input failed every job that set it, and now works`
 
 - ID: `TRUST-HARDENING.18`
   Status: `pending`
@@ -183,27 +183,27 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.17` | `pending` | **A measured defect:** a documented Action input exits 2. |
-| 2 | `TRUST-HARDENING.18` | `pending` | **The book says things the corpus contradicts**, and the owner reviews the book. |
-| 3 | `TRUST-HARDENING.2` | `pending` | The chapter that says what ANVIL refuses, and it looks stale. |
-| 4 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 5 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 6 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 7 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 8 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 9 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 10 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 11 | `TRUST-HARDENING.8` | `pending` | Accept-or-reject can never see a wrong-code bug. |
-| 12 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 13 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 14 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 15 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 16 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 17 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 18 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 19 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 1 | `TRUST-HARDENING.18` | `pending` | **The book says things the corpus contradicts**, and the owner reviews the book. |
+| 2 | `TRUST-HARDENING.2` | `pending` | The chapter that says what ANVIL refuses, and it looks stale. |
+| 3 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 4 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 5 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 6 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 7 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 8 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 9 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 10 | `TRUST-HARDENING.8` | `pending` | Accept-or-reject can never see a wrong-code bug. |
+| 11 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 12 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 13 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 14 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 15 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 16 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 17 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 18 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
+| — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
 
 ## Decisions
 
@@ -222,6 +222,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-06` | `TRUST-HARDENING.17` | The real script and binary with real tools; `cargo test --test action_flags`, `--bin anvil hunt`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Exit 0, 0 findings, 2 clean, with `--profile` on the command line. |
 | `2026-11-06` | `TRUST-HARDENING.1` | Two builds timed over 7 alternating rounds; 47 outputs compared; `cargo test --test trace_levels`; two `negative_control.sh probe` runs; `cargo test --lib`, `--test snapshots`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Cost within noise. 0 of 47 outputs moved. Controls exit 101. |
 | `2026-11-06` | `TRUST-HARDENING.21` | A real Yosys stall at a 5 s deadline; a real `tool_matrix` gate; 11 `negative_control.sh probe` runs; `cargo test --lib`, `--test snapshots`, `--test divergence_e2e`, `--test diff_sim`, `--test hunt_e2e`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Stall killed with `yosys-abc`, nothing left. Gate 12/0 across every tool. All 11 controls exit 101. |
 
@@ -229,6 +230,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.17` | `TRUST-HARDENING.17 — the Action's documented profile input failed every job that set it, and now works` | Adds a flag; no output moves. |
 | `TRUST-HARDENING.1` | `TRUST-HARDENING.1 — --trace did nothing in release, and lifting the cap costs nothing measurable` | Removes a compile-time cap. |
 | `TRUST-HARDENING.21` | `TRUST-HARDENING.21 — a segfault was reading as a rejection and a hang stalled the sweep, and both have verdicts now` | With `YOSYS-ABC-COMPAT.3`. |
 

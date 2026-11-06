@@ -648,6 +648,11 @@ struct HuntCommand {
     #[arg(long)]
     config: Option<PathBuf>,
 
+    /// A curated knob preset, layered on `--config` exactly as the top-level
+    /// `--profile` is. The GitHub Action's `profile` input is this flag.
+    #[arg(long)]
+    profile: Option<String>,
+
     /// Vetted downstream tools to run (repeat the flag or comma-separate;
     /// default `verilator,yosys`). A fixed allow-list — no arbitrary binaries.
     #[arg(long, value_enum, value_delimiter = ',')]
@@ -940,7 +945,7 @@ fn main() -> anyhow::Result<()> {
 /// convenience), and an empty `--tools` falls back to the `verilator` + `yosys`
 /// default.
 fn build_hunt_request(args: &HuntCommand) -> anyhow::Result<anvil::hunt::HuntRequest> {
-    let mut cfg = match &args.config {
+    let base = match &args.config {
         Some(path) => {
             let text = std::fs::read_to_string(path)
                 .with_context(|| format!("read config {}", path.display()))?;
@@ -949,8 +954,15 @@ fn build_hunt_request(args: &HuntCommand) -> anyhow::Result<anvil::hunt::HuntReq
         }
         None => Config::default(),
     };
-    cfg.seed = args.seed;
-    cfg.validate().map_err(|e| anyhow::anyhow!("{e}"))?;
+    // The same resolver the top-level command uses, so a preset layers the same way.
+    // With no profile this is the seed stamp and `validate` it always was.
+    let cfg = anvil::config::resolve_config(
+        base,
+        args.profile.as_deref(),
+        &anvil::config::Overrides::default(),
+        args.seed,
+    )
+    .map_err(|e| anyhow::anyhow!("{e}"))?;
 
     let tools = if args.tools.is_empty() {
         ValidateOptions::default().tools
@@ -1352,11 +1364,51 @@ mod tests {
     /// the knob profile, an empty `--tools` becomes the `verilator`+`yosys`
     /// default, `--no-minimize`/`--budget`/`--diff-sim`/`--out` map through.
     #[test]
+    /// The preset layers the way it does on the top-level command, and the sweep's
+    /// seed still wins.
+    fn hunt_profile_layers_like_the_top_level_flag() {
+        let cli = Cli::try_parse_from([
+            "anvil",
+            "hunt",
+            "--seed",
+            "9",
+            "--profile",
+            "arithmetic-heavy",
+        ])
+        .expect("parse");
+        let Some(Commands::Hunt(args)) = cli.command else {
+            panic!("expected the hunt subcommand");
+        };
+        let req = build_hunt_request(&args).expect("build request");
+        let expected = anvil::config::resolve_config(
+            Config::default(),
+            Some("arithmetic-heavy"),
+            &anvil::config::Overrides::default(),
+            9,
+        )
+        .unwrap();
+        assert_eq!(
+            serde_json::to_string(&req.config).unwrap(),
+            serde_json::to_string(&expected).unwrap()
+        );
+        assert_ne!(
+            serde_json::to_string(&req.config).unwrap(),
+            serde_json::to_string(&Config {
+                seed: 9,
+                ..Config::default()
+            })
+            .unwrap(),
+            "the preset changed nothing"
+        );
+    }
+
+    #[test]
     fn build_hunt_request_maps_args_to_request() {
         let args = HuntCommand {
             seed: 9,
             seeds: 4,
             config: None,
+            profile: None,
             tools: vec![], // empty ⇒ the default tool set
             yosys_mode: YosysMode::Both,
             no_minimize: true,
