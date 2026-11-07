@@ -325,6 +325,42 @@ pub(crate) fn pick_terminal_dep_bearing(
     );
 }
 
+/// A dep-bearing terminal of `width` that `admissible` also accepts, or `None` if the pool
+/// holds nothing that can become one.
+///
+/// [`pick_terminal_dep_bearing`] filters on dependencies, and a gate can have those and still
+/// hold one value, so a repair that needs something else says what it needs. Same selection
+/// and same adapter as that function: only the candidates differ, and the widest admissible
+/// source is tried narrowing first, since an adapter over a live source can still be constant
+/// when it keeps only bits a mask cleared.
+pub(crate) fn pick_terminal_dep_bearing_where(
+    g: &mut Generator,
+    m: &mut Module,
+    pool: &mut SignalPool,
+    width: u32,
+    admissible: impl Fn(&Module, NodeId) -> bool,
+) -> Option<NodeId> {
+    let snapshot: &Module = m;
+    if let Some(node) = pick_pool_entry_of_width(g, pool, width, |e| {
+        is_dep_bearing_source(snapshot, e) && admissible(snapshot, e.node)
+    }) {
+        return Some(node);
+    }
+    let mut sources: Vec<(NodeId, u32, DepSet)> = pool
+        .iter()
+        .filter(|e| is_dep_bearing_source(m, e) && admissible(m, e.node))
+        .map(|e| (e.node, e.width, e.deps.clone()))
+        .collect();
+    sources.sort_by_key(|(_, source_width, _)| std::cmp::Reverse(*source_width));
+    for (source, source_width, deps) in sources {
+        let adapted = make_width_adapter(m, pool, source, source_width, deps, width);
+        if !matches!(m.nodes[adapted as usize], Node::Constant { .. }) && admissible(m, adapted) {
+            return Some(adapted);
+        }
+    }
+    None
+}
+
 /// The uniform pick both dep-bearing selectors make over the pool's
 /// matching-width entries. Factored so the *selection* is one implementation and
 /// only **admissibility** differs between them — the construction-time caller and

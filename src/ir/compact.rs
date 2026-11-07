@@ -3869,6 +3869,375 @@ mod tests {
         );
     }
 
+    /// A bit reported known must hold on every input, or a real output gets replaced for
+    /// being constant when it is not. So every gate small enough to enumerate, in real
+    /// generated modules across every shape, is checked bit by bit against the same
+    /// exhaustive evaluator the fold passes trust. It floors on how much it checked, since
+    /// a soundness test that reaches nothing passes.
+    #[test]
+    fn known_bits_agree_with_exhaustive_evaluation() {
+        use crate::ir::known_bits::known_bits;
+        use crate::{Config, Generator};
+
+        let configs = [
+            Config::default(),
+            Config {
+                case_mux_prob: 0.5,
+                casez_mux_prob: 0.5,
+                for_fold_prob: 0.5,
+                priority_encoder_prob: 0.5,
+                ..Config::default()
+            },
+            Config {
+                flop_prob: 0.0,
+                ..Config::default()
+            },
+        ];
+        let (mut gates, mut with_known, mut bits_checked) = (0u64, 0u64, 0u64);
+        let mut ops_seen = std::collections::BTreeSet::new();
+        for (index, base) in configs.iter().enumerate() {
+            for seed in 0..24u64 {
+                let mut generator = Generator::new(Config {
+                    seed: seed + 1000 * index as u64,
+                    ..base.clone()
+                });
+                let m = generator.generate_module();
+                let mut known_memo = HashMap::new();
+                let mut endpoint_memo = HashMap::new();
+                for id in 0..m.nodes.len() as NodeId {
+                    let Node::Gate { op, width, .. } = &m.nodes[id as usize] else {
+                        continue;
+                    };
+                    let (op, width) = (*op, *width);
+                    if width > 128 {
+                        continue;
+                    }
+                    let endpoints = collect_leaf_endpoints(&m, id, &mut endpoint_memo, None);
+                    let support: u32 = endpoints.iter().map(|e| e.width()).sum();
+                    if support > 10 {
+                        continue;
+                    }
+                    let known = known_bits(&m, id, &mut known_memo);
+                    let mut offsets = HashMap::new();
+                    let mut offset = 0u32;
+                    for endpoint in &endpoints {
+                        offsets.insert(*endpoint, offset);
+                        offset += endpoint.width();
+                    }
+                    gates += 1;
+                    ops_seen.insert(format!("{op:?}").chars().take(6).collect::<String>());
+                    if known.zero | known.one != 0 {
+                        with_known += 1;
+                    }
+                    assert_eq!(known.zero & known.one, 0, "gate {id}: a bit is both");
+                    for assignment in 0..(1u128 << support) {
+                        let mut memo = HashMap::new();
+                        let value = evaluate_node_under_assignment(
+                            &m, id, assignment, &offsets, &mut memo, None,
+                        );
+                        bits_checked += u128::from((known.zero | known.one).count_ones()) as u64;
+                        assert_eq!(
+                            value & known.zero,
+                            0,
+                            "seed {seed} gate {id} {op:?}: a bit known 0 reads 1, value {value:#x}, known {known:?}"
+                        );
+                        assert_eq!(
+                            value & known.one,
+                            known.one,
+                            "seed {seed} gate {id} {op:?}: a bit known 1 reads 0, value {value:#x}, known {known:?}"
+                        );
+                    }
+                }
+            }
+        }
+        assert!(
+            gates > 2_000,
+            "only {gates} gates were small enough to check"
+        );
+        assert!(
+            with_known > 1_000,
+            "only {with_known} gates had a known bit"
+        );
+        assert!(
+            bits_checked > 100_000,
+            "only {bits_checked} bits were checked"
+        );
+        assert!(
+            ops_seen.len() >= 12,
+            "only these ops were reached: {ops_seen:?}"
+        );
+    }
+
+    /// What induction says about a flop must hold on every cycle. So real generated modules
+    /// run from reset, cycle by cycle, with random inputs and free memories, on the same
+    /// evaluator, and every known bit of every flop is checked on every cycle. It floors on
+    /// how much it checked, since a soundness test that reaches nothing passes.
+    #[test]
+    fn flop_facts_hold_on_every_cycle() {
+        use crate::ir::known_bits::flop_facts;
+        use crate::{Config, Generator};
+        use rand::{Rng, SeedableRng};
+
+        let configs = [
+            Config::default(),
+            Config {
+                flop_prob: 1.0,
+                ..Config::default()
+            },
+        ];
+        let mut rng = rand_chacha::ChaCha8Rng::seed_from_u64(37);
+        let (mut flops_with_facts, mut bits_checked, mut stuck_whole) = (0u64, 0u64, 0u64);
+        for (index, base) in configs.iter().enumerate() {
+            for seed in 0..64u64 {
+                let mut generator = Generator::new(Config {
+                    seed: seed + 1000 * index as u64,
+                    ..base.clone()
+                });
+                let m = generator.generate_module();
+                let facts = flop_facts(&m);
+                flops_with_facts += facts.values().filter(|k| k.zero | k.one != 0).count() as u64;
+                stuck_whole += m
+                    .flops
+                    .iter()
+                    .filter(|f| {
+                        facts.get(&f.id).is_some_and(|k| {
+                            (k.zero | k.one) & bitmask(f.width) == bitmask(f.width)
+                        })
+                    })
+                    .count() as u64;
+                let mut state: HashMap<FlopId, u128> = m
+                    .flops
+                    .iter()
+                    .map(|f| (f.id, f.reset_val & bitmask(f.width)))
+                    .collect();
+                for _cycle in 0..64 {
+                    // Leaves are seeded, so the evaluator reads them and needs no assignment.
+                    let mut memo: HashMap<NodeId, u128> = HashMap::new();
+                    for id in 0..m.nodes.len() as NodeId {
+                        match &m.nodes[id as usize] {
+                            Node::FlopQ { flop, .. } => {
+                                memo.insert(id, state[flop]);
+                            }
+                            Node::PrimaryInput { width, .. }
+                            | Node::MemRead { width, .. }
+                            | Node::FsmOut { width, .. }
+                            | Node::InstanceOutput { width, .. } => {
+                                memo.insert(id, rng.gen::<u128>() & bitmask(*width));
+                            }
+                            _ => {}
+                        }
+                    }
+                    let offsets = HashMap::new();
+                    let mut next = HashMap::new();
+                    for flop in &m.flops {
+                        let Some(d) = flop.d else { continue };
+                        let value =
+                            evaluate_node_under_assignment(&m, d, 0, &offsets, &mut memo, None)
+                                & bitmask(flop.width);
+                        if let Some(known) = facts.get(&flop.id) {
+                            bits_checked += u64::from((known.zero | known.one).count_ones());
+                            assert_eq!(
+                                value & known.zero,
+                                0,
+                                "seed {seed} flop {}: a bit known 0 reads 1",
+                                flop.id
+                            );
+                            assert_eq!(
+                                value & known.one,
+                                known.one,
+                                "seed {seed} flop {}: a bit known 1 reads 0",
+                                flop.id
+                            );
+                        }
+                        next.insert(flop.id, value);
+                    }
+                    state.extend(next);
+                }
+            }
+        }
+        assert!(
+            flops_with_facts > 50,
+            "only {flops_with_facts} flops had a known bit"
+        );
+        assert!(
+            stuck_whole > 5,
+            "only {stuck_whole} flops were wholly stuck"
+        );
+        assert!(
+            bits_checked > 50_000,
+            "only {bits_checked} bits were checked"
+        );
+    }
+
+    /// Induction on hand-built flops: what holds, what does not, and a pair that hold only
+    /// because each holds the other.
+    #[test]
+    fn flop_facts_read_each_shape() {
+        use crate::ir::known_bits::{flop_facts, is_constant};
+        use crate::ir::{Flop, FlopKind, FlopMux, ResetKind};
+
+        let mut m = Module::default();
+        let input = push_primary(&mut m, 0, 4);
+        let zero = push_constant(&mut m, 4, 0);
+        let flop = |m: &mut Module, id: FlopId, reset_val: u128| {
+            m.nodes.push(Node::FlopQ { flop: id, width: 4 });
+            let q = (m.nodes.len() - 1) as NodeId;
+            m.flops.push(Flop {
+                id,
+                width: 4,
+                d: None,
+                q,
+                reset_val,
+                reset_kind: ResetKind::Async,
+                kind: FlopKind::ZeroDefault,
+                mux: FlopMux::None,
+            });
+            q
+        };
+        let held = flop(&mut m, 0, 0);
+        let toggled = flop(&mut m, 1, 0);
+        let pair_a = flop(&mut m, 2, 5);
+        let pair_b = flop(&mut m, 3, 5);
+        let split_a = flop(&mut m, 4, 5);
+        let split_b = flop(&mut m, 5, 6);
+        let gate = |m: &mut Module, op, operands: Vec<NodeId>| {
+            m.nodes.push(Node::Gate {
+                op,
+                operands,
+                width: 4,
+                deps: crate::ir::DepSet::default(),
+            });
+            (m.nodes.len() - 1) as NodeId
+        };
+        // held <= held & input, from 0: stays 0 on every cycle.
+        m.flops[0].d = Some(gate(&mut m, GateOp::And, vec![held, input]));
+        // toggled <= ~toggled, from 0: moves on the first cycle.
+        m.flops[1].d = Some(gate(&mut m, GateOp::Not, vec![toggled]));
+        // Each holds the other, from the same value, so both stay there.
+        m.flops[2].d = Some(pair_b);
+        m.flops[3].d = Some(pair_a);
+        // The same pair from different values swaps, and bit 2 is the only one they share.
+        m.flops[4].d = Some(split_b);
+        m.flops[5].d = Some(split_a);
+        let _ = zero;
+        let facts = flop_facts(&m);
+        assert!(is_constant(&m, held, &facts), "held at its reset value");
+        assert!(
+            !is_constant(&m, toggled, &facts),
+            "a flop that inverts itself"
+        );
+        assert!(
+            is_constant(&m, pair_a, &facts) && is_constant(&m, pair_b, &facts),
+            "a pair"
+        );
+        assert!(
+            !is_constant(&m, split_a, &facts),
+            "a pair from different values swaps"
+        );
+        // 5 is 0101 and 6 is 0110, so bits 3 and 2 agree and bits 1 and 0 do not.
+        assert_eq!(facts[&4].one & 0xf, 0b0100);
+        assert_eq!(facts[&4].zero & 0xf, 0b1000);
+    }
+
+    /// Hand rows for what the generator may not reach often, and the worked case.
+    #[test]
+    fn known_bits_reads_each_op() {
+        use crate::ir::known_bits::{is_constant, known_bits};
+
+        let mut m = Module::default();
+        let mut node = |n: Node| {
+            m.nodes.push(n);
+            (m.nodes.len() - 1) as NodeId
+        };
+        let input = node(Node::PrimaryInput { port: 0, width: 8 });
+        let mask84 = node(Node::Constant {
+            width: 8,
+            value: 0x84,
+        });
+        let gate = |op, operands: Vec<NodeId>, width| Node::Gate {
+            op,
+            operands,
+            width,
+            deps: crate::ir::DepSet::default(),
+        };
+        let masked = node(gate(GateOp::And, vec![input, mask84], 8));
+        let slice = node(gate(GateOp::Slice { hi: 6, lo: 3 }, vec![masked], 4));
+        let reduced = node(gate(GateOp::RedAnd, vec![slice], 1));
+        let replicated = node(gate(GateOp::Concat, vec![reduced, reduced, reduced], 3));
+        let top_bit = node(gate(GateOp::Slice { hi: 7, lo: 7 }, vec![masked], 1));
+        let shifted = node(gate(GateOp::Shl, vec![mask84, input], 8));
+        let compare = node(gate(GateOp::Lt, vec![masked, mask84], 1));
+        let inverted = node(gate(GateOp::Not, vec![input], 8));
+        let complement_and = node(gate(GateOp::And, vec![input, mask84, inverted], 8));
+        let complement_or = node(gate(GateOp::Or, vec![input, inverted], 8));
+        // Masked by 0x84, so its low chunk 0100 and high chunk 1000 share no set bit.
+        let fold_zero = node(gate(
+            GateOp::ForFold {
+                kind: crate::ir::ForFoldKind::And,
+                trip_count: 2,
+                chunk_width: 4,
+            },
+            vec![masked],
+            4,
+        ));
+        let fold_live = node(gate(
+            GateOp::ForFold {
+                kind: crate::ir::ForFoldKind::Xor,
+                trip_count: 2,
+                chunk_width: 4,
+            },
+            vec![input],
+            4,
+        ));
+        let facts = crate::ir::known_bits::no_flop_facts();
+        assert!(
+            is_constant(&m, slice, &facts),
+            "bits 6 to 3 of a value masked by 0x84"
+        );
+        assert!(
+            is_constant(&m, reduced, &facts),
+            "a reduction with a known 0"
+        );
+        assert!(
+            is_constant(&m, replicated, &facts),
+            "the worked case's replicate"
+        );
+        assert!(
+            !is_constant(&m, masked, &facts),
+            "bits 7 and 2 still follow the input"
+        );
+        assert!(
+            !is_constant(&m, top_bit, &facts),
+            "bit 7 still follows the input"
+        );
+        assert!(!is_constant(&m, input, &facts), "an input is never known");
+        assert!(
+            !is_constant(&m, shifted, &facts),
+            "a shift by an unknown amount"
+        );
+        assert!(
+            !is_constant(&m, compare, &facts),
+            "masked can equal or be below the mask"
+        );
+        assert!(is_constant(&m, complement_and, &facts), "x & mask & ~x");
+        assert!(is_constant(&m, complement_or, &facts), "x | ~x");
+        assert!(
+            is_constant(&m, fold_zero, &facts),
+            "a for-fold AND with a zero chunk"
+        );
+        assert!(
+            !is_constant(&m, fold_live, &facts),
+            "a for-fold XOR of live chunks"
+        );
+        let mut memo = HashMap::new();
+        let shifted_bits = known_bits(&m, shifted, &mut memo);
+        assert_eq!(
+            shifted_bits.zero, 0b11,
+            "0x84's low 2 zeros survive any left shift"
+        );
+        assert_eq!(shifted_bits.one, 0);
+    }
+
     #[test]
     fn fold_proven_gates_revisits_constant_selector_mux_chains() {
         let mut m = Module {

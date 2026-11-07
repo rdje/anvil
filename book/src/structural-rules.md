@@ -376,9 +376,9 @@ it to a wire tied to the constant, and no downstream tooling is
 meaningfully exercised.
 
 **What this enforces is structure, not value.** A cone can have dependencies and
-still hold one value, and 30 of 387 top outputs across the profiles are provably
-constant after synthesis, while none is a literal in the emitted text over 200 default
-seeds. See
+still hold one value. The repair for constant outputs reasons about values too, which
+leaves 15 of 386 top outputs provably constant across the profiles, and 1 of 512 over 200
+default seeds. See
 [How much of a design moves](non-triviality.md#how-much-of-a-design-moves).
 
 **Where enforced:** `src/gen/cone.rs` — `build_cone_with_retry`

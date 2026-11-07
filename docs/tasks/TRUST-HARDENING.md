@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -315,9 +315,16 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.36 — a top output could be a literal behind a name, which Rule 9 exists to prevent, and now it cannot`
 
 - ID: `TRUST-HARDENING.37`
-  Status: `pending`
+  Status: `done`
   Goal: `Name why the other 30 constant top outputs are constant, and fix what a reading of the IR can reach.`
   Acceptance: `From .36: 30 of 387 top outputs stay provably constant after synthesis. Yosys folds 24 with combinational rules alone, and 6 need a flop proved stuck. START WITH default seed 3 o_2, driven by concat_70, since it is one module with no hierarchy. Many of the rest sit at u_x__ ports, so a child's output may be constant only because its parent ties an input, which no per-module fold can see. MEASURE: for each of the 30, does it fold at module level or only after flatten, and what is the smallest form. THEN RULE per class: extend fold_proven_gates, whose prover is deliberately cheap, add a whole-design repair, or state a limit in the book with the number. Watch the cost: the prover's bound exists for a reason, and a repair moves output, so read what moves as .36 did.`
+  Verification: `DONE 2026-11-07, FOR WHAT ONE MODULE CAN SEE. WHY THEY WERE CONSTANT, read one at a time: a mask clearing the bits a slice reads, x & ~x, a for-fold of a known-zero chunk, and above all a flop stuck at its reset value, which was 10 of the 11 left at default. The fold passes reason about whole values, so none of that was in reach. src/ir/known_bits.rs tracks each bit, as LLVM's KnownBits does, in one pass with no bound on inputs, and reasons about flops by induction: assume every flop holds its reset value, drop any bit its next-state logic does not preserve, repeat until nothing changes. THE RULING: asked only about output roots, since Rule 9 is about outputs. Interior logic that folds stays, on purpose, because it is what exercises a tool's optimizer, and the Verilator shift bug was found in such logic. RESULT, by scripts/activity_census.py: constant top outputs 40 of 393 before .36, 30 of 387 after it, 15 of 386 now. 0 in seven of the ten profiles. Over 200 default seeds, 1 of 512, seed 42. A build partway through read 7 on the census's seeds, since moving a root moves what is wired above it, so 5 hierarchical seeds are noisy and that 7 is not claimed. WHAT REMAINS, MEASURED: 10 of the 15 read a child's output, which a per-module analysis treats as unknown, and 5 stay within the top and are not explained. .38 owns both. SOUNDNESS, SINCE A WRONG KNOWN BIT WOULD BE SILENT: per-gate against the exhaustive evaluator on real generated gates, with floors of over 2,000 gates and 100,000 bits. Induction cycle by cycle on real modules from reset with random inputs, also floored. ON REAL TOOLS: all 19 outputs this newly proved constant held exactly one value over 1,024 vectors in Icarus on the old text. THAT CHECK FIRST READ AS A BUG: 4 replaced outputs were moving, and they were roots already a literal, which the old repair had replaced too, so the old text's output was not the root it had asked about. The repair's log now says which is which. A second probe of mine could not match instout_0_3 or read an always_comb block and reported that all 15 stayed in the top, and I distrusted it because I expected otherwise. WHAT MOVED: 16 of 200 default modules, and every changed output that was not replaced has different input ports, since the testbench assigns stimulus by port. 3 goldens, each read and accepted under COMMIT.md's protocol, with Verilator and Icarus clean: 2 with 0 constant outputs before and after, and bounded_recursive_library going from 0 to 1, the one cross-instance side effect. 200 default seeds on Verilator, both Yosys plans and Icarus: 200 clean. 12 strict controls, each making a named test fail: AND, slice, mux select, mux meet, adder carry and multiply rules each broken, induction not dropping knowledge in two tests, induction assuming nothing, the complement rule off, and the root check off for gates and for flops. An earlier run of them was stopped and redone, since the pinned test was already failing and they would have fired on that, with the mutation in flight restored through the tool. NOT COVERED: those 15 outputs; interior constants, on purpose; a memory read and an instance output are always unknown. Checks: cargo test --lib, --test constant_output_roots, --test snapshots and the hunt suites; scripts/hygiene.sh; scripts/book_gate.sh; scripts/check_doctrines.sh.`
+  Commit: `TRUST-HARDENING.37 — a per-bit analysis now keeps most constant top outputs out, proved against evaluation and simulation`
+
+- ID: `TRUST-HARDENING.38`
+  Status: `pending`
+  Goal: `Reach the top outputs that stay constant only across an instance, and explain the rest.`
+  Acceptance: `From .37: 15 of 386 top outputs stay provably constant, all in hierarchical profiles, plus 1 of 512 at default on seed 42. 10 of the 15 read a child's output, which known_bits treats as unknown. A child's output can be fixed whatever its inputs, or only because its parent ties an input, so a design-level pass would need each child's facts and the parent's bindings together, and a fix may belong in how a parent wires a child, which also decides .34. 5 of the 15 stay within the top module by a walk of its assigns and blocks, and those are unexplained: deep-hierarchy seed 2, dedup-identity seeds 3, 4 and 5, all-live seed 4. Start by asking whether known_bits reaches them at all, since parents do go through the repair, and whether the walk is right. Seed 42's o_2 reads a for-fold XOR that folds to 0, which is about equal chunks and not known bits. WATCH: moving a root moves what is wired above it, so measure on more than 5 seeds before believing a small change.`
   Verification: `pending`
   Commit: `pending`
 
@@ -328,8 +335,8 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.37` | `pending` | 30 top outputs are still provably constant, and most fold with combinational rules alone. |
-| 2 | `TRUST-HARDENING.34` | `pending` | A campaign says it exercised memories, and in one profile most do nothing. |
+| 1 | `TRUST-HARDENING.34` | `pending` | A campaign says it exercised memories, and in one profile most do nothing. |
+| 2 | `TRUST-HARDENING.38` | `pending` | 15 top outputs stay constant, 10 of them across an instance and 5 unexplained. |
 | 3 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
 | 4 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
 | 5 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
@@ -368,11 +375,14 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.33` | `done` | **Most memories in `all-live` do nothing.** One case of a wider finding: 27.9 % to 85.2 % of nets never change. A coverage defect, owned by `.34` and `.35`. |
 | — | `TRUST-HARDENING.35` | `done` | **Nothing reported how much of a design moves.** A tool does now: 27.9 % to 85.2 % of nets never change, and 40 of 393 top outputs are constant. |
 | — | `TRUST-HARDENING.36` | `done` | **A top output could be a literal behind a name.** Now it cannot, on 200 default seeds, and constant outputs fell from 40 to 30 of about 390. |
+| — | `TRUST-HARDENING.37` | `done` | **Most constant top outputs came from reasoning no pass did.** A per-bit analysis with induction takes them from 30 to 15 of about 390, and to 1 of 512 at default. |
 
 ## Decisions
 
 - `2026-11-06`: **Defects first.** `.1` and `.2` are wrong today, and the rest are missing defenses.
 - `2026-11-06`: **Each leaf confirms absence before building.** A keyword search of 114 trees can miss the words a tree actually uses.
+
+- `2026-11-07`: **Per-bit reasoning is asked only about output roots.** Folding every interior net it proves constant would make the output cleaner and the campaign weaker: logic a tool can fold is what exercises that tool's optimizer, and the Verilator shift bug in `.28` was found in exactly such logic. Rule 9 is about outputs, so that is where this acts.
 
 - `2026-11-06`: **The reproducer for `.28`, kept here because scratch does not last.** Verilator 5.050 with `--binary`, fixed upstream in 5.052 by `verilator/verilator#7977`. This prints `13f800`, and Icarus, Yosys and `-fno-dfg-peephole` all give `0013f8`. It needs the module on its own: 1,696 such modules in one file all read right, and `--trace` also hides it.
 
@@ -432,6 +442,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-07` | `TRUST-HARDENING.37` | `cargo test --lib`, `--test constant_output_roots`, `--test snapshots` and the hunt suites; soundness against the evaluator, against cycle simulation and on Icarus; a 200-seed hunt; a full census; 12 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 19 of 19 newly proved outputs held one value. Constant outputs 15 of 386. |
 | `2026-11-06` | `TRUST-HARDENING.36` | `cargo test --lib`, `--test constant_output_roots`, `--test snapshots`, `--test pipeline`; 200 modules diffed against the old binary; a 200-seed hunt on real tools; a full census; 2 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 3 modules and 1 golden moved, all this class. 40 constant outputs became 30. |
 | `2026-11-06` | `TRUST-HARDENING.35` | `scripts/activity_census.py --self-test` and a full census; `scripts/rtl_netlist_equiv.py --self-test`; a build of the commit before today's fold work; `scripts/hygiene.sh`; `scripts/book_gate.sh`; `scripts/check_doctrines.sh`. | 50 designs. 65 of 393 outputs never moved, 40 provably constant. Not a regression. |
 | `2026-11-06` | `TRUST-HARDENING.33` | Three measurements over real tools, figures asserted by the closing script. | 19 of 27 memories stuck, all explained. 27.9 % to 85.2 % of nets never change. |
@@ -454,6 +465,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.37` | `TRUST-HARDENING.37 — a per-bit analysis now keeps most constant top outputs out, proved against evaluation and simulation` | Moves 16 of 200 default modules and 3 reviewed goldens. |
 | `TRUST-HARDENING.36` | `TRUST-HARDENING.36 — a top output could be a literal behind a name, which Rule 9 exists to prevent, and now it cannot` | Moves 3 of 200 default modules and 1 reviewed golden. |
 | `TRUST-HARDENING.35` | `TRUST-HARDENING.35 — a tool now says how much of a design moves, and a tenth of top outputs turned out to be constant` | A tool, an example and the book. No generated output moves. |
 | `TRUST-HARDENING.33` | `TRUST-HARDENING.33 — most memories in all-live do nothing, and that turned out to be one case of how little of a design moves` | Records only. |
@@ -474,6 +486,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-07`: `.38` registered from `.37`.
 - `2026-11-06`: `.37` registered from `.36`.
 - `2026-11-06`: `.36` registered from `.35`.
 - `2026-11-06`: `.34` and `.35` registered from `.33`.

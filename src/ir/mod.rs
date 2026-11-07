@@ -15,6 +15,7 @@ pub mod generate_loop;
 pub mod intern;
 pub mod knob_id;
 pub mod knob_roll;
+pub(crate) mod known_bits;
 pub mod multi_output_task_emit;
 pub mod mux_if_emit;
 pub mod nested_generate_loop;

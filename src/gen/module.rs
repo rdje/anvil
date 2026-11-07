@@ -800,11 +800,14 @@ fn summarize_flop_mux_metadata(m: &mut Module) {
 /// takes on the class: an artifact that violates a by-construction guarantee is a
 /// generator bug, not an output.
 fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut SignalPool) -> u32 {
+    // What each flop must hold on every cycle, since `o_1 = flop_0` with `flop_0` stuck at its
+    // reset value is as constant as a literal, and was most of what default knobs left.
+    let facts = crate::ir::known_bits::flop_facts(m);
     let repairs: Vec<(usize, u32)> = m
         .drives
         .iter()
         .enumerate()
-        .filter(|(_, (_, root))| output_root_has_empty_deps(m, *root))
+        .filter(|(_, (_, root))| output_root_has_empty_deps(m, *root, &facts))
         .map(|(idx, (port, _root))| {
             let width = m
                 .outputs
@@ -817,14 +820,33 @@ fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut Si
         .collect();
 
     for (idx, width) in &repairs {
-        // The pool's filter reads dependencies, and a gate that prints as a literal has
-        // them, so what it hands back gets the same question as the root it replaces.
+        let port = m.drives[*idx].0;
+        let name = &m
+            .outputs
+            .iter()
+            .find(|out| out.id == port)
+            .expect("drive port must exist in outputs")
+            .name;
+        // `literal` is a root that folded to a literal, which this repair has always caught.
+        // Otherwise the proof came from `known_bits`, and the two need telling apart to check it.
+        let literal = matches!(m.nodes[m.drives[*idx].1 as usize], Node::Constant { .. });
+        tracing::debug!(
+            module = %m.name,
+            output = %name,
+            literal,
+            "output root holds one value, replacing it"
+        );
+        // The pool's filter reads dependencies, and a constant gate can have them, so what it
+        // hands back gets the same question as the root it replaces. The first pick stands
+        // when it is fine, which leaves every other module's random stream where it was.
         let mut replacement = cone::pick_terminal_dep_bearing(g, m, pool, *width, None);
-        for _ in 0..REPAIR_PICKS {
-            if !emits_as_literal(m, replacement) {
-                break;
+        if crate::ir::known_bits::is_constant(m, replacement, &facts) {
+            let live = |module: &Module, node: NodeId| {
+                !crate::ir::known_bits::is_constant(module, node, &facts)
+            };
+            if let Some(found) = cone::pick_terminal_dep_bearing_where(g, m, pool, *width, live) {
+                replacement = found;
             }
-            replacement = cone::pick_terminal_dep_bearing(g, m, pool, *width, Some(replacement));
         }
         assert!(
             !matches!(m.nodes[replacement as usize], Node::Constant { .. }),
@@ -945,50 +967,29 @@ fn repair_static_fold_decision_operands(
     (repaired, skipped)
 }
 
-fn output_root_has_empty_deps(m: &Module, root: NodeId) -> bool {
+fn output_root_has_empty_deps(
+    m: &Module,
+    root: NodeId,
+    facts: &crate::ir::known_bits::FlopFacts,
+) -> bool {
     match &m.nodes[root as usize] {
+        Node::FlopQ { .. } => crate::ir::known_bits::is_constant(m, root, facts),
         Node::PrimaryInput { .. }
-        | Node::FlopQ { .. }
         | Node::MemRead { .. }
         | Node::FsmOut { .. }
         | Node::InstanceOutput { .. } => false,
         Node::Constant { .. } => true,
-        Node::Gate { deps, .. } => deps.is_empty() || emits_as_literal(m, root),
-    }
-}
-
-/// How many times a repair asks again for a root that does not print as a literal.
-const REPAIR_PICKS: usize = 8;
-
-/// Whether the emitter prints this node as a literal, however its dependencies read.
-///
-/// **A gate's `DepSet` counts operands, and an arm it can never select is still an
-/// operand.** A `CaseMux` with a constant selector and a literal arm has dependencies
-/// from its other arms and prints as `assign case_mux_0 = 28'hbbd81a3;`, which is what
-/// Rule 9 exists to prevent. `fold_proven_gates` does not catch it: it has a rule for a
-/// constant-selector `Mux` and none for these, and its prover's cost bound counts the
-/// dead arms' leaves. So this asks the emitter's own predicate, and follows a selected
-/// arm that is itself one of these, leaving one definition of what resolves statically.
-pub(crate) fn emits_as_literal(m: &Module, node: NodeId) -> bool {
-    let mut at = node;
-    // Operands have lower ids, so a chain ends, and this bound is only a backstop.
-    for _ in 0..m.nodes.len() {
-        match &m.nodes[at as usize] {
-            Node::Constant { .. } => return true,
-            Node::Gate {
-                op,
-                operands,
-                width,
-                ..
-            } => match crate::emit::sv::resolve_static_structured_gate(*op, operands, *width, m) {
-                Some(crate::emit::sv::StaticStructuredFold::Literal { .. }) => return true,
-                Some(crate::emit::sv::StaticStructuredFold::Arm(arm)) => at = arm,
-                None => return false,
-            },
-            _ => return false,
+        // A gate's `DepSet` counts operands, and an arm it can never select or a bit a
+        // mask clears is still an operand. A `CaseMux` with a constant selector and a
+        // literal arm prints as `assign case_mux_0 = 28'hbbd81a3;`, and
+        // `add & 8'h84 & add` sliced at bits 6 to 3 and reduced is always 0. Both are what
+        // Rule 9 exists to prevent, and both have dependencies. `fold_proven_gates` has a
+        // rule for a constant-selector `Mux` and none for these, and its prover's cost
+        // bound counts the dead arms' leaves.
+        Node::Gate { deps, .. } => {
+            deps.is_empty() || crate::ir::known_bits::is_constant(m, root, facts)
         }
     }
-    false
 }
 
 /// Shrink each surviving primary data input down to the highest bit
@@ -1374,6 +1375,36 @@ mod tests {
         assert!(
             sv.contains("case (sel)"),
             "mealy output decode must read `sel`:\n{sv}"
+        );
+    }
+
+    /// Outputs these seeds held at one value, which is what Rule 9 exists to prevent: a mask
+    /// clearing the bits a slice reads, `x & ~x`, and a flop stuck at its reset value. Yosys
+    /// proved most of them, and a simulator over 1024 vectors saw every one hold still.
+    #[test]
+    fn a_root_proved_constant_is_replaced() {
+        let seeds = [
+            3, 14, 26, 49, 79, 100, 104, 140, 144, 145, 146, 154, 155, 161, 192,
+        ];
+        let mut replaced_checked = 0;
+        for seed in seeds {
+            let mut generator = crate::Generator::new(crate::Config {
+                seed,
+                ..crate::Config::default()
+            });
+            let m = generator.generate_module();
+            let facts = crate::ir::known_bits::flop_facts(&m);
+            for (port, root) in &m.drives {
+                assert!(
+                    !crate::ir::known_bits::is_constant(&m, *root, &facts),
+                    "seed {seed} port {port}: this output still holds one value"
+                );
+                replaced_checked += 1;
+            }
+        }
+        assert!(
+            replaced_checked > 30,
+            "only {replaced_checked} roots were read"
         );
     }
 

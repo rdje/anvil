@@ -221,40 +221,58 @@ This is 5 seeds per profile over 256 vectors, measured on 2026-11-06:
 
 | Profile | Nets that never move | Of those, constant in the netlist | Top outputs that never move | Of those, constant |
 | --- | --- | --- | --- | --- |
-| `arithmetic-heavy` | 27.9 % | 63.4 % | 3 of 10 | 2 |
-| `default` | 28.1 % | 57.4 % | 1 of 10 | 1 |
+| `arithmetic-heavy` | 27.9 % | 63.7 % | 1 of 10 | 0 |
+| `default` | 28.1 % | 57.3 % | 0 of 10 | 0 |
 | `types-max` | 39.2 % | 59.7 % | 0 of 7 | 0 |
 | `duplication` | 39.8 % | 43.4 % | 3 of 10 | 0 |
-| `deep-hierarchy` | 43.5 % | 43.7 % | 14 of 145 | 8 |
-| `dedup-identity` | 62.5 % | 56.6 % | 25 of 157 | 17 |
+| `deep-hierarchy` | 44.1 % | 42.0 % | 7 of 147 | 2 |
+| `dedup-identity` | 58.1 % | 59.6 % | 28 of 154 | 12 |
 | `motif-max` | 63.3 % | 45.9 % | 0 of 8 | 0 |
 | `qualifiers-max` | 65.5 % | 55.1 % | 3 of 10 | 0 |
 | `structured-emission-max` | 66.4 % | 49.5 % | 3 of 10 | 0 |
-| `all-live` | 85.5 % | 44.0 % | 2 of 20 | 2 |
+| `all-live` | 85.5 % | 44.1 % | 1 of 20 | 1 |
 
 So a large design tests much less logic than its size suggests, and the profile that
 turns the most on moves the least. Most of what stands still is the generator's doing
 and not the stimulus's: Yosys can prove it constant. The rest is either still computed,
 so a better stimulus might move it, or removed as unused, which says nothing either way.
 
-**A top output can be constant too.** 30 of those 387 top outputs are, which is what
-[Rule 9](structural-rules.md) says is useless. Rule 9 counts dependencies and not
-values, and this shows the gap. One way it happened is now closed. A `case` whose
-selector is a constant prints as just the arm it selects, and when that arm was a
-literal, an output came out like this, on three of 200 default seeds:
+**A top output can be constant too**, which is what [Rule 9](structural-rules.md)
+says is useless. Rule 9 counts dependencies and not values, and each of these has
+dependencies:
 
 ```systemverilog
-assign case_mux_0 = 28'hbbd81a3;
+assign case_mux_0 = 28'hbbd81a3;              // a case with a constant selector and a literal arm
 assign o_0 = case_mux_0;
+
+assign and_114 = add_53 & 8'h84 & add_57;     // the mask clears bits 6 to 3, whatever the adders do
+assign slice_35 = and_114[6:3];
+assign red_and_3 = &(slice_35);
+assign o_2 = {8{red_and_3}};
+
+assign and_1 = slice_0 & 17'h1ae69 & not_2;   // not_2 is ~slice_0, so this is x & ~x
+assign o_1 = and_1;
+
+always_ff @(posedge clk or negedge rst_n)     // holds its reset value on every cycle
+    if (!rst_n) flop_0 <= 2'h0; else flop_0 <= flop_0 & i_1;
+assign o_1 = flop_0;
 ```
 
-The gate still listed its other arms as dependencies, though it could never select
-them, so the structural check passed. The repair for constant outputs now asks the
-emitter whether a root will print as a literal.
+So the repair for constant outputs now tracks each bit of a root: what it must be, whatever
+the inputs do. A flop is reasoned about by induction. Assume each one holds its reset
+value, evaluate its next-state logic under all those assumptions, drop any bit it does not
+preserve, and repeat until nothing changes. What is left holds on every cycle after reset.
 
-The other 30 are open. Yosys folds 24 of them with combinational rules alone, and the
-other 6 need it to prove a flop never leaves its reset value, which no reading of one
-cone at a time can see.
+This only ever replaces roots. Logic inside a design that folds to a constant stays, because
+that is exactly what exercises a tool's optimizer, and the
+[Verilator shift bug](synthesizability.md#a-real-mismatch-worked-through) was found in logic
+like it.
+
+Constant top outputs fell from 40 of 393 to 15 of 386, on these seeds. Over 200 seeds at
+default knobs, 1 of 512 is left. In seven of the ten profiles above none is left, and all 15
+are in `deep-hierarchy`, `dedup-identity` and `all-live`. 10 of them read a child's output,
+which a repair of one module at a time cannot see into. The other 5 stay within the top
+module, and we have not explained them yet.
 
 ## Why not use the oracle to filter?
 
