@@ -104,16 +104,16 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.49 — a replay on designs the solver cannot answer found a real Yosys miscompile, and a counterexample now has to hold in two simulators`
 
 - ID: `TRUST-HARDENING.8c`
-  Status: `pending`
+  Status: `done`
   Goal: `Make the equivalence check a tool_matrix column.`
   Acceptance: `The parent's Acceptance asks for a column, and .8a is a standalone census. Add an opt-in column with the same verdicts, off the wire when not asked for, and the bound in the report. Its cost is the design question: a census of 100 cases took over half an hour, so it cannot join a default run.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-07. tool_matrix --netlist-equiv ASKS EVERY ACCEPTED UNIT. (1) THE DESIGN QUESTION: it runs scripts/rtl_netlist_equiv.py and reads one line of JSON, and is no Rust port. That script holds the verdicts, the replay rule that took three tries, 62 self-test rows and their controls, and a second implementation would be a shadow that could drift with nothing going red (0033). The cost is that the column needs a checkout and python3, and it finds its tools on PATH, so --yosys-bin does not reach it. Both are stated in the guide and the book. (2) THE COST, THE LEAF'S OTHER QUESTION: it is opt-in, and on --mux-if-gate 12 modules took 46 s against 1 s without it, mostly on the small designs and the plants' replays. Each of the 24 questions took under 0.5 s. (3) WHAT A RUN DOES: the 8 small designs run once, first, and a wrong answer stops it. The first unit of each scenario plants a mismatch. A counterexample or an error fails the run and keeps the design. A timeout does not. No plant caught anywhere fails it, since nothing then shows a proof here could have failed. A plant reading proved stops it at once. (4) OFF THE WIRE: without the flag the report's keys match a run with an absent script, and neither holds a key with netlist in it. Old checkpoints load, and a checkpoint asked under another bound is not reused. (5) ON THE REAL BINARY: each path above read as it should: absent 0, wrong small design 1, plant proved 1, no plant 1, finding 1. On real tools: 24 proved, 3 of 3 plants caught and confirmed. The design path has an end-to-end test on the real script, 16 s. (6) CHECKS: 17 new Rust tests and 6 new script rows, 62 of 62. 19 strict controls, 9 on the library, 5 on the binary and 5 on the script, each reading its own test, with one reading the crash its mutation causes. 3 needed a second run for reasons in my setup: a filter that never ran the test, a pattern cargo fmt had moved, and a wrapper that read a crash as silent. (7) WHAT THIS CHANGED BESIDES: a missing simulator used to raise out of a replay and could end a census. It now leaves a lead, S55. (8) WHAT REMAINS: an installed tool_matrix with no checkout records no column. No gate turns this on, so nothing runs it unless asked. The hierarchy gate's 225 scenarios would take hours at this cost, and I did not run that.`
+  Commit: `TRUST-HARDENING.8c — RTL against netlist is now an opt-in tool_matrix column, with one implementation of its verdicts`
 
 - ID: `TRUST-HARDENING.8d`
   Status: `pending`
   Goal: `Get an answer on the profiles that only time out.`
-  Acceptance: `On the census before .8a closed, 30 of 100 cases were a timeout: dedup-identity and deep-hierarchy every time, arithmetic-heavy 8 of 10, types-max 2 of 10. A timeout is reported honestly as no answer, but it means this check says nothing about those profiles at all. Measure what the time goes on, then try the cheap routes first: a longer limit on a few cases to find out whether they ever finish, a smaller generation size, fewer cycles, or proving one module at a time. State what remains unanswered. [ADDED 2026-11-07, from .41: all-live used to answer and no longer does, 8 proved and 2 refines_unknown to 10 timeout, once its designs stopped folding their selectors and gained 3.8 times the moving nets. That makes 40 of 100 cases, and all-live is the profile a netlist answer would mean the most on.] [ADDED 2026-11-07, from .8b and .49: RANDOM STIMULUS IS A ROUTE, MEASURED. The replay driven by 64 random steps instead of a model found a real Yosys miscompile on 2 of 13 designs where the solver only times out, which no amount of waiting for the solver would have told me sooner. It proves nothing, so a clean run is still no answer, but it can falsify. Decide whether it joins the census as its own verdict, say simulated_agree, and how many steps it runs, since a run took from 2 s to 20 minutes a design, and arithmetic-heavy seed 0's gate-level simulation hit its 900 s limit. Only a bit that survives .8b's rule can read as a finding. It also reaches an owner question: if this is an oracle, is it inside "no bundled oracle"? I read it as inside, since it compares a tool's output with its own input.]`
+  Acceptance: `On the census before .8a closed, 30 of 100 cases were a timeout: dedup-identity and deep-hierarchy every time, arithmetic-heavy 8 of 10, types-max 2 of 10. A timeout is reported honestly as no answer, but it means this check says nothing about those profiles at all. Measure what the time goes on, then try the cheap routes first: a longer limit on a few cases to find out whether they ever finish, a smaller generation size, fewer cycles, or proving one module at a time. State what remains unanswered. [ADDED 2026-11-07, from .41: all-live used to answer and no longer does, 8 proved and 2 refines_unknown to 10 timeout, once its designs stopped folding their selectors and gained 3.8 times the moving nets. That makes 40 of 100 cases, and all-live is the profile a netlist answer would mean the most on.] [ADDED 2026-11-07, from .8b and .49: RANDOM STIMULUS IS A ROUTE, MEASURED. The replay driven by 64 random steps instead of a model found a real Yosys miscompile on 2 of 13 designs where the solver only times out, which no amount of waiting for the solver would have told me sooner. It proves nothing, so a clean run is still no answer, but it can falsify. Decide whether it joins the census as its own verdict, say simulated_agree, and how many steps it runs, since a run took from 2 s to 20 minutes a design, and arithmetic-heavy seed 0's gate-level simulation hit its 900 s limit. Only a bit that survives .8b's rule can read as a finding. It also reaches an owner question: if this is an oracle, is it inside "no bundled oracle"? I read it as inside, since it compares a tool's output with its own input.] [ADDED 2026-11-07, from .8c: MODULE BY MODULE THE SOLVER IS FAST. Through the new column on --mux-if-gate, all 24 questions on 12 modules took under 0.5 s each. Those modules are small, so this does not say the profiles that time out would answer, but it is the first measurement of the route this leaf names, proving one module at a time.]`
   Verification: `pending`
   Commit: `pending`
 
@@ -433,33 +433,32 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
-| 2 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
-| 3 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
-| 4 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
-| 5 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 6 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 7 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
-| 8 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
-| 9 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 10 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 11 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 12 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 13 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 14 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 15 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 16 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 17 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 18 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 19 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 20 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 21 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 22 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 23 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
-| 24 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
-| 25 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
-| 26 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
-| 27 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
+| 1 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
+| 2 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
+| 3 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
+| 4 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 5 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 6 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
+| 7 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
+| 8 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 9 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 10 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 11 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 12 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 13 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 14 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 15 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 16 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 17 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 18 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 19 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 20 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 21 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 22 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
+| 23 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 24 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
+| 25 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
+| 26 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -488,8 +487,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.48` | `done` | **A test had failed since `.37`, and my focused checks never ran its target.** The test asserted a measurement and now asserts the property. A source change now has to pass every fast target to land. |
 | — | `TRUST-HARDENING.8b` | `done` | **Every counterexample is replayed, in two simulators.** A difference only in Icarus is a lead, since an unknown can decide what a simulator prints. |
 | — | `TRUST-HARDENING.49` | `done` | **A real Yosys miscompile, in `opt_muxtree`, on 2 of 13 designs the solver cannot answer.** Fixed upstream in 0.69, and this host runs 0.68. |
+| — | `TRUST-HARDENING.8c` | `done` | **RTL against netlist is now a `tool_matrix` column**, opt-in, off the wire, and running the same script as the census, so its verdicts have one implementation. |
 
 ## Decisions
+
+- `2026-11-07`: **The column runs the script, and is not a Rust port of it.** The verdicts rest on a rule that took three tries and 62 self-test rows, and two implementations would drift with nothing going red. The cost, a checkout and `python3` for one opt-in column, is stated where a user reads it. If this ever has to reach `anvil hunt` or MCP, that is the moment to move the logic into the library, and the script's self-test comes with it.
 
 - `2026-11-07`: **A simulator's defined bit is not evidence on its own.** `case` on an `x` takes `default`, so a bit can look defined with an unknown deciding it. Confirming a difference now takes a second simulator with no unknowns, across start states, because the first rule called 3,364 bits wrong on a design with nothing wrong.
 - `2026-11-07`: **Steady across a few samples is not steady.** Four start states called a bit steady that moves on 11 of 42. A rule built on samples says how many it took and why, and this one also asks the netlist to be wrong from every start, which is what a deterministic miscompile does.
@@ -588,6 +590,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-07` | `TRUST-HARDENING.8c` | Real gate on real tools; the real binary through 6 paths; 17 Rust tests; self-test; 19 strict controls | 24 proved, 3 of 3 plants confirmed, 46 s against 1 s. 62 of 62. All 19 controls read their own failure. |
 | `2026-11-07` | `TRUST-HARDENING.8b`, `.49` | Self-test on real tools; 21 strict controls; census over 2 seeds in 10 profiles; random-stimulus replay on 13 designs; pass-by-pass bisect; upstream's rule applied by hand through the same synthesis; shape scan over 100 designs; 42-start measurement | 56 of 56, 21 of 21 detected. 40 cases, 24 proved, 16 timeout, 10 of 10 answered plants confirmed. 10 to 0 and 367 to 0 with upstream's rule, and 10 and 367 unchanged in the control. Not run on a fixed Yosys. |
 | `2026-11-07` | `TRUST-HARDENING.48` | Bisect with forced rebuilds; the banked `--case-qualifier-gate` command on Verilator, both Yosys modes and Icarus; whole `cargo test --no-fail-fast`; `probe_commit_slice.sh` 22 rows; 13 strict controls | `coverage_gaps = []` and 52/0 on every column, 318 qualified statements. 1,267 passed, 0 failed, 31 ignored. |
 | `2026-11-07` | `TRUST-HARDENING.41` | Census at 5 seeds and 256 vectors; sweeps on Verilator 5.050 and on a scratch 5.054, plus 20 seeds of the 4 changed profiles; `rtl_netlist_equiv` on those 4; 200 default designs old against new; memories over 32 seeds; `cargo test` with the new test; `hunt_sweep --self-test` 13 rows; reverifier self-test; 12 strict controls | `all-live` 84.4 % to 61.2 %. 54 of 55 on 5.050, the known bug on an identical design, and 135 of 135 on 5.054. `default` identical. `all-live` loses its netlist answer. Full `cargo test` 1,266 passed and 1 failed, the failure dating from `.37` and now `.48`. |
@@ -620,6 +623,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.8c` | `TRUST-HARDENING.8c — RTL against netlist is now an opt-in tool_matrix column, with one implementation of its verdicts` | Moves no generated output. The report is unchanged without the flag. |
 | `TRUST-HARDENING.8b`, `.49` | `TRUST-HARDENING.49 — a replay on designs the solver cannot answer found a real Yosys miscompile, and a counterexample now has to hold in two simulators` | Moves no generated output. |
 | `TRUST-HARDENING.48` | `TRUST-HARDENING.48 — a test had failed since .37 and no check I ran could see it, and a source change now has to pass every fast target to land` | Moves no generated output. |
 | `TRUST-HARDENING.41` | `TRUST-HARDENING.41 — what held all-live still was a constant selector, and refusing one takes it from 84.4 % to 61.2 %` | Moves 3 sweep profiles and 1 preset. `default` and the goldens are byte-identical. |
@@ -650,6 +654,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-07`: `.8c` closed. `tool_matrix --netlist-equiv` runs the census's script, one unit at a time.
 - `2026-11-07`: `.8b` and `.49` closed. A counterexample is replayed in two simulators, a Yosys 0.68 miscompile is root-caused, and `.50`, `.51` and `.52` opened.
 - `2026-11-07`: `.48` closed, and `commit_slice.sh` now runs every fast target on a source change.
 - `2026-11-07`: `.46`, `.47` and `.48` registered from `.41`, and `.8d` and `.20` updated with what it measured.

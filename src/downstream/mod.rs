@@ -39,6 +39,7 @@
 //! the one hardened invocation set rather than forking a second.
 
 mod bounded;
+pub mod netlist_equiv;
 use crate::config::Config;
 use crate::introspect::content_run_id;
 use crate::mem_guard::{AbortReason, MemGuard, MemLimits};

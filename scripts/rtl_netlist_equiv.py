@@ -50,12 +50,17 @@ status is read, and an error is its own outcome and never a proof. Rows are writ
 
 NOT A GATE: it builds and shells out. Exit `0` measured, `1` at least one counterexample, `2` a floor. Scratch goes under
 `.cache/scratch/rtl-netlist-equiv/`, and each Yosys run gets its own TMPDIR.
+
+`tool_matrix --netlist-equiv` RUNS THIS FILE, so there is one implementation of these verdicts. `--instruments` holds the floor once
+per run, and `--design` answers for one unit and prints JSON. Both write only under `--work`.
 """
 
 from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
+import io
 import json
 import os
 import pathlib
@@ -470,7 +475,7 @@ def replay(gold: pathlib.Path, gate: pathlib.Path, source: str, plan: str, model
         (work / "net").mkdir(exist_ok=True)
         rtl = simulate([gold], bench, work / "rtl", steps, len(outputs))
         net = simulate([netlist], bench, work / "net", steps, len(outputs))
-    except (ValueError, subprocess.TimeoutExpired) as exc:
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         return {"verdict": "lead", "reason": f"not replayed: {str(exc)[:200]}"}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -807,12 +812,102 @@ def self_test() -> int:
         os.environ["PATH"] = was_path
         check(f"S50 a second run that cannot start leaves a lead, and says why: {got['why']}",
               got["verdict"] == "lead" and ("the second run could not say" in got["why"] or got["why"].startswith("they agree")))
-        total = 48 + len(rows) + len(direct)
+        no_sim = work / "no-simulator"
+        (no_sim / "bin").mkdir(parents=True)
+        (no_sim / "bin" / "yosys").write_text(f'#!/bin/bash\nexec "{shutil.which("yosys")}" "$@"\n')
+        (no_sim / "bin" / "yosys").chmod(0o755)
+        os.environ["PATH"] = str(no_sim / "bin")
+        got = replay_only_checks(plan, no_sim / "cases")[1]
+        os.environ["PATH"] = was_path
+        check(f"S55 no simulator leaves a lead, and says why: {got['why'][:70]}", got["verdict"] == "lead" and got["why"].startswith("not replayed: "))
+        unit = work / "unit"
+        unit.mkdir()
+        (unit / "t.sv").write_text("module t(input logic clk, input logic rst_n, input logic [7:0] a, output logic [7:0] o);\n    assign o = a ^ 8'h5a;\nendmodule\n")
+        (unit / "m.sv").write_text(OPT_MUXTREE_MISCOUNT)
+        def json_out(*argv: str) -> tuple[int, dict]:
+            done = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), *argv], capture_output=True, text=True, timeout=900)
+            return done.returncode, json.loads(done.stdout.splitlines()[-1])
+        code, clean = json_out("--design", str(unit / "t.sv"), "--work", str(unit / "clean"), "--plant", "--cycles", "2", "--limit", "20")
+        check("S51 --design answers for both plans, states its bound, and a plant reads confirmed",
+              code == 0 and [r["verdict"] for r in clean["rows"]] == ["proved", "proved"] and [r["plan"] for r in clean["rows"]] == ["without-abc", "with-abc"]
+              and clean["cycles"] == 2 and clean["limit_s"] == 20 and clean["control"]["replay"]["verdict"] == "confirmed")
+        code, bug = json_out("--design", str(unit / "m.sv"), "--work", str(unit / "bug"), "--cycles", "2", "--limit", "20")
+        check("S52 --design carries a counterexample and its replay in the JSON, and exits 0, since it is a verdict and not a floor",
+              code == 0 and bug["control"] is None and all(r["verdict"] in ("counterexample", "proved") for r in bug["rows"])
+              and all(r["replay"]["verdict"] == "confirmed" for r in bug["rows"] if r["verdict"] == "counterexample"))
+        code, held = json_out("--instruments", "--work", str(unit / "instruments"))
+        check("S53 --instruments holds, counts 8 small designs, and names what this host carries",
+              code == 0 and held["small_designs"] == 8 and held["wrong"] == [] and isinstance(held["known_tool_bugs"], list))
+        # A plant that changes nothing must read as proved, and that has to stop the run, or a proof here means nothing.
+        real_plant = globals()["plant_mismatch"]
+        globals()["plant_mismatch"] = lambda source: source
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            floored = design_json([unit / "t.sv"], 2, 20, unit / "floor", True)
+        globals()["plant_mismatch"] = real_plant
+        check("S56 --design stops on a plant that reads as proved, and says why", floored == 2 and "read as proved" in stdout.getvalue())
+        missing = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "--design", str(unit / "t.sv")], capture_output=True, text=True, timeout=120)
+        check("S54 --design with nowhere to write is refused", missing.returncode == 2 and "--work" in missing.stderr)
+        total = 54 + len(rows) + len(direct)
     else:
         print("SKIP  S18 yosys is not installed, so the small designs did not run")
         total = 47
     print(f"rtl-netlist-equiv self-test: {total - failures} of {total} rows passed")
     return 1 if failures else 0
+
+
+def all_instruments(plan: str, work: pathlib.Path) -> list[dict]:
+    """Every small design with a known answer, on the real tools. Any row not `ok` means the bench is wrong."""
+    return instrument_checks(plan, work) + replay_only_checks(plan, work / "direct")
+
+
+def known_tool_bugs(rows: list[dict]) -> list[str]:
+    """What the small designs say about this host's tools, so a reader can weigh a `confirmed`."""
+    return ["yosys opt_muxtree miscount, fixed in 0.69"] if any(r["name"] == "the shape Yosys 0.68 miscompiles" and r["verdict"] == "confirmed" for r in rows) else []
+
+
+def instruments_json(work: pathlib.Path) -> int:
+    """The floor for a run that measures one design at a time. Exit `0` holds and `2` does not, and a reader gets the reason either way."""
+    plan = ywc.plans_from_source(ywc.DOWNSTREAM.read_text(encoding="utf-8"))["without-abc"]
+    rows = all_instruments(plan, work)
+    wrong = [r for r in rows if not r["ok"]]
+    print(json.dumps({"small_designs": len(rows), "wrong": [r["name"] for r in wrong], "known_tool_bugs": known_tool_bugs(rows)}))
+    return 2 if wrong else 0
+
+
+def design_json(files: list[pathlib.Path], cycles: int, limit: int, work: pathlib.Path, plant: bool) -> int:
+    """One unit through both plans, as JSON, and a plant if asked. Exit `2` only for a floor: a counterexample is a verdict in the JSON."""
+    if not files:
+        print(json.dumps({"error": "no design files"}))
+        return 2
+    plans = ywc.plans_from_source(ywc.DOWNSTREAM.read_text(encoding="utf-8"))
+    work.mkdir(parents=True, exist_ok=True)
+    source = "\n".join(path.read_text(encoding="utf-8") for path in files)
+    joined = work / "joined.sv"
+    joined.write_text(source)
+    resets = resets_in(source)
+    rows = []
+    for mode, plan in plans.items():
+        result = run_case(joined, joined, plan, cycles, resets, limit, work / mode)
+        if result["verdict"] == "counterexample":
+            result = {**result, **settle_counterexample(joined, source, plan, cycles, resets, limit, work / mode)}
+        rows.append({"plan": mode, **result})
+    control = None
+    broken_text = plant_mismatch(source) if plant else None
+    if broken_text:
+        broken = work / "broken.sv"
+        broken.write_text(broken_text)
+        plan = plans["without-abc"]
+        result = run_case(joined, broken, plan, cycles, resets, limit, work / "control")
+        control = {"plan": "without-abc", **result}
+        if result["verdict"] == "proved":
+            print(json.dumps({"error": "a planted mismatch read as proved, so no proof here means anything", "control": control}))
+            return 2
+        if result["verdict"] == "counterexample":
+            run_case(joined, broken, plan, cycles, resets, limit, work / "control-unknown", start=START_UNKNOWN)
+            control["replay"] = replay(joined, broken, source, plan, [work / "control-unknown", work / "control"], work / "control-replay")
+    print(json.dumps({"cycles": cycles, "limit_s": limit, "rows": rows, "control": control}))
+    return 0
 
 
 def replay_floor(controls: list[dict]) -> None:
@@ -829,8 +924,7 @@ def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[li
     configs = hunt_sweep.derive_all(BINARY, profiles)
     shutil.rmtree(SCRATCH, ignore_errors=True)
     SCRATCH.mkdir(parents=True)
-    wrong = [r for r in instrument_checks(plans["without-abc"], SCRATCH / "instruments") if not r["ok"]]
-    wrong += [r for r in replay_only_checks(plans["without-abc"], SCRATCH / "direct") if not r["ok"]]
+    wrong = [r for r in all_instruments(plans["without-abc"], SCRATCH / "instruments") if not r["ok"]]
     if wrong:
         raise Floor(f"a small design with a known answer got the wrong one, so the bench is wrong: {wrong}")
     rows: list[dict] = []
@@ -902,9 +996,19 @@ def main() -> int:
     parser.add_argument("--profiles", help="comma-separated subset of hunt_sweep's profiles")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--design", nargs="+", type=pathlib.Path, help="one unit's files, for tool_matrix: answers as JSON")
+    parser.add_argument("--instruments", action="store_true", help="the small designs alone, for tool_matrix: answers as JSON")
+    parser.add_argument("--work", type=pathlib.Path, help="where --design and --instruments write")
+    parser.add_argument("--plant", action="store_true", help="with --design, also plant a mismatch and read what it does")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
+    if args.instruments or args.design:
+        if args.work is None:
+            parser.error("--design and --instruments need --work")
+        if args.instruments:
+            return instruments_json(args.work)
+        return design_json(args.design, args.cycles, args.limit, args.work, args.plant)
     profiles = args.profiles.split(",") if args.profiles else [p for p in hunt_sweep.PROFILES if p not in SKIP_PROFILES]
     try:
         rows, extra = census(args.seeds, args.cycles, args.limit, profiles)

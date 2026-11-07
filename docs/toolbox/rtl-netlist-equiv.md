@@ -30,10 +30,17 @@ exact strings, since `sat -timeout 30` in the echoed command is not a timeout.
 ## How to run it
 
 ```bash
-python3 scripts/rtl_netlist_equiv.py --self-test                # 56 rows, 10 of them on real tools
+python3 scripts/rtl_netlist_equiv.py --self-test                # 62 rows, 15 of them on real tools
 python3 scripts/rtl_netlist_equiv.py --seeds 2 --profiles default
 python3 scripts/rtl_netlist_equiv.py --seeds 5 --json           # every profile: over half an hour
+cargo run --release --bin tool_matrix -- --out ./tm --mux-if-gate --netlist-equiv   # as a column, on any gate
 ```
+
+**`tool_matrix --netlist-equiv` runs this file**, through `--instruments` once per run and `--design <files> --work <dir>` per unit,
+each of which prints one line of JSON. So there is one implementation of these verdicts, and the rule that took three tries lives in
+one place. A floor exits `2` and stops the run. A counterexample exits `0`, since it is a verdict, and the column reads it and fails the
+run at the end. Its cost is that the column needs a checkout and `python3`. It finds its tools on `PATH`, and `--yosys-bin` does not reach
+it. It runs both plans whatever `--yosys-mode` says.
 
 `--cycles` sets the bound (default 4) and `--limit` the solver's seconds per case (default 30). Exit `0` measured,
 `1` at least one counterexample, `2` a floor. Scratch goes under `.cache/scratch/rtl-netlist-equiv/`, which each run
@@ -55,28 +62,17 @@ if it gave a counterexample, and **a run wipes the last run's designs, so copy o
 **Measured `2026-11-06`** at `a462242b`, on Yosys 0.68, 5 seeds, 4 cycles, 30 s per question, both plans, 2,192 s in
 all: 100 cases, 68 `proved`, 2 `refines_unknown`, 30 `timeout`, 0 `counterexample`, 0 `error`.
 
-| Profile | `proved` | `refines_unknown` | `timeout` |
-| --- | --- | --- | --- |
-| `all-live` | 8 | 2 | 0 |
-| `arithmetic-heavy` | 2 | 0 | 8 |
-| `dedup-identity` | 0 | 0 | 10 |
-| `deep-hierarchy` | 0 | 0 | 10 |
-| `default` | 10 | 0 | 0 |
-| `duplication` | 10 | 0 | 0 |
-| `motif-max` | 10 | 0 | 0 |
-| `qualifiers-max` | 10 | 0 | 0 |
-| `structured-emission-max` | 10 | 0 | 0 |
-| `types-max` | 8 | 0 | 2 |
+The table per profile is in [the book](../../book/src/synthesizability.md#does-synthesis-preserve-behaviour), which is measured again when a profile changes.
 
 13 planted mismatches ran. All 10 profiles caught one, and the other 3 were timeouts, which moved on to the next
 seed. Finding a mismatch is far cheaper than proving there is none: `deep-hierarchy` and `dedup-identity` caught
 theirs within the limit and never finished a proof.
 
 **Measured again `2026-11-07`** on the 4 profiles `TRUST-HARDENING.41` changed, with the same settings: 40 cases, 30 `proved`,
-10 `timeout`, 0 `counterexample`, 0 `error`. `motif-max`, `qualifiers-max` and `structured-emission-max` read as above.
+10 `timeout`, 0 `counterexample`, 0 `error`. `motif-max`, `qualifiers-max` and `structured-emission-max` read as they did.
 **`all-live` now reads 10 `timeout`**, against 8 `proved` and 2 `refines_unknown`. That knob is the only change, and it left
 its designs with 1.5 times the nets and 3.8 times the moving nets. All 4 caught a planted mismatch, `all-live` on seed 1 after a timeout on seed 0. The
-table above is otherwise still current, since the other 6 profiles are byte-identical.
+other 6 profiles are byte-identical, so their answers stand.
 
 **The worked case is `all-live` seed 2 as generated at `a462242b`, on both plans.** `TRUST-HARDENING.34` has since
 changed that design, and it still read `refines_unknown`. `.41` then changed it again, and it reads `timeout`. From zero, one output read `1111111011111` in the RTL
@@ -89,6 +85,10 @@ defines, with the other 52 unknown in both. So Yosys did nothing wrong and the b
 **Measured again `2026-11-07`** at the close of `TRUST-HARDENING.8b`, 2 seeds in each of 10 profiles, same settings: 40 cases, 24
 `proved`, 16 `timeout`, 0 `counterexample`, 0 `error`. 14 planted mismatches ran, 4 timed out, and all 10 that got an answer
 replayed as `confirmed`, one in every profile.
+
+**As a column, measured `2026-11-07`** on `--mux-if-gate`: 3 scenarios, 12 modules, 46 s against 1 s without it. 24 `proved`, each under 0.5 s,
+and 3 of 3 plants caught and `confirmed`. Module by module the solver answers fast, which is worth reading against the `timeout`s above, though
+these modules are small.
 
 ## How a replay reads
 
@@ -150,6 +150,6 @@ it takes `-ignore_gold_x` to ask the question I meant.
 - **A replay needs Icarus and Verilator.** Without Verilator a difference stays a `lead`, and says so.
 - **A plant cannot reach a struct output**, so a design with only those gets no control. `TRUST-HARDENING.52` owns that.
 - **`sv2023-upopts` is skipped**, because Yosys cannot parse `union soft`. The warning census reports that.
-- **It is a census, not a `tool_matrix` column** yet. `TRUST-HARDENING.8c` owns that.
+- **The column needs a checkout and `python3`.** An installed `tool_matrix` with neither records no column, and says why.
 - **Zero counterexamples in 60 answered cases is not a clean bill.** It is 4 cycles, on one tool, over 5 seeds per
   profile, and `.49` then found a real miscompile on two designs those cases never answered.

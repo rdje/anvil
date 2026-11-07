@@ -484,6 +484,49 @@ default/1 with-abc: proved 1.44s
 rtl-netlist-equiv: {'proved': 4} over 4 cases, within 4 cycles
 ```
 
+It is also a `tool_matrix` column on any gate, off unless asked for:
+
+<!-- book-test: skip — requires Yosys, Icarus, Verilator and python3 on PATH; measured in docs/toolbox/rtl-netlist-equiv.md -->
+```bash
+cargo run --release --bin tool_matrix -- --out ./tm --mux-if-gate --netlist-equiv
+```
+
+```text
+tool_matrix: this host's tools carry a known bug: yosys opt_muxtree miscount, fixed in 0.69
+tool_matrix: netlist-equiv within 4 cycles, 30 s per question: proved=24 refines_unknown=0 counterexample=0 (confirmed=0) timeout=0 error=0, plants caught=3 of 3 (confirmed=3)
+```
+
+Each unit's report then carries the bound with its answer:
+
+```json
+"netlist_equiv": {
+  "cycles": 4,
+  "limit_s": 30,
+  "rows": [
+    {"plan": "without-abc", "verdict": "proved", "seconds": 0.08},
+    {"plan": "with-abc", "verdict": "proved", "seconds": 0.14}
+  ],
+  "control": {"plan": "without-abc", "verdict": "counterexample", "replay": {"verdict": "confirmed", "reason": "..."}}
+}
+```
+
+| In a `tool_matrix` run | What it does |
+| --- | --- |
+| Small designs | All 8 run once, first. A wrong answer stops the run, since the bench is then wrong |
+| Which units | Each one Verilator and Yosys both accepted, through both plans, whatever `--yosys-mode` says |
+| `control` | The first unit of each scenario also plants a mismatch |
+| `counterexample` or `error` | Fails the run, and the design stays beside the report |
+| `timeout` | No answer, and no failure |
+| No plant caught in the whole run | Fails the run, since nothing shows that a proof here could have failed |
+| No script, `python3` or `yosys` | Records no column, says why, and does not fail |
+| `--netlist-equiv` not set | Nothing in the report changes |
+
+The gate above ran 12 modules in 46 s, against 1 s without the column, mostly on the small
+designs and the replays of the plants. Each of its 24 questions took under 0.5 s. The column
+runs `scripts/rtl_netlist_equiv.py`, so there is one implementation of these verdicts, and it
+finds `yosys`, `iverilog` and `verilator` on `PATH`, not through `--yosys-bin`.
+`--netlist-equiv-cycles` and `--netlist-equiv-limit` set the bound.
+
 There are five possible answers:
 
 | Answer | What it means |
@@ -557,7 +600,7 @@ What this does not tell you:
 - **`sv2023-upopts` is skipped**, because Yosys cannot parse `union soft`.
 - **A replay needs a model**, so it reaches only what the solver answers. Random stimulus found [a real bug](#a-real-yosys-bug-found-by-a-replay) where the solver only timed out, and `TRUST-HARDENING.8d` owns making that a route.
 - **18 start states are a sample**, so a bit that moves on a rarer start could still read `confirmed`.
-- **It is a script, not a `tool_matrix` column** yet.
+- **The column needs a checkout and `python3`**, since it runs the script, so an installed `tool_matrix` with neither records no column.
 
 ### What a replay says
 

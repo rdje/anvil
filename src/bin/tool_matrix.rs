@@ -26,6 +26,9 @@ use anvil::divergence::{self, DivergenceReport};
 // `0018`) and the acceptance-divergence lane reuse the same hardened surface.
 // This binary `use`s the report type; the serialized shape is unchanged.
 use anvil::diff_sim::DiffSimReport;
+use anvil::downstream::netlist_equiv::{
+    self, Instruments, NetlistEquivReport, NetlistEquivSummary,
+};
 use anvil::metrics::{DesignMetrics, Metrics};
 use anvil::{Config, Design, Generator, GeneratorCheckpoint};
 use anyhow::{bail, Context, Result};
@@ -375,6 +378,32 @@ struct Cli {
     #[arg(long)]
     diff_sim: bool,
 
+    /// Opt-in RTL-against-netlist column (`TRUST-HARDENING.8c`). When set, each
+    /// unit Verilator and Yosys both accepted is asked whether any output can
+    /// differ from its own netlist, within `--netlist-equiv-cycles` of reset, on
+    /// both synthesis plans. A counterexample is replayed in Icarus and Verilator.
+    /// It runs `scripts/rtl_netlist_equiv.py`, which holds the verdicts, so it is
+    /// slow, needs a checkout and `python3`, and is a friendly no-op without them.
+    #[arg(long)]
+    netlist_equiv: bool,
+
+    /// How many cycles from reset `--netlist-equiv` proves. The bound is part of
+    /// the answer, and the report carries it.
+    #[arg(long, default_value_t = 4)]
+    netlist_equiv_cycles: u32,
+
+    /// Seconds the solver gets for each `--netlist-equiv` question.
+    #[arg(long, default_value_t = 30)]
+    netlist_equiv_limit: u32,
+
+    /// The script `--netlist-equiv` runs.
+    #[arg(long, default_value = netlist_equiv::DEFAULT_SCRIPT)]
+    netlist_equiv_script: PathBuf,
+
+    /// The interpreter that runs `--netlist-equiv-script`.
+    #[arg(long, default_value = "python3")]
+    netlist_equiv_python: String,
+
     /// Opt-in acceptance-divergence column
     /// (`ACCEPTANCE-DIVERGENCE-HUNTING.2c.2`, decision `0019`). When
     /// set, every unit in the per-axis subset (the same
@@ -439,6 +468,11 @@ struct ModuleReport {
     /// counterexample per the Phase-7 doctrine.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     diff_sim: Option<DiffSimReport>,
+    /// `TRUST-HARDENING.8c` — the opt-in RTL-against-netlist column. `None` unless
+    /// `--netlist-equiv` was set, its tools are present, and Verilator and Yosys
+    /// were both clean on this module. Off the wire when `None`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    netlist_equiv: Option<NetlistEquivReport>,
     /// `ACCEPTANCE-DIVERGENCE-HUNTING.2c.2` — opt-in acceptance-divergence
     /// column (decision `0019`). `None` unless `--divergence` was set AND this
     /// scenario was in the per-axis subset. `Some(DivergenceReport)` records the
@@ -662,6 +696,8 @@ struct ModuleCheckpoint {
     sv2v: bool,
     #[serde(default)]
     slang: bool,
+    #[serde(default)]
+    netlist_equiv_bound: Option<(u32, u32)>,
     yosys_mode: String,
     runtime_fingerprint: Option<String>,
     sv_hash: Option<String>,
@@ -699,6 +735,10 @@ struct DesignReport {
     /// produced a parseable AST; off the wire when `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     slang_facts: Option<AdapterFacts>,
+    /// `TRUST-HARDENING.8c` — the opt-in RTL-against-netlist column (the design-level
+    /// counterpart of `ModuleReport.netlist_equiv`). Off the wire when `None`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    netlist_equiv: Option<NetlistEquivReport>,
     /// `ACCEPTANCE-DIVERGENCE-HUNTING.2c.2` — opt-in acceptance-divergence
     /// column (decision `0019`); the design-level counterpart of
     /// `ModuleReport.divergence`. `None` unless `--divergence` was set AND this
@@ -726,11 +766,21 @@ struct DesignCheckpoint {
     sv2v: bool,
     #[serde(default)]
     slang: bool,
+    #[serde(default)]
+    netlist_equiv_bound: Option<(u32, u32)>,
     yosys_mode: String,
     runtime_fingerprint: Option<String>,
     files: Vec<DesignFileHash>,
     generator_checkpoint: Option<GeneratorCheckpoint>,
     report: DesignReport,
+}
+
+/// `TRUST-HARDENING.8c` — the run-level half of the column.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct NetlistEquivRun {
+    cycles: u32,
+    limit_s: u32,
+    instruments: Instruments,
 }
 
 #[derive(Debug, Clone, Serialize, Default)]
@@ -747,6 +797,9 @@ struct ToolSummary {
     sv2v_failed: usize,
     slang_passed: usize,
     slang_failed: usize,
+    /// `TRUST-HARDENING.8c` — the column's tally. `None`, and off the wire, when it did not run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    netlist_equiv: Option<NetlistEquivSummary>,
 }
 
 #[derive(Debug, Clone, Serialize, Default)]
@@ -1522,6 +1575,10 @@ struct MatrixReport {
     /// `slang` invocation.
     #[serde(default)]
     slang_enabled: bool,
+    /// `TRUST-HARDENING.8c` — what the small designs said, and the bound the column
+    /// asked for. `None`, and off the wire, unless the column ran.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    netlist_equiv: Option<NetlistEquivRun>,
     /// `DIFFERENTIAL-SIMULATION.3b.2` — whether `--diff-sim` was
     /// set for this run. When `false`, `diff_sim_subset` is empty
     /// and no `ModuleReport.diff_sim` is populated.
@@ -1555,6 +1612,7 @@ struct RunPlan {
 
 #[derive(Debug, Clone)]
 struct ModulePaths {
+    module_index: usize,
     file: String,
     stem: String,
     sv_path: PathBuf,
@@ -1663,6 +1721,35 @@ fn main() -> Result<()> {
     // byte-identical argv (`language: None`).
     let version_targeted = scenario_set == ScenarioSet::SvVersionSweep;
 
+    // `TRUST-HARDENING.8c` — the small designs hold this column's floor, once per run,
+    // before any unit is asked. A wrong answer stops the run here.
+    let netlist_equiv_run = match netlist_equiv_runner(&cli) {
+        Some(runner) => {
+            let work = out_dir.join(".netlist-equiv-instruments");
+            let instruments = runner
+                .instruments(&work)
+                .context("--netlist-equiv cannot hold its floor")?;
+            let _ = std::fs::remove_dir_all(&work);
+            for bug in &instruments.known_tool_bugs {
+                println!("tool_matrix: this host's tools carry a known bug: {bug}");
+            }
+            Some(NetlistEquivRun {
+                cycles: runner.cycles,
+                limit_s: runner.limit_s,
+                instruments,
+            })
+        }
+        None => {
+            if cli.netlist_equiv {
+                println!(
+                    "tool_matrix: --netlist-equiv asked for and no column recorded: {}",
+                    netlist_equiv_absent(&cli).unwrap_or_default()
+                );
+            }
+            None
+        }
+    };
+
     let mut scenario_reports = Vec::with_capacity(scenarios.len());
     let mut global_tool_summary = ToolSummary::default();
     let mut global_coverage = CoverageSummary::default();
@@ -1719,6 +1806,7 @@ fn main() -> Result<()> {
         iverilog_compile_enabled: cli.iverilog_compile,
         sv2v_enabled: cli.sv2v,
         slang_enabled: cli.slang,
+        netlist_equiv: netlist_equiv_run,
         diff_sim_enabled: cli.diff_sim,
         diff_sim_subset,
         divergence_enabled: cli.divergence,
@@ -1774,6 +1862,16 @@ fn main() -> Result<()> {
         );
     }
 
+    if let (Some(run), Some(summary)) = (&report.netlist_equiv, &report.tool_summary.netlist_equiv)
+    {
+        println!(
+            "tool_matrix: netlist-equiv {}",
+            summary.line(run.cycles, run.limit_s)
+        );
+        if let Some(failure) = summary.failure() {
+            println!("tool_matrix: netlist-equiv cannot read as clean: {failure}");
+        }
+    }
     if report.tool_summary.any_failed() {
         bail!(
             "tool_matrix detected downstream-tool failures; see {}",
@@ -6688,6 +6786,7 @@ fn module_paths(scenario_dir: &Path, seed: u64, module_index: usize) -> Result<M
         .to_string();
     let checkpoint_path = scenario_dir.join(format!("{stem}.module-report.json"));
     Ok(ModulePaths {
+        module_index,
         file,
         stem,
         sv_path,
@@ -7008,6 +7107,24 @@ fn materialize_prepared_module(
         None
     };
 
+    // `TRUST-HARDENING.8c` — the opt-in RTL-against-netlist column, on a module both
+    // Verilator and Yosys accepted. The first module of each scenario also plants a
+    // mismatch, since a proof means nothing unless one here could have failed.
+    let netlist_equiv = if tool_invocation_ok(verilator.as_ref())
+        && !yosys.is_empty()
+        && all_yosys_invocations_ok(&yosys)
+    {
+        run_netlist_equiv(
+            cli,
+            scenario_dir,
+            &prepared.paths.stem,
+            std::slice::from_ref(&prepared.paths.sv_path),
+            prepared.paths.module_index == 0,
+        )?
+    } else {
+        None
+    };
+
     // `ACCEPTANCE-DIVERGENCE-HUNTING.2c.2` — classify the tools just run on this
     // module for acceptance divergence (a pure projection; no extra spawn).
     let divergence = unit_divergence(
@@ -7033,6 +7150,7 @@ fn materialize_prepared_module(
         slang,
         slang_facts,
         diff_sim,
+        netlist_equiv,
         divergence,
         emitted_soft_union_overlay,
         emitted_combinational_function,
@@ -7373,6 +7491,59 @@ fn run_module_tools(
     Ok((verilator, yosys, iverilog_compile, sv2v, slang, slang_facts))
 }
 
+/// `TRUST-HARDENING.8c` — the bound a resumed unit must have been asked under.
+fn netlist_equiv_bound(cli: &Cli) -> Option<(u32, u32)> {
+    cli.netlist_equiv
+        .then_some((cli.netlist_equiv_cycles, cli.netlist_equiv_limit))
+}
+
+fn netlist_equiv_runner_for(cli: &Cli) -> netlist_equiv::Runner {
+    netlist_equiv::Runner {
+        python: cli.netlist_equiv_python.clone(),
+        script: cli.netlist_equiv_script.clone(),
+        // The script finds its tools on `PATH`, so that is what has to be checked, and
+        // `--yosys-bin` does not reach it.
+        yosys: "yosys".to_string(),
+        cycles: cli.netlist_equiv_cycles,
+        limit_s: cli.netlist_equiv_limit,
+    }
+}
+
+/// What keeps a requested column from running, if anything.
+fn netlist_equiv_absent(cli: &Cli) -> Option<String> {
+    netlist_equiv_runner_for(cli).missing()
+}
+
+/// The column's runner, if it was asked for and can run.
+fn netlist_equiv_runner(cli: &Cli) -> Option<netlist_equiv::Runner> {
+    (cli.netlist_equiv && netlist_equiv_absent(cli).is_none())
+        .then(|| netlist_equiv_runner_for(cli))
+}
+
+/// One unit's cell. A finding keeps its working files beside the report, since a
+/// counterexample is only useful with the design that gave it, and anything else removes them.
+fn run_netlist_equiv(
+    cli: &Cli,
+    scenario_dir: &Path,
+    stem: &str,
+    files: &[PathBuf],
+    plant: bool,
+) -> Result<Option<NetlistEquivReport>> {
+    let Some(runner) = netlist_equiv_runner(cli) else {
+        return Ok(None);
+    };
+    let work = scenario_dir.join(format!("{stem}.netlist-equiv"));
+    let report = runner.unit(files, &work, plant)?;
+    let keep = report
+        .rows
+        .iter()
+        .any(|row| row.verdict == netlist_equiv::EquivVerdict::Counterexample);
+    if !keep {
+        let _ = std::fs::remove_dir_all(&work);
+    }
+    Ok(Some(report))
+}
+
 fn run_design_tools(
     cli: &Cli,
     prepared: &PreparedDesign,
@@ -7483,6 +7654,22 @@ fn run_design_tools(
         (None, None)
     };
 
+    // `TRUST-HARDENING.8c` — the opt-in RTL-against-netlist column, on the whole design.
+    let netlist_equiv = if tool_invocation_ok(verilator.as_ref())
+        && !yosys.is_empty()
+        && all_yosys_invocations_ok(&yosys)
+    {
+        run_netlist_equiv(
+            cli,
+            scenario_dir,
+            &prepared.top,
+            &sv_paths,
+            prepared.index == 0,
+        )?
+    } else {
+        None
+    };
+
     // `ACCEPTANCE-DIVERGENCE-HUNTING.2c.2` — classify the tools just run on this
     // design for acceptance divergence (a pure projection; no extra spawn).
     let divergence = unit_divergence(
@@ -7510,6 +7697,7 @@ fn run_design_tools(
         sv2v,
         slang,
         slang_facts,
+        netlist_equiv,
         divergence,
     })
 }
@@ -7528,6 +7716,7 @@ fn write_module_checkpoint(
         iverilog_compile: cli.iverilog_compile,
         sv2v: cli.sv2v,
         slang: cli.slang,
+        netlist_equiv_bound: netlist_equiv_bound(cli),
         yosys_mode: yosys_mode_slug(cli.yosys_mode).to_string(),
         runtime_fingerprint: runtime_fingerprint.map(str::to_owned),
         sv_hash: Some(sv_hash.to_string()),
@@ -7560,6 +7749,7 @@ fn write_design_checkpoint(
         iverilog_compile: cli.iverilog_compile,
         sv2v: cli.sv2v,
         slang: cli.slang,
+        netlist_equiv_bound: netlist_equiv_bound(cli),
         yosys_mode: yosys_mode_slug(cli.yosys_mode).to_string(),
         runtime_fingerprint: runtime_fingerprint.map(str::to_owned),
         files,
@@ -7601,6 +7791,7 @@ fn checkpoint_matches_cli(checkpoint: &ModuleCheckpoint, cli: &Cli) -> bool {
         && checkpoint.iverilog_compile == cli.iverilog_compile
         && checkpoint.sv2v == cli.sv2v
         && checkpoint.slang == cli.slang
+        && checkpoint.netlist_equiv_bound == netlist_equiv_bound(cli)
         && checkpoint.yosys_mode == yosys_mode_slug(cli.yosys_mode)
 }
 
@@ -7610,6 +7801,7 @@ fn checkpoint_matches_design_cli(checkpoint: &DesignCheckpoint, cli: &Cli) -> bo
         && checkpoint.iverilog_compile == cli.iverilog_compile
         && checkpoint.sv2v == cli.sv2v
         && checkpoint.slang == cli.slang
+        && checkpoint.netlist_equiv_bound == netlist_equiv_bound(cli)
         && checkpoint.yosys_mode == yosys_mode_slug(cli.yosys_mode)
 }
 
@@ -7823,6 +8015,7 @@ fn summarize_tools(modules: &[ModuleReport]) -> ToolSummary {
             module.sv2v.as_ref(),
             module.slang.as_ref(),
         );
+        accumulate_netlist_equiv(&mut summary, module.netlist_equiv.as_ref());
     }
     summary
 }
@@ -7838,6 +8031,7 @@ fn summarize_design_tools(designs: &[DesignReport]) -> ToolSummary {
             design.sv2v.as_ref(),
             design.slang.as_ref(),
         );
+        accumulate_netlist_equiv(&mut summary, design.netlist_equiv.as_ref());
     }
     summary
 }
@@ -9520,6 +9714,11 @@ fn merge_tool_summary(dst: &mut ToolSummary, src: &ToolSummary) {
     dst.sv2v_failed += src.sv2v_failed;
     dst.slang_passed += src.slang_passed;
     dst.slang_failed += src.slang_failed;
+    if let Some(from) = &src.netlist_equiv {
+        dst.netlist_equiv
+            .get_or_insert_with(NetlistEquivSummary::default)
+            .merge(from);
+    }
 }
 
 fn merge_coverage(dst: &mut CoverageSummary, src: &CoverageSummary) {
@@ -9866,6 +10065,16 @@ fn accumulate_metrics(aggregate: &mut AggregateMetrics, metrics: &Metrics) {
         &metrics.knob_roll_attempts,
     );
     merge_count_map(&mut aggregate.knob_roll_fires, &metrics.knob_roll_fires);
+}
+
+/// `TRUST-HARDENING.8c` — stays `None`, and off the wire, until a unit carries the column.
+fn accumulate_netlist_equiv(summary: &mut ToolSummary, report: Option<&NetlistEquivReport>) {
+    if let Some(report) = report {
+        summary
+            .netlist_equiv
+            .get_or_insert_with(NetlistEquivSummary::default)
+            .add(report);
+    }
 }
 
 fn accumulate_tool_summary(
@@ -11454,6 +11663,10 @@ impl ToolSummary {
             || self.iverilog_failed() > 0
             || self.sv2v_failed > 0
             || self.slang_failed > 0
+            || self
+                .netlist_equiv
+                .as_ref()
+                .is_some_and(|summary| summary.failure().is_some())
     }
 }
 
@@ -11504,6 +11717,11 @@ mod tests {
             fail_on_coverage_gap: false,
             resume: false,
             diff_sim: false,
+            netlist_equiv: false,
+            netlist_equiv_cycles: 4,
+            netlist_equiv_limit: 30,
+            netlist_equiv_script: PathBuf::from(netlist_equiv::DEFAULT_SCRIPT),
+            netlist_equiv_python: "python3".to_string(),
             divergence: false,
         }
     }
@@ -14287,6 +14505,7 @@ mod tests {
             slang: None,
             slang_facts: None,
             diff_sim: None,
+            netlist_equiv: None,
             divergence: None,
             emitted_soft_union_overlay: false,
             emitted_combinational_function: false,
@@ -15557,6 +15776,7 @@ mod tests {
             }),
             slang_facts: None,
             diff_sim: None,
+            netlist_equiv: None,
             divergence: None,
             emitted_soft_union_overlay: false,
             emitted_combinational_function: false,
@@ -15616,6 +15836,7 @@ mod tests {
             slang: None,
             slang_facts: None,
             diff_sim: None,
+            netlist_equiv: None,
             divergence: None,
             emitted_soft_union_overlay: false,
             emitted_combinational_function: false,
@@ -15694,6 +15915,7 @@ mod tests {
             slang: None,
             slang_facts: None,
             diff_sim: None,
+            netlist_equiv: None,
             divergence: None,
             emitted_soft_union_overlay: false,
             emitted_combinational_function: false,
@@ -15769,6 +15991,7 @@ mod tests {
                 slang_facts: None,
                 yosys: vec![],
                 diff_sim: None,
+                netlist_equiv: None,
                 divergence: None,
                 emitted_soft_union_overlay: false,
                 emitted_combinational_function: false,
@@ -16258,6 +16481,7 @@ mod tests {
                 slang_facts: None,
                 yosys: vec![],
                 diff_sim: None,
+                netlist_equiv: None,
                 divergence: None,
                 emitted_soft_union_overlay: false,
                 emitted_combinational_function: false,
@@ -16449,6 +16673,7 @@ mod tests {
                 slang_facts: None,
                 yosys: vec![],
                 diff_sim: None,
+                netlist_equiv: None,
                 divergence: None,
                 emitted_soft_union_overlay: false,
                 emitted_combinational_function: false,
@@ -16509,6 +16734,232 @@ mod tests {
     /// `AdapterFacts` thread into `ModuleReport.slang_facts` and serialize there,
     /// but the field is **off the wire when `None`** (`skip_serializing_if`), so a
     /// default run (slang column off) is byte-identical to a pre-`.2c.2b` report.
+    // `TRUST-HARDENING.8c` — the RTL-against-netlist column.
+
+    #[test]
+    fn netlist_equiv_flag_defaults_off_and_carries_its_bound_when_set() {
+        use clap::Parser;
+        let off = Cli::try_parse_from(["tool_matrix", "--out", ".cache/anvil-sandbox/x"]).unwrap();
+        assert!(!off.netlist_equiv);
+        assert_eq!(netlist_equiv_bound(&off), None);
+        assert_eq!((off.netlist_equiv_cycles, off.netlist_equiv_limit), (4, 30));
+        let on = Cli::try_parse_from([
+            "tool_matrix",
+            "--out",
+            ".cache/anvil-sandbox/x",
+            "--netlist-equiv",
+            "--netlist-equiv-cycles",
+            "2",
+            "--netlist-equiv-limit",
+            "9",
+        ])
+        .unwrap();
+        assert_eq!(netlist_equiv_bound(&on), Some((2, 9)));
+    }
+
+    fn equiv_report(verdict: netlist_equiv::EquivVerdict) -> NetlistEquivReport {
+        NetlistEquivReport {
+            cycles: 4,
+            limit_s: 30,
+            rows: vec![netlist_equiv::EquivRow {
+                plan: "without-abc".to_string(),
+                verdict,
+                seconds: 1.0,
+                error: String::new(),
+                replay: None,
+            }],
+            control: Some(netlist_equiv::EquivRow {
+                plan: "without-abc".to_string(),
+                verdict: netlist_equiv::EquivVerdict::Counterexample,
+                seconds: 1.0,
+                error: String::new(),
+                replay: None,
+            }),
+        }
+    }
+
+    fn module_with_column(column: Option<NetlistEquivReport>) -> ModuleReport {
+        ModuleReport {
+            file: "mod_0.sv".to_string(),
+            name: "mod_0".to_string(),
+            metrics: Metrics::default(),
+            verilator: None,
+            iverilog_compile: None,
+            sv2v: None,
+            slang: None,
+            slang_facts: None,
+            yosys: vec![],
+            diff_sim: None,
+            netlist_equiv: column,
+            divergence: None,
+            emitted_soft_union_overlay: false,
+            emitted_combinational_function: false,
+            emitted_generate_loop: false,
+            emitted_combinational_task: false,
+            emitted_cone_function: false,
+            emitted_multi_output_task: false,
+            emitted_mux_if: false,
+            emitted_case_mux_if: false,
+            emitted_casez_mux_if: false,
+            emitted_nested_generate_loop: false,
+            structured_gates_present: 0,
+            statically_folded_structured_gates: 0,
+            slice_read_sources_taken: 0,
+            emitted_unique_case_qualifier: false,
+            emitted_priority_case_qualifier: false,
+        }
+    }
+
+    #[test]
+    fn netlist_equiv_is_off_the_wire_when_it_did_not_run() {
+        let off = serde_json::to_value(module_with_column(None)).unwrap();
+        assert!(off.get("netlist_equiv").is_none());
+        let summary = summarize_tools(&[module_with_column(None)]);
+        assert!(serde_json::to_value(&summary)
+            .unwrap()
+            .get("netlist_equiv")
+            .is_none());
+        assert!(!summary.any_failed());
+
+        let on = serde_json::to_value(module_with_column(Some(equiv_report(
+            netlist_equiv::EquivVerdict::Proved,
+        ))))
+        .unwrap();
+        assert_eq!(on["netlist_equiv"]["cycles"], 4);
+        assert_eq!(on["netlist_equiv"]["limit_s"], 30);
+        assert_eq!(on["netlist_equiv"]["rows"][0]["verdict"], "proved");
+    }
+
+    #[test]
+    fn netlist_equiv_tally_decides_whether_a_run_reads_as_clean() {
+        let clean = summarize_tools(&[module_with_column(Some(equiv_report(
+            netlist_equiv::EquivVerdict::Proved,
+        )))]);
+        assert!(!clean.any_failed());
+        let timeout = summarize_tools(&[module_with_column(Some(equiv_report(
+            netlist_equiv::EquivVerdict::Timeout,
+        )))]);
+        assert!(
+            !timeout.any_failed(),
+            "a timeout is no answer, not a failure"
+        );
+        for bad in [
+            netlist_equiv::EquivVerdict::Counterexample,
+            netlist_equiv::EquivVerdict::Error,
+        ] {
+            let summary = summarize_tools(&[module_with_column(Some(equiv_report(bad)))]);
+            assert!(summary.any_failed(), "{bad:?} read as clean");
+        }
+        let mut merged = ToolSummary::default();
+        merge_tool_summary(&mut merged, &clean);
+        merge_tool_summary(&mut merged, &clean);
+        assert_eq!(merged.netlist_equiv.unwrap().proved, 2);
+    }
+
+    #[test]
+    fn netlist_equiv_checkpoint_asked_under_another_bound_is_not_reused() {
+        let mut cli = test_cli();
+        let checkpoint = ModuleCheckpoint {
+            skip_verilator: cli.skip_verilator,
+            skip_yosys: cli.skip_yosys,
+            iverilog_compile: cli.iverilog_compile,
+            sv2v: cli.sv2v,
+            slang: cli.slang,
+            netlist_equiv_bound: None,
+            yosys_mode: yosys_mode_slug(cli.yosys_mode).to_string(),
+            runtime_fingerprint: None,
+            sv_hash: None,
+            generator_checkpoint: None,
+            report: module_with_column(None),
+        };
+        assert!(checkpoint_matches_cli(&checkpoint, &cli));
+        cli.netlist_equiv = true;
+        assert!(!checkpoint_matches_cli(&checkpoint, &cli));
+        let asked = ModuleCheckpoint {
+            netlist_equiv_bound: netlist_equiv_bound(&cli),
+            ..checkpoint
+        };
+        assert!(checkpoint_matches_cli(&asked, &cli));
+        cli.netlist_equiv_cycles += 1;
+        assert!(!checkpoint_matches_cli(&asked, &cli));
+    }
+
+    #[test]
+    fn netlist_equiv_with_no_script_records_no_column_and_does_not_fail() {
+        let dir = temp_test_dir("netlist-equiv-absent");
+        let mut cli = test_cli();
+        cli.netlist_equiv = true;
+        cli.netlist_equiv_script = dir.join("no-such-script.py");
+        assert!(netlist_equiv_absent(&cli)
+            .unwrap()
+            .contains("no-such-script.py"));
+        let got = run_netlist_equiv(&cli, &dir, "m", &[dir.join("m.sv")], true).unwrap();
+        assert_eq!(got, None);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    /// The real script on the real tools, through the design path, since that is the path no
+    /// small gate reaches. Absent tools skip it, as for every other column's end-to-end test.
+    #[test]
+    fn netlist_equiv_runs_for_real_on_a_design_and_reads_what_the_script_says() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let mut cli = test_cli();
+        cli.skip_verilator = false;
+        cli.netlist_equiv = true;
+        cli.netlist_equiv_script = root.join(netlist_equiv::DEFAULT_SCRIPT);
+        // A tight bound, since this runs on every source commit. A plant still answers well
+        // inside it, and a proof that does not is `timeout`, which the assert below allows.
+        cli.netlist_equiv_cycles = 2;
+        cli.netlist_equiv_limit = 3;
+        if netlist_equiv_absent(&cli).is_some()
+            || anvil::downstream::tool_version("verilator").is_none()
+        {
+            eprintln!("netlist_equiv end-to-end: tools absent; skip");
+            return;
+        }
+        let out_root = temp_test_dir("netlist-equiv-design");
+        let scenario = make_scenario(
+            "netlist_equiv_case",
+            "netlist equiv test",
+            with_hierarchy_wrapper(
+                share_heavy_comb_only_config(ConstructionStrategy::Interleaved, 29, 0.9),
+                2,
+                4,
+            ),
+        )
+        .expect("scenario");
+        let scenario_dir = out_root.join(&scenario.name);
+        fs::create_dir_all(&scenario_dir).unwrap();
+        let mut generator = Generator::new(scenario.config.clone());
+        let prepared = prepare_design(&mut generator, &scenario_dir, 0, SvVersion::Sv2012).unwrap();
+        for module in &prepared.modules {
+            fs::write(&module.sv_path, &module.sv_text).unwrap();
+        }
+        let report = run_design_tools(&cli, &prepared, None).unwrap();
+        let column = report.netlist_equiv.expect("the column ran");
+        assert_eq!((column.cycles, column.limit_s), (2, 3));
+        assert_eq!(
+            column
+                .rows
+                .iter()
+                .map(|r| r.plan.as_str())
+                .collect::<Vec<_>>(),
+            ["without-abc", "with-abc"]
+        );
+        assert!(
+            column.rows.iter().all(|r| matches!(
+                r.verdict,
+                netlist_equiv::EquivVerdict::Proved | netlist_equiv::EquivVerdict::Timeout
+            )),
+            "{column:?}"
+        );
+        assert_eq!(
+            column.control.expect("the first design plants").verdict,
+            netlist_equiv::EquivVerdict::Counterexample
+        );
+        let _ = fs::remove_dir_all(out_root);
+    }
+
     #[test]
     fn slang_facts_serialize_only_when_present() {
         let mut module = ModuleReport {
@@ -16522,6 +16973,7 @@ mod tests {
             slang_facts: None,
             yosys: vec![],
             diff_sim: None,
+            netlist_equiv: None,
             divergence: None,
             emitted_soft_union_overlay: false,
             emitted_combinational_function: false,
@@ -16696,6 +17148,7 @@ mod tests {
             slang_facts: None,
             yosys: vec![],
             diff_sim: None,
+            netlist_equiv: None,
             divergence: None,
             emitted_soft_union_overlay: false,
             emitted_combinational_function: false,
