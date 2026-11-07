@@ -22,8 +22,8 @@ use std::time::Duration;
 pub const DEFAULT_SCRIPT: &str = "scripts/rtl_netlist_equiv.py";
 
 /// How long one unit may run. The script bounds every step it takes, so this is only the
-/// backstop for one that hangs: two solver questions on each plan, a plant, and at worst two
-/// simulator builds per replay. Typical units take seconds.
+/// backstop for one that hangs: up to three bounds and a second start on each plan, a plant,
+/// and at worst two simulator builds per replay. Typical units take seconds.
 const UNIT_DEADLINE: Duration = Duration::from_secs(7200);
 
 /// How long the small designs may run, once per run.
@@ -40,7 +40,8 @@ pub enum EquivVerdict {
     RefinesUnknown,
     /// It still differs. The row's replay says how far to believe that.
     Counterexample,
-    /// No answer in the time allowed, which says nothing either way.
+    /// No answer at the bound in the time allowed, which says nothing either way at that
+    /// bound. The row's `proved_cycles` says whether a smaller one was proved.
     Timeout,
     /// Yosys failed, which is never a proof.
     Error,
@@ -69,10 +70,18 @@ pub struct EquivRow {
     pub plan: String,
     pub verdict: EquivVerdict,
     pub seconds: f64,
+    /// The deepest bound proved, which is the report's `cycles` on a proof, and on a timeout
+    /// whatever a smaller question reached. Zero is none.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub proved_cycles: u32,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub error: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replay: Option<EquivReplay>,
+}
+
+fn is_zero(value: &u32) -> bool {
+    *value == 0
 }
 
 /// The column's cell for one unit. The bound is part of the answer, so it travels with it.
@@ -106,6 +115,9 @@ pub struct NetlistEquivSummary {
     /// How many counterexamples a replay confirmed. Part of `counterexample`, not beside it.
     pub confirmed: usize,
     pub timeout: usize,
+    /// Timeouts that proved a smaller bound. Part of `timeout`, not beside it.
+    #[serde(default)]
+    pub proved_shallower: usize,
     pub error: usize,
     pub plants_run: usize,
     /// Plants the solver answered, which is what shows a proof here could have failed.
@@ -126,7 +138,12 @@ impl NetlistEquivSummary {
                         self.confirmed += 1;
                     }
                 }
-                EquivVerdict::Timeout => self.timeout += 1,
+                EquivVerdict::Timeout => {
+                    self.timeout += 1;
+                    if row.proved_cycles > 0 {
+                        self.proved_shallower += 1;
+                    }
+                }
                 EquivVerdict::Error => self.error += 1,
             }
         }
@@ -147,6 +164,7 @@ impl NetlistEquivSummary {
         self.counterexample += other.counterexample;
         self.confirmed += other.confirmed;
         self.timeout += other.timeout;
+        self.proved_shallower += other.proved_shallower;
         self.error += other.error;
         self.plants_run += other.plants_run;
         self.plants_caught += other.plants_caught;
@@ -179,12 +197,13 @@ impl NetlistEquivSummary {
     /// The one line a run prints.
     pub fn line(&self, cycles: u32, limit_s: u32) -> String {
         format!(
-            "within {cycles} cycles, {limit_s} s per question: proved={} refines_unknown={} counterexample={} (confirmed={}) timeout={} error={}, plants caught={} of {} (confirmed={})",
+            "within {cycles} cycles, {limit_s} s of solver per question: proved={} refines_unknown={} counterexample={} (confirmed={}) timeout={} (proved a smaller bound={}) error={}, plants caught={} of {} (confirmed={})",
             self.proved,
             self.refines_unknown,
             self.counterexample,
             self.confirmed,
             self.timeout,
+            self.proved_shallower,
             self.error,
             self.plants_caught,
             self.plants_run,
@@ -274,6 +293,7 @@ impl Runner {
                     plan: "all".to_string(),
                     verdict: EquivVerdict::Error,
                     seconds: UNIT_DEADLINE.as_secs_f64(),
+                    proved_cycles: 0,
                     error: format!("the script ran past {} s", UNIT_DEADLINE.as_secs()),
                     replay: None,
                 }],
@@ -335,6 +355,7 @@ mod tests {
             plan: "without-abc".to_string(),
             verdict,
             seconds: 1.0,
+            proved_cycles: 0,
             error: String::new(),
             replay: replay.map(|verdict| EquivReplay {
                 verdict,
@@ -423,6 +444,46 @@ mod tests {
     }
 
     #[test]
+    fn a_timeout_that_proved_a_smaller_bound_stays_a_timeout_and_is_counted_inside_it() {
+        let mut shallower = row(EquivVerdict::Timeout, None);
+        shallower.proved_cycles = 2;
+        let mut summary = NetlistEquivSummary::default();
+        summary.add(&report(
+            vec![
+                shallower.clone(),
+                row(EquivVerdict::Timeout, None),
+                row(EquivVerdict::Proved, None),
+            ],
+            None,
+        ));
+        assert_eq!(
+            (summary.proved, summary.timeout, summary.proved_shallower),
+            (1, 2, 1)
+        );
+        let mut merged = NetlistEquivSummary::default();
+        merged.merge(&summary);
+        merged.merge(&summary);
+        assert_eq!(merged.proved_shallower, 2);
+        assert!(summary
+            .line(4, 30)
+            .contains("timeout=2 (proved a smaller bound=1)"));
+        let wire = serde_json::to_string(&shallower).unwrap();
+        assert!(wire.contains("\"proved_cycles\":2"), "{wire}");
+        let back: EquivRow = serde_json::from_str(&wire).unwrap();
+        assert_eq!(back, shallower);
+    }
+
+    #[test]
+    fn a_row_from_before_the_bound_was_reported_reads_as_no_depth() {
+        let old = r#"{"plan":"without-abc","verdict":"timeout","seconds":1.0}"#;
+        let read: EquivRow = serde_json::from_str(old).unwrap();
+        assert_eq!(read.proved_cycles, 0);
+        assert!(!serde_json::to_string(&read)
+            .unwrap()
+            .contains("proved_cycles"));
+    }
+
+    #[test]
     fn proofs_with_no_plant_caught_mean_nothing() {
         for control in [None, Some(row(EquivVerdict::Timeout, None))] {
             let mut summary = NetlistEquivSummary::default();
@@ -473,6 +534,7 @@ mod tests {
                 counterexample: 2,
                 confirmed: 2,
                 timeout: 2,
+                proved_shallower: 0,
                 error: 2,
                 plants_run: 2,
                 plants_caught: 2,

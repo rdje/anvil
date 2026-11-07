@@ -493,7 +493,7 @@ cargo run --release --bin tool_matrix -- --out ./tm --mux-if-gate --netlist-equi
 
 ```text
 tool_matrix: this host's tools carry a known bug: yosys opt_muxtree miscount, fixed in 0.69
-tool_matrix: netlist-equiv within 4 cycles, 30 s per question: proved=24 refines_unknown=0 counterexample=0 (confirmed=0) timeout=0 error=0, plants caught=3 of 3 (confirmed=3)
+tool_matrix: netlist-equiv within 4 cycles, 30 s of solver per question: proved=24 refines_unknown=0 counterexample=0 (confirmed=0) timeout=0 (proved a smaller bound=0) error=0, plants caught=3 of 3 (confirmed=3)
 ```
 
 Each unit's report then carries the bound with its answer:
@@ -503,8 +503,8 @@ Each unit's report then carries the bound with its answer:
   "cycles": 4,
   "limit_s": 30,
   "rows": [
-    {"plan": "without-abc", "verdict": "proved", "seconds": 0.08},
-    {"plan": "with-abc", "verdict": "proved", "seconds": 0.14}
+    {"plan": "without-abc", "verdict": "proved", "seconds": 0.1, "proved_cycles": 4},
+    {"plan": "with-abc", "verdict": "proved", "seconds": 0.28, "proved_cycles": 4}
   ],
   "control": {"plan": "without-abc", "verdict": "counterexample", "replay": {"verdict": "confirmed", "reason": "..."}}
 }
@@ -512,17 +512,18 @@ Each unit's report then carries the bound with its answer:
 
 | In a `tool_matrix` run | What it does |
 | --- | --- |
-| Small designs | All 8 run once, first. A wrong answer stops the run, since the bench is then wrong |
+| Small designs | All 9 run once, first. A wrong answer stops the run, since the bench is then wrong |
 | Which units | Each one Verilator and Yosys both accepted, through both plans, whatever `--yosys-mode` says |
 | `control` | The first unit of each scenario also plants a mismatch |
 | `counterexample` or `error` | Fails the run, and the design stays beside the report |
-| `timeout` | No answer, and no failure |
+| `timeout` | No answer at the bound, and no failure. `proved_cycles` says how far a smaller bound was proved |
 | No plant caught in the whole run | Fails the run, since nothing shows that a proof here could have failed |
 | No script, `python3` or `yosys` | Records no column, says why, and does not fail |
 | `--netlist-equiv` not set | Nothing in the report changes |
 
 The gate above ran 12 modules in 46 s, against 1 s without the column, mostly on the small
-designs and the replays of the plants. Each of its 24 questions took under 0.5 s. The column
+designs and the replays of the plants. Each of its 24 questions took under 0.5 s. Run again for `TRUST-HARDENING.8d1`, with
+a census running beside it, it took 83 s, so that time is not one to compare. The column
 runs `scripts/rtl_netlist_equiv.py`, so there is one implementation of these verdicts, and it
 finds `yosys`, `iverilog` and `verilator` on `PATH`, not through `--yosys-bin`.
 `--netlist-equiv-cycles` and `--netlist-equiv-limit` set the bound.
@@ -534,7 +535,7 @@ There are five possible answers:
 | `proved` | No output differs within 4 cycles of reset, with inputs free, from all-zero state |
 | `refines_unknown` | It differs from zero, and the netlist only picked a value where the RTL leaves one unknown, which is legal |
 | `counterexample` | It still differs. The tool [replays it in simulators](#what-a-replay-says) and says `confirmed` or `lead` |
-| `timeout` | No answer in the time allowed, which says nothing either way |
+| `timeout` | No answer at the bound in the time allowed. [Smaller bounds are then asked](#what-a-timeout-says), and `proved_cycles` says how far a proof reached |
 | `error` | Yosys failed, which is never a proof |
 
 This table is 5 seeds in each profile through both plans, measured on
@@ -601,6 +602,39 @@ What this does not tell you:
 - **A replay needs a model**, so it reaches only what the solver answers. Random stimulus found [a real bug](#a-real-yosys-bug-found-by-a-replay) where the solver only timed out, and `TRUST-HARDENING.8d` owns making that a route.
 - **18 start states are a sample**, so a bit that moves on a rarer start could still read `confirmed`.
 - **The column needs a checkout and `python3`**, since it runs the script, so an installed `tool_matrix` with neither records no column.
+
+### What a timeout says
+
+A `timeout` used to hide two things. The limit counted the build as well as the solver, and on the
+profiles that time out, building both sides and encoding them takes longer than solving.
+`arithmetic-heavy` seed 0 needs 22.9 million variables and about two minutes before its solver
+starts. Of 8 designs that read `timeout`, 5 were stopped before their solver had run, or just as it
+started. Now `--limit` is the solver's alone, and a build gets 900 s of its own.
+
+A timeout also said nothing about a smaller bound. Now the same question is asked again at half
+the bound, and half again, on the miter already built, and the row says how deep a proof reached:
+
+```text
+deep-hierarchy/1 without-abc: timeout (proved to 2) 104.69s
+```
+
+That design has no answer within 4 cycles in 30 s, and is proved within 2. In JSON it is
+`"proved_cycles": 2`, and `tool_matrix` counts it inside `timeout`, as
+`timeout=1 (proved a smaller bound=1)`. A difference found at a smaller bound is a counterexample
+like any other. A planted mismatch differs from its first step, so one proved at any bound stops
+the run.
+
+On the same 2 seeds in 10 profiles, 40 cases, the census read 24 `proved` and 16 `timeout`
+before this. Now it reads 24 `proved`, 14 `timeout` and 2 `counterexample`, with no error. The
+two counterexamples are the [Yosys bug below](#a-real-yosys-bug-found-by-a-replay), on
+`dedup-identity` seed 0 through both plans, both `confirmed`. The census had only timed out on
+that design before. 6 of the 14 timeouts proved 2 cycles, on `all-live` seeds 0 and 1 and
+`deep-hierarchy` seed 1, and none was stopped before its solver ran. All 10 planted mismatches got an
+answer and were confirmed, where 4 of 14 had timed out before.
+
+The other 8 timeouts have no answer of any kind yet: `arithmetic-heavy` and `types-max` seed 0,
+`deep-hierarchy` seed 0 and `dedup-identity` seed 1. More routes for those are measured and on the way
+in `TRUST-HARDENING.8d`.
 
 ### What a replay says
 

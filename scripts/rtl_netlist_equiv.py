@@ -8,7 +8,13 @@ of reset.
 
 THE BOUND IS PART OF THE ANSWER. `proved` means no difference within N cycles of reset, with inputs free and both sides
 starting from all-zero state. It does not mean equal for all time, or from any other starting state. `timeout` means no
-answer, and is reported as that: on large modules it is common.
+answer at N, and is reported as that: on large modules it is common. The same question is then asked at half of N, and half again, on
+the miter already built, and `proved_cycles` says how far a proof reached. So a `timeout` with `proved_cycles` 2 is no answer at 4 cycles and
+a proof at 2.
+
+THE LIMIT COUNTS THE SOLVER ALONE. Building both sides and encoding them is not solving, and on these designs it is the larger part:
+`arithmetic-heavy` seed 0 took 120 s to reach a solver limited to 5, 22.9 million variables. A limit that counted it stopped 5 of 8 such
+designs before their solver had started or just as it did, and read that as the solver having no answer. A build has `BUILD_LIMIT` of its own.
 
 BOTH SIDES START FROM THE SAME STATE ON PURPOSE. A memory and its read register have no reset, so with free initial values each
 side gets its own contents, and a read of a never-written word "differs" with no tool at fault. That is what the first run of
@@ -88,6 +94,8 @@ class Floor(Exception):
 
 START_ZERO = "-set-init-zero"
 START_UNKNOWN = "-set-init-undef -set-def-inputs -enable_undef"
+# Seconds a question may spend before its solver starts. The solver's own limit is on top of this, and is what `--limit` sets.
+BUILD_LIMIT = 900
 
 
 def plan_steps(plan: str) -> list[str]:
@@ -98,12 +106,17 @@ def plan_steps(plan: str) -> list[str]:
     return ["synth -flatten -noabc" if s == "synth -noabc" else s for s in steps]
 
 
-def equiv_script(gold: pathlib.Path, gate: pathlib.Path, plan: str, cycles: int, resets: list[str], sat_timeout: int,
-                 start: str = START_ZERO, model: pathlib.Path | None = None) -> str:
-    """The Yosys script. `plan` is the harness's script with its reporting passes removed."""
-    steps = plan_steps(plan)
+def sat_command(cycles: int, resets: list[str], sat_timeout: int, start: str, model: pathlib.Path | None) -> str:
+    """The question itself, on a design holding the miter."""
     held = " ".join(f"-set-at 1 in_{r} 0" for r in resets)
     dump = f' -show-inputs -show-outputs -dump_vcd "{model}"' if model else ""
+    return f"sat -verify -prove-asserts {start} -timeout {sat_timeout} -seq {cycles} {held}{dump} miter"
+
+
+def equiv_script(gold: pathlib.Path, gate: pathlib.Path, plan: str, cycles: int, resets: list[str], sat_timeout: int,
+                 start: str = START_ZERO, model: pathlib.Path | None = None, miter: pathlib.Path | None = None) -> str:
+    """The Yosys script. `plan` is the harness's script with its reporting passes removed. `miter` keeps what was built, to ask again."""
+    steps = plan_steps(plan)
     return "\n".join([
         f'read_verilog -sv "{gold}"',
         "hierarchy -auto-top",
@@ -123,9 +136,15 @@ def equiv_script(gold: pathlib.Path, gate: pathlib.Path, plan: str, cycles: int,
         "async2sync",
         f"miter -equiv {'-ignore_gold_x ' if start == START_UNKNOWN else ''}-flatten -make_assert -make_outputs gold gate miter",
         "hierarchy -top miter",
-        f"sat -verify -prove-asserts {start} -timeout {sat_timeout} -seq {cycles} {held}{dump} miter",
+        *([f'write_rtlil "{miter}"'] if miter else []),
+        sat_command(cycles, resets, sat_timeout, start, model),
         "",
     ])
+
+
+def question_script(miter: pathlib.Path, cycles: int, resets: list[str], sat_timeout: int, start: str, model: pathlib.Path | None) -> str:
+    """The same question on a miter already built, so a smaller bound does not pay for the build again."""
+    return "\n".join([f'read_rtlil "{miter}"', "hierarchy -top miter", sat_command(cycles, resets, sat_timeout, start, model), ""])
 
 
 def classify(output: str, status: int) -> str:
@@ -191,7 +210,7 @@ def settle_counterexample(joined: pathlib.Path, source: str, plan: str, cycles: 
     asked = run_case(joined, joined, plan, cycles, resets, limit, work / "unknown", start=START_UNKNOWN)
     settled = {"unknown_start": asked["verdict"], "unknown_seconds": asked["seconds"], "plant": "not run"}
     if asked["verdict"] != "proved":
-        return {**settled, "verdict": "counterexample", "replay": replay(joined, joined, source, plan, [work / "unknown", work], work / "replay")}
+        return {**settled, "verdict": "counterexample", "replay": replay(joined, joined, source, plan, [work / "unknown", *models_under(work)], work / "replay")}
     # An output the RTL leaves unknown cannot catch a plant, so one such output says nothing: try the next.
     for name in top_outputs(source)[:4]:
         broken_text = invert_top_output(source, name)
@@ -203,7 +222,7 @@ def settle_counterexample(joined: pathlib.Path, source: str, plan: str, cycles: 
         settled["plant"] = planted["verdict"]
         if planted["verdict"] == "counterexample":
             return {**settled, "plant_output": name, "verdict": "refines_unknown"}
-    return {**settled, "verdict": "counterexample", "replay": replay(joined, joined, source, plan, [work], work / "replay")}
+    return {**settled, "verdict": "counterexample", "replay": replay(joined, joined, source, plan, models_under(work), work / "replay")}
 
 
 def read_model(path: pathlib.Path) -> dict[str, dict[int, str]]:
@@ -371,8 +390,9 @@ def simulate_two_state(source: pathlib.Path, bench: pathlib.Path, work: pathlib.
     tmp = work / "tmp"
     tmp.mkdir(exist_ok=True)
     try:
+        # This runs inside `work`, so every path it is given must not be relative to anywhere else: a relative TMPDIR made Verilator exit 2.
         built = subprocess.run(["verilator", *TWO_STATE_FLAGS, str(source.resolve()), str(bench.resolve())], capture_output=True, text=True,
-                               errors="replace", timeout=1800, cwd=work, env={**os.environ, "TMPDIR": str(tmp)}, stdin=subprocess.DEVNULL)
+                               errors="replace", timeout=1800, cwd=work, env={**os.environ, "TMPDIR": str(tmp.resolve())}, stdin=subprocess.DEVNULL)
         if built.returncode:
             raise ValueError(f"verilator exited {built.returncode}: {built.stderr[-200:]}")
         runs = []
@@ -532,6 +552,18 @@ endmodule
 """
 
 
+# Only at step 4 does a product reach the output, so at 4 cycles the solver must prove two 32 by 32 multipliers built differently equal, which
+# it cannot in seconds, and at 2 cycles the output is still the reset value.
+HARD_ONLY_AT_FOUR = """module t(input logic clk, input logic rst_n, input logic [31:0] a, input logic [31:0] b, output logic [31:0] o);
+    logic [31:0] p1, p2;
+    always_ff @(posedge clk or negedge rst_n)
+        if (!rst_n) begin p1 <= '0; p2 <= '0; end
+        else begin p1 <= a * b; p2 <= p1; end
+    assign o = p2;
+endmodule
+"""
+
+
 def hand_model(path: pathlib.Path, steps: int, values: list[int]) -> None:
     """A model in the form `sat` writes, for a design with no counterexample to take one from."""
     lines = ["$var wire 1 c \\in_clk $end", "$var wire 1 r \\in_rst_n $end", "$var wire 7 a \\in_a $end", "$var wire 7 g \\gold_o $end",
@@ -617,34 +649,92 @@ def instrument_checks(plan: str, work: pathlib.Path) -> list[dict]:
     return rows
 
 
-def run_case(gold: pathlib.Path, gate: pathlib.Path, plan: str, cycles: int, resets: list[str], limit: int, work: pathlib.Path,
-             start: str = START_ZERO) -> dict:
-    work.mkdir(parents=True, exist_ok=True)
-    script = work / "equiv.ys"
-    script.write_text(equiv_script(gold, gate, plan, cycles, resets, limit, start, work / "model.vcd"))
+def run_yosys(script: pathlib.Path, limit: int, work: pathlib.Path) -> dict:
+    """One Yosys run, with what it printed read back into a verdict. `limit` is the solver's: the build has `BUILD_LIMIT` on top of it."""
     tmp = work / "tmp"
     tmp.mkdir(exist_ok=True)
     started = time.time()
     try:
         p = subprocess.run(["yosys", "-s", str(script)], capture_output=True, text=True, errors="replace",
-                           timeout=limit + 30, env={**os.environ, "TMPDIR": str(tmp)}, stdin=subprocess.DEVNULL)
+                           timeout=limit + BUILD_LIMIT, env={**os.environ, "TMPDIR": str(tmp)}, stdin=subprocess.DEVNULL)
         output = p.stdout + "\n" + p.stderr
         verdict = classify(output, p.returncode)
-    except subprocess.TimeoutExpired:
-        output, verdict = "", "timeout"
+    except subprocess.TimeoutExpired as exc:
+        partial = exc.stdout or ""
+        output, verdict = (partial.decode(errors="replace") if isinstance(partial, bytes) else partial), "timeout"
     shutil.rmtree(tmp, ignore_errors=True)
     (work / "yosys.log").write_text(output[-20000:])
     first_error = next((line.strip()[:160] for line in output.splitlines() if "ERROR" in line), "")
-    return {"verdict": verdict, "seconds": round(time.time() - started, 2), "error": first_error}
+    return {"verdict": verdict, "seconds": round(time.time() - started, 2), "error": first_error, "reached_solver": "Solving problem with" in output}
+
+
+def run_case(gold: pathlib.Path, gate: pathlib.Path, plan: str, cycles: int, resets: list[str], limit: int, work: pathlib.Path,
+             start: str = START_ZERO, miter: pathlib.Path | None = None) -> dict:
+    work.mkdir(parents=True, exist_ok=True)
+    script = work / "equiv.ys"
+    script.write_text(equiv_script(gold, gate, plan, cycles, resets, limit, start, work / "model.vcd", miter))
+    return run_yosys(script, limit, work)
+
+
+def bounds_below(cycles: int) -> list[int]:
+    """The smaller bounds to ask after a timeout: half of it, and half again."""
+    below = []
+    while cycles > 1:
+        cycles //= 2
+        below.append(cycles)
+    return below
+
+
+def ask(gold: pathlib.Path, gate: pathlib.Path, plan: str, cycles: int, resets: list[str], limit: int, work: pathlib.Path,
+        start: str = START_ZERO) -> dict:
+    """The question at the bound and, if its solver runs out of time, at smaller ones, so no answer at the bound still says how far a proof reached.
+
+    `proved_cycles` is the deepest bound proved, which is 0 if none was. A difference found at a smaller bound is a counterexample like any
+    other, and `found_at_cycles` is where to ask about it next. A build that never reached its solver has nothing to ask again.
+    """
+    work.mkdir(parents=True, exist_ok=True)
+    miter = work / "miter.il"
+    result = run_case(gold, gate, plan, cycles, resets, limit, work, start, miter)
+    result = {**result, "proved_cycles": cycles if result["verdict"] == "proved" else 0}
+    if result["verdict"] == "timeout" and result["reached_solver"]:
+        for smaller in bounds_below(cycles):
+            rung = work / f"cycles-{smaller}"
+            rung.mkdir(exist_ok=True)
+            script = rung / "question.ys"
+            script.write_text(question_script(miter, smaller, resets, limit, start, rung / "model.vcd"))
+            got = run_yosys(script, limit, rung)
+            result["seconds"] = round(result["seconds"] + got["seconds"], 2)
+            if got["verdict"] == "proved":
+                result["proved_cycles"] = smaller
+                break
+            if got["verdict"] == "counterexample":
+                result = {**result, "verdict": "counterexample", "found_at_cycles": smaller}
+                break
+            if got["verdict"] == "error":
+                result["error"] = got["error"]
+                break
+    miter.unlink(missing_ok=True)
+    return result
+
+
+def planted_proved(result: dict) -> bool:
+    """A plant differs from its first step, so one proved at any bound means no proof here means anything."""
+    return result["proved_cycles"] > 0
+
+
+def models_under(work: pathlib.Path) -> list[pathlib.Path]:
+    """Where a question left a model, its smaller bounds included."""
+    return [work, *sorted(work.glob("cycles-*"))]
 
 
 def self_test() -> int:
-    failures = 0
+    failures = total = 0
 
     def check(label: str, ok: bool) -> None:
-        nonlocal failures
+        nonlocal failures, total
         print(f"{'PASS' if ok else 'FAIL'}  {label}")
         failures += 0 if ok else 1
+        total += 1
 
     check("S1 a proof reads proved", classify("SAT proof finished - no model found: SUCCESS!", 0) == "proved")
     check("S2 a model reads as a counterexample", classify("SAT proof finished - model found: FAIL!", 0) == "counterexample")
@@ -792,6 +882,82 @@ def self_test() -> int:
         shutil.rmtree(partial, ignore_errors=True)
     else:
         print("SKIP  S32 iverilog is not installed")
+    check("S57 smaller bounds are half and half again", bounds_below(4) == [2, 1] and bounds_below(8) == [4, 2, 1] and bounds_below(3) == [1] and bounds_below(1) == [])
+    asked_from = SCRATCH.parent / "rtl-netlist-equiv-selftest-ask"
+    shutil.rmtree(asked_from, ignore_errors=True)
+    asked_from.mkdir(parents=True)
+    real_run_case, real_run_yosys, real_run = globals()["run_case"], globals()["run_yosys"], subprocess.run
+
+    def scripted(first: dict, answers: list[dict]) -> tuple[dict, list[str]]:
+        """`ask` with Yosys replaced: `first` answers the question at the bound, and `answers` the smaller ones, in order."""
+        globals()["run_case"] = lambda *args, **kwargs: dict(first)
+        asked: list[str] = []
+
+        def fake(script: pathlib.Path, limit: int, work: pathlib.Path) -> dict:
+            asked.append(work.name)
+            # Asked more than was scripted reads as an error, so the row that counts the questions says so rather than a crash.
+            if len(asked) > len(answers):
+                return {"verdict": "error", "seconds": 0.0, "error": "asked beyond the script", "reached_solver": False}
+            return dict(answers[len(asked) - 1])
+
+        globals()["run_yosys"] = fake
+        try:
+            work = asked_from / f"case-{len(list(asked_from.iterdir()))}"
+            work.mkdir()
+            (work / "miter.il").write_text("kept")
+            return ask(pathlib.Path("g"), pathlib.Path("h"), "synth -noabc", 4, [], 1, work), asked
+        finally:
+            globals()["run_case"], globals()["run_yosys"] = real_run_case, real_run_yosys
+
+    out_of_time = {"verdict": "timeout", "seconds": 1.0, "error": "", "reached_solver": True}
+    proved_row = {"verdict": "proved", "seconds": 1.0, "error": "", "reached_solver": True}
+    found_row = {"verdict": "counterexample", "seconds": 1.0, "error": "", "reached_solver": True}
+    broken_row = {"verdict": "error", "seconds": 1.0, "error": "ERROR: no", "reached_solver": False}
+    got, asked = scripted(proved_row, [])
+    check("S58 a proof at the bound asks nothing smaller, and its depth is the bound", got["verdict"] == "proved" and got["proved_cycles"] == 4 and asked == [])
+    got, asked = scripted(out_of_time, [proved_row])
+    check("S59 a timeout stays a timeout, with the depth a proof reached, and asks no further once one has",
+          got["verdict"] == "timeout" and got["proved_cycles"] == 2 and asked == ["cycles-2"] and got["seconds"] == 2.0)
+    got, asked = scripted(out_of_time, [out_of_time, found_row])
+    check("S60 a difference at a smaller bound is a counterexample, and says where",
+          got["verdict"] == "counterexample" and got["found_at_cycles"] == 1 and got["proved_cycles"] == 0 and asked == ["cycles-2", "cycles-1"])
+    got, asked = scripted(out_of_time, [out_of_time, out_of_time])
+    check("S61 no answer anywhere reads as no answer, with no depth", got["verdict"] == "timeout" and got["proved_cycles"] == 0 and len(asked) == 2)
+    got, asked = scripted(out_of_time, [broken_row])
+    check("S62 an error at a smaller bound is never a proof, and is reported", got["verdict"] == "timeout" and got["proved_cycles"] == 0 and got["error"] == "ERROR: no" and asked == ["cycles-2"])
+    got, asked = scripted({**out_of_time, "reached_solver": False}, [proved_row])
+    check("S63 a build that never reached its solver asks nothing smaller, since nothing was built to ask", got["proved_cycles"] == 0 and asked == [])
+    check("S64 the built miter does not outlive the question", not list(asked_from.glob("*/miter.il")))
+    (asked_from / "m" / "cycles-1").mkdir(parents=True)
+    check("S65 a model left at a smaller bound is found", models_under(asked_from / "m") == [asked_from / "m", asked_from / "m" / "cycles-1"])
+    seen: dict[str, object] = {}
+
+    def fake_run(argv: list[str], **kwargs: object) -> subprocess.CompletedProcess:
+        seen.update(kwargs)
+        return subprocess.CompletedProcess(argv, 0, "SAT proof finished - no model found: SUCCESS!\nSolving problem with 1 variables", "")
+
+    subprocess.run = fake_run
+    try:
+        answered = run_yosys(asked_from / "none.ys", 7, asked_from)
+    finally:
+        subprocess.run = real_run
+    check("S66 the limit is the solver's: a build has its own on top of it", seen["timeout"] == 7 + BUILD_LIMIT and answered["verdict"] == "proved" and answered["reached_solver"] is True)
+
+    def killed_run(argv: list[str], **kwargs: object) -> subprocess.CompletedProcess:
+        raise subprocess.TimeoutExpired(argv, 1, output=b"building and not solving")
+
+    subprocess.run = killed_run
+    try:
+        killed = run_yosys(asked_from / "none.ys", 7, asked_from)
+    finally:
+        subprocess.run = real_run
+    check("S67 a run killed in its build reads as a timeout that never reached the solver", killed["verdict"] == "timeout" and killed["reached_solver"] is False)
+    question = question_script(pathlib.Path("m.il"), 2, ["rst_n"], 30, START_ZERO, pathlib.Path("v.vcd"))
+    whole = equiv_script(pathlib.Path("g.sv"), pathlib.Path("h.sv"), "synth -noabc", 2, ["rst_n"], 30, START_ZERO, pathlib.Path("v.vcd"), pathlib.Path("m.il"))
+    sat_line = sat_command(2, ["rst_n"], 30, START_ZERO, pathlib.Path("v.vcd"))
+    check("S68 a smaller bound asks the same question on the same miter", sat_line in question and sat_line in whole and 'read_rtlil "m.il"' in question and 'write_rtlil "m.il"' in whole
+          and whole.index("write_rtlil") < whole.index("sat -verify"))
+    shutil.rmtree(asked_from, ignore_errors=True)
     if shutil.which("yosys"):
         plan = ywc.plans_from_source(ywc.DOWNSTREAM.read_text(encoding="utf-8"))["without-abc"]
         work = SCRATCH.parent / "rtl-netlist-equiv-selftest"
@@ -802,6 +968,35 @@ def self_test() -> int:
         direct = replay_only_checks(plan, work / "direct")
         for row in direct:
             check(f"S40 on the real tools: {row['name']} reads {row['verdict']}: {row['why']}", row["ok"])
+        for row in bound_checks(plan, work / "bounds"):
+            check(f"S69 on the real tool: {row['name']}: {row['why']}", row["ok"])
+        relative = (work / "relative").relative_to(pathlib.Path.cwd()) if work.is_relative_to(pathlib.Path.cwd()) else None
+        if relative is not None:
+            relative.mkdir(parents=True)
+            (relative / "t.sv").write_text("module t(input logic clk, input logic [1:0] a, output logic [1:0] o);\n    assign o = a;\nendmodule\n")
+            plain_bench, _, _ = replay_bench("t", {"in_clk": {1: "0"}, "in_a": {1: "10"}, "gold_o": {1: "xx"}}, {"clk"})
+            (relative / "bench.sv").write_text(plain_bench)
+            try:
+                from_relative = simulate_two_state(relative / "t.sv", relative / "bench.sv", relative / "run", 1, 1)
+                why = f"{len(from_relative)} runs, step 1 reads {from_relative[0][1]}"
+                ok = len(from_relative) == len(TWO_STATE_STARTS) and all(run[1] == ["10"] for run in from_relative)
+            except ValueError as exc:
+                why, ok = str(exc)[:120], False
+            check(f"S72 the second simulator runs from a relative directory: {why}", ok)
+        else:
+            check("S72 the self-test runs from the checkout, so a relative directory can be tried", False)
+        reread = work / "reread"
+        reread.mkdir()
+        (reread / "g.sv").write_text("module t(input logic clk, input logic rst_n, input logic [3:0] a, output logic [3:0] o);\n    assign o = a + 4'd1;\nendmodule\n")
+        (reread / "h.sv").write_text("module t(input logic clk, input logic rst_n, input logic [3:0] a, output logic [3:0] o);\n    assign o = a + 4'd2;\nendmodule\n")
+        answers = {}
+        for gate in ("g", "h"):
+            direct_answer = run_case(reread / "g.sv", reread / f"{gate}.sv", plan, 2, ["rst_n"], 20, reread / f"{gate}-whole", miter=reread / f"{gate}.il")
+            (reread / f"{gate}-again").mkdir()
+            script_again = reread / f"{gate}-again" / "q.ys"
+            script_again.write_text(question_script(reread / f"{gate}.il", 2, ["rst_n"], 20, START_ZERO, None))
+            answers[gate] = (direct_answer["verdict"], run_yosys(script_again, 20, reread / f"{gate}-again")["verdict"])
+        check(f"S70 a miter read back answers as the one built, both ways: {answers}", answers == {"g": ("proved", "proved"), "h": ("counterexample", "counterexample")})
         # The real path with the second simulator broken: a build that "works" and leaves nothing to run. It reads a lead and ends no census.
         broken = work / "second-run-broken"
         (broken / "bin").mkdir(parents=True)
@@ -836,8 +1031,8 @@ def self_test() -> int:
               code == 0 and bug["control"] is None and all(r["verdict"] in ("counterexample", "proved") for r in bug["rows"])
               and all(r["replay"]["verdict"] == "confirmed" for r in bug["rows"] if r["verdict"] == "counterexample"))
         code, held = json_out("--instruments", "--work", str(unit / "instruments"))
-        check("S53 --instruments holds, counts 8 small designs, and names what this host carries",
-              code == 0 and held["small_designs"] == 8 and held["wrong"] == [] and isinstance(held["known_tool_bugs"], list))
+        check("S53 --instruments holds, counts 9 small designs, and names what this host carries",
+              code == 0 and held["small_designs"] == 9 and held["wrong"] == [] and isinstance(held["known_tool_bugs"], list))
         # A plant that changes nothing must read as proved, and that has to stop the run, or a proof here means nothing.
         real_plant = globals()["plant_mismatch"]
         globals()["plant_mismatch"] = lambda source: source
@@ -846,19 +1041,39 @@ def self_test() -> int:
             floored = design_json([unit / "t.sv"], 2, 20, unit / "floor", True)
         globals()["plant_mismatch"] = real_plant
         check("S56 --design stops on a plant that reads as proved, and says why", floored == 2 and "read as proved" in stdout.getvalue())
+        # So must a plant that reads as proved at a smaller bound, since a plant differs from its first step.
+        real_ask = globals()["ask"]
+
+        def proves_a_plant(gold: pathlib.Path, gate: pathlib.Path, *args: object, **kwargs: object) -> dict:
+            answered = real_ask(gold, gate, *args, **kwargs)
+            return {**answered, "verdict": "timeout", "proved_cycles": 1} if gate.name == "broken.sv" else answered
+
+        globals()["ask"] = proves_a_plant
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            shallow_floor = design_json([unit / "t.sv"], 2, 20, unit / "floor2", True)
+        globals()["ask"] = real_ask
+        check("S71 a plant proved at a smaller bound stops the run too", shallow_floor == 2 and "read as proved" in stdout.getvalue())
         missing = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "--design", str(unit / "t.sv")], capture_output=True, text=True, timeout=120)
         check("S54 --design with nowhere to write is refused", missing.returncode == 2 and "--work" in missing.stderr)
-        total = 54 + len(rows) + len(direct)
     else:
         print("SKIP  S18 yosys is not installed, so the small designs did not run")
-        total = 47
     print(f"rtl-netlist-equiv self-test: {total - failures} of {total} rows passed")
     return 1 if failures else 0
 
 
+def bound_checks(plan: str, work: pathlib.Path) -> list[dict]:
+    """A question that cannot answer at its bound and can below it, on the real tool."""
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "hard.sv").write_text(HARD_ONLY_AT_FOUR)
+    hard = ask(work / "hard.sv", work / "hard.sv", plan, 4, ["rst_n"], 3, work / "hard")
+    return [{"name": "no answer at the bound, a proof at half of it", "verdict": hard["verdict"], "proved_cycles": hard["proved_cycles"],
+             "why": f"read {hard['verdict']} with proved_cycles {hard['proved_cycles']}", "ok": hard["verdict"] == "timeout" and hard["proved_cycles"] == 2}]
+
+
 def all_instruments(plan: str, work: pathlib.Path) -> list[dict]:
     """Every small design with a known answer, on the real tools. Any row not `ok` means the bench is wrong."""
-    return instrument_checks(plan, work) + replay_only_checks(plan, work / "direct")
+    return instrument_checks(plan, work) + replay_only_checks(plan, work / "direct") + bound_checks(plan, work / "bounds")
 
 
 def known_tool_bugs(rows: list[dict]) -> list[str]:
@@ -888,9 +1103,9 @@ def design_json(files: list[pathlib.Path], cycles: int, limit: int, work: pathli
     resets = resets_in(source)
     rows = []
     for mode, plan in plans.items():
-        result = run_case(joined, joined, plan, cycles, resets, limit, work / mode)
+        result = ask(joined, joined, plan, cycles, resets, limit, work / mode)
         if result["verdict"] == "counterexample":
-            result = {**result, **settle_counterexample(joined, source, plan, cycles, resets, limit, work / mode)}
+            result = {**result, **settle_counterexample(joined, source, plan, result.get("found_at_cycles", cycles), resets, limit, work / mode)}
         rows.append({"plan": mode, **result})
     control = None
     broken_text = plant_mismatch(source) if plant else None
@@ -898,14 +1113,14 @@ def design_json(files: list[pathlib.Path], cycles: int, limit: int, work: pathli
         broken = work / "broken.sv"
         broken.write_text(broken_text)
         plan = plans["without-abc"]
-        result = run_case(joined, broken, plan, cycles, resets, limit, work / "control")
+        result = ask(joined, broken, plan, cycles, resets, limit, work / "control")
         control = {"plan": "without-abc", **result}
-        if result["verdict"] == "proved":
+        if planted_proved(result):
             print(json.dumps({"error": "a planted mismatch read as proved, so no proof here means anything", "control": control}))
             return 2
         if result["verdict"] == "counterexample":
-            run_case(joined, broken, plan, cycles, resets, limit, work / "control-unknown", start=START_UNKNOWN)
-            control["replay"] = replay(joined, broken, source, plan, [work / "control-unknown", work / "control"], work / "control-replay")
+            run_case(joined, broken, plan, result.get("found_at_cycles", cycles), resets, limit, work / "control-unknown", start=START_UNKNOWN)
+            control["replay"] = replay(joined, broken, source, plan, [work / "control-unknown", *models_under(work / "control")], work / "control-replay")
     print(json.dumps({"cycles": cycles, "limit_s": limit, "rows": rows, "control": control}))
     return 0
 
@@ -948,32 +1163,33 @@ def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[li
             joined.write_text(source)
             resets = resets_in(source)
             for mode, plan in plans.items():
-                result = run_case(joined, joined, plan, cycles, resets, limit, out / mode)
+                result = ask(joined, joined, plan, cycles, resets, limit, out / mode)
                 if result["verdict"] == "counterexample":
-                    result = {**result, **settle_counterexample(joined, source, plan, cycles, resets, limit, out / mode)}
+                    result = {**result, **settle_counterexample(joined, source, plan, result.get("found_at_cycles", cycles), resets, limit, out / mode)}
                 rows.append({"profile": profile, "seed": seed, "plan": mode, "bytes": len(source), **result})
                 progress.write(json.dumps(rows[-1]) + "\n")
                 progress.flush()
                 replayed = f" replay {result['replay']['verdict']}: {result['replay']['reason']}" if "replay" in result else ""
-                print(f"{profile}/{seed} {mode}: {result['verdict']} {result['seconds']}s{replayed}", flush=True)
+                shallower = f" (proved to {result['proved_cycles']})" if result["verdict"] == "timeout" and result["proved_cycles"] else ""
+                print(f"{profile}/{seed} {mode}: {result['verdict']}{shallower} {result['seconds']}s{replayed}", flush=True)
             if not controlled:
                 broken_text = plant_mismatch(source)
                 if broken_text:
                     broken = out / "broken.sv"
                     broken.write_text(broken_text)
                     plan = plans["without-abc"]
-                    result = run_case(joined, broken, plan, cycles, resets, limit, out / "control")
+                    result = ask(joined, broken, plan, cycles, resets, limit, out / "control")
                     controls.append({"profile": profile, "seed": seed, **result})
                     progress.write(json.dumps({"control": True, **controls[-1]}) + "\n")
                     progress.flush()
-                    if result["verdict"] == "proved":
+                    if planted_proved(result):
                         raise Floor(f"a planted mismatch read as proved, so no proof here means anything: {controls[-1]}")
                     if result["verdict"] == "counterexample":
-                        again = run_case(joined, broken, plan, cycles, resets, limit, out / "control-unknown", start=START_UNKNOWN)
+                        again = run_case(joined, broken, plan, result.get("found_at_cycles", cycles), resets, limit, out / "control-unknown", start=START_UNKNOWN)
                         # A `proved` here is not a floor: the output may be one the RTL leaves unknown, which the
                         # question ignores on purpose. The small designs and each dismissal's own plant hold that floor.
                         controls[-1]["unknown_start"] = again["verdict"]
-                        controls[-1]["replay"] = replay(joined, broken, source, plan, [out / "control-unknown", out / "control"], out / "control-replay")
+                        controls[-1]["replay"] = replay(joined, broken, source, plan, [out / "control-unknown", *models_under(out / "control")], out / "control-replay")
                         print(f"{profile}/{seed} planted mismatch: {controls[-1]['replay']['verdict']}: {controls[-1]['replay']['reason']}", flush=True)
                         progress.write(json.dumps({"control": True, **controls[-1]}) + "\n")
                         progress.flush()
@@ -992,7 +1208,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--seeds", type=int, default=5)
     parser.add_argument("--cycles", type=int, default=4)
-    parser.add_argument("--limit", type=int, default=30, help="seconds for the solver, per case")
+    parser.add_argument("--limit", type=int, default=30, help="seconds for the solver, per question: a build has its own limit")
     parser.add_argument("--profiles", help="comma-separated subset of hunt_sweep's profiles")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--self-test", action="store_true")
@@ -1020,6 +1236,8 @@ def main() -> int:
     for r in rows:
         by_profile[r["profile"]][r["verdict"]] += 1
     summary = {"cases": len(rows), "cycles": args.cycles, "limit_s": args.limit, "tally": dict(tally),
+               "proved_shallower": collections.Counter(r["proved_cycles"] for r in rows if r["verdict"] == "timeout" and r["proved_cycles"]),
+               "never_reached_solver": sum(1 for r in rows if r["verdict"] == "timeout" and not r["reached_solver"]),
                "refines_unknown": [r for r in rows if r["verdict"] == "refines_unknown"],
                "by_profile": {k: dict(v) for k, v in sorted(by_profile.items())}, "controls": extra["controls"],
                "counterexamples": [r for r in rows if r["verdict"] == "counterexample"],

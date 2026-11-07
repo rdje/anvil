@@ -1598,7 +1598,7 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   `error` fails the run, and a `timeout` does not. It runs `scripts/rtl_netlist_equiv.py`, so it needs a checkout and
   `python3`, and is a **friendly no-op** that says why without them. See
   [Does synthesis preserve behaviour?](book/src/synthesizability.md#does-synthesis-preserve-behaviour).
-- `--netlist-equiv-cycles` / `--netlist-equiv-limit` to set that bound (default 4 cycles, 30 s per question).
+- `--netlist-equiv-cycles` / `--netlist-equiv-limit` to set that bound (default 4 cycles, 30 s of solver per question).
 - `--netlist-equiv-script` / `--netlist-equiv-python` for another copy of the script, or another interpreter.
 - `--fail-on-coverage-gap` to fail when the matrix misses one of the
   intended axes or motif/knob decision sites.

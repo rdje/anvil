@@ -85,7 +85,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Status: `active`
   Goal: `Check that synthesis preserves behaviour, not only that it finishes.`
   Acceptance: `Downstream gates ask whether a tool accepts the RTL. A synthesis tool that silently changes behaviour passes every one. A search of the records finds no RTL-versus-netlist equivalence check. Yosys own equiv and sat passes are installed, and on 2026-11-06 sat settled all 159 shift queries on three default modules with none reaching a 20 s limit. Build it as a tool-matrix column, state its bound, and plant a known mismatch as the control. This is the check most likely to find wrong-code bugs, which is the point of a generator like this. Read it against the bundled-oracle non-goal first, since it uses downstream tools and not ANVIL own evaluator. [CORRECTED 2026-11-06, ADDITIVELY (0056): most likely is not established. A survey of the literature finds wrong-code bugs are the majority of what fuzzers report (Verismith 7 of 11, TransFuzz 20 of 31, VeriEQ 29 of 33), but TransFuzz split Verilator 18, CXXRTL 8, Icarus 3, Yosys 2, so simulation differentials matter as much: CAPABILITY-PROPOSALS.17 and .18. FEASIBILITY MEASURED, NOT A BUG HUNT: the survey's bounded Yosys miter proved 38 of 41 depth-3 modules at 4 cycles and 39 of 46 at 8, caught 52 of 52 inverted-output controls, and timed out on default-size seeds 100 to 102 at 20 s. My own re-run: seeds 101 and 103 proved, 104 timed out at 60 s, and every inverted-output control gave a counterexample. So cost is heavy-tailed and needs a per-case timeout and a verdict for it. TRAPS: equiv_opt -assert left 872 cells unproven on one module and is not a drop-in; a module with no reset has no in_rst_n, so the script errors on it; both sides share Yosys's front end, a known blind spot, so replay each counterexample in simulation.]`
-  Children: `TRUST-HARDENING.8a`, `TRUST-HARDENING.8b`, `TRUST-HARDENING.8c`, `TRUST-HARDENING.8d`
+  Children: `TRUST-HARDENING.8a`, `TRUST-HARDENING.8b`, `TRUST-HARDENING.8c`, `TRUST-HARDENING.8d`, `TRUST-HARDENING.8d1`, `TRUST-HARDENING.8d2`, `TRUST-HARDENING.8d3`, `TRUST-HARDENING.8d4`, `TRUST-HARDENING.8d5`
   Verification: `pending`
   Commit: `pending`
 
@@ -111,9 +111,46 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.8c — RTL against netlist is now an opt-in tool_matrix column, with one implementation of its verdicts`
 
 - ID: `TRUST-HARDENING.8d`
-  Status: `pending`
+  Status: `in_progress`
   Goal: `Get an answer on the profiles that only time out.`
   Acceptance: `On the census before .8a closed, 30 of 100 cases were a timeout: dedup-identity and deep-hierarchy every time, arithmetic-heavy 8 of 10, types-max 2 of 10. A timeout is reported honestly as no answer, but it means this check says nothing about those profiles at all. Measure what the time goes on, then try the cheap routes first: a longer limit on a few cases to find out whether they ever finish, a smaller generation size, fewer cycles, or proving one module at a time. State what remains unanswered. [ADDED 2026-11-07, from .41: all-live used to answer and no longer does, 8 proved and 2 refines_unknown to 10 timeout, once its designs stopped folding their selectors and gained 3.8 times the moving nets. That makes 40 of 100 cases, and all-live is the profile a netlist answer would mean the most on.] [ADDED 2026-11-07, from .8b and .49: RANDOM STIMULUS IS A ROUTE, MEASURED. The replay driven by 64 random steps instead of a model found a real Yosys miscompile on 2 of 13 designs where the solver only times out, which no amount of waiting for the solver would have told me sooner. It proves nothing, so a clean run is still no answer, but it can falsify. Decide whether it joins the census as its own verdict, say simulated_agree, and how many steps it runs, since a run took from 2 s to 20 minutes a design, and arithmetic-heavy seed 0's gate-level simulation hit its 900 s limit. Only a bit that survives .8b's rule can read as a finding. It also reaches an owner question: if this is an oracle, is it inside "no bundled oracle"? I read it as inside, since it compares a tool's output with its own input.] [ADDED 2026-11-07, from .8c: MODULE BY MODULE THE SOLVER IS FAST. Through the new column on --mux-if-gate, all 24 questions on 12 modules took under 0.5 s each. Those modules are small, so this does not say the profiles that time out would answer, but it is the first measurement of the route this leaf names, proving one module at a time.]`
+  Children: `TRUST-HARDENING.8d1`, `TRUST-HARDENING.8d2`, `TRUST-HARDENING.8d3`, `TRUST-HARDENING.8d4`, `TRUST-HARDENING.8d5`
+  Measured: `2026-11-07, on 8 designs that read timeout, against the plan without abc. THE CENSUS'S OWN LIMIT WAS THE FIRST CAUSE: it killed a run at limit + 30 s counting the build, and 5 of the 8 took over 60 s with a solver limit of 5 s, so their solver never ran, or ran only moments. Time to the solver is encoding as much as synthesis: arithmetic-heavy seed 0 is 22.9 million variables, 81 s in sat of 188 s, 3.9 GB. A LIMIT OF 300 S answers 2 of the 6 tried, dedup-identity seed 0 with the known bug and all-live seed 0. 2 CYCLES answers 2 of 8, deep-hierarchy seed 1 and all-live seed 1, and 1 cycle none more. YOSYS'S equiv_* FLOW answers 0 of 8 in 900 s, and on default seed 0, which the census proves, leaves 91 of 1,266 cells unproven, so it is not taken further. MULTIPLIERS ARE PART OF IT, NOT ALL: with every multiplication made an addition, types-max seed 0 proves in 9.6 s where it had no answer in 300 s, and all-live seeds 0 and 1 prove, but both deep-hierarchy seeds, dedup-identity seed 1 and arithmetic-heavy seed 0 still time out at 120 s. ABC (the miter as AIGER, as SymbiYosys writes it) IS STRONG WHERE MULTIPLIERS ARE FEW AND WEAK WHERE THEY ARE MANY: dprove proves all-live for all time, seed 1 in 17.8 s and seed 0 in 61.9 s, and default seed 0 in 0.1 s, where the census's question gets nothing on all-live in 30 s, and it gets nowhere in 180 s on the 5 designs with deep-hierarchy, dedup-identity or arithmetic-heavy. Every plant reads as a difference on it. ONE MODULE AT A TIME, children cut, on deep-hierarchy seed 1 at 30 s: 2 proved, 6 timeouts, and 1 counterexample in 0.9 s, on mod_1_0002. That is the known opt_muxtree bug, at step 4 where the whole-design replay first sees it at step 38. Applying upstream's rule to the one miscounted bit takes it from 1 difference to 0, with the unchanged round trip keeping 1. Without multipliers that reads 3, 5 and 1, and through ABC 2, 6 and 1. A MISTAKE OF MINE ON THE WAY: my first replay of that module ran its RTL through write_verilog before proc, read x on that bit and called it a lead, which I told the owner. On the module's source text the RTL reads 0 and the netlist 1 in Icarus and in Verilator from all 18 starts, so a module's replay must run its source, which .8d2 owns. RULING: no one route answers all of these, so they stack, cheapest first: the limit counts the solver alone and a timeout asks smaller bounds (.8d1), one module at a time (.8d2), ABC where it closes (.8d3), random stimulus as its own verdict (.8d4), and a final census saying what remains (.8d5). The multiplier measurement goes to .53.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.8d1`
+  Status: `done`
+  Goal: `Make the limit mean what it says, and make a timeout say how far a proof reached.`
+  Acceptance: `The solver limit counts the solver alone, and a build has its own limit, so a timeout means a solver ran out of time. After a timeout the same question is asked at half the bound and half again, on the miter already built, and the row says the deepest bound proved. A difference at a smaller bound is a counterexample like any other, a plant proved at any bound is a floor, and an error at a smaller bound is no proof. tool_matrix reads the depth and tallies it inside timeout. A small design with a known answer holds it on the real tool. A census shows what it changes.`
+  Verification: `DONE 2026-11-07. (1) THE LIMIT: the solver's own -timeout is what --limit sets, and a build gets BUILD_LIMIT, 900 s, on top. Before, a run was killed at limit + 30 s, and 5 of 8 designs that read timeout were stopped before their solver had run or just as it started. (2) SMALLER BOUNDS: after a timeout the same question is asked at half the bound and half again, on the miter written once, and proved_cycles is the deepest proved. A difference at a smaller bound is a counterexample with found_at_cycles, an error there is no proof, a build that never reached its solver asks nothing more, and a plant proved at any bound is a floor, through one helper both paths use. (3) tool_matrix reads proved_cycles off the wire when zero, tallies proved_shallower inside timeout, and prints it. (4) CENSUS, 2 seeds in 10 profiles, 4 cycles, 30 s: 40 cases, 24 proved, 14 timeout, 2 counterexample, 0 error, against 24 proved and 16 timeout before. The 2 counterexamples are the known opt_muxtree bug on dedup-identity seed 0 through both plans, both confirmed in both simulators, where the census only timed out before. 6 of the 14 timeouts proved 2 cycles, all-live seeds 0 and 1 and deep-hierarchy seed 1. None was stopped before its solver. 10 of 10 plants answered and confirmed, against 4 of 14 timing out before. 2815 s of questions. (5) CHECKS: self-test 78 of 78, with a small design on the real tool that has no answer at 4 cycles in 3 s and a proof at 2, and a miter read back answering as the one built, both ways. 13 Rust tests in the module and 6 in tool_matrix. 20 strict controls, all firing on the final code: 2 needed a corrected probe, since one mutation did not compile and one crashed the self-test through my test double, which now answers an extra question with an error instead. (6) The book's tool_matrix example re-run from a relative --out: proved=24, 3 of 3 plants confirmed. WHAT REMAINS: 8 timeouts have no answer of any kind, arithmetic-heavy and types-max seed 0, deep-hierarchy seed 0 and dedup-identity seed 1, which .8d2 to .8d5 take on.`
+  Commit: `TRUST-HARDENING.8d1 — the census's limit stopped hard designs before their solver ran, and a timeout now says how far a proof reached`
+
+- ID: `TRUST-HARDENING.8d2`
+  Status: `pending`
+  Goal: `Ask one module at a time, with its children cut, when the whole design has no answer.`
+  Acceptance: `The plan runs without -flatten, which is what the harness itself runs, so a module's netlist is not optimised across its boundary and a free child output creates no false difference. Each child's outputs become free inputs both sides share, and its inputs become outputs that must match. If every module is proved within N cycles then, by induction over steps and over the hierarchy, the whole hierarchical netlist is, and the verdict says so, with the assumption that each module's reset is the one held at the first step. A difference goes through the same unknown-start question and the same replay, and the replay runs the module's source text, since Yosys's write_verilog before proc read x where the source reads 0. A parent's source gets its instances rewritten to the same cut ports, and what cannot be rewritten stays a lead, with the reason. A plant inside a proved module has to read as a difference, or it is a floor. Small designs: a wrong child, a wrong parent, a wrong wire into a child, an instance synthesis removed, and the shape Yosys 0.68 miscompiles inside a child. Must find deep-hierarchy seed 1's bug.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.8d3`
+  Status: `pending`
+  Goal: `Use ABC where it answers, for a proof with no bound.`
+  Acceptance: `dprove proved all-live for all time in about a minute or less on both seeds tried, where the census's question at 30 s gets nothing. Adopting it means stating what it does not check: the RTL side is lowered by the same techmap library as the netlist, so a bug in that library is invisible here where sat's own encoding could see it, and an unknown reads as 0 on both sides. So it answers only after sat has run out of time, its verdict is named apart from a bounded proof, a difference from it goes through the same questions as any other, and sat and ABC disagreeing on one design is a floor. Reset is held at the first step by a flop gating the reset input, which has to be shown to match -set-at on small designs. Read the answer from what ABC prints, so a crash, a conflict limit or an undecided run is never a proof. Small designs and the real bug must hold through it.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.8d4`
+  Status: `pending`
+  Goal: `Decide whether random stimulus joins as its own verdict, and how far it runs.`
+  Acceptance: `The acceptance of .8d asks this. Random stimulus found the real bug on 2 of 13 designs where the solver had no answer. A clean run proves nothing, so it is its own verdict, say simulated_agree, and never reads as proved. Only a bit that survives .8b's rule reads as a finding. Decide steps and a wall-clock limit from measurement, since a design took from 2 s to over 900 s. It reaches an owner question on "no bundled oracle", which I read as inside, since it compares a tool's output with its own input.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.8d5`
+  Status: `pending`
+  Goal: `Run the whole ladder over the census, and state what remains unanswered.`
+  Acceptance: `The census's 40 of 100 timeouts, re-measured through every route that landed, profile by profile, with what each verdict claims, what still has no answer of any kind, and the cost. Closes .8d.`
   Verification: `pending`
   Commit: `pending`
 
@@ -429,36 +466,53 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `pending`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.53`
+  Status: `pending`
+  Goal: `Say what a solver can answer about a design if its wide multipliers are set aside.`
+  Acceptance: `Measured on .8d: with every multiplication made an addition, types-max seed 0 proves in 9.6 s where it has no answer in 300 s, and all-live seeds 0 and 1 prove. The cause is not hidden: arithmetic-heavy seed 0 has 435 multipliers of 30 by 30, and a multiplier the RTL side encodes as shift-and-add against a netlist from alumacc and maccmap is a known hard miter. But it is not the whole cause, since deep-hierarchy and arithmetic-heavy still time out without them. A proof with the multipliers replaced is a proof of a sibling design and not of this one, so it could only answer for the rest of the logic, must not read as proved, and a difference it finds is only real on that sibling. Decide if that is worth having, and if so replace only multipliers above a measured width, on both sides, before any pass runs, with the sibling replayed as its own design. Weigh it against .8d4, which already runs the real multipliers.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.54`
+  Status: `done`
+  Goal: `Make a replay work from a relative path, as the book's own example gives one.`
+  Acceptance: `FOUND 2026-11-07 while measuring .8d1. tool_matrix --mux-if-gate --netlist-equiv with --out given relatively stopped on its floor: 6 of 9 small designs wrong, every one that replays. --instruments --work with a relative path reproduces it, and the same with an absolute path holds. The solver answers correctly; the second simulator fails: simulate_two_state runs Verilator with cwd set to the work directory and TMPDIR given relative to the repo, so it points nowhere and Verilator exits 2. It predates .8d1, from .8b, and the book and USER_GUIDE both show the column with --out ./tm, so their example has failed its floor since .8c. Fix the path where it is made, test simulate_two_state itself from a relative directory, and put a strict control on it.`
+  Verification: `DONE 2026-11-07. Verilator ran with cwd set to the work directory and TMPDIR given relative to the repo. It now gets an absolute TMPDIR. --instruments --work relative held 3 of 9 small designs before and 9 of 9 after, and tool_matrix --mux-if-gate --netlist-equiv --out ./tm, as the book and USER_GUIDE give it, now runs: proved=24, 3 of 3 plants confirmed. S72 runs simulate_two_state itself from a relative directory, 18 runs reading the right value, and a strict control putting the relative path back fails it.`
+  Commit: `TRUST-HARDENING.8d1 — the census's limit stopped hard designs before their solver ran, and a timeout now says how far a proof reached`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
-| 2 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
-| 3 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
-| 4 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 5 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 6 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
-| 7 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
-| 8 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 9 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 10 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 11 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 12 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 13 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 14 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 15 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 16 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 17 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 18 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 19 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 20 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 21 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 22 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
-| 23 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
-| 24 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
-| 25 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
-| 26 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
+| 1 | `TRUST-HARDENING.8d2` | `pending` | One module at a time found a real Yosys bug in 0.9 s on a design the whole question cannot answer. |
+| 2 | `TRUST-HARDENING.8d3` | `pending` | ABC proved all-live for all time, the profile a netlist answer would mean the most on. |
+| 3 | `TRUST-HARDENING.8d4` | `pending` | Random stimulus can falsify what no solver answers, and needs a verdict of its own. |
+| 4 | `TRUST-HARDENING.8d5` | `pending` | A census through all of it says what remains unanswered, and closes `.8d`. |
+| 5 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
+| 6 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
+| 7 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
+| 10 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
+| 11 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 12 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 13 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 14 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 15 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 16 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 17 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 18 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 19 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 20 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 22 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 23 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 24 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
+| 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
+| 28 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
+| 29 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -488,8 +542,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.8b` | `done` | **Every counterexample is replayed, in two simulators.** A difference only in Icarus is a lead, since an unknown can decide what a simulator prints. |
 | — | `TRUST-HARDENING.49` | `done` | **A real Yosys miscompile, in `opt_muxtree`, on 2 of 13 designs the solver cannot answer.** Fixed upstream in 0.69, and this host runs 0.68. |
 | — | `TRUST-HARDENING.8c` | `done` | **RTL against netlist is now a `tool_matrix` column**, opt-in, off the wire, and running the same script as the census, so its verdicts have one implementation. |
+| — | `TRUST-HARDENING.8d1` | `done` | **The census's limit had stopped hard designs before their solver ran.** It counts the solver alone now, a timeout says how far a smaller bound was proved, and the census finds the known Yosys bug by itself. |
+| — | `TRUST-HARDENING.54` | `done` | **The book's own `tool_matrix --netlist-equiv` example failed its floor**, since a relative path broke every second-simulator run. It runs now. |
 
 ## Decisions
+
+- `2026-11-07`: **A limit is the solver's, and a timeout asks smaller bounds before it gives up.** The old limit counted the build, which on the hard profiles is most of the time, so it measured synthesis speed and called that no answer. A smaller bound proves less and says so in `proved_cycles`, and stays a `timeout` at the bound asked, so no row claims more than it reached.
 
 - `2026-11-07`: **The column runs the script, and is not a Rust port of it.** The verdicts rest on a rule that took three tries and 62 self-test rows, and two implementations would drift with nothing going red. The cost, a checkout and `python3` for one opt-in column, is stated where a user reads it. If this ever has to reach `anvil hunt` or MCP, that is the moment to move the logic into the library, and the script's self-test comes with it.
 
@@ -590,6 +648,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-07` | `TRUST-HARDENING.8d1`, `.54` | Census, 2 seeds in 10 profiles; self-test; 19 Rust tests; 21 strict controls; the book's column example from a relative path | 24 proved, 14 timeout (6 proved to 2), 2 counterexample, both the known bug and confirmed; 10 of 10 plants; 78 of 78 rows; every control fires |
 | `2026-11-07` | `TRUST-HARDENING.8c` | Real gate on real tools; the real binary through 6 paths; 17 Rust tests; self-test; 19 strict controls | 24 proved, 3 of 3 plants confirmed, 46 s against 1 s. 62 of 62. All 19 controls read their own failure. |
 | `2026-11-07` | `TRUST-HARDENING.8b`, `.49` | Self-test on real tools; 21 strict controls; census over 2 seeds in 10 profiles; random-stimulus replay on 13 designs; pass-by-pass bisect; upstream's rule applied by hand through the same synthesis; shape scan over 100 designs; 42-start measurement | 56 of 56, 21 of 21 detected. 40 cases, 24 proved, 16 timeout, 10 of 10 answered plants confirmed. 10 to 0 and 367 to 0 with upstream's rule, and 10 and 367 unchanged in the control. Not run on a fixed Yosys. |
 | `2026-11-07` | `TRUST-HARDENING.48` | Bisect with forced rebuilds; the banked `--case-qualifier-gate` command on Verilator, both Yosys modes and Icarus; whole `cargo test --no-fail-fast`; `probe_commit_slice.sh` 22 rows; 13 strict controls | `coverage_gaps = []` and 52/0 on every column, 318 qualified statements. 1,267 passed, 0 failed, 31 ignored. |
@@ -623,6 +682,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.8d1`, `.54` | `TRUST-HARDENING.8d1 — the census's limit stopped hard designs before their solver ran, and a timeout now says how far a proof reached` | Moves no generated output. A report row gains `proved_cycles` only when it is above zero. |
 | `TRUST-HARDENING.8c` | `TRUST-HARDENING.8c — RTL against netlist is now an opt-in tool_matrix column, with one implementation of its verdicts` | Moves no generated output. The report is unchanged without the flag. |
 | `TRUST-HARDENING.8b`, `.49` | `TRUST-HARDENING.49 — a replay on designs the solver cannot answer found a real Yosys miscompile, and a counterexample now has to hold in two simulators` | Moves no generated output. |
 | `TRUST-HARDENING.48` | `TRUST-HARDENING.48 — a test had failed since .37 and no check I ran could see it, and a source change now has to pass every fast target to land` | Moves no generated output. |
@@ -654,6 +714,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-07`: `.8d` measured its routes and split into `.8d1` to `.8d5`, and `.53` and `.54` registered. `.8d1` and `.54` closed.
 - `2026-11-07`: `.8c` closed. `tool_matrix --netlist-equiv` runs the census's script, one unit at a time.
 - `2026-11-07`: `.8b` and `.49` closed. A counterexample is replayed in two simulators, a Yosys 0.68 miscompile is root-caused, and `.50`, `.51` and `.52` opened.
 - `2026-11-07`: `.48` closed, and `commit_slice.sh` now runs every fast target on a source change.

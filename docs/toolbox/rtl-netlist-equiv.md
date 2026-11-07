@@ -42,7 +42,8 @@ one place. A floor exits `2` and stops the run. A counterexample exits `0`, sinc
 run at the end. Its cost is that the column needs a checkout and `python3`. It finds its tools on `PATH`, and `--yosys-bin` does not reach
 it. It runs both plans whatever `--yosys-mode` says.
 
-`--cycles` sets the bound (default 4) and `--limit` the solver's seconds per case (default 30). Exit `0` measured,
+`--cycles` sets the bound (default 4) and `--limit` the solver's seconds per question (default 30), with 900 s for a build on top. A
+`timeout` asks half the bound and half again, and `proved_cycles` is the deepest proved. Exit `0` measured,
 `1` at least one counterexample, `2` a floor. Scratch goes under `.cache/scratch/rtl-netlist-equiv/`, which each run
 wipes first, with rows appended to `rows.jsonl` as they arrive and the total in `summary.json`. A design is kept only
 if it gave a counterexample, and **a run wipes the last run's designs, so copy one before running again.**
@@ -56,7 +57,7 @@ if it gave a counterexample, and **a run wipes the last run's designs, so copy o
 | `proved` | No output differs within N cycles of reset, with inputs free, from all-zero state |
 | `refines_unknown` | It differs from zero, and it is proved from unknown state, with a planted mismatch caught there. The netlist picked a value where the RTL leaves one unknown, which is legal |
 | `counterexample` | It still differs, and the row carries its replay: `confirmed` or `lead` |
-| `timeout` | No answer in the time allowed, which says nothing either way |
+| `timeout` | No answer at the bound in the time allowed. `proved_cycles` says what a smaller bound proved, 0 if none |
 | `error` | Yosys failed, which is never a proof |
 
 **Measured `2026-11-06`** at `a462242b`, on Yosys 0.68, 5 seeds, 4 cycles, 30 s per question, both plans, 2,192 s in
@@ -85,6 +86,9 @@ defines, with the other 52 unknown in both. So Yosys did nothing wrong and the b
 **Measured again `2026-11-07`** at the close of `TRUST-HARDENING.8b`, 2 seeds in each of 10 profiles, same settings: 40 cases, 24
 `proved`, 16 `timeout`, 0 `counterexample`, 0 `error`. 14 planted mismatches ran, 4 timed out, and all 10 that got an answer
 replayed as `confirmed`, one in every profile.
+
+**Measured again `2026-11-07`** for `TRUST-HARDENING.8d1`, with the limit counting the solver alone: 24 `proved`, 14 `timeout`, 6 of
+them proved to 2 cycles, and 2 `counterexample`, the known bug on `dedup-identity` seed 0, both `confirmed`. 10 of 10 plants caught.
 
 **As a column, measured `2026-11-07`** on `--mux-if-gate`: 3 scenarios, 12 modules, 46 s against 1 s without it. 24 `proved`, each under 0.5 s,
 and 3 of 3 plants caught and `confirmed`. Module by module the solver answers fast, which is worth reading against the `timeout`s above, though
