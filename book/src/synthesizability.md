@@ -103,6 +103,38 @@ memory stays state-by-instance under the factorization passes.
 See [Knobs and Reproducibility](knobs.md) (`memory_prob`) and
 [The Circuit IR](ir.md).
 
+### What drives a memory in a hierarchy
+
+A parent has several routes for a child's input: a sibling's output, a cone of its
+own logic, a helper instance, a flop. Its memory's write enable and addresses do not
+take them. They decide whether the memory does anything at all, so they come up
+through the parent's own ports, at every level, until the top drives them. The write
+data keeps its route. This is `all-live` seed 9, instance `u_0`:
+
+```systemverilog
+.we(u_0__we),
+.waddr(u_0__waddr),
+.wdata(mux_6),        // the data still comes from the parent's logic
+.raddr(u_0__raddr),
+```
+
+Both designs were measured, in `all-live` over 32 seeds and 256 vectors from a defined
+start, counting memories that never returned a written value:
+
+| What drives the ports | Memories doing nothing | Write data from other logic |
+| --- | --- | --- |
+| A parent's routes, for every port | 19 of 27 | yes |
+| Inputs for write enable and addresses, a route for data | 3 of 26 | yes |
+| Inputs for every port | 1 of 28 | no |
+
+The middle row is the one used. The last row would save those 3, which all come from
+one seed and only ever store zero, and would lose the cross-module driving those routes
+exist to test. The 1 in that row is not the design: its enable sat above bit 127 of a
+160-bit port, which the check's stimulus does not reach yet. No profile has a port
+that wide, on 352 designs. `motif-max`, whose ports already reached the top, reads 0 of
+15 in all three. Only `all-live` changes: `default` is byte-identical on 200 seeds, and
+the other nine profiles on 8 each.
+
 ## Latches
 
 Latches are not synthesized by accident. The cone-recursion never
@@ -299,7 +331,8 @@ Icarus matches no arm on an unknown selector, takes `default`, and prints `b`, a
 defined value. Verilator reads 0 and prints `a`. The LRM allows both, so neither is
 wrong, and the two traces differ on defined digits, which nothing can mask.
 
-This is what happened on two `all-live` seeds, measured on 2026-11-06:
+This is what happened on two `all-live` seeds, measured on 2026-11-06. Those seeds
+generate different designs now, so this is a record and not something to reproduce:
 
 | Seed | Rows differing, plain | Unknown digits Icarus printed | Rows equal with memories zeroed |
 | --- | --- | --- | --- |
@@ -368,8 +401,17 @@ holds an amount, 313 of the 317 shifts in these two designs, which is how it rea
 
 This is a [known Verilator bug](https://github.com/verilator/verilator/issues/7955).
 It came in with 5.048 and its fix is in 5.052, according to upstream, so nothing here
-needs filing. If you run 5.048 or 5.050, expect `--diff-sim` to report it. Two more
-things worth knowing if you chase one of these yourself:
+needs filing. If you run 5.048 or 5.050, expect `--diff-sim` to report it.
+
+Not every mismatch that looks like this one is this one. Turning the peephole off is not
+enough to name it, and there is a cheap test that is: a shift amount is self-determined, so
+widening its literal cannot change what the design means. On `dedup-identity` seed 5,
+widening only the two wrapping chains clears all 4 differing rows, which proves the cause.
+On `deep-hierarchy` seed 2, 39 rows differ, the peephole switch clears them, and widening
+all 150 literal shifts in the design clears none. So that one is not explained by the rule
+above, and it is open.
+
+Two more things worth knowing if you chase one of these yourself:
 
 - **`--trace` hides it.** Turning tracing on changes what Verilator optimizes, so a
   waveform of the failing run shows every net agreeing. Check that a mismatch
@@ -410,7 +452,9 @@ There are five possible answers:
 | `error` | Yosys failed, which is never a proof |
 
 This table is 5 seeds in each profile through both plans, measured on
-2026-11-06 with Yosys 0.68. No case gave a counterexample or an error:
+2026-11-06 with Yosys 0.68. No case gave a counterexample or an error. The
+`all-live` row was measured again on 2026-11-07, after its designs changed, and
+reads the same:
 
 | Profile | `proved` | `refines_unknown` | `timeout` |
 | --- | --- | --- | --- |
@@ -431,7 +475,7 @@ output, and five small designs with known answers run first on the real tool.
 **A worked example: why zero is only a question.** Both sides start at zero so
 that an unreset memory holds the same contents in each. But to Yosys, as to the
 LRM, that memory starts unknown, and it may pick any value for an unknown. In
-`all-live` seed 2, memory `u_1.u_0` only ever stores `13'h06fd`, and bit 0 of its
+`all-live` seed 2 as generated at commit `a462242b`, memory `u_1.u_0` only ever stores `13'h06fd`, and bit 0 of its
 read feeds the next memory's write enable, `we = ge_4 + read[0]`, a 1-bit add with
 `ge_4` at 1:
 
@@ -448,11 +492,12 @@ design is still caught, so the answer is `refines_unknown`. A replay in Icarus
 agrees: over 4 cycles the RTL defines 348 of 400 output bits, the netlist matches
 all 348, and the other 52 are unknown in both.
 
-Yosys did nothing wrong here. The design is still worth a second look: a memory's
-unknown read reaches a write enable, so that output stays unknown, and a memory that
-only stores one value at a word nothing reads may be doing nothing at all. Over 256
-vectors, 19 of 27 memories in `all-live` had a read that never left zero, against 0 of
-15 in `motif-max`. That question is open.
+Yosys did nothing wrong here. The design was the thing worth a second look: a memory's
+unknown read reached a write enable, so that output stayed unknown. That led to the
+change described under [What drives a memory in a
+hierarchy](#what-drives-a-memory-in-a-hierarchy), so a read can no longer reach a write
+enable and this seed no longer generates this design. It still reads `refines_unknown`
+on both plans.
 
 What this does not tell you:
 

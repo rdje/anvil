@@ -68,7 +68,8 @@ all: 100 cases, 68 `proved`, 2 `refines_unknown`, 30 `timeout`, 0 `counterexampl
 seed. Finding a mismatch is far cheaper than proving there is none: `deep-hierarchy` and `dedup-identity` caught
 theirs within the limit and never finished a proof.
 
-**The worked case is `all-live` seed 2, on both plans.** From zero, one output read `1111111011111` in the RTL
+**The worked case is `all-live` seed 2 as generated at `a462242b`, on both plans.** `TRUST-HARDENING.34` has since
+changed that design, and it still reads `refines_unknown`. From zero, one output read `1111111011111` in the RTL
 and `0` in the netlist. Memory `u_1.u_0` only ever stores `13'h06fd`, so Yosys reads it as that constant. Its bit 0
 feeds `we = ge_4 + read[0]`, a 1-bit add with `ge_4` at 1, so the next memory's write enable folds to 0 and that
 memory is never written. From zero the RTL reads 0 there, so it writes. Replayed in Icarus from real unknowns, the

@@ -997,7 +997,7 @@ That report banks:
 - the explicit child-sourcing modes `library` and `on-demand`
 - exact profiled child-interface synthesis in the on-demand lane
 - the per-depth override profile `0=4:4,1=2:2`
-- real sibling-routed child inputs
+- real sibling-routed child inputs, except a memory's write enable and addresses, which come up through the parent's ports at every level
 - real parent-side composition above instance outputs
 - parent-composed child input bindings through `hierarchy_child_input_cone_prob`
 - local parent flops through `hierarchy_parent_flop_prob`

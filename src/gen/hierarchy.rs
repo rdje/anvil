@@ -780,6 +780,37 @@ struct ChildInputBindingContext<'a> {
     parent_cone_instances_inserted: &'a mut u32,
 }
 
+/// Whether this input decides if a memory below does anything: its write enable or an address.
+///
+/// A parent's routes for a child input draw on its own logic, and 19 of 27 memories in
+/// `all-live` never returned a written value, over 256 vectors from a defined start: 8 never
+/// written, 6 reading a word nothing wrote, 5 only storing zero. In `motif-max`, where these
+/// ports reach the top, 0 of 15 did that. So these are exposed, and `wdata` keeps its route,
+/// which keeps the cross-module driving those routes exist to test. A port promoted through a
+/// parent keeps its name after the last `__`, so this holds at any depth, and only a memory
+/// leaf names a port one of these.
+fn is_memory_control_input(child_input_name: &str) -> bool {
+    matches!(
+        child_input_name.rsplit("__").next(),
+        Some("we" | "waddr" | "raddr")
+    )
+}
+
+/// Bring this child input up to the parent's own interface.
+fn expose_child_input(
+    ctx: &mut ChildInputBindingContext<'_>,
+    instance_name: &str,
+    child_input_name: &str,
+    width: u32,
+) -> NodeId {
+    let input_name = format!("{instance_name}__{child_input_name}");
+    let (port_id, node_id) = add_top_input(ctx.top, ctx.next_port_id, &input_name, width);
+    let deps = DepSet::from_port(port_id);
+    ctx.external_input_pool.add(node_id, width, deps.clone());
+    ctx.parent_source_pool.add(node_id, width, deps);
+    node_id
+}
+
 fn bind_child_input_from_parent_sources(
     g: &mut Generator,
     ctx: &mut ChildInputBindingContext<'_>,
@@ -788,6 +819,9 @@ fn bind_child_input_from_parent_sources(
     width: u32,
     allow_external_pool_reuse: bool,
 ) -> NodeId {
+    if is_memory_control_input(child_input_name) {
+        return expose_child_input(ctx, instance_name, child_input_name, width);
+    }
     if ctx
         .parent_source_pool
         .iter()
@@ -871,12 +905,7 @@ fn bind_child_input_from_parent_sources(
         return cone::pick_terminal_dep_bearing(g, ctx.top, ctx.external_input_pool, width, None);
     }
 
-    let input_name = format!("{instance_name}__{child_input_name}");
-    let (port_id, node_id) = add_top_input(ctx.top, ctx.next_port_id, &input_name, width);
-    let deps = DepSet::from_port(port_id);
-    ctx.external_input_pool.add(node_id, width, deps.clone());
-    ctx.parent_source_pool.add(node_id, width, deps);
-    node_id
+    expose_child_input(ctx, instance_name, child_input_name, width)
 }
 
 fn maybe_add_parent_cone_instance_source(
@@ -982,6 +1011,9 @@ fn bind_parent_cone_instance_input(
     child_input_name: &str,
     width: u32,
 ) -> NodeId {
+    if is_memory_control_input(child_input_name) {
+        return expose_child_input(ctx, instance_name, child_input_name, width);
+    }
     if ctx.allow_parent_cone_instance_input_sources {
         if cone::pool_has_dep_bearing_source(ctx.top, ctx.parent_source_pool, None) {
             return cone::pick_terminal_dep_bearing(
@@ -1020,12 +1052,7 @@ fn bind_parent_cone_instance_input(
         return node;
     }
 
-    let input_name = format!("{instance_name}__{child_input_name}");
-    let (port_id, node_id) = add_top_input(ctx.top, ctx.next_port_id, &input_name, width);
-    let deps = DepSet::from_port(port_id);
-    ctx.external_input_pool.add(node_id, width, deps.clone());
-    ctx.parent_source_pool.add(node_id, width, deps);
-    node_id
+    expose_child_input(ctx, instance_name, child_input_name, width)
 }
 
 fn build_registered_sibling_route(

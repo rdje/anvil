@@ -59,18 +59,19 @@ since Icarus cannot parse `union soft`.
 | `motif-max` | 3,455 | 63.3 % | 45.9 % | 26.4 % | 27.7 % | 0 of 8 | 0 |
 | `qualifiers-max` | 29,551 | 65.5 % | 55.1 % | 19.8 % | 25.1 % | 3 of 10 | 0 |
 | `structured-emission-max` | 36,979 | 66.4 % | 49.5 % | 19.1 % | 31.3 % | 3 of 10 | 0 |
-| `all-live` | 137,318 | 85.5 % | 44.1 % | 12.4 % | 43.6 % | 1 of 20 | 1 |
+| `all-live` | 125,053 | 84.4 % | 44.9 % | 12.1 % | 43.0 % | 2 of 21 | 1 |
 
-Across all of them, 46 of 386 top outputs never moved and 15 are provably constant. That was 40 of 393 before `TRUST-HARDENING.36` and `.37`. **Read a change in one figure with care:** moving a root moves what is wired above it, and an earlier build of `.37` read 7 on these same seeds, so 5 seeds of a hierarchical profile are noisy. The memory column is separate and
+Across all of them, 47 of 387 top outputs never moved and 15 are provably constant. That was 40 of 393 before `TRUST-HARDENING.36` and `.37`. **Read a change in one figure with care:** moving a root moves what is wired above it, and an earlier build of `.37` read 7 on these same seeds, so 5 seeds of a hierarchical profile are noisy. The memory column is separate and
 small on 5 seeds. `TRUST-HARDENING.33` read 27 memories over 32 `all-live` seeds and 15 over `motif-max`: 19 stuck and
-0 stuck.
+0 stuck. `.34` took `all-live` to 3 of 26, while its share of still nets only fell from 85.5 % to 84.4 %, and `.41` owns why.
 
-**The wider designs move less.** `all-live` has 85.5 % of its nets still, against 28.1 % at `default`, and it is the
+**The wider designs move less.** `all-live` has 84.4 % of its nets still, against 28.1 % at `default`, and it is the
 profile meant to turn the most on.
 
 ## Honest limits
 
 - **Never-moved is a lead on a `computed` net, and not a proof.** 256 vectors can miss a long sequence.
+- **A port wider than 128 bits is driven only in its low 128 bits.** 0 of 352 designs on the profiles have one. `.40` owns it.
 - **`constant` means constant in the netlist Yosys wrote.** It is one tool's folding, and it undercounts, since a net
   Yosys removed reads `gone`.
 - **Only Icarus runs**, since Verilator's internal nets depend on what it optimizes.

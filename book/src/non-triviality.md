@@ -230,12 +230,19 @@ This is 5 seeds per profile over 256 vectors, measured on 2026-11-06:
 | `motif-max` | 63.3 % | 45.9 % | 0 of 8 | 0 |
 | `qualifiers-max` | 65.5 % | 55.1 % | 3 of 10 | 0 |
 | `structured-emission-max` | 66.4 % | 49.5 % | 3 of 10 | 0 |
-| `all-live` | 85.5 % | 44.1 % | 1 of 20 | 1 |
+| `all-live` | 84.4 % | 44.9 % | 2 of 21 | 1 |
 
 So a large design tests much less logic than its size suggests, and the profile that
 turns the most on moves the least. Most of what stands still is the generator's doing
 and not the stimulus's: Yosys can prove it constant. The rest is either still computed,
 so a better stimulus might move it, or removed as unused, which says nothing either way.
+
+**Memories were part of this, and not most of it.** In `all-live`, 19 of 27 memories
+never returned a written value, because a parent could drive their write enable from
+logic that never moved. Exposing that enable and the addresses took it to
+[3 of 26](synthesizability.md#what-drives-a-memory-in-a-hierarchy). The share of nets
+that never move only fell from 85.5 % to 84.4 %. So memories are not what holds that
+profile still, and the reason is not known yet.
 
 **A top output can be constant too**, which is what [Rule 9](structural-rules.md)
 says is useless. Rule 9 counts dependencies and not values, and each of these has
@@ -268,7 +275,7 @@ that is exactly what exercises a tool's optimizer, and the
 [Verilator shift bug](synthesizability.md#a-real-mismatch-worked-through) was found in logic
 like it.
 
-Constant top outputs fell from 40 of 393 to 15 of 386, on these seeds. Over 200 seeds at
+Constant top outputs fell from 40 of 393 to 15 of 387, on these seeds. Over 200 seeds at
 default knobs, 1 of 512 is left. In seven of the ten profiles above none is left, and all 15
 are in `deep-hierarchy`, `dedup-identity` and `all-live`. 10 of them read a child's output,
 which a repair of one module at a time cannot see into. The other 5 stay within the top
