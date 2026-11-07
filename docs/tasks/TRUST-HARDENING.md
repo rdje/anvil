@@ -371,11 +371,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.45`
-  Status: `pending`
+  Status: `done`
   Goal: `Make the simulator check say so when a design gives it nothing to drive.`
   Acceptance: `From .38: baked_input_vectors returns no vectors for a design with no data inputs, so its testbench finishes at time 0 having printed nothing, and the comparison compares zero rows. That is the empty comparison decision records warn about. Seen only in a temporary build where the validity rule was relaxed, so first find out whether a real config reaches it: a top with only clk and rst_n whose outputs read flops, min_inputs 0, or inputs all pruned. Then such a design should still run, since flops move with no input at all, on a fixed number of clock cycles, and a run comparing zero rows must never read as agreement. A test on a counter with no data inputs, on both simulators, and a control. Existing testbenches stay byte-identical.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-07. MY LEAF'S PREMISE WAS HALF WRONG, AND THE GAP WAS LARGER THAN IT SAID. It does not read as agreement: a hunt reports --diff-sim did not run, iverilog produced no hex trace lines. So nothing false was claimed, and a comparison was lost for no reason, with a reason that misleads. And it was not only my temporary build: 2 of 200 designs at default knobs, default seeds 61 and 143, 7 of 60 at max_inputs 1, and 18 of 60 with one 1-bit input and all flops, since inputs nothing reads are pruned. My first scan took 60 default seeds and read none. THE FIX: baked_input_vectors returns one empty vector per cycle, so the clock runs, and flops move on it alone. WHAT MOVED: old testbench writer against new on 280 designs across every profile: 278 byte-identical, and the 2 that moved are exactly the 2 with no data inputs, from 0 samples to 64. THE PREDICTION WAS NONE, so I read which two before going on. REAL TOOLS: 60 seeds each on three no-input-heavy configs, on Verilator, Yosys and Icarus, on both Verilator 5.050 and a 5.054 copy: --diff-sim ran on 60 of 60 every time, 0 not run, 0 faulted, 0 masked. On 5.054, 180 of 180 clean. On 5.050, 2 failures, and -fno-dfg-peephole-replace-shiftl-shiftl and -replace-shiftr-shiftr take both to 0 rows, so both are the bug in .39 by name. ONE OF THEM IS THE POINT: no inputs, all flops, seed 9, has 61 of 64 rows wrong and could not have been compared before this. A counter with no data inputs compares 16 samples on both simulators. 2 controls on a shared baseline, each failing the named test: the old empty return, and one cycle in place of all. NOT COVERED: nothing beyond the clock moves such a design, so one whose flops hold their reset values compares a constant, which .41 and the census measure. Checks: cargo test --test diff_sim, --lib and the hunt suites; scripts/hygiene.sh; scripts/book_gate.sh; scripts/check_doctrines.sh.`
+  Commit: `TRUST-HARDENING.45 — a design with no data inputs now gets compared, which was 1 % of designs at default knobs`
 
 
 
@@ -384,31 +384,30 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.45` | `pending` | A design with no data inputs compares zero rows, and that must not read as agreement. |
-| 2 | `TRUST-HARDENING.41` | `pending` | `all-live` stays 84.4 % still with its memories fixed, for a reason nobody has measured. |
-| 3 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
-| 4 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
-| 5 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
-| 6 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 7 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 8 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 9 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 10 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 11 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 12 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 13 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 14 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 15 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 16 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 17 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 18 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 19 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 20 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 21 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 22 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
-| 23 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
-| 24 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
-| 25 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
+| 1 | `TRUST-HARDENING.41` | `pending` | `all-live` stays 84.4 % still with its memories fixed, for a reason nobody has measured. |
+| 2 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
+| 3 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
+| 4 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
+| 5 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 6 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 7 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 8 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 9 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 10 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 11 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 12 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 13 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 14 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 15 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 16 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 17 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 18 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 19 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 20 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 21 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 22 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
+| 23 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
+| 24 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -432,6 +431,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.40` | `done` | **Bits above 127 of an input were never driven.** On a plain config 196 bits never moved. All are driven now, and 280 existing testbenches stay byte-identical. |
 | — | `TRUST-HARDENING.42` | `done` | **A control fired on a failing test twice, and read as a pass.** `probe` now refuses a check that already fails, and `baseline` lets a batch share one run. |
 | — | `TRUST-HARDENING.38` | `done` | **A child's output is now read under what its parent feeds it.** Constant top outputs fall from 15 to 8 of about 390, and 101 of 101 claims hold in Icarus. What is left is correlation. |
+| — | `TRUST-HARDENING.45` | `done` | **1 % of designs at default knobs went uncompared.** With no data inputs the check drove nothing. The clock runs now, and one such design at once caught the Verilator bug. |
 
 ## Decisions
 
@@ -520,6 +520,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-07` | `TRUST-HARDENING.45` | `cargo test --test diff_sim`, with both simulators on a counter and 2 strict controls; 280 testbenches old against new; 360 hunts on Verilator 5.050 and 5.054; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 278 identical, and the 2 that moved have no data inputs. Ran on 60 of 60 throughout. |
 | `2026-11-07` | `TRUST-HARDENING.38` | `cargo test --lib` with 12 strict controls; a whole-hierarchy simulation; every claim in Icarus; a full census; a sweep on three tools on Verilator 5.050 and 5.054; `--test snapshots`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Constant outputs 15 to 8. 101 of 101 claims hold. 54 of 55 and 55 of 55 clean. One golden reviewed. |
 | `2026-11-07` | `TRUST-HARDENING.42` | `scripts/negative_control.sh --self-test`, 42 rows; 9 controls on a copy of the tool; the void run from `.34` reproduced; `scripts/check_doctrines.sh`. | That run now exits 3 and used to read as a pass. A batch of three costs 76 s against 105 s. |
 | `2026-11-07` | `TRUST-HARDENING.40` | `cargo test --test diff_sim` with 9 strict controls; `--test snapshots`; old testbench writer against new on 280 designs; 16 wide-port seeds on three tools with `--diff-sim`; memories re-classified; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 196 stuck bits to 0. 280 of 280 testbenches identical. 16 of 16 clean. |
@@ -548,6 +549,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.45` | `TRUST-HARDENING.45 — a design with no data inputs now gets compared, which was 1 % of designs at default knobs` | Moves only a testbench with no data inputs. |
 | `TRUST-HARDENING.38` | `TRUST-HARDENING.38 — a child is now read under what its parent feeds it, and constant top outputs fall from 15 to 8, with every claim checked in Icarus` | Moves `dedup-identity`, 1 `duplication` seed and 1 reviewed golden. |
 | `TRUST-HARDENING.42` | `TRUST-HARDENING.42 — a negative control now refuses a check that already fails, where it used to report that as a pass` | No product code. |
 | `TRUST-HARDENING.40` | `TRUST-HARDENING.40 — every bit of a wide input port is now driven, where bits above 127 used to read 0 for the whole run` | Moves only ports wider than 128 bits, and no profile has one. Corrects a figure in `.34`. |

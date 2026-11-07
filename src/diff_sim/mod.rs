@@ -57,8 +57,11 @@ pub const DIFF_SIM_VECTORS: usize = 64;
 /// walking-1); the remainder are seeded ChaCha8 pseudo-random.
 pub fn baked_input_vectors(seed: u64, n_inputs: usize, n_vectors: usize) -> Vec<Vec<u128>> {
     let mut out: Vec<Vec<u128>> = Vec::with_capacity(n_vectors);
+    // Nothing to drive, but flops still move on the clock, so each vector is one more cycle.
+    // Returning none here left such a design with a testbench that printed nothing, and the
+    // check reported that it did not run: 7 of 60 designs at `max_inputs: 1`.
     if n_inputs == 0 {
-        return out;
+        return vec![Vec::new(); n_vectors];
     }
     out.push(vec![0u128; n_inputs]);
     out.push(vec![u128::MAX; n_inputs]);

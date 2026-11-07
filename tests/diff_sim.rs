@@ -256,6 +256,66 @@ fn a_parameterised_port_is_really_driven() {
     }
 }
 
+const COUNTER_DUT: &str = "\
+module top (
+    input  logic clk,
+    input  logic rst_n,
+    output logic [3:0] o_0
+);
+    always_ff @(posedge clk or negedge rst_n)
+        if (!rst_n) o_0 <= 4'h0;
+        else o_0 <= o_0 + 4'h1;
+endmodule
+";
+
+/// With no data input to drive, each vector is still a cycle, so flops move and get compared.
+#[test]
+fn a_design_with_no_data_inputs_still_runs() {
+    if let Some(rows) = first_two_rows("counter", COUNTER_DUT) {
+        assert_ne!(rows.0, rows.1, "a counter should move between samples");
+    }
+    let clock = ["clk", "rst_n"].map(|name| DutPort {
+        name: name.to_string(),
+        width: 1,
+        is_input: true,
+    });
+    let output = DutPort {
+        name: "o_0".to_string(),
+        width: 4,
+        is_input: false,
+    };
+    let clocked: Vec<DutPort> = clock.iter().cloned().chain([output.clone()]).collect();
+    let free_running = emit_testbench_for_ports("top", &clocked, 6);
+    assert_eq!(
+        free_running.matches("$display").count(),
+        6,
+        "{free_running}"
+    );
+    assert_eq!(free_running.matches("@(negedge clk)").count(), 1 + 2 * 6);
+    let combinational = emit_testbench_for_ports("top", &[output], 6);
+    assert_eq!(
+        combinational.matches("$display").count(),
+        6,
+        "{combinational}"
+    );
+    assert_eq!(baked_input_vectors(0, 0, 6), vec![Vec::<u128>::new(); 6]);
+}
+
+/// Both simulators compare such a design, on a design that really moves.
+#[test]
+#[ignore]
+fn both_simulators_compare_a_design_with_no_data_inputs() {
+    if !tools_present() {
+        eprintln!("both_simulators_compare_a_design_with_no_data_inputs: a simulator is missing");
+        return;
+    }
+    let dir = scratch("counter-agree");
+    let report = run_agreement(&dir, "top", COUNTER_DUT, 16);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(report.ran && report.success, "{report:?}");
+    assert_eq!(report.n_samples, 16, "{report:?}");
+}
+
 const WIDE_DUT: &str = "\
 module top (
     input  logic [159:0] i_0,

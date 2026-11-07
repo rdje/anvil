@@ -251,6 +251,9 @@ For each module in the subset the harness:
    any width, and all-ones means all ones. A port wider than 128 bits used
    to read 0 above bit 127 for the whole run, and nothing said so: with
    `min_width: 150` and `max_width: 300`, 196 bits over 5 seeds never moved.
+   A design with no data inputs gets the same number of clock cycles, since
+   its flops move on the clock alone. Those used to be reported as not run,
+   which was 2 of 200 designs at default knobs and 7 of 60 at `max_inputs: 1`.
 3. Holds reset, deasserts at a known negedge, runs a fixed
    warmup, then samples outputs at a single canonical post-reset
    cycle offset (combinational: `#1` settle + sample; sequential:
