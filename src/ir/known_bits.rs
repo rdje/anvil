@@ -8,22 +8,31 @@
 //!
 //! **One-sided by design.** A bit reported known is known, by soundness tests against
 //! exhaustive evaluation and against cycle-by-cycle simulation, and a bit reported unknown
-//! says nothing. A memory read and an instance output are always unknown, so a child whose
-//! output is fixed, or fixed only by what its parent ties to it, is out of reach.
+//! says nothing. A memory read is always unknown.
+//!
+//! **A child can be read under what its parent feeds it**, with a [`Hierarchy`]. A parent's
+//! binding such as `3'h4 & i_5` fixes 2 of a child's 3 input bits, which can fix an output
+//! that is free when the child stands alone, so no repair of one module at a time can see
+//! it. That was 10 of the 15 constant top outputs `TRUST-HARDENING.38` started from. With
+//! no [`Hierarchy`], an instance output is unknown and everything reads as it did.
 //!
 //! **A flop is reasoned about by induction**, in [`flop_facts`]. Each flop starts assumed
 //! to hold its reset value. Its next-state logic is evaluated under every such assumption,
 //! and any bit it does not preserve is dropped, until nothing changes. What remains holds on
-//! every cycle after reset: true at reset by construction, and preserved by each step.
+//! every cycle after reset: true at reset by construction, and preserved by each step. Under
+//! a [`Hierarchy`] a child's flops are reasoned about under its parent's facts, and the
+//! parent's pass that changes nothing used one set throughout, so the induction is joint.
 //!
 //! **It is asked only about output roots**, in `gen::module::repair_constant_output_roots`,
 //! because Rule 9 is about outputs. An interior net that folds is left alone on purpose:
 //! logic a tool can fold is what exercises that tool's optimizer, and the Verilator shift
 //! bug in `TRUST-HARDENING.28` was found in exactly such logic.
 
-use std::collections::HashMap;
+use std::cell::RefCell;
+use std::collections::{BTreeMap, HashMap};
+use std::rc::Rc;
 
-use crate::ir::{FlopId, ForFoldKind, GateOp, Module, Node, NodeId, ResetKind};
+use crate::ir::{FlopId, ForFoldKind, GateOp, InstanceId, Module, Node, NodeId, PortId, ResetKind};
 
 /// Bits known to be 0 and bits known to be 1. A bit in neither is unknown, and none is in both.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -130,8 +139,82 @@ pub(crate) fn no_flop_facts() -> FlopFacts {
     HashMap::new()
 }
 
+/// What a module's inputs are known to be, by port. A port not here is unknown.
+type InputFacts = HashMap<PortId, KnownBits>;
+
+/// A child, and the input bits it was read under: `(port, known zero, known one)`.
+type ChildKey = (String, Vec<(PortId, u128, u128)>);
+
+/// What a parent can see of its children: the modules, and what each one's outputs must be
+/// under given inputs. A result is kept per child and per input facts, since a flop's
+/// induction asks again on every pass and the inputs rarely change between passes.
+pub(crate) struct Hierarchy<'a> {
+    modules: &'a BTreeMap<&'a str, &'a Module>,
+    outputs: RefCell<HashMap<ChildKey, Rc<InputFacts>>>,
+}
+
+impl<'a> Hierarchy<'a> {
+    pub(crate) fn new(modules: &'a BTreeMap<&'a str, &'a Module>) -> Self {
+        Self {
+            modules,
+            outputs: RefCell::new(HashMap::new()),
+        }
+    }
+
+    /// What this child's outputs must be on every cycle after reset, given these inputs.
+    fn output_facts(&self, child: &Module, inputs: InputFacts) -> Rc<InputFacts> {
+        let mut known: Vec<(PortId, u128, u128)> = inputs
+            .iter()
+            .filter(|(_, k)| k.zero | k.one != 0)
+            .map(|(port, k)| (*port, k.zero, k.one))
+            .collect();
+        known.sort_unstable();
+        let key = (child.name.clone(), known);
+        if let Some(found) = self.outputs.borrow().get(&key) {
+            return Rc::clone(found);
+        }
+        let facts = flop_facts_in(child, Some(&inputs), Some(self));
+        let view = View {
+            facts: &facts,
+            inputs: Some(&inputs),
+            hierarchy: Some(self),
+        };
+        let mut memo = HashMap::new();
+        let out: InputFacts = child
+            .drives
+            .iter()
+            .filter(|(_, root)| child.nodes[*root as usize].width() <= 128)
+            .map(|(port, root)| (*port, known_in(child, *root, &mut memo, view)))
+            .collect();
+        let out = Rc::new(out);
+        self.outputs.borrow_mut().insert(key, Rc::clone(&out));
+        out
+    }
+}
+
+/// What one evaluation may assume.
+#[derive(Clone, Copy)]
+struct View<'a> {
+    facts: &'a FlopFacts,
+    inputs: Option<&'a InputFacts>,
+    hierarchy: Option<&'a Hierarchy<'a>>,
+}
+
 /// What each flop must hold on every cycle after reset, by induction over all of them.
 pub(crate) fn flop_facts(m: &Module) -> FlopFacts {
+    flop_facts_in(m, None, None)
+}
+
+/// [`flop_facts`] for a module that can read its children, with its own inputs free.
+pub(crate) fn flop_facts_under(m: &Module, hierarchy: &Hierarchy<'_>) -> FlopFacts {
+    flop_facts_in(m, None, Some(hierarchy))
+}
+
+fn flop_facts_in(
+    m: &Module,
+    inputs: Option<&InputFacts>,
+    hierarchy: Option<&Hierarchy<'_>>,
+) -> FlopFacts {
     let mut facts: FlopFacts = m
         .flops
         .iter()
@@ -151,7 +234,12 @@ pub(crate) fn flop_facts(m: &Module) -> FlopFacts {
             let next = if d_width > 128 {
                 KnownBits::UNKNOWN
             } else {
-                known_bits_with(m, d, &mut memo, &facts)
+                let view = View {
+                    facts: &facts,
+                    inputs,
+                    hierarchy,
+                };
+                known_in(m, d, &mut memo, view)
                     .extended(d_width)
                     .truncated(flop.width)
             };
@@ -185,24 +273,100 @@ pub(crate) fn known_bits_with(
     memo: &mut HashMap<NodeId, KnownBits>,
     facts: &FlopFacts,
 ) -> KnownBits {
+    let view = View {
+        facts,
+        inputs: None,
+        hierarchy: None,
+    };
+    known_in(m, node, memo, view)
+}
+
+fn known_in(
+    m: &Module,
+    node: NodeId,
+    memo: &mut HashMap<NodeId, KnownBits>,
+    view: View<'_>,
+) -> KnownBits {
     if let Some(known) = memo.get(&node) {
         return *known;
     }
     let known = match &m.nodes[node as usize] {
         Node::Constant { width, value } if *width <= 128 => KnownBits::literal(*value, *width),
-        Node::FlopQ { flop, .. } => facts.get(flop).copied().unwrap_or(KnownBits::UNKNOWN),
+        Node::FlopQ { flop, .. } => view.facts.get(flop).copied().unwrap_or(KnownBits::UNKNOWN),
+        Node::PrimaryInput { port, width } if *width <= 128 => view
+            .inputs
+            .and_then(|inputs| inputs.get(port))
+            .copied()
+            .unwrap_or(KnownBits::UNKNOWN),
+        Node::InstanceOutput {
+            instance,
+            port,
+            width,
+        } if *width <= 128 => {
+            // Unknown while it is worked out, so a binding reading it back reads unknown.
+            memo.insert(node, KnownBits::UNKNOWN);
+            instance_output_known(m, *instance, *port, memo, view).truncated(*width)
+        }
         Node::Gate {
             op,
             operands,
             width,
             ..
         } if *width <= 128 => {
-            gate_known_bits(m, *op, operands, *width, memo, facts).truncated(*width)
+            gate_known_bits(m, *op, operands, *width, memo, view).truncated(*width)
         }
         _ => KnownBits::UNKNOWN,
     };
     memo.insert(node, known);
     known
+}
+
+/// What an instance's output must be, under what its parent feeds it.
+fn instance_output_known(
+    m: &Module,
+    instance: InstanceId,
+    port: PortId,
+    memo: &mut HashMap<NodeId, KnownBits>,
+    view: View<'_>,
+) -> KnownBits {
+    let Some(hierarchy) = view.hierarchy else {
+        return KnownBits::UNKNOWN;
+    };
+    let Some(inst) = m.instances.iter().find(|inst| inst.id == instance) else {
+        return KnownBits::UNKNOWN;
+    };
+    // A parameter changes the child's widths, and the IR here holds its default shape.
+    if !inst.param_bindings.is_empty() {
+        return KnownBits::UNKNOWN;
+    }
+    let Some(child) = hierarchy.modules.get(inst.module.as_str()) else {
+        return KnownBits::UNKNOWN;
+    };
+    // The child's reset must be its parent's, or its flops start somewhere else.
+    let is_reset = |node: NodeId| match &m.nodes[node as usize] {
+        Node::PrimaryInput { port, .. } => m.reset == Some(*port),
+        _ => false,
+    };
+    if let Some(reset) = child.reset {
+        let bound = inst.inputs.iter().find(|(p, _)| *p == reset);
+        if !bound.is_some_and(|(_, node)| is_reset(*node)) {
+            return KnownBits::UNKNOWN;
+        }
+    }
+    let mut inputs = InputFacts::new();
+    for (input, node) in &inst.inputs {
+        let Some(declared) = child.inputs.iter().find(|p| p.id == *input) else {
+            continue;
+        };
+        if m.nodes[*node as usize].width() == declared.width && declared.width <= 128 {
+            inputs.insert(*input, known_in(m, *node, memo, view));
+        }
+    }
+    hierarchy
+        .output_facts(child, inputs)
+        .get(&port)
+        .copied()
+        .unwrap_or(KnownBits::UNKNOWN)
 }
 
 /// Whether every bit of this node is known, so it holds one value on every cycle after reset.
@@ -211,21 +375,125 @@ pub(crate) fn is_constant(m: &Module, node: NodeId, facts: &FlopFacts) -> bool {
     width <= 128 && known_bits_with(m, node, &mut HashMap::new(), facts).is_constant(width)
 }
 
-/// Whether these operands hold some value and its own inverse, as in `x & 8'h84 & ~x`.
-fn has_complement_pair(m: &Module, operands: &[NodeId]) -> bool {
-    operands.iter().any(|&id| match &m.nodes[id as usize] {
-        Node::Gate {
-            op: GateOp::Not,
-            operands: inner,
+/// [`known_bits_with`] for a module that can read its children, with its own inputs free.
+#[cfg(test)]
+pub(crate) fn known_bits_under(
+    m: &Module,
+    node: NodeId,
+    memo: &mut HashMap<NodeId, KnownBits>,
+    facts: &FlopFacts,
+    hierarchy: &Hierarchy<'_>,
+) -> KnownBits {
+    let view = View {
+        facts,
+        inputs: None,
+        hierarchy: Some(hierarchy),
+    };
+    known_in(m, node, memo, view)
+}
+
+/// [`is_constant`] for a module that can read its children.
+pub(crate) fn is_constant_under(
+    m: &Module,
+    node: NodeId,
+    facts: &FlopFacts,
+    hierarchy: &Hierarchy<'_>,
+) -> bool {
+    let width = m.nodes[node as usize].width();
+    let view = View {
+        facts,
+        inputs: None,
+        hierarchy: Some(hierarchy),
+    };
+    width <= 128 && known_in(m, node, &mut HashMap::new(), view).is_constant(width)
+}
+
+/// The node this one always equals, past a shift by literal zero or a slice of every bit.
+fn alias_of(m: &Module, mut id: NodeId) -> NodeId {
+    loop {
+        let Node::Gate {
+            op,
+            operands,
             width,
             ..
-        } => {
-            inner.len() == 1
-                && operands.contains(&inner[0])
-                && m.nodes[inner[0] as usize].width() == *width
+        } = &m.nodes[id as usize]
+        else {
+            return id;
+        };
+        let inner = match (op, operands.as_slice()) {
+            (GateOp::Shl | GateOp::Shr, [a, b])
+                if matches!(m.nodes[*b as usize], Node::Constant { value: 0, .. }) =>
+            {
+                *a
+            }
+            (GateOp::Slice { lo: 0, .. }, [a]) => *a,
+            _ => return id,
+        };
+        if m.nodes[inner as usize].width() != *width {
+            return id;
         }
-        _ => false,
-    })
+        id = inner;
+    }
+}
+
+/// The inner operand of `id` when it is `~inner` at inner's own width.
+fn inverse_of(m: &Module, id: NodeId) -> Option<NodeId> {
+    match &m.nodes[id as usize] {
+        Node::Gate {
+            op: GateOp::Not,
+            operands,
+            width,
+            ..
+        } if operands.len() == 1 && m.nodes[operands[0] as usize].width() == *width => {
+            Some(operands[0])
+        }
+        _ => None,
+    }
+}
+
+/// Whether these operands hold some value and its own inverse, as in `x & 8'h84 & ~x`.
+fn has_complement_pair(m: &Module, operands: &[NodeId]) -> bool {
+    let aliases: Vec<NodeId> = operands.iter().map(|&id| alias_of(m, id)).collect();
+    aliases
+        .iter()
+        .any(|&id| inverse_of(m, id).is_some_and(|inner| aliases.contains(&alias_of(m, inner))))
+}
+
+/// What an XOR's operands leave once pairs have cancelled: `x ^ x` is 0 and `x ^ ~x` is all
+/// ones at x's width, whatever x is. Returns the operands left, and the literal the pairs
+/// that held an inverse contribute.
+fn xor_after_cancelling(m: &Module, operands: &[NodeId]) -> (Vec<NodeId>, KnownBits) {
+    let mut left: Vec<NodeId> = Vec::with_capacity(operands.len());
+    for &id in operands {
+        let alias = alias_of(m, id);
+        match left.iter().position(|&seen| seen == alias) {
+            Some(at) => {
+                left.remove(at);
+            }
+            None => left.push(alias),
+        }
+    }
+    let mut pairs = KnownBits::literal(0, 128);
+    loop {
+        // An operand wider than the arithmetic here stays in the list, and reads as unknown.
+        let found = left.iter().enumerate().find_map(|(at, &id)| {
+            let own = m.nodes[id as usize].width();
+            let inner = alias_of(m, inverse_of(m, id)?);
+            let other = left.iter().position(|&seen| seen == inner)?;
+            (own <= 128).then_some((at, other, own))
+        });
+        let Some((a, b, own)) = found else {
+            return (left, pairs);
+        };
+        left.remove(a.max(b));
+        left.remove(a.min(b));
+        // Read at a wider width, all ones at this width is 0 above it, as any operand is.
+        let value = pairs.one ^ mask(own);
+        pairs = KnownBits {
+            zero: !value,
+            one: value,
+        };
+    }
 }
 
 fn gate_known_bits(
@@ -234,7 +502,7 @@ fn gate_known_bits(
     operands: &[NodeId],
     width: u32,
     memo: &mut HashMap<NodeId, KnownBits>,
-    facts: &FlopFacts,
+    view: View<'_>,
 ) -> KnownBits {
     // An operand wider than the arithmetic here says nothing, and is read as unknown.
     let mut read = |id: NodeId| -> KnownBits {
@@ -242,7 +510,7 @@ fn gate_known_bits(
         if own > 128 {
             KnownBits::UNKNOWN
         } else {
-            known_bits_with(m, id, memo, facts).extended(own)
+            known_in(m, id, memo, view).extended(own)
         }
     };
     match op {
@@ -274,12 +542,9 @@ fn gate_known_bits(
                 }
             },
         ),
-        GateOp::Xor => operands.iter().fold(
-            KnownBits {
-                zero: u128::MAX,
-                one: 0,
-            },
-            |acc, &id| {
+        GateOp::Xor => {
+            let (left, pairs) = xor_after_cancelling(m, operands);
+            left.iter().fold(pairs, |acc, &id| {
                 let k = read(id);
                 let known = (acc.zero | acc.one) & (k.zero | k.one);
                 let value = acc.one ^ k.one;
@@ -287,8 +552,8 @@ fn gate_known_bits(
                     zero: known & !value,
                     one: known & value,
                 }
-            },
-        ),
+            })
+        }
         GateOp::Not if operands.len() == 1 => {
             let k = read(operands[0]);
             KnownBits {

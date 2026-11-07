@@ -541,8 +541,61 @@ fn generate_parent_module(
 
     let mut finalize_pool = hierarchy_parent_finalize_pool(&pool);
     module::finalize_generated_module(g, &mut top, &mut finalize_pool);
+    repair_parent_constant_roots(g, &mut top, &modules_by_name);
     repair_parent_output_roots_after_finalize(g, &mut top);
     top
+}
+
+/// Replace a parent's output root that holds one value only because of what it feeds a child.
+///
+/// A module's own repair cannot see this, since a child's output is free when the child
+/// stands alone. A binding such as `3'h4 & i_5` fixes most of a child's input, which fixed 10
+/// of 15 constant top outputs. This runs after finalize, on the shape that will be emitted,
+/// and before the step that gives a root its child and port support, so a replacement gets
+/// that too. It draws on the random stream only when it finds one, so a design with none
+/// generates exactly what it did.
+fn repair_parent_constant_roots(
+    g: &mut Generator,
+    top: &mut Module,
+    modules_by_name: &BTreeMap<&str, &Module>,
+) {
+    use crate::ir::known_bits::{flop_facts_under, is_constant_under, Hierarchy};
+
+    let hierarchy = Hierarchy::new(modules_by_name);
+    let facts = flop_facts_under(top, &hierarchy);
+    let constant: Vec<usize> = top
+        .drives
+        .iter()
+        .enumerate()
+        .filter(|(_, (_, root))| is_constant_under(top, *root, &facts, &hierarchy))
+        .map(|(idx, _)| idx)
+        .collect();
+    if constant.is_empty() {
+        return;
+    }
+    let mut pool = current_instance_output_pool(top);
+    for entry in current_parent_port_pool(top).iter() {
+        pool.add(entry.node, entry.width, entry.deps.clone());
+    }
+    for idx in constant {
+        let (port, _) = top.drives[idx];
+        let output = top
+            .outputs
+            .iter()
+            .find(|output| output.id == port)
+            .expect("drive output must exist");
+        let (name, width) = (output.name.clone(), output.width);
+        tracing::debug!(
+            module = %top.name,
+            output = %name,
+            "parent output root holds one value under its children, replacing it"
+        );
+        let live =
+            |module: &Module, node: NodeId| !is_constant_under(module, node, &facts, &hierarchy);
+        if let Some(found) = cone::pick_terminal_dep_bearing_where(g, top, &mut pool, width, live) {
+            top.drives[idx].1 = found;
+        }
+    }
 }
 
 fn hierarchy_parent_finalize_pool(pool: &SignalPool) -> SignalPool {

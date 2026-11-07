@@ -224,9 +224,9 @@ This is 5 seeds per profile over 256 vectors, measured on 2026-11-06:
 | `arithmetic-heavy` | 27.9 % | 63.7 % | 1 of 10 | 0 |
 | `default` | 28.1 % | 57.3 % | 0 of 10 | 0 |
 | `types-max` | 39.2 % | 59.7 % | 0 of 7 | 0 |
-| `duplication` | 39.8 % | 43.4 % | 3 of 10 | 0 |
+| `duplication` | 39.8 % | 43.4 % | 2 of 10 | 0 |
 | `deep-hierarchy` | 44.1 % | 42.0 % | 7 of 147 | 2 |
-| `dedup-identity` | 58.1 % | 59.6 % | 28 of 154 | 12 |
+| `dedup-identity` | 60.3 % | 59.1 % | 15 of 160 | 5 |
 | `motif-max` | 63.3 % | 45.9 % | 0 of 8 | 0 |
 | `qualifiers-max` | 65.5 % | 55.1 % | 3 of 10 | 0 |
 | `structured-emission-max` | 66.4 % | 49.5 % | 3 of 10 | 0 |
@@ -275,11 +275,36 @@ that is exactly what exercises a tool's optimizer, and the
 [Verilator shift bug](synthesizability.md#a-real-mismatch-worked-through) was found in logic
 like it.
 
-Constant top outputs fell from 40 of 393 to 15 of 387, on these seeds. Over 200 seeds at
-default knobs, 1 of 512 is left. In seven of the ten profiles above none is left, and all 15
-are in `deep-hierarchy`, `dedup-identity` and `all-live`. 10 of them read a child's output,
-which a repair of one module at a time cannot see into. The other 5 stay within the top
-module, and we have not explained them yet.
+**A child can be read under what its parent feeds it.** A repair of one module at a time
+sees a child's output as free, but a parent's binding can fix most of what the child reads:
+
+```systemverilog
+assign and_0 = 3'h4 & i_5;     // bits 1 and 0 are 0, whatever i_5 does
+mod_3_0005 u_0 (.u_1__u_0__i_2(and_0), .u_2__u_1__o_1(instout_0_32), ...);
+```
+
+So the analysis now evaluates a child under the bits its parent supplies, and reasons about
+the child's flops under them too. An instance with a parameter, or a reset that is not the
+parent's, reads as unknown. It also sees through a shift by literal zero, and cancels equal
+operands in an XOR, which is what this golden's replaced output came down to, and it holds
+one value whatever `for_fold_and_0` does:
+
+```systemverilog
+assign shr_0 = for_fold_and_0 >> 1'h0;
+assign not_4 = ~shr_0;
+assign or_3 = for_fold_and_0 | not_4;     // x | ~x, all ones
+```
+
+Constant top outputs fell from 40 of 393 to 8 of 393, on these seeds, and outputs that never
+move from 65 to 33. Over 200 seeds at default knobs, 1 of 512 is left. A wrong claim here
+would quietly replace a live output, so each one was checked two ways: 1,060,296 claimed bits
+against a simulation of the whole hierarchy, cycle by cycle, and 101 claimed outputs in Icarus
+on the text they were made about, none of which moved.
+
+**What is left is beyond this kind of analysis.** The 8 are in `deep-hierarchy`,
+`dedup-identity` and `all-live`, and on every one the analysis stops at an input, a flop or a
+child's output whose effect cancels only through a correlation between nets, such as
+`x == 0 ? 1 : (x == 1 ? 1 : 0)` on one bit. Tracking each bit on its own cannot see that.
 
 ## Why not use the oracle to filter?
 

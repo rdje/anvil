@@ -53,15 +53,15 @@ since Icarus cannot parse `union soft`.
 | `default` | 5,458 | 28.1 % | 57.3 % | 26.4 % | 16.2 % | 0 of 10 | 0 |
 | `arithmetic-heavy` | 13,051 | 27.9 % | 63.7 % | 17.0 % | 19.3 % | 1 of 10 | 0 |
 | `types-max` | 3,407 | 39.2 % | 59.7 % | 21.1 % | 19.3 % | 0 of 7 | 0 |
-| `duplication` | 10,969 | 39.8 % | 43.4 % | 37.7 % | 18.8 % | 3 of 10 | 0 |
+| `duplication` | 10,970 | 39.8 % | 43.4 % | 37.7 % | 18.8 % | 2 of 10 | 0 |
 | `deep-hierarchy` | 114,494 | 44.1 % | 42.0 % | 33.2 % | 24.8 % | 7 of 147 | 2 |
-| `dedup-identity` | 87,627 | 58.1 % | 59.6 % | 18.0 % | 22.4 % | 28 of 154 | 12 |
+| `dedup-identity` | 86,287 | 60.3 % | 59.1 % | 19.7 % | 21.1 % | 15 of 160 | 5 |
 | `motif-max` | 3,455 | 63.3 % | 45.9 % | 26.4 % | 27.7 % | 0 of 8 | 0 |
 | `qualifiers-max` | 29,551 | 65.5 % | 55.1 % | 19.8 % | 25.1 % | 3 of 10 | 0 |
 | `structured-emission-max` | 36,979 | 66.4 % | 49.5 % | 19.1 % | 31.3 % | 3 of 10 | 0 |
 | `all-live` | 125,053 | 84.4 % | 44.9 % | 12.1 % | 43.0 % | 2 of 21 | 1 |
 
-Across all of them, 47 of 387 top outputs never moved and 15 are provably constant. That was 40 of 393 before `TRUST-HARDENING.36` and `.37`. **Read a change in one figure with care:** moving a root moves what is wired above it, and an earlier build of `.37` read 7 on these same seeds, so 5 seeds of a hierarchical profile are noisy. The memory column is separate and
+Across all of them, 33 of 393 top outputs never moved and 8 are provably constant. That was 40 of 393 before `TRUST-HARDENING.36`, `.37` and `.38`. **Read a change in one figure with care:** moving a root moves what is wired above it, and an earlier build of `.37` read 7 on these same seeds, so 5 seeds of a hierarchical profile are noisy. The memory column is separate and
 small on 5 seeds. `TRUST-HARDENING.33` read 27 memories over 32 `all-live` seeds and 15 over `motif-max`: 19 stuck and
 0 stuck. `.34` took `all-live` to 3 of 26, while its share of still nets only fell from 85.5 % to 84.4 %, and `.41` owns why.
 

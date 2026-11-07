@@ -4139,6 +4139,691 @@ mod tests {
         assert_eq!(facts[&4].zero & 0xf, 0b1000);
     }
 
+    /// Equal operands cancel in an XOR, and an operand and its inverse leave all ones, whatever
+    /// the value is, including through a shift by literal zero. Each row is checked against
+    /// evaluation over every value of `x`, so a wrong rule fails here and not silently later.
+    #[test]
+    fn known_bits_cancels_equal_operands_in_an_xor() {
+        use crate::ir::known_bits::{flop_facts, is_constant, known_bits};
+
+        let mut m = Module::default();
+        let x = push_primary(&mut m, 0, 4);
+        let y = push_primary(&mut m, 1, 4);
+        let one = push_constant(&mut m, 4, 1);
+        let zero_amount = push_constant(&mut m, 1, 0);
+        let gate = |m: &mut Module, op, operands: Vec<NodeId>| {
+            m.nodes.push(Node::Gate {
+                op,
+                operands,
+                width: 4,
+                deps: crate::ir::DepSet::default(),
+            });
+            (m.nodes.len() - 1) as NodeId
+        };
+        let not_x = gate(&mut m, GateOp::Not, vec![x]);
+        let not_y = gate(&mut m, GateOp::Not, vec![y]);
+        let one_amount = push_constant(&mut m, 1, 1);
+        let x_shifted = gate(&mut m, GateOp::Shl, vec![x, zero_amount]);
+        let not_shifted = gate(&mut m, GateOp::Not, vec![x_shifted]);
+        let x_moved = gate(&mut m, GateOp::Shl, vec![x, one_amount]);
+        // Wider than the arithmetic here, so it and its inverse read as unknown and no more.
+        let wide = push_primary(&mut m, 2, 200);
+        m.nodes.push(Node::Gate {
+            op: GateOp::Not,
+            operands: vec![wide],
+            width: 200,
+            deps: crate::ir::DepSet::default(),
+        });
+        let not_wide = (m.nodes.len() - 1) as NodeId;
+        // Narrower than the gate, so all ones at its own width reads as 0 above that.
+        let narrow = push_primary(&mut m, 3, 2);
+        m.nodes.push(Node::Gate {
+            op: GateOp::Not,
+            operands: vec![narrow],
+            width: 2,
+            deps: crate::ir::DepSet::default(),
+        });
+        let not_narrow = (m.nodes.len() - 1) as NodeId;
+        let rows: Vec<(&str, Vec<NodeId>, Option<u128>)> = vec![
+            ("x ^ x", vec![x, x], Some(0)),
+            ("x ^ x ^ 1", vec![x, x, one], Some(1)),
+            ("x ^ ~x", vec![x, not_x], Some(0xf)),
+            ("x ^ ~x ^ 1", vec![x, not_x, one], Some(0xe)),
+            ("x ^ (x << 0)", vec![x, x_shifted], Some(0)),
+            ("(x << 0) ^ ~x", vec![x_shifted, not_x], Some(0xf)),
+            ("x ^ ~(x << 0)", vec![x, not_shifted], Some(0xf)),
+            ("x ^ x ^ x", vec![x, x, x], None),
+            ("x ^ y", vec![x, y], None),
+            ("x ^ ~y", vec![x, not_y], None),
+            ("x ^ x ^ y", vec![x, x, y], None),
+            ("x ^ ~x ^ y", vec![x, not_x, y], None),
+            // A shift by anything but zero is another value, so nothing cancels.
+            ("x ^ (x << 1)", vec![x, x_moved], None),
+            // A later pair must not make a too-wide pair read as known.
+            ("narrow ^ ~narrow", vec![narrow, not_narrow], Some(0b0011)),
+            ("wide ^ ~wide", vec![wide, not_wide], None),
+            (
+                "wide ^ ~wide ^ x ^ ~x",
+                vec![wide, not_wide, x, not_x],
+                None,
+            ),
+        ];
+        let facts = flop_facts(&m);
+        // AND and OR read through the same aliases, for a value and its inverse.
+        let rows: Vec<(&str, GateOp, Vec<NodeId>, Option<u128>)> = rows
+            .into_iter()
+            .map(|(name, operands, expected)| (name, GateOp::Xor, operands, expected))
+            .chain([
+                ("x & ~x", GateOp::And, vec![x, not_x], Some(0)),
+                ("x & ~(x << 0)", GateOp::And, vec![x, not_shifted], Some(0)),
+                (
+                    "(x << 0) & ~x",
+                    GateOp::And,
+                    vec![x_shifted, not_x],
+                    Some(0),
+                ),
+                ("x | ~(x << 0)", GateOp::Or, vec![x, not_shifted], Some(0xf)),
+                (
+                    "(x << 0) | ~x",
+                    GateOp::Or,
+                    vec![x_shifted, not_x],
+                    Some(0xf),
+                ),
+                ("x & ~y", GateOp::And, vec![x, not_y], None),
+                ("x & (x << 1)", GateOp::And, vec![x, x_moved], None),
+                (
+                    "x | ~(x << 1)",
+                    GateOp::Or,
+                    vec![x, not_x, x_moved],
+                    Some(0xf),
+                ),
+            ])
+            .collect();
+        for (name, op, operands, expected) in rows {
+            let id = gate(&mut m, op, operands);
+            assert_eq!(is_constant(&m, id, &facts), expected.is_some(), "{name}");
+            let known = known_bits(&m, id, &mut HashMap::new());
+            if let Some(value) = expected {
+                assert_eq!(known.one & 0xf, value, "{name}");
+            }
+            // Against evaluation, whatever the rule claimed. y is read at a value of its own,
+            // since a rule that wrongly treats x and y as one would pass with them equal.
+            for value in 0..16u128 {
+                let mut memo: HashMap<NodeId, u128> = HashMap::new();
+                memo.insert(x, value);
+                memo.insert(y, value ^ 0b0110);
+                memo.insert(wide, value.wrapping_mul(0x9e37_79b9));
+                memo.insert(narrow, value & 0b11);
+                let got =
+                    evaluate_node_under_assignment(&m, id, 0, &HashMap::new(), &mut memo, None)
+                        & 0xf;
+                assert_eq!(
+                    got & known.zero,
+                    0,
+                    "{name} at x={value}: a known 0 reads 1"
+                );
+                assert_eq!(
+                    got & known.one,
+                    known.one,
+                    "{name} at x={value}: a known 1 reads 0"
+                );
+            }
+        }
+    }
+
+    use crate::ir::InstanceId;
+
+    /// One cycle of a module and everything under it, with state per instance path, so a
+    /// claim about a child under its parent's bindings is checked against what they do.
+    struct HierarchySim<'a> {
+        by_name: &'a BTreeMap<&'a str, &'a Module>,
+        rng: rand_chacha::ChaCha8Rng,
+        state: HashMap<Vec<InstanceId>, HashMap<FlopId, u128>>,
+        next: HashMap<Vec<InstanceId>, HashMap<FlopId, u128>>,
+    }
+
+    impl HierarchySim<'_> {
+        fn reset(&mut self, m: &Module, path: &mut Vec<InstanceId>) {
+            use rand::Rng;
+            let mut flops = HashMap::new();
+            for flop in &m.flops {
+                let value = if flop.reset_kind == crate::ir::ResetKind::None {
+                    self.rng.gen::<u128>()
+                } else {
+                    flop.reset_val
+                };
+                flops.insert(flop.id, value & bitmask(flop.width));
+            }
+            self.state.insert(path.clone(), flops);
+            for inst in &m.instances {
+                path.push(inst.id);
+                let child = self.by_name[inst.module.as_str()];
+                self.reset(child, path);
+                path.pop();
+            }
+        }
+
+        fn run_instance(
+            &mut self,
+            m: &Module,
+            id: InstanceId,
+            path: &mut Vec<InstanceId>,
+            memo: &mut HashMap<NodeId, u128>,
+            done: &mut BTreeSet<InstanceId>,
+        ) {
+            if !done.insert(id) {
+                return;
+            }
+            let inst = m.instances.iter().find(|i| i.id == id).unwrap();
+            // A binding can read a sibling, so that sibling runs first.
+            let mut seen = BTreeSet::new();
+            let mut stack: Vec<NodeId> = inst.inputs.iter().map(|(_, n)| *n).collect();
+            let mut first = BTreeSet::new();
+            while let Some(n) = stack.pop() {
+                if !seen.insert(n) {
+                    continue;
+                }
+                match &m.nodes[n as usize] {
+                    Node::Gate { operands, .. } => stack.extend(operands.iter().copied()),
+                    Node::InstanceOutput { instance, .. } => {
+                        first.insert(*instance);
+                    }
+                    _ => {}
+                }
+            }
+            for other in first {
+                self.run_instance(m, other, path, memo, done);
+            }
+            let inputs: HashMap<PortId, u128> = inst
+                .inputs
+                .iter()
+                .map(|(port, node)| {
+                    let offsets = HashMap::new();
+                    let value = evaluate_node_under_assignment(m, *node, 0, &offsets, memo, None);
+                    (*port, value)
+                })
+                .collect();
+            let child = self.by_name[inst.module.as_str()];
+            path.push(id);
+            let (_, outputs) = self.cycle(child, path, &inputs);
+            path.pop();
+            for (node, entry) in m.nodes.iter().enumerate() {
+                if let Node::InstanceOutput {
+                    instance,
+                    port,
+                    width,
+                } = entry
+                {
+                    if *instance == id {
+                        let value = outputs.get(port).copied().unwrap_or(0) & bitmask(*width);
+                        memo.insert(node as NodeId, value);
+                    }
+                }
+            }
+        }
+
+        fn cycle(
+            &mut self,
+            m: &Module,
+            path: &mut Vec<InstanceId>,
+            inputs: &HashMap<PortId, u128>,
+        ) -> (HashMap<NodeId, u128>, HashMap<PortId, u128>) {
+            use rand::Rng;
+            let mut memo: HashMap<NodeId, u128> = HashMap::new();
+            let flops = self.state[path.as_slice()].clone();
+            for (id, node) in m.nodes.iter().enumerate() {
+                let value = match node {
+                    Node::PrimaryInput { port, width } => {
+                        let free = self.rng.gen::<u128>();
+                        inputs.get(port).copied().unwrap_or(free) & bitmask(*width)
+                    }
+                    Node::FlopQ { flop, .. } => flops[flop],
+                    Node::MemRead { width, .. } | Node::FsmOut { width, .. } => {
+                        self.rng.gen::<u128>() & bitmask(*width)
+                    }
+                    _ => continue,
+                };
+                memo.insert(id as NodeId, value);
+            }
+            let mut done = BTreeSet::new();
+            for inst in &m.instances {
+                self.run_instance(m, inst.id, path, &mut memo, &mut done);
+            }
+            let offsets = HashMap::new();
+            let mut next = HashMap::new();
+            for flop in &m.flops {
+                let value = match flop.d {
+                    Some(d) => {
+                        evaluate_node_under_assignment(m, d, 0, &offsets, &mut memo, None)
+                            & bitmask(flop.width)
+                    }
+                    None => flops[&flop.id],
+                };
+                next.insert(flop.id, value);
+            }
+            self.next.insert(path.clone(), next);
+            let outputs = m
+                .drives
+                .iter()
+                .map(|(port, root)| {
+                    let value =
+                        evaluate_node_under_assignment(m, *root, 0, &offsets, &mut memo, None);
+                    (*port, value)
+                })
+                .collect();
+            (memo, outputs)
+        }
+    }
+
+    fn hierarchical_configs() -> Vec<crate::Config> {
+        use crate::Config;
+        let routes = Config {
+            min_hierarchy_depth: 2,
+            max_hierarchy_depth: 2,
+            min_child_instances_per_module: 2,
+            max_child_instances_per_module: 2,
+            hierarchy_sibling_route_prob: 0.5,
+            hierarchy_child_input_cone_prob: 0.5,
+            hierarchy_parent_flop_prob: 0.3,
+            flop_prob: 0.5,
+            ..Config::default()
+        };
+        vec![
+            routes.clone(),
+            Config {
+                hierarchy_parent_cone_instance_prob: 0.5,
+                memory_prob: 0.35,
+                ..routes.clone()
+            },
+            Config {
+                max_hierarchy_depth: 3,
+                max_child_instances_per_module: 3,
+                hierarchy_module_dedup: true,
+                hierarchy_semantic_module_dedup: true,
+                hierarchy_sequential_module_dedup: true,
+                bisimulation_flop_merge: true,
+                identity_mode: IdentityMode::Relaxed,
+                ..routes
+            },
+        ]
+    }
+
+    /// Whether every node in this cone fits the 128 bits the evaluator holds.
+    fn cone_fits(m: &Module, node: NodeId, memo: &mut HashMap<NodeId, bool>) -> bool {
+        if let Some(fits) = memo.get(&node) {
+            return *fits;
+        }
+        let own = m.nodes[node as usize].width() <= 128;
+        let fits = own
+            && match &m.nodes[node as usize] {
+                Node::Gate { operands, .. } => {
+                    operands.iter().all(|operand| cone_fits(m, *operand, memo))
+                }
+                _ => true,
+            };
+        memo.insert(node, fits);
+        fits
+    }
+
+    /// The soundness of reading a child under its parent: every bit the analysis claims on
+    /// every node of a top holds on every cycle, in a simulation of the whole hierarchy from
+    /// reset with random inputs. A wrong claim here would silently replace a live output.
+    #[test]
+    fn known_bits_under_a_hierarchy_hold_on_every_cycle() {
+        use crate::ir::known_bits::{
+            flop_facts, flop_facts_under, known_bits_under, known_bits_with, Hierarchy,
+        };
+        use crate::Generator;
+        use rand::{Rng, SeedableRng};
+
+        let mut rng = rand_chacha::ChaCha8Rng::seed_from_u64(38);
+        let (mut designs, mut bits_checked, mut gained, mut instance_bits, mut parent_flops) =
+            (0u64, 0u64, 0u64, 0u64, 0u64);
+        for (index, base) in hierarchical_configs().iter().enumerate() {
+            for seed in 0..5u64 {
+                let design = Generator::new(crate::Config {
+                    seed: seed + 1000 * index as u64,
+                    ..base.clone()
+                })
+                .generate_design();
+                let by_name: BTreeMap<&str, &Module> = design
+                    .modules
+                    .iter()
+                    .map(|m| (m.name.as_str(), m))
+                    .collect();
+                let top = by_name[design.top.as_str()];
+                designs += 1;
+                let hierarchy = Hierarchy::new(&by_name);
+                let facts = flop_facts_under(top, &hierarchy);
+                let alone = flop_facts(top);
+                let (mut with, mut without) = (HashMap::new(), HashMap::new());
+                let mut fits = HashMap::new();
+                let mut claims = Vec::new();
+                for id in 0..top.nodes.len() as NodeId {
+                    if !matches!(
+                        top.nodes[id as usize],
+                        Node::Gate { .. } | Node::FlopQ { .. } | Node::InstanceOutput { .. }
+                    ) || !cone_fits(top, id, &mut fits)
+                    {
+                        continue;
+                    }
+                    let known = known_bits_under(top, id, &mut with, &facts, &hierarchy);
+                    let before = known_bits_with(top, id, &mut without, &alone);
+                    let extra =
+                        ((known.zero | known.one) & !(before.zero | before.one)).count_ones();
+                    gained += u64::from(extra);
+                    match &top.nodes[id as usize] {
+                        Node::InstanceOutput { .. } => {
+                            instance_bits += u64::from(extra);
+                        }
+                        Node::FlopQ { .. } => {
+                            parent_flops += u64::from(extra);
+                        }
+                        _ => {}
+                    }
+                    if known.zero | known.one != 0 {
+                        claims.push((id, known));
+                    }
+                }
+                let mut sim = HierarchySim {
+                    by_name: &by_name,
+                    rng: rand_chacha::ChaCha8Rng::seed_from_u64(rng.gen()),
+                    state: HashMap::new(),
+                    next: HashMap::new(),
+                };
+                sim.reset(top, &mut Vec::new());
+                for cycle in 0..24 {
+                    let (mut memo, _) = sim.cycle(top, &mut Vec::new(), &HashMap::new());
+                    let offsets = HashMap::new();
+                    for (id, known) in &claims {
+                        let value =
+                            evaluate_node_under_assignment(top, *id, 0, &offsets, &mut memo, None)
+                                & bitmask(top.nodes[*id as usize].width());
+                        bits_checked += u64::from((known.zero | known.one).count_ones());
+                        assert_eq!(
+                            value & known.zero,
+                            0,
+                            "config {index} seed {seed} cycle {cycle} node {id}: a bit known 0 reads 1"
+                        );
+                        assert_eq!(
+                            value & known.one,
+                            known.one,
+                            "config {index} seed {seed} cycle {cycle} node {id}: a bit known 1 reads 0"
+                        );
+                    }
+                    let next = std::mem::take(&mut sim.next);
+                    sim.state = next;
+                }
+            }
+        }
+        println!("{designs} designs, {bits_checked} bits, {gained} gained under the hierarchy, {instance_bits} on instance outputs, {parent_flops} on the parent's flops");
+        assert!(designs >= 15, "only {designs} designs");
+        assert!(
+            bits_checked > 500_000,
+            "only {bits_checked} bits were checked"
+        );
+        assert!(
+            instance_bits > 100,
+            "only {instance_bits} instance-output bits were known"
+        );
+        assert!(gained > 300, "the hierarchy only added {gained} known bits");
+    }
+
+    /// No parent ends generation with an output root the analysis can prove constant.
+    #[test]
+    fn no_parent_output_root_holds_one_value_under_its_children() {
+        use crate::ir::known_bits::{flop_facts_under, is_constant_under, Hierarchy};
+        use crate::Generator;
+
+        let (mut parents, mut roots) = (0u64, 0u64);
+        // The last is `dedup-identity`'s knobs, on the seeds where the census found outputs this
+        // repair replaces, so that this reads a real case and not only quiet designs.
+        let mut configs = hierarchical_configs();
+        configs.push(crate::Config {
+            min_hierarchy_depth: 2,
+            max_hierarchy_depth: 3,
+            min_child_instances_per_module: 2,
+            max_child_instances_per_module: 3,
+            hierarchy_module_dedup: true,
+            hierarchy_semantic_module_dedup: true,
+            hierarchy_sequential_module_dedup: true,
+            bisimulation_flop_merge: true,
+            identity_mode: IdentityMode::Relaxed,
+            flop_prob: 0.35,
+            ..crate::Config::default()
+        });
+        let quiet = configs.len() - 1;
+        for (index, base) in configs.iter().enumerate() {
+            for seed in 1..=4u64 {
+                let design = Generator::new(crate::Config {
+                    seed: if index == quiet {
+                        seed
+                    } else {
+                        seed + 1000 * index as u64
+                    },
+                    ..base.clone()
+                })
+                .generate_design();
+                let by_name: BTreeMap<&str, &Module> = design
+                    .modules
+                    .iter()
+                    .map(|m| (m.name.as_str(), m))
+                    .collect();
+                for m in design.modules.iter().filter(|m| !m.instances.is_empty()) {
+                    parents += 1;
+                    let hierarchy = Hierarchy::new(&by_name);
+                    let facts = flop_facts_under(m, &hierarchy);
+                    for (port, root) in &m.drives {
+                        roots += 1;
+                        assert!(
+                            !is_constant_under(m, *root, &facts, &hierarchy),
+                            "config {index} seed {seed} {} output {port}",
+                            m.name
+                        );
+                    }
+                }
+            }
+        }
+        println!("{parents} parents, {roots} roots");
+        assert!(parents > 40, "only {parents} parents");
+        assert!(roots > 300, "only {roots} roots");
+    }
+
+    /// A parent's binding decides what a child's output is, and each way out of that reads
+    /// as unknown: an input left free, a parameter, a reset that is not the parent's.
+    #[test]
+    fn a_child_is_read_under_what_its_parent_feeds_it() {
+        use crate::ir::known_bits::{
+            flop_facts, flop_facts_under, is_constant, is_constant_under, Hierarchy,
+        };
+        use crate::ir::{Flop, FlopKind, FlopMux, Instance, InstanceRole, ResetKind};
+
+        // child: output = i[1:0], and a flop holding `flop | i[1:0]` from 0.
+        let mut child = Module {
+            name: "child".into(),
+            ..Module::default()
+        };
+        let input = push_primary(&mut child, 0, 3);
+        let reset = push_primary(&mut child, 9, 1);
+        let _ = reset;
+        child.reset = Some(9);
+        child.nodes.push(Node::Gate {
+            op: GateOp::Slice { hi: 1, lo: 0 },
+            operands: vec![input],
+            width: 2,
+            deps: crate::ir::DepSet::default(),
+        });
+        let low = (child.nodes.len() - 1) as NodeId;
+        child.nodes.push(Node::FlopQ { flop: 0, width: 2 });
+        let q = (child.nodes.len() - 1) as NodeId;
+        child.nodes.push(Node::Gate {
+            op: GateOp::Or,
+            operands: vec![q, low],
+            width: 2,
+            deps: crate::ir::DepSet::default(),
+        });
+        let d = (child.nodes.len() - 1) as NodeId;
+        child.flops.push(Flop {
+            id: 0,
+            width: 2,
+            d: Some(d),
+            q,
+            reset_val: 0,
+            reset_kind: ResetKind::Async,
+            kind: FlopKind::ZeroDefault,
+            mux: FlopMux::None,
+        });
+        for (id, name) in [(0, "direct"), (1, "held")] {
+            child.outputs.push(Port {
+                id,
+                name: name.into(),
+                width: 2,
+                dir: Direction::Out,
+            });
+        }
+        child.drives.push((0, low));
+        child.drives.push((1, q));
+
+        // The parent: `x & 3'h4` clears the two bits the child reads, and `x` leaves them.
+        let build = |masked: bool, params: bool, parent_reset: bool| {
+            let mut parent = Module {
+                name: "parent".into(),
+                ..Module::default()
+            };
+            let x = push_primary(&mut parent, 0, 3);
+            let r = push_primary(&mut parent, 9, 1);
+            let other = push_primary(&mut parent, 8, 1);
+            parent.reset = Some(9);
+            let four = push_constant(&mut parent, 3, 4);
+            parent.nodes.push(Node::Gate {
+                op: GateOp::And,
+                operands: vec![x, four],
+                width: 3,
+                deps: crate::ir::DepSet::default(),
+            });
+            let and = (parent.nodes.len() - 1) as NodeId;
+            parent.instances.push(Instance {
+                id: 0,
+                name: "u".into(),
+                module: "child".into(),
+                role: InstanceRole::PlannedChild,
+                inputs: vec![
+                    (0, if masked { and } else { x }),
+                    (9, if parent_reset { r } else { other }),
+                ],
+                param_bindings: if params {
+                    vec![("W".into(), 4)]
+                } else {
+                    Vec::new()
+                },
+            });
+            parent.nodes.push(Node::InstanceOutput {
+                instance: 0,
+                port: 0,
+                width: 2,
+            });
+            parent.nodes.push(Node::InstanceOutput {
+                instance: 0,
+                port: 1,
+                width: 2,
+            });
+            let n = parent.nodes.len() as NodeId;
+            (parent, n - 2, n - 1)
+        };
+        // child's own view: nothing about it is fixed, since its input is free.
+        assert!(!is_constant(&child, low, &flop_facts(&child)));
+        let rows = [
+            ("masked", true, false, true, true),
+            ("free", false, false, true, false),
+            ("parameterized", true, true, true, false),
+            ("reset from elsewhere", true, false, false, false),
+        ];
+        // Two instances of one child, one masked and one free: what is known about the first
+        // must not be reused for the second, whichever is read first.
+        for masked_first in [true, false] {
+            let (mut parent, _, _) = build(true, false, true);
+            let x = 0;
+            let and = parent
+                .nodes
+                .iter()
+                .position(|n| {
+                    matches!(
+                        n,
+                        Node::Gate {
+                            op: GateOp::And,
+                            ..
+                        }
+                    )
+                })
+                .unwrap() as NodeId;
+            let r = parent.instances[0].inputs[1].1;
+            parent.instances.push(Instance {
+                id: 1,
+                name: "v".into(),
+                module: "child".into(),
+                role: InstanceRole::PlannedChild,
+                inputs: vec![(0, x), (9, r)],
+                param_bindings: Vec::new(),
+            });
+            parent.instances[0].inputs[0].1 = and;
+            parent.nodes.push(Node::InstanceOutput {
+                instance: 1,
+                port: 0,
+                width: 2,
+            });
+            let free = (parent.nodes.len() - 1) as NodeId;
+            let masked = parent
+                .nodes
+                .iter()
+                .position(|n| {
+                    matches!(
+                        n,
+                        Node::InstanceOutput {
+                            instance: 0,
+                            port: 0,
+                            ..
+                        }
+                    )
+                })
+                .unwrap() as NodeId;
+            let by_name: BTreeMap<&str, &Module> = [("child", &child), ("parent", &parent)]
+                .into_iter()
+                .collect();
+            let hierarchy = Hierarchy::new(&by_name);
+            let facts = flop_facts_under(&parent, &hierarchy);
+            if masked_first {
+                assert!(is_constant_under(&parent, masked, &facts, &hierarchy));
+                assert!(!is_constant_under(&parent, free, &facts, &hierarchy));
+            } else {
+                assert!(!is_constant_under(&parent, free, &facts, &hierarchy));
+                assert!(is_constant_under(&parent, masked, &facts, &hierarchy));
+            }
+        }
+        for (name, masked, params, parent_reset, expected) in rows {
+            let (parent, direct, held) = build(masked, params, parent_reset);
+            let by_name: BTreeMap<&str, &Module> = [("child", &child), ("parent", &parent)]
+                .into_iter()
+                .collect();
+            let hierarchy = Hierarchy::new(&by_name);
+            let facts = flop_facts_under(&parent, &hierarchy);
+            assert_eq!(
+                is_constant_under(&parent, direct, &facts, &hierarchy),
+                expected,
+                "{name}: direct"
+            );
+            assert_eq!(
+                is_constant_under(&parent, held, &facts, &hierarchy),
+                expected,
+                "{name}: a flop under the tie"
+            );
+            // With no hierarchy, an instance output is unknown as it always was.
+            assert!(
+                !is_constant(&parent, direct, &flop_facts(&parent)),
+                "{name}: alone"
+            );
+        }
+    }
+
     /// Hand rows for what the generator may not reach often, and the worked case.
     #[test]
     fn known_bits_reads_each_op() {

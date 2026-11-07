@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -322,11 +322,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.37 — a per-bit analysis now keeps most constant top outputs out, proved against evaluation and simulation`
 
 - ID: `TRUST-HARDENING.38`
-  Status: `pending`
+  Status: `done`
   Goal: `Reach the top outputs that stay constant only across an instance, and explain the rest.`
   Acceptance: `From .37: 15 of 386 top outputs stay provably constant, all in hierarchical profiles, plus 1 of 512 at default on seed 42. 10 of the 15 read a child's output, which known_bits treats as unknown. A child's output can be fixed whatever its inputs, or only because its parent ties an input, so a design-level pass would need each child's facts and the parent's bindings together, and a fix may belong in how a parent wires a child, which also decides .34. 5 of the 15 stay within the top module by a walk of its assigns and blocks, and those are unexplained: deep-hierarchy seed 2, dedup-identity seeds 3, 4 and 5, all-live seed 4. Start by asking whether known_bits reaches them at all, since parents do go through the repair, and whether the walk is right. Seed 42's o_2 reads a for-fold XOR that folds to 0, which is about equal chunks and not known bits. WATCH: moving a root moves what is wired above it, so measure on more than 5 seeds before believing a small change.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-07, TO THE LIMIT OF WHAT THIS KIND OF ANALYSIS CAN SEE. THE ANSWERS THE LEAF ASKED FOR FIRST. Does known_bits reach them: 10 of 15 no, by design, since a child's output was unknown. Was the walk right: no. It called 5 within the top alone and several of those read children, because it followed only what the netlist fixed. WHAT FIXED A CHILD'S OUTPUT: a parent's binding such as and_0 = 3'h4 & i_5 fixing 2 of 3 input bits, which my first check could not see since it only looked for wholly constant inputs. THE CHANGE: src/ir/known_bits.rs reads an instance under a Hierarchy: the parent's known bits go in, the child's flops are reasoned about under them, jointly with the parent's induction, and results are kept per child and input facts. A parameter, or a reset that is not the parent's, reads as unknown. src/gen/hierarchy.rs replaces such a root after finalize, drawing on the random stream only when it finds one. Also: an XOR cancels equal operands, x ^ ~x is all ones, and complement detection sees through a shift by literal zero. RESULT: constant top outputs 15 of 387 to 8 of 393, and outputs never moving 47 to 33, with only dedup-identity and duplication moving. Generation time on the same designs goes up 20 % on dedup-identity, 1.72 s to 2.07 s, and under 5 % overall. SOUNDNESS, SINCE A WRONG BIT WOULD BE SILENT, TWO INDEPENDENT WAYS: a simulator of the whole hierarchy with state per instance path, in the tests, over 15 designs and 24 cycles: 1,060,296 claimed bits, 530 of them only known under the hierarchy. And Icarus on the emitted text: a temporary build that replaces and wraps nothing, so a claim is about the exact output, with each parent as top over 1,024 vectors, 112 designs, 196 modules: 101 of 101 hold one value and 0 move. 1 is packed in a struct and 1 has no inputs in that build, and neither is counted as a pass. A FIRST VERSION OF THAT CHECK READ 8 MOVED, which would have meant the analysis was unsound. Those were not the text claimed: all 8 are a different module once an earlier repair moved the stream, by 41 to 2,013 lines, and 6 are also wrapped as root + companion. I read each driver before ruling that out. GOLDEN: bounded_recursive_library, read and accepted under COMMIT.md: its top went from 1 provably constant output to 0, with x | ~(x >> 0) as the cause, confirmed by Icarus on the old golden over 1,024 vectors, and Verilator and Icarus report nothing new. It is the same output .37 noted going from 0 to 1. REAL TOOLS: 55 seeds, 11 profiles, three tools, --diff-sim on 50: 54 clean on Verilator 5.050, where the 1 is deep-hierarchy seed 2, the known bug in .39, on an unmoved design. 55 of 55 clean on a 5.054 copy, 25,280 compared. default is byte-identical on 200 seeds. 12 CONTROLS, each making a named test fail, on a shared baseline .42 made possible: 5 of them claim bits they have no right to, and the whole-hierarchy simulation caught them on generated designs. They earned their cost. .42's tool refused the first batch outright, since a floor edit had not landed and the baseline failed. c2 was silent, because the repair's own test ran on seeds with no constant root, so it was vacuous, and it now includes the seeds the census found. c11 and c10 were silent, on the alias path for AND and OR and on an operand narrower than its gate, and each has a row. c10 refusing to run, since its text was missing, is what revealed that MY FIX FOR A SOUNDNESS BUG HAD NEVER LANDED. A Python edit at the front of a chained command raised, the build and census carried on, and I told the owner it was fixed. It is fixed now, and the file was checked. WHAT IS LEFT: 8 of 393. By a temporary probe: none is proved, so nothing undoes a repair, and on all 8 the analysis stops at free inputs, flops or instance outputs, with no gate holding back a bit its operands decide. So they are correlations, such as x == 0 ? 1 : (x == 1 ? 1 : 0), which per-bit tracking cannot see. CAPABILITY-PROPOSALS.31 has the next step. NOT COVERED: flat profiles in the Icarus check beyond the one output duplication moved, which held; .37 covered them. Checks: cargo test --lib; --test snapshots; scripts/hygiene.sh; scripts/book_gate.sh; scripts/check_doctrines.sh.`
+  Commit: `TRUST-HARDENING.38 — a child is now read under what its parent feeds it, and constant top outputs fall from 15 to 8, with every claim checked in Icarus`
 
 - ID: `TRUST-HARDENING.39`
   Status: `done`
@@ -370,6 +370,13 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `pending`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.45`
+  Status: `pending`
+  Goal: `Make the simulator check say so when a design gives it nothing to drive.`
+  Acceptance: `From .38: baked_input_vectors returns no vectors for a design with no data inputs, so its testbench finishes at time 0 having printed nothing, and the comparison compares zero rows. That is the empty comparison decision records warn about. Seen only in a temporary build where the validity rule was relaxed, so first find out whether a real config reaches it: a top with only clk and rst_n whose outputs read flops, min_inputs 0, or inputs all pruned. Then such a design should still run, since flops move with no input at all, on a fixed number of clock cycles, and a run comparing zero rows must never read as agreement. A test on a counter with no data inputs, on both simulators, and a control. Existing testbenches stay byte-identical.`
+  Verification: `pending`
+  Commit: `pending`
+
 
 
 
@@ -377,7 +384,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.38` | `pending` | 15 top outputs stay constant, 10 of them across an instance and 5 unexplained. |
+| 1 | `TRUST-HARDENING.45` | `pending` | A design with no data inputs compares zero rows, and that must not read as agreement. |
 | 2 | `TRUST-HARDENING.41` | `pending` | `all-live` stays 84.4 % still with its memories fixed, for a reason nobody has measured. |
 | 3 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
 | 4 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
@@ -424,11 +431,14 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.39` | `done` | **The Verilator shift bug needs no literals.** Any two shifts with equal amount widths fold and can wrap. A 5.054 copy clears every mismatch: 55 of 55 clean against 53. |
 | — | `TRUST-HARDENING.40` | `done` | **Bits above 127 of an input were never driven.** On a plain config 196 bits never moved. All are driven now, and 280 existing testbenches stay byte-identical. |
 | — | `TRUST-HARDENING.42` | `done` | **A control fired on a failing test twice, and read as a pass.** `probe` now refuses a check that already fails, and `baseline` lets a batch share one run. |
+| — | `TRUST-HARDENING.38` | `done` | **A child's output is now read under what its parent feeds it.** Constant top outputs fall from 15 to 8 of about 390, and 101 of 101 claims hold in Icarus. What is left is correlation. |
 
 ## Decisions
 
 - `2026-11-06`: **Defects first.** `.1` and `.2` are wrong today, and the rest are missing defenses.
 - `2026-11-06`: **Each leaf confirms absence before building.** A keyword search of 114 trees can miss the words a tree actually uses.
+
+- `2026-11-07`: **What a per-bit analysis cannot see is left alone, and not chased with more rules.** The 8 constant outputs left turn on correlations between nets. Each extra rule would catch one shape and carry its own soundness risk, and a wrong known bit is silent. A cheap simulation can see them all, and a repair needs no proof, since a false positive only swaps a root that did not move anyway. That is the route, in `CAPABILITY-PROPOSALS.31`.
 
 - `2026-11-07`: **A memory's write data keeps its route, and its write enable and addresses do not.** Exposing all four ports reads 0 of 28 against 3 of 26 (`.40` corrects a first reading of 1 of 28, which was a stimulus hole), and no memory's data would come from other logic, which is the cross-module driving those routes exist to test. The enable and addresses decide whether a memory does anything, and the data decides only what it stores, so that is where the line goes.
 
@@ -510,6 +520,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-07` | `TRUST-HARDENING.38` | `cargo test --lib` with 12 strict controls; a whole-hierarchy simulation; every claim in Icarus; a full census; a sweep on three tools on Verilator 5.050 and 5.054; `--test snapshots`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Constant outputs 15 to 8. 101 of 101 claims hold. 54 of 55 and 55 of 55 clean. One golden reviewed. |
 | `2026-11-07` | `TRUST-HARDENING.42` | `scripts/negative_control.sh --self-test`, 42 rows; 9 controls on a copy of the tool; the void run from `.34` reproduced; `scripts/check_doctrines.sh`. | That run now exits 3 and used to read as a pass. A batch of three costs 76 s against 105 s. |
 | `2026-11-07` | `TRUST-HARDENING.40` | `cargo test --test diff_sim` with 9 strict controls; `--test snapshots`; old testbench writer against new on 280 designs; 16 wide-port seeds on three tools with `--diff-sim`; memories re-classified; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 196 stuck bits to 0. 280 of 280 testbenches identical. 16 of 16 clean. |
 | `2026-11-07` | `TRUST-HARDENING.39` | A pattern bisect over 96 peepholes; a site bisect over 183 nets; 150 width combinations against arithmetic on 5.050 and 5.054; the full sweep on 5.054; `scripts/book_gate.sh`; `scripts/check_doctrines.sh`. | Same bug, wider rule. 150 of 150 right on 5.054, and 55 of 55 clean. |
@@ -537,6 +548,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.38` | `TRUST-HARDENING.38 — a child is now read under what its parent feeds it, and constant top outputs fall from 15 to 8, with every claim checked in Icarus` | Moves `dedup-identity`, 1 `duplication` seed and 1 reviewed golden. |
 | `TRUST-HARDENING.42` | `TRUST-HARDENING.42 — a negative control now refuses a check that already fails, where it used to report that as a pass` | No product code. |
 | `TRUST-HARDENING.40` | `TRUST-HARDENING.40 — every bit of a wide input port is now driven, where bits above 127 used to read 0 for the whole run` | Moves only ports wider than 128 bits, and no profile has one. Corrects a figure in `.34`. |
 | `TRUST-HARDENING.39` | `TRUST-HARDENING.39 — the Verilator shift bug is wider than the book said, and a fixed compiler clears every mismatch on every profile` | No product code. Corrects a claim in `.34` additively. |
@@ -562,6 +574,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-07`: `.45` registered from `.38`.
 - `2026-11-07`: `.44` registered from `.42`.
 - `2026-11-07`: `.43` registered from `.39`, and `.24` and `.30` updated with what a 5.054 copy measured.
 - `2026-11-07`: `.42` registered from `.34` and `.37`.

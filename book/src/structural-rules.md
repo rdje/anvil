@@ -377,7 +377,7 @@ meaningfully exercised.
 
 **What this enforces is structure, not value.** A cone can have dependencies and
 still hold one value. The repair for constant outputs reasons about values too, which
-leaves 15 of 386 top outputs provably constant across the profiles, and 1 of 512 over 200
+leaves 8 of 393 top outputs provably constant across the profiles, and 1 of 512 over 200
 default seeds. See
 [How much of a design moves](non-triviality.md#how-much-of-a-design-moves).
 
