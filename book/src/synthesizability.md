@@ -399,17 +399,45 @@ arithmetic, all 98 whose sum fits were right, and all 76 whose sum does not fit
 were wrong by exactly that wrap. ANVIL usually writes the narrowest literal that
 holds an amount, 313 of the 317 shifts in these two designs, which is how it reached this.
 
-This is a [known Verilator bug](https://github.com/verilator/verilator/issues/7955).
-It came in with 5.048 and its fix is in 5.052, according to upstream, so nothing here
-needs filing. If you run 5.048 or 5.050, expect `--diff-sim` to report it.
+**The amounts do not have to be literals.** Any two shifts in a row whose amounts have
+the same width are folded, and the sum then wraps at run time. This is `deep-hierarchy`
+seed 2, where `casez_mux_0` is `8'hff` or `8'h37` and `flop_21` is an 8-bit register:
 
-Not every mismatch that looks like this one is this one. Turning the peephole off is not
-enough to name it, and there is a cheap test that is: a shift amount is self-determined, so
-widening its literal cannot change what the design means. On `dedup-identity` seed 5,
-widening only the two wrapping chains clears all 4 differing rows, which proves the cause.
-On `deep-hierarchy` seed 2, 39 rows differ, the peephole switch clears them, and widening
-all 150 literal shifts in the design clears none. So that one is not explained by the rule
-above, and it is open.
+```systemverilog
+assign shl_2 = slice_1 << casez_mux_0;
+assign shl_3 = shl_2 << flop_21;
+```
+
+The smallest form of it, which you can run yourself:
+
+```systemverilog
+module m(input logic [7:0] a, input logic [3:0] b, input logic [3:0] c, output logic [7:0] y);
+    logic [7:0] s;
+    assign s = a << b;
+    assign y = s << c;
+endmodule
+```
+
+For `a = 8'h01`, `b = 4'hf` and `c = 4'h1`, the two shifts move the bit out, so the answer
+is `00`:
+
+| Tool | `y` |
+| --- | --- |
+| Icarus 13.0 | `00` |
+| Verilator 5.050 | `01`, wrong: 15 + 1 wraps to 0 in 4 bits |
+| Verilator 5.054 | `00` |
+
+Over 150 combinations of widths, in both directions, each built alone and checked against
+arithmetic, all 30 with equal amount widths gave wrong outputs, and every output of those
+equals `a op ((b + c) mod 2^width)`. All 120 with unequal widths were right, because the
+fold does not happen. Verilator's source asks for the first shift to have one reader as
+well, but a second reader did not stop it, at 184 of 512 wrong either way.
+
+This is a [known Verilator bug](https://github.com/verilator/verilator/issues/7955). It
+came in with 5.048, and upstream's fix, in 5.052, computes the sum one bit wider. Run from a
+copy on 2026-11-07, 5.054 gets all 150 right. The same 55 designs across every profile read
+53 clean on 5.050 and 55 clean on 5.054, comparing the same 24,896 values, so nothing here
+needs filing. If you run 5.048 or 5.050, expect `--diff-sim` to report it.
 
 Two more things worth knowing if you chase one of these yourself:
 
@@ -418,6 +446,12 @@ Two more things worth knowing if you chase one of these yourself:
   survives your debugging flags before you read them.
 - **Surroundings hide it too.** The same pair of shifts read right when 1,696 such
   modules shared one file, and wrong in a module of its own.
+- **Name it with its own flags.** `-fno-dfg-peephole` only says some peephole is involved.
+  `-fno-dfg-peephole-replace-shiftl-shiftl` and `-fno-dfg-peephole-replace-shiftr-shiftr`
+  turn off just this fold, and clear every differing row on both real designs, 39 and 4.
+- **Widening an amount is not a test for it.** A wider literal does stop it, since the sum
+  then fits, but `{16'b0, b}` does not, because Verilator drops a zero extension on an
+  amount first. Reading that result as a different bug cost us a round of work.
 
 ## Does synthesis preserve behaviour?
 

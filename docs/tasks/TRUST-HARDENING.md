@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -226,7 +226,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING.24`
   Status: `deferred`
   Goal: `Report three tool bugs upstream, if the owner says so.`
-  Acceptance: `Deferred to the owner, since filing is outward-facing; the consequence of waiting is that maintainers stay unaware. Found 2026-11-06 by CAPABILITY-BREADTH-EXPANSION.6b, all in legal code, on Verilator 5.050 and Icarus 13.0. Before filing, search each tracker directly, since my searches found no report and cannot prove there is none, and retest on current master. [ADDED 2026-11-06: this matters more than it looked. The mismatch in .28 turned out to be fixed upstream two releases ago, and this host is two releases behind, so these three may be too. .30 owns the retest.] Reproducers are in this tree's Decisions.`
+  Acceptance: `Deferred to the owner, since filing is outward-facing; the consequence of waiting is that maintainers stay unaware. Found 2026-11-06 by CAPABILITY-BREADTH-EXPANSION.6b, all in legal code, on Verilator 5.050 and Icarus 13.0. Before filing, search each tracker directly, since my searches found no report and cannot prove there is none, and retest on current master. [ADDED 2026-11-06: this matters more than it looked. The mismatch in .28 turned out to be fixed upstream two releases ago, and this host is two releases behind, so these three may be too. .30 owns the retest.] Reproducers are in this tree's Decisions. [ADDED 2026-11-07, from .39: the do-while Internal Error is still on Verilator 5.054, run from a scratch copy, so an upgrade does not remove it and it is still worth filing. The Icarus two are not retested, since Icarus did not move.]`
   Verification: `pending`
   Commit: `pending`
 
@@ -268,7 +268,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING.30`
   Status: `deferred`
   Goal: `Move this host to a Verilator without the known wrong-code bug, if the owner says so, and retest.`
-  Acceptance: `Deferred to the owner, since it changes a tool on a shared machine, and every banked figure names Verilator 5.050. The newest release is 5.054, dated 2026-11-01. THE CONSEQUENCE OF WAITING: a hunt here with --diff-sim keeps reporting a bug upstream fixed in 5.052, and that known mismatch can hide a new one in the same output. AFTER THE MOVE: run the reproducer in this tree's Decisions on it, since .28 rests on upstream's statement that it is fixed; re-run the sweep from .26 and see what is left on dedup-identity; retest the three reproducers in .24 before anyone files them; re-run scripts/construct_census.py probe, which CAPABILITY-PROPOSALS.29 already wants when a tool moves; and update what the book and USER_GUIDE.md say about versions, one of which still says 5.046.`
+  Acceptance: `Deferred to the owner, since it changes a tool on a shared machine, and every banked figure names Verilator 5.050. The newest release is 5.054, dated 2026-11-01. THE CONSEQUENCE OF WAITING: a hunt here with --diff-sim keeps reporting a bug upstream fixed in 5.052, and that known mismatch can hide a new one in the same output. AFTER THE MOVE: run the reproducer in this tree's Decisions on it, since .28 rests on upstream's statement that it is fixed; re-run the sweep from .26 and see what is left on dedup-identity; retest the three reproducers in .24 before anyone files them; re-run scripts/construct_census.py probe, which CAPABILITY-PROPOSALS.29 already wants when a tool moves; and update what the book and USER_GUIDE.md say about versions, one of which still says 5.046. [ADDED 2026-11-07, from .39: most of this is now measured from a 5.054 copy in scratch, with the host untouched. The reproducer reads right. The full sweep reads 55 of 55 clean against 53 on 5.050, the same 24,896 values compared and no new rejection on any profile, so that sweep shows no cost to moving. Still needs the move itself: scripts/construct_census.py probe and the version text.]`
   Verification: `pending`
   Commit: `pending`
 
@@ -329,11 +329,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.39`
-  Status: `pending`
+  Status: `done`
   Goal: `Explain the simulator mismatch that the shift rule does not.`
   Acceptance: `From .34, on the output of 2bfd44e9 and after: deep-hierarchy seed 2 differs between Icarus and plain Verilator 5.050 on 39 of 64 rows. The rows agree under -fno-dfg-peephole, -fno-dfg and --trace, the signature of the known bug in .28, and widening all 150 literal shift amounts, which cannot change meaning and did not change Icarus, leaves all 39. In dedup-identity seed 5 the same experiment clears all 4 rows. So either the fold also reaches amounts that are nets and only become constant in Verilator, such as shr_4 = sub_13 >> mul_10, or this is a different peephole fault. START: verilator --stats counts how often each peephole pattern fires, and -fno-dfg-peephole-<PATTERN> turns one off, which should name it. Then reduce to a lone module, state its rule the way .28 did, on one build per case, and read upstream to see whether 5.052 or 5.054 fixes it, since host Verilator is the owner's call in .30 and filing is the owner's in .24. CARE: --trace hides it, and surrounding modules can too, so reduce with the mismatch checked at every step. If it is a generator fault rather than a tool's, that changes everything here. ACCEPTANCE: it is named, reproduced alone, and the book's rule corrected, with the reproducer kept in the tree because scratch does not last.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-07. IT IS THE SAME BUG, AND THE RULE I PUBLISHED IN .28 WAS TOO NARROW. Verilator 5.050 folds (a op b) op c whenever the two amounts have the same type, literal or not, and computes b + c in that width, so a run-time sum wraps. HOW IT WAS NAMED: on deep-hierarchy seed 2, verilator --stats showed 96 peephole patterns firing, and a bisect over them, whose first builds checked that nothing disabled gives 39 rows and everything disabled gives 0, landed on replace shiftl shiftl, the only one of the 96 whose disabling changes the count. Marking nets public_flat, which stops the DFG folding across them, then bisected 183 shift nets to one: shl_2 in mod_2_0002, read by shl_3, with 8-bit amounts casez_mux_0 and flop_21. THE RULE, MEASURED: 150 width combinations, both directions, one build each, against arithmetic, 27,684 outputs. All 30 with equal amount widths are wrong somewhere, 1,164 outputs in all, and every output of those equals a op ((b + c) mod 2^width). All 120 with unequal widths are right. Peephole off on 12 of the wrong cases gives 0. THE SOURCE AGREES AND THEN DOES NOT: v5.050's V3DfgPeephole.cpp tests equal types and one sink, with no constant check. A second reader did not stop it, 184 of 512 wrong with one reader or two, in both directions, so one reader is not in the rule, and my assertion that it was failed and stopped the script. THE FIX IS MEASURED AND NOT ONLY STATED. v5.052 computes the sum one bit wider. A 5.054 bottle unpacked into scratch, which leaves the host on 5.050: all 150 cases right; both real designs 0 rows; the reproducers here read 01 and 13f800 on 5.050 and 00 and 0013f8 on 5.054, and Icarus agrees. THE WHOLE SWEEP, SAME BINARY AND SEEDS AS .34: 55 of 55 clean, against 53, comparing the same 24,896 values, with no new rejection on any profile. That answers .30's worry that the known mismatch hides a new one: on these seeds it hides none. THIS CORRECTS .34, additively: .34 said the published rule does not explain seed 2 and that the flags alone would have misnamed it. The rule did not explain it because the rule was too narrow, and the flags were right. My experiment was what misled, twice. The chains it widened were innocent, since the widths differ, and those are never folded. And {16'b0, b} cannot work, because REMOVE_REDUNDANT_ZEXT_ON_RHS_OF_SHIFT in the same visit drops it: 12 of 12 such cases stay wrong, by the original width. A SHARPER CLASSIFIER: -fno-dfg-peephole-replace-shiftl-shiftl and -replace-shiftr-shiftr clear both designs, 39 to 0 and 4 to 0. CAPABILITY-PROPOSALS.30 now says so. FOUND ON THE WAY, both still on 5.054: -fno-dfg-peephole-remove-var segfaults on this design, rc 139, and -fno-dfg-peephole-replace-shiftl-over gives an Internal Error at V3Expand.cpp, Width mismatch, on dut.sv:10480. .43 owns them. RETESTED FOR THE OWNER: the do-while Internal Error in .24 is still on 5.054, so an upgrade does not remove it. NOT COVERED: the Icarus reproducers in .24, since Icarus did not move; 5.052 itself, since I read its source and ran 5.054; and whether every same-width pair folds in a real design, since surroundings can hide it. Checks: scripts/book_gate.sh, scripts/check_doctrines.sh. No product code changed.`
+  Commit: `TRUST-HARDENING.39 — the Verilator shift bug is wider than the book said, and a fixed compiler clears every mismatch on every profile`
 
 - ID: `TRUST-HARDENING.40`
   Status: `pending`
@@ -349,6 +349,20 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `pending`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.42`
+  Status: `pending`
+  Goal: `Make a negative control refuse a test that already fails.`
+  Acceptance: `From .34 and .37: scripts/negative_control.sh probe reports PROBE OK when the check fails with the mutation in, and that line is the same if the check was failing anyway. In .34 all 4 controls fired on a test whose config panicked before generating anything, and in .37 a pinned test was failing at baseline. Both were caught by reading around the verdict, not by the tool. Make probe run the check on the unmodified tree first and refuse with its own exit code when expecting fires on an already failing check. Measure what that costs across the repo's control scripts, since it adds a build, and offer a way to share one baseline across a batch. A self-test with a check that always fails, which must be refused, and a control on that.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.43`
+  Status: `pending`
+  Goal: `Reduce two Verilator internal faults provoked by peephole flags, ready for the owner to file.`
+  Acceptance: `From .39, on the legal design deep-hierarchy seed 2, on both 5.050 and 5.054: -fno-dfg-peephole-remove-var exits 139 with an internal fault, and -fno-dfg-peephole-replace-shiftl-over gives Internal Error, V3Expand.cpp, Width mismatch, at for_fold_add_0 + shl_0[(i * 4) +: 4]. The second says more, since a pattern being off should not make legal code fail to build, and it suggests a later pass relies on that fold. These flags are rarely used, so the weight is low. Reduce each to a lone module with the fault checked at every step, read the upstream tracker, and keep the reproducers in this tree. Filing is the owner's word, with .24.`
+  Verification: `pending`
+  Commit: `pending`
+
 
 
 
@@ -356,8 +370,8 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.39` | `pending` | A real mismatch the published Verilator rule does not explain, and it could be a new bug. |
-| 2 | `TRUST-HARDENING.40` | `pending` | Bits above 127 of an input port are never driven, silently. Dormant on the profiles. |
+| 1 | `TRUST-HARDENING.40` | `pending` | Bits above 127 of an input port are never driven, silently. Dormant on the profiles. |
+| 2 | `TRUST-HARDENING.42` | `pending` | A control fired on a failing test twice, and the verdict reads the same as a real one. |
 | 3 | `TRUST-HARDENING.38` | `pending` | 15 top outputs stay constant, 10 of them across an instance and 5 unexplained. |
 | 4 | `TRUST-HARDENING.41` | `pending` | `all-live` stays 84.4 % still with its memories fixed, for a reason nobody has measured. |
 | 5 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
@@ -381,6 +395,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 23 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
 | 24 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 25 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
+| 26 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -400,6 +415,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.36` | `done` | **A top output could be a literal behind a name.** Now it cannot, on 200 default seeds, and constant outputs fell from 40 to 30 of about 390. |
 | — | `TRUST-HARDENING.37` | `done` | **Most constant top outputs came from reasoning no pass did.** A per-bit analysis with induction takes them from 30 to 15 of about 390, and to 1 of 512 at default. |
 | — | `TRUST-HARDENING.34` | `done` | **Most memories in `all-live` did nothing.** Their write enable could sit on logic that never moved. Stuck memories fell from 19 of 27 to 3 of 26, and only that profile moved. |
+| — | `TRUST-HARDENING.39` | `done` | **The Verilator shift bug needs no literals.** Any two shifts with equal amount widths fold and can wrap. A 5.054 copy clears every mismatch: 55 of 55 clean against 53. |
 
 ## Decisions
 
@@ -409,6 +425,24 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - `2026-11-07`: **A memory's write data keeps its route, and its write enable and addresses do not.** Exposing all four ports reads 1 of 28 against 3 of 26, and no memory's data would come from other logic, which is the cross-module driving those routes exist to test. The enable and addresses decide whether a memory does anything, and the data decides only what it stores, so that is where the line goes.
 
 - `2026-11-07`: **Per-bit reasoning is asked only about output roots.** Folding every interior net it proves constant would make the output cleaner and the campaign weaker: logic a tool can fold is what exercises that tool's optimizer, and the Verilator shift bug in `.28` was found in exactly such logic. Rule 9 is about outputs, so that is where this acts.
+
+- `2026-11-07`: **The reproducer for `.39`, kept here because scratch does not last.** No literals. Verilator 5.050 prints `01`, and Icarus and Verilator 5.054 print `00`. The rule: amounts of equal width are folded, and their sum wraps in that width.
+
+  ```systemverilog
+  module m(input logic [7:0] a, input logic [3:0] b, input logic [3:0] c, output logic [7:0] y);
+      logic [7:0] s;
+      assign s = a << b;
+      assign y = s << c;
+  endmodule
+  module tb;
+      logic [7:0] a = 8'h01;
+      logic [3:0] b = 4'hf;
+      logic [3:0] c = 4'h1;
+      wire [7:0] y;
+      m dut(.a(a), .b(b), .c(c), .y(y));
+      initial begin #1; $display("%h", y); $finish; end
+  endmodule
+  ```
 
 - `2026-11-06`: **The reproducer for `.28`, kept here because scratch does not last.** Verilator 5.050 with `--binary`, fixed upstream in 5.052 by `verilator/verilator#7977`. This prints `13f800`, and Icarus, Yosys and `-fno-dfg-peephole` all give `0013f8`. It needs the module on its own: 1,696 such modules in one file all read right, and `--trace` also hides it.
 
@@ -468,6 +502,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-07` | `TRUST-HARDENING.39` | A pattern bisect over 96 peepholes; a site bisect over 183 nets; 150 width combinations against arithmetic on 5.050 and 5.054; the full sweep on 5.054; `scripts/book_gate.sh`; `scripts/check_doctrines.sh`. | Same bug, wider rule. 150 of 150 right on 5.054, and 55 of 55 clean. |
 | `2026-11-07` | `TRUST-HARDENING.34` | `tests/memory_control_inputs.rs` with 6 strict controls; `--test snapshots`; a 55-seed sweep on three tools with `--diff-sim`; 8 seeds with helpers on; memories classified over 32 seeds for both designs; a full census; `rtl_netlist_equiv` on `all-live`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Stuck memories 19 of 27 to 3 of 26. Only `all-live` moved. 2 mismatches on unmoved designs, 1 proved to be the known bug and 1 unexplained. |
 | `2026-11-07` | `TRUST-HARDENING.37` | `cargo test --lib`, `--test constant_output_roots`, `--test snapshots` and the hunt suites; soundness against the evaluator, against cycle simulation and on Icarus; a 200-seed hunt; a full census; 12 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 19 of 19 newly proved outputs held one value. Constant outputs 15 of 386. |
 | `2026-11-06` | `TRUST-HARDENING.36` | `cargo test --lib`, `--test constant_output_roots`, `--test snapshots`, `--test pipeline`; 200 modules diffed against the old binary; a 200-seed hunt on real tools; a full census; 2 strict controls; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 3 modules and 1 golden moved, all this class. 40 constant outputs became 30. |
@@ -492,6 +527,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.39` | `TRUST-HARDENING.39 — the Verilator shift bug is wider than the book said, and a fixed compiler clears every mismatch on every profile` | No product code. Corrects a claim in `.34` additively. |
 | `TRUST-HARDENING.34` | `TRUST-HARDENING.34 — most memories in all-live did nothing, because a parent could drive their write enable from logic that never moved` | Moves only `all-live`. No golden moved. |
 | `TRUST-HARDENING.37` | `TRUST-HARDENING.37 — a per-bit analysis now keeps most constant top outputs out, proved against evaluation and simulation` | Moves 16 of 200 default modules and 3 reviewed goldens. |
 | `TRUST-HARDENING.36` | `TRUST-HARDENING.36 — a top output could be a literal behind a name, which Rule 9 exists to prevent, and now it cannot` | Moves 3 of 200 default modules and 1 reviewed golden. |
@@ -514,6 +550,8 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-07`: `.43` registered from `.39`, and `.24` and `.30` updated with what a 5.054 copy measured.
+- `2026-11-07`: `.42` registered from `.34` and `.37`.
 - `2026-11-07`: `.39`, `.40` and `.41` registered from `.34`.
 - `2026-11-07`: `.38` registered from `.37`.
 - `2026-11-06`: `.37` registered from `.36`.
