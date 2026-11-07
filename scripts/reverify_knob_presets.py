@@ -56,6 +56,8 @@ BIN = os.path.join(ROOT, "target", "release", "anvil")
 PROFILE = "structured-emission-max"
 SHARED_EMIT_PROB = 0.25
 SHARED_SELECTOR_PROB = 0.35
+# Not a shared probability: the preset refuses a constant selector outright (`TRUST-HARDENING.41`).
+REFUSES_CONSTANT_SELECTOR = "dynamic_decision_operand_prob"
 
 EXIT_OK, EXIT_FALSE, EXIT_CANNOT_RUN = 0, 1, 2
 
@@ -246,13 +248,16 @@ def main() -> int:
         raise SystemExit("knob-presets: CANNOT RUN: the profile raised NOTHING — the diff "
                          "matched nothing, which is an instrument fault and not a claim.")
 
+    refuses = moved.get(REFUSES_CONSTANT_SELECTOR) == 1.0
     print(f"leg1 raised={len(moved)} "
           f"emit_prob-at-{SHARED_EMIT_PROB}={len(emit)} "
-          f"selector-at-{SHARED_SELECTOR_PROB}={len(selector)}")
+          f"selector-at-{SHARED_SELECTOR_PROB}={len(selector)} "
+          f"refuses-constant-selector={refuses}")
     print("leg1 emit: " + " ".join(emit))
-    if len(emit) + len(selector) != len(moved):
-        print(f"leg1 NOTE: {len(moved) - len(emit) - len(selector)} raised knob(s) are "
-              "neither — read them, the preset's shape has changed")
+    unclassified = len(moved) - len(emit) - len(selector) - int(refuses)
+    if unclassified:
+        print(f"leg1 NOTE: {unclassified} raised knob(s) are none of these "
+              "— read them, the preset's shape has changed")
 
     # leg 2 — an unknown profile is rejected, and the error names the real ones.
     r = subprocess.run([BIN, "--profile", "no-such-profile", "--dump-config"],
@@ -358,6 +363,14 @@ def self_test() -> int:
             count_before(ln.lower()[:ln.lower().find(SPREAD_PHRASE)])[0] != "LITERAL"
             for ln in own_lines),
         f"{len(own_lines)} self-line(s)")
+
+    # S11 — every knob the preset moves is one of the three kinds leg 1 reports, so its NOTE
+    # stays silent on the real preset and means something when it speaks.
+    selectors = [k for k, v in moved.items() if k.endswith("_mux_prob") and v == SHARED_SELECTOR_PROB]
+    row("S11 the preset refuses a constant selector and moves nothing unclassified",
+        moved.get(REFUSES_CONSTANT_SELECTOR) == 1.0
+        and len(emit) + len(selectors) + 1 == len(moved),
+        f"{len(emit)} emit, {len(selectors)} selector, {len(moved)} moved")
 
     print(f"knob-presets --self-test: {passed} passed, {failed} failed")
     return EXIT_OK if failed == 0 else EXIT_CANNOT_RUN

@@ -10120,6 +10120,36 @@ fn dynamic_decision_operand_reduces_static_folds_end_to_end() {
     );
 }
 
+/// `TRUST-HARDENING.41`. A selector left constant prints as a plain `assign` of one arm,
+/// which is none of the procedural surfaces this preset exists to carry, so the preset
+/// refuses one. Read from the gates the emitter would fold, over the seeds the preset's
+/// "all nine at once" was measured on, with a floor so that no gates at all cannot pass.
+#[test]
+fn structured_emission_max_leaves_no_selector_constant() {
+    let (mut built, mut folded) = (0u32, 0u32);
+    for seed in 1..=20u64 {
+        let cfg = anvil::config::resolve_config(
+            Config::default(),
+            Some("structured-emission-max"),
+            &anvil::config::Overrides::default(),
+            seed,
+        )
+        .expect("the structured-emission-max preset resolves");
+        let metrics = anvil::metrics::compute(&Generator::new(cfg).generate_module());
+        built += metrics.num_case_mux_blocks
+            + metrics.num_casez_mux_blocks
+            + metrics.num_for_fold_blocks;
+        folded += metrics.num_statically_folded_case_mux_blocks
+            + metrics.num_statically_folded_casez_mux_blocks
+            + metrics.num_statically_folded_for_fold_blocks;
+    }
+    assert!(
+        built >= 1000,
+        "too few structured gates to mean anything: {built}"
+    );
+    assert_eq!(folded, 0, "folded {folded} of {built} structured gates");
+}
+
 /// The knob is opt-in. Byte-identity of the default artifact is not asserted
 /// here — it is `tests/snapshots.rs`'s job, and an unexplained `.snap` change
 /// is the workflow violation `COMMIT.md` names. What *is* asserted here is the

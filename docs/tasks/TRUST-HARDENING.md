@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -113,7 +113,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING.8d`
   Status: `pending`
   Goal: `Get an answer on the profiles that only time out.`
-  Acceptance: `On the census before .8a closed, 30 of 100 cases were a timeout: dedup-identity and deep-hierarchy every time, arithmetic-heavy 8 of 10, types-max 2 of 10. A timeout is reported honestly as no answer, but it means this check says nothing about those profiles at all. Measure what the time goes on, then try the cheap routes first: a longer limit on a few cases to find out whether they ever finish, a smaller generation size, fewer cycles, or proving one module at a time. State what remains unanswered.`
+  Acceptance: `On the census before .8a closed, 30 of 100 cases were a timeout: dedup-identity and deep-hierarchy every time, arithmetic-heavy 8 of 10, types-max 2 of 10. A timeout is reported honestly as no answer, but it means this check says nothing about those profiles at all. Measure what the time goes on, then try the cheap routes first: a longer limit on a few cases to find out whether they ever finish, a smaller generation size, fewer cycles, or proving one module at a time. State what remains unanswered. [ADDED 2026-11-07, from .41: all-live used to answer and no longer does, 8 proved and 2 refines_unknown to 10 timeout, once its designs stopped folding their selectors and gained 3.8 times the moving nets. That makes 40 of 100 cases, and all-live is the profile a netlist answer would mean the most on.]`
   Verification: `pending`
   Commit: `pending`
 
@@ -198,7 +198,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING.20`
   Status: `pending`
   Goal: `Make the hunt profiles do what their names say.`
-  Acceptance: `MEASURED 2026-11-06. motif-max seed 1 is 466 bytes and types-max 383, against about 80 KB for a default module (median over 20 seeds: 427 and 495 bytes against 80110 stripped), because the lanes they enable return small template modules with no cone. all-live has nested generate at 0.0, soft union at 0.0 and stays at SV 2012, under a comment saying every default-off surface is live. The scan also finds 50 of 96 config keys identical in all 11 profiles, and thin sampling: multi-clock in 1 of 220 artifacts, struct 8, FSM 11, memory 20. Every campaign and census reads through these profiles, including the warning census (SIGNOFF-AUTOMATION-EXPANSION.4j) and the earlier 960-artifact campaign, so their knob-space reach is smaller than it sounds, and records describing that reach need checking. Fix the set, state what each profile exercises from a measurement, and add a check that a profile generates what its name promises. Relates to .7.`
+  Acceptance: `MEASURED 2026-11-06. motif-max seed 1 is 466 bytes and types-max 383, against about 80 KB for a default module (median over 20 seeds: 427 and 495 bytes against 80110 stripped), because the lanes they enable return small template modules with no cone. all-live has nested generate at 0.0, soft union at 0.0 and stays at SV 2012, under a comment saying every default-off surface is live. The scan also finds 50 of 96 config keys identical in all 11 profiles, and thin sampling: multi-clock in 1 of 220 artifacts, struct 8, FSM 11, memory 20. Every campaign and census reads through these profiles, including the warning census (SIGNOFF-AUTOMATION-EXPANSION.4j) and the earlier 960-artifact campaign, so their knob-space reach is smaller than it sounds, and records describing that reach need checking. Fix the set, state what each profile exercises from a measurement, and add a check that a profile generates what its name promises. Relates to .7. [ADDED 2026-11-07, from .41: over 40 seeds, 31 motif-max designs have at most 5 assigns, 19 lone memories and 12 lone FSMs, and 16 types-max designs do too, so a 5-seed sweep of motif-max holds about one real design, and the motif-max row of every census is that design. Its procedural motifs only meet on about 1 seed in 4. While fixing the set, rule on which other profiles should refuse a constant selector, from .41's table: arithmetic-heavy, duplication, types-max and dedup-identity gain moving nets, 7,401 to 9,541, 4,972 to 6,678, 2,064 to 2,520 and 26,709 to 33,171, with dedup-identity's still outputs going from 15 of 130 to 4 of 113, while deep-hierarchy goes from 7 of 122 to 11 of 142.]`
   Verification: `pending`
   Commit: `pending`
 
@@ -343,11 +343,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.40 — every bit of a wide input port is now driven, where bits above 127 used to read 0 for the whole run`
 
 - ID: `TRUST-HARDENING.41`
-  Status: `pending`
+  Status: `done`
   Goal: `Find out what holds all-live still.`
   Acceptance: `From .34: fixing memories took stuck memories from 19 of 27 to 3 of 26, and the share of nets never moving only from 85.5 % to 84.4 %. The other profiles read 27.9 % to 66.4 %, and it is the profile meant to turn the most on. So this is a separate cause. A LEAD TO TEST, NOT A CONCLUSION: 125,053 nets over 5 designs reach only 136 input bits, against 200 bits and 5,458 nets at default, and the census's split says 44.9 % of the still nets are constant in the netlist. Measure whether nets per input bit explains the share across profiles and seeds before believing it, and how much is parent routes drawing on constants, as a memory's did. RELATED: the 3 memories left in seed 22 only store zero because a data route holds one or two values, and a route known_bits proves constant could be refused. Then rule whether the generator should change or whether this goes to CAPABILITY-PROPOSALS.31, and re-read the census. Default output stays byte-identical unless a golden is reviewed under COMMIT.md. [ADDED 2026-11-07, from .40: shrink_primary_inputs_to_live_width trims an input to the bits its logic reads, on purpose, and takes some inputs far below min_width, so a 150-bit input can become 3 bits. Read that when measuring nets per input bit, because the trim shows how little of an input was reached and is not itself the cause.]`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-07. THE LEAD WAS WRONG, AND THE CAUSE WAS A KNOB NOBODY HAD MEASURED FOR THIS. (1) Nets per input bit is not the cause. It correlates, Spearman 0.71 across 50 designs and 0.68 for nets alone, but removing child input cones raised input bits from 111 to 319 and the share rose too, 80.0 % to 82.0 %. (2) Knockouts over 4 seeds and 64 vectors: muxes back at default 56.6 %, no hierarchy 62.6 %, no parent flops 74.7 %, and memories, FSMs, multi-clock, priority encoders, width parameters, aggregates, emission forms and sibling routes all stay at 78.8 % or above. From default, those three selector knobs alone go from 31.5 % to 67.7 %. (3) Where stillness starts, at 256 vectors: of 56,661 still nets, 4,662 have an operand that moved, 4,444 read only literals, 47,555 did not start it, which is 84 %. 4,384 of the literal-only are case and casez with a constant selector, which print as a plain assign of one arm. Parent routes are not a separate cause: removing sibling routes reads 80.8 % and removing child input cones 82.0 %, against 80.0 %. (4) dynamic_decision_operand_prob refuses that operand. It was built for lint warnings. Moving nets over 4 seeds: all-live 16,103 to 58,714, structured-emission-max 9,651 to 19,272, qualifiers-max 7,934 to 16,327, motif-max 1,262 to 2,939, default 3,054 to 3,003. (5) RULING: the generator's default does not move. The knob goes on in the all-live, motif-max and qualifiers-max sweep profiles and the structured-emission-max preset, which exist to exercise that structure, and the rest keep the static-fold path: 158 of 917 gates fold at default. (6) Census at 5 seeds and 256 vectors: all-live 84.4 % to 61.2 %, moving nets 19,457 to 73,723, structured-emission-max 66.4 % to 44.8 %, qualifiers-max 65.5 % to 41.2 %, motif-max 63.3 % to 46.7 %. Constant top outputs 8 of 393 to 7 of 404, outputs never moving 33 to 26. (7) It moved only what it meant to: default byte-identical on 200 seeds, the 6 other unchanged profiles on 5 each, and their census rows are equal to the digit. all-live and qualifiers-max and structured-emission-max change on 5 of 5, motif-max on 1 of 5, since the rest of its seeds are a lone memory or FSM, which .20 owns. Goldens unchanged. (8) REAL TOOLS: 54 of 55 clean on Verilator 5.050, the 1 being deep-hierarchy seed 2, the known shift bug, on a byte-identical design. 55 of 55 on 5.054, 25,984 tokens compared and 0 masked, plus 80 of 80 on the 4 changed profiles at seeds 100 to 119. More moving logic found no new mismatch. (9) THE COST, WHICH I DID NOT PREDICT: RTL against netlist on all-live went from 8 proved and 2 refines_unknown to 10 timeout at 30 s, and it has no netlist answer now. The other 3 stay at 10 proved, and a planted mismatch is caught on all 4. all-live grew from 13.1 MB to 24.6 MB over 5 seeds and its sweep from 115 s to 217 s. .8d now covers all-live. (10) Folds left: 0 of 12,832 in qualifiers-max and in structured-emission-max, 0 of 1,920 in motif-max, 337 of 49,895 in all-live, where the repair skipped 412 operands for want of a source of that width, which .46 owns. (11) MEMORIES RE-READ over 32 seeds: all-live 2 of 26 doing nothing, seeds 21 and 22, with 273 and 276 writes all of zero. motif-max 0 of 15. The refused route the Acceptance mentions is .47. (12) THE PRESET'S OWN CLAIM: all nine shapes in one module still on 20 of 20 seeds, through scripts/structured_emission_max_calibration.py, least-represented surface 1 to 10 and mean 5.0. scripts/reverify_knob_presets.py said the preset's shape had changed, which was correct, so it now names this member, with a row. (13) CHECKS: a test over 20 seeds with a floor of 1,000 gates, S11 and S12 in hunt_sweep, S11 in the reverifier, and 12 strict controls with 2 passing baselines, each one reading its own message. Removing the knob from the preset folds 16,018 of 55,213. The full cargo test reads 1,266 passed, 1 failed, 31 ignored. The 1 failure is not from this leaf: it has failed since .37, and .48 owns it. (14) STALE CLAIMS FOUND ON THE WAY: TOOLBOX said all-live fires 26 of 26 declared knobs in one design. Over 40 seeds that was true of 0 designs on the old build and is true of 0 now, and the best is 25 of 27, so only the union over seeds reaches all of them. Corrected. The book's seed 7 rate table moved with the preset and was re-measured, and it omitted nested_generate_loop_emit_prob, which is now in it. (15) WHAT REMAINS: all-live is still the stillest profile at 61.2 %. 77 % of that is inherited and literal-only nets fell from 4,444 to 169. Steering goes to CAPABILITY-PROPOSALS.31, and whether more profiles should refuse goes to .20: dedup-identity gains, 15 of 130 still outputs to 4 of 113, while deep-hierarchy goes the wrong way, 7 of 122 to 11 of 142.`
+  Commit: `TRUST-HARDENING.41 — what held all-live still was a constant selector, and refusing one takes it from 84.4 % to 61.2 %`
 
 - ID: `TRUST-HARDENING.42`
   Status: `done`
@@ -380,34 +380,57 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 
 
+- ID: `TRUST-HARDENING.48`
+  Status: `pending`
+  Goal: `Repair the qualifier test .37 broke, and stop a generator change from skipping the tool_matrix tests.`
+  Acceptance: `FOUND 2026-11-07 by the full cargo test at .41. tests::case_qualifier_sweep_scenarios_are_non_vacuous in the tool_matrix binary fails: scenario int_nodeid_egraph_casez_mux_priority_qualifier, module 3, emits no priority qualifier. It is the only failure across every target, 1,266 passed and 31 ignored. BISECTED WITH FORCED REBUILDS to 2bfd44e9 (.37): efb5456f passes and 2bfd44e9 fails, and 5cdfce75, ab22ea8b and c6afeefa fail too. It is not pushed. IMPACT: every commit from .37 on holds a failing test, and it stayed unseen for 6 commits because each ran --lib, --test pipeline and --test snapshots, while this target holds tests about what the generator builds. CI would have caught it at the next push. A FIRST BISECT WAS WRONG, and said .38 passed and .45 failed: git archive stamps commit time, so cargo called an older tree fresh and did not rebuild it. Touching the files and checking for a Compiling line fixed that. OWED: root-cause whether module 3 now holds no qualifying gate, or holds one and the pass skips it. Run the real gate this test stands in for on real tools, since the test exists to catch a sweep that proves nothing. The premise that the qualifier fires in every module was a measurement, so repair whichever turns out wrong, with a control. Then make the check hard to skip: a change to src/gen, src/ir or src/config.rs has to run the tool_matrix unit tests, stated in COMMIT.md or put in a script, and gated if a gate can be cheap. Check whether another target has the same blind spot.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.46`
+  Status: `pending`
+  Goal: `Find out why a selector goes without a source in a module of thousands of signals.`
+  Acceptance: `From .41. Over 5 all-live seeds, repair_static_fold_decision_operands repaired 252 operands and skipped 412, which leaves 337 of 49,895 structured gates folded with the knob at 1.0. The 8 modules holding them have over 2,600 structured gates each, so a source of the right width being absent is surprising. It asks for the exact width, through pick_terminal_dep_bearing_post_construction and then pick_existing_source_below_gate, and 0124 and 0125 limit what is admissible. Measure which widths and which modules, and whether only the hierarchical lane does this. Then rule between building a source, such as a slice of a wider signal or an extension of a narrower one, and leaving these. S12 in hunt_sweep allows all-live under 2 % folded, and that allowance should go if this closes. Small effect, so behind product work.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.47`
+  Status: `pending`
+  Goal: `Refuse a memory write-data route that holds one value.`
+  Acceptance: `From .34 and .41. In all-live over 32 seeds, 2 of 26 memories do nothing, u_0.u_0 in seeds 21 and 22, on 273 and 276 writes, none of them non-zero. They kept a route for write data on purpose, since exposing all four ports loses the cross-module driving those routes exist to test. Measure whether known_bits proves those two routes constant under the Hierarchy view from .38. If it does, refuse such a route at binding. If it does not, the value only holds under this stimulus, so record that and close. Do not move default output: memories are off there.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.41` | `pending` | `all-live` stays 84.4 % still with its memories fixed, for a reason nobody has measured. |
+| 1 | `TRUST-HARDENING.48` | `pending` | A test has failed since `.37` and my focused checks never ran its target. |
 | 2 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
 | 3 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
 | 4 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
 | 5 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
 | 6 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 7 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 8 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 9 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 10 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 11 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 12 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 13 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 14 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 15 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 16 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 17 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 18 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 19 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 20 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 21 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
-| 22 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
-| 23 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
-| 24 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
+| 7 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
+| 8 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
+| 9 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 10 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 11 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 12 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 13 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 14 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 15 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 16 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 17 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 18 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 19 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 20 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 21 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 22 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 23 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 24 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
+| 25 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
+| 26 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -432,8 +455,13 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.42` | `done` | **A control fired on a failing test twice, and read as a pass.** `probe` now refuses a check that already fails, and `baseline` lets a batch share one run. |
 | — | `TRUST-HARDENING.38` | `done` | **A child's output is now read under what its parent feeds it.** Constant top outputs fall from 15 to 8 of about 390, and 101 of 101 claims hold in Icarus. What is left is correlation. |
 | — | `TRUST-HARDENING.45` | `done` | **1 % of designs at default knobs went uncompared.** With no data inputs the check drove nothing. The clock runs now, and one such design at once caught the Verilator bug. |
+| — | `TRUST-HARDENING.41` | `done` | **A constant selector held `all-live` still, and nets per input bit did not.** Refusing one takes it from 84.4 % to 61.2 %, on four profiles and not at `default`. It cost `all-live` its netlist answer, which `.8d` now carries. |
 
 ## Decisions
+
+- `2026-11-07`: **A correlation is a lead until changing the thing moves the result.** Nets per input bit tracked the share at 0.71 across 50 designs, and nearly tripling the input bits made it slightly worse. Change one thing at a time before believing a rank.
+- `2026-11-07`: **A profile that exists to exercise structure refuses a constant selector, and the default does not.** Default output is a contract, the default gains nothing here (3,054 moving nets to 3,003), and a fold is a path worth exercising. Whether the default should move stays with `KNOB-ERGONOMICS-AND-PRESETS.6`, as an owner decision.
+- `2026-11-07`: **A profile change re-reads what was published about that profile.** Turning one knob on moved tables and sentences across the book and toolbox, and a preset's own reverifier said so first. The worked examples are dated or re-derived, not left to read as current.
 
 - `2026-11-06`: **Defects first.** `.1` and `.2` are wrong today, and the rest are missing defenses.
 - `2026-11-06`: **Each leaf confirms absence before building.** A keyword search of 114 trees can miss the words a tree actually uses.
@@ -520,6 +548,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-07` | `TRUST-HARDENING.41` | Census at 5 seeds and 256 vectors; sweeps on Verilator 5.050 and on a scratch 5.054, plus 20 seeds of the 4 changed profiles; `rtl_netlist_equiv` on those 4; 200 default designs old against new; memories over 32 seeds; `cargo test` with the new test; `hunt_sweep --self-test` 13 rows; reverifier self-test; 12 strict controls | `all-live` 84.4 % to 61.2 %. 54 of 55 on 5.050, the known bug on an identical design, and 135 of 135 on 5.054. `default` identical. `all-live` loses its netlist answer. Full `cargo test` 1,266 passed and 1 failed, the failure dating from `.37` and now `.48`. |
 | `2026-11-07` | `TRUST-HARDENING.45` | `cargo test --test diff_sim`, with both simulators on a counter and 2 strict controls; 280 testbenches old against new; 360 hunts on Verilator 5.050 and 5.054; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 278 identical, and the 2 that moved have no data inputs. Ran on 60 of 60 throughout. |
 | `2026-11-07` | `TRUST-HARDENING.38` | `cargo test --lib` with 12 strict controls; a whole-hierarchy simulation; every claim in Icarus; a full census; a sweep on three tools on Verilator 5.050 and 5.054; `--test snapshots`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Constant outputs 15 to 8. 101 of 101 claims hold. 54 of 55 and 55 of 55 clean. One golden reviewed. |
 | `2026-11-07` | `TRUST-HARDENING.42` | `scripts/negative_control.sh --self-test`, 42 rows; 9 controls on a copy of the tool; the void run from `.34` reproduced; `scripts/check_doctrines.sh`. | That run now exits 3 and used to read as a pass. A batch of three costs 76 s against 105 s. |
@@ -549,6 +578,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.41` | `TRUST-HARDENING.41 — what held all-live still was a constant selector, and refusing one takes it from 84.4 % to 61.2 %` | Moves 3 sweep profiles and 1 preset. `default` and the goldens are byte-identical. |
 | `TRUST-HARDENING.45` | `TRUST-HARDENING.45 — a design with no data inputs now gets compared, which was 1 % of designs at default knobs` | Moves only a testbench with no data inputs. |
 | `TRUST-HARDENING.38` | `TRUST-HARDENING.38 — a child is now read under what its parent feeds it, and constant top outputs fall from 15 to 8, with every claim checked in Icarus` | Moves `dedup-identity`, 1 `duplication` seed and 1 reviewed golden. |
 | `TRUST-HARDENING.42` | `TRUST-HARDENING.42 — a negative control now refuses a check that already fails, where it used to report that as a pass` | No product code. |
@@ -576,6 +606,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-07`: `.46`, `.47` and `.48` registered from `.41`, and `.8d` and `.20` updated with what it measured.
 - `2026-11-07`: `.45` registered from `.38`.
 - `2026-11-07`: `.44` registered from `.42`.
 - `2026-11-07`: `.43` registered from `.39`, and `.24` and `.30` updated with what a 5.054 copy measured.

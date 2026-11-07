@@ -217,7 +217,7 @@ netlist Yosys writes:
 python3 scripts/activity_census.py --seeds 5
 ```
 
-This is 5 seeds per profile over 256 vectors, measured on 2026-11-06:
+This is 5 seeds per profile over 256 vectors, measured on 2026-11-07:
 
 | Profile | Nets that never move | Of those, constant in the netlist | Top outputs that never move | Of those, constant |
 | --- | --- | --- | --- | --- |
@@ -225,24 +225,26 @@ This is 5 seeds per profile over 256 vectors, measured on 2026-11-06:
 | `default` | 28.1 % | 57.3 % | 0 of 10 | 0 |
 | `types-max` | 39.2 % | 59.7 % | 0 of 7 | 0 |
 | `duplication` | 39.8 % | 43.4 % | 2 of 10 | 0 |
+| `qualifiers-max` | 41.2 % | 52.0 % | 0 of 10 | 0 |
 | `deep-hierarchy` | 44.1 % | 42.0 % | 7 of 147 | 2 |
+| `structured-emission-max` | 44.8 % | 43.0 % | 0 of 10 | 0 |
+| `motif-max` | 46.7 % | 40.5 % | 0 of 8 | 0 |
 | `dedup-identity` | 60.3 % | 59.1 % | 15 of 160 | 5 |
-| `motif-max` | 63.3 % | 45.9 % | 0 of 8 | 0 |
-| `qualifiers-max` | 65.5 % | 55.1 % | 3 of 10 | 0 |
-| `structured-emission-max` | 66.4 % | 49.5 % | 3 of 10 | 0 |
-| `all-live` | 84.4 % | 44.9 % | 2 of 21 | 1 |
+| `all-live` | 61.2 % | 31.0 % | 1 of 32 | 0 |
 
 So a large design tests much less logic than its size suggests, and the profile that
-turns the most on moves the least. Most of what stands still is the generator's doing
-and not the stimulus's: Yosys can prove it constant. The rest is either still computed,
-so a better stimulus might move it, or removed as unused, which says nothing either way.
+turns the most on still moves the least, though [far less so than it
+did](#what-held-all-live-still). Between 31.0 % and 63.7 % of what stands still is the
+generator's doing and not the stimulus's: Yosys can prove it constant. The rest is either
+still computed, so a better stimulus might move it, or removed as unused, which says
+nothing either way.
 
 **Memories were part of this, and not most of it.** In `all-live`, 19 of 27 memories
 never returned a written value, because a parent could drive their write enable from
 logic that never moved. Exposing that enable and the addresses took it to
 [3 of 26](synthesizability.md#what-drives-a-memory-in-a-hierarchy). The share of nets
-that never move only fell from 85.5 % to 84.4 %. So memories are not what holds that
-profile still, and the reason is not known yet.
+that never move only fell from 85.5 % to 84.4 %. So memories are not what held that
+profile still. [A constant selector was](#what-held-all-live-still).
 
 **A top output can be constant too**, which is what [Rule 9](structural-rules.md)
 says is useless. Rule 9 counts dependencies and not values, and each of these has
@@ -299,12 +301,101 @@ Constant top outputs fell from 40 of 393 to 8 of 393, on these seeds, and output
 move from 65 to 33. Over 200 seeds at default knobs, 1 of 512 is left. A wrong claim here
 would quietly replace a live output, so each one was checked two ways: 1,060,296 claimed bits
 against a simulation of the whole hierarchy, cycle by cycle, and 101 claimed outputs in Icarus
-on the text they were made about, none of which moved.
+on the text they were made about, none of which moved. Refusing a constant selector in four
+profiles, [below](#what-held-all-live-still), then took the two figures to 7 of 404 and 26 of 404.
 
-**What is left is beyond this kind of analysis.** The 8 are in `deep-hierarchy`,
-`dedup-identity` and `all-live`, and on every one the analysis stops at an input, a flop or a
+**What is left is beyond this kind of analysis.** The 7 are in `deep-hierarchy` and
+`dedup-identity`, and on every one the analysis stops at an input, a flop or a
 child's output whose effect cancels only through a correlation between nets, such as
 `x == 0 ? 1 : (x == 1 ? 1 : 0)` on one bit. Tracking each bit on its own cannot see that.
+
+### What held `all-live` still
+
+`all-live` turns on the most, and 84.4 % of it used to stand still, against
+28.1 % at `default`. The obvious suspect was how little reaches it: 80,170 nets over 4 designs
+hung off 111 input bits. Across 50 designs, nets per input bit does track the share, with
+a rank correlation of 0.71.
+
+That suspect was innocent. Changing one thing at a time shows it, here over 4 seeds and
+64 vectors, on the profile as it then was:
+
+| Change to `all-live` | Nets that never move | Nets | Input bits |
+| --- | --- | --- | --- |
+| None | 80.0 % | 80,170 | 111 |
+| No memories | 85.4 % | 111,608 | 98 |
+| No cones built for child inputs | 82.0 % | 81,661 | 319 |
+| No flops in parents | 74.7 % | 39,788 | 199 |
+| No hierarchy | 62.6 % | 7,292 | 119 |
+| `mux`, `case` and `casez` back at their default rates | 56.6 % | 19,689 | 187 |
+
+Nearly three times the input bits made it slightly worse. The last row moves it most, and
+those same three knobs alone take `default` from 31.5 % to 67.7 %.
+
+The reason is how a `case` prints. A literal selector leaves nothing to decide, so the
+emitter prints the one arm it picks, and that is all the design computes there:
+
+```systemverilog
+assign case_mux_1 = 1'h0;
+assign case_mux_4 = 1'h1;
+```
+
+A net reading one of those cannot move, and neither can a net reading that one. Counting
+where stillness starts, over the 56,661 still nets of `all-live` at 256 vectors: 4,662 have
+an operand that moved, 4,444 read only literals, and the other 47,555 did not start it.
+37,880 of those read only nets that never move, and 9,675 are ports, flops and instance
+outputs, which take it from somewhere else. So 84 % of it is inherited, and 4,384 of the
+literal-only nets are that one form.
+
+`dynamic_decision_operand_prob` refuses a constant selector. It was built to remove signals
+Verilator reports as read nowhere, and nobody had measured what it does for this. Over 4
+seeds and 256 vectors:
+
+| Profile | Never move, knob off | Knob on | Moving nets, knob off | Knob on |
+| --- | --- | --- | --- | --- |
+| `default` | 30.5 % | 33.0 % | 3,054 | 3,003 |
+| `arithmetic-heavy` | 27.3 % | 21.6 % | 7,401 | 9,541 |
+| `types-max` | 39.2 % | 34.6 % | 2,064 | 2,520 |
+| `duplication` | 41.0 % | 31.7 % | 4,972 | 6,678 |
+| `deep-hierarchy` | 43.8 % | 40.3 % | 53,729 | 55,598 |
+| `dedup-identity` | 61.5 % | 56.0 % | 26,709 | 33,171 |
+| `motif-max` | 63.4 % | 46.8 % | 1,262 | 2,939 |
+| `structured-emission-max` | 68.2 % | 46.7 % | 9,651 | 19,272 |
+| `qualifiers-max` | 67.2 % | 42.8 % | 7,934 | 16,327 |
+| `all-live` | 79.9 % | 58.1 % | 16,103 | 58,714 |
+
+It does the most where there are muxes to fold, and at `default` it does nothing useful. It
+is not free of side effects either: top outputs that never move went from 0 of 8 to 1 of 8
+at `default`, and from 7 of 122 to 11 of 142 at `deep-hierarchy`.
+
+So it is on in `all-live`, `motif-max`, `qualifiers-max` and the `structured-emission-max`
+preset, which exist to exercise that structure, and off everywhere else. `default` stays
+byte-identical, and a fold is itself a path worth exercising, which the other profiles keep:
+158 of 917 structured gates fold at `default`, over 5 seeds. In `qualifiers-max` seed 1, 717
+blocks used to print as a plain `assign` beside 715 procedural ones. Now none do, beside
+2,049, and they read like this:
+
+```systemverilog
+unique case (flop_0)
+    2'd0: case_mux_0 = 2'h1;
+    2'd1: case_mux_0 = 2'h1;
+    2'd2: case_mux_0 = 2'h3;
+    default: case_mux_0 = 2'h0;
+endcase
+```
+
+Moving nets in `all-live` went from 19,457 to 73,723 over the 5 seeds of the first table. That has
+a cost:
+
+- **Larger designs.** `all-live` grew from 13.1 MB to 24.6 MB over 5 seeds, and sweeping it
+  took 217 s instead of 115 s.
+- **`all-live` lost its netlist answer.** [Whether synthesis preserves
+  behaviour](synthesizability.md#does-synthesis-preserve-behaviour) used to read 8 `proved` and
+  2 `refines_unknown` there, and now reads 10 `timeout` at 30 s per question.
+
+**What is left.** `all-live` still has 61.2 % of its nets standing still, the most of any profile.
+Over the 4 seeds above, 77 % of that is inherited, and literal-only nets fell from 4,444 to 169.
+The largest place it starts is now a `case` or `casez` that reads something moving and still
+holds one value, at 7,702 of 15,256. Steering generation on this is still a proposal.
 
 ## Why not use the oracle to filter?
 

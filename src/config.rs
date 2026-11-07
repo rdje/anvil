@@ -2410,7 +2410,8 @@ pub fn presets() -> Vec<Preset> {
             description: "Maximum structured-surface DIVERSITY: all nine \
                           non-version-gated emit-projections at 0.25, plus the \
                           three selector knobs raised so the procedural surfaces \
-                          have candidates. Measured at 0.25 over 20 seeds, one \
+                          have candidates, and a constant selector refused so those \
+                          candidates stay procedural. Measured at 0.25 over 20 seeds, one \
                           module carries ALL NINE at once on 20 of 20. NOT \
                           1.0-everything — the projections are mutually exclusive \
                           and run in a fixed order, so at 1.0 the first pass claims \
@@ -2436,6 +2437,11 @@ pub fn presets() -> Vec<Preset> {
                 comb_mux_prob: Some(STRUCTURED_EMISSION_MAX_SELECTOR_PROB),
                 case_mux_prob: Some(STRUCTURED_EMISSION_MAX_SELECTOR_PROB),
                 casez_mux_prob: Some(STRUCTURED_EMISSION_MAX_SELECTOR_PROB),
+                // The same precedent again: a selector left constant prints as a plain
+                // `assign`, which is no procedural surface at all, and nets reading it
+                // never move. Refusing one took moving nets from 9,651 to 19,272 over
+                // 4 seeds and 256 vectors (`TRUST-HARDENING.41`).
+                dynamic_decision_operand_prob: Some(1.0),
                 ..Default::default()
             },
         },

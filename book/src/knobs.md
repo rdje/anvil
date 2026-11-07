@@ -308,6 +308,13 @@ instead of creating fresh logic.
   that were dead in the emitted *text* become referenced by a real
   `case` / `casez` / `for` block, so the emitted logic goes **up**. See
   [Generation by Construction](by-construction.md).
+- **It decides how much of a design moves.** A net reading a folded block
+  cannot move, and neither can a net reading that one. Over 4 seeds and 256
+  vectors, moving nets went from 16,103 to 58,714 in `all-live` and from 7,934
+  to 16,327 in `qualifiers-max`, while `default` went from 3,054 to 3,003. So it
+  is on in the `structured-emission-max` preset and in three sweep profiles, and
+  off by default. See [What held `all-live`
+  still](non-triviality.md#what-held-all-live-still).
 - **How to watch it, from ANVIL's own surfaces.** `--introspect` publishes
   `num_statically_folded_case_mux_blocks`,
   `num_statically_folded_casez_mux_blocks` and
@@ -1301,7 +1308,8 @@ a rich shape in one word:
 - `structured-emission-max` — maximum structured-surface **diversity**: all
   nine non-version-gated emit-projections at `0.25`, plus `comb_mux_prob` /
   `case_mux_prob` / `casez_mux_prob` raised to `0.35` so the three procedural
-  surfaces have candidate gates. One module carries all nine shapes at once on
+  surfaces have candidate gates, and `dynamic_decision_operand_prob` at `1.0` so
+  those gates stay procedural. One module carries all nine shapes at once on
   **20 of 20** seeds. Deliberately **not** every knob at `1.0` — see
   ["Combining the surfaces"](structured-emission.md#combining-the-surfaces)
   for why that emits *fewer* shapes, not more.

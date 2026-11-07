@@ -45,28 +45,31 @@ rows appended to `rows.jsonl` as they arrive and the total in `summary.json`.
 
 ## How to read it
 
-**Measured `2026-11-06`** at the commit after `efb5456f`, on Icarus 13.0 and Yosys 0.68, 5 seeds, 256 vectors. `sv2023-upopts` is skipped,
+**Measured `2026-11-07`** at the commit after `c6afeefa`, on Icarus 13.0 and Yosys 0.68, 5 seeds, 256 vectors. `sv2023-upopts` is skipped,
 since Icarus cannot parse `union soft`.
 
 | Profile | Nets | Never moved | Of those, `constant` | `computed` | `gone` | Top outputs that never moved | Of those, `constant` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `default` | 5,458 | 28.1 % | 57.3 % | 26.4 % | 16.2 % | 0 of 10 | 0 |
 | `arithmetic-heavy` | 13,051 | 27.9 % | 63.7 % | 17.0 % | 19.3 % | 1 of 10 | 0 |
+| `default` | 5,458 | 28.1 % | 57.3 % | 26.4 % | 16.2 % | 0 of 10 | 0 |
 | `types-max` | 3,407 | 39.2 % | 59.7 % | 21.1 % | 19.3 % | 0 of 7 | 0 |
 | `duplication` | 10,970 | 39.8 % | 43.4 % | 37.7 % | 18.8 % | 2 of 10 | 0 |
+| `qualifiers-max` | 34,361 | 41.2 % | 52.0 % | 29.6 % | 18.4 % | 0 of 10 | 0 |
 | `deep-hierarchy` | 114,494 | 44.1 % | 42.0 % | 33.2 % | 24.8 % | 7 of 147 | 2 |
+| `structured-emission-max` | 43,195 | 44.8 % | 43.0 % | 29.2 % | 27.8 % | 0 of 10 | 0 |
+| `motif-max` | 5,528 | 46.7 % | 40.5 % | 27.3 % | 32.2 % | 0 of 8 | 0 |
 | `dedup-identity` | 86,287 | 60.3 % | 59.1 % | 19.7 % | 21.1 % | 15 of 160 | 5 |
-| `motif-max` | 3,455 | 63.3 % | 45.9 % | 26.4 % | 27.7 % | 0 of 8 | 0 |
-| `qualifiers-max` | 29,551 | 65.5 % | 55.1 % | 19.8 % | 25.1 % | 3 of 10 | 0 |
-| `structured-emission-max` | 36,979 | 66.4 % | 49.5 % | 19.1 % | 31.3 % | 3 of 10 | 0 |
-| `all-live` | 125,053 | 84.4 % | 44.9 % | 12.1 % | 43.0 % | 2 of 21 | 1 |
+| `all-live` | 189,796 | 61.2 % | 31.0 % | 36.6 % | 32.4 % | 1 of 32 | 0 |
 
-Across all of them, 33 of 393 top outputs never moved and 8 are provably constant. That was 40 of 393 before `TRUST-HARDENING.36`, `.37` and `.38`. **Read a change in one figure with care:** moving a root moves what is wired above it, and an earlier build of `.37` read 7 on these same seeds, so 5 seeds of a hierarchical profile are noisy. The memory column is separate and
+Across all of them, 26 of 404 top outputs never moved and 7 are provably constant. That was 40 of 393 before `TRUST-HARDENING.36`, `.37` and `.38`, and 8 of 393 before `.41`. **Read a change in one figure with care:** moving a root moves what is wired above it, and an earlier build of `.37` read 7 on these same seeds, so 5 seeds of a hierarchical profile are noisy. The memory column is separate and
 small on 5 seeds. `TRUST-HARDENING.33` read 27 memories over 32 `all-live` seeds and 15 over `motif-max`: 19 stuck and
-0 stuck. `.34` took `all-live` to 3 of 26, while its share of still nets only fell from 85.5 % to 84.4 %, and `.41` owns why.
+0 stuck. `.34` took `all-live` to 3 of 26, while its share of still nets only fell from 85.5 % to 84.4 %. `.41` found the larger cause, and read 2 of 26 afterwards.
 
-**The wider designs move less.** `all-live` has 84.4 % of its nets still, against 28.1 % at `default`, and it is the
-profile meant to turn the most on.
+**A constant selector was the largest cause, and not the size of a design.** Refusing one took `all-live` from 84.4 % to 61.2 %,
+`structured-emission-max` from 66.4 % to 44.8 %, `qualifiers-max` from 65.5 % to 41.2 % and `motif-max` from 63.3 % to 46.7 %, and the
+other six rows are byte-identical. Nets per input bit tracks the share, at a rank correlation of 0.71 over 50 designs, and it is
+not the cause: raising the input bits from 111 to 319 took 80.0 % to 82.0 %. The measurements are in `TRUST-HARDENING.41`, and
+[the book](../../book/src/non-triviality.md#what-held-all-live-still) walks through them.
 
 ## Honest limits
 

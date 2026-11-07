@@ -442,7 +442,8 @@ shape without hand-authoring config JSON. The four curated presets:
   multi-output-task / cone-function / mux-if / case-mux-if / casez-mux-if /
   nested-generate-loop) at `0.25`, plus `comb_mux_prob` / `case_mux_prob` /
   `casez_mux_prob` raised to `0.35` so the three procedural surfaces have
-  candidate gates. Measured over 20 seeds, a single module carries **all nine
+  candidate gates, and `dynamic_decision_operand_prob` at `1.0` so those gates stay
+  procedural. Measured over 20 seeds, a single module carries **all nine
   shapes at once on 20 of 20**. Re-derive the membership rather than trusting
   this list: `python3 scripts/reverify_knob_presets.py` diffs the default
   `--dump-config` against the profile's.

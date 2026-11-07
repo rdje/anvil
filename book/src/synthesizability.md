@@ -114,7 +114,7 @@ data keeps its route. This is `all-live` seed 9, instance `u_0`:
 ```systemverilog
 .we(u_0__we),
 .waddr(u_0__waddr),
-.wdata(mux_6),        // the data still comes from the parent's logic
+.wdata(mux_2),        // the data still comes from the parent's logic
 .raddr(u_0__raddr),
 ```
 
@@ -132,6 +132,11 @@ one seed and only ever store zero, and would lose the cross-module driving those
 exist to test. `motif-max`, whose ports already reached the top, reads 0 of 15 in all
 three. Only `all-live` changes: `default` is byte-identical on 200 seeds, and the other
 nine profiles on 8 each.
+
+That table is from before `all-live` began [refusing a constant
+selector](non-triviality.md#what-held-all-live-still). Measured again on 2026-11-07, the row in
+use reads 2 of 26, from seeds 21 and 22. Those two take 273 and 276 writes, none of them
+non-zero, so they are the same case as before. `motif-max` reads 0 of 15.
 
 ## Latches
 
@@ -491,12 +496,12 @@ There are five possible answers:
 
 This table is 5 seeds in each profile through both plans, measured on
 2026-11-06 with Yosys 0.68. No case gave a counterexample or an error. The
-`all-live` row was measured again on 2026-11-07, after its designs changed, and
-reads the same:
+`all-live`, `motif-max`, `qualifiers-max` and `structured-emission-max` rows were
+measured again on 2026-11-07, after their designs changed:
 
 | Profile | `proved` | `refines_unknown` | `timeout` |
 | --- | --- | --- | --- |
-| `all-live` | 8 | 2 | 0 |
+| `all-live` | 0 | 0 | 10 |
 | `arithmetic-heavy` | 2 | 0 | 8 |
 | `dedup-identity` | 0 | 0 | 10 |
 | `deep-hierarchy` | 0 | 0 | 10 |
@@ -506,6 +511,12 @@ reads the same:
 | `qualifiers-max` | 10 | 0 | 0 |
 | `structured-emission-max` | 10 | 0 | 0 |
 | `types-max` | 8 | 0 | 2 |
+
+`all-live` used to read 8 `proved` and 2 `refines_unknown`. Its designs now hold
+3.8 times as many moving nets, because they [no longer fold their
+selectors](non-triviality.md#what-held-all-live-still), and the solver reaches no answer on any of
+them in 30 s. Nothing went wrong in those runs, and nothing was proved by them either. A
+mismatch planted in seed 1 is still caught.
 
 A run can fail. Every profile caught a mismatch planted by inverting one top
 output, and five small designs with known answers run first on the real tool.
@@ -534,13 +545,14 @@ Yosys did nothing wrong here. The design was the thing worth a second look: a me
 unknown read reached a write enable, so that output stayed unknown. That led to the
 change described under [What drives a memory in a
 hierarchy](#what-drives-a-memory-in-a-hierarchy), so a read can no longer reach a write
-enable and this seed no longer generates this design. It still reads `refines_unknown`
-on both plans.
+enable and this seed no longer generates this design. It went on reading
+`refines_unknown` on both plans until `all-live` began refusing a constant selector, which
+changed the design again, and it now reads `timeout`.
 
 What this does not tell you:
 
 - **The bound is part of the answer.** `proved` is within 4 cycles of reset, not for all time.
-- **30 of the 100 cases got no answer**, and `dedup-identity` and `deep-hierarchy` none at all.
+- **40 of the 100 cases get no answer**, and `all-live`, `dedup-identity` and `deep-hierarchy` none at all.
 - **Both sides share Yosys's front end**, so a bug in how it reads the source hits both and stays invisible.
 - **`sv2023-upopts` is skipped**, because Yosys cannot parse `union soft`.
 - **It is a script, not a `tool_matrix` column** yet, and replaying a counterexample is still by hand.

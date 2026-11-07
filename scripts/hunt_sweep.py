@@ -57,6 +57,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import time
@@ -74,6 +75,15 @@ DEFAULT_TOOLS = "verilator,yosys,iverilog"
 # ── The profile registry ────────────────────────────────────────────────────
 # name -> (preset-or-None, overrides). `overrides` keys are validated against
 # the binary's own --dump-config key set before anything runs.
+# A `case` with a constant selector prints as a plain `assign` of one arm, so it exercises no
+# procedural form and no qualifier, and a net that reads it can never move. These profiles exist
+# to exercise that structure, so they refuse a constant selector. Over 4 seeds and 256 vectors,
+# moving nets in `all-live` went from 16,103 to 58,714 (TRUST-HARDENING.41). The rest keep the
+# default, which is what keeps the static-fold path covered.
+REFUSE_CONSTANT_SELECTOR = {"dynamic_decision_operand_prob": 1.0}
+# The preset sets it for itself, in `config::presets()`, so this is the whole list and S11 holds it.
+REFUSING_PROFILES = {"all-live", "motif-max", "qualifiers-max", "structured-emission-max"}
+
 PROFILES: dict[str, tuple[str | None, dict]] = {
     # The control. Not decoration: every gate and every snapshot lives here, so
     # a finding at `default` would mean something the repo's own oracles missed.
@@ -90,7 +100,7 @@ PROFILES: dict[str, tuple[str | None, dict]] = {
         "memory_prob": 0.5, "fsm_prob": 0.5, "fsm_mealy_prob": 0.5,
         "multi_clock_prob": 0.5, "priority_encoder_prob": 0.3,
         "for_fold_prob": 0.3, "case_mux_prob": 0.2, "casez_mux_prob": 0.2,
-        "comb_mux_prob": 0.3,
+        "comb_mux_prob": 0.3, **REFUSE_CONSTANT_SELECTOR,
     }),
     # Type surfaces: width parameterization and packed aggregates.
     "types-max": (None, {
@@ -103,6 +113,7 @@ PROFILES: dict[str, tuple[str | None, dict]] = {
     "qualifiers-max": (None, {
         "unique_case_prob": 0.5, "priority_case_prob": 0.5,
         "case_mux_prob": 0.35, "casez_mux_prob": 0.35, "comb_mux_prob": 0.35,
+        **REFUSE_CONSTANT_SELECTOR,
     }),
     # All four dedup/identity mechanisms live at once over a real hierarchy.
     "dedup-identity": (None, {
@@ -144,6 +155,7 @@ PROFILES: dict[str, tuple[str | None, dict]] = {
         "hierarchy_sibling_route_prob": 0.5,
         "hierarchy_child_input_cone_prob": 0.5,
         "hierarchy_parent_flop_prob": 0.3, "flop_prob": 0.3,
+        **REFUSE_CONSTANT_SELECTOR,
     }),
 }
 
@@ -476,12 +488,49 @@ def render(result: dict) -> str:
 # ── Self-test (rung R1: in-process rebinding + swept parameters) ────────────
 
 
+def structured_gates(binary: pathlib.Path, cfg: dict, seeds: range, work: pathlib.Path) -> tuple[int, int]:
+    """Structured gates built, and those the emitter folded to an `assign`, in real designs."""
+    def walk(node, found: list[dict]) -> None:
+        if isinstance(node, dict):
+            if "num_statically_folded_case_mux_blocks" in node:
+                found.append(node)
+            else:
+                for value in node.values():
+                    walk(value, found)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value, found)
+
+    built = folded = 0
+    work.mkdir(parents=True, exist_ok=True)
+    path = work / "profile.json"
+    path.write_text(json.dumps(cfg, indent=2) + "\n")
+    for seed in seeds:
+        out = work / f"seed{seed}"
+        shutil.rmtree(out, ignore_errors=True)
+        r = subprocess.run([str(binary), "--seed", str(seed), "--config", str(path), "--out", str(out)],
+                           capture_output=True, text=True, cwd=ROOT)
+        if r.returncode != 0:
+            raise SweepError(f"seed {seed} exited {r.returncode}: {r.stderr.strip()[:200]}")
+        metrics: list[dict] = []
+        walk(json.loads((out / "manifest.json").read_text()), metrics)
+        if not metrics:
+            raise SweepError(f"seed {seed}: the manifest holds no module metrics")
+        for m in metrics:
+            built += m["num_case_mux_blocks"] + m["num_casez_mux_blocks"] + m["num_for_fold_blocks"]
+            folded += (m["num_statically_folded_case_mux_blocks"] + m["num_statically_folded_casez_mux_blocks"]
+                       + m["num_statically_folded_for_fold_blocks"])
+        shutil.rmtree(out, ignore_errors=True)
+    return built, folded
+
+
 def self_test(binary: pathlib.Path) -> int:
     """Prove each floor FIRES and stays SILENT on the real registry.
 
-    Rung R1 throughout (`0047`): every carrier is an in-process rebinding or a
+    Rung R1 (`0047`) up to S10: every carrier is an in-process rebinding or a
     fabricated argument, so there is no file substitution that can silently fail
-    to apply and no `negative_control.sh` exit 9 to hit.
+    to apply and no `negative_control.sh` exit 9 to hit. S11 and S12 read the real
+    registry and real designs, so their controls are file substitutions.
     """
     rows: list[tuple[str, bool, str]] = []
 
@@ -619,6 +668,35 @@ def self_test(binary: pathlib.Path) -> int:
     del sweep["runs"][0]["summary"]["diff_sim"]
     row("S10 the table reports a check that did not run, and is silent when none was asked",
         "not-run" in shown and "not-run" not in render(sweep))
+
+    # S11 — which profiles refuse a constant selector, read through the binary so the preset's
+    # own value counts. The list is exact: moving a profile on or off should be a decision.
+    try:
+        known_keys = set(dump_config(binary, None))
+        refusing = {n for n in PROFILES
+                    if derive_config(binary, n, known_keys)["dynamic_decision_operand_prob"] == 1.0}
+        row("S11 exactly the structure profiles refuse a constant selector",
+            refusing == REFUSING_PROFILES, f"refusing={sorted(refusing)}")
+    except SweepError as e:
+        row("S11 exactly the structure profiles refuse a constant selector", False, str(e))
+
+    # S12 — what that does to real designs, and what the campaign keeps. A fold left in a
+    # refusing profile means the knob stopped working, and none at `default` means the static-fold
+    # path has left the campaign. `all-live` is allowed a few, since some selector widths have no
+    # source to take (`TRUST-HARDENING.46`), and they were 337 of 49,895 over 5 seeds.
+    try:
+        known_keys = set(dump_config(binary, None))
+        work = ROOT / ".cache/scratch/hunt/selftest/folds"
+        counts = {n: structured_gates(binary, derive_config(binary, n, known_keys), range(1, 4), work / n)
+                  for n in ("qualifiers-max", "structured-emission-max", "motif-max", "all-live", "default")}
+        strict = all(counts[n][0] > 0 and counts[n][1] == 0
+                     for n in ("qualifiers-max", "structured-emission-max", "motif-max"))
+        allowed = counts["all-live"][0] > 0 and counts["all-live"][1] * 50 < counts["all-live"][0]
+        kept = counts["default"][1] > 0
+        row("S12 refusing profiles keep their selectors live, and default keeps the fold path",
+            strict and allowed and kept, f"built, folded: {counts}")
+    except SweepError as e:
+        row("S12 refusing profiles keep their selectors live, and default keeps the fold path", False, str(e))
 
     width = max(len(r[0]) for r in rows)
     failed = 0

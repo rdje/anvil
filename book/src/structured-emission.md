@@ -1397,7 +1397,8 @@ At `0.25` all nine surfaces appear together in a single module — measured on *
 of 20** seeds — and the value is chosen to maximise the **least-represented**
 surface's count rather than the total. That is exactly what the `structured-emission-max` preset applies, together
 with raised `comb_mux_prob` / `case_mux_prob` / `casez_mux_prob` so the three
-procedural surfaces have candidate gates at all:
+procedural surfaces have candidate gates at all, and `dynamic_decision_operand_prob`
+at `1.0` so a selector stays dynamic and those gates stay procedural:
 
 ```bash
 cargo run --release -- --seed 42 --count 12 \
@@ -1670,17 +1671,18 @@ Read `introspection.coverage_readout.knob_fire_rates`. On seed 7 it reports:
 
 | surface | fires/attempts | achieved rate |
 | --- | --- | --- |
-| `function_emit_prob` | 881/3420 | `0.258` |
-| `task_emit_prob` | 626/2463 | `0.254` |
-| `multi_output_task_emit_prob` | 401/1631 | `0.246` |
-| `case_mux_if_emit_prob` | 120/425 | `0.282` |
-| `casez_mux_if_emit_prob` | 77/285 | `0.270` |
-| `cone_function_emit_prob` | 78/305 | `0.256` |
-| `generate_loop_emit_prob` | 76/325 | `0.234` |
-| `mux_if_emit_prob` | 61/253 | `0.241` |
-| **category `emission`** | **2320/9107** | **`0.255`** |
+| `function_emit_prob` | 1353/5320 | `0.254` |
+| `task_emit_prob` | 991/3841 | `0.258` |
+| `multi_output_task_emit_prob` | 602/2559 | `0.235` |
+| `case_mux_if_emit_prob` | 336/1284 | `0.262` |
+| `casez_mux_if_emit_prob` | 202/871 | `0.232` |
+| `cone_function_emit_prob` | 123/461 | `0.267` |
+| `generate_loop_emit_prob` | 126/459 | `0.275` |
+| `mux_if_emit_prob` | 137/492 | `0.278` |
+| `nested_generate_loop_emit_prob` | 17/58 | `0.293` |
+| **category `emission`** | **3887/15345** | **`0.253`** |
 
-Every rate lands on `0.25` — the preset's value, and the one the
+Every rate lands near `0.25`, and the furthest off has only 58 attempts. That is the preset's value, and the one the
 [Combining the surfaces](#combining-the-surfaces) section derived by sweeping
 per-surface counts externally. It is now visible **from the artifact itself**,
 which is what lets an agent close the loop: measure the achieved rates, notice a

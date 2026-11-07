@@ -68,8 +68,14 @@ all: 100 cases, 68 `proved`, 2 `refines_unknown`, 30 `timeout`, 0 `counterexampl
 seed. Finding a mismatch is far cheaper than proving there is none: `deep-hierarchy` and `dedup-identity` caught
 theirs within the limit and never finished a proof.
 
+**Measured again `2026-11-07`** on the 4 profiles `TRUST-HARDENING.41` changed, with the same settings: 40 cases, 30 `proved`,
+10 `timeout`, 0 `counterexample`, 0 `error`. `motif-max`, `qualifiers-max` and `structured-emission-max` read as above.
+**`all-live` now reads 10 `timeout`**, against 8 `proved` and 2 `refines_unknown`. That knob is the only change, and it left
+its designs with 1.5 times the nets and 3.8 times the moving nets. All 4 caught a planted mismatch, `all-live` on seed 1 after a timeout on seed 0. The
+table above is otherwise still current, since the other 6 profiles are byte-identical.
+
 **The worked case is `all-live` seed 2 as generated at `a462242b`, on both plans.** `TRUST-HARDENING.34` has since
-changed that design, and it still reads `refines_unknown`. From zero, one output read `1111111011111` in the RTL
+changed that design, and it still read `refines_unknown`. `.41` then changed it again, and it reads `timeout`. From zero, one output read `1111111011111` in the RTL
 and `0` in the netlist. Memory `u_1.u_0` only ever stores `13'h06fd`, so Yosys reads it as that constant. Its bit 0
 feeds `we = ge_4 + read[0]`, a 1-bit add with `ge_4` at 1, so the next memory's write enable folds to 0 and that
 memory is never written. From zero the RTL reads 0 there, so it writes. Replayed in Icarus from real unknowns, the
@@ -84,8 +90,8 @@ it takes `-ignore_gold_x` to ask the question I meant.
 ## Honest limits
 
 - **The bound is part of the answer.** `proved` is within 4 cycles of reset, not for all time.
-- **30 of 100 cases got no answer**, and `dedup-identity` and `deep-hierarchy` none at all, so this says nothing
-  about those profiles. `TRUST-HARDENING.8d` owns that.
+- **40 of 100 cases get no answer**, and `all-live`, `dedup-identity` and `deep-hierarchy` none at all, so this says
+  nothing about those profiles. `TRUST-HARDENING.8d` owns that.
 - **A proof from zero is not asked again**, so it does not cover a netlist that depends on unknown state where the
   RTL does not.
 - **Both sides share Yosys's front end**, so a bug in how it reads the source hits both and stays invisible, and a
@@ -93,5 +99,5 @@ it takes `-ignore_gold_x` to ask the question I meant.
 - **Replay is by hand** today. `TRUST-HARDENING.8b` owns automating it, and this run needed it once, on the case above.
 - **`sv2023-upopts` is skipped**, because Yosys cannot parse `union soft`. The warning census reports that.
 - **It is a census, not a `tool_matrix` column** yet. `TRUST-HARDENING.8c` owns that.
-- **Zero counterexamples in 70 answered cases is not a clean bill.** It is 4 cycles, on one tool, over 5 seeds per
+- **Zero counterexamples in 60 answered cases is not a clean bill.** It is 4 cycles, on one tool, over 5 seeds per
   profile.
