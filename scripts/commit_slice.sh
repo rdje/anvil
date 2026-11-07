@@ -3,6 +3,9 @@
 # scripts/commit_slice.sh — run COMMIT.md steps 7–9 as ONE unit, so the commit
 # message file is emptied if and ONLY IF the commit actually landed.
 #
+# A staged change under src/, or to Cargo.toml or Cargo.lock, first has to pass every test
+# target but tests/pipeline.rs and tests/book_examples.rs, or the commit is refused.
+#
 # Usage:
 #   scripts/commit_slice.sh [--brief FILE] [-- <extra git commit args>]
 #
@@ -96,6 +99,34 @@ if [ -z "$(tr -d '[:space:]' < "${brief}")" ]; then
   echo "commit_slice: ${brief} is empty — nothing to commit with." >&2
   echo "commit_slice: write the message (COMMIT.md step 5) before committing." >&2
   report_and_exit 2
+fi
+
+# A change to the source has to pass the tests that read what it builds before it lands.
+# TRUST-HARDENING.37 broke a test in the tool_matrix binary, and 6 commits carried it
+# because the checks chosen for each slice never ran that target. So this runs every
+# target but the two slow ones, read from tests/ so that a new target joins by existing.
+# Measured then: about 36 s once built, against about 4 minutes for those two, and
+# COMMIT.md says when to run them by hand. No pipe into `grep -q`: under pipefail, an
+# early exit can read as no match, and that is a check silently skipped.
+source_tests=(cargo test --release --no-fail-fast --lib --bins)
+for target in tests/*.rs; do
+  [ -e "${target}" ] || continue
+  name="$(basename "${target}" .rs)"
+  case "${name}" in
+    pipeline|book_examples) ;;
+    *) source_tests+=(--test "${name}") ;;
+  esac
+done
+if grep -qE '^(src/|Cargo\.(toml|lock)$)' <<< "$(git --no-pager diff --cached --name-only)"; then
+  tests_log=".cache/scratch/commit-slice/tests.log"
+  mkdir -p "$(dirname "${tests_log}")"
+  echo "commit_slice: source changed, running: ${source_tests[*]}"
+  if ! "${source_tests[@]}" > "${tests_log}" 2>&1; then
+    echo "commit_slice: TESTS FAILED, nothing was committed and ${brief} is left INTACT." >&2
+    grep -E '^test .* FAILED$|^error(\[|:)' "${tests_log}" >&2
+    echo "commit_slice: full log: ${tests_log}" >&2
+    report_and_exit 2
+  fi
 fi
 
 git --no-pager commit -F "${brief}" "$@"

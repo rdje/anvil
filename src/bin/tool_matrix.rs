@@ -13931,12 +13931,19 @@ mod tests {
     ///
     /// It generates `CASE_QUALIFIER_SWEEP_MIN_UNITS_PER_SCENARIO` modules from one
     /// `Generator` per scenario, because that is exactly what a gate run does —
-    /// and the distinction is load-bearing rather than pedantic. Measured: the 12
-    /// single-qualifier scenarios fire in **every** module, but the co-occurrence
-    /// scenario fires in **2 of its 4**. Probing only the first module would have
-    /// reported a false failure here, and (worse, in the other direction) a
-    /// one-module probe that happened to pass would have hidden a real dependency
-    /// on the unit floor.
+    /// and the distinction is load-bearing rather than pedantic. The co-occurrence
+    /// fact holds in only some of a scenario's modules. Probing only the first module
+    /// would have reported a false failure here, and (worse, in the other direction) a
+    /// one-module probe that happened to pass would have hidden a real dependency on
+    /// the unit floor.
+    ///
+    /// What it asserts is the property, and not a count: the forced qualifier lands on
+    /// **every** gate that can take it, and each scenario fires somewhere. This used to
+    /// require a qualifier in every module, which was only ever a measurement on these
+    /// seeds. `TRUST-HARDENING.37` shifted the stream, and module 3 of
+    /// `int_nodeid_egraph_casez_mux_priority_qualifier` came out with 4 `casez` gates
+    /// whose selectors are all constant, so they all fold and nothing qualifies, while
+    /// the gate's own facts stayed true (`TRUST-HARDENING.48`).
     #[test]
     fn case_qualifier_sweep_scenarios_are_non_vacuous() {
         let scenarios = build_scenarios(0, ScenarioSet::CaseQualifierSweep).expect("build");
@@ -13947,6 +13954,8 @@ mod tests {
             let mut generator = Generator::new(scenario.config.clone());
             let mut modules_with_both = 0usize;
             let mut chains_total = 0usize;
+            let mut qualified_total = 0usize;
+            let single_qualifier = !scenario.name.ends_with("case_qualifier_beside_if_chain");
 
             for index in 0..CASE_QUALIFIER_SWEEP_MIN_UNITS_PER_SCENARIO {
                 let module = generator.generate_module();
@@ -13954,23 +13963,40 @@ mod tests {
                     .expect("case-qualifier anchor module must validate");
                 let m = anvil::metrics::compute(&module);
 
-                // The forced qualifier fires in EVERY module, and the other one
-                // never does — the pass rolls one knob because only one is above
-                // `0.0`, so a stray count would mean the focus config leaked.
-                if scenario.config.unique_case_prob > 0.0 {
-                    assert!(
-                        m.num_emitted_unique_cases > 0,
-                        "scenario {} module {index} emitted no `unique` qualifier —                          saw_unique_case_qualifier would be unreachable and the gate would                          carry a permanent coverage gap",
-                        scenario.name
-                    );
-                    assert_eq!(m.num_emitted_priority_cases, 0, "{}", scenario.name);
+                // The other qualifier never appears: the pass rolls one knob because only one
+                // is above `0.0`, so a stray count would mean the focus config leaked.
+                let (forced, other) = if scenario.config.unique_case_prob > 0.0 {
+                    (m.num_emitted_unique_cases, m.num_emitted_priority_cases)
                 } else {
-                    assert!(
-                        m.num_emitted_priority_cases > 0,
-                        "scenario {} module {index} emitted no `priority` qualifier —                          saw_priority_case_qualifier would be unreachable and the gate would                          carry a permanent coverage gap",
+                    (m.num_emitted_priority_cases, m.num_emitted_unique_cases)
+                };
+                assert_eq!(other, 0, "{}", scenario.name);
+                qualified_total += forced;
+
+                // The forced qualifier is at `1.0` and these 12 keep the chain knobs off, so
+                // every gate with a dynamic selector takes it, and a constant selector folds
+                // to an `assign` with no `case` keyword to prefix.
+                if single_qualifier {
+                    let takes_a_qualifier = module
+                        .nodes
+                        .iter()
+                        .filter(|n| match n {
+                            anvil::ir::Node::Gate {
+                                op: anvil::ir::GateOp::CaseMux | anvil::ir::GateOp::CasezMux,
+                                operands,
+                                ..
+                            } => !matches!(
+                                module.nodes[operands[0] as usize],
+                                anvil::ir::Node::Constant { .. }
+                            ),
+                            _ => false,
+                        })
+                        .count();
+                    assert_eq!(
+                        forced, takes_a_qualifier,
+                        "scenario {} module {index}: the qualifier missed a gate that can take it",
                         scenario.name
                     );
-                    assert_eq!(m.num_emitted_unique_cases, 0, "{}", scenario.name);
                 }
 
                 let chains = m.num_emitted_case_mux_if_chains + m.num_emitted_casez_mux_if_chains;
@@ -13982,7 +14008,14 @@ mod tests {
                 }
             }
 
-            if scenario.name.ends_with("case_qualifier_beside_if_chain") {
+            assert!(
+                qualified_total > 0,
+                "scenario {} emitted no qualifier in any module, so its fact is unreachable \
+                 and the gate would carry a permanent coverage gap",
+                scenario.name
+            );
+
+            if !single_qualifier {
                 co_occurrence_checked += 1;
                 // BOTH populations non-empty in ONE module: the chain surfaces
                 // claimed some selector gates, and the qualifier pass skipped

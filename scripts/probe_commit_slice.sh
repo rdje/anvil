@@ -125,5 +125,65 @@ new_sandbox accept; rm -f "${SANDBOX}/brief.txt"
 
 rm -rf "${SANDBOX}"
 echo
+echo "=== PART 3 — a source change runs the tests that read what it builds ==="
+# check_tests <label> <staged path> <cargo status> <want brief> <want calls>
+# A stand-in for cargo records its argv and exits as told, so no row builds anything.
+check_tests() {
+  label="$1"; path="$2"; cargo_status="$3"; want="$4"; want_calls="$5"
+  new_sandbox accept
+  mkdir -p "${SANDBOX}/fake" "${SANDBOX}/$(dirname "${path}")"
+  printf '#!/usr/bin/env bash\necho "$*" >> "%s/cargo.calls"\nexit %s\n' "${SANDBOX}" "${cargo_status}" > "${SANDBOX}/fake/cargo"
+  chmod +x "${SANDBOX}/fake/cargo"
+  date +%s > "${SANDBOX}/${path}"
+  git -C "${SANDBOX}" add "${path}"
+  ( cd "${SANDBOX}" && PATH="${SANDBOX}/fake:${PATH}" bash "${CS}" --brief brief.txt ) >/dev/null 2>&1
+  st=$?
+  sz="$(wc -c < "${SANDBOX}/brief.txt" | tr -d ' ')"
+  got=intact; [ "${sz}" -eq 0 ] && got=emptied
+  calls=0; [ -f "${SANDBOX}/cargo.calls" ] && calls="$(wc -l < "${SANDBOX}/cargo.calls" | tr -d ' ')"
+  landed=no; git -C "${SANDBOX}" rev-parse -q --verify HEAD >/dev/null 2>&1 && landed=yes
+  want_landed=yes; [ "${want}" = intact ] && want_landed=no
+  want_st=0; [ "${want}" = intact ] && want_st=2
+  if [ "${got}" = "${want}" ] && [ "${calls}" = "${want_calls}" ] && [ "${landed}" = "${want_landed}" ] && [ "${st}" = "${want_st}" ]; then
+    pass=$((pass+1)); printf '  ok    %-8s %s\n' "${got}" "${label}"
+  else
+    fail=$((fail+1)); printf '  FAIL  want=%s,%s,%s,%s got=%s,%s,%s,%s : %s\n' "${want}" "${want_calls}" "${want_landed}" "${want_st}" "${got}" "${calls}" "${landed}" "${st}" "${label}"
+  fi
+}
+check_tests 'J  src/gen change, tests FAIL    -> refused, brief survives' src/gen/x.rs 101 intact 1
+check_tests 'K  src/gen change, tests pass    -> lands, brief emptied' src/gen/x.rs 0 emptied 1
+check_tests 'L  src/config.rs, tests FAIL     -> refused' src/config.rs 101 intact 1
+check_tests 'M  src/bin change, tests FAIL    -> refused' src/bin/tool_matrix.rs 101 intact 1
+check_tests 'N  Cargo.lock, tests FAIL        -> refused' Cargo.lock 101 intact 1
+check_tests 'O  a doc change                  -> cargo never runs, lands' docs/note.md 101 emptied 0
+check_tests 'P  a path merely naming src      -> cargo never runs, lands' docs/src/note.md 101 emptied 0
+# The argv is the point: a run that stopped at its first failing target, or left out the
+# binaries, is the blind spot this exists to close. It is read from what cargo was handed.
+new_sandbox accept
+mkdir -p "${SANDBOX}/fake" "${SANDBOX}/src" "${SANDBOX}/tests"
+printf '#!/usr/bin/env bash\necho "$*" >> "%s/cargo.calls"\nexit 0\n' "${SANDBOX}" > "${SANDBOX}/fake/cargo"; chmod +x "${SANDBOX}/fake/cargo"
+touch "${SANDBOX}/tests/pipeline.rs" "${SANDBOX}/tests/book_examples.rs" "${SANDBOX}/tests/snapshots.rs" "${SANDBOX}/tests/a_new_one.rs"
+date +%s > "${SANDBOX}/src/lib.rs"; git -C "${SANDBOX}" add src/lib.rs
+( cd "${SANDBOX}" && PATH="${SANDBOX}/fake:${PATH}" bash "${CS}" --brief brief.txt ) >/dev/null 2>&1
+argv="$(cat "${SANDBOX}/cargo.calls" 2>/dev/null)"
+case " ${argv} " in
+  *" --no-fail-fast --lib --bins "*"--test a_new_one "*"--test snapshots "*)
+    case " ${argv} " in
+      *"--test pipeline"*|*"--test book_examples"*) fail=$((fail+1)); echo "  FAIL  Q  a slow target was run: ${argv}" ;;
+      *) pass=$((pass+1)); echo '  ok    argv     Q  --no-fail-fast, the binaries, each target in tests/ but the two slow ones' ;;
+    esac ;;
+  *) fail=$((fail+1)); echo "  FAIL  Q  the run lost a target or a flag: ${argv}" ;;
+esac
+new_sandbox accept
+mkdir -p "${SANDBOX}/fake" "${SANDBOX}/src"
+printf '#!/usr/bin/env bash\necho "test x ... FAILED" \nexit 101\n' > "${SANDBOX}/fake/cargo"; chmod +x "${SANDBOX}/fake/cargo"
+date +%s > "${SANDBOX}/src/lib.rs"; git -C "${SANDBOX}" add src/lib.rs
+said="$(cd "${SANDBOX}" && PATH="${SANDBOX}/fake:${PATH}" bash "${CS}" --brief brief.txt 2>&1)"
+if grep -q 'test x ... FAILED' <<< "${said}" && [ "$(tail -1 <<< "${said}")" = "commit_slice: EXIT 2" ]; then
+  pass=$((pass+1)); echo '  ok    named    R  a refusal names the failing test and ends on the verdict line'
+else
+  fail=$((fail+1)); echo "  FAIL  R  a refusal did not name the failing test: ${said}"
+fi
+
 echo "PASS=${pass} FAIL=${fail}"
 [ "${fail}" -eq 0 ]

@@ -1628,7 +1628,10 @@ rather than a fire rate of `0/0`.
   `saw_unique_case_qualifier`, `saw_priority_case_qualifier`, and
   `saw_case_qualifier_beside_if_chain`. Detection is **metric-keyed**, not a text scan.
   Banked clean: 52 modules, **359** qualified statements, `coverage_gaps = []`, Verilator
-  `52/0` and both Yosys modes `52/0`.
+  `52/0` and both Yosys modes `52/0`. Run again on 2026-11-07, after the designs changed:
+  **318** qualified statements, `coverage_gaps = []`, and the same `52/0`s. A qualifier appears
+  in 51 of the 52 modules. The other one has 4 `casez` gates whose selectors are all constant, so
+  they fold to `assign` and leave no `case` keyword to prefix.
 
 ### The one tool that says something, and what it means
 

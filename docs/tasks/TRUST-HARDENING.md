@@ -381,11 +381,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 
 - ID: `TRUST-HARDENING.48`
-  Status: `pending`
+  Status: `done`
   Goal: `Repair the qualifier test .37 broke, and stop a generator change from skipping the tool_matrix tests.`
   Acceptance: `FOUND 2026-11-07 by the full cargo test at .41. tests::case_qualifier_sweep_scenarios_are_non_vacuous in the tool_matrix binary fails: scenario int_nodeid_egraph_casez_mux_priority_qualifier, module 3, emits no priority qualifier. It is the only failure across every target, 1,266 passed and 31 ignored. BISECTED WITH FORCED REBUILDS to 2bfd44e9 (.37): efb5456f passes and 2bfd44e9 fails, and 5cdfce75, ab22ea8b and c6afeefa fail too. It is not pushed. IMPACT: every commit from .37 on holds a failing test, and it stayed unseen for 6 commits because each ran --lib, --test pipeline and --test snapshots, while this target holds tests about what the generator builds. CI would have caught it at the next push. A FIRST BISECT WAS WRONG, and said .38 passed and .45 failed: git archive stamps commit time, so cargo called an older tree fresh and did not rebuild it. Touching the files and checking for a Compiling line fixed that. OWED: root-cause whether module 3 now holds no qualifying gate, or holds one and the pass skips it. Run the real gate this test stands in for on real tools, since the test exists to catch a sweep that proves nothing. The premise that the qualifier fires in every module was a measurement, so repair whichever turns out wrong, with a control. Then make the check hard to skip: a change to src/gen, src/ir or src/config.rs has to run the tool_matrix unit tests, stated in COMMIT.md or put in a script, and gated if a gate can be cheap. Check whether another target has the same blind spot.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-07. NO PRODUCT BUG, A TEST THAT ASSERTED A MEASUREMENT, AND A REAL HOLE IN HOW I CHECK. (1) ROOT CAUSE: module 3 of int_nodeid_egraph_casez_mux_priority_qualifier holds 4 casez gates whose selectors are all constant, so they all fold to assign and nothing can take a qualifier. .37 shifted the stream, since this config's knob is off and folds happen at random. The test required a qualifier in every module, which was only ever a measurement on those seeds. (2) THE REAL GATE WAS NOT HURT: the banked command on real tools reads coverage_gaps [], all three facts true, Verilator 52/0, both Yosys modes 52/0, Icarus compile 28/0, 318 qualified statements, and a qualifier in 51 of 52 modules. (3) THE TEST NOW ASSERTS THE PROPERTY: the forced qualifier lands on every gate with a dynamic selector, exactly, in all 48 single-qualifier modules, the other qualifier never appears, and each scenario fires somewhere. That is stronger than what it replaced, since one qualifier somewhere in a module would have satisfied the old test. I left the scenario's knob off: turning it on would change a banked gate's designs, and it loses nothing that matters. (4) THE HOLE: 6 commits carried this because each ran --lib, --test pipeline and --test snapshots. scripts/commit_slice.sh now refuses a staged change under src/, or to Cargo.toml or Cargo.lock, unless every target passes but tests/pipeline.rs and tests/book_examples.rs, with --no-fail-fast, read from tests/ so a new target joins by existing. About 36 s once built, and those two add about 4 minutes. A failure names the tests, leaves the brief intact and exits 2. (5) CHECKS: 9 new rows in scripts/probe_commit_slice.sh, 22 of 22, with a stand-in cargo, so it reads the argv cargo was really handed. 13 strict controls on 2 passing baselines, each reading its own message: 4 on the test, and 9 on the gate. The whole cargo test now reads 1,267 passed, 0 failed, 31 ignored across all targets. (6) WHAT I GOT WRONG ON THE WAY: my first bisect said .38 passed and .45 failed, and .45 only touched a testbench. git archive stamps commit time, so cargo called an older tree fresh and never rebuilt it. Forcing rebuilds gave the true answer: efb5456f passes, 2bfd44e9 fails. My first count of the test totals double-counted the log tail ram_guard prints, and an assert in the close caught it. (7) WHAT REMAINS: a plain git commit skips this gate, and nothing checks that a generator change ran the 2 slow targets, which COMMIT.md asks for. Pre-push CI still covers everything, and that is what would have caught this at the next push. A stream shift can still make a measurement-shaped assertion go red elsewhere, and this one is the only failure in the suite today.`
+  Commit: `TRUST-HARDENING.48 — a test had failed since .37 and no check I ran could see it, and a source change now has to pass every fast target to land`
 
 - ID: `TRUST-HARDENING.46`
   Status: `pending`
@@ -405,32 +405,31 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.48` | `pending` | A test has failed since `.37` and my focused checks never ran its target. |
-| 2 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
-| 3 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
-| 4 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
-| 5 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 6 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 7 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
-| 8 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
-| 9 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 10 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 11 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 12 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 13 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 14 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 15 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 16 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 17 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 18 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 19 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 20 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 21 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 22 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 23 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
-| 24 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
-| 25 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
-| 26 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
+| 1 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
+| 2 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
+| 3 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
+| 4 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 5 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 6 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
+| 7 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
+| 8 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 9 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 10 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 11 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 12 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 13 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 14 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 15 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 16 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 17 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 18 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 19 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 20 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 21 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 22 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 23 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
+| 24 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
+| 25 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -456,8 +455,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.38` | `done` | **A child's output is now read under what its parent feeds it.** Constant top outputs fall from 15 to 8 of about 390, and 101 of 101 claims hold in Icarus. What is left is correlation. |
 | — | `TRUST-HARDENING.45` | `done` | **1 % of designs at default knobs went uncompared.** With no data inputs the check drove nothing. The clock runs now, and one such design at once caught the Verilator bug. |
 | — | `TRUST-HARDENING.41` | `done` | **A constant selector held `all-live` still, and nets per input bit did not.** Refusing one takes it from 84.4 % to 61.2 %, on four profiles and not at `default`. It cost `all-live` its netlist answer, which `.8d` now carries. |
+| — | `TRUST-HARDENING.48` | `done` | **A test had failed since `.37`, and my focused checks never ran its target.** The test asserted a measurement and now asserts the property. A source change now has to pass every fast target to land. |
 
 ## Decisions
+
+- `2026-11-07`: **A check I choose per slice can only see what I thought of.** `.37` broke a test in a target I never ran, and 6 commits carried it. The fast targets now run on every source commit, listed from `tests/`, and no longer by my judgment.
+- `2026-11-07`: **A test asserts the property, and a count on these seeds is a measurement.** "A qualifier in every module" passed until a stream shift, and said less than what it replaced it with: the qualifier lands on every gate that can take it.
 
 - `2026-11-07`: **A correlation is a lead until changing the thing moves the result.** Nets per input bit tracked the share at 0.71 across 50 designs, and nearly tripling the input bits made it slightly worse. Change one thing at a time before believing a rank.
 - `2026-11-07`: **A profile that exists to exercise structure refuses a constant selector, and the default does not.** Default output is a contract, the default gains nothing here (3,054 moving nets to 3,003), and a fold is a path worth exercising. Whether the default should move stays with `KNOB-ERGONOMICS-AND-PRESETS.6`, as an owner decision.
@@ -548,6 +551,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-07` | `TRUST-HARDENING.48` | Bisect with forced rebuilds; the banked `--case-qualifier-gate` command on Verilator, both Yosys modes and Icarus; whole `cargo test --no-fail-fast`; `probe_commit_slice.sh` 22 rows; 13 strict controls | `coverage_gaps = []` and 52/0 on every column, 318 qualified statements. 1,267 passed, 0 failed, 31 ignored. |
 | `2026-11-07` | `TRUST-HARDENING.41` | Census at 5 seeds and 256 vectors; sweeps on Verilator 5.050 and on a scratch 5.054, plus 20 seeds of the 4 changed profiles; `rtl_netlist_equiv` on those 4; 200 default designs old against new; memories over 32 seeds; `cargo test` with the new test; `hunt_sweep --self-test` 13 rows; reverifier self-test; 12 strict controls | `all-live` 84.4 % to 61.2 %. 54 of 55 on 5.050, the known bug on an identical design, and 135 of 135 on 5.054. `default` identical. `all-live` loses its netlist answer. Full `cargo test` 1,266 passed and 1 failed, the failure dating from `.37` and now `.48`. |
 | `2026-11-07` | `TRUST-HARDENING.45` | `cargo test --test diff_sim`, with both simulators on a counter and 2 strict controls; 280 testbenches old against new; 360 hunts on Verilator 5.050 and 5.054; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 278 identical, and the 2 that moved have no data inputs. Ran on 60 of 60 throughout. |
 | `2026-11-07` | `TRUST-HARDENING.38` | `cargo test --lib` with 12 strict controls; a whole-hierarchy simulation; every claim in Icarus; a full census; a sweep on three tools on Verilator 5.050 and 5.054; `--test snapshots`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Constant outputs 15 to 8. 101 of 101 claims hold. 54 of 55 and 55 of 55 clean. One golden reviewed. |
@@ -578,6 +582,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.48` | `TRUST-HARDENING.48 — a test had failed since .37 and no check I ran could see it, and a source change now has to pass every fast target to land` | Moves no generated output. |
 | `TRUST-HARDENING.41` | `TRUST-HARDENING.41 — what held all-live still was a constant selector, and refusing one takes it from 84.4 % to 61.2 %` | Moves 3 sweep profiles and 1 preset. `default` and the goldens are byte-identical. |
 | `TRUST-HARDENING.45` | `TRUST-HARDENING.45 — a design with no data inputs now gets compared, which was 1 % of designs at default knobs` | Moves only a testbench with no data inputs. |
 | `TRUST-HARDENING.38` | `TRUST-HARDENING.38 — a child is now read under what its parent feeds it, and constant top outputs fall from 15 to 8, with every claim checked in Icarus` | Moves `dedup-identity`, 1 `duplication` seed and 1 reviewed golden. |
@@ -606,6 +611,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-07`: `.48` closed, and `commit_slice.sh` now runs every fast target on a source change.
 - `2026-11-07`: `.46`, `.47` and `.48` registered from `.41`, and `.8d` and `.20` updated with what it measured.
 - `2026-11-07`: `.45` registered from `.38`.
 - `2026-11-07`: `.44` registered from `.42`.

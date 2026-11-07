@@ -11,8 +11,10 @@ got wrong for a week. Part 1 re-runs the five hand-sequenced shapes against a th
 whose hook rejects (`&&` is **safe**; `;`, an unconditional next command, and a **piped**
 commit are not, because the pipe defeats the `&&`); Part 2 proves the helper above. Row E is
 the anti-vacuity control — without it, "preserved" also passes for a truncate that never
-runs
+runs. Part 3 proves the test gate with a stand-in for `cargo`, so no row builds anything: a
+source change is refused when tests fail and lands when they pass, a doc change never runs
+them, and a path that merely has `src` in it does not count
 
 ## Output
 
-13 rows PASS/FAIL + exit status; sandbox under `.cache/`, rebuilt per run
+22 rows PASS/FAIL + exit status; sandbox under `.cache/`, rebuilt per run

@@ -194,6 +194,9 @@ If any item cannot be affirmatively answered, the commit does not proceed. No ex
 
 7–9. **Commit, clear the brief, and read back the result — as ONE command.**
    - `scripts/commit_slice.sh`
+   - A staged change under `src/`, or to `Cargo.toml` or `Cargo.lock`, must [pass every fast test
+     target](docs/toolbox/commit-slice.md) or the commit is refused. A change reaching generation
+     (`src/gen`, `src/ir`, `src/emit`, `src/config.rs`) also runs all of `cargo test --release` first.
    - It runs `git --no-pager commit -F git_message_brief.txt`, clears the brief **only if
      the commit landed**, prints `git log -1 --oneline`, and ends with
      `commit_slice: EXIT <n>` so the verdict survives even if the call is piped.
