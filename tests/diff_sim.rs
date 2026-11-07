@@ -14,8 +14,9 @@
 //! helpers without pulling in the generator).
 
 use anvil::diff_sim::{
-    baked_input_vectors, emit_testbench, emit_testbench_for_ports, is_sequential, normalize_trace,
-    read_dut_ports, run_agreement, run_iverilog, run_verilator, tools_present,
+    baked_input_vectors, emit_testbench, emit_testbench_for_ports, fmt_stimulus, fmt_sv_hex,
+    is_sequential, normalize_trace, read_dut_ports, run_agreement, run_iverilog, run_verilator,
+    tools_present, DutPort,
 };
 use anvil::ir::Module;
 use anvil::{Config, Generator};
@@ -253,6 +254,216 @@ fn a_parameterised_port_is_really_driven() {
     if let Some(rows) = first_two_rows("parameter", PARAMETER_DUT) {
         assert_eq!(rows, ("fff".to_string(), "000".to_string()));
     }
+}
+
+const WIDE_DUT: &str = "\
+module top (
+    input  logic [159:0] i_0,
+    output logic [31:0] o_0
+);
+    assign o_0 = i_0[159:128];
+endmodule
+";
+
+/// A port wider than a stimulus value is driven above bit 127, on a real simulator.
+#[test]
+fn a_wide_port_is_really_driven() {
+    if let Some(rows) = first_two_rows("wide", WIDE_DUT) {
+        assert_eq!(rows, ("00000000".to_string(), "ffffffff".to_string()));
+    }
+}
+
+/// `(name, width, how many times each bit was [0, 1])` for every data input in a testbench.
+fn bits_of_each_input(tb: &str) -> Vec<(String, u32, Vec<[u32; 2]>)> {
+    let mut inputs: Vec<(String, u32, Vec<[u32; 2]>)> = Vec::new();
+    for line in tb.lines() {
+        let Some(rest) = line.trim().strip_prefix("reg [") else {
+            continue;
+        };
+        let (top, name) = rest.split_once(":0] ").unwrap();
+        let name = name.trim_end_matches(';').to_string();
+        let width = top.parse::<u32>().unwrap() + 1;
+        inputs.push((name, width, vec![[0; 2]; width as usize]));
+    }
+    for line in tb.lines() {
+        let Some((name, value)) = line.trim().trim_end_matches(';').split_once(" = ") else {
+            continue;
+        };
+        let Some((name, width, seen)) = inputs
+            .iter_mut()
+            .map(|(n, w, s)| (n.as_str(), *w, s))
+            .find(|(n, _, _)| *n == name)
+        else {
+            continue;
+        };
+        let (declared, digits) = value.split_once("'h").unwrap();
+        assert_eq!(declared.parse::<u32>().unwrap(), width, "{name}: {value}");
+        assert_eq!(digits.len(), width.div_ceil(4) as usize, "{name}: {value}");
+        let nibbles: Vec<u8> = digits
+            .bytes()
+            .rev()
+            .map(|d| (d as char).to_digit(16).unwrap() as u8)
+            .collect();
+        for bit in 0..width.div_ceil(4) * 4 {
+            let one = (nibbles[(bit / 4) as usize] >> (bit % 4)) & 1;
+            if bit < width {
+                seen[bit as usize][one as usize] += 1;
+            } else {
+                assert_eq!(one, 0, "{name}: a bit above the port is set in {value}");
+            }
+        }
+    }
+    inputs
+}
+
+/// Every bit of a wide port moves, whichever writer made the testbench. Both values at
+/// least 8 times each out of 64, since the all-zeros and all-ones vectors alone would give
+/// every bit both values once, however little the random vectors reach it.
+fn assert_every_bit_moves(tb: &str, floor_ports: usize, floor_bits: usize) {
+    let inputs = bits_of_each_input(tb);
+    let wide: Vec<_> = inputs.iter().filter(|(_, w, _)| *w > 128).collect();
+    assert!(
+        wide.len() >= floor_ports,
+        "only {} wide ports were read",
+        wide.len()
+    );
+    let bits: usize = wide.iter().map(|(_, _, seen)| seen.len()).sum();
+    assert!(bits >= floor_bits, "only {bits} bits were read");
+    for (name, _, seen) in &wide {
+        for (bit, counts) in seen.iter().enumerate() {
+            assert!(
+                counts.iter().all(|n| *n >= 8),
+                "{name}[{bit}] only took [zeros, ones] {counts:?}"
+            );
+        }
+    }
+}
+
+fn wide_ports(sequential: bool) -> Vec<DutPort> {
+    let control = ["clk", "rst_n"]
+        .iter()
+        .filter(|_| sequential)
+        .map(|name| DutPort {
+            name: name.to_string(),
+            width: 1,
+            is_input: true,
+        });
+    let data = [129, 130, 131, 132, 133, 160, 300]
+        .iter()
+        .enumerate()
+        .map(|(i, width)| DutPort {
+            name: format!("i_{i}"),
+            width: *width,
+            is_input: true,
+        });
+    let output = std::iter::once(DutPort {
+        name: "o_0".into(),
+        width: 1,
+        is_input: false,
+    });
+    control.chain(data).chain(output).collect()
+}
+
+/// The testbench from a design's text, in the shape with a clock and the one without.
+#[test]
+fn every_bit_of_a_wide_port_is_driven_with_a_clock() {
+    let tb = emit_testbench_for_ports("top", &wide_ports(true), 64);
+    assert!(
+        tb.contains("always #5 clk = ~clk;"),
+        "not the clocked shape"
+    );
+    assert_every_bit_moves(&tb, 7, 1000);
+}
+
+#[test]
+fn every_bit_of_a_wide_port_is_driven_without_a_clock() {
+    let tb = emit_testbench_for_ports("top", &wide_ports(false), 64);
+    assert!(!tb.contains("always #5 clk"), "not the combinational shape");
+    assert_every_bit_moves(&tb, 7, 1000);
+}
+
+/// The testbench from the IR, the other writer, in both shapes.
+fn every_bit_from_the_ir(sequential: bool) {
+    let mut read = 0;
+    for seed in 0..16 {
+        let cfg = Config {
+            seed,
+            min_width: 150,
+            max_width: 300,
+            flop_prob: if sequential { 1.0 } else { 0.0 },
+            ..Config::default()
+        };
+        let top = Generator::new(cfg).generate_module();
+        if !top.inputs.iter().any(|p| p.width > 128) || is_sequential(&top) != sequential {
+            continue;
+        }
+        let vectors = baked_input_vectors(0, top.inputs.len(), 64);
+        assert_every_bit_moves(&emit_testbench(&top, &vectors), 1, 129);
+        read += 1;
+    }
+    assert!(
+        read >= 2,
+        "only {read} modules had a wide input in this shape"
+    );
+}
+
+#[test]
+fn every_bit_of_a_wide_port_is_driven_from_the_ir_with_a_clock() {
+    every_bit_from_the_ir(true);
+}
+
+#[test]
+fn every_bit_of_a_wide_port_is_driven_from_the_ir_without_a_clock() {
+    every_bit_from_the_ir(false);
+}
+
+/// No existing testbench moves, and a wide port's low bits are what they always were.
+#[test]
+fn a_port_up_to_128_bits_keeps_its_stimulus() {
+    let values = [
+        0,
+        1,
+        2,
+        0xabc,
+        u128::MAX,
+        u128::MAX - 1,
+        1 << 127,
+        0x1234_5678_9abc_def0,
+    ];
+    let mut read = 0;
+    for v in values {
+        for width in 1..=128 {
+            assert_eq!(fmt_stimulus(v, width), fmt_sv_hex(v, width));
+            read += 1;
+        }
+        let wide = fmt_stimulus(v, 300);
+        let low = fmt_sv_hex(v, 128);
+        assert_eq!(&wide[wide.len() - 32..], low.split_once("'h").unwrap().1);
+    }
+    assert_eq!(read, 1024);
+}
+
+/// The canonical vectors mean the same on a wide port as on any other.
+#[test]
+fn the_canonical_vectors_keep_their_meaning_on_a_wide_port() {
+    let hex = |digits: usize, digit: char| digit.to_string().repeat(digits);
+    assert_eq!(fmt_stimulus(0, 160), format!("160'h{}", hex(40, '0')));
+    assert_eq!(
+        fmt_stimulus(u128::MAX, 160),
+        format!("160'h{}", hex(40, 'f'))
+    );
+    assert_eq!(
+        fmt_stimulus(u128::MAX, 130),
+        format!("130'h3{}", hex(32, 'f'))
+    );
+    assert_eq!(fmt_stimulus(1, 160), format!("160'h{}1", hex(39, '0')));
+    // A value's extra bits are its own, so a run is reproducible.
+    assert_eq!(fmt_stimulus(0xabc, 300), fmt_stimulus(0xabc, 300));
+    let above = |v: u128| {
+        let text = fmt_stimulus(v, 300);
+        text[..text.len() - 32].to_string()
+    };
+    assert_ne!(above(0xabc), above(0xabd));
 }
 
 /// Both simulators take both shapes through the real comparison, and it compares.

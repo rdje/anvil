@@ -93,6 +93,38 @@ pub fn fmt_sv_hex(v: u128, width: u32) -> String {
     )
 }
 
+/// Format a stimulus value for a port, driving every bit of it.
+///
+/// A vector holds one `u128` per port, so a wider port needs more bits than it has. They
+/// come from the value itself, which leaves the low 128 bits and every other port exactly
+/// as they were, and both simulators read the same literal. The canonical vectors keep
+/// their meaning: all-zeros and walking-1 stay 0 above, and all-ones stays all ones.
+pub fn fmt_stimulus(v: u128, width: u32) -> String {
+    if width <= 128 {
+        return fmt_sv_hex(v, width);
+    }
+    let bits = width - 128;
+    let nibbles = bits.div_ceil(4) as usize;
+    let mut high: Vec<u8> = match v {
+        0 | 1 => vec![0; nibbles],
+        u128::MAX => vec![0xf; nibbles],
+        _ => {
+            let mut seed = [0u8; 32];
+            seed[..16].copy_from_slice(&v.to_le_bytes());
+            let mut rng = ChaCha8Rng::from_seed(seed);
+            (0..nibbles).map(|_| rng.gen_range(0..16u8)).collect()
+        }
+    };
+    // Only the low bits of the top nibble belong to the port.
+    let top_bits = bits - (nibbles as u32 - 1) * 4;
+    high[0] &= (1u8 << top_bits) - 1;
+    let high: String = high
+        .iter()
+        .map(|nibble| char::from_digit(u32::from(*nibble), 16).unwrap())
+        .collect();
+    format!("{width}'h{high}{v:032x}")
+}
+
 /// Whether the IR module has any sequential state — drives the
 /// "clock + reset + warmup + per-cycle" testbench shape vs the pure
 /// "hold + settle + sample" combinational shape.
@@ -225,7 +257,7 @@ pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
                 s.push_str(&format!(
                     "        {} = {};\n",
                     p.name,
-                    fmt_sv_hex(val, p.width)
+                    fmt_stimulus(val, p.width)
                 ));
             }
             s.push_str("        @(posedge clk);\n");
@@ -243,7 +275,7 @@ pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
                 s.push_str(&format!(
                     "        {} = {};\n",
                     p.name,
-                    fmt_sv_hex(val, p.width)
+                    fmt_stimulus(val, p.width)
                 ));
             }
             s.push_str("        #1;\n");
@@ -908,7 +940,7 @@ pub fn emit_testbench_for_ports(top_name: &str, ports: &[DutPort], n_vectors: us
                 s.push_str(&format!(
                     "        {} = {};\n",
                     p.name,
-                    fmt_sv_hex(val, p.width)
+                    fmt_stimulus(val, p.width)
                 ));
             }
             s.push_str("        @(posedge clk);\n");
@@ -925,7 +957,7 @@ pub fn emit_testbench_for_ports(top_name: &str, ports: &[DutPort], n_vectors: us
                 s.push_str(&format!(
                     "        {} = {};\n",
                     p.name,
-                    fmt_sv_hex(val, p.width)
+                    fmt_stimulus(val, p.width)
                 ));
             }
             s.push_str("        #1;\n");

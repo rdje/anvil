@@ -71,7 +71,6 @@ profile meant to turn the most on.
 ## Honest limits
 
 - **Never-moved is a lead on a `computed` net, and not a proof.** 256 vectors can miss a long sequence.
-- **A port wider than 128 bits is driven only in its low 128 bits.** 0 of 352 designs on the profiles have one. `.40` owns it.
 - **`constant` means constant in the netlist Yosys wrote.** It is one tool's folding, and it undercounts, since a net
   Yosys removed reads `gone`.
 - **Only Icarus runs**, since Verilator's internal nets depend on what it optimizes.

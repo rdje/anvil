@@ -125,15 +125,13 @@ start, counting memories that never returned a written value:
 | --- | --- | --- |
 | A parent's routes, for every port | 19 of 27 | yes |
 | Inputs for write enable and addresses, a route for data | 3 of 26 | yes |
-| Inputs for every port | 1 of 28 | no |
+| Inputs for every port | 0 of 28 | no |
 
 The middle row is the one used. The last row would save those 3, which all come from
 one seed and only ever store zero, and would lose the cross-module driving those routes
-exist to test. The 1 in that row is not the design: its enable sat above bit 127 of a
-160-bit port, which the check's stimulus does not reach yet. No profile has a port
-that wide, on 352 designs. `motif-max`, whose ports already reached the top, reads 0 of
-15 in all three. Only `all-live` changes: `default` is byte-identical on 200 seeds, and
-the other nine profiles on 8 each.
+exist to test. `motif-max`, whose ports already reached the top, reads 0 of 15 in all
+three. Only `all-live` changes: `default` is byte-identical on 200 seeds, and the other
+nine profiles on 8 each.
 
 ## Latches
 
@@ -249,7 +247,10 @@ For each module in the subset the harness:
    all-zeros, all-ones, walking-1 — then seeded `ChaCha8`
    pseudo-random), 64 vectors by default. `$random` is intentionally
    *not* used: iverilog and verilator have different `$random` streams,
-   which would inject false mismatches.
+   which would inject false mismatches. Every bit of a port is driven at
+   any width, and all-ones means all ones. A port wider than 128 bits used
+   to read 0 above bit 127 for the whole run, and nothing said so: with
+   `min_width: 150` and `max_width: 300`, 196 bits over 5 seeds never moved.
 3. Holds reset, deasserts at a known negedge, runs a fixed
    warmup, then samples outputs at a single canonical post-reset
    cycle offset (combinational: `#1` settle + sample; sequential:

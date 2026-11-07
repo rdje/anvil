@@ -115,7 +115,10 @@ Control the size and topology of generated modules.
 
 - `min_inputs / max_inputs` — primary input port count range.
 - `min_outputs / max_outputs` — primary output port count range.
-- `min_width / max_width` — port and internal-wire width range.
+- `min_width / max_width` — port and internal-wire width range. An output always
+  falls inside it. An input is then trimmed to the bits its logic reads, so it can come
+  out narrower: 6 of 40 inputs at `150..300`, 4 of 53 at `40..60` and 5 of 160 at `8..8`,
+  over 40 seeds, and never wider.
 - `max_depth` — maximum cone recursion depth.
 - `max_nodes_per_module` — per-module construction-time node budget.
   Sentinel `0` = unlimited (the default; byte-identical to the historical
