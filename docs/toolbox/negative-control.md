@@ -21,13 +21,36 @@ and **asserts the mode afterwards**, repairing the subject and failing if it mov
 backup, asserts it, and names the mode it checked. So the tree a control reads its verdict
 from differs from the baseline **in the mutation and in nothing else**.
 
+**And a check that already fails fires on anything** (`TRUST-HARDENING.42`). `probe` reads a
+failing check as a control that fired, and prints the same line whether the mutation did
+that or the check was failing anyway. Two real batches were void this way: all 4 controls in
+`TRUST-HARDENING.34` fired on a test whose config panicked before generating anything. So
+`probe ... fires` runs the check on the unmodified tree first, and refuses with exit `3`,
+with the subject untouched, if it fails:
+
+```text
+before  PROBE OK: expected fires, observed fires (check exit 101)
+now     BASELINE FAILED: the check already exits 101 with no mutation, so it firing would say nothing
+```
+
+That adds a run per probe, and since `restore` changes a file's time, a rebuild: three probes
+on a cargo test took 105 s. `baseline <cmd...>` lets a batch share one run, 76 s for the same
+three. A later probe skips its own run only when the tree git can see is byte-identical to
+the stamped one and its check **ends with** the stamped command, so a stamp on one test
+vouches for no other. An ignored file is not seen, so do not stamp a check that reads one you
+are editing. No committed script calls `probe`, so the cost falls on batches run by hand.
+
+**It still does not say why a check fired.** A mutation that breaks compilation exits nonzero
+too. `.44` owns that.
+
 ## Output
 
 per-probe PASS/FAIL; exit `9` means *the experiment did not run* (distinct from `2`, a
-broken expression, and from `1`, which now also covers a restore that reproduced the bytes
-but not the mode, and an apply that changed the subject's permission bits).
+broken expression, from `3`, a check that already fails, and from `1`, which now also covers
+a restore that reproduced the bytes but not the mode, and an apply that changed the
+subject's permission bits).
 
-**19 `--self-test` rows**, and the carrier is the design decision: on a 0644 file the
+**42 `--self-test` rows**, and the carrier is the design decision: on a 0644 file the
 executable bit cannot be lost, so every mode row would pass whatever the tool did — the
 saturated-instrument trap [`TOOLBOX.md`](../../TOOLBOX.md) §7 records. A seam
 (`NEGATIVE_CONTROL_SKIP_MODE_PRESERVE`) selects the **pre-repair `mv`** and requires `apply`

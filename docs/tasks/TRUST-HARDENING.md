@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -350,16 +350,23 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.42`
-  Status: `pending`
+  Status: `done`
   Goal: `Make a negative control refuse a test that already fails.`
   Acceptance: `From .34 and .37: scripts/negative_control.sh probe reports PROBE OK when the check fails with the mutation in, and that line is the same if the check was failing anyway. In .34 all 4 controls fired on a test whose config panicked before generating anything, and in .37 a pinned test was failing at baseline. Both were caught by reading around the verdict, not by the tool. Make probe run the check on the unmodified tree first and refuse with its own exit code when expecting fires on an already failing check. Measure what that costs across the repo's control scripts, since it adds a build, and offer a way to share one baseline across a batch. A self-test with a check that always fails, which must be refused, and a control on that.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-07. probe ... fires runs the check on the unmodified tree first, and refuses with exit 3, with the subject untouched, if it fails. THE REAL DEFECT, REPRODUCED: the panicking config from .34, and a probe on the generator asked to fire. Through a seam selecting the old behaviour it reads PROBE OK: expected fires, observed fires (check exit 101), which is exactly what .34 was told. Now it reads BASELINE FAILED: the check already exits 101. THE COST, MEASURED, as the leaf asked: no committed script calls probe, and 12 trees record batches run by hand, so the cost falls there. Three probes on a cargo test take 105.4 s with a baseline each, since restore changes a file's time and forces a rebuild. baseline <cmd> shares one run, 75.8 s for the same three. A STAMP COULD VOUCH FOR THE WRONG THING, so it is narrow: the tree git can see must be byte-identical, and the probe's check must end with the stamped command, so a stamp on test A does not cover failing test B. An ignored file is not seen, and the tool's doc says so. MY FIRST DRAFT OF THE TESTS HAD THE DEFECT THEY WERE FOR: one row called backup_path, which does not exist, so it could only read no. Reading my own rows found it, and it calls backup_path_for now. The draft's header also claimed the subject was in the key when it was not. 42 --self-test rows, 23 new, where the counting rows read how many times a check that counts its own runs actually ran, and not what the tool says. 9 controls on a copy of the tool, since it edits files in place, each failing its own named row, on an unmodified baseline required to pass: the refusal off, baseline run on silent too, a stamp that always covers, one that never does, the tree not compared, the command not compared, baseline not refusing, a failed baseline keeping its old stamp, and a stamp with no key. FOUND ON THE WAY: --self-test failed on a fresh clone, since it assumed .cache/ exists. Fixed, and the controls' baseline runs in a directory with none. NOT COVERED: why a check fired, since a mutation that breaks compilation also exits nonzero. .44 owns that. Checks: scripts/negative_control.sh --self-test; scripts/check_doctrines.sh; scripts/book_gate.sh.`
+  Commit: `TRUST-HARDENING.42 — a negative control now refuses a check that already fails, where it used to report that as a pass`
 
 - ID: `TRUST-HARDENING.43`
   Status: `pending`
   Goal: `Reduce two Verilator internal faults provoked by peephole flags, ready for the owner to file.`
   Acceptance: `From .39, on the legal design deep-hierarchy seed 2, on both 5.050 and 5.054: -fno-dfg-peephole-remove-var exits 139 with an internal fault, and -fno-dfg-peephole-replace-shiftl-over gives Internal Error, V3Expand.cpp, Width mismatch, at for_fold_add_0 + shl_0[(i * 4) +: 4]. The second says more, since a pattern being off should not make legal code fail to build, and it suggests a later pass relies on that fold. These flags are rarely used, so the weight is low. Reduce each to a lone module with the fault checked at every step, read the upstream tracker, and keep the reproducers in this tree. Filing is the owner's word, with .24.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.44`
+  Status: `pending`
+  Goal: `Make a negative control say why a check fired.`
+  Acceptance: `From .42: probe still reads any nonzero exit as fired, so a mutation that breaks compilation, or a check that crashes, reads as a pass. scripts/control_authority_declarations.sh, control_operation_declarations.sh, control_pass_order_claims.sh and control_task_part_pressure_probe.py all note that and avoid probe for it, and TOOLBOX.md records it costing real passes. For cargo tests I have rewritten the same wrapper for every leaf: it runs the check and exits 1 only when the named test's own FAILED line appears, so a compile error reads as silent and is refused. That wrapper belongs in the tool, say an expectation of fires-test:<name>, with the log kept and the failure message printed, so that fired-for-its-own-reason is visible. Then ask whether a general form, a required pattern in the check's output, covers the four scripts above, and if it does, whether they can delegate. A self-test with a mutation that breaks a build, which must not read as fired, and a control on that. This is an instrument, so it waits behind product work unless a void control happens again.`
   Verification: `pending`
   Commit: `pending`
 
@@ -370,31 +377,31 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.42` | `pending` | A control fired on a failing test twice, and the verdict reads the same as a real one. |
-| 2 | `TRUST-HARDENING.38` | `pending` | 15 top outputs stay constant, 10 of them across an instance and 5 unexplained. |
-| 3 | `TRUST-HARDENING.41` | `pending` | `all-live` stays 84.4 % still with its memories fixed, for a reason nobody has measured. |
-| 4 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
-| 5 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
-| 6 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
-| 7 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 9 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 10 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 11 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 12 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 13 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 14 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 15 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 16 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 17 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 18 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 19 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 20 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 21 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 22 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 23 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
-| 24 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
-| 25 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
+| 1 | `TRUST-HARDENING.38` | `pending` | 15 top outputs stay constant, 10 of them across an instance and 5 unexplained. |
+| 2 | `TRUST-HARDENING.41` | `pending` | `all-live` stays 84.4 % still with its memories fixed, for a reason nobody has measured. |
+| 3 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
+| 4 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
+| 5 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
+| 6 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 7 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 8 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 9 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 10 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 11 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 12 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 13 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 14 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 15 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 16 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 17 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 18 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 19 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 20 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 21 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 22 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 23 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
+| 24 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
+| 25 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -416,6 +423,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.34` | `done` | **Most memories in `all-live` did nothing.** Their write enable could sit on logic that never moved. Stuck memories fell from 19 of 27 to 3 of 26, and only that profile moved. |
 | — | `TRUST-HARDENING.39` | `done` | **The Verilator shift bug needs no literals.** Any two shifts with equal amount widths fold and can wrap. A 5.054 copy clears every mismatch: 55 of 55 clean against 53. |
 | — | `TRUST-HARDENING.40` | `done` | **Bits above 127 of an input were never driven.** On a plain config 196 bits never moved. All are driven now, and 280 existing testbenches stay byte-identical. |
+| — | `TRUST-HARDENING.42` | `done` | **A control fired on a failing test twice, and read as a pass.** `probe` now refuses a check that already fails, and `baseline` lets a batch share one run. |
 
 ## Decisions
 
@@ -502,6 +510,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-07` | `TRUST-HARDENING.42` | `scripts/negative_control.sh --self-test`, 42 rows; 9 controls on a copy of the tool; the void run from `.34` reproduced; `scripts/check_doctrines.sh`. | That run now exits 3 and used to read as a pass. A batch of three costs 76 s against 105 s. |
 | `2026-11-07` | `TRUST-HARDENING.40` | `cargo test --test diff_sim` with 9 strict controls; `--test snapshots`; old testbench writer against new on 280 designs; 16 wide-port seeds on three tools with `--diff-sim`; memories re-classified; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 196 stuck bits to 0. 280 of 280 testbenches identical. 16 of 16 clean. |
 | `2026-11-07` | `TRUST-HARDENING.39` | A pattern bisect over 96 peepholes; a site bisect over 183 nets; 150 width combinations against arithmetic on 5.050 and 5.054; the full sweep on 5.054; `scripts/book_gate.sh`; `scripts/check_doctrines.sh`. | Same bug, wider rule. 150 of 150 right on 5.054, and 55 of 55 clean. |
 | `2026-11-07` | `TRUST-HARDENING.34` | `tests/memory_control_inputs.rs` with 6 strict controls; `--test snapshots`; a 55-seed sweep on three tools with `--diff-sim`; 8 seeds with helpers on; memories classified over 32 seeds for both designs; a full census; `rtl_netlist_equiv` on `all-live`; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | Stuck memories 19 of 27 to 3 of 26. Only `all-live` moved. 2 mismatches on unmoved designs, 1 proved to be the known bug and 1 unexplained. |
@@ -528,6 +537,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.42` | `TRUST-HARDENING.42 — a negative control now refuses a check that already fails, where it used to report that as a pass` | No product code. |
 | `TRUST-HARDENING.40` | `TRUST-HARDENING.40 — every bit of a wide input port is now driven, where bits above 127 used to read 0 for the whole run` | Moves only ports wider than 128 bits, and no profile has one. Corrects a figure in `.34`. |
 | `TRUST-HARDENING.39` | `TRUST-HARDENING.39 — the Verilator shift bug is wider than the book said, and a fixed compiler clears every mismatch on every profile` | No product code. Corrects a claim in `.34` additively. |
 | `TRUST-HARDENING.34` | `TRUST-HARDENING.34 — most memories in all-live did nothing, because a parent could drive their write enable from logic that never moved` | Moves only `all-live`. No golden moved. |
@@ -552,6 +562,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-07`: `.44` registered from `.42`.
 - `2026-11-07`: `.43` registered from `.39`, and `.24` and `.30` updated with what a 5.054 copy measured.
 - `2026-11-07`: `.42` registered from `.34` and `.37`.
 - `2026-11-07`: `.39`, `.40` and `.41` registered from `.34`.

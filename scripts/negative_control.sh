@@ -40,11 +40,29 @@
 # and the success message said so too. Measured on an executable carrier, because
 # on a 0644 file the bit cannot be lost and every row would pass regardless.
 #
+# AND A CHECK THAT ALREADY FAILS FIRES ON ANYTHING (`TRUST-HARDENING.42`). `probe`
+# reads a failing check as a control that fired, and the line it prints is the same
+# whether the mutation did that or the check was failing anyway. In `TRUST-HARDENING.34`
+# all four controls fired on a test whose config panicked before it generated anything,
+# and in `.37` on a pinned test that was already failing. Both were caught by reading
+# around the verdict and not by the verdict. So `probe ... fires` runs the check on the
+# unmodified tree first, and refuses with exit 3, with the subject untouched, if it
+# fails. `baseline` lets a batch share one such run: see below.
+#
 # USAGE
-#   negative_control.sh apply   <file> <perl-substitution>
-#   negative_control.sh restore <file>
-#   negative_control.sh probe   <file> <perl-substitution> <fires|silent> <cmd...>
+#   negative_control.sh apply    <file> <perl-substitution>
+#   negative_control.sh restore  <file>
+#   negative_control.sh probe    <file> <perl-substitution> <fires|silent> <cmd...>
+#   negative_control.sh baseline <cmd...>
 #   negative_control.sh --self-test
+#
+# `baseline` runs the check once on the unmodified tree and, if it passes, stamps
+# that. A later `probe ... fires` skips its own run only when the tree git can see is
+# byte-identical to the stamped one, and its check ENDS WITH the stamped command, so
+# `baseline cargo test --test x` covers `probe f s fires wrap.sh NAME cargo test --test
+# x` and vouches for nothing else. `restore` is verified byte-identical, so a stamp stays
+# good across a batch, and any other edit to a file git can see voids it. An ignored
+# file is not seen, so stamp no check that reads one you are editing.
 #
 # EXIT STATUS
 #   0  the requested operation succeeded (for `probe`: the observed verdict
@@ -56,6 +74,8 @@
 #      the tree a control reads its verdict from must differ from the baseline in
 #      the mutation and in nothing else.
 #   2  the substitution expression itself is broken (a perl compile error)
+#   3  the check already fails with no mutation, so it firing would say nothing.
+#      Fix the check. `baseline` exits 3 for the same reason.
 #   9  THE ONE THIS TOOL EXISTS FOR: the substitution matched nothing, so the
 #      experiment never ran. Not a finding about the check.
 set -euo pipefail
@@ -203,6 +223,53 @@ restore_mutation() {
 # Declaring the expectation up front is what makes a `silent` probe meaningful:
 # without it, "the check passed" is the same sentence whether the mutation landed
 # or not.
+# What a baseline stamp vouches for: the tree git can see, tracked and untracked. The key
+# of a repo git cannot read differs from any stamp that was written from a real one, so
+# the worst case is one more run.
+tree_key() {
+  {
+    git -C "$ROOT" rev-parse HEAD
+    git -C "$ROOT" status --porcelain=v1 --untracked-files=all
+    git -C "$ROOT" diff HEAD
+    git -C "$ROOT" ls-files -o --exclude-standard -z | (cd "$ROOT" && xargs -0 shasum 2>/dev/null)
+  } 2>/dev/null | shasum | cut -d' ' -f1
+}
+
+# The stamp holds the tree's key, then the command it ran, one word to a line. It sits
+# beside the backups and not among them, since a backup left behind means something.
+stamp_path() { printf '%s.baseline' "$BACKUP_DIR"; }
+
+run_baseline() {
+  [ "$#" -ge 1 ] || die "baseline needs a command to run"
+  local rc=0 stamp
+  stamp="$(stamp_path)"
+  rm -f "$stamp"
+  "$@" >/dev/null 2>&1 || rc=$?
+  [ "$rc" -eq 0 ] || die "BASELINE FAILED: the check already exits $rc with no mutation, so no control on it can say anything" 3
+  mkdir -p "$(dirname "$stamp")"
+  { tree_key; printf '%s\n' "$@"; } > "$stamp"
+  say "BASELINE OK: the check passes on this tree"
+}
+
+# Whether a stamp covers this probe: the same tree, and a check ending in its command.
+baseline_covers() {
+  local stamp stamped_key now
+  stamp="$(stamp_path)"
+  [ -f "$stamp" ] || return 1
+  stamped_key="$(sed -n 1p "$stamp")"
+  [ -n "$stamped_key" ] || return 1
+  now="$(tree_key)"
+  [ "$now" = "$stamped_key" ] || return 1
+  local words=() word
+  while IFS= read -r word; do words+=("$word"); done < <(sed 1d "$stamp")
+  [ "${#words[@]}" -ge 1 ] && [ "${#words[@]}" -le "$#" ] || return 1
+  local tail=("${@: -${#words[@]}}") i
+  for i in "${!words[@]}"; do
+    [ "${words[$i]}" = "${tail[$i]}" ] || return 1
+  done
+  return 0
+}
+
 run_probe() {
   local file="$1" expr="$2" want="$3"; shift 3
   case "$want" in
@@ -210,6 +277,19 @@ run_probe() {
     *) die "expectation must be 'fires' or 'silent', got: $want" ;;
   esac
   [ "$#" -ge 1 ] || die "probe needs a command to run"
+
+  # NEGATIVE_CONTROL_SKIP_BASELINE is a seam used ONLY by --self-test, to prove this
+  # refusal is load-bearing. `silent` needs no run: a check already failing reads as
+  # fired, which contradicts the expectation and is reported as that.
+  if [ "$want" = fires ] && [ -z "${NEGATIVE_CONTROL_SKIP_BASELINE:-}" ]; then
+    if baseline_covers "$@"; then
+      say "baseline: covered by the stamp on this tree"
+    else
+      local before=0
+      "$@" >/dev/null 2>&1 || before=$?
+      [ "$before" -eq 0 ] || die "BASELINE FAILED: the check already exits $before with no mutation, so it firing would say nothing; the subject was not touched" 3
+    fi
+  fi
 
   apply_mutation "$file" "$expr"
   local rc=0
@@ -230,6 +310,7 @@ run_probe() {
 # silently fail to match while setting up the test itself.
 self_test() {
   local dir status=0 f
+  mkdir -p "$(dirname "$BACKUP_DIR")"  # a fresh clone has no `.cache/` yet
   dir="$(mktemp -d "$BACKUP_DIR.selftest.XXXXXX")"
   trap 'rm -rf "$dir"' RETURN
   f="$dir/subject.txt"
@@ -294,6 +375,82 @@ self_test() {
   rc=0; ( run_probe "$f" 's/NOMATCH/x/g' silent true ) >/dev/null 2>&1 || rc=$?
   check "probe: a no-op mutation is rejected before any verdict is read" 9 "$rc"
 
+  # 7a. THE BASELINE (`TRUST-HARDENING.42`). A check that fails with no mutation must be
+  #     refused, with the subject untouched, and with its own status. It uses a check
+  #     whose verdict is a real function of the subject, and it asks only for what the
+  #     subject does not hold, so the mutation is not what makes it fail.
+  printf 'alpha\n' > "$f"
+  rc=0; ( run_probe "$f" 's/alpha/ALPHA/g' fires grep -q '^absent$' "$f" ) >/dev/null 2>&1 || rc=$?
+  check "baseline: a check that already fails is refused" 3 "$rc"
+  checkv "baseline: ...with the subject untouched" alpha "$(cat "$f")"
+  checkv "baseline: ...and no backup left behind" no "$( [ -e "$(backup_path_for "$f")" ] && echo yes || echo no )"
+
+  # 7b. CONTROL ON THE CONTROL: without the refusal the same probe reads as a control
+  #     that fired, which is the defect. If this stopped passing, the row above would
+  #     be passing for some other reason.
+  rc=0; ( NEGATIVE_CONTROL_SKIP_BASELINE=1 run_probe "$f" 's/alpha/ALPHA/g' fires grep -q '^absent$' "$f" ) >/dev/null 2>&1 || rc=$?
+  check "baseline: without the refusal it reads as PROBE OK (so the refusal is load-bearing)" 0 "$rc"
+
+  # 7c. Declared silent, a failing check is a contradicted expectation and not a refusal.
+  rc=0; ( run_probe "$f" 's/alpha/ALPHA/g' silent grep -q '^absent$' "$f" ) >/dev/null 2>&1 || rc=$?
+  check "baseline: declared silent, a failing check is a contradiction" 1 "$rc"
+
+  # 7d. A stamp saves the run, and only where it should. The check counts its own runs,
+  #     so these rows read what happened and not what the tool says happened.
+  local counter="$dir/runs" counting="$dir/counting.sh" other="$dir/other.sh"
+  printf '#!/usr/bin/env bash\necho x >> "%s"\ngrep -q "^alpha$" "$1"\n' "$counter" > "$counting"
+  cp "$counting" "$other"
+  chmod 755 "$counting" "$other"
+  runs() { [ -f "$counter" ] && wc -l < "$counter" | tr -d ' ' || echo 0; }
+  rm -f "$(stamp_path)" "$counter"
+  rc=0; ( run_probe "$f" 's/alpha/BROKEN/g' fires "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "stamp: with no stamp the probe passes" 0 "$rc"
+  checkv "stamp: ...and ran the check twice, before and under the mutation" 2 "$(runs)"
+  rm -f "$counter"
+  rc=0; ( run_baseline "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "stamp: a passing baseline succeeds" 0 "$rc"
+  checkv "stamp: ...and ran the check once" 1 "$(runs)"
+  rm -f "$counter"
+  rc=0; ( run_probe "$f" 's/alpha/BROKEN/g' fires "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "stamp: a probe of the stamped check passes" 0 "$rc"
+  checkv "stamp: ...running it once, under the mutation" 1 "$(runs)"
+  rm -f "$counter"
+  rc=0; ( run_probe "$f" 's/alpha/BROKEN/g' fires env "X=1" "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "stamp: a check ending in the stamped command is covered" 0 "$rc"
+  checkv "stamp: ...also running once" 1 "$(runs)"
+  rm -f "$counter"
+  rc=0; ( run_probe "$f" 's/alpha/BROKEN/g' fires "$other" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "stamp: a different check gets its own baseline" 0 "$rc"
+  checkv "stamp: ...running twice" 2 "$(runs)"
+
+  # A stamp on a command that ends differently must not cover a check that fails.
+  rc=0; ( run_probe "$f" 's/alpha/ALPHA/g' fires grep -q '^absent$' "$f" ) >/dev/null 2>&1 || rc=$?
+  check "stamp: it does not vouch for a different, failing check" 3 "$rc"
+
+  # 7e. An edit to the tree voids a stamp. The key reads a repo, so this uses a private one
+  #     in the sandbox, where an edit touches nothing real, and it edits a file git sees.
+  local repo="$dir/repo"
+  mkdir -p "$repo"
+  git -C "$repo" init -q
+  printf 'one\n' > "$repo/seen.txt"
+  rm -f "$counter"
+  rc=0; ( ROOT="$repo"; run_baseline "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "stamp: stamped in a private repo" 0 "$rc"
+  rm -f "$counter"
+  rc=0; ( ROOT="$repo"; run_probe "$f" 's/alpha/BROKEN/g' fires "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "stamp: with that tree unchanged the probe passes" 0 "$rc"
+  checkv "stamp: ...running once, since the stamp holds" 1 "$(runs)"
+  printf 'two\n' > "$repo/seen.txt"
+  rm -f "$counter"
+  rc=0; ( ROOT="$repo"; run_probe "$f" 's/alpha/BROKEN/g' fires "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "stamp: after an edit to a file git sees the probe still passes" 0 "$rc"
+  checkv "stamp: ...running its own baseline, so twice" 2 "$(runs)"
+
+  # 7f. A failing baseline refuses, and leaves no stamp to be trusted.
+  rc=0; ( run_baseline grep -q '^absent$' "$f" ) >/dev/null 2>&1 || rc=$?
+  check "baseline: a failing check is refused" 3 "$rc"
+  checkv "baseline: ...and leaves no stamp" no "$( [ -e "$(stamp_path)" ] && echo yes || echo no )"
+
   # 8-12. THE MODE (`NEGATIVE-CONTROL-MODE-FIDELITY.1`). The carrier must be
   #       EXECUTABLE: on a 0644 file the bit cannot be lost, so every row below
   #       would pass whatever the tool did — the saturated-instrument trap
@@ -341,6 +498,7 @@ case "${1:---help}" in
   apply)      shift; [ "$#" -eq 2 ] || die "usage: apply <file> <perl-substitution>"; apply_mutation "$1" "$2" ;;
   restore)    shift; [ "$#" -eq 1 ] || die "usage: restore <file>"; restore_mutation "$1" ;;
   probe)      shift; [ "$#" -ge 4 ] || die "usage: probe <file> <perl-substitution> <fires|silent> <cmd...>"; run_probe "$@" ;;
+  baseline)   shift; [ "$#" -ge 1 ] || die "usage: baseline <cmd...>"; run_baseline "$@" ;;
   --self-test) self_test ;;
   --help|-h)  sed -n '/^# USAGE/,/^# 9 /p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
   *)          die "unknown command: $1 (try --help)" ;;
