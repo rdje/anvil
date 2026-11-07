@@ -25,12 +25,27 @@ apart. Anything else stays a `counterexample`. A proof from zero is not asked ag
 on unknown state where the RTL does not.
 
 BOTH SIDES SHARE A FRONT END, so a bug in how Yosys reads the source hits both and stays invisible, and a checker can have
-bugs of its own. So a `counterexample` is a lead until it has been replayed in a simulator, and this tool says so.
+bugs of its own. So a `counterexample` is a lead until it has been replayed in a simulator, and this tool replays each one: the
+model's inputs drive the RTL and the netlist in Icarus, from real unknowns. A difference there on a bit the RTL defines is only
+a candidate, because an RTL simulator is optimistic about unknowns: `case (x)` takes the `default` arm and reads as defined, where
+the netlist's mux correctly keeps `x`. `all-live` seed 3 is the worked case. And Yosys may pick any value for an unknown, so one run
+from all zeros can differ with nothing wrong either. So a candidate runs again in Verilator, which holds no unknowns, from 18 start
+states, with every unknown value in the code following the start state too. `confirmed` needs a bit the RTL reads the same from every
+start, at the value Icarus read, that the netlist gets wrong from every start with one value, which is what a deterministic miscompile
+does. A netlist `x` has no value to hold, so it needs nothing the RTL shows to have moved with the start state up to that step. A value
+that moves was decided by an unknown, and `all-live` seed 4 shows why 18 and not fewer: from 4 starts the RTL held a bit steady that
+over 42 it reads as 1 on 11, and this tool called that `confirmed` until it was measured. Anything else stays a `lead`, with the
+reason. Steady over 18 samples is still a sample, so a bit that moves on a rarer start could read `confirmed` here. A replay also says how many steps it followed the model through, since the
+two can part: `async2sync` clocks a register during reset where a simulator holds it, and an unreset register is
+0 in one and `x` in the other. That creates no false difference, because both simulated sides share it, but past that step the
+model's values say nothing about the replay's.
 
-A RUN MEASURES NOTHING IF IT CANNOT FAIL. Five small designs go through both questions first, on the real tool, and a wrong
-answer is a floor. In each profile, designs also run with one top output inverted until one
+A RUN MEASURES NOTHING IF IT CANNOT FAIL. Six small designs go through both questions and a replay first, on the real tool, and a
+wrong answer is a floor. Two more go through the replay alone: one where an unknown decides the simulated answer, and the shape Yosys
+0.68 miscompiles, which has to read `confirmed` while the host carries that bug and agree once it does not. In each profile, designs also run with one top output inverted until one
 reaches an answer. A planted mismatch reading `proved` is a floor at once, since every proof would then mean nothing. A `timeout`
-on one is only no evidence, so the control moves on to the next module, and a run with no caught mismatch at all is a floor. Exit
+on one is only no evidence, so the control moves on to the next module, and a run with no caught mismatch at all is a floor, as is
+one where no planted mismatch is confirmed in a simulator. Exit
 status is read, and an error is its own outcome and never a proof. Rows are written as they arrive, so a floor loses nothing.
 
 NOT A GATE: it builds and shells out. Exit `0` measured, `1` at least one counterexample, `2` a floor. Scratch goes under
@@ -79,10 +94,11 @@ def plan_steps(plan: str) -> list[str]:
 
 
 def equiv_script(gold: pathlib.Path, gate: pathlib.Path, plan: str, cycles: int, resets: list[str], sat_timeout: int,
-                 start: str = START_ZERO) -> str:
+                 start: str = START_ZERO, model: pathlib.Path | None = None) -> str:
     """The Yosys script. `plan` is the harness's script with its reporting passes removed."""
     steps = plan_steps(plan)
     held = " ".join(f"-set-at 1 in_{r} 0" for r in resets)
+    dump = f' -show-inputs -show-outputs -dump_vcd "{model}"' if model else ""
     return "\n".join([
         f'read_verilog -sv "{gold}"',
         "hierarchy -auto-top",
@@ -102,7 +118,7 @@ def equiv_script(gold: pathlib.Path, gate: pathlib.Path, plan: str, cycles: int,
         "async2sync",
         f"miter -equiv {'-ignore_gold_x ' if start == START_UNKNOWN else ''}-flatten -make_assert -make_outputs gold gate miter",
         "hierarchy -top miter",
-        f"sat -verify -prove-asserts {start} -timeout {sat_timeout} -seq {cycles} {held} miter",
+        f"sat -verify -prove-asserts {start} -timeout {sat_timeout} -seq {cycles} {held}{dump} miter",
         "",
     ])
 
@@ -170,7 +186,7 @@ def settle_counterexample(joined: pathlib.Path, source: str, plan: str, cycles: 
     asked = run_case(joined, joined, plan, cycles, resets, limit, work / "unknown", start=START_UNKNOWN)
     settled = {"unknown_start": asked["verdict"], "unknown_seconds": asked["seconds"], "plant": "not run"}
     if asked["verdict"] != "proved":
-        return {**settled, "verdict": "counterexample"}
+        return {**settled, "verdict": "counterexample", "replay": replay(joined, joined, source, plan, [work / "unknown", work], work / "replay")}
     # An output the RTL leaves unknown cannot catch a plant, so one such output says nothing: try the next.
     for name in top_outputs(source)[:4]:
         broken_text = invert_top_output(source, name)
@@ -182,7 +198,364 @@ def settle_counterexample(joined: pathlib.Path, source: str, plan: str, cycles: 
         settled["plant"] = planted["verdict"]
         if planted["verdict"] == "counterexample":
             return {**settled, "plant_output": name, "verdict": "refines_unknown"}
-    return {**settled, "verdict": "counterexample"}
+    return {**settled, "verdict": "counterexample", "replay": replay(joined, joined, source, plan, [work], work / "replay")}
+
+
+def read_model(path: pathlib.Path) -> dict[str, dict[int, str]]:
+    """Each signal's bits at each step of the VCD `sat -dump_vcd` writes, most significant first.
+
+    `#k` opens step k. With registers, `#0` opens the state it started from, and that section's `$end` opens step 1, and with none
+    there is no such section and `#1` opens it. A signal Yosys split reads back as one, and a bit with no value reads `x`.
+    """
+    ids: dict[str, tuple[str, int, int]] = {}
+    widths: dict[str, int] = {}
+    values: dict[str, dict[int, list[str]]] = {}
+    step = None
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if line.startswith("$var"):
+            parts = line.split()
+            name = parts[4].lstrip("\\")
+            high = low = None
+            if len(parts) > 6 and parts[5].startswith("["):
+                ends = parts[5].strip("[]").split("_")
+                high, low = int(ends[0]), int(ends[-1])
+            width = int(parts[2])
+            low = 0 if low is None else low
+            high = low + width - 1 if high is None else high
+            ids[parts[3]] = (name, high, low)
+            widths[name] = max(widths.get(name, 0), high + 1)
+        elif line.startswith("#"):
+            step = int(line[1:])
+        elif line == "$end" and step == 0:
+            step = 1
+        elif step and line[:1] in ("b", "0", "1", "x", "z"):
+            bits, code = line[1:].split() if line[0] == "b" else (line[0], line[1:])
+            if code not in ids:
+                continue
+            name, high, low = ids[code]
+            row = values.setdefault(name, {}).setdefault(step, ["x"] * widths[name])
+            width = high - low + 1
+            for index, bit in enumerate(bits.rjust(width, bits[0] if bits[0] in "xz" else "0")):
+                row[widths[name] - 1 - (high - index)] = bit
+    return {name: {s: "".join(bits) for s, bits in steps.items()} for name, steps in values.items()}
+
+
+def replay_bench(top: str, model: dict[str, dict[int, str]], clocks: set[str], high: frozenset[str] = frozenset()) -> tuple[str, list[str], int]:
+    """A testbench that plays the model's inputs and prints every output once per step, just before the clock.
+
+    It prints where the model reads its values: state and inputs of a step are settled and the edge has not happened. Every clock
+    rises together, because `sat -seq` gives every register one transition per step. Data and reset start unknown and are driven
+    after time 0, because an async reset only acts on a falling edge, and an input that starts at 0 never gives it one. In a two-state
+    simulator nothing starts unknown, so the names in `high` start at 1 and fall from there.
+    """
+    inputs = sorted(name[3:] for name in model if name.startswith("in_"))
+    outputs = sorted(name[5:] for name in model if name.startswith("gold_"))
+    if not outputs:
+        raise ValueError("the model names no output")
+    steps = max(max(model[f"gold_{o}"]) for o in outputs)
+    width = {name: len(next(iter(model[f"in_{name}"].values()))) for name in inputs}
+    out_width = {name: len(next(iter(model[f"gold_{name}"].values()))) for name in outputs}
+    lines = ["`timescale 1ns/1ps", "module replay_tb;"]
+    for name in inputs:
+        start = " = 0" if name in clocks else f" = {width[name]}'b{'1' * width[name]}" if name in high else ""
+        lines.append(f"    reg [{width[name] - 1}:0] {name}{start};")
+    for name in outputs:
+        lines.append(f"    wire [{out_width[name] - 1}:0] {name};")
+    ports = ", ".join(f".{name}({name})" for name in inputs + outputs)
+    lines += [f"    {top} dut({ports});", "    initial begin", "        #1;"]
+    driven = [name for name in inputs if name not in clocks]
+    for step in range(1, steps + 1):
+        for name in driven:
+            bits = model[f"in_{name}"].get(step, "0" * width[name]).replace("x", "0").replace("z", "0")
+            lines.append(f"        {name} = {width[name]}'b{bits};")
+        shown = " ".join("%b" for _ in outputs)
+        lines.append("        #1;")
+        lines.append(f'        $display("STEP {step} {shown}", {", ".join(outputs)});')
+        for name in inputs:
+            if name in clocks:
+                lines.append(f"        {name} = 1;")
+        lines.append("        #1;")
+        for name in inputs:
+            if name in clocks:
+                lines.append(f"        {name} = 0;")
+        lines.append("        #1;")
+    lines += ["        $finish;", "    end", "endmodule", ""]
+    return "\n".join(lines), outputs, steps
+
+
+def compare_replay(steps: int, outputs: list[str], model: dict[str, dict[int, str]], rtl: dict[int, list[str]],
+                   netlist: dict[int, list[str]]) -> dict:
+    """The verdict, bit by bit. A difference counts only on a bit the RTL defines, since an unknown one may become anything."""
+    defined = compared = differences = 0
+    first = None
+    model_differs = None
+    follows = steps
+    for step in range(1, steps + 1):
+        for index, name in enumerate(outputs):
+            sim_gold, sim_gate = rtl[step][index], netlist[step][index]
+            gold = model.get(f"gold_{name}", {}).get(step, "x" * len(sim_gold))
+            gate = model.get(f"gate_{name}", {}).get(step, "x" * len(sim_gold))
+            for bit, (r, n, g, h) in enumerate(zip(sim_gold, sim_gate, gold, gate)):
+                position = len(sim_gold) - 1 - bit
+                compared += 1
+                if (r in "01" and g in "01" and r != g) or (n in "01" and h in "01" and n != h):
+                    follows = min(follows, step - 1)
+                if g in "01" and h in "01" and g != h and model_differs is None:
+                    model_differs = {"step": step, "output": name, "bit": position, "gold": g, "gate": h, "rtl": r, "netlist": n}
+                if r not in "01":
+                    continue
+                defined += 1
+                if n != r:
+                    differences += 1
+                    if first is None:
+                        first = {"step": step, "output": name, "bit": position, "rtl": r, "netlist": n}
+    result = {"compared_bits": compared, "defined_bits": defined, "differences": differences, "first_difference": first,
+              "steps": steps, "follows_model_through": follows, "model_difference": model_differs}
+    if first is not None:
+        where = f"{first['output']}[{first['bit']}] at step {first['step']}"
+        return {**result, "verdict": "confirmed", "reason": f"{where}: the RTL reads {first['rtl']} and the netlist {first['netlist']}"}
+    if defined == 0:
+        return {**result, "verdict": "lead", "reason": "the RTL defines no output bit in simulation"}
+    if model_differs is not None and model_differs["rtl"] not in "01":
+        where = f"{model_differs['output']}[{model_differs['bit']}] at step {model_differs['step']}"
+        return {**result, "verdict": "lead", "reason": f"the model's difference is on {where}, which the RTL leaves unknown"}
+    if follows < steps:
+        return {**result, "verdict": "lead", "reason": f"the simulator left the model after step {follows}, and they agree on all {defined} defined bits"}
+    return {**result, "verdict": "lead", "reason": f"they agree on all {defined} defined bits"}
+
+
+def simulate(sources: list[pathlib.Path], bench: pathlib.Path, work: pathlib.Path, steps: int, count: int) -> dict[int, list[str]]:
+    """Each step's printed outputs. Raises on anything short of a full run, since a partial one compares nothing."""
+    compiled = (work / "sim.vvp").resolve()
+    built = subprocess.run(["iverilog", "-g2012", "-s", "replay_tb", "-o", str(compiled), *map(str, sources), str(bench)],
+                           capture_output=True, text=True, errors="replace", timeout=900)
+    if built.returncode:
+        raise ValueError(f"iverilog exited {built.returncode}: {built.stderr[:200]}")
+    ran = subprocess.run(["vvp", str(compiled)], capture_output=True, text=True, errors="replace", timeout=900, cwd=work)
+    if ran.returncode:
+        raise ValueError(f"vvp exited {ran.returncode}: {ran.stderr[:200]}")
+    return printed_steps(ran.stdout, steps, count)
+
+
+def printed_steps(stdout: str, steps: int, count: int) -> dict[int, list[str]]:
+    """Each step's printed outputs. Raises on anything short of a full run, since a partial one compares nothing."""
+    rows = {}
+    for line in stdout.splitlines():
+        parts = line.split()
+        if parts[:1] == ["STEP"] and len(parts) == count + 2:
+            rows[int(parts[1])] = parts[2:]
+    if sorted(rows) != list(range(1, steps + 1)):
+        raise ValueError(f"the simulation printed steps {sorted(rows)} of {steps}")
+    return rows
+
+
+# Every unknown, in state or in the code, takes its value from the run. DFG is off because Verilator 5.048 to 5.050 miscompile a nested
+# shift in it (`TRUST-HARDENING.28`, `.39`), and a false difference here would call a design's netlist wrong.
+TWO_STATE_FLAGS = ["--binary", "--timing", "-Wno-fatal", "-Wno-lint", "-Wno-style", "--x-initial", "unique", "--x-assign", "unique",
+                   "-fno-dfg", "--top-module", "replay_tb", "-j", "4", "--Mdir", "obj"]
+TWO_STATE_STARTS = ([("all zeros", ["+verilator+rand+reset+0"]), ("all ones", ["+verilator+rand+reset+1"])]
+                    + [(f"random seed {s}", ["+verilator+rand+reset+2", f"+verilator+seed+{s}"]) for s in range(1, 17)])
+
+
+def simulate_two_state(source: pathlib.Path, bench: pathlib.Path, work: pathlib.Path, steps: int, count: int) -> list[dict[int, list[str]]]:
+    """The same stimulus with nothing unknown, once per start state, in another simulator. Raises on anything short of a full run."""
+    if shutil.which("verilator") is None:
+        raise ValueError("verilator is not installed")
+    work.mkdir(parents=True, exist_ok=True)
+    tmp = work / "tmp"
+    tmp.mkdir(exist_ok=True)
+    try:
+        built = subprocess.run(["verilator", *TWO_STATE_FLAGS, str(source.resolve()), str(bench.resolve())], capture_output=True, text=True,
+                               errors="replace", timeout=1800, cwd=work, env={**os.environ, "TMPDIR": str(tmp)}, stdin=subprocess.DEVNULL)
+        if built.returncode:
+            raise ValueError(f"verilator exited {built.returncode}: {built.stderr[-200:]}")
+        runs = []
+        for name, plusargs in TWO_STATE_STARTS:
+            ran = subprocess.run([str((work / "obj" / "Vreplay_tb").resolve()), *plusargs], capture_output=True, text=True, errors="replace",
+                                 timeout=900, cwd=work, stdin=subprocess.DEVNULL)
+            if ran.returncode:
+                raise ValueError(f"the two-state run from {name} exited {ran.returncode}: {ran.stderr[:200]}")
+            runs.append(printed_steps(ran.stdout, steps, count))
+        return runs
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(work / "obj", ignore_errors=True)
+
+
+def compare_two_state(steps: int, outputs: list[str], rtl: dict[int, list[str]], netlist: dict[int, list[str]],
+                      runs: list[tuple[dict[int, list[str]], dict[int, list[str]]]]) -> dict:
+    """Which of Icarus's differences have a second witness. `runs` holds the RTL's and the netlist's rows for each start state.
+
+    The bit must read the same in the RTL from every start, and read what Icarus read, or an unknown decided it: a value that moves
+    with the start state was never defined, whatever one simulator printed. A netlist bit Icarus reads as defined must then be wrong
+    from every start, with that one value. A netlist `x` has no value to hold and may carry an unknown forward legally: `assign o = 7'hxx`
+    is what Yosys writes for a `case` on a memory no one ever writes. So it counts only while nothing the RTL shows has moved yet.
+    """
+    candidates = moved = shared = 0
+    first = None
+    settled = True
+    for step in range(1, steps + 1):
+        settled = settled and all(plain_rtl[step] == runs[0][0][step] for plain_rtl, _ in runs)
+        for index, name in enumerate(outputs):
+            for bit in range(len(rtl[step][index])):
+                r, n = rtl[step][index][bit], netlist[step][index][bit]
+                if r not in "01" or n == r:
+                    continue
+                candidates += 1
+                if any(plain_rtl[step][index][bit] != r for plain_rtl, _ in runs):
+                    moved += 1
+                    continue
+                plain = [plain_net[step][index][bit] for _, plain_net in runs]
+                if n in "01":
+                    wrong = all(value == n for value in plain)
+                    if not wrong and any(value != r for value in plain):
+                        moved += 1
+                else:
+                    if not settled:
+                        moved += 1
+                        continue
+                    wrong = any(value != r for value in plain)
+                if wrong:
+                    shared += 1
+                    if first is None:
+                        first = {"step": step, "output": name, "bit": len(rtl[step][index]) - 1 - bit, "rtl": r, "netlist": n}
+    return {"candidates": candidates, "decided_by_an_unknown": moved, "shared_differences": shared, "first_shared": first}
+
+
+def settle_candidate(candidate: dict, second: dict | str) -> dict:
+    """The verdict once a difference in Icarus has had its second run. `second` is `compare_two_state`'s result, or why it could not run."""
+    at = candidate["first_difference"]
+    where = f"{at['output']}[{at['bit']}] at step {at['step']}: Icarus reads {at['rtl']} against {at['netlist']}"
+    if isinstance(second, str):
+        return {**candidate, "verdict": "lead", "reason": f"{where}, and the second run could not say: {second}"}
+    result = {**candidate, **second, "icarus_first_difference": at}
+    first = second["first_shared"]
+    if first is None:
+        return {**result, "verdict": "lead", "first_difference": None,
+                "reason": (f"{where}, and two-state Verilator from {len(TWO_STATE_STARTS)} start states backs none of the {second['candidates']} such bits: "
+                           f"{second['decided_by_an_unknown']} had an unknown in play and the rest match, so an unknown decided it")}
+    return {**result, "verdict": "confirmed", "first_difference": first,
+            "reason": (f"{first['output']}[{first['bit']}] at step {first['step']}: the RTL reads {first['rtl']} and the netlist {first['netlist']}, "
+                       f"in Icarus and from all {len(TWO_STATE_STARTS)} start states in two-state Verilator")}
+
+
+def replay(gold: pathlib.Path, gate: pathlib.Path, source: str, plan: str, models: list[pathlib.Path], work: pathlib.Path) -> dict:
+    """Run a counterexample in a simulator. Anything that stops the replay leaves it a lead, and says why."""
+    work.mkdir(parents=True, exist_ok=True)
+    found = next((m / "model.vcd" for m in models if (m / "model.vcd").exists()), None)
+    if found is None:
+        return {"verdict": "lead", "reason": "not replayed: Yosys wrote no model"}
+    span = top_span(source)
+    if span is None:
+        return {"verdict": "lead", "reason": "not replayed: no single top module"}
+    top = re.match(r"module\s+(\w+)", source[span[0]:]).group(1)
+    netlist = work / "netlist.v"
+    script = work / "netlist.ys"
+    script.write_text("\n".join([f'read_verilog -sv "{gate}"', "hierarchy -auto-top", *plan_steps(plan),
+                                 f'write_verilog -noattr "{netlist}"', ""]))
+    tmp = work / "tmp"
+    tmp.mkdir(exist_ok=True)
+    try:
+        wrote = subprocess.run(["yosys", "-q", "-s", str(script)], capture_output=True, text=True, errors="replace", timeout=900,
+                               env={**os.environ, "TMPDIR": str(tmp)}, stdin=subprocess.DEVNULL)
+        if wrote.returncode or not netlist.exists():
+            return {"verdict": "lead", "reason": f"not replayed: Yosys exited {wrote.returncode} writing the netlist"}
+        model = read_model(found)
+        clocks = {name[3:] for name in model if name.startswith("in_clk")} | set(re.findall(r"posedge\s+(\w+)", source))
+        text, outputs, steps = replay_bench(top, model, clocks)
+        bench = work / "bench.sv"
+        bench.write_text(text)
+        (work / "rtl").mkdir(exist_ok=True)
+        (work / "net").mkdir(exist_ok=True)
+        rtl = simulate([gold], bench, work / "rtl", steps, len(outputs))
+        net = simulate([netlist], bench, work / "net", steps, len(outputs))
+    except (ValueError, subprocess.TimeoutExpired) as exc:
+        return {"verdict": "lead", "reason": f"not replayed: {str(exc)[:200]}"}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    result = {**compare_replay(steps, outputs, model, rtl, net), "model": found.parent.name}
+    if result["verdict"] != "confirmed":
+        return result
+    # Only a candidate pays for this: a build of each side in a second simulator.
+    try:
+        high = frozenset(re.findall(r"negedge\s+(\w+)", source))
+        plain, _, _ = replay_bench(top, model, clocks, high)
+        plain_bench = work / "bench-two-state.sv"
+        plain_bench.write_text(plain)
+        plain_rtl = simulate_two_state(gold, plain_bench, work / "two-state-rtl", steps, len(outputs))
+        plain_net = simulate_two_state(netlist, plain_bench, work / "two-state-net", steps, len(outputs))
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+        return settle_candidate(result, str(exc)[:200])
+    return settle_candidate(result, compare_two_state(steps, outputs, rtl, net, list(zip(plain_rtl, plain_net))))
+
+
+# Yosys 0.68 and earlier, fixed upstream by b19d906075 and released in 0.69. An arm carries its own selector bit as data, and two other
+# select bits are constant, so replace_known miscounts and writes 0 where the bit is 1 whenever that arm is taken. 13 lines, from
+# `deep-hierarchy` seed 1, where the solver only timed out.
+OPT_MUXTREE_MISCOUNT = """module t(input logic clk, input logic rst_n, input logic [6:0] a, output logic [6:0] o);
+    wire [2:0] k = {1'b0, a[1], 1'b0};
+    always_comb begin
+        casez (k)
+            3'b00?: o = 7'h5f;
+            3'b01?: o = a;
+            3'b10?: o = 7'h57;
+            3'b11?: o = 7'h6f;
+            default: o = 7'h0;
+        endcase
+    end
+endmodule
+"""
+
+# An unknown decides the simulated answer. No word of the memory is ever written, so the selector stays `x`: the RTL takes `default`,
+# and the netlist keeps `x`. With nothing unknown the selector is 0 on both sides.
+UNKNOWN_DECIDES = """module t(input logic clk, input logic rst_n, input logic [6:0] a, output logic [6:0] o);
+    logic [0:0] m [0:1];
+    logic s;
+    always_ff @(posedge clk) begin
+        if (a == 7'h7f && 1'b0) m[0] <= a[0];
+        s <= m[0];
+    end
+    always_comb begin
+        case (s)
+            1'b0: o = 7'h11;
+            1'b1: o = 7'h22;
+            default: o = 7'h00;
+        endcase
+    end
+endmodule
+"""
+
+
+def hand_model(path: pathlib.Path, steps: int, values: list[int]) -> None:
+    """A model in the form `sat` writes, for a design with no counterexample to take one from."""
+    lines = ["$var wire 1 c \\in_clk $end", "$var wire 1 r \\in_rst_n $end", "$var wire 7 a \\in_a $end", "$var wire 7 g \\gold_o $end",
+             "$var wire 7 h \\gate_o $end", "$enddefinitions $end", "$dumpvars"]
+    for step in range(1, steps + 1):
+        lines += [f"#{step}", "b0 c", f"b{0 if step == 1 else 1} r", f"b{values[(step - 1) % len(values)]:07b} a", "bxxxxxxx g", "bxxxxxxx h"]
+    lines.append(f"#{steps + 1}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n")
+
+
+def replay_only_checks(plan: str, work: pathlib.Path) -> list[dict]:
+    """Two designs a counterexample cannot reach, on real tools. The first shows the rule; the second holds a real tool's real bug."""
+    rows = []
+    for name, text in (("an unknown decides the simulated answer", UNKNOWN_DECIDES), ("the shape Yosys 0.68 miscompiles", OPT_MUXTREE_MISCOUNT)):
+        case = work / name.replace(" ", "-")
+        case.mkdir(parents=True, exist_ok=True)
+        source = case / "t.sv"
+        source.write_text(text)
+        hand_model(case / "m" / "model.vcd", 4, [0x7f, 0x02, 0x00, 0x55])
+        got = replay(source, source, text, plan, [case / "m"], case / "replay")
+        if name.startswith("an unknown"):
+            ok = got["verdict"] == "lead" and "an unknown decided it" in got["reason"]
+        else:
+            # Either the host carries the bug and both simulators must say so, or it does not and they must agree. Bit 1 is the data bit
+            # that is also its own arm's select.
+            ok = (got["verdict"] == "confirmed" and got["first_difference"]["output"] == "o" and got["first_difference"]["bit"] == 1) or got["reason"].startswith("they agree")
+        rows.append({"name": name, "verdict": got["verdict"], "why": got["reason"], "ok": ok})
+    return rows
 
 
 INSTRUMENT_CASES = [
@@ -196,7 +569,22 @@ INSTRUMENT_CASES = [
     ("a difference after an unreset register fills",
      "logic [7:0] q; always_ff @(posedge clk) q <= a; assign o = q;",
      "logic [7:0] q; always_ff @(posedge clk) q <= ~a; assign o = q;", "counterexample", "counterexample"),
+    ("a wrong async reset value",
+     "logic [7:0] r; always_ff @(posedge clk or negedge rst_n) if (!rst_n) r <= 8'h3c; else r <= a; assign o = r;",
+     "logic [7:0] r; always_ff @(posedge clk or negedge rst_n) if (!rst_n) r <= 8'h3d; else r <= a; assign o = r;",
+     "counterexample", "counterexample"),
 ]
+
+
+# What a replay of each small design must read, and at which step it must first see a difference. The reset row is the one that
+# needs a real falling edge: without one the simulated register is unknown at step 1, and the difference shows a step late.
+REPLAY_ANSWERS = {
+    "a real difference": ("confirmed", 1),
+    "the netlist picks a value for a never-written memory word": ("lead", None),
+    "the netlist is unknown where the RTL is defined": ("confirmed", 1),
+    "a difference after an unreset register fills": ("confirmed", 2),
+    "a wrong async reset value": ("confirmed", 1),
+}
 
 
 def instrument_checks(plan: str, work: pathlib.Path) -> list[dict]:
@@ -211,7 +599,16 @@ def instrument_checks(plan: str, work: pathlib.Path) -> list[dict]:
         gate.write_text(template.format(gate_body))
         got_zero = run_case(gold, gate, plan, 4, ["rst_n"], 30, case / "zero")["verdict"]
         got_unknown = run_case(gold, gate, plan, 4, ["rst_n"], 30, case / "unknown", start=START_UNKNOWN)["verdict"]
-        rows.append({"name": name, "zero": got_zero, "unknown": got_unknown, "ok": (got_zero, got_unknown) == (zero, unknown)})
+        want = REPLAY_ANSWERS.get(name)
+        replayed = None
+        if want is not None:
+            replayed = replay(gold, gate, template.format(gold_body), plan, [case / "unknown", case / "zero"], case / "replay")
+        got = None
+        if replayed:
+            first = replayed.get("first_difference")
+            got = (replayed["verdict"], first["step"] if first else None)
+        rows.append({"name": name, "zero": got_zero, "unknown": got_unknown, "replay": got, "why": replayed["reason"] if replayed else "",
+                     "ok": (got_zero, got_unknown) == (zero, unknown) and got == want})
     return rows
 
 
@@ -219,7 +616,7 @@ def run_case(gold: pathlib.Path, gate: pathlib.Path, plan: str, cycles: int, res
              start: str = START_ZERO) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     script = work / "equiv.ys"
-    script.write_text(equiv_script(gold, gate, plan, cycles, resets, limit, start))
+    script.write_text(equiv_script(gold, gate, plan, cycles, resets, limit, start, work / "model.vcd"))
     tmp = work / "tmp"
     tmp.mkdir(exist_ok=True)
     started = time.time()
@@ -273,20 +670,155 @@ def self_test() -> int:
     check("S20 two uninstantiated modules name no top, so no plant is guessed",
           top_outputs("module a(output logic x);\nendmodule\nmodule b(output logic y);\nendmodule\n") == [])
     check("S17 the small designs ask both questions and expect them to differ on one",
-          any(c[3] != c[4] for c in INSTRUMENT_CASES) and len(INSTRUMENT_CASES) == 5)
+          any(c[3] != c[4] for c in INSTRUMENT_CASES) and len(INSTRUMENT_CASES) == 6)
+    vcd = work_vcd = SCRATCH.parent / "rtl-netlist-equiv-selftest-model.vcd"
+    vcd.parent.mkdir(parents=True, exist_ok=True)
+    vcd.write_text("$var wire 4 v0 \\gold.q $end\n$var wire 2 v1 \\in_a $end\n$var wire 7 v2 \\gate.q [6_0] $end\n$var wire 1 v3 \\gate.q [7] $end\n"
+                   "$enddefinitions $end\n$dumpvars\n#0\nb0000 v0\n$end\nb10 v1\n#2\nb01 v1\nb0000001 v2\n1v3\n#3\n")
+    read = read_model(vcd)
+    check("S21 a model's values are read per step, and the start state is not a step", read["in_a"] == {1: "10", 2: "01"} and "gold.q" not in read)
+    check("S22 a signal Yosys split reads back as one", read["gate.q"] == {2: "10000001"})
+    vcd.write_text("$var wire 2 v0 \\\\in_a $end\n$enddefinitions $end\n$dumpvars\n#1\nb10 v0\n#2\nb01 v0\n#3\n")
+    check("S30 a design with no registers has no start section, and step 1 still reads", read_model(vcd)["in_a"] == {1: "10", 2: "01"})
+    work_vcd.unlink()
+    model = {"in_a": {1: "01", 2: "10"}, "in_clk": {1: "0", 2: "0"}, "gold_o": {1: "11", 2: "00"}, "gate_o": {1: "11", 2: "01"}}
+    text, names, count = replay_bench("t", model, {"clk"})
+    check("S23 a bench plays each step, prints before the edge, and never drives a clock from the model",
+          names == ["o"] and count == 2 and "a = 2'b01;" in text and "a = 2'b10;" in text and "clk = 2" not in text
+          and "1'b" not in text and 0 <= text.find("STEP 1") < text.find("clk = 1;")
+          and "reg [1:0] a;" in text and "reg [0:0] clk = 0;" in text and 0 <= text.find("#1;") < text.find("a = 2'b01;"))
+    agree = compare_replay(2, ["o"], model, {1: ["11"], 2: ["00"]}, {1: ["11"], 2: ["00"]})
+    check("S24 no difference is a lead, and it says why", agree["verdict"] == "lead" and agree["defined_bits"] == 4 and agree["reason"])
+    differ = compare_replay(2, ["o"], model, {1: ["11"], 2: ["00"]}, {1: ["11"], 2: ["01"]})
+    check("S25 a difference on a defined bit is confirmed, and names it",
+          differ["verdict"] == "confirmed" and differ["first_difference"] == {"step": 2, "output": "o", "bit": 0, "rtl": "0", "netlist": "1"})
+    unknown = compare_replay(2, ["o"], model, {1: ["11"], 2: ["0x"]}, {1: ["11"], 2: ["01"]})
+    check("S26 a difference on a bit the RTL leaves unknown is not confirmed, and says so",
+          unknown["verdict"] == "lead" and "leaves unknown" in unknown["reason"] and unknown["differences"] == 0)
+    netx = compare_replay(2, ["o"], model, {1: ["11"], 2: ["00"]}, {1: ["11"], 2: ["0x"]})
+    check("S27 a netlist unknown where the RTL is defined is confirmed", netx["verdict"] == "confirmed")
+    none = compare_replay(1, ["o"], model, {1: ["xx"]}, {1: ["xx"]})
+    check("S28 no defined bit at all compares nothing, and says so", none["verdict"] == "lead" and "defines no" in none["reason"])
+    parted = compare_replay(2, ["o"], model, {1: ["10"], 2: ["00"]}, {1: ["10"], 2: ["00"]})
+    check("S29 a replay says where it left the model", parted["follows_model_through"] == 0 and "left the model after step 0" in parted["reason"])
+    def floor_fires(controls: list[dict]) -> bool:
+        try:
+            replay_floor(controls)
+        except Floor:
+            return True
+        return False
+    check("S31 no plant confirmed is a floor, and one confirmed is not",
+          floor_fires([]) and floor_fires([{"replay": {"verdict": "lead"}}, {"verdict": "timeout"}])
+          and not floor_fires([{"replay": {"verdict": "lead"}}, {"replay": {"verdict": "confirmed"}}]))
+    candidate = {"verdict": "confirmed", "reason": "x", "first_difference": {"step": 3, "output": "o", "bit": 1, "rtl": "1", "netlist": "x"}}
+    two = lambda rtl, net, *runs: compare_two_state(1, ["o"], {1: [rtl]}, {1: [net]}, [({1: [a]}, {1: [b]}) for a, b in runs])
+    settled = settle_candidate(candidate, two("10", "x0", ("00", "00"), ("10", "10")))
+    check("S33 a bit that moves with the start state is a lead, and it says an unknown decided it",
+          settled["verdict"] == "lead" and "an unknown decided it" in settled["reason"] and settled["first_difference"] is None
+          and settled["icarus_first_difference"]["step"] == 3 and settled["decided_by_an_unknown"] == 1)
+    settled = settle_candidate(candidate, two("10", "00", ("10", "00"), ("10", "00")))
+    check("S34 a steady bit the netlist gets wrong is confirmed, and names that bit",
+          settled["verdict"] == "confirmed" and settled["first_difference"] == {"step": 1, "output": "o", "bit": 1, "rtl": "1", "netlist": "0"})
+    settled = settle_candidate(candidate, two("10", "00", ("10", "10"), ("10", "00")))
+    check("S35 a defined netlist bit wrong from only some starts moved with them, so it is a lead, as all-live seed 4 measured",
+          settled["verdict"] == "lead" and settled["decided_by_an_unknown"] == 1)
+    settled = settle_candidate(candidate, two("10", "x0", ("10", "10"), ("10", "00")))
+    check("S49 a netlist x wrong from one start, with nothing in the RTL moving, is confirmed",
+          settled["verdict"] == "confirmed" and settled["first_difference"]["netlist"] == "x")
+    earlier = compare_two_state(2, ["o"], {1: ["10"], 2: ["10"]}, {1: ["10"], 2: ["x0"]},
+                                [({1: ["10"], 2: ["10"]}, {1: ["10"], 2: ["10"]}), ({1: ["11"], 2: ["10"]}, {1: ["11"], 2: ["00"]})])
+    check("S48 an output that moved at an earlier step still counts against a netlist x", earlier["shared_differences"] == 0 and earlier["decided_by_an_unknown"] == 1)
+    check("S36 a steady RTL that is not what Icarus read was still decided by an unknown",
+          two("10", "x0", ("00", "00"), ("00", "00"))["shared_differences"] == 0 and two("10", "00", ("00", "00"), ("00", "00"))["shared_differences"] == 0)
+    settled = settle_candidate(candidate, two("10", "x0", ("10", "10"), ("11", "10")))
+    check("S43 a netlist x beside an RTL output that moves is a lead, though its own bit holds steady", settled["verdict"] == "lead" and settled["decided_by_an_unknown"] == 1)
+    settled = settle_candidate(candidate, two("10", "00", ("10", "00"), ("11", "00")))
+    check("S44 a defined netlist bit wrong beside an output that moves is still confirmed", settled["verdict"] == "confirmed")
+    check("S41 a bit the RTL leaves unknown is no candidate", two("x1", "01", ("01", "11"))["candidates"] == 0)
+    settled = settle_candidate(candidate, two("10", "x0", ("10", "10"), ("10", "10")))
+    check("S42 a netlist x the two-state runs all read as the RTL's value is a lead", settled["verdict"] == "lead" and settled["decided_by_an_unknown"] == 0)
+    settled = settle_candidate(candidate, "verilator is not installed")
+    check("S37 no second run is a lead, and it says why", settled["verdict"] == "lead" and "could not say: verilator is not installed" in settled["reason"])
+    high_bench, _, _ = replay_bench("t", {"in_clk": {1: "0"}, "in_rst_n": {1: "0"}, "gold_o": {1: "1"}}, {"clk"}, frozenset({"rst_n"}))
+    plain_bench, _, _ = replay_bench("t", {"in_clk": {1: "0"}, "in_rst_n": {1: "0"}, "gold_o": {1: "1"}}, {"clk"})
+    check("S38 a two-state bench starts a reset high, and the other leaves it unknown",
+          "reg [0:0] rst_n = 1'b1;" in high_bench and "reg [0:0] rst_n;" in plain_bench and "rst_n = 1'b0;" in high_bench)
+    try:
+        printed_steps("STEP 1 01\n", 2, 1)
+        refused = False
+    except ValueError as exc:
+        refused = "steps [1] of 2" in str(exc)
+    check("S39 a two-state run that printed too few steps is refused too", refused)
+    check("S45 two-state runs with Verilator's DFG off, and every unknown follows the start state",
+          "-fno-dfg" in TWO_STATE_FLAGS and TWO_STATE_FLAGS.count("unique") == 2 and len(TWO_STATE_STARTS) == 18)
+    stub = SCRATCH.parent / "rtl-netlist-equiv-selftest-stub"
+    shutil.rmtree(stub, ignore_errors=True)
+    (stub / "bin").mkdir(parents=True)
+    (stub / "bench.sv").write_text("")
+    (stub / "design.sv").write_text("")
+    fake = stub / "bin" / "verilator"
+    was_path = os.environ["PATH"]
+    os.environ["PATH"] = f"{stub / 'bin'}{os.pathsep}{was_path}"
+    def refused_with(script: str) -> str:
+        fake.write_text(script)
+        fake.chmod(0o755)
+        try:
+            simulate_two_state(stub / "design.sv", stub / "bench.sv", stub / "work", 1, 1)
+        except (ValueError, OSError) as exc:
+            return str(exc)
+        return ""
+    build_fails = refused_with("#!/bin/bash\nexit 3\n")
+    run_fails = refused_with("#!/bin/bash\nmkdir -p obj\nprintf '#!/bin/bash\\nexit 7\\n' > obj/Vreplay_tb\nchmod +x obj/Vreplay_tb\n")
+    os.environ["PATH"] = was_path
+    shutil.rmtree(stub, ignore_errors=True)
+    check("S46 a two-state build that fails is refused, and says so", "verilator exited 3" in build_fails)
+    check("S47 a two-state run that exits nonzero is refused, and says so", "exited 7" in run_fails)
+    if shutil.which("iverilog"):
+        partial = SCRATCH.parent / "rtl-netlist-equiv-selftest-partial"
+        shutil.rmtree(partial, ignore_errors=True)
+        partial.mkdir(parents=True)
+        (partial / "bench.sv").write_text('module replay_tb; initial begin $display("STEP 1 01"); $finish; end endmodule\n')
+        try:
+            simulate([], partial / "bench.sv", partial, 2, 1)
+            refused = False
+        except ValueError as exc:
+            refused = "steps [1] of 2" in str(exc)
+        check("S32 a simulation that printed fewer steps than asked is refused, and not compared", refused)
+        shutil.rmtree(partial, ignore_errors=True)
+    else:
+        print("SKIP  S32 iverilog is not installed")
     if shutil.which("yosys"):
         plan = ywc.plans_from_source(ywc.DOWNSTREAM.read_text(encoding="utf-8"))["without-abc"]
         work = SCRATCH.parent / "rtl-netlist-equiv-selftest"
         shutil.rmtree(work, ignore_errors=True)
         rows = instrument_checks(plan, work)
         for row in rows:
-            check(f"S18 on the real tool: {row['name']} (zero {row['zero']}, unknown {row['unknown']})", row["ok"])
-        total = 19 + len(rows)
+            check(f"S18 on the real tool: {row['name']} (zero {row['zero']}, unknown {row['unknown']}, replay {row['replay']})", row["ok"])
+        direct = replay_only_checks(plan, work / "direct")
+        for row in direct:
+            check(f"S40 on the real tools: {row['name']} reads {row['verdict']}: {row['why']}", row["ok"])
+        # The real path with the second simulator broken: a build that "works" and leaves nothing to run. It reads a lead and ends no census.
+        broken = work / "second-run-broken"
+        (broken / "bin").mkdir(parents=True)
+        (broken / "bin" / "verilator").write_text("#!/bin/bash\nexit 0\n")
+        (broken / "bin" / "verilator").chmod(0o755)
+        os.environ["PATH"] = f"{broken / 'bin'}{os.pathsep}{was_path}"
+        got = replay_only_checks(plan, broken / "cases")[1]
+        os.environ["PATH"] = was_path
+        check(f"S50 a second run that cannot start leaves a lead, and says why: {got['why']}",
+              got["verdict"] == "lead" and ("the second run could not say" in got["why"] or got["why"].startswith("they agree")))
+        total = 48 + len(rows) + len(direct)
     else:
         print("SKIP  S18 yosys is not installed, so the small designs did not run")
-        total = 19
+        total = 47
     print(f"rtl-netlist-equiv self-test: {total - failures} of {total} rows passed")
     return 1 if failures else 0
+
+
+def replay_floor(controls: list[dict]) -> None:
+    """A plant on an output the RTL leaves unknown is a fair lead, so one is not a floor. None confirmed anywhere is."""
+    if not any(c.get("replay", {}).get("verdict") == "confirmed" for c in controls):
+        raise Floor(f"no planted mismatch was confirmed in a simulator, so a replay here means nothing: {controls}")
 
 
 def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[list[dict], dict]:
@@ -298,6 +830,7 @@ def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[li
     shutil.rmtree(SCRATCH, ignore_errors=True)
     SCRATCH.mkdir(parents=True)
     wrong = [r for r in instrument_checks(plans["without-abc"], SCRATCH / "instruments") if not r["ok"]]
+    wrong += [r for r in replay_only_checks(plans["without-abc"], SCRATCH / "direct") if not r["ok"]]
     if wrong:
         raise Floor(f"a small design with a known answer got the wrong one, so the bench is wrong: {wrong}")
     rows: list[dict] = []
@@ -327,7 +860,8 @@ def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[li
                 rows.append({"profile": profile, "seed": seed, "plan": mode, "bytes": len(source), **result})
                 progress.write(json.dumps(rows[-1]) + "\n")
                 progress.flush()
-                print(f"{profile}/{seed} {mode}: {result['verdict']} {result['seconds']}s", flush=True)
+                replayed = f" replay {result['replay']['verdict']}: {result['replay']['reason']}" if "replay" in result else ""
+                print(f"{profile}/{seed} {mode}: {result['verdict']} {result['seconds']}s{replayed}", flush=True)
             if not controlled:
                 broken_text = plant_mismatch(source)
                 if broken_text:
@@ -345,6 +879,8 @@ def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[li
                         # A `proved` here is not a floor: the output may be one the RTL leaves unknown, which the
                         # question ignores on purpose. The small designs and each dismissal's own plant hold that floor.
                         controls[-1]["unknown_start"] = again["verdict"]
+                        controls[-1]["replay"] = replay(joined, broken, source, plan, [out / "control-unknown", out / "control"], out / "control-replay")
+                        print(f"{profile}/{seed} planted mismatch: {controls[-1]['replay']['verdict']}: {controls[-1]['replay']['reason']}", flush=True)
                         progress.write(json.dumps({"control": True, **controls[-1]}) + "\n")
                         progress.flush()
                     controlled = result["verdict"] == "counterexample"
@@ -354,6 +890,7 @@ def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[li
         raise Floor("no case ran")
     if not any(c["verdict"] == "counterexample" for c in controls):
         raise Floor(f"no planted mismatch was caught, so a proof here means nothing: {controls or 'no control ran'}")
+    replay_floor(controls)
     return rows, {"controls": controls}
 
 
@@ -382,6 +919,7 @@ def main() -> int:
                "refines_unknown": [r for r in rows if r["verdict"] == "refines_unknown"],
                "by_profile": {k: dict(v) for k, v in sorted(by_profile.items())}, "controls": extra["controls"],
                "counterexamples": [r for r in rows if r["verdict"] == "counterexample"],
+               "confirmed": [r for r in rows if r.get("replay", {}).get("verdict") == "confirmed"],
                "errors": [r for r in rows if r["verdict"] == "error"][:20]}
     (SCRATCH / "summary.json").write_text(json.dumps({"summary": summary, "rows": rows}, indent=1))
     print(json.dumps(summary, indent=1) if args.json else f"rtl-netlist-equiv: {dict(tally)} over {len(rows)} cases, within {args.cycles} cycles")

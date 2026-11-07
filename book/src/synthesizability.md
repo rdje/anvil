@@ -490,7 +490,7 @@ There are five possible answers:
 | --- | --- |
 | `proved` | No output differs within 4 cycles of reset, with inputs free, from all-zero state |
 | `refines_unknown` | It differs from zero, and the netlist only picked a value where the RTL leaves one unknown, which is legal |
-| `counterexample` | It still differs. A lead until it has been replayed in a simulator |
+| `counterexample` | It still differs. The tool [replays it in simulators](#what-a-replay-says) and says `confirmed` or `lead` |
 | `timeout` | No answer in the time allowed, which says nothing either way |
 | `error` | Yosys failed, which is never a proof |
 
@@ -519,7 +519,7 @@ them in 30 s. Nothing went wrong in those runs, and nothing was proved by them e
 mismatch planted in seed 1 is still caught.
 
 A run can fail. Every profile caught a mismatch planted by inverting one top
-output, and five small designs with known answers run first on the real tool.
+output, and eight small designs with known answers run first on the real tools.
 
 **A worked example: why zero is only a question.** Both sides start at zero so
 that an unreset memory holds the same contents in each. But to Yosys, as to the
@@ -555,7 +555,147 @@ What this does not tell you:
 - **40 of the 100 cases get no answer**, and `all-live`, `dedup-identity` and `deep-hierarchy` none at all.
 - **Both sides share Yosys's front end**, so a bug in how it reads the source hits both and stays invisible.
 - **`sv2023-upopts` is skipped**, because Yosys cannot parse `union soft`.
-- **It is a script, not a `tool_matrix` column** yet, and replaying a counterexample is still by hand.
+- **A replay needs a model**, so it reaches only what the solver answers. Random stimulus found [a real bug](#a-real-yosys-bug-found-by-a-replay) where the solver only timed out, and `TRUST-HARDENING.8d` owns making that a route.
+- **18 start states are a sample**, so a bit that moves on a rarer start could still read `confirmed`.
+- **It is a script, not a `tool_matrix` column** yet.
+
+### What a replay says
+
+A model from a solver is one tool's claim, so every counterexample is replayed
+with no hand on it. The model's inputs drive the RTL and its netlist in Icarus, from
+real unknowns, and the two are compared bit by bit. This is a mismatch planted in
+`default` seed 0, as a census prints it:
+
+```text
+default/0 planted mismatch: confirmed: o_0[29] at step 1: the RTL reads 0 and the netlist 1, in Icarus and from all 18 start states in two-state Verilator
+```
+
+A replay gives one of two answers:
+
+| Answer | What it takes |
+| --- | --- |
+| `confirmed` | Icarus reads a difference on a bit the RTL defines. In Verilator, which holds no unknowns, the RTL reads that same value from all 18 start states, and the netlist reads the other value from all 18. A netlist `x` has no value to hold, so it counts only if nothing the RTL shows has moved with the start state up to that step |
+| `lead` | Anything else, and it says why: the RTL leaves the bit unknown, an unknown decided it, the second simulator could not run, or the two agree |
+
+Small designs with known answers hold this on the real tools before any census runs:
+
+| Small design | Replay says | First step |
+| --- | --- | --- |
+| `o = a` against `o = ~a` | `confirmed` | 1 |
+| The netlist is `8'hxx` where the RTL reads `a` | `confirmed` | 1 |
+| Registers with no reset, one loading `a` and the other `~a` | `confirmed` | 2 |
+| Two different async reset values | `confirmed` | 1 |
+| The shape [below](#a-real-yosys-bug-found-by-a-replay) that Yosys 0.68 miscompiles | `confirmed` | 1 |
+| The netlist picks `8'h5a` for a memory word nobody wrote | `lead` | none |
+| A `case` on a memory bit nobody wrote | `lead` | none |
+
+The eighth small design is the same text on both sides. It proves, so there is
+nothing to replay.
+
+On generated designs, measured 2026-11-07 over 2 seeds in each of 10 profiles: 14
+planted mismatches ran, 4 timed out, and all 10 that got an answer read `confirmed`,
+one in every profile.
+
+### A real Yosys bug, found by a replay
+
+`deep-hierarchy` and `dedup-identity` get no answer from the solver, so a replay never
+gets a model there. To exercise it anyway I drove it with 64 steps of random stimulus,
+which proves nothing and costs little. Over 13 designs from `all-live`,
+`deep-hierarchy`, `dedup-identity` and `arithmetic-heavy`, on both plans, two read
+`confirmed` with nothing planted:
+
+```text
+deep-hierarchy/1: u_0__u_1__u_1__o_1[7] at step 38: the RTL reads 0 and the netlist 1, in Icarus and from all 18 start states in two-state Verilator
+dedup-identity/0: u_0__u_1__u_0__o_0[5] at step 5: the RTL reads 1 and the netlist 0, in Icarus and from all 18 start states in two-state Verilator
+```
+
+The fault is in Yosys, and not in ANVIL's RTL or either simulator. Bisecting the
+synthesis script pass by pass puts the first difference at `opt_muxtree`, inside the
+first `opt`, on both designs. It reduces to this:
+
+```systemverilog
+module t(input logic clk, input logic rst_n, input logic [6:0] a, output logic [6:0] o);
+    wire [2:0] k = {1'b0, a[1], 1'b0};
+    always_comb begin
+        casez (k)
+            3'b00?: o = 7'h5f;
+            3'b01?: o = a;
+            3'b10?: o = 7'h57;
+            3'b11?: o = 7'h6f;
+            default: o = 7'h0;
+        endcase
+    end
+endmodule
+```
+
+| `a` | RTL | Netlist from Yosys 0.68, either plan |
+| --- | --- | --- |
+| `1111111` | `1111111` | `1111101` |
+| `0000010` | `0000010` | `0000000` |
+| `0000000` | `1011111` | `1011111` |
+| `1010101` | `1011111` | `1011111` |
+
+The arm `3'b01?` is taken only when `a[1]` is 1, so inside that arm Yosys may rewrite
+`a[1]` as the constant 1. It writes 0. The mask makes two of the four select lines
+constant 0, and `replace_known` in `passes/opt/opt_muxtree.cc` numbers the select lines
+in a table that keeps one entry per value. Every constant reads as the same value, so
+the two constants share an entry, and each select after them is numbered one too low.
+`a[1]` drives line 2 and is numbered 1, so the pass decides the bit belongs to another
+arm, where it would be 0.
+
+Upstream fixed this on 2026-08-11 in `b19d906075`, "Fix replace_known misindexing on
+constant S bits", and released it in Yosys 0.69. This host runs 0.68+post, built just
+before that, so there is nothing to file.
+
+Is that the whole cause? Writing upstream's constant into each miscounted data bit by
+hand, just before the pass, and running the same synthesis gives this, on the
+`without-abc` plan:
+
+| Design | Data bits miscounted | Bits apart, nothing changed | Bits apart, those bits corrected | Defined bits compared |
+| --- | --- | --- | --- | --- |
+| `deep-hierarchy` seed 1 | 3 | 10 | 0 | 22,016 |
+| `dedup-identity` seed 0 | 2 | 367 | 0 | 44,736 |
+
+Reading each design just before the pass finds the shape in 3 of 100 designs, 10 seeds
+in each of 10 profiles, and 0 of 10 at default knobs. The third is `all-live` seed 7,
+which shows no difference in 64 steps of random stimulus, so the shape does not always
+reach an output.
+
+I have not run these on a fixed Yosys. `TRUST-HARDENING.50` holds that, and moving this
+host's Yosys is the owner's call. Until then, a netlist made here can be wrong on this
+shape, and the synthesis columns cannot see it, since they only ask whether Yosys accepted
+the design.
+
+### When a defined bit was an unknown's choice
+
+My first rule called a difference on any bit the RTL defines `confirmed`, and the same
+random runs showed that was wrong. `all-live` seed 3 read 3,364 such bits apart with
+nothing wrong:
+
+```systemverilog
+unique casez (concat_3)
+    2'b0?: casez_mux_0 = 1'h1;
+    2'b1?: casez_mux_0 = mux_0;
+    default: casez_mux_0 = 1'h0;
+endcase
+```
+
+`concat_3` reads `xx` on both sides. A simulator takes `default` on an unknown selector,
+so the RTL reads `0`, and the netlist's mux keeps `x`. Neither is wrong. The `0` only
+looks defined.
+
+So I added a second simulator with no unknowns, first from one start state and then from
+four. `all-live` seed 4 broke four: the RTL held one bit at `0` from all of them and the
+netlist read `1` from one. Over 42 start states the RTL itself reads `1` on 11, so an
+unknown was deciding that bit too. The rule now takes 18 start states and a netlist wrong
+from every one, and it separates these cleanly:
+
+| Design, `without-abc` | Bits apart in Icarus | With an unknown in play | Backed by the second run | Replay says |
+| --- | --- | --- | --- | --- |
+| `all-live` seed 3 | 3,364 | 3,364 | 0 | `lead` |
+| `all-live` seed 4 | 18 | 18 | 0 | `lead` |
+| `deep-hierarchy` seed 1 | 10 | 0 | 10 | `confirmed` |
+| `dedup-identity` seed 0 | 367 | 0 | 367 | `confirmed` |
 
 ## Acceptance divergence across tools
 

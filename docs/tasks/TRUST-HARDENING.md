@@ -97,11 +97,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.8a — a bounded proof now asks whether synthesis preserves behaviour, and its one difference was the bench's starting state`
 
 - ID: `TRUST-HARDENING.8b`
-  Status: `pending`
+  Status: `done`
   Goal: `Replay every counterexample in a simulator automatically.`
   Acceptance: `The tool says a counterexample is a lead until replayed, and today that replay is by hand: I did it once for all-live seed 2 with a scratch script. Parse the model's stimulus, write the netlist, run RTL and netlist in Icarus from real unknowns, and compare bit by bit, with a planted mismatch proving the comparison can fail. A difference on a bit the RTL defines is a confirmed finding; anything else stays a lead, with the reason. WATCH: async2sync keeps clocking its register during reset, so after reset release the model's state can differ from a simulator's. Both sides share it, so it creates no false difference, but a replay can stop matching the model's values at that step, and the replay must say which step it can vouch for.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `DONE 2026-11-07. EVERY COUNTEREXAMPLE IS NOW REPLAYED, AND THE ACCEPTANCE'S OWN RULE TURNED OUT TO BE WRONG. (1) THE PATH: the model's stimulus is read, the netlist written by the plan's own steps, and both run in Icarus from real unknowns, with reset falling after time 0 so an async reset acts. Each row carries its replay, and how many steps it followed the model through. (2) THE RULE CHANGED, ON MEASUREMENT: the leaf said a difference on a bit the RTL defines is a confirmed finding. .49 shows why not: case on an x selector takes default, so the RTL looks defined where the netlist correctly keeps x, 3,364 bits on all-live seed 3 with nothing wrong. Confirmed now takes Icarus plus two-state Verilator from 18 start states, the RTL steady at the value Icarus read and the netlist wrong from every start with one value. A netlist x needs nothing the RTL shows to have moved up to that step. (3) CHECKS: self-test 56 of 56, 8 small designs on real tools. 21 strict controls on one passing baseline on the final script, each reading its own row, and one reading the crash its mutation causes. 3 of them were silent on earlier versions and each exposed something real: S36 did not test what it claimed, an uncaught FileNotFoundError could end a census, and no row reached the failed-second-run path. (4) FINAL CENSUS, 2 seeds in 10 profiles: 40 cases, 24 proved, 16 timeout, 0 counterexample, 0 error. 14 plants ran, 4 timed out, all 10 answered read confirmed, one per profile. (5) THE WATCH IN THIS LEAF: async2sync did not part from a simulator on the design tried, 6 of 6 cycles followed, with a forced second reset changing nothing. follows_model_through reports it if it ever does. (6) WHAT REMAINS: a replay needs a model, so it reaches only what the solver answers, which .8d now owns. 18 starts are a sample. Without Verilator a difference stays a lead. A plant cannot reach a struct output, which .52 owns.`
+  Commit: `TRUST-HARDENING.49 — a replay on designs the solver cannot answer found a real Yosys miscompile, and a counterexample now has to hold in two simulators`
 
 - ID: `TRUST-HARDENING.8c`
   Status: `pending`
@@ -113,7 +113,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING.8d`
   Status: `pending`
   Goal: `Get an answer on the profiles that only time out.`
-  Acceptance: `On the census before .8a closed, 30 of 100 cases were a timeout: dedup-identity and deep-hierarchy every time, arithmetic-heavy 8 of 10, types-max 2 of 10. A timeout is reported honestly as no answer, but it means this check says nothing about those profiles at all. Measure what the time goes on, then try the cheap routes first: a longer limit on a few cases to find out whether they ever finish, a smaller generation size, fewer cycles, or proving one module at a time. State what remains unanswered. [ADDED 2026-11-07, from .41: all-live used to answer and no longer does, 8 proved and 2 refines_unknown to 10 timeout, once its designs stopped folding their selectors and gained 3.8 times the moving nets. That makes 40 of 100 cases, and all-live is the profile a netlist answer would mean the most on.]`
+  Acceptance: `On the census before .8a closed, 30 of 100 cases were a timeout: dedup-identity and deep-hierarchy every time, arithmetic-heavy 8 of 10, types-max 2 of 10. A timeout is reported honestly as no answer, but it means this check says nothing about those profiles at all. Measure what the time goes on, then try the cheap routes first: a longer limit on a few cases to find out whether they ever finish, a smaller generation size, fewer cycles, or proving one module at a time. State what remains unanswered. [ADDED 2026-11-07, from .41: all-live used to answer and no longer does, 8 proved and 2 refines_unknown to 10 timeout, once its designs stopped folding their selectors and gained 3.8 times the moving nets. That makes 40 of 100 cases, and all-live is the profile a netlist answer would mean the most on.] [ADDED 2026-11-07, from .8b and .49: RANDOM STIMULUS IS A ROUTE, MEASURED. The replay driven by 64 random steps instead of a model found a real Yosys miscompile on 2 of 13 designs where the solver only times out, which no amount of waiting for the solver would have told me sooner. It proves nothing, so a clean run is still no answer, but it can falsify. Decide whether it joins the census as its own verdict, say simulated_agree, and how many steps it runs, since a run took from 2 s to 20 minutes a design, and arithmetic-heavy seed 0's gate-level simulation hit its 900 s limit. Only a bit that survives .8b's rule can read as a finding. It also reaches an owner question: if this is an oracle, is it inside "no bundled oracle"? I read it as inside, since it compares a tool's output with its own input.]`
   Verification: `pending`
   Commit: `pending`
 
@@ -401,35 +401,65 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `pending`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.49`
+  Status: `done`
+  Goal: `Root-cause the three designs whose RTL and netlist part in simulation where the solver only timed out.`
+  Acceptance: `From .8b, which replayed random stimulus through the same path on designs the proof cannot answer. With no plant at all, 3 of 12 designs read confirmed on both synthesis plans. all-live seed 3: the RTL defines a bit and the netlist reads x from step 1, 3,363 bits, and once 0 against 1. deep-hierarchy seed 1: 10 bits, both defined, first u_0__u_1__u_1__o_1[7] at step 38. dedup-identity seed 0: 367 bits, both defined, first u_0__u_1__u_0__o_0[5] at step 5. Rule on each with evidence and no guessing: which of ANVIL's RTL, a Yosys pass, Icarus or the replay's own stimulus and start state is responsible. Use a second simulator that holds no unknowns, and a pass-by-pass bisect of the synthesis script. A real miscompile gets a minimal repro and a line in the upstream-filing list. A design that means nothing definite gets a generator leaf. If the replay calls something confirmed that is not a defect, the verdict has to change, because .8b's Acceptance calls this a confirmed finding.`
+  Verification: `DONE 2026-11-07. TWO WERE A REAL YOSYS BUG, TWO WERE MY OWN RULE, AND NOTHING WAS ANVIL'S FAULT. (1) deep-hierarchy seed 1 and dedup-identity seed 0, on both plans: a miscompile in Yosys 0.68's opt_muxtree. Icarus and Verilator agree on it, at steps 38 and 5. A pass-by-pass bisect puts the first difference at the first opt_muxtree, with 0 differences before it and 10 and 367 after. CAUSE, read in passes/opt/opt_muxtree.cc at this host's exact commit c12172fb: replace_known numbers the selects with an idict, which keeps one entry per value, and sig2bits returns -1 for every constant, so with two constant selects each later select is numbered one too low, and a data bit that is its own arm's select is rewritten to 0 where it is 1. FIXED UPSTREAM by b19d906075 on 2026-08-11, released in 0.69, so there is nothing to file. Reproduced in 13 lines, held as OPT_MUXTREE_MISCOUNT with a self-test row, and in the book. (2) IS IT THE WHOLE CAUSE: writing upstream's constant into the 3 and 2 miscounted data bits by hand, before the same synth -flatten -noabc, takes the differences from 10 to 0 of 22,016 defined bits and from 367 to 0 of 44,736. The same round trip with nothing changed keeps 10 and 367. (3) all-live seed 3 was no defect: 3,364 bits, all with an unknown in play, a case on an xx selector, and the verdict had to change, which .8b now holds. (4) all-live seed 4, once struct ports could be replayed, read confirmed under my second attempt, 4 start states, with the netlist wrong from 1. Over 42 starts the RTL itself reads 1 on 11, so that was false too, and it is why the rule now takes 18 and a netlist wrong from all of them. (5) HOW OFTEN: the shape is in 3 of 100 designs read just before the pass, 10 seeds in each of 10 profiles, 0 of 10 at default knobs. The third, all-live seed 7, shows nothing in 64 random steps. (6) OF THE 13 DESIGNS: 2 confirmed, 2 leads with an unknown in play, 8 agree on both plans, and arithmetic-heavy seed 0 agrees on with-abc and hit the 900 s simulation limit on without-abc. (7) WHAT I COULD NOT DO: run these on a fixed Yosys. I tried to unpack the 0.70 bottle into scratch, without touching the host's install, and the session's permission check refused downloading, patching, signing and running that binary. I did not route around it. So the claim that upstream's fix cures this rests on upstream's diff and on (2), which applies its rule by hand. .50 holds the retest. (8) WHAT THIS LEAVES: a netlist made on this host can be wrong on this shape, and the Yosys columns cannot see that, since they only ask whether Yosys accepted the design.`
+  Commit: `TRUST-HARDENING.49 — a replay on designs the solver cannot answer found a real Yosys miscompile, and a counterexample now has to hold in two simulators`
+
+- ID: `TRUST-HARDENING.50`
+  Status: `deferred`
+  Goal: `Move this host to a Yosys without the opt_muxtree miscount, if the owner says so, and retest.`
+  Acceptance: `Deferred to the owner, since it changes a tool on a shared machine, and every banked figure names Yosys 0.68. The newest release is 0.70, dated 2026-10-13, and the fix, b19d906075, is in 0.69. THE CONSEQUENCE OF WAITING: a netlist made here can be wrong on the shape .49 found, which is in 3 of 100 designs across the profiles and 0 of 10 at default knobs, and no Yosys column can see that, since they only ask whether Yosys accepted a design. AFTER THE MOVE: the self-test's OPT_MUXTREE_MISCOUNT row must read agreement. Replay deep-hierarchy seed 1 and dedup-identity seed 0 with the random stimulus from .49, which must read agreement on both plans. Re-run the census and every banked Yosys figure, since a newer Yosys may also change warnings and timings. A SMALLER STEP, ALSO THE OWNER'S: I tried to run 0.70 from a scratch copy of the Homebrew bottle, which changes nothing on the host, and this session's permission check refused downloading, patching, signing and running that binary. Allowing it would settle the retest without moving the host's tool.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.51`
+  Status: `pending`
+  Goal: `Name the pass that introduced a confirmed difference, with no hand on it.`
+  Acceptance: `From .49. A confirmed row says that a netlist is wrong, and it took me a scratch script to learn that opt_muxtree did it: write each prefix of the plan's expanded script, replay it, and read the first prefix that differs. Automate that for a confirmed row. WATCH, both measured in .49: some intermediate stages cannot be simulated at all, since Icarus rejects what write_verilog writes after alumacc and memory_map, so a bisect has to say which stages it skipped and not read them as clean. And writing the RTL before proc reads as thousands of differences that are not real, so the first prefix has to come after proc. A control: a design with a mismatch planted between two named passes must name the later one.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.52`
+  Status: `pending`
+  Goal: `Plant a mismatch on a design whose top outputs are in a struct.`
+  Acceptance: `From .49. plant_mismatch returned nothing on all-live seed 4, whose only output is a packed struct, so that design gets no control, and the census moves on to the next seed. Nothing went wrong in any census so far, but a profile made only of such designs would reach the no-caught-mismatch floor for a reason that has nothing to do with the bench. Measure how many designs per profile have no plantable output, and plant on the struct's bits, with a planted struct output reading confirmed and read back through the replay.`
+  Verification: `pending`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.8b` | `pending` | A counterexample is only a lead until replayed, and replay is by hand. |
-| 2 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
-| 3 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
-| 4 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 5 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 6 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
-| 7 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
-| 8 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 9 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 10 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 11 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 12 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 13 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 14 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 15 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 16 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 17 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 18 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 19 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 20 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 21 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 22 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
-| 23 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
-| 24 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
-| 25 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
+| 1 | `TRUST-HARDENING.8c` | `pending` | The parent asks for a column, and this is still a standalone census. |
+| 2 | `TRUST-HARDENING.8d` | `pending` | A third of the cases get no answer at all. |
+| 3 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
+| 4 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
+| 5 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 6 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 7 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
+| 8 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
+| 9 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 10 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 11 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 12 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 13 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 14 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 15 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 16 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 17 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 18 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 19 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 20 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 21 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 22 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 23 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
+| 24 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 25 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
+| 26 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
+| 27 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -456,8 +486,15 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.45` | `done` | **1 % of designs at default knobs went uncompared.** With no data inputs the check drove nothing. The clock runs now, and one such design at once caught the Verilator bug. |
 | — | `TRUST-HARDENING.41` | `done` | **A constant selector held `all-live` still, and nets per input bit did not.** Refusing one takes it from 84.4 % to 61.2 %, on four profiles and not at `default`. It cost `all-live` its netlist answer, which `.8d` now carries. |
 | — | `TRUST-HARDENING.48` | `done` | **A test had failed since `.37`, and my focused checks never ran its target.** The test asserted a measurement and now asserts the property. A source change now has to pass every fast target to land. |
+| — | `TRUST-HARDENING.8b` | `done` | **Every counterexample is replayed, in two simulators.** A difference only in Icarus is a lead, since an unknown can decide what a simulator prints. |
+| — | `TRUST-HARDENING.49` | `done` | **A real Yosys miscompile, in `opt_muxtree`, on 2 of 13 designs the solver cannot answer.** Fixed upstream in 0.69, and this host runs 0.68. |
 
 ## Decisions
+
+- `2026-11-07`: **A simulator's defined bit is not evidence on its own.** `case` on an `x` takes `default`, so a bit can look defined with an unknown deciding it. Confirming a difference now takes a second simulator with no unknowns, across start states, because the first rule called 3,364 bits wrong on a design with nothing wrong.
+- `2026-11-07`: **Steady across a few samples is not steady.** Four start states called a bit steady that moves on 11 of 42. A rule built on samples says how many it took and why, and this one also asks the netlist to be wrong from every start, which is what a deterministic miscompile does.
+- `2026-11-07`: **Replay and solver answer different questions, and the replay reached a bug the solver could not.** The solver timed out on both designs. Random stimulus through the same path falsified them in minutes, so `.8d` now weighs that as a route.
+- `2026-11-07`: **A tool bug upstream already fixed still gets a leaf.** Nothing to file, but this host carries it, so `.50` holds the move and the retest, and the reproducer lives in the self-test.
 
 - `2026-11-07`: **A check I choose per slice can only see what I thought of.** `.37` broke a test in a target I never ran, and 6 commits carried it. The fast targets now run on every source commit, listed from `tests/`, and no longer by my judgment.
 - `2026-11-07`: **A test asserts the property, and a count on these seeds is a measurement.** "A qualifier in every module" passed until a stream shift, and said less than what it replaced it with: the qualifier lands on every gate that can take it.
@@ -551,6 +588,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-11-07` | `TRUST-HARDENING.8b`, `.49` | Self-test on real tools; 21 strict controls; census over 2 seeds in 10 profiles; random-stimulus replay on 13 designs; pass-by-pass bisect; upstream's rule applied by hand through the same synthesis; shape scan over 100 designs; 42-start measurement | 56 of 56, 21 of 21 detected. 40 cases, 24 proved, 16 timeout, 10 of 10 answered plants confirmed. 10 to 0 and 367 to 0 with upstream's rule, and 10 and 367 unchanged in the control. Not run on a fixed Yosys. |
 | `2026-11-07` | `TRUST-HARDENING.48` | Bisect with forced rebuilds; the banked `--case-qualifier-gate` command on Verilator, both Yosys modes and Icarus; whole `cargo test --no-fail-fast`; `probe_commit_slice.sh` 22 rows; 13 strict controls | `coverage_gaps = []` and 52/0 on every column, 318 qualified statements. 1,267 passed, 0 failed, 31 ignored. |
 | `2026-11-07` | `TRUST-HARDENING.41` | Census at 5 seeds and 256 vectors; sweeps on Verilator 5.050 and on a scratch 5.054, plus 20 seeds of the 4 changed profiles; `rtl_netlist_equiv` on those 4; 200 default designs old against new; memories over 32 seeds; `cargo test` with the new test; `hunt_sweep --self-test` 13 rows; reverifier self-test; 12 strict controls | `all-live` 84.4 % to 61.2 %. 54 of 55 on 5.050, the known bug on an identical design, and 135 of 135 on 5.054. `default` identical. `all-live` loses its netlist answer. Full `cargo test` 1,266 passed and 1 failed, the failure dating from `.37` and now `.48`. |
 | `2026-11-07` | `TRUST-HARDENING.45` | `cargo test --test diff_sim`, with both simulators on a counter and 2 strict controls; 280 testbenches old against new; 360 hunts on Verilator 5.050 and 5.054; `scripts/hygiene.sh`; `scripts/book_gate.sh`. | 278 identical, and the 2 that moved have no data inputs. Ran on 60 of 60 throughout. |
@@ -582,6 +620,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.8b`, `.49` | `TRUST-HARDENING.49 — a replay on designs the solver cannot answer found a real Yosys miscompile, and a counterexample now has to hold in two simulators` | Moves no generated output. |
 | `TRUST-HARDENING.48` | `TRUST-HARDENING.48 — a test had failed since .37 and no check I ran could see it, and a source change now has to pass every fast target to land` | Moves no generated output. |
 | `TRUST-HARDENING.41` | `TRUST-HARDENING.41 — what held all-live still was a constant selector, and refusing one takes it from 84.4 % to 61.2 %` | Moves 3 sweep profiles and 1 preset. `default` and the goldens are byte-identical. |
 | `TRUST-HARDENING.45` | `TRUST-HARDENING.45 — a design with no data inputs now gets compared, which was 1 % of designs at default knobs` | Moves only a testbench with no data inputs. |
@@ -611,6 +650,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-11-07`: `.8b` and `.49` closed. A counterexample is replayed in two simulators, a Yosys 0.68 miscompile is root-caused, and `.50`, `.51` and `.52` opened.
 - `2026-11-07`: `.48` closed, and `commit_slice.sh` now runs every fast target on a source change.
 - `2026-11-07`: `.46`, `.47` and `.48` registered from `.41`, and `.8d` and `.20` updated with what it measured.
 - `2026-11-07`: `.45` registered from `.38`.

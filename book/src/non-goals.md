@@ -14,8 +14,9 @@ Differential testing is delivered, on tools you install. `--diff-sim` drives
 Icarus and Verilator through the same stimulus and compares their traces, and
 `anvil hunt --diff-sim` sweeps that over seeds. A disagreement between them is the
 finding, and no answer of ours decides it. `scripts/rtl_netlist_equiv.py` is the
-same kind of check: Yosys reads both the RTL and its netlist and Yosys's solver
-compares them, so ANVIL only asks the question.
+same kind of check: Yosys reads both the RTL and its netlist, Yosys's solver
+compares them, and any difference is replayed in Icarus and Verilator, so ANVIL
+only asks the question.
 
 Why: the scope is already large. An oracle doubles the implementation
 effort and introduces a second correctness question (is our

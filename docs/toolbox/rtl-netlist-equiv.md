@@ -17,8 +17,12 @@ for an unknown. So a difference from zero is asked again from unknown state, whe
 unknown is free and a bit it defines must match. It is dismissed only if that proves and a mismatch planted in
 that same design is still caught.
 
-**It cannot call a broken run clean.** Five small designs with answers known in advance go through both questions
-on the real tool before anything else, and a wrong answer stops the run. Each profile then runs with one top
+**It replays every counterexample in two simulators.** The model's inputs drive the RTL and its netlist in Icarus from
+real unknowns, and a difference on a bit the RTL defines is only a candidate. It then has to hold in Verilator, which
+has no unknowns, from 18 start states, or it stays a `lead` and says why.
+
+**It cannot call a broken run clean.** Eight small designs with answers known in advance go through the real tools
+before anything else, and a wrong answer stops the run. Each profile then runs with one top
 output inverted until one reaches an answer: `proved` on that is an immediate stop, and a run with no caught
 mismatch at all is a floor. A solver timeout is no answer, an error is never a proof, and the verdict comes from
 exact strings, since `sat -timeout 30` in the echoed command is not a timeout.
@@ -26,7 +30,7 @@ exact strings, since `sat -timeout 30` in the echoed command is not a timeout.
 ## How to run it
 
 ```bash
-python3 scripts/rtl_netlist_equiv.py --self-test                # 24 rows, 5 of them on real Yosys
+python3 scripts/rtl_netlist_equiv.py --self-test                # 56 rows, 10 of them on real tools
 python3 scripts/rtl_netlist_equiv.py --seeds 2 --profiles default
 python3 scripts/rtl_netlist_equiv.py --seeds 5 --json           # every profile: over half an hour
 ```
@@ -44,7 +48,7 @@ if it gave a counterexample, and **a run wipes the last run's designs, so copy o
 | --- | --- |
 | `proved` | No output differs within N cycles of reset, with inputs free, from all-zero state |
 | `refines_unknown` | It differs from zero, and it is proved from unknown state, with a planted mismatch caught there. The netlist picked a value where the RTL leaves one unknown, which is legal |
-| `counterexample` | It still differs. A lead until it has been replayed in a simulator |
+| `counterexample` | It still differs, and the row carries its replay: `confirmed` or `lead` |
 | `timeout` | No answer in the time allowed, which says nothing either way |
 | `error` | Yosys failed, which is never a proof |
 
@@ -82,6 +86,49 @@ memory is never written. From zero the RTL reads 0 there, so it writes. Replayed
 read and the enable are both `x`, and over 4 cycles the RTL and netlist agreed on all 348 of 400 output bits the RTL
 defines, with the other 52 unknown in both. So Yosys did nothing wrong and the bench's starting state did.
 
+**Measured again `2026-11-07`** at the close of `TRUST-HARDENING.8b`, 2 seeds in each of 10 profiles, same settings: 40 cases, 24
+`proved`, 16 `timeout`, 0 `counterexample`, 0 `error`. 14 planted mismatches ran, 4 timed out, and all 10 that got an answer
+replayed as `confirmed`, one in every profile.
+
+## How a replay reads
+
+`confirmed` needs all of this. Icarus reads a difference on a bit the RTL defines. In Verilator with `--x-initial unique
+--x-assign unique`, from all zeros, all ones and 16 random seeds, the RTL reads that same value from every start and the netlist
+reads the other value from every start. A netlist `x` has no value to hold, so instead nothing the RTL shows may have moved with the
+start state up to that step, and the netlist must be wrong from at least one start. Anything else is a `lead` with the reason.
+Only a candidate pays for the two Verilator builds, and a replay that reached them took 6 to 138 s on the designs tried. DFG is off, since Verilator
+5.048 to 5.050 miscompile a nested shift in it.
+
+**It took three tries to get this right, and each failure was measured.** Icarus alone called `all-live` seed 3 `confirmed` on
+3,364 bits: `case` on an `x` selector takes `default`, so the RTL reads `0` where the netlist correctly keeps `x`. One two-state
+run from zero then failed a small design, where Yosys writes `assign o = 7'hxx` for a `case` on a memory nobody writes. Four start
+states then called `all-live` seed 4 `confirmed`, on a bit the RTL itself reads as 1 on 11 of 42 starts.
+
+| Design, `without-abc`, 64 random steps | Bits apart in Icarus | With an unknown in play | Backed by the second run | Replay |
+| --- | --- | --- | --- | --- |
+| `all-live` seed 3 | 3,364 | 3,364 | 0 | `lead` |
+| `all-live` seed 4 | 18 | 18 | 0 | `lead` |
+| `deep-hierarchy` seed 1 | 10 | 0 | 10 | `confirmed` |
+| `dedup-identity` seed 0 | 367 | 0 | 367 | `confirmed` |
+
+**`async2sync` did not part from a simulator on the design tried.** It keeps clocking a register during reset, where a simulator holds
+it. On an async-reset design over 6 cycles the replay followed the model through all 6, and a forced second reset changed nothing.
+`follows_model_through` reports it if that ever changes, and a self-test row holds that.
+
+## What it found
+
+**A real Yosys miscompile, in `opt_muxtree`, on `deep-hierarchy` seed 1 and `dedup-identity` seed 0**, both on both plans, where the
+solver only times out. A `case` arm carries its own selector bit as data, and two other selects are constant. `replace_known` numbers
+the selects with an `idict`, which keeps one entry per value, and `sig2bits` returns -1 for every constant, so each later select is
+numbered one too low, and the data bit is rewritten to 0 where it is 1. Fixed upstream by `b19d906075` on 2026-08-11, in Yosys 0.69,
+and this host's 0.68+post is `c12172fb`, from just before it. The script holds the 13-line reproducer as `OPT_MUXTREE_MISCOUNT`, and a
+self-test row reads it as `confirmed` while the bug is present and agreement once it is gone, so that row does not go red on an upgrade.
+
+Writing upstream's constant into the 3 and 2 miscounted data bits by hand before the pass, through the same `synth -flatten -noabc`,
+takes the differences from 10 to 0 of 22,016 defined bits and from 367 to 0 of 44,736, and the control with nothing changed keeps 10 and
+367. The shape is in 3 of 100 designs read just before the pass, 0 of 10 at default knobs, and the third, `all-live` seed 7, shows nothing
+in 64 random steps. It has not been run on a fixed Yosys: `TRUST-HARDENING.50`.
+
 **A small design caught my own misreading of a flag.** I believed `miter -equiv` ignored bits the RTL leaves unknown,
 and that design's second question proved, which looked like confirmation. It proved only because the netlist was
 unknown on those same bits. The small design where a netlist picks `8'h5a` for a never-written word disagreed, and
@@ -96,8 +143,13 @@ it takes `-ignore_gold_x` to ask the question I meant.
   RTL does not.
 - **Both sides share Yosys's front end**, so a bug in how it reads the source hits both and stays invisible, and a
   checker can have bugs of its own. That is why a counterexample is only a lead.
-- **Replay is by hand** today. `TRUST-HARDENING.8b` owns automating it, and this run needed it once, on the case above.
+- **A replay needs a model**, so it reaches only what the solver answers. The bug above came from driving the same path with random
+  stimulus by hand, which is what `TRUST-HARDENING.8d` owns making a route. That run took up to 20 minutes for one design on one plan, and on `arithmetic-heavy`
+  seed 0 the gate-level simulation hit its 900 s limit on the `without-abc` plan.
+- **18 start states are a sample**, so a bit that moves on a rarer start could still read `confirmed`.
+- **A replay needs Icarus and Verilator.** Without Verilator a difference stays a `lead`, and says so.
+- **A plant cannot reach a struct output**, so a design with only those gets no control. `TRUST-HARDENING.52` owns that.
 - **`sv2023-upopts` is skipped**, because Yosys cannot parse `union soft`. The warning census reports that.
 - **It is a census, not a `tool_matrix` column** yet. `TRUST-HARDENING.8c` owns that.
 - **Zero counterexamples in 60 answered cases is not a clean bill.** It is 4 cycles, on one tool, over 5 seeds per
-  profile.
+  profile, and `.49` then found a real miscompile on two designs those cases never answered.
