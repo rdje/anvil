@@ -94,6 +94,7 @@
 //! reset-defined array contents, so equal write/read cones are not proof
 //! that two independent memory instances store equal state.
 
+use super::intern::fold_associative_literal;
 use super::types::{
     Flop, FlopId, FlopMux, FsmEncoding, FsmId, GateOp, Module, MuxArm, Node, NodeId, PortId,
     ResetKind,
@@ -2006,7 +2007,7 @@ pub fn fold_mixed_associative_constants(m: &mut Module) -> u32 {
     let mut node_remap: HashMap<NodeId, NodeId> = HashMap::new();
     let mut simplified = 0u32;
 
-    for node_id in 0..m.nodes.len() as NodeId {
+    'gates: for node_id in 0..m.nodes.len() as NodeId {
         let snapshot = match &m.nodes[node_id as usize] {
             Node::Gate {
                 op,
@@ -2054,14 +2055,11 @@ pub fn fold_mixed_associative_constants(m: &mut Module) -> u32 {
                     value,
                 } if *const_width == width => {
                     const_count += 1;
-                    const_acc = match op {
-                        GateOp::And => const_acc & *value,
-                        GateOp::Or => const_acc | *value,
-                        GateOp::Xor => const_acc ^ *value,
-                        GateOp::Add => const_acc.wrapping_add(*value) & bitmask(width),
-                        GateOp::Mul => const_acc.wrapping_mul(*value) & bitmask(width),
-                        _ => unreachable!(),
+                    let Some(combined) = fold_associative_literal(op, width, const_acc, *value)
+                    else {
+                        continue 'gates;
                     };
+                    const_acc = combined;
                 }
                 _ => dynamic.push(operand),
             }
@@ -2071,7 +2069,8 @@ pub fn fold_mixed_associative_constants(m: &mut Module) -> u32 {
             continue;
         }
 
-        let keep_aggregate = const_acc != identity || dynamic.is_empty();
+        let has_literal_identity = op != GateOp::And || width <= u128::BITS;
+        let keep_aggregate = !has_literal_identity || const_acc != identity || dynamic.is_empty();
         if keep_aggregate {
             let (cid, _is_new) = m.intern_constant(width, const_acc);
             dynamic.push(cid);
@@ -3840,6 +3839,38 @@ mod tests {
             ),
             "post-remap associative pass should still dedup idempotent duplicates even without a same-op child splice"
         );
+    }
+
+    #[test]
+    fn late_wide_constant_folds_preserve_carries_and_masks() {
+        let mut m = Module::default();
+        let input = push_primary(&mut m, 0, 256);
+        let low_mask = push_constant(&mut m, 256, u128::MAX);
+        let other_mask = push_constant(&mut m, 256, u128::MAX);
+        let one = push_constant(&mut m, 256, 1);
+        let two = push_constant(&mut m, 256, 2);
+        let add = push_raw_gate(&mut m, GateOp::Add, vec![input, low_mask, one], 256);
+        let multiply = push_raw_gate(&mut m, GateOp::Mul, vec![input, low_mask, two], 256);
+        let masked = push_raw_gate(&mut m, GateOp::And, vec![input, low_mask, other_mask], 256);
+
+        assert_eq!(fold_mixed_associative_constants(&mut m), 1);
+        for id in [add, multiply] {
+            assert!(
+                matches!(&m.nodes[id as usize], Node::Gate { operands, .. } if operands.len() == 3)
+            );
+        }
+        let Node::Gate { operands, .. } = &m.nodes[masked as usize] else {
+            panic!("the wide and must keep its low-bit mask");
+        };
+        assert_eq!(operands.len(), 2);
+        assert!(operands.contains(&input));
+        assert!(operands.iter().any(|&id| matches!(
+            m.nodes[id as usize],
+            Node::Constant {
+                width: 256,
+                value: u128::MAX
+            }
+        )));
     }
 
     #[test]

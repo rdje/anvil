@@ -640,6 +640,10 @@ src/
 │                     payload width. A left shift that could set a bit
 │                     above bit 127 stays in the RTL. The interval and
 │                     exhaustive cone proofs stop at wide values.
+│                     Interning and settled-graph aggregation share
+│                     checked arithmetic for wide constant payloads.
+│                     Mask, comparison, and reduction rules distinguish
+│                     the payload maximum from a full-width all-ones value.
 │                     An inherent `impl Module` in a sibling module is legal
 │                     in the defining crate, so NO call site changed and NO
 │                     field visibility widened — `gate_instances` and

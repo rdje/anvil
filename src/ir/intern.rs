@@ -19,6 +19,30 @@
 
 use super::types::{DepSet, GateOp, Module, Node, NodeId};
 
+/// Combine two literal payloads when the result fits the IR representation.
+pub(super) fn fold_associative_literal(
+    op: GateOp,
+    width: u32,
+    lhs: u128,
+    rhs: u128,
+) -> Option<u128> {
+    let mask = if width >= u128::BITS {
+        u128::MAX
+    } else {
+        (1u128 << width) - 1
+    };
+    match op {
+        GateOp::And => Some(lhs & rhs),
+        GateOp::Or => Some(lhs | rhs),
+        GateOp::Xor => Some(lhs ^ rhs),
+        GateOp::Add if width > u128::BITS => lhs.checked_add(rhs),
+        GateOp::Mul if width > u128::BITS => lhs.checked_mul(rhs),
+        GateOp::Add => Some(lhs.wrapping_add(rhs) & mask),
+        GateOp::Mul => Some(lhs.wrapping_mul(rhs) & mask),
+        _ => unreachable!("only associative gates combine literal operands"),
+    }
+}
+
 impl Module {
     /// Intern a gate expression and return its `NodeId`.
     ///
@@ -392,6 +416,7 @@ impl Module {
             };
             if let (Some(lhs), Some(rhs)) = (lhs_const, rhs_const_any_width) {
                 let result = match op {
+                    GateOp::Sub if width > u128::BITS => lhs.checked_sub(rhs)?,
                     GateOp::Sub => lhs.wrapping_sub(rhs) & all_ones,
                     GateOp::Shl => {
                         if lhs == 0 || rhs >= u128::from(width) {
@@ -446,6 +471,13 @@ impl Module {
         // Associative path: scan for absorbing, then drop identity
         // operands in place.
         let before = operands.len();
+        let identity = match op {
+            GateOp::Add | GateOp::Xor | GateOp::Or => 0,
+            GateOp::Mul => 1,
+            GateOp::And => all_ones,
+            _ => unreachable!(),
+        };
+        let has_literal_identity = op != GateOp::And || width <= u128::BITS;
 
         // 0. All-constant evaluation: if every operand is a same-
         //    width constant, evaluate the expression directly and
@@ -459,20 +491,9 @@ impl Module {
             .map(|id| const_of(*id, &self.nodes))
             .collect();
         if let Some(values) = all_const_values {
-            let result = match op {
-                GateOp::And => values.iter().copied().fold(all_ones, |acc, v| acc & v),
-                GateOp::Or => values.iter().copied().fold(0u128, |acc, v| acc | v),
-                GateOp::Xor => values.iter().copied().fold(0u128, |acc, v| acc ^ v),
-                GateOp::Add => values
-                    .iter()
-                    .copied()
-                    .fold(0u128, |acc, v| acc.wrapping_add(v) & all_ones),
-                GateOp::Mul => values
-                    .iter()
-                    .copied()
-                    .fold(1u128, |acc, v| acc.wrapping_mul(v) & all_ones),
-                _ => unreachable!(),
-            };
+            let result = values.into_iter().try_fold(identity, |acc, value| {
+                fold_associative_literal(op, width, acc, value)
+            })?;
             self.fold_identities_applied += 1;
             let (cid, is_new) = self.intern_constant(width, result);
             crate::trace_verbose!(
@@ -491,7 +512,7 @@ impl Module {
             if let Some(v) = const_of(id, &self.nodes) {
                 let absorbs = match op {
                     GateOp::Mul | GateOp::And => v == 0,
-                    GateOp::Or => v == all_ones,
+                    GateOp::Or => width <= u128::BITS && v == all_ones,
                     _ => false,
                 };
                 if absorbs {
@@ -520,30 +541,18 @@ impl Module {
         // replacement constant before the identity pass. This keeps
         // emitted Add/Mul surfaces free of repeated constant
         // operands like `1 + x + 1`, while preserving semantics.
-        let identity: u128 = match op {
-            GateOp::Add | GateOp::Xor | GateOp::Or => 0,
-            GateOp::Mul => 1,
-            GateOp::And => all_ones,
-            _ => return None,
-        };
         let mut const_count = 0usize;
         let mut const_acc = identity;
         for &id in operands.iter() {
             if let Some(v) = const_of(id, &self.nodes) {
                 const_count += 1;
-                const_acc = match op {
-                    GateOp::And => const_acc & v,
-                    GateOp::Or => const_acc | v,
-                    GateOp::Xor => const_acc ^ v,
-                    GateOp::Add => const_acc.wrapping_add(v) & all_ones,
-                    GateOp::Mul => const_acc.wrapping_mul(v) & all_ones,
-                    _ => unreachable!(),
-                };
+                const_acc = fold_associative_literal(op, width, const_acc, v)?;
             }
         }
         if const_count >= 2 {
             operands.retain(|id| const_of(*id, &self.nodes).is_none());
-            let keep_aggregate = const_acc != identity || operands.is_empty();
+            let keep_aggregate =
+                !has_literal_identity || const_acc != identity || operands.is_empty();
             if keep_aggregate {
                 let (cid, _is_new) = self.intern_constant(width, const_acc);
                 operands.push(cid);
@@ -557,12 +566,14 @@ impl Module {
         }
 
         // 3. Identity elements: drop in place.
-        operands.retain(|id| {
-            !matches!(
-                &self.nodes[*id as usize],
-                Node::Constant { width: w, value } if *w == width && *value == identity
-            )
-        });
+        if has_literal_identity {
+            operands.retain(|id| {
+                !matches!(
+                    &self.nodes[*id as usize],
+                    Node::Constant { width: w, value } if *w == width && *value == identity
+                )
+            });
+        }
 
         if operands.len() == before {
             // Nothing folded.
@@ -889,6 +900,9 @@ impl Module {
                 // rather than a Gate.
                 if let Some((src_w, src_val)) = const_of(operands[0], &self.nodes) {
                     debug_assert_eq!(src_w, width);
+                    if width > u128::BITS {
+                        return None;
+                    }
                     let mask: u128 = if width >= 128 {
                         u128::MAX
                     } else {
@@ -980,8 +994,8 @@ impl Module {
                         match op {
                             GateOp::Gt if lhs_v == 0 => Some(0),
                             GateOp::Le if lhs_v == 0 => Some(1),
-                            GateOp::Lt if lhs_v == lhs_max => Some(0),
-                            GateOp::Ge if lhs_v == lhs_max => Some(1),
+                            GateOp::Lt if lhs_w <= u128::BITS && lhs_v == lhs_max => Some(0),
+                            GateOp::Ge if lhs_w <= u128::BITS && lhs_v == lhs_max => Some(1),
                             _ => None,
                         }
                     }
@@ -994,8 +1008,8 @@ impl Module {
                         match op {
                             GateOp::Lt if rhs_v == 0 => Some(0),
                             GateOp::Ge if rhs_v == 0 => Some(1),
-                            GateOp::Le if rhs_v == rhs_max => Some(1),
-                            GateOp::Gt if rhs_v == rhs_max => Some(0),
+                            GateOp::Le if rhs_w <= u128::BITS && rhs_v == rhs_max => Some(1),
+                            GateOp::Gt if rhs_w <= u128::BITS && rhs_v == rhs_max => Some(0),
                             _ => None,
                         }
                     }
@@ -1132,6 +1146,9 @@ impl Module {
                 }
                 let mut result: u128 = 0;
                 for (w, v) in pieces {
+                    if result != 0 && w > result.leading_zeros() {
+                        return None;
+                    }
                     let mask: u128 = if w >= 128 {
                         u128::MAX
                     } else {
@@ -1171,7 +1188,7 @@ impl Module {
                     (1u128 << src_w) - 1
                 };
                 let result: u128 = match op {
-                    GateOp::RedAnd => (src_val == src_all_ones) as u128,
+                    GateOp::RedAnd => u128::from(src_w <= u128::BITS && src_val == src_all_ones),
                     GateOp::RedOr => (src_val != 0) as u128,
                     GateOp::RedXor => (src_val.count_ones() & 1) as u128,
                     _ => unreachable!(),
@@ -1509,6 +1526,50 @@ mod tests {
             m.nodes[upper as usize],
             Node::Constant { width: 1, value: 0 }
         ));
+    }
+
+    #[test]
+    fn wide_constant_folds_preserve_bits_outside_the_literal() {
+        let mut m = Module::default();
+        m.nodes.push(Node::PrimaryInput {
+            port: 0,
+            width: 256,
+        });
+        let (zero, _) = m.intern_constant(256, 0);
+        let (one, _) = m.intern_constant(256, 1);
+        let (two, _) = m.intern_constant(256, 2);
+        let (low_mask, _) = m.intern_constant(256, u128::MAX);
+        let (packed_zero, _) = m.intern_constant(128, 0);
+        let (packed_one, _) = m.intern_constant(1, 1);
+
+        for (op, operands, width, expected) in [
+            (GateOp::Add, vec![one, low_mask], 256, None),
+            (GateOp::Mul, vec![two, low_mask], 256, None),
+            (GateOp::Sub, vec![zero, one], 256, None),
+            (GateOp::And, vec![0, low_mask], 256, None),
+            (GateOp::Or, vec![0, low_mask], 256, None),
+            (GateOp::Not, vec![zero], 256, None),
+            (GateOp::Gt, vec![0, low_mask], 1, None),
+            (GateOp::Lt, vec![low_mask, 0], 1, None),
+            (GateOp::Concat, vec![packed_one, packed_zero], 129, None),
+            (GateOp::RedAnd, vec![low_mask], 1, Some(0)),
+            (GateOp::Add, vec![one, two], 256, Some(3)),
+            (GateOp::Mul, vec![one, two], 256, Some(2)),
+            (GateOp::Sub, vec![two, one], 256, Some(1)),
+        ] {
+            let (id, _) = m.intern_gate(op, operands, width, DepSet::new());
+            let node = &m.nodes[id as usize];
+            match expected {
+                Some(result) => assert!(
+                    matches!(node, Node::Constant { width: w, value } if *w == width && *value == result),
+                    "{op:?} at width {width}, expected {result:#x}, got {node:?}"
+                ),
+                None => assert!(
+                    matches!(node, Node::Gate { op: actual, width: w, .. } if *actual == op && *w == width),
+                    "{op:?} at width {width}, expected a gate, got {node:?}"
+                ),
+            }
+        }
     }
 
     /// At `FactorizationLevel::Commutative` the ConstantFold layer

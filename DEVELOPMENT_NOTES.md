@@ -27828,3 +27828,11 @@ recipe after removing the generated golden files from Git.
 With the corrected RTL, one seed's introspection document reached an
 `avg_fanout` value that the default JSON parser read one ULP higher after
 serialization. The exact float-decoding feature preserves the metric's bits.
+
+## 2026-12-02 — Fold wide operations only when the literal can hold the result
+
+The RTL width controls carries, borrows, and masks. The 128-bit payload
+controls which constant results ANVIL can represent. Interning and the later
+aggregation pass share the checked arithmetic so both preserve expressions
+that require high bits. A wide all-ones operand must cover the entire signal
+before an identity, absorption, or comparison rule can use it.

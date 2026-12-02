@@ -166,6 +166,13 @@ result sets bit 128. A logical right shift of the literal `256'h1` by
 high bits into the result, so the 128-bit interval analysis keeps it
 outside the proof.
 
+A wide sum, product, or difference stays in the RTL if its result cannot
+fit in the constant payload. For example, `256'h0 - 256'h1` sets all 256
+bits. The same rule applies during the later pass that combines constants
+after rewiring. For mixed bitwise gates, an all-ones literal can serve as
+an identity or absorbing operand only when it covers the entire signal.
+The low 128 ones of a 256-bit mask still clear the upper half in an AND.
+
 **Absorbing and orphan safety:** turning the whole expression into a
 constant can orphan `Node::Gate` operands, but module finalisation now
 runs `compact_node_ids`, so those dead gates are removed before
@@ -183,7 +190,8 @@ restriction because both operands are known constants.
 outer operator. The current catalogue:
 
 **For `Not` (1 operand):**
-- `Not(c) → ~c & mask(width)` — constant evaluation.
+- `Not(c) → ~c & mask(width)` when the width fits the literal payload.
+  Complementing a wider literal sets its upper bits, so the gate stays.
 - `Not(Not(x)) → x` — involutive collapse. Inner `Not` may be
   orphaned.
 - `Not(Eq(a, b)) → Neq(a, b)` and symmetric flips for
@@ -214,12 +222,14 @@ outer operator. The current catalogue:
 - All-constant bit assembly: every operand is a constant →
   pack MSB-first into one output constant (matches SV emit
   convention, `{c1, c2, c3}` places `c1` in the high bits).
-  Operand widths must sum to the gate width; mismatch
-  defensively skips the fold.
+  The operand widths must sum to the gate width and the result must fit
+  the literal payload. For example, `{1'b1, 128'h0}` stays as a
+  concatenation.
 
 **For reductions `RedAnd`/`RedOr`/`RedXor` (1 operand):**
 - Constant operand:
-  - `RedAnd(c) → (c == all_ones(src_width)) as 1-bit`
+  - `RedAnd(c) → (c == all_ones(src_width)) as 1-bit`. A zero-extended
+    literal wider than 128 bits always reduces to 0 under AND.
   - `RedOr(c) → (c != 0) as 1-bit`
   - `RedXor(c) → popcount(c) & 1` as 1-bit.
 
