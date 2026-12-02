@@ -321,6 +321,10 @@ impl Module {
     /// | `Shl` | `(lhs << rhs) mod 2^width` (over-shift → 0)       | `a << 0 → a`      |
     /// | `Shr` | `lhs >> rhs` (over-shift → 0)                     | `a >> 0 → a`      |
     ///
+    /// Literal payloads are unsigned `u128` values. Right shifts beyond
+    /// the payload return zero. A wide left shift keeps its gate when
+    /// the result may need bits above the payload.
+    ///
     /// # Orphan safety
     ///
     /// Absorbing (`x & 0 → 0`, etc.) can orphan the non-constant
@@ -390,14 +394,17 @@ impl Module {
                 let result = match op {
                     GateOp::Sub => lhs.wrapping_sub(rhs) & all_ones,
                     GateOp::Shl => {
-                        if rhs >= u128::from(width) {
+                        if lhs == 0 || rhs >= u128::from(width) {
                             0
+                        } else if width > u128::BITS && rhs > u128::from(lhs.leading_zeros()) {
+                            // Keep the RTL shift when the folded literal could lose high bits.
+                            return None;
                         } else {
-                            lhs.wrapping_shl(rhs as u32) & all_ones
+                            (lhs << rhs) & all_ones
                         }
                     }
                     GateOp::Shr => {
-                        if rhs >= u128::from(width) {
+                        if rhs >= u128::from(width.min(u128::BITS)) {
                             0
                         } else {
                             (lhs >> rhs) & all_ones
@@ -1071,7 +1078,7 @@ impl Module {
                     } else {
                         (1u128 << slice_width) - 1
                     };
-                    let result = (src_val >> lo) & mask;
+                    let result = src_val.checked_shr(lo).unwrap_or(0) & mask;
                     self.peephole_rewrites_applied += 1;
                     let (cid, is_new) = self.intern_constant(width, result);
                     crate::trace_verbose!(
@@ -1456,6 +1463,52 @@ mod tests {
 
         // Each fold above is one identity application.
         assert_eq!(m.fold_identities_applied, 5);
+    }
+
+    #[test]
+    fn fold_constant_shifts_respects_rtl_width_and_literal_capacity() {
+        let cases = [
+            (GateOp::Shr, 128, 1 << 127, 127, Some(1)),
+            (GateOp::Shr, 256, 1 << 127, 127, Some(1)),
+            (GateOp::Shr, 256, 1 << 127, 128, Some(0)),
+            (GateOp::Shr, 256, 7, u128::MAX, Some(0)),
+            (GateOp::Shl, 128, 3, 127, Some(1 << 127)),
+            (GateOp::Shl, 256, 1, 127, Some(1 << 127)),
+            (GateOp::Shl, 256, 1, 128, None),
+            (GateOp::Shl, 256, 3, 127, None),
+            (GateOp::Shl, 256, 0, 128, Some(0)),
+            (GateOp::Shl, 256, 1, 256, Some(0)),
+        ];
+        let mut m = Module::default();
+        for (op, width, value, amount, expected) in cases {
+            let (lhs, _) = m.intern_constant(width, value);
+            let (rhs, _) = m.intern_constant(128, amount);
+            let (id, _) = m.intern_gate(op, vec![lhs, rhs], width, DepSet::new());
+            let node = &m.nodes[id as usize];
+            match expected {
+                Some(result) => assert!(
+                    matches!(node, Node::Constant { width: w, value } if *w == width && *value == result),
+                    "{op:?} at width {width}, shift {amount}, expected {result:#x}, got {node:?}"
+                ),
+                None => assert!(
+                    matches!(node, Node::Gate { op: actual, operands, width: w, .. }
+                        if *actual == op && operands == &[lhs, rhs] && *w == width),
+                    "{op:?} at width {width}, shift {amount}, expected a gate, got {node:?}"
+                ),
+            }
+        }
+
+        let (literal, _) = m.intern_constant(256, u128::MAX);
+        let (upper, _) = m.intern_gate(
+            GateOp::Slice { hi: 128, lo: 128 },
+            vec![literal],
+            1,
+            DepSet::new(),
+        );
+        assert!(matches!(
+            m.nodes[upper as usize],
+            Node::Constant { width: 1, value: 0 }
+        ));
     }
 
     /// At `FactorizationLevel::Commutative` the ConstantFold layer

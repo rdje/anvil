@@ -411,10 +411,11 @@ fn cone_within_node_budget(
     if !seen.insert(node_id) {
         return true;
     }
-    if seen.len() > budget {
+    let node = &m.nodes[node_id as usize];
+    if seen.len() > budget || node.width() > u128::BITS {
         return false;
     }
-    let Node::Gate { operands, .. } = &m.nodes[node_id as usize] else {
+    let Node::Gate { operands, .. } = node else {
         return true;
     };
     for &operand in operands {
@@ -5186,6 +5187,21 @@ mod tests {
             &m.nodes[sink as usize],
             Node::Constant { width: 8, value: 5 }
         ));
+    }
+
+    #[test]
+    fn fold_proven_gates_keeps_high_bits_of_wide_shifts() {
+        let mut m = Module::default();
+        let one = push_constant(&mut m, 256, 1);
+        let amount = push_constant(&mut m, 8, 128);
+        let shifted = push_gate(&mut m, GateOp::Shl, vec![one, amount], 256);
+        let high_bit = push_gate(&mut m, GateOp::Slice { hi: 128, lo: 128 }, vec![shifted], 1);
+        let unshifted = push_gate(&mut m, GateOp::Shr, vec![shifted, amount], 256);
+
+        assert_eq!(fold_proven_gates(&mut m), 0);
+        for id in [shifted, high_bit, unshifted] {
+            assert!(matches!(m.nodes[id as usize], Node::Gate { .. }));
+        }
     }
 
     #[test]

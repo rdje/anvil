@@ -425,6 +425,11 @@ write `_` for `-`. The completeness of this table against the generator's knobs
 is mechanically gated — see `ENUMERATION-PARITY` in
 [`DOCTRINE_ENFORCEMENT.md`](DOCTRINE_ENFORCEMENT.md).<!--/enum:knob-flags-->
 
+For port widths above 128 bits, constant shifts can stay in the emitted RTL
+when their result needs bits outside ANVIL's constant representation. See
+the [factorization chapter](book/src/factorization.md)
+for how the generator handles left and right shifts.
+
 ### Presets (`--profile`)
 
 `--profile <name>` applies a **curated bundle of knob overrides**

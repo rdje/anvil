@@ -673,6 +673,9 @@ pub(crate) fn node_small_value_set(
                 collect_small_set(&seen, *width)
             }
             GateOp::Slice { lo, .. } if operands.len() == 1 => {
+                if m.nodes[operands[0] as usize].width() > u128::BITS {
+                    return mark_small_value_set_unknown(ctx, id);
+                }
                 let src = match node_small_value_set(m, operands[0], ctx) {
                     Some(values) => values,
                     None => match prove_node_exact_value(m, operands[0]) {
@@ -978,6 +981,17 @@ fn bounds_with_policy(
         | Node::FsmOut { width, .. } => (0, width_mask(*width)),
         Node::Constant { value, .. } => (*value, *value),
         Node::InstanceOutput { width, .. } => (0, width_mask(*width)),
+        // A wide value can hold bits beyond the interval representation. Stop at
+        // the first gate on either side of that boundary, even if its output is narrow.
+        Node::Gate {
+            operands, width, ..
+        } if *width > u128::BITS
+            || operands
+                .iter()
+                .any(|&operand| m.nodes[operand as usize].width() > u128::BITS) =>
+        {
+            (0, width_mask(*width))
+        }
         Node::Gate {
             op,
             operands,
@@ -1401,6 +1415,13 @@ pub(crate) fn obvious_unsigned_compare_result(
             GateOp::Neq | GateOp::Lt | GateOp::Gt => Some(0),
             _ => None,
         };
+    }
+
+    if [lhs, rhs]
+        .iter()
+        .any(|&id| m.nodes[id as usize].width() > u128::BITS)
+    {
+        return None;
     }
 
     if can_prove_compare_via_small_value_sets(m, lhs, rhs) {

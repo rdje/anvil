@@ -131,8 +131,8 @@ ascending by `NodeId`. This collapses
 
 ### 3. Constant folding (`>= ConstantFold`)
 
-[`Module::fold_constants`] applies algebraic identities and
-fully-evaluates any all-constant expression at intern time:
+[`Module::fold_constants`] applies algebraic identities and evaluates supported
+all-constant expressions at intern time.
 
 **Associative ops (`And`/`Or`/`Xor`/`Add`/`Mul`):**
 
@@ -157,6 +157,14 @@ identity-drop / absorbing paths.
 | `Sub` | `(lhs - rhs) mod 2^width`                        | `a - 0 → a`       |
 | `Shl` | `(lhs << rhs) mod 2^width` (over-shift → 0)      | `a << 0 → a`      |
 | `Shr` | `lhs >> rhs` (over-shift → 0)                    | `a >> 0 → a`      |
+
+ANVIL stores a constant's payload in an unsigned 128-bit integer, even
+when the RTL signal is wider. The literal is zero-extended to the
+signal width. For example, `256'h1 << 8'd128` remains a shift because its
+result sets bit 128. A logical right shift of the literal `256'h1` by
+128 bits folds to zero. A right shift of a wide **signal** can bring its
+high bits into the result, so the 128-bit interval analysis keeps it
+outside the proof.
 
 **Absorbing and orphan safety:** turning the whole expression into a
 constant can orphan `Node::Gate` operands, but module finalisation now
@@ -254,7 +262,8 @@ builds an endpoint-preserving proof for each combinational cone:
 The proof is structural over the normalized IR by default. For
 small-support cones, ANVIL also computes a bounded semantic proof by
 enumerating every endpoint assignment and keying the cone by its truth
-table. After enumeration, functionally-unused endpoints are removed
+table. Every node in an enumerated cone must fit within 128 bits.
+After enumeration, functionally-unused endpoints are removed
 from the proof. That means a syntactic helper variable that provably
 cancels out does not keep the expression artificially distinct.
 

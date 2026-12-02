@@ -636,6 +636,10 @@ src/
 │                     mux-const selector collapse, full-width slice and
 │                     single-operand concat identities, double-NOT, NOT/EQ
 │                     inversions, width-modular all-const evaluation).
+│                     Constant right shifts respect the unsigned literal
+│                     payload width. A left shift that could set a bit
+│                     above bit 127 stays in the RTL. The interval and
+│                     exhaustive cone proofs stop at wide values.
 │                     An inherent `impl Module` in a sibling module is legal
 │                     in the defining crate, so NO call site changed and NO
 │                     field visibility widened — `gate_instances` and

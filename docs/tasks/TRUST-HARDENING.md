@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -481,46 +481,61 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.8d1 — the census's limit stopped hard designs before their solver ran, and a timeout now says how far a proof reached`
 
 - ID: `TRUST-HARDENING.55`
-  Status: `pending`
+  Status: `done`
   Goal: `Keep constant shifts on wide signals from panicking or wrapping at the host integer width.`
   Acceptance: `Reproduce with cargo test --test diff_sim every_bit_of_a_wide_port_is_driven_from_the_ir_with_a_clock. It panics at src/ir/intern.rs:403 in the constant right shift when the shift amount reaches 128 and is less than the RTL signal width. Check the neighbouring constant left shift, which uses wrapping_shl. Keep the existing results for representable folds and prove wider cases against logical SystemVerilog shifts. Run the existing public-path test and a boundary control.`
-  Verification: `Reproduced on the startup host suite at 5b2e3159 with no Rust changes. The test drives 150- to 300-bit clocked modules through Generator::generate_module. The configured Rust test profile enables overflow checks. Scheduled before .8d2 because this fails the baseline commit checks and can stop valid generation.`
+  Verification: `The baseline wide-port test first panicked in intern-time right shifting. Repairing that path exposed the same overflow in the later interval evaluator. The folder now returns zero when a right shift consumes the unsigned literal payload, retains left shifts that may need high bits, and reads high slices of a wide literal as zero. Interval and exhaustive proofs conservatively stop at wide values. Both focused Rust controls passed, as did all 12 enabled differential simulation tests, all six existing byte baselines, and pinned hygiene. The real CLI generated seed 7 with widths 150–300 and flop probability 1, and Icarus accepted it. An independent Icarus oracle checked bit 128 and its round trip, logical right shift of the zero-extended literal, and truncation at width 128.`
+  Commit: `TRUST-HARDENING.55 — preserve wide constant shifts`
+
+- ID: `TRUST-HARDENING.56`
+  Status: `pending`
+  Goal: `Keep the small-value proof sound for high slices of wider sources.`
+  Acceptance: `Use a 32-bit primary input, take Slice { hi: 31, lo: 31 }, compare its one-bit result with zero, and run fold_proven_gates. At src/gen/cone/semantic.rs the small-value fallback constructs an already-sliced u16 domain and shifts it again. It panics at bit 31 and can undercount values at lower offsets. Check a proven constant, a dynamic high slice, and a narrow source that reaches the bounded set path.`
+  Verification: `Reproduced 2026-12-02 after the .55 shift patch with the public IR entry points and a 32-bit primary input. Debug overflow check stopped the shift; a release proof may read a wrong set instead. Scheduled immediately because this reaches ordinary-width RTL.`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.57`
+  Status: `pending`
+  Goal: `Preserve upper bits in constant arithmetic on wide RTL signals.`
+  Acceptance: `Reproduce via Module::intern_gate: Sub of 256'h0 and 256'h1 returns a width-256 Constant whose value is u128::MAX. Emission zero-extends that payload, but SystemVerilog sets all 256 bits. Audit the related Add, Mul, bitwise masks, Not and Concat rewrites for the same representability error. Preserve valid narrow results and compare wide cases with a simulator.`
+  Verification: `Reproduced 2026-12-02 with the public IR entry point: actual Constant { width: 256, value: 340282366920938463463374607431768211455 }. Retain a gate when its result cannot be represented, with exact controls around the 128-bit boundary.`
   Commit: `pending`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.55` | `pending` | Wide-port generation panics in the constant shift folder. |
-| 2 | `TRUST-HARDENING.8d2` | `pending` | One module at a time found a real Yosys bug in 0.9 s on a design the whole question cannot answer. |
-| 3 | `TRUST-HARDENING.8d3` | `pending` | ABC proved all-live for all time, the profile a netlist answer would mean the most on. |
-| 4 | `TRUST-HARDENING.8d4` | `pending` | Random stimulus can falsify what no solver answers, and needs a verdict of its own. |
-| 5 | `TRUST-HARDENING.8d5` | `pending` | A census through all of it says what remains unanswered, and closes `.8d`. |
-| 6 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
-| 7 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
-| 8 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
-| 9 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
-| 10 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
-| 11 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
-| 12 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
-| 13 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
-| 14 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 15 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
-| 16 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
-| 17 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
-| 18 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
-| 19 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
-| 20 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
-| 21 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
-| 22 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
-| 23 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
-| 24 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
-| 25 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
-| 26 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
-| 27 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
-| 28 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
-| 29 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
-| 30 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
+| 1 | `TRUST-HARDENING.56` | `pending` | A high slice can panic on an ordinary 32-bit primary input. |
+| 2 | `TRUST-HARDENING.57` | `pending` | Wide constant subtraction can silently change the upper bits. |
+| 3 | `TRUST-HARDENING.8d2` | `pending` | One module at a time found a real Yosys bug in 0.9 s on a design the whole question cannot answer. |
+| 4 | `TRUST-HARDENING.8d3` | `pending` | ABC proved all-live for all time, the profile a netlist answer would mean the most on. |
+| 5 | `TRUST-HARDENING.8d4` | `pending` | Random stimulus can falsify what no solver answers, and needs a verdict of its own. |
+| 6 | `TRUST-HARDENING.8d5` | `pending` | A census through all of it says what remains unanswered, and closes `.8d`. |
+| 7 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
+| 8 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
+| 9 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 10 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
+| 11 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
+| 12 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
+| 13 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 14 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 15 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
+| 16 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 17 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 18 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
+| 19 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
+| 20 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
+| 21 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 22 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 23 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
+| 24 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 25 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 26 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 27 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
+| 28 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
+| 29 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
+| 30 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
+| 31 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -656,6 +671,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-02` | `TRUST-HARDENING.55` | Two focused Rust controls, `cargo test --test diff_sim --test snapshots`, Icarus on an emitted wide module and a hand-authored oracle, and pinned hygiene. | The clocked wide-port panic is gone. The upper-bit shift stays in the RTL, narrow results and all six byte baselines held. |
 | `2026-11-07` | `TRUST-HARDENING.8d1`, `.54` | Census, 2 seeds in 10 profiles; self-test; 19 Rust tests; 21 strict controls; the book's column example from a relative path | 24 proved, 14 timeout (6 proved to 2), 2 counterexample, both the known bug and confirmed; 10 of 10 plants; 78 of 78 rows; every control fires |
 | `2026-11-07` | `TRUST-HARDENING.8c` | Real gate on real tools; the real binary through 6 paths; 17 Rust tests; self-test; 19 strict controls | 24 proved, 3 of 3 plants confirmed, 46 s against 1 s. 62 of 62. All 19 controls read their own failure. |
 | `2026-11-07` | `TRUST-HARDENING.8b`, `.49` | Self-test on real tools; 21 strict controls; census over 2 seeds in 10 profiles; random-stimulus replay on 13 designs; pass-by-pass bisect; upstream's rule applied by hand through the same synthesis; shape scan over 100 designs; 42-start measurement | 56 of 56, 21 of 21 detected. 40 cases, 24 proved, 16 timeout, 10 of 10 answered plants confirmed. 10 to 0 and 367 to 0 with upstream's rule, and 10 and 367 unchanged in the control. Not run on a fixed Yosys. |
@@ -690,6 +706,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.55` | `TRUST-HARDENING.55 — preserve wide constant shifts` | Fixes host integer overflow and keeps wide bits out of proofs that cannot represent them. |
 | `TRUST-HARDENING.8d1`, `.54` | `TRUST-HARDENING.8d1 — the census's limit stopped hard designs before their solver ran, and a timeout now says how far a proof reached` | Moves no generated output. A report row gains `proved_cycles` only when it is above zero. |
 | `TRUST-HARDENING.8c` | `TRUST-HARDENING.8c — RTL against netlist is now an opt-in tool_matrix column, with one implementation of its verdicts` | Moves no generated output. The report is unchanged without the flag. |
 | `TRUST-HARDENING.8b`, `.49` | `TRUST-HARDENING.49 — a replay on designs the solver cannot answer found a real Yosys miscompile, and a counterexample now has to hold in two simulators` | Moves no generated output. |
@@ -722,6 +739,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-12-02`: `.55` closed. Reproduced and scheduled `.56` and `.57`.
 - `2026-11-07`: `.8d` measured its routes and split into `.8d1` to `.8d5`, and `.53` and `.54` registered. `.8d1` and `.54` closed.
 - `2026-11-07`: `.8c` closed. `tool_matrix --netlist-equiv` runs the census's script, one unit at a time.
 - `2026-11-07`: `.8b` and `.49` closed. A counterexample is replayed in two simulators, a Yosys 0.68 miscompile is root-caused, and `.50`, `.51` and `.52` opened.

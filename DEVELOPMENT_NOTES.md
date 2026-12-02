@@ -27803,3 +27803,11 @@ The Knowledge Map, task-tree collection index and development-notes section inde
 are regenerated in ignored paths. The hook and CI prepare those views before
 running parity and containment checks. The artifact gate reads the Git index
 and the staged ignore rules, so a force-added output is still visible to it.
+
+## 2026-12-02 — Preserve high bits in wide shifts
+
+A width label above 128 describes the emitted signal. It does not widen the
+unsigned `u128` payload of an IR constant. The intern-time folder preserves a
+left shift when a folded literal could drop a high set bit. The interval proof
+stops where the input or output width exceeds its representation, and exhaustive
+cone proofs check the width of every visited node.
