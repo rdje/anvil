@@ -127,9 +127,24 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.8d1 — the census's limit stopped hard designs before their solver ran, and a timeout now says how far a proof reached`
 
 - ID: `TRUST-HARDENING.8d2`
-  Status: `pending`
+  Status: `in_progress`
   Goal: `Ask one module at a time, with its children cut, when the whole design has no answer.`
   Acceptance: `The plan runs without -flatten, which is what the harness itself runs, so a module's netlist is not optimised across its boundary and a free child output creates no false difference. Each child's outputs become free inputs both sides share, and its inputs become outputs that must match. If every module is proved within N cycles then, by induction over steps and over the hierarchy, the whole hierarchical netlist is, and the verdict says so, with the assumption that each module's reset is the one held at the first step. A difference goes through the same unknown-start question and the same replay, and the replay runs the module's source text, since Yosys's write_verilog before proc read x where the source reads 0. A parent's source gets its instances rewritten to the same cut ports, and what cannot be rewritten stays a lead, with the reason. A plant inside a proved module has to read as a difference, or it is a floor. Small designs: a wrong child, a wrong parent, a wrong wire into a child, an instance synthesis removed, and the shape Yosys 0.68 miscompiles inside a child. Must find deep-hierarchy seed 1's bug.`
+  Children: `TRUST-HARDENING.8d2.1`, `TRUST-HARDENING.8d2.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.8d2.1`
+  Status: `done`
+  Goal: `Prove matching hierarchical netlists one module at a time after a whole-design timeout.`
+  Acceptance: `Build both sides without flattening the synthesis plan. Cut child interfaces with Yosys expose and check the whole set of matched module and child interfaces. Return a hierarchical proof only when every module answers at the requested bound, under a first-cycle reset assumption. Expose that result through the script and tool_matrix. A mismatched or removed child and an unanswered module leave the original timeout in place. Small-design controls exercise a clean hierarchy, a wrong child and wrong parent wiring before the next leaf adds replay.`
+  Verification: `2026-12-02. Both harness plans proved both modules on the clean hierarchy. A wrong child and wrong parent connection each blocked one local proof, and a removed child blocked composition, through real Yosys. The 80-row self-test exercised timeout activation with a simulated whole-design timeout and a real local proof. Rust tests read and tally the verdict and refresh older built-in timeout checkpoints. Local differences remain timeout diagnostics until .8d2.2.`
+  Commit: `TRUST-HARDENING.8d2.1 — prove matched modules after a timeout`
+
+- ID: `TRUST-HARDENING.8d2.2`
+  Status: `pending`
+  Goal: `Settle and replay counterexamples from an individual module.`
+  Acceptance: `Re-ask from unknown start and test a planted module mismatch. Replay against the original source with the same child ports, keeping an unreplayable case as a lead with a reason. Verify the supported historical deep-hierarchy seed 1 case against the real host Yosys and run the repaired workflow through its normal entry points.`
   Verification: `pending`
   Commit: `pending`
 
@@ -505,7 +520,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.8d2` | `pending` | One module at a time found a real Yosys bug in 0.9 s on a design the whole question cannot answer. |
+| 1 | `TRUST-HARDENING.8d2.2` | `pending` | Settle module counterexamples and replay original source. |
 | 2 | `TRUST-HARDENING.8d3` | `pending` | ABC proved all-live for all time, the profile a netlist answer would mean the most on. |
 | 3 | `TRUST-HARDENING.8d4` | `pending` | Random stimulus can falsify what no solver answers, and needs a verdict of its own. |
 | 4 | `TRUST-HARDENING.8d5` | `pending` | A census through all of it says what remains unanswered, and closes `.8d`. |
@@ -669,6 +684,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-02` | `TRUST-HARDENING.8d2.1` | Python self-test, local controls through both plans, focused Rust tests, cargo check, pinned hygiene and mdBook. | 80 self-test rows and eight local controls pass. A full-bound proof requires every matched module to prove. |
 | `2026-12-02` | `TRUST-HARDENING.57` | Two Rust boundary tests, Icarus oracle and CLI smoke, differential simulation and repeat-generation targets, six exported-byte comparisons, cargo check, pinned hygiene and mdBook. | Wide expressions retain their high bits. All six canonical exports are unchanged. |
 | `2026-12-02` | `TRUST-HARDENING.56` | `cargo test --lib small_value_set`, differential simulation and repeat-generation targets, explicit export, Icarus, release JSON controls, pinned hygiene and mdBook. | Dynamic high-bit comparisons stay dynamic. Three of six legacy RTL baselines changed and all changed designs passed Icarus. The introspection metric round trips exactly. |
 | `2026-12-02` | `TRUST-HARDENING.55` | Two focused Rust controls, `cargo test --test diff_sim --test snapshots`, Icarus on an emitted wide module and a hand-authored oracle, and pinned hygiene. | The clocked wide-port panic is gone. The upper-bit shift stays in the RTL, narrow results and all six byte baselines held. |
@@ -706,6 +722,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.8d2.1` | `TRUST-HARDENING.8d2.1 — prove matched modules after a timeout` | Adds a bounded hierarchical verdict to the equivalence column. |
 | `TRUST-HARDENING.57` | `TRUST-HARDENING.57 — preserve high bits in wide folds` | Corrects constant folding across the literal capacity boundary. |
 | `TRUST-HARDENING.56` | `TRUST-HARDENING.56 — apply the slice offset once` | Repairs the proof of narrow slices from a wider source. |
 | `TRUST-HARDENING.55` | `TRUST-HARDENING.55 — preserve wide constant shifts` | Fixes host integer overflow and keeps wide bits out of proofs that cannot represent them. |
@@ -741,6 +758,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-12-02`: `.8d2.1` closed. Matched hierarchical modules prove separately after a timeout. `.8d2.2` owns local counterexample replay.
 - `2026-12-02`: `.57` closed. Resume the per-module equivalence fallback.
 - `2026-12-02`: `.56` closed. The small-value fallback preserves the possibilities of a dynamic high slice.
 - `2026-12-02`: `.55` closed. Reproduced and scheduled `.56` and `.57`.

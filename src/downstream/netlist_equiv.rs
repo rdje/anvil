@@ -35,6 +35,8 @@ const INSTRUMENTS_DEADLINE: Duration = Duration::from_secs(1800);
 pub enum EquivVerdict {
     /// No output differs within the bound, with inputs free, from all-zero state.
     Proved,
+    /// Every module in the unflattened plan proved at the bound with matched child cuts.
+    ProvedHierarchical,
     /// It differs from zero, and the netlist only picked a value where the RTL leaves one
     /// unknown, which is legal.
     RefinesUnknown,
@@ -78,6 +80,19 @@ pub struct EquivRow {
     pub error: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub replay: Option<EquivReplay>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hierarchical: Option<HierarchicalProof>,
+}
+
+/// Progress of the module-local fallback after a whole-design timeout.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HierarchicalProof {
+    pub checked: usize,
+    pub proved: usize,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub reason: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_difference: Option<String>,
 }
 
 fn is_zero(value: &u32) -> bool {
@@ -110,6 +125,8 @@ pub struct Instruments {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NetlistEquivSummary {
     pub proved: usize,
+    #[serde(default, skip_serializing_if = "is_zero_count")]
+    pub proved_hierarchical: usize,
     pub refines_unknown: usize,
     pub counterexample: usize,
     /// How many counterexamples a replay confirmed. Part of `counterexample`, not beside it.
@@ -126,11 +143,16 @@ pub struct NetlistEquivSummary {
     pub plants_confirmed: usize,
 }
 
+fn is_zero_count(value: &usize) -> bool {
+    *value == 0
+}
+
 impl NetlistEquivSummary {
     pub fn add(&mut self, report: &NetlistEquivReport) {
         for row in &report.rows {
             match row.verdict {
                 EquivVerdict::Proved => self.proved += 1,
+                EquivVerdict::ProvedHierarchical => self.proved_hierarchical += 1,
                 EquivVerdict::RefinesUnknown => self.refines_unknown += 1,
                 EquivVerdict::Counterexample => {
                     self.counterexample += 1;
@@ -160,6 +182,7 @@ impl NetlistEquivSummary {
 
     pub fn merge(&mut self, other: &Self) {
         self.proved += other.proved;
+        self.proved_hierarchical += other.proved_hierarchical;
         self.refines_unknown += other.refines_unknown;
         self.counterexample += other.counterexample;
         self.confirmed += other.confirmed;
@@ -184,7 +207,7 @@ impl NetlistEquivSummary {
         if self.error > 0 {
             return Some(format!("{} error(s), which are never a proof", self.error));
         }
-        let answered = self.proved + self.refines_unknown + self.timeout;
+        let answered = self.proved + self.proved_hierarchical + self.refines_unknown + self.timeout;
         if answered > 0 && self.plants_caught == 0 {
             return Some(format!(
                 "no planted mismatch was caught in {} tried, so a proof here means nothing",
@@ -197,8 +220,9 @@ impl NetlistEquivSummary {
     /// The one line a run prints.
     pub fn line(&self, cycles: u32, limit_s: u32) -> String {
         format!(
-            "within {cycles} cycles, {limit_s} s of solver per question: proved={} refines_unknown={} counterexample={} (confirmed={}) timeout={} (proved a smaller bound={}) error={}, plants caught={} of {} (confirmed={})",
+            "within {cycles} cycles, {limit_s} s of solver per question: proved={} proved_hierarchical={} refines_unknown={} counterexample={} (confirmed={}) timeout={} (proved a smaller bound={}) error={}, plants caught={} of {} (confirmed={})",
             self.proved,
+            self.proved_hierarchical,
             self.refines_unknown,
             self.counterexample,
             self.confirmed,
@@ -296,6 +320,7 @@ impl Runner {
                     proved_cycles: 0,
                     error: format!("the script ran past {} s", UNIT_DEADLINE.as_secs()),
                     replay: None,
+                    hierarchical: None,
                 }],
                 control: None,
             }),
@@ -361,6 +386,7 @@ mod tests {
                 verdict,
                 reason: "why".to_string(),
             }),
+            hierarchical: None,
         }
     }
 
@@ -484,6 +510,20 @@ mod tests {
     }
 
     #[test]
+    fn a_hierarchical_proof_is_read_and_counted_separately() {
+        let wire = r#"{"plan":"without-abc","verdict":"proved_hierarchical","seconds":1.0,
+                       "proved_cycles":4,"hierarchical":{"checked":2,"proved":2}}"#;
+        let row: EquivRow = serde_json::from_str(wire).unwrap();
+        assert_eq!(row.verdict, EquivVerdict::ProvedHierarchical);
+        assert_eq!(row.hierarchical.as_ref().unwrap().proved, 2);
+        let mut summary = NetlistEquivSummary::default();
+        summary.add(&report(vec![row], None));
+        assert_eq!(summary.proved, 0);
+        assert_eq!(summary.proved_hierarchical, 1);
+        assert!(summary.failure().unwrap().contains("no planted mismatch"));
+    }
+
+    #[test]
     fn proofs_with_no_plant_caught_mean_nothing() {
         for control in [None, Some(row(EquivVerdict::Timeout, None))] {
             let mut summary = NetlistEquivSummary::default();
@@ -530,6 +570,7 @@ mod tests {
             two,
             NetlistEquivSummary {
                 proved: 2,
+                proved_hierarchical: 0,
                 refines_unknown: 2,
                 counterexample: 2,
                 confirmed: 2,

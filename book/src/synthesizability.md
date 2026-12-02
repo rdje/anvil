@@ -493,7 +493,7 @@ cargo run --release --bin tool_matrix -- --out ./tm --mux-if-gate --netlist-equi
 
 ```text
 tool_matrix: this host's tools carry a known bug: yosys opt_muxtree miscount, fixed in 0.69
-tool_matrix: netlist-equiv within 4 cycles, 30 s of solver per question: proved=24 refines_unknown=0 counterexample=0 (confirmed=0) timeout=0 (proved a smaller bound=0) error=0, plants caught=3 of 3 (confirmed=3)
+tool_matrix: netlist-equiv within 4 cycles, 30 s of solver per question: proved=24 proved_hierarchical=0 refines_unknown=0 counterexample=0 (confirmed=0) timeout=0 (proved a smaller bound=0) error=0, plants caught=3 of 3 (confirmed=3)
 ```
 
 Each unit's report then carries the bound with its answer:
@@ -512,11 +512,11 @@ Each unit's report then carries the bound with its answer:
 
 | In a `tool_matrix` run | What it does |
 | --- | --- |
-| Small designs | All 9 run once, first. A wrong answer stops the run, since the bench is then wrong |
+| Small designs | The controls run once, first. A wrong answer stops the run |
 | Which units | Each one Verilator and Yosys both accepted, through both plans, whatever `--yosys-mode` says |
 | `control` | The first unit of each scenario also plants a mismatch |
 | `counterexample` or `error` | Fails the run, and the design stays beside the report |
-| `timeout` | No answer at the bound, and no failure. `proved_cycles` says how far a smaller bound was proved |
+| `timeout` | Neither the whole-design question nor the module fallback answered at the bound. `proved_cycles` says how far a smaller bound was proved |
 | No plant caught in the whole run | Fails the run, since nothing shows that a proof here could have failed |
 | No script, `python3` or `yosys` | Records no column, says why, and does not fail |
 | `--netlist-equiv` not set | Nothing in the report changes |
@@ -528,11 +528,12 @@ runs `scripts/rtl_netlist_equiv.py`, so there is one implementation of these ver
 finds `yosys`, `iverilog` and `verilator` on `PATH`, not through `--yosys-bin`.
 `--netlist-equiv-cycles` and `--netlist-equiv-limit` set the bound.
 
-There are five possible answers:
+There are six possible answers:
 
 | Answer | What it means |
 | --- | --- |
 | `proved` | No output differs within 4 cycles of reset, with inputs free, from all-zero state |
+| `proved_hierarchical` | Every matched module of the unflattened netlist proves at the requested bound, from all-zero state with each module's reset held at step one |
 | `refines_unknown` | It differs from zero, and the netlist only picked a value where the RTL leaves one unknown, which is legal |
 | `counterexample` | It still differs. The tool [replays it in simulators](#what-a-replay-says) and says `confirmed` or `lead` |
 | `timeout` | No answer at the bound in the time allowed. [Smaller bounds are then asked](#what-a-timeout-says), and `proved_cycles` says how far a proof reached |
@@ -563,7 +564,7 @@ them in 30 s. Nothing went wrong in those runs, and nothing was proved by them e
 mismatch planted in seed 1 is still caught.
 
 A run can fail. Every profile caught a mismatch planted by inverting one top
-output, and eight small designs with known answers run first on the real tools.
+output, and controls with known answers run first on the real tools.
 
 **A worked example: why zero is only a question.** Both sides start at zero so
 that an unreset memory holds the same contents in each. But to Yosys, as to the
@@ -624,21 +625,36 @@ That design has no answer within 4 cycles in 30 s, and is proved within 2. In JS
 like any other. A planted mismatch differs from its first step, so one proved at any bound stops
 the run.
 
-On the same 2 seeds in 10 profiles, 40 cases, the census read 24 `proved` and 16 `timeout`
-before this. Now it reads 24 `proved`, 14 `timeout` and 2 `counterexample`, with no error. The
+In the November 7 timeout census, the same 2 seeds in 10 profiles went from 24 `proved`
+and 16 `timeout` to 24 `proved`, 14 `timeout` and 2 `counterexample`, with no error. The
 two counterexamples are the [Yosys bug below](#a-real-yosys-bug-found-by-a-replay), on
 `dedup-identity` seed 0 through both plans, both `confirmed`. The census had only timed out on
 that design before. 6 of the 14 timeouts proved 2 cycles, on `all-live` seeds 0 and 1 and
 `deep-hierarchy` seed 1, and none was stopped before its solver ran. All 10 planted mismatches got an
 answer and were confirmed, where 4 of 14 had timed out before.
 
-The other 8 timeouts have no answer of any kind yet: `arithmetic-heavy` and `types-max` seed 0,
-`deep-hierarchy` seed 0 and `dedup-identity` seed 1. More routes for those are measured and on the way
-in `TRUST-HARDENING.8d`.
+The other 8 timeouts had no answer at any bound in that census. They were `arithmetic-heavy`
+and `types-max` seed 0, `deep-hierarchy` seed 0 and `dedup-identity` seed 1.
+
+#### When separate module proofs answer
+
+After the whole-design solver times out, the checker synthesizes without flattening and
+compares the two sets of module ports and named child instances. For each matching module,
+it gives the RTL and the netlist the same free values for the child's outputs and compares
+what each side sends to the child's inputs, alongside the module's own outputs. This lets
+the checker use the module results together for the unflattened netlist.
+
+Each local question starts both sides at zero and holds the module's inputs named
+`rst_n*` low at step one. For example, if all three modules prove within four cycles,
+the row can read `"verdict": "proved_hierarchical", "proved_cycles": 4,
+"hierarchical": {"checked": 3, "proved": 3}`. A missing child, a local difference or
+an unanswered module leaves a `timeout`. The `hierarchical` field records the counts
+and the first reason the checker could not finish the proof. A solver difference from
+this fallback has yet to be confirmed in a simulator.
 
 ### What a replay says
 
-A model from a solver is one tool's claim, so every counterexample is replayed
+A model from a solver is one tool's claim, so every whole-design counterexample is replayed
 with no hand on it. The model's inputs drive the RTL and its netlist in Icarus, from
 real unknowns, and the two are compared bit by bit. This is a mismatch planted in
 `default` seed 0, as a census prints it:

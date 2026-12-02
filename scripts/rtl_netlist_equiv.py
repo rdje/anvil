@@ -80,6 +80,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import hunt_sweep  # noqa: E402
+import rtl_netlist_modules as hierarchy  # noqa: E402
 import yosys_warning_census as ywc  # noqa: E402
 
 SCRATCH = ROOT / ".cache" / "scratch" / "rtl-netlist-equiv"
@@ -98,12 +99,12 @@ START_UNKNOWN = "-set-init-undef -set-def-inputs -enable_undef"
 BUILD_LIMIT = 900
 
 
-def plan_steps(plan: str) -> list[str]:
-    """The harness's script as passes, flattened, with its reporting passes removed."""
+def plan_steps(plan: str, *, flatten: bool = True) -> list[str]:
+    """The harness's script as passes, with its reporting passes removed."""
     # A `;` inside a quoted argument is part of that argument: abc's script has them.
     steps = [s.strip() for s in re.split(r';(?=(?:[^"]*"[^"]*")*[^"]*$)', plan)]
     steps = [s for s in steps if s and not s.startswith(("stat", "check"))]
-    return ["synth -flatten -noabc" if s == "synth -noabc" else s for s in steps]
+    return ["synth -flatten -noabc" if flatten and s == "synth -noabc" else s for s in steps]
 
 
 def sat_command(cycles: int, resets: list[str], sat_timeout: int, start: str, model: pathlib.Path | None) -> str:
@@ -149,7 +150,7 @@ def question_script(miter: pathlib.Path, cycles: int, resets: list[str], sat_tim
 
 def classify(output: str, status: int) -> str:
     """Name the outcome from what Yosys printed, and never call an error a proof."""
-    if "no model found: SUCCESS" in output:
+    if status == 0 and "no model found: SUCCESS" in output:
         return "proved"
     if "model found: FAIL" in output:
         return "counterexample"
@@ -649,7 +650,7 @@ def instrument_checks(plan: str, work: pathlib.Path) -> list[dict]:
     return rows
 
 
-def run_yosys(script: pathlib.Path, limit: int, work: pathlib.Path) -> dict:
+def run_yosys(script: pathlib.Path, limit: int, work: pathlib.Path, *, prepare: bool = False) -> dict:
     """One Yosys run, with what it printed read back into a verdict. `limit` is the solver's: the build has `BUILD_LIMIT` on top of it."""
     tmp = work / "tmp"
     tmp.mkdir(exist_ok=True)
@@ -658,7 +659,7 @@ def run_yosys(script: pathlib.Path, limit: int, work: pathlib.Path) -> dict:
         p = subprocess.run(["yosys", "-s", str(script)], capture_output=True, text=True, errors="replace",
                            timeout=limit + BUILD_LIMIT, env={**os.environ, "TMPDIR": str(tmp)}, stdin=subprocess.DEVNULL)
         output = p.stdout + "\n" + p.stderr
-        verdict = classify(output, p.returncode)
+        verdict = ("error" if p.returncode else "prepared") if prepare else classify(output, p.returncode)
     except subprocess.TimeoutExpired as exc:
         partial = exc.stdout or ""
         output, verdict = (partial.decode(errors="replace") if isinstance(partial, bytes) else partial), "timeout"
@@ -722,6 +723,61 @@ def planted_proved(result: dict) -> bool:
     return result["proved_cycles"] > 0
 
 
+def prove_hierarchy(gold_source: pathlib.Path, gate_source: pathlib.Path, plan: str, cycles: int, limit: int,
+                    work: pathlib.Path) -> dict:
+    """Compose full-bound local proofs when both sides expose the same child interfaces."""
+    work.mkdir(parents=True, exist_ok=True)
+    gold, gate = work / "gold.il", work / "gate.il"
+    script = work / "prepare.ys"
+    script.write_text(hierarchy.sides_script(gold_source, gate_source, plan_steps(plan, flatten=False), gold, gate))
+    prepared = run_yosys(script, 0, work, prepare=True)
+    result = {"checked": 0, "proved": 0, "seconds": prepared["seconds"], "reason": "", "first_difference": None}
+    if prepared["verdict"] != "prepared":
+        return {**result, "reason": prepared["error"] or f"preparing the hierarchical sides: {prepared['verdict']}"}
+    try:
+        modules = hierarchy.matched_modules(gold, gate)
+    except (OSError, ValueError) as exc:
+        return {**result, "reason": str(exc)}
+    for index, (name, module) in enumerate(sorted(modules.items())):
+        if not module.children and not any("output" in port for port in module.ports.values()):
+            result["reason"] = result["reason"] or f"{name} has no observable output"
+            continue
+        local = work / f"module-{index}"
+        local.mkdir(exist_ok=True)
+        resets = sorted(port[1:] for port, fields in module.ports.items()
+                        if port.startswith("\\rst_n") and "input" in fields)
+        script = local / "proof.ys"
+        script.write_text("\n".join([
+            *hierarchy.miter_script(gold, gate, name, module),
+            sat_command(cycles, resets, limit, START_ZERO, local / "model.vcd"),
+            "",
+        ]))
+        proof = run_yosys(script, limit, local)
+        result["checked"] += 1
+        result["seconds"] = round(result["seconds"] + proof["seconds"], 2)
+        if proof["verdict"] == "proved":
+            result["proved"] += 1
+        else:
+            result["reason"] = result["reason"] or f"{name}: {proof['verdict']} {proof['error']}".strip()
+            if proof["verdict"] == "counterexample" and result["first_difference"] is None:
+                result["first_difference"] = name
+    return result
+
+
+def verify_plan(joined: pathlib.Path, source: str, plan: str, cycles: int, resets: list[str], limit: int,
+                work: pathlib.Path) -> dict:
+    result = ask(joined, joined, plan, cycles, resets, limit, work)
+    if result["verdict"] == "counterexample":
+        return {**result, **settle_counterexample(joined, source, plan, result.get("found_at_cycles", cycles), resets, limit, work)}
+    if result["verdict"] == "timeout":
+        local = prove_hierarchy(joined, joined, plan, cycles, limit, work / "hierarchical")
+        result["hierarchical"] = local
+        result["seconds"] = round(result["seconds"] + local["seconds"], 2)
+        if not local["reason"] and local["checked"] > 0 and local["checked"] == local["proved"]:
+            result.update(verdict="proved_hierarchical", proved_cycles=cycles)
+    return result
+
+
 def models_under(work: pathlib.Path) -> list[pathlib.Path]:
     """Where a question left a model, its smaller bounds included."""
     return [work, *sorted(work.glob("cycles-*"))]
@@ -737,6 +793,7 @@ def self_test() -> int:
         total += 1
 
     check("S1 a proof reads proved", classify("SAT proof finished - no model found: SUCCESS!", 0) == "proved")
+    check("a solver process failure cannot be a proof", classify("SAT proof finished - no model found: SUCCESS!", 1) == "error")
     check("S2 a model reads as a counterexample", classify("SAT proof finished - model found: FAIL!", 0) == "counterexample")
     check("S3 a solver timeout is no answer", classify("Interrupted SAT solver: TIMEOUT!", 0) == "timeout")
     check("S4 an error is never a proof", classify("ERROR: something", 1) == "error")
@@ -1031,8 +1088,15 @@ def self_test() -> int:
               code == 0 and bug["control"] is None and all(r["verdict"] in ("counterexample", "proved") for r in bug["rows"])
               and all(r["replay"]["verdict"] == "confirmed" for r in bug["rows"] if r["verdict"] == "counterexample"))
         code, held = json_out("--instruments", "--work", str(unit / "instruments"))
-        check("S53 --instruments holds, counts 9 small designs, and names what this host carries",
-              code == 0 and held["small_designs"] == 9 and held["wrong"] == [] and isinstance(held["known_tool_bugs"], list))
+        check("S53 --instruments holds, counts 13 small designs, and names what this host carries",
+              code == 0 and held["small_designs"] == 13 and held["wrong"] == [] and isinstance(held["known_tool_bugs"], list))
+        from unittest.mock import patch
+        hierarchical = unit / "instruments" / "hierarchy" / "gold.sv"
+        with patch.object(sys.modules[__name__], "ask", return_value={"verdict": "timeout", "seconds": 0, "proved_cycles": 1}):
+            fallback = verify_plan(hierarchical, hierarchical.read_text(), "synth -noabc", 3, ["rst_n"], 5, unit / "fallback")
+        check("a timeout becomes a hierarchical proof only after every cut module proves",
+              fallback["verdict"] == "proved_hierarchical" and fallback["proved_cycles"] == 3
+              and fallback["hierarchical"]["checked"] == fallback["hierarchical"]["proved"] == 2)
         # A plant that changes nothing must read as proved, and that has to stop the run, or a proof here means nothing.
         real_plant = globals()["plant_mismatch"]
         globals()["plant_mismatch"] = lambda source: source
@@ -1071,9 +1135,38 @@ def bound_checks(plan: str, work: pathlib.Path) -> list[dict]:
              "why": f"read {hard['verdict']} with proved_cycles {hard['proved_cycles']}", "ok": hard["verdict"] == "timeout" and hard["proved_cycles"] == 2}]
 
 
+def hierarchy_checks(plan: str, work: pathlib.Path) -> list[dict]:
+    child = ("module child(input logic clk, input logic rst_n, input logic a, output logic y);\n"
+             "always_ff @(posedge clk or negedge rst_n) if (!rst_n) y <= 0; else y <= a;\n"
+             "endmodule\n")
+    top = ("module top(input logic clk, input logic rst_n, input logic a, output logic y);\n"
+           "child u(.clk(clk), .rst_n(rst_n), .a(a), .y(y));\n"
+           "endmodule\n")
+    work.mkdir(parents=True, exist_ok=True)
+    gold, gate = work / "gold.sv", work / "gate.sv"
+    gold.write_text(child + top)
+    cases = [
+        ("the matched hierarchy proves at every module", child + top, 2, 2, None),
+        ("a mismatch inside the child remains visible",
+         child.replace("y <= a", "y <= ~a") + top, 2, 1, "\\child"),
+        ("an input wired differently at the parent remains visible",
+         child + top.replace(".a(a)", ".a(~a)"), 2, 1, "\\top"),
+        ("a removed child cannot give a hierarchical proof",
+         child + top.replace("child u(.clk(clk), .rst_n(rst_n), .a(a), .y(y));", "assign y = a;"), 0, 0, None),
+    ]
+    rows = []
+    for index, (name, source, checked, proved, culprit) in enumerate(cases):
+        gate.write_text(source)
+        got = prove_hierarchy(gold, gate, plan, 3, 5, work / f"case-{index}")
+        rows.append({"name": name, **got, "ok": (got["checked"], got["proved"], got["first_difference"]) == (checked, proved, culprit)
+                     and bool(got["reason"]) == (checked != proved or checked == 0)})
+    return rows
+
+
 def all_instruments(plan: str, work: pathlib.Path) -> list[dict]:
     """Every small design with a known answer, on the real tools. Any row not `ok` means the bench is wrong."""
-    return instrument_checks(plan, work) + replay_only_checks(plan, work / "direct") + bound_checks(plan, work / "bounds")
+    return (instrument_checks(plan, work) + replay_only_checks(plan, work / "direct")
+            + bound_checks(plan, work / "bounds") + hierarchy_checks(plan, work / "hierarchy"))
 
 
 def known_tool_bugs(rows: list[dict]) -> list[str]:
@@ -1103,9 +1196,7 @@ def design_json(files: list[pathlib.Path], cycles: int, limit: int, work: pathli
     resets = resets_in(source)
     rows = []
     for mode, plan in plans.items():
-        result = ask(joined, joined, plan, cycles, resets, limit, work / mode)
-        if result["verdict"] == "counterexample":
-            result = {**result, **settle_counterexample(joined, source, plan, result.get("found_at_cycles", cycles), resets, limit, work / mode)}
+        result = verify_plan(joined, source, plan, cycles, resets, limit, work / mode)
         rows.append({"plan": mode, **result})
     control = None
     broken_text = plant_mismatch(source) if plant else None
@@ -1163,9 +1254,7 @@ def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[li
             joined.write_text(source)
             resets = resets_in(source)
             for mode, plan in plans.items():
-                result = ask(joined, joined, plan, cycles, resets, limit, out / mode)
-                if result["verdict"] == "counterexample":
-                    result = {**result, **settle_counterexample(joined, source, plan, result.get("found_at_cycles", cycles), resets, limit, out / mode)}
+                result = verify_plan(joined, source, plan, cycles, resets, limit, out / mode)
                 rows.append({"profile": profile, "seed": seed, "plan": mode, "bytes": len(source), **result})
                 progress.write(json.dumps(rows[-1]) + "\n")
                 progress.flush()

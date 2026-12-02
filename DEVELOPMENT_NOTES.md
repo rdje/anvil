@@ -27836,3 +27836,13 @@ controls which constant results ANVIL can represent. Interning and the later
 aggregation pass share the checked arithmetic so both preserve expressions
 that require high bits. A wide all-ones operand must cover the entire signal
 before an identity, absorption, or comparison rule can use it.
+
+## 2026-12-02 — Check both directions of a child interface
+
+At a hierarchy boundary, a parent proof compares the signals it drives into
+children and gives the two parents the same free child outputs. Dropping the
+first comparison lets a wrong parent connection pass whenever a child's output
+is otherwise treated as free. Synthesize the fallback without flattening and
+match child names, module types and port shapes before composing local proofs.
+Report the reset premise with this verdict. A local SAT difference still needs
+unknown-start analysis and a replay from the original module source.

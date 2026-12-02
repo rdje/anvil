@@ -17,11 +17,11 @@ for an unknown. So a difference from zero is asked again from unknown state, whe
 unknown is free and a bit it defines must match. It is dismissed only if that proves and a mismatch planted in
 that same design is still caught.
 
-**It replays every counterexample in two simulators.** The model's inputs drive the RTL and its netlist in Icarus from
+**It replays whole-design counterexamples in two simulators.** The model's inputs drive the RTL and its netlist in Icarus from
 real unknowns, and a difference on a bit the RTL defines is only a candidate. It then has to hold in Verilator, which
 has no unknowns, from 18 start states, or it stays a `lead` and says why.
 
-**It cannot call a broken run clean.** Eight small designs with answers known in advance go through the real tools
+**It cannot call a broken run clean.** Small designs with answers known in advance go through the real tools
 before anything else, and a wrong answer stops the run. Each profile then runs with one top
 output inverted until one reaches an answer: `proved` on that is an immediate stop, and a run with no caught
 mismatch at all is a floor. A solver timeout is no answer, an error is never a proof, and the verdict comes from
@@ -30,7 +30,7 @@ exact strings, since `sat -timeout 30` in the echoed command is not a timeout.
 ## How to run it
 
 ```bash
-python3 scripts/rtl_netlist_equiv.py --self-test                # 62 rows, 15 of them on real tools
+python3 scripts/rtl_netlist_equiv.py --self-test
 python3 scripts/rtl_netlist_equiv.py --seeds 2 --profiles default
 python3 scripts/rtl_netlist_equiv.py --seeds 5 --json           # every profile: over half an hour
 cargo run --release --bin tool_matrix -- --out ./tm --mux-if-gate --netlist-equiv   # as a column, on any gate
@@ -43,18 +43,19 @@ run at the end. Its cost is that the column needs a checkout and `python3`. It f
 it. It runs both plans whatever `--yosys-mode` says.
 
 `--cycles` sets the bound (default 4) and `--limit` the solver's seconds per question (default 30), with 900 s for a build on top. A
-`timeout` asks half the bound and half again, and `proved_cycles` is the deepest proved. Exit `0` measured,
+`timeout` asks half the bound and half again, and `proved_cycles` is the deepest proved. When the main question times
+out, the checker also tries matching modules of the unflattened netlist at the requested bound. The per-row `hierarchical`
+field counts checked and proved modules, and can report why a proof did not finish. Exit `0` measured,
 `1` at least one counterexample, `2` a floor. Scratch goes under `.cache/scratch/rtl-netlist-equiv/`, which each run
 wipes first, with rows appended to `rows.jsonl` as they arrive and the total in `summary.json`. A design is kept only
 if it gave a counterexample, and **a run wipes the last run's designs, so copy one before running again.**
-
-**NOT a gate:** it builds and shells out, and a census takes over half an hour.
 
 ## How to read it
 
 | Verdict | What it means |
 | --- | --- |
 | `proved` | No output differs within N cycles of reset, with inputs free, from all-zero state |
+| `proved_hierarchical` | Every local miter proves within N cycles from zero, assuming the first step holds each module's reset. Child outputs are shared inputs and child inputs are compared outputs |
 | `refines_unknown` | It differs from zero, and it is proved from unknown state, with a planted mismatch caught there. The netlist picked a value where the RTL leaves one unknown, which is legal |
 | `counterexample` | It still differs, and the row carries its replay: `confirmed` or `lead` |
 | `timeout` | No answer at the bound in the time allowed. `proved_cycles` says what a smaller bound proved, 0 if none |
@@ -63,8 +64,7 @@ if it gave a counterexample, and **a run wipes the last run's designs, so copy o
 **Measured `2026-11-06`** at `a462242b`, on Yosys 0.68, 5 seeds, 4 cycles, 30 s per question, both plans, 2,192 s in
 all: 100 cases, 68 `proved`, 2 `refines_unknown`, 30 `timeout`, 0 `counterexample`, 0 `error`.
 
-The table per profile is in [the book](../../book/src/synthesizability.md#does-synthesis-preserve-behaviour), which is measured again when a profile changes.
-
+See [the per-profile table](../../book/src/synthesizability.md#does-synthesis-preserve-behaviour).
 13 planted mismatches ran. All 10 profiles caught one, and the other 3 were timeouts, which moved on to the next
 seed. Finding a mismatch is far cheaper than proving there is none: `deep-hierarchy` and `dedup-identity` caught
 theirs within the limit and never finished a proof.

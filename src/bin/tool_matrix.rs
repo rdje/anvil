@@ -7785,6 +7785,19 @@ fn load_design_checkpoint(path: &Path) -> Result<Option<DesignCheckpoint>> {
     }
 }
 
+fn equiv_checkpoint_is_current(report: Option<&NetlistEquivReport>, cli: &Cli) -> bool {
+    if !cli.netlist_equiv || cli.netlist_equiv_script != Path::new(netlist_equiv::DEFAULT_SCRIPT) {
+        return true;
+    }
+    // Older timeout rows predate the built-in module fallback. Ask them again
+    // while continuing to accept old rows whose whole-design proof answered.
+    report.is_none_or(|report| {
+        report.rows.iter().all(|row| {
+            row.verdict != netlist_equiv::EquivVerdict::Timeout || row.hierarchical.is_some()
+        })
+    })
+}
+
 fn checkpoint_matches_cli(checkpoint: &ModuleCheckpoint, cli: &Cli) -> bool {
     checkpoint.skip_verilator == cli.skip_verilator
         && checkpoint.skip_yosys == cli.skip_yosys
@@ -7792,6 +7805,7 @@ fn checkpoint_matches_cli(checkpoint: &ModuleCheckpoint, cli: &Cli) -> bool {
         && checkpoint.sv2v == cli.sv2v
         && checkpoint.slang == cli.slang
         && checkpoint.netlist_equiv_bound == netlist_equiv_bound(cli)
+        && equiv_checkpoint_is_current(checkpoint.report.netlist_equiv.as_ref(), cli)
         && checkpoint.yosys_mode == yosys_mode_slug(cli.yosys_mode)
 }
 
@@ -7802,6 +7816,7 @@ fn checkpoint_matches_design_cli(checkpoint: &DesignCheckpoint, cli: &Cli) -> bo
         && checkpoint.sv2v == cli.sv2v
         && checkpoint.slang == cli.slang
         && checkpoint.netlist_equiv_bound == netlist_equiv_bound(cli)
+        && equiv_checkpoint_is_current(checkpoint.report.netlist_equiv.as_ref(), cli)
         && checkpoint.yosys_mode == yosys_mode_slug(cli.yosys_mode)
 }
 
@@ -16768,6 +16783,7 @@ mod tests {
                 proved_cycles: 0,
                 error: String::new(),
                 replay: None,
+                hierarchical: None,
             }],
             control: Some(netlist_equiv::EquivRow {
                 plan: "without-abc".to_string(),
@@ -16776,6 +16792,7 @@ mod tests {
                 proved_cycles: 0,
                 error: String::new(),
                 replay: None,
+                hierarchical: None,
             }),
         }
     }
@@ -16887,6 +16904,26 @@ mod tests {
     }
 
     #[test]
+    fn netlist_equiv_checkpoint_reasks_timeouts_that_predate_module_proofs() {
+        let mut cli = test_cli();
+        cli.netlist_equiv = true;
+        let mut report = equiv_report(netlist_equiv::EquivVerdict::Timeout);
+        assert!(!equiv_checkpoint_is_current(Some(&report), &cli));
+
+        report.rows[0].hierarchical = Some(netlist_equiv::HierarchicalProof {
+            checked: 1,
+            proved: 0,
+            reason: "local solver timed out".into(),
+            first_difference: None,
+        });
+        assert!(equiv_checkpoint_is_current(Some(&report), &cli));
+
+        report.rows[0].hierarchical = None;
+        cli.netlist_equiv_script = PathBuf::from("custom-script.py");
+        assert!(equiv_checkpoint_is_current(Some(&report), &cli));
+    }
+
+    #[test]
     fn netlist_equiv_with_no_script_records_no_column_and_does_not_fail() {
         let dir = temp_test_dir("netlist-equiv-absent");
         let mut cli = test_cli();
@@ -16951,7 +16988,9 @@ mod tests {
         assert!(
             column.rows.iter().all(|r| matches!(
                 r.verdict,
-                netlist_equiv::EquivVerdict::Proved | netlist_equiv::EquivVerdict::Timeout
+                netlist_equiv::EquivVerdict::Proved
+                    | netlist_equiv::EquivVerdict::ProvedHierarchical
+                    | netlist_equiv::EquivVerdict::Timeout
             )),
             "{column:?}"
         );
