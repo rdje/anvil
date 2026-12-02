@@ -676,11 +676,12 @@ pub(crate) fn node_small_value_set(
                 if m.nodes[operands[0] as usize].width() > u128::BITS {
                     return mark_small_value_set_unknown(ctx, id);
                 }
-                let src = match node_small_value_set(m, operands[0], ctx) {
-                    Some(values) => values,
+                let (src, source_shift) = match node_small_value_set(m, operands[0], ctx) {
+                    Some(values) => (values, lo),
                     None => match prove_node_exact_value(m, operands[0]) {
-                        Some(value) => vec![((value >> lo) & u128::from(mask)) as u16],
-                        None => (0..=mask).collect(),
+                        // The fallback values already describe the slice.
+                        Some(value) => (vec![((value >> lo) & u128::from(mask)) as u16], 0),
+                        None => ((0..=mask).collect(), 0),
                     },
                 };
                 if !ctx.spend(src.len().max(1)) {
@@ -688,7 +689,7 @@ pub(crate) fn node_small_value_set(
                 }
                 let mut seen = [false; 256];
                 for value in src {
-                    seen[((value >> lo) & mask) as usize] = true;
+                    seen[((value >> source_shift) & mask) as usize] = true;
                 }
                 collect_small_set(&seen, *width)
             }

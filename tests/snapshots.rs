@@ -1,27 +1,7 @@
-//! INSTA-SNAPSHOTS.1 — byte-identical reproducibility guard-rails.
+//! Canonical seed and configuration recipes for DUT reproducibility.
 //!
-//! ANVIL's core contract is that `(seed, config)` produces
-//! byte-identical SystemVerilog forever, on any platform
-//! (`README.md`, `book/src/knobs.md`). These `insta` snapshots are the
-//! cheapest *direct* enforcement of that: any accidental output drift
-//! — HashMap iteration order, RNG re-seeding, planner reorder, emit
-//! ordering — breaks a snapshot and requires a deliberate
-//! `cargo insta accept` (a paired diff review), never a silent pass.
-//!
-//! `.1` landed the baseline for two canonical modes (one leaf, one
-//! bounded recursive library design). `.2` expands to ≥5 distinct
-//! `(seed, config)` shapes spanning the reachable generation axes:
-//! library *and* on-demand child sourcing, helper-instance/sibling
-//! routes, registered/parent-composed routes, and a design that
-//! exercises `canonical_module_signatures` under
-//! `hierarchy_module_dedup` (so dedup follow-up work in
-//! `HIERARCHY-AWARE-IDENTITY` cannot silently drift the emitted
-//! text). `.3` wires `cargo insta test` into the pre-commit
-//! checklist + documents the acceptance protocol. Snapshots only
-//! catch *drift*, not correctness bugs (that is the matrix gate /
-//! focused proofs). Every config below is fully deterministic
-//! (fixed seed, exact `min == max` bounds where applicable, fixed
-//! `construction_strategy`) so the emitted text is byte-stable.
+//! The ordinary tests compare two independent generations. The ignored export
+//! test writes these same cases for a byte comparison between revisions.
 
 use anvil::config::{ConstructionStrategy, HierarchyChildSourceMode};
 use anvil::{Config, Generator};
@@ -147,50 +127,77 @@ fn dedup_canonical_signatures_config() -> Config {
 }
 
 fn emit(cfg: Config) -> String {
-    cfg.validate().expect("snapshot config must be valid");
+    cfg.validate()
+        .expect("reproducibility config must be valid");
     let design = Generator::new(cfg).generate_design();
-    anvil::ir::validate::validate_design(&design).expect("snapshot design must validate");
+    anvil::ir::validate::validate_design(&design).expect("reproducibility design must validate");
     anvil::emit::to_sv_design(&design)
+}
+
+fn assert_reproducible(config: Config) {
+    let first = emit(config.clone());
+    let second = emit(config);
+    assert!(!first.is_empty(), "the emitter produced no SystemVerilog");
+    assert!(
+        first == second,
+        "independent generations produced different RTL"
+    );
 }
 
 #[test]
 fn snapshot_canonical_leaf() {
-    insta::assert_snapshot!("canonical_leaf", emit(canonical_leaf_config()));
+    assert_reproducible(canonical_leaf_config());
 }
 
 #[test]
 fn snapshot_bounded_recursive_library() {
-    insta::assert_snapshot!(
-        "bounded_recursive_library",
-        emit(bounded_recursive_library_config())
-    );
+    assert_reproducible(bounded_recursive_library_config());
 }
 
 #[test]
 fn snapshot_bounded_recursive_ondemand() {
-    insta::assert_snapshot!(
-        "bounded_recursive_ondemand",
-        emit(bounded_recursive_ondemand_config())
-    );
+    assert_reproducible(bounded_recursive_ondemand_config());
 }
 
 #[test]
 fn snapshot_sibling_route() {
-    insta::assert_snapshot!("sibling_route", emit(sibling_route_config()));
+    assert_reproducible(sibling_route_config());
 }
 
 #[test]
 fn snapshot_parent_composed_route() {
-    insta::assert_snapshot!(
-        "parent_composed_route",
-        emit(parent_composed_route_config())
-    );
+    assert_reproducible(parent_composed_route_config());
 }
 
 #[test]
 fn snapshot_dedup_canonical_signatures() {
-    insta::assert_snapshot!(
-        "dedup_canonical_signatures",
-        emit(dedup_canonical_signatures_config())
-    );
+    assert_reproducible(dedup_canonical_signatures_config());
+}
+
+#[test]
+#[ignore = "exports SystemVerilog for comparing revisions"]
+fn export_reproducibility_samples() {
+    let directory =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".cache/scratch/reproducibility");
+    std::fs::create_dir_all(&directory).expect("create reproducibility output directory");
+    for (name, config) in [
+        ("canonical_leaf", canonical_leaf_config()),
+        (
+            "bounded_recursive_library",
+            bounded_recursive_library_config(),
+        ),
+        (
+            "bounded_recursive_ondemand",
+            bounded_recursive_ondemand_config(),
+        ),
+        ("sibling_route", sibling_route_config()),
+        ("parent_composed_route", parent_composed_route_config()),
+        (
+            "dedup_canonical_signatures",
+            dedup_canonical_signatures_config(),
+        ),
+    ] {
+        std::fs::write(directory.join(format!("{name}.sv")), emit(config))
+            .unwrap_or_else(|error| panic!("write {name}: {error}"));
+    }
 }

@@ -2368,6 +2368,40 @@ mod tests {
     }
 
     #[test]
+    fn small_value_sets_project_a_slice_exactly_once() {
+        let (mut m, _) = fixture_with_inputs(1, 32, 0);
+        m.factorization_level = FactorizationLevel::None;
+        let (wide_literal, _) = m.intern_constant(32, 1 << 31);
+        let (narrow_literal, _) = m.intern_constant(8, 0b1011_0100);
+
+        for (source, hi, lo, expected) in [
+            (0, 9, 9, vec![0, 1]),
+            (0, 31, 31, vec![0, 1]),
+            (wide_literal, 31, 31, vec![1]),
+            (narrow_literal, 6, 4, vec![3]),
+        ] {
+            let deps = node_deps(&m, source);
+            let (slice, _) =
+                m.intern_gate(GateOp::Slice { hi, lo }, vec![source], hi - lo + 1, deps);
+            assert_eq!(
+                node_small_value_set(&m, slice, &mut SmallValueSetContext::default()),
+                Some(expected),
+                "source {source}, slice [{hi}:{lo}]"
+            );
+        }
+
+        let deps = node_deps(&m, 0);
+        let (slice, _) = m.intern_gate(GateOp::Slice { hi: 31, lo: 31 }, vec![0], 1, deps.clone());
+        let (zero, _) = m.intern_constant(1, 0);
+        let (comparison, _) = m.intern_gate(GateOp::Eq, vec![slice, zero], 1, deps);
+        crate::ir::compact::fold_proven_gates(&mut m);
+        assert!(matches!(
+            m.nodes[comparison as usize],
+            Node::Gate { op: GateOp::Eq, .. }
+        ));
+    }
+
+    #[test]
     fn small_value_set_short_circuits_or_all_ones_prefix_over_wide_tail() {
         let (mut m, mut pool) = fixture_with_inputs(1, 16, 0);
         m.factorization_level = FactorizationLevel::None;

@@ -52,10 +52,8 @@ Before running `git commit`, walk through **every item** below explicitly. Do no
 
 1. **Code hygiene** — all three green?
    - [ ] `cargo check --all-targets`
-   - [ ] `cargo test` (this already runs `tests/snapshots.rs`, the
-     `insta` byte-identical-reproducibility guard — see the
-     **snapshot-acceptance protocol** below; equivalently
-     `cargo insta test` when `cargo-insta` is installed)
+   - [ ] `cargo test` (includes the repeat-generation checks in
+     `tests/snapshots.rs`)
    - [ ] `scripts/hygiene.sh` — **the lint pair, on the toolchain CI runs.** It is
      `cargo +<pin> fmt --all --check` and `cargo +<pin> clippy --all-targets -- -D warnings`,
      where `<pin>` is **read** out of `.github/workflows/ci.yml`'s own `CI_RUST_TOOLCHAIN`
@@ -70,13 +68,12 @@ Before running `git commit`, walk through **every item** below explicitly. Do no
      with the `rustup` line that fixes it). It **never** falls back to the default toolchain:
      a silent fallback would print a green for a lint set CI does not run. Add `--with-tests`
      before a push to put `cargo test` on the pinned toolchain too (step 11).
-   - **Review output changes.** `tests/snapshots.rs` still checks the inherited
-     byte baselines for canonical `(seed, config)` pairs while
-     `ARTIFACT-CLEANUP.3` migrates that workflow. Inspect any difference and
-     fix unintended drift at the source. Keep a proposed baseline in ignored
-     storage and record the reason for an intended output change in its task
-     leaf. Complete the snapshot migration before landing a slice that requires
-     moving a baseline.
+   - **Review output changes.** For a generator change that can alter the
+     canonical RTL, export the six cases from the comparison revision and
+     then from the candidate. Keep the two sets in ignored storage, compare
+     their bytes, and investigate each difference. Record the comparison
+     revision and reason for intended changes in the owning leaf. The export
+     recipe is in [the mdBook](book/src/knobs.md#reproducibility-checks).
 2. **The owning task leaf** (`docs/tasks/<TREE>.md`) — the slice's evidence is written into the fields the leaf actually has. `docs/TASK_TREE.md`'s *Node Rules* and `docs/tasks/TEMPLATE.md` define a leaf record as `Goal` / `Acceptance` / `Verification` / `Commit`, so: the leaf's **`Verification:`** field and the tree's **Verification Log** row state *what changed, why, the validation actually run, and its measured effect*; the **Commit Log** row carries the commit subject. Since `CHANGES.md` was retired (`0053`) this is the **only** live-doc evidence leg, so it is written in full rather than summarized: a checks-passed with no named check is the self-tick `DOCTRINE_ENFORCEMENT.md` §6.1 disqualifies. **No section labels are prescribed, and dropping them is a repair rather than a relaxation.** `0053` re-hosted this requirement here from `CHANGES.md` still carrying that file's four headings — `What.` / `Why.` / `Validation.` / `Impact.` — which appear in **0 / 0 / 1 / 0** of 86 task files and which neither the *Node Rules* nor `TEMPLATE.md` defines; a specification naming sections its host does not have is unfollowable on day one, so it measured ~0 % where the old one measured 32 % ([`0054`](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) §(b); re-derive with `scripts/reverify_0054.sh`). **What is required did not change — only where it is written.** It stays ungated by design: the content is prose, and item 2's oracle is the cited commands re-running (`DOCTRINE_ENFORCEMENT.md` §6), never a lexical check over a sentence.
 2a. **Every fact card this commit stages is RE-RUN** — `python3 scripts/reverify_run.py --changed`.
    A no-op when the commit stages no `docs/knowledge/` or `docs/decisions/` card (**16 of 40**

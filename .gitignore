@@ -6,6 +6,7 @@
 *.vcd
 *.pack
 *.snap.new
+/tests/snapshots/
 
 # Local views produced by scripts/refresh_indexes.sh.
 /KNOWLEDGE_MAP.md

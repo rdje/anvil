@@ -649,6 +649,14 @@ mod tests {
     }
 
     #[test]
+    fn fractional_metric_preserves_its_float_bits_through_json() {
+        let avg_fanout = 2.3920068027210886_f64;
+        let json = serde_json::to_string(&avg_fanout).unwrap();
+        let reparsed: f64 = serde_json::from_str(&json).unwrap();
+        assert_eq!(reparsed.to_bits(), avg_fanout.to_bits());
+    }
+
+    #[test]
     fn document_is_valid_json_object_with_envelope_keys() {
         let cfg = comb_cfg(1);
         let mut gen = Generator::new(cfg.clone());

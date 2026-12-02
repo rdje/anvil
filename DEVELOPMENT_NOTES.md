@@ -27811,3 +27811,20 @@ unsigned `u128` payload of an IR constant. The intern-time folder preserves a
 left shift when a folded literal could drop a high set bit. The interval proof
 stops where the input or output width exceeds its representation, and exhaustive
 cone proofs check the width of every visited node.
+
+## 2026-12-02 — Keep the full set of possible high-slice values
+
+The small-value proof has two inputs for a slice. An enumerated source set
+still needs projection. The fallback already contains slice values computed
+from an exact source value or from the slice's full domain. Shifting that
+fallback a second time could erase possible values and could overflow on a
+high bit index.
+
+The high-slice repair changes three canonical hierarchy cases. The six authored
+configurations remain in the test target, which checks repeat generation and
+exports local bytes for a between-revision review. This preserves the comparison
+recipe after removing the generated golden files from Git.
+
+With the corrected RTL, one seed's introspection document reached an
+`avg_fanout` value that the default JSON parser read one ULP higher after
+serialization. The exact float-decoding feature preserves the metric's bits.

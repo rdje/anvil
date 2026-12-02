@@ -1,15 +1,10 @@
-# `tests/snapshots.rs` (`insta`)
+# `tests/snapshots.rs`
 
-Catalogued under **5. Reproducibility & resource safety** of
-[`TOOLBOX.md`](../../TOOLBOX.md) Part 1, which carries this instrument's one-line summary
-and its invocation.
+The six seed and configuration recipes cover a plain leaf, two recursive
+hierarchies, sibling routing, parent-composed routing, and module deduplication.
 
-## What it pinpoints
-
-a *real* change in generated SystemVerilog for a canonical `(seed, config)` — the
-byte-identical contract
-
-## Output
-
-snapshot pass/fail; an intended change is a deliberate `cargo insta accept` in the same
-slice (`COMMIT.md` INSTA-SNAPSHOTS protocol)
+`cargo test --test snapshots` builds each case twice and asserts byte equality.
+For a revision comparison, run
+`cargo test --test snapshots export_reproducibility_samples -- --ignored` in both
+checkouts. Compare the files from `.cache/scratch/reproducibility/` with
+`diff -ru` and record intended changes in the owning leaf.

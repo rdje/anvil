@@ -73,7 +73,7 @@ both directions by `ENUMERATION-PARITY` pair 11.
 
 | Instrument | Pinpoints | Invocation |
 |---|---|---|
-| [`tests/snapshots.rs` (`insta`)](docs/toolbox/snapshots-insta.md) | a *real* change in generated SystemVerilog for a canonical `(seed, config)` — the byte-identical contract | `cargo test --test snapshots` (or `cargo insta test`) |
+| [`tests/snapshots.rs`](docs/toolbox/snapshots-insta.md) | byte repeatability across canonical runs and an export for comparing revisions | `cargo test --test snapshots` |
 | `--max-rss-mb <MiB>` / `--ram-abort-pct <1..=100>` | runaway memory inside ANVIL's own process — abort an `--out` run cleanly (exit `99` + seed+knobs on stderr) once RSS / host RAM% crosses the ceiling (output: clean deterministic abort; never changes emitted RTL) | `anvil --seed 42 --count 1000 --out ./g --max-rss-mb 8192` |
 | [`scripts/ram_guard.sh`](docs/toolbox/ram-guard.md) | runaway memory in an *external* job (a heavy `cargo test` / matrix sweep) — kill it before the host thrashes. | `scripts/ram_guard.sh --threshold 90 --log .cache/run.log -- cargo test` (note the `--` separator) |
 | [`scripts/hooks/block_status_destroying_pipe.sh`](docs/toolbox/hooks-block-status-destroying-pipe.md) | a verification command piped into anything — `cargo test \| tail -25` reports **tail's** status (always `0`), so a failing run reads as a pass and the transcript is truncated on top. | fires automatically; the tracked control is `scripts/hooks/probe_block_status_destroying_pipe.sh` (56 cases), and `BLOCK_HOOK=<file>` points it at a `git show HEAD:` baseline to prove a head addition is load-bearing |

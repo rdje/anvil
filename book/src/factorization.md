@@ -311,9 +311,12 @@ truth-table-proven by this bounded fragment.
 
 The settled-graph exact-value cleanup that feeds these remaps is also
 allowed to reason through narrow `Slice` results even when the source
-cone is wider than the small finite-set engine's direct domain. A
-wide-source / narrow-slice cone is still a narrow proof problem. Its
-general exact-value fallback is stricter than the merge proof: output
+cone exceeds the small finite-set engine's direct domain but fits the
+128-bit proof representation. For a known source, it selects the
+requested bits once. With an unknown source, it keeps every value of
+the slice width possible. For example, `data[31]` on a 32-bit primary
+input can be either 0 or 1, so a comparison of that bit to zero stays
+dynamic. The general exact-value fallback is stricter than the merge proof: output
 width up to 8 bits, no more than 3 canonical endpoints, endpoint
 support up to 12 bits, at most 64 cone nodes, and
 `assignment_count * cone_node_count <= 65536`.

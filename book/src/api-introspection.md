@@ -66,6 +66,10 @@ Every document is a thin, versioned envelope:
 | `introspection` | the payload (below) |
 | `warnings` | non-fatal notes (e.g. coverage is absent for a single artifact) |
 
+ANVIL decodes its serialized floating-point metrics back to the original
+binary64 values. This preserves fractional metrics such as `avg_fanout` when
+a document is parsed again.
+
 **Payload by artifact kind:**
 
 - a **module** carries `module_metrics` — exactly `metrics::compute(&module)`, the

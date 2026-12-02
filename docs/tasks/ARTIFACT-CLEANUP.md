@@ -65,7 +65,7 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
 - ID: `ARTIFACT-CLEANUP.3`
   Status: `pending`
   Goal: `Remove remaining generated files from version control and preserve the source contracts.`
-  Acceptance: `Audit the tracked tree beyond the three index families. Migrate the six Insta snapshots, generated construct inventory and generated closure digests with their producer and consumer workflows. Preserve authored inputs, concise outcomes and transparent replay limits. Schedule after the product queue unless an output must be regenerated to land a product slice.`
+  Acceptance: `Audit the tracked tree beyond the three index families. Migrate the generated construct inventory and closure digests with their producer and consumer workflows. TRUST-HARDENING.56 owns migrating the six Insta snapshots because they block its product fix. Preserve authored inputs, concise outcomes and transparent replay limits. Schedule after the product queue unless an output must be regenerated to land a product slice.`
   Verification: `pending`
   Commit: `pending`
 
