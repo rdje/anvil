@@ -1,5 +1,10 @@
 # Recipes
 
+Keep generated corpora and downstream reports in ignored local storage.
+Pass a directory under `.cache/scratch/` to `--out` when you want to keep a
+run for inspection or replay. Share the seed, configuration, tool versions
+and command so another checkout can reproduce the run.
+
 Short "I want to do X" cookbook. Each recipe states a goal, gives the
 exact command, and explains which knobs matter.
 

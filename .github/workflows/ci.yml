@@ -138,7 +138,10 @@ jobs:
       # the build on any breach. The same driver runs locally via .githooks/pre-commit
       # (E3). See DOCTRINE_ENFORCEMENT.md.
       - name: doctrine enforcement (check_doctrines.sh)
-        run: bash scripts/check_doctrines.sh
+        run: |
+          bash scripts/check_artifact_index.sh
+          bash scripts/refresh_indexes.sh
+          bash scripts/check_doctrines.sh
 
       # A repo-root `rust-toolchain.toml` was the other form of this pin and is
       # REFUSED, on a measurement rather than a preference: this action installs

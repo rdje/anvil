@@ -1,57 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(git rev-parse --show-toplevel)"
-
-# Derive-and-stage the Knowledge Map (idempotent) BEFORE the driver checks sync,
-# so a forgotten regen never blocks the commit. (DOCTRINE_ENFORCEMENT.md §4(4).)
-# THE SHARD SET IS STAGED WITH `-A`, and both halves of that matter: the map is now a
-# bounded root index over a trie of shards, so staging only the front door would commit a
-# fresh index over a stale set — and the split is a pure recomputation, so a boundary
-# change DELETES files as well as adding them. `git add <dir>` without `-A` would leave
-# the deletion unstaged and the committed tree would keep a shard the generator no longer
-# emits, which is exactly the direction the check was widened to catch.
-"${ROOT}/knowledge-map/scripts/gen_knowledge_map.sh" >/dev/null
-git add "$("${ROOT}/knowledge-map/scripts/gen_knowledge_map.sh" --print-map-path)" 2>/dev/null || true
-git add -A -- "$("${ROOT}/knowledge-map/scripts/gen_knowledge_map.sh" --print-shard-dir)" 2>/dev/null || true
-
-# Derive-and-stage the task-tree collection index the same way, and for the same reason.
-# `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-2.6b2` (decision 0080 §(e)) made this surface a
-# root plus a trie of bounded shards, so the two halves that matter for the map matter here
-# too: staging only the front door would commit a fresh index over a stale set, and the split
-# is a pure recomputation, so a boundary change DELETES shards as well as adding them —
-# `git add <dir>` without `-A` would leave the deletion unstaged and the committed tree would
-# keep a shard the generator no longer emits.
-#
-# WHAT THIS BUYS AND WHAT IT DOES NOT. It means a stale or hand-edited set cannot reach the
-# driver at E3, and the generator carries a hard per-file bound floor, so an over-bound file
-# cannot be produced at all. It does NOT extend to E4: CI does not regenerate, so
-# `ENUMERATION-PARITY` decides the two SETS there while a byte-level layout edit that
-# preserves them is caught only here. That limit is 0059's own, carried forward with the
-# unconditional containment checker `.7`/`.8` owe as its named owner.
-"${ROOT}/scripts/gen_task_index.py" >/dev/null || python3 "${ROOT}/scripts/gen_task_index.py" >/dev/null
-git add "${ROOT}/docs/TASK_TREE_INDEX.md" 2>/dev/null || true
-git add -A -- "${ROOT}/docs/TASK_TREE_INDEX-shards" 2>/dev/null || true
-
-# Derive-and-stage the rationale ledger's own front door, for the third time and the same
-# reasons. `DEVELOPMENT_NOTES_INDEX.md` plus its shards is the completeness contract
-# `LIVE_DOCUMENT_SIZE_CONTAINMENT.md` requires of a `rolling_ledger`
-# (`LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-3.4c2`). This one fires on almost every commit,
-# because `COMMIT.md` step 4 mandates a new ledger entry on five named triggers and every
-# entry is a member — which is exactly why regenerating here rather than only checking is
-# what keeps the gate from blocking ordinary work. `-A` over the shard directory because a
-# boundary change DELETES shards as well as adding them.
-#
-# WHAT THIS BUYS AND WHAT IT DOES NOT, stated with the same honesty as the block above: a
-# stale or hand-edited set cannot reach the driver at E3, and the generator's hard floor
-# means an over-bound file cannot be produced at all. It does NOT extend to E4 — CI does not
-# regenerate, so `ENUMERATION-PARITY` decides the SET there while a byte-level layout edit
-# that preserves it is caught only here. That is `0059`'s own limit, carried forward.
-"${ROOT}/scripts/gen_dev_notes_index.py" >/dev/null || python3 "${ROOT}/scripts/gen_dev_notes_index.py" >/dev/null
-git add "${ROOT}/DEVELOPMENT_NOTES_INDEX.md" 2>/dev/null || true
-git add -A -- "${ROOT}/DEVELOPMENT_NOTES_INDEX-shards" 2>/dev/null || true
-
-# Run the doctrine-enforcement driver (E3): MEMORY-ARCH + KNOWLEDGE-MAP today, plus
-# the code-scoped checks (CODE-CHANGE-EVIDENCE, TASK-TREE-OWNERSHIP) once registered.
-# CI runs the same driver (E4). See DOCTRINE_ENFORCEMENT.md.
-"${ROOT}/scripts/check_doctrines.sh"
+cd "$(git rev-parse --show-toplevel)"
+scripts/check_artifact_index.sh
+scripts/refresh_indexes.sh
+scripts/check_doctrines.sh

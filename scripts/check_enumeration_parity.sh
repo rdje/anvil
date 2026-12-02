@@ -1089,7 +1089,7 @@ extract_task_collection_node_ids() {
 extract_task_index_node_ids() {
   local f
   for f in docs/TASK_TREE_INDEX.md \
-    $(git ls-files docs/TASK_TREE_INDEX-shards 2>/dev/null | grep '\.md$'); do
+    docs/TASK_TREE_INDEX-shards/*.md; do
     [ -f "${f}" ] && fenced_region "${f}" 'task-node-ids'
   done | sed -nE 's/^- ID: `([A-Z][A-Z0-9-]+(\.[0-9A-Za-z-]+)*)`.*/\1/p' | sort -u
 }
@@ -1194,7 +1194,7 @@ extract_dev_notes_sections() {
 extract_dev_notes_index_sections() {
   local f
   for f in DEVELOPMENT_NOTES_INDEX.md \
-    $(git ls-files DEVELOPMENT_NOTES_INDEX-shards 2>/dev/null | grep '\.md$'); do
+    DEVELOPMENT_NOTES_INDEX-shards/*.md; do
     [ -f "${f}" ] && fenced_region "${f}" 'dev-notes-sections'
   done | sed -nE 's/^- Section: (.*)$/\1/p' | sort -u
 }

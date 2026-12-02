@@ -115,6 +115,8 @@ Reached by **lookup on the question you have**, not by reading through:
 
 open the map — **the whole file, in one call**: it is the bounded root index and nothing
 else ([`0078`](docs/decisions/0078-a-proved-duplicate-is-removed-with-a-rule-not-a-smaller-table.md)).
+Run `scripts/refresh_indexes.sh` to materialize the ignored map and both other
+indexes after checkout or after changing their sources.
 Then follow the entry your question's first words fall under
 to a leaf shard, scan, follow the pointer, run its `reverify`. **Holding an `id` instead of a
 question, skip the map entirely** and apply the resolution rule (`KNOWLEDGE_MAP_ARCHITECTURE.md`

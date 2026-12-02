@@ -70,23 +70,13 @@ Before running `git commit`, walk through **every item** below explicitly. Do no
      with the `rustup` line that fixes it). It **never** falls back to the default toolchain:
      a silent fallback would print a green for a lint set CI does not run. Add `--with-tests`
      before a push to put `cargo test` on the pinned toolchain too (step 11).
-   - **Snapshot-acceptance protocol (INSTA-SNAPSHOTS).** A failing
-     `tests/snapshots.rs` snapshot is the byte-identical contract
-     catching a *real* change in generated SystemVerilog for a
-     canonical `(seed, config)`. It is **never** silently
-     regenerated. Either the change is an *unintended* drift (a bug
-     — fix the cause, do not touch the `.snap`) **or** it is an
-     intended output change, in which case accepting the new
-     snapshot is a **deliberate, separately-reviewed act**: review
-     the `.snap` diff, then accept via `cargo insta accept` /
-     `cargo insta review` (or, without `cargo-insta`,
-     `INSTA_UPDATE=always cargo test --test snapshots` after
-     hand-reviewing the diff — this step said `accept`, which the
-     pinned `insta` rejects, until `POOL-INDEX-STALENESS.3` became
-     the first slice to run it) and commit the updated `.snap`
-     **in the same slice as, and explained by, the generator
-     change that caused it**. An unexplained `.snap` change in
-     `git status` is a workflow violation.
+   - **Review output changes.** `tests/snapshots.rs` still checks the inherited
+     byte baselines for canonical `(seed, config)` pairs while
+     `ARTIFACT-CLEANUP.3` migrates that workflow. Inspect any difference and
+     fix unintended drift at the source. Keep a proposed baseline in ignored
+     storage and record the reason for an intended output change in its task
+     leaf. Complete the snapshot migration before landing a slice that requires
+     moving a baseline.
 2. **The owning task leaf** (`docs/tasks/<TREE>.md`) — the slice's evidence is written into the fields the leaf actually has. `docs/TASK_TREE.md`'s *Node Rules* and `docs/tasks/TEMPLATE.md` define a leaf record as `Goal` / `Acceptance` / `Verification` / `Commit`, so: the leaf's **`Verification:`** field and the tree's **Verification Log** row state *what changed, why, the validation actually run, and its measured effect*; the **Commit Log** row carries the commit subject. Since `CHANGES.md` was retired (`0053`) this is the **only** live-doc evidence leg, so it is written in full rather than summarized: a checks-passed with no named check is the self-tick `DOCTRINE_ENFORCEMENT.md` §6.1 disqualifies. **No section labels are prescribed, and dropping them is a repair rather than a relaxation.** `0053` re-hosted this requirement here from `CHANGES.md` still carrying that file's four headings — `What.` / `Why.` / `Validation.` / `Impact.` — which appear in **0 / 0 / 1 / 0** of 86 task files and which neither the *Node Rules* nor `TEMPLATE.md` defines; a specification naming sections its host does not have is unfollowable on day one, so it measured ~0 % where the old one measured 32 % ([`0054`](docs/decisions/0054-ungated-practice-treatments-and-the-prose-gate-limit.md) §(b); re-derive with `scripts/reverify_0054.sh`). **What is required did not change — only where it is written.** It stays ungated by design: the content is prose, and item 2's oracle is the cited commands re-running (`DOCTRINE_ENFORCEMENT.md` §6), never a lexical check over a sentence.
 2a. **Every fact card this commit stages is RE-RUN** — `python3 scripts/reverify_run.py --changed`.
    A no-op when the commit stages no `docs/knowledge/` or `docs/decisions/` card (**16 of 40**
@@ -314,3 +304,21 @@ full doctrine and the code/not-code boundary.
 - Do not run the workflow silently; always state which live docs changed and which roadmap items moved.
 - Prefer explicit, factual commit summaries over vague wording.
 - `git_message_brief.txt` stays untracked and empty between commits. Never commit its contents as a tracked file.
+
+**Generated-artifact policy**
+
+Version authored sources, generators, build and test recipes, dependency
+declarations, hand-authored inputs and canonical documentation. Keep generated
+artifacts out of Git, including compressed, encoded, renamed or previously tracked
+outputs. Declare their locations in `.gitignore` and regenerate them locally on
+the repository volume. This applies to build products, caches, generated code,
+test and benchmark outputs, logs, traces, reports, diagnostic captures,
+snapshots, proof archives, recovery payloads, Git packs and derived indexes.
+
+Before each commit, review the staged diff. Both pre-commit and CI run
+`scripts/check_artifact_index.sh` against Git's index to catch forced additions
+to declared output paths. If an artifact is tracked, register and schedule its
+removal, fix the producer and verify regeneration while preserving unique source
+data. Before pushing, inspect unpublished history for artifact blobs. Coordinate
+any rewrite of published history with the owner. Record concise measured outcomes
+and regeneration recipes, and disclose when a historical run cannot be replayed.

@@ -37,7 +37,8 @@ bash "$SCRIPT_DIR/scripts/check_knowledge_map.sh" || true
 cat <<EOF
 
 ================================ KM adoption — next steps ================================
-Hooks are local; CI is the backstop. Apply both:
+Declare the configured map and shard directory in .gitignore, then wire both gates.
+The map paths are printed by gen_knowledge_map.sh --print-map-path and --print-shard-dir.
 
 1) Activate hooks (one-time per clone):
      git config core.hooksPath .githooks

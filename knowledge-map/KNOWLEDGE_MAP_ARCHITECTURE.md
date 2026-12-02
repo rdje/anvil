@@ -150,7 +150,7 @@ Two portable scripts (POSIX shell + awk; work on BSD/macOS and GNU/Linux):
   `--print-map-path` and `--print-shard-dir` print the resolved paths. It emits **no
   id-keyed catalog**; an id resolves to its file by the rule in §5.2.
 - **`scripts/check_knowledge_map.sh`** — fails nonzero if any fact is missing a required
-  field, if two facts share an `id`, if the committed **set** differs from a fresh
+  field, if two facts share an `id`, if the local **set** differs from a fresh
   regeneration in **either direction**, if any emitted file exceeds the per-shard bound, or
   if §5.2's resolution rule is not total and injective. This is what the hook and CI run.
 
@@ -159,7 +159,7 @@ repo-root `.knowledge_map.conf` > bundle default**. Knobs: `KM_SCAN_DIRS`, `KM_O
 `KM_TITLE`, `KM_SHARD_BOUND`. (`KM_SHARD_DIR` is *derived* from `KM_OUTPUT` and should not
 be set independently — the generator deletes its own previous output there, so a shard
 directory that did not follow `KM_OUTPUT` would let a regeneration into a scratch path
-erase the committed set.)
+erase the local set.)
 
 ### 5.1 Why a trie, and what is actually bounded
 
@@ -196,8 +196,7 @@ State the limit rather than over-claiming it:
 
 Two honest consequences follow, and both are stated here rather than discovered later.
 **Shard paths are not stable** — adding a fact can split a node and move a file — which is
-why the checker compares the emitted set in *both* directions and why a hook that stages
-the set must stage deletions too. And the split divides a node whose **rows** exceed the
+why the checker compares the emitted set in *both* directions. The split divides a node whose **rows** exceed the
 bound; it has no branch for an index node that is too **wide**, so a very large fanout is
 *reported* by the checker rather than paginated. Where the fanout is the vocabulary of
 question first-words, that headroom is large — but it is a limit, not an absence of one.
@@ -241,15 +240,13 @@ convention.
 Mirror the four-layer defense from `MEMORY_ARCHITECTURE.md` §9 (a rule nothing checks is a
 rule nothing follows):
 
-- **Pre-commit hook** regenerates the map **and its shard set**, stages both — the shard
-  directory with `git add -A`, so a shard the split no longer emits is *removed* rather
-  than left behind — then runs the check. The agent spends **zero** time indexing and the
-  set is always in sync. See `hooks/pre-commit.snippet`.
-- **CI** runs `check_knowledge_map.sh` (same script) — catches a bypassed hook; a stale map
-  or invalid fact **fails the build**. See `ci/knowledge-map-gate.yml`.
+- **Pre-commit hook** regenerates the ignored map and shard set and runs the check.
+  The generator removes shards absent from the current set. See `hooks/pre-commit.snippet`.
+- **CI** generates the same views in its checkout and validates them with
+  `check_knowledge_map.sh`. See `ci/knowledge-map-gate.yml`.
 
-Because generation is deterministic, the hook's "regenerate + stage" makes drift
-structurally impossible: the committed set always equals what the facts produce.
+Run the generator after checkout to browse the index. Git tracks the facts and the
+generator. Ignore the configured map and shard paths in the adopting repository.
 
 **A set is not a file, and the difference decides what the gate is worth.** A checker that
 compares one path while the generator emits *N* leaves *N−1* files ungated — and reports

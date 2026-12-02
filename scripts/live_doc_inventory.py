@@ -41,6 +41,7 @@ import re
 import subprocess
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -132,6 +133,25 @@ def tracked() -> list[str]:
     return sorted(p for p in sh("git", "ls-files").splitlines() if p)
 
 
+def index_files(index: str) -> list[str]:
+    """Files present in a generated index, including its materialized shard set."""
+    root = Path(ROOT)
+    shard_dir = root / (index.removesuffix(".md") + "-shards")
+    files = [str(path.relative_to(root)) for path in sorted(shard_dir.glob("*.md"))
+             if path.is_file()]
+    if (root / index).is_file():
+        files.insert(0, index)
+    return files
+
+
+def documentation_paths() -> list[str]:
+    """Authored repository files and the three locally materialized index views."""
+    files = set(tracked())
+    for index in ("KNOWLEDGE_MAP.md", TASK_INDEX, "DEVELOPMENT_NOTES_INDEX.md"):
+        files.update(index_files(index))
+    return sorted(files)
+
+
 def bootstrap_docs() -> list[str]:
     """The harness bootstrap pointers, read out of the check that enforces them.
 
@@ -194,7 +214,7 @@ def measure(path: str) -> dict:
 def nav_edges(docs: list[str]) -> list[tuple[str, str]]:
     """Reader navigation: tracked doc -> tracked file, resolved relative to the source."""
     edges = set()
-    trackedset = set(tracked())
+    trackedset = set(documentation_paths())
     for src in docs:
         text = strip_fences(open(os.path.join(ROOT, src), encoding="utf-8", errors="replace").read())
         for m in LINK_RE.finditer(text):
@@ -1237,14 +1257,10 @@ def task_index_paths() -> list[str]:
     the reason `-2.5c2` recorded on the sibling surface: a generator that emits two shapes must
     not be read by an extractor that knows only the current one.
 
-    `git ls-files` rather than a directory walk, because an untracked stray is not part of the
-    committed set (`0074`'s universe rule), and the directory is DERIVED from the index path so
-    the convention is not written down twice. `scripts/task_collection_seal_probe.py` imports
-    this rather than forking it — the two measured the same domain and would otherwise drift.
+    The generated index and shards are local views. The caller must materialize them
+    before using the index to resolve historical task IDs.
     """
-    d = (TASK_INDEX[:-3] if TASK_INDEX.endswith(".md") else TASK_INDEX) + "-shards"
-    return [TASK_INDEX] + [p for p in sh("git", "ls-files", d).splitlines()
-                           if p.endswith(".md")]
+    return index_files(TASK_INDEX)
 
 
 def task_leaf_ids() -> tuple[set[str], int]:
@@ -2085,7 +2101,7 @@ def _paged_index_shape(path: str, index: str, hop: int,
     """
     if not generator:
         return None
-    trackedset = set(tracked())
+    trackedset = set(documentation_paths())
     seen = {index}
     frontier = [(index, 0)]
     pages = 0
@@ -2890,7 +2906,7 @@ def _parts(sel: dict) -> list[dict]:
     if sel.get("kind") == "files":
         exclude = set(sel.get("exclude", []))
         out = []
-        for path in tracked():
+        for path in documentation_paths():
             if not re.fullmatch(sel["glob"].replace(".", r"\.").replace("*", "[^/]*"), path):
                 continue
             if path in exclude:
@@ -3340,7 +3356,7 @@ def partitions_report(surfaces: dict, as_json: bool) -> int:
         if rec["kind"] == "collection":
             declared = ({m["name"] for m in parts} | {lim.get("front_door", {}).get("path")}
                         | set(lim.get("other_members", {})))
-            stray = sorted(m for m in tracked()
+            stray = sorted(m for m in documentation_paths()
                            if m.startswith(p) and m.endswith(".md") and m not in declared)
             for m in stray:
                 print(f"live-doc-partitions: FAIL: {p} member {m} is neither a part, the "
@@ -3382,7 +3398,7 @@ def partitions_report(surfaces: dict, as_json: bool) -> int:
 
         # (1b) THE FRONT DOOR MUST STATE WHAT COMPLETENESS MEANS (leaf .16b1).
         if rec["kind"] == "collection":
-            bad |= front_door_completeness(p, lim, fd, parts, tracked())
+            bad |= front_door_completeness(p, lim, fd, parts, documentation_paths())
 
         # (2) THE PER-PART TARGET IS ARITHMETIC OVER THE CONTRACT'S OWN SECTION COUNT.
         pp = lim.get("per_part", {})
@@ -4734,7 +4750,7 @@ def main() -> int:
                          "estimated from one observed token-cap truncation — not a health target)")
     args = ap.parse_args()
 
-    all_tracked = tracked()
+    all_tracked = documentation_paths()
     trackedset = set(all_tracked)
     docs = [p for p in all_tracked if p.endswith(".md")]
     extension_less = sorted(

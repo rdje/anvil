@@ -45,15 +45,16 @@ A **fact** is one `.md` with a non-empty `answers:` list in its YAML front-matte
 questions an agent would search for) plus `id`/`title`/`date` and `evidence`/`reverify`. The
 generator harvests those into a deterministic question index — one bounded root index over
 a trie of bounded shards, so **every emitted file** can be read in a single call however
-many facts the repo accumulates. The pre-commit hook regenerates + stages the whole set
-(zero agent cost), CI checks it (no drift). A fact card is a
+many facts the repo accumulates. The pre-commit hook and CI regenerate the whole set
+in ignored paths and validate it. A fact card is a
 **signpost** that points at the canonical home (book/code/decision record) — it does not copy
 it. Facts are added **lazily**, one at a time, whenever you establish a durable fact or catch
 yourself re-deriving one. **No migration project.**
 
 ## How a future agent uses it
 
-1. Open `KNOWLEDGE_MAP.md` — the root index. 2. Follow the entry your question's first words
+1. Run `knowledge-map/scripts/gen_knowledge_map.sh` after checkout and open
+   `KNOWLEDGE_MAP.md`, the root index. 2. Follow the entry your question's first words
 fall under, repeat until a leaf shard, then find the question. (In a small repo the root
 *is* the leaf and this is one scan.) 3. Follow the one pointer; trust the dated fact or run
 its `reverify` command. 4. Only investigate if the fact genuinely is not there — then write

@@ -1,18 +1,5 @@
-# --- Knowledge Map (KM) gate — append these lines to your .githooks/pre-commit ---------
-# Regenerate the derived map AND ITS SHARD SET, stage both (so they are always in sync, at
-# zero agent cost), then validate facts + sync. The regenerate-and-stage step makes drift
-# structurally impossible.
-# Requires: git config core.hooksPath .githooks   (one-time, per clone)
-#
-# THE SHARD LINE USES `-A`, AND THAT IS NOT TIDINESS. The split is a pure recomputation, so
-# adding a fact can move a shard: the set gains files and loses files in the same run.
-# Without `-A` the deletion stays unstaged and the commit keeps a shard the generator no
-# longer emits — the stale-shard direction the check exists to catch, arriving through the
-# staging step instead of through the author.
-
+# Regenerate and validate the ignored Knowledge Map and its shards.
+# Configure the output paths in .gitignore before enabling this hook.
 ROOT="$(git rev-parse --show-toplevel)"
 "$ROOT/knowledge-map/scripts/gen_knowledge_map.sh" >/dev/null
-git add "$("$ROOT/knowledge-map/scripts/gen_knowledge_map.sh" --print-map-path)" 2>/dev/null || true
-git add -A -- "$("$ROOT/knowledge-map/scripts/gen_knowledge_map.sh" --print-shard-dir)" 2>/dev/null || true
 "$ROOT/knowledge-map/scripts/check_knowledge_map.sh"
-# ---------------------------------------------------------------------------------------

@@ -1093,7 +1093,7 @@ def _domain(cp: dict, name: str, field: str) -> set[str]:
 
 def run() -> int:
     doc, raw = load_registry()
-    tracked = set(inv.tracked())
+    tracked = set(inv.documentation_paths())
     if not tracked:
         raise Fault("FLOOR: git ls-files returned nothing — not a repository checkout?")
     try:

@@ -74,7 +74,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # section splitter would have to be re-taught fence masking, heading stripping and the
 # selector's shape, and would drift from the authority the moment `-3.4b` re-depths it.
 import shard_planner  # noqa: E402
-from live_doc_inventory import REGISTRY, _parts, sh  # noqa: E402
+from live_doc_inventory import REGISTRY, _parts, index_files  # noqa: E402
 
 INDEX = "DEVELOPMENT_NOTES_INDEX.md"
 SURFACE = "DEVELOPMENT_NOTES.md"
@@ -406,17 +406,11 @@ def build() -> tuple[str, dict[str, str], list[str]]:
     return root, files, sorted(names)
 
 
-def committed_shards() -> dict[str, str]:
-    """Every shard the TREE currently carries, so a comparison can run in BOTH directions.
-
-    The second direction is the load-bearing one: the split is a pure recomputation, so a
-    boundary change MOVES files, and a diff that only checked the files the generator emits
-    would be silent on the stale one left behind. `git ls-files` rather than a directory walk,
-    because an untracked stray is not part of the committed set (`0074`'s universe rule).
-    """
+def local_shards() -> dict[str, str]:
+    """Read the materialized shards so the check can also detect stale files."""
     out: dict[str, str] = {}
-    for p in sh("git", "ls-files", shard_dir()).splitlines():
-        if p.endswith(".md"):
+    for p in index_files(INDEX):
+        if p != INDEX:
             with open(os.path.join(ROOT, p), encoding="utf-8") as fh:
                 out[p] = fh.read()
     return out
@@ -425,7 +419,7 @@ def committed_shards() -> dict[str, str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true",
-                    help="regenerate in memory and compare with the committed set; "
+                    help="regenerate in memory and compare with the local index; "
                          "exit 1 on any drift, mutating nothing")
     ap.add_argument("--stdout", action="store_true", help="write the root to stdout")
     ap.add_argument("--json", action="store_true", help="emit the member data as JSON")
@@ -452,7 +446,7 @@ def main() -> int:
             return 1
         with open(path, encoding="utf-8") as fh:
             have = fh.read()
-        have_shards = committed_shards()
+        have_shards = local_shards()
         # THREE DIRECTIONS: a file the generator emits that the tree lacks, one the tree
         # carries that the generator no longer emits, and one present in both whose bytes
         # differ.
@@ -468,9 +462,9 @@ def main() -> int:
               f"from {SURFACE}. Run `python3 scripts/gen_dev_notes_index.py` and commit the "
               "result in the same change.", file=sys.stderr)
         for p in missing:
-            print(f"dev-notes-index:   MISSING (emitted, not committed): {p}", file=sys.stderr)
+            print(f"dev-notes-index:   MISSING (emitted, absent locally): {p}", file=sys.stderr)
         for p in stale:
-            print(f"dev-notes-index:   STALE (committed, no longer emitted): {p}",
+            print(f"dev-notes-index:   STALE (local, no longer emitted): {p}",
                   file=sys.stderr)
         for p in differ:
             print(f"dev-notes-index:   DIFFERS: {p}", file=sys.stderr)
@@ -479,13 +473,13 @@ def main() -> int:
             shown = 0
             for n, (w, h) in enumerate(zip(want_lines, have_lines), 1):
                 if w != h and shown < 5:
-                    print(f"dev-notes-index:   {INDEX} line {n}: committed {h[:100]!r}",
+                    print(f"dev-notes-index:   {INDEX} line {n}: local     {h[:100]!r}",
                           file=sys.stderr)
                     print(f"dev-notes-index:   {INDEX} line {n}: derived   {w[:100]!r}",
                           file=sys.stderr)
                     shown += 1
             if len(want_lines) != len(have_lines):
-                print(f"dev-notes-index:   line count: committed {len(have_lines)}, derived "
+                print(f"dev-notes-index:   line count: local {len(have_lines)}, derived "
                       f"{len(want_lines)}", file=sys.stderr)
         return 1
 

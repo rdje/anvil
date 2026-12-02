@@ -39,7 +39,7 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
 - ID: `ARTIFACT-CLEANUP`
   Status: `active`
   Goal: `Generated artifacts are cleaned about daily, and every deletion is proved safe.`
-  Children: `ARTIFACT-CLEANUP.0`, `ARTIFACT-CLEANUP.1`
+  Children: `ARTIFACT-CLEANUP.0`, `ARTIFACT-CLEANUP.1`, `ARTIFACT-CLEANUP.2`, `ARTIFACT-CLEANUP.3`, `ARTIFACT-CLEANUP.4`
 
 - ID: `ARTIFACT-CLEANUP.0`
   Status: `done`
@@ -55,9 +55,35 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
   Verification: `DONE 2026-11-06. FIRST RUN, from the instrument's own output: 3,773 logs found across 1,205 tracked files searched, 17 distinct basenames cited. Removed 3,695 uncited logs (61.8 MiB), 2 incremental trees (15,555 files, 6,191.0 MiB) and 749 dead-process directories (7 files, 0.0 MiB), 6,252.8 MiB in all; kept 78 cited logs and 1 directory whose pid is alive. Afterward target/debug is 16G, .cache is 331M, 78 logs remain, and git status shows only this slice's files. THE FIRST DRAFT'S BUSY CHECK WAS WRONG: pgrep -x cargo saw a cargo test in another repository on this host and skipped the incremental class, so the check now asks for target/<profile>/.cargo-lock instead. The run's 2 trees are target/debug and target/release, because the lock was free on both. A RECYCLED PID KEEPS A DEAD DIRECTORY, seen live: a bisimulation dump directory was kept because its pid, 40703, belonged to an unrelated process, and the count of such directories moved from 1 to 15 and back to 1 across three dry runs while another project's tests ran. That errs toward keeping. NOT ESTABLISHED: this removed nothing but logs from .cache/scratch, whose 331M total stays; and it does not bound target/debug/deps, which a Non-Goal leaves out of scope. Checks: --self-test 17 of 17, live_doc_inventory.py --classify and --axis-liveness, check_live_doc_containment.py, check_doctrines.sh via the hook. CONTAINMENT CAUGHT MY FIRST RECORD: a 4-line target put 4 actual lines past the warning milestone, which is an unowned breach, so the target is 8 lines. No src/ change.`
   Commit: `ARTIFACT-CLEANUP.1 — the first run, and each deletion is proved safe`
 
+- ID: `ARTIFACT-CLEANUP.2`
+  Status: `done`
+  Goal: `Keep regenerated indexes out of the Git index so ordinary slices can land.`
+  Acceptance: `The Knowledge Map, task-tree index and development-notes index and their shards regenerate into ignored paths. The hook and CI validate the regenerated views and reject indexed ignored paths even after git add -f. Check generation from a checkout with no output present. Return to TRUST-HARDENING.8d2 when this commit blocker is resolved.`
+  Verification: `Removed 437 index and shard paths from Git tracking. scripts/refresh_indexes.sh recreated all six ignored destinations from the repository sources after the local copies were moved aside. The Knowledge Map checker and both Python generators' --check passed. A force-added report in an isolated index failed scripts/check_artifact_index.sh. The pinned mdBook build and tests passed. The task-tree and history rows below own the remaining migrations.`
+  Commit: `ARTIFACT-CLEANUP.2 — regenerate indexes outside Git`
+
+- ID: `ARTIFACT-CLEANUP.3`
+  Status: `pending`
+  Goal: `Remove remaining generated files from version control and preserve the source contracts.`
+  Acceptance: `Audit the tracked tree beyond the three index families. Migrate the six Insta snapshots, generated construct inventory and generated closure digests with their producer and consumer workflows. Preserve authored inputs, concise outcomes and transparent replay limits. Schedule after the product queue unless an output must be regenerated to land a product slice.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `ARTIFACT-CLEANUP.4`
+  Status: `pending`
+  Goal: `Check outgoing Git history for generated blobs before publication.`
+  Acceptance: `Inspect origin/main and each outgoing commit for generated paths or payloads. Repair unpublished history without dropping authored changes and verify the resulting range. Report any published blobs and coordinate any published history rewrite with the owner before doing it. Complete before any push.`
+  Verification: `Initial scan of origin/main..5b2e3159 found 131 of 171 commits changing at least one of the three generated index families. origin/main itself contains 390 paths in those families. The complete classification and repair are pending. Re-run git log --format=%H origin/main..HEAD -- KNOWLEDGE_MAP.md KNOWLEDGE_MAP-shards docs/TASK_TREE_INDEX.md docs/TASK_TREE_INDEX-shards DEVELOPMENT_NOTES_INDEX.md DEVELOPMENT_NOTES_INDEX-shards, then inspect object paths and the published boundary.`
+  Commit: `pending`
+
 ## Current Frontier
 
-**No frontier: every leaf is `done`.** The tree stays open because the work recurs. A run is due when
+| Order | Leaf | Status | Why next |
+| --- | --- | --- | --- |
+| 1 | `ARTIFACT-CLEANUP.3` | `pending` | Schedule after the product queue unless an inherited fixture prevents a product commit. |
+| 2 | `ARTIFACT-CLEANUP.4` | `pending` | Complete the outgoing artifact history audit and repair before any push. |
+
+The tree stays open because the work recurs. A run is due when
 the date in `docs/ARTIFACT_CLEANUP.md` is more than 24 hours old: run
 `python3 scripts/artifact_cleanup.py --apply --record` and commit the record under `ARTIFACT-CLEANUP.1`.
 
@@ -80,6 +106,7 @@ the date in `docs/ARTIFACT_CLEANUP.md` is more than 24 hours old: run
 | --- | --- | --- | --- |
 | `2026-11-06` | `ARTIFACT-CLEANUP.0` | `scripts/check_doctrines.sh`, run by the pre-commit hook. | Registration only; no `src/` change. |
 | `2026-11-06` | `ARTIFACT-CLEANUP.1` | `scripts/artifact_cleanup.py --self-test`, a dry run, then `--apply --record`; `live_doc_inventory.py --classify` and `--axis-liveness`; `check_live_doc_containment.py`; `check_doctrines.sh` via the hook. | 17 of 17 rows. Removed 3,695 logs, 2 incremental trees and 749 dead-process directories, 6,252.8 MiB; kept 78 cited logs and 1 live-pid directory. |
+| `2026-12-02` | `ARTIFACT-CLEANUP.2` | Regenerate all six destinations, verify the three index sets, force-add a control using an alternate Git index, and run `scripts/book_gate.sh`. | All six destinations recreated and ignored. The three index checks passed. The staged artifact was rejected, and the pinned book build and tests passed. |
 
 ## Commit Log
 
@@ -87,7 +114,9 @@ the date in `docs/ARTIFACT_CLEANUP.md` is more than 24 hours old: run
 | --- | --- | --- |
 | `ARTIFACT-CLEANUP.0` | `ARTIFACT-CLEANUP.0 — register the daily cleanup the record says is due` | Registration only. |
 | `ARTIFACT-CLEANUP.1` | `ARTIFACT-CLEANUP.1 — the first run, and each deletion is proved safe` | The instrument, its catalogue row, the record and its registry entry. |
+| `ARTIFACT-CLEANUP.2` | `ARTIFACT-CLEANUP.2 — regenerate indexes outside Git` | Removes 437 generated paths from the index. The hook and CI prepare their local replacements. |
 
 ## Changelog
 
 - `2026-11-06`: Created on the owner's session-start directive.
+- `2026-12-02`: Migrate the three generated indexes. Schedule remaining tracked outputs and outgoing history repair.

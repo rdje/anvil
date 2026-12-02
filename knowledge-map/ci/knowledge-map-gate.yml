@@ -12,5 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate facts + assert the Knowledge Map is in sync
-        run: bash knowledge-map/scripts/check_knowledge_map.sh
+      - name: Regenerate and validate the Knowledge Map
+        run: |
+          bash knowledge-map/scripts/gen_knowledge_map.sh
+          bash knowledge-map/scripts/check_knowledge_map.sh

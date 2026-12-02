@@ -27797,3 +27797,9 @@ orphans left in.
 free fix to a real rejection-path violation. Measured, it moves the orphan rate half a point and four
 of six snapshots. *A fix that reduces a metric is not thereby worth landing.*
 
+## 2026-12-02 — Materialize documentation indexes locally
+
+The Knowledge Map, task-tree collection index and development-notes section index
+are regenerated in ignored paths. The hook and CI prepare those views before
+running parity and containment checks. The artifact gate reads the Git index
+and the staged ignore rules, so a force-added output is still visible to it.

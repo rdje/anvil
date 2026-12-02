@@ -92,7 +92,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
 | `MCP-COMPLETENESS` | **`.2` next** — a census of the surface and a check that keeps `0017` true. `.1` closed `2026-11-06`: hostile requests now get `403`, `report_path` no longer opens any file, and 10 controls fire. A running tool still has no time limit. |
 | `AGENT-APP-INTEGRATION` | **`.0` next** — a dated requirement matrix per host from primary sources. Local before remote, and no listing without the owner's say. |
-| `TRUST-HARDENING` | **`.8d2` next** — ask one module at a time when the whole design has no answer. Closed `2026-11-06` and `-07`: `.21`, `.1`, `.17`, `.18`, `.2`, `.23`, `.8a`, `.26`, `.28`, `.29`, `.31`, `.32`, `.27`, `.25`, `.33`, `.35`, `.36`, `.37`, `.34`, `.39`, `.40`, `.42`, `.38`, `.45`, `.41`, `.48`, `.8b`, `.49`, `.8c`, `.8d1` and `.54`. `.50` waits on the owner: this host's Yosys 0.68 miscompiles a `case` shape, fixed upstream in 0.69. |
+| `TRUST-HARDENING` | **`.55` next** — fix wide constant shifts, then resume `.8d2`. Closed `2026-11-06` and `-07`: `.21`, `.1`, `.17`, `.18`, `.2`, `.23`, `.8a`, `.26`, `.28`, `.29`, `.31`, `.32`, `.27`, `.25`, `.33`, `.35`, `.36`, `.37`, `.34`, `.39`, `.40`, `.42`, `.38`, `.45`, `.41`, `.48`, `.8b`, `.49`, `.8c`, `.8d1` and `.54`. `.50` waits on the owner: this host's Yosys 0.68 miscompiles a `case` shape, fixed upstream in 0.69. |
 | `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
 | `CAPABILITY-PROPOSALS` | **`.1` next** — thirty-one proposals, none accepted yet, ordered by evidence, each with the experiment that decides it. Six need an owner ruling on a non-goal. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **`.4f` next** — Xor's bound, left in a sentence with no owner. `.4j` closed `2026-11-06`: the warning census now runs its whole plan, and 402 of 440 runs finish with 0 warnings; the other 38 are `union soft`, which Yosys cannot parse. |
@@ -108,7 +108,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `CAPABILITY-BREADTH-EXPANSION` | **`.7a` next** — flop forms, first among the constructs. `.6d` closed `2026-11-06`: every construct is ruled, 12 groups accepted in order under `.7`, and `.6e` keeps the inventory true. `.1` is superseded. |
 | `YOSYS-ABC-COMPAT` | **`.4` deferred** — whether to report the ABC stall upstream is the owner's call. `.3` closed `2026-11-06`: temporary files stay with the run, and a killed Yosys takes `yosys-abc` with it. |
 | `POLICY-SOURCE-SYNC` | **None active** — both bodies hash equal to their sources as of `2026-11-06`. `.3`, `.4` and `.5` own what the containment update newly obliges, deferred behind the product-first order. |
-| `ARTIFACT-CLEANUP` | **None active** — recurring: a run is due when `docs/ARTIFACT_CLEANUP.md`'s date is over 24 hours old. `.1` landed the instrument and removed 3,695 logs and 6,191.0 MiB of incremental state. |
+| `ARTIFACT-CLEANUP` | **`.3` pending** — migrate inherited outputs after product work. `.4` owns the pre-push history audit and repair. The daily cleanup is tracked in `docs/ARTIFACT_CLEANUP.md`. |
 
 ## Directory Layout
 

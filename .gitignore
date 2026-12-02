@@ -1,6 +1,19 @@
 /target
 /book/book-out
+/generated/
 *.swp
+*.log
+*.vcd
+*.pack
+*.snap.new
+
+# Local views produced by scripts/refresh_indexes.sh.
+/KNOWLEDGE_MAP.md
+/KNOWLEDGE_MAP-shards/
+/docs/TASK_TREE_INDEX.md
+/docs/TASK_TREE_INDEX-shards/
+/DEVELOPMENT_NOTES_INDEX.md
+/DEVELOPMENT_NOTES_INDEX-shards/
 
 # Cargo.lock is TRACKED — see CI-GATE-HEALTH.16. It was ignored by the stock
 # `cargo new` template at the initial scaffold (5f6022f) and never by a decision

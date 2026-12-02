@@ -73,7 +73,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # generator costs the same on a 9 KB tree and a 571 KB one. A forked status parser or a
 # forked id pattern would have to be re-taught every lesson its original already carries.
 import shard_planner  # noqa: E402
-from live_doc_inventory import LEAF_ID_RE, REGISTRY, sh  # noqa: E402
+from live_doc_inventory import LEAF_ID_RE, REGISTRY, index_files, sh  # noqa: E402
 from shard_planner import Floor, shard_name, slug  # noqa: E402  (re-exported: the
 # controls and probes address them through this module, which is the authority for
 # what it emits — the algorithm moved, its owner did not.)
@@ -541,19 +541,11 @@ def build() -> tuple[str, dict[str, str], list[dict]]:
     return root, files, rows
 
 
-def committed_shards() -> dict[str, str]:
-    """Every shard the TREE currently carries, so a comparison can run in BOTH directions.
-
-    THE SECOND DIRECTION IS THE LOAD-BEARING ONE and `-2.5b2` paid for the lesson on the
-    sibling surface: the split is a pure recomputation, so a boundary change MOVES files, and
-    a diff that only checks the files the generator emits is silent on the stale one left
-    behind. `git ls-files` rather than a directory walk, because an untracked stray is not
-    part of the committed set (`0074`'s universe rule).
-    """
-    d = shard_dir()
+def local_shards() -> dict[str, str]:
+    """Read the materialized shards so the check can also detect stale files."""
     out: dict[str, str] = {}
-    for p in sh("git", "ls-files", d).splitlines():
-        if p.endswith(".md"):
+    for p in index_files(INDEX):
+        if p != INDEX:
             with open(os.path.join(ROOT, p), encoding="utf-8") as fh:
                 out[p] = fh.read()
     return out
@@ -562,7 +554,7 @@ def committed_shards() -> dict[str, str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true",
-                    help="regenerate in memory and compare with the committed file; "
+                    help="regenerate in memory and compare with the local index; "
                          "exit 1 on any drift, mutating nothing")
     ap.add_argument("--stdout", action="store_true", help="write to stdout, not the file")
     ap.add_argument("--json", action="store_true", help="emit the identity data as JSON")
@@ -590,7 +582,7 @@ def main() -> int:
             return 1
         with open(path, encoding="utf-8") as fh:
             have = fh.read()
-        have_shards = committed_shards()
+        have_shards = local_shards()
         # THREE DIRECTIONS, the shape `-2.5b2` established: a file the generator emits that
         # the tree lacks, one the tree carries that the generator no longer emits, and one
         # present in both whose bytes differ.
@@ -606,9 +598,9 @@ def main() -> int:
               f"{SURFACE}. Run `python3 scripts/gen_task_index.py` and commit the "
               "result in the same change.", file=sys.stderr)
         for p in missing:
-            print(f"task-index:   MISSING (emitted, not committed): {p}", file=sys.stderr)
+            print(f"task-index:   MISSING (emitted, absent locally): {p}", file=sys.stderr)
         for p in stale:
-            print(f"task-index:   STALE (committed, no longer emitted): {p}", file=sys.stderr)
+            print(f"task-index:   STALE (local, no longer emitted): {p}", file=sys.stderr)
         for p in differ:
             print(f"task-index:   DIFFERS: {p}", file=sys.stderr)
         if have != text:
@@ -616,13 +608,13 @@ def main() -> int:
             shown = 0
             for n, (w, h) in enumerate(zip(want_lines, have_lines), 1):
                 if w != h and shown < 5:
-                    print(f"task-index:   {INDEX} line {n}: committed {h[:100]!r}",
+                    print(f"task-index:   {INDEX} line {n}: local     {h[:100]!r}",
                           file=sys.stderr)
                     print(f"task-index:   {INDEX} line {n}: derived   {w[:100]!r}",
                           file=sys.stderr)
                     shown += 1
             if len(want_lines) != len(have_lines):
-                print(f"task-index:   line count: committed {len(have_lines)}, derived "
+                print(f"task-index:   line count: local {len(have_lines)}, derived "
                       f"{len(want_lines)}", file=sys.stderr)
         return 1
 
@@ -634,8 +626,7 @@ def main() -> int:
         with open(os.path.join(ROOT, p), "w", encoding="utf-8") as fh:
             fh.write(body)
     # A BOUNDARY CHANGE DELETES FILES AS WELL AS ADDING THEM, so a stray from a previous
-    # shape is removed here rather than left for the derive-and-diff to report forever. The
-    # hook stages this directory with `-A` for the same reason.
+    # shape is removed here rather than left for the derive-and-diff to report forever.
     for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         rel = f"{shard_dir()}/{name}"
         if name.endswith(".md") and rel not in files:

@@ -3095,6 +3095,9 @@ In `ir::validate::validate_design`:
 - `cargo clippy --all-targets -- -D warnings` — clean.
 - `cargo fmt --all --check` — clean.
 - `mdbook build book` — clean.
+- The pre-commit hook and CI run `scripts/check_artifact_index.sh` against
+  the Git index, then materialize the three documentation indexes with
+  `scripts/refresh_indexes.sh` for the doctrine checks.
 - `scripts/check_doctrines.sh` — the doctrine-enforcement registry+driver
   (`DOCTRINE-ENFORCEMENT-ADOPTION`, decision `0026`) — clean: every registered
   doctrine `PASS` (<!--enum:doctrine-ids-->`MEMORY-ARCH` → `scripts/check_memory_architecture.sh`;

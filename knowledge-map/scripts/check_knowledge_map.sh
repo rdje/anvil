@@ -6,7 +6,7 @@
 #   1. every KM fact (front-matter has `answers:`) carries the required fields
 #      (id, title, date, and at least one of evidence/reverify);
 #   2. fact ids are unique;
-#   3. the committed map AND ITS WHOLE SHARD SET equal a fresh regeneration
+#   3. the local map AND ITS WHOLE SHARD SET equal a fresh regeneration
 #      (derive-and-diff over a SET — no drift possible);
 #   4. every emitted file is within the per-shard bound, the root index included;
 #   5. the id -> path RESOLUTION RULE is total and injective (§5.2).
@@ -119,7 +119,7 @@ if [ -s "$ids_file" ]; then
 fi
 
 # --- 3: map + shard SET in sync (derive-and-diff, both directions) ---
-# The scratch map keeps the SAME BASENAME as the committed one: the shard directory and the
+# The scratch map keeps the SAME BASENAME as the local one: the shard directory and the
 # links into it are derived from that name, so a differently-named scratch copy would
 # report drift that is an artifact of the comparison rather than of the tree.
 FRESH_MAP="$WORK/${KM_OUTPUT##*/}"
@@ -134,9 +134,9 @@ list_shards() {  # basenames of the generated shard files in one directory, sort
 if KM_OUTPUT="$FRESH_MAP" KM_SHARD_DIR="" bash "$SCRIPT_DIR/gen_knowledge_map.sh" \
      >/dev/null 2>&1; then
   if [ ! -f "$KM_OUTPUT" ]; then
-    note "$KM_OUTPUT does not exist — run knowledge-map/scripts/gen_knowledge_map.sh and commit it"
+    note "$KM_OUTPUT does not exist — run knowledge-map/scripts/gen_knowledge_map.sh"
   elif ! diff -q "$KM_OUTPUT" "$FRESH_MAP" >/dev/null 2>&1; then
-    note "$KM_OUTPUT is OUT OF SYNC with the fact files — run knowledge-map/scripts/gen_knowledge_map.sh and commit the result"
+    note "$KM_OUTPUT is OUT OF SYNC with the fact files — run knowledge-map/scripts/gen_knowledge_map.sh"
   fi
 
   list_shards "$KM_SHARD_DIR" > "$WORK/have"
@@ -144,13 +144,13 @@ if KM_OUTPUT="$FRESH_MAP" KM_SHARD_DIR="" bash "$SCRIPT_DIR/gen_knowledge_map.sh
 
   # DIRECTION 1 — a shard the generator emits that the tree does not carry.
   while IFS= read -r m; do
-    [ -n "$m" ] && note "missing shard $KM_SHARD_DIR/$m — regenerate and commit the whole set"
+    [ -n "$m" ] && note "missing shard $KM_SHARD_DIR/$m — regenerate the whole set"
   done < <(LC_ALL=C comm -13 "$WORK/have" "$WORK/want")
 
   # DIRECTION 2 — a shard the tree carries that the generator no longer emits. A boundary
   # change MOVES files, so this is the direction a one-sided comparison is blind to.
   while IFS= read -r s; do
-    [ -n "$s" ] && note "stale shard $KM_SHARD_DIR/$s — the generator no longer emits it; regenerate and commit the whole set"
+    [ -n "$s" ] && note "stale shard $KM_SHARD_DIR/$s — the generator no longer emits it; regenerate the whole set"
   done < <(LC_ALL=C comm -23 "$WORK/have" "$WORK/want")
 
   # DIRECTION 3 — a shard present in both whose bytes differ.
