@@ -17,8 +17,8 @@ for an unknown. So a difference from zero is asked again from unknown state, whe
 unknown is free and a bit it defines must match. It is dismissed only if that proves and a mismatch planted in
 that same design is still caught.
 
-**It replays whole-design counterexamples in two simulators.** The model's inputs drive the RTL and its netlist in Icarus from
-real unknowns, and a difference on a bit the RTL defines is only a candidate. It then has to hold in Verilator, which
+**It replays counterexamples in two simulators.** Icarus drives the original RTL and its netlist from real unknowns. A local
+replay rewrites child instances to matched ports, or records why this could not be done. A defined difference must hold in Verilator, which
 has no unknowns, from 18 start states, or it stays a `lead` and says why.
 
 **It cannot call a broken run clean.** Small designs with answers known in advance go through the real tools
@@ -45,7 +45,7 @@ it. It runs both plans whatever `--yosys-mode` says.
 `--cycles` sets the bound (default 4) and `--limit` the solver's seconds per question (default 30), with 900 s for a build on top. A
 `timeout` asks half the bound and half again, and `proved_cycles` is the deepest proved. When the main question times
 out, the checker also tries matching modules of the unflattened netlist at the requested bound. The per-row `hierarchical`
-field counts checked and proved modules, and can report why a proof did not finish. Exit `0` measured,
+field counts checked and proved modules and names local refinements or counterexamples. Exit `0` measured,
 `1` at least one counterexample, `2` a floor. Scratch goes under `.cache/scratch/rtl-netlist-equiv/`, which each run
 wipes first, with rows appended to `rows.jsonl` as they arrive and the total in `summary.json`. A design is kept only
 if it gave a counterexample, and **a run wipes the last run's designs, so copy one before running again.**

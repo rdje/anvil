@@ -18,7 +18,9 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
 - **RTL/netlist equivalence:** The opt-in `tool_matrix` column reads verdicts from
   `scripts/rtl_netlist_equiv.py`. Its module fallback uses `scripts/rtl_netlist_modules.py`
   to match RTLIL interfaces and construct one miter per module after a whole-design timeout.
-  Those local proofs report the unflattened synthesis plan and its per-module reset premise.
+  Local proofs use the unflattened plan and a per-module reset premise. Local
+  differences reuse the two-simulator comparator with original module source and
+  matched child-interface stubs.
 - **MSRV:** pinned to Rust 1.95 via `Cargo.toml` `rust-version = "1.95"`, and `release.yml` builds
   `--release --locked` against it (`RUST_TOOLCHAIN: '1.95'`, patch level floating).
 - **CI lint/test toolchain:** a SECOND and deliberately separate pin — `ci.yml`

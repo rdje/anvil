@@ -647,14 +647,27 @@ the checker use the module results together for the unflattened netlist.
 Each local question starts both sides at zero and holds the module's inputs named
 `rst_n*` low at step one. For example, if all three modules prove within four cycles,
 the row can read `"verdict": "proved_hierarchical", "proved_cycles": 4,
-"hierarchical": {"checked": 3, "proved": 3}`. A missing child, a local difference or
-an unanswered module leaves a `timeout`. The `hierarchical` field records the counts
-and the first reason the checker could not finish the proof. A solver difference from
-this fallback has yet to be confirmed in a simulator.
+"hierarchical": {"checked": 3, "proved": 3}`. A missing child or an unanswered module
+leaves a `timeout`. `hierarchical` records the counts and the first reason the checker
+could not finish the proof.
+
+A local difference is asked again from unknown initial state. If the second question
+proves and catches an output inversion in that module, `hierarchical.refined_unknown`
+names the module and the whole-design row can still be a `timeout`. Otherwise, the
+counterexample names its module in `hierarchical.first_difference` and carries a replay
+or a lead. The replay simulates the original SystemVerilog body with stubs for matched
+child ports, alongside the cut netlist, in Icarus and Verilator. A source rewrite that
+the checker cannot make safely leaves a lead and states why.
+
+On the historical `deep-hierarchy` seed 1 source, the module questions both found
+a difference at step 4 in `mod_1_0002`. Without ABC, Icarus and all 18 Verilator
+starts read `0` in the original `o_1[2]` and `1` in its netlist. With ABC, they
+read `1` in `o_1[5]` and `0` in its netlist. The whole-design replay below used
+random stimulus and observed the bug later, at a parent output.
 
 ### What a replay says
 
-A model from a solver is one tool's claim, so every whole-design counterexample is replayed
+A model from a solver is one tool's claim, so counterexamples are replayed
 with no hand on it. The model's inputs drive the RTL and its netlist in Icarus, from
 real unknowns, and the two are compared bit by bit. This is a mismatch planted in
 `default` seed 0, as a census prints it:
@@ -691,8 +704,8 @@ one in every profile.
 
 ### A real Yosys bug, found by a replay
 
-`deep-hierarchy` and `dedup-identity` get no answer from the solver, so a replay never
-gets a model there. To exercise it anyway I drove it with 64 steps of random stimulus,
+The original whole-design solver timed out on `deep-hierarchy` and `dedup-identity`.
+To exercise the simulator replay I drove it with 64 steps of random stimulus,
 which proves nothing and costs little. Over 13 designs from `all-live`,
 `deep-hierarchy`, `dedup-identity` and `arithmetic-heavy`, on both plans, two read
 `confirmed` with nothing planted:

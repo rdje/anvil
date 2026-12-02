@@ -27846,3 +27846,13 @@ is otherwise treated as free. Synthesize the fallback without flattening and
 match child names, module types and port shapes before composing local proofs.
 Report the reset premise with this verdict. A local SAT difference still needs
 unknown-start analysis and a replay from the original module source.
+
+## 2026-12-02 — Replay the source module with the same child ports
+
+Writing the RTL back through the synthesis front end can change the behaviour
+the replay is meant to check. Keep its original module body and substitute
+child stubs with the same port sizes, directions and signedness. The stubs
+export the signals sent into each child and accept the free signals the miter
+supplied for its outputs. A local unknown-start proof can discard a candidate
+when a planted output inversion still fails in that module. The global row
+keeps its timeout when this leaves any full-bound local proof unanswered.

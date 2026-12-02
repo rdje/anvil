@@ -127,12 +127,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.8d1 — the census's limit stopped hard designs before their solver ran, and a timeout now says how far a proof reached`
 
 - ID: `TRUST-HARDENING.8d2`
-  Status: `in_progress`
+  Status: `done`
   Goal: `Ask one module at a time, with its children cut, when the whole design has no answer.`
   Acceptance: `The plan runs without -flatten, which is what the harness itself runs, so a module's netlist is not optimised across its boundary and a free child output creates no false difference. Each child's outputs become free inputs both sides share, and its inputs become outputs that must match. If every module is proved within N cycles then, by induction over steps and over the hierarchy, the whole hierarchical netlist is, and the verdict says so, with the assumption that each module's reset is the one held at the first step. A difference goes through the same unknown-start question and the same replay, and the replay runs the module's source text, since Yosys's write_verilog before proc read x where the source reads 0. A parent's source gets its instances rewritten to the same cut ports, and what cannot be rewritten stays a lead, with the reason. A plant inside a proved module has to read as a difference, or it is a floor. Small designs: a wrong child, a wrong parent, a wrong wire into a child, an instance synthesis removed, and the shape Yosys 0.68 miscompiles inside a child. Must find deep-hierarchy seed 1's bug.`
   Children: `TRUST-HARDENING.8d2.1`, `TRUST-HARDENING.8d2.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-02. Both children verified. Matched cuts compose bounded proofs with a reset premise. Local differences settle from unknown state and replay from the original module. Both plans find the historical deep-hierarchy seed 1 counterexample within four cycles. .8d5 owns the broader census.`
+  Commit: `TRUST-HARDENING.8d2.1 and TRUST-HARDENING.8d2.2`
 
 - ID: `TRUST-HARDENING.8d2.1`
   Status: `done`
@@ -142,11 +142,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.8d2.1 — prove matched modules after a timeout`
 
 - ID: `TRUST-HARDENING.8d2.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Settle and replay counterexamples from an individual module.`
   Acceptance: `Re-ask from unknown start and test a planted module mismatch. Replay against the original source with the same child ports, keeping an unreplayable case as a lead with a reason. Verify the supported historical deep-hierarchy seed 1 case against the real host Yosys and run the repaired workflow through its normal entry points.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-02. All 80 self-test rows and 17 real instrument cases passed. The unknown-start control caught an output inversion without extending the whole-design proof. On retained historical deep-hierarchy seed 1 input, --design --cycles 4 --limit 5 confirmed mod_1_0002.o_1 at step four on both plans in Icarus and 18 Verilator starts: bit 2 without ABC and bit 5 with ABC. The current generator emits different bytes for the same seed and saved configuration. The historical replay used the retained input. Cargo check, 21 focused Rust tests including tool_matrix, pinned hygiene and mdBook passed.`
+  Commit: `TRUST-HARDENING.8d2.2 — replay original modules after a timeout`
 
 - ID: `TRUST-HARDENING.8d3`
   Status: `pending`
@@ -516,14 +516,21 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `The pre-fix public IR probe reproduced nine failures, including wide carry, borrow, mask, reduction, comparison and concatenation. Interning and settled-graph aggregation now use the same checked arithmetic for constant sums and products. A wide subtraction, complement or concatenation stays as a gate when its result cannot fit in a literal. Mask, comparison and reduction folds use the full RTL width. Both Rust boundary controls passed. Icarus confirmed the nine SystemVerilog outcomes and accepted a CLI-generated seed 7 module with widths 150–300 and flop probability 1. All six canonical exports match the preceding revision byte for byte. Differential simulation, repeat generation, cargo check, pinned hygiene and mdBook passed.`
   Commit: `TRUST-HARDENING.57 — preserve high bits in wide folds`
 
+- ID: `TRUST-HARDENING.58`
+  Status: `pending`
+  Goal: `Run a requested equivalence column on resume when its runner becomes available.`
+  Acceptance: `Run tool_matrix with --netlist-equiv and a missing --netlist-equiv-script, then make that script available and repeat with --resume in the same output directory. Units with a skipped column must run it, and an unchanged available runner must still reuse a valid checkpoint. Cover both checkpoint shapes. The current matcher admits a missing report, while the runtime fingerprint only hashes the tool_matrix binary. A newly available runner can therefore pass the current availability probe yet inherit units with no equivalence result. Schedule after the equivalence-ladder census so its fresh-run verification remains the active priority.`
+  Verification: `Source paths inspected. End-to-end reproduction and repair pending.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.8d2.2` | `pending` | Settle module counterexamples and replay original source. |
-| 2 | `TRUST-HARDENING.8d3` | `pending` | ABC proved all-live for all time, the profile a netlist answer would mean the most on. |
-| 3 | `TRUST-HARDENING.8d4` | `pending` | Random stimulus can falsify what no solver answers, and needs a verdict of its own. |
-| 4 | `TRUST-HARDENING.8d5` | `pending` | A census through all of it says what remains unanswered, and closes `.8d`. |
+| 1 | `TRUST-HARDENING.8d3` | `pending` | ABC proved all-live for all time, the profile a netlist answer would mean the most on. |
+| 2 | `TRUST-HARDENING.8d4` | `pending` | Random stimulus can falsify what no solver answers, and needs a verdict of its own. |
+| 3 | `TRUST-HARDENING.8d5` | `pending` | A census through all of it says what remains unanswered, and closes `.8d`. |
+| 4 | `TRUST-HARDENING.58` | `pending` | Resume can reuse a skipped equivalence column after its runner becomes available. |
 | 5 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
 | 6 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
 | 7 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
@@ -684,6 +691,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-02` | `TRUST-HARDENING.8d2.2` | Self-test, historical `--design` on both synthesis plans, 21 focused Rust tests, cargo check, pinned hygiene and mdBook. | 80 self-test rows pass. Both plans reproduce and confirm a local difference at step four. |
 | `2026-12-02` | `TRUST-HARDENING.8d2.1` | Python self-test, local controls through both plans, focused Rust tests, cargo check, pinned hygiene and mdBook. | 80 self-test rows and eight local controls pass. A full-bound proof requires every matched module to prove. |
 | `2026-12-02` | `TRUST-HARDENING.57` | Two Rust boundary tests, Icarus oracle and CLI smoke, differential simulation and repeat-generation targets, six exported-byte comparisons, cargo check, pinned hygiene and mdBook. | Wide expressions retain their high bits. All six canonical exports are unchanged. |
 | `2026-12-02` | `TRUST-HARDENING.56` | `cargo test --lib small_value_set`, differential simulation and repeat-generation targets, explicit export, Icarus, release JSON controls, pinned hygiene and mdBook. | Dynamic high-bit comparisons stay dynamic. Three of six legacy RTL baselines changed and all changed designs passed Icarus. The introspection metric round trips exactly. |
@@ -722,6 +730,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.8d2.2` | `TRUST-HARDENING.8d2.2 — replay original modules after a timeout` | Completes the module fallback and schedules `.58`. |
 | `TRUST-HARDENING.8d2.1` | `TRUST-HARDENING.8d2.1 — prove matched modules after a timeout` | Adds a bounded hierarchical verdict to the equivalence column. |
 | `TRUST-HARDENING.57` | `TRUST-HARDENING.57 — preserve high bits in wide folds` | Corrects constant folding across the literal capacity boundary. |
 | `TRUST-HARDENING.56` | `TRUST-HARDENING.56 — apply the slice offset once` | Repairs the proof of narrow slices from a wider source. |
@@ -758,6 +767,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-12-02`: `.8d2.2` and `.8d2` closed. Local replays preserve original source. `.58` owns restoring a skipped column on resume.
 - `2026-12-02`: `.8d2.1` closed. Matched hierarchical modules prove separately after a timeout. `.8d2.2` owns local counterexample replay.
 - `2026-12-02`: `.57` closed. Resume the per-module equivalence fallback.
 - `2026-12-02`: `.56` closed. The small-value fallback preserves the possibilities of a dynamic high slice.

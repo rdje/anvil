@@ -93,6 +93,8 @@ pub struct HierarchicalProof {
     pub reason: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_difference: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub refined_unknown: Vec<String>,
 }
 
 fn is_zero(value: &u32) -> bool {

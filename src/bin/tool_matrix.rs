@@ -7789,11 +7789,15 @@ fn equiv_checkpoint_is_current(report: Option<&NetlistEquivReport>, cli: &Cli) -
     if !cli.netlist_equiv || cli.netlist_equiv_script != Path::new(netlist_equiv::DEFAULT_SCRIPT) {
         return true;
     }
-    // Older timeout rows predate the built-in module fallback. Ask them again
-    // while continuing to accept old rows whose whole-design proof answered.
+    // Older timeouts can lack a module answer or still hold a difference that
+    // the module solver never settled. Ask those rows again.
     report.is_none_or(|report| {
-        report.rows.iter().all(|row| {
-            row.verdict != netlist_equiv::EquivVerdict::Timeout || row.hierarchical.is_some()
+        report.rows.iter().chain(report.control.iter()).all(|row| {
+            row.verdict != netlist_equiv::EquivVerdict::Timeout
+                || row
+                    .hierarchical
+                    .as_ref()
+                    .is_some_and(|local| local.first_difference.is_none())
         })
     })
 }
@@ -16915,10 +16919,16 @@ mod tests {
             proved: 0,
             reason: "local solver timed out".into(),
             first_difference: None,
+            refined_unknown: Vec::new(),
         });
         assert!(equiv_checkpoint_is_current(Some(&report), &cli));
 
-        report.rows[0].hierarchical = None;
+        report.rows[0]
+            .hierarchical
+            .as_mut()
+            .unwrap()
+            .first_difference = Some("child".into());
+        assert!(!equiv_checkpoint_is_current(Some(&report), &cli));
         cli.netlist_equiv_script = PathBuf::from("custom-script.py");
         assert!(equiv_checkpoint_is_current(Some(&report), &cli));
     }

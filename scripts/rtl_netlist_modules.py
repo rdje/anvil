@@ -9,6 +9,7 @@ import re
 
 _NAME = re.compile(r"[\\$][A-Za-z0-9_$\\'=]+")
 _CUT_SEPARATOR = "_cut_"
+_IDENTIFIER = r"[A-Za-z_][A-Za-z0-9_$]*"
 
 
 @dataclass
@@ -84,7 +85,7 @@ def sides_script(gold_source: pathlib.Path, gate_source: pathlib.Path, steps: li
     ])
 
 
-def miter_script(gold: pathlib.Path, gate: pathlib.Path, name: str, module: Module) -> list[str]:
+def cut_sides(gold: pathlib.Path, gate: pathlib.Path, name: str, module: Module) -> list[str]:
     """Expose child outputs as shared inputs and child inputs as compared outputs."""
     selections = " ".join(f"{name}/c:{instance}" for instance in sorted(module.children))
     expose = [f"expose -evert -sep {_CUT_SEPARATOR} {selections}", "select -clear"] if selections else []
@@ -97,7 +98,135 @@ def miter_script(gold: pathlib.Path, gate: pathlib.Path, name: str, module: Modu
         "design -stash h",
         f"design -copy-from g -as gold {name}",
         f"design -copy-from h -as gate {name}",
+    ]
+
+
+def local_miter(*, ignore_gold_x: bool = False, gate: str = "gate") -> list[str]:
+    unknown = " -ignore_gold_x" if ignore_gold_x else ""
+    return [
         "async2sync",
-        "miter -equiv -flatten -make_assert -make_outputs gold gate miter",
+        f"miter -equiv{unknown} -flatten -make_assert -make_outputs gold {gate} miter",
         "hierarchy -top miter",
     ]
+
+
+def width(fields: tuple[str, ...]) -> int:
+    return int(fields[fields.index("width") + 1]) if "width" in fields else 1
+
+
+def plant_text(gate: Module, target: str) -> str:
+    """Wrap the cut gate with one inverted output, preserving every other connection."""
+    size = width(gate.ports[target])
+    lines = ["module \\gate_planted"]
+    for index, (name, fields) in enumerate(gate.ports.items(), 1):
+        direction = "input" if "input" in fields else "output"
+        options = " ".join(field for field in fields if field != direction)
+        lines.append(f"  wire {options} {direction} {index} {name}")
+    lines += [f"  wire width {size} $original", "  cell \\gate \\original"]
+    lines += [f"    connect {name} " + ("$original" if name == target else name) for name in gate.ports]
+    return "\n".join([*lines, "  end", "  cell $not $invert", "    parameter \\A_SIGNED 0",
+                      f"    parameter \\A_WIDTH {size}", f"    parameter \\Y_WIDTH {size}",
+                      "    connect \\A $original", f"    connect \\Y {target}", "  end", "end", ""])
+
+
+def verilog_name(name: str) -> str:
+    if not name.startswith("\\") or not re.fullmatch(_IDENTIFIER, name[1:]):
+        raise ValueError(f"cannot replay specialized or escaped module interface {name!r}")
+    return name[1:]
+
+
+def source_tokens(source: str) -> str:
+    """Blank comments and string literals without moving the source offsets."""
+    return re.sub(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"',
+                  lambda match: re.sub(r"[^\n]", " ", match[0]), source)
+
+
+def end_parens(tokens: str, start: int) -> int:
+    depth = 1
+    for index in range(start + 1, len(tokens)):
+        depth += (tokens[index] == "(") - (tokens[index] == ")")
+        if depth == 0:
+            return index
+    raise ValueError("a module or instance port list does not close")
+
+
+def port_declaration(name: str, fields: tuple[str, ...]) -> str:
+    direction = "input" if "input" in fields else "output"
+    signed = " signed" if "signed" in fields else ""
+    size = width(fields)
+    low = int(fields[fields.index("offset") + 1]) if "offset" in fields else 0
+    high = low + size - 1
+    if "upto" in fields:
+        high, low = low, high
+    shape = f" [{high}:{low}]" if size > 1 or low else ""
+    return f"{direction} wire{signed}{shape} {name}"
+
+
+def cut_source(source: str, module_name: str, modules: dict[str, Module], interface: Module) -> str:
+    """Isolate the original module and replace named child bindings with port stubs."""
+    name = verilog_name(module_name)
+    tokens = source_tokens(source)
+    if "`" in tokens:
+        raise ValueError("the source depends on preprocessing outside the module")
+    matches = list(re.finditer(rf"\bmodule\s+{re.escape(name)}\b", tokens))
+    if len(matches) != 1:
+        raise ValueError(f"expected one source body for {name}")
+    start = matches[0].start()
+    end = re.search(r"\bendmodule\b", tokens[start:])
+    if end is None:
+        raise ValueError(f"the source module {name} has no endmodule")
+    text = source[start:start + end.end()]
+    tokens = source_tokens(text)
+    original = modules[module_name]
+    added = set(interface.ports) - original.ports.keys()
+    if not original.children:
+        if added:
+            raise ValueError("the cut introduced unexpected ports")
+        return text + "\n"
+
+    header = re.match(rf"module\s+{re.escape(name)}\s*\(", tokens)
+    if header is None:
+        raise ValueError("the parent needs an ANSI port list without parameter overrides")
+    close = end_parens(tokens, header.end() - 1)
+    cut_ports, stubs, edits = [], [], []
+    for instance, kind in sorted(original.children.items()):
+        label = verilog_name(instance)
+        child = verilog_name(kind)
+        pattern = rf"(?<![\w$])({re.escape(child)})\s+{re.escape(label)}\s*\("
+        bindings = list(re.finditer(pattern, tokens[close + 1:]))
+        if len(bindings) != 1:
+            raise ValueError(f"expected one plain named binding for {label}")
+        binding = bindings[0]
+        begin = close + 1 + binding.end()
+        finish = end_parens(tokens, begin - 1)
+        if not re.match(r"\s*\.", tokens[begin:finish]):
+            raise ValueError(f"instance {label} does not use named ports")
+        stub = f"anvil_replay{_CUT_SEPARATOR}{label}"
+        if re.search(rf"\b{re.escape(stub)}\b", tokens):
+            raise ValueError(f"source uses reserved name {stub}")
+        stub_ports, assigns, extra_bindings = [], [], []
+        for port, fields in modules[kind].ports.items():
+            pin = verilog_name(port)
+            cut = f"{label}{_CUT_SEPARATOR}{pin}"
+            key = "\\" + cut
+            cut_fields = interface.ports.get(key)
+            if (cut_fields is None or key not in added or width(fields) != width(cut_fields)
+                    or ("input" in fields) == ("input" in cut_fields)
+                    or re.search(rf"\b{re.escape(cut)}\b", tokens)):
+                raise ValueError(f"the source binding does not match cut port {cut}")
+            added.remove(key)
+            cut_ports.append(port_declaration(cut, cut_fields))
+            stub_ports.extend([port_declaration(pin, fields), port_declaration(cut, cut_fields)])
+            extra_bindings.append(f".{cut}({cut})")
+            lhs, rhs = (cut, pin) if "input" in fields else (pin, cut)
+            assigns.append(f"    assign {lhs} = {rhs};")
+        edits.extend([(close + 1 + binding.start(1), close + 1 + binding.end(1), stub),
+                      (finish, finish, ", " + ", ".join(extra_bindings))])
+        stubs.append(f"module {stub}(\n    " + ",\n    ".join(stub_ports) + "\n);\n"
+                     + "\n".join(assigns) + "\nendmodule")
+    if added:
+        raise ValueError("the source rewrite did not account for all cut ports")
+    edits.append((close, close, ",\n    " + ",\n    ".join(cut_ports) + "\n"))
+    for start, end, replacement in sorted(edits, reverse=True):
+        text = text[:start] + replacement + text[end:]
+    return "\n".join([text, *stubs, ""])

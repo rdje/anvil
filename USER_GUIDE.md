@@ -1599,8 +1599,8 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   probe ⇒ the column records nothing and never fails the run).
 - `--slang-bin` to override the `slang` executable that `--slang` shells.
 - `--netlist-equiv` compares RTL to its netlist on both plans. Reports carry the bound under `netlist_equiv`.
-  A `counterexample` or `error` fails the run. After a timeout, `proved_hierarchical` reports that every module
-  of the unflattened plan proved with its reset held at step one. The column needs a checkout and `python3`. See
+  A `counterexample` or `error` fails the run. After a timeout, the unflattened plan can prove by module or replay
+  a local difference from source. The column needs a checkout and `python3`. See
   [Does synthesis preserve behaviour?](book/src/synthesizability.md#does-synthesis-preserve-behaviour).
 - `--netlist-equiv-cycles` / `--netlist-equiv-limit` to set that bound (default 4 cycles, 30 s of solver per question).
 - `--netlist-equiv-script` / `--netlist-equiv-python` for another copy of the script, or another interpreter.
