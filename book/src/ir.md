@@ -150,6 +150,11 @@ The emitter groups caller-built flops by clock domain and reset kind.
 A module with only resetless flops can set `Module.clock` and leave
 `Module.reset` unset when it uses one implicit domain.
 
+Run `anvil::ir::validate::validate` on a caller-built module before emission.
+It checks each flop's domain index and requires a one-bit clock input for
+that domain. `Async` and `Sync` flops also require a one-bit reset input.
+`validate_design` applies the same checks to each module in a hierarchy.
+
 The hierarchy slice is intentionally narrow, but it is no longer just
 placeholder structure:
 

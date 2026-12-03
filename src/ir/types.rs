@@ -650,6 +650,21 @@ impl Module {
         *self.flop_domains.get(&flop_id).unwrap_or(&0)
     }
 
+    /// Clock and reset port IDs in flop-domain order. An implicit domain
+    /// occupies index 0 even when a required port is missing.
+    pub(crate) fn flop_clock_domain_ports(
+        &self,
+    ) -> impl Iterator<Item = (Option<PortId>, Option<PortId>)> + '_ {
+        self.clock_domains
+            .iter()
+            .map(|domain| (Some(domain.clk), Some(domain.rst_n)))
+            .chain(
+                self.clock_domains
+                    .is_empty()
+                    .then_some((self.clock, self.reset)),
+            )
+    }
+
     /// `MULTI-CLOCK-CDC.2` — clock domains with reset metadata.
     /// When `clock_domains` is non-empty it is authoritative
     /// (K≥1 multi-clock path). When empty (the K=1 default),

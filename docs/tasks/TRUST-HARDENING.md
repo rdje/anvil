@@ -277,11 +277,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.19e`
-  Status: `pending`
+  Status: `done`
   Goal: `Reject malformed flop clock and reset metadata through the public validator.`
   Acceptance: `A one-flop public IR fixture validates with a missing required reset, a missing clock, or a clock ID that names no input. The first two drop the sequential body and the third emits an undeclared port_99. Verify the implicit and explicitly declared clock domains, preserve valid resetless and generated async forms, and report a typed error for invalid control metadata without breaking structural analysis of valid authored IR.`
-  Verification: `Reproduced 2026-12-03 through an external Rust crate using public validate and to_sv at 058c06fa. Sync with clk Some(0) and reset None or Async with clk None and reset Some(1) yielded no always_ff; Async with clk Some(99) and reset Some(1) yielded posedge port_99. All three validators returned Ok.`
-  Commit: `pending`
+  Verification: `2026-12-03. Public validate at 058c06fa accepted missing required reset, missing clock, and a clock ID for an undefined port; emission omitted the sequential block for the first two and referenced port_99 for the third. The public validator now shares the emitter's domain mapping and returns typed errors for invalid used domain indices and invalid or missing required control inputs. The integrated release tests pass 28 validator and 75 compaction cases, including resetless, mixed-reset, explicit-domain and hierarchy controls. The 17 generated SV files across six fixed-seed cases are byte-identical to their baseline. cargo check --all-targets, pinned hygiene and pinned mdBook passed.`
+  Commit: `TRUST-HARDENING.19e — validate flop clock and reset metadata`
 
 - ID: `TRUST-HARDENING.20`
   Status: `done`
@@ -664,7 +664,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 8.2 | `TRUST-HARDENING.19e` | `pending` | Bad clock/reset metadata passes validation and produces malformed RTL. |
 | 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
 | 10 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
 | 11 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
@@ -829,6 +828,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-03` | `TRUST-HARDENING.61` | Baseline CLI matrix, rebuilt release help, and explicit/default seed comparisons. | The 1.0 threshold holds at e-graph, weaker levels admit repeated operands, and all 12 comparison outputs match the baseline RTL. |
 | `2026-12-03` | `TRUST-HARDENING.19a` | External IR validation/emission probe, current profile manifests and packed typedefs, one public 3-stage CDC run, and six paired reserved-config generations. | The reset modes expose an emitter defect. Arrays and N-flop CDC already have signoff coverage. The reserved settings have no emitted effect in the sample. |
 | `2026-12-03` | `TRUST-HARDENING.19b` | Focused Rust reset-kind regression, rebuilt public emitter in an Icarus timing fixture, Verilator lint, and six fixed-seed generator comparisons. | Synchronous and resetless flops honor their clock edges and reset policy. All 17 generated SV files match the baseline. |
+| `2026-12-03` | `TRUST-HARDENING.19e` | Release validator and compaction tests, six fixed-seed generator comparisons, and pinned hygiene and mdBook. | 28 validator and 75 compaction tests pass. Invalid required control metadata is typed and all 17 SV files match the baseline. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -885,6 +885,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.61` | `TRUST-HARDENING.61 — document the arithmetic duplication threshold` | Aligns command help and live usage guidance with the effective factorization rules. |
 | `TRUST-HARDENING.19a` | `TRUST-HARDENING.19a — verify the generator reachability inventory` | Records current reach and assigns the confirmed defects. |
 | `TRUST-HARDENING.19b` | `TRUST-HARDENING.19b — honor flop reset modes in SystemVerilog emission` | Groups caller-built flops by domain and reset kind and supports implicit clock-only resetless modules. |
+| `TRUST-HARDENING.19e` | `TRUST-HARDENING.19e — validate flop clock and reset metadata` | Checks used domains and required scalar control inputs before emission. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

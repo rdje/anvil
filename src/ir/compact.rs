@@ -2919,6 +2919,7 @@ mod tests {
             mux: FlopMux::None,
         });
         m.drives.push((0, 0));
+        attach_implicit_clock_domain(&mut m);
 
         let compacted = compact_node_ids(&mut m);
         assert_eq!(compacted, 1, "only the dead flop Q node should be removed");
@@ -5424,8 +5425,8 @@ mod tests {
             .count()
     }
 
-    fn attach_two_clock_domains(m: &mut Module) {
-        let next_port_id = m
+    fn add_control_port(m: &mut Module, name: &str) -> PortId {
+        let id = m
             .inputs
             .iter()
             .chain(m.outputs.iter())
@@ -5433,28 +5434,29 @@ mod tests {
             .max()
             .map(|id| id + 1)
             .unwrap_or(0);
-        let clk_a = next_port_id;
-        let rst_n_a = next_port_id + 1;
-        let clk_b = next_port_id + 2;
-        let rst_n_b = next_port_id + 3;
-        for (id, name) in [
-            (clk_a, "clk"),
-            (rst_n_a, "rst_n"),
-            (clk_b, "clk_b"),
-            (rst_n_b, "rst_n_b"),
-        ] {
-            m.inputs.push(Port {
-                id,
-                name: name.to_string(),
-                width: 1,
-                dir: Direction::In,
-            });
+        m.inputs.push(Port {
+            id,
+            name: name.into(),
+            width: 1,
+            dir: Direction::In,
+        });
+        id
+    }
+
+    fn attach_implicit_clock_domain(m: &mut Module) {
+        m.clock = Some(add_control_port(m, "clk"));
+        m.reset = Some(add_control_port(m, "rst_n"));
+    }
+
+    fn attach_two_clock_domains(m: &mut Module) {
+        if m.clock.is_none() {
+            attach_implicit_clock_domain(m);
         }
-        m.clock = Some(clk_a);
-        m.reset = Some(rst_n_a);
+        let clk_b = add_control_port(m, "clk_b");
+        let rst_n_b = add_control_port(m, "rst_n_b");
         m.clock_domains.push(ClockDomain {
-            clk: clk_a,
-            rst_n: rst_n_a,
+            clk: m.clock.unwrap(),
+            rst_n: m.reset.unwrap(),
             name: "a".to_string(),
         });
         m.clock_domains.push(ClockDomain {
@@ -5521,6 +5523,7 @@ mod tests {
             mux: FlopMux::OneHot(vec![]),
         });
 
+        attach_implicit_clock_domain(&mut m);
         rebuild_instance_tables(&mut m);
         m
     }
@@ -5778,6 +5781,7 @@ mod tests {
             mux: FlopMux::None,
         });
 
+        attach_implicit_clock_domain(&mut m);
         rebuild_instance_tables(&mut m);
         m
     }
@@ -5847,6 +5851,7 @@ mod tests {
             mux: FlopMux::None,
         });
 
+        attach_implicit_clock_domain(&mut m);
         rebuild_instance_tables(&mut m);
         m
     }
@@ -6024,6 +6029,7 @@ mod tests {
             mux: FlopMux::None,
         });
 
+        attach_implicit_clock_domain(&mut m);
         rebuild_instance_tables(&mut m);
         m
     }

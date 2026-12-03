@@ -1095,18 +1095,10 @@ fn emit_flop_groups(out: &mut String, m: &Module, names: &[Option<String>]) {
         return;
     }
 
-    let implicit_clock = if m.clock_domains.is_empty() {
-        m.clock
-    } else {
-        None
-    };
-    let domains = m
-        .clock_domains
-        .iter()
-        .map(|domain| (domain.clk, Some(domain.rst_n)))
-        .chain(implicit_clock.map(|clk| (clk, m.reset)));
-
-    for (domain_idx, (clock, reset)) in domains.enumerate() {
+    for (domain_idx, (clock, reset)) in m.flop_clock_domain_ports().enumerate() {
+        let Some(clock) = clock else {
+            continue;
+        };
         let clk = port_name(m, clock);
         let rst = reset.map(|port| port_name(m, port));
         let mut async_flops = Vec::<&Flop>::new();

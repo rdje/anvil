@@ -56,6 +56,27 @@ pub enum ValidateError {
     },
     #[error("flop {0} has no D input set")]
     FlopMissingD(FlopId),
+    #[error(
+        "flop {flop} references clock domain {domain}, but the module has {domain_count} domain(s)"
+    )]
+    FlopDomainOutOfBounds {
+        flop: FlopId,
+        domain: u32,
+        domain_count: usize,
+    },
+    #[error("flop {flop} in domain {domain} has no {role} port")]
+    MissingFlopControlPort {
+        flop: FlopId,
+        domain: u32,
+        role: &'static str,
+    },
+    #[error("flop {flop} in domain {domain}: {role} port {port} must be a one-bit input")]
+    InvalidFlopControlPort {
+        flop: FlopId,
+        domain: u32,
+        role: &'static str,
+        port: PortId,
+    },
     #[error("flop {flop} field `{field}` references undefined node {node}")]
     UndefinedFlopNode {
         flop: FlopId,
@@ -251,6 +272,7 @@ pub enum DesignValidateError {
     CyclicHierarchy(String),
 }
 
+/// Validate the structural invariants of a complete module before emission.
 pub fn validate(m: &Module) -> Result<(), ValidateError> {
     // 1. Every NodeId referenced by an operand exists.
     for (idx, node) in m.nodes.iter().enumerate() {
@@ -605,7 +627,56 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
         }
     }
 
+    validate_flop_controls(m)
+}
+
+fn validate_flop_controls(m: &Module) -> Result<(), ValidateError> {
+    if !m.has_local_flops() {
+        return Ok(());
+    }
+
+    let domains: Vec<_> = m.flop_clock_domain_ports().collect();
+    let mut checked_clocks = BTreeSet::new();
+    let mut checked_resets = BTreeSet::new();
+    for flop in &m.flops {
+        let domain = m.flop_domain(flop.id);
+        let Some(&(clock, reset)) = domains.get(domain as usize) else {
+            return Err(ValidateError::FlopDomainOutOfBounds {
+                flop: flop.id,
+                domain,
+                domain_count: domains.len(),
+            });
+        };
+        if checked_clocks.insert(domain) {
+            validate_flop_control_port(m, flop.id, domain, "clock", clock)?;
+        }
+        if flop.reset_kind != ResetKind::None && checked_resets.insert(domain) {
+            validate_flop_control_port(m, flop.id, domain, "reset", reset)?;
+        }
+    }
     Ok(())
+}
+
+fn validate_flop_control_port(
+    m: &Module,
+    flop: FlopId,
+    domain: u32,
+    role: &'static str,
+    port: Option<PortId>,
+) -> Result<(), ValidateError> {
+    let port = port.ok_or(ValidateError::MissingFlopControlPort { flop, domain, role })?;
+    if m.inputs
+        .iter()
+        .any(|input| input.id == port && input.width == 1 && input.dir == Direction::In)
+    {
+        return Ok(());
+    }
+    Err(ValidateError::InvalidFlopControlPort {
+        flop,
+        domain,
+        role,
+        port,
+    })
 }
 
 pub fn validate_design(d: &Design) -> Result<(), DesignValidateError> {
@@ -1249,6 +1320,20 @@ mod tests {
         flop_id
     }
 
+    fn flop_module() -> Module {
+        let mut m = empty_module();
+        let (clock, _) = add_input(&mut m, "clk", 1);
+        let (reset, _) = add_input(&mut m, "rst_n", 1);
+        let (_, d) = add_input(&mut m, "data_i", 4);
+        let q = m.nodes.len() as NodeId;
+        m.nodes.push(Node::FlopQ { flop: 0, width: 4 });
+        add_flop(&mut m, 4, q, Some(d));
+        add_output(&mut m, "data_o", 4, q);
+        m.clock = Some(clock);
+        m.reset = Some(reset);
+        m
+    }
+
     #[test]
     fn accepts_minimal_valid_module() {
         let mut m = empty_module();
@@ -1266,6 +1351,102 @@ mod tests {
         add_output(&mut m, "o", 4, 99);
         let err = validate(&m).expect_err("undefined drive root must be rejected");
         assert!(matches!(err, ValidateError::UndefinedDriveRoot { .. }));
+    }
+
+    #[test]
+    fn validates_required_implicit_flop_controls() {
+        let mut m = flop_module();
+        validate(&m).expect("implicit asynchronous clock and reset must validate");
+        let clock = m.clock.take();
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::MissingFlopControlPort {
+                flop: 0,
+                domain: 0,
+                role: "clock",
+            })
+        ));
+        m.clock = clock;
+        m.reset = None;
+        for kind in [ResetKind::Async, ResetKind::Sync] {
+            m.flops[0].reset_kind = kind;
+            assert!(matches!(
+                validate(&m),
+                Err(ValidateError::MissingFlopControlPort {
+                    flop: 0,
+                    domain: 0,
+                    role: "reset",
+                })
+            ));
+        }
+        m.flops[0].reset_kind = ResetKind::None;
+        validate(&m).expect("an implicit clock suffices for a resetless flop");
+
+        let q = m.nodes.len() as NodeId;
+        let d = m.flops[0].d;
+        m.nodes.push(Node::FlopQ { flop: 1, width: 4 });
+        add_flop(&mut m, 4, q, d);
+        add_output(&mut m, "second_o", 4, q);
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::MissingFlopControlPort {
+                flop: 1,
+                domain: 0,
+                role: "reset",
+            })
+        ));
+    }
+
+    #[test]
+    fn rejects_bad_used_domain_indices_and_control_inputs() {
+        let mut m = flop_module();
+        let domain = ClockDomain {
+            clk: m.clock.take().unwrap(),
+            rst_n: m.reset.take().unwrap(),
+            name: "primary".into(),
+        };
+        m.clock_domains.push(domain.clone());
+        validate(&m).expect("an explicit domain supplies both control ports");
+
+        m.flop_domains.insert(0, 1);
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::FlopDomainOutOfBounds {
+                flop: 0,
+                domain: 1,
+                domain_count: 1,
+            })
+        ));
+        m.flop_domains.clear();
+        m.clock_domains[0].clk = 99;
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::InvalidFlopControlPort {
+                flop: 0,
+                domain: 0,
+                role: "clock",
+                port: 99,
+            })
+        ));
+        m.clock_domains[0].clk = domain.clk;
+        let data_port = m.inputs.iter().find(|port| port.width == 4).unwrap().id;
+        m.clock_domains[0].rst_n = data_port;
+        let design = Design {
+            top: m.name.clone(),
+            modules: vec![m],
+        };
+        assert!(matches!(
+            validate_design(&design),
+            Err(DesignValidateError::Module {
+                source: ValidateError::InvalidFlopControlPort {
+                    flop: 0,
+                    domain: 0,
+                    role: "reset",
+                    port,
+                },
+                ..
+            }) if port == data_port
+        ));
     }
 
     #[test]
