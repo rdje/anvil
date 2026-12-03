@@ -23,7 +23,9 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   matched child-interface stubs. After an unresolved timeout, the same comparator
   can use a fixed-seed trace derived from the synthesized top interface. The report
   records `simulated_agree` separately from bounded proofs and rechecks old timeouts
-  whose checkpoints predate the simulation fallback.
+  whose checkpoints predate the simulation fallback. Availability is probed once
+  per run. Both checkpoint paths refresh a skipped equivalence column when a
+  runner becomes available and the saved acceptance results qualify the unit.
 - **MSRV:** pinned to Rust 1.95 via `Cargo.toml` `rust-version = "1.95"`, and `release.yml` builds
   `--release --locked` against it (`RUST_TOOLCHAIN: '1.95'`, patch level floating).
 - **CI lint/test toolchain:** a SECOND and deliberately separate pin — `ci.yml`

@@ -27868,3 +27868,11 @@ seconds, both without ABC. The historical experiments also had much longer
 runs, so budget exhaustion is a regular timeout outcome. The confirmation
 rule is shared with solver replay. A smaller SAT bound stays on its own field
 when the random run agrees or confirms a difference.
+
+## 2026-12-03 — Check runner availability on each matrix invocation
+
+The saved options and binary fingerprint stay identical when a script appears
+between two runs. For equivalence, both checkpoint matchers also check whether
+an accepted unit is missing the now-available column. The startup instruments,
+checkpoint matchers, and unit checks use the same availability probe. The
+existing replay path preserves the saved RTL and refreshes the checkpoint.

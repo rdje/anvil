@@ -34,6 +34,7 @@ use anvil::{Config, Design, Generator, GeneratorCheckpoint};
 use anyhow::{bail, Context, Result};
 use clap::Parser;
 use serde::{Deserialize, Serialize};
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Read;
@@ -404,6 +405,10 @@ struct Cli {
     /// The interpreter that runs `--netlist-equiv-script`.
     #[arg(long, default_value = "python3")]
     netlist_equiv_python: String,
+
+    /// Runner availability is shared by the instruments, resume and unit checks in this run.
+    #[arg(skip)]
+    netlist_equiv_absence: OnceCell<Option<String>>,
 
     /// Opt-in acceptance-divergence column
     /// (`ACCEPTANCE-DIVERGENCE-HUNTING.2c.2`, decision `0019`). When
@@ -7111,10 +7116,7 @@ fn materialize_prepared_module(
     // `TRUST-HARDENING.8c` — the opt-in RTL-against-netlist column, on a module both
     // Verilator and Yosys accepted. The first module of each scenario also plants a
     // mismatch, since a proof means nothing unless one here could have failed.
-    let netlist_equiv = if tool_invocation_ok(verilator.as_ref())
-        && !yosys.is_empty()
-        && all_yosys_invocations_ok(&yosys)
-    {
+    let netlist_equiv = if netlist_equiv_inputs_ok(verilator.as_ref(), &yosys) {
         run_netlist_equiv(
             cli,
             scenario_dir,
@@ -7511,14 +7513,20 @@ fn netlist_equiv_runner_for(cli: &Cli) -> netlist_equiv::Runner {
 }
 
 /// What keeps a requested column from running, if anything.
-fn netlist_equiv_absent(cli: &Cli) -> Option<String> {
-    netlist_equiv_runner_for(cli).missing()
+fn netlist_equiv_absent(cli: &Cli) -> Option<&str> {
+    cli.netlist_equiv_absence
+        .get_or_init(|| netlist_equiv_runner_for(cli).missing())
+        .as_deref()
 }
 
 /// The column's runner, if it was asked for and can run.
 fn netlist_equiv_runner(cli: &Cli) -> Option<netlist_equiv::Runner> {
     (cli.netlist_equiv && netlist_equiv_absent(cli).is_none())
         .then(|| netlist_equiv_runner_for(cli))
+}
+
+fn netlist_equiv_inputs_ok(verilator: Option<&ToolInvocation>, yosys: &[ToolInvocation]) -> bool {
+    tool_invocation_ok(verilator) && !yosys.is_empty() && all_yosys_invocations_ok(yosys)
 }
 
 /// One unit's cell. A finding keeps its working files beside the report, since a
@@ -7656,10 +7664,7 @@ fn run_design_tools(
     };
 
     // `TRUST-HARDENING.8c` — the opt-in RTL-against-netlist column, on the whole design.
-    let netlist_equiv = if tool_invocation_ok(verilator.as_ref())
-        && !yosys.is_empty()
-        && all_yosys_invocations_ok(&yosys)
-    {
+    let netlist_equiv = if netlist_equiv_inputs_ok(verilator.as_ref(), &yosys) {
         run_netlist_equiv(
             cli,
             scenario_dir,
@@ -7786,20 +7791,29 @@ fn load_design_checkpoint(path: &Path) -> Result<Option<DesignCheckpoint>> {
     }
 }
 
-fn equiv_checkpoint_is_current(report: Option<&NetlistEquivReport>, cli: &Cli) -> bool {
-    if !cli.netlist_equiv || cli.netlist_equiv_script != Path::new(netlist_equiv::DEFAULT_SCRIPT) {
+fn equiv_checkpoint_is_current(
+    report: Option<&NetlistEquivReport>,
+    cli: &Cli,
+    inputs_ok: bool,
+) -> bool {
+    if !cli.netlist_equiv {
+        return true;
+    }
+    let Some(report) = report else {
+        // A missing runner leaves the column absent even for accepted RTL.
+        return !inputs_ok || netlist_equiv_absent(cli).is_some();
+    };
+    if cli.netlist_equiv_script != Path::new(netlist_equiv::DEFAULT_SCRIPT) {
         return true;
     }
     // Older timeouts predate module settlement or sampled simulation. Ask those rows again.
-    report.is_none_or(|report| {
-        report.rows.iter().chain(report.control.iter()).all(|row| {
-            row.verdict != netlist_equiv::EquivVerdict::Timeout
-                || (row.simulation.is_some()
-                    && row
-                        .hierarchical
-                        .as_ref()
-                        .is_some_and(|local| local.first_difference.is_none()))
-        })
+    report.rows.iter().chain(report.control.iter()).all(|row| {
+        row.verdict != netlist_equiv::EquivVerdict::Timeout
+            || (row.simulation.is_some()
+                && row
+                    .hierarchical
+                    .as_ref()
+                    .is_some_and(|local| local.first_difference.is_none()))
     })
 }
 
@@ -7810,7 +7824,14 @@ fn checkpoint_matches_cli(checkpoint: &ModuleCheckpoint, cli: &Cli) -> bool {
         && checkpoint.sv2v == cli.sv2v
         && checkpoint.slang == cli.slang
         && checkpoint.netlist_equiv_bound == netlist_equiv_bound(cli)
-        && equiv_checkpoint_is_current(checkpoint.report.netlist_equiv.as_ref(), cli)
+        && equiv_checkpoint_is_current(
+            checkpoint.report.netlist_equiv.as_ref(),
+            cli,
+            netlist_equiv_inputs_ok(
+                checkpoint.report.verilator.as_ref(),
+                &checkpoint.report.yosys,
+            ),
+        )
         && checkpoint.yosys_mode == yosys_mode_slug(cli.yosys_mode)
 }
 
@@ -7821,7 +7842,14 @@ fn checkpoint_matches_design_cli(checkpoint: &DesignCheckpoint, cli: &Cli) -> bo
         && checkpoint.sv2v == cli.sv2v
         && checkpoint.slang == cli.slang
         && checkpoint.netlist_equiv_bound == netlist_equiv_bound(cli)
-        && equiv_checkpoint_is_current(checkpoint.report.netlist_equiv.as_ref(), cli)
+        && equiv_checkpoint_is_current(
+            checkpoint.report.netlist_equiv.as_ref(),
+            cli,
+            netlist_equiv_inputs_ok(
+                checkpoint.report.verilator.as_ref(),
+                &checkpoint.report.yosys,
+            ),
+        )
         && checkpoint.yosys_mode == yosys_mode_slug(cli.yosys_mode)
 }
 
@@ -11742,6 +11770,7 @@ mod tests {
             netlist_equiv_limit: 30,
             netlist_equiv_script: PathBuf::from(netlist_equiv::DEFAULT_SCRIPT),
             netlist_equiv_python: "python3".to_string(),
+            netlist_equiv_absence: OnceCell::new(),
             divergence: false,
         }
     }
@@ -16915,7 +16944,7 @@ mod tests {
         let mut cli = test_cli();
         cli.netlist_equiv = true;
         let mut report = equiv_report(netlist_equiv::EquivVerdict::Timeout);
-        assert!(!equiv_checkpoint_is_current(Some(&report), &cli));
+        assert!(!equiv_checkpoint_is_current(Some(&report), &cli, true));
 
         report.rows[0].hierarchical = Some(netlist_equiv::HierarchicalProof {
             checked: 1,
@@ -16924,7 +16953,7 @@ mod tests {
             first_difference: None,
             refined_unknown: Vec::new(),
         });
-        assert!(!equiv_checkpoint_is_current(Some(&report), &cli));
+        assert!(!equiv_checkpoint_is_current(Some(&report), &cli, true));
         report.rows[0].simulation = Some(netlist_equiv::TimeoutSimulation {
             seed: 0,
             steps: 0,
@@ -16932,16 +16961,84 @@ mod tests {
             defined_bits: 0,
             reason: "simulation reached its time budget".into(),
         });
-        assert!(equiv_checkpoint_is_current(Some(&report), &cli));
+        assert!(equiv_checkpoint_is_current(Some(&report), &cli, true));
 
         report.rows[0]
             .hierarchical
             .as_mut()
             .unwrap()
             .first_difference = Some("child".into());
-        assert!(!equiv_checkpoint_is_current(Some(&report), &cli));
+        assert!(!equiv_checkpoint_is_current(Some(&report), &cli, true));
         cli.netlist_equiv_script = PathBuf::from("custom-script.py");
-        assert!(equiv_checkpoint_is_current(Some(&report), &cli));
+        assert!(equiv_checkpoint_is_current(Some(&report), &cli, true));
+    }
+
+    #[test]
+    fn netlist_equiv_resume_refreshes_eligible_checkpoints_when_the_runner_appears() {
+        let cli_for_run = |absence| {
+            let mut cli = test_cli();
+            cli.skip_yosys = false;
+            cli.netlist_equiv = true;
+            cli.netlist_equiv_script = PathBuf::from("custom-script.py");
+            cli.netlist_equiv_absence.set(absence).unwrap();
+            cli
+        };
+        let missing = cli_for_run(Some("script unavailable".into()));
+        let ready = cli_for_run(None);
+        let module = ModuleCheckpoint {
+            skip_verilator: ready.skip_verilator,
+            skip_yosys: ready.skip_yosys,
+            iverilog_compile: ready.iverilog_compile,
+            sv2v: ready.sv2v,
+            slang: ready.slang,
+            netlist_equiv_bound: netlist_equiv_bound(&ready),
+            yosys_mode: yosys_mode_slug(ready.yosys_mode).into(),
+            runtime_fingerprint: None,
+            sv_hash: None,
+            generator_checkpoint: None,
+            report: ModuleReport {
+                yosys: vec![passing_invocation()],
+                ..module_with_column(None)
+            },
+        };
+        let mut design = DesignCheckpoint {
+            skip_verilator: module.skip_verilator,
+            skip_yosys: module.skip_yosys,
+            iverilog_compile: module.iverilog_compile,
+            sv2v: module.sv2v,
+            slang: module.slang,
+            netlist_equiv_bound: module.netlist_equiv_bound,
+            yosys_mode: module.yosys_mode.clone(),
+            runtime_fingerprint: None,
+            files: vec![],
+            generator_checkpoint: None,
+            report: DesignReport {
+                index: 0,
+                top: "top".into(),
+                files: vec![],
+                modules: vec![],
+                hierarchy: HierarchyFacts::default(),
+                metrics: DesignMetrics::default(),
+                verilator: None,
+                yosys: vec![passing_invocation()],
+                iverilog_compile: None,
+                sv2v: None,
+                slang: None,
+                slang_facts: None,
+                netlist_equiv: None,
+                divergence: None,
+            },
+        };
+        assert!(checkpoint_matches_cli(&module, &missing));
+        assert!(checkpoint_matches_design_cli(&design, &missing));
+        assert!(!checkpoint_matches_cli(&module, &ready));
+        assert!(!checkpoint_matches_design_cli(&design, &ready));
+
+        design.report.netlist_equiv = Some(equiv_report(netlist_equiv::EquivVerdict::Proved));
+        assert!(checkpoint_matches_design_cli(&design, &ready));
+        design.report.netlist_equiv = None;
+        design.report.yosys[0].success = false;
+        assert!(checkpoint_matches_design_cli(&design, &ready));
     }
 
     #[test]

@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.60`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -517,11 +517,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.57 — preserve high bits in wide folds`
 
 - ID: `TRUST-HARDENING.58`
-  Status: `pending`
+  Status: `done`
   Goal: `Run a requested equivalence column on resume when its runner becomes available.`
   Acceptance: `Run tool_matrix with --netlist-equiv and a missing --netlist-equiv-script, then make that script available and repeat with --resume in the same output directory. Units with a skipped column must run it, and an unchanged available runner must still reuse a valid checkpoint. Cover both checkpoint shapes. The current matcher admits a missing report, while the runtime fingerprint only hashes the tool_matrix binary. A newly available runner can therefore pass the current availability probe yet inherit units with no equivalence result. Schedule after the equivalence-ladder census so its fresh-run verification remains the active priority.`
-  Verification: `Source paths inspected. End-to-end reproduction and repair pending.`
-  Commit: `pending`
+  Verification: `2026-12-03. Both checkpoint matchers use the same accepted-input precondition as the live equivalence column and share the runner-availability probe for the invocation. Exercised the public CLI with a late-created script and deterministic tool stubs on --mux-if-gate and --sv-version-gate. The old binary recovered 0 of 12 module results and 0 of 6 design results. The fixed binary recovered all 18. A third run with the same binary and runner reused the results without calling the runner for any unit. Saved RTL hashes held across each resume. All eight focused tool_matrix tests, including the real-tool test, passed with cargo check, pinned hygiene and pinned mdBook.`
+  Commit: `TRUST-HARDENING.58 — refresh skipped equivalence on resume`
 
 - ID: `TRUST-HARDENING.59`
   Status: `done`
@@ -541,7 +541,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 4 | `TRUST-HARDENING.58` | `pending` | Resume can reuse a skipped equivalence column after its runner becomes available. |
 | 5 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
 | 6 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
 | 7 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
@@ -703,6 +702,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.58` | Missing runner and two successive resumes through both CLI checkpoint shapes, eight focused Rust tests, cargo check, pinned hygiene and mdBook. | The appeared runner filled 12 module and 6 design columns. The next resume reused each result and preserved the generated RTL bytes. |
 | `2026-12-03` | `TRUST-HARDENING.8d5` | Guarded 100-case census at four cycles and 30 solver seconds, JSON tally and replay comparison, and the pinned mdBook gate. | 61 whole-design proofs, 2 hierarchical proofs, 28 sampled agreements, 7 timeouts, 2 confirmed counterexamples and 0 errors. All ten planted mismatches were confirmed. |
 | `2026-12-03` | `TRUST-HARDENING.8d4` | `python3 scripts/rtl_netlist_equiv.py --self-test`, `--design` on the four-cycle multiplier control, `cargo check --all-targets`, 22 focused Rust tests, `scripts/hygiene.sh` and `scripts/book_gate.sh`. | 85 self-test rows passed. The CLI reported `simulated_agree` and retained the two-cycle proof on both plans. Real-tool controls confirmed an inversion and rejected an entirely unknown trace. A controlled deadline stopped its test tool and the process it started. Cargo used local storage seeded with checksum-verified archives from the read-only shared toolchain cache. |
 | `2026-12-03` | `TRUST-HARDENING.59` | Validated the JSON example, compared fields with `tool_matrix`, and ran the pinned mdBook gate. | The report example builds and explains the scope of each proof and replay field. |
@@ -745,6 +745,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.58` | `TRUST-HARDENING.58 — refresh skipped equivalence on resume` | Reopens accepted units whose requested runner becomes available. |
 | `TRUST-HARDENING.8d5` | `TRUST-HARDENING.8d5 — record the 100-case equivalence census` | Publishes the measured limits of the active ladder and schedules the guard-warning follow-up. |
 | `TRUST-HARDENING.8d4` | `TRUST-HARDENING.8d4 — sample RTL and netlists after proof timeouts` | Adds a bounded simulation result and keeps the remaining profile census on `.8d5`. |
 | `TRUST-HARDENING.59` | `TRUST-HARDENING.59 — explain the module replay report` | Documents verified behavior while `.8d3` awaits operator review. |

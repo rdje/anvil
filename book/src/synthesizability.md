@@ -493,7 +493,7 @@ cargo run --release --bin tool_matrix -- --out ./tm --mux-if-gate --netlist-equi
 
 ```text
 tool_matrix: this host's tools carry a known bug: yosys opt_muxtree miscount, fixed in 0.69
-tool_matrix: netlist-equiv within 4 cycles, 30 s of solver per question: proved=24 proved_hierarchical=0 refines_unknown=0 counterexample=0 (confirmed=0) timeout=0 (proved a smaller bound=0) error=0, plants caught=3 of 3 (confirmed=3)
+tool_matrix: netlist-equiv within 4 cycles, 30 s of solver per question: proved=24 proved_hierarchical=0 refines_unknown=0 counterexample=0 (confirmed=0) timeout=0 (proved a smaller bound=0) simulated_agree=0 error=0, plants caught=3 of 3 (confirmed=3)
 ```
 
 Each unit's report then carries the bound with its answer:
@@ -520,6 +520,11 @@ Each unit's report then carries the bound with its answer:
 | No plant caught in the whole run | Fails the run, since nothing shows that a proof here could have failed |
 | No script, `python3` or `yosys` | Records no column, says why, and does not fail |
 | `--netlist-equiv` not set | Nothing in the report changes |
+
+If the script or one of its required tools becomes available later, rerun the
+same command with `--resume`. The matrix fills the skipped equivalence column
+for accepted modules and designs whose checkpoints have no result for it.
+Compatible equivalence results are reused on subsequent resumes.
 
 The gate above ran 12 modules in 46 s, against 1 s without the column, mostly on the small
 designs and the replays of the plants. Each of its 24 questions took under 0.5 s. Run again for `TRUST-HARDENING.8d1`, with

@@ -2383,16 +2383,13 @@ invocations, not the evidence behind them.
 and supports `--resume`, so interrupted output trees can be continued in
 place.
 
-`--resume` only reuses saved tool results when the saved tool surface
-matches the current run (`skip_verilator`, `skip_yosys`, and
-`yosys_mode`). New same-binary checkpoints also carry a generator
-checkpoint, an `sv` hash, and a runtime fingerprint, so a rerun on the
-same binary can skip replaying already-proven modules while still
-checking file integrity. Older trees without that metadata are upgraded
-by the strict replay-and-validate path. Resume is intentionally
-byte-stable: if regenerated `.sv` no longer matches the saved artifact
-after a generator-semantics change, use a fresh output directory for
-the new run.
+`--resume` reuses compatible tool results, checking options such as
+`--skip-verilator`, `--skip-yosys`, and `--yosys-mode`. Modern checkpoints record
+generator state, SV hashes, and the binary fingerprint to skip regeneration
+while checking file integrity. Older checkpoints are replayed and validated.
+If a requested equivalence runner becomes available, accepted units with a
+skipped column run that check. Use a fresh output directory when regenerated
+RTL differs.
 
 ## Downstream verification
 
