@@ -103,7 +103,7 @@ these modules are small.
 reads the other value from every start. A netlist `x` has no value to hold, so instead nothing the RTL shows may have moved with the
 start state up to that step, and the netlist must be wrong from at least one start. Anything else is a `lead` with the reason.
 Only a candidate pays for the two Verilator builds, and a replay that reached them took 6 to 138 s on the designs tried. DFG is off, since Verilator
-5.048 to 5.050 miscompile a nested shift in it.
+5.048 to 5.050 miscompile a nested shift in it. See [the `replay.localization` field](../../book/src/synthesizability.md#a-real-yosys-bug-found-by-a-replay).
 
 **It took three tries to get this right, and each failure was measured.** Icarus alone called `all-live` seed 3 `confirmed` on
 3,364 bits: `case` on an `x` selector takes `default`, so the RTL reads `0` where the netlist correctly keeps `x`. One two-state

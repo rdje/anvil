@@ -468,9 +468,31 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.51`
-  Status: `pending`
+  Status: `in-progress`
   Goal: `Name the pass that introduced a confirmed difference, with no hand on it.`
+  Children: `TRUST-HARDENING.51a`, `TRUST-HARDENING.51b`, `TRUST-HARDENING.51c`
   Acceptance: `From .49. A confirmed row says that a netlist is wrong, and it took me a scratch script to learn that opt_muxtree did it: write each prefix of the plan's expanded script, replay it, and read the first prefix that differs. Automate that for a confirmed row. WATCH, both measured in .49: some intermediate stages cannot be simulated at all, since Icarus rejects what write_verilog writes after alumacc and memory_map, so a bisect has to say which stages it skipped and not read them as clean. And writing the RTL before proc reads as thousands of differences that are not real, so the first prefix has to come after proc. A control: a design with a mismatch planted between two named passes must name the later one.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.51a`
+  Status: `done`
+  Goal: `Localize a confirmed whole-design replay in the Python checker.`
+  Acceptance: `Use the installed Yosys plan's own pass checkpoints after proc and the confirmed replay's output bit and stimulus. Record any skipped checkpoints and preserve the original verdict. Exercise a planted change between named stages and the known nested opt_muxtree case.`
+  Verification: `2026-12-03. Both real --design plans on the 0.68 reproducer identify opt_muxtree at Yosys checkpoint 3.8.4 after nine matching replays, with no gaps. A real controlled plan hides one stage from Icarus and later changes o[6]; the report records the skipped stage and names the plant. A preflight also caught a techmap subheader referring to a temporary design, so abc and techmap are observed at their outer boundaries. The separate localization budget is 180 s. Module-local and tool_matrix report wiring remain with .51b.`
+  Commit: `TRUST-HARDENING.51a — localize whole-design replay differences`
+
+- ID: `TRUST-HARDENING.51b`
+  Status: `pending`
+  Goal: `Localize confirmed module replays and carry the evidence into tool_matrix reports.`
+  Acceptance: `Reuse the original-source module cut and the unflattened plan. Preserve localization in saved reports and make old saved reports readable and refreshable.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.51c`
+  Status: `pending`
+  Goal: `Verify pass localization through the delivered command paths.`
+  Acceptance: `Run focused feature-completion checks for reported gaps, the planted transition and both plan and replay scopes. Document the reproduced outcomes and limitations.`
   Verification: `pending`
   Commit: `pending`
 
@@ -541,7 +563,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 5 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
+| 5 | `TRUST-HARDENING.51b` | `pending` | Whole-design localization is available. Extend it to module replays and saved tool matrix reports. |
 | 6 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
 | 7 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
 | 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
@@ -702,6 +724,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.51a` | `--design` on the Yosys 0.68 reproducer, a 64-step sampled replay, staged mismatch and deadline controls, and the pinned mdBook gate. | Both plans and the sampled witness named `opt_muxtree`. The control recorded the inaccessible stage and named the later plant. A forced deadline returned unavailable. |
 | `2026-12-03` | `TRUST-HARDENING.58` | Missing runner and two successive resumes through both CLI checkpoint shapes, eight focused Rust tests, cargo check, pinned hygiene and mdBook. | The appeared runner filled 12 module and 6 design columns. The next resume reused each result and preserved the generated RTL bytes. |
 | `2026-12-03` | `TRUST-HARDENING.8d5` | Guarded 100-case census at four cycles and 30 solver seconds, JSON tally and replay comparison, and the pinned mdBook gate. | 61 whole-design proofs, 2 hierarchical proofs, 28 sampled agreements, 7 timeouts, 2 confirmed counterexamples and 0 errors. All ten planted mismatches were confirmed. |
 | `2026-12-03` | `TRUST-HARDENING.8d4` | `python3 scripts/rtl_netlist_equiv.py --self-test`, `--design` on the four-cycle multiplier control, `cargo check --all-targets`, 22 focused Rust tests, `scripts/hygiene.sh` and `scripts/book_gate.sh`. | 85 self-test rows passed. The CLI reported `simulated_agree` and retained the two-cycle proof on both plans. Real-tool controls confirmed an inversion and rejected an entirely unknown trace. A controlled deadline stopped its test tool and the process it started. Cargo used local storage seeded with checksum-verified archives from the read-only shared toolchain cache. |
@@ -745,6 +768,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.51a` | `TRUST-HARDENING.51a — localize whole-design replay differences` | Replays the confirmed witness at actual Yosys pass boundaries. |
 | `TRUST-HARDENING.58` | `TRUST-HARDENING.58 — refresh skipped equivalence on resume` | Reopens accepted units whose requested runner becomes available. |
 | `TRUST-HARDENING.8d5` | `TRUST-HARDENING.8d5 — record the 100-case equivalence census` | Publishes the measured limits of the active ladder and schedules the guard-warning follow-up. |
 | `TRUST-HARDENING.8d4` | `TRUST-HARDENING.8d4 — sample RTL and netlists after proof timeouts` | Adds a bounded simulation result and keeps the remaining profile census on `.8d5`. |

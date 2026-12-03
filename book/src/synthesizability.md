@@ -830,6 +830,15 @@ one in every profile.
 
 ### A real Yosys bug, found by a replay
 
+When the Python checker confirms a whole-design difference, its JSON includes `replay.localization`.
+It replays the same stimulus and output bit at Yosys pass checkpoints after `proc`. A difference
+at a checkpoint needs both simulators to agree under the original confirmation rule. For the
+reproducer below, both plans report `observed_difference` after `opt_muxtree`, at checkpoint
+`3.8.4` on this Yosys build. `checked: 10` counts the nine matching boundaries and the confirming
+boundary. `skipped` names any earlier boundaries that could not be replayed, so the first observed
+difference can follow a gap. The checker allows 180 seconds for this search and retains the original
+counterexample even when the search cannot name a pass.
+
 The original whole-design solver timed out on `deep-hierarchy` and `dedup-identity`.
 To exercise the simulator replay I drove it with 64 steps of random stimulus,
 which proves nothing and costs little. Over 13 designs from `all-live`,

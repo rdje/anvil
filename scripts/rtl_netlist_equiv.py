@@ -80,7 +80,9 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
+from collections.abc import Callable
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -106,6 +108,9 @@ BUILD_LIMIT = 900
 SIMULATION_STEPS = 64
 SIMULATION_SEED = 0
 SIMULATION_LIMIT = 180
+LOCALIZATION_LIMIT = 180
+CHECKPOINT_BATCH = 12
+SYNTHESIS_COMPLETE = "ANVIL_SYNTHESIS_COMPLETE"
 
 
 def plan_steps(plan: str, *, flatten: bool = True) -> list[str]:
@@ -114,6 +119,39 @@ def plan_steps(plan: str, *, flatten: bool = True) -> list[str]:
     steps = [s.strip() for s in re.split(r';(?=(?:[^"]*"[^"]*")*[^"]*$)', plan)]
     steps = [s for s in steps if s and not s.startswith(("stat", "check"))]
     return ["synth -flatten -noabc" if flatten and s == "synth -noabc" else s for s in steps]
+
+
+def stage_boundaries(log: str) -> list[tuple[str, str]]:
+    """The pass completed at each Yosys dump point, starting after proc finishes."""
+    headers = re.findall(r"^((?:\d+\.)+) (.+)$", log, re.MULTILINE)
+    if not headers or headers[-1][1] != SYNTHESIS_COMPLETE:
+        raise ValueError("Yosys did not report the end of the synthesis plan")
+    names = {}
+    for header, title in headers:
+        match = re.match(r"Executing (\w+) pass\b", title)
+        if match:
+            names[header] = match[1].lower()
+    # Internal mapping headers can refer to a temporary design. Replay only
+    # the boundaries of those passes, where the design again contains the DUT.
+    opaque = [header for header, name in names.items() if name in {"abc", "techmap"}]
+    headers = [(header, title) for header, title in headers
+               if not any(header != parent and header.startswith(parent) for parent in opaque)]
+    proc = next((header for header, _ in headers if names.get(header) == "proc"), None)
+    if proc is None:
+        raise ValueError("the synthesis plan did not report a proc pass")
+
+    after_proc = next(index for index, (header, _) in enumerate(headers)
+                      if index and headers[index - 1][0].startswith(proc) and not header.startswith(proc))
+    boundaries = [(headers[after_proc][0].rstrip("."), "proc")]
+    for (before, _), (after, _) in zip(headers[after_proc:], headers[after_proc + 1:]):
+        # An informational header belongs to the nearest enclosing pass.
+        pass_header = before
+        while pass_header and pass_header not in names:
+            pass_header = pass_header.rstrip(".").rpartition(".")[0]
+            if pass_header:
+                pass_header += "."
+        boundaries.append((after.rstrip("."), names.get(pass_header, "unattributed")))
+    return boundaries
 
 
 def sat_command(cycles: int, resets: list[str], sat_timeout: int, start: str, model: pathlib.Path | None) -> str:
@@ -455,7 +493,7 @@ def simulate_two_state(source: pathlib.Path, bench: pathlib.Path, work: pathlib.
 
 
 def compare_two_state(steps: int, outputs: list[str], rtl: dict[int, list[str]], netlist: dict[int, list[str]],
-                      runs: list[tuple[dict[int, list[str]], dict[int, list[str]]]]) -> dict:
+                      runs: list[tuple[dict[int, list[str]], dict[int, list[str]]]], *, witness: dict | None = None) -> dict:
     """Which of Icarus's differences have a second witness. `runs` holds the RTL's and the netlist's rows for each start state.
 
     The bit must read the same in the RTL from every start, and read what Icarus read, or an unknown decided it: a value that moves
@@ -470,6 +508,9 @@ def compare_two_state(steps: int, outputs: list[str], rtl: dict[int, list[str]],
         settled = settled and all(plain_rtl[step] == runs[0][0][step] for plain_rtl, _ in runs)
         for index, name in enumerate(outputs):
             for bit in range(len(rtl[step][index])):
+                position = len(rtl[step][index]) - 1 - bit
+                if witness is not None and (step, name, position) != (witness["step"], witness["output"], witness["bit"]):
+                    continue
                 r, n = rtl[step][index][bit], netlist[step][index][bit]
                 if r not in "01" or n == r:
                     continue
@@ -490,7 +531,7 @@ def compare_two_state(steps: int, outputs: list[str], rtl: dict[int, list[str]],
                 if wrong:
                     shared += 1
                     if first is None:
-                        first = {"step": step, "output": name, "bit": len(rtl[step][index]) - 1 - bit, "rtl": r, "netlist": n}
+                        first = {"step": step, "output": name, "bit": position, "rtl": r, "netlist": n}
     return {"candidates": candidates, "decided_by_an_unknown": moved, "shared_differences": shared, "first_shared": first}
 
 
@@ -511,7 +552,69 @@ def settle_candidate(candidate: dict, second: dict | str) -> dict:
                        f"in Icarus and from all {len(TWO_STATE_STARTS)} start states in two-state Verilator")}
 
 
-def replay(gold: pathlib.Path, gate: pathlib.Path, source: str, plan: str, models: list[pathlib.Path], work: pathlib.Path) -> dict:
+def localize_witness(gate: pathlib.Path, plan: str, work: pathlib.Path,
+                     observe: Callable[[pathlib.Path, pathlib.Path, float], bool]) -> dict:
+    """Follow the actual synthesis plan and replay its checkpoints in order."""
+    deadline = time.monotonic() + LOCALIZATION_LIMIT
+    skipped = []
+    checked = 0
+    checkpoints = []
+    try:
+        with tempfile.TemporaryDirectory(prefix="localization-", dir=work) as owned:
+            scratch = pathlib.Path(owned).resolve()
+            script = scratch / "plan.ys"
+            script.write_text("\n".join([f'read_verilog -sv "{gate.resolve()}"', "hierarchy -auto-top",
+                                         *plan_steps(plan), f"log -header {SYNTHESIS_COMPLETE}", ""]))
+
+            def trace(dumps: list[str]) -> list[tuple[str, str]]:
+                result = run_replay_tool(["yosys", "-Q", "-T", "-v", "20", *dumps, "-s", str(script)],
+                                         scratch, LOCALIZATION_LIMIT, deadline, cwd=pathlib.Path.cwd())
+                if result.returncode:
+                    raise ValueError(f"Yosys exited {result.returncode} tracing the plan: {result.stderr[-180:].strip()}")
+                return stage_boundaries(result.stderr + "\n" + result.stdout)
+
+            checkpoints = trace([])
+            netlist = scratch / "stage.v"
+            for start in range(0, len(checkpoints), CHECKPOINT_BATCH):
+                batch = checkpoints[start:start + CHECKPOINT_BATCH]
+                dumps = []
+                for checkpoint, _ in batch:
+                    dumps.extend(["-P", f"{checkpoint}:{scratch / (checkpoint + '.il')}"])
+                if trace(dumps) != checkpoints:
+                    raise ValueError("Yosys reported a different pass sequence when capturing checkpoints")
+                for checkpoint, name in batch:
+                    snapshot = scratch / f"{checkpoint}.il"
+                    stage = {"checkpoint": checkpoint, "pass": name}
+                    try:
+                        if not snapshot.is_file():
+                            raise ValueError("Yosys did not capture this checkpoint")
+                        netlist.unlink(missing_ok=True)
+                        command = f'read_rtlil "{snapshot}"; write_verilog -noattr "{netlist}"'
+                        wrote = run_replay_tool(["yosys", "-q", "-p", command], scratch, LOCALIZATION_LIMIT, deadline)
+                        if wrote.returncode or not netlist.is_file():
+                            raise ValueError(f"could not export this checkpoint: {wrote.stderr[-160:].strip()}")
+                        differs = observe(netlist, scratch, deadline)
+                    except (ValueError, OSError) as exc:
+                        reason = str(exc).replace(f"{ROOT}{os.sep}", "")[:200]
+                        skipped.append({**stage, "reason": reason})
+                        continue
+                    finally:
+                        snapshot.unlink(missing_ok=True)
+                    checked += 1
+                    if differs:
+                        return {"verdict": "observed_difference", **stage, "checked": checked, "skipped": skipped}
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+        reason = str(exc).replace(f"{ROOT}{os.sep}", "")[:200]
+        if isinstance(exc, subprocess.TimeoutExpired):
+            reason = f"localization reached its {LOCALIZATION_LIMIT} s budget"
+        return {"verdict": "unavailable", "reason": reason, "checked": checked, "skipped": skipped,
+                "remaining": len(checkpoints) - checked - len(skipped)}
+    return {"verdict": "not_reproduced", "reason": "the witnessed difference did not confirm at a checkpoint",
+            "checked": checked, "skipped": skipped}
+
+
+def replay(gold: pathlib.Path, gate: pathlib.Path, source: str, plan: str, models: list[pathlib.Path], work: pathlib.Path,
+           *, locate: bool = True) -> dict:
     """Run a counterexample in a simulator. Anything that stops the replay leaves it a lead, and says why."""
     work.mkdir(parents=True, exist_ok=True)
     found = next((m / "model.vcd" for m in models if (m / "model.vcd").exists()), None)
@@ -525,7 +628,7 @@ def replay(gold: pathlib.Path, gate: pathlib.Path, source: str, plan: str, model
         netlist = write_replay_netlist(gate, plan, work)
     except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         return {"verdict": "lead", "reason": f"not replayed: {str(exc)[:200]}"}
-    return replay_files(gold, netlist, source, top, found, work)
+    return replay_files(gold, netlist, source, top, found, work, localize=plan if locate and gate == gold else None)
 
 
 def write_replay_netlist(gate: pathlib.Path, plan: str, work: pathlib.Path, *, ports: bool = False,
@@ -551,17 +654,18 @@ def write_replay_netlist(gate: pathlib.Path, plan: str, work: pathlib.Path, *, p
     return netlist
 
 
-def replay_files(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: str, found: pathlib.Path, work: pathlib.Path) -> dict:
+def replay_files(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: str, found: pathlib.Path, work: pathlib.Path,
+                 *, localize: str | None = None) -> dict:
     """Play one SAT model against prepared simulator inputs."""
     try:
         model = read_model(found)
     except (ValueError, OSError) as exc:
         return {"verdict": "lead", "reason": f"not replayed: {str(exc)[:200]}"}
-    return {**replay_stimulus(gold, netlist, source, top, model, work), "model": found.parent.name}
+    return {**replay_stimulus(gold, netlist, source, top, model, work, localize=localize), "model": found.parent.name}
 
 
 def replay_stimulus(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: str, model: dict[str, dict[int, str]],
-                    work: pathlib.Path, deadline: float | None = None) -> dict:
+                    work: pathlib.Path, deadline: float | None = None, *, localize: str | None = None) -> dict:
     """Drive both sides and use Verilator to settle any Icarus difference on a defined bit."""
     clocks = {name[3:] for name in model if name.startswith("in_clk")} | set(re.findall(r"posedge\s+(\w+)", source))
     try:
@@ -588,7 +692,31 @@ def replay_stimulus(gold: pathlib.Path, netlist: pathlib.Path, source: str, top:
         plain_net = simulate_two_state(netlist, plain_bench, work / "two-state-net", steps, len(outputs), deadline)
     except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         return settle_candidate(result, str(exc)[:200])
-    return settle_candidate(result, compare_two_state(steps, outputs, rtl, net, list(zip(plain_rtl, plain_net))))
+    result = settle_candidate(result, compare_two_state(steps, outputs, rtl, net, list(zip(plain_rtl, plain_net))))
+    if localize is None or result["verdict"] != "confirmed":
+        return result
+
+    witness = result["first_difference"]
+    output = outputs.index(witness["output"])
+    witness_step = witness["step"]
+    bit = widths[output] - 1 - witness["bit"]
+
+    def observe(stage: pathlib.Path, scratch: pathlib.Path, stage_deadline: float) -> bool:
+        trace = simulate([stage], bench, scratch / "net", steps, len(outputs), stage_deadline)
+        if any([len(bits) for bits in row] != widths for row in trace.values()):
+            raise ValueError("a checkpoint trace does not match the output interface")
+        if trace[witness_step][output][bit] == witness["rtl"]:
+            return False
+        starts = simulate_two_state(stage, plain_bench, scratch / "two-state-net", steps, len(outputs), stage_deadline)
+        compared = compare_two_state(steps, outputs, rtl, trace, list(zip(plain_rtl, starts)), witness=witness)
+        if compared["first_shared"] is None:
+            raise ValueError("Icarus differs on the witness, and the two-state replay could not confirm it")
+        return True
+
+    started = time.monotonic()
+    localized = localize_witness(gold, localize, work, observe)
+    result["localization"] = {**localized, "seconds": round(time.monotonic() - started, 2)}
+    return result
 
 
 def sampled_stimulus(ports: dict) -> dict[str, dict[int, str]]:
@@ -619,7 +747,8 @@ def simulate_after_timeout(gold: pathlib.Path, gate: pathlib.Path, source: str, 
         if len(tops) != 1:
             raise ValueError(f"expected one top module, found {len(tops)}")
         [(top, module)] = tops
-        result = replay_stimulus(gold, netlist, source, top, sampled_stimulus(module["ports"]), work, deadline)
+        result = replay_stimulus(gold, netlist, source, top, sampled_stimulus(module["ports"]), work, deadline,
+                                 localize=plan if gate == gold else None)
     except (ValueError, KeyError, OSError, subprocess.TimeoutExpired) as exc:
         result = {"verdict": "lead", "reason": f"simulation unavailable: {str(exc)[:200]}"}
     result.pop("follows_model_through", None)
@@ -629,7 +758,8 @@ def simulate_after_timeout(gold: pathlib.Path, gate: pathlib.Path, source: str, 
         result["verdict"] = "simulated_agree"
     if time.monotonic() >= deadline and result["verdict"] == "lead":
         result["reason"] = f"simulation reached its {SIMULATION_LIMIT} s budget"
-    return {**result, "seed": SIMULATION_SEED, "seconds": round(time.monotonic() - started, 2)}
+    localization_seconds = result.get("localization", {}).get("seconds", 0)
+    return {**result, "seed": SIMULATION_SEED, "seconds": round(time.monotonic() - started - localization_seconds, 2)}
 
 
 # Yosys 0.68 and earlier, fixed upstream by b19d906075 and released in 0.69. An arm carries its own selector bit as data, and two other
@@ -701,7 +831,7 @@ def replay_only_checks(plan: str, work: pathlib.Path) -> list[dict]:
         source = case / "t.sv"
         source.write_text(text)
         hand_model(case / "m" / "model.vcd", 4, [0x7f, 0x02, 0x00, 0x55])
-        got = replay(source, source, text, plan, [case / "m"], case / "replay")
+        got = replay(source, source, text, plan, [case / "m"], case / "replay", locate=False)
         if name.startswith("an unknown"):
             ok = got["verdict"] == "lead" and "an unknown decided it" in got["reason"]
         else:
@@ -710,6 +840,22 @@ def replay_only_checks(plan: str, work: pathlib.Path) -> list[dict]:
             ok = (got["verdict"] == "confirmed" and got["first_difference"]["output"] == "o" and got["first_difference"]["bit"] == 1) or got["reason"].startswith("they agree")
         rows.append({"name": name, "verdict": got["verdict"], "why": got["reason"], "ok": ok})
     return rows
+
+
+def localization_check(work: pathlib.Path) -> dict:
+    """Hide a stage from simulation, and plant a mismatch later between named checkpoints."""
+    work.mkdir(parents=True, exist_ok=True)
+    source = """module t(input wire clk, input wire rst_n, input wire [6:0] a, output wire [6:0] o);
+    assign o = ~a;
+endmodule
+"""
+    rtl = work / "control.v"
+    rtl.write_text(source)
+    hand_model(work / "model.vcd", 3, [0x00, 0x7f, 0x02])
+    plan = ("proc; opt_clean; design -save original; log -header Executing UNSIMULATABLE pass.; blackbox t; "
+            "log -header Executing RESTORE pass.; design -load original; opt_clean; "
+            "log -header Executing PLANT pass.; connect -nomap -set o 7'b0; opt_clean")
+    return replay(rtl, rtl, source, plan, [work], work / "replay")
 
 
 INSTRUMENT_CASES = [
@@ -987,7 +1133,7 @@ def after_timeout(result: dict, gold: pathlib.Path, gate: pathlib.Path, source: 
         return result
     simulated = simulate_after_timeout(gold, gate, source, plan, work / "simulation")
     result["simulation"] = simulated
-    result["seconds"] = round(result["seconds"] + simulated["seconds"], 2)
+    result["seconds"] = round(result["seconds"] + simulated["seconds"] + simulated.get("localization", {}).get("seconds", 0), 2)
     if simulated["verdict"] == "confirmed":
         result.update(verdict="counterexample", replay=simulated)
     elif simulated["verdict"] == "simulated_agree":
@@ -1316,6 +1462,13 @@ def self_test() -> int:
         check("S52 --design carries a counterexample and its replay in the JSON, and exits 0, since it is a verdict and not a floor",
               code == 0 and bug["control"] is None and all(r["verdict"] in ("counterexample", "proved") for r in bug["rows"])
               and all(r["replay"]["verdict"] == "confirmed" for r in bug["rows"] if r["verdict"] == "counterexample"))
+        check("a confirmed opt_muxtree counterexample names the nested pass on both plans",
+              all(r["replay"].get("localization", {}).get("pass") == "opt_muxtree"
+                  for r in bug["rows"] if r["verdict"] == "counterexample"))
+        staged = localization_check(unit / "localization").get("localization", {})
+        check("a skipped checkpoint stays visible and a later plant names its own pass",
+              staged.get("verdict") == "observed_difference" and staged.get("pass") == "plant"
+              and any(stage["pass"] == "unsimulatable" for stage in staged["skipped"]))
         code, held = json_out("--instruments", "--work", str(unit / "instruments"))
         check("S53 --instruments holds, counts 20 small designs, and names what this host carries",
               code == 0 and held["small_designs"] == 20 and held["wrong"] == [] and isinstance(held["known_tool_bugs"], list))
