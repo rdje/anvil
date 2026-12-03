@@ -89,17 +89,10 @@ pub struct Metrics {
     pub num_muxes_degenerate: usize,
 
     // --- Operator-gate operand duplication ----------------------
-    /// Number of `Add`/`Mul` operator gates whose operand list
-    /// repeats a `NodeId` (the same sub-expression occupies two or
-    /// more operand slots). Should be 0 at
-    /// `operand_duplication_rate = 0.0`, where operator-gate operand
-    /// lists are strictly distinct; non-zero only when
-    /// `operand_duplication_rate > 0.0` admits duplicates. Scoped to
-    /// `Add`/`Mul` to match that knob — `And`/`Or`/`Xor`/`Mux` keep
-    /// their 2-operand degenerate-shape rejection regardless of the
-    /// rate. Computed post-hoc over the finalized IR and never
-    /// emitted, so adding this metric is byte-identical for generated
-    /// RTL (`SIGNOFF-AUTOMATION-EXPANSION.2b`).
+    /// Number of finalized Add/Mul gates with a repeated operand
+    /// `NodeId`. At `OperandUnique` and above, `operand_duplication_rate`
+    /// must be `1.0` to permit repeats. At weaker levels this counter
+    /// can be positive even at the default `0.0`.
     pub num_operator_gates_with_duplicate_operands: usize,
 
     // --- Concat shape -------------------------------------------

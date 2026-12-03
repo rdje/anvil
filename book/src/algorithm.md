@@ -296,11 +296,9 @@ upgrade over `peephole`):
 - **`Eq` / `Neq`:** `x == x = 1`, `x != x = 0` forbidden.
 - **`Mux`:** `mux(s, a, a) = a` forbidden (gated on
   `mux_arm_duplication_rate`).
-- **`Add` / `Mul`:** operand duplicates *allowed by default but
-  gated* on `operand_duplication_rate`. At rate 0.0 (default), no
-  duplicates. At rate 1.0, `x + x = 2x` and `x * x = x²` pass
-  through. Duplicates are algebraically meaningful here, so the
-  user opts in.
+- **`Add` / `Mul`:** at `operand-unique` and above, values of
+  `operand_duplication_rate` below `1.0` require distinct operands.
+  Set `1.0` to allow `x + x` and `x * x`.
 
 Lowering `factorization_level` relaxes the operand-uniqueness portion
 of these rules *within* `identity_mode = node-id`. At levels below

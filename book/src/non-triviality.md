@@ -66,7 +66,7 @@ patterns. The current rule set, as enforced by
 | Pattern                                | Why it collapses         | Rule                                                     |
 |----------------------------------------|--------------------------|----------------------------------------------------------|
 | `And/Or/Xor` with duplicate operand    | `x & x = x`, `x ^ x = 0` | Forbidden at any arity via operand-multiset distinctness |
-| `Add/Mul` with duplicate operand       | `x + x = 2x`, `x * x = x²` (meaningful, but optional) | Forbidden by default (`operand_duplication_rate = 0.0`); opt in with the knob |
+| `Add/Mul` with duplicate operand       | `x + x = 2x`, `x * x = x²` (meaningful, but optional) | At `operand-unique` and above, set `operand_duplication_rate = 1.0` to permit repeats |
 | `Sub` with equal operands (2-arity)    | `x - x = 0`              | Forbidden                                                |
 | `Eq/Neq` with equal operands (2-arity) | `x == x = 1`, `x != x = 0` | Forbidden                                              |
 | `Mux(s, a, a)`                         | = `a`                    | Forbidden by default (`mux_arm_duplication_rate = 0.0`); opt in with the knob |

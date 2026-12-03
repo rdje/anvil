@@ -1314,18 +1314,11 @@ pub struct Config {
     /// generated inside comb-mux assembly or flop-mux assembly.
     pub graph_first_pool_size: u32,
 
-    /// Rate at which an operator gate's operand list may contain
-    /// duplicates (same `NodeId` appearing twice or more across the
-    /// N slots). Range `[0.0, 1.0]`. Default `0.0` — operand lists
-    /// are strictly distinct. `1.0` — duplicates unrestricted.
-    ///
-    /// Covers `Add` and `Mul` only: duplicates in `And` / `Or` / `Xor`
-    /// remain *always forbidden* (they collapse to `x` / `0`
-    /// algebraically regardless of the knob), and comparisons / `Sub`
-    /// / `Mux` keep their 2-operand degenerate-shape rejection. The
-    /// knob is about stylistic freedom for the algebraically-
-    /// meaningful dups: `x + x = 2x`, `x * x = x²`. Opt in to exercise
-    /// those shapes in downstream tools.
+    /// Repeated Add/Mul operand policy. At effective factorization
+    /// level `OperandUnique` and above, values below `1.0` require
+    /// distinct operands. Set `1.0` to allow repeats such as `x + x`
+    /// and `x * x`. At weaker levels, direct Add/Mul gates can repeat
+    /// operands at any setting. Range `[0.0, 1.0]`, default `0.0`.
     pub operand_duplication_rate: f64,
 
     /// Rate at which arms of an N-to-1 mux are permitted to share

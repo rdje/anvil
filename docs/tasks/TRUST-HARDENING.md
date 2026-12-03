@@ -244,7 +244,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Status: `pending`
   Goal: `Reach or remove what generation never produces.`
   Acceptance: `An inventory scan on 2026-11-06 reports: the for_fold_src_N local in src/emit/sv.rs looks unreachable; ResetKind None and Sync exist in the IR while generators set Async and the emitter never reads them; lane printers can write 13 operators the builders never construct, so the evaluator arms for them are never exercised by generated artifacts; typedef logic [N][W] appears in 0 of 220 artifacts and no gate covers it; CDC N-flop appears in none of the profiles. library_prob and use_async_reset are settable over MCP and documented as unused, so the 96 of 96 knobs include dead ones. Confirm each by reading, since these come from a scan plus source reading. Then each gets a profile and a gate, or is deleted, or keeps a stated reason. Unreached code passes every gate by never running.`
-  Verification: `pending`
+  Verification: `2026-12-03, from .61: the public graph-first spelling routes to Interleaved in src/gen/module.rs. src/gen/cone.rs still defines the retired build_graph_first with no callers in src or tests, and its private chain is the only caller of the fractional operand sampler in terminals.rs. Include that chain in the reach-or-remove audit. The public alias has ten-seed generation checks at three rates and three identity/factorization settings.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.20`
@@ -618,17 +618,16 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.61`
-  Status: `pending`
+  Status: `done`
   Goal: `Align fractional operand duplication settings with their emitted behavior.`
-  Acceptance: `The knob guide describes fractional operand duplication as a probability. The generator samples duplicate operands at that rate but the Add/Mul admissibility and normalization paths suppress them below 1.0 at the usual e-graph level. On the old duplication profile, 0.5 yields 0 repeated Add/Mul operands over seeds 1–20; 1.0 yields 92. Determine the intended Rule 8 and Rule 21c contract, correct the API behavior or its live guidance, and verify default, fractional and unrestricted inputs. Scheduled after the profile cohort is delivered.`
-  Verification: `Confirmed the sub-1.0 checks in src/gen/cone/terminals.rs and src/gen/cone/primitives.rs and measured both settings during TRUST-HARDENING.20d1.`
-  Commit: `pending`
+  Acceptance: `Align public help and the book with the Rule 8 and Rule 21c repeated-operand threshold. The only fractional sampling path is inside the retired graph-first builder; the compatibility spelling selects interleaved construction. Live Add/Mul admissibility, motif assembly, and normalization use the 1.0 boundary. Verify default, fractional, and unrestricted inputs, including weaker factorization and relaxed identity.`
+  Verification: `2026-12-03: 360 baseline CLI generations from the repaired duplication config, seeds 1–10, across sequential, shuffled, interleaved and graph-first alias, with node-ID/e-graph, node-ID/cse and relaxed identity. In all 12 settings 0.0 and 0.5 emitted byte-identical RTL. At interleaved node-ID/e-graph the three rates produced 0, 0 and 42 duplicate-bearing arithmetic gates. At cse they produced 83, 83 and 149. At relaxed identity they produced 17 at each rate. The rebuilt release help states the threshold and weaker-level behavior. The same seed across nine explicit rate/settings combinations and three cases using the dumped default rate was byte-identical to the respective baseline. cargo check --all-targets, pinned hygiene and pinned mdBook passed. .19 owns the retired builder.`
+  Commit: `TRUST-HARDENING.61 — document the arithmetic duplication threshold`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 7 | `TRUST-HARDENING.61` | `pending` | Reconcile the fractional-duplication contract. |
 | 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
 | 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
 | 10 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
@@ -789,6 +788,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | --- | --- | --- | --- |
 | `2026-12-03` | `TRUST-HARDENING.20d1` | Twenty paired generation seeds, all 18 campaign self-tests, and the old-rate negative control. | The profile gains 92 repeated arithmetic gates and retains 443 degenerate muxes. The old profile fails the arithmetic half of S17. |
 | `2026-12-03` | `TRUST-HARDENING.20d3` | Public `hunt_sweep.py` with Verilator and both Yosys plans. | `dedup-identity` seed 2 and `all-live` seed 1 completed clean, with zero declines. |
+| `2026-12-03` | `TRUST-HARDENING.61` | Baseline CLI matrix, rebuilt release help, and explicit/default seed comparisons. | The 1.0 threshold holds at e-graph, weaker levels admit repeated operands, and all 12 comparison outputs match the baseline RTL. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -842,6 +842,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | --- | --- | --- |
 | `TRUST-HARDENING.20d1` | `TRUST-HARDENING.20d1 — exercise duplicate arithmetic operands` | Uses the unrestricted setting to reach the named arithmetic shape. |
 | `TRUST-HARDENING.20d3` | `TRUST-HARDENING.20d3 — verify paired synthesis on revised profiles` | Completes the paired-plan checks and closes the profile work. |
+| `TRUST-HARDENING.61` | `TRUST-HARDENING.61 — document the arithmetic duplication threshold` | Aligns command help and live usage guidance with the effective factorization rules. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

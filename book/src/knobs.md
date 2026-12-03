@@ -505,14 +505,13 @@ instead of creating fresh logic.
   arms distinct (best-effort). `1.0` = no constraint. See Rule 22
   in `book/src/structural-rules.md`.
 
-- `operand_duplication_rate` — probability that an operator gate's
-  operand list may contain the same `NodeId` twice (applies to
-  `Add` and `Mul`; `And`/`Or`/`Xor` are *always* strict regardless
-  because duplicates collapse algebraically). Range `[0.0, 1.0]`.
-  Default `0.0` = strict operand uniqueness for `Add`/`Mul`.
-  `1.0` = duplicates unrestricted — opt in to exercise
-  `x + x = 2x` / `x * x = x²` shapes in downstream tools. See
-  `book/src/structural-rules.md` Rule 8 + Rule 21c.
+- `operand_duplication_rate` (`--operand-duplication-rate`) — repeated
+  `Add`/`Mul` operand policy, with range `[0.0, 1.0]` and default `0.0`.
+  At effective factorization level `operand-unique` and above, values below
+  `1.0` require distinct operands. For example, `0.5` keeps the same check as
+  `0.0`. Set `1.0` to allow shapes like `x + x` and `x * x`.
+  At weaker levels, direct gates can repeat operands at any setting. See
+  [Structural Rules](structural-rules.md) Rules 8 and 21c.
 
 ### SystemVerilog version target
 
@@ -1681,7 +1680,7 @@ which are bugs worth investigating.
 | `gate_*_weight`               | `gates_by_kind` bucket shares                              |
 | `max_ast_instances`           | `max_gate_ast_multiplicity`, `max_constant_ast_multiplicity` |
 | `mux_arm_duplication_rate`    | `num_muxes_degenerate`; matrix `saw_mux_arm_duplication` (`--signoff-knob-sweep-gate`) |
-| `operand_duplication_rate`    | `num_operator_gates_with_duplicate_operands` — count of `Add`/`Mul` gates with a repeated operand slot (0 at rate 0.0, rises with the knob); matrix `saw_operand_duplication` (`--signoff-knob-sweep-gate`) |
+| `operand_duplication_rate`    | `num_operator_gates_with_duplicate_operands` — count of `Add`/`Mul` gates with a repeated operand slot (at `operand-unique` and above, repeats are permitted only at `1.0`); matrix `saw_operand_duplication` (`--signoff-knob-sweep-gate`) |
 | `identity_mode`               | `max_gate_ast_multiplicity`, `max_constant_ast_multiplicity`, `num_gates`, `semantic_gates_merged`, and `flops_merged`: `relaxed` disables the ladder entirely, so multiplicities rise, raw gate count rises, and both post-construction semantic merges drop to 0 |
 | `factorization_level`         | `num_gates` (typically shrinks as the ladder rises toward `e-graph`); `nested_associative_operand_count` — residual flattening opportunity at / above `associative`, decreasing once that layer lands; `flops_merged` becomes eligible at `cse` and above; `semantic_gates_merged` becomes eligible at `e-graph` |
 | `hierarchy_sibling_route_prob` | `child_input_bindings_from_instance_outputs`, `child_input_bindings_from_mixed_support`, `instance_output_child_input_binding_fraction`, `top_instance_output_child_input_binding_fraction` |

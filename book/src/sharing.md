@@ -85,9 +85,9 @@ Summary:
   distinctness — catches N-way collisions (`x ^ x ^ x ^ x = 0`
   just as reliably as 2-arity `x ^ x`).
 - **`Sub`, `Eq`, `Neq` (2-arity):** operands must differ.
-- **`Add` / `Mul`:** operand duplicates forbidden by default, gated
-  on `operand_duplication_rate`. Set the knob > 0.0 to allow
-  `x + x = 2x` and `x * x = x²` shapes.
+- **`Add` / `Mul`:** at `operand-unique` and above, values below
+  `1.0` require distinct operands. Set `operand_duplication_rate` to
+  `1.0` to allow `x + x` and `x * x` shapes.
 - **`Mux`:** `mux(s, a, a) = a` forbidden by default, gated on
   `mux_arm_duplication_rate`. Same applies to the N-to-1 extension
   (no single data signal repeats across arms under the knob).

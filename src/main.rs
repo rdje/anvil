@@ -437,12 +437,10 @@ struct Cli {
     #[arg(long)]
     mux_arm_duplication_rate: Option<f64>,
 
-    /// Probability that an operator gate's operand list may contain
-    /// the same NodeId twice. `0.0` (default) = strict operand
-    /// uniqueness for Add/Mul (And/Or/Xor are always strict
-    /// regardless). `1.0` = duplicates unrestricted. Opt in when you
-    /// want to exercise `x + x = 2x` / `x * x = x^2` shapes in
-    /// downstream tools.
+    /// Allow repeated Add/Mul operands at operand-unique and above
+    /// with 1.0. Values below 1.0, including the default 0.0, keep
+    /// operand uniqueness at those levels. Weaker levels can emit
+    /// repeated operands at any rate.
     #[arg(long)]
     operand_duplication_rate: Option<f64>,
 
