@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -541,11 +541,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.47`
-  Status: `pending`
+  Status: `done`
   Goal: `Refuse a memory write-data route that holds one value.`
   Acceptance: `From .34 and .41. In all-live over 32 seeds, 2 of 26 memories do nothing, u_0.u_0 in seeds 21 and 22, on 273 and 276 writes, none of them non-zero. They kept a route for write data on purpose, since exposing all four ports loses the cross-module driving those routes exist to test. Measure whether known_bits proves those two routes constant under the Hierarchy view from .38. If it does, refuse such a route at binding. If it does not, the value only holds under this stimulus, so record that and close. Do not move default output: memories are off there.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-03 at 787dfda4. Reconstructed both seeds with current and archived all-live configs. Only nested_generate_loop_emit_prob differs between configs. Current RTL is identical across those configs after clearing the nested projection and associated qualifier marks, for both seeds. In each pair the hierarchy-aware analysis established zero known bits on wdata at top.u_0.u_0. In the 256-vector Icarus replay, seed 21 has 209 known nonzero and 64 known zero writes at the path, and seed 22 has 276 known zero writes. Neither trace has unknown enabled write data. At seed 21, the archived November executable emits an 8-bit wdata forwarded through a parent port fed by casez_mux_3, while the current executable in the same archived config binds 17-bit for_fold_add_0 in the intermediate parent. This identifies changed generated routing rather than the nested-emission setting. Compared the archived generated RTL without rerunning its original VCD. The current proof gives no basis to refuse either binding. .62 owns X/Z classification and historical trace corroboration.`
+  Commit: `TRUST-HARDENING.47 — verify the remaining zero-memory write routes`
 
 - ID: `TRUST-HARDENING.49`
   Status: `done`
@@ -660,11 +660,17 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `2026-12-03: 360 baseline CLI generations from the repaired duplication config, seeds 1–10, across sequential, shuffled, interleaved and graph-first alias, with node-ID/e-graph, node-ID/cse and relaxed identity. In all 12 settings 0.0 and 0.5 emitted byte-identical RTL. At interleaved node-ID/e-graph the three rates produced 0, 0 and 42 duplicate-bearing arithmetic gates. At cse they produced 83, 83 and 149. At relaxed identity they produced 17 at each rate. The rebuilt release help states the threshold and weaker-level behavior. The same seed across nine explicit rate/settings combinations and three cases using the dumped default rate was byte-identical to the respective baseline. cargo check --all-targets, pinned hygiene and pinned mdBook passed. .19 owns the retired builder.`
   Commit: `TRUST-HARDENING.61 — document the arithmetic duplication threshold`
 
+- ID: `TRUST-HARDENING.62`
+  Status: `pending`
+  Goal: `Track unknown memory activity samples accurately in the activity census.`
+  Acceptance: `A synthetic enabled write with wdata=x produces only zero written in scripts/activity_census.py because sample returns None and memory_reason treats None as false. The read classifier also treats a register with X/Z values as live without establishing a known value change. Add evidence-backed unknown categories and cover unresolved write enables, write data and read values while preserving the existing known-value cases. Scheduled behind current product work. TRUST-HARDENING.47 counts sampled zero, nonzero and unknown values independently. Replay the original 21/22 fixtures with the saved .41 executable and config when verifying the classifier.`
+  Verification: `Reproduced 2026-12-03 by calling memory_reason with s.we=1, s.wdata=x and known addresses at one sampled cycle. The current result is only zero written.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
 | 10 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
 | 11 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
 | 12 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
@@ -687,6 +693,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
 | 29.1 | `TRUST-HARDENING.19c` | `pending` | Remove the private retired builder while preserving its compatibility alias. |
 | 29.2 | `TRUST-HARDENING.19d` | `pending` | Remove the unreachable constant-source for-fold fallback. |
+| 29.3 | `TRUST-HARDENING.62` | `pending` | Count unresolved memory samples separately from proven zero and live values. |
 | 30 | `TRUST-HARDENING.60` | `pending` | Find the source of the intermittent guard warning after product work. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
@@ -829,6 +836,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-03` | `TRUST-HARDENING.19a` | External IR validation/emission probe, current profile manifests and packed typedefs, one public 3-stage CDC run, and six paired reserved-config generations. | The reset modes expose an emitter defect. Arrays and N-flop CDC already have signoff coverage. The reserved settings have no emitted effect in the sample. |
 | `2026-12-03` | `TRUST-HARDENING.19b` | Focused Rust reset-kind regression, rebuilt public emitter in an Icarus timing fixture, Verilator lint, and six fixed-seed generator comparisons. | Synchronous and resetless flops honor their clock edges and reset policy. All 17 generated SV files match the baseline. |
 | `2026-12-03` | `TRUST-HARDENING.19e` | Release validator and compaction tests, six fixed-seed generator comparisons, and pinned hygiene and mdBook. | 28 validator and 75 compaction tests pass. Invalid required control metadata is typed and all 17 SV files match the baseline. |
+| `2026-12-03` | `TRUST-HARDENING.47` | Hierarchy-aware write-data proof, 256-vector Icarus replay, and archived executable RTL comparison. | Current seed 21 has 209 nonzero writes, seed 22 has 276 zero writes, and both routes are unproven as constants. The archived and current seed 21 bindings differ. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -886,6 +894,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.19a` | `TRUST-HARDENING.19a — verify the generator reachability inventory` | Records current reach and assigns the confirmed defects. |
 | `TRUST-HARDENING.19b` | `TRUST-HARDENING.19b — honor flop reset modes in SystemVerilog emission` | Groups caller-built flops by domain and reset kind and supports implicit clock-only resetless modules. |
 | `TRUST-HARDENING.19e` | `TRUST-HARDENING.19e — validate flop clock and reset metadata` | Checks used domains and required scalar control inputs before emission. |
+| `TRUST-HARDENING.47` | `TRUST-HARDENING.47 — verify the remaining zero-memory write routes` | Records current stimulus results, archived routing differences, and the proof boundary. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

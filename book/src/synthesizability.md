@@ -128,15 +128,32 @@ start, counting memories that never returned a written value:
 | Inputs for every port | 0 of 28 | no |
 
 The middle row is the one used. The last row would save those 3, which all come from
-one seed and only ever store zero, and would lose the cross-module driving those routes
-exist to test. `motif-max`, whose ports already reached the top, reads 0 of 15 in all
-three. Only `all-live` changes: `default` is byte-identical on 200 seeds, and the other
-nine profiles on 8 each.
+one seed and showed no nonzero writes in that trace, at the cost of the cross-module
+driving those routes exist to test. `motif-max`, whose ports already reached the top,
+reads 0 of 15 in all three. Only `all-live` changes: `default` is byte-identical on
+200 seeds, and the other nine profiles on 8 each.
 
 That table is from before `all-live` began [refusing a constant
 selector](non-triviality.md#what-held-all-live-still). Measured again on 2026-11-07, the row in
 use reads 2 of 26, from seeds 21 and 22. Those two take 273 and 276 writes, none of them
 non-zero, so they are the same case as before. `motif-max` reads 0 of 15.
+
+A focused replay of seeds 21 and 22 with the revised profile at `787dfda4`
+used the same 256-vector Icarus harness. The table counts enabled writes at
+`u_0.u_0` and separates unresolved data from known values.
+
+| Seed | Nonzero | Known zero | Unknown |
+| --- | --- | --- | --- |
+| 21 | 209 | 64 | 0 |
+| 22 | 0 | 276 | 0 |
+
+For seed 21, the archived generator routed the memory's 8-bit write data
+through an intermediate input fed by a top-level `casez` mux. The current
+generator binds the same instance path to a 17-bit fold in the intermediate
+module. That binding also appears when the current generator uses the archived
+profile configuration. The hierarchy-aware analysis established zero known
+bits on either current write-data route. Seed 22's zeros are an observation
+from this stimulus, so the generator keeps both routes.
 
 ## Latches
 
