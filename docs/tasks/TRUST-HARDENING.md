@@ -263,11 +263,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.20a — broaden dataflow in motif-max`
 
 - ID: `TRUST-HARDENING.20b`
-  Status: `pending`
+  Status: `done`
   Goal: `Restore substantive types-max designs while covering the named type features.`
   Acceptance: `Measure parameterized, packed struct and packed array emission and the substantive dataflow denominator. Verify the adjusted profile through the actual generator.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-03. Compared seeds 1–40 on the same binary. A shallow two-instance shape and a two- to four-bit width range give 40 designs with more than five gates (previously 16), 32 with width declarations and overrides (previously 22 declarations and 0 overrides), 17 with structs (previously 8) and 7 with packed arrays (previously 0). Instance widths observed were 2, 3 and 4. Seeds 5 and 6 were clean on Verilator and both Yosys plans through the real campaign. The previous profile fails the new manifest check. S9 originally took a silent roll from types-max seed 1. The recalibrated seed rolls every declared knob, so the control now uses an isolated synthetic declaration over a real default design and still checks both classifications.`
+  Commit: `TRUST-HARDENING.20b — exercise packed and parameterized types`
 
 - ID: `TRUST-HARDENING.20c`
   Status: `pending`
@@ -592,7 +592,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 7 | `TRUST-HARDENING.20b` | `pending` | Retain real types and dataflow after the motif profile calibration. |
+| 7 | `TRUST-HARDENING.20c` | `pending` | Align all-live and the remaining coverage contracts after the two profile calibrations. |
 | 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
 | 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
 | 10 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
@@ -751,6 +751,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
 | `2026-12-03` | `TRUST-HARDENING.20a` | 40 generated designs per main candidate, real `hunt_sweep` on seeds 11 and 12, 14 self-tests and the original-profile negative control. | The selected profile produces 40 substantive designs with all nine observed structures across the cohort. Both real hunt units are clean; the old profile fails the new check. |
 | `2026-12-03` | `TRUST-HARDENING.52` | Same five seeds across all 11 profiles before and after, historical field comparison, real `--design --plant`, pinned hygiene and mdBook. | One missing plant becomes zero. The other 54 stay byte-identical. Icarus and 18 Verilator starts confirm the planted packed bit. |
 | `2026-12-03` | `TRUST-HARDENING.51c` | Real Yosys, Icarus and Verilator through both `--design` plans and the nested module replay. Planted pass and skipped checkpoint. Public report-format control on `--mux-if-gate` and `--sv-version-gate`, with a resume. | Both scopes named `opt_muxtree`. The plant named its later stage. All 12 module and 6 design reports preserved localization on both invocations. |
@@ -799,6 +800,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |
 | `TRUST-HARDENING.20a` | `TRUST-HARDENING.20a — broaden dataflow in motif-max` | Adds a shallow wrapper and verifies the actual emitted motif mix. |
 | `TRUST-HARDENING.52` | `TRUST-HARDENING.52 — plant mismatches on packed output fields` | Selects the declared output and inverts a single member drive. |
 | `TRUST-HARDENING.51c` | `TRUST-HARDENING.51c — verify synthesis localization end to end` | Closes `.51` after real witnesses and public report paths are checked. |

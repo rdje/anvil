@@ -408,6 +408,16 @@ from 9 to 40. The new cohort included 30 with memories, 9 with FSMs, 4 with
 Mealy FSMs, and one with a two-domain leaf and a two-flop synchronizer. The
 profile self-test reads the emitted structures and counts designs with dataflow.
 
+### Dataflow in `types-max`
+
+The `types-max` profile puts parameterized leaves under a shallow parent that
+can expose packed ports. The two- to four-bit width range allows three distinct
+instance overrides and gives port groups a chance to share a width, as packed
+arrays require. Over seeds 1–40, the number of designs with more than five gates
+rose from 16 to 40. The new cohort contained 32 designs with width overrides,
+17 with packed structs, and 7 with packed arrays. The profile self-test checks
+the presence of these three features in the generated manifests.
+
 ## Why not use the oracle to filter?
 
 An earlier design sketched an oracle (a Rust evaluator) that would run

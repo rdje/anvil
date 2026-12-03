@@ -84,6 +84,12 @@ DEFAULT_TOOLS = "verilator,yosys,iverilog"
 REFUSE_CONSTANT_SELECTOR = {"dynamic_decision_operand_prob": 1.0}
 # The preset sets it for itself, in `config::presets()`, so this is the whole list and S11 holds it.
 REFUSING_PROFILES = {"all-live", "motif-max", "qualifiers-max", "structured-emission-max"}
+SHALLOW_TWO_CHILDREN = {
+    "min_hierarchy_depth": 1,
+    "max_hierarchy_depth": 1,
+    "min_child_instances_per_module": 2,
+    "max_child_instances_per_module": 2,
+}
 
 PROFILES: dict[str, tuple[str | None, dict]] = {
     # The control. Not decoration: every gate and every snapshot lives here, so
@@ -99,16 +105,18 @@ PROFILES: dict[str, tuple[str | None, dict]] = {
     "motif-max": (None, {
         # A shallow wrapper puts a general cone around the memory and FSM
         # leaf templates. Narrow leaf outputs give clock promotion usable targets.
-        "min_hierarchy_depth": 1, "max_hierarchy_depth": 1,
-        "min_child_instances_per_module": 2, "max_child_instances_per_module": 2,
+        **SHALLOW_TWO_CHILDREN,
         "max_width": 4, "flop_prob": 0.6,
         "memory_prob": 0.5, "fsm_prob": 0.5, "fsm_mealy_prob": 0.5,
         "multi_clock_prob": 0.5, "priority_encoder_prob": 0.3,
         "for_fold_prob": 0.3, "case_mux_prob": 0.2, "casez_mux_prob": 0.2,
         "comb_mux_prob": 0.3, **REFUSE_CONSTANT_SELECTOR,
     }),
-    # Type surfaces: width parameterization and packed aggregates.
+    # Parameterized leaves can carry width overrides beneath a packed parent.
+    # A short width range gives each projected group a chance to be uniform.
     "types-max": (None, {
+        **SHALLOW_TWO_CHILDREN,
+        "min_width": 2, "max_width": 4,
         "width_parameterization_prob": 0.6,
         "aggregate_prob": 0.6, "aggregate_array_prob": 0.6,
     }),
@@ -493,8 +501,9 @@ def render(result: dict) -> str:
 # ── Self-test (rung R1: in-process rebinding + swept parameters) ────────────
 
 
-def generated_seed_metrics(binary: pathlib.Path, cfg: dict, seeds: range, work: pathlib.Path) -> Iterator[list[dict]]:
-    """Read every module's metrics from one actual generation per seed."""
+def generated_seed_metrics(binary: pathlib.Path, cfg: dict, seeds: range,
+                           work: pathlib.Path) -> Iterator[tuple[list[dict], list[dict]]]:
+    """Read module and design metrics from one actual generation per seed."""
     def walk(node, found: list[dict]) -> None:
         if isinstance(node, dict):
             if "num_statically_folded_case_mux_blocks" in node:
@@ -516,19 +525,21 @@ def generated_seed_metrics(binary: pathlib.Path, cfg: dict, seeds: range, work: 
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             raise SweepError(f"seed {seed} exited {r.returncode}: {r.stderr.strip()[:200]}")
-        metrics: list[dict] = []
-        walk(json.loads((out / "manifest.json").read_text()), metrics)
-        if not metrics:
+        manifest = json.loads((out / "manifest.json").read_text())
+        modules: list[dict] = []
+        walk(manifest, modules)
+        if not modules:
             raise SweepError(f"seed {seed}: the manifest holds no module metrics")
+        designs = [item["metrics"] for item in manifest.get("designs", [])]
         shutil.rmtree(out, ignore_errors=True)
-        yield metrics
+        yield modules, designs
 
 
 def structured_gates(binary: pathlib.Path, cfg: dict, seeds: range, work: pathlib.Path) -> tuple[int, int]:
     """Structured gates built, and those the emitter folded to an `assign`, in real designs."""
     built = folded = 0
-    for metrics in generated_seed_metrics(binary, cfg, seeds, work):
-        for m in metrics:
+    for modules, _ in generated_seed_metrics(binary, cfg, seeds, work):
+        for m in modules:
             built += m["num_case_mux_blocks"] + m["num_casez_mux_blocks"] + m["num_for_fold_blocks"]
             folded += (m["num_statically_folded_case_mux_blocks"] + m["num_statically_folded_casez_mux_blocks"]
                        + m["num_statically_folded_for_fold_blocks"])
@@ -643,29 +654,27 @@ def self_test(binary: pathlib.Path) -> int:
         (not fabricated) and bool(accepted),
         f"fabricated={fabricated} accepted={len(accepted)}/{len(declared_any)}")
 
-    # S9 — the census's two silence buckets are filled BY THE PROBE, not by a
-    # list. Rebinding it to each constant must move every declared knob from one
-    # bucket to the other; a leg returning a constant passes neither half.
+    # S9 — exercise both silence buckets with a declared knob the generated
+    # design cannot roll. A production profile is free to exercise every knob.
     try:
+        from unittest.mock import patch
+
         cfg_dir = ROOT / ".cache/scratch/hunt/selftest"
         cfg_dir.mkdir(parents=True, exist_ok=True)
-        base_cfg = dump_config(binary, None)
-        known_keys = set(base_cfg)
-        cfg = derive_config(binary, "types-max", known_keys)
-        p = cfg_dir / "types-max.json"
-        p.write_text(json.dumps(cfg, indent=2) + "\n")
-        none_capable = firing_census(binary, "types-max", p, 1, roll_capable=lambda *_: False)
-        all_capable = firing_census(binary, "types-max", p, 1, roll_capable=lambda *_: True)
-        declared_n = len(none_capable["declared"])
+        name, knob = "silence-control", "synthetic_silent_prob"
+        cfg_path = cfg_dir / f"{name}.json"
+        cfg_path.write_text(json.dumps(dump_config(binary, None), indent=2) + "\n")
+        with patch.dict(PROFILES, {name: (None, {knob: 0.5})}):
+            none_capable = firing_census(binary, name, cfg_path, 1, roll_capable=lambda *_: False)
+            all_capable = firing_census(binary, name, cfg_path, 1, roll_capable=lambda *_: True)
         ok = (
-            len(none_capable["not_roll_based"]) == declared_n
+            none_capable["not_roll_based"] == [knob]
             and none_capable["declared_never_rolled"] == []
             and all_capable["not_roll_based"] == []
-            and len(all_capable["declared_never_rolled"]) > 0
+            and all_capable["declared_never_rolled"] == [knob]
         )
         row("S9 silence buckets track the probe", ok,
-            f"none={len(none_capable['not_roll_based'])}/{declared_n} "
-            f"all_never_rolled={len(all_capable['declared_never_rolled'])}")
+            f"not roll-based: {none_capable['not_roll_based']}; never rolled: {all_capable['declared_never_rolled']}")
     except SweepError as e:
         row("S9 silence buckets track the probe", False, str(e))
 
@@ -728,11 +737,11 @@ def self_test(binary: pathlib.Path) -> int:
         present = set()
         with_dataflow = 0
         work = ROOT / ".cache/scratch/hunt/selftest/motif-max"
-        for metrics in generated_seed_metrics(binary, cfg, seeds, work):
-            with_dataflow += sum(module["num_gates"] for module in metrics) > 5
+        for modules, _ in generated_seed_metrics(binary, cfg, seeds, work):
+            with_dataflow += sum(module["num_gates"] for module in modules) > 5
             present.update(
                 name for name, minimum in required.items()
-                if any(module[name] >= minimum for module in metrics)
+                if any(module[name] >= minimum for module in modules)
             )
         missing = sorted(required.keys() - present)
         row("S13 motif-max emits its motifs and usually has more than five gates",
@@ -740,6 +749,25 @@ def self_test(binary: pathlib.Path) -> int:
             f"designs with dataflow: {with_dataflow}/{len(seeds)}; missing structures: {missing}")
     except SweepError as e:
         row("S13 motif-max emits its motifs and usually has more than five gates", False, str(e))
+
+    try:
+        cfg = derive_all(binary, ["types-max"])["types-max"]
+        seeds = range(1, 41)
+        work = ROOT / ".cache/scratch/hunt/selftest/types-max"
+        with_dataflow = with_overrides = with_arrays = with_structs = 0
+        for modules, designs in generated_seed_metrics(binary, cfg, seeds, work):
+            with_dataflow += sum(module["num_gates"] for module in modules) > 5
+            with_overrides += any(design["num_width_parameterized_modules"] and design["num_param_override_instances"]
+                                  for design in designs)
+            with_arrays += any(module["num_array_packed_aggregate_groups"] for module in modules)
+            with_structs += any(module["num_packed_aggregate_groups"] > module["num_array_packed_aggregate_groups"]
+                                for module in modules)
+        row("S14 types-max emits real width overrides, packed arrays, and packed structs",
+            with_dataflow > len(seeds) // 2 and bool(with_overrides and with_arrays and with_structs),
+            f"designs with dataflow: {with_dataflow}/{len(seeds)}; overrides: {with_overrides}; "
+            f"arrays: {with_arrays}; structs: {with_structs}")
+    except SweepError as e:
+        row("S14 types-max emits real width overrides, packed arrays, and packed structs", False, str(e))
 
     width = max(len(r[0]) for r in rows)
     failed = 0
