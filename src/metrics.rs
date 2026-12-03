@@ -3244,13 +3244,10 @@ fn evaluate_semantic_module_node(
                     }
                 }
                 GateOp::CaseMux => {
-                    let sel = operand_values[0] as usize;
-                    let data_arms = operand_values.len().saturating_sub(1);
-                    if sel < data_arms {
-                        operand_values[sel + 1] & width_mask
-                    } else {
-                        0
-                    }
+                    crate::ir::case_mux_arm(operand_values[0], &operand_values[1..])
+                        .copied()
+                        .unwrap_or(0)
+                        & width_mask
                 }
                 GateOp::CasezMux => {
                     let sel_width = module.nodes[operands[0] as usize].width();
@@ -3596,6 +3593,62 @@ mod tests {
     use crate::ir::{DepSet, Direction, FlopKind, FlopMux, Port};
     use crate::Config;
     use crate::Generator;
+
+    #[test]
+    fn wide_case_selector_module_proof_preserves_the_default() {
+        let mut module = Module {
+            name: "wide_case_selector".into(),
+            inputs: vec![Port {
+                id: 0,
+                name: "x".into(),
+                width: 1,
+                dir: Direction::In,
+            }],
+            outputs: vec![Port {
+                id: 1,
+                name: "out".into(),
+                width: 1,
+                dir: Direction::Out,
+            }],
+            drives: vec![(1, 5)],
+            ..Module::default()
+        };
+        for (selector, expected) in [
+            (0, [1, 0]),
+            (1, [0, 1]),
+            (2, [0, 1]),
+            (1u128 << usize::BITS, [0, 1]),
+        ] {
+            module.nodes = vec![
+                Node::PrimaryInput { port: 0, width: 1 },
+                Node::Constant {
+                    width: usize::BITS + 1,
+                    value: selector,
+                },
+                Node::Constant { width: 1, value: 1 },
+                Node::Constant { width: 1, value: 0 },
+                Node::Gate {
+                    op: GateOp::CaseMux,
+                    operands: vec![1, 2, 3],
+                    width: 1,
+                    deps: DepSet::new(),
+                },
+                Node::Gate {
+                    op: GateOp::Xor,
+                    operands: vec![0, 4],
+                    width: 1,
+                    deps: DepSet::from_port(0),
+                },
+            ];
+            crate::ir::validate::validate(&module).expect("the wide selector is valid IR");
+            let proof = semantic_module_proof_with_modules(&module, &BTreeMap::new())
+                .expect("the fixture fits the proof budget");
+            assert_eq!(
+                proof.outputs_by_assignment,
+                expected.map(|value| vec![value])
+            );
+        }
+    }
 
     #[test]
     fn metrics_on_empty_module() {

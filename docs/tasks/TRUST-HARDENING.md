@@ -47,9 +47,38 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.2 — the non-goals chapter described things ANVIL now does, and its boundaries still hold`
 
 - ID: `TRUST-HARDENING.3`
-  Status: `pending`
+  Status: `active`
   Goal: `Prove each IR rewrite preserves behaviour, pass by pass.`
   Acceptance: `Today a fold was reviewed by hand with Yosys SAT and differential simulation. Nothing does that routinely for constant folding, flattening, peepholes or gate merging, and a wrong rewrite still yields valid RTL, so no downstream tool would notice. Confirm what exists, then add a check that compares each pass before and after over a corpus, using the existing bounded evaluator or a downstream tool, with a planted wrong rewrite as its negative control. State the bound honestly.`
+  Children: `TRUST-HARDENING.3a`, `TRUST-HARDENING.3b`, `TRUST-HARDENING.3c`, `TRUST-HARDENING.3d`
+  Verification: `The existing interning and settled-pass tests cover rewrite shapes. The bounded evaluator already checks known-bit claims over generated gates, and separate production signatures support gate and module merging. Leaf .3a corrected a semantic assumption in both evaluators before the broader before-and-after checks.`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.3a`
+  Status: `done`
+  Goal: `Keep full case selector values in the bounded semantic proofs.`
+  Acceptance: `Both the per-gate and whole-module evaluators cast the selector from u128 to usize before checking the arm range. Share the checked arm lookup with the emitter and known-bits analysis. Preserve the behaviour of both public merge APIs on validated input, and keep the standard generator exports byte-identical.`
+  Verification: `2026-12-03. At 9d917c49, both public rewrite APIs accepted structurally valid fixtures with a 65-bit CaseMux selector of 2^64. Icarus read 0/1 before and 1/0 after gate merge at x=0/1. Whole-module dedup merged the wire with an inverter, changing paired outputs from 10/01 to 00/11. The candidate shares the checked arm lookup with emission and known-bit analysis. On both assignments of the single free input bit, Icarus now reads 0/1 on both gate versions and 10/01 on both hierarchical versions. The gate pass folds the case and XOR to the input, while the module pass keeps both children. The two targeted release regressions pass, including the in-range arms and representable default in the module proof. Six standard RTL exports match 9d917c49 byte for byte. Cargo check, pinned hygiene and pinned mdBook pass.`
+  Commit: `TRUST-HARDENING.3a — preserve full case selectors in proofs`
+
+- ID: `TRUST-HARDENING.3b`
+  Status: `pending`
+  Goal: `Check the settled mixed-constant pass across complete bounded input assignments.`
+  Acceptance: `Compare the same observers before and after the real pass. Include raw fixtures that force it to change the graph and a planted wrong rewrite that survives validation. Reuse the bounded evaluator and state the endpoint and width limits.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.3c`
+  Status: `pending`
+  Goal: `Check the remaining settled combinational rewrite passes independently.`
+  Acceptance: `Cover exact folding, settled flattening and equivalent-gate merging on non-vacuous inputs. Separate stateful proofs and unsupported cones in the coverage report.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.3d`
+  Status: `pending`
+  Goal: `Check construction-time constant folding, flattening and peepholes independently.`
+  Acceptance: `Exercise the live rewrite entry points on unoptimized expressions and compare complete bounded results after each named layer. Record any cases that require downstream evaluation.`
   Verification: `pending`
   Commit: `pending`
 
@@ -693,7 +722,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 11 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
+| 11 | `TRUST-HARDENING.3b` | `pending` | Exhaustively compare the side of the late mixed-constant pass that actually rewrites. |
 | 12 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
 | 13 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
 | 14 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
@@ -862,6 +891,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-03` | `TRUST-HARDENING.47` | Hierarchy-aware write-data proof, 256-vector Icarus replay, and archived executable RTL comparison. | Current seed 21 has 209 nonzero writes, seed 22 has 276 zero writes, and both routes are unproven as constants. The archived and current seed 21 bindings differ. |
 | `2026-12-03` | `TRUST-HARDENING.46a` | Archived and current CLI introspection, public IR scan, flat controls, `hunt_sweep.py --self-test`, malformed-histogram controls, pinned hygiene and mdBook. | The current 345 folds occupy seven parents with widths 1–3. The archival 337 folds use 39,553 retained gates as their denominator. All 18 self-tests pass. Missing histograms and impossible fold counts are rejected. |
 | `2026-12-03` | `TRUST-HARDENING.46b` | Cargo check, release feedback fixture, public profile replay, hunt self-tests and real downstream case, six RTL comparisons, pinned hygiene and mdBook. | Zero folds in 32,008 retained gates, all 18 hunt checks green, and Verilator and both Yosys plans accept seed 1. The six baseline exports match. |
+| `2026-12-03` | `TRUST-HARDENING.3a` | Public gate and module merges replayed in Icarus, two release regressions, six RTL comparisons, Cargo check, pinned hygiene and mdBook. | Both assignments give the same output before and after each repaired pass. Both children are preserved and all six canonical RTL exports match. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -922,6 +952,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.47` | `TRUST-HARDENING.47 — verify the remaining zero-memory write routes` | Records current stimulus results, archived routing differences, and the proof boundary. |
 | `TRUST-HARDENING.46a` | `TRUST-HARDENING.46a — measure the parent selector fallback` | Identifies the restricted selector pool and uses a common population for fold rates. |
 | `TRUST-HARDENING.46b` | `TRUST-HARDENING.46b — repair selectors from the full parent pool` | Reuses exact-width sources and checks child-binding feedback. |
+| `TRUST-HARDENING.3a` | `TRUST-HARDENING.3a — preserve full case selectors in proofs` | Shares the full-width case-arm lookup across the evaluators and emitter. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

@@ -637,7 +637,7 @@ fn gate_known_bits(
             let sel_width = m.nodes[operands[0] as usize].width();
             let arms = &operands[1..];
             if let Some(sel) = read(operands[0]).exact() {
-                return match usize::try_from(sel).ok().and_then(|i| arms.get(i)) {
+                return match crate::ir::case_mux_arm(sel, arms) {
                     Some(&arm) => read(arm),
                     None => KnownBits::literal(0, width),
                 };

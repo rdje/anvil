@@ -1066,6 +1066,11 @@ default zero for an out-of-range selector). That preserves the same
 logic value while avoiding empty-sensitivity `always_comb` warnings in
 strict downstream frontends.
 
+Caller-built IR can supply a wider selector than the generator chooses.
+For example, `65'h1_0000_0000_0000_0000` selects default zero in a
+two-arm case. The bounded gate and whole-module proofs test the full
+selector value against the arm range, using the same lookup as emission.
+
 **Where enforced:** `src/gen/cone.rs` —
 `build_case_mux_recursive`, `build_case_mux_pool_only`,
 `make_case_mux`. Validator: `check_gate_shape`'s `CaseMux` arm.

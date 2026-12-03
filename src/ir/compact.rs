@@ -590,13 +590,10 @@ fn evaluate_node_under_assignment(
                     }
                 }
                 GateOp::CaseMux => {
-                    let sel = operand_values[0] as usize;
-                    let data_arms = operand_values.len().saturating_sub(1);
-                    if sel < data_arms {
-                        operand_values[sel + 1] & width_mask
-                    } else {
-                        0
-                    }
+                    crate::ir::case_mux_arm(operand_values[0], &operand_values[1..])
+                        .copied()
+                        .unwrap_or(0)
+                        & width_mask
                 }
                 GateOp::CasezMux => {
                     let sel_width = m.nodes[operands[0] as usize].width();
@@ -3512,6 +3509,34 @@ mod tests {
             "folded endpoint-equivalent cone should become unreachable"
         );
         validate(&m).expect("endpoint-folded semantic gate should still validate");
+    }
+
+    #[test]
+    fn wide_case_selector_merge_preserves_the_default() {
+        let mut m = Module {
+            name: "wide_case_selector".into(),
+            factorization_level: FactorizationLevel::EGraph,
+            ..Module::default()
+        };
+        let input = push_primary(&mut m, 0, 1);
+        let selector = push_constant(&mut m, usize::BITS + 1, 1u128 << usize::BITS);
+        let one = push_constant(&mut m, 1, 1);
+        let zero = push_constant(&mut m, 1, 0);
+        let case = push_raw_gate(&mut m, GateOp::CaseMux, vec![selector, one, zero], 1);
+        let root = push_raw_gate(&mut m, GateOp::Xor, vec![case, input], 1);
+        m.outputs.push(Port {
+            id: 1,
+            name: "out".into(),
+            width: 1,
+            dir: Direction::Out,
+        });
+        m.drives.push((1, root));
+
+        validate(&m).expect("the wide selector is valid IR");
+        assert!(merge_equivalent_gates(&mut m) > 0);
+        assert_eq!(m.drives, [(1, input)], "the case default is zero");
+        compact_node_ids(&mut m);
+        validate(&m).expect("the merged module is valid IR");
     }
 
     #[test]

@@ -2316,10 +2316,9 @@ pub(crate) fn resolve_static_structured_gate(
         GateOp::CaseMux => {
             let sel = constant_value(m, operands[0])?;
             Some(
-                usize::try_from(sel)
-                    .ok()
-                    .and_then(|idx| operands[1..].get(idx))
-                    .map(|arm| StaticStructuredFold::Arm(*arm))
+                crate::ir::case_mux_arm(sel, &operands[1..])
+                    .copied()
+                    .map(StaticStructuredFold::Arm)
                     .unwrap_or(StaticStructuredFold::Literal { width, value: 0 }),
             )
         }

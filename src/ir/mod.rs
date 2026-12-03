@@ -28,3 +28,10 @@ pub mod validate;
 pub use compact::*;
 pub use knob_id::*;
 pub use types::*;
+
+/// A plain case mux takes its default when the full selector exceeds the arm range.
+pub(crate) fn case_mux_arm<T>(selector: u128, arms: &[T]) -> Option<&T> {
+    usize::try_from(selector)
+        .ok()
+        .and_then(|index| arms.get(index))
+}

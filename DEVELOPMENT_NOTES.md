@@ -27885,3 +27885,11 @@ widths already present in the parent. The selector tries the preferred pool
 first and then searches the full pool for an earlier source of the requested
 width. The feedback check follows child input bindings conservatively, since
 the parent pool has no output-specific child dependency information.
+
+## 2026-12-03 — Check the full case selector in semantic proofs
+
+Casting a 65-bit selector to a host index made a legal out-of-range case
+look like arm zero. On the reproduced fixtures the gate merge inverted an
+output and the module dedup merged a wire with an inverter. The gate and
+whole-module evaluators now share the checked lookup used by emission and
+known-bit analysis. It compares the full value with the available arm range.
