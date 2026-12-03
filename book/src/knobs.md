@@ -199,9 +199,9 @@ Control flop emission and D-input mux shape.
 - `flop_mux_encoding_prob` — per-flop probability of the Encoded mux
   style (chained ternary over `Eq(sel, k)`) vs the OneHot style
   (OR-of-masked arms). Default `0.5`.
-- `use_async_reset` — currently unused; flops are always async-reset
-  by the single-CLK / single-RST_N discipline. Retained as a knob in
-  case future work enables sync-reset as an option.
+- `use_async_reset` — reserved field accepted in JSON and MCP configurations
+  for compatibility. Generated flops use active-low asynchronous reset at
+  either setting.
 
 ### Sharing knobs (tree vs DAG)
 

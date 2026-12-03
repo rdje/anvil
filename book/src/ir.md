@@ -109,7 +109,7 @@ pub enum GateOp {
 
 pub enum ForFoldKind { Xor, Or, And, Add }
 
-pub enum ResetKind { None, Sync, Async }   // always Async today
+pub enum ResetKind { None, Sync, Async }   // generators use Async
 
 pub enum FlopKind {
     ZeroDefault,             // D = 0   when no select fires
@@ -138,6 +138,11 @@ pub struct Flop {
     pub mux:        FlopMux,                      // filled by drain
 }
 ```
+
+The Rust IR and introspection can represent all three reset kinds. In the
+current SystemVerilog emitter, a caller-built `Sync` or `None` flop still gets
+an asynchronous reset block. The `TRUST-HARDENING.19b` task records a
+validated one-flop fixture that reproduces this behavior.
 
 The hierarchy slice is intentionally narrow, but it is no longer just
 placeholder structure:

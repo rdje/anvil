@@ -83,6 +83,13 @@ constructs a frontend has to get right:
   different width and is caught;
 - a **generate `if`** whose taken branch depends on a parameter.
 
+The microdesign AST builder selects addition, subtraction, multiplication,
+left shift, bitwise OR, and greater-than-or-equal comparison. The frontend
+AST builder uses addition, subtraction, and greater-than-or-equal comparison.
+The shared Rust evaluator and printer also accept caller-authored expressions
+with the other `BinOp` and `UnOp` variants. The width example above uses `%`
+in a fixed template.
+
 ## The expected-facts manifest
 
 The manifest goes to **stderr** — so stdout pipelines stay clean — or

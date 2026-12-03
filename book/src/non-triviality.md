@@ -469,6 +469,14 @@ unless the row counts designs or gives a maximum.
 | `duplication` | 21 arithmetic gates with repeated operands and 114 muxes with repeated arms |
 | `all-live` | 148 nested generate loops, three designs with memories, two with FSMs, and three with width overrides |
 
+`types-max` seed 5 emitted two two-dimensional packed array typedefs. For
+example, its input type is `typedef logic [4:0][3:0] mod_5_0001_in_t;`.
+The one-dimensional, one-bit-element spelling has a directed emitter test.
+The default tool matrix also checks a three-stage clock-domain synchronizer.
+In the hunt profiles the synchronizer defaults to two stages. Generating
+`motif-max` seed 12 with `--cdc-synchronizer-stages 3` reported a maximum
+synchronizer length of three in the module manifest.
+
 From the repository root with a release binary, derive the configs, collect
 knob rolls, and generate the first mixed design and its shape manifest. Repeat
 the second command with seeds 2–5 and the other profile config files for the
