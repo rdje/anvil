@@ -418,6 +418,20 @@ rose from 16 to 40. The new cohort contained 32 designs with width overrides,
 17 with packed structs, and 7 with packed arrays. The profile self-test checks
 the presence of these three features in the generated manifests.
 
+### Language targets in the hunt profiles
+
+`all-live` combines procedural, structured, type and hierarchy features at
+IEEE 1800-2012. With nested generation enabled, seeds 1–5 emitted 148 nested
+generate loops across the five designs. The `sv2023-upopts` preset targets
+IEEE 1800-2023. It emitted 76 `union soft` overlays on the same seed numbers.
+The Yosys netlist equivalence census excludes that preset by default.
+
+The eleven effective profiles shared 47 of 96 config keys in this comparison.
+Selector refusal stays enabled in `all-live`, `motif-max`, `qualifiers-max` and
+`structured-emission-max`, where a constant selector can remove the procedural
+form being exercised. The other profiles retain the default selector behavior
+and continue to sample constant folds in their own subject areas.
+
 ## Why not use the oracle to filter?
 
 An earlier design sketched an oracle (a Rust evaluator) that would run

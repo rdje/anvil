@@ -553,6 +553,9 @@ question. The tools were Yosys 0.68+post, Icarus 13.0, and Verilator 5.054. It
 used the active bounded, module, and simulation checks. The unbounded ABC
 proof is still under operator review.
 
+The results below apply to the pinned profile definitions. Later profile
+calibration broadened [motif, type and nested-loop coverage](non-triviality.md#dataflow-in-motif-max).
+
 | Profile | Whole-design proof | Module proof | Sampled agreement | Confirmed difference | Timeout | Reported seconds |
 | --- | --- | --- | --- | --- | --- | --- |
 | `all-live` | 1 | 2 | 4 | 0 | 3 | 1,865 |

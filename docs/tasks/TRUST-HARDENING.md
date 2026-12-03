@@ -270,11 +270,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.20b — exercise packed and parameterized types`
 
 - ID: `TRUST-HARDENING.20c`
-  Status: `pending`
+  Status: `done`
   Goal: `Align all-live and the other profiling contracts with what the campaigns exercise.`
   Acceptance: `State how nested loops and IEEE 1800-2023 overlays are covered, keep tool capabilities in view, decide the constant-selector cases from the existing measurements, and check the claims made for the full profile set.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-03. The eleven effective profiles share 47 of 96 keys, compared with 50 in the recorded November cohort. At 0.25, the IEEE 1800-2012 all-live profile emits 148 nested generate loops across seeds 1–5, previously zero. The separate IEEE 1800-2023 profile emits 76 soft unions across those seeds. Retained dynamic-selector refusal in the four procedural profiles. The other profiles keep the default to exercise folds within their own axes; the .41 pilot's gains for some of those shapes came with a different RTL population, and deep-hierarchy had more stationary top outputs. All 16 self-tests pass. The previous mixed profile fails the new loop check; the old default-fold control still passes. Larger changed-cohort downstream checks remain with .20d.`
+  Commit: `TRUST-HARDENING.20c — exercise nested loops in all-live`
 
 - ID: `TRUST-HARDENING.20d`
   Status: `pending`
@@ -592,7 +592,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 7 | `TRUST-HARDENING.20c` | `pending` | Align all-live and the remaining coverage contracts after the two profile calibrations. |
+| 7 | `TRUST-HARDENING.20d` | `pending` | Verify the repaired profiles across the public campaign entry points. |
 | 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
 | 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
 | 10 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
@@ -751,6 +751,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
 | `2026-12-03` | `TRUST-HARDENING.20a` | 40 generated designs per main candidate, real `hunt_sweep` on seeds 11 and 12, 14 self-tests and the original-profile negative control. | The selected profile produces 40 substantive designs with all nine observed structures across the cohort. Both real hunt units are clean; the old profile fails the new check. |
 | `2026-12-03` | `TRUST-HARDENING.52` | Same five seeds across all 11 profiles before and after, historical field comparison, real `--design --plant`, pinned hygiene and mdBook. | One missing plant becomes zero. The other 54 stay byte-identical. Icarus and 18 Verilator starts confirm the planted packed bit. |
@@ -800,6 +801,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |
 | `TRUST-HARDENING.20a` | `TRUST-HARDENING.20a — broaden dataflow in motif-max` | Adds a shallow wrapper and verifies the actual emitted motif mix. |
 | `TRUST-HARDENING.52` | `TRUST-HARDENING.52 — plant mismatches on packed output fields` | Selects the declared output and inverts a single member drive. |

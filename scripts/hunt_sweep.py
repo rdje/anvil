@@ -145,18 +145,17 @@ PROFILES: dict[str, tuple[str | None, dict]] = {
         "operand_duplication_rate": 0.5, "mux_arm_duplication_rate": 0.5,
         "comb_mux_prob": 0.3, "share_prob": 0.5,
     }),
-    # The campaign's primary hypothesis: default-off surfaces live in one design at
-    # once. Not every one is: nested generate and soft union stay off here and the
-    # target stays 2012, which TRUST-HARDENING.20 owns. The gates test surfaces in isolation (decision `0032`
-    # widened that to the nine emit-projections and stopped there), so a
-    # cross-surface interaction has no oracle today.
+    # Mix procedural, structured, type and hierarchy features at the common
+    # 2012 language target. The separate sv2023-upopts preset supplies union soft.
     "all-live": (None, {
+        "sv_version": "2012",
         "memory_prob": 0.35, "fsm_prob": 0.35, "fsm_mealy_prob": 0.35,
         "multi_clock_prob": 0.35, "priority_encoder_prob": 0.2,
         "for_fold_prob": 0.2,
         "width_parameterization_prob": 0.35,
         "aggregate_prob": 0.35, "aggregate_array_prob": 0.35,
         "function_emit_prob": 0.25, "generate_loop_emit_prob": 0.25,
+        "nested_generate_loop_emit_prob": 0.25,
         "task_emit_prob": 0.25, "cone_function_emit_prob": 0.25,
         "multi_output_task_emit_prob": 0.25, "mux_if_emit_prob": 0.25,
         "case_mux_if_emit_prob": 0.25, "casez_mux_if_emit_prob": 0.25,
@@ -768,6 +767,22 @@ def self_test(binary: pathlib.Path) -> int:
             f"arrays: {with_arrays}; structs: {with_structs}")
     except SweepError as e:
         row("S14 types-max emits real width overrides, packed arrays, and packed structs", False, str(e))
+
+    try:
+        configs = derive_all(binary, ["all-live", "sv2023-upopts"])
+        mixed = configs["all-live"]
+        overlay = configs["sv2023-upopts"]
+        seeds = range(1, 4)
+        work = ROOT / ".cache/scratch/hunt/selftest/nested"
+        with_nested = sum(any(module["num_emitted_nested_generate_loops"] for module in modules)
+                          for modules, _ in generated_seed_metrics(binary, mixed, seeds, work))
+        row("S15 mixed profiles emit nested loops and keep the 2023 overlay separate",
+            with_nested == len(seeds) and mixed["sv_version"] == "2012" and mixed["soft_union_slice_prob"] == 0.0
+            and overlay["sv_version"] == "2023" and overlay["soft_union_slice_prob"] > 0.0,
+            f"designs with nested loops: {with_nested}/{len(seeds)}; language targets: "
+            f"{mixed['sv_version']}, {overlay['sv_version']}")
+    except SweepError as e:
+        row("S15 mixed profiles emit nested loops and keep the 2023 overlay separate", False, str(e))
 
     width = max(len(r[0]) for r in rows)
     failed = 0
