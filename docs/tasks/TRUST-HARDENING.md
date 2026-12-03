@@ -149,10 +149,10 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.8d2.2 — replay original modules after a timeout`
 
 - ID: `TRUST-HARDENING.8d3`
-  Status: `pending`
+  Status: `deferred`
   Goal: `Use ABC where it answers, for a proof with no bound.`
   Acceptance: `dprove proved all-live for all time in about a minute or less on both seeds tried, where the census's question at 30 s gets nothing. Adopting it means stating what it does not check: the RTL side is lowered by the same techmap library as the netlist, so a bug in that library is invisible here where sat's own encoding could see it, and an unknown reads as 0 on both sides. So it answers only after sat has run out of time, its verdict is named apart from a bounded proof, a difference from it goes through the same questions as any other, and sat and ABC disagreeing on one design is a floor. Reset is held at the first step by a flop gating the reset input, which has to be shown to match -set-at on small designs. Read the answer from what ABC prints, so a crash, a conflict limit or an undecided run is never a proof. Small designs and the real bug must hold through it.`
-  Verification: `pending`
+  Verification: `2026-12-03. ReasonBraid requested operator review before continuing this slice. The incomplete draft is preserved in ignored repository-local storage at .cache/scratch/abc-fallback/operator-review/, with checksums against its base. No implementation was staged or committed. Resume this leaf only after the operator reviews the scope.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.8d4`
@@ -523,12 +523,18 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `Source paths inspected. End-to-end reproduction and repair pending.`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.59`
+  Status: `done`
+  Goal: `Explain how to read an existing module replay report in the mdBook.`
+  Acceptance: `Explain how bounded proof depth and module replay can appear in the same row, which fields distinguish a checked module from a proved module, and where tool_matrix retains counterexample files. Use the already verified module workflow and a generic JSON example.`
+  Verification: `2026-12-03. Compared the example and artifact location with the committed report types and tool_matrix retention path. The abbreviated JSON parses with the expected plan, proof depth and module name. The pinned mdBook build and tests passed.`
+  Commit: `TRUST-HARDENING.59 — explain the module replay report`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.8d3` | `pending` | ABC proved all-live for all time, the profile a netlist answer would mean the most on. |
-| 2 | `TRUST-HARDENING.8d4` | `pending` | Random stimulus can falsify what no solver answers, and needs a verdict of its own. |
+| 1 | `TRUST-HARDENING.8d4` | `pending` | Random stimulus can falsify what no solver answers, and needs a verdict of its own. |
 | 3 | `TRUST-HARDENING.8d5` | `pending` | A census through all of it says what remains unanswered, and closes `.8d`. |
 | 4 | `TRUST-HARDENING.58` | `pending` | Resume can reuse a skipped equivalence column after its runner becomes available. |
 | 5 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
@@ -691,6 +697,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.59` | Validated the JSON example, compared fields with `tool_matrix`, and ran the pinned mdBook gate. | The report example builds and explains the scope of each proof and replay field. |
 | `2026-12-02` | `TRUST-HARDENING.8d2.2` | Self-test, historical `--design` on both synthesis plans, 21 focused Rust tests, cargo check, pinned hygiene and mdBook. | 80 self-test rows pass. Both plans reproduce and confirm a local difference at step four. |
 | `2026-12-02` | `TRUST-HARDENING.8d2.1` | Python self-test, local controls through both plans, focused Rust tests, cargo check, pinned hygiene and mdBook. | 80 self-test rows and eight local controls pass. A full-bound proof requires every matched module to prove. |
 | `2026-12-02` | `TRUST-HARDENING.57` | Two Rust boundary tests, Icarus oracle and CLI smoke, differential simulation and repeat-generation targets, six exported-byte comparisons, cargo check, pinned hygiene and mdBook. | Wide expressions retain their high bits. All six canonical exports are unchanged. |
@@ -730,6 +737,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.59` | `TRUST-HARDENING.59 — explain the module replay report` | Documents verified behavior while `.8d3` awaits operator review. |
 | `TRUST-HARDENING.8d2.2` | `TRUST-HARDENING.8d2.2 — replay original modules after a timeout` | Completes the module fallback and schedules `.58`. |
 | `TRUST-HARDENING.8d2.1` | `TRUST-HARDENING.8d2.1 — prove matched modules after a timeout` | Adds a bounded hierarchical verdict to the equivalence column. |
 | `TRUST-HARDENING.57` | `TRUST-HARDENING.57 — preserve high bits in wide folds` | Corrects constant folding across the literal capacity boundary. |
@@ -767,6 +775,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-12-03`: `.59` closed with a module replay report example. `.8d3` awaits operator review.
 - `2026-12-02`: `.8d2.2` and `.8d2` closed. Local replays preserve original source. `.58` owns restoring a skipped column on resume.
 - `2026-12-02`: `.8d2.1` closed. Matched hierarchical modules prove separately after a timeout. `.8d2.2` owns local counterexample replay.
 - `2026-12-02`: `.57` closed. Resume the per-module equivalence fallback.

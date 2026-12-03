@@ -659,6 +659,40 @@ or a lead. The replay simulates the original SystemVerilog body with stubs for m
 child ports, alongside the cut netlist, in Icarus and Verilator. A source rewrite that
 the checker cannot make safely leaves a lead and states why.
 
+#### Reading a module counterexample report
+
+This abbreviated `tool_matrix` row shows how a smaller whole-design proof can
+appear alongside a local finding at the requested bound:
+
+```json
+{
+  "plan": "without-abc",
+  "verdict": "counterexample",
+  "proved_cycles": 2,
+  "hierarchical": {
+    "checked": 3,
+    "proved": 1,
+    "first_difference": "\\child"
+  },
+  "replay": {
+    "verdict": "confirmed",
+    "reason": "y[0] at step 4: the RTL reads 0 and the netlist 1"
+  }
+}
+```
+
+The whole-design question proved two cycles. The separate module question found
+a difference at step four, and the simulators confirmed it. `checked` counts
+modules that reached a local question. `proved` counts the local questions that
+proved the full requested bound. The checker can stop once it confirms a
+difference, so `checked` can be smaller than the design's module count.
+
+`tool_matrix` keeps the unit's working files in its `*.netlist-equiv` directory
+when a row reports `counterexample`. A module replay is under `hierarchical/`
+in the affected plan's directory. It contains the isolated RTL, netlist and
+testbench when those files could be prepared. If the replay says `lead`, the
+row's reason describes the missing confirmation.
+
 On the historical `deep-hierarchy` seed 1 source, the module questions both found
 a difference at step 4 in `mod_1_0002`. Without ABC, Icarus and all 18 Verilator
 starts read `0` in the original `o_1[2]` and `1` in its netlist. With ABC, they
