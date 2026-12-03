@@ -128,7 +128,7 @@ PROFILES: dict[str, tuple[str | None, dict]] = {
         "case_mux_prob": 0.35, "casez_mux_prob": 0.35, "comb_mux_prob": 0.35,
         **REFUSE_CONSTANT_SELECTOR,
     }),
-    # All four dedup/identity mechanisms live at once over a real hierarchy.
+    # Node-ID and e-graph factorization make all four deduplication passes eligible.
     "dedup-identity": (None, {
         "min_hierarchy_depth": 2, "max_hierarchy_depth": 3,
         "min_child_instances_per_module": 2,
@@ -137,7 +137,7 @@ PROFILES: dict[str, tuple[str | None, dict]] = {
         "hierarchy_semantic_module_dedup": True,
         "hierarchy_sequential_module_dedup": True,
         "bisimulation_flop_merge": True,
-        "identity_mode": "relaxed", "flop_prob": 0.35,
+        "identity_mode": "node-id", "factorization_level": "e-graph", "flop_prob": 0.35,
     }),
     # The two duplication rates, which no preset sets and which exist to make
     # the factorization/CSE path work.
@@ -783,6 +783,17 @@ def self_test(binary: pathlib.Path) -> int:
             f"{mixed['sv_version']}, {overlay['sv_version']}")
     except SweepError as e:
         row("S15 mixed profiles emit nested loops and keep the 2023 overlay separate", False, str(e))
+
+    try:
+        cfg = derive_all(binary, ["dedup-identity"])["dedup-identity"]
+        passes = ("hierarchy_module_dedup", "hierarchy_semantic_module_dedup",
+                  "hierarchy_sequential_module_dedup", "bisimulation_flop_merge")
+        row("S16 dedup-identity satisfies the prerequisites for its enabled passes",
+            cfg["identity_mode"] == "node-id" and cfg["factorization_level"] == "e-graph"
+            and all(cfg[name] for name in passes),
+            f"identity_mode={cfg['identity_mode']}; factorization_level={cfg['factorization_level']}")
+    except SweepError as e:
+        row("S16 dedup-identity satisfies the prerequisites for its enabled passes", False, str(e))
 
     width = max(len(r[0]) for r in rows)
     failed = 0

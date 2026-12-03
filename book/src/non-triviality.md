@@ -426,11 +426,21 @@ generate loops across the five designs. The `sv2023-upopts` preset targets
 IEEE 1800-2023. It emitted 76 `union soft` overlays on the same seed numbers.
 The Yosys netlist equivalence census excludes that preset by default.
 
-The eleven effective profiles shared 47 of 96 config keys in this comparison.
+The eleven effective profiles share 48 of 96 config keys after the identity
+calibration below.
 Selector refusal stays enabled in `all-live`, `motif-max`, `qualifiers-max` and
 `structured-emission-max`, where a constant selector can remove the procedural
 form being exercised. The other profiles retain the default selector behavior
 and continue to sample constant folds in their own subject areas.
+
+### Deduplication in `dedup-identity`
+
+The profile enables structural, semantic and sequential module deduplication
+as well as bisimulation-based flop merging. Its node-ID identity and e-graph
+factorization satisfy the three proof-driven passes' prerequisites. The earlier
+relaxed profile bypassed those passes. The three seeds used to check the revised
+profile emitted the same RTL with the three proof-driven passes enabled and
+disabled. Directed tests exercise cases where each pass can merge a candidate.
 
 ## Why not use the oracle to filter?
 

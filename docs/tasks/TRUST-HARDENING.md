@@ -250,7 +250,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING.20`
   Status: `in-progress`
   Goal: `Make the hunt profiles do what their names say.`
-  Children: `TRUST-HARDENING.20a`, `TRUST-HARDENING.20b`, `TRUST-HARDENING.20c`, `TRUST-HARDENING.20d`
+  Children: `TRUST-HARDENING.20a`, `TRUST-HARDENING.20b`, `TRUST-HARDENING.20c`, `TRUST-HARDENING.20e`, `TRUST-HARDENING.20d`
   Acceptance: `MEASURED 2026-11-06. motif-max seed 1 is 466 bytes and types-max 383, against about 80 KB for a default module (median over 20 seeds: 427 and 495 bytes against 80110 stripped), because the lanes they enable return small template modules with no cone. all-live has nested generate at 0.0, soft union at 0.0 and stays at SV 2012, under a comment saying every default-off surface is live. The scan also finds 50 of 96 config keys identical in all 11 profiles, and thin sampling: multi-clock in 1 of 220 artifacts, struct 8, FSM 11, memory 20. Every campaign and census reads through these profiles, including the warning census (SIGNOFF-AUTOMATION-EXPANSION.4j) and the earlier 960-artifact campaign, so their knob-space reach is smaller than it sounds, and records describing that reach need checking. Fix the set, state what each profile exercises from a measurement, and add a check that a profile generates what its name promises. Relates to .7. [ADDED 2026-11-07, from .41: over 40 seeds, 31 motif-max designs have at most 5 assigns, 19 lone memories and 12 lone FSMs, and 16 types-max designs do too, so a 5-seed sweep of motif-max holds about one real design, and the motif-max row of every census is that design. Its procedural motifs only meet on about 1 seed in 4. While fixing the set, rule on which other profiles should refuse a constant selector, from .41's table: arithmetic-heavy, duplication, types-max and dedup-identity gain moving nets, 7,401 to 9,541, 4,972 to 6,678, 2,064 to 2,520 and 26,709 to 33,171, with dedup-identity's still outputs going from 15 of 130 to 4 of 113, while deep-hierarchy goes from 7 of 122 to 11 of 142.]`
   Verification: `pending`
   Commit: `pending`
@@ -282,6 +282,13 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Acceptance: `Verify the fixed cohort through the public campaigns, explain the measured per-profile surfaces and review historical reach claims against what their saved cohorts actually ran.`
   Verification: `pending`
   Commit: `pending`
+
+- ID: `TRUST-HARDENING.20e`
+  Status: `done`
+  Goal: `Make every requested deduplication pass reachable in the dedup-identity hunt profile.`
+  Acceptance: `The old profile requests semantic and sequential module deduplication and bisimulation flop merging in relaxed identity mode. All three are gated on NodeId with e-graph factorization. Reproduce the ineffective settings on the profile's actual RTL, satisfy the prerequisites, and add an effective-config regression guard.`
+  Verification: `2026-12-03. The relaxed mode sets effective factorization to None. The three configured proof-driven deduplication flags therefore left the RTL byte-identical with those flags disabled for seeds 0–2. Explicit node-ID and e-graph settings satisfy the guards in generate_design and merge_bisimilar_flops. The same three eligible seeds validate; toggling the flags on those seeds still produces the same RTL. This cohort verifies the effective settings and supplies no additional observed merges. The existing directed release controls passed 17 dedup, 6 bisimilar-flop and 4 sequential-equivalence tests. All 17 campaign self-tests pass, with the old profile rejected by S16 alone.`
+  Commit: `TRUST-HARDENING.20e — enable identity-profile dedup passes`
 
 - ID: `TRUST-HARDENING.21`
   Status: `done`
@@ -751,6 +758,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
 | `2026-12-03` | `TRUST-HARDENING.20a` | 40 generated designs per main candidate, real `hunt_sweep` on seeds 11 and 12, 14 self-tests and the original-profile negative control. | The selected profile produces 40 substantive designs with all nine observed structures across the cohort. Both real hunt units are clean; the old profile fails the new check. |
@@ -801,6 +809,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |
 | `TRUST-HARDENING.20a` | `TRUST-HARDENING.20a — broaden dataflow in motif-max` | Adds a shallow wrapper and verifies the actual emitted motif mix. |
