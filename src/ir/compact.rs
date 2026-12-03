@@ -3927,6 +3927,99 @@ mod tests {
         );
     }
 
+    fn late_constant_fold_fixture(op: GateOp, width: u32, pair: (u128, u128)) -> Module {
+        let mut m = Module {
+            name: "late_constant_fold".into(),
+            max_ast_instances: 2,
+            factorization_level: FactorizationLevel::ConstantFold,
+            ..Module::default()
+        };
+        let input = push_primary(&mut m, 0, width);
+        let observer = push_primary(&mut m, 1, width);
+        let lhs = push_constant(&mut m, width, pair.0);
+        let rhs = push_constant(&mut m, width, pair.1);
+        let mixed = push_raw_gate(&mut m, op, vec![lhs, input, rhs], width);
+        let constants = push_raw_gate(&mut m, op, vec![lhs, rhs], width);
+        for (port, name, result) in [(2, "mixed", mixed), (3, "constant_pair", constants)] {
+            // The independent input keeps the output live even when the fold is constant.
+            let root = push_raw_gate(&mut m, GateOp::Xor, vec![observer, result], width);
+            m.outputs.push(Port {
+                id: port,
+                name: name.into(),
+                width,
+                dir: Direction::Out,
+            });
+            m.drives.push((port, root));
+        }
+        m
+    }
+
+    #[test]
+    fn late_constant_fold_preserves_bounded_output_tables() {
+        use crate::metrics::semantic_module_proof_with_modules;
+
+        let modules = BTreeMap::new();
+        let mut cases = 0;
+        for width in 1..=4 {
+            let mask = bitmask(width);
+            let pairs = BTreeSet::from([(0, 0), (0, 1), (1, 1), (mask, 1), (mask, mask)]);
+            for op in [
+                GateOp::And,
+                GateOp::Or,
+                GateOp::Xor,
+                GateOp::Add,
+                GateOp::Mul,
+            ] {
+                for &pair in &pairs {
+                    let mut m = late_constant_fold_fixture(op, width, pair);
+                    validate(&m).expect("valid raw mixed-constant fixture");
+                    let before = semantic_module_proof_with_modules(&m, &modules)
+                        .expect("raw fixture fits the proof budget");
+                    assert_eq!(
+                        fold_mixed_associative_constants(&mut m),
+                        2,
+                        "{op:?} width={width} pair={pair:?}"
+                    );
+                    validate(&m).expect("valid mixed-constant rewrite result");
+                    let after = semantic_module_proof_with_modules(&m, &modules)
+                        .expect("rewritten fixture fits the same proof budget");
+                    assert_eq!(before, after, "{op:?} width={width} pair={pair:?}");
+                    cases += 1;
+                }
+            }
+        }
+        assert_eq!(cases, 90);
+    }
+
+    #[test]
+    fn late_constant_fold_proof_rejects_a_wrong_aggregate() {
+        use crate::metrics::semantic_module_proof_with_modules;
+
+        let modules = BTreeMap::new();
+        let mut m = late_constant_fold_fixture(GateOp::Add, 2, (1, 1));
+        let before = semantic_module_proof_with_modules(&m, &modules)
+            .expect("raw fixture fits the proof budget");
+        assert_eq!(fold_mixed_associative_constants(&mut m), 2);
+        let after = semantic_module_proof_with_modules(&m, &modules)
+            .expect("rewritten fixture fits the proof budget");
+        assert_eq!(before, after);
+
+        let aggregate = m
+            .nodes
+            .iter_mut()
+            .find(|node| matches!(node, Node::Constant { width: 2, value: 2 }))
+            .expect("two ones were folded to two");
+        *aggregate = Node::Constant { width: 2, value: 3 };
+        rebuild_instance_tables(&mut m);
+        validate(&m).expect("the wrong aggregate still produces valid IR");
+        let planted = semantic_module_proof_with_modules(&m, &modules)
+            .expect("the planted rewrite still fits the proof budget");
+        assert_ne!(
+            before, planted,
+            "the comparison must detect the wrong aggregate"
+        );
+    }
+
     /// A bit reported known must hold on every input, or a real output gets replaced for
     /// being constant when it is not. So every gate small enough to enumerate, in real
     /// generated modules across every shape, is checked bit by bit against the same

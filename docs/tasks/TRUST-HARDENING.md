@@ -62,11 +62,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.3a — preserve full case selectors in proofs`
 
 - ID: `TRUST-HARDENING.3b`
-  Status: `pending`
+  Status: `done`
   Goal: `Check the settled mixed-constant pass across complete bounded input assignments.`
   Acceptance: `Compare the same observers before and after the real pass. Include raw fixtures that force it to change the graph and a planted wrong rewrite that survives validation. Reuse the bounded evaluator and state the endpoint and width limits.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-04. The late_constant_fold_ release tests compare both outputs across all 8,460 defined input assignments in 90 raw combinational modules. Five associative operations are exercised at widths 1–4 with at most eight free input bits. Each module validates before and after the actual pass, rewrites both named targets, and has equal whole-module output tables. The planted wrong aggregate changes 2 to 3, still validates, and produces a different table. Cargo check --all-targets, pinned hygiene and pinned mdBook pass.`
+  Commit: `TRUST-HARDENING.3b — compare settled mixed-constant rewrites`
 
 - ID: `TRUST-HARDENING.3c`
   Status: `pending`
@@ -722,7 +722,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 11 | `TRUST-HARDENING.3b` | `pending` | Exhaustively compare the side of the late mixed-constant pass that actually rewrites. |
+| 11 | `TRUST-HARDENING.3c` | `pending` | Verify exact folding, settled flattening and equivalent-gate merging on non-vacuous inputs. |
 | 12 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
 | 13 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
 | 14 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
@@ -892,6 +892,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-03` | `TRUST-HARDENING.46a` | Archived and current CLI introspection, public IR scan, flat controls, `hunt_sweep.py --self-test`, malformed-histogram controls, pinned hygiene and mdBook. | The current 345 folds occupy seven parents with widths 1–3. The archival 337 folds use 39,553 retained gates as their denominator. All 18 self-tests pass. Missing histograms and impossible fold counts are rejected. |
 | `2026-12-03` | `TRUST-HARDENING.46b` | Cargo check, release feedback fixture, public profile replay, hunt self-tests and real downstream case, six RTL comparisons, pinned hygiene and mdBook. | Zero folds in 32,008 retained gates, all 18 hunt checks green, and Verilator and both Yosys plans accept seed 1. The six baseline exports match. |
 | `2026-12-03` | `TRUST-HARDENING.3a` | Public gate and module merges replayed in Icarus, two release regressions, six RTL comparisons, Cargo check, pinned hygiene and mdBook. | Both assignments give the same output before and after each repaired pass. Both children are preserved and all six canonical RTL exports match. |
+| `2026-12-04` | `TRUST-HARDENING.3b` | `cargo test --release --lib late_constant_fold_`, Cargo check, pinned hygiene and mdBook. | Both outputs match across 90 modules and 8,460 paired assignments. The valid wrong-aggregate control produces a distinct output table. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -953,6 +954,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.46a` | `TRUST-HARDENING.46a — measure the parent selector fallback` | Identifies the restricted selector pool and uses a common population for fold rates. |
 | `TRUST-HARDENING.46b` | `TRUST-HARDENING.46b — repair selectors from the full parent pool` | Reuses exact-width sources and checks child-binding feedback. |
 | `TRUST-HARDENING.3a` | `TRUST-HARDENING.3a — preserve full case selectors in proofs` | Shares the full-width case-arm lookup across the evaluators and emitter. |
+| `TRUST-HARDENING.3b` | `TRUST-HARDENING.3b — compare settled mixed-constant rewrites` | Checks the actual pass by output value and plants a different aggregate in structurally valid IR. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

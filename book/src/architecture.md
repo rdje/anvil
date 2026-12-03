@@ -923,6 +923,13 @@ Where the mass sits, and what each cluster is *for*:
 - Other unit tests cover compaction, config validation, module
   finalisation, hierarchy validation, and CLI overrides.
 
+The late mixed-constant check compares the output tables before and after the
+real pass. It covers `And`, `Or`, `Xor`, `Add`, and `Mul` over widths one to four
+with two defined inputs. For example, the four-bit `(x + 15 + 1) ^ y` retains
+the value of `x ^ y` for all 256 input assignments. Each fixture exercises
+both a mixed expression and a constant pair. The check also detects a folded
+two changed to three, even though the altered graph still validates.
+
 **Integration tests** in `tests/pipeline.rs` cover cross-seed
 generation + validation across all strategy values,
 byte-identical reproducibility, motif boundary cases, the full

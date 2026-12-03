@@ -27893,3 +27893,12 @@ look like arm zero. On the reproduced fixtures the gate merge inverted an
 output and the module dedup merged a wire with an inverter. The gate and
 whole-module evaluators now share the checked lookup used by emission and
 known-bit analysis. It compares the full value with the available arm range.
+
+## 2026-12-03 — Check settled constant folds by output value
+
+An independent data input keeps each fixture output live when a folded
+subexpression is constant. The same whole-module truth-table evaluator
+reads the raw graph and the graph after the named pass. The fixture fails
+if the pass skips either target or a proof is unavailable. Replacing the
+folded literal with a different value keeps the IR valid and changes its
+truth table.
