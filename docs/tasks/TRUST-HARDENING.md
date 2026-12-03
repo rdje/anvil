@@ -248,12 +248,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.20`
-  Status: `in-progress`
+  Status: `done`
   Goal: `Make the hunt profiles do what their names say.`
   Children: `TRUST-HARDENING.20a`, `TRUST-HARDENING.20b`, `TRUST-HARDENING.20c`, `TRUST-HARDENING.20e`, `TRUST-HARDENING.20d`
   Acceptance: `MEASURED 2026-11-06. motif-max seed 1 is 466 bytes and types-max 383, against about 80 KB for a default module (median over 20 seeds: 427 and 495 bytes against 80110 stripped), because the lanes they enable return small template modules with no cone. all-live has nested generate at 0.0, soft union at 0.0 and stays at SV 2012, under a comment saying every default-off surface is live. The scan also finds 50 of 96 config keys identical in all 11 profiles, and thin sampling: multi-clock in 1 of 220 artifacts, struct 8, FSM 11, memory 20. Every campaign and census reads through these profiles, including the warning census (SIGNOFF-AUTOMATION-EXPANSION.4j) and the earlier 960-artifact campaign, so their knob-space reach is smaller than it sounds, and records describing that reach need checking. Fix the set, state what each profile exercises from a measurement, and add a check that a profile generates what its name promises. Relates to .7. [ADDED 2026-11-07, from .41: over 40 seeds, 31 motif-max designs have at most 5 assigns, 19 lone memories and 12 lone FSMs, and 16 types-max designs do too, so a 5-seed sweep of motif-max holds about one real design, and the motif-max row of every census is that design. Its procedural motifs only meet on about 1 seed in 4. While fixing the set, rule on which other profiles should refuse a constant selector, from .41's table: arithmetic-heavy, duplication, types-max and dedup-identity gain moving nets, 7,401 to 9,541, 4,972 to 6,678, 2,064 to 2,520 and 26,709 to 33,171, with dedup-identity's still outputs going from 15 of 130 to 4 of 113, while deep-hierarchy goes from 7 of 122 to 11 of 142.]`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-03. Repaired motif, type, nested-loop, identity and duplicate-operand reach. The revised 11-profile census saw dataflow in 55/55 designs. Scoped paired-plan acceptance checks cover all five revised 2012 profiles. The 2023 overlay has its own passing Verilator check. Published the historical campaign scopes and current profile measurements in the book. Constant selector refusal remains scoped to the four procedural profiles. .61 tracks the separate public operand-duplication contract.`
+  Commit: `TRUST-HARDENING.20d3 — verify paired synthesis on revised profiles`
 
 - ID: `TRUST-HARDENING.20a`
   Status: `done`
@@ -277,12 +277,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.20c — exercise nested loops in all-live`
 
 - ID: `TRUST-HARDENING.20d`
-  Status: `in-progress`
+  Status: `done`
   Goal: `Verify the repaired profile set at the feature boundary.`
   Children: `TRUST-HARDENING.20d1`, `TRUST-HARDENING.20d2`, `TRUST-HARDENING.20d3`
   Acceptance: `Verify the fixed cohort through the public campaigns, explain the measured per-profile surfaces and review historical reach claims against what their saved cohorts actually ran.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-03. .20d1 restored repeated arithmetic operands, .20d2 measured all 55 designs and reconciled historical scope, and .20d3 completed the two remaining public paired-plan checks.`
+  Commit: `TRUST-HARDENING.20d3 — verify paired synthesis on revised profiles`
 
 - ID: `TRUST-HARDENING.20d1`
   Status: `done`
@@ -299,11 +299,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.20d2 — record measured hunt profile coverage`
 
 - ID: `TRUST-HARDENING.20d3`
-  Status: `deferred`
+  Status: `done`
   Goal: `Complete the focused paired-plan synthesis check for the revised mixed and deduplication profiles.`
   Acceptance: `After the active shared-host work releases its window, use the public hunt sweep with both Yosys plans for one revised all-live seed and one dedup-identity seed. Report the completion or measured tool limit per profile in the book and close .20d and .20. The .20d2 cohort and the both-plan checks for motif, types and duplication are already complete.`
-  Verification: `Pending an explicitly coordinated window. LinkedSpec is active, with StitchCAD next. The expected work is one guarded job with two serial cases.`
-  Commit: `pending`
+  Verification: `2026-12-03 at 1f1c8bd8. Through scripts/hunt_sweep.py, ran dedup-identity seed 2 and all-live seed 1 serially, each with --seeds 1 --tools verilator,yosys --yosys-mode both. Verilator 5.054 and Yosys 0.68+post c12172fb. Each campaign reported one clean artifact, zero failures, and zero declines. Timings were 13.6 and 34.9 seconds. Both used the coordinated ram_guard.sh --threshold 90 window, with 62% host memory free at startup and a clean guard exit.`
+  Commit: `TRUST-HARDENING.20d3 — verify paired synthesis on revised profiles`
 
 - ID: `TRUST-HARDENING.20e`
   Status: `done`
@@ -629,7 +629,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 7 | `TRUST-HARDENING.61` | `pending` | Reconcile the fractional-duplication contract. |
-| 7.1 | `TRUST-HARDENING.20d3` | `deferred` | Take the first coordinated window for the remaining two synthesis cases. |
 | 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
 | 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
 | 10 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
@@ -789,6 +788,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
 | `2026-12-03` | `TRUST-HARDENING.20d1` | Twenty paired generation seeds, all 18 campaign self-tests, and the old-rate negative control. | The profile gains 92 repeated arithmetic gates and retains 443 degenerate muxes. The old profile fails the arithmetic half of S17. |
+| `2026-12-03` | `TRUST-HARDENING.20d3` | Public `hunt_sweep.py` with Verilator and both Yosys plans. | `dedup-identity` seed 2 and `all-live` seed 1 completed clean, with zero declines. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -841,6 +841,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
 | `TRUST-HARDENING.20d1` | `TRUST-HARDENING.20d1 — exercise duplicate arithmetic operands` | Uses the unrestricted setting to reach the named arithmetic shape. |
+| `TRUST-HARDENING.20d3` | `TRUST-HARDENING.20d3 — verify paired synthesis on revised profiles` | Completes the paired-plan checks and closes the profile work. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

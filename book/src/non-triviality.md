@@ -482,10 +482,16 @@ target/release/anvil --config .cache/scratch/hunt-breadth/config/all-live.json \
 ```
 
 Verilator 5.054 accepted seed 1 of both `all-live` and `sv2023-upopts` through
-the hunt sweep. Both Yosys plans and Verilator accepted `motif-max` seeds 11
-and 12, `types-max` seeds 5 and 6, and `duplication` seed 1. Paired-plan
-synthesis for the revised `all-live` and `dedup-identity` profiles remains to
-be checked.
+the hunt sweep. Verilator and both Yosys 0.68+post (`c12172fb`) synthesis plans
+accepted `motif-max` seeds 11 and 12, `types-max` seeds 5 and 6, `duplication`
+seed 1, `dedup-identity` seed 2, and `all-live` seed 1. To repeat the mixed
+profile's acceptance check, run this from the repository root.
+
+```bash
+python3 scripts/hunt_sweep.py --profiles all-live --base-seed 1 --seeds 1 \
+  --tools verilator,yosys --yosys-mode both --timeout 205 \
+  --config-dir .cache/scratch/hunt-breadth/smoke-config
+```
 
 The August 2026 campaign (`39704c99`) used the earlier profiles. Ten profiles
 completed 960 artifacts with 957 clean and three findings. `all-live` aborted
