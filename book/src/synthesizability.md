@@ -845,7 +845,9 @@ reproducer below, both plans report `observed_difference` after `opt_muxtree`, a
 `3.8.4` on this Yosys build. `checked: 10` counts the nine matching boundaries and the confirming
 boundary. `skipped` names any earlier boundaries that could not be replayed, so the first observed
 difference can follow a gap. The checker allows 180 seconds for this search and retains the original
-counterexample even when the search cannot name a pass. Saved `tool_matrix` reports
+counterexample even when the search cannot name a pass. `unavailable` includes the reason an
+incomplete search stopped. `not_reproduced` means the search completed without
+confirming the witness at a checkpoint. Saved `tool_matrix` reports
 carry the same fields. On `--resume`, a confirmed row saved before localization is
 rechecked when the requested runner and saved acceptance results qualify the unit.
 

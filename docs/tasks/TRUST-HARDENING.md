@@ -468,12 +468,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.51`
-  Status: `in-progress`
+  Status: `done`
   Goal: `Name the pass that introduced a confirmed difference, with no hand on it.`
   Children: `TRUST-HARDENING.51a`, `TRUST-HARDENING.51b`, `TRUST-HARDENING.51c`
   Acceptance: `From .49. A confirmed row says that a netlist is wrong, and it took me a scratch script to learn that opt_muxtree did it: write each prefix of the plan's expanded script, replay it, and read the first prefix that differs. Automate that for a confirmed row. WATCH, both measured in .49: some intermediate stages cannot be simulated at all, since Icarus rejects what write_verilog writes after alumacc and memory_map, so a bisect has to say which stages it skipped and not read them as clean. And writing the RTL before proc reads as thousands of differences that are not real, so the first prefix has to come after proc. A control: a design with a mismatch planted between two named passes must name the later one.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-03. Both replay scopes locate the Yosys 0.68 witness at opt_muxtree. The planted transition remains attributable after an explicit simulator gap, and module and design CLI reports retain the evidence on resume. The walk begins after proc. Results cover the tested witness and checkpoints; skipped stages remain visible with reasons.`
+  Commit: `TRUST-HARDENING.51c — verify synthesis localization end to end`
 
 - ID: `TRUST-HARDENING.51a`
   Status: `done`
@@ -490,11 +490,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.51b — preserve module synthesis localization`
 
 - ID: `TRUST-HARDENING.51c`
-  Status: `pending`
+  Status: `done`
   Goal: `Verify pass localization through the delivered command paths.`
   Acceptance: `Run focused feature-completion checks for reported gaps, the planted transition and both plan and replay scopes. Document the reproduced outcomes and limitations.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-03. Both real --design plans named opt_muxtree at checkpoint 3.8.4 with 10 checked and none skipped. The planted plan reported the unreadable checkpoint and named the later plant. The real nested-module probe on both plans named opt_muxtree at 3.6.4. A report-format control fed the nested replay through the public tool_matrix module and design gates: the previous binary dropped the field in 18 of 18 reports, and ebc237c8 preserved it in all 18 on the first run and again on --resume. On ebc237c8, the required release commit suite passed 1,150 tests, with 31 ignored.`
+  Commit: `TRUST-HARDENING.51c — verify synthesis localization end to end`
 
 - ID: `TRUST-HARDENING.52`
   Status: `pending`
@@ -563,7 +563,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 5 | `TRUST-HARDENING.51c` | `pending` | Verify the completed whole-design and module localization paths through their commands. |
 | 6 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
 | 7 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
 | 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
@@ -724,6 +723,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.51c` | Real Yosys, Icarus and Verilator through both `--design` plans and the nested module replay. Planted pass and skipped checkpoint. Public report-format control on `--mux-if-gate` and `--sv-version-gate`, with a resume. | Both scopes named `opt_muxtree`. The plant named its later stage. All 12 module and 6 design reports preserved localization on both invocations. |
 | `2026-12-03` | `TRUST-HARDENING.51b` | Both real unflattened plans, changed child-interface control, Cargo check, pinned hygiene and mdBook, and release commit tests. | The two module replays name `opt_muxtree`. The interface guard rejects the unmatched checkpoint. Rust retains the result and conditionally rechecks older confirmed rows. |
 | `2026-12-03` | `TRUST-HARDENING.51a` | `--design` on the Yosys 0.68 reproducer, a 64-step sampled replay, staged mismatch and deadline controls, and the pinned mdBook gate. | Both plans and the sampled witness named `opt_muxtree`. The control recorded the inaccessible stage and named the later plant. A forced deadline returned unavailable. |
 | `2026-12-03` | `TRUST-HARDENING.58` | Missing runner and two successive resumes through both CLI checkpoint shapes, eight focused Rust tests, cargo check, pinned hygiene and mdBook. | The appeared runner filled 12 module and 6 design columns. The next resume reused each result and preserved the generated RTL bytes. |
@@ -769,6 +769,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.51c` | `TRUST-HARDENING.51c — verify synthesis localization end to end` | Closes `.51` after real witnesses and public report paths are checked. |
 | `TRUST-HARDENING.51b` | `TRUST-HARDENING.51b — preserve module synthesis localization` | Preserves confirmed whole-design and module localization in tool matrix reports. |
 | `TRUST-HARDENING.51a` | `TRUST-HARDENING.51a — localize whole-design replay differences` | Replays the confirmed witness at actual Yosys pass boundaries. |
 | `TRUST-HARDENING.58` | `TRUST-HARDENING.58 — refresh skipped equivalence on resume` | Reopens accepted units whose requested runner becomes available. |
