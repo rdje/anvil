@@ -528,12 +528,13 @@ runs `scripts/rtl_netlist_equiv.py`, so there is one implementation of these ver
 finds `yosys`, `iverilog` and `verilator` on `PATH`, not through `--yosys-bin`.
 `--netlist-equiv-cycles` and `--netlist-equiv-limit` set the bound.
 
-There are six possible answers:
+The checker reports one of these verdicts:
 
 | Answer | What it means |
 | --- | --- |
 | `proved` | No output differs within 4 cycles of reset, with inputs free, from all-zero state |
 | `proved_hierarchical` | Every matched module of the unflattened netlist proves at the requested bound, from all-zero state with each module's reset held at step one |
+| `simulated_agree` | Proof timed out. Both simulations agreed on the RTL's defined bits over 64 sampled steps |
 | `refines_unknown` | It differs from zero, and the netlist only picked a value where the RTL leaves one unknown, which is legal |
 | `counterexample` | It still differs. The tool [replays it in simulators](#what-a-replay-says) and says `confirmed` or `lead` |
 | `timeout` | No answer at the bound in the time allowed. [Smaller bounds are then asked](#what-a-timeout-says), and `proved_cycles` says how far a proof reached |
@@ -597,10 +598,10 @@ changed the design again, and it now reads `timeout`.
 What this does not tell you:
 
 - **The bound is part of the answer.** `proved` is within 4 cycles of reset, not for all time.
-- **40 of the 100 cases get no answer**, and `all-live`, `dedup-identity` and `deep-hierarchy` none at all.
+- **40 of the 100 cases got no answer** in this historical run, including every `all-live`, `dedup-identity` and `deep-hierarchy` case.
 - **Both sides share Yosys's front end**, so a bug in how it reads the source hits both and stays invisible.
 - **`sv2023-upopts` is skipped**, because Yosys cannot parse `union soft`.
-- **A replay needs a model**, so it reaches only what the solver answers. Random stimulus found [a real bug](#a-real-yosys-bug-found-by-a-replay) where the solver only timed out, and `TRUST-HARDENING.8d` owns making that a route.
+- **Simulation covers sampled inputs.** [The simulation fallback](#sampling-after-a-proof-timeout) can find differences after a timeout, and its result is specific to the stimulus it ran.
 - **18 start states are a sample**, so a bit that moves on a rarer start could still read `confirmed`.
 - **The column needs a checkout and `python3`**, since it runs the script, so an installed `tool_matrix` with neither records no column.
 
@@ -698,6 +699,40 @@ a difference at step 4 in `mod_1_0002`. Without ABC, Icarus and all 18 Verilator
 starts read `0` in the original `o_1[2]` and `1` in its netlist. With ABC, they
 read `1` in `o_1[5]` and `0` in its netlist. The whole-design replay below used
 random stimulus and observed the bug later, at a parent output.
+
+#### Sampling after a proof timeout
+
+If the whole-design and local questions leave a `timeout`, the checker rebuilds
+the flattened netlist for that synthesis plan and drives it alongside the original
+RTL. Both Icarus runs receive 64 steps of fixed-seed inputs. Every data bit can vary,
+including bits above 127. The checker holds `rst_n*` inputs low at the first step,
+releases them for the remaining steps and advances the clocks together.
+
+Here is an abbreviated row for a pipelined 32-bit multiplier whose Icarus traces
+agreed on all 2,048 output bits:
+
+```json
+{
+  "verdict": "simulated_agree",
+  "proved_cycles": 2,
+  "simulation": {
+    "seed": 0,
+    "steps": 64,
+    "defined_bits": 2048,
+    "reason": "they agree on all 2048 defined bits"
+  }
+}
+```
+
+`proved_cycles` still describes the smaller SAT proof. `simulation` describes the
+inputs sampled and the bits observed. Icarus agreement only covers the defined RTL
+bits at those steps. The summary counts `simulated_agree` separately from the proof
+verdicts. A sampled difference becomes a `counterexample` once it meets the
+[same confirmation rule](#what-a-replay-says) as a solver replay.
+
+The 180-second budget per synthesis plan covers the netlist build and simulations,
+including any Verilator confirmation. An incomplete trace, an entirely unknown RTL
+trace, or an unconfirmed difference leaves `timeout` with a reason under `simulation`.
 
 ### What a replay says
 

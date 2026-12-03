@@ -16,7 +16,9 @@ Icarus and Verilator through the same stimulus and compares their traces, and
 finding, and no answer of ours decides it. `scripts/rtl_netlist_equiv.py` is the
 same kind of check: Yosys reads both the RTL and its netlist, Yosys's solver
 compares them, and any difference is replayed in Icarus and Verilator, so ANVIL
-only asks the question.
+only asks the question. After a proof timeout it can also drive the RTL and
+netlist with the same sampled inputs in Icarus. Verilator checks any candidate
+difference on that trace.
 
 Why: the scope is already large. An oracle doubles the implementation
 effort and introduces a second correctness question (is our

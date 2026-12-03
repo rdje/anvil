@@ -16,6 +16,10 @@ THE LIMIT COUNTS THE SOLVER ALONE. Building both sides and encoding them is not 
 `arithmetic-heavy` seed 0 took 120 s to reach a solver limited to 5, 22.9 million variables. A limit that counted it stopped 5 of 8 such
 designs before their solver had started or just as it did, and read that as the solver having no answer. A build has `BUILD_LIMIT` of its own.
 
+After the module fallback leaves a timeout, the RTL and netlist run on fixed-seed inputs. `simulated_agree` records
+agreement on the defined RTL bits over those samples. A sampled difference needs simulator confirmation, and an
+unresolved sample leaves the original timeout in place. The `simulation` field carries the outcome and cost.
+
 BOTH SIDES START FROM THE SAME STATE ON PURPOSE. A memory and its read register have no reset, so with free initial values each
 side gets its own contents, and a read of a never-written word "differs" with no tool at fault. That is what the first run of
 this tool reported, on every design holding a memory, and reading the model showed it.
@@ -70,8 +74,10 @@ import io
 import json
 import os
 import pathlib
+import random
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -97,6 +103,9 @@ START_ZERO = "-set-init-zero"
 START_UNKNOWN = "-set-init-undef -set-def-inputs -enable_undef"
 # Seconds a question may spend before its solver starts. The solver's own limit is on top of this, and is what `--limit` sets.
 BUILD_LIMIT = 900
+SIMULATION_STEPS = 64
+SIMULATION_SEED = 0
+SIMULATION_LIMIT = 180
 
 
 def plan_steps(plan: str, *, flatten: bool = True) -> list[str]:
@@ -350,14 +359,46 @@ def compare_replay(steps: int, outputs: list[str], model: dict[str, dict[int, st
     return {**result, "verdict": "lead", "reason": f"they agree on all {defined} defined bits"}
 
 
-def simulate(sources: list[pathlib.Path], bench: pathlib.Path, work: pathlib.Path, steps: int, count: int) -> dict[int, list[str]]:
+def run_replay_tool(command: list[str], work: pathlib.Path, timeout: int,
+                    deadline: float | None = None, *, cwd: pathlib.Path | None = None) -> subprocess.CompletedProcess:
+    """Use the remaining simulation budget, with on-volume scratch and descendant cleanup."""
+    work = work.resolve()
+    tmp = work / "tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    if deadline is not None:
+        timeout = min(timeout, deadline - time.monotonic())
+        if timeout <= 0:
+            raise subprocess.TimeoutExpired(command, 0)
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                          cwd=cwd or work, env={**os.environ, "TMPDIR": str(tmp)}, stdin=subprocess.DEVNULL) as child:
+        try:
+            stdout, stderr = child.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            # Keep the host RAM guard's process group. Collect descendants before killing their parent.
+            pids = [child.pid]
+            for pid in pids:
+                try:
+                    below = subprocess.run(["pgrep", "-P", str(pid)], capture_output=True, text=True, timeout=1)
+                    pids.extend(int(line) for line in below.stdout.splitlines() if line.isdigit())
+                except (OSError, subprocess.TimeoutExpired):
+                    break
+            for pid in pids:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+            raise
+    return subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
+
+
+def simulate(sources: list[pathlib.Path], bench: pathlib.Path, work: pathlib.Path, steps: int, count: int,
+             deadline: float | None = None) -> dict[int, list[str]]:
     """Each step's printed outputs. Raises on anything short of a full run, since a partial one compares nothing."""
     compiled = (work / "sim.vvp").resolve()
-    built = subprocess.run(["iverilog", "-g2012", "-s", "replay_tb", "-o", str(compiled), *map(str, sources), str(bench)],
-                           capture_output=True, text=True, errors="replace", timeout=900)
+    built = run_replay_tool(["iverilog", "-g2012", "-s", "replay_tb", "-o", str(compiled),
+                             *(str(source.resolve()) for source in sources), str(bench.resolve())], work, 900, deadline,
+                            cwd=pathlib.Path.cwd())
     if built.returncode:
         raise ValueError(f"iverilog exited {built.returncode}: {built.stderr[:200]}")
-    ran = subprocess.run(["vvp", str(compiled)], capture_output=True, text=True, errors="replace", timeout=900, cwd=work)
+    ran = run_replay_tool(["vvp", str(compiled)], work, 900, deadline)
     if ran.returncode:
         raise ValueError(f"vvp exited {ran.returncode}: {ran.stderr[:200]}")
     return printed_steps(ran.stdout, steps, count)
@@ -368,8 +409,14 @@ def printed_steps(stdout: str, steps: int, count: int) -> dict[int, list[str]]:
     rows = {}
     for line in stdout.splitlines():
         parts = line.split()
-        if parts[:1] == ["STEP"] and len(parts) == count + 2:
-            rows[int(parts[1])] = parts[2:]
+        if parts[:1] != ["STEP"]:
+            continue
+        if len(parts) != count + 2 or not parts[1].isdigit() or any(set(bits) - set("01xz") for bits in parts[2:]):
+            raise ValueError(f"invalid simulation trace row: {line[:100]}")
+        step = int(parts[1])
+        if step in rows:
+            raise ValueError(f"duplicate simulation step {step}")
+        rows[step] = parts[2:]
     if sorted(rows) != list(range(1, steps + 1)):
         raise ValueError(f"the simulation printed steps {sorted(rows)} of {steps}")
     return rows
@@ -378,34 +425,32 @@ def printed_steps(stdout: str, steps: int, count: int) -> dict[int, list[str]]:
 # Every unknown, in state or in the code, takes its value from the run. DFG is off because Verilator 5.048 to 5.050 miscompile a nested
 # shift in it (`TRUST-HARDENING.28`, `.39`), and a false difference here would call a design's netlist wrong.
 TWO_STATE_FLAGS = ["--binary", "--timing", "-Wno-fatal", "-Wno-lint", "-Wno-style", "--x-initial", "unique", "--x-assign", "unique",
-                   "-fno-dfg", "--top-module", "replay_tb", "-j", "4", "--Mdir", "obj"]
+                   "-fno-dfg", "--top-module", "replay_tb", "--Mdir", "obj"]
 TWO_STATE_STARTS = ([("all zeros", ["+verilator+rand+reset+0"]), ("all ones", ["+verilator+rand+reset+1"])]
                     + [(f"random seed {s}", ["+verilator+rand+reset+2", f"+verilator+seed+{s}"]) for s in range(1, 17)])
 
 
-def simulate_two_state(source: pathlib.Path, bench: pathlib.Path, work: pathlib.Path, steps: int, count: int) -> list[dict[int, list[str]]]:
+def simulate_two_state(source: pathlib.Path, bench: pathlib.Path, work: pathlib.Path, steps: int, count: int,
+                       deadline: float | None = None) -> list[dict[int, list[str]]]:
     """The same stimulus with nothing unknown, once per start state, in another simulator. Raises on anything short of a full run."""
     if shutil.which("verilator") is None:
         raise ValueError("verilator is not installed")
-    work.mkdir(parents=True, exist_ok=True)
-    tmp = work / "tmp"
-    tmp.mkdir(exist_ok=True)
     try:
         # This runs inside `work`, so every path it is given must not be relative to anywhere else: a relative TMPDIR made Verilator exit 2.
-        built = subprocess.run(["verilator", *TWO_STATE_FLAGS, str(source.resolve()), str(bench.resolve())], capture_output=True, text=True,
-                               errors="replace", timeout=1800, cwd=work, env={**os.environ, "TMPDIR": str(tmp.resolve())}, stdin=subprocess.DEVNULL)
+        jobs = "1" if deadline is not None else "4"
+        built = run_replay_tool(["verilator", *TWO_STATE_FLAGS, "-j", jobs, str(source.resolve()), str(bench.resolve())],
+                                work, 1800, deadline)
         if built.returncode:
             raise ValueError(f"verilator exited {built.returncode}: {built.stderr[-200:]}")
         runs = []
         for name, plusargs in TWO_STATE_STARTS:
-            ran = subprocess.run([str((work / "obj" / "Vreplay_tb").resolve()), *plusargs], capture_output=True, text=True, errors="replace",
-                                 timeout=900, cwd=work, stdin=subprocess.DEVNULL)
+            ran = run_replay_tool([str((work / "obj" / "Vreplay_tb").resolve()), *plusargs], work, 900, deadline)
             if ran.returncode:
                 raise ValueError(f"the two-state run from {name} exited {ran.returncode}: {ran.stderr[:200]}")
             runs.append(printed_steps(ran.stdout, steps, count))
         return runs
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(work / "tmp", ignore_errors=True)
         shutil.rmtree(work / "obj", ignore_errors=True)
 
 
@@ -476,39 +521,61 @@ def replay(gold: pathlib.Path, gate: pathlib.Path, source: str, plan: str, model
     if span is None:
         return {"verdict": "lead", "reason": "not replayed: no single top module"}
     top = re.match(r"module\s+(\w+)", source[span[0]:]).group(1)
-    netlist = work / "netlist.v"
-    script = work / "netlist.ys"
-    script.write_text("\n".join([f'read_verilog -sv "{gate}"', "hierarchy -auto-top", *plan_steps(plan),
-                                 f'write_verilog -noattr "{netlist}"', ""]))
-    tmp = work / "tmp"
-    tmp.mkdir(exist_ok=True)
     try:
-        wrote = subprocess.run(["yosys", "-q", "-s", str(script)], capture_output=True, text=True, errors="replace", timeout=900,
-                               env={**os.environ, "TMPDIR": str(tmp)}, stdin=subprocess.DEVNULL)
-        if wrote.returncode or not netlist.exists():
-            return {"verdict": "lead", "reason": f"not replayed: Yosys exited {wrote.returncode} writing the netlist"}
-    except (OSError, subprocess.TimeoutExpired) as exc:
+        netlist = write_replay_netlist(gate, plan, work)
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         return {"verdict": "lead", "reason": f"not replayed: {str(exc)[:200]}"}
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
     return replay_files(gold, netlist, source, top, found, work)
+
+
+def write_replay_netlist(gate: pathlib.Path, plan: str, work: pathlib.Path, *, ports: bool = False,
+                         deadline: float | None = None) -> pathlib.Path:
+    """Write the actual synthesis result and, on request, its top interface alone."""
+    netlist = (work / "netlist.v").resolve()
+    script = work / "netlist.ys"
+    work.mkdir(parents=True, exist_ok=True)
+    netlist.unlink(missing_ok=True)
+    steps = [f'read_verilog -sv "{gate.resolve()}"', "hierarchy -auto-top", *plan_steps(plan),
+             f'write_verilog -noattr "{netlist}"']
+    if ports:
+        port_file = (work / "ports.json").resolve()
+        port_file.unlink(missing_ok=True)
+        steps.extend(["blackbox", f'write_json "{port_file}"'])
+    script.write_text("\n".join([*steps, ""]))
+    try:
+        wrote = run_replay_tool(["yosys", "-q", "-s", str(script.resolve())], work, 900, deadline, cwd=pathlib.Path.cwd())
+        if wrote.returncode or not netlist.exists():
+            raise ValueError(f"Yosys exited {wrote.returncode} writing the netlist: {wrote.stderr[-120:].strip()}")
+    finally:
+        shutil.rmtree(work / "tmp", ignore_errors=True)
+    return netlist
 
 
 def replay_files(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: str, found: pathlib.Path, work: pathlib.Path) -> dict:
     """Play one SAT model against prepared simulator inputs."""
     try:
         model = read_model(found)
-        clocks = {name[3:] for name in model if name.startswith("in_clk")} | set(re.findall(r"posedge\s+(\w+)", source))
+    except (ValueError, OSError) as exc:
+        return {"verdict": "lead", "reason": f"not replayed: {str(exc)[:200]}"}
+    return {**replay_stimulus(gold, netlist, source, top, model, work), "model": found.parent.name}
+
+
+def replay_stimulus(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: str, model: dict[str, dict[int, str]],
+                    work: pathlib.Path, deadline: float | None = None) -> dict:
+    """Drive both sides and use Verilator to settle any Icarus difference on a defined bit."""
+    clocks = {name[3:] for name in model if name.startswith("in_clk")} | set(re.findall(r"posedge\s+(\w+)", source))
+    try:
         text, outputs, steps = replay_bench(top, model, clocks)
         bench = work / "bench.sv"
         bench.write_text(text)
-        (work / "rtl").mkdir(exist_ok=True)
-        (work / "net").mkdir(exist_ok=True)
-        rtl = simulate([gold], bench, work / "rtl", steps, len(outputs))
-        net = simulate([netlist], bench, work / "net", steps, len(outputs))
+        rtl = simulate([gold], bench, work / "rtl", steps, len(outputs), deadline)
+        net = simulate([netlist], bench, work / "net", steps, len(outputs), deadline)
+        widths = [len(next(iter(model[f"gold_{name}"].values()))) for name in outputs]
+        if any([len(bits) for bits in row] != widths for trace in (rtl, net) for row in trace.values()):
+            raise ValueError("a simulation trace does not match the output interface")
     except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         return {"verdict": "lead", "reason": f"not replayed: {str(exc)[:200]}"}
-    result = {**compare_replay(steps, outputs, model, rtl, net), "model": found.parent.name}
+    result = compare_replay(steps, outputs, model, rtl, net)
     if result["verdict"] != "confirmed":
         return result
     # Only a candidate pays for this: a build of each side in a second simulator.
@@ -517,11 +584,52 @@ def replay_files(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: st
         plain, _, _ = replay_bench(top, model, clocks, high)
         plain_bench = work / "bench-two-state.sv"
         plain_bench.write_text(plain)
-        plain_rtl = simulate_two_state(gold, plain_bench, work / "two-state-rtl", steps, len(outputs))
-        plain_net = simulate_two_state(netlist, plain_bench, work / "two-state-net", steps, len(outputs))
+        plain_rtl = simulate_two_state(gold, plain_bench, work / "two-state-rtl", steps, len(outputs), deadline)
+        plain_net = simulate_two_state(netlist, plain_bench, work / "two-state-net", steps, len(outputs), deadline)
     except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         return settle_candidate(result, str(exc)[:200])
     return settle_candidate(result, compare_two_state(steps, outputs, rtl, net, list(zip(plain_rtl, plain_net))))
+
+
+def sampled_stimulus(ports: dict) -> dict[str, dict[int, str]]:
+    """Generate one repeatable, full-width trace with first-cycle active-low reset."""
+    rng = random.Random(SIMULATION_SEED)
+    stimulus = {}
+    for name, port in sorted(ports.items()):
+        direction, width = port["direction"], len(port["bits"])
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) or not width or direction not in ("input", "output"):
+            raise ValueError(f"cannot replay port {name!r} ({direction}, width {width})")
+        if direction == "output":
+            stimulus[f"gold_{name}"] = {step: "x" * width for step in range(1, SIMULATION_STEPS + 1)}
+        elif name.startswith("rst_n") and width == 1:
+            stimulus[f"in_{name}"] = {step: str(int(step > 1)) for step in range(1, SIMULATION_STEPS + 1)}
+        else:
+            stimulus[f"in_{name}"] = {step: f"{rng.getrandbits(width):0{width}b}" for step in range(1, SIMULATION_STEPS + 1)}
+    return stimulus
+
+
+def simulate_after_timeout(gold: pathlib.Path, gate: pathlib.Path, source: str, plan: str, work: pathlib.Path) -> dict:
+    """Try to falsify the timed-out question by simulating the actual RTL and netlist."""
+    started = time.monotonic()
+    deadline = started + SIMULATION_LIMIT
+    try:
+        netlist = write_replay_netlist(gate, plan, work, ports=True, deadline=deadline)
+        modules = json.loads((work / "ports.json").read_text())["modules"]
+        tops = [(name, module) for name, module in modules.items() if int(module["attributes"].get("top", "0"), 2)]
+        if len(tops) != 1:
+            raise ValueError(f"expected one top module, found {len(tops)}")
+        [(top, module)] = tops
+        result = replay_stimulus(gold, netlist, source, top, sampled_stimulus(module["ports"]), work, deadline)
+    except (ValueError, KeyError, OSError, subprocess.TimeoutExpired) as exc:
+        result = {"verdict": "lead", "reason": f"simulation unavailable: {str(exc)[:200]}"}
+    result.pop("follows_model_through", None)
+    result.pop("model_difference", None)
+    # Agreement requires a complete trace with at least one defined bit and no candidates.
+    if result.get("defined_bits", 0) > 0 and result["differences"] == 0:
+        result["verdict"] = "simulated_agree"
+    if time.monotonic() >= deadline and result["verdict"] == "lead":
+        result["reason"] = f"simulation reached its {SIMULATION_LIMIT} s budget"
+    return {**result, "seed": SIMULATION_SEED, "seconds": round(time.monotonic() - started, 2)}
 
 
 # Yosys 0.68 and earlier, fixed upstream by b19d906075 and released in 0.69. An arm carries its own selector bit as data, and two other
@@ -876,6 +984,14 @@ def after_timeout(result: dict, gold: pathlib.Path, gate: pathlib.Path, source: 
         result.update(verdict="proved_hierarchical", proved_cycles=cycles)
     if result["verdict"] != "timeout":
         result.pop("error", None)
+        return result
+    simulated = simulate_after_timeout(gold, gate, source, plan, work / "simulation")
+    result["simulation"] = simulated
+    result["seconds"] = round(result["seconds"] + simulated["seconds"], 2)
+    if simulated["verdict"] == "confirmed":
+        result.update(verdict="counterexample", replay=simulated)
+    elif simulated["verdict"] == "simulated_agree":
+        result["verdict"] = "simulated_agree"
     return result
 
 
@@ -1002,6 +1118,18 @@ def self_test() -> int:
     except ValueError as exc:
         refused = "steps [1] of 2" in str(exc)
     check("S39 a two-state run that printed too few steps is refused too", refused)
+    try:
+        printed_steps("STEP 1 01\nSTEP 1 10\n", 1, 1)
+        refused = False
+    except ValueError as exc:
+        refused = "duplicate" in str(exc)
+    check("S81 duplicate samples cannot read as a complete trace", refused)
+    ports = {"a": {"direction": "input", "bits": list(range(160))}, "rst_n": {"direction": "input", "bits": [160]}}
+    samples = sampled_stimulus(ports)
+    check("S82 random stimulus is repeatable and drives every input bit after reset",
+          samples == sampled_stimulus(ports) and samples["in_rst_n"][1] == "0"
+          and set(samples["in_rst_n"][step] for step in range(2, SIMULATION_STEPS + 1)) == {"1"}
+          and all(set(lane) == {"0", "1"} for lane in zip(*samples["in_a"].values())))
     check("S45 two-state runs with Verilator's DFG off, and every unknown follows the start state",
           "-fno-dfg" in TWO_STATE_FLAGS and TWO_STATE_FLAGS.count("unique") == 2 and len(TWO_STATE_STARTS) == 18)
     stub = SCRATCH.parent / "rtl-netlist-equiv-selftest-stub"
@@ -1189,8 +1317,8 @@ def self_test() -> int:
               code == 0 and bug["control"] is None and all(r["verdict"] in ("counterexample", "proved") for r in bug["rows"])
               and all(r["replay"]["verdict"] == "confirmed" for r in bug["rows"] if r["verdict"] == "counterexample"))
         code, held = json_out("--instruments", "--work", str(unit / "instruments"))
-        check("S53 --instruments holds, counts 17 small designs, and names what this host carries",
-              code == 0 and held["small_designs"] == 17 and held["wrong"] == [] and isinstance(held["known_tool_bugs"], list))
+        check("S53 --instruments holds, counts 20 small designs, and names what this host carries",
+              code == 0 and held["small_designs"] == 20 and held["wrong"] == [] and isinstance(held["known_tool_bugs"], list))
         from unittest.mock import patch
         hierarchical = unit / "instruments" / "hierarchy" / "gold.sv"
         stalled = {"verdict": "timeout", "seconds": 0, "proved_cycles": 1, "error": "whole-design timeout"}
@@ -1220,6 +1348,8 @@ def self_test() -> int:
             shallow_floor = design_json([unit / "t.sv"], 2, 20, unit / "floor2", True)
         globals()["ask"] = real_ask
         check("S71 a plant proved at a smaller bound stops the run too", shallow_floor == 2 and "read as proved" in stdout.getvalue())
+        for row in simulation_checks(plan, unit / "simulation"):
+            check(row["name"], row["ok"])
         missing = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "--design", str(unit / "t.sv")], capture_output=True, text=True, timeout=120)
         check("S54 --design with nowhere to write is refused", missing.returncode == 2 and "--work" in missing.stderr)
     else:
@@ -1307,7 +1437,32 @@ def hierarchy_checks(plan: str, work: pathlib.Path) -> list[dict]:
 def all_instruments(plan: str, work: pathlib.Path) -> list[dict]:
     """Every small design with a known answer, on the real tools. Any row not `ok` means the bench is wrong."""
     return (instrument_checks(plan, work) + replay_only_checks(plan, work / "direct")
-            + bound_checks(plan, work / "bounds") + hierarchy_checks(plan, work / "hierarchy"))
+            + bound_checks(plan, work / "bounds") + hierarchy_checks(plan, work / "hierarchy")
+            + simulation_checks(plan, work / "simulation"))
+
+
+def simulation_checks(plan: str, work: pathlib.Path) -> list[dict]:
+    """After a simulated proof timeout, the real synthesis and simulation instruments must still answer correctly."""
+    work.mkdir(parents=True, exist_ok=True)
+    declaration = "module t(input logic [159:0] a, output wire [159:0] o);\n"
+    source = declaration + "assign o = a;\nendmodule\n"
+    gold, gate = work / "gold.sv", work / "gate.sv"
+    gold.write_text(source)
+    timeout = {"verdict": "timeout", "seconds": 3.0, "proved_cycles": 2, "reached_solver": True}
+    rows = []
+    for label, rhs, verdict, defined in (("agreement", "a", "simulated_agree", SIMULATION_STEPS * 160),
+                                        ("inversion", "~a", "counterexample", SIMULATION_STEPS * 160),
+                                        ("all unknown", "'x", "timeout", 0)):
+        gold_text = declaration + "assign o = 'x;\nendmodule\n" if defined == 0 else source
+        gold.write_text(gold_text)
+        gate.write_text(declaration + f"assign o = {rhs};\nendmodule\n")
+        got = after_timeout(dict(timeout), gold, gate, gold_text, plan, 4, 3, work / label)
+        sample = got["simulation"]
+        ok = (got["verdict"] == verdict and got["proved_cycles"] == 2 and sample.get("defined_bits") == defined
+              and sample.get("steps") == SIMULATION_STEPS
+              and (verdict != "counterexample" or got["replay"]["verdict"] == "confirmed"))
+        rows.append({"name": f"sampled simulation after timeout: {label}", "why": sample["reason"], "ok": ok})
+    return rows
 
 
 def known_tool_bugs(rows: list[dict]) -> list[str]:

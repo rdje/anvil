@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Quality / robustness`
 - Created: `2026-11-06`
-- Last updated: `2026-11-06`
+- Last updated: `2026-12-03`
 - Owner: repo-local workflow (owner directive 2026-11-06: robust, rock-solid, trustworthy)
 
 ## Goal
@@ -156,11 +156,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.8d4`
-  Status: `pending`
+  Status: `done`
   Goal: `Decide whether random stimulus joins as its own verdict, and how far it runs.`
   Acceptance: `The acceptance of .8d asks this. Random stimulus found the real bug on 2 of 13 designs where the solver had no answer. A clean run proves nothing, so it is its own verdict, say simulated_agree, and never reads as proved. Only a bit that survives .8b's rule reads as a finding. Decide steps and a wall-clock limit from measurement, since a design took from 2 s to over 900 s. It reaches an owner question on "no bundled oracle", which I read as inside, since it compares a tool's output with its own input.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-03. After an unresolved timeout, the Python checker runs 64 seeded steps under a 180 s per-plan budget, including netlist generation and two-simulator confirmation. The stock tool_matrix runner reads and tallies simulated_agree separately, keeps any shallower proof, and refreshes older checkpoints. The real-tool controls compare a 160-bit datapath, confirm an inversion, and leave an entirely unknown trace unresolved. Retained inputs on the without-ABC plan: deep-hierarchy seed 1 agreed on 25,984 defined bits in 123 s; dedup-identity seed 0 confirmed u_0__u_1__u_0__o_0 bit 6 at step 4 in 133 s on Yosys 0.68+post, Icarus and Verilator 5.054. The sample uses the installed simulators and the original source. .8d5 owns the full census.`
+  Commit: `TRUST-HARDENING.8d4 — sample RTL and netlists after proof timeouts`
 
 - ID: `TRUST-HARDENING.8d5`
   Status: `pending`
@@ -534,7 +534,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `TRUST-HARDENING.8d4` | `pending` | Random stimulus can falsify what no solver answers, and needs a verdict of its own. |
 | 3 | `TRUST-HARDENING.8d5` | `pending` | A census through all of it says what remains unanswered, and closes `.8d`. |
 | 4 | `TRUST-HARDENING.58` | `pending` | Resume can reuse a skipped equivalence column after its runner becomes available. |
 | 5 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
@@ -697,6 +696,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.8d4` | `python3 scripts/rtl_netlist_equiv.py --self-test`, `--design` on the four-cycle multiplier control, `cargo check --all-targets`, 22 focused Rust tests, `scripts/hygiene.sh` and `scripts/book_gate.sh`. | 85 self-test rows passed. The CLI reported `simulated_agree` and retained the two-cycle proof on both plans. Real-tool controls confirmed an inversion and rejected an entirely unknown trace. A controlled deadline stopped its test tool and the process it started. Cargo used local storage seeded with checksum-verified archives from the read-only shared toolchain cache. |
 | `2026-12-03` | `TRUST-HARDENING.59` | Validated the JSON example, compared fields with `tool_matrix`, and ran the pinned mdBook gate. | The report example builds and explains the scope of each proof and replay field. |
 | `2026-12-02` | `TRUST-HARDENING.8d2.2` | Self-test, historical `--design` on both synthesis plans, 21 focused Rust tests, cargo check, pinned hygiene and mdBook. | 80 self-test rows pass. Both plans reproduce and confirm a local difference at step four. |
 | `2026-12-02` | `TRUST-HARDENING.8d2.1` | Python self-test, local controls through both plans, focused Rust tests, cargo check, pinned hygiene and mdBook. | 80 self-test rows and eight local controls pass. A full-bound proof requires every matched module to prove. |
@@ -737,6 +737,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.8d4` | `TRUST-HARDENING.8d4 — sample RTL and netlists after proof timeouts` | Adds a bounded simulation result and keeps the remaining profile census on `.8d5`. |
 | `TRUST-HARDENING.59` | `TRUST-HARDENING.59 — explain the module replay report` | Documents verified behavior while `.8d3` awaits operator review. |
 | `TRUST-HARDENING.8d2.2` | `TRUST-HARDENING.8d2.2 — replay original modules after a timeout` | Completes the module fallback and schedules `.58`. |
 | `TRUST-HARDENING.8d2.1` | `TRUST-HARDENING.8d2.1 — prove matched modules after a timeout` | Adds a bounded hierarchical verdict to the equivalence column. |

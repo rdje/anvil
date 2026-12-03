@@ -20,7 +20,10 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   to match RTLIL interfaces and construct one miter per module after a whole-design timeout.
   Local proofs use the unflattened plan and a per-module reset premise. Local
   differences reuse the two-simulator comparator with original module source and
-  matched child-interface stubs.
+  matched child-interface stubs. After an unresolved timeout, the same comparator
+  can use a fixed-seed trace derived from the synthesized top interface. The report
+  records `simulated_agree` separately from bounded proofs and rechecks old timeouts
+  whose checkpoints predate the simulation fallback.
 - **MSRV:** pinned to Rust 1.95 via `Cargo.toml` `rust-version = "1.95"`, and `release.yml` builds
   `--release --locked` against it (`RUST_TOOLCHAIN: '1.95'`, patch level floating).
 - **CI lint/test toolchain:** a SECOND and deliberately separate pin — `ci.yml`

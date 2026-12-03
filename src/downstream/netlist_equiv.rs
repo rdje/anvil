@@ -29,7 +29,7 @@ const UNIT_DEADLINE: Duration = Duration::from_secs(7200);
 /// How long the small designs may run, once per run.
 const INSTRUMENTS_DEADLINE: Duration = Duration::from_secs(1800);
 
-/// What the solver said.
+/// What the proof and simulation checks established.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum EquivVerdict {
@@ -37,6 +37,8 @@ pub enum EquivVerdict {
     Proved,
     /// Every module in the unflattened plan proved at the bound with matched child cuts.
     ProvedHierarchical,
+    /// Proof timed out, and simulation agreed on the RTL's defined bits for the sampled inputs.
+    SimulatedAgree,
     /// It differs from zero, and the netlist only picked a value where the RTL leaves one
     /// unknown, which is legal.
     RefinesUnknown,
@@ -82,6 +84,21 @@ pub struct EquivRow {
     pub replay: Option<EquivReplay>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hierarchical: Option<HierarchicalProof>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub simulation: Option<TimeoutSimulation>,
+}
+
+/// Evidence from the sampled simulation after a timeout.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TimeoutSimulation {
+    pub seed: u64,
+    pub seconds: f64,
+    pub reason: String,
+    /// Number of sampled steps both Icarus runs completed.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub steps: u32,
+    #[serde(default, skip_serializing_if = "is_zero_count")]
+    pub defined_bits: usize,
 }
 
 /// Progress of the module-local fallback after a whole-design timeout.
@@ -129,6 +146,8 @@ pub struct NetlistEquivSummary {
     pub proved: usize,
     #[serde(default, skip_serializing_if = "is_zero_count")]
     pub proved_hierarchical: usize,
+    #[serde(default, skip_serializing_if = "is_zero_count")]
+    pub simulated_agree: usize,
     pub refines_unknown: usize,
     pub counterexample: usize,
     /// How many counterexamples a replay confirmed. Part of `counterexample`, not beside it.
@@ -155,6 +174,7 @@ impl NetlistEquivSummary {
             match row.verdict {
                 EquivVerdict::Proved => self.proved += 1,
                 EquivVerdict::ProvedHierarchical => self.proved_hierarchical += 1,
+                EquivVerdict::SimulatedAgree => self.simulated_agree += 1,
                 EquivVerdict::RefinesUnknown => self.refines_unknown += 1,
                 EquivVerdict::Counterexample => {
                     self.counterexample += 1;
@@ -185,6 +205,7 @@ impl NetlistEquivSummary {
     pub fn merge(&mut self, other: &Self) {
         self.proved += other.proved;
         self.proved_hierarchical += other.proved_hierarchical;
+        self.simulated_agree += other.simulated_agree;
         self.refines_unknown += other.refines_unknown;
         self.counterexample += other.counterexample;
         self.confirmed += other.confirmed;
@@ -209,7 +230,11 @@ impl NetlistEquivSummary {
         if self.error > 0 {
             return Some(format!("{} error(s), which are never a proof", self.error));
         }
-        let answered = self.proved + self.proved_hierarchical + self.refines_unknown + self.timeout;
+        let answered = self.proved
+            + self.proved_hierarchical
+            + self.refines_unknown
+            + self.simulated_agree
+            + self.timeout;
         if answered > 0 && self.plants_caught == 0 {
             return Some(format!(
                 "no planted mismatch was caught in {} tried, so a proof here means nothing",
@@ -222,7 +247,7 @@ impl NetlistEquivSummary {
     /// The one line a run prints.
     pub fn line(&self, cycles: u32, limit_s: u32) -> String {
         format!(
-            "within {cycles} cycles, {limit_s} s of solver per question: proved={} proved_hierarchical={} refines_unknown={} counterexample={} (confirmed={}) timeout={} (proved a smaller bound={}) error={}, plants caught={} of {} (confirmed={})",
+            "within {cycles} cycles, {limit_s} s of solver per question: proved={} proved_hierarchical={} refines_unknown={} counterexample={} (confirmed={}) timeout={} (proved a smaller bound={}) simulated_agree={} error={}, plants caught={} of {} (confirmed={})",
             self.proved,
             self.proved_hierarchical,
             self.refines_unknown,
@@ -230,6 +255,7 @@ impl NetlistEquivSummary {
             self.confirmed,
             self.timeout,
             self.proved_shallower,
+            self.simulated_agree,
             self.error,
             self.plants_caught,
             self.plants_run,
@@ -323,6 +349,7 @@ impl Runner {
                     error: format!("the script ran past {} s", UNIT_DEADLINE.as_secs()),
                     replay: None,
                     hierarchical: None,
+                    simulation: None,
                 }],
                 control: None,
             }),
@@ -389,6 +416,7 @@ mod tests {
                 reason: "why".to_string(),
             }),
             hierarchical: None,
+            simulation: None,
         }
     }
 
@@ -526,6 +554,29 @@ mod tests {
     }
 
     #[test]
+    fn simulation_agreement_keeps_the_smaller_bound_and_does_not_count_as_proof() {
+        let wire = r#"{"plan":"without-abc","verdict":"simulated_agree","seconds":2.0,
+                       "proved_cycles":2,"simulation":{"seed":0,"steps":64,"seconds":1.0,
+                       "defined_bits":512,"reason":"all sampled bits agree"}}"#;
+        let outcome: EquivRow = serde_json::from_str(wire).unwrap();
+        assert_eq!(outcome.proved_cycles, 2);
+        let sample = outcome.simulation.as_ref().unwrap();
+        assert_eq!(
+            (sample.seed, sample.steps, sample.defined_bits),
+            (0, 64, 512)
+        );
+        let mut summary = NetlistEquivSummary::default();
+        summary.add(&report(vec![outcome.clone()], Some(outcome)));
+        assert_eq!(
+            (summary.proved, summary.timeout, summary.plants_caught),
+            (0, 0, 0)
+        );
+        assert_eq!(summary.simulated_agree, 1);
+        assert!(summary.line(4, 30).contains("simulated_agree=1"));
+        assert!(summary.failure().unwrap().contains("no planted mismatch"));
+    }
+
+    #[test]
     fn proofs_with_no_plant_caught_mean_nothing() {
         for control in [None, Some(row(EquivVerdict::Timeout, None))] {
             let mut summary = NetlistEquivSummary::default();
@@ -557,6 +608,7 @@ mod tests {
             vec![
                 row(EquivVerdict::Proved, None),
                 row(EquivVerdict::RefinesUnknown, None),
+                row(EquivVerdict::SimulatedAgree, None),
                 row(EquivVerdict::Counterexample, Some(ReplayVerdict::Confirmed)),
                 row(EquivVerdict::Timeout, None),
                 row(EquivVerdict::Error, None),
@@ -573,6 +625,7 @@ mod tests {
             NetlistEquivSummary {
                 proved: 2,
                 proved_hierarchical: 0,
+                simulated_agree: 2,
                 refines_unknown: 2,
                 counterexample: 2,
                 confirmed: 2,

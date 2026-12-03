@@ -27856,3 +27856,15 @@ export the signals sent into each child and accept the free signals the miter
 supplied for its outputs. A local unknown-start proof can discard a candidate
 when a planted output inversion still fails in that module. The global row
 keeps its timeout when this leaves any full-bound local proof unanswered.
+
+## 2026-12-03 — Sample the designs the proof leaves unanswered
+
+After the module fallback leaves a timeout, the checker samples 64 steps from
+seed zero. The initial setting follows the earlier 64-step experiments. The
+180-second budget includes netlist generation and confirmation. With current
+tools, a retained `deep-hierarchy` input agreed on 25,984 defined bits in 123
+seconds and a retained `dedup-identity` input confirmed a difference in 133
+seconds, both without ABC. The historical experiments also had much longer
+runs, so budget exhaustion is a regular timeout outcome. The confirmation
+rule is shared with solver replay. A smaller SAT bound stays on its own field
+when the random run agrees or confirms a difference.

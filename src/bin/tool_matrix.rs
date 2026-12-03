@@ -381,7 +381,8 @@ struct Cli {
     /// Opt-in RTL-against-netlist column (`TRUST-HARDENING.8c`). When set, each
     /// unit Verilator and Yosys both accepted is asked whether any output can
     /// differ from its own netlist, within `--netlist-equiv-cycles` of reset, on
-    /// both synthesis plans. A counterexample is replayed in Icarus and Verilator.
+    /// both synthesis plans. An unresolved timeout gets 64 sampled simulation steps.
+    /// Candidate differences are checked in Icarus and Verilator.
     /// It runs `scripts/rtl_netlist_equiv.py`, which holds the verdicts, so it is
     /// slow, needs a checkout and `python3`, and is a friendly no-op without them.
     #[arg(long)]
@@ -7789,15 +7790,15 @@ fn equiv_checkpoint_is_current(report: Option<&NetlistEquivReport>, cli: &Cli) -
     if !cli.netlist_equiv || cli.netlist_equiv_script != Path::new(netlist_equiv::DEFAULT_SCRIPT) {
         return true;
     }
-    // Older timeouts can lack a module answer or still hold a difference that
-    // the module solver never settled. Ask those rows again.
+    // Older timeouts predate module settlement or sampled simulation. Ask those rows again.
     report.is_none_or(|report| {
         report.rows.iter().chain(report.control.iter()).all(|row| {
             row.verdict != netlist_equiv::EquivVerdict::Timeout
-                || row
-                    .hierarchical
-                    .as_ref()
-                    .is_some_and(|local| local.first_difference.is_none())
+                || (row.simulation.is_some()
+                    && row
+                        .hierarchical
+                        .as_ref()
+                        .is_some_and(|local| local.first_difference.is_none()))
         })
     })
 }
@@ -16788,6 +16789,7 @@ mod tests {
                 error: String::new(),
                 replay: None,
                 hierarchical: None,
+                simulation: None,
             }],
             control: Some(netlist_equiv::EquivRow {
                 plan: "without-abc".to_string(),
@@ -16797,6 +16799,7 @@ mod tests {
                 error: String::new(),
                 replay: None,
                 hierarchical: None,
+                simulation: None,
             }),
         }
     }
@@ -16908,7 +16911,7 @@ mod tests {
     }
 
     #[test]
-    fn netlist_equiv_checkpoint_reasks_timeouts_that_predate_module_proofs() {
+    fn netlist_equiv_checkpoint_reasks_timeouts_that_predate_the_fallbacks() {
         let mut cli = test_cli();
         cli.netlist_equiv = true;
         let mut report = equiv_report(netlist_equiv::EquivVerdict::Timeout);
@@ -16920,6 +16923,14 @@ mod tests {
             reason: "local solver timed out".into(),
             first_difference: None,
             refined_unknown: Vec::new(),
+        });
+        assert!(!equiv_checkpoint_is_current(Some(&report), &cli));
+        report.rows[0].simulation = Some(netlist_equiv::TimeoutSimulation {
+            seed: 0,
+            steps: 0,
+            seconds: 180.0,
+            defined_bits: 0,
+            reason: "simulation reached its time budget".into(),
         });
         assert!(equiv_checkpoint_is_current(Some(&report), &cli));
 
@@ -17000,6 +17011,7 @@ mod tests {
                 r.verdict,
                 netlist_equiv::EquivVerdict::Proved
                     | netlist_equiv::EquivVerdict::ProvedHierarchical
+                    | netlist_equiv::EquivVerdict::SimulatedAgree
                     | netlist_equiv::EquivVerdict::Timeout
             )),
             "{column:?}"

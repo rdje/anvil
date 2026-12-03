@@ -45,7 +45,8 @@ it. It runs both plans whatever `--yosys-mode` says.
 `--cycles` sets the bound (default 4) and `--limit` the solver's seconds per question (default 30), with 900 s for a build on top. A
 `timeout` asks half the bound and half again, and `proved_cycles` is the deepest proved. When the main question times
 out, the checker also tries matching modules of the unflattened netlist at the requested bound. The per-row `hierarchical`
-field counts checked and proved modules and names local refinements or counterexamples. Exit `0` measured,
+field counts checked and proved modules and names local refinements or counterexamples. After an unresolved timeout, `simulation` reports 64
+Icarus steps with Verilator confirmation when needed. Preparation and simulation share 180 seconds per plan. Exit `0` measured,
 `1` at least one counterexample, `2` a floor. Scratch goes under `.cache/scratch/rtl-netlist-equiv/`, which each run
 wipes first, with rows appended to `rows.jsonl` as they arrive and the total in `summary.json`. A design is kept only
 if it gave a counterexample, and **a run wipes the last run's designs, so copy one before running again.**
@@ -56,6 +57,7 @@ if it gave a counterexample, and **a run wipes the last run's designs, so copy o
 | --- | --- |
 | `proved` | No output differs within N cycles of reset, with inputs free, from all-zero state |
 | `proved_hierarchical` | Every local miter proves within N cycles from zero, assuming the first step holds each module's reset. Child outputs are shared inputs and child inputs are compared outputs |
+| `simulated_agree` | The Icarus traces agreed on the defined RTL bits for all 64 steps. `proved_cycles` still records any smaller proof bound |
 | `refines_unknown` | It differs from zero, and it is proved from unknown state, with a planted mismatch caught there. The netlist picked a value where the RTL leaves one unknown, which is legal |
 | `counterexample` | It still differs, and the row carries its replay: `confirmed` or `lead` |
 | `timeout` | No answer at the bound in the time allowed. `proved_cycles` says what a smaller bound proved, 0 if none |
@@ -147,9 +149,8 @@ it takes `-ignore_gold_x` to ask the question I meant.
   RTL does not.
 - **Both sides share Yosys's front end**, so a bug in how it reads the source hits both and stays invisible, and a
   checker can have bugs of its own. That is why a counterexample is only a lead.
-- **A replay needs a model**, so it reaches only what the solver answers. The bug above came from driving the same path with random
-  stimulus by hand, which is what `TRUST-HARDENING.8d` owns making a route. That run took up to 20 minutes for one design on one plan, and on `arithmetic-heavy`
-  seed 0 the gate-level simulation hit its 900 s limit on the `without-abc` plan.
+- **The simulation budget can expire.** A historical run took up to 20 minutes for one design on one plan. The automatic fallback
+  keeps a `timeout` when it runs out of time, produces no defined bits or cannot confirm a difference.
 - **18 start states are a sample**, so a bit that moves on a rarer start could still read `confirmed`.
 - **A replay needs Icarus and Verilator.** Without Verilator a difference stays a `lead`, and says so.
 - **A plant cannot reach a struct output**, so a design with only those gets no control. `TRUST-HARDENING.52` owns that.
