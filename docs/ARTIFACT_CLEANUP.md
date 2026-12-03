@@ -1,4 +1,4 @@
 # Artifact cleanup — latest run
 
-- date: `2026-12-02`
-- summary: removed 484 uncited logs, 2 incremental tree(s) (5918 files) and 69 dead-process dirs, 2,654.0 MiB in all; kept 269 cited logs
+- date: `2026-12-03`
+- summary: removed 1016 uncited logs, 2 incremental tree(s) (7233 files) and 126 dead-process dirs, 3,849.2 MiB in all; kept 503 cited logs
