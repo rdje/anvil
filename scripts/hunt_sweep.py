@@ -535,14 +535,23 @@ def generated_seed_metrics(binary: pathlib.Path, cfg: dict, seeds: range,
 
 
 def structured_gates(binary: pathlib.Path, cfg: dict, seeds: range, work: pathlib.Path) -> tuple[int, int]:
-    """Structured gates built, and those the emitter folded to an `assign`, in real designs."""
-    built = folded = 0
+    """Count retained structured gates and the subset the emitter folds."""
+    present = folded = 0
     for modules, _ in generated_seed_metrics(binary, cfg, seeds, work):
-        for m in modules:
-            built += m["num_case_mux_blocks"] + m["num_casez_mux_blocks"] + m["num_for_fold_blocks"]
-            folded += (m["num_statically_folded_case_mux_blocks"] + m["num_statically_folded_casez_mux_blocks"]
-                       + m["num_statically_folded_for_fold_blocks"])
-    return built, folded
+        for metrics in modules:
+            histogram = metrics.get("gates_by_kind")
+            if not isinstance(histogram, dict):
+                raise SweepError("module metrics lack the retained gate histogram")
+            module_present = sum(count for kind, count in histogram.items()
+                                 if kind in ("case_mux", "casez_mux") or kind.startswith("for_fold_"))
+            module_folded = (metrics["num_statically_folded_case_mux_blocks"]
+                             + metrics["num_statically_folded_casez_mux_blocks"]
+                             + metrics["num_statically_folded_for_fold_blocks"])
+            if module_folded > module_present:
+                raise SweepError(f"module counts {module_folded} folds across {module_present} retained gates")
+            present += module_present
+            folded += module_folded
+    return present, folded
 
 
 def self_test(binary: pathlib.Path) -> int:
@@ -699,10 +708,9 @@ def self_test(binary: pathlib.Path) -> int:
     except SweepError as e:
         row("S11 exactly the structure profiles refuse a constant selector", False, str(e))
 
-    # S12 — what that does to real designs, and what the campaign keeps. A fold left in a
-    # refusing profile means the knob stopped working, and none at `default` means the static-fold
-    # path has left the campaign. `all-live` is allowed a few, since some selector widths have no
-    # source to take (`TRUST-HARDENING.46`), and they were 337 of 49,895 over 5 seeds.
+    # S12 checks the structured cases retained in real designs. The static-fold path
+    # must stay reachable at default. The parent repair can skip candidates in
+    # `all-live`, so that profile keeps its allowance until TRUST-HARDENING.46b.
     try:
         known_keys = set(dump_config(binary, None))
         work = ROOT / ".cache/scratch/hunt/selftest/folds"
@@ -713,7 +721,7 @@ def self_test(binary: pathlib.Path) -> int:
         allowed = counts["all-live"][0] > 0 and counts["all-live"][1] * 50 < counts["all-live"][0]
         kept = counts["default"][1] > 0
         row("S12 refusing profiles keep their selectors live, and default keeps the fold path",
-            strict and allowed and kept, f"built, folded: {counts}")
+            strict and allowed and kept, f"present, folded: {counts}")
     except SweepError as e:
         row("S12 refusing profiles keep their selectors live, and default keeps the fold path", False, str(e))
 

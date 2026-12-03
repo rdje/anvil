@@ -297,7 +297,7 @@ instead of creating fresh logic.
   3 motifs x 3 strategies x 8 seeds: **258 -> 5** foldable structured
   gates; and on the population ANVIL actually emits, **80** survivors
   across **28 of 40** default-knob modules.
-- **The knob now closes it, because the same constraint runs twice.**
+- **The flat sample reached zero when the constraint ran twice.**
   The identical test and the identical replacement are re-applied once
   more after the last pass that can re-create the condition — one
   mechanism at two call sites, decision `0124`. Re-measured over 40
@@ -337,8 +337,9 @@ instead of creating fresh logic.
   holding 454 structured gates: 0 folded, and Verilator, both Yosys modes
   and Icarus accept all 36. With the knob at `0.0` in the same scenarios,
   the same gate fails.
-- **The zero is a result on those seeds, not a guarantee.** A selector
-  width with no admissible source stays folded and is reported as a skip.
+- **A repair that cannot find an admissible source is reported as a skip.**
+  Parent repair can miss a width when its pool is limited to child-dependent
+  signals. The source must have that width and satisfy the acyclicity checks.
   See [Generation by Construction](by-construction.md) for how often.
 - Default `0.0` leaves the roll site unvisited, so the RNG stream and
   every emitted byte are unchanged.

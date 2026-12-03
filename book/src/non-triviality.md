@@ -370,9 +370,10 @@ at `default`, and from 7 of 122 to 11 of 142 at `deep-hierarchy`.
 So it is on in `all-live`, `motif-max`, `qualifiers-max` and the `structured-emission-max`
 preset, which exist to exercise that structure, and off everywhere else. `default` stays
 byte-identical, and a fold is itself a path worth exercising, which the other profiles keep:
-158 of 917 structured gates fold at `default`, over 5 seeds. In `qualifiers-max` seed 1, 717
-blocks used to print as a plain `assign` beside 715 procedural ones. Now none do, beside
-2,049, and they read like this:
+158 of 499 retained structured gates fold at `default`, over 5 seeds. The construction
+counter is 917 across those runs and includes duplicates and gates later removed.
+In `qualifiers-max` seed 1, 717 blocks used to print as a plain `assign` beside 715
+procedural ones. Now none do, beside 2,049, and they read like this:
 
 ```systemverilog
 unique case (flop_0)
