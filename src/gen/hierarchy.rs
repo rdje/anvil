@@ -540,7 +540,7 @@ fn generate_parent_module(
     }
 
     let mut finalize_pool = hierarchy_parent_finalize_pool(&pool);
-    module::finalize_generated_module(g, &mut top, &mut finalize_pool);
+    module::finalize_generated_module(g, &mut top, &mut finalize_pool, Some(&pool));
     repair_parent_constant_roots(g, &mut top, &modules_by_name);
     repair_parent_output_roots_after_finalize(g, &mut top);
     top

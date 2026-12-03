@@ -307,10 +307,9 @@ struct Cli {
     #[arg(long)]
     for_fold_prob: Option<f64>,
     /// Probability of swapping a structured gate's **constant** decision
-    /// operand (the `case`/`casez` selector, or the for-fold source) for a
-    /// dep-bearing terminal, so the emitter cannot statically fold the gate
-    /// and its arms stay referenced in the emitted text. Default `0.0` keeps
-    /// DUT output byte-identical.
+    /// operand (the `case`/`casez` selector, or the for-fold source) for a signal
+    /// that carries data dependencies. After cleanup, the repair needs a safe
+    /// existing source of the same width. Default `0.0` disables the repair.
     #[arg(long)]
     dynamic_decision_operand_prob: Option<f64>,
     /// Probability that a selectable `Slice` takes as its source a signal something

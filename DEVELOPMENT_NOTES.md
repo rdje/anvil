@@ -27876,3 +27876,12 @@ between two runs. For equivalence, both checkpoint matchers also check whether
 an accepted unit is missing the now-available column. The startup instruments,
 checkpoint matchers, and unit checks use the same availability probe. The
 existing replay path preserves the saved RTL and refreshes the checkpoint.
+
+## 2026-12-03 — Let parent selector repair reuse local signals
+
+Parent output repair uses child-dependent sources to preserve hierarchy
+coverage. Sharing that restricted pool with selector repair left folds at
+widths already present in the parent. The selector tries the preferred pool
+first and then searches the full pool for an earlier source of the requested
+width. The feedback check follows child input bindings conservatively, since
+the parent pool has no output-specific child dependency information.

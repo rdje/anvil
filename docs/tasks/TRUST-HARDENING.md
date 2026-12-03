@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -534,12 +534,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.48 — a test had failed since .37 and no check I ran could see it, and a source change now has to pass every fast target to land`
 
 - ID: `TRUST-HARDENING.46`
-  Status: `active`
+  Status: `done`
   Goal: `Find out why a selector goes without a source in a module of thousands of signals.`
   Acceptance: `From .41. Over five archived all-live seeds, repair_static_fold_decision_operands repaired 252 operands and skipped 412, leaving 337 folds among the retained structured gates with the knob at 1.0. Measure which widths and modules are affected and compare the flat lane. Use exact-width existing sources where possible, retaining the admissibility rules of 0124, 0125, and 0127. S12 currently allows all-live under 2 % folded. Remove that allowance if the bounded sweep reaches zero.`
   Children: `TRUST-HARDENING.46a`, `TRUST-HARDENING.46b`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Leaf .46a accounted for the parent-pool restriction and corrected the count denominator. Leaf .46b recovered exact-width candidates from the existing construction pool and reached zero skips and folds in the five-seed all-live cohort. S12 now checks the zero-fold result over its three seeds without the prior allowance.`
+  Commit: `TRUST-HARDENING.46b — repair selectors from the full parent pool`
 
 - ID: `TRUST-HARDENING.46a`
   Status: `done`
@@ -549,11 +549,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.46a — measure the parent selector fallback`
 
 - ID: `TRUST-HARDENING.46b`
-  Status: `pending`
+  Status: `done`
   Goal: `Allow safe local sources for late parent selector repair.`
-  Acceptance: `Preserve the child-dependent output-root policy. When a parent selector cannot use the preferred pool, test reuse of an existing local exact-width source whose combinational fan-in cannot reach the receiver. Add no width adapter unless the measured source population requires it. Confirm the affected profile through its normal generator path and preserve the default byte stream.`
-  Verification: `pending`
-  Commit: `pending`
+  Acceptance: `Preserve the child-dependent output-root policy. When a parent selector cannot use the preferred pool, test reuse of an existing local exact-width source whose combinational fan-in excludes the receiver. Confirm the affected profile through its normal generator path and preserve the default byte stream. Preserve the orphan attribution probe when the finalizer signature changes. Its S15 reports an unmatched anchor with the new signature. The related node-order attribution S6 already fails at the baseline because the read-only count_gates trace helper is unclassified. Restore both focused instrument checks here.`
+  Verification: `2026-12-03. cargo check --all-targets, the release child-binding regression, and pinned hygiene and mdBook pass. Both isolated controls fail the intended assertion when the fallback or child-binding walk is removed. The prior binary fails only S12 with 321 folds among 24,390 retained gates in its three-seed all-live sample. The candidate passes all 18 hunt checks. Public all-live introspection over seeds 1–5 reports 32,008 retained gates, zero folds, 572 repairs and zero skips. Six standard RTL exports match byte for byte and two candidate seed-1 exports also match. Public hunt_sweep.py with Verilator and both Yosys plans accepts all-live seed 1 in 39.6 seconds with no failures or declines. The orphan and node-order attribution self-tests pass all 17 and 8 rows. The .60 watchdog warning recurred for the gtimeout leader. The observed leader had its own process group and cargo was in that group, and the guarded run exited zero.`
+  Commit: `TRUST-HARDENING.46b — repair selectors from the full parent pool`
 
 - ID: `TRUST-HARDENING.47`
   Status: `done`
@@ -682,11 +682,17 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `Reproduced 2026-12-03 by calling memory_reason with s.we=1, s.wdata=x and known addresses at one sampled cycle. The current result is only zero written.`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.63`
+  Status: `pending`
+  Goal: `Repair missing co-author trailers on this session's unpublished commits.`
+  Acceptance: `Review the session's outgoing commit messages during ARTIFACT-CLEANUP.4. Restore the required Codex attribution on the affected commits, preserve each authored tree and existing attribution, and verify the resulting message set before publication. Keep the metadata repair behind product work and preserve the published boundary.`
+  Verification: `2026-12-03. git log over 765cf804..6dd9dc49 reports nine missing Co-authored-by trailers in 21 commits. The affected leaf subjects are .20d1, .20d2, .20d3, .61, .19a, .19b, .19e, .47 and .46a.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 10 | `TRUST-HARDENING.46b` | `pending` | The child-dependent pool excluded earlier local signals of the required width. |
 | 11 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
 | 12 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
 | 13 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
@@ -710,6 +716,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29.2 | `TRUST-HARDENING.19d` | `pending` | Remove the unreachable constant-source for-fold fallback. |
 | 29.3 | `TRUST-HARDENING.62` | `pending` | Count unresolved memory samples separately from proven zero and live values. |
 | 30 | `TRUST-HARDENING.60` | `pending` | Find the source of the intermittent guard warning after product work. |
+| 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -735,6 +742,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | — | `TRUST-HARDENING.38` | `done` | **A child's output is now read under what its parent feeds it.** Constant top outputs fall from 15 to 8 of about 390, and 101 of 101 claims hold in Icarus. What is left is correlation. |
 | — | `TRUST-HARDENING.45` | `done` | **1 % of designs at default knobs went uncompared.** With no data inputs the check drove nothing. The clock runs now, and one such design at once caught the Verilator bug. |
 | — | `TRUST-HARDENING.41` | `done` | **A constant selector held `all-live` still, and nets per input bit did not.** Refusing one takes it from 84.4 % to 61.2 %, on four profiles and not at `default`. It cost `all-live` its netlist answer, which `.8d` now carries. |
+| — | `TRUST-HARDENING.46` | `done` | The full parent pool supplies safe exact-width selectors. The five-seed cohort now has zero folds and S12 enforces the result on its three seeds. |
 | — | `TRUST-HARDENING.48` | `done` | **A test had failed since `.37`, and my focused checks never ran its target.** The test asserted a measurement and now asserts the property. A source change now has to pass every fast target to land. |
 | — | `TRUST-HARDENING.8b` | `done` | **Every counterexample is replayed, in two simulators.** A difference only in Icarus is a lead, since an unknown can decide what a simulator prints. |
 | — | `TRUST-HARDENING.49` | `done` | **A real Yosys miscompile, in `opt_muxtree`, on 2 of 13 designs the solver cannot answer.** Fixed upstream in 0.69, and this host runs 0.68. |
@@ -853,6 +861,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-03` | `TRUST-HARDENING.19e` | Release validator and compaction tests, six fixed-seed generator comparisons, and pinned hygiene and mdBook. | 28 validator and 75 compaction tests pass. Invalid required control metadata is typed and all 17 SV files match the baseline. |
 | `2026-12-03` | `TRUST-HARDENING.47` | Hierarchy-aware write-data proof, 256-vector Icarus replay, and archived executable RTL comparison. | Current seed 21 has 209 nonzero writes, seed 22 has 276 zero writes, and both routes are unproven as constants. The archived and current seed 21 bindings differ. |
 | `2026-12-03` | `TRUST-HARDENING.46a` | Archived and current CLI introspection, public IR scan, flat controls, `hunt_sweep.py --self-test`, malformed-histogram controls, pinned hygiene and mdBook. | The current 345 folds occupy seven parents with widths 1–3. The archival 337 folds use 39,553 retained gates as their denominator. All 18 self-tests pass. Missing histograms and impossible fold counts are rejected. |
+| `2026-12-03` | `TRUST-HARDENING.46b` | Cargo check, release feedback fixture, public profile replay, hunt self-tests and real downstream case, six RTL comparisons, pinned hygiene and mdBook. | Zero folds in 32,008 retained gates, all 18 hunt checks green, and Verilator and both Yosys plans accept seed 1. The six baseline exports match. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -912,6 +921,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.19e` | `TRUST-HARDENING.19e — validate flop clock and reset metadata` | Checks used domains and required scalar control inputs before emission. |
 | `TRUST-HARDENING.47` | `TRUST-HARDENING.47 — verify the remaining zero-memory write routes` | Records current stimulus results, archived routing differences, and the proof boundary. |
 | `TRUST-HARDENING.46a` | `TRUST-HARDENING.46a — measure the parent selector fallback` | Identifies the restricted selector pool and uses a common population for fold rates. |
+| `TRUST-HARDENING.46b` | `TRUST-HARDENING.46b — repair selectors from the full parent pool` | Reuses exact-width sources and checks child-binding feedback. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

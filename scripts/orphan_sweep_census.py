@@ -115,8 +115,7 @@ PATCHES = [
      "                    for o in &operands { crate::ir::intern::declined(*o, \"frame-fallback\"); }\n"
      "                    // Fallback must have"),
     ("src/gen/module.rs",
-     "pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool: &mut SignalPool) {\n",
-     "pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool: &mut SignalPool) {\n"
+     "    let orphans_at_entry = count_orphan_gates(m);\n",
      "    {\n"
      "        let mut used = vec![false; m.nodes.len()];\n"
      "        for n in &m.nodes { if let crate::ir::Node::Gate { operands, .. } = n {"
@@ -132,7 +131,8 @@ PATCHES = [
      "                eprintln!(\"ORPHANWHY {why} op={op:?}\");\n"
      "            }\n"
      "        }\n"
-     "    }\n"),
+     "    }\n"
+     "    let orphans_at_entry = count_orphan_gates(m);\n"),
 ]
 SWEEP_FILE = "src/gen/module.rs"
 SWEEP_CALL = "    let compacted = crate::ir::compact::compact_node_ids(m);\n"

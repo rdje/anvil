@@ -298,9 +298,9 @@ instead of creating fresh logic.
   gates; and on the population ANVIL actually emits, **80** survivors
   across **28 of 40** default-knob modules.
 - **The flat sample reached zero when the constraint ran twice.**
-  The identical test and the identical replacement are re-applied once
-  more after the last pass that can re-create the condition — one
-  mechanism at two call sites, decision `0124`. Re-measured over 40
+  The test runs again after the last pass that can re-create the condition
+  (decision `0124`). The late repair chooses an existing source of the
+  same width. Re-measured over 40
   modules, one per seed, at default knobs: **34.8 % -> 0.0 %** of the
   structured gates present, **0** folds in **0 of 40** modules. That is
   elimination on that corpus and not a reduction, and the test asserts
@@ -338,9 +338,11 @@ instead of creating fresh logic.
   and Icarus accept all 36. With the knob at `0.0` in the same scenarios,
   the same gate fails.
 - **A repair that cannot find an admissible source is reported as a skip.**
-  Parent repair can miss a width when its pool is limited to child-dependent
-  signals. The source must have that width and satisfy the acyclicity checks.
-  See [Generation by Construction](by-construction.md) for how often.
+  Parent repair looks first among child-dependent signals, then among earlier
+  signals in the full parent pool. The source must have the same width and
+  its combinational fan-in must exclude the gate under repair. Use
+  `--trace low` to read `skipped_decision_operands` in the module finalization event.
+  See [Generation by Construction](by-construction.md) for the measured sample.
 - Default `0.0` leaves the roll site unvisited, so the RNG stream and
   every emitted byte are unchanged.
 

@@ -411,15 +411,11 @@ fn pick_pool_entry_of_width(
 ///    catch, since it checks operand ids are in range and asserts nothing about
 ///    order or acyclicity.
 ///
-/// **Exposure (2) is closed by taking only a LEAF ENDPOINT — a node with no
-/// operands at all**, so its transitive fan-in is empty and it cannot reach
-/// anything, let alone the gate. That is stronger than it needs to be, and
-/// deliberately so: the obvious cheaper guard — *"take any node with a smaller
-/// `NodeId`"* — rests on `operand_id < gate_id`, which
-/// `ir::compact::compact_node_ids` **states as an IR invariant and which the tree
-/// does not satisfy.** Measured `2026-08-30` at seed 1, default knobs, knob **off**:
-/// gate 665 (`And`) reads operand 823. The false claim has its own owner,
-/// `IR-NODE-ORDER-CLAIM`; this function does not rely on it.
+/// **Exposure (2) is checked at the leaf endpoint.** Primary inputs and local
+/// state terminate the walk. A child output can depend on parent gates through
+/// its input bindings, so walk those before selecting it. Node IDs alone cannot
+/// establish reachability because compaction preserves the existing arena order
+/// (decision `0127`).
 ///
 /// **It never mints a node**, which is a third difference rather than an omission:
 /// `make_width_adapter` appends a fresh gate, and a *gate* is not a leaf endpoint.
@@ -437,9 +433,18 @@ pub(crate) fn pick_terminal_dep_bearing_post_construction(
     m: &Module,
     pool: &SignalPool,
     width: u32,
+    gate: NodeId,
 ) -> Option<NodeId> {
     pick_pool_entry_of_width(g, pool, width, |e| {
-        is_dep_bearing_source(m, e) && is_acyclic_leaf_endpoint(&m.nodes[e.node as usize])
+        is_dep_bearing_source(m, e)
+            && match &m.nodes[e.node as usize] {
+                Node::PrimaryInput { .. }
+                | Node::FlopQ { .. }
+                | Node::MemRead { .. }
+                | Node::FsmOut { .. } => true,
+                Node::InstanceOutput { .. } => !fan_in_reaches(m, e.node, gate),
+                Node::Constant { .. } | Node::Gate { .. } => false,
+            }
     })
 }
 
@@ -516,13 +521,9 @@ fn read_by_a_non_slice(m: &Module) -> Vec<bool> {
 /// module's only leaves are its primary inputs, so a selector width none of them has
 /// used to leave the structured gate folded, and the repair reported a skip.
 ///
-/// It takes an **existing** gate, under two conditions. The id must be below `gate`, so
-/// the replacement does not become a non-constant operand that outranks its reader,
-/// which is the one thing `Metrics::compute`'s forward walk cannot survive (decision
-/// `0127`). And walking its fan-in must not reach `gate`. Given the first condition the
-/// second is implied by the order property, but that property is tested over sampled
-/// seeds and not proved, and a false negative here would close a combinational loop,
-/// so the walk asks the graph directly.
+/// An existing source must precede its reader to preserve `Metrics::compute`'s
+/// forward depth walk (decision `0127`). Its fan-in must also exclude the reader.
+/// The walk checks the graph directly, including any instance input bindings.
 ///
 /// It still never mints a node: an adapter appended now would outrank `gate`.
 #[instrument(level = "trace", skip(g, m, pool))]
@@ -538,9 +539,8 @@ pub(crate) fn pick_existing_source_below_gate(
     })
 }
 
-/// Whether `from`'s combinational fan-in reaches `target`, by walking gate operands.
-/// Every other node kind ends the walk: a flop's `Q` is a clock-edge boundary and the
-/// rest have no operands.
+/// Walk gate operands and conservatively treat every bound child input as a
+/// dependency of its outputs. Local state terminates the walk at its clock edge.
 fn fan_in_reaches(m: &Module, from: NodeId, target: NodeId) -> bool {
     let mut stack = vec![from];
     let mut seen = vec![false; m.nodes.len()];
@@ -551,29 +551,21 @@ fn fan_in_reaches(m: &Module, from: NodeId, target: NodeId) -> bool {
         if std::mem::replace(&mut seen[id as usize], true) {
             continue;
         }
-        if let Node::Gate { operands, .. } = &m.nodes[id as usize] {
-            stack.extend(operands.iter().copied());
+        match &m.nodes[id as usize] {
+            Node::Gate { operands, .. } => stack.extend(operands.iter().copied()),
+            Node::InstanceOutput { instance, .. } => {
+                if let Some(child) = m.instances.iter().find(|child| child.id == *instance) {
+                    stack.extend(child.inputs.iter().map(|&(_, driver)| driver));
+                }
+            }
+            Node::PrimaryInput { .. }
+            | Node::Constant { .. }
+            | Node::FlopQ { .. }
+            | Node::MemRead { .. }
+            | Node::FsmOut { .. } => {}
         }
     }
     false
-}
-
-/// A node with **no operands**: its transitive fan-in is empty, so substituting it
-/// into any gate's operand list cannot close a combinational loop, whatever the
-/// rest of the graph looks like.
-///
-/// `Node::Constant` is deliberately **not** in this set even though it has no
-/// operands either — a constant decision operand is the defect the caller exists to
-/// remove, so admitting one would make the repair a no-op.
-fn is_acyclic_leaf_endpoint(node: &Node) -> bool {
-    match node {
-        Node::PrimaryInput { .. }
-        | Node::FlopQ { .. }
-        | Node::MemRead { .. }
-        | Node::FsmOut { .. }
-        | Node::InstanceOutput { .. } => true,
-        Node::Constant { .. } | Node::Gate { .. } => false,
-    }
 }
 
 /// Build a Slice or replicating Concat (+ Slice) that adapts a source

@@ -104,6 +104,7 @@ CANDIDATE_NAMES = [c[0] for c in CANDIDATES]
 # the reason. S6 holds this list against the function, so an exclusion is a
 # recorded decision rather than an omission nobody can see.
 NON_CANDIDATES = {
+    "count_gates": "read-only trace audit — takes `&Module` and counts gates",
     "count_orphan_gates": "read-only audit — takes `&Module` and returns a count",
     FINALIZE: "the function under inspection itself",
 }

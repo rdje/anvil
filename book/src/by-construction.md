@@ -279,15 +279,28 @@ nothing about this.
 A repo-owned gate, `tool_matrix --decision-operand-gate`, holds this in the
 downstream tools. It is described in the [knobs chapter](knobs.md).
 
-The December 3 `all-live` sample retains 345 folds among 37,751 structured
-gates across seeds 1–5. All of them are in seven parent modules. Their
+The December 3 `all-live` sample at `79fff20a` retained 345 folds among 37,751
+structured gates across seeds 1–5. All of them were in seven parent modules. Their
 selector widths are one bit (73 gates), two bits (194), or three bits (78).
-The parent finalizer shares the pool it uses for output repair with the
-selector repair. That pool holds only child-dependent signals when they
-are available. Every retained fold in this sample has an earlier local
+The parent finalizer shared the child-dependent output-repair pool with the
+selector repair. Every retained fold in that sample had an earlier local
 signal of the required width in the finished IR. A five-seed flat control
 with memory and FSM templates disabled had zero folds among 9,188 retained
 structured gates.
+
+After trying the preferred pool, the selector repair now checks earlier
+signals in the full parent pool. It reuses a signal of the same width and
+leaves the child-dependent output-root policy in place. The repair follows
+child input bindings when checking for feedback. For example, a two-bit child
+output cannot select a parent `case` whose result drives that child's input.
+An earlier two-bit parent input can supply the selector.
+
+After this repair, `all-live` seeds 1–5 retained 32,008 structured gates and
+the emitter folded none of them. The generator made 572 substitutions and
+reported zero skips. The replacement spends a seeded random choice, so the
+retained gate total can change as well as the fold count. The six standard
+reproducibility samples were byte-identical. The hunt self-test requires zero
+folds in its four dynamic-selector profiles and keeps a fold at `default`.
 
 **The five flop `Q` registers are this same fold, not a second form.** Over
 four windows, 160 modules holding 4,357 flops, all 16 unread flops are read in

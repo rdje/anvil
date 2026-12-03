@@ -594,7 +594,7 @@ fn build_leaf_module_dispatch(
     );
     cone::drain_flop_worklist(g, &mut m, &mut pool, &mut worklist);
 
-    finalize_generated_module(g, &mut m, &mut pool);
+    finalize_generated_module(g, &mut m, &mut pool, None);
     m
 }
 
@@ -611,7 +611,12 @@ pub(super) fn sample_leaf_interface_profile(g: &mut Generator) -> ModuleInterfac
     }
 }
 
-pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool: &mut SignalPool) {
+pub(super) fn finalize_generated_module(
+    g: &mut Generator,
+    m: &mut Module,
+    pool: &mut SignalPool,
+    decision_fallback_pool: Option<&SignalPool>,
+) {
     // Stage counts for the Rule-18 audit (`RULE-18-COMPACTION.1`): what construction
     // handed over, before any cleanup pass runs. Read-only, so no RNG and no output moves.
     let orphans_at_entry = count_orphan_gates(m);
@@ -696,7 +701,7 @@ pub(super) fn finalize_generated_module(g: &mut Generator, m: &mut Module, pool:
     // gate and its losing arms stay declared, driven and read by nobody.
     // Default-off; the sibling above is default-on.
     let (repaired_decision_operands, skipped_decision_operands) =
-        repair_static_fold_decision_operands(g, m, pool);
+        repair_static_fold_decision_operands(g, m, pool, decision_fallback_pool);
 
     // Parent-planned exact data interfaces are load-bearing in Phase 4:
     // if a profiled input would otherwise shrink or prune away, make it
@@ -888,31 +893,27 @@ fn repair_constant_output_roots(g: &mut Generator, m: &mut Module, pool: &mut Si
 ///    nothing from the RNG and touches no node ⇒ DUT output is byte-identical
 ///    (`.4a1`'s `aggregate_array_prob` idiom, and the reason `tests/snapshots.rs`
 ///    is untouched by the landing commit).
-/// 2. **Selection goes through the post-construction picker**, which reads the node
-///    rather than the pool's stale `DepSet` and prefers a leaf endpoint, so the
-///    substitution cannot close a combinational loop. Both differences answer
-///    *measured* defects rather than caution — see
-///    [`cone::pick_terminal_dep_bearing_post_construction`]. When no leaf has the
-///    width, an existing lower-id gate is used instead, after its fan-in is walked —
-///    [`cone::pick_existing_source_below_gate`].
+/// 2. **Selection goes through the post-construction picker**, which rejects
+///    constants and prefers a leaf endpoint. When no eligible leaf has the width,
+///    [`cone::pick_existing_source_below_gate`] checks earlier nodes and their
+///    fan-in. Hierarchical parents can then try their full construction pool.
+///    This gives selectors access to local signals while output-root repair keeps
+///    its child-dependent pool.
 /// 3. **The repaired gate's `DepSet` is recomputed**, because `intern_gate`
-///    supplies it once and swapping an operand afterwards leaves it stale. Only
-///    the gate's own set is refreshed; its readers keep theirs, exactly as the
-///    cleanup passes above leave them. That staleness is *conservative* here — the
-///    displaced operand was a `Constant` with an empty `DepSet`, so a repaired
-///    gate's deps can only grow, and an under-reported set can never tell a
-///    consumer that a node is constant when it is not.
+///    supplies it once and swapping an operand afterwards leaves it stale.
+///    The repair refreshes the changed gate directly, like the cleanup passes
+///    above. Its readers keep their recorded sets.
 ///
 /// The displaced `Node::Constant` is not a `Node::Gate`, so it can strand no orphan
 /// gate; if nothing else reads it, `compact_node_ids` below removes it.
 ///
-/// Returns `(substituted, skipped)`. A skip is a gate for which the pool held no
-/// admissible source of that width, leaf or lower-id gate. The count is returned
-/// rather than swallowed, because a skip leaves a statically folded gate behind.
+/// Returns `(substituted, skipped)`. A skip leaves a statically folded gate
+/// because the available pools have no admissible source of its selector width.
 fn repair_static_fold_decision_operands(
     g: &mut Generator,
     m: &mut Module,
-    pool: &mut SignalPool,
+    pool: &SignalPool,
+    fallback_pool: Option<&SignalPool>,
 ) -> (u32, u32) {
     if g.cfg.dynamic_decision_operand_prob <= 0.0 {
         return (0, 0);
@@ -945,10 +946,21 @@ fn repair_static_fold_decision_operands(
         ) {
             continue;
         }
-        let leaf = cone::pick_terminal_dep_bearing_post_construction(g, m, pool, operand_width);
-        let Some(replacement) = leaf
-            .or_else(|| cone::pick_existing_source_below_gate(g, m, pool, operand_width, node_id))
-        else {
+        let replacement =
+            cone::pick_terminal_dep_bearing_post_construction(g, m, pool, operand_width, node_id)
+                .or_else(|| {
+                    cone::pick_existing_source_below_gate(g, m, pool, operand_width, node_id)
+                })
+                .or_else(|| {
+                    cone::pick_existing_source_below_gate(
+                        g,
+                        m,
+                        fallback_pool?,
+                        operand_width,
+                        node_id,
+                    )
+                });
+        let Some(replacement) = replacement else {
             skipped += 1;
             continue;
         };
@@ -1322,7 +1334,81 @@ fn count_gates(m: &Module) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ir::Instance;
+    use crate::ir::{Instance, InstanceRole};
+
+    #[test]
+    fn parent_decision_repair_uses_local_fallback_and_rejects_child_feedback() {
+        let input = 0;
+        let literal = 1;
+        let child_output = 2;
+        let receiver = 3;
+        let instance = 0;
+        let mut m = Module {
+            nodes: vec![
+                Node::PrimaryInput { port: 0, width: 2 },
+                Node::Constant { width: 2, value: 0 },
+                Node::InstanceOutput {
+                    instance,
+                    port: 1,
+                    width: 2,
+                },
+                Node::Gate {
+                    op: GateOp::CaseMux,
+                    operands: vec![literal, input, literal],
+                    width: 2,
+                    deps: DepSet::from_port(0),
+                },
+            ],
+            instances: vec![Instance {
+                id: instance,
+                name: "u".into(),
+                module: "child".into(),
+                role: InstanceRole::PlannedChild,
+                inputs: vec![(0, receiver)],
+                param_bindings: vec![],
+            }],
+            ..Module::default()
+        };
+        let mut g = Generator::new(crate::Config {
+            dynamic_decision_operand_prob: 1.0,
+            ..Default::default()
+        });
+        let mut preferred = SignalPool::new();
+        preferred.add(
+            child_output,
+            2,
+            DepSet::from_instance_output_virtual(instance, 1),
+        );
+        let mut full = preferred.clone();
+        full.add(input, 2, DepSet::from_port(0));
+
+        assert_eq!(
+            repair_static_fold_decision_operands(&mut g, &mut m, &preferred, None),
+            (0, 1),
+            "selecting the child output would feed the receiver back into itself"
+        );
+        assert_eq!(
+            repair_static_fold_decision_operands(&mut g, &mut m, &preferred, Some(&full)),
+            (1, 0)
+        );
+        let Node::Gate { operands, .. } = &mut m.nodes[receiver as usize] else {
+            panic!("expected a structured gate");
+        };
+        assert_eq!(operands[0], input);
+        operands[0] = literal;
+
+        m.instances[0].inputs[0].1 = input;
+        assert_eq!(
+            repair_static_fold_decision_operands(&mut g, &mut m, &preferred, Some(&full)),
+            (1, 0)
+        );
+        let Node::Gate { operands, deps, .. } = &m.nodes[receiver as usize] else {
+            panic!("expected a structured gate");
+        };
+        assert_eq!(operands[0], child_output);
+        assert!(deps.contains_instance_output_virtual(instance, 1));
+        assert_eq!(m.nodes.len(), 4);
+    }
 
     // CAPABILITY-BREADTH-EXPANSION.2b (decision 0024): Mealy FSM outputs.
     #[test]

@@ -708,20 +708,19 @@ def self_test(binary: pathlib.Path) -> int:
     except SweepError as e:
         row("S11 exactly the structure profiles refuse a constant selector", False, str(e))
 
-    # S12 checks the structured cases retained in real designs. The static-fold path
-    # must stay reachable at default. The parent repair can skip candidates in
-    # `all-live`, so that profile keeps its allowance until TRUST-HARDENING.46b.
+    # S12 requires zero folds in the retained gates of the refusing profiles.
+    # The static-fold path must stay reachable at default.
     try:
         known_keys = set(dump_config(binary, None))
         work = ROOT / ".cache/scratch/hunt/selftest/folds"
+        profiles = [*sorted(REFUSING_PROFILES), "default"]
         counts = {n: structured_gates(binary, derive_config(binary, n, known_keys), range(1, 4), work / n)
-                  for n in ("qualifiers-max", "structured-emission-max", "motif-max", "all-live", "default")}
+                  for n in profiles}
         strict = all(counts[n][0] > 0 and counts[n][1] == 0
-                     for n in ("qualifiers-max", "structured-emission-max", "motif-max"))
-        allowed = counts["all-live"][0] > 0 and counts["all-live"][1] * 50 < counts["all-live"][0]
+                     for n in REFUSING_PROFILES)
         kept = counts["default"][1] > 0
         row("S12 refusing profiles keep their selectors live, and default keeps the fold path",
-            strict and allowed and kept, f"present, folded: {counts}")
+            strict and kept, f"present, folded: {counts}")
     except SweepError as e:
         row("S12 refusing profiles keep their selectors live, and default keeps the fold path", False, str(e))
 
