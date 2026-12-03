@@ -426,8 +426,6 @@ generate loops across the five designs. The `sv2023-upopts` preset targets
 IEEE 1800-2023. It emitted 76 `union soft` overlays on the same seed numbers.
 The Yosys netlist equivalence census excludes that preset by default.
 
-The eleven effective profiles share 48 of 96 config keys after the identity
-calibration below.
 Selector refusal stays enabled in `all-live`, `motif-max`, `qualifiers-max` and
 `structured-emission-max`, where a constant selector can remove the procedural
 form being exercised. The other profiles retain the default selector behavior
@@ -449,6 +447,53 @@ The `duplication` profile uses the unrestricted arithmetic operand rate and a
 operand and 443 muxes with repeated arms. At the previous arithmetic rate of
 0.5, the same seed numbers gave zero repeated arithmetic operands and 408
 repeated-arm muxes. The profile self-test checks both emitted shapes.
+
+### Five-seed hunt profile census
+
+At `0ae5bab3` on 2026-12-03, each of the eleven profiles produced five designs
+with more than five gates, for 55 designs total. The effective configs shared
+48 of 96 keys. Counts below cover seeds 1–5 and sum across emitted modules
+unless the row counts designs or gives a maximum.
+
+| Profile | Measured shape |
+| --- | --- |
+| `default` | 167 folded `case`, `casez` and for-fold gates |
+| `arithmetic-heavy` | 2,561 multiplication gates |
+| `deep-hierarchy` | Maximum module depth 3 |
+| `structured-emission-max` | 5,748 combinational functions and 22 nested generate loops |
+| `sv2023-upopts` | 76 `union soft` declarations |
+| `motif-max` | Four designs with memory. The 40-seed cohort above also observed FSMs and clock-domain promotion. |
+| `types-max` | Four designs with width overrides, three with packed structs, and one with packed arrays |
+| `qualifiers-max` | 4,841 `unique` cases and 2,351 `priority` cases |
+| `dedup-identity` | Maximum module depth 3 with all four passes enabled. These seeds had zero bisimulation flop merges. |
+| `duplication` | 21 arithmetic gates with repeated operands and 114 muxes with repeated arms |
+| `all-live` | 148 nested generate loops, three designs with memories, two with FSMs, and three with width overrides |
+
+From the repository root with a release binary, derive the configs, collect
+knob rolls, and generate the first mixed design and its shape manifest. Repeat
+the second command with seeds 2–5 and the other profile config files for the
+rest of the cohort.
+
+```bash
+python3 scripts/hunt_sweep.py --derive-only --firing-seeds 5 \
+  --config-dir .cache/scratch/hunt-breadth/config
+target/release/anvil --config .cache/scratch/hunt-breadth/config/all-live.json \
+  --seed 1 --out .cache/scratch/hunt-breadth/all-live/1
+```
+
+Verilator 5.054 accepted seed 1 of both `all-live` and `sv2023-upopts` through
+the hunt sweep. Both Yosys plans and Verilator accepted `motif-max` seeds 11
+and 12, `types-max` seeds 5 and 6, and `duplication` seed 1. Paired-plan
+synthesis for the revised `all-live` and `dedup-identity` profiles remains to
+be checked.
+
+The August 2026 campaign (`39704c99`) used the earlier profiles. Ten profiles
+completed 960 artifacts with 957 clean and three findings. `all-live` aborted
+in the emitter on seed 47. The November 2026 warning census (`e6cde417`) also
+used the earlier profiles. Of 440 Yosys attempts, 402 completed with zero
+warnings and 38 rejected `union soft`. The table above measures emitted
+shapes for the revised profiles. The earlier totals apply to their original
+configurations and tool versions.
 
 ## Why not use the oracle to filter?
 

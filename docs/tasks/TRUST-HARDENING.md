@@ -279,7 +279,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING.20d`
   Status: `in-progress`
   Goal: `Verify the repaired profile set at the feature boundary.`
-  Children: `TRUST-HARDENING.20d1`, `TRUST-HARDENING.20d2`
+  Children: `TRUST-HARDENING.20d1`, `TRUST-HARDENING.20d2`, `TRUST-HARDENING.20d3`
   Acceptance: `Verify the fixed cohort through the public campaigns, explain the measured per-profile surfaces and review historical reach claims against what their saved cohorts actually ran.`
   Verification: `pending`
   Commit: `pending`
@@ -292,10 +292,17 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.20d1 — exercise duplicate arithmetic operands`
 
 - ID: `TRUST-HARDENING.20d2`
-  Status: `pending`
-  Goal: `Record the repaired cohort and verify the remaining live campaign paths.`
-  Acceptance: `Check five design seeds in every profile, reconcile the historical and current cohorts, and run scoped downstream acceptance on the changed mixed, identity, duplication and language-profile shapes.`
-  Verification: `pending`
+  Status: `done`
+  Goal: `Record the repaired cohort and run scoped lint on the changed mixed and language-target profiles.`
+  Acceptance: `Check five design seeds in every profile and reconcile the historical and current cohorts. Verify all-live and sv2023-upopts through the public Verilator campaign, with the duplication, motif and type runs retained from their leaves. Track the remaining guarded synthesis separately so the shared-host window does not delay the verified cohort.`
+  Verification: `2026-12-03 at 0ae5bab3: 55/55 designs contain more than five gates, 48/96 keys are shared, and the ten configs unaffected by .20d1 and their 50 emitted designs are byte-identical to the preceding comparison. The book records one or more measured shapes per profile. Five motif seeds have no FSM, but .20a observes nine over 40. Dedup identity has all four passes enabled and zero bisimulation merges in this cohort. Verilator 5.054 accepts seed 1 of all-live and sv2023-upopts through hunt_sweep.py, with 1 clean and zero failures or declines in each. Historical audit: the saved Pass A report at 39704c99 has ten completed profiles, 960 artifacts, 957 clean and three findings, and all-live exit 101 with no summary. PHASE-4-HIERARCHY.4 and SIGNOFF-AUTOMATION-EXPANSION.4a own the historical input-binding and emission failures. The release binary now generates seed 47 from the archived all-live config. The corrected e6cde417 census records 402 warning-free completions in 440 attempts and 38 soft-union syntax errors. The two campaign totals apply to their earlier configs. Rechecked historical aggregates and saved configs; no full historical replay was performed. .20d3 owns the remaining synthesis.`
+  Commit: `TRUST-HARDENING.20d2 — record measured hunt profile coverage`
+
+- ID: `TRUST-HARDENING.20d3`
+  Status: `deferred`
+  Goal: `Complete the focused paired-plan synthesis check for the revised mixed and deduplication profiles.`
+  Acceptance: `After the active shared-host work releases its window, use the public hunt sweep with both Yosys plans for one revised all-live seed and one dedup-identity seed. Report the completion or measured tool limit per profile in the book and close .20d and .20. The .20d2 cohort and the both-plan checks for motif, types and duplication are already complete.`
+  Verification: `Pending an explicitly coordinated window. LinkedSpec is active, with StitchCAD next. The expected work is one guarded job with two serial cases.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.20e`
@@ -621,8 +628,8 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 7 | `TRUST-HARDENING.20d2` | `pending` | Record the cohort and verify the remaining downstream paths. |
-| 7.1 | `TRUST-HARDENING.61` | `pending` | Reconcile the fractional-duplication contract after the cohort closes. |
+| 7 | `TRUST-HARDENING.61` | `pending` | Reconcile the fractional-duplication contract. |
+| 7.1 | `TRUST-HARDENING.20d3` | `deferred` | Take the first coordinated window for the remaining two synthesis cases. |
 | 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
 | 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
 | 10 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
