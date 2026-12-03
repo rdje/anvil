@@ -228,16 +228,21 @@ def top_outputs(source: str) -> list[str]:
     span = top_span(source)
     if span is None:
         return []
-    text = source[span[0]:span[1]]
-    return re.findall(r"\boutput\s+(?:logic\s+)?(?:\[[^\]]*\]\s*)?(\w+)", text[:text.index(");")])
+    header, delimiter, _ = source[span[0]:span[1]].partition(");")
+    if not delimiter:
+        return []
+    declaration = (r"\boutput\s+(?:\w+(?:::\w+)*(?:\s+(?:signed|unsigned))?\s+)?"
+                   r"(?:\[[^\]]+\]\s*)*(\w+)\s*(?=,|$)")
+    return re.findall(declaration, header)
 
 
 def invert_top_output(source: str, name: str) -> str | None:
-    """The same design with the top's output `name` inverted, or None if it has no plain drive."""
+    """Invert a continuous drive to the top's output or one of its packed members."""
     span = top_span(source)
     if span is None:
         return None
-    match = re.search(rf"^(\s*assign\s+{re.escape(name)}\s*=\s*)([^;]+);", source[span[0]:span[1]], re.M)
+    member = r"(?:\s*(?:\.\s*\w+|\[\s*\d+\s*\]))?"
+    match = re.search(rf"^(\s*assign\s+{re.escape(name)}{member}\s*=\s*)([^;]+);", source[span[0]:span[1]], re.M)
     if not match:
         return None
     a, b = span[0] + match.start(), span[0] + match.end()
@@ -245,7 +250,7 @@ def invert_top_output(source: str, name: str) -> str | None:
 
 
 def plant_mismatch(source: str) -> str | None:
-    """The same design with its first plainly driven top output inverted, or None if it has none."""
+    """Invert one continuous top output drive, including a packed member's drive."""
     for name in top_outputs(source):
         broken = invert_top_output(source, name)
         if broken is not None:
@@ -1197,6 +1202,14 @@ def self_test() -> int:
           resets_in("input logic rst_n, input logic rst_n_b,") == ["rst_n", "rst_n_b"] and resets_in("input logic a") == [])
     inverted = plant_mismatch("module t(input logic a, input logic b, output logic o_0);\n    assign o_0 = a & b;\nendmodule\n")
     check("S8 a plant inverts one top output", inverted is not None and "~(a & b)" in inverted)
+    packed = """typedef struct packed { logic [3:0] data; logic flag; } result_t;
+module t(input logic [3:0] a, output result_t o);
+    assign o.data = a;
+    assign o.flag = ^a;
+endmodule
+"""
+    check("a packed-output plant inverts one member and leaves the other drive intact",
+          top_outputs(packed) == ["o"] and plant_mismatch(packed) == packed.replace("o.data = a;", "o.data = ~(a);"))
     check("S9 no plain output drive is reported, not guessed", plant_mismatch("module t(input logic a, output logic o);\nassign w = a;\nendmodule\n") is None)
     script = equiv_script(pathlib.Path("g.sv"), pathlib.Path("h.sv"), 'synth -noabc; abc -script "+strash;map"; opt -fast; stat; check', 4, ["rst_n"], 30)
     check("S10 the script keeps the plan, flattens, and drops the reports",
@@ -1489,6 +1502,14 @@ def self_test() -> int:
         check("S51 --design answers for both plans, states its bound, and a plant reads confirmed",
               code == 0 and [r["verdict"] for r in clean["rows"]] == ["proved", "proved"] and [r["plan"] for r in clean["rows"]] == ["without-abc", "with-abc"]
               and clean["cycles"] == 2 and clean["limit_s"] == 20 and clean["control"]["replay"]["verdict"] == "confirmed")
+        (unit / "packed.sv").write_text(packed)
+        code, packed_result = json_out("--design", str(unit / "packed.sv"), "--work", str(unit / "packed"),
+                                        "--plant", "--cycles", "2", "--limit", "20")
+        packed_replay = (packed_result.get("control") or {}).get("replay", {})
+        witness = packed_replay.get("first_difference") or {}
+        check("--design confirms the planted field and identifies its packed output bit",
+              code == 0 and [row["verdict"] for row in packed_result["rows"]] == ["proved", "proved"]
+              and packed_replay.get("verdict") == "confirmed" and (witness.get("output"), witness.get("bit")) == ("o", 4))
         code, bug = json_out("--design", str(unit / "m.sv"), "--work", str(unit / "bug"), "--cycles", "2", "--limit", "20")
         check("S52 --design carries a counterexample and its replay in the JSON, and exits 0, since it is a verdict and not a floor",
               code == 0 and bug["control"] is None and all(r["verdict"] in ("counterexample", "proved") for r in bug["rows"])

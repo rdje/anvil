@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `TRUST-HARDENING`
-- next_action: `TRUST-HARDENING.52` — plant and replay a mismatch on a packed struct output.
+- next_action: `TRUST-HARDENING.20` — measure and repair profiles with insufficient runnable designs.
 - in_flight_uncommitted: none
 - blockers: `TRUST-HARDENING.8d3` awaits operator review. Its draft is preserved at `.cache/scratch/abc-fallback/operator-review/`.

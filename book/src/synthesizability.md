@@ -683,6 +683,15 @@ That design has no answer within 4 cycles in 30 s, and is proved within 2. In JS
 like any other. A planted mismatch differs from its first step, so one proved at any bound stops
 the run.
 
+A mismatch control can invert one continuously assigned member of a packed output.
+For `output result_t o`, for example, the checker changes `assign o.data = a;`
+to `assign o.data = ~(a);` and keeps the remaining field drives. The replay names
+the position in the packed port. A four-bit `data` above a one-bit `flag`
+produced a confirmed difference at `o[4]`. In a source census of five seeds per
+hunt profile, `all-live` seed 4 was the only one of 55 designs without a plant.
+With member drives supported, all 55 had a plant and the previous 54 plants
+were byte-identical.
+
 In the November 7 timeout census, the same 2 seeds in 10 profiles went from 24 `proved`
 and 16 `timeout` to 24 `proved`, 14 `timeout` and 2 `counterexample`, with no error. The
 two counterexamples are the [Yosys bug below](#a-real-yosys-bug-found-by-a-replay), on

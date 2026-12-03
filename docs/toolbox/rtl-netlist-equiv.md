@@ -153,7 +153,7 @@ it takes `-ignore_gold_x` to ask the question I meant.
   keeps a `timeout` when it runs out of time, produces no defined bits or cannot confirm a difference.
 - **18 start states are a sample**, so a bit that moves on a rarer start could still read `confirmed`.
 - **A replay needs Icarus and Verilator.** Without Verilator a difference stays a `lead`, and says so.
-- **A plant cannot reach a struct output**, so a design with only those gets no control. `TRUST-HARDENING.52` owns that.
+- **A plant can invert one packed output member.** The replay reports its bit index in the packed port.
 - **`sv2023-upopts` is skipped**, because Yosys cannot parse `union soft`. The warning census reports that.
 - **The column needs a checkout and `python3`.** An installed `tool_matrix` with neither records no column, and says why.
 - **Zero counterexamples in 60 answered cases is not a clean bill.** It is 4 cycles, on one tool, over 5 seeds per

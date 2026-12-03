@@ -497,11 +497,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.51c — verify synthesis localization end to end`
 
 - ID: `TRUST-HARDENING.52`
-  Status: `pending`
+  Status: `done`
   Goal: `Plant a mismatch on a design whose top outputs are in a struct.`
   Acceptance: `From .49. plant_mismatch returned nothing on all-live seed 4, whose only output is a packed struct, so that design gets no control, and the census moves on to the next seed. Nothing went wrong in any census so far, but a profile made only of such designs would reach the no-caught-mismatch floor for a reason that has nothing to do with the bench. Measure how many designs per profile have no plantable output, and plant on the struct's bits, with a planted struct output reading confirmed and read back through the replay.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-03. Compared plants on the same 55 generated sources, five seeds across every hunt profile. Before, all-live was 1 of 5 missing (seed 4) and each of the other ten profiles was 0 of 5. After, every profile was 0 of 5, and the 54 existing plant texts were byte-identical. The historical all-live seed 4 source also gains only the inversion of its first packed field. The small public --design --plant fixture proves two cycles of the unaltered design on both plans and confirms the planted field at o[4] in Icarus and all 18 Verilator starts. The 55-design census measured source-level plantability; the historical full design was not replayed.`
+  Commit: `TRUST-HARDENING.52 — plant mismatches on packed output fields`
 
 - ID: `TRUST-HARDENING.53`
   Status: `pending`
@@ -563,7 +563,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 6 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
 | 7 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
 | 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
 | 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
@@ -723,6 +722,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.52` | Same five seeds across all 11 profiles before and after, historical field comparison, real `--design --plant`, pinned hygiene and mdBook. | One missing plant becomes zero. The other 54 stay byte-identical. Icarus and 18 Verilator starts confirm the planted packed bit. |
 | `2026-12-03` | `TRUST-HARDENING.51c` | Real Yosys, Icarus and Verilator through both `--design` plans and the nested module replay. Planted pass and skipped checkpoint. Public report-format control on `--mux-if-gate` and `--sv-version-gate`, with a resume. | Both scopes named `opt_muxtree`. The plant named its later stage. All 12 module and 6 design reports preserved localization on both invocations. |
 | `2026-12-03` | `TRUST-HARDENING.51b` | Both real unflattened plans, changed child-interface control, Cargo check, pinned hygiene and mdBook, and release commit tests. | The two module replays name `opt_muxtree`. The interface guard rejects the unmatched checkpoint. Rust retains the result and conditionally rechecks older confirmed rows. |
 | `2026-12-03` | `TRUST-HARDENING.51a` | `--design` on the Yosys 0.68 reproducer, a 64-step sampled replay, staged mismatch and deadline controls, and the pinned mdBook gate. | Both plans and the sampled witness named `opt_muxtree`. The control recorded the inaccessible stage and named the later plant. A forced deadline returned unavailable. |
@@ -769,6 +769,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.52` | `TRUST-HARDENING.52 — plant mismatches on packed output fields` | Selects the declared output and inverts a single member drive. |
 | `TRUST-HARDENING.51c` | `TRUST-HARDENING.51c — verify synthesis localization end to end` | Closes `.51` after real witnesses and public report paths are checked. |
 | `TRUST-HARDENING.51b` | `TRUST-HARDENING.51b — preserve module synthesis localization` | Preserves confirmed whole-design and module localization in tool matrix reports. |
 | `TRUST-HARDENING.51a` | `TRUST-HARDENING.51a — localize whole-design replay differences` | Replays the confirmed witness at actual Yosys pass boundaries. |
