@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.60`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -163,11 +163,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.8d4 — sample RTL and netlists after proof timeouts`
 
 - ID: `TRUST-HARDENING.8d5`
-  Status: `pending`
+  Status: `done`
   Goal: `Run the whole ladder over the census, and state what remains unanswered.`
   Acceptance: `The census's 40 of 100 timeouts, re-measured through every route that landed, profile by profile, with what each verdict claims, what still has no answer of any kind, and the cost. Closes .8d.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-03. Repeated the 100-case seed/profile schedule on current RTL at 054b935c with Yosys 0.68+post, Icarus 13.0 and Verilator 5.054. python3 scripts/rtl_netlist_equiv.py --seeds 5 --cycles 4 --limit 30 --json under the 90% RAM guard, with a separate ignored work directory to retain the November input. 61 whole-design proofs, 2 hierarchical proofs, 28 sampled agreements, 7 timeouts, 2 confirmed counterexamples and 0 errors. All 10 planted mismatches confirmed. Five timeouts retain a two-cycle proof. Arithmetic-heavy seed 0 and deep-hierarchy seed 4 without ABC remain without proof or simulation agreement. The 35 sampled checks took 2,144 s of the 11,504 s wall-clock run. Both counterexamples reproduced the known dedup-identity seed 0 miscompile on the same RTL and netlist bytes. The ABC plan exposed a different bit at step four on different stimulus. The regenerated deep-hierarchy seed 1 differs from the retained source. The mdBook records all ten profiles and the scope of each verdict. This verifies the active ladder and leaves .8d3 to its operator review.`
+  Commit: `TRUST-HARDENING.8d5 — record the 100-case equivalence census`
 
 
 - ID: `TRUST-HARDENING.9`
@@ -530,11 +530,17 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `2026-12-03. Compared the example and artifact location with the committed report types and tool_matrix retention path. The abbreviated JSON parses with the expected plan, proof depth and module name. The pinned mdBook build and tests passed.`
   Commit: `TRUST-HARDENING.59 — explain the module replay report`
 
+- ID: `TRUST-HARDENING.60`
+  Status: `pending`
+  Goal: `Resolve intermittent job-control warnings from the macOS RAM guard.`
+  Acceptance: `A long scripts/ram_guard.sh --threshold 90 census repeatedly reported child setpgid: Operation not permitted. Identify which child operation emits the warning and repair the source while preserving whole-workload cancellation. Cover normal completion and threshold abort under the macOS runner. Scheduled behind the product leaves because the census and its Yosys child had the same dedicated group, and a forced 91% reading stopped both probe processes and returned 99.`
+  Verification: `The live process-group check and isolated forced-abort control passed on 2026-12-03. Short traces with 119 simulated readings and 174 real readings did not reproduce the warning.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 3 | `TRUST-HARDENING.8d5` | `pending` | A census through all of it says what remains unanswered, and closes `.8d`. |
 | 4 | `TRUST-HARDENING.58` | `pending` | Resume can reuse a skipped equivalence column after its runner becomes available. |
 | 5 | `TRUST-HARDENING.51` | `pending` | A confirmed row says a netlist is wrong, and naming the pass took a scratch script. |
 | 6 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
@@ -561,6 +567,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
 | 28 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
 | 29 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
+| 30 | `TRUST-HARDENING.60` | `pending` | Find the source of the intermittent guard warning after product work. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -696,6 +703,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.8d5` | Guarded 100-case census at four cycles and 30 solver seconds, JSON tally and replay comparison, and the pinned mdBook gate. | 61 whole-design proofs, 2 hierarchical proofs, 28 sampled agreements, 7 timeouts, 2 confirmed counterexamples and 0 errors. All ten planted mismatches were confirmed. |
 | `2026-12-03` | `TRUST-HARDENING.8d4` | `python3 scripts/rtl_netlist_equiv.py --self-test`, `--design` on the four-cycle multiplier control, `cargo check --all-targets`, 22 focused Rust tests, `scripts/hygiene.sh` and `scripts/book_gate.sh`. | 85 self-test rows passed. The CLI reported `simulated_agree` and retained the two-cycle proof on both plans. Real-tool controls confirmed an inversion and rejected an entirely unknown trace. A controlled deadline stopped its test tool and the process it started. Cargo used local storage seeded with checksum-verified archives from the read-only shared toolchain cache. |
 | `2026-12-03` | `TRUST-HARDENING.59` | Validated the JSON example, compared fields with `tool_matrix`, and ran the pinned mdBook gate. | The report example builds and explains the scope of each proof and replay field. |
 | `2026-12-02` | `TRUST-HARDENING.8d2.2` | Self-test, historical `--design` on both synthesis plans, 21 focused Rust tests, cargo check, pinned hygiene and mdBook. | 80 self-test rows pass. Both plans reproduce and confirm a local difference at step four. |
@@ -737,6 +745,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.8d5` | `TRUST-HARDENING.8d5 — record the 100-case equivalence census` | Publishes the measured limits of the active ladder and schedules the guard-warning follow-up. |
 | `TRUST-HARDENING.8d4` | `TRUST-HARDENING.8d4 — sample RTL and netlists after proof timeouts` | Adds a bounded simulation result and keeps the remaining profile census on `.8d5`. |
 | `TRUST-HARDENING.59` | `TRUST-HARDENING.59 — explain the module replay report` | Documents verified behavior while `.8d3` awaits operator review. |
 | `TRUST-HARDENING.8d2.2` | `TRUST-HARDENING.8d2.2 — replay original modules after a timeout` | Completes the module fallback and schedules `.58`. |

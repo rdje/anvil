@@ -540,6 +540,58 @@ The checker reports one of these verdicts:
 | `timeout` | No answer at the bound in the time allowed. [Smaller bounds are then asked](#what-a-timeout-says), and `proved_cycles` says how far a proof reached |
 | `error` | Yosys failed, which is never a proof |
 
+### December 3 census
+
+This run generated seeds 0 through 4 for each profile at `054b935c`, then
+checked both synthesis plans at four cycles and 30 seconds of solver time per
+question. The tools were Yosys 0.68+post, Icarus 13.0, and Verilator 5.054. It
+used the active bounded, module, and simulation checks. The unbounded ABC
+proof is still under operator review.
+
+| Profile | Whole-design proof | Module proof | Sampled agreement | Confirmed difference | Timeout | Reported seconds |
+| --- | --- | --- | --- | --- | --- | --- |
+| `all-live` | 1 | 2 | 4 | 0 | 3 | 1,865 |
+| `arithmetic-heavy` | 2 | 0 | 6 | 0 | 2 | 1,363 |
+| `dedup-identity` | 0 | 0 | 8 | 2 | 0 | 3,029 |
+| `deep-hierarchy` | 2 | 0 | 6 | 0 | 2 | 3,182 |
+| `default` | 10 | 0 | 0 | 0 | 0 | 49 |
+| `duplication` | 8 | 0 | 2 | 0 | 0 | 88 |
+| `motif-max` | 10 | 0 | 0 | 0 | 0 | 31 |
+| `qualifiers-max` | 10 | 0 | 0 | 0 | 0 | 108 |
+| `structured-emission-max` | 10 | 0 | 0 | 0 | 0 | 137 |
+| `types-max` | 8 | 0 | 2 | 0 | 0 | 205 |
+| Total | 61 | 2 | 28 | 2 | 7 | 10,056 |
+
+All ten planted mismatches were confirmed. The full run took about 3 hours
+12 minutes. Reported seconds sum the case rows. The wall time also includes
+generation, the controls, and replay or follow-up work timed separately. The
+35 sampled simulations took about 36 minutes in total.
+
+All four matched modules of `all-live` seed 1 proved on both plans under the
+first-cycle reset assumption. Fourteen sampled agreements also retained a
+two-cycle proof. Five of the seven timeouts retained a two-cycle proof.
+`arithmetic-heavy` seed 0 and `deep-hierarchy` seed 4, both without ABC,
+remained unanswered at either bound and exhausted the simulation budget.
+The other five timeouts include two more exhausted simulation budgets and
+three cases whose Icarus differences could not be confirmed in Verilator.
+For `all-live` seed 3, all 3,582 Icarus candidates without ABC and all 3,482
+with ABC involved an unknown in the confirmation check.
+
+Both confirmed differences came from the [known Yosys issue](#a-real-yosys-bug-found-by-a-replay)
+on `dedup-identity` seed 0. The RTL and both synthesis netlists match the
+retained November files byte for byte. The ABC solver supplied different
+inputs and exposed bit 4 instead of bit 5, still at step 4. The regenerated
+`deep-hierarchy` seed 1 RTL differs from the retained historical source.
+
+Preserve any previous census files you need before repeating the seed and
+profile schedule.
+
+```bash
+python3 scripts/rtl_netlist_equiv.py --seeds 5 --cycles 4 --limit 30 --json
+```
+
+### November reference census
+
 This table is 5 seeds in each profile through both plans, measured on
 2026-11-06 with Yosys 0.68. No case gave a counterexample or an error. The
 `all-live`, `motif-max`, `qualifiers-max` and `structured-emission-max` rows were
