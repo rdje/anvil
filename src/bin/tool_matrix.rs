@@ -7806,6 +7806,17 @@ fn equiv_checkpoint_is_current(
     if cli.netlist_equiv_script != Path::new(netlist_equiv::DEFAULT_SCRIPT) {
         return true;
     }
+    // Older confirmed design rows lack synthesis checkpoints. Keep their evidence
+    // if this run cannot refresh it. The source-inversion control has no pass to name.
+    let missing_localization = report.rows.iter().any(|row| {
+        row.replay.as_ref().is_some_and(|replay| {
+            replay.verdict == netlist_equiv::ReplayVerdict::Confirmed
+                && replay.localization.is_none()
+        })
+    });
+    if missing_localization && inputs_ok && netlist_equiv_absent(cli).is_none() {
+        return false;
+    }
     // Older timeouts predate module settlement or sampled simulation. Ask those rows again.
     report.rows.iter().chain(report.control.iter()).all(|row| {
         row.verdict != netlist_equiv::EquivVerdict::Timeout
@@ -16971,6 +16982,41 @@ mod tests {
         assert!(!equiv_checkpoint_is_current(Some(&report), &cli, true));
         cli.netlist_equiv_script = PathBuf::from("custom-script.py");
         assert!(equiv_checkpoint_is_current(Some(&report), &cli, true));
+    }
+
+    #[test]
+    fn netlist_equiv_checkpoint_refreshes_confirmations_that_predate_localization() {
+        let cli_for_run = |absence| {
+            let mut cli = test_cli();
+            cli.netlist_equiv = true;
+            cli.netlist_equiv_absence.set(absence).unwrap();
+            cli
+        };
+        let ready = cli_for_run(None);
+        let unavailable = cli_for_run(Some("script unavailable".into()));
+        let mut report = equiv_report(netlist_equiv::EquivVerdict::Counterexample);
+        let old_replay = netlist_equiv::EquivReplay {
+            verdict: netlist_equiv::ReplayVerdict::Confirmed,
+            reason: "differed in both simulators".into(),
+            localization: None,
+        };
+        report.rows[0].replay = Some(old_replay.clone());
+        report.control.as_mut().unwrap().replay = Some(old_replay);
+        assert!(!equiv_checkpoint_is_current(Some(&report), &ready, true));
+        assert!(equiv_checkpoint_is_current(Some(&report), &ready, false));
+        assert!(equiv_checkpoint_is_current(
+            Some(&report),
+            &unavailable,
+            true
+        ));
+
+        report.rows[0].replay.as_mut().unwrap().localization = Some(
+            serde_json::from_str(
+                r#"{"verdict":"unavailable","checked":0,"skipped":[],"seconds":180.0}"#,
+            )
+            .unwrap(),
+        );
+        assert!(equiv_checkpoint_is_current(Some(&report), &ready, true));
     }
 
     #[test]

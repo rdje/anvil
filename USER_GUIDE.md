@@ -1602,7 +1602,7 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   A `counterexample` or `error` fails the run. After a timeout, the unflattened plan can prove by module or replay
   a local difference from source. An unresolved timeout gets 64 Icarus steps, with 180 seconds per plan for
   synthesis, sampling and Verilator confirmation. `simulated_agree` covers defined RTL bits in the sample.
-  The column needs a checkout and `python3`. See
+  Confirmed synthesis differences can carry pass evidence under `replay.localization`. The column needs a checkout and `python3`. See
   [Does synthesis preserve behaviour?](book/src/synthesizability.md#does-synthesis-preserve-behaviour).
 - `--netlist-equiv-cycles` / `--netlist-equiv-limit` to set that bound (default 4 cycles, 30 s of solver per question).
 - `--netlist-equiv-script` / `--netlist-equiv-python` for another copy of the script, or another interpreter.

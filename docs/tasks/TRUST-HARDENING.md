@@ -483,11 +483,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.51a — localize whole-design replay differences`
 
 - ID: `TRUST-HARDENING.51b`
-  Status: `pending`
+  Status: `done`
   Goal: `Localize confirmed module replays and carry the evidence into tool_matrix reports.`
   Acceptance: `Reuse the original-source module cut and the unflattened plan. Preserve localization in saved reports and make old saved reports readable and refreshable.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-03. Both real plans on a three-module design confirm t.o[1] at step 2 and identify opt_muxtree at checkpoint 3.6.4, with eight checkpoints checked and no gaps. The original source includes the exposed child ports. Changing a child port in a checkpoint made export refuse the mismatched interface. Cargo check, pinned hygiene, enumeration parity and mdBook passed. The release commit suite covers the report round trip and resume behavior. The previous binary discarded the field in all 18 CLI control reports; .51c owns the rebuilt CLI check.`
+  Commit: `TRUST-HARDENING.51b — preserve module synthesis localization`
 
 - ID: `TRUST-HARDENING.51c`
   Status: `pending`
@@ -563,7 +563,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 5 | `TRUST-HARDENING.51b` | `pending` | Whole-design localization is available. Extend it to module replays and saved tool matrix reports. |
+| 5 | `TRUST-HARDENING.51c` | `pending` | Verify the completed whole-design and module localization paths through their commands. |
 | 6 | `TRUST-HARDENING.52` | `pending` | A design whose outputs are all in a struct gets no control. |
 | 7 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
 | 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
@@ -724,6 +724,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.51b` | Both real unflattened plans, changed child-interface control, Cargo check, pinned hygiene and mdBook, and release commit tests. | The two module replays name `opt_muxtree`. The interface guard rejects the unmatched checkpoint. Rust retains the result and conditionally rechecks older confirmed rows. |
 | `2026-12-03` | `TRUST-HARDENING.51a` | `--design` on the Yosys 0.68 reproducer, a 64-step sampled replay, staged mismatch and deadline controls, and the pinned mdBook gate. | Both plans and the sampled witness named `opt_muxtree`. The control recorded the inaccessible stage and named the later plant. A forced deadline returned unavailable. |
 | `2026-12-03` | `TRUST-HARDENING.58` | Missing runner and two successive resumes through both CLI checkpoint shapes, eight focused Rust tests, cargo check, pinned hygiene and mdBook. | The appeared runner filled 12 module and 6 design columns. The next resume reused each result and preserved the generated RTL bytes. |
 | `2026-12-03` | `TRUST-HARDENING.8d5` | Guarded 100-case census at four cycles and 30 solver seconds, JSON tally and replay comparison, and the pinned mdBook gate. | 61 whole-design proofs, 2 hierarchical proofs, 28 sampled agreements, 7 timeouts, 2 confirmed counterexamples and 0 errors. All ten planted mismatches were confirmed. |
@@ -768,6 +769,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.51b` | `TRUST-HARDENING.51b — preserve module synthesis localization` | Preserves confirmed whole-design and module localization in tool matrix reports. |
 | `TRUST-HARDENING.51a` | `TRUST-HARDENING.51a — localize whole-design replay differences` | Replays the confirmed witness at actual Yosys pass boundaries. |
 | `TRUST-HARDENING.58` | `TRUST-HARDENING.58 — refresh skipped equivalence on resume` | Reopens accepted units whose requested runner becomes available. |
 | `TRUST-HARDENING.8d5` | `TRUST-HARDENING.8d5 — record the 100-case equivalence census` | Publishes the measured limits of the active ladder and schedules the guard-warning follow-up. |

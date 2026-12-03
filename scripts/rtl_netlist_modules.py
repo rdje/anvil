@@ -85,10 +85,15 @@ def sides_script(gold_source: pathlib.Path, gate_source: pathlib.Path, steps: li
     ])
 
 
+def expose_children(name: str, module: Module) -> list[str]:
+    """Turn the selected module's child connections into ports."""
+    selections = " ".join(f"{name}/c:{instance}" for instance in sorted(module.children))
+    return [f"expose -evert -sep {_CUT_SEPARATOR} {selections}", "select -clear"] if selections else []
+
+
 def cut_sides(gold: pathlib.Path, gate: pathlib.Path, name: str, module: Module) -> list[str]:
     """Expose child outputs as shared inputs and child inputs as compared outputs."""
-    selections = " ".join(f"{name}/c:{instance}" for instance in sorted(module.children))
-    expose = [f"expose -evert -sep {_CUT_SEPARATOR} {selections}", "select -clear"] if selections else []
+    expose = expose_children(name, module)
     return [
         f'read_rtlil "{gold}"',
         *expose,

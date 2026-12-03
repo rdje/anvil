@@ -23,7 +23,7 @@ pub const DEFAULT_SCRIPT: &str = "scripts/rtl_netlist_equiv.py";
 
 /// How long one unit may run. The script bounds every step it takes, so this is only the
 /// backstop for one that hangs: up to three bounds and a second start on each plan, a plant,
-/// and at worst two simulator builds per replay. Typical units take seconds.
+/// and simulator builds for replay and bounded pass localization. Typical units take seconds.
 const UNIT_DEADLINE: Duration = Duration::from_secs(7200);
 
 /// How long the small designs may run, once per run.
@@ -62,9 +62,47 @@ pub enum ReplayVerdict {
 }
 
 /// A counterexample's replay.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EquivReplay {
     pub verdict: ReplayVerdict,
+    pub reason: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub localization: Option<ReplayLocalization>,
+}
+
+/// What the replay found at synthesis checkpoints for its confirmed witness.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LocalizationVerdict {
+    ObservedDifference,
+    NotReproduced,
+    Unavailable,
+}
+
+/// Pass checkpoints from the exact plan and replay scope.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ReplayLocalization {
+    pub verdict: LocalizationVerdict,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checkpoint: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pass: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub module: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub reason: String,
+    pub checked: usize,
+    pub skipped: Vec<SkippedCheckpoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub remaining: Option<usize>,
+    pub seconds: f64,
+}
+
+/// A checkpoint that could not be replayed for the confirmed witness.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SkippedCheckpoint {
+    pub checkpoint: String,
+    pub pass: String,
     pub reason: String,
 }
 
@@ -414,6 +452,7 @@ mod tests {
             replay: replay.map(|verdict| EquivReplay {
                 verdict,
                 reason: "why".to_string(),
+                localization: None,
             }),
             hierarchical: None,
             simulation: None,
@@ -537,6 +576,27 @@ mod tests {
         assert!(!serde_json::to_string(&read)
             .unwrap()
             .contains("proved_cycles"));
+    }
+
+    #[test]
+    fn a_replay_round_trips_the_localized_pass_and_skipped_stages() {
+        let old = r#"{"verdict":"confirmed","reason":"mismatched"}"#;
+        let old_replay: EquivReplay = serde_json::from_str(old).unwrap();
+        assert!(old_replay.localization.is_none());
+
+        let wire = r#"{"verdict":"confirmed","reason":"mismatched","localization":{
+            "verdict":"observed_difference","pass":"opt_muxtree","checkpoint":"3.8.4",
+            "module":"t","checked":10,"skipped":[{"pass":"alumacc","checkpoint":"3.7",
+            "reason":"Icarus rejected the netlist"}],"seconds":0.6}}"#;
+        let replay: EquivReplay = serde_json::from_str(wire).unwrap();
+        let localized = replay.localization.as_ref().unwrap();
+        assert_eq!(localized.module.as_deref(), Some("t"));
+        assert_eq!(localized.pass.as_deref(), Some("opt_muxtree"));
+        assert_eq!(localized.skipped[0].pass, "alumacc");
+        assert_eq!(
+            serde_json::to_value(replay).unwrap(),
+            serde_json::from_str::<serde_json::Value>(wire).unwrap()
+        );
     }
 
     #[test]

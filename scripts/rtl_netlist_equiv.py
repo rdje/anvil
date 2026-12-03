@@ -83,6 +83,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -552,7 +553,30 @@ def settle_candidate(candidate: dict, second: dict | str) -> dict:
                        f"in Icarus and from all {len(TWO_STATE_STARTS)} start states in two-state Verilator")}
 
 
-def localize_witness(gate: pathlib.Path, plan: str, work: pathlib.Path,
+@dataclass(frozen=True)
+class LocalizationPlan:
+    gate: pathlib.Path
+    plan: str
+    cut: tuple[str, dict[str, hierarchy.Module]] | None = None
+
+    def export_checkpoint(self, snapshot: pathlib.Path, netlist: pathlib.Path) -> str:
+        steps = [f'read_rtlil "{snapshot}"']
+        selection = ""
+        if self.cut is not None:
+            name, expected = self.cut
+            module = expected[name]
+            captured = hierarchy.read_modules(snapshot)
+            if captured.get(name) != module or any(
+                captured[child].ports != expected[child].ports for child in module.children.values()
+            ):
+                raise ValueError(f"{name} no longer has the replay's module and child interface")
+            steps.extend([*hierarchy.expose_children(name, module), f"select {name}"])
+            selection = " -selected"
+        steps.append(f'write_verilog -noattr{selection} "{netlist}"')
+        return "; ".join(steps)
+
+
+def localize_witness(plan: LocalizationPlan, work: pathlib.Path,
                      observe: Callable[[pathlib.Path, pathlib.Path, float], bool]) -> dict:
     """Follow the actual synthesis plan and replay its checkpoints in order."""
     deadline = time.monotonic() + LOCALIZATION_LIMIT
@@ -563,8 +587,8 @@ def localize_witness(gate: pathlib.Path, plan: str, work: pathlib.Path,
         with tempfile.TemporaryDirectory(prefix="localization-", dir=work) as owned:
             scratch = pathlib.Path(owned).resolve()
             script = scratch / "plan.ys"
-            script.write_text("\n".join([f'read_verilog -sv "{gate.resolve()}"', "hierarchy -auto-top",
-                                         *plan_steps(plan), f"log -header {SYNTHESIS_COMPLETE}", ""]))
+            script.write_text("\n".join([f'read_verilog -sv "{plan.gate.resolve()}"', "hierarchy -auto-top",
+                                         *plan_steps(plan.plan, flatten=plan.cut is None), f"log -header {SYNTHESIS_COMPLETE}", ""]))
 
             def trace(dumps: list[str]) -> list[tuple[str, str]]:
                 result = run_replay_tool(["yosys", "-Q", "-T", "-v", "20", *dumps, "-s", str(script)],
@@ -589,7 +613,7 @@ def localize_witness(gate: pathlib.Path, plan: str, work: pathlib.Path,
                         if not snapshot.is_file():
                             raise ValueError("Yosys did not capture this checkpoint")
                         netlist.unlink(missing_ok=True)
-                        command = f'read_rtlil "{snapshot}"; write_verilog -noattr "{netlist}"'
+                        command = plan.export_checkpoint(snapshot, netlist)
                         wrote = run_replay_tool(["yosys", "-q", "-p", command], scratch, LOCALIZATION_LIMIT, deadline)
                         if wrote.returncode or not netlist.is_file():
                             raise ValueError(f"could not export this checkpoint: {wrote.stderr[-160:].strip()}")
@@ -628,7 +652,8 @@ def replay(gold: pathlib.Path, gate: pathlib.Path, source: str, plan: str, model
         netlist = write_replay_netlist(gate, plan, work)
     except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         return {"verdict": "lead", "reason": f"not replayed: {str(exc)[:200]}"}
-    return replay_files(gold, netlist, source, top, found, work, localize=plan if locate and gate == gold else None)
+    localization = LocalizationPlan(gate, plan) if locate and gate == gold else None
+    return replay_files(gold, netlist, source, top, found, work, localize=localization)
 
 
 def write_replay_netlist(gate: pathlib.Path, plan: str, work: pathlib.Path, *, ports: bool = False,
@@ -655,7 +680,7 @@ def write_replay_netlist(gate: pathlib.Path, plan: str, work: pathlib.Path, *, p
 
 
 def replay_files(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: str, found: pathlib.Path, work: pathlib.Path,
-                 *, localize: str | None = None) -> dict:
+                 *, localize: LocalizationPlan | None = None) -> dict:
     """Play one SAT model against prepared simulator inputs."""
     try:
         model = read_model(found)
@@ -665,7 +690,7 @@ def replay_files(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: st
 
 
 def replay_stimulus(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: str, model: dict[str, dict[int, str]],
-                    work: pathlib.Path, deadline: float | None = None, *, localize: str | None = None) -> dict:
+                    work: pathlib.Path, deadline: float | None = None, *, localize: LocalizationPlan | None = None) -> dict:
     """Drive both sides and use Verilator to settle any Icarus difference on a defined bit."""
     clocks = {name[3:] for name in model if name.startswith("in_clk")} | set(re.findall(r"posedge\s+(\w+)", source))
     try:
@@ -714,7 +739,9 @@ def replay_stimulus(gold: pathlib.Path, netlist: pathlib.Path, source: str, top:
         return True
 
     started = time.monotonic()
-    localized = localize_witness(gold, localize, work, observe)
+    localized = localize_witness(localize, work, observe)
+    if localize.cut is not None:
+        localized["module"] = hierarchy.verilog_name(localize.cut[0])
     result["localization"] = {**localized, "seconds": round(time.monotonic() - started, 2)}
     return result
 
@@ -747,8 +774,8 @@ def simulate_after_timeout(gold: pathlib.Path, gate: pathlib.Path, source: str, 
         if len(tops) != 1:
             raise ValueError(f"expected one top module, found {len(tops)}")
         [(top, module)] = tops
-        result = replay_stimulus(gold, netlist, source, top, sampled_stimulus(module["ports"]), work, deadline,
-                                 localize=plan if gate == gold else None)
+        localization = LocalizationPlan(gate, plan) if gate == gold else None
+        result = replay_stimulus(gold, netlist, source, top, sampled_stimulus(module["ports"]), work, deadline, localize=localization)
     except (ValueError, KeyError, OSError, subprocess.TimeoutExpired) as exc:
         result = {"verdict": "lead", "reason": f"simulation unavailable: {str(exc)[:200]}"}
     result.pop("follows_model_through", None)
@@ -986,7 +1013,8 @@ def planted_proved(result: dict) -> bool:
 
 
 def replay_module(source: str, name: str, modules: dict[str, hierarchy.Module], interface: hierarchy.Module,
-                  sides: pathlib.Path, models: list[pathlib.Path], work: pathlib.Path) -> dict:
+                  sides: pathlib.Path, models: list[pathlib.Path], work: pathlib.Path, *,
+                  localize: LocalizationPlan | None = None) -> dict:
     found = next((model for model in models if model.is_file()), None)
     if found is None:
         return {"verdict": "lead", "reason": "not replayed: Yosys wrote no local model"}
@@ -1006,11 +1034,12 @@ def replay_module(source: str, name: str, modules: dict[str, hierarchy.Module], 
             raise ValueError(prepared["error"] or "could not write the isolated gate netlist")
     except (ValueError, OSError) as exc:
         return {"verdict": "lead", "reason": f"not replayed: {exc}"}
-    return replay_files(gold, netlist, rtl, top, found, work)
+    return replay_files(gold, netlist, rtl, top, found, work, localize=localize)
 
 
 def settle_module(source: str, gold: pathlib.Path, gate: pathlib.Path, name: str, modules: dict[str, hierarchy.Module],
-                  cycles: int, resets: list[str], limit: int, work: pathlib.Path) -> dict:
+                  cycles: int, resets: list[str], limit: int, work: pathlib.Path, *,
+                  localize: LocalizationPlan | None = None) -> dict:
     """Settle a local zero-start difference and retain its original-source replay."""
     sides = work / "cut.il"
     sides.unlink(missing_ok=True)
@@ -1049,7 +1078,7 @@ def settle_module(source: str, gold: pathlib.Path, gate: pathlib.Path, name: str
             if planted["verdict"] == "counterexample":
                 return {**outcome, "refines_unknown": True, "plant_output": port}
     models = [unknown_work / "model.vcd", work / "model.vcd"]
-    return {**outcome, "replay": replay_module(source, name, modules, interface, sides, models, work / "replay")}
+    return {**outcome, "replay": replay_module(source, name, modules, interface, sides, models, work / "replay", localize=localize)}
 
 
 def prove_hierarchy(gold_source: pathlib.Path, gate_source: pathlib.Path, plan: str, cycles: int, limit: int,
@@ -1095,7 +1124,8 @@ def prove_hierarchy(gold_source: pathlib.Path, gate_source: pathlib.Path, plan: 
             if proof["verdict"] == "counterexample":
                 result["first_difference"] = result["first_difference"] or name
             continue
-        outcome = settle_module(original_source, gold, gate, name, modules, cycles, resets, limit, local)
+        localization = LocalizationPlan(gate_source, plan, (name, modules)) if gold_source == gate_source else None
+        outcome = settle_module(original_source, gold, gate, name, modules, cycles, resets, limit, local, localize=localization)
         if outcome.get("refines_unknown"):
             result.setdefault("refined_unknown", []).append(name)
             result["reason"] = result["reason"] or f"{name}: the difference from zero refines unknown state"
@@ -1126,6 +1156,7 @@ def after_timeout(result: dict, gold: pathlib.Path, gate: pathlib.Path, source: 
     result["seconds"] = round(result["seconds"] + local["seconds"], 2)
     if replayed:
         result.update(verdict="counterexample", replay=replayed, found_at_cycles=cycles)
+        result["seconds"] = round(result["seconds"] + replayed.get("localization", {}).get("seconds", 0), 2)
     elif not local["reason"] and local["checked"] > 0 and local["checked"] == local["proved"]:
         result.update(verdict="proved_hierarchical", proved_cycles=cycles)
     if result["verdict"] != "timeout":

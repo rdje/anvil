@@ -751,6 +751,14 @@ in the affected plan's directory. It contains the isolated RTL, netlist and
 testbench when those files could be prepared. If the replay says `lead`, the
 row's reason describes the missing confirmation.
 
+A confirmed module replay can also identify the first observed synthesis pass for
+the witness. `replay.localization.module` names the module. The checker replays
+checkpoints in the unflattened plan with the same child ports exposed as the local
+proof. A checkpoint with a changed module or child interface is listed in `skipped`.
+In a nested version of the reproducer, both plans confirmed `t.o[1]` at step two
+and named `opt_muxtree` at checkpoint `3.6.4`, with eight checkpoints checked
+and none skipped. This was the module route after a controlled whole-design timeout.
+
 On the historical `deep-hierarchy` seed 1 source, the module questions both found
 a difference at step 4 in `mod_1_0002`. Without ABC, Icarus and all 18 Verilator
 starts read `0` in the original `o_1[2]` and `1` in its netlist. With ABC, they
@@ -830,14 +838,16 @@ one in every profile.
 
 ### A real Yosys bug, found by a replay
 
-When the Python checker confirms a whole-design difference, its JSON includes `replay.localization`.
+When the checker confirms a synthesis difference, the JSON row includes `replay.localization`.
 It replays the same stimulus and output bit at Yosys pass checkpoints after `proc`. A difference
 at a checkpoint needs both simulators to agree under the original confirmation rule. For the
 reproducer below, both plans report `observed_difference` after `opt_muxtree`, at checkpoint
 `3.8.4` on this Yosys build. `checked: 10` counts the nine matching boundaries and the confirming
 boundary. `skipped` names any earlier boundaries that could not be replayed, so the first observed
 difference can follow a gap. The checker allows 180 seconds for this search and retains the original
-counterexample even when the search cannot name a pass.
+counterexample even when the search cannot name a pass. Saved `tool_matrix` reports
+carry the same fields. On `--resume`, a confirmed row saved before localization is
+rechecked when the requested runner and saved acceptance results qualify the unit.
 
 The original whole-design solver timed out on `deep-hierarchy` and `dedup-identity`.
 To exercise the simulator replay I drove it with 64 steps of random stimulus,
