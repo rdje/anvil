@@ -139,10 +139,10 @@ PROFILES: dict[str, tuple[str | None, dict]] = {
         "bisimulation_flop_merge": True,
         "identity_mode": "node-id", "factorization_level": "e-graph", "flop_prob": 0.35,
     }),
-    # The two duplication rates, which no preset sets and which exist to make
-    # the factorization/CSE path work.
+    # Exercise repeated arithmetic operands and mux arms. Add/Mul operand
+    # uniqueness is relaxed at the unrestricted rate.
     "duplication": (None, {
-        "operand_duplication_rate": 0.5, "mux_arm_duplication_rate": 0.5,
+        "operand_duplication_rate": 1.0, "mux_arm_duplication_rate": 0.5,
         "comb_mux_prob": 0.3, "share_prob": 0.5,
     }),
     # Mix procedural, structured, type and hierarchy features at the common
@@ -794,6 +794,19 @@ def self_test(binary: pathlib.Path) -> int:
             f"identity_mode={cfg['identity_mode']}; factorization_level={cfg['factorization_level']}")
     except SweepError as e:
         row("S16 dedup-identity satisfies the prerequisites for its enabled passes", False, str(e))
+
+    try:
+        cfg = derive_all(binary, ["duplication"])["duplication"]
+        work = ROOT / ".cache/scratch/hunt/selftest/duplication"
+        repeated_operands = repeated_mux_arms = 0
+        for modules, _ in generated_seed_metrics(binary, cfg, range(1, 6), work):
+            repeated_operands += sum(module["num_operator_gates_with_duplicate_operands"] for module in modules)
+            repeated_mux_arms += sum(module["num_muxes_degenerate"] for module in modules)
+        row("S17 duplication emits repeated arithmetic operands and mux arms",
+            repeated_operands > 0 and repeated_mux_arms > 0,
+            f"arithmetic gates: {repeated_operands}; muxes: {repeated_mux_arms}")
+    except SweepError as e:
+        row("S17 duplication emits repeated arithmetic operands and mux arms", False, str(e))
 
     width = max(len(r[0]) for r in rows)
     failed = 0

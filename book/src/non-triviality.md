@@ -442,6 +442,14 @@ relaxed profile bypassed those passes. The three seeds used to check the revised
 profile emitted the same RTL with the three proof-driven passes enabled and
 disabled. Directed tests exercise cases where each pass can merge a candidate.
 
+### Repeated operands in `duplication`
+
+The `duplication` profile uses the unrestricted arithmetic operand rate and a
+0.5 mux-arm rate. Over seeds 1–20 it emitted 92 Add or Mul gates with a repeated
+operand and 443 muxes with repeated arms. At the previous arithmetic rate of
+0.5, the same seed numbers gave zero repeated arithmetic operands and 408
+repeated-arm muxes. The profile self-test checks both emitted shapes.
+
 ## Why not use the oracle to filter?
 
 An earlier design sketched an oracle (a Rust evaluator) that would run

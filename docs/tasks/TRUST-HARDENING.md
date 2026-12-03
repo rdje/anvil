@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -277,9 +277,24 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.20c — exercise nested loops in all-live`
 
 - ID: `TRUST-HARDENING.20d`
-  Status: `pending`
+  Status: `in-progress`
   Goal: `Verify the repaired profile set at the feature boundary.`
+  Children: `TRUST-HARDENING.20d1`, `TRUST-HARDENING.20d2`
   Acceptance: `Verify the fixed cohort through the public campaigns, explain the measured per-profile surfaces and review historical reach claims against what their saved cohorts actually ran.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.20d1`
+  Status: `done`
+  Goal: `Make the duplication profile emit repeated arithmetic operands and mux arms.`
+  Acceptance: `The closing population audit found zero repeated Add/Mul operands at the profile's 0.5 rate. Use the supported unrestricted case, verify actual emitted repetitions in both categories, and preserve the separate Rule 8 contract investigation.`
+  Verification: `2026-12-03. Compared the same 20 seeds on the current binary. At operand rate 0.5 the profile produces 0 repeated Add/Mul gates and 408 degenerate muxes over 18 designs. At operand rate 1.0 it produces 92 repeated Add/Mul gates across 18 designs and 443 degenerate muxes across 18 designs. The mux rate stays at 0.5. The first five contain 21 repeated arithmetic gates and 114 degenerate muxes. Seed 1 was clean with Verilator and both Yosys plans through the real campaign. All 18 self-tests pass, with the old profile rejected by S17 alone. .61 owns the general fractional-rate contract.`
+  Commit: `TRUST-HARDENING.20d1 — exercise duplicate arithmetic operands`
+
+- ID: `TRUST-HARDENING.20d2`
+  Status: `pending`
+  Goal: `Record the repaired cohort and verify the remaining live campaign paths.`
+  Acceptance: `Check five design seeds in every profile, reconcile the historical and current cohorts, and run scoped downstream acceptance on the changed mixed, identity, duplication and language-profile shapes.`
   Verification: `pending`
   Commit: `pending`
 
@@ -595,11 +610,19 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `The live process-group check and isolated forced-abort control passed on 2026-12-03. Short traces with 119 simulated readings and 174 real readings did not reproduce the warning.`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.61`
+  Status: `pending`
+  Goal: `Align fractional operand duplication settings with their emitted behavior.`
+  Acceptance: `The knob guide describes fractional operand duplication as a probability. The generator samples duplicate operands at that rate but the Add/Mul admissibility and normalization paths suppress them below 1.0 at the usual e-graph level. On the old duplication profile, 0.5 yields 0 repeated Add/Mul operands over seeds 1–20; 1.0 yields 92. Determine the intended Rule 8 and Rule 21c contract, correct the API behavior or its live guidance, and verify default, fractional and unrestricted inputs. Scheduled after the profile cohort is delivered.`
+  Verification: `Confirmed the sub-1.0 checks in src/gen/cone/terminals.rs and src/gen/cone/primitives.rs and measured both settings during TRUST-HARDENING.20d1.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 7 | `TRUST-HARDENING.20d` | `pending` | Verify the repaired profiles across the public campaign entry points. |
+| 7 | `TRUST-HARDENING.20d2` | `pending` | Record the cohort and verify the remaining downstream paths. |
+| 7.1 | `TRUST-HARDENING.61` | `pending` | Reconcile the fractional-duplication contract after the cohort closes. |
 | 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
 | 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
 | 10 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
@@ -758,6 +781,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.20d1` | Twenty paired generation seeds, all 18 campaign self-tests, and the old-rate negative control. | The profile gains 92 repeated arithmetic gates and retains 443 degenerate muxes. The old profile fails the arithmetic half of S17. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -809,6 +833,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.20d1` | `TRUST-HARDENING.20d1 — exercise duplicate arithmetic operands` | Uses the unrestricted setting to reach the named arithmetic shape. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |
