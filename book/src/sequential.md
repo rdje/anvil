@@ -20,8 +20,7 @@ same recursion with one extra choice in the node-kind picker.
 
 ## Synchronous-design discipline
 
-Every module is **synchronous, with one or more declared clock
-domains**:
+Generated modules with state use **one or more declared clock domains**.
 
 - The K=1 default ("single clock domain") uses one `clk` input
   port (1 bit, posedge) + one `rst_n` input port (1 bit, async,
@@ -34,18 +33,16 @@ domains**:
   `Module.clock_domains`; every flop carries a `domain` tag in
   `Module.flop_domains` (defaulting to 0 — the K=1 special
   case); the emitter generates one `always_ff @(posedge clk_X
-  or negedge rst_n_X)` block per (domain, polarity) tuple.
+  or negedge rst_n_X)` block per domain of generated flops.
   Every supported cross-domain signal is wrapped by-construction in a
   synchronizer chain. The default chain is the original 2-flop
   primitive; `Config::cdc_synchronizer_stages >= 3` opts into the
   N-flop variant. There is no generate-then-filter step (rules-first
   generation, `feedback_rules_first_generation.md`).
 
-- *No* per-flop *clock-source* choice, per-flop *reset polarity*
-  choice, or mixed sync/async semantics. The IR has no field
-  for per-flop clock or per-flop reset polarity; the only
-  per-flop axis is the **domain tag**, which selects which
-  declared `(clk, rst_n)` pair the flop is clocked by.
+The per-flop domain tag selects a declared clock and reset pair. Library
+callers building their own IR can also choose synchronous, asynchronous, or
+resetless flops. The emitter groups these by domain and reset kind. [Reset kinds in the IR](ir.md)
 
 The K=1 default is byte-identical to pre-`MULTI-CLOCK-CDC` ANVIL
 (`Module.clock_domains.len() == 0` triggers the synthesised

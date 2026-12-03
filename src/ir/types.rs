@@ -152,7 +152,7 @@ pub struct ModuleInterfaceProfile {
 
 /// One clock domain in a multi-clock module
 /// (`MULTI-CLOCK-CDC.2`). Each domain carries its own clk port,
-/// async-active-low reset port, and a human-readable name (e.g.,
+/// active-low reset port, and a human-readable name (e.g.,
 /// `"default"`, `"clk_a"`, `"clk_b"`). The single-clock K=1
 /// case is the implicit default — `Module.clock_domains` empty +
 /// `Module.clock`/`reset` populated yields byte-identical
@@ -181,8 +181,8 @@ pub struct Module {
     /// `Module.clock`/`reset` slots are authoritative and the
     /// emit is byte-identical to pre-`.2` ANVIL. Non-empty means
     /// K≥1 multi-clock — every flop has a `flop_domains` entry
-    /// indexing into this vector, and the emitter generates one
-    /// `always_ff` block per `(domain, polarity)` tuple.
+    /// indexing into this vector, and the emitter groups flops into
+    /// `always_ff` blocks by domain and reset kind.
     /// `Module::effective_clock_domains` returns this vec when
     /// non-empty, else synthesises a single-element default from
     /// `Module.clock`/`reset` for backward-compatible callers.
@@ -644,24 +644,19 @@ impl Module {
     /// `MULTI-CLOCK-CDC.2` — domain index of `flop_id`. Returns
     /// `0` when the flop is absent from `flop_domains` (the
     /// backward-compatible default — every existing K=1 module
-    /// has all flops in domain 0). Domain indices are bounded by
-    /// `effective_clock_domains().len()` at construction time;
-    /// `Module::validate` enforces that bound (`MULTI-CLOCK-CDC.2`).
+    /// has all flops in domain 0). Generated domain indices are
+    /// bounded at construction time (`MULTI-CLOCK-CDC.2`).
     pub fn flop_domain(&self, flop_id: FlopId) -> u32 {
         *self.flop_domains.get(&flop_id).unwrap_or(&0)
     }
 
-    /// `MULTI-CLOCK-CDC.2` — the clock domains the emitter uses.
+    /// `MULTI-CLOCK-CDC.2` — clock domains with reset metadata.
     /// When `clock_domains` is non-empty it is authoritative
     /// (K≥1 multi-clock path). When empty (the K=1 default),
     /// synthesises a single `ClockDomain { clk, rst_n, name:
     /// "default" }` from the existing `Module.clock`/`reset`
-    /// slots so callers see a uniform interface; returns an
-    /// empty `Vec` only when neither `clock_domains` is set
-    /// nor `Module.clock` is — i.e., a purely combinational
-    /// module that should never reach this accessor anyway
-    /// (gated by `has_local_flops`/`has_local_memories`/
-    /// `has_local_fsms`).
+    /// slots when both are set. An implicit clock-only module returns
+    /// an empty `Vec`. Its resetless flops use `Module.clock` directly.
     pub fn effective_clock_domains(&self) -> Vec<ClockDomain> {
         if !self.clock_domains.is_empty() {
             return self.clock_domains.clone();

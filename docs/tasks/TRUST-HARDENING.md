@@ -243,7 +243,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING.19`
   Status: `in-progress`
   Goal: `Reach or remove what generation never produces.`
-  Children: `TRUST-HARDENING.19a`, `TRUST-HARDENING.19b`, `TRUST-HARDENING.19c`, `TRUST-HARDENING.19d`
+  Children: `TRUST-HARDENING.19a`, `TRUST-HARDENING.19b`, `TRUST-HARDENING.19c`, `TRUST-HARDENING.19d`, `TRUST-HARDENING.19e`
   Acceptance: `An inventory scan on 2026-11-06 reports: the for_fold_src_N local in src/emit/sv.rs looks unreachable; ResetKind None and Sync exist in the IR while generators set Async and the emitter never reads them; lane printers can write 13 operators the builders never construct, so the evaluator arms for them are never exercised by generated artifacts; typedef logic [N][W] appears in 0 of 220 artifacts and no gate covers it; CDC N-flop appears in none of the profiles. library_prob and use_async_reset are settable over MCP and documented as unused, so the 96 of 96 knobs include dead ones. Confirm each by reading, since these come from a scan plus source reading. Then each gets a profile and a gate, or is deleted, or keeps a stated reason. Unreached code passes every gate by never running.`
   Verification: `2026-12-03, from .61: the public graph-first spelling routes to Interleaved in src/gen/module.rs. src/gen/cone.rs still defines the retired build_graph_first with no callers in src or tests, and its private chain is the only caller of the fractional operand sampler in terminals.rs. Include that chain in the reach-or-remove audit. The public alias has ten-seed generation checks at three rates and three identity/factorization settings.`
   Commit: `pending`
@@ -256,11 +256,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.19a — verify the generator reachability inventory`
 
 - ID: `TRUST-HARDENING.19b`
-  Status: `pending`
+  Status: `done`
   Goal: `Honor synchronous and resetless flops in the public SystemVerilog emitter.`
-  Acceptance: `Use a one-flop Module with explicit clock and reset metadata and each ResetKind. Public validate accepts all three at ad9b0e8c, but to_sv emits the same asynchronous reset block for None and Sync. Group flops by domain and reset semantics, retain the generated async form and interface, and prove distinct timing with a mixed-mode fixture. Establish what public validation guarantees for absent clock/reset metadata.`
-  Verification: `Reproduced from an external Rust crate against the ad9b0e8c release library. None, Sync and Async all validate and emit byte-identical SV with both posedge clk and negedge rst_n plus a reset branch.`
-  Commit: `pending`
+  Acceptance: `Use a one-flop Module with explicit clock and reset metadata and each ResetKind. Public validate accepts all three at ad9b0e8c, but to_sv emits the same asynchronous reset block for None and Sync. Group flops by domain and reset semantics, retain the generated async form and interface, and prove distinct timing with a mixed-mode fixture. A resetless flop with an implicit clock needs no reset metadata. .19e owns validation of missing or invalid required control metadata.`
+  Verification: `2026-12-03. Public validate and to_sv against ad9b0e8c produced identical asynchronous RTL for None, Sync and Async, and omitted the sequential block for a clock-only None flop. The old two-domain Icarus fixture observed 1234 at off-edge reset assertion where 1ddd was required. The rebuilt public emitter passes all six timing observations in Icarus and Verilator 5.054 lint. The focused Rust test checks explicit-domain mixed modes and an implicit clock-only module. Compared 17 generated SV files across six default, motif, CDC, mixed, packed and dedup cases, all byte-identical. cargo check --all-targets, pinned hygiene and pinned mdBook passed. .19e owns validation of missing or invalid required control metadata.`
+  Commit: `TRUST-HARDENING.19b — honor flop reset modes in SystemVerilog emission`
 
 - ID: `TRUST-HARDENING.19c`
   Status: `pending`
@@ -274,6 +274,13 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Goal: `Remove the unreachable procedural constant-source for-fold fallback.`
   Acceptance: `resolve_static_structured_gate resolves every Node::Constant for-fold source to a literal before the procedural emitter enters its match arm. Remove the unreachable for_fold_src_N temporary and preserve both constant-fold and dynamic indexed part-select emission. Scheduled after the active product defects.`
   Verification: `Read the shared emitter fold condition and both emission sites. Capture a positive control for each emitted path before removing the fallback.`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.19e`
+  Status: `pending`
+  Goal: `Reject malformed flop clock and reset metadata through the public validator.`
+  Acceptance: `A one-flop public IR fixture validates with a missing required reset, a missing clock, or a clock ID that names no input. The first two drop the sequential body and the third emits an undeclared port_99. Verify the implicit and explicitly declared clock domains, preserve valid resetless and generated async forms, and report a typed error for invalid control metadata without breaking structural analysis of valid authored IR.`
+  Verification: `Reproduced 2026-12-03 through an external Rust crate using public validate and to_sv at 058c06fa. Sync with clk Some(0) and reset None or Async with clk None and reset Some(1) yielded no always_ff; Async with clk Some(99) and reset Some(1) yielded posedge port_99. All three validators returned Ok.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.20`
@@ -657,7 +664,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 8.1 | `TRUST-HARDENING.19b` | `pending` | A validated Sync or None flop is silently emitted with asynchronous reset. |
+| 8.2 | `TRUST-HARDENING.19e` | `pending` | Bad clock/reset metadata passes validation and produces malformed RTL. |
 | 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
 | 10 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
 | 11 | `TRUST-HARDENING.3` | `pending` | A wrong rewrite would be invisible to every current check. |
@@ -821,6 +828,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-03` | `TRUST-HARDENING.20d3` | Public `hunt_sweep.py` with Verilator and both Yosys plans. | `dedup-identity` seed 2 and `all-live` seed 1 completed clean, with zero declines. |
 | `2026-12-03` | `TRUST-HARDENING.61` | Baseline CLI matrix, rebuilt release help, and explicit/default seed comparisons. | The 1.0 threshold holds at e-graph, weaker levels admit repeated operands, and all 12 comparison outputs match the baseline RTL. |
 | `2026-12-03` | `TRUST-HARDENING.19a` | External IR validation/emission probe, current profile manifests and packed typedefs, one public 3-stage CDC run, and six paired reserved-config generations. | The reset modes expose an emitter defect. Arrays and N-flop CDC already have signoff coverage. The reserved settings have no emitted effect in the sample. |
+| `2026-12-03` | `TRUST-HARDENING.19b` | Focused Rust reset-kind regression, rebuilt public emitter in an Icarus timing fixture, Verilator lint, and six fixed-seed generator comparisons. | Synchronous and resetless flops honor their clock edges and reset policy. All 17 generated SV files match the baseline. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -876,6 +884,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.20d3` | `TRUST-HARDENING.20d3 — verify paired synthesis on revised profiles` | Completes the paired-plan checks and closes the profile work. |
 | `TRUST-HARDENING.61` | `TRUST-HARDENING.61 — document the arithmetic duplication threshold` | Aligns command help and live usage guidance with the effective factorization rules. |
 | `TRUST-HARDENING.19a` | `TRUST-HARDENING.19a — verify the generator reachability inventory` | Records current reach and assigns the confirmed defects. |
+| `TRUST-HARDENING.19b` | `TRUST-HARDENING.19b — honor flop reset modes in SystemVerilog emission` | Groups caller-built flops by domain and reset kind and supports implicit clock-only resetless modules. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

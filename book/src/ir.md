@@ -139,10 +139,16 @@ pub struct Flop {
 }
 ```
 
-The Rust IR and introspection can represent all three reset kinds. In the
-current SystemVerilog emitter, a caller-built `Sync` or `None` flop still gets
-an asynchronous reset block. The `TRUST-HARDENING.19b` task records a
-validated one-flop fixture that reproduces this behavior.
+The emitter groups caller-built flops by clock domain and reset kind.
+
+| Reset kind | `always_ff` event | Behavior |
+| --- | --- | --- |
+| `Async` | `posedge clk or negedge rst_n` | Reset when `rst_n` falls, and check reset on each rising clock edge. |
+| `Sync` | `posedge clk` | Check `rst_n` on the rising clock edge. |
+| `None` | `posedge clk` | Sample the D input on each rising clock edge. |
+
+A module with only resetless flops can set `Module.clock` and leave
+`Module.reset` unset when it uses one implicit domain.
 
 The hierarchy slice is intentionally narrow, but it is no longer just
 placeholder structure:

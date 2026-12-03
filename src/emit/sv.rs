@@ -1,14 +1,14 @@
 //! SystemVerilog pretty-printer. Assumes IR invariants hold; does not
 //! validate.
 //!
-//! Synchronous-design discipline: each declared domain's CLK (posedge) and RST_N
-//! (async, active-low) drive its flops. One domain by default, and a multi-clock module
-//! declares more. A memory's block has the clock and no reset.
+//! Flops use the rising clock edge of their domain and the reset behavior
+//! specified in the IR. Generated flops use active-low asynchronous reset.
+//! A memory's block has the clock and no reset.
 
 use crate::config::SvVersion;
 use crate::ir::{
     AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, InstanceId,
-    Module, Node, NodeId, Port, PortId,
+    Module, Node, NodeId, Port, PortId, ResetKind,
 };
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
@@ -916,56 +916,7 @@ fn to_sv_with_modules(
         }
     }
 
-    // Sequential always_ff blocks. Per `MULTI-CLOCK-CDC.2`, one
-    // `always_ff @(posedge clk_X or negedge rst_n_X) begin` per
-    // declared clock domain (synthesised single-domain default
-    // when `Module.clock_domains` is empty — the K=1 path is
-    // byte-identical to pre-`.2` ANVIL). Flops are grouped by
-    // `Module::flop_domain(id)`; the K=1 default leaves
-    // `Module.flop_domains` empty and every flop lands in domain
-    // 0, so the K=1 output is byte-identical (verified by
-    // `tests/snapshots.rs` + `tests/book_examples.rs`).
-    if m.has_local_flops() {
-        let domains = m.effective_clock_domains();
-        for (domain_idx, domain) in domains.iter().enumerate() {
-            let clk = port_name(m, domain.clk);
-            let rst = port_name(m, domain.rst_n);
-            let flops_in_domain: Vec<&Flop> = m
-                .flops
-                .iter()
-                .filter(|flop| m.flop_domain(flop.id) as usize == domain_idx)
-                .collect();
-            if flops_in_domain.is_empty() {
-                continue;
-            }
-            writeln!(
-                out,
-                "    always_ff @(posedge {} or negedge {}) begin",
-                clk, rst
-            )
-            .unwrap();
-            writeln!(out, "        if (!{}) begin", rst).unwrap();
-            for flop in &flops_in_domain {
-                writeln!(
-                    out,
-                    "            {} <= {}'h{:x};",
-                    flop_name(flop.id),
-                    flop.width,
-                    flop.reset_val
-                )
-                .unwrap();
-            }
-            writeln!(out, "        end else begin").unwrap();
-            for flop in &flops_in_domain {
-                let d_id = flop.d.expect("flop D must be set before emission");
-                let d_ref = node_ref(d_id, m, &names);
-                writeln!(out, "            {} <= {};", flop_name(flop.id), d_ref).unwrap();
-            }
-            writeln!(out, "        end").unwrap();
-            writeln!(out, "    end").unwrap();
-            writeln!(out).unwrap();
-        }
-    }
+    emit_flop_groups(&mut out, m, &names);
 
     // Phase 6: inferrable-memory synchronous write/read blocks. One
     // `always_ff @(posedge clk)` per memory (no reset — the LRM /
@@ -1137,6 +1088,92 @@ fn to_sv_with_modules(
 
     writeln!(out, "endmodule").unwrap();
     out
+}
+
+fn emit_flop_groups(out: &mut String, m: &Module, names: &[Option<String>]) {
+    if !m.has_local_flops() {
+        return;
+    }
+
+    let implicit_clock = if m.clock_domains.is_empty() {
+        m.clock
+    } else {
+        None
+    };
+    let domains = m
+        .clock_domains
+        .iter()
+        .map(|domain| (domain.clk, Some(domain.rst_n)))
+        .chain(implicit_clock.map(|clk| (clk, m.reset)));
+
+    for (domain_idx, (clock, reset)) in domains.enumerate() {
+        let clk = port_name(m, clock);
+        let rst = reset.map(|port| port_name(m, port));
+        let mut async_flops = Vec::<&Flop>::new();
+        let mut sync_flops = Vec::new();
+        let mut resetless_flops = Vec::new();
+        for flop in &m.flops {
+            if m.flop_domain(flop.id) as usize != domain_idx {
+                continue;
+            }
+            match flop.reset_kind {
+                ResetKind::Async => async_flops.push(flop),
+                ResetKind::Sync => sync_flops.push(flop),
+                ResetKind::None => resetless_flops.push(flop),
+            }
+        }
+        for (kind, flops) in [
+            (ResetKind::Async, async_flops),
+            (ResetKind::Sync, sync_flops),
+            (ResetKind::None, resetless_flops),
+        ] {
+            if flops.is_empty() {
+                continue;
+            }
+            let reset_name = match kind {
+                ResetKind::None => None,
+                ResetKind::Async | ResetKind::Sync => {
+                    let Some(reset_name) = rst.as_deref() else {
+                        continue;
+                    };
+                    Some(reset_name)
+                }
+            };
+            write!(out, "    always_ff @(posedge {clk}").unwrap();
+            if let (ResetKind::Async, Some(rst)) = (kind, reset_name) {
+                write!(out, " or negedge {rst}").unwrap();
+            }
+            writeln!(out, ") begin").unwrap();
+
+            let indent = if let Some(rst) = reset_name {
+                writeln!(out, "        if (!{rst}) begin").unwrap();
+                for flop in &flops {
+                    writeln!(
+                        out,
+                        "            {} <= {}'h{:x};",
+                        flop_name(flop.id),
+                        flop.width,
+                        flop.reset_val
+                    )
+                    .unwrap();
+                }
+                writeln!(out, "        end else begin").unwrap();
+                "            "
+            } else {
+                "        "
+            };
+            for flop in flops {
+                let d_id = flop.d.expect("flop D must be set before emission");
+                let d_ref = node_ref(d_id, m, names);
+                writeln!(out, "{indent}{} <= {d_ref};", flop_name(flop.id)).unwrap();
+            }
+            if reset_name.is_some() {
+                writeln!(out, "        end").unwrap();
+            }
+            writeln!(out, "    end").unwrap();
+            writeln!(out).unwrap();
+        }
+    }
 }
 
 /// Deterministic identifier for a `GateOp` — the per-kind prefix used
@@ -2907,6 +2944,106 @@ mod tests {
             sv.contains("assign o = flop_0;"),
             "output wiring to Q missing"
         );
+    }
+
+    #[test]
+    fn emits_distinct_reset_kinds_and_clock_only_flops() {
+        let mut m = Module {
+            name: "mixed_reset".into(),
+            clock: Some(0),
+            reset: Some(1),
+            clock_domains: vec![crate::ir::ClockDomain {
+                clk: 0,
+                rst_n: 1,
+                name: "primary".into(),
+            }],
+            inputs: vec![
+                port(0, "clk", 1, Direction::In),
+                port(1, "rst_n", 1, Direction::In),
+                port(2, "data_i", 4, Direction::In),
+            ],
+            nodes: vec![Node::PrimaryInput { port: 2, width: 4 }],
+            ..Module::default()
+        };
+        for (id, reset_kind) in [ResetKind::Async, ResetKind::Sync, ResetKind::None]
+            .into_iter()
+            .enumerate()
+        {
+            let id = id as u32;
+            let q = id + 1;
+            let output = id + 3;
+            m.outputs
+                .push(port(output, &format!("data_o{id}"), 4, Direction::Out));
+            m.nodes.push(Node::FlopQ { flop: id, width: 4 });
+            m.drives.push((output, q));
+            m.flops.push(Flop {
+                id,
+                width: 4,
+                d: Some(0),
+                q,
+                reset_val: u128::from(id + 1),
+                reset_kind,
+                kind: FlopKind::ZeroDefault,
+                mux: FlopMux::None,
+            });
+        }
+
+        crate::ir::validate::validate(&m).unwrap();
+        let sv = to_sv(&m);
+        assert!(
+            sv.contains(concat!(
+                "    always_ff @(posedge clk or negedge rst_n) begin\n",
+                "        if (!rst_n) begin\n",
+                "            flop_0 <= 4'h1;\n",
+                "        end else begin\n",
+                "            flop_0 <= data_i;\n",
+                "        end\n",
+                "    end\n",
+            )),
+            "{sv}"
+        );
+        assert!(
+            sv.contains(concat!(
+                "    always_ff @(posedge clk) begin\n",
+                "        if (!rst_n) begin\n",
+                "            flop_1 <= 4'h2;\n",
+                "        end else begin\n",
+                "            flop_1 <= data_i;\n",
+                "        end\n",
+                "    end\n",
+            )),
+            "{sv}"
+        );
+        assert!(
+            sv.contains(concat!(
+                "    always_ff @(posedge clk) begin\n",
+                "        flop_2 <= data_i;\n",
+                "    end\n",
+            )),
+            "{sv}"
+        );
+        assert_eq!(sv.matches("always_ff").count(), 3, "{sv}");
+
+        m.clock_domains.clear();
+        m.reset = None;
+        m.inputs.retain(|input| input.id != 1);
+        for flop in &mut m.flops {
+            flop.reset_kind = ResetKind::None;
+        }
+        crate::ir::validate::validate(&m).unwrap();
+        let sv = to_sv(&m);
+        assert!(
+            sv.contains(concat!(
+                "    always_ff @(posedge clk) begin\n",
+                "        flop_0 <= data_i;\n",
+                "        flop_1 <= data_i;\n",
+                "        flop_2 <= data_i;\n",
+                "    end\n",
+            )),
+            "{sv}"
+        );
+        assert_eq!(sv.matches("always_ff").count(), 1, "{sv}");
+        assert!(!sv.contains("rst_n"), "{sv}");
     }
 
     #[test]

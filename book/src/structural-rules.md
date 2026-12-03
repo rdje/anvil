@@ -256,7 +256,7 @@ domain-B ports after leaf construction and uses them only through
 
 ## 5 — Declared-domain synchronous discipline
 
-**Rule:** Every stateful module is fully synchronous to one or more
+**Rule:** Every generated stateful module is fully synchronous to one or more
 declared clock/reset domains. The K=1 default uses the module's
 single `clk` (posedge) and single `rst_n` (async, active-low). The
 K=N multi-clock path declares N `(clk_X, rst_n_X)` domain pairs and
