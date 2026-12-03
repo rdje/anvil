@@ -248,9 +248,38 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.20`
-  Status: `pending`
+  Status: `in-progress`
   Goal: `Make the hunt profiles do what their names say.`
+  Children: `TRUST-HARDENING.20a`, `TRUST-HARDENING.20b`, `TRUST-HARDENING.20c`, `TRUST-HARDENING.20d`
   Acceptance: `MEASURED 2026-11-06. motif-max seed 1 is 466 bytes and types-max 383, against about 80 KB for a default module (median over 20 seeds: 427 and 495 bytes against 80110 stripped), because the lanes they enable return small template modules with no cone. all-live has nested generate at 0.0, soft union at 0.0 and stays at SV 2012, under a comment saying every default-off surface is live. The scan also finds 50 of 96 config keys identical in all 11 profiles, and thin sampling: multi-clock in 1 of 220 artifacts, struct 8, FSM 11, memory 20. Every campaign and census reads through these profiles, including the warning census (SIGNOFF-AUTOMATION-EXPANSION.4j) and the earlier 960-artifact campaign, so their knob-space reach is smaller than it sounds, and records describing that reach need checking. Fix the set, state what each profile exercises from a measurement, and add a check that a profile generates what its name promises. Relates to .7. [ADDED 2026-11-07, from .41: over 40 seeds, 31 motif-max designs have at most 5 assigns, 19 lone memories and 12 lone FSMs, and 16 types-max designs do too, so a 5-seed sweep of motif-max holds about one real design, and the motif-max row of every census is that design. Its procedural motifs only meet on about 1 seed in 4. While fixing the set, rule on which other profiles should refuse a constant selector, from .41's table: arithmetic-heavy, duplication, types-max and dedup-identity gain moving nets, 7,401 to 9,541, 4,972 to 6,678, 2,064 to 2,520 and 26,709 to 33,171, with dedup-identity's still outputs going from 15 of 130 to 4 of 113, while deep-hierarchy goes from 7 of 122 to 11 of 142.]`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.20a`
+  Status: `done`
+  Goal: `Keep real dataflow in the motif-max profile alongside its isolated motif cases.`
+  Acceptance: `Measure the current mix of memory, FSM and general cones. Calibrate the breadth profile so substantive dataflow is common and the named motifs still exercise their real emitted paths. Guard both properties using the generated manifest.`
+  Verification: `2026-12-03. Compared seeds 1 through 40 on the same binary. The old motif-max had 9 designs with more than five gates, 19 with memory, 12 with an FSM and 0 with two clock domains. Lower memory and FSM probabilities alone reached at most 20 dataflow designs. One parent level around two child instances, four-bit maximum width and 0.60 leaf flop probability gave 40 dataflow designs, 30 with memory, 9 with FSM, 4 with Mealy FSM and 1 with a two-domain leaf and synchronizer (seed 12). Priority encoding appeared on 34, for-fold on 40, case mux on 38, casez mux on 40 and encoded combinational muxes on 38. Both seeds 11 and 12 were clean on Verilator and both Yosys plans through the real campaign. All 14 self-tests pass. The former profile fails the new manifest check. The clock roll can pass without an eligible one-bit output directly driven by a flop.`
+  Commit: `TRUST-HARDENING.20a — broaden dataflow in motif-max`
+
+- ID: `TRUST-HARDENING.20b`
+  Status: `pending`
+  Goal: `Restore substantive types-max designs while covering the named type features.`
+  Acceptance: `Measure parameterized, packed struct and packed array emission and the substantive dataflow denominator. Verify the adjusted profile through the actual generator.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.20c`
+  Status: `pending`
+  Goal: `Align all-live and the other profiling contracts with what the campaigns exercise.`
+  Acceptance: `State how nested loops and IEEE 1800-2023 overlays are covered, keep tool capabilities in view, decide the constant-selector cases from the existing measurements, and check the claims made for the full profile set.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.20d`
+  Status: `pending`
+  Goal: `Verify the repaired profile set at the feature boundary.`
+  Acceptance: `Verify the fixed cohort through the public campaigns, explain the measured per-profile surfaces and review historical reach claims against what their saved cohorts actually ran.`
   Verification: `pending`
   Commit: `pending`
 
@@ -563,7 +592,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 7 | `TRUST-HARDENING.20` | `pending` | Two of eleven profiles barely generate, and every campaign reads through them. |
+| 7 | `TRUST-HARDENING.20b` | `pending` | Retain real types and dataflow after the motif profile calibration. |
 | 8 | `TRUST-HARDENING.19` | `pending` | Unreached code passes every gate by never running. |
 | 9 | `TRUST-HARDENING.47` | `pending` | Two memories in `all-live` only ever store zero, through a route that might be provably constant. |
 | 10 | `TRUST-HARDENING.46` | `pending` | A selector found no source in a module of thousands of signals, 412 times over 5 seeds. |
@@ -722,6 +751,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-03` | `TRUST-HARDENING.20a` | 40 generated designs per main candidate, real `hunt_sweep` on seeds 11 and 12, 14 self-tests and the original-profile negative control. | The selected profile produces 40 substantive designs with all nine observed structures across the cohort. Both real hunt units are clean; the old profile fails the new check. |
 | `2026-12-03` | `TRUST-HARDENING.52` | Same five seeds across all 11 profiles before and after, historical field comparison, real `--design --plant`, pinned hygiene and mdBook. | One missing plant becomes zero. The other 54 stay byte-identical. Icarus and 18 Verilator starts confirm the planted packed bit. |
 | `2026-12-03` | `TRUST-HARDENING.51c` | Real Yosys, Icarus and Verilator through both `--design` plans and the nested module replay. Planted pass and skipped checkpoint. Public report-format control on `--mux-if-gate` and `--sv-version-gate`, with a resume. | Both scopes named `opt_muxtree`. The plant named its later stage. All 12 module and 6 design reports preserved localization on both invocations. |
 | `2026-12-03` | `TRUST-HARDENING.51b` | Both real unflattened plans, changed child-interface control, Cargo check, pinned hygiene and mdBook, and release commit tests. | The two module replays name `opt_muxtree`. The interface guard rejects the unmatched checkpoint. Rust retains the result and conditionally rechecks older confirmed rows. |
@@ -769,6 +799,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.20a` | `TRUST-HARDENING.20a — broaden dataflow in motif-max` | Adds a shallow wrapper and verifies the actual emitted motif mix. |
 | `TRUST-HARDENING.52` | `TRUST-HARDENING.52 — plant mismatches on packed output fields` | Selects the declared output and inverts a single member drive. |
 | `TRUST-HARDENING.51c` | `TRUST-HARDENING.51c — verify synthesis localization end to end` | Closes `.51` after real witnesses and public report paths are checked. |
 | `TRUST-HARDENING.51b` | `TRUST-HARDENING.51b — preserve module synthesis localization` | Preserves confirmed whole-design and module localization in tool matrix reports. |

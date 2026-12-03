@@ -397,6 +397,17 @@ Over the 4 seeds above, 77 % of that is inherited, and literal-only nets fell fr
 The largest place it starts is now a `case` or `casez` that reads something moving and still
 holds one value, at 7,702 of 15,256. Steering generation on this is still a proposal.
 
+### Dataflow in `motif-max`
+
+Memory and FSM templates can occupy a whole freestanding module. The `motif-max`
+profile now uses one parent level around two child instances, leaving room for
+general dataflow alongside those templates. Narrow outputs and more leaf flops
+give clock-domain promotion a chance to find an eligible one-bit flop-driven
+output. Over seeds 1–40, the number of designs with more than five gates rose
+from 9 to 40. The new cohort included 30 with memories, 9 with FSMs, 4 with
+Mealy FSMs, and one with a two-domain leaf and a two-flop synchronizer. The
+profile self-test reads the emitted structures and counts designs with dataflow.
+
 ## Why not use the oracle to filter?
 
 An earlier design sketched an oracle (a Rust evaluator) that would run

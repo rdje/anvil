@@ -61,6 +61,7 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Iterator
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT_BIN = ROOT / "target/release/anvil"
@@ -94,9 +95,13 @@ PROFILES: dict[str, tuple[str | None, dict]] = {
     "structured-emission-max": ("structured-emission-max", {}),
     "sv2023-upopts": ("sv2023-upopts", {}),
     # ── Breadth profiles: the surfaces no preset raises ──────────────────────
-    # Motifs. Every one of these is default-off and reachable today only
-    # through a curated `tool_matrix` scenario, never through a random sweep.
+    # Procedural motifs, including the standalone memory and FSM templates.
     "motif-max": (None, {
+        # A shallow wrapper puts a general cone around the memory and FSM
+        # leaf templates. Narrow leaf outputs give clock promotion usable targets.
+        "min_hierarchy_depth": 1, "max_hierarchy_depth": 1,
+        "min_child_instances_per_module": 2, "max_child_instances_per_module": 2,
+        "max_width": 4, "flop_prob": 0.6,
         "memory_prob": 0.5, "fsm_prob": 0.5, "fsm_mealy_prob": 0.5,
         "multi_clock_prob": 0.5, "priority_encoder_prob": 0.3,
         "for_fold_prob": 0.3, "case_mux_prob": 0.2, "casez_mux_prob": 0.2,
@@ -488,8 +493,8 @@ def render(result: dict) -> str:
 # ── Self-test (rung R1: in-process rebinding + swept parameters) ────────────
 
 
-def structured_gates(binary: pathlib.Path, cfg: dict, seeds: range, work: pathlib.Path) -> tuple[int, int]:
-    """Structured gates built, and those the emitter folded to an `assign`, in real designs."""
+def generated_seed_metrics(binary: pathlib.Path, cfg: dict, seeds: range, work: pathlib.Path) -> Iterator[list[dict]]:
+    """Read every module's metrics from one actual generation per seed."""
     def walk(node, found: list[dict]) -> None:
         if isinstance(node, dict):
             if "num_statically_folded_case_mux_blocks" in node:
@@ -501,7 +506,6 @@ def structured_gates(binary: pathlib.Path, cfg: dict, seeds: range, work: pathli
             for value in node:
                 walk(value, found)
 
-    built = folded = 0
     work.mkdir(parents=True, exist_ok=True)
     path = work / "profile.json"
     path.write_text(json.dumps(cfg, indent=2) + "\n")
@@ -516,11 +520,18 @@ def structured_gates(binary: pathlib.Path, cfg: dict, seeds: range, work: pathli
         walk(json.loads((out / "manifest.json").read_text()), metrics)
         if not metrics:
             raise SweepError(f"seed {seed}: the manifest holds no module metrics")
+        shutil.rmtree(out, ignore_errors=True)
+        yield metrics
+
+
+def structured_gates(binary: pathlib.Path, cfg: dict, seeds: range, work: pathlib.Path) -> tuple[int, int]:
+    """Structured gates built, and those the emitter folded to an `assign`, in real designs."""
+    built = folded = 0
+    for metrics in generated_seed_metrics(binary, cfg, seeds, work):
         for m in metrics:
             built += m["num_case_mux_blocks"] + m["num_casez_mux_blocks"] + m["num_for_fold_blocks"]
             folded += (m["num_statically_folded_case_mux_blocks"] + m["num_statically_folded_casez_mux_blocks"]
                        + m["num_statically_folded_for_fold_blocks"])
-        shutil.rmtree(out, ignore_errors=True)
     return built, folded
 
 
@@ -697,6 +708,38 @@ def self_test(binary: pathlib.Path) -> int:
             strict and allowed and kept, f"built, folded: {counts}")
     except SweepError as e:
         row("S12 refusing profiles keep their selectors live, and default keeps the fold path", False, str(e))
+
+    # Count emitted structures alongside the dataflow denominator. A roll
+    # can succeed while the selected design has no legal promotion target.
+    try:
+        cfg = derive_all(binary, ["motif-max"])["motif-max"]
+        seeds = range(1, 41)
+        required = {
+            "num_memories": 1,
+            "num_fsms": 1,
+            "num_mealy_fsms": 1,
+            "num_priority_encoder_blocks": 1,
+            "num_for_fold_blocks": 1,
+            "num_case_mux_blocks": 1,
+            "num_casez_mux_blocks": 1,
+            "num_comb_muxes_encoded": 1,
+            "num_clock_domains": 2,
+        }
+        present = set()
+        with_dataflow = 0
+        work = ROOT / ".cache/scratch/hunt/selftest/motif-max"
+        for metrics in generated_seed_metrics(binary, cfg, seeds, work):
+            with_dataflow += sum(module["num_gates"] for module in metrics) > 5
+            present.update(
+                name for name, minimum in required.items()
+                if any(module[name] >= minimum for module in metrics)
+            )
+        missing = sorted(required.keys() - present)
+        row("S13 motif-max emits its motifs and usually has more than five gates",
+            with_dataflow > len(seeds) // 2 and not missing,
+            f"designs with dataflow: {with_dataflow}/{len(seeds)}; missing structures: {missing}")
+    except SweepError as e:
+        row("S13 motif-max emits its motifs and usually has more than five gates", False, str(e))
 
     width = max(len(r[0]) for r in rows)
     failed = 0
