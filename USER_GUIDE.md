@@ -1583,10 +1583,8 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   transpile accepts; a non-zero exit or a warning is a finding. Recorded
   under `sv2v` in each report and tallied as `sv2v pass/fail` in the
   summary line. Like `--iverilog-compile` it is an acceptance gate, not a
-  behavioural testbench. `sv2v` is absent on most hosts; when so the column
-  is a **friendly no-op** — a presence probe means a requested-but-missing
-  `sv2v` records no column and never fails the run (`brew install sv2v` to
-  light it up). A `union soft` up-opt module skips it alongside Yosys/Icarus.
+  behavioural testbench. The column is omitted when `sv2v` is missing.
+  A `union soft` up-opt module skips it alongside Yosys/Icarus.
 - `--sv2v-bin` to override the `sv2v` executable that `--sv2v` shells.
 - `--slang` to add a `slang`
   SystemVerilog **elaboration** acceptance column. A clean elaboration
@@ -2533,7 +2531,7 @@ against the struct, so a new hunt flag cannot ship undocumented. clap's built-in
 | `--seeds K` | `16` | Number of consecutive seeds to fuzz (≥ 1). |
 | `--config <path>` | defaults | A full `Config` JSON (as `--dump-config` emits) — the knob profile every seed is generated under. |
 | `--profile <name>` | none | A curated knob preset, layered on `--config` as the top-level `--profile` is. |
-| `--tools <list>` | `verilator,yosys` | Comma-separated vetted tools (`verilator` / `yosys` / `iverilog` / `sv2v` / `slang`). A fixed allow-list. (`sv2v` is a SystemVerilog→Verilog-2005 transpile accept/reject column; `slang` is a strict independent SystemVerilog elaborator — the first fact-bearing adapter (it also projects an `--ast-json` view of ports + child instances). Both absent on most hosts ⇒ a friendly no-op until installed.) |
+| `--tools <list>` | `verilator,yosys` | Comma-separated vetted tools (`verilator` / `yosys` / `iverilog` / `sv2v` / `slang`). `sv2v` transpiles to Verilog-2005. `slang` elaborates SystemVerilog and supplies port and instance facts to the matrix. Missing tools are recorded as skipped. |
 | `--yosys-mode <m>` | `without-abc` | Yosys mode when `yosys` runs (`without-abc` / `with-abc` / `both`). |
 | `--no-minimize` | (minimize on) | Report failures as-found instead of shrinking them. |
 | `--budget N` | `200` | Per-failure ceiling on minimize `validate` evaluations. |

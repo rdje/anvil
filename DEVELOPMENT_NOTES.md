@@ -27992,3 +27992,10 @@ The shared cross-tool classifier keeps a deadline in the tool's own verdict.
 When another tool actually rejects, the hunt diagnostic and replay command
 use a failing member of the reported disagreement. A deadline alone in
 comparison mode preserves the original attempt and its time limit.
+
+## 2026-12-04 — Exercise the optional HDL adapters with real tools
+
+The upstream macOS releases run from an ignored directory inside the checkout.
+Slang 12.0.0 is native Apple silicon. The sv2v 0.0.13 executable uses the
+host's existing macOS translation runtime. Both accepted a module and a
+hierarchical DUT, and all 12 function-emit cases supplied real slang port facts.

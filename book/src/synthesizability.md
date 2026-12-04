@@ -221,10 +221,8 @@ is a finding. Like `--iverilog-compile` it is an acceptance gate, not
 a behavioural testbench (the transpiled output is discarded). `sv2v`
 is the first new entry in ANVIL's closed
 [downstream-adapter registry](./agent-mcp.md), so it is also selectable
-over the MCP/CLI `tools` arg. It is absent on most hosts; when so the
-column is a **friendly no-op** (a presence probe means a
-requested-but-missing `sv2v` records no column and never fails the
-run — `brew install sv2v` to light it up).
+over the MCP/CLI `tools` arg. The matrix omits the column when `sv2v`
+is missing.
 
 <!-- book-test: skip — opt-in column requires sv2v on PATH; documented in the verification log of DOWNSTREAM-ADAPTER-EXPANSION.2b.2 -->
 ```bash
@@ -250,6 +248,27 @@ and never fails the run).
 # Add the slang elaboration-acceptance column to a matrix run
 cargo run --bin tool_matrix -- --out ./tool-matrix --slang
 ```
+
+Run the adapter checks with the upstream executables on `PATH`. The macOS
+verification used slang 12.0.0 on Apple silicon and sv2v 0.0.13 through macOS
+translation. Both executables lived in an ignored directory in the checkout.
+[slang release](https://github.com/MikePopoloski/slang/releases/tag/v12.0)
+and [sv2v release](https://github.com/zachjs/sv2v/releases/tag/v0.0.13).
+
+<!-- book-test: skip — requires both optional HDL tools on PATH -->
+```bash
+slang --version
+sv2v --version
+cargo test --release --test slang_e2e --test sv2v_e2e -- --ignored --nocapture
+anvil hunt --seed 42 --seeds 1 --profile deep-hierarchy --tools slang,sv2v --no-minimize
+cargo run --release --bin tool_matrix -- --function-emit-gate --base-seed 42 \
+  --yosys-mode both --slang --sv2v --out .cache/scratch/adapter-check
+```
+
+The real-tool tests check a default DUT at seed 42, including the port facts
+slang reports. The same seed also passed both adapters as a hierarchical DUT.
+A function-emission matrix with base seed 42 passed all 12 modules in both
+adapters, Verilator and both Yosys modes. Each row recorded 3–8 slang ports.
 
 The `--diff-sim` column raises the bar further to **semantic
 equivalence** across two independent simulators — iverilog
