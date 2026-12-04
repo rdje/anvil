@@ -689,6 +689,35 @@ The deadline counts belong to the observed runs.
 The omission method follows the idea of randomized feature subsets in
 [Swarm Testing](https://www.flux.utah.edu/paper/groce-issta12/).
 
+#### Daily local soak
+
+The local soak runs two adjacent seeds in `default` and `arithmetic-heavy`,
+with two configuration arms for each profile and seed. It uses Verilator,
+Icarus, and the differential simulation check. The UTC date selects the two
+seeds. An ordinary invocation runs the cohort if there is no verdict for the
+day. `--watch` checks every 15 minutes while the process runs. `--status`
+reads the newest saved verdict.
+
+<!-- book-test: skip — requires a release build, installed HDL tools and a host memory probe -->
+```bash
+python3 scripts/hunt_soak.py
+python3 scripts/hunt_soak.py --watch
+python3 scripts/hunt_soak.py --status
+```
+
+A lock excludes overlapping runs. The soak waits for a host memory reading
+below 80% used and the runtime memory guard stops it at 85%. Each tool has
+10 seconds, each arm 15 seconds, and the campaign 150 seconds. The command
+uses the local release binary and `gtimeout`. Memory readings come from
+`memory_pressure` on macOS and the kernel's memory counters on Linux.
+
+Exit `0` confirms all eight arms were clean. Exit `1` reports a finding.
+Exit `2` means evidence was incomplete or the host was unavailable. The
+dated verdict and campaign JSON stay in `.cache/scratch/hunt-soak/`.
+After interruption, the saved arm journal can still identify a finding.
+Routine cleanup can remove the runner log while keeping the verdict and
+the paths to the campaign and bundles.
+
 ## Why not use the oracle to filter?
 
 An earlier design sketched an oracle (a Rust evaluator) that would run

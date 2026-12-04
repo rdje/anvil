@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -374,11 +374,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.13d`
-  Status: `pending`
+  Status: `done`
   Goal: `Run a bounded recurring local soak and surface regressions.`
-  Acceptance: `Choose a cadence and bounded serial cohort, define a host availability check and overlap handling, and save local results under ignored repository storage. Exercise at least one full scheduled-path run and a deliberate findings control. Document how the owner can see the verdict and what evidence remains after cleanup.`
-  Verification: `pending`
-  Commit: `pending`
+  Acceptance: `Run a four-pair serial cohort once per UTC day through the paired campaign driver. Check host memory before launching, prevent overlap, cap an arm and the whole run, and save local verdicts under ignored repository storage. Exercise a full scheduled run, a deliberate finding, and a repeated or overlapping invocation. Document how to see the last verdict and what evidence remains after cleanup.`
+  Verification: `2026-12-05 local time. The watcher executes the UTC December 4 cohort at seeds 1479908 and 1479909. Verilator, Icarus and differential simulation produce eight clean arms and four comparable pairs. A second request is deferred while the lock is held, and the same-day and status commands return the saved run with no rerun. A controlled Verilator rejection yields eight acceptance divergences against Icarus accepts. The campaign exits zero and the soak exits one. The first control expected the single-tool reject label, while the paired mode correctly reports acceptance_divergence. The soak uses a relative per-run sandbox and the controlled campaign, journal and eight finding bundles contain no absolute checkout paths. The generic default-path issue is scheduled in .69. A 90% usage control defers before launching, and a truncated journal retains the completed finding. The verification watcher is stopped after its first verdict.`
+  Commit: `TRUST-HARDENING.13d — run a bounded daily local soak`
 
 - ID: `TRUST-HARDENING.14`
   Status: `pending`
@@ -899,12 +899,18 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `2026-12-04. Ten of the 66 comparison arms previously reported acceptance_divergence from accepts and Yosys timeouts alone. The shared classifier grouped Timeout with Reject. A one-second controlled CLI deadline now reports timeout and preserves the original artifact, and a mixed deadline and rejection reports only the accepting and rejecting participants. The emitted replay uses the rejecting ABC plan and reproduces its controlled exit. MCP stdio confirms both direct comparison results and the hunt timeout. Verilator 5.054 and Yosys 0.68+post repeat the timeout on curated all-live seed 2 at an eight-second deadline. Twenty-two focused Rust tests pass, including the public accept/reject control, tool_matrix and crash classification. The version comparison retains its existing results.`
   Commit: `TRUST-HARDENING.68 — keep deadlines out of tool disagreements`
 
+- ID: `TRUST-HARDENING.69`
+  Status: `pending`
+  Goal: `Keep default hunt reports and bundle paths portable across checkouts.`
+  Acceptance: `A controlled Verilator rejection alongside an Icarus acceptance leaves absolute repository paths in failing_argv and divergence.sandbox in the default hunt verdict. Paired journals and bundle JSON retain them. Preserve executable command semantics and the JSON consumer contract while storing project paths relative to the repository. Verify direct CLI and bundled findings plus a relocated checkout. The daily soak supplies its own relative sandbox first, so schedule the generic repair after the active reporting work.`
+  Verification: `2026-12-05. The controlled rejection exposed the absolute fields in campaign.json, progress.jsonl and eight hunt-verdict.json records. The default comes from paths::sandbox_root and passes through validate, classify_report and write_bundle.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 20.4 | `TRUST-HARDENING.13d` | `pending` | Schedule the bounded local soak and verify its verdict path. |
 | 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
 | 22 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
 | 23 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
@@ -918,6 +924,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29.2 | `TRUST-HARDENING.19d` | `pending` | Remove the unreachable constant-source for-fold fallback. |
 | 29.4 | `TRUST-HARDENING.66` | `pending` | Keep CI pin-check diagnostics on the repository volume before the next push. |
 | 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
+| 29.6 | `TRUST-HARDENING.69` | `pending` | Keep default hunt findings portable after the soak supplies a relative sandbox. |
 | 30 | `TRUST-HARDENING.60` | `pending` | Find the source of the intermittent guard warning after product work. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
@@ -1056,6 +1063,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.13d` | Live watcher, repeat, lock and status checks, typed acceptance finding, high-memory deferral, truncated journal and pinned mdBook. | Eight clean arms in the real campaign. The control file retains eight divergences, and the wrapper exits one while the instrument exits zero. |
 | `2026-12-05` | `TRUST-HARDENING.13c3c` | Focused Rust aggregation test, real two-plan matrix, resume, missing-executable control, matrix compile, pinned hygiene and pinned mdBook. | Each enabled tool and plan accepts 17 artifacts. The control records 17 incomplete Yosys invocations and 17 skipped Verilator checks. The first hook run rejected an oversized guide section. The detailed explanation stays in the book. |
 | `2026-12-04` | `TRUST-HARDENING.13c3b` | 33 self-tests, three-profile Icarus/Yosys smoke, all-skipped CLI control, terminal readback, archived report digests and pinned mdBook. | Two measured designs and one skip. JSON matches the saved report. The all-skipped floor retains its evidence and both historical files are unchanged. |
 | `2026-12-04` | `TRUST-HARDENING.13c3a` | Public paired replay, synthetic trace controls, full seed 95 comparison, empty-output CLI control and pinned mdBook. | The original comparison covers 12,000 defined samples. The separate inversion is exposed on all 4,000 selected samples. |
@@ -1142,6 +1150,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.13d` | `TRUST-HARDENING.13d — run a bounded daily local soak` | Runs a daily serial cohort and saves a verdict independent of instrument exit status. |
 | `TRUST-HARDENING.13c3c` | `TRUST-HARDENING.13c3c — report tool matrix acceptance coverage` | Reports completed verdicts, incomplete invocations, and skips per tool and plan. |
 | `TRUST-HARDENING.13c3b` | `TRUST-HARDENING.13c3b — report activity census coverage` | Reports measured and skipped designs and saves each run independently. |
 | `TRUST-HARDENING.13c3a` | `TRUST-HARDENING.13c3a — report paired trace coverage` | Counts defined differences and unresolved output words over the paired trace. |

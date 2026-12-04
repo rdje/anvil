@@ -2512,6 +2512,9 @@ under `swarm.comparison.profiles`. Each estimate uses that profile's
 complete paired seeds. With `--diff-sim`, a clean arm must compare at least
 one defined value.
 
+Use `python3 scripts/hunt_soak.py --status` to read the newest daily local
+soak verdict. [Daily local soak](book/src/non-triviality.md#daily-local-soak)
+
 ```bash
 # Fuzz seeds 1..3 against Verilator + Yosys; print a JSON HuntReport.
 anvil hunt --seed 1 --seeds 3 --tools verilator,yosys
