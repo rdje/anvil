@@ -27920,3 +27920,13 @@ hide a collision. Final pruning then sees the original IDs. It gives a
 direct operand priority over every alias to the same target, regardless of
 slot order. Other aliases remain available to the pass. At rate `1.0` the
 rewrites can still introduce repeated arithmetic operands.
+
+## 2026-12-04 — Compare adjacent construction rewrite rungs
+
+Each fixture keeps the same operand graph and interns its roots at the
+target rung and the preceding rung. A rewrite counter makes each expression
+exercise its named layer. Appending a free input bit to the output keeps
+literal folds observable while satisfying the gate-root dependency check.
+The public validator treats equivalent literal and gate roots differently
+and trusts the gate's cached dependency set. `TRUST-HARDENING.65` records
+the caller-built contract gap.

@@ -947,6 +947,15 @@ merge tests cover reset and clock-domain distinctions and state correspondence.
 FSM merge tests cover duplicate tables and distinct selector proofs.
 [The factorization pipeline](factorization.md) describes their proof bounds.
 
+Construction-time tests use `Module::intern_gate` at each target rung and
+the rung immediately below it. An independent input bit keeps the output
+live when the tested expression folds to a literal. For example, the tests
+compare a wrapping three-bit sum, a nested XOR that cancels, and `~(a < b)`
+against their rewritten values for every fixture input. Each target rung
+must register a rewrite for every observed expression. These tables cover
+defined values at small data widths. Cones above the evaluator's bounds and
+four-state values need separate downstream checks.
+
 **Integration tests** in `tests/pipeline.rs` cover cross-seed
 generation + validation across all strategy values,
 byte-identical reproducibility, motif boundary cases, the full

@@ -338,9 +338,8 @@ D-cone enforces its own non-triviality separately when drained.
 
 ## Invariants
 
-Enforced by generator constructors (invariant-preserving by
-construction), and **also** checked by `ir::validate::validate` as a
-development-time safety net.
+Generator constructors preserve the invariants below as they build the IR.
+The validator checks the finished IR before emission.
 
 In the generator:
 
@@ -360,7 +359,13 @@ In the generator:
 
 In `validate.rs`:
 
-- All of the above.
+- Gate operands and drive roots refer to existing nodes. Each declared
+  output has exactly one drive.
+- At output roots built from gates, an empty cached `DepSet` triggers
+  `TrivialOutput`. Literal roots pass this check. A cached dependency on an
+  unrelated input can satisfy the gate check. `TRUST-HARDENING.65` tracks
+  the caller-built output dependency contract. The generator also checks
+  its own output roots during finalization.
 - `m.flops[idx].id == idx` for every dense flop-table slot.
 - Per-gate **arity**: each `GateOp` variant has a fixed or
   variadic-with-min operand count.

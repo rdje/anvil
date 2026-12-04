@@ -3809,6 +3809,209 @@ mod tests {
             .expect("combinational fixture fits the proof budget")
     }
 
+    fn compare_construction_layer(
+        mut prefix: Module,
+        layer: FactorizationLevel,
+        cases: Vec<(GateOp, Vec<NodeId>, u32)>,
+    ) {
+        let (previous, rewrites): (_, fn(&Module) -> u64) = match layer {
+            FactorizationLevel::Associative => (FactorizationLevel::Commutative, |m| {
+                m.flatten_associative_applied
+            }),
+            FactorizationLevel::ConstantFold => (FactorizationLevel::Associative, |m| {
+                m.fold_identities_applied
+            }),
+            FactorizationLevel::Peephole => (FactorizationLevel::ConstantFold, |m| {
+                m.peephole_rewrites_applied
+            }),
+            _ => panic!("expected a construction rewrite layer"),
+        };
+        let observer_port = prefix.inputs.len() as PortId;
+        let observer = push_primary(&mut prefix, observer_port, 1);
+        let mut before = prefix.clone();
+        let mut after = prefix;
+        before.factorization_level = previous;
+        after.factorization_level = layer;
+
+        for (index, (op, operands, width)) in cases.into_iter().enumerate() {
+            let port = observer_port + 1 + index as PortId;
+            let name = format!("o_{index}");
+            let original = push_gate(&mut before, op, operands.clone(), width);
+            assert!(
+                matches!(
+                    before.nodes[original as usize],
+                    Node::Gate { op: original_op, .. } if original_op == op
+                ),
+                "{previous:?} already rewrote {op:?} at output {name}, width={width}"
+            );
+            let count = rewrites(&after);
+            let rewritten = push_gate(&mut after, op, operands, width);
+            assert!(
+                rewrites(&after) > count,
+                "{layer:?} did not rewrite {op:?} at output {name}, width={width}"
+            );
+            // Keep each output live even when its tested subexpression is constant.
+            let original_output = push_raw_gate(
+                &mut before,
+                GateOp::Concat,
+                vec![original, observer],
+                width + 1,
+            );
+            let rewritten_output = push_raw_gate(
+                &mut after,
+                GateOp::Concat,
+                vec![rewritten, observer],
+                width + 1,
+            );
+            push_output(&mut before, port, &name, original_output);
+            push_output(&mut after, port, &name, rewritten_output);
+        }
+
+        assert_eq!(rewrites(&before), 0);
+        assert_eq!(
+            checked_output_table(&before),
+            checked_output_table(&after),
+            "{layer:?}"
+        );
+    }
+
+    #[test]
+    fn construction_rewrites_preserve_tables_after_flattening() {
+        for width in 1..=3 {
+            let mut m = Module {
+                name: "construction_associative".into(),
+                ..Module::default()
+            };
+            let a = push_primary(&mut m, 0, width);
+            let b = push_primary(&mut m, 1, width);
+            let c = push_primary(&mut m, 2, width);
+            let mut cases = Vec::new();
+            for op in [
+                GateOp::And,
+                GateOp::Or,
+                GateOp::Xor,
+                GateOp::Add,
+                GateOp::Mul,
+            ] {
+                let inner = push_raw_gate(&mut m, op, vec![b, c], width);
+                cases.push((op, vec![a, inner], width));
+            }
+            for op in [GateOp::And, GateOp::Or, GateOp::Xor] {
+                let inner = push_raw_gate(&mut m, op, vec![a, b], width);
+                cases.push((op, vec![a, inner], width));
+                if op == GateOp::Xor {
+                    cases.push((op, vec![a, b, inner], width));
+                }
+            }
+            compare_construction_layer(m, FactorizationLevel::Associative, cases);
+        }
+    }
+
+    #[test]
+    fn construction_rewrites_preserve_tables_after_constant_folding() {
+        for width in 2..=4 {
+            let mut m = Module {
+                name: "construction_constant_fold".into(),
+                ..Module::default()
+            };
+            let a = push_primary(&mut m, 0, width);
+            let zero = push_constant(&mut m, width, 0);
+            let one = push_constant(&mut m, width, 1);
+            let two = push_constant(&mut m, width, 2);
+            let max = push_constant(&mut m, width, bitmask(width));
+            let overshift = push_constant(&mut m, width, u128::from(width));
+            let narrow_one = push_constant(&mut m, 1, 1);
+            let mut cases = vec![
+                (GateOp::And, vec![a, zero], width),
+                (GateOp::Or, vec![a, max], width),
+                (GateOp::Mul, vec![a, zero], width),
+                (GateOp::Sub, vec![zero, one], width),
+            ];
+            for op in [
+                GateOp::And,
+                GateOp::Or,
+                GateOp::Xor,
+                GateOp::Add,
+                GateOp::Mul,
+            ] {
+                cases.push((op, vec![max, one], width));
+                // Use a nonabsorbing pair for the mixed fold, including Or.
+                cases.push((op, vec![one, a, two], width));
+            }
+            for op in [GateOp::Sub, GateOp::Shl, GateOp::Shr] {
+                cases.push((op, vec![a, zero], width));
+            }
+            for op in [GateOp::Shl, GateOp::Shr] {
+                cases.push((op, vec![max, overshift], width));
+                cases.push((op, vec![max, narrow_one], width));
+            }
+            compare_construction_layer(m, FactorizationLevel::ConstantFold, cases);
+        }
+    }
+
+    #[test]
+    fn construction_rewrites_preserve_tables_after_peepholes() {
+        for width in 2..=4 {
+            let mut m = Module {
+                name: "construction_peepholes".into(),
+                ..Module::default()
+            };
+            let a = push_primary(&mut m, 0, width);
+            let b = push_primary(&mut m, 1, width);
+            let zero = push_constant(&mut m, width, 0);
+            let one = push_constant(&mut m, width, 1);
+            let max = push_constant(&mut m, width, bitmask(width));
+            let sel_zero = push_constant(&mut m, 1, 0);
+            let sel_one = push_constant(&mut m, 1, 1);
+            let not_a = push_raw_gate(&mut m, GateOp::Not, vec![a], width);
+            let mut cases = vec![
+                (GateOp::Not, vec![not_a], width),
+                (GateOp::Not, vec![one], width),
+                (GateOp::Mux, vec![sel_zero, a, b], width),
+                (GateOp::Mux, vec![sel_one, a, b], width),
+                (
+                    GateOp::Slice {
+                        hi: width - 1,
+                        lo: 0,
+                    },
+                    vec![a],
+                    width,
+                ),
+                (GateOp::Slice { hi: 1, lo: 1 }, vec![one], 1),
+                (GateOp::Concat, vec![a], width),
+                (GateOp::Concat, vec![one, max], 2 * width),
+                (GateOp::RedAnd, vec![max], 1),
+                (GateOp::RedOr, vec![one], 1),
+                (GateOp::RedXor, vec![max], 1),
+            ];
+            for op in [
+                GateOp::Eq,
+                GateOp::Neq,
+                GateOp::Lt,
+                GateOp::Gt,
+                GateOp::Le,
+                GateOp::Ge,
+            ] {
+                let comparison = push_raw_gate(&mut m, op, vec![a, b], 1);
+                cases.push((GateOp::Not, vec![comparison], 1));
+                cases.push((op, vec![one, max], 1));
+            }
+            for (op, lhs, rhs) in [
+                (GateOp::Lt, a, zero),
+                (GateOp::Ge, a, zero),
+                (GateOp::Le, a, max),
+                (GateOp::Gt, a, max),
+                (GateOp::Gt, zero, a),
+                (GateOp::Le, zero, a),
+                (GateOp::Lt, max, a),
+                (GateOp::Ge, max, a),
+            ] {
+                cases.push((op, vec![lhs, rhs], 1));
+            }
+            compare_construction_layer(m, FactorizationLevel::Peephole, cases);
+        }
+    }
+
     #[test]
     fn settled_aliases_respect_the_arithmetic_duplication_rate() {
         type Rewrite = fn(&mut Module) -> u32;
