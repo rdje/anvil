@@ -27,7 +27,16 @@ output after reset under the same full-width inputs. The defaults are
 `--cycles 4000 --seed 0`. The report gives defined-sample and mismatch
 counts, whether each output changed, and the first mismatch if one occurs.
 When the main replay agrees, the tool inverts one continuous candidate
-output drive and requires a defined difference on that output.
+output drive and requires a defined difference on that output. The control
+reports the defined sample count for the selected output separately.
+
+`simulation.sample_scope` counts output samples on the paired replay. Each
+sample compares one entire output word at one cycle. `defined_samples`
+requires both words to contain only `0` and `1`. `unresolved_samples` covers
+any word with an unknown bit. `defined_differences` counts unequal words
+among the defined samples. An empty output interface is an input error.
+Cycles and outputs share a single stimulus trace, so the counts describe
+coverage of that trace.
 
 Exit `0` means the SAT audit is complete, every replayed output is defined,
 changes and agrees, and the inversion is caught. Exit `1` reports an

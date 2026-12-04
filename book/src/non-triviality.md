@@ -217,13 +217,17 @@ full-width pseudorandom inputs to both modules for 4,000 cycles. It checks
 that every output is defined and agrees at each sample, and that each
 output changes value at least once. It then inverts one candidate output
 drive and checks that the same stimulus exposes a defined mismatch. The
-report includes the seed so the trace can be repeated. A passing replay
-gives sampled evidence for the whole module.
+report includes the seed so the trace can be repeated. Its `sample_scope`
+counts whole output words per cycle, with separate totals for defined
+samples, unresolved samples and defined differences. The totals cover one
+paired input sequence. Outputs and cycles in that sequence share stimulus
+and can depend on the same state.
 
 On the saved pair for generation seed 95, the report shows three shifts
 proved zero before the fold and two after. Both versions have 31 shifts
-with a nonzero witness. All three outputs change and agree across 4,000
-defined samples each. Inverting `o_0` produces 4,000 defined differences.
+with a nonzero witness. All three outputs change and agree across 12,000
+defined samples, 4,000 per output. Inverting `o_0` produces 4,000 defined
+differences in a separate control.
 
 **The proof is one-sided.** What it folds is true, but it does not find
 every constant. In those same three modules SAT still proves 4, 2 and 3

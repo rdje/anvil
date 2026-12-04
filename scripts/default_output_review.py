@@ -135,6 +135,8 @@ def simulate(source: Path, top: str, stimulus: dict, work: Path, deadline: float
 
 
 def compare_traces(baseline: dict, candidate: dict, widths: dict[str, int], cycles: int) -> dict:
+    if not widths:
+        raise ValueError("the paired trace needs at least one output")
     outputs = {name: {"defined_samples": 0, "changed": False, "differences": 0,
                       "defined_differences": 0} for name in widths}
     first_values = {}
@@ -163,7 +165,15 @@ def compare_traces(baseline: dict, candidate: dict, widths: dict[str, int], cycl
         verdict = "unknown"
     elif any(not row["changed"] for row in outputs.values()):
         verdict = "no_transition"
-    return {"verdict": verdict, "outputs": outputs, "first_difference": first_difference}
+    output_samples = cycles * len(outputs)
+    defined_samples = sum(row["defined_samples"] for row in outputs.values())
+    scope = {
+        "output_samples": output_samples,
+        "defined_samples": defined_samples,
+        "unresolved_samples": output_samples - defined_samples,
+        "defined_differences": sum(row["defined_differences"] for row in outputs.values()),
+    }
+    return {"verdict": verdict, "sample_scope": scope, "outputs": outputs, "first_difference": first_difference}
 
 
 def paired_simulation(before_top: str, after_top: str, ports: dict, work: Path,
@@ -171,6 +181,8 @@ def paired_simulation(before_top: str, after_top: str, ports: dict, work: Path,
     deadline = time.monotonic() + SIMULATION_LIMIT
     stimulus = equiv.sampled_stimulus(ports, steps=cycles + 1, seed=seed)
     widths = {name: len(port["bits"]) for name, port in sorted(ports.items()) if port["direction"] == "output"}
+    if not widths:
+        raise ValueError("the paired trace needs at least one output")
     before = work / "before/input.sv"
     after = work / "after/input.sv"
     baseline = simulate(before, before_top, stimulus, work / "baseline-trace", deadline)
@@ -188,8 +200,10 @@ def paired_simulation(before_top: str, after_top: str, ports: dict, work: Path,
         path.write_text(broken, encoding="utf-8")
         trace = simulate(path, after_top, stimulus, work / "planted-trace", deadline)
         control = compare_traces(candidate, trace, widths, cycles)
-        differences = control["outputs"][name]["defined_differences"]
+        output = control["outputs"][name]
+        differences = output["defined_differences"]
         return result, {"verdict": "caught" if differences else "missed", "output": name,
+                        "defined_samples": output["defined_samples"],
                         "defined_differences": differences, "first_difference": control["first_difference"]}
     return result, {"verdict": "unavailable", "reason": "no continuous output drive to invert"}
 
@@ -234,10 +248,29 @@ endmodule
         raise ValueError(f"free-state and renumbering controls failed: {report}")
     if not report["passed"] or report["control"]["defined_differences"] != 16:
         raise ValueError(f"the wide-input or inversion control failed: {report}")
-    for left, right, verdict in [("00", "01", "mismatch"), ("0x", "0x", "unknown"), ("00", "00", "no_transition")]:
+    if report["simulation"]["sample_scope"] != {
+        "output_samples": 32, "defined_samples": 32, "unresolved_samples": 0, "defined_differences": 0,
+    } or report["control"]["defined_samples"] != 16:
+        raise ValueError(f"the paired trace or planted control has the wrong sample count: {report}")
+    for left, right, verdict, defined, differences in [
+        ("00", "01", "mismatch", 1, 1),
+        ("00", "0x", "mismatch", 0, 0),
+        ("0x", "0x", "unknown", 0, 0),
+        ("00", "00", "no_transition", 1, 0),
+    ]:
         compared = compare_traces({2: [left]}, {2: [right]}, {"o": 2}, 1)
-        if compared["verdict"] != verdict:
-            raise ValueError(f"trace control did not report {verdict} for {left} and {right}")
+        if compared["verdict"] != verdict or compared["sample_scope"] != {
+            "output_samples": 1, "defined_samples": defined, "unresolved_samples": 1 - defined,
+            "defined_differences": differences,
+        }:
+            raise ValueError(f"trace control did not report {verdict} and its sample counts: {compared}")
+    try:
+        compare_traces({2: []}, {2: []}, {}, 1)
+    except ValueError as exc:
+        if "at least one output" not in str(exc):
+            raise
+    else:
+        raise ValueError("trace with no outputs reported agreement")
     for text, status, expected_verdict in [
         ("yosys> sat -timeout 5\nERROR: signal missing", 1, "error"),
         ("Interrupted SAT solver: TIMEOUT!", 0, "timeout"),

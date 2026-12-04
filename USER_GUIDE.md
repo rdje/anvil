@@ -2432,8 +2432,8 @@ or lack provenance. [Downstream tool version drift](docs/toolbox/downstream-tool
 
 For a default-output change that folds a shift to zero, run the paired
 review on the before and after flat modules from the same seed. It records
-per-shift Yosys proofs, output activity and agreement across 4,000 Icarus
-samples, and a mismatch from an inverted output.
+per-shift Yosys proofs, defined and unresolved output samples over 4,000
+Icarus cycles by default, and a separate output inversion control.
 [Default-output review](docs/toolbox/default-output-review.md)
 
 **Frontend expected-facts parity gates (optional, require external tools):**

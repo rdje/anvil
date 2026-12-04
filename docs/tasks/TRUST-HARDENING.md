@@ -341,9 +341,28 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.13c2 — report bounded netlist comparison coverage`
 
 - ID: `TRUST-HARDENING.13c3`
-  Status: `pending`
+  Status: `active`
   Goal: `Report the tested scope of zero results in simulation and acceptance campaigns.`
-  Acceptance: `Review the active default-output review, activity census and tool matrix entry points. Identify the meaningful sample unit and denominators, including skipped or unknown observations and repeated points in a trace. Use modeled sensitivity where the sample fits and explicit measurement scope elsewhere.`
+  Children: `TRUST-HARDENING.13c3a`, `TRUST-HARDENING.13c3b`, `TRUST-HARDENING.13c3c`
+
+- ID: `TRUST-HARDENING.13c3a`
+  Status: `done`
+  Goal: `Report exactly what the paired default-output trace compared.`
+  Acceptance: `Count compared output samples, jointly defined samples, defined differences and unresolved samples on one paired input sequence. Reject an empty output set. Keep the planted control separate from the main trace and replay the saved seed 95 artifact pair.`
+  Verification: `2026-12-04. The public self-test passes defined and unknown mismatches, equal unknown samples, steady defined output, an empty output set and a real two-output inversion. The saved .4e seed 95 pair reports 12,000 jointly defined samples over three outputs and 4,000 cycles, zero unresolved samples and zero defined differences. The separate o_0 inversion produces 4,000 defined differences over 4,000 defined samples. The first replay ordered the fixtures in reverse, giving two to three zero shift proofs. Corrected order gives the documented three to two. The public no-output control exits 2 with no JSON verdict. Python compilation and pinned mdBook pass.`
+  Commit: `TRUST-HARDENING.13c3a — report paired trace coverage`
+
+- ID: `TRUST-HARDENING.13c3b`
+  Status: `pending`
+  Goal: `Expose the activity census's measured and skipped designs alongside its stimulus scope.`
+  Acceptance: `Distinguish measured designs, skipped runs, nets, outputs and memory read registers. Include the vector count and keep stdout parseable in JSON mode. Treat repeated points within a run as one design-level observation. Verify a real smoke and skipped-design reporting.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.13c3c`
+  Status: `pending`
+  Goal: `Make the tool matrix's acceptance denominators explicit.`
+  Acceptance: `Give each tool and synthesis plan scenario-level counts for actual verdicts, incomplete invocations and runs not performed. Keep warning-as-failure semantics and existing per-unit output readable. Verify skipped and incomplete controls and a real bounded matrix. Explain reuse and the finite scenario scope.`
   Verification: `pending`
   Commit: `pending`
 
@@ -885,7 +904,8 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 20.33 | `TRUST-HARDENING.13c3` | `pending` | Qualify the other simulation and acceptance campaign results. |
+| 20.332 | `TRUST-HARDENING.13c3b` | `pending` | Report activity census stimulus, measured and skipped designs. |
+| 20.333 | `TRUST-HARDENING.13c3c` | `pending` | Separate tool matrix verdicts from incomplete and missing runs. |
 | 20.4 | `TRUST-HARDENING.13d` | `pending` | Schedule the bounded local soak and verify its verdict path. |
 | 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
 | 22 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
@@ -1038,6 +1058,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-04` | `TRUST-HARDENING.13c3a` | Public paired replay, synthetic trace controls, full seed 95 comparison, empty-output CLI control and pinned mdBook. | The original comparison covers 12,000 defined samples. The separate inversion is exposed on all 4,000 selected samples. |
 | `2026-12-04` | `TRUST-HARDENING.62` | 33 focused checks, two archived Icarus replays, saved December traces and pinned mdBook. | Original write counts reproduce. The census separates unresolved samples, a steady nonzero value and a defined change. |
 | `2026-12-04` | `TRUST-HARDENING.13c2` | 64 self-test rows without HDL tools, isolated real two-plan census and planted mismatch, terminal control, historical summary digest, Python syntax and pinned mdBook. | Both plans prove the real seed to two cycles. The control confirms a planted difference, and the reports distinguish one-cycle proofs, unresolved cases and missing seeds. |
 | `2026-12-04` | `TRUST-HARDENING.13c1` | Real two-plan Yosys warning census, partial-plan warning control, 16 self-tests, Python syntax and pinned mdBook. | One completed seed per plan on the real sample. The denominator counts the completed runs and the census retains the warning printed before a failure. |
@@ -1121,6 +1142,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.13c3a` | `TRUST-HARDENING.13c3a — report paired trace coverage` | Counts defined differences and unresolved output words over the paired trace. |
 | `TRUST-HARDENING.62` | `TRUST-HARDENING.62 — distinguish unresolved memory activity` | Keeps unknowns out of zero-write claims and requires a defined read change for live activity. |
 | `TRUST-HARDENING.13c2` | `TRUST-HARDENING.13c2 — report bounded netlist comparison coverage` | Gives each profile and plan its own complete proof denominator. |
 | `TRUST-HARDENING.13c1` | `TRUST-HARDENING.13c1 — report warning census sensitivity` | Gives a completed denominator for each profile and synthesis plan. |
