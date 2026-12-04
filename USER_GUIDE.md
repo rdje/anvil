@@ -193,7 +193,8 @@ block, verify the knob is producing the intended distribution
 shift. Examples:
 
 - `mux_arm_duplication_rate=0.0` → `num_muxes_degenerate` should be 0.
-- `operand_duplication_rate=0.0` → gate operand lists have no internal duplicates.
+- At effective `operand-unique` and above, `operand_duplication_rate < 1.0`
+  keeps Add and Mul operand IDs distinct during construction and settled rewrites.
 - Raising `max_ast_instances` should raise `max_gate_ast_multiplicity`.
 - Raising `max_gate_arity` should raise `max_operand_count_by_kind["add"]` exactly.
 - Raising `max_depth` should raise `max_gate_depth` monotonically.

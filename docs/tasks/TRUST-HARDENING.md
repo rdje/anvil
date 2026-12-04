@@ -719,18 +719,17 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.64`
-  Status: `pending`
+  Status: `done`
   Goal: `Preserve strict Add and Mul operand uniqueness through settled aliases.`
   Acceptance: `Use the actual rewrite APIs on valid three-bit graphs. Give Add and Mul the distinct operands b and an alias that simplifies to b, in both operand orders. Use a constant-selector Mux for exact folding and semantic merging, a ^ (a ^ b) for flattening, and b + 1 + 7 for mixed folding. At rates 0.0 and 0.5 preserve distinct IDs while retaining complete output tables. At 1.0 check that the alias can still fire. Keep unrelated aliases live and verify the configured public generation path. Scheduled immediately after .3c.`
-  Verification: `2026-12-04, public API probe linked to the e456b357 release library. Exact folding, flattening and mixed folding introduce repeated IDs at rate 0.0 for Add and Mul in both orders. Semantic merging does so when the alias precedes its canonical input. These are 14 of 16 strict cases. Both graphs validate. Fold passes overwrite arithmetic operands before the shared pruning scan can see their original IDs. Flattening writes aliases without that scan. The shared scan misses a direct operand that follows a mapped operand to the same target. Output equivalence alone cannot establish Rule 8.`
-  Commit: `pending`
+  Verification: `2026-12-04. The baseline public APIs introduced repeated NodeIds in 14 of 16 strict cases. Early writes hid the original IDs in exact and mixed folds, flattening skipped pruning, and the shared pruner missed a direct operand in the second slot. The new fixture rejected 5f841526 on the first strict Add case. The candidate guards early arithmetic writes, prunes flattening aliases and gives direct operands priority in either slot. The directed tests cover 48 pass/rate/operator/order cases plus competing aliases, with all 3,136 defined input assignments equivalent. Unrelated aliases still simplify, and rate 1.0 still permits both operands to become the same NodeId. All 27 focused release tests passed. The six standard RTL exports match 5f841526 byte for byte. On 20 narrow arithmetic-heavy designs per setting, the CLI reports the same 0, 0 and 42 duplicate-bearing gates at rates 0.0, 0.5 and 1.0 respectively. Verilator lint accepted the strict seed 1 artifact. Cargo check --all-targets, pinned hygiene and pinned mdBook passed.`
+  Commit: `TRUST-HARDENING.64 — preserve strict arithmetic operands`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 11 | `TRUST-HARDENING.64` | `pending` | Repair settled aliases that introduce repeated arithmetic operands at strict rates. |
-| 11.1 | `TRUST-HARDENING.3d` | `pending` | Verify construction-time constant folding, associative flattening and peepholes. |
+| 11 | `TRUST-HARDENING.3d` | `pending` | Verify construction-time constant folding, associative flattening and peepholes. |
 | 12 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
 | 13 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
 | 14 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
@@ -902,6 +901,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-03` | `TRUST-HARDENING.3a` | Public gate and module merges replayed in Icarus, two release regressions, six RTL comparisons, Cargo check, pinned hygiene and mdBook. | Both assignments give the same output before and after each repaired pass. Both children are preserved and all six canonical RTL exports match. |
 | `2026-12-04` | `TRUST-HARDENING.3b` | `cargo test --release --lib late_constant_fold_`, Cargo check, pinned hygiene and mdBook. | Both outputs match across 90 modules and 8,460 paired assignments. The valid wrong-aggregate control produces a distinct output table. |
 | `2026-12-04` | `TRUST-HARDENING.3c` | Focused release filters for exact folding, associative flattening, gate merging and wide case selection, Cargo check, pinned hygiene and mdBook. | All 22 focused tests pass. Across the three passes, tables match for 27 fixtures and 3,358 assignments. A wrong endpoint redirect changes its table. |
+| `2026-12-04` | `TRUST-HARDENING.64` | Public API negative control, `settled_aliases_` and affected release filters, six canonical RTL comparisons, 60 CLI introspection runs, Verilator lint, Cargo check, pinned hygiene and mdBook. | Strict cases preserve distinct arithmetic operand IDs. All 49 output tables match. All 27 release tests pass, all six RTL exports match, and permissive repeats stay reachable. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -965,6 +965,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.3a` | `TRUST-HARDENING.3a — preserve full case selectors in proofs` | Shares the full-width case-arm lookup across the evaluators and emitter. |
 | `TRUST-HARDENING.3b` | `TRUST-HARDENING.3b — compare settled mixed-constant rewrites` | Checks the actual pass by output value and plants a different aggregate in structurally valid IR. |
 | `TRUST-HARDENING.3c` | `TRUST-HARDENING.3c — compare settled combinational rewrites` | Checks exact folding, associative flattening and gate merging by output value and owns the strict arithmetic alias defect in .64. |
+| `TRUST-HARDENING.64` | `TRUST-HARDENING.64 — preserve strict arithmetic operands` | Keeps Add and Mul operand IDs distinct during all four settled passes at strict rates, and preserves unrestricted behavior at 1.0. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

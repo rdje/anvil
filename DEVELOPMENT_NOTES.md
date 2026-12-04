@@ -27911,3 +27911,12 @@ input keeps the fixture valid and changes the table on assignments where
 the inputs disagree. A separate public API probe showed that late alias
 rewrites can preserve arithmetic values while introducing repeated Add
 or Mul NodeIds at a strict rate. `TRUST-HARDENING.64` owns the repair.
+
+## 2026-12-04 — Preserve distinct arithmetic operands after aliasing
+
+Settled passes use tentative aliases while visiting the graph. They preserve
+the original Add or Mul operand list when applying those aliases early would
+hide a collision. Final pruning then sees the original IDs. It gives a
+direct operand priority over every alias to the same target, regardless of
+slot order. Other aliases remain available to the pass. At rate `1.0` the
+rewrites can still introduce repeated arithmetic operands.

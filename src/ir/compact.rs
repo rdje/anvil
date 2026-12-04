@@ -1890,34 +1890,28 @@ pub fn merge_equivalent_fsms(m: &mut Module) -> u32 {
 /// Returns the number of gates simplified in place or rewired away.
 pub fn fold_proven_gates(m: &mut Module) -> u32 {
     let mut node_remap: HashMap<NodeId, NodeId> = HashMap::new();
+    let strict_arithmetic = m.operand_duplication_rate < 1.0;
     let mut endpoint_memo: HashMap<NodeId, BTreeSet<LeafEndpoint>> = HashMap::new();
     let mut bounds_exact_memo: HashMap<NodeId, Option<u128>> = HashMap::new();
     let mut semantic_exact_memo: HashMap<NodeId, Option<u128>> = HashMap::new();
     let mut simplified = 0u32;
 
     for node_id in 0..m.nodes.len() as NodeId {
-        let snapshot = match &m.nodes[node_id as usize] {
+        let snapshot = match &mut m.nodes[node_id as usize] {
             Node::Gate {
                 op,
                 operands,
                 width,
                 ..
-            } => Some((*op, operands.clone(), *width)),
+            } => {
+                rewrite_gate_operands_during_cleanup(*op, operands, &node_remap, strict_arithmetic);
+                Some((*op, operands.len(), *width))
+            }
             _ => None,
         };
-        let Some((op, operands, width)) = snapshot else {
+        let Some((op, operand_count, width)) = snapshot else {
             continue;
         };
-
-        if let Node::Gate {
-            operands: current_operands,
-            ..
-        } = &mut m.nodes[node_id as usize]
-        {
-            for operand in current_operands.iter_mut() {
-                rewrite_node_id_if_mapped(operand, &node_remap);
-            }
-        }
 
         let exact_value = cleanup_exact_value(
             m,
@@ -1942,7 +1936,7 @@ pub fn fold_proven_gates(m: &mut Module) -> u32 {
             continue;
         }
 
-        if op == GateOp::Mux && operands.len() == 3 {
+        if op == GateOp::Mux && operand_count == 3 {
             let (sel, on_true, on_false) = match &m.nodes[node_id as usize] {
                 Node::Gate { operands, .. } => (operands[0], operands[1], operands[2]),
                 _ => continue,
@@ -2002,10 +1996,11 @@ pub fn fold_mixed_associative_constants(m: &mut Module) -> u32 {
     }
 
     let mut node_remap: HashMap<NodeId, NodeId> = HashMap::new();
+    let strict_arithmetic = m.operand_duplication_rate < 1.0;
     let mut simplified = 0u32;
 
     'gates: for node_id in 0..m.nodes.len() as NodeId {
-        let snapshot = match &m.nodes[node_id as usize] {
+        let snapshot = match &mut m.nodes[node_id as usize] {
             Node::Gate {
                 op,
                 operands,
@@ -2016,6 +2011,7 @@ pub fn fold_mixed_associative_constants(m: &mut Module) -> u32 {
                 GateOp::And | GateOp::Or | GateOp::Xor | GateOp::Add | GateOp::Mul
             ) =>
             {
+                rewrite_gate_operands_during_cleanup(*op, operands, &node_remap, strict_arithmetic);
                 Some((*op, operands.clone(), *width))
             }
             _ => None,
@@ -2023,16 +2019,6 @@ pub fn fold_mixed_associative_constants(m: &mut Module) -> u32 {
         let Some((op, operands, width)) = snapshot else {
             continue;
         };
-
-        if let Node::Gate {
-            operands: current_operands,
-            ..
-        } = &mut m.nodes[node_id as usize]
-        {
-            for operand in current_operands.iter_mut() {
-                rewrite_node_id_if_mapped(operand, &node_remap);
-            }
-        }
 
         let identity = match op {
             GateOp::Add | GateOp::Xor | GateOp::Or => 0,
@@ -2045,7 +2031,6 @@ pub fn fold_mixed_associative_constants(m: &mut Module) -> u32 {
         let mut const_acc = identity;
         let mut dynamic: Vec<NodeId> = Vec::with_capacity(operands.len());
         for operand in operands {
-            let operand = node_remap.get(&operand).copied().unwrap_or(operand);
             match &m.nodes[operand as usize] {
                 Node::Constant {
                     width: const_width,
@@ -2136,10 +2121,11 @@ pub fn flatten_posthoc_associative_gates(m: &mut Module) -> u32 {
     }
 
     let mut node_remap: HashMap<NodeId, NodeId> = HashMap::new();
+    let strict_arithmetic = m.operand_duplication_rate < 1.0;
     let mut flattened = 0u32;
 
     for node_id in 0..m.nodes.len() as NodeId {
-        let snapshot = match &m.nodes[node_id as usize] {
+        let snapshot = match &mut m.nodes[node_id as usize] {
             Node::Gate {
                 op,
                 operands,
@@ -2150,6 +2136,7 @@ pub fn flatten_posthoc_associative_gates(m: &mut Module) -> u32 {
                 GateOp::And | GateOp::Or | GateOp::Xor | GateOp::Add | GateOp::Mul
             ) =>
             {
+                rewrite_gate_operands_during_cleanup(*op, operands, &node_remap, strict_arithmetic);
                 Some((*op, operands.clone(), *width))
             }
             _ => None,
@@ -2158,20 +2145,9 @@ pub fn flatten_posthoc_associative_gates(m: &mut Module) -> u32 {
             continue;
         };
 
-        if let Node::Gate {
-            operands: current_operands,
-            ..
-        } = &mut m.nodes[node_id as usize]
-        {
-            for operand in current_operands.iter_mut() {
-                rewrite_node_id_if_mapped(operand, &node_remap);
-            }
-        }
-
         let mut flat = Vec::with_capacity(operands.len());
         let mut any_spliced = false;
         for operand_id in operands {
-            let operand_id = node_remap.get(&operand_id).copied().unwrap_or(operand_id);
             match &m.nodes[operand_id as usize] {
                 Node::Gate {
                     op: inner_op,
@@ -2204,7 +2180,7 @@ pub fn flatten_posthoc_associative_gates(m: &mut Module) -> u32 {
                 flat.retain(|id| seen.insert(*id));
             }
             GateOp::Add | GateOp::Mul => {
-                if m.operand_duplication_rate < 1.0 {
+                if strict_arithmetic {
                     use std::collections::HashMap;
                     let mut counts: HashMap<NodeId, u32> = HashMap::new();
                     for id in &flat {
@@ -2246,6 +2222,7 @@ pub fn flatten_posthoc_associative_gates(m: &mut Module) -> u32 {
     }
 
     if !node_remap.is_empty() {
+        flattened -= prune_duplicate_introducing_add_mul_remaps(m, &mut node_remap);
         for node in &mut m.nodes {
             if let Node::Gate { operands, .. } = node {
                 for operand in operands.iter_mut() {
@@ -2622,6 +2599,37 @@ fn rewrite_node_id_if_mapped(id: &mut NodeId, map: &HashMap<NodeId, NodeId>) {
     }
 }
 
+// Some cleanup proofs read the graph as it is rewritten. Leave a colliding
+// arithmetic operand list intact so final pruning can see the original IDs.
+fn rewrite_gate_operands_during_cleanup(
+    op: GateOp,
+    operands: &mut [NodeId],
+    map: &HashMap<NodeId, NodeId>,
+    strict_arithmetic: bool,
+) {
+    if map.is_empty() {
+        return;
+    }
+    if strict_arithmetic
+        && matches!(op, GateOp::Add | GateOp::Mul)
+        && operands.iter().any(|operand| map.contains_key(operand))
+    {
+        let mut original_by_target = HashMap::new();
+        for &original in operands.iter() {
+            let target = map.get(&original).copied().unwrap_or(original);
+            if original_by_target
+                .insert(target, original)
+                .is_some_and(|earlier| earlier != original)
+            {
+                return;
+            }
+        }
+    }
+    for operand in operands {
+        rewrite_node_id_if_mapped(operand, map);
+    }
+}
+
 fn rewrite_instance_inputs_from_partial_map(m: &mut Module, map: &HashMap<NodeId, NodeId>) {
     for instance in &mut m.instances {
         for (_, node_id) in &mut instance.inputs {
@@ -2650,30 +2658,22 @@ fn prune_duplicate_introducing_add_mul_remaps(
                 continue;
             }
 
-            let mut positions_by_target: HashMap<NodeId, Vec<usize>> = HashMap::new();
-            for (idx, operand) in operands.iter().copied().enumerate() {
+            let mut originals_by_target: HashMap<NodeId, Vec<NodeId>> = HashMap::new();
+            for &operand in operands {
                 let target = node_remap.get(&operand).copied().unwrap_or(operand);
-                positions_by_target.entry(target).or_default().push(idx);
+                originals_by_target.entry(target).or_default().push(operand);
             }
 
-            for (target, positions) in positions_by_target {
-                if positions.len() < 2 {
+            for (target, originals) in originals_by_target {
+                if originals.len() < 2 {
                     continue;
                 }
-
-                let mut kept_target = false;
-                for pos in positions {
-                    let original = operands[pos];
-                    if original == target {
-                        kept_target = true;
-                        continue;
-                    }
-                    if kept_target {
-                        offenders.insert(original);
-                    } else {
-                        kept_target = true;
-                    }
-                }
+                let keep = if originals.contains(&target) {
+                    target
+                } else {
+                    originals[0]
+                };
+                offenders.extend(originals.into_iter().filter(|&original| original != keep));
             }
         }
 
@@ -3807,6 +3807,99 @@ mod tests {
         validate(m).expect("valid combinational rewrite fixture");
         crate::metrics::semantic_module_proof_with_modules(m, &BTreeMap::new())
             .expect("combinational fixture fits the proof budget")
+    }
+
+    #[test]
+    fn settled_aliases_respect_the_arithmetic_duplication_rate() {
+        type Rewrite = fn(&mut Module) -> u32;
+        let passes: [(&str, GateOp, Rewrite); 4] = [
+            ("exact", GateOp::Mux, fold_proven_gates),
+            ("flatten", GateOp::Xor, flatten_posthoc_associative_gates),
+            ("mixed", GateOp::Add, fold_mixed_associative_constants),
+            ("merge", GateOp::Mux, merge_equivalent_gates),
+        ];
+        for (pass, alias_op, rewrite) in passes {
+            for (consumer, alias_first) in [
+                (GateOp::Add, false),
+                (GateOp::Add, true),
+                (GateOp::Mul, false),
+                (GateOp::Mul, true),
+            ] {
+                for rate in [0.0, 0.5, 1.0] {
+                    let context =
+                        format!("{pass} {consumer:?} alias_first={alias_first} rate={rate}");
+                    let mut m = Module {
+                        name: "settled_arithmetic_alias".into(),
+                        factorization_level: FactorizationLevel::EGraph,
+                        operand_duplication_rate: rate,
+                        ..Module::default()
+                    };
+                    let a = push_primary(&mut m, 0, 3);
+                    let b = push_primary(&mut m, 1, 3);
+                    let make_alias = |m: &mut Module, target, helper| match alias_op {
+                        GateOp::Mux => {
+                            let one = push_constant(m, 1, 1);
+                            push_raw_gate(m, GateOp::Mux, vec![one, target, helper], 3)
+                        }
+                        GateOp::Xor => {
+                            let inner = push_raw_gate(m, GateOp::Xor, vec![helper, target], 3);
+                            push_raw_gate(m, GateOp::Xor, vec![helper, inner], 3)
+                        }
+                        GateOp::Add => {
+                            let one = push_constant(m, 3, 1);
+                            let seven = push_constant(m, 3, 7);
+                            push_raw_gate(m, GateOp::Add, vec![target, one, seven], 3)
+                        }
+                        _ => unreachable!(),
+                    };
+                    let alias = make_alias(&mut m, b, a);
+                    let unrelated = make_alias(&mut m, a, b);
+                    let original = if alias_first { [alias, b] } else { [b, alias] };
+                    let root = push_raw_gate(&mut m, consumer, original.to_vec(), 3);
+                    push_output(&mut m, 2, "arithmetic", root);
+                    push_output(&mut m, 3, "unrelated_alias", unrelated);
+                    let before = checked_output_table(&m);
+
+                    let strict = rate < 1.0;
+                    assert_eq!(rewrite(&mut m), if strict { 1 } else { 2 }, "{context}");
+                    let expected = if strict { original } else { [b, b] };
+                    assert!(
+                        matches!(
+                            &m.nodes[root as usize],
+                            Node::Gate { operands, .. } if operands == &expected
+                        ),
+                        "{context}"
+                    );
+                    assert_eq!(m.drives, [(2, root), (3, a)], "{context}");
+                    assert_eq!(checked_output_table(&m), before, "{context}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn settled_aliases_can_keep_one_of_two_competing_remaps() {
+        let mut m = Module {
+            name: "competing_arithmetic_aliases".into(),
+            factorization_level: FactorizationLevel::EGraph,
+            ..Module::default()
+        };
+        let a = push_primary(&mut m, 0, 3);
+        let b = push_primary(&mut m, 1, 3);
+        let zero = push_constant(&mut m, 1, 0);
+        let one = push_constant(&mut m, 1, 1);
+        let first = push_raw_gate(&mut m, GateOp::Mux, vec![one, b, a], 3);
+        let second = push_raw_gate(&mut m, GateOp::Mux, vec![zero, a, b], 3);
+        let add = push_raw_gate(&mut m, GateOp::Add, vec![first, second], 3);
+        push_output(&mut m, 2, "sum", add);
+        let before = checked_output_table(&m);
+
+        assert_eq!(merge_equivalent_gates(&mut m), 1);
+        assert!(matches!(
+            &m.nodes[add as usize],
+            Node::Gate { operands, .. } if operands == &[b, second]
+        ));
+        assert_eq!(checked_output_table(&m), before);
     }
 
     #[test]

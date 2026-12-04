@@ -605,10 +605,11 @@ would have to be *orphan-suppressed* — either not firing when
 orphaning would occur, or recording the orphan as a permitted
 exception. With the pass, they can fire freely.
 
-At `operand_duplication_rate < 1.0`, a late alias must preserve
-distinct `Add` and `Mul` operands. Settled normalization can miss that
-check when two different operands simplify to the same `NodeId`.
-[Rule 21c describes the current limitation](structural-rules.md#21c--identity-mode--factorization-level-user-controllable-dial).
+At `operand_duplication_rate < 1.0`, exact folding, associative flattening,
+mixed-constant folding and gate merging guard late aliases against collisions
+in `Add` and `Mul` operand lists. For example, if `u` simplifies to `b` and
+both already appear in a product, the settled rewrite keeps distinct operand
+IDs in `u * b` and `b * u`. Aliases with no arithmetic collision still apply.
 
 ## Empirical counters
 
