@@ -2692,6 +2692,9 @@ cargo build --bin anvil-mcp
 claude mcp add anvil -- /path/to/anvil/target/debug/anvil-mcp
 ```
 
+The handshake reports the Cargo package version in `serverInfo.version` and
+the wire protocol in `protocolVersion`. [API versioning](book/src/api-reference.md#versioning--stability)
+
 It exposes three MCP primitives:
 
 - **Tools** — the pure `generate`, `introspect`, `analyze`, `dump_config`, and

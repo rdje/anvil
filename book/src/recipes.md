@@ -666,6 +666,10 @@ job uses `macos-15-intel` and the Apple Silicon job uses `macos-15`.
 Each macOS archive contains the two executables and the README. The
 release's `SHA256SUMS` records the archive digests.
 
+Replace the example Action pin with a published tag that provides a release
+archive for your runner. For a source build, set the Action's `anvil-bin`
+input to the built executable.
+
 The Action is a thin wrapper over the same `anvil hunt` engine — no Action-only
 path (decision `0017`). Its inputs are the `anvil hunt` flags mapped 1:1 plus
 `anvil-version` / `anvil-bin` / `artifact-name` / `fail-on-finding`; it exposes a

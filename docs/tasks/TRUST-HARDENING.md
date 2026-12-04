@@ -390,7 +390,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING.15`
   Status: `active`
   Goal: `Confirm dependency audit, code coverage and a release process exist.`
-  Children: `TRUST-HARDENING.15a`, `TRUST-HARDENING.15b`
+  Children: `TRUST-HARDENING.15a`, `TRUST-HARDENING.15b`, `TRUST-HARDENING.15c`
 
 - ID: `TRUST-HARDENING.15a`
   Status: `done`
@@ -400,10 +400,17 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.15a — restore macOS release packaging`
 
 - ID: `TRUST-HARDENING.15b`
-  Status: `pending`
+  Status: `done`
   Goal: `Identify the dependency audit, coverage, release and MCP version contracts.`
   Acceptance: `Find the current repository-owned recipes and verify their scope. Record the existing processes or schedule a leaf for each proven gap. Check what version anvil-mcp reports to a plugin and distinguish the Cargo package version, negotiated protocol and distribution tag.`
-  Verification: `pending`
+  Verification: `2026-12-05. COVERAGE-INSTRUMENTATION owns the historical baseline and a reproducing recipe. The installed cargo-llvm-cov 0.8.7 runs the one MCP handshake test and reports 43 covered lines in src/mcp/mod.rs in that scope. Its first invocation used a positional filter that the tool treated as a subcommand. The corrected command passes the test filter after -- and saves its report only under .cache/scratch. CI-PACKAGING-DISTRIBUTION.2a owns the tag-triggered release workflow, and .15a repaired the runner and archive steps. The GitHub release API returned an empty list at verification. A packaged native server reports Cargo version 0.1.0 and fixed MCP protocol 2024-11-05. Introspection schema 1.31 is independent of both. No tracked dependency advisory check was found. .15c schedules that missing process. The pinned mdBook and document checks passed.`
+  Commit: `TRUST-HARDENING.15b — document maintenance and MCP versions`
+
+- ID: `TRUST-HARDENING.15c`
+  Status: `pending`
+  Goal: `Add a reproducible advisory check for the locked dependency set.`
+  Acceptance: `No dependency advisory check is declared in the tracked workflow, Cargo files or scripts, and cargo-audit is absent from the host PATH. Choose a supported verifier and keep its executable, advisory database and outputs on the repository volume. Define how to refresh and identify the database, and distinguish positive findings, unavailable evidence and a clean check. Verify the normal entry point with a positive control before trusting it. Schedule after the in-progress product reporting and cross-platform checks.`
+  Verification: `2026-12-05. Enumerated the tracked workflow and Cargo paths and searched the scripts for RustSec, cargo-audit, cargo-deny, Dependabot and an advisory database. No integration was present. A locked build verifies dependency resolution and compilation.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.16`
@@ -923,7 +930,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 22.2 | `TRUST-HARDENING.15b` | `pending` | Verify dependency audit, coverage, release and MCP version contracts. |
 | 23 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
 | 24 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
@@ -936,6 +942,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29.4 | `TRUST-HARDENING.66` | `pending` | Keep CI pin-check diagnostics on the repository volume before the next push. |
 | 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
 | 29.6 | `TRUST-HARDENING.69` | `pending` | Keep default hunt findings portable after the soak supplies a relative sandbox. |
+| 29.7 | `TRUST-HARDENING.15c` | `pending` | Add a repeatable advisory check for the locked dependencies. |
 | 30 | `TRUST-HARDENING.60` | `pending` | Find the source of the intermittent guard warning after product work. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
@@ -1074,6 +1081,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.15b` | Scoped instrumented MCP test, release API inventory, Cargo and tool inventory, packaged handshake and pinned mdBook. | Coverage executes and the server's package and protocol versions are observable. The missing advisory workflow is scheduled. |
 | `2026-12-05` | `TRUST-HARDENING.15a` | Official runner labels, workflow parse and structural diff, two locked macOS builds, exact archive checks, packaged MCP and pinned mdBook. | Both architectures produce three-member tarballs with matching digests. The native MCP handshake succeeds. Hosted execution remains unverified. |
 | `2026-12-05` | `TRUST-HARDENING.14` | Live two-plan Yosys report, false-zero and false-completion claims, inconsistent evidence control, 16 census self-tests and pinned mdBook. | The live claim matches 2/2 with zero warnings. False claims exit 1 and inconsistent evidence exits 2. |
 | `2026-12-05` | `TRUST-HARDENING.13d` | Live watcher, repeat, lock and status checks, typed acceptance finding, high-memory deferral, truncated journal and pinned mdBook. | Eight clean arms in the real campaign. The control file retains eight divergences, and the wrapper exits one while the instrument exits zero. |
@@ -1163,6 +1171,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.15b` | `TRUST-HARDENING.15b — document maintenance and MCP versions` | Records verified coverage and release processes and assigns the advisory check gap. |
 | `TRUST-HARDENING.15a` | `TRUST-HARDENING.15a — restore macOS release packaging` | Replaces retired standard runners and keeps AppleDouble metadata out of tarballs. |
 | `TRUST-HARDENING.14` | `TRUST-HARDENING.14 — verify warning claims against run reports` | Verifies all three counts and identifies the source report by digest. |
 | `TRUST-HARDENING.13d` | `TRUST-HARDENING.13d — run a bounded daily local soak` | Runs a daily serial cohort and saves a verdict independent of instrument exit status. |

@@ -181,6 +181,12 @@ a reproducer is fully described by its `(seed, knobs)`.
 
 ## Versioning & stability
 
+`initialize.result.serverInfo.version` identifies the server's Cargo package
+version, currently `0.1.0`. The same build uses it for `anvil_version`
+in introspection documents. A GitHub release tag identifies the downloadable
+archive selected by the Action. A source build can report its Cargo package
+version before any release has been published for that version.
+
 Two independent version numbers govern compatibility:
 
 - **`protocolVersion`** — the MCP wire protocol, currently **`2024-11-05`**.

@@ -861,6 +861,13 @@ you owe, not as one this repository will catch you failing.**
 
 ## Testing strategy
 
+`cargo llvm-cov --release` measures Rust source coverage. The historical
+baseline and its reproducing commands are in `docs/coverage-baseline.md`.
+Coverage describes the code exercised by an instrumented test run. A locked
+build and the coverage recipe check compilation and execution. A dependency
+advisory check requires an advisory database and has its own follow-up
+under `TRUST-HARDENING.15c`.
+
 Three layers:
 
 **Unit tests** live inline in each source module under
