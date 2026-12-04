@@ -27999,3 +27999,10 @@ The upstream macOS releases run from an ignored directory inside the checkout.
 Slang 12.0.0 is native Apple silicon. The sv2v 0.0.13 executable uses the
 host's existing macOS translation runtime. Both accepted a module and a
 hierarchical DUT, and all 12 function-emit cases supplied real slang port facts.
+
+## 2026-12-04 — Check config bounds at the shared DUT entry point
+
+The public helper could panic while sampling an inverted width range. It now
+uses the same `Config::validate` check used by the CLI and returns the typed
+config error before construction. The generated test sample uses the existing
+ChaCha8 generator with a fixed seed and varies both flat and hierarchical inputs.

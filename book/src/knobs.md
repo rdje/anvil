@@ -106,6 +106,19 @@ The export writes SystemVerilog under `.cache/scratch/reproducibility/`.
 Keep both sets in ignored storage. The automatic test checks repeatability
 within a revision. The explicit comparison checks drift between revisions.
 
+### Generated configuration checks
+
+`cargo test --release --test config_properties` exercises bounded configs that
+vary port counts, widths, construction strategy, hierarchy, and probabilities.
+It checks exact JSON round trips and generates a validated DUT from each valid
+config. The same test target checks incorrect JSON field types and rejected
+configuration bounds. Failures name the field or the numbered case and seed.
+
+The CLI checks config bounds when it resolves the config. The Rust
+`downstream::generate_dut_artifact` helper also validates a `Config` supplied
+directly. A width range such as `min_width = 9` and `max_width = 1` returns
+`ConfigError::WidthRange` before generation begins.
+
 ## Knob taxonomy
 
 Knobs fall into four categories:

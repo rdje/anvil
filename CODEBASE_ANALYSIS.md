@@ -1455,7 +1455,8 @@ src/
 │                     `final_validation` (the surviving failure).
 │                     `BUG-HUNT-ORCHESTRATION.2b.2a` extracts the shared
 │                     `generate_dut_artifact(cfg) -> (kind, top, sv)` (the
-│                     design-vs-module dispatch `validate` used inline) so the
+│                     design-vs-module dispatch `validate` used inline). It
+│                     returns `ConfigError` for invalid knobs before building IR. The
 │                     bug-hunt loop regenerates exactly what `validate` accepted
 │                     without copying the branch; `validate` now calls it
 │                     (byte-identical). `.2b.2b` adds its introspection

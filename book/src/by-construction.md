@@ -44,10 +44,10 @@ output — it is to catch generator bugs during development. If the
 validator ever fails on real generator output, that is a bug filed
 against the generator, not expected behavior.
 
-In CI (`cargo test`), every integration test runs the validator
-after generation and fails the build if it rejects anything. This
-converts invariant violations from silent bugs into loud test
-failures.
+The public DUT helper checks the configuration before construction and checks
+the resulting module or design before emission. Generation regressions in
+`cargo test` exercise these checks. The generated config test reports the case,
+seed, and sampled knob when a design fails validation.
 
 ### Exemplar: Rule 18 (no orphan gates)
 

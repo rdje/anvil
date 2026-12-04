@@ -1461,7 +1461,9 @@ pub struct InvalidGeneratedArtifact {
     pub detail: String,
 }
 
+/// Validate the configuration, then generate and validate a DUT before emitting it.
 pub fn generate_dut_artifact(cfg: &Config) -> Result<(String, String, String)> {
+    cfg.validate()?;
     let mut generator = Generator::new(cfg.clone());
     if cfg.effective_hierarchy_depth_range().is_some() {
         let design = generator.generate_design();
