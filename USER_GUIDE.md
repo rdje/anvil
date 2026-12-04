@@ -1233,6 +1233,9 @@ What it does:
 - exits non-zero if either validation tool fails on any generated
   artifact.
 
+`tool_summary.acceptance` gives completed, incomplete and skipped counts
+by tool and synthesis plan. [Matrix recipe](book/src/recipes.md#i-want-an-executable-verilatoryosysicarus-axis-matrix)
+
 ### Options
 
 **What this list is.** The bullets below are the **`tool_matrix` option

@@ -11,8 +11,8 @@ use anvil::config::{
 // delegates verbatim to those primitives, so the serialized `ToolInvocation`
 // shape (and banked reports + `--resume`) stay unchanged.
 use anvil::downstream::{
-    tool_version, yosys_mode_slug, AcceptanceTool, AdapterFacts, AdapterRunCx, AdapterTarget,
-    ToolInvocation, ValidateReport, YosysMode,
+    tool_verdict, tool_version, yosys_mode_slug, AcceptanceTool, AdapterFacts, AdapterRunCx,
+    AdapterTarget, ToolInvocation, ToolVerdict, ValidateReport, YosysMode,
 };
 // ACCEPTANCE-DIVERGENCE-HUNTING.2c.2 — the opt-in acceptance-divergence column
 // reuses the one shared detector in `anvil::divergence`: `classify_report`
@@ -803,9 +803,48 @@ struct ToolSummary {
     sv2v_failed: usize,
     slang_passed: usize,
     slang_failed: usize,
+    /// Artifact-level acceptance scope by tool or Yosys synthesis plan.
+    acceptance: BTreeMap<&'static str, AcceptanceCounts>,
     /// `TRUST-HARDENING.8c` — the column's tally. `None`, and off the wire, when it did not run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     netlist_equiv: Option<NetlistEquivSummary>,
+}
+
+#[derive(Debug, Clone, Serialize, Default, PartialEq, Eq)]
+struct AcceptanceCounts {
+    completed: usize,
+    accepted: usize,
+    warned: usize,
+    rejected: usize,
+    incomplete: usize,
+    not_run: usize,
+}
+
+impl AcceptanceCounts {
+    fn record(&mut self, invocation: Option<&ToolInvocation>) {
+        match invocation.map(tool_verdict) {
+            Some(ToolVerdict::Accept) => self.accepted += 1,
+            Some(ToolVerdict::Warn) => self.warned += 1,
+            Some(ToolVerdict::Reject) => self.rejected += 1,
+            Some(
+                ToolVerdict::Crash
+                | ToolVerdict::Timeout
+                | ToolVerdict::Interrupted
+                | ToolVerdict::NotStarted,
+            ) => self.incomplete += 1,
+            None => self.not_run += 1,
+        }
+        self.completed = self.accepted + self.warned + self.rejected;
+    }
+
+    fn merge(&mut self, other: &Self) {
+        self.completed += other.completed;
+        self.accepted += other.accepted;
+        self.warned += other.warned;
+        self.rejected += other.rejected;
+        self.incomplete += other.incomplete;
+        self.not_run += other.not_run;
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Default)]
@@ -1846,6 +1885,17 @@ fn main() -> Result<()> {
         report.tool_summary.slang_passed,
         report.tool_summary.slang_failed
     );
+    for (tool, counts) in &report.tool_summary.acceptance {
+        println!(
+            "tool_matrix: {tool} acceptance: {} completed ({} accepted, {} warned, {} rejected), {} incomplete, {} not run",
+            counts.completed,
+            counts.accepted,
+            counts.warned,
+            counts.rejected,
+            counts.incomplete,
+            counts.not_run,
+        );
+    }
     if let Some(share_sweep) = &report.share_sweep {
         for (share_prob, bucket) in &share_sweep.buckets {
             println!(
@@ -9773,6 +9823,9 @@ fn merge_tool_summary(dst: &mut ToolSummary, src: &ToolSummary) {
     dst.sv2v_failed += src.sv2v_failed;
     dst.slang_passed += src.slang_passed;
     dst.slang_failed += src.slang_failed;
+    for (&tool, counts) in &src.acceptance {
+        dst.acceptance.entry(tool).or_default().merge(counts);
+    }
     if let Some(from) = &src.netlist_equiv {
         dst.netlist_equiv
             .get_or_insert_with(NetlistEquivSummary::default)
@@ -10144,6 +10197,21 @@ fn accumulate_tool_summary(
     sv2v: Option<&ToolInvocation>,
     slang: Option<&ToolInvocation>,
 ) {
+    let yosys_plan = |name| yosys.iter().find(|invocation| invocation.tool == name);
+    for (tool, invocation) in [
+        ("verilator", verilator),
+        ("yosys-without-abc", yosys_plan("yosys-without-abc")),
+        ("yosys-with-abc", yosys_plan("yosys-with-abc")),
+        ("iverilog-compile", iverilog_compile),
+        ("sv2v", sv2v),
+        ("slang", slang),
+    ] {
+        summary
+            .acceptance
+            .entry(tool)
+            .or_default()
+            .record(invocation);
+    }
     if let Some(verilator) = verilator {
         if verilator.success {
             summary.verilator_passed += 1;
@@ -15868,6 +15936,41 @@ mod tests {
         assert_eq!(summary.yosys_failed(), 1);
         assert_eq!(summary.iverilog_failed(), 0);
         assert!(summary.any_failed());
+
+        let mut partial = modules[0].clone();
+        partial.yosys.truncate(1);
+        partial.yosys[0].success = false;
+        partial.yosys[0].timed_out = true;
+        partial.yosys[0].exit_code = None;
+        partial.slang = None;
+        let iverilog = partial.iverilog_compile.as_mut().unwrap();
+        iverilog.success = false;
+        iverilog.error = Some("warning: example".to_string());
+
+        let mut combined = summary;
+        merge_tool_summary(&mut combined, &summarize_tools(&[partial]));
+        assert_eq!(
+            combined.acceptance["yosys-without-abc"],
+            AcceptanceCounts {
+                completed: 1,
+                accepted: 1,
+                incomplete: 1,
+                ..AcceptanceCounts::default()
+            }
+        );
+        assert_eq!(
+            combined.acceptance["yosys-with-abc"],
+            AcceptanceCounts {
+                completed: 1,
+                rejected: 1,
+                not_run: 1,
+                ..AcceptanceCounts::default()
+            }
+        );
+        assert_eq!(combined.acceptance["iverilog-compile"].warned, 1);
+        assert_eq!(combined.acceptance["iverilog-compile"].completed, 2);
+        assert_eq!(combined.acceptance["slang"].not_run, 1);
+        assert_eq!(combined.iverilog_failed(), 1);
     }
 
     #[test]

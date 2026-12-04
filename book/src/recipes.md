@@ -45,6 +45,16 @@ This does more than emit files:
 - fails the command if any enabled downstream tool fails anywhere in
   the matrix.
 
+Read `tool_summary.acceptance` in the report for the number of completed
+checks by tool and Yosys synthesis plan. For example, an acceptance row with
+three accepted artifacts, one rejected artifact, one timeout and two skips
+has four completed verdicts, one incomplete invocation and two `not_run`
+entries. A warning on a zero-exit tool result counts as a completed warning
+and still fails the clean acceptance check. Each unit is a generated module
+or a whole hierarchical design, as indicated by the scenario. Reused
+checkpoints contribute the recorded verdict for their artifact. The matrix
+reports those concrete results for its selected scenarios.
+
 Useful variants:
 
 <!-- book-test: skip — tool_matrix matrix run invokes Verilator/Yosys (external; not the generator surface) -->

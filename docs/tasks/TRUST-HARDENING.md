@@ -341,7 +341,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.13c2 — report bounded netlist comparison coverage`
 
 - ID: `TRUST-HARDENING.13c3`
-  Status: `active`
+  Status: `done`
   Goal: `Report the tested scope of zero results in simulation and acceptance campaigns.`
   Children: `TRUST-HARDENING.13c3a`, `TRUST-HARDENING.13c3b`, `TRUST-HARDENING.13c3c`
 
@@ -360,11 +360,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.13c3b — report activity census coverage`
 
 - ID: `TRUST-HARDENING.13c3c`
-  Status: `pending`
+  Status: `done`
   Goal: `Make the tool matrix's acceptance denominators explicit.`
   Acceptance: `Give each tool and synthesis plan scenario-level counts for actual verdicts, incomplete invocations and runs not performed. Keep warning-as-failure semantics and existing per-unit output readable. Verify skipped and incomplete controls and a real bounded matrix. Explain reuse and the finite scenario scope.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Previous aggregate pass/fail totals omitted missing columns and included incomplete invocations as failures. Those fields still drive existing gates. The acceptance counts now use the shared tool verdict. At base seed 42, one artifact from each of 17 default scenarios is accepted by Verilator, both Yosys plans and Icarus. The two optional translators or elaborators are recorded as 17 not run each. Compatible --resume returns the same counts. With Verilator skipped and a missing Yosys executable, all 17 configured Yosys invocations are incomplete with zero completed or rejected. The focused Rust test checks a warning, timeout, absent tool and aggregation across scenarios.`
+  Commit: `TRUST-HARDENING.13c3c — report tool matrix acceptance coverage`
 
 - ID: `TRUST-HARDENING.13c4`
   Status: `deferred`
@@ -904,7 +904,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 20.333 | `TRUST-HARDENING.13c3c` | `pending` | Separate tool matrix verdicts from incomplete and missing runs. |
 | 20.4 | `TRUST-HARDENING.13d` | `pending` | Schedule the bounded local soak and verify its verdict path. |
 | 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
 | 22 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
@@ -1057,6 +1056,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.13c3c` | Focused Rust aggregation test, real two-plan matrix, resume, missing-executable control, matrix compile, pinned hygiene and pinned mdBook. | Each enabled tool and plan accepts 17 artifacts. The control records 17 incomplete Yosys invocations and 17 skipped Verilator checks. The first hook run rejected an oversized guide section. The detailed explanation stays in the book. |
 | `2026-12-04` | `TRUST-HARDENING.13c3b` | 33 self-tests, three-profile Icarus/Yosys smoke, all-skipped CLI control, terminal readback, archived report digests and pinned mdBook. | Two measured designs and one skip. JSON matches the saved report. The all-skipped floor retains its evidence and both historical files are unchanged. |
 | `2026-12-04` | `TRUST-HARDENING.13c3a` | Public paired replay, synthetic trace controls, full seed 95 comparison, empty-output CLI control and pinned mdBook. | The original comparison covers 12,000 defined samples. The separate inversion is exposed on all 4,000 selected samples. |
 | `2026-12-04` | `TRUST-HARDENING.62` | 33 focused checks, two archived Icarus replays, saved December traces and pinned mdBook. | Original write counts reproduce. The census separates unresolved samples, a steady nonzero value and a defined change. |
@@ -1142,6 +1142,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.13c3c` | `TRUST-HARDENING.13c3c — report tool matrix acceptance coverage` | Reports completed verdicts, incomplete invocations, and skips per tool and plan. |
 | `TRUST-HARDENING.13c3b` | `TRUST-HARDENING.13c3b — report activity census coverage` | Reports measured and skipped designs and saves each run independently. |
 | `TRUST-HARDENING.13c3a` | `TRUST-HARDENING.13c3a — report paired trace coverage` | Counts defined differences and unresolved output words over the paired trace. |
 | `TRUST-HARDENING.62` | `TRUST-HARDENING.62 — distinguish unresolved memory activity` | Keeps unknowns out of zero-write claims and requires a defined read change for live activity. |
