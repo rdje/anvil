@@ -611,6 +611,22 @@ in `Add` and `Mul` operand lists. For example, if `u` simplifies to `b` and
 both already appear in a product, the settled rewrite keeps distinct operand
 IDs in `u * b` and `b * u`. Aliases with no arithmetic collision still apply.
 
+### Compaction regression checks
+
+A library run on December 4, 2026 passed 139 tests covering compaction,
+cone reasoning and settled IR invariants. Each deliberate edit below
+compiled in a separate test run and triggered assertion failures.
+
+| Deliberate edit | Tests that failed |
+|---|---:|
+| Return zero without compacting the node arena | 17 |
+| Skip remapping the surviving flops' clock domains | 1 |
+| Skip rewriting the surviving flops' signal references | 8 |
+
+For example, the clock-domain test removes an unused flop before a live
+one, then checks that the live flop retains its original domain after
+its ID moves. These results cover the three sampled edits.
+
 ## Empirical counters
 
 Each layer exposes a counter on `Module`, surfaced via `Metrics`:

@@ -277,9 +277,28 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.12`
+  Status: `active`
+  Goal: `Measure the test suite on high-risk compaction and cone reasoning changes.`
+  Children: `TRUST-HARDENING.12a`, `TRUST-HARDENING.12b`, `TRUST-HARDENING.12c`
+
+- ID: `TRUST-HARDENING.12a`
+  Status: `done`
+  Goal: `Prove existing library tests detect three compaction regressions.`
+  Acceptance: `Establish a clean baseline for compaction, cone helpers, and settled IR invariants. Generate candidates from src/ir/compact.rs and run a serial set covering skipped compaction, flop domain remapping, and flop rewriting. Confirm each candidate compiles and interpret any survivor or assertion failures on their merits.`
+  Verification: `2026-12-04 at 9450294f. cargo-mutants 27.0.0 lists 509 single-file compaction and 666 cone reasoning candidates with --Zmutate-file. A six-name filter listed two extra struct-field removals, which also appear under an impossible include and explicit exclusion (.12c). An exact-name replay applied each reviewed tool-produced diff with zero fuzz in an isolated git archive of Cargo.toml, Cargo.lock and src. Rust 1.95.0, single worker, test profile opt-level 1 and debug info disabled. cargo test --lib --locked -- --test-threads=1 ir::compact gen::cone gen::invariant_tests passes 139 tests on the baseline. All three compaction controls compile and exit 101. Named tests fail 17 times with compact_node_ids returning zero, once with the skipped domain remap, and eight times with skipped flop rewriting. The 315-second outer cap returns 124 in the first cone trial. The process-group census finds no residue and both scratch source files are restored byte for byte.`
+  Commit: `TRUST-HARDENING.12a — verify compaction regression checks`
+
+- ID: `TRUST-HARDENING.12b`
   Status: `pending`
-  Goal: `Measure the test suite itself with mutation testing.`
-  Acceptance: `Negative controls prove individual checks can fail, and mutation testing asks the same of the whole suite. Run a tool such as cargo-mutants on the riskiest modules, starting with src/ir/compact.rs and src/gen/cone/semantic.rs, read the survivors, and turn each into a test or a recorded reason. Bound the cost; this host is shared.`
+  Goal: `Check existing tests against three cone reasoning regressions and cover any genuine survivors.`
+  Acceptance: `Using the same scoped library baseline as .12a, replay exact candidates for casez masking, an addend interval that wraps, and a greater-or-equal comparison at touching intervals in src/gen/cone/semantic.rs. A compile error or deadline is a separate outcome. Cover each genuine survivor with a focused test or a demonstrated equivalence. Retain the report for the six measured cases with explicit sample scope.`
+  Verification: `The .12a exact-replay journal at .cache/scratch/mutation-controls/run.mv2bwU/exact-results.jsonl contains three completed compaction outcomes. Its fourth case was cut off before the test verdict. Both scratch source files match the original revision byte for byte. Resume after checking the retained baseline log and the completed entries.`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.12c`
+  Status: `deferred`
+  Goal: `Recheck field-removal candidate filtering before relying on cargo-mutants selectors.`
+  Acceptance: `With cargo-mutants 27.0.0, run cargo mutants --no-config --file src/ir/compact.rs --re '^$' --exclude-re 'delete field' --list --json. Two candidates delete nodes and flops fields in build_combined_module despite both filters. Use exact-name replay for this campaign. Recheck the discrepancy through the public CLI before adopting a later tool release for these controls. If it persists, prepare a minimal upstream report for owner approval. Deferred because the verified exact replay keeps current test selection deterministic.`
   Verification: `pending`
   Commit: `pending`
 
@@ -750,7 +769,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Status: `pending`
   Goal: `Resolve intermittent job-control warnings from the macOS RAM guard.`
   Acceptance: `A long scripts/ram_guard.sh --threshold 90 census repeatedly reported child setpgid: Operation not permitted. Identify which child operation emits the warning and repair the source while preserving whole-workload cancellation. Cover normal completion and threshold abort under the macOS runner. Scheduled behind the product leaves because the census and its Yosys child had the same dedicated group, and a forced 91% reading stopped both probe processes and returned 99.`
-  Verification: `The live process-group check and isolated forced-abort control passed on 2026-12-03. Short traces with 119 simulated readings and 174 real readings did not reproduce the warning.`
+  Verification: `The live process-group check and isolated forced-abort control passed on 2026-12-03. Short traces with 119 simulated readings and 174 real readings did not reproduce the warning. On 2026-12-04, the .12a capped test run emitted the warning again under ram_guard.sh wrapping gtimeout and a serial Python runner. The wall cap returned 124 and the subsequent process-group and scratch-path census found no descendants.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.61`
@@ -814,7 +833,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 19 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
+| 19.2 | `TRUST-HARDENING.12b` | `pending` | Check cone reasoning controls and address genuine survivors. |
 | 20 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
 | 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
 | 22 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
@@ -968,6 +987,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-04` | `TRUST-HARDENING.12a` | Single-file mutation inventory, exact filter controls, isolated 139-test baseline and three build-and-test replays. | All compaction edits compiled and produced named failures of 17, 1 and 8 tests. The cap interrupted the first cone trial. |
 | `2026-12-04` | `TRUST-HARDENING.11a` | Matched CLI aborts under a controlled pressure sample, actual low-RSS threshold, rebuilt CLI help, 11 governor tests, four book-example tests, Cargo check, pinned hygiene and mdBook. | Exit 99 reports the checkpoint. Previously completed flat and hierarchical RTL matches byte for byte. The startup RSS control emits zero RTL. |
 | `2026-12-03` | `TRUST-HARDENING.20d1` | Twenty paired generation seeds, all 18 campaign self-tests, and the old-rate negative control. | The profile gains 92 repeated arithmetic gates and retains 443 degenerate muxes. The old profile fails the arithmetic half of S17. |
 | `2026-12-03` | `TRUST-HARDENING.20d3` | Public `hunt_sweep.py` with Verilator and both Yosys plans. | `dedup-identity` seed 2 and `all-live` seed 1 completed clean, with zero declines. |
@@ -1044,6 +1064,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.12a` | `TRUST-HARDENING.12a — verify compaction regression checks` | Records sensitivity to lost compaction, domain remapping and flop rewriting. |
 | `TRUST-HARDENING.11a` | `TRUST-HARDENING.11a — report actual memory checkpoints` | Aligns the abort diagnostic, CLI help and book with sampled generation limits. |
 | `TRUST-HARDENING.20d1` | `TRUST-HARDENING.20d1 — exercise duplicate arithmetic operands` | Uses the unrestricted setting to reach the named arithmetic shape. |
 | `TRUST-HARDENING.20d3` | `TRUST-HARDENING.20d3 — verify paired synthesis on revised profiles` | Completes the paired-plan checks and closes the profile work. |
