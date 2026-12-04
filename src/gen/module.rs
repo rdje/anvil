@@ -629,13 +629,21 @@ pub(super) fn finalize_generated_module(
     // discard those operand references before liveness/compaction so
     // metadata-only cones do not survive into emitted SV.
     summarize_flop_mux_metadata(m);
+    #[cfg(test)]
+    g.check_module_ir("completed module construction", m);
 
     // Downstream-clean proof pass: revisit already-built cones using
     // the current graph so exact constants and constant-selector muxes
     // do not survive purely because the proof became visible late.
     crate::ir::compact::fold_proven_gates(m);
+    #[cfg(test)]
+    g.check_module_ir("initial exact fold", m);
     crate::ir::compact::flatten_posthoc_associative_gates(m);
+    #[cfg(test)]
+    g.check_module_ir("initial associative flattening", m);
     crate::ir::compact::fold_mixed_associative_constants(m);
+    #[cfg(test)]
+    g.check_module_ir("initial mixed constant fold", m);
 
     // Bounded semantic gate-sharing pass: once every output and flop D
     // cone exists, `identity_mode = node-id` at the live `EGraph`
@@ -645,8 +653,14 @@ pub(super) fn finalize_generated_module(
     // post-construction identity pass, not a builder.
     let semantic_gates_merged = crate::ir::compact::merge_equivalent_gates(m);
     m.semantic_gates_merged = semantic_gates_merged;
+    #[cfg(test)]
+    g.check_module_ir("gate sharing", m);
     crate::ir::compact::flatten_posthoc_associative_gates(m);
+    #[cfg(test)]
+    g.check_module_ir("associative flattening after gate sharing", m);
     crate::ir::compact::fold_mixed_associative_constants(m);
+    #[cfg(test)]
+    g.check_module_ir("mixed constant fold after gate sharing", m);
 
     // Endpoint-preserving sequential sharing pass: once every flop has
     // a concrete D-cone, `identity_mode = node-id` can conservatively
@@ -720,6 +734,10 @@ pub(super) fn finalize_generated_module(
     let flops_before_compact = m.flops.len();
     let compacted = crate::ir::compact::compact_node_ids(m);
     m.nodes_compacted = compacted;
+    // The state merges redirect consumers and leave unreachable state nodes
+    // for compaction. Check the complete IR once those nodes are gone.
+    #[cfg(test)]
+    g.check_module_ir("state sharing and compaction", m);
 
     // Post-compaction safety net. Should always be 0 — if compaction
     // leaves an orphan, it's a BFS or holder-enumeration bug in
@@ -740,6 +758,8 @@ pub(super) fn finalize_generated_module(
     shrink_primary_inputs_to_live_width(m);
     prune_unused_input_ports(m);
     let enforced_profiled_interface = enforce_planned_interface_profile(m, pool);
+    #[cfg(test)]
+    g.check_module_ir("final module ports", m);
 
     info!(
         module = %m.name,

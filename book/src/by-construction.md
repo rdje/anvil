@@ -49,6 +49,9 @@ the resulting module or design before emission. Generation regressions in
 `cargo test` exercise these checks. The generated config test reports the case,
 seed, and sampled knob when a design fails validation.
 
+The [pass-boundary tests](architecture.md#checking-ir-between-generation-passes)
+also check the IR during generation, while the failing pass is still known.
+
 ### Exemplar: Rule 18 (no orphan gates)
 
 The cleanest illustration of the doctrine in action is Rule 18 of the
@@ -142,11 +145,11 @@ written for, is almost absent.
 **By construction is a promise about validity, and the sweep is not part of
 keeping it.** With the sweep turned off, all 80 modules across two windows still
 generate, and Verilator and Yosys reject none, even with thousands of orphans
-left in. The validator has no orphan rule at all. So the sweep repairs nothing
-invalid. It is dead-code elimination, and *"zero orphan gates"* is true of the
-finished module because of it. Option α does its own job on the sub-trees that
-anti-collapse rejects, but it does not mean construction hands over a module
-with no dead gates.
+left in. The validator has no general orphan-gate rule. State sharing redirects
+live consumers before compaction discards the retired state nodes, so the
+complete IR check examines the settled arena. The sweep gives the finished
+module zero orphan gates. Option α handles the sub-trees that anti-collapse
+rejects, and other construction rewrites can still leave dead gates.
 
 The sweep has the same shape as option β, computing what is live and keeping
 only that, and the difference that matters is what it follows. The sweep removes

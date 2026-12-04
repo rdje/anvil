@@ -237,9 +237,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.9 — verify slang and sv2v with real tools`
 
 - ID: `TRUST-HARDENING.10`
-  Status: `active`
+  Status: `done`
   Goal: `Property-based tests for config parsing and IR invariants.`
   Children: `TRUST-HARDENING.10a`, `TRUST-HARDENING.10b`
+  Verification: `Public config round trips, typed rejection and valid DUT generation are covered by .10a. The normal generator path in test builds now checks settled module and design IR at the 40 boundaries exercised by .10b.`
+  Commit: `TRUST-HARDENING.10b — check IR at settled pass boundaries`
 
 - ID: `TRUST-HARDENING.10a`
   Status: `done`
@@ -249,11 +251,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.10a — reject invalid direct DUT configurations`
 
 - ID: `TRUST-HARDENING.10b`
-  Status: `pending`
+  Status: `done`
   Goal: `Verify IR invariants at settled rewrite and annotation boundaries on generated designs.`
   Acceptance: `Inventory the canonical module and design pass order and existing directed checks. Run the existing validator on a bounded representative generated sample at stable boundaries and require actual pass coverage. Reuse shared validation and avoid changing production generation or adding a new dependency.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-04. The seeded sample runs the normal flat and recursive builders in a test build, with no release instrumentation. Across 15 modules and 15 hierarchical designs it passed 1,123 structural checks at 40 boundaries. The flat cases shared 509 gates and six flops, removed 1,378 nodes, and produced four multi-clock modules, 11 packed modules and 274 function marks. Ten design modules were parameterized. The planted undefined drive was rejected at the named boundary. The raw state merges are checked after compaction removes retired nodes. Existing directed tests cover rare state merges and semantic preservation. Cargo check, pinned hygiene and mdBook, and live-doc containment passed. The first release run hit process-list and loopback restrictions. A process-list probe and all six tests that failed there passed in the normal commit environment, after the restricted ANVIL-only group was stopped and checked for residue. That retry exposed unclassified mdBook recipes from 1f1c8bd8, 55e22453 and 0504c5eb. Standard prerequisite comments on those three commands keep the portable test from running recipes that require a checkout or installed HDL tools. The bounded release run completed 119 of 144 pipeline cases. The continuation selects the 25 missing names from the same compiled test binary and also reruns the corrected book examples and doctests.`
+  Commit: `TRUST-HARDENING.10b — check IR at settled pass boundaries`
 
 - ID: `TRUST-HARDENING.11`
   Status: `pending`
@@ -800,7 +802,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 17.2 | `TRUST-HARDENING.10b` | `pending` | Check settled invariants between generation passes. |
 | 18 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
 | 19 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
 | 20 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
@@ -979,6 +980,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-04` | `TRUST-HARDENING.68` | Controlled CLI cases and replay, three MCP calls, real all-live seed 2, 22 release tests across the classifier, hunt, MCP and tool_matrix, Cargo check, pinned hygiene and mdBook, live-doc containment. | A deadline stays separate and a real disagreement retains only its participants. The replay runs the rejecting plan. |
 | `2026-12-04` | `TRUST-HARDENING.9` | Both ignored release tests with real binaries, public hunt and MCP validate on seed 42, `tool_matrix --function-emit-gate --base-seed 42 --yosys-mode both --slang --sv2v`, pinned mdBook and live-doc containment. | Two real-tool tests pass, both tools accept the hierarchical design, and the matrix passes 12/12 per tool plan. All 12 slang reports name a top and its ports. |
 | `2026-12-04` | `TRUST-HARDENING.10a` | `cargo test --release --test config_properties`, independently compiled library caller, seven CLI width and structural controls, Cargo check, pinned hygiene and mdBook, live-doc containment. | 46 round trips and valid DUTs, 99 typed rejections, 96 wrong-type JSON rejections. Both public paths report the inverted range before construction. |
+| `2026-12-04` | `TRUST-HARDENING.10b` | Release invariant tests and bad-drive control, Cargo check, pinned hygiene and mdBook, live-doc containment, release suite and exact continuation, corrected `book_examples`, doctests. | 1,123 valid checks at 40 boundaries. The control reported its invalid drive. All 144 pipeline names passed across 119 and 25 cases. The book test ran 67 examples and records a reason for each of 57 skips. The doctest retained its existing ignored result. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -1053,6 +1055,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.68` | `TRUST-HARDENING.68 — keep deadlines out of tool disagreements` | Preserves timeout outcomes and points the hunt diagnostic and replay at the actual disagreement. |
 | `TRUST-HARDENING.9` | `TRUST-HARDENING.9 — verify slang and sv2v with real tools` | Records the tools, versions, acceptance results and projected slang facts. |
 | `TRUST-HARDENING.10a` | `TRUST-HARDENING.10a — reject invalid direct DUT configurations` | Checks the configuration before entering the generator and adds reproducible mixed config coverage. |
+| `TRUST-HARDENING.10b` | `TRUST-HARDENING.10b — check IR at settled pass boundaries` | Adds test-build IR validation at production pass boundaries and repairs three book recipe prerequisite markers. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |
@@ -1102,6 +1105,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-12-04`: `.10b` verifies module and design pass boundaries and closes `.10`.
 - `2026-12-04`: `.10a` verifies validated config decoding and generation. `.10b` owns the pass-boundary checks.
 - `2026-12-04`: `.9` records real runs of both optional HDL adapters.
 - `2026-12-04`: `.68` separates tool deadlines after the `.7b` comparison.

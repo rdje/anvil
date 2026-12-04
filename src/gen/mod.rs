@@ -2,6 +2,8 @@
 
 pub mod cone;
 pub mod hierarchy;
+#[cfg(test)]
+mod invariant_tests;
 pub mod module;
 /// `MULTI-CLOCK-CDC.3a` / `SIGNOFF-SURFACE-EXPANSION.1` —
 /// synchronizer construction primitive for cross-clock-domain
@@ -54,6 +56,8 @@ pub struct Generator {
     /// exists (`COVERAGE-STEERED-GENERATION.4b.1`). Drained into that module
     /// by [`Generator::drain_pending_rolls`]. Empty on the default path.
     pending_knob_rolls: crate::ir::KnobRollCounters,
+    #[cfg(test)]
+    checked_ir_boundaries: Option<std::collections::BTreeMap<&'static str, usize>>,
 }
 
 impl Generator {
@@ -65,6 +69,8 @@ impl Generator {
             next_module_index: 0,
             active_flop_knob: KnobId::FlopProb,
             pending_knob_rolls: crate::ir::KnobRollCounters::default(),
+            #[cfg(test)]
+            checked_ir_boundaries: None,
         }
     }
 
@@ -140,6 +146,8 @@ impl Generator {
                 &mut m,
                 self.cfg.cdc_synchronizer_stages,
             );
+            #[cfg(test)]
+            self.check_module_ir("module clock domains", &m);
         }
         // `PHASE-5B-AGGREGATES.3` — THE PACKED-AGGREGATE PROJECTION IN THE
         // SINGLE-MODULE LANE, which it never reached before.
@@ -175,6 +183,8 @@ impl Generator {
                     array_p > 0.0 && self.roll_knob(&mut m, KnobId::AggregateArrayProb, array_p);
                 crate::ir::aggregate::annotate_aggregate_with_kind(&mut m, prefer_array);
             }
+            #[cfg(test)]
+            self.check_module_ir("module aggregate ports", &m);
         }
         // `SV-VERSION-TARGETING.3b.2` — opt-in: mark proper low-bits `Slice`
         // gates for the IEEE-1800-2023 `union soft` overlay (the emitter only
@@ -189,6 +199,8 @@ impl Generator {
                 &mut self.rng,
                 p,
             );
+            #[cfg(test)]
+            self.check_module_ir("module union soft", &m);
         }
         // `STRUCTURED-EMISSION-EXPANSION.2b.1` — opt-in combinational
         // `function automatic` emit-projection marker (decision `0012`).
@@ -205,6 +217,8 @@ impl Generator {
                 &mut self.rng,
                 p,
             );
+            #[cfg(test)]
+            self.check_module_ir("module function emission", &m);
         }
         // `STRUCTURED-EMISSION-EXPANSION.4b` — opt-in `generate for` loop
         // emit-projection marker for `{N{x}}` 1-bit-lane replications
@@ -221,6 +235,8 @@ impl Generator {
                 &mut self.rng,
                 p,
             );
+            #[cfg(test)]
+            self.check_module_ir("module generate loop", &m);
         }
         // `STRUCTURED-EMISSION-EXPANSION.6b.1` — opt-in combinational
         // `task automatic` emit-projection marker (decision `0014`). Runs
@@ -236,6 +252,8 @@ impl Generator {
                 &mut self.rng,
                 p,
             );
+            #[cfg(test)]
+            self.check_module_ir("module task emission", &m);
         }
         // `STRUCTURED-EMISSION-EXPANSION.12b` — opt-in multi-output combinational
         // `task automatic` emit-projection marker (decision `0025`). Runs AFTER
@@ -251,6 +269,8 @@ impl Generator {
                 &mut self.rng,
                 p,
             );
+            #[cfg(test)]
+            self.check_module_ir("module multi-output task", &m);
         }
         // `STRUCTURED-EMISSION-EXPANSION.10b` — opt-in multi-gate-cone
         // `function automatic` emit-projection marker (decision `0016`). Runs
@@ -269,6 +289,8 @@ impl Generator {
                 &mut self.rng,
                 p,
             );
+            #[cfg(test)]
+            self.check_module_ir("module cone function", &m);
         }
         // `STRUCTURED-EMISSION-EXPANSION.15b` — opt-in procedural `always_comb`
         // `if`/`else` emit-projection marker for 2:1 `Mux` gates (decision
@@ -285,6 +307,8 @@ impl Generator {
                 &mut self.rng,
                 p,
             );
+            #[cfg(test)]
+            self.check_module_ir("module mux if", &m);
         }
 
         // `STRUCTURED-EMISSION-EXPANSION.17b` — mark dynamic-selector `CaseMux`
@@ -302,6 +326,8 @@ impl Generator {
                 &mut self.rng,
                 p,
             );
+            #[cfg(test)]
+            self.check_module_ir("module case mux if", &m);
         }
 
         // `STRUCTURED-EMISSION-EXPANSION.19b` — mark dynamic-selector `CasezMux`
@@ -320,6 +346,8 @@ impl Generator {
                 &mut self.rng,
                 p,
             );
+            #[cfg(test)]
+            self.check_module_ir("module casez mux if", &m);
         }
 
         // `STRUCTURED-EMISSION-EXPANSION-2.1b.1` — mark `{K{x}}` replication
@@ -340,6 +368,8 @@ impl Generator {
                 &mut self.rng,
                 p,
             );
+            #[cfg(test)]
+            self.check_module_ir("module nested generate loop", &m);
         }
 
         // `CAPABILITY-BREADTH-EXPANSION.4b.1` — mark dynamic-selector
@@ -361,6 +391,8 @@ impl Generator {
                 u,
                 p,
             );
+            #[cfg(test)]
+            self.check_module_ir("module case qualifiers", &m);
         }
         m
     }
@@ -421,14 +453,20 @@ impl Generator {
         } else {
             hierarchy::generate_design(self)
         };
+        #[cfg(test)]
+        self.check_design_ir("design hierarchy bindings", &design);
         if self.cfg.hierarchy_module_dedup {
             crate::ir::dedup::dedup_modules(&mut design);
+            #[cfg(test)]
+            self.check_design_ir("design structural deduplication", &design);
         }
         if self.cfg.hierarchy_semantic_module_dedup
             && self.cfg.identity_mode == IdentityMode::NodeId
             && self.cfg.effective_factorization_level() >= FactorizationLevel::EGraph
         {
             crate::ir::dedup::dedup_semantic_modules(&mut design);
+            #[cfg(test)]
+            self.check_design_ir("design semantic deduplication", &design);
         }
         // `IDENTITY-DEEPENING.3b.2b.1` — opt-in bounded whole-leaf-module
         // sequential-equivalence dedup (decision `0008`). The sequential
@@ -440,6 +478,8 @@ impl Generator {
             && self.cfg.effective_factorization_level() >= FactorizationLevel::EGraph
         {
             crate::ir::dedup::dedup_sequential_modules(&mut design);
+            #[cfg(test)]
+            self.check_design_ir("design sequential deduplication", &design);
         }
         // Phase 5: opt-in post-construction width-parameterization
         // annotation. The opt-in *decision* is taken once at
@@ -455,6 +495,8 @@ impl Generator {
             for module in &mut design.modules {
                 crate::ir::param::annotate_parameterized(module, &self.cfg);
             }
+            #[cfg(test)]
+            self.check_design_ir("design parameter widths", &design);
         }
         // Phase 5b: opt-in post-construction packed-aggregate emitter
         // projection (`PHASE-5B-AGGREGATES.2.1`). The per-module
@@ -528,6 +570,8 @@ impl Generator {
                     );
                 }
             }
+            #[cfg(test)]
+            self.check_design_ir("design clock domains", &design);
         }
         if self.cfg.aggregate_prob > 0.0 {
             let p = self.cfg.aggregate_prob;
@@ -558,6 +602,8 @@ impl Generator {
                     crate::ir::aggregate::annotate_aggregate_with_kind(module, prefer_array);
                 }
             }
+            #[cfg(test)]
+            self.check_design_ir("design aggregate ports", &design);
         }
         // `SV-VERSION-TARGETING.3b.2` — opt-in `union soft` low-bits-`Slice`
         // overlay marker (design path), mirroring the single-module roll in
@@ -575,6 +621,8 @@ impl Generator {
                     p,
                 );
             }
+            #[cfg(test)]
+            self.check_design_ir("design union soft", &design);
         }
         // `STRUCTURED-EMISSION-EXPANSION.2b.1` — opt-in combinational
         // `function automatic` emit-projection marker (design path),
@@ -592,6 +640,8 @@ impl Generator {
                     p,
                 );
             }
+            #[cfg(test)]
+            self.check_design_ir("design function emission", &design);
         }
         // `STRUCTURED-EMISSION-EXPANSION.4b` — opt-in `generate for` loop
         // emit-projection marker (design path), mirroring the single-module
@@ -609,6 +659,8 @@ impl Generator {
                     p,
                 );
             }
+            #[cfg(test)]
+            self.check_design_ir("design generate loop", &design);
         }
         // `STRUCTURED-EMISSION-EXPANSION.6b.1` — opt-in combinational
         // `task automatic` emit-projection marker (design path), mirroring the
@@ -625,6 +677,8 @@ impl Generator {
                     p,
                 );
             }
+            #[cfg(test)]
+            self.check_design_ir("design task emission", &design);
         }
         // `STRUCTURED-EMISSION-EXPANSION.12b` — opt-in multi-output combinational
         // `task automatic` emit-projection marker (design path), mirroring the
@@ -642,6 +696,8 @@ impl Generator {
                     p,
                 );
             }
+            #[cfg(test)]
+            self.check_design_ir("design multi-output task", &design);
         }
         // `STRUCTURED-EMISSION-EXPANSION.10b` — opt-in multi-gate-cone
         // `function automatic` emit-projection marker (design path), mirroring
@@ -659,6 +715,8 @@ impl Generator {
                     p,
                 );
             }
+            #[cfg(test)]
+            self.check_design_ir("design cone function", &design);
         }
         // `STRUCTURED-EMISSION-EXPANSION.15b` — the design-path mirror of the
         // single-module roll in `generate_module`. Runs AFTER cone_function, so
@@ -675,6 +733,8 @@ impl Generator {
                     p,
                 );
             }
+            #[cfg(test)]
+            self.check_design_ir("design mux if", &design);
         }
 
         // `STRUCTURED-EMISSION-EXPANSION.17b` — the design-path mirror of the
@@ -692,6 +752,8 @@ impl Generator {
                     p,
                 );
             }
+            #[cfg(test)]
+            self.check_design_ir("design case mux if", &design);
         }
 
         // `STRUCTURED-EMISSION-EXPANSION.19b` — the design-path mirror of the
@@ -709,6 +771,8 @@ impl Generator {
                     p,
                 );
             }
+            #[cfg(test)]
+            self.check_design_ir("design casez mux if", &design);
         }
 
         // `STRUCTURED-EMISSION-EXPANSION-2.1b.1` — the design-path mirror of the
@@ -726,6 +790,8 @@ impl Generator {
                     p,
                 );
             }
+            #[cfg(test)]
+            self.check_design_ir("design nested generate loop", &design);
         }
 
         // `CAPABILITY-BREADTH-EXPANSION.4b.1` — the design-path mirror of the
@@ -744,6 +810,8 @@ impl Generator {
                     p,
                 );
             }
+            #[cfg(test)]
+            self.check_design_ir("design case qualifiers", &design);
         }
         design
     }

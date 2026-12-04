@@ -511,6 +511,7 @@ knob rolls, and generate the first mixed design and its shape manifest. Repeat
 the second command with seeds 2–5 and the other profile config files for the
 rest of the cohort.
 
+<!-- book-test: skip — requires the repository campaign script and a release binary -->
 ```bash
 python3 scripts/hunt_sweep.py --derive-only --firing-seeds 5 \
   --config-dir .cache/scratch/hunt-breadth/config
@@ -524,6 +525,7 @@ accepted `motif-max` seeds 11 and 12, `types-max` seeds 5 and 6, `duplication`
 seed 1, `dedup-identity` seed 2, and `all-live` seed 1. To repeat the mixed
 profile's acceptance check, run this from the repository root.
 
+<!-- book-test: skip — requires the repository campaign script, Verilator and Yosys -->
 ```bash
 python3 scripts/hunt_sweep.py --profiles all-live --base-seed 1 --seeds 1 \
   --tools verilator,yosys --yosys-mode both --timeout 205 \

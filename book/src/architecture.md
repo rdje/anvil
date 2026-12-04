@@ -956,7 +956,30 @@ must register a rewrite for every observed expression. These tables cover
 defined values at small data widths. Cones above the evaluator's bounds and
 four-state values need separate downstream checks.
 
-**Integration tests** in `tests/pipeline.rs` cover cross-seed
+### Checking IR between generation passes
+
+Test builds can validate the IR as the normal module and hierarchy builders
+work. The checkpoints cover exact and associative rewrites, gate sharing,
+compaction, final ports, hierarchy bindings, deduplication, and the optional
+clock, port, and emission passes. State sharing redirects consumers before
+compaction removes its unreachable state nodes. The complete IR check for
+that group runs after compaction.
+
+<!-- book-test: skip — this contributor command runs library tests in the repository checkout -->
+```bash
+cargo test --release --lib gen::invariant_tests:: -- --nocapture
+```
+
+The December 4, 2026 run made 1,123 validation calls at 40 distinct
+checkpoints across 15 flat modules and 15 hierarchical designs. The sample
+exercised actual gate and state sharing, compaction, clock promotion,
+packed ports, width parameterization, and function marks. The tests verify
+structural consistency. The output-table comparisons above check that the
+rewrites preserve values.
+
+### Integration tests
+
+`tests/pipeline.rs` covers cross-seed
 generation + validation across all strategy values,
 byte-identical reproducibility, motif boundary cases, the full
 live gate-category surface, the landed case/casez structured

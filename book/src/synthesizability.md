@@ -646,6 +646,7 @@ inputs and exposed bit 4 instead of bit 5, still at step 4. The regenerated
 Preserve any previous census files you need before repeating the seed and
 profile schedule.
 
+<!-- book-test: skip — requires the repository census script, Yosys and local simulators -->
 ```bash
 python3 scripts/rtl_netlist_equiv.py --seeds 5 --cycles 4 --limit 30 --json
 ```

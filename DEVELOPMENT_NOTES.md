@@ -28006,3 +28006,11 @@ The public helper could panic while sampling an inverted width range. It now
 uses the same `Config::validate` check used by the CLI and returns the typed
 config error before construction. The generated test sample uses the existing
 ChaCha8 generator with a fixed seed and varies both flat and hierarchical inputs.
+
+## 2026-12-04 — Validate IR at settled pass boundaries
+
+The generator's unit-test build can check the IR at the points where the
+normal builder finishes a transformation. Checking state sharing after
+compaction agrees with the arena contract. Sharing redirects all live users
+first, and compaction drops the retired nodes. Directed semantic tests still
+own value preservation and rare sharing cases.
