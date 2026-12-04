@@ -302,9 +302,9 @@ retries and terminal-tier picks are still primarily visible in
 
 ## Reproducibility
 
-Every output is deterministic in `(seed, knobs)`. Running the same
-command twice produces byte-identical files. To reproduce a specific
-module, pass the exact seed reported in `manifest.json`.
+Use the same generator revision, seed, and effective knobs to reproduce
+the SystemVerilog bytes. To reproduce a specific module, pass the exact
+seed reported in `manifest.json`. [Comparing platforms](book/src/knobs.md#comparing-platforms)
 
 ## Knobs
 

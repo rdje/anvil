@@ -68,9 +68,9 @@ violation.
 
 ## Reproducibility
 
-Every `anvil` invocation is deterministic in `(seed, knobs)`. The same
-seed and same knobs produce byte-identical output, on any platform,
-forever. This is non-negotiable.
+Reproduce a result using the same generator revision, seed, and effective
+knobs. The generator is designed to emit the same SystemVerilog bytes when
+those inputs are held fixed across platforms.
 
 Mechanism:
 
@@ -105,6 +105,39 @@ cargo test --test snapshots export_reproducibility_samples -- --ignored
 The export writes SystemVerilog under `.cache/scratch/reproducibility/`.
 Keep both sets in ignored storage. The automatic test checks repeatability
 within a revision. The explicit comparison checks drift between revisions.
+
+### Comparing platforms
+
+On December 5, 2026, nine CLI cases produced 20 `.sv` files totaling
+1,047,237 bytes. All file names and bytes matched on macOS 27.2.1 on
+Apple Silicon, the Intel macOS build under Rosetta, and a Linux 6.12.115
+x86-64 guest with one and four virtual CPUs. The builds used Rust 1.95.0
+and the same source and lockfile. The six repeatability tests also passed
+with one and four Rust test threads on macOS.
+
+To reproduce the RTL sample, build `anvil` with `--release --locked` in
+each environment and run the same commands from the repository root.
+Compare the relative `.sv` paths and file bytes across the output sets.
+
+<!-- book-test: skip — compares separate release builds and their output sets -->
+```bash
+anvil=target/release/anvil
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/platform-repro-XXXXXX)
+for seed in 1 42 95; do
+  "$anvil" --seed "$seed" --out "$out/default-$seed"
+done
+for strategy in shuffled interleaved; do
+  "$anvil" --seed 42 --count 2 --construction-strategy "$strategy" --out "$out/$strategy-42"
+done
+for source in library on-demand; do
+  "$anvil" --seed 11 --min-hierarchy-depth 2 --max-hierarchy-depth 2 \
+    --min-child-instances-per-module 2 --max-child-instances-per-module 2 \
+    --hierarchy-child-source-mode "$source" --out "$out/hierarchy-$source-11"
+done
+"$anvil" --artifact microdesign --seed 13 --out "$out/microdesign-13"
+"$anvil" --artifact frontend --seed 13 --out "$out/frontend-13"
+```
 
 ### Generated configuration checks
 

@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`, `TRUST-HARDENING.70`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -414,11 +414,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.16`
-  Status: `pending`
+  Status: `done`
   Goal: `Confirm output is byte-identical across operating systems and across thread counts.`
-  Acceptance: `A seed is a promise. Search hits on this were incidental, though snapshots passing on both macOS and CI Linux would be partial evidence. Read what exists, then compare a corpus across Linux and macOS, and under varied thread settings, with a stated denominator. Any difference is a defect in reproducibility, root-caused and owned.`
-  Verification: `pending`
-  Commit: `pending`
+  Acceptance: `Compare the emitted RTL for one stated CLI corpus on macOS and Linux and across varied thread or CPU settings. The existing snapshot tests compare independent generations on a single build. Use pinned build inputs and declare the exact guest OS, host, architecture, cases, comparison method and missing coverage. Own any concrete output difference and retain a reproducible procedure.`
+  Verification: `2026-12-05 at f3c7179b. The nine book cases produce 20 named SV files and 1,047,237 bytes. All paths and raw bytes match across macOS 27.2.1 arm64, macOS x86_64 under Rosetta, and a QEMU 11.1.1 Linux 6.12.115 x86_64 guest with one and four visible CPUs. The Rust 1.95.0 locked builds use the same generator source. Zig 0.16.0 links the Linux binary, whose ELF interpreter and dynamic dependencies were checked before boot. The guest uses the checksum-verified Alpine 3.22.8 virt ISO plus four runtime libraries from Debian libc6 2.41-12+deb13u5, verified against the official package digest. All inputs and captured output remain in repository scratch, and the guest has no network or disk. The sorted corpus digest is 00b8be6081d1f5515602db108cace8d83ec1c456d7e114e423d00028f51422d5. The six snapshot tests pass at both one and four test threads with the export test ignored. Initial non-DUT commands requested two outputs and returned one. The corrected single-artifact commands rerun on all environments with identical bytes. .70 owns the ignored count. Windows and release binary byte identity were outside the measured scope. Pinned mdBook and document checks pass.`
+  Commit: `TRUST-HARDENING.16 — verify reproducible RTL across platforms`
 
 - ID: `TRUST-HARDENING.17`
   Status: `done`
@@ -859,7 +859,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Status: `pending`
   Goal: `Resolve intermittent job-control warnings from the macOS RAM guard.`
   Acceptance: `A long scripts/ram_guard.sh --threshold 90 census repeatedly reported child setpgid: Operation not permitted. Identify which child operation emits the warning and repair the source while preserving whole-workload cancellation. Cover normal completion and threshold abort under the macOS runner. Scheduled behind the product leaves because the census and its Yosys child had the same dedicated group, and a forced 91% reading stopped both probe processes and returned 99.`
-  Verification: `The live process-group check and isolated forced-abort control passed on 2026-12-03. Short traces with 119 simulated readings and 174 real readings did not reproduce the warning. On 2026-12-04, the .12a capped test run emitted the warning again under ram_guard.sh wrapping gtimeout and a serial Python runner. The wall cap returned 124 and the subsequent process-group and scratch-path census found no descendants.`
+  Verification: `The live process-group check and isolated forced-abort control passed on 2026-12-03. Short traces with 119 simulated readings and 174 real readings did not reproduce the warning. On 2026-12-04, the .12a capped test run emitted it under gtimeout and a serial Python runner. The cap returned 124 and the process census found no descendants. On 2026-12-05, the .16 guarded Linux runner emitted it once and completed both guest runs with normal shutdown and no QEMU residue.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.61`
@@ -925,12 +925,19 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `2026-12-05. The controlled rejection exposed the absolute fields in campaign.json, progress.jsonl and eight hunt-verdict.json records. The default comes from paths::sandbox_root and passes through validate, classify_report and write_bundle.`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.70`
+  Status: `pending`
+  Goal: `Make the single-artifact CLI lane count contract explicit.`
+  Acceptance: `The CLI advertises --count as the number of modules, but --artifact microdesign --count 2 and --artifact frontend --count 2 each exit successfully and write one artifact. Phase 9 declares a single artifact per invocation for these lanes. Make an incompatible count visible and preserve the existing one-artifact behavior, including the stdout and manifest contracts. Check both lane modes through the public CLI and keep DUT batch behavior.`
+  Verification: `2026-12-05. The platform comparison produces one SV file for each non-DUT command despite --count 2. src/main.rs dispatches directly to run_non_dut_lane, which calls generate(cli.seed) once and never reads cli.count.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 23 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
+| 23.1 | `TRUST-HARDENING.70` | `pending` | Make unsupported counts explicit in the single-artifact CLI lanes. |
 | 24 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
@@ -1081,6 +1088,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.16` | Two macOS architectures, two Linux CPU counts, exact RTL comparison, snapshot thread controls and pinned mdBook. | The same 20 files and 1,047,237 bytes match on all four runs. Six focused tests pass with each test thread count. |
 | `2026-12-05` | `TRUST-HARDENING.15b` | Scoped instrumented MCP test, release API inventory, Cargo and tool inventory, packaged handshake and pinned mdBook. | Coverage executes and the server's package and protocol versions are observable. The missing advisory workflow is scheduled. |
 | `2026-12-05` | `TRUST-HARDENING.15a` | Official runner labels, workflow parse and structural diff, two locked macOS builds, exact archive checks, packaged MCP and pinned mdBook. | Both architectures produce three-member tarballs with matching digests. The native MCP handshake succeeds. Hosted execution remains unverified. |
 | `2026-12-05` | `TRUST-HARDENING.14` | Live two-plan Yosys report, false-zero and false-completion claims, inconsistent evidence control, 16 census self-tests and pinned mdBook. | The live claim matches 2/2 with zero warnings. False claims exit 1 and inconsistent evidence exits 2. |
@@ -1171,6 +1179,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.16` | `TRUST-HARDENING.16 — verify reproducible RTL across platforms` | Records a bounded byte comparison across macOS builds and Linux CPU counts. |
 | `TRUST-HARDENING.15b` | `TRUST-HARDENING.15b — document maintenance and MCP versions` | Records verified coverage and release processes and assigns the advisory check gap. |
 | `TRUST-HARDENING.15a` | `TRUST-HARDENING.15a — restore macOS release packaging` | Replaces retired standard runners and keeps AppleDouble metadata out of tarballs. |
 | `TRUST-HARDENING.14` | `TRUST-HARDENING.14 — verify warning claims against run reports` | Verifies all three counts and identifies the source report by digest. |
