@@ -324,7 +324,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING.13c`
   Status: `active`
   Goal: `Qualify zero-finding results in the other active campaign reports.`
-  Children: `TRUST-HARDENING.13c1`, `TRUST-HARDENING.13c2`, `TRUST-HARDENING.13c3`
+  Children: `TRUST-HARDENING.13c1`, `TRUST-HARDENING.13c2`, `TRUST-HARDENING.13c3`, `TRUST-HARDENING.13c4`
 
 - ID: `TRUST-HARDENING.13c1`
   Status: `done`
@@ -334,17 +334,24 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.13c1 — report warning census sensitivity`
 
 - ID: `TRUST-HARDENING.13c2`
-  Status: `pending`
+  Status: `done`
   Goal: `Report the complete denominator for each RTL-to-netlist comparison cohort.`
   Acceptance: `Keep resolved, inconclusive and missing results distinct for each synthesis plan. Separate formal proof scope from sampled evidence. State the modeled sensitivity only for a zero-finding cohort whose completed sample and check are defined.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-04. The standalone census now separates missing, unresolved, sampled, refined and full-proof results by distinct profile, plan and seed. A smaller-bound refinement remains unresolved at the requested bound, and the modeled zero-counterexample estimate uses only completed whole-design proofs at that bound. The 64 self-test rows available without HDL tools pass, including mixed evidence scopes and a counterexample control. In a fresh on-volume root, real default seed 0 proves to two cycles on both Yosys 0.68+post plans, and the planted output difference confirms in Icarus and Verilator. Stdout parses as one JSON document and progress appears on stderr. A terminal control shows a one-cycle proof with an unresolved seed on one plan and a missing seed on the other. The historical summary hash matches before and after. Python syntax, pinned mdBook and diff checks pass.`
+  Commit: `TRUST-HARDENING.13c2 — report bounded netlist comparison coverage`
 
 - ID: `TRUST-HARDENING.13c3`
   Status: `pending`
   Goal: `Report the tested scope of zero results in simulation and acceptance campaigns.`
   Acceptance: `Review the active default-output review, activity census and tool matrix entry points. Identify the meaningful sample unit and denominators, including skipped or unknown observations and repeated points in a trace. Use modeled sensitivity where the sample fits and explicit measurement scope elsewhere.`
   Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.13c4`
+  Status: `deferred`
+  Goal: `Preserve prior standalone netlist census evidence across runs.`
+  Acceptance: `The standalone census removes its fixed scratch root before starting. The root currently holds historical reports, so a plain rerun would delete prior evidence before a new verdict exists. Use distinct on-volume run directories, preserve retrieval of earlier artifacts and validate publication of the latest completed report. Verify a new run leaves a prior sentinel and report intact. Deferred while current validation uses a fresh isolated root.`
+  Verification: `2026-12-04. Read the destructive startup call and confirmed the historical scratch root exists. No historical data was removed.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.13d`
@@ -878,7 +885,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 20.32 | `TRUST-HARDENING.13c2` | `pending` | Qualify zero results in RTL-to-netlist comparisons. |
 | 20.33 | `TRUST-HARDENING.13c3` | `pending` | Qualify the other simulation and acceptance campaign results. |
 | 20.4 | `TRUST-HARDENING.13d` | `pending` | Schedule the bounded local soak and verify its verdict path. |
 | 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
@@ -1033,6 +1039,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-04` | `TRUST-HARDENING.13c2` | 64 self-test rows without HDL tools, isolated real two-plan census and planted mismatch, terminal control, historical summary digest, Python syntax and pinned mdBook. | Both plans prove the real seed to two cycles. The control confirms a planted difference, and the reports distinguish one-cycle proofs, unresolved cases and missing seeds. |
 | `2026-12-04` | `TRUST-HARDENING.13c1` | Real two-plan Yosys warning census, partial-plan warning control, 16 self-tests, Python syntax and pinned mdBook. | One completed seed per plan on the real sample. The denominator counts the completed runs and the census retains the warning printed before a failure. |
 | `2026-12-04` | `TRUST-HARDENING.13b` | Saved 33-pair report replay, real paired simulator run, skipped-simulator and rejection controls, 23 campaign self-tests, Python syntax and pinned mdBook. | The original 24 complete pairs reproduce. Sensitivity uses each profile's zero to three complete seeds. The real pair compares 256 defined values per arm, and the skipped pair earns no estimate. |
 | `2026-12-04` | `TRUST-HARDENING.13a` | Real acceptance and simulation, missing-tool and missing-simulator controls, typed rejection, 21 campaign self-tests, Python syntax and pinned mdBook. | Zero findings over 3/3 completed seeds yields a 63.16% modeled threshold. An empty sample yields a null rate. The requested simulator comparison contributes only when it checks a defined value. |
@@ -1114,6 +1121,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.13c2` | `TRUST-HARDENING.13c2 — report bounded netlist comparison coverage` | Gives each profile and plan its own complete proof denominator. |
 | `TRUST-HARDENING.13c1` | `TRUST-HARDENING.13c1 — report warning census sensitivity` | Gives a completed denominator for each profile and synthesis plan. |
 | `TRUST-HARDENING.13b` | `TRUST-HARDENING.13b — report paired campaign sensitivity` | Uses matched seeds within each profile and arm. |
 | `TRUST-HARDENING.13a` | `TRUST-HARDENING.13a — qualify zero findings in profile sweeps` | Reports complete seed counts and a modeled detection threshold. |

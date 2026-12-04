@@ -536,6 +536,21 @@ default/1 with-abc: proved 1.44s
 rtl-netlist-equiv: {'proved': 4} over 4 cases, within 4 cycles
 ```
 
+The standalone census reports coverage by profile and synthesis plan.
+Its counts separate whole-design and hierarchical proofs at the requested
+bound, refinements from unknown state, sampled agreements, and
+counterexamples. A refinement reached only at a smaller bound remains
+unresolved at the requested bound. The summary also counts shallower
+proofs and missing seed results.
+
+Zero-counterexample sensitivity uses the completed whole-design proofs
+at the requested bound within one profile and plan. The
+[independent-seed model](non-triviality.md#interpreting-zero-findings)
+estimates the per-seed counterexample rate that this cohort would detect
+with 95% probability. Sampled simulation agreements have their own count
+and trace coverage. With `--json`, progress goes to stderr and
+`by_profile_and_plan` carries the counts in the JSON document on stdout.
+
 It is also a `tool_matrix` column on any gate, off unless asked for:
 
 <!-- book-test: skip — requires Yosys, Icarus, Verilator and python3 on PATH; measured in docs/toolbox/rtl-netlist-equiv.md -->

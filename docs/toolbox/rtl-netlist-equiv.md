@@ -53,6 +53,8 @@ if it gave a counterexample, and **a run wipes the last run's designs, so copy o
 
 ## How to read it
 
+The [book describes the standalone coverage and JSON output](../../book/src/synthesizability.md#does-synthesis-preserve-behaviour).
+
 | Verdict | What it means |
 | --- | --- |
 | `proved` | No output differs within N cycles of reset, with inputs free, from all-zero state |
@@ -143,8 +145,7 @@ it takes `-ignore_gold_x` to ask the question I meant.
 ## Honest limits
 
 - **The bound is part of the answer.** `proved` is within 4 cycles of reset, not for all time.
-- **40 of 100 cases get no answer**, and `all-live`, `dedup-identity` and `deep-hierarchy` none at all, so this says
-  nothing about those profiles. `TRUST-HARDENING.8d` owns that.
+- The November 7 reference cohort had 40 timeouts in 100 cases. `all-live`, `dedup-identity` and `deep-hierarchy` had only timeouts.
 - **A proof from zero is not asked again**, so it does not cover a netlist that depends on unknown state where the
   RTL does not.
 - **Both sides share Yosys's front end**, so a bug in how it reads the source hits both and stays invisible, and a
@@ -156,5 +157,4 @@ it takes `-ignore_gold_x` to ask the question I meant.
 - **A plant can invert one packed output member.** The replay reports its bit index in the packed port.
 - **`sv2023-upopts` is skipped**, because Yosys cannot parse `union soft`. The warning census reports that.
 - **The column needs a checkout and `python3`.** An installed `tool_matrix` with neither records no column, and says why.
-- **Zero counterexamples in 60 answered cases is not a clean bill.** It is 4 cycles, on one tool, over 5 seeds per
-  profile, and `.49` then found a real miscompile on two designs those cases never answered.
+- That cohort had zero counterexamples across 60 answers at four cycles. `TRUST-HARDENING.49` later found a miscompile on two unanswered designs.

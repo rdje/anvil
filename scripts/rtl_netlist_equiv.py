@@ -83,6 +83,7 @@ import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TextIO
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -1163,6 +1164,32 @@ def self_test() -> int:
         failures += 0 if ok else 1
         total += 1
 
+    observations = [
+        {"seed": 0, "verdict": "proved", "proved_cycles": 4},
+        {"seed": 1, "verdict": "proved_hierarchical", "proved_cycles": 4},
+        {"seed": 2, "verdict": "refines_unknown", "found_at_cycles": 2},
+        {"seed": 3, "verdict": "simulated_agree", "proved_cycles": 2},
+        {"seed": 4, "verdict": "timeout", "proved_cycles": 1},
+        {"seed": 5, "verdict": "refines_unknown"},
+    ]
+    coverage = census_coverage(
+        [{"profile": "mixed", "plan": "without-abc", **row} for row in observations] +
+        [{"profile": "mixed", "plan": "with-abc", "seed": 0, "verdict": "counterexample"}],
+        ["mixed", "absent"], ["without-abc", "with-abc"], 7, 4,
+    )
+    mixed = coverage["mixed"]["without-abc"]
+    check("census separates full proofs, smaller proofs, simulation and missing seeds",
+          mixed["direct_proofs_at_requested_bound"] == 1
+          and mixed["hierarchical_proofs_at_requested_bound"] == 1
+          and mixed["refinements_at_requested_bound"] == 1
+          and mixed["smaller_bound_proofs"] == 2
+          and mixed["sampled_agreements"] == 1
+          and mixed["unresolved_seeds"] == 2 and mixed["missing_seeds"] == 1)
+    check("census sensitivity uses only full whole-design proofs from the same plan",
+          mixed["zero_counterexample_sensitivity"]["eligible_seeds"] == 1
+          and "zero_counterexample_sensitivity" not in coverage["mixed"]["with-abc"]
+          and coverage["absent"]["with-abc"]["zero_counterexample_sensitivity"]["minimum_finding_rate"] is None)
+
     check("S1 a proof reads proved", classify("SAT proof finished - no model found: SUCCESS!", 0) == "proved")
     check("a solver process failure cannot be a proof", classify("SAT proof finished - no model found: SUCCESS!", 1) == "error")
     check("S2 a model reads as a counterexample", classify("SAT proof finished - model found: FAIL!", 0) == "counterexample")
@@ -1697,7 +1724,8 @@ def replay_floor(controls: list[dict]) -> None:
         raise Floor(f"no planted mismatch was confirmed in a simulator, so a replay here means nothing: {controls}")
 
 
-def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[list[dict], dict]:
+def census(seeds: int, cycles: int, limit: int, profiles: list[str],
+           *, progress_stream: TextIO) -> tuple[list[dict], dict]:
     if shutil.which("yosys") is None:
         raise Floor("yosys is not installed")
     subprocess.run(["cargo", "build", "--release", "--bin", "anvil", "--quiet"], cwd=ROOT, check=True, timeout=1800)
@@ -1735,7 +1763,8 @@ def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[li
                 progress.flush()
                 replayed = f" replay {result['replay']['verdict']}: {result['replay']['reason']}" if "replay" in result else ""
                 shallower = f" (proved to {result['proved_cycles']})" if result["verdict"] == "timeout" and result["proved_cycles"] else ""
-                print(f"{profile}/{seed} {mode}: {result['verdict']}{shallower} {result['seconds']}s{replayed}", flush=True)
+                print(f"{profile}/{seed} {mode}: {result['verdict']}{shallower} {result['seconds']}s{replayed}",
+                      file=progress_stream, flush=True)
             if not controlled:
                 broken_text = plant_mismatch(source)
                 if broken_text:
@@ -1756,7 +1785,8 @@ def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[li
                             # The output may be one the RTL leaves unknown, which this question ignores.
                             controls[-1]["unknown_start"] = again["verdict"]
                             controls[-1]["replay"] = replay(joined, broken, source, plan, [out / "control-unknown", *models_under(out / "control")], out / "control-replay")
-                        print(f"{profile}/{seed} planted mismatch: {controls[-1]['replay']['verdict']}: {controls[-1]['replay']['reason']}", flush=True)
+                        print(f"{profile}/{seed} planted mismatch: {controls[-1]['replay']['verdict']}: "
+                              f"{controls[-1]['replay']['reason']}", file=progress_stream, flush=True)
                         progress.write(json.dumps({"control": True, **controls[-1]}) + "\n")
                         progress.flush()
                     controlled = result["verdict"] == "counterexample"
@@ -1767,7 +1797,49 @@ def census(seeds: int, cycles: int, limit: int, profiles: list[str]) -> tuple[li
     if not any(c["verdict"] == "counterexample" for c in controls):
         raise Floor(f"no planted mismatch was caught, so a proof here means nothing: {controls or 'no control ran'}")
     replay_floor(controls)
-    return rows, {"controls": controls}
+    return rows, {"controls": controls, "plans": list(plans)}
+
+
+def census_coverage(rows: list[dict], profiles: list[str], plans: list[str],
+                    seeds: int, cycles: int) -> dict:
+    """Keep distinct seed verdicts by profile, plan and scope of evidence."""
+    cohorts = collections.defaultdict(dict)
+    for row in rows:
+        cohorts[row["profile"], row["plan"]][row["seed"]] = row
+
+    coverage = {}
+    for profile in profiles:
+        coverage[profile] = {}
+        for plan in plans:
+            observed = cohorts[profile, plan].values()
+            counts = collections.Counter(row["verdict"] for row in observed)
+            direct = sum(row["verdict"] == "proved" and row["proved_cycles"] >= cycles for row in observed)
+            hierarchical = sum(
+                row["verdict"] == "proved_hierarchical" and row["proved_cycles"] >= cycles
+                for row in observed
+            )
+            refinements = sum(
+                row["verdict"] == "refines_unknown" and row.get("found_at_cycles", cycles) >= cycles
+                for row in observed
+            )
+            sampled, counterexamples = counts["simulated_agree"], counts["counterexample"]
+            resolved = direct + hierarchical + refinements + sampled + counterexamples
+            cohort = {
+                "requested_seeds": seeds,
+                "missing_seeds": seeds - len(observed),
+                "direct_proofs_at_requested_bound": direct,
+                "hierarchical_proofs_at_requested_bound": hierarchical,
+                "refinements_at_requested_bound": refinements,
+                "smaller_bound_proofs": sum(0 < row.get("proved_cycles", 0) < cycles for row in observed),
+                "sampled_agreements": sampled,
+                "counterexamples": counterexamples,
+                "unresolved_seeds": len(observed) - resolved,
+                "verdict_counts": dict(counts),
+            }
+            if counterexamples == 0:
+                cohort["zero_counterexample_sensitivity"] = hunt_sweep.detection_sensitivity(direct)
+            coverage[profile][plan] = cohort
+    return coverage
 
 
 def main() -> int:
@@ -1793,7 +1865,8 @@ def main() -> int:
         return design_json(args.design, args.cycles, args.limit, args.work, args.plant)
     profiles = args.profiles.split(",") if args.profiles else [p for p in hunt_sweep.PROFILES if p not in SKIP_PROFILES]
     try:
-        rows, extra = census(args.seeds, args.cycles, args.limit, profiles)
+        rows, extra = census(args.seeds, args.cycles, args.limit, profiles,
+                             progress_stream=sys.stderr if args.json else sys.stdout)
     except Floor as exc:
         print(f"rtl-netlist-equiv: FLOOR: {exc}", file=sys.stderr)
         return 2
@@ -1805,12 +1878,29 @@ def main() -> int:
                "proved_shallower": collections.Counter(r["proved_cycles"] for r in rows if r["verdict"] == "timeout" and r["proved_cycles"]),
                "never_reached_solver": sum(1 for r in rows if r["verdict"] == "timeout" and not r["reached_solver"]),
                "refines_unknown": [r for r in rows if r["verdict"] == "refines_unknown"],
-               "by_profile": {k: dict(v) for k, v in sorted(by_profile.items())}, "controls": extra["controls"],
+               "by_profile": {k: dict(v) for k, v in sorted(by_profile.items())},
+               "by_profile_and_plan": census_coverage(rows, profiles, extra["plans"], args.seeds, args.cycles),
+               "controls": extra["controls"],
                "counterexamples": [r for r in rows if r["verdict"] == "counterexample"],
                "confirmed": [r for r in rows if r.get("replay", {}).get("verdict") == "confirmed"],
                "errors": [r for r in rows if r["verdict"] == "error"][:20]}
     (SCRATCH / "summary.json").write_text(json.dumps({"summary": summary, "rows": rows}, indent=1))
-    print(json.dumps(summary, indent=1) if args.json else f"rtl-netlist-equiv: {dict(tally)} over {len(rows)} cases, within {args.cycles} cycles")
+    if args.json:
+        print(json.dumps(summary, indent=1))
+    else:
+        print(f"rtl-netlist-equiv: {dict(tally)} over {len(rows)} cases, within {args.cycles} cycles")
+        for profile, plans in summary["by_profile_and_plan"].items():
+            for plan, cohort in plans.items():
+                print(f"  {profile} {plan} across {cohort['requested_seeds']} seeds. "
+                      f"Whole-design proofs {cohort['direct_proofs_at_requested_bound']}, "
+                      f"hierarchical proofs {cohort['hierarchical_proofs_at_requested_bound']}, "
+                      f"refinements {cohort['refinements_at_requested_bound']}, "
+                      f"smaller proofs {cohort['smaller_bound_proofs']}, "
+                      f"sampled agreements {cohort['sampled_agreements']}, "
+                      f"counterexamples {cohort['counterexamples']}, "
+                      f"unresolved {cohort['unresolved_seeds']}, missing {cohort['missing_seeds']}.")
+                if sensitivity := cohort.get("zero_counterexample_sensitivity"):
+                    print(f"    Whole-design proof cohort. {hunt_sweep.sensitivity_description(sensitivity)}")
     return 1 if tally.get("counterexample") else 0
 
 
