@@ -39,10 +39,20 @@ fewer clock edges than vectors.
 python3 scripts/activity_census.py --self-test                 # 33 rows, 7 of them on real tools
 python3 scripts/activity_census.py --seeds 5                   # every profile: over ten minutes
 python3 scripts/activity_census.py --seeds 2 --profiles default,all-live --vectors 64
+python3 scripts/activity_census.py --seeds 1 --profiles default --vectors 32 --json
 ```
 
-Exit `0` measured, `2` a floor. Scratch goes under `.cache/scratch/activity-census/`, which each run wipes first, with
-rows appended to `rows.jsonl` as they arrive and the total in `summary.json`.
+Exit `0` means at least one design was measured, and `2` means a measurement floor.
+Each run gets its own directory under `.cache/scratch/activity-census/`. The command
+prints the location and progress to stderr, appends rows to `rows.jsonl`, and writes
+`summary.json` after the cohort finishes. `--json` writes the same report to stdout.
+An all-skipped run still writes its report before exiting `2`.
+
+Each profile totals attempted, measured and skipped designs. The report also gives
+the vectors per design and any default profile exclusions. The measured designs
+supply the totals for nets, outputs and memory read registers. Those totals describe
+observations from the design traces, which can share logic and stimulus. See the
+per-seed rows for skip reasons and the measured counts behind the profile totals.
 
 **NOT a gate:** it builds and shells out, and a full run takes over ten minutes.
 

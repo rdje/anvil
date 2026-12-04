@@ -265,6 +265,14 @@ netlist Yosys writes:
 python3 scripts/activity_census.py --seeds 5
 ```
 
+Each profile reports the number of designs measured out of the number attempted,
+and how many it skipped. For a smaller machine-readable run, use
+`python3 scripts/activity_census.py --seeds 1 --profiles default --vectors 32 --json`.
+The JSON names the stimulus length and reports the net, output and memory totals
+for measured designs. Each design contributes one simulation trace. Nets and
+outputs within that trace can share stimulus, state and logic. The command keeps
+each report in its own local directory and gives its location on stderr.
+
 This is 5 seeds per profile over 256 vectors, measured on 2026-11-07:
 
 | Profile | Nets that never move | Of those, constant in the netlist | Top outputs that never move | Of those, constant |

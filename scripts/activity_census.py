@@ -22,7 +22,7 @@ A RUN MEASURES NOTHING IF IT CANNOT FAIL. A small design with one net of each ki
 wrong answer is a floor, and so is an empty denominator. Exit `0` measured, `2` a floor.
 
 NOT A GATE: it builds and shells out, and a full run takes over ten minutes. Scratch goes under
-`.cache/scratch/activity-census/`, which each run wipes first.
+`.cache/scratch/activity-census/`, in a separate directory for each run.
 """
 
 from __future__ import annotations
@@ -35,6 +35,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -46,8 +47,8 @@ import yosys_warning_census as ywc  # noqa: E402
 SCRATCH = ROOT / ".cache" / "scratch" / "activity-census"
 BINARY = ROOT / "target" / "release" / "anvil"
 BENCH = ROOT / "target" / "release" / "examples" / "diff_sim_bench"
-# Icarus cannot parse union soft, so this profile has no run to measure here.
-SKIP_PROFILES = {"sv2023-upopts"}
+DEFAULT_EXCLUSIONS = {"sv2023-upopts": "Icarus cannot parse union soft"}
+PLAN = "without-abc"
 # The harness holds reset through 4 rising edges, then waits 2 more, before its first vector.
 FIRST_RISE_AFTER_RESET = 5
 
@@ -100,8 +101,9 @@ def reset_end(series: dict[str, list[tuple[int, str]]], vectors: int) -> int:
     if clk is None:
         return 0
     rises = [time for time, value in series[clk] if value == "1"]
-    if len(rises) < vectors:
-        raise Floor(f"the testbench ran {len(rises)} clock edges for {vectors} vectors")
+    required = max(vectors, FIRST_RISE_AFTER_RESET + 1)
+    if len(rises) < required:
+        raise Floor(f"the testbench ran {len(rises)} clock edges, fewer than the {required} required")
     return rises[FIRST_RISE_AFTER_RESET]
 
 
@@ -189,6 +191,14 @@ def memory_activity_reason(series: dict[str, list[tuple[int, str]]], name: str, 
     return memory_reason(series, name, rises)
 
 
+def diagnostic(stderr: str, *, last: bool = False) -> str:
+    """Select a tool diagnostic line and make repository paths relative."""
+    lines = [line.strip() for line in stderr.replace(f"{ROOT}/", "").splitlines() if line.strip()]
+    if not lines:
+        return "no tool diagnostic"
+    return lines[-1 if last else 0][:160]
+
+
 def measure(text: str, plan: str, vectors: int, work: pathlib.Path) -> dict:
     """One design through the real tools. Raises Floor if the measurement itself failed."""
     work.mkdir(parents=True, exist_ok=True)
@@ -197,7 +207,7 @@ def measure(text: str, plan: str, vectors: int, work: pathlib.Path) -> dict:
     top = top_of(text)
     bench = subprocess.run([str(BENCH), str(joined), top, str(work), str(vectors)], capture_output=True, text=True, timeout=120)
     if bench.returncode == 3:
-        return {"skipped": bench.stderr.strip()[:160]}
+        return {"skipped": diagnostic(bench.stderr)}
     if bench.returncode:
         raise Floor(f"diff_sim_bench failed: {bench.stderr[-200:]}")
     dump = work / "dump.vcd"
@@ -205,7 +215,7 @@ def measure(text: str, plan: str, vectors: int, work: pathlib.Path) -> dict:
     (work / "tb_dump.sv").write_text(tb[: -len("endmodule")] + f'    initial begin $dumpfile("{dump}"); $dumpvars(0, dut); end\nendmodule\n')
     compiled = subprocess.run(["iverilog", "-g2012", "-o", str(work / "d.vvp"), str(work / "dut_zeroed.sv"), str(work / "tb_dump.sv")], capture_output=True, text=True, timeout=600)
     if compiled.returncode:
-        return {"skipped": f"icarus: {compiled.stderr[:160]}"}
+        return {"skipped": f"icarus: {diagnostic(compiled.stderr)}"}
     ran = subprocess.run(["vvp", str(work / "d.vvp")], capture_output=True, text=True, timeout=900, cwd=work)
     if ran.returncode:
         raise Floor(f"vvp failed: {ran.stderr[-200:]}")
@@ -222,7 +232,7 @@ def measure(text: str, plan: str, vectors: int, work: pathlib.Path) -> dict:
     script.write_text("\n".join([f'read_verilog -sv "{joined}"', "hierarchy -auto-top", *rne.plan_steps(plan), f'write_verilog -noattr "{netlist}"', ""]))
     yosys = subprocess.run(["yosys", "-q", "-s", str(script)], capture_output=True, text=True, timeout=900, env={**rne.os.environ, "TMPDIR": str(work)}, stdin=subprocess.DEVNULL)
     if yosys.returncode:
-        return {"skipped": f"yosys: {yosys.stderr[-160:].strip()}"}
+        return {"skipped": f"yosys: {diagnostic(yosys.stderr, last=True)}"}
     net_text = netlist.read_text()
     split = split_still(still, net_text)
     outputs = [f"tb.dut.{name}" for name in rne.top_outputs(text) if f"tb.dut.{name}" in series]
@@ -357,80 +367,81 @@ def self_test() -> int:
     total = 14 + len(port_cases) + len(read_cases)
     tools = all(shutil.which(tool) for tool in ("iverilog", "vvp", "yosys"))
     if tools and BENCH.exists():
-        plan = ywc.plans_from_source(ywc.DOWNSTREAM.read_text(encoding="utf-8"))["without-abc"]
-        work = SCRATCH.parent / "activity-census-selftest"
-        shutil.rmtree(work, ignore_errors=True)
-        for label, ok, detail in known_answers(plan, work):
-            check(f"S17 on the real tools: {label}", ok, detail)
-            total += 1
+        plan = ywc.plans_from_source(ywc.DOWNSTREAM.read_text(encoding="utf-8"))[PLAN]
+        SCRATCH.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="self-test-", dir=SCRATCH) as scratch:
+            for label, ok, detail in known_answers(plan, pathlib.Path(scratch)):
+                check(f"S17 on the real tools: {label}", ok, detail)
+                total += 1
     else:
         print("SKIP  S17 iverilog, yosys or the bench example is missing, so the known answers did not run")
     print(f"activity-census self-test: {total - failures} of {total} rows passed")
     return 1 if failures else 0
 
 
-def census(seeds: int, vectors: int, profiles: list[str]) -> list[dict]:
+def census(seeds: int, vectors: int, profiles: list[str], work: pathlib.Path) -> list[dict]:
     for tool in ("iverilog", "vvp", "yosys"):
         if shutil.which(tool) is None:
             raise Floor(f"{tool} is not installed")
     subprocess.run(["cargo", "build", "--release", "--bin", "anvil", "--example", "diff_sim_bench", "--quiet"], cwd=ROOT, check=True, timeout=1800)
-    plan = ywc.plans_from_source(ywc.DOWNSTREAM.read_text(encoding="utf-8"))["without-abc"]
-    shutil.rmtree(SCRATCH, ignore_errors=True)
-    SCRATCH.mkdir(parents=True)
-    for label, ok, detail in known_answers(plan, SCRATCH / "known-answers"):
+    plan = ywc.plans_from_source(ywc.DOWNSTREAM.read_text(encoding="utf-8"))[PLAN]
+    for label, ok, detail in known_answers(plan, work / "known-answers"):
         if not ok:
             raise Floor(f"a design with known answers got the wrong one, so this tool is wrong: {label}: {detail}")
     configs = hunt_sweep.derive_all(BINARY, profiles)
     rows: list[dict] = []
-    progress = (SCRATCH / "rows.jsonl").open("a", encoding="utf-8")
-    for profile in profiles:
-        config = SCRATCH / f"{profile}.json"
-        config.write_text(json.dumps(configs[profile]))
-        for seed in range(1, seeds + 1):
-            out = SCRATCH / profile / str(seed)
-            out.mkdir(parents=True)
-            subprocess.run([str(BINARY), "--seed", str(seed), "--config", str(config), "--out", str(out)], cwd=ROOT, check=True, capture_output=True, timeout=600)
-            designs = sorted(out.glob("*.sv"))
-            if not designs:
-                raise Floor(f"{profile} seed {seed} wrote nothing")
-            text = "\n".join(d.read_text(encoding="utf-8") for d in designs)
-            row = {"profile": profile, "seed": seed, **measure(text, plan, vectors, out / "run")}
-            rows.append(row)
-            progress.write(json.dumps(row) + "\n")
-            progress.flush()
-            print(f"{profile}/{seed}: {row.get('still', '-')} of {row.get('nets', '-')} never moved {row.get('skipped', '')}", flush=True)
-            shutil.rmtree(out, ignore_errors=True)
-    measured = [row for row in rows if "nets" in row]
-    if not measured:
-        raise Floor("no design was measured")
+    with (work / "rows.jsonl").open("w", encoding="utf-8") as progress:
+        for profile in profiles:
+            config = work / f"{profile}.json"
+            config.write_text(json.dumps(configs[profile]))
+            for seed in range(1, seeds + 1):
+                out = work / profile / str(seed)
+                out.mkdir(parents=True)
+                subprocess.run([str(BINARY), "--seed", str(seed), "--config", str(config), "--out", str(out)], cwd=ROOT, check=True, capture_output=True, timeout=600)
+                designs = sorted(out.glob("*.sv"))
+                if not designs:
+                    raise Floor(f"{profile} seed {seed} wrote nothing")
+                text = "\n".join(d.read_text(encoding="utf-8") for d in designs)
+                row = {"profile": profile, "seed": seed, **measure(text, plan, vectors, out / "run")}
+                rows.append(row)
+                progress.write(json.dumps(row) + "\n")
+                progress.flush()
+                status = row["skipped"] if "skipped" in row else f"{row['still']} of {row['nets']} never moved"
+                print(f"{profile}/{seed}: {status}", file=sys.stderr, flush=True)
+                shutil.rmtree(out, ignore_errors=True)
     return rows
 
 
 def summarize(rows: list[dict]) -> dict:
     summary = {}
     for profile in dict.fromkeys(row["profile"] for row in rows):
-        group = [row for row in rows if row["profile"] == profile and "nets" in row]
+        attempts = [row for row in rows if row["profile"] == profile]
+        group = [row for row in attempts if "nets" in row]
+        summary[profile] = {"attempted": len(attempts), "designs": len(group), "skipped": len(attempts) - len(group)}
         if not group:
-            summary[profile] = {"designs": 0, "skipped": sum(1 for row in rows if row["profile"] == profile)}
             continue
         totals = {key: sum(row[key] for row in group) for key in ("nets", "still", "constant", "computed", "gone", "outputs", "outputs_still", "outputs_constant")}
         memories: collections.Counter = collections.Counter()
         for row in group:
             memories.update(row["memories"])
-        summary[profile] = {"designs": len(group), "skipped": sum(1 for row in rows if row["profile"] == profile) - len(group), **totals, "memories": dict(memories)}
+        summary[profile].update(totals, memory_registers=sum(memories.values()), memories=dict(memories))
     return summary
 
 
-def render(summary: dict) -> str:
-    lines = [f"{'profile':26} {'designs':>7} {'nets':>8} {'still':>6} {'constant':>9} {'computed':>9} {'gone':>6} {'outs still':>11} {'constant':>9}  memories"]
-    for profile, s in summary.items():
+def render(report: dict) -> str:
+    lines = [f"{report['vectors']} vectors per design in Icarus; Yosys plan {PLAN}"]
+    for profile, reason in report["scope"]["excluded_profiles"].items():
+        lines.append(f"Excluded {profile}: {reason}")
+    lines.append(f"{'profile':26} {'measured':>8} {'skipped':>7} {'nets':>8} {'still':>6} {'constant':>9} {'computed':>9} {'gone':>6} {'outs still':>11} {'constant':>9}  memory registers")
+    for profile, s in report["summary"].items():
+        sample = f"{s['designs']}/{s['attempted']}"
         if not s["designs"]:
-            lines.append(f"{profile:26} {0:7} (all {s['skipped']} skipped)")
+            lines.append(f"{profile:26} {sample:>8} {s['skipped']:7}")
             continue
         still = s["still"] or 1
         lines.append(
-            f"{profile:26} {s['designs']:7} {s['nets']:8} {100 * s['still'] / s['nets']:5.1f}% {100 * s['constant'] / still:8.1f}% {100 * s['computed'] / still:8.1f}% "
-            f"{100 * s['gone'] / still:5.1f}% {s['outputs_still']:>5} of {s['outputs']:<3} {s['outputs_constant']:>9}  {s['memories'] or '-'}"
+            f"{profile:26} {sample:>8} {s['skipped']:7} {s['nets']:8} {100 * s['still'] / s['nets']:5.1f}% {100 * s['constant'] / still:8.1f}% {100 * s['computed'] / still:8.1f}% "
+            f"{100 * s['gone'] / still:5.1f}% {s['outputs_still']:>5} of {s['outputs']:<3} {s['outputs_constant']:>9}  {s['memory_registers']} {s['memories'] or '-'}"
         )
     return "\n".join(lines)
 
@@ -440,21 +451,44 @@ def main() -> int:
     parser.add_argument("--seeds", type=int, default=5)
     parser.add_argument("--vectors", type=int, default=256)
     parser.add_argument("--profiles", help="comma-separated subset of hunt_sweep's profiles")
-    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--json", action="store_true", help="write the saved summary as one JSON document")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    profiles = args.profiles.split(",") if args.profiles else [p for p in hunt_sweep.PROFILES if p not in SKIP_PROFILES]
+    if args.seeds < 1 or args.vectors < 1:
+        parser.error("--seeds and --vectors must be positive")
+    excluded = DEFAULT_EXCLUSIONS if args.profiles is None else {}
+    profiles = [p for p in hunt_sweep.PROFILES if p not in excluded]
+    if args.profiles is not None:
+        profiles = list(dict.fromkeys(name.strip() for name in args.profiles.split(",")))
+        unknown = set(profiles) - set(hunt_sweep.PROFILES)
+        if unknown:
+            parser.error(f"unknown profile: {', '.join(sorted(unknown)) or '(empty)'}")
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    work = pathlib.Path(tempfile.mkdtemp(prefix="run-", dir=SCRATCH))
+    print(f"Activity census reports in {work.relative_to(ROOT)}", file=sys.stderr, flush=True)
     try:
-        rows = census(args.seeds, args.vectors, profiles)
+        rows = census(args.seeds, args.vectors, profiles, work)
     except Floor as exc:
         print(f"activity-census: FLOOR: {exc}", file=sys.stderr)
         return 2
-    summary = summarize(rows)
-    (SCRATCH / "summary.json").write_text(json.dumps({"vectors": args.vectors, "seeds": args.seeds, "summary": summary, "rows": rows}, indent=1))
-    print(json.dumps(summary, indent=1) if args.json else render(summary))
-    return 0
+    report = {
+        "vectors": args.vectors,
+        "seeds": args.seeds,
+        "scope": {"unit": "profile and seed", "simulator": "Icarus", "synthesis_plan": PLAN, "excluded_profiles": excluded},
+        "summary": summarize(rows),
+        "rows": rows,
+    }
+    rendered = json.dumps(report, indent=1)
+    pending = work / "summary.json.tmp"
+    pending.write_text(rendered + "\n", encoding="utf-8")
+    pending.replace(work / "summary.json")
+    print(rendered if args.json else render(report))
+    if any(entry["designs"] for entry in report["summary"].values()):
+        return 0
+    print("activity-census: FLOOR: no design was measured", file=sys.stderr)
+    return 2
 
 
 if __name__ == "__main__":

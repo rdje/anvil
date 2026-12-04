@@ -2386,9 +2386,10 @@ RTL differs.
 
 ## Downstream verification
 
-The activity census reports changes under a fixed simulation stimulus. Its memory
-column records defined read changes, steady values and unresolved samples. See the
-[activity census guide](docs/toolbox/activity-census.md) for the command and result labels.
+The activity census reports changes under a fixed simulation stimulus. It gives the
+measured and skipped designs per profile and records defined read changes, steady
+values and unresolved samples for memory read registers. `--json` writes the saved
+summary to stdout. [Activity census guide](docs/toolbox/activity-census.md)
 
 `anvil` does not ship an oracle or simulator. To sanity-check output:
 
