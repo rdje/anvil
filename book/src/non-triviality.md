@@ -200,19 +200,30 @@ fold. In each one a SAT check confirmed the replaced shift is zero in
 every state, with flops left free, and simulating the module before and
 after over 4,000 random cycles found no output difference.
 
-Run the shift audit on two flat generated artifacts from the same seed
-and configuration. It looks up each destination inside its own artifact
+Run the review on two flat generated artifacts from the same seed and
+configuration. It looks up each shift destination inside its own artifact
 and reports shifts proved zero, shifts that can be nonzero, timeouts and
-tool errors.
+tool errors. The review requires Yosys and Icarus Verilog.
 
-<!-- book-test: skip — requires two generated artifacts and Yosys on PATH -->
+<!-- book-test: skip — requires paired generated artifacts, Yosys and Icarus -->
 ```bash
 python3 scripts/default_output_review.py .cache/scratch/review/before.sv .cache/scratch/review/after.sv
 ```
 
 Yosys treats each register output as a free value for this audit. The
-individual shift proofs cover combinational cones in that model. Whole
-module behavior also requires comparing the outputs over time.
+individual shift proofs cover combinational cones in that model. The replay
+asserts the active-low reset for the first clock edge, then applies the same
+full-width pseudorandom inputs to both modules for 4,000 cycles. It checks
+that every output is defined and agrees at each sample, and that each
+output changes value at least once. It then inverts one candidate output
+drive and checks that the same stimulus exposes a defined mismatch. The
+report includes the seed so the trace can be repeated. A passing replay
+gives sampled evidence for the whole module.
+
+On the saved pair for generation seed 95, the report shows three shifts
+proved zero before the fold and two after. Both versions have 31 shifts
+with a nonzero witness. All three outputs change and agree across 4,000
+defined samples each. Inverting `o_0` produces 4,000 defined differences.
 
 **The proof is one-sided.** What it folds is true, but it does not find
 every constant. In those same three modules SAT still proves 4, 2 and 3

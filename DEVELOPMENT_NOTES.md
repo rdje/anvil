@@ -27947,3 +27947,13 @@ the same expression. Yosys reads the prepared graph with flop cells removed,
 so their output wires are free for each SAT question. The shared transcript
 classifier recognizes the solver's timeout marker and reports a tool error
 when a timeout option appears only in the echoed command.
+
+## 2026-12-04 — Replay both versions after reset and catch an inverted output
+
+The default-output review checks the elaborated port layouts before replay.
+The same full-width vectors drive both Icarus runs, and the first sample
+precedes the reset clock edge so it is excluded. Each output must change
+across defined, agreeing post-reset samples. A third run inverts a continuous
+candidate output drive and must expose a defined mismatch on that output.
+The shift audit covers free-state combinational behavior, and the replay
+covers the sampled sequences.

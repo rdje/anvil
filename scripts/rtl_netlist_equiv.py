@@ -751,20 +751,22 @@ def replay_stimulus(gold: pathlib.Path, netlist: pathlib.Path, source: str, top:
     return result
 
 
-def sampled_stimulus(ports: dict) -> dict[str, dict[int, str]]:
+def sampled_stimulus(ports: dict, *, steps: int = SIMULATION_STEPS,
+                     seed: int = SIMULATION_SEED) -> dict[str, dict[int, str]]:
     """Generate one repeatable, full-width trace with first-cycle active-low reset."""
-    rng = random.Random(SIMULATION_SEED)
+    rng = random.Random(seed)
+    indices = range(1, steps + 1)
     stimulus = {}
     for name, port in sorted(ports.items()):
         direction, width = port["direction"], len(port["bits"])
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) or not width or direction not in ("input", "output"):
             raise ValueError(f"cannot replay port {name!r} ({direction}, width {width})")
         if direction == "output":
-            stimulus[f"gold_{name}"] = {step: "x" * width for step in range(1, SIMULATION_STEPS + 1)}
+            stimulus[f"gold_{name}"] = {step: "x" * width for step in indices}
         elif name.startswith("rst_n") and width == 1:
-            stimulus[f"in_{name}"] = {step: str(int(step > 1)) for step in range(1, SIMULATION_STEPS + 1)}
+            stimulus[f"in_{name}"] = {step: str(int(step > 1)) for step in indices}
         else:
-            stimulus[f"in_{name}"] = {step: f"{rng.getrandbits(width):0{width}b}" for step in range(1, SIMULATION_STEPS + 1)}
+            stimulus[f"in_{name}"] = {step: f"{rng.getrandbits(width):0{width}b}" for step in indices}
     return stimulus
 
 

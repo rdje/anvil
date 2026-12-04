@@ -2428,6 +2428,12 @@ All enabled smoke tools should succeed on every generated file. If one
 fails, that's a bug in `anvil` — file an issue with the seed and knobs
 from `manifest.json`.
 
+For a default-output change that folds a shift to zero, run the paired
+review on the before and after flat modules from the same seed. It records
+per-shift Yosys proofs, output activity and agreement across 4,000 Icarus
+samples, and a mismatch from an inverted output.
+[Default-output review](docs/toolbox/default-output-review.md)
+
 **Frontend expected-facts parity gates (optional, require external tools):**
 
 ```bash
