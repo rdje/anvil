@@ -58,7 +58,7 @@ class Floor(Exception):
 
 
 def plans_from_source(text: str) -> dict[str, str]:
-    """The two Yosys scripts as `downstream.rs` spells them, keyed by mode."""
+    """The two production Yosys scripts, keyed by synthesis mode."""
     scripts = {match.group(1).replace('\\"', '"') for match in PLAN_LINE.finditer(text)}
     without = [s for s in scripts if " abc" not in s]
     with_abc = [s for s in scripts if " abc" in s]
@@ -84,7 +84,7 @@ def normalize(line: str) -> str:
 
 
 def warnings_in(output: str) -> list[str]:
-    """The lines `first_tool_warning` would treat as a Yosys warning."""
+    """Read both Yosys warning formats before classifying the messages."""
     lines = (line.strip() for line in output.splitlines())
     return [line for line in lines if line.startswith("Warning:") or ": Warning:" in line]
 
@@ -108,6 +108,19 @@ def assess_runs(by_plan: dict[str, dict[str, int]]) -> None:
         if counts["runs"] and counts["failed"] == counts["runs"]:
             raise Floor(f"every one of {counts['runs']} `{plan}` runs exited non-zero, so its warning "
                         "count means nothing: the plan is broken")
+
+
+def profile_coverage(
+    completed: dict[tuple[str, str], set[int]], warnings: list[tuple[str, str, str, str]],
+) -> dict:
+    warned = {(profile, plan) for profile, _, plan, _ in warnings}
+    profiles = collections.defaultdict(dict)
+    for (profile, plan), seeds in completed.items():
+        counts = {"completed_seeds": len(seeds)}
+        if (profile, plan) not in warned:
+            counts["zero_warning_sensitivity"] = hunt_sweep.detection_sensitivity(len(seeds))
+        profiles[profile][plan] = counts
+    return dict(profiles)
 
 
 def run_yosys(script: str, design: pathlib.Path) -> tuple[str, int]:
@@ -137,6 +150,7 @@ def census(profiles: list[str], seeds: int) -> tuple[dict, dict]:
     records: list[tuple[str, str, str, str]] = []
     artifacts = runs = 0
     by_plan = {mode: {"runs": 0, "failed": 0} for mode in plans}
+    completed = {(profile, mode): set() for profile in configs for mode in plans}
     failures: list[str] = []
     for profile in profiles:
         config_path = SCRATCH / f"{profile}.json"
@@ -167,6 +181,8 @@ def census(profiles: list[str], seeds: int) -> tuple[dict, dict]:
                 if status:
                     by_plan[mode]["failed"] += 1
                     failures.append(f"{label} {mode} exit {status}")
+                else:
+                    completed[profile, mode].add(seed)
                 for line in warnings_in(output):
                     records.append((profile, label, mode, line))
             shutil.rmtree(out_dir, ignore_errors=True)
@@ -176,14 +192,27 @@ def census(profiles: list[str], seeds: int) -> tuple[dict, dict]:
     assess_runs(by_plan)
     return tally(records), {"profiles": len(profiles), "seeds_per_profile": seeds,
                             "artifacts": artifacts, "yosys_runs": runs, "warning_lines": len(records),
-                            "by_plan": by_plan, "failed_runs": failures}
+                            "by_plan": by_plan, "failed_runs": failures,
+                            "by_profile": profile_coverage(completed, records)}
 
 
 def report(classes: dict, denominators: dict) -> None:
     print("yosys-warning-census:", ", ".join(f"{k}={v}" for k, v in denominators.items()
-                                             if k != "failed_runs"))
+                                             if k not in ("failed_runs", "by_profile")))
     for failure in denominators["failed_runs"]:
         print(f"  did not finish: {failure}")
+    for profile, plans in denominators.get("by_profile", {}).items():
+        for plan, row in plans.items():
+            description = (f"  {profile} {plan} completed {row['completed_seeds']}/"
+                           f"{denominators['seeds_per_profile']} seeds.")
+            if sensitivity := row.get("zero_warning_sensitivity"):
+                rate = sensitivity["minimum_finding_rate"]
+                if rate is None:
+                    description += " Warning sensitivity is unavailable."
+                else:
+                    description += (f" A warning rate of {rate:.2%} per seed gives a modeled "
+                                    f"{sensitivity['detection_probability']:.0%} chance of a warning.")
+            print(description)
     print(f"  {len(classes)} distinct message class(es), most frequent first\n")
     for message, entry in sorted(classes.items(), key=lambda kv: (-kv[1]["count"], kv[0])):
         print(f"  {entry['count']:>6} lines  {len(entry['artifacts']):>4} artifacts  "
@@ -255,7 +284,18 @@ def self_test() -> int:
     except Floor:
         check("S14 one failed run is reported and is not a floor", False)
 
-    print(f"yosys-warning-census self-test: {14 - failures} of 14 rows passed")
+    coverage = profile_coverage({
+        ("p1", "with-abc"): {0},
+        ("p1", "without-abc"): {0, 1},
+        ("p2", "with-abc"): set(),
+    }, [("p1", "p1/2", "without-abc", one)])
+    check("S15 sensitivity uses completed seeds for each profile and plan",
+          coverage["p1"]["with-abc"]["zero_warning_sensitivity"]["minimum_finding_rate"] == 0.95
+          and coverage["p2"]["with-abc"]["zero_warning_sensitivity"]["minimum_finding_rate"] is None)
+    check("S16 a warning from an incomplete run remains an observed warning",
+          coverage["p1"]["without-abc"] == {"completed_seeds": 2})
+
+    print(f"yosys-warning-census self-test: {16 - failures} of 16 rows passed")
     return 1 if failures else 0
 
 

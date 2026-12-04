@@ -322,9 +322,28 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.13b — report paired campaign sensitivity`
 
 - ID: `TRUST-HARDENING.13c`
-  Status: `pending`
+  Status: `active`
   Goal: `Qualify zero-finding results in the other active campaign reports.`
-  Acceptance: `Inventory the current warning, simulation and RTL/netlist comparison entry points, including the .4d census. For each zero claim name the checked unit, completed denominator and missed or unresolved coverage. Share the sensitivity model where its assumptions fit and make other measurement limits explicit.`
+  Children: `TRUST-HARDENING.13c1`, `TRUST-HARDENING.13c2`, `TRUST-HARDENING.13c3`
+
+- ID: `TRUST-HARDENING.13c1`
+  Status: `done`
+  Goal: `Show what a zero-warning Yosys census had the opportunity to see.`
+  Acceptance: `Report complete seed counts per profile and synthesis plan. Attach the modeled zero-warning threshold only to cells without observed warnings. Count distinct seeds and retain warnings recorded before an unsuccessful exit. Preserve the existing failed-run report and broken-plan floor. Verify a real smoke and controlled warnings and incomplete plans.`
+  Verification: `2026-12-04. The historical SIGNOFF-AUTOMATION-EXPANSION.4d zero was corrected first by .4e and then by .4j. The .4j record gives zero warnings over 402 completed runs of 440 attempts, with 38 parse rejections. The updated census runs types-max seed 0 through both Yosys 0.68+post c12172fb plans. Each reports one completed seed, zero warnings and a 95% modeled warning threshold. A controlled two-seed run exits unsuccessfully once per plan, leaving one complete seed each. The silent plan reports its one-seed rate. The other plan retains its warning printed before exit and omits the zero estimate. Human and JSON results match. All 16 census self-tests, Python syntax and pinned mdBook pass.`
+  Commit: `TRUST-HARDENING.13c1 — report warning census sensitivity`
+
+- ID: `TRUST-HARDENING.13c2`
+  Status: `pending`
+  Goal: `Report the complete denominator for each RTL-to-netlist comparison cohort.`
+  Acceptance: `Keep resolved, inconclusive and missing results distinct for each synthesis plan. Separate formal proof scope from sampled evidence. State the modeled sensitivity only for a zero-finding cohort whose completed sample and check are defined.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.13c3`
+  Status: `pending`
+  Goal: `Report the tested scope of zero results in simulation and acceptance campaigns.`
+  Acceptance: `Review the active default-output review, activity census and tool matrix entry points. Identify the meaningful sample unit and denominators, including skipped or unknown observations and repeated points in a trace. Use modeled sensitivity where the sample fits and explicit measurement scope elsewhere.`
   Verification: `pending`
   Commit: `pending`
 
@@ -859,7 +878,8 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 20.3 | `TRUST-HARDENING.13c` | `pending` | Qualify other active campaign zero results. |
+| 20.32 | `TRUST-HARDENING.13c2` | `pending` | Qualify zero results in RTL-to-netlist comparisons. |
+| 20.33 | `TRUST-HARDENING.13c3` | `pending` | Qualify the other simulation and acceptance campaign results. |
 | 20.4 | `TRUST-HARDENING.13d` | `pending` | Schedule the bounded local soak and verify its verdict path. |
 | 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
 | 22 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
@@ -1013,6 +1033,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-04` | `TRUST-HARDENING.13c1` | Real two-plan Yosys warning census, partial-plan warning control, 16 self-tests, Python syntax and pinned mdBook. | One completed seed per plan on the real sample. The denominator counts the completed runs and the census retains the warning printed before a failure. |
 | `2026-12-04` | `TRUST-HARDENING.13b` | Saved 33-pair report replay, real paired simulator run, skipped-simulator and rejection controls, 23 campaign self-tests, Python syntax and pinned mdBook. | The original 24 complete pairs reproduce. Sensitivity uses each profile's zero to three complete seeds. The real pair compares 256 defined values per arm, and the skipped pair earns no estimate. |
 | `2026-12-04` | `TRUST-HARDENING.13a` | Real acceptance and simulation, missing-tool and missing-simulator controls, typed rejection, 21 campaign self-tests, Python syntax and pinned mdBook. | Zero findings over 3/3 completed seeds yields a 63.16% modeled threshold. An empty sample yields a null rate. The requested simulator comparison contributes only when it checks a defined value. |
 | `2026-12-04` | `TRUST-HARDENING.12b` | Three serial cone controls, exact clean and edited comparison test, 52 focused cone tests, Cargo check, pinned hygiene and mdBook. | The original tests catch the mask and wrap edits. The added test catches the equality boundary edit, which folded a live unsigned comparison to zero. |
@@ -1093,6 +1114,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.13c1` | `TRUST-HARDENING.13c1 — report warning census sensitivity` | Gives a completed denominator for each profile and synthesis plan. |
 | `TRUST-HARDENING.13b` | `TRUST-HARDENING.13b — report paired campaign sensitivity` | Uses matched seeds within each profile and arm. |
 | `TRUST-HARDENING.13a` | `TRUST-HARDENING.13a — qualify zero findings in profile sweeps` | Reports complete seed counts and a modeled detection threshold. |
 | `TRUST-HARDENING.12b` | `TRUST-HARDENING.12b — cover equality at touching bounds` | Adds a regression for the surviving comparison edit. |

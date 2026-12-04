@@ -584,6 +584,29 @@ seeds, the target detection probability and the corresponding minimum
 finding rate. Zero eligible seeds gives a `null` rate. The estimate
 applies to the checks and profile in that report.
 
+### Yosys warning census
+
+The warning census counts distinct completed seeds separately for each
+profile and Yosys synthesis plan. A warning printed before a plan fails
+still appears in the census. An unsuccessful exit leaves the seed out
+of that plan's completed sample.
+
+Each profile and plan with zero observed warnings has its own modeled
+detection threshold. A design run through both plans contributes one
+seed to each plan's count. The two counts describe separate estimates
+over the same generated input. On Yosys 0.68+post, the following
+one-seed sample completed both plans with zero warnings and a modeled
+95% threshold in each plan.
+
+<!-- book-test: skip — requires the repository warning census, the Rust toolchain, and Yosys -->
+```bash
+python3 scripts/yosys_warning_census.py --profiles types-max --seeds 1 --json
+```
+
+The JSON lists each profile and plan under `denominators.by_profile`.
+The terminal report shows the completed seed count and the estimate
+when the census observed zero warnings in that profile and plan.
+
 ### Paired feature subsets
 
 The campaign driver can test how omitting optional features changes the

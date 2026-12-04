@@ -42,8 +42,16 @@ go under `.cache/scratch/` through `TMPDIR`.
 For each class: its line count, the artifacts and profiles carrying it, the plans it appeared under, the
 normalized message and one verbatim example. `--json` gives the same.
 
-**10 rung-R1 `--self-test` rows**, with no build and no tool. `S1` reads the plans from the live source,
-`S3` makes a source with no plan a floor, and `S9` proves a new message gets its own row.
+Each profile and plan also reports the number of distinct seeds with a
+successful exit. Cells with zero observed warnings report the warning
+rate that gives a 95% chance of at least one warning under an
+independent, equal-rate seed model. A zero sample gives an unavailable
+estimate. Warnings observed before unsuccessful exits retain their
+message class. The JSON places these counts under
+`denominators.by_profile`.
+
+The 16 `--self-test` checks exercise plan parsing, message classification,
+the failed-plan floor, and the sensitivity denominator.
 
 ## Running it
 
