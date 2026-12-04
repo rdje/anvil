@@ -83,9 +83,24 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.3d — compare construction rewrite layers`
 
 - ID: `TRUST-HARDENING.4`
-  Status: `pending`
+  Status: `active`
   Goal: `Make reviewing a default-output move a tool.`
   Acceptance: `The .4e review was done by hand: SAT-prove each shift zero in both designs, simulate both side by side on random stimulus, assert the outputs toggle, and break a design to prove the comparison can fail. My first attempt named the wrong shift, because emission renumbers, and my first classifier misread Yosys own echo of its command as a timeout. Package the review with its controls so the next move gets it by default.`
+  Children: `TRUST-HARDENING.4a`, `TRUST-HARDENING.4b`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.4a`
+  Status: `done`
+  Goal: `Audit the zero-shift proofs in each version of a generated module.`
+  Acceptance: `Run a bounded Yosys SAT question for every direct emitted shift in each flat RTL artifact, with register outputs free. Read the actual shift destinations and widths independently per artifact. Report zero, nonzero, timeout and error separately, and check that a command's echoed timeout flag cannot masquerade as an expired proof. Verify a known zero and a shift that can be nonzero with free state, then replay a saved .4e pair. Keep intermediate files ignored and on the repository volume.`
+  Verification: `Read actual direct shift destinations and elaborated widths separately in each artifact. Yosys 0.68+post proved the known zero and found a legal free-state witness for the retained shift even after a rename. Transcript controls distinguished a timeout, an echoed timeout flag, and a failed process with a proof footer. The saved .4e seed 95 RTL pair had 3 to 2 zero shifts and 31 nonzero witnesses per side, with all 67 queries answered. The source parser enumerated all 159 historical shift assignments across the three pairs. Pinned mdBook, live-doc containment, Python syntax and diff checks passed.`
+  Commit: `TRUST-HARDENING.4a — audit zero shifts in both RTL artifacts`
+
+- ID: `TRUST-HARDENING.4b`
+  Status: `pending`
+  Goal: `Pair the shift audit with a reproducible simulation review and controls.`
+  Acceptance: `Compare the same full-width deterministic stimulus across matched output interfaces, verify each output changes on defined samples, and prove that the simulator comparison detects an inverted candidate output. Replay the saved .4e pairs and state the boundaries of the SAT and simulation evidence. Publish the command in the mdBook and link the default-output review workflow to it.`
   Verification: `pending`
   Commit: `pending`
 
@@ -736,7 +751,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 12 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
+| 12.1 | `TRUST-HARDENING.4b` | `pending` | Compare complete paired simulation traces and plant an observable mismatch. |
 | 13 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
 | 14 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
 | 15 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
@@ -910,6 +925,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-04` | `TRUST-HARDENING.64` | Public API negative control, `settled_aliases_` and affected release filters, six canonical RTL comparisons, 60 CLI introspection runs, Verilator lint, Cargo check, pinned hygiene and mdBook. | Strict cases preserve distinct arithmetic operand IDs. All 49 output tables match. All 27 release tests pass, all six RTL exports match, and permissive repeats stay reachable. |
 | `2026-12-04` | `TRUST-HARDENING.3d` | `cargo test --release --lib construction_rewrites_`, Cargo check, pinned hygiene and mdBook. | All three construction tests pass. Each targeted rewrite fires across the 183 expressions. The nine complete tables agree across 1,896 defined input assignments. |
 | `2026-12-04` | `TRUST-HARDENING.65` | `cargo test --release --lib ir::validate::tests::`, `cargo test --release --test constant_output_roots`, Cargo check, pinned hygiene and mdBook. | All 29 validator and both generated-output tests pass. The literal and both Concat forms validate at module and design level and have equal output tables. |
+| `2026-12-04` | `TRUST-HARDENING.4a` | `python3 scripts/default_output_review.py --self-test`, saved seed 95 RTL pair through the public audit, source census, pinned mdBook and live-doc containment. | The free-state, rename and transcript controls pass. Seed 95 has 3 to 2 zero shifts, 31 nonzero witnesses per side and no unresolved queries. The parser sees all 159 historical assignments. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -976,6 +992,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.64` | `TRUST-HARDENING.64 — preserve strict arithmetic operands` | Keeps Add and Mul operand IDs distinct during all four settled passes at strict rates, and preserves unrestricted behavior at 1.0. |
 | `TRUST-HARDENING.3d` | `TRUST-HARDENING.3d — compare construction rewrite layers` | Compares adjacent construction rungs and closes the bounded combinational rewrite checks. |
 | `TRUST-HARDENING.65` | `TRUST-HARDENING.65 — validate constant outputs consistently` | Gives equivalent caller-built constant outputs the same structural verdict and checks generated non-trivial outputs separately. |
+| `TRUST-HARDENING.4a` | `TRUST-HARDENING.4a — audit zero shifts in both RTL artifacts` | Proves shifts with free state and distinguishes a proof, a witness, a timeout and a tool error. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

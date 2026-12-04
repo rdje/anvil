@@ -27,6 +27,10 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   witnesses at Yosys pass checkpoints and the report preserves the result. Availability is probed once
   per run. Both checkpoint paths refresh a skipped equivalence column when a
   runner becomes available and the saved acceptance results qualify the unit.
+- **Default-output review:** `scripts/default_output_review.py` audits direct
+  emitted shifts independently in each flat RTL artifact. It reads widths
+  from the elaborated module and asks Yosys whether each shift is zero with
+  register outputs free.
 - **MSRV:** pinned to Rust 1.95 via `Cargo.toml` `rust-version = "1.95"`, and `release.yml` builds
   `--release --locked` against it (`RUST_TOOLCHAIN: '1.95'`, patch level floating).
 - **CI lint/test toolchain:** a SECOND and deliberately separate pin — `ci.yml`

@@ -27938,3 +27938,12 @@ gate expression. The validator uses gate structure and port references for
 both forms. A gate's dependency cache can describe operands from before a
 rewrite, so finalization applies the generator's separate non-triviality
 policy.
+
+## 2026-12-04 — Audit shift proofs without matching emitted names
+
+The audit discovers each direct assignment and reads its destination width
+from the elaborated module. The two artifacts can use different names for
+the same expression. Yosys reads the prepared graph with flop cells removed,
+so their output wires are free for each SAT question. The shared transcript
+classifier recognizes the solver's timeout marker and reports a tool error
+when a timeout option appears only in the echoed command.

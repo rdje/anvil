@@ -200,6 +200,20 @@ fold. In each one a SAT check confirmed the replaced shift is zero in
 every state, with flops left free, and simulating the module before and
 after over 4,000 random cycles found no output difference.
 
+Run the shift audit on two flat generated artifacts from the same seed
+and configuration. It looks up each destination inside its own artifact
+and reports shifts proved zero, shifts that can be nonzero, timeouts and
+tool errors.
+
+<!-- book-test: skip — requires two generated artifacts and Yosys on PATH -->
+```bash
+python3 scripts/default_output_review.py .cache/scratch/review/before.sv .cache/scratch/review/after.sv
+```
+
+Yosys treats each register output as a free value for this audit. The
+individual shift proofs cover combinational cones in that model. Whole
+module behavior also requires comparing the outputs over time.
+
 **The proof is one-sided.** What it folds is true, but it does not find
 every constant. In those same three modules SAT still proves 4, 2 and 3
 other shifts zero in every state, and neither ANVIL nor a Yosys warning
