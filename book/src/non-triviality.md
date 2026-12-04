@@ -560,6 +560,36 @@ arm. Add `--derive-only` to inspect the two configs first. A rejected
 configuration is recorded before any downstream tool runs for that arm.
 For `types-max` seed 5, the subset omitted ten active knobs. Both arms
 passed Verilator, both Yosys synthesis plans and Icarus.
+
+The failure rates use pairs with complete coverage in both arms. A
+rejected config, declined run, skipped tool or tool deadline remains
+visible and leaves that pair out of the denominator. The report groups
+observed findings by tool, detection and first diagnostic after normalizing
+generated file locations. Each finished arm is saved to `progress.jsonl`
+in the run directory.
+
+The December 4 comparison used three seeds from each of the eleven
+profiles. It ran Verilator 5.054, Yosys 0.68+post in both modes and
+Icarus 13.0 with a 15-second deadline per tool and 80 seconds per arm.
+
+<!-- book-test: skip — requires a release build and locally installed HDL tools -->
+```bash
+ANVIL_TOOL_DEADLINE_SECS=15 python3 scripts/hunt_sweep.py --swarm \
+  --profiles all --base-seed 1 --seeds 3 --tools verilator,yosys,iverilog \
+  --yosys-mode both --timeout 80 --json \
+  --config-dir .cache/scratch/swarm-review/config
+```
+
+| Arm | Clean on all selected plans | Language skips | At least one tool deadline |
+| --- | ---: | ---: | ---: |
+| Curated | 24 | 3 | 6 |
+| Feature subset | 26 | 3 | 4 |
+
+Both arms were clean in all 24 comparable pairs. The nine incomplete
+pairs comprised three `sv2023-upopts` pairs with language skips and six
+pairs with a Yosys deadline. The comparison covers these seeds and tool
+settings. The deadline counts belong to the observed runs.
+
 The omission method follows the idea of randomized feature subsets in
 [Swarm Testing](https://www.flux.utah.edu/paper/groce-issta12/).
 

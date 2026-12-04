@@ -39,6 +39,8 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   and a subset configuration per seed and profile. It validates each through
   the public resolver and runs both through the same hunt plans. The shared
   subprocess runner in `scripts/tool_process.py` bounds each tool invocation.
+  Comparison rates use complete pairs, and per-arm diagnostics retain
+  findings from partially observed cases.
 - **MSRV:** pinned to Rust 1.95 via `Cargo.toml` `rust-version = "1.95"`, and `release.yml` builds
   `--release --locked` against it (`RUST_TOOLCHAIN: '1.95'`, patch level floating).
 - **CI lint/test toolchain:** a SECOND and deliberately separate pin — `ci.yml`

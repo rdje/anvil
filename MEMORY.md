@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `TRUST-HARDENING`
-- next_action: `TRUST-HARDENING.7b` — measure matched downstream results over the fixed paired budget.
+- next_action: `TRUST-HARDENING.68` — keep tool time limits out of acceptance disagreements.
 - in_flight_uncommitted: none.
 - blockers: `.8d3` awaits operator review of the draft at `.cache/scratch/abc-fallback/operator-review/`.

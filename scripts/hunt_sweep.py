@@ -66,6 +66,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from collections.abc import Iterator
 
 from tool_process import run_replay_tool
@@ -421,8 +422,11 @@ def run_profile(
                 or not isinstance(rows[0], dict) or rows[0].get("seed") != args.base_seed):
             report = None
             stderr = "hunt returned a report for a different seed or case count"
+        elif not isinstance(rows[0].get("run_id"), str) or not rows[0]["run_id"]:
+            report = None
+            stderr = "hunt returned a verdict without a run ID"
 
-    return {
+    result = {
         "profile": name,
         "argv": argv,
         "seconds": round(elapsed, 1),
@@ -432,6 +436,13 @@ def run_profile(
         "summary": (report or {}).get("summary"),
         "failures": (report or {}).get("failures", []),
     }
+    if work is not None and report is not None:
+        verdict = report["verdicts"][0]
+        result["run_id"] = verdict["run_id"]
+        result["skipped_tools"] = verdict.get("tools_not_run", [])
+        simulation = verdict.get("diff_sim")
+        result["diff_sim_ran"] = isinstance(simulation, dict) and simulation.get("ran") is True
+    return result
 
 
 def swarm_path(value: str) -> pathlib.Path:
@@ -462,6 +473,8 @@ def run_swarm_case(
                 single = argparse.Namespace(**{**vars(args), "base_seed": seed, "seeds": 1})
                 run = run_profile(binary, tag, path, single, work=work)
                 status = "reported" if run["exit_code"] == 0 and run["summary"] else "instrument_error"
+                if status == "instrument_error":
+                    run.update(summary=None, failures=[])
                 return {**case, **run, "status": status}
             status = "validated"
         else:
@@ -473,6 +486,97 @@ def run_swarm_case(
     return {**case, "status": status, "argv": argv, "exit_code": rc, "stderr_tail": stderr.strip()[-500:],
             "timed_out": timed_out, "seconds": round(time.monotonic() - started, 1),
             "summary": None, "failures": []}
+
+
+def unanswered_tool(failure: dict) -> str | None:
+    """Keep absent tool decisions distinct from legality findings."""
+    verdicts = (failure.get("divergence") or {}).get("verdicts", [])
+    observed = {failure["detection"], *(row["verdict"] for row in verdicts)}
+    return next((name for name in ("timeout", "interrupted", "not_started") if name in observed), None)
+
+
+def swarm_outcome(run: dict, diff_sim: bool) -> str:
+    if run["status"] != "reported":
+        return run["status"]
+    summary, failures = run["summary"], run["failures"]
+    if (not isinstance(summary, dict) or not isinstance(failures, list)
+            or not isinstance(run.get("skipped_tools"), list)):
+        return "instrument_error"
+    counts = tuple(summary.get(field) for field in ("n_clean", "n_failures", "n_declined"))
+    if (summary.get("n_seeds") != 1 or counts not in ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+            or len(failures) != counts[1]):
+        return "instrument_error"
+    if counts[2]:
+        return "declined"
+    if failures:
+        failure = failures[0]
+        if (not isinstance(failure, dict) or failure.get("seed") != run["seed"]
+                or failure.get("run_id") != run.get("run_id")
+                or not all(isinstance(failure.get(field), str) and failure[field]
+                           for field in ("run_id", "failing_tool", "detection"))
+                or not isinstance(failure.get("first_error"), (type(None), str))):
+            return "instrument_error"
+        detection = failure["detection"]
+        if detection == "generator_invalid_artifact":
+            return "generator_finding"
+        return unanswered_tool(failure) or "downstream_finding"
+    if run.get("skipped_tools") or (diff_sim and not run.get("diff_sim_ran")):
+        return "incomplete_coverage"
+    return "clean"
+
+
+def finding_signature(failure: dict) -> tuple[str, str, str]:
+    diagnostic = (failure.get("first_error") or "").strip().partition("\n")[0]
+    diagnostic = re.sub(r'(?:[^\s:()"\']*/)?(?:mod|design)_\d+_\d+\.sv(?::\d+){0,2}',
+                        "generated.sv", diagnostic)
+    diagnostic = re.sub(r"\b(mod|design)_\d+_\d+\b", r"\1", diagnostic)
+    return failure["failing_tool"], failure["detection"], " ".join(diagnostic.split())
+
+
+def swarm_findings(run: dict) -> list[tuple[str, str, str]]:
+    if run["outcome"] == "downstream_finding":
+        return [finding_signature(run["failures"][0])]
+    if run["outcome"] not in ("timeout", "interrupted", "not_started"):
+        return []
+    divergence = run["failures"][0].get("divergence") or {}
+    return [
+        finding_signature({"failing_tool": row["tool"], "detection": "warning" if row["verdict"] == "warn" else row["verdict"],
+                           "first_error": row.get("first_message")})
+        for row in divergence.get("verdicts", []) if row["verdict"] in ("warn", "reject", "crash")
+    ]
+
+
+def compare_swarm(runs: list[dict]) -> dict:
+    arms = {}
+    comparable = Counter()
+    complete_labels = {
+        (): "both_clean",
+        ("curated",): "curated_only",
+        ("subset",): "subset_only",
+        ("curated", "subset"): "both_findings",
+    }
+    pair_counts = Counter(dict.fromkeys([*complete_labels.values(), "incomplete"], 0))
+    for arm in ("curated", "subset"):
+        samples = [run for run in runs if run["arm"] == arm]
+        signatures = Counter(signature for run in samples for signature in swarm_findings(run))
+        arms[arm] = {
+            "outcomes": dict(sorted(Counter(run["outcome"] for run in samples).items())),
+            "signatures": [{"tool": tool, "detection": kind, "diagnostic": line, "count": count}
+                           for (tool, kind, line), count in sorted(signatures.items())],
+        }
+    for curated, subset in zip(runs[::2], runs[1::2], strict=True):
+        pair = (curated, subset)
+        if any(run["outcome"] not in ("clean", "downstream_finding") or run["skipped_tools"] for run in pair):
+            pair_counts["incomplete"] += 1
+            continue
+        found = tuple(run["arm"] for run in pair if run["outcome"] == "downstream_finding")
+        comparable.update(found)
+        pair_counts[complete_labels[found]] += 1
+    evaluated = len(runs) // 2 - pair_counts["incomplete"]
+    for arm, result in arms.items():
+        result["findings_in_comparable_pairs"] = comparable[arm]
+        result["failure_rate"] = comparable[arm] / evaluated if evaluated else None
+    return {"comparable_pairs": evaluated, "pair_counts": dict(sorted(pair_counts.items())), "arms": arms}
 
 
 def swarm_campaign(binary: pathlib.Path, args: argparse.Namespace) -> dict:
@@ -491,18 +595,30 @@ def swarm_campaign(binary: pathlib.Path, args: argparse.Namespace) -> dict:
     if bundle_root:
         args = argparse.Namespace(**{**vars(args), "out": str(bundle_root / config_dir.name)})
     pairs, runs = [], []
-    for seed in range(args.base_seed, args.base_seed + args.seeds):
-        for name, config in configs.items():
-            curated = {**config, "seed": seed}
-            subset, omitted = omit_features(curated, name, seed, knobs)
-            pairs.append({"profile": name, "seed": seed, "omitted": omitted})
-            runs.append(run_swarm_case(binary, args, name, seed, "curated", curated, config_dir))
-            runs.append(run_swarm_case(binary, args, name, seed, "subset", subset, config_dir))
+    progress = config_dir / "progress.jsonl"
+    with (ROOT / progress).open("w", encoding="utf-8") as journal:
+        for seed in range(args.base_seed, args.base_seed + args.seeds):
+            for name, config in configs.items():
+                curated = {**config, "seed": seed}
+                subset, omitted = omit_features(curated, name, seed, knobs)
+                pairs.append({"profile": name, "seed": seed, "omitted": omitted})
+                for arm, effective in (("curated", curated), ("subset", subset)):
+                    run = run_swarm_case(binary, args, name, seed, arm, effective, config_dir)
+                    run["outcome"] = swarm_outcome(run, args.diff_sim)
+                    if run["outcome"] == "instrument_error" and run["status"] == "reported":
+                        run.update(status="instrument_error", summary=None, failures=[],
+                                   stderr_tail="hunt returned inconsistent outcome or failure data")
+                    runs.append(run)
+                    print(json.dumps(run), file=journal, flush=True)
+    swarm = {"omission_knobs": knobs, "pairs": pairs, "case_timeout_seconds": args.timeout or 180,
+             "progress": str(progress)}
+    if not args.derive_only:
+        swarm["comparison"] = compare_swarm(runs)
     return {
         "base_seed": args.base_seed, "seeds": args.seeds, "tools": args.tools, "yosys_mode": args.yosys_mode,
         "axes": {"divergence": args.divergence, "diff_sim": args.diff_sim, "minimize": args.minimize},
         "profiles": args.profiles, "config_dir": str(config_dir), "firing_census": {}, "runs": runs,
-        "swarm": {"omission_knobs": knobs, "pairs": pairs, "case_timeout_seconds": args.timeout or 180},
+        "swarm": swarm,
     }
 
 
@@ -556,9 +672,17 @@ def render(result: dict) -> str:
         f"divergence={a['divergence']} diff_sim={a['diff_sim']} minimize={a['minimize']}"
     )
     if "swarm" in result:
-        pairs = result["swarm"]["pairs"]
+        swarm = result["swarm"]
+        pairs = swarm["pairs"]
         changed = sum(bool(pair["omitted"]) for pair in pairs)
         lines.append(f"swarm: {len(pairs)} curated/subset pairs, {changed} with at least one active knob omitted")
+        if comparison := swarm.get("comparison"):
+            evaluated = comparison["comparable_pairs"]
+            lines.append(f"  {evaluated} complete pairs, {len(pairs) - evaluated} incomplete")
+            for arm, row in comparison["arms"].items():
+                count, rate = row["findings_in_comparable_pairs"], row["failure_rate"]
+                displayed = f"{count}/{evaluated} ({rate:.1%})" if rate is not None else "unavailable"
+                lines.append(f"  {arm} failure rate {displayed}")
     if result["firing_census"]:
         lines.append("")
         lines.append(
@@ -606,7 +730,11 @@ def render(result: dict) -> str:
                 lines.append(f"{r['profile']}: tools that did not run, as tool:seeds: {missing}")
             if r.get("status") in ("invalid_config", "instrument_error"):
                 lines.append(f"{r['profile']} {r['status']} {r['stderr_tail']}")
-        findings = [(r["profile"], f) for r in result["runs"] for f in r["failures"]]
+            if r.get("outcome") in ("timeout", "interrupted", "not_started"):
+                lines.append(f"{r['profile']} {r['outcome']}")
+        findings = [(r["profile"], f) for r in result["runs"]
+                    if r.get("outcome", "downstream_finding") in ("downstream_finding", "generator_finding")
+                    for f in r["failures"]]
         lines.append("")
         lines.append(f"findings: {len(findings)}")
         for prof, f in findings:

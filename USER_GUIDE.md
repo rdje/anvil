@@ -2494,6 +2494,9 @@ Add `--derive-only` to validate and save the paired configs. In swarm mode,
 the config directory and optional bundle directory live under
 `.cache/scratch/`, with a separate subdirectory for each invocation.
 The default deadline is 180 seconds per arm.
+The comparison rates use pairs where both arms completed the requested
+checks. The report retains individual findings, skipped tools and timed-out
+checks. `progress.jsonl` preserves each finished arm in the run directory.
 
 ```bash
 # Fuzz seeds 1..3 against Verilator + Yosys; print a JSON HuntReport.

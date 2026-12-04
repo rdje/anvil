@@ -27974,3 +27974,14 @@ omission bit. Both arms use the same generation seed and tool plans, and
 the public config resolver checks the effective inputs before hunt starts.
 The bounded subprocess runner is shared separately from the instruments
 that call it. [Swarm Testing](https://www.flux.utah.edu/paper/groce-issta12/)
+
+## 2026-12-04 — Count only complete pairs in the swarm failure rates
+
+The comparison uses the hunt verdicts and the tools that actually ran.
+Config rejections, generator findings, declines, interrupted tools and
+missing columns stay visible in the per-arm results. Read the underlying
+tool decisions when a deadline appears inside an older disagreement
+report. The affected pair lacks complete coverage, and any separate
+observed rejection remains visible by its signature. The normalization
+removes generated file locations and module numbers. The campaign saves
+each finished arm as a JSON line on the repository volume.
