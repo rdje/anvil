@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -51,7 +51,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Goal: `Prove each IR rewrite preserves behaviour, pass by pass.`
   Acceptance: `Today a fold was reviewed by hand with Yosys SAT and differential simulation. Nothing does that routinely for constant folding, flattening, peepholes or gate merging, and a wrong rewrite still yields valid RTL, so no downstream tool would notice. Confirm what exists, then add a check that compares each pass before and after over a corpus, using the existing bounded evaluator or a downstream tool, with a planted wrong rewrite as its negative control. State the bound honestly.`
   Children: `TRUST-HARDENING.3a`, `TRUST-HARDENING.3b`, `TRUST-HARDENING.3c`, `TRUST-HARDENING.3d`
-  Verification: `The existing interning and settled-pass tests cover rewrite shapes. The bounded evaluator already checks known-bit claims over generated gates, and separate production signatures support gate and module merging. Leaf .3a corrected a semantic assumption in both evaluators before the broader before-and-after checks.`
+  Verification: `Leaf .3a corrected wide case selection in both evaluators. Leaves .3b and .3c compare settled combinational output tables and check that the named passes fire. Their valid wrong-fold and wrong-endpoint controls change the tables. .3d covers the construction entry point. The comparisons cover defined values within the combinational evaluator's limits. Existing stateful tests exercise separate contracts.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.3a`
@@ -69,11 +69,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.3b — compare settled mixed-constant rewrites`
 
 - ID: `TRUST-HARDENING.3c`
-  Status: `pending`
+  Status: `done`
   Goal: `Check the remaining settled combinational rewrite passes independently.`
   Acceptance: `Cover exact folding, settled flattening and equivalent-gate merging on non-vacuous inputs. Separate stateful proofs and unsupported cones in the coverage report.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-04. Compared all 3,358 defined input assignments in 27 validated combinational fixtures across the exact fold, posthoc flatten and semantic gate merge, each in isolation. Exact folding covers distinct dynamic mux arms and guaranteed overshifts. Flattening covers five operators at widths 1–3, XOR cancellation to a wire and to zero, idempotent And and a strict nested Add refusal. Merging compares distinct gate shapes, aliases to inputs and constants, a wide case selector and distinct endpoints. Selected merge fixtures also preserve their tables after liveness compaction. A valid wrong redirect joins two distinct endpoints and changes the table. The focused release run passed 22 tests, and cargo check --all-targets, pinned hygiene and pinned mdBook passed. Coverage is limited to defined bits in the bounded evaluator. Existing flop and FSM tests cover separate stateful contracts. .64 owns the alias-driven Add/Mul uniqueness defect exposed in review.`
+  Commit: `TRUST-HARDENING.3c — compare settled combinational rewrites`
 
 - ID: `TRUST-HARDENING.3d`
   Status: `pending`
@@ -718,11 +718,19 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `2026-12-03. git log over 765cf804..6dd9dc49 reports nine missing Co-authored-by trailers in 21 commits. The affected leaf subjects are .20d1, .20d2, .20d3, .61, .19a, .19b, .19e, .47 and .46a.`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.64`
+  Status: `pending`
+  Goal: `Preserve strict Add and Mul operand uniqueness through settled aliases.`
+  Acceptance: `Use the actual rewrite APIs on valid three-bit graphs. Give Add and Mul the distinct operands b and an alias that simplifies to b, in both operand orders. Use a constant-selector Mux for exact folding and semantic merging, a ^ (a ^ b) for flattening, and b + 1 + 7 for mixed folding. At rates 0.0 and 0.5 preserve distinct IDs while retaining complete output tables. At 1.0 check that the alias can still fire. Keep unrelated aliases live and verify the configured public generation path. Scheduled immediately after .3c.`
+  Verification: `2026-12-04, public API probe linked to the e456b357 release library. Exact folding, flattening and mixed folding introduce repeated IDs at rate 0.0 for Add and Mul in both orders. Semantic merging does so when the alias precedes its canonical input. These are 14 of 16 strict cases. Both graphs validate. Fold passes overwrite arithmetic operands before the shared pruning scan can see their original IDs. Flattening writes aliases without that scan. The shared scan misses a direct operand that follows a mapped operand to the same target. Output equivalence alone cannot establish Rule 8.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 11 | `TRUST-HARDENING.3c` | `pending` | Verify exact folding, settled flattening and equivalent-gate merging on non-vacuous inputs. |
+| 11 | `TRUST-HARDENING.64` | `pending` | Repair settled aliases that introduce repeated arithmetic operands at strict rates. |
+| 11.1 | `TRUST-HARDENING.3d` | `pending` | Verify construction-time constant folding, associative flattening and peepholes. |
 | 12 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
 | 13 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
 | 14 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
@@ -893,6 +901,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-03` | `TRUST-HARDENING.46b` | Cargo check, release feedback fixture, public profile replay, hunt self-tests and real downstream case, six RTL comparisons, pinned hygiene and mdBook. | Zero folds in 32,008 retained gates, all 18 hunt checks green, and Verilator and both Yosys plans accept seed 1. The six baseline exports match. |
 | `2026-12-03` | `TRUST-HARDENING.3a` | Public gate and module merges replayed in Icarus, two release regressions, six RTL comparisons, Cargo check, pinned hygiene and mdBook. | Both assignments give the same output before and after each repaired pass. Both children are preserved and all six canonical RTL exports match. |
 | `2026-12-04` | `TRUST-HARDENING.3b` | `cargo test --release --lib late_constant_fold_`, Cargo check, pinned hygiene and mdBook. | Both outputs match across 90 modules and 8,460 paired assignments. The valid wrong-aggregate control produces a distinct output table. |
+| `2026-12-04` | `TRUST-HARDENING.3c` | Focused release filters for exact folding, associative flattening, gate merging and wide case selection, Cargo check, pinned hygiene and mdBook. | All 22 focused tests pass. Across the three passes, tables match for 27 fixtures and 3,358 assignments. A wrong endpoint redirect changes its table. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -955,6 +964,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.46b` | `TRUST-HARDENING.46b — repair selectors from the full parent pool` | Reuses exact-width sources and checks child-binding feedback. |
 | `TRUST-HARDENING.3a` | `TRUST-HARDENING.3a — preserve full case selectors in proofs` | Shares the full-width case-arm lookup across the evaluators and emitter. |
 | `TRUST-HARDENING.3b` | `TRUST-HARDENING.3b — compare settled mixed-constant rewrites` | Checks the actual pass by output value and plants a different aggregate in structurally valid IR. |
+| `TRUST-HARDENING.3c` | `TRUST-HARDENING.3c — compare settled combinational rewrites` | Checks exact folding, associative flattening and gate merging by output value and owns the strict arithmetic alias defect in .64. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

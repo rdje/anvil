@@ -727,6 +727,13 @@ That proof runs before interning and is used even under
 keep emitted RTL cleaner in downstream tools, not to change the meaning
 of the user-visible factorization ladder.
 
+`TRUST-HARDENING.64` tracks a limitation in settled normalization. An
+Add or Mul with two distinct operands can acquire repeated NodeIds when
+one operand aliases the other, even at `operand_duplication_rate = 0.0`.
+For example, flattening the XOR in `b + (a ^ (a ^ b))` can create `b + b`.
+The arithmetic value is preserved. The uniqueness constraint is the part
+that fails.
+
 **Effective level:** `Config::effective_factorization_level()` /
 `Module::effective_factorization_level()` apply the coarse mode
 first, then the ladder:

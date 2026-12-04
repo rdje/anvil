@@ -27902,3 +27902,12 @@ reads the raw graph and the graph after the named pass. The fixture fails
 if the pass skips either target or a proof is unavailable. Replacing the
 folded literal with a different value keeps the IR valid and changes its
 truth table.
+
+## 2026-12-04 — Check settled rewrites and their structural constraints
+
+Output tables compare each pass on its own. Shape checks establish that
+the intended rewrite fired. Redirecting a second output to the first
+input keeps the fixture valid and changes the table on assignments where
+the inputs disagree. A separate public API probe showed that late alias
+rewrites can preserve arithmetic values while introducing repeated Add
+or Mul NodeIds at a strict rate. `TRUST-HARDENING.64` owns the repair.

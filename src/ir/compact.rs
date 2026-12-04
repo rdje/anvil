@@ -3483,18 +3483,21 @@ mod tests {
     #[test]
     fn merge_equivalent_gates_merges_small_semantic_equivalents() {
         let mut m = semantic_equivalent_gate_fixture();
+        let before = checked_output_table(&m);
 
         let removed = merge_equivalent_gates(&mut m);
         assert_eq!(removed, 1);
+        assert_eq!(checked_output_table(&m), before);
 
         let compacted = compact_node_ids(&mut m);
         assert_eq!(compacted, 1, "duplicate semantic gate should compact");
-        validate(&m).expect("merged semantic-equivalent gates should still validate");
+        assert_eq!(checked_output_table(&m), before);
     }
 
     #[test]
     fn merge_equivalent_gates_folds_small_semantic_gate_to_existing_endpoint() {
         let mut m = semantic_endpoint_fold_gate_fixture();
+        let before = checked_output_table(&m);
 
         let removed = merge_equivalent_gates(&mut m);
         assert_eq!(removed, 1);
@@ -3502,13 +3505,14 @@ mod tests {
             m.drives[0].1, 0,
             "gate proven equal to the canonical endpoint should be rewired to that endpoint"
         );
+        assert_eq!(checked_output_table(&m), before);
 
         let compacted = compact_node_ids(&mut m);
         assert_eq!(
             compacted, 4,
             "folded endpoint-equivalent cone should become unreachable"
         );
-        validate(&m).expect("endpoint-folded semantic gate should still validate");
+        assert_eq!(checked_output_table(&m), before);
     }
 
     #[test]
@@ -3532,16 +3536,18 @@ mod tests {
         });
         m.drives.push((1, root));
 
-        validate(&m).expect("the wide selector is valid IR");
+        let before = checked_output_table(&m);
         assert!(merge_equivalent_gates(&mut m) > 0);
         assert_eq!(m.drives, [(1, input)], "the case default is zero");
+        assert_eq!(checked_output_table(&m), before);
         compact_node_ids(&mut m);
-        validate(&m).expect("the merged module is valid IR");
+        assert_eq!(checked_output_table(&m), before);
     }
 
     #[test]
     fn merge_equivalent_gates_folds_small_semantic_gate_to_existing_constant() {
         let mut m = semantic_constant_fold_gate_fixture();
+        let before = checked_output_table(&m);
 
         let removed = merge_equivalent_gates(&mut m);
         assert_eq!(removed, 1);
@@ -3549,18 +3555,20 @@ mod tests {
             m.drives[0].1, 1,
             "gate proven equal to an existing constant should be rewired to that constant"
         );
+        assert_eq!(checked_output_table(&m), before);
 
         let compacted = compact_node_ids(&mut m);
         assert_eq!(
             compacted, 3,
             "constant-equivalent helper cone should become unreachable"
         );
-        validate(&m).expect("constant-folded semantic gate should still validate");
+        assert_eq!(checked_output_table(&m), before);
     }
 
     #[test]
     fn merge_equivalent_gates_keeps_same_shape_different_endpoints_distinct() {
         let mut m = same_shape_different_endpoints_gate_fixture();
+        let before = checked_output_table(&m);
 
         let removed = merge_equivalent_gates(&mut m);
         assert_eq!(
@@ -3573,7 +3581,10 @@ mod tests {
             "same-shape cones over different endpoints must not collapse to the same canonical node"
         );
 
-        validate(&m).expect("same-shape different-endpoint gates should still validate");
+        assert_eq!(checked_output_table(&m), before);
+
+        m.drives[1].1 = m.drives[0].1;
+        assert_ne!(checked_output_table(&m), before, "a legal but wrong merge");
     }
 
     #[test]
@@ -3782,6 +3793,80 @@ mod tests {
         node_id
     }
 
+    fn push_output(m: &mut Module, port: PortId, name: &str, root: NodeId) {
+        m.outputs.push(Port {
+            id: port,
+            name: name.into(),
+            width: m.nodes[root as usize].width(),
+            dir: Direction::Out,
+        });
+        m.drives.push((port, root));
+    }
+
+    fn checked_output_table(m: &Module) -> crate::metrics::SemanticModuleProof {
+        validate(m).expect("valid combinational rewrite fixture");
+        crate::metrics::semantic_module_proof_with_modules(m, &BTreeMap::new())
+            .expect("combinational fixture fits the proof budget")
+    }
+
+    #[test]
+    fn flatten_posthoc_associative_gates_preserves_bounded_output_tables() {
+        for width in 1..=3 {
+            for op in [
+                GateOp::And,
+                GateOp::Or,
+                GateOp::Xor,
+                GateOp::Add,
+                GateOp::Mul,
+            ] {
+                let mut m = Module {
+                    name: "settled_associative".into(),
+                    factorization_level: FactorizationLevel::Associative,
+                    ..Module::default()
+                };
+                let a = push_primary(&mut m, 0, width);
+                let b = push_primary(&mut m, 1, width);
+                let c = push_primary(&mut m, 2, width);
+                let inner = push_raw_gate(&mut m, op, vec![b, c], width);
+                let outer = push_raw_gate(&mut m, op, vec![a, inner], width);
+                push_output(&mut m, 3, "nested", outer);
+
+                let before = checked_output_table(&m);
+                assert_eq!(flatten_posthoc_associative_gates(&mut m), 1);
+                assert!(matches!(
+                    &m.nodes[outer as usize],
+                    Node::Gate { operands, .. } if operands == &[a, b, c]
+                ));
+                assert_eq!(checked_output_table(&m), before, "{op:?} width={width}");
+            }
+        }
+    }
+
+    #[test]
+    fn flatten_posthoc_associative_gates_preserves_cancelling_xor_outputs() {
+        let mut m = Module {
+            name: "settled_xor_cancellation".into(),
+            factorization_level: FactorizationLevel::Associative,
+            ..Module::default()
+        };
+        let a = push_primary(&mut m, 0, 3);
+        let b = push_primary(&mut m, 1, 3);
+        let inner = push_raw_gate(&mut m, GateOp::Xor, vec![a, b], 3);
+        let alias = push_raw_gate(&mut m, GateOp::Xor, vec![a, inner], 3);
+        let zero = push_raw_gate(&mut m, GateOp::Xor, vec![a, b, inner], 3);
+        push_output(&mut m, 2, "alias", alias);
+        push_output(&mut m, 3, "zero", zero);
+
+        let before = checked_output_table(&m);
+        assert_eq!(flatten_posthoc_associative_gates(&mut m), 2);
+        assert_eq!(m.drives, [(2, b), (3, zero)]);
+        assert!(matches!(
+            m.nodes[zero as usize],
+            Node::Constant { width: 3, value: 0 }
+        ));
+        assert_eq!(checked_output_table(&m), before);
+    }
+
     #[test]
     fn flatten_posthoc_associative_gates_flattens_legal_nested_add() {
         let mut m = Module {
@@ -3823,6 +3908,8 @@ mod tests {
         let b = push_primary(&mut m, 1, 1);
         let inner = push_raw_gate(&mut m, GateOp::Add, vec![a, b], 1);
         let outer = push_raw_gate(&mut m, GateOp::Add, vec![a, inner], 1);
+        push_output(&mut m, 2, "nested", outer);
+        let before = checked_output_table(&m);
 
         let flattened = flatten_posthoc_associative_gates(&mut m);
         assert_eq!(flattened, 0);
@@ -3838,6 +3925,7 @@ mod tests {
             ),
             "duplicate-bearing Add nesting must remain intact under the strict duplicate policy"
         );
+        assert_eq!(checked_output_table(&m), before);
     }
 
     #[test]
@@ -3850,6 +3938,8 @@ mod tests {
         let a = push_primary(&mut m, 0, 1);
         let b = push_primary(&mut m, 1, 1);
         let and = push_raw_gate(&mut m, GateOp::And, vec![a, b, a], 1);
+        push_output(&mut m, 2, "duplicate_and", and);
+        let before = checked_output_table(&m);
 
         let flattened = flatten_posthoc_associative_gates(&mut m);
         assert_eq!(flattened, 1);
@@ -3865,6 +3955,7 @@ mod tests {
             ),
             "post-remap associative pass should still dedup idempotent duplicates even without a same-op child splice"
         );
+        assert_eq!(checked_output_table(&m), before);
     }
 
     #[test]
@@ -5075,6 +5166,43 @@ mod tests {
     }
 
     #[test]
+    fn fold_proven_gates_preserves_bounded_output_tables() {
+        for width in 2u32..=4 {
+            let mut m = Module {
+                name: "settled_exact".into(),
+                factorization_level: FactorizationLevel::None,
+                ..Module::default()
+            };
+            let a = push_primary(&mut m, 0, width);
+            let b = push_primary(&mut m, 1, width);
+            let zero = push_constant(&mut m, 1, 0);
+            let one = push_constant(&mut m, 1, 1);
+            let minimum_shift = push_constant(&mut m, width, width.next_power_of_two().into());
+            let shift_amount = push_raw_gate(&mut m, GateOp::Or, vec![b, minimum_shift], width);
+            let shifted = push_raw_gate(&mut m, GateOp::Shr, vec![a, shift_amount], width);
+            let choose_a = push_raw_gate(&mut m, GateOp::Mux, vec![one, a, b], width);
+            let choose_b = push_raw_gate(&mut m, GateOp::Mux, vec![zero, a, b], width);
+            let observer = push_raw_gate(&mut m, GateOp::Xor, vec![shifted, choose_a], width);
+            push_output(&mut m, 2, "observer", observer);
+            push_output(&mut m, 3, "false_arm", choose_b);
+            push_output(&mut m, 4, "overshift", shifted);
+
+            let before = checked_output_table(&m);
+            assert_eq!(fold_proven_gates(&mut m), 3, "width={width}");
+            assert_eq!(m.drives, [(2, observer), (3, b), (4, shifted)]);
+            assert!(matches!(
+                &m.nodes[observer as usize],
+                Node::Gate { operands, .. } if operands == &[shifted, a]
+            ));
+            assert!(matches!(
+                m.nodes[shifted as usize],
+                Node::Constant { value: 0, .. }
+            ));
+            assert_eq!(checked_output_table(&m), before, "width={width}");
+        }
+    }
+
+    #[test]
     fn fold_proven_gates_revisits_constant_selector_mux_chains() {
         let mut m = Module {
             max_ast_instances: 1,
@@ -5106,6 +5234,7 @@ mod tests {
         });
         m.drives.push((1, cmp));
 
+        let before = checked_output_table(&m);
         assert!(fold_proven_gates(&mut m) > 0);
         assert!(matches!(
             &m.nodes[dead_sel as usize],
@@ -5123,6 +5252,7 @@ mod tests {
             &m.nodes[cmp as usize],
             Node::Constant { width: 1, value: 1 }
         ));
+        assert_eq!(checked_output_table(&m), before);
     }
 
     #[test]

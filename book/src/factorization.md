@@ -605,13 +605,10 @@ would have to be *orphan-suppressed* — either not firing when
 orphaning would occur, or recording the orphan as a permitted
 exception. With the pass, they can fire freely.
 
-One more post-remap wrinkle matters at strict default knobs:
-late proof / sharing passes are allowed to collapse equivalent
-children, but they are **not** allowed to leave a strict `Add`
-or `Mul` with the same `NodeId` twice in its operand list. So
-ANVIL now prunes candidate remaps that would introduce duplicate
-operands into `Add` / `Mul` when
-`operand_duplication_rate < 1.0`.
+At `operand_duplication_rate < 1.0`, a late alias must preserve
+distinct `Add` and `Mul` operands. Settled normalization can miss that
+check when two different operands simplify to the same `NodeId`.
+[Rule 21c describes the current limitation](structural-rules.md#21c--identity-mode--factorization-level-user-controllable-dial).
 
 ## Empirical counters
 

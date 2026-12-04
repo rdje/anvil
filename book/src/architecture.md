@@ -930,6 +930,23 @@ the value of `x ^ y` for all 256 input assignments. Each fixture exercises
 both a mixed expression and a constant pair. The check also detects a folded
 two changed to three, even though the altered graph still validates.
 
+Separate comparisons run each settled pass on its own. The exact fold checks
+constant selectors with two distinct data arms and a right shift whose amount
+is always at least the data width. The associative pass checks all five
+associative operators over widths one to three. For example, `a ^ (a ^ b)`
+becomes `b`, and `a ^ b ^ (a ^ b)` becomes zero. The gate merger checks
+equivalent expressions, aliases to inputs and constants, a wide case selector,
+and distinct input endpoints. Redirecting two distinct outputs to the same
+input is a valid graph and the comparison detects the changed result.
+
+These are complete tables of defined input values for the fixtures. The
+whole-module evaluator admits at most 12 input bits, 128 reachable nodes and
+131,072 assignment-node evaluations. Stateful cones, X and Z values, and
+cones outside the evaluator's bounds require separate verification. Flop
+merge tests cover reset and clock-domain distinctions and state correspondence.
+FSM merge tests cover duplicate tables and distinct selector proofs.
+[The factorization pipeline](factorization.md) describes their proof bounds.
+
 **Integration tests** in `tests/pipeline.rs` cover cross-seed
 generation + validation across all strategy values,
 byte-identical reproducibility, motif boundary cases, the full
