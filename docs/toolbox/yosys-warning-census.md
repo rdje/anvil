@@ -37,6 +37,11 @@ times here and once in 960 artifacts on an older Yosys.
 Yosys run passed its deadline, every run of a plan failed, or the plans could not be read from the source. Yosys's temporary files
 go under `.cache/scratch/` through `TMPDIR`.
 
+To check a proposed result against a saved `--json` report, run
+`python3 scripts/yosys_warning_census.py --check-claim REPORT ATTEMPTED COMPLETED WARNINGS`.
+It prints the observed totals and the report digest. A mismatch exits `1`,
+and missing or inconsistent evidence exits `2`. [Warning census in the book](../../book/src/non-triviality.md#yosys-warning-census)
+
 ## Output
 
 For each class: its line count, the artifacts and profiles carrying it, the plans it appeared under, the

@@ -381,11 +381,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.13d — run a bounded daily local soak`
 
 - ID: `TRUST-HARDENING.14`
-  Status: `pending`
+  Status: `done`
   Goal: `Bind a stated result to the run that produced it.`
-  Acceptance: `f35b2d1d states a census result I wrote before reading the run; the run said otherwise. This repeats re-derive-at-the-moment-of-writing, so memory is not enough. Design something mechanical: a census writes a receipt, and a check compares a commit brief with the receipt, or a smaller thing that works. Prove a control catches the f35b2d1d shape. Sequenced with the CLAIM-SHAPE-SHADOW-RUN work, which it must not duplicate.`
-  Verification: `pending`
-  Commit: `pending`
+  Acceptance: `f35b2d1d claimed zero warnings over 440 runs before reading a result that contained two warnings. Later replay also recovered the distinction between attempts and completions. Accept the warning census's saved JSON as evidence, mechanically check the proposed attempts, completions and warnings against it, and identify the exact checked report. Verify a fresh run and a deliberate false-zero claim modeled on the historical case. CLAIM-SHAPE-SHADOW-RUN excludes measurements of a single run, so keep this check on the census report contract.`
+  Verification: `2026-12-05. A fresh types-max seed 0 report on Yosys 0.68+post verifies 2 attempts, 2 completions and 0 warning lines. The checker identifies the exact report by SHA-256 dd4d9b93eeff48d453459b534d54d8894a4f4da2159257cea3183a54eabfcf8e. A synthetic report with 440 attempts, 438 completions and two warnings accepts the matching claim and independently rejects a false zero and a claim that all attempts finished. A contradiction between the headline warning count and the class rows exits 2. The synthetic rows exercise the historical failure shape, while the original f35b2d1d run was not replayed for this slice. All 16 census self-tests, CLI help and pinned mdBook checks passed.`
+  Commit: `TRUST-HARDENING.14 — verify warning claims against run reports`
 
 - ID: `TRUST-HARDENING.15`
   Status: `pending`
@@ -911,7 +911,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
 | 22 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
 | 23 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
 | 24 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
@@ -1063,6 +1062,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.14` | Live two-plan Yosys report, false-zero and false-completion claims, inconsistent evidence control, 16 census self-tests and pinned mdBook. | The live claim matches 2/2 with zero warnings. False claims exit 1 and inconsistent evidence exits 2. |
 | `2026-12-05` | `TRUST-HARDENING.13d` | Live watcher, repeat, lock and status checks, typed acceptance finding, high-memory deferral, truncated journal and pinned mdBook. | Eight clean arms in the real campaign. The control file retains eight divergences, and the wrapper exits one while the instrument exits zero. |
 | `2026-12-05` | `TRUST-HARDENING.13c3c` | Focused Rust aggregation test, real two-plan matrix, resume, missing-executable control, matrix compile, pinned hygiene and pinned mdBook. | Each enabled tool and plan accepts 17 artifacts. The control records 17 incomplete Yosys invocations and 17 skipped Verilator checks. The first hook run rejected an oversized guide section. The detailed explanation stays in the book. |
 | `2026-12-04` | `TRUST-HARDENING.13c3b` | 33 self-tests, three-profile Icarus/Yosys smoke, all-skipped CLI control, terminal readback, archived report digests and pinned mdBook. | Two measured designs and one skip. JSON matches the saved report. The all-skipped floor retains its evidence and both historical files are unchanged. |
@@ -1150,6 +1150,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.14` | `TRUST-HARDENING.14 — verify warning claims against run reports` | Verifies all three counts and identifies the source report by digest. |
 | `TRUST-HARDENING.13d` | `TRUST-HARDENING.13d — run a bounded daily local soak` | Runs a daily serial cohort and saves a verdict independent of instrument exit status. |
 | `TRUST-HARDENING.13c3c` | `TRUST-HARDENING.13c3c — report tool matrix acceptance coverage` | Reports completed verdicts, incomplete invocations, and skips per tool and plan. |
 | `TRUST-HARDENING.13c3b` | `TRUST-HARDENING.13c3b — report activity census coverage` | Reports measured and skipped designs and saves each run independently. |

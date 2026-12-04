@@ -2389,6 +2389,9 @@ RTL differs.
 
 ## Downstream verification
 
+Use the [Yosys warning census](book/src/non-triviality.md#yosys-warning-census)
+to verify claimed warning and completion counts against a saved report.
+
 The activity census reports changes under a fixed simulation stimulus. It gives the
 measured and skipped designs per profile and records defined read changes, steady
 values and unresolved samples for memory read registers. `--json` writes the saved

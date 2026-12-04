@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import json
 import os
 import pathlib
@@ -221,6 +222,45 @@ def report(classes: dict, denominators: dict) -> None:
         print(f"         example: {entry['example'][:150]}")
 
 
+def claim_counts(report: dict) -> tuple[int, int, int]:
+    """Derive attempted, completed and warning counts from a saved JSON report."""
+    totals = report["denominators"]
+    plans = totals["by_plan"]
+    failure_rows = totals["failed_runs"]
+    if not plans:
+        raise Floor("the report has no synthesis plans")
+    if not isinstance(failure_rows, list) or not all(isinstance(row, str) for row in failure_rows):
+        raise Floor("the report has malformed failed-run rows")
+    runs = [plan["runs"] for plan in plans.values()]
+    failed = [plan["failed"] for plan in plans.values()]
+    warnings = [entry["count"] for entry in report["classes"].values()]
+    reported = (totals["yosys_runs"], totals["warning_lines"])
+    if any(type(n) is not int or n < 0 for n in [*runs, *failed, *warnings, *reported]):
+        raise Floor("the report counts must be nonnegative integers")
+    if any(errors > attempted for attempted, errors in zip(runs, failed, strict=True)):
+        raise Floor("the report has more failures than attempts on a plan")
+    attempts, incomplete, warning_lines = sum(runs), sum(failed), sum(warnings)
+    if not attempts or reported != (attempts, warning_lines) or len(failure_rows) != incomplete:
+        raise Floor("the report totals disagree with the plan or warning rows")
+    return attempts, attempts - incomplete, warning_lines
+
+
+def check_claim(path: str, expected: tuple[int, int, int]) -> int:
+    """Compare proposed counts to the named report, with a digest for exact identification."""
+    path = (ROOT / path).resolve()
+    if not path.is_relative_to(ROOT):
+        raise Floor("the saved report must be within the repository")
+    contents = path.read_bytes()
+    actual = claim_counts(json.loads(contents))
+    print(f"Warning census report {path.relative_to(ROOT)} (SHA-256 {hashlib.sha256(contents).hexdigest()})")
+    print(f"Observed {actual[0]} attempts, {actual[1]} completed runs, {actual[2]} warning lines.")
+    if expected != actual:
+        print(f"Claim differs: expected {expected[0]} attempts, {expected[1]} completed runs, "
+              f"{expected[2]} warning lines.", file=sys.stderr)
+        return 1
+    return 0
+
+
 def self_test() -> int:
     """Rung R1: constructed lines, with no build and no tool."""
     failures = 0
@@ -305,7 +345,19 @@ def main() -> int:
     parser.add_argument("--profiles", help="comma-separated subset of hunt_sweep's profiles")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--check-claim", nargs=4, metavar=("REPORT", "ATTEMPTED", "COMPLETED", "WARNINGS"),
+                        help="compare stated counts with a saved JSON report without running a census")
     args = parser.parse_args()
+    if args.check_claim:
+        path, attempted, completed, warnings = args.check_claim
+        try:
+            expected = (int(attempted), int(completed), int(warnings))
+            if min(expected) < 0 or expected[1] > expected[0]:
+                raise Floor("the claim needs nonnegative counts and at most one completion per attempt")
+            return check_claim(path, expected)
+        except (Floor, OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            print(f"yosys-warning-census: FLOOR: {exc}", file=sys.stderr)
+            return 2
     if args.self_test:
         return self_test()
     profiles = args.profiles.split(",") if args.profiles else list(hunt_sweep.PROFILES)

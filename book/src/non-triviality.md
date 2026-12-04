@@ -626,6 +626,24 @@ The JSON lists each profile and plan under `denominators.by_profile`.
 The terminal report shows the completed seed count and the estimate
 when the census observed zero warnings in that profile and plan.
 
+Save the JSON when recording a numerical claim. `--check-claim` reads
+the saved report and compares the stated attempts, completed runs and
+warning lines with the evidence. It prints the report's SHA-256 digest
+so readers can identify the exact run output.
+
+<!-- book-test: skip — requires a saved warning census report -->
+```bash
+python3 scripts/yosys_warning_census.py --profiles types-max --seeds 1 --json \
+  > .cache/scratch/types-max-warning-report.json
+python3 scripts/yosys_warning_census.py --check-claim \
+  .cache/scratch/types-max-warning-report.json 2 2 0
+```
+
+The checker uses each plan's run and failure totals and counts the warning
+classes. An incorrect count exits `1`. Missing or inconsistent evidence
+exits `2`. Keep the report in local scratch and record the checked counts
+in the task tree or commit brief.
+
 ### Paired feature subsets
 
 The campaign driver can test how omitting optional features changes the
