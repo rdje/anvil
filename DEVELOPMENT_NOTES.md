@@ -27965,3 +27965,12 @@ baseline cites the run notes that do. The checker reads the gate flags from
 the matrix registry. It reports absent provenance separately from a changed
 version and names the plans in both cases. A release-only attestation
 supports a release comparison. A recorded suffix is checked when available.
+
+## 2026-12-04 — Pair omitted features at the same generation seed
+
+The campaign's opt-in swarm mode reads the reducer's probability-to-zero
+registry. Each profile, seed and knob name gets a repeatable SHA-256
+omission bit. Both arms use the same generation seed and tool plans, and
+the public config resolver checks the effective inputs before hunt starts.
+The bounded subprocess runner is shared separately from the instruments
+that call it. [Swarm Testing](https://www.flux.utah.edu/paper/groce-issta12/)

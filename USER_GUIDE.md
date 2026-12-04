@@ -2481,6 +2481,20 @@ A tool that crashes or hangs is reported as `crash` or `timeout` rather than `re
 stopped from outside as `interrupted`. Each tool has a 600 s deadline, which
 `ANVIL_TOOL_DEADLINE_SECS` overrides.
 
+Use the campaign driver to compare each curated configuration with a
+repeatable subset at the same seed. The JSON includes the omitted knobs
+and each arm's effective config path, validation status and hunt result.
+
+```bash
+python3 scripts/hunt_sweep.py --swarm --profiles types-max --base-seed 5 \
+  --seeds 1 --timeout 30 --json --config-dir .cache/scratch/swarm-review/config
+```
+
+Add `--derive-only` to validate and save the paired configs. In swarm mode,
+the config directory and optional bundle directory live under
+`.cache/scratch/`, with a separate subdirectory for each invocation.
+The default deadline is 180 seconds per arm.
+
 ```bash
 # Fuzz seeds 1..3 against Verilator + Yosys; print a JSON HuntReport.
 anvil hunt --seed 1 --seeds 3 --tools verilator,yosys

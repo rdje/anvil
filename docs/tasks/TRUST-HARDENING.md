@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -119,9 +119,24 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.7`
-  Status: `pending`
+  Status: `active`
   Goal: `Sample the knob space, not just curated profiles.`
   Acceptance: `hunt_sweep.py runs 11 curated profiles, and a search of the records finds no random-knob or swarm campaign. Measure whether random feature subsets find what the profiles miss, comparing failure rates and classes over a stated budget, with the survey in .cache/scratch/capability-inventory/sota.md as a starting reference. Respect that any invalid config is a finding about validation rather than a tool bug. [ADDED 2026-11-06: compilers went from 73 to 104 distinct crash bugs in one week under swarm testing (Groce et al., via Regehr's post), but the survey found no replication on HDL tools, so this is an experiment and not an expectation. downstream prob_knobs() already enumerates the features that can be driven to 0.]`
+  Children: `TRUST-HARDENING.7a`, `TRUST-HARDENING.7b`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.7a`
+  Status: `done`
+  Goal: `Pair curated profiles with deterministic feature subsets at the same RTL seed.`
+  Acceptance: `Add an opt-in campaign mode to hunt_sweep.py. Read the existing probability-to-zero registry, derive a stable omission bit for each profile, seed, and knob, and stamp the same RTL seed into both configs. Validate both through the public resolver, name invalid inputs separately, and run at least one matched pair through the public hunt command with an on-volume output. Preserve ordinary profile mode. Document the method and flags, informed by the 2012 Swarm Testing paper.`
+  Verification: `Two derive-only runs at seeds 1–3 over all eleven profiles read 27 omission knobs, repeated all 33 omission lists and wrote the same 66 configs byte for byte in distinct invocation directories. The resolver accepted all 66 configs per run, and the 33 subsets differ only on their declared positive probabilities. With the public hunt command, both types-max seed 5 arms passed Verilator, Yosys both modes and Icarus with no omitted tool calls or declines. The subset omitted ten active knobs. A width error stopped before hunt and a planted wrong-seed report returned exit 2 with no findings. The ordinary profile configuration report and the live version-drift probe retained their results. Pinned mdBook, live-doc containment, Python syntax and diff checks passed.`
+  Commit: `TRUST-HARDENING.7a — run matched deterministic knob subsets`
+
+- ID: `TRUST-HARDENING.7b`
+  Status: `pending`
+  Goal: `Measure the curated and omitted-feature arms on a fixed downstream budget.`
+  Acceptance: `Record paired coverage, findings by normalized signature, and per-arm failure rates over a declared serial corpus using identical seed, plans and ceilings for each pair. A bad input, declined run or tool that did not start is separate from a real downstream finding. Retain the recipe and concise results, investigate real findings, and state what the budget establishes.`
   Verification: `pending`
   Commit: `pending`
 
@@ -754,12 +769,19 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `2026-12-04. With TMPDIR unset, a PATH mktemp stub captured the pinfresh.XXXXXX template under the OS temp directory and refused the write. A fixed local rustup response let the original CLI complete without network use. df -P confirms the fallback and checkout are on different filesystems.`
   Commit: `pending`
 
+- ID: `TRUST-HARDENING.67`
+  Status: `pending`
+  Goal: `Correct the hunt request builder's stale sandbox comment.`
+  Acceptance: `Update the build_hunt_request documentation to match ValidateOptions::default and the repository-selected sandbox path. This is a source comment correction after current product work. Verify the default path contract and keep it consistent with the guide.`
+  Verification: `2026-12-04. The build_hunt_request comment in src/main.rs calls the default an OS temporary directory, whereas src/downstream/mod.rs obtains ValidateOptions::default().sandbox_root from src/paths.rs, the repository-local default. The inaccurate guidance was found while tracing the public hunt entry point.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 15 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
+| 15.1 | `TRUST-HARDENING.7b` | `pending` | Measure paired downstream findings on a fixed serial budget. |
 | 16 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
 | 17 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
 | 18 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
@@ -778,6 +800,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29.2 | `TRUST-HARDENING.19d` | `pending` | Remove the unreachable constant-source for-fold fallback. |
 | 29.3 | `TRUST-HARDENING.62` | `pending` | Count unresolved memory samples separately from proven zero and live values. |
 | 29.4 | `TRUST-HARDENING.66` | `pending` | Keep CI pin-check diagnostics on the repository volume before the next push. |
+| 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
 | 30 | `TRUST-HARDENING.60` | `pending` | Find the source of the intermittent guard warning after product work. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
@@ -934,6 +957,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-04` | `TRUST-HARDENING.4a` | `python3 scripts/default_output_review.py --self-test`, saved seed 95 RTL pair through the public audit, source census, pinned mdBook and live-doc containment. | The free-state, rename and transcript controls pass. Seed 95 has 3 to 2 zero shifts, 31 nonzero witnesses per side and no unresolved queries. The parser sees all 159 historical assignments. |
 | `2026-12-04` | `TRUST-HARDENING.4b` | Default-output review self-test, all three saved RTL pairs, wrong-pair CLI control, default stimulus parity, output width and interface controls, pinned mdBook and live-doc containment. | All 159 SAT queries resolve. All nine outputs change and agree across 36,000 defined samples. Each plant yields 4,000 differences. The wrong main pair fails with eight defined differences. |
 | `2026-12-04` | `TRUST-HARDENING.5` | Live `scripts/downstream_tool_drift.py`, matching and single-version PATH controls, failed version command, missing evidence and unknown gate controls, pinned mdBook and live-doc containment. | All 19 plans are named. Four plans show recorded version drift. Fifteen lack a version record. Matching stubs pass, a one-version change returns 1, and unavailable or invalid comparisons return 2. |
+| `2026-12-04` | `TRUST-HARDENING.7a` | Two 33-pair derive-only runs, a real types-max seed 5 pair, invalid-width and wrong-seed report controls, ordinary profile output, drift probe, pinned mdBook and live-doc containment. | All 66 configs per run validate and repeat byte for byte. Both real arms pass every selected tool plan. The width control never reaches hunt and the wrong-seed report is refused. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -1003,6 +1027,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.4a` | `TRUST-HARDENING.4a — audit zero shifts in both RTL artifacts` | Proves shifts with free state and distinguishes a proof, a witness, a timeout and a tool error. |
 | `TRUST-HARDENING.4b` | `TRUST-HARDENING.4b — replay paired default RTL with a control` | Requires matching ports, defined and changing outputs, and a caught inversion, and documents the default-output review workflow. |
 | `TRUST-HARDENING.5` | `TRUST-HARDENING.5 — detect downstream tool version drift` | Compares locally installed HDL tools with documented matrix runs and names the plans that need revalidation. |
+| `TRUST-HARDENING.7a` | `TRUST-HARDENING.7a — run matched deterministic knob subsets` | Derives and validates a curated and omitted-feature arm for each RTL seed, then runs the same downstream plans on both. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

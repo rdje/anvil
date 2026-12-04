@@ -10,7 +10,7 @@ import re
 import subprocess
 import tempfile
 
-from rtl_netlist_equiv import run_replay_tool
+from tool_process import run_replay_tool
 
 
 ROOT = Path(__file__).resolve().parents[1]

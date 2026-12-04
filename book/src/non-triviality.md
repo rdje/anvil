@@ -538,6 +538,31 @@ warnings and 38 rejected `union soft`. The table above measures emitted
 shapes for the revised profiles. The earlier totals apply to their original
 configurations and tool versions.
 
+### Paired feature subsets
+
+The campaign driver can test how omitting optional features changes the
+downstream results. For each selected profile and generation seed, it
+keeps one curated configuration and creates a second configuration with
+some of the active optional probabilities set to zero. A stable hash of
+the profile, seed and knob selects the omissions. Both arms use the same
+generation seed, tool plans and time limit, so the configuration change
+is explicit. The public resolver validates each input before it reaches
+RTL generation.
+
+<!-- book-test: skip — requires a release build and locally installed HDL tools -->
+```bash
+python3 scripts/hunt_sweep.py --swarm --profiles types-max --base-seed 5 \
+  --seeds 1 --timeout 30 --json --config-dir .cache/scratch/swarm-review/config
+```
+
+The report names the omitted knobs and gives the config path for each
+arm. Add `--derive-only` to inspect the two configs first. A rejected
+configuration is recorded before any downstream tool runs for that arm.
+For `types-max` seed 5, the subset omitted ten active knobs. Both arms
+passed Verilator, both Yosys synthesis plans and Icarus.
+The omission method follows the idea of randomized feature subsets in
+[Swarm Testing](https://www.flux.utah.edu/paper/groce-issta12/).
+
 ## Why not use the oracle to filter?
 
 An earlier design sketched an oracle (a Rust evaluator) that would run

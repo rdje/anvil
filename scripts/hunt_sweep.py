@@ -7,7 +7,9 @@ Owning leaf: `CAPABILITY-BREADTH-EXPANSION.5a`.
 let findings nominate work has to sweep the *knob space* as well, because the
 seed axis at default knobs re-measures the corner every gate and every snapshot
 already covers. This driver owns that second axis: it derives one `Config` per
-profile, runs `anvil hunt` against each, and aggregates the reports.
+profile, runs `anvil hunt` against each, and aggregates the reports. The
+optional swarm comparison pairs a profile's config with a deterministic
+subset of its active features at each seed.
 
 NOT A FORK OF `scripts/anvil_hunt_action.sh`. That script resolves a released
 binary and runs ONE `anvil hunt` for CI; it has no profile axis, no config
@@ -55,13 +57,18 @@ Two kinds, and the distinction is decision `0033`'s shadow test, not taste:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from collections.abc import Iterator
+
+from tool_process import run_replay_tool
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT_BIN = ROOT / "target/release/anvil"
@@ -248,6 +255,28 @@ def derive_all_one(
     return cfg
 
 
+def omission_knobs(known_keys: set[str]) -> list[str]:
+    """Read the reducer's registry of knobs with a meaningful disabled value."""
+    source = (ROOT / "src/downstream/mod.rs").read_text(encoding="utf-8")
+    _, start, rest = source.partition("fn prob_knobs() -> Vec<ProbKnob> {\n")
+    table, end, _ = rest.partition("\n}")
+    names = re.findall(r'^\s*name: "([a-z0-9_]+)",$', table, re.M)
+    if not start or not end or not names or len(set(names)) != len(names) or len(names) != table.count("ProbKnob {"):
+        raise SweepError("could not read the downstream probability-to-zero registry")
+    unknown = set(names) - known_keys
+    if unknown:
+        raise SweepError(f"the binary lacks registered omission knobs: {', '.join(sorted(unknown))}")
+    return names
+
+
+def omit_features(config: dict, profile: str, seed: int, knobs: list[str]) -> tuple[dict, list[str]]:
+    omitted = [
+        name for name in knobs
+        if config[name] > 0 and hashlib.sha256(f"{profile}:{seed}:{name}".encode()).digest()[0] < 128
+    ]
+    return {**config, **dict.fromkeys(omitted, 0.0)}, omitted
+
+
 # ── Firing census ───────────────────────────────────────────────────────────
 
 
@@ -340,7 +369,8 @@ def firing_census(
 
 
 def run_profile(
-    binary: pathlib.Path, name: str, cfg_path: pathlib.Path, args: argparse.Namespace
+    binary: pathlib.Path, name: str, cfg_path: pathlib.Path, args: argparse.Namespace,
+    *, work: pathlib.Path | None = None,
 ) -> dict:
     argv = [
         str(binary), "hunt",
@@ -363,10 +393,13 @@ def run_profile(
 
     started = time.monotonic()
     try:
-        r = subprocess.run(
-            argv, capture_output=True, text=True, cwd=ROOT,
-            timeout=args.timeout if args.timeout else None,
-        )
+        if work is None:
+            r = subprocess.run(
+                argv, capture_output=True, text=True, cwd=ROOT,
+                timeout=args.timeout if args.timeout else None,
+            )
+        else:
+            r = run_replay_tool(argv, work, args.timeout or 180, cwd=ROOT)
         rc, stdout, stderr = r.returncode, r.stdout, r.stderr
         timed_out = False
     except subprocess.TimeoutExpired:
@@ -379,6 +412,15 @@ def run_profile(
             report = json.loads(stdout)
         except json.JSONDecodeError:
             report = None
+    if not isinstance(report, dict):
+        report = None
+    if work is not None and report is not None:
+        rows = report.get("verdicts")
+        if (report.get("base_seed") != args.base_seed or report.get("seeds") != 1
+                or not isinstance(rows, list) or len(rows) != 1
+                or not isinstance(rows[0], dict) or rows[0].get("seed") != args.base_seed):
+            report = None
+            stderr = "hunt returned a report for a different seed or case count"
 
     return {
         "profile": name,
@@ -392,7 +434,81 @@ def run_profile(
     }
 
 
+def swarm_path(value: str) -> pathlib.Path:
+    path = (ROOT / value).resolve()
+    if not path.is_relative_to(ROOT / ".cache/scratch"):
+        raise SweepError("swarm output directories must be under .cache/scratch")
+    return path.relative_to(ROOT)
+
+
+def run_swarm_case(
+    binary: pathlib.Path, args: argparse.Namespace, name: str, seed: int,
+    arm: str, config: dict, config_dir: pathlib.Path,
+) -> dict:
+    tag = f"{name}/{seed}/{arm}"
+    path = config_dir / f"{tag}.json"
+    work = ROOT / path.with_suffix("")
+    work.mkdir(parents=True, exist_ok=True)
+    (ROOT / path).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    case = {"profile": tag, "seed": seed, "arm": arm, "config": path.as_posix()}
+    argv = [str(binary), "--config", str(path), "--seed", str(seed), "--dump-config"]
+    started = time.monotonic()
+    try:
+        checked = run_replay_tool(argv, work, 10, cwd=ROOT)
+        if checked.returncode == 0:
+            if json.loads(checked.stdout) != config:
+                raise ValueError("the public config resolver changed the case")
+            if not args.derive_only:
+                single = argparse.Namespace(**{**vars(args), "base_seed": seed, "seeds": 1})
+                run = run_profile(binary, tag, path, single, work=work)
+                status = "reported" if run["exit_code"] == 0 and run["summary"] else "instrument_error"
+                return {**case, **run, "status": status}
+            status = "validated"
+        else:
+            status = "invalid_config" if checked.returncode == 1 else "instrument_error"
+        rc, stderr, timed_out = checked.returncode, checked.stderr, False
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        status = "instrument_error"
+        rc, stderr, timed_out = None, str(exc), isinstance(exc, subprocess.TimeoutExpired)
+    return {**case, "status": status, "argv": argv, "exit_code": rc, "stderr_tail": stderr.strip()[-500:],
+            "timed_out": timed_out, "seconds": round(time.monotonic() - started, 1),
+            "summary": None, "failures": []}
+
+
+def swarm_campaign(binary: pathlib.Path, args: argparse.Namespace) -> dict:
+    if binary.is_absolute() and binary.is_relative_to(ROOT):
+        binary = binary.relative_to(ROOT)
+    if not args.derive_only:
+        missing = [name for name in args.tools.split(",") if not shutil.which(name.strip())]
+        if missing:
+            raise SweepError(f"swarm tools unavailable: {', '.join(missing)}")
+    configs = derive_all(binary, args.profiles)
+    knobs = omission_knobs(set(next(iter(configs.values()))))
+    config_root = ROOT / swarm_path(args.config_dir)
+    bundle_root = swarm_path(args.out) if args.out else None
+    config_root.mkdir(parents=True, exist_ok=True)
+    config_dir = pathlib.Path(tempfile.mkdtemp(prefix="swarm-", dir=config_root)).relative_to(ROOT)
+    if bundle_root:
+        args = argparse.Namespace(**{**vars(args), "out": str(bundle_root / config_dir.name)})
+    pairs, runs = [], []
+    for seed in range(args.base_seed, args.base_seed + args.seeds):
+        for name, config in configs.items():
+            curated = {**config, "seed": seed}
+            subset, omitted = omit_features(curated, name, seed, knobs)
+            pairs.append({"profile": name, "seed": seed, "omitted": omitted})
+            runs.append(run_swarm_case(binary, args, name, seed, "curated", curated, config_dir))
+            runs.append(run_swarm_case(binary, args, name, seed, "subset", subset, config_dir))
+    return {
+        "base_seed": args.base_seed, "seeds": args.seeds, "tools": args.tools, "yosys_mode": args.yosys_mode,
+        "axes": {"divergence": args.divergence, "diff_sim": args.diff_sim, "minimize": args.minimize},
+        "profiles": args.profiles, "config_dir": str(config_dir), "firing_census": {}, "runs": runs,
+        "swarm": {"omission_knobs": knobs, "pairs": pairs, "case_timeout_seconds": args.timeout or 180},
+    }
+
+
 def campaign(binary: pathlib.Path, args: argparse.Namespace) -> dict:
+    if getattr(args, "swarm", False):
+        return swarm_campaign(binary, args)
     names = args.profiles
     configs = derive_all(binary, names)
 
@@ -439,6 +555,10 @@ def render(result: dict) -> str:
         f"yosys={result['yosys_mode']}  "
         f"divergence={a['divergence']} diff_sim={a['diff_sim']} minimize={a['minimize']}"
     )
+    if "swarm" in result:
+        pairs = result["swarm"]["pairs"]
+        changed = sum(bool(pair["omitted"]) for pair in pairs)
+        lines.append(f"swarm: {len(pairs)} curated/subset pairs, {changed} with at least one active knob omitted")
     if result["firing_census"]:
         lines.append("")
         lines.append(
@@ -484,6 +604,8 @@ def render(result: dict) -> str:
             missing = (r["summary"] or {}).get("tools_not_run")
             if missing:
                 lines.append(f"{r['profile']}: tools that did not run, as tool:seeds: {missing}")
+            if r.get("status") in ("invalid_config", "instrument_error"):
+                lines.append(f"{r['profile']} {r['status']} {r['stderr_tail']}")
         findings = [(r["profile"], f) for r in result["runs"] for f in r["failures"]]
         lines.append("")
         lines.append(f"findings: {len(findings)}")
@@ -847,7 +969,7 @@ def main() -> int:
                          "first bounds the cost, then minimize only what fired)")
     ap.add_argument("--budget", type=int, default=200)
     ap.add_argument("--timeout", type=int, default=0,
-                    help="per-profile wall-clock ceiling in seconds (0 = none)")
+                    help="wall-clock ceiling per profile or swarm arm in seconds (0 uses the mode default)")
     ap.add_argument("--out", default="",
                     help="reproducer-bundle root (a repo-relative path)")
     ap.add_argument("--config-dir", default=".cache/scratch/hunt/cfg",
@@ -856,6 +978,8 @@ def main() -> int:
                     help="run a generation-only firing census over N seeds first")
     ap.add_argument("--derive-only", action="store_true",
                     help="derive configs (and the census) but run no hunt")
+    ap.add_argument("--swarm", action="store_true",
+                    help="pair each profile and seed with a deterministic subset of optional features")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
@@ -880,6 +1004,9 @@ def main() -> int:
     if args.seeds < 1:
         print("hunt_sweep: --seeds must be >= 1", file=sys.stderr)
         return 2
+    if args.swarm and (args.firing_seeds or args.timeout < 0
+                       or not 0 <= args.base_seed <= args.base_seed + args.seeds - 1 < 2**64):
+        ap.error("--swarm requires a nonnegative timeout, a u64 seed range, and no --firing-seeds")
 
     try:
         result = campaign(binary, args)
@@ -891,7 +1018,7 @@ def main() -> int:
     # The exit code is INSTRUMENT health, never the repository's verdict: a
     # campaign that finds ten downstream rejections is a successful campaign.
     # A tripped floor (exit 2) means the numbers mean nothing.
-    return 0
+    return 2 if args.swarm and any(run["status"] == "instrument_error" for run in result["runs"]) else 0
 
 
 if __name__ == "__main__":
