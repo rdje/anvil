@@ -26,6 +26,9 @@ the number of child instances:
 cargo run --release -- --artifact frontend --seed 0 --lane-n-params 4 --lane-n-children 2
 ```
 
+Each invocation generates one artifact. Leave `--count` at its default
+of `1` or pass `--count 1` explicitly.
+
 The SystemVerilog goes to **stdout**:
 
 ```systemverilog

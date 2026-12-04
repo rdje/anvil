@@ -92,7 +92,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `UNGATED-PRACTICE-AUDIT` | **`.9` next** — a `PreToolUse` hook plus a tracked case-table control for off-volume scratch; its design question is where agent-chosen scratch ends and the harness's own runtime files begin. |
 | `MCP-COMPLETENESS` | **`.2` next** — a census of the surface and a check that keeps `0017` true. `.1` closed `2026-11-06`: hostile requests now get `403`, `report_path` no longer opens any file, and 10 controls fire. A running tool still has no time limit. |
 | `AGENT-APP-INTEGRATION` | **`.0` next** — a dated requirement matrix per host from primary sources. Local before remote, and no listing without the owner's say. |
-| `TRUST-HARDENING` | **`.70` next** — make single-artifact CLI counts explicit. |
+| `TRUST-HARDENING` | **`.22` next** — check the reason a negative control fails. |
 | `NOTHING-LEFT-HANGING` | **`.1` next** — a census with definitions, to turn about 1,700 loose hits into a real number. |
 | `CAPABILITY-PROPOSALS` | **`.1` next** — thirty-one proposals, none accepted yet, ordered by evidence, each with the experiment that decides it. Six need an owner ruling on a non-goal. |
 | `SIGNOFF-AUTOMATION-EXPANSION` | **`.4f` next** — Xor's bound, left in a sentence with no owner. `.4j` closed `2026-11-06`: the warning census now runs its whole plan, and 402 of 440 runs finish with 0 warnings; the other 38 are `union soft`, which Yosys cannot parse. |

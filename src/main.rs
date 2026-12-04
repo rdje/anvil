@@ -151,7 +151,7 @@ struct Cli {
     #[arg(long, default_value_t = 0)]
     seed: u64,
 
-    /// Number of modules to generate.
+    /// Number of DUT modules or designs to generate. Microdesign and frontend require 1.
     #[arg(long, default_value_t = 1)]
     count: usize,
 
@@ -1032,6 +1032,9 @@ fn run_non_dut_lane(cli: &Cli) -> anyhow::Result<()> {
             Box::new(FrontendLane::new(cli.lane_n_params, cli.lane_n_children))
         }
     };
+    if cli.count != 1 {
+        anyhow::bail!("--artifact {} requires --count 1", lane.name());
+    }
     info!(
         seed = cli.seed,
         artifact = ?cli.artifact,
@@ -1229,6 +1232,20 @@ mod tests {
         let cli = Cli::parse_from(["anvil", "--seed", "42"]);
         assert!(cli.command.is_none());
         assert_eq!(cli.seed, 42);
+    }
+
+    #[test]
+    fn single_artifact_lanes_reject_other_counts() {
+        for lane in ["microdesign", "frontend"] {
+            for count in ["0", "2"] {
+                let cli = Cli::parse_from(["anvil", "--artifact", lane, "--count", count]);
+                let error = run_non_dut_lane(&cli).expect_err("unsupported artifact count");
+                assert_eq!(
+                    error.to_string(),
+                    format!("--artifact {lane} requires --count 1")
+                );
+            }
+        }
     }
 
     // --- KNOB-ERGONOMICS-AND-PRESETS.2b.1: promoted CLI flags + --profile -----

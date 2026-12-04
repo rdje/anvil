@@ -93,6 +93,9 @@ filename stem is the artifact's **top** name as the lane builder
 recorded it — the same name the manifest's `top` field carries — so the
 two can never disagree.
 
+The microdesign and frontend lanes require `--count 1`, which is the default.
+Run the command once per seed to generate artifacts for multiple seeds.
+
 Each module lands in its own `.sv` file named by seed and index, e.g.
 `generated/mod_42_0007.sv`. A `manifest.json` in the output directory
 records the seed, knobs, and per-module summary (port counts, widths,

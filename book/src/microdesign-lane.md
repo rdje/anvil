@@ -33,6 +33,9 @@ declarations the module carries:
 cargo run --release -- --artifact microdesign --seed 7 --lane-n-params 5
 ```
 
+Each invocation generates one artifact. Leave `--count` at its default
+of `1` or pass `--count 1` explicitly.
+
 The SystemVerilog goes to **stdout**:
 
 ```systemverilog

@@ -926,18 +926,17 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.70`
-  Status: `pending`
+  Status: `done`
   Goal: `Make the single-artifact CLI lane count contract explicit.`
   Acceptance: `The CLI advertises --count as the number of modules, but --artifact microdesign --count 2 and --artifact frontend --count 2 each exit successfully and write one artifact. Phase 9 declares a single artifact per invocation for these lanes. Make an incompatible count visible and preserve the existing one-artifact behavior, including the stdout and manifest contracts. Check both lane modes through the public CLI and keep DUT batch behavior.`
-  Verification: `2026-12-05. The platform comparison produces one SV file for each non-DUT command despite --count 2. src/main.rs dispatches directly to run_non_dut_lane, which calls generate(cli.seed) once and never reads cli.count.`
-  Commit: `pending`
+  Verification: `2026-12-05. The unchanged helper called generate(cli.seed) once and ignored count. The CLI now rejects 0 and 2 for both lanes before emitting any RTL or creating the output directory. Both accepted count-one invocations retain byte-identical stdout and stderr from the saved macOS build. Directory mode writes the same named RTL and manifest per lane. DUT count-two still produces the same two modules. The focused Rust test, public CLI help and controls, Cargo check, pinned hygiene, pinned mdBook and live-doc containment pass.`
+  Commit: `TRUST-HARDENING.70 — enforce single-artifact lane counts`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 23.1 | `TRUST-HARDENING.70` | `pending` | Make unsupported counts explicit in the single-artifact CLI lanes. |
 | 24 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
@@ -1088,6 +1087,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.70` | Focused Rust test, public lane count controls, saved-release byte comparisons, CLI help and pinned hygiene and mdBook. | Counts 0 and 2 fail for both auxiliary lanes. Accepted stdout and manifests and the DUT batch behave as checked. |
 | `2026-12-05` | `TRUST-HARDENING.16` | Two macOS architectures, two Linux CPU counts, exact RTL comparison, snapshot thread controls and pinned mdBook. | The same 20 files and 1,047,237 bytes match on all four runs. Six focused tests pass with each test thread count. |
 | `2026-12-05` | `TRUST-HARDENING.15b` | Scoped instrumented MCP test, release API inventory, Cargo and tool inventory, packaged handshake and pinned mdBook. | Coverage executes and the server's package and protocol versions are observable. The missing advisory workflow is scheduled. |
 | `2026-12-05` | `TRUST-HARDENING.15a` | Official runner labels, workflow parse and structural diff, two locked macOS builds, exact archive checks, packaged MCP and pinned mdBook. | Both architectures produce three-member tarballs with matching digests. The native MCP handshake succeeds. Hosted execution remains unverified. |
@@ -1179,6 +1179,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.70` | `TRUST-HARDENING.70 — enforce single-artifact lane counts` | Reports invalid counts without silently generating fewer artifacts. |
 | `TRUST-HARDENING.16` | `TRUST-HARDENING.16 — verify reproducible RTL across platforms` | Records a bounded byte comparison across macOS builds and Linux CPU counts. |
 | `TRUST-HARDENING.15b` | `TRUST-HARDENING.15b — document maintenance and MCP versions` | Records verified coverage and release processes and assigns the advisory check gap. |
 | `TRUST-HARDENING.15a` | `TRUST-HARDENING.15a — restore macOS release packaging` | Replaces retired standard runners and keeps AppleDouble metadata out of tarballs. |
