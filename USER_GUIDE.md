@@ -2386,6 +2386,10 @@ RTL differs.
 
 ## Downstream verification
 
+The activity census reports changes under a fixed simulation stimulus. Its memory
+column records defined read changes, steady values and unresolved samples. See the
+[activity census guide](docs/toolbox/activity-census.md) for the command and result labels.
+
 `anvil` does not ship an oracle or simulator. To sanity-check output:
 
 **Verilator elaboration (leaf module):**

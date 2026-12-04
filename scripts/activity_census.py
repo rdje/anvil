@@ -14,9 +14,9 @@ own plan. `constant`: Yosys drives it from a literal, so no stimulus can move it
 `computed`: Yosys still computes it, so a stimulus might, as with `a == 64'h...`, which points at the stimulus. `gone`: Yosys
 removed it, as unused or an alias of another net, which says nothing either way. `constant` can undercount for that reason.
 
-A MEMORY GETS ITS OWN ROW, since a campaign that says it exercised memories should mean it. A read register that never leaves
-its starting zero is `stuck`, and the reason is read from its ports: `never written`, `only zero written`, or `never reads a
-word written non-zero`. Anything else reads `unexplained`, which would be a bug in this tool's reasoning.
+A MEMORY GETS ITS OWN ROW. `live` requires a change between fully defined read values after reset. An unchanging nonzero
+read and unresolved reads are separate. If the read stays at a defined zero, sampled ports can explain why: `never written`,
+`only zero written`, or `never reads a word written non-zero`. Unresolved port samples receive their own reasons.
 
 A RUN MEASURES NOTHING IF IT CANNOT FAIL. A small design with one net of each kind goes through the real tools first, and a
 wrong answer is a floor, and so is an empty denominator. Exit `0` measured, `2` a floor.
@@ -141,27 +141,52 @@ def sample(events: list[tuple[int, str]], times: list[int]) -> list[int | None]:
 
 def memory_reason(series: dict[str, list[tuple[int, str]]], name: str, times: list[int]) -> str:
     """Why this read register never left zero, from what its ports did before each rising edge."""
+    if not times:
+        return "no sampled edges"
     scope = name.rsplit(".", 1)[0]
     # A single-port memory reads through its one address.
-    raddr_name = f"{scope}.raddr" if f"{scope}.raddr" in series else f"{scope}.waddr"
-    we, waddr, wdata, raddr = (sample(series[n], times) for n in (f"{scope}.we", f"{scope}.waddr", f"{scope}.wdata", raddr_name))
-    written: dict[int | None, int | None] = {}
-    writes = nonzero = hits = 0
-    for index in range(len(times)):
-        # The read takes the word as it stood before this edge's write.
-        if written.get(raddr[index]):
-            hits += 1
-        if we[index]:
-            writes += 1
-            nonzero += 1 if wdata[index] else 0
-            written[waddr[index]] = wdata[index]
-    if writes == 0:
+    write_addr_trace = series.get(f"{scope}.waddr", [])
+    read_addr_trace = series.get(f"{scope}.raddr", write_addr_trace)
+    enables = sample(series.get(f"{scope}.we", []), times)
+    if None in enables:
+        return "write enable unresolved"
+    if not any(enables):
         return "never written"
-    if nonzero == 0:
+    write_data = sample(series.get(f"{scope}.wdata", []), times)
+    write_addrs = sample(write_addr_trace, times)
+    writes = {index: (write_addrs[index], write_data[index]) for index, enable in enumerate(enables) if enable}
+    if any(data is None for _, data in writes.values()):
+        return "write data unresolved"
+    if any(addr is None for addr, _ in writes.values()):
+        return "address unresolved"
+    if all(data == 0 for _, data in writes.values()):
         return "only zero written"
-    if hits == 0:
-        return "never reads a word written non-zero"
-    return "unexplained"
+    read_addrs = sample(read_addr_trace, times)
+    if None in read_addrs:
+        return "address unresolved"
+    written = {}
+    for index, addr in enumerate(read_addrs):
+        # The read takes the word as it stood before this edge's write.
+        if written.get(addr, 0) != 0:
+            return "unexplained"
+        if index in writes:
+            write_addr, data = writes[index]
+            written[write_addr] = data
+    return "never reads a word written non-zero"
+
+
+def memory_activity_reason(series: dict[str, list[tuple[int, str]]], name: str, after: int, rises: list[int]) -> str:
+    """Classify the settled read values from reset end, then explain an observed steady zero."""
+    events = series[name]
+    times = [after, *(time for time, _ in events if time > after)]
+    values = set(sample(events, times))
+    if len(values - {None}) >= 2:
+        return "live"
+    if None in values:
+        return "read values unresolved"
+    if values != {0}:
+        return "unchanging nonzero read"
+    return memory_reason(series, name, rises)
 
 
 def measure(text: str, plan: str, vectors: int, work: pathlib.Path) -> dict:
@@ -208,10 +233,7 @@ def measure(text: str, plan: str, vectors: int, work: pathlib.Path) -> dict:
     rises = [time - 1 for time, value in series[clk] if value == "1"] if clk else []
     reasons: collections.Counter = collections.Counter()
     for name in (n for n in series if re.search(r"\.memrd_\d+$", n)):
-        if all(set(value) <= {"0"} for _, value in series[name]):
-            reasons[memory_reason(series, name, rises)] += 1
-        else:
-            reasons["live"] += 1
+        reasons[memory_activity_reason(series, name, after, rises)] += 1
     row["memories"] = dict(reasons)
     dump.unlink()
     return row
@@ -308,17 +330,41 @@ def self_test() -> int:
     check("S13 reading another word reads as never reading what was written", memory_reason(series, "s.memrd_0", [1, 2]) == "never reads a word written non-zero")
     series = {"s.we": [(0, "1")], "s.waddr": [(0, "1")], "s.wdata": [(0, "1")]}
     check("S14 a single-port memory reads through its one address", memory_reason(series, "s.memrd_0", [1, 2]) == "unexplained")
-    total = 14
+    memory = "s.memrd_0"
+    port_cases = [
+        ({"s.we": [(0, "x")]}, [1], "write enable unresolved"),
+        ({"s.wdata": [(0, "x")]}, [1], "write data unresolved"),
+        ({"s.we": [(0, "0")], "s.wdata": [(0, "z")]}, [1], "never written"),
+        ({"s.waddr": [(0, "z")]}, [1, 2], "address unresolved"),
+        ({"s.raddr": [(0, "x")]}, [1, 2], "address unresolved"),
+        ({}, [1], "never reads a word written non-zero"),
+        ({}, [], "no sampled edges"),
+    ]
+    for overrides, rises, reason in port_cases:
+        actual = memory_reason(series | overrides, memory, rises)
+        check(f"S15 memory port samples {overrides} at {rises}: {reason}", actual == reason, actual)
+    read_cases = [
+        ([], "read values unresolved"),
+        ([(1, "0"), (2, "x"), (3, "z")], "read values unresolved"),
+        ([(1, "0"), (2, "x"), (3, "1")], "live"),
+        ([(0, "1"), (1, "10")], "unchanging nonzero read"),
+        ([(0, "x"), (1, "0")], "never written"),
+    ]
+    read_ports = {"s.we": [(0, "0")]}
+    for events, reason in read_cases:
+        actual = memory_activity_reason(read_ports | {memory: events}, memory, 1, [1])
+        check(f"S16 memory read changes {events} from tick 1: {reason}", actual == reason, actual)
+    total = 14 + len(port_cases) + len(read_cases)
     tools = all(shutil.which(tool) for tool in ("iverilog", "vvp", "yosys"))
     if tools and BENCH.exists():
         plan = ywc.plans_from_source(ywc.DOWNSTREAM.read_text(encoding="utf-8"))["without-abc"]
         work = SCRATCH.parent / "activity-census-selftest"
         shutil.rmtree(work, ignore_errors=True)
         for label, ok, detail in known_answers(plan, work):
-            check(f"S15 on the real tools: {label}", ok, detail)
+            check(f"S17 on the real tools: {label}", ok, detail)
             total += 1
     else:
-        print("SKIP  S15 iverilog, yosys or the bench example is missing, so the known answers did not run")
+        print("SKIP  S17 iverilog, yosys or the bench example is missing, so the known answers did not run")
     print(f"activity-census self-test: {total - failures} of {total} rows passed")
     return 1 if failures else 0
 

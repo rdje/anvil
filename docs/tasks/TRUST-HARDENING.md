@@ -832,11 +832,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.61 — document the arithmetic duplication threshold`
 
 - ID: `TRUST-HARDENING.62`
-  Status: `pending`
+  Status: `done`
   Goal: `Track unknown memory activity samples accurately in the activity census.`
-  Acceptance: `A synthetic enabled write with wdata=x produces only zero written in scripts/activity_census.py because sample returns None and memory_reason treats None as false. The read classifier also treats a register with X/Z values as live without establishing a known value change. Add evidence-backed unknown categories and cover unresolved write enables, write data and read values while preserving the existing known-value cases. Scheduled behind current product work. TRUST-HARDENING.47 counts sampled zero, nonzero and unknown values independently. Replay the original 21/22 fixtures with the saved .41 executable and config when verifying the classifier.`
-  Verification: `Reproduced 2026-12-03 by calling memory_reason with s.we=1, s.wdata=x and known addresses at one sampled cycle. The current result is only zero written.`
-  Commit: `pending`
+  Acceptance: `An enabled write with wdata=x produces only zero written because memory_reason treats a missing number as false. The read classifier also treats X/Z and steady nonzero values as live. Separate these observations from known zero and known changes before TRUST-HARDENING.13c3 reports activity coverage. Cover unknown enables, data and addresses while preserving the known-value cases. Replay the original 21/22 fixtures with the saved .41 executable and config.`
+  Verification: `2026-12-04. Before the fix, X data reported only zero written and an X enable reported never written. All 33 focused checks pass, including seven real Icarus and Yosys checks, unresolved ports and reads, a steady nonzero read, and a defined change across an unknown. The archived November executable and saved config reproduced 273 and 276 known zero writes over 256 vectors at u_0.u_0 on seeds 21 and 22, with no unknown enabled data. The seven saved seed 21 RTL files match byte for byte. The saved December traces classify the same path as live on seed 21 and only zero written on seed 22. Python compilation and the pinned mdBook checks passed.`
+  Commit: `TRUST-HARDENING.62 — distinguish unresolved memory activity`
 
 - ID: `TRUST-HARDENING.63`
   Status: `pending`
@@ -898,7 +898,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29 | `TRUST-HARDENING.44` | `pending` | A control still cannot say why a check fired, and a broken build reads as a pass. An instrument, so behind product work. |
 | 29.1 | `TRUST-HARDENING.19c` | `pending` | Remove the private retired builder while preserving its compatibility alias. |
 | 29.2 | `TRUST-HARDENING.19d` | `pending` | Remove the unreachable constant-source for-fold fallback. |
-| 29.3 | `TRUST-HARDENING.62` | `pending` | Count unresolved memory samples separately from proven zero and live values. |
 | 29.4 | `TRUST-HARDENING.66` | `pending` | Keep CI pin-check diagnostics on the repository volume before the next push. |
 | 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
 | 30 | `TRUST-HARDENING.60` | `pending` | Find the source of the intermittent guard warning after product work. |
@@ -1039,6 +1038,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-04` | `TRUST-HARDENING.62` | 33 focused checks, two archived Icarus replays, saved December traces and pinned mdBook. | Original write counts reproduce. The census separates unresolved samples, a steady nonzero value and a defined change. |
 | `2026-12-04` | `TRUST-HARDENING.13c2` | 64 self-test rows without HDL tools, isolated real two-plan census and planted mismatch, terminal control, historical summary digest, Python syntax and pinned mdBook. | Both plans prove the real seed to two cycles. The control confirms a planted difference, and the reports distinguish one-cycle proofs, unresolved cases and missing seeds. |
 | `2026-12-04` | `TRUST-HARDENING.13c1` | Real two-plan Yosys warning census, partial-plan warning control, 16 self-tests, Python syntax and pinned mdBook. | One completed seed per plan on the real sample. The denominator counts the completed runs and the census retains the warning printed before a failure. |
 | `2026-12-04` | `TRUST-HARDENING.13b` | Saved 33-pair report replay, real paired simulator run, skipped-simulator and rejection controls, 23 campaign self-tests, Python syntax and pinned mdBook. | The original 24 complete pairs reproduce. Sensitivity uses each profile's zero to three complete seeds. The real pair compares 256 defined values per arm, and the skipped pair earns no estimate. |
@@ -1121,6 +1121,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.62` | `TRUST-HARDENING.62 — distinguish unresolved memory activity` | Keeps unknowns out of zero-write claims and requires a defined read change for live activity. |
 | `TRUST-HARDENING.13c2` | `TRUST-HARDENING.13c2 — report bounded netlist comparison coverage` | Gives each profile and plan its own complete proof denominator. |
 | `TRUST-HARDENING.13c1` | `TRUST-HARDENING.13c1 — report warning census sensitivity` | Gives a completed denominator for each profile and synthesis plan. |
 | `TRUST-HARDENING.13b` | `TRUST-HARDENING.13b — report paired campaign sensitivity` | Uses matched seeds within each profile and arm. |

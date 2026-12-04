@@ -22,9 +22,12 @@ harness's own plan:
 | `computed` | Yosys still computes it, so a stimulus might, as with `b == 64'h...` | The stimulus |
 | `gone` | Yosys removed it, as unused or an alias of another net | Nothing either way, and `constant` can undercount for this reason |
 
-**A memory gets its own column**, since a campaign that says it exercised memories should mean it. A read register
-that never leaves its starting zero is stuck, and the reason is read from its ports: `never written`, `only zero
-written`, or `never reads a word written non-zero`. Anything else reads `unexplained`, which would be a bug here.
+**A memory gets its own column.** Two distinct defined read values after reset count as `live`. A steady defined
+nonzero read and a trace with unresolved read values and no defined transition each get their own category. For a
+read that stays at a defined zero, the tool checks port values before each rising edge. It can report `never
+written`, `only zero written`, or `never reads a word written non-zero`. Unresolved write enables, enabled write
+data and relevant addresses get separate reasons. `unexplained` means the sampled ports predict a nonzero read
+despite the observed zero trace.
 
 **It cannot call a broken run clean.** A small design with one net of each kind, with the answers stated in advance,
 goes through the real tools first, and a wrong answer is a floor. So is an empty denominator, or a testbench that ran
@@ -33,7 +36,7 @@ fewer clock edges than vectors.
 ## How to run it
 
 ```bash
-python3 scripts/activity_census.py --self-test                 # 21 rows, 7 of them on real tools
+python3 scripts/activity_census.py --self-test                 # 33 rows, 7 of them on real tools
 python3 scripts/activity_census.py --seeds 5                   # every profile: over ten minutes
 python3 scripts/activity_census.py --seeds 2 --profiles default,all-live --vectors 64
 ```

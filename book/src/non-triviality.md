@@ -290,6 +290,13 @@ logic that never moved. Exposing that enable and the addresses took it to
 that never move only fell from 85.5 % to 84.4 %. So memories are not what held that
 profile still. [A constant selector was](#what-held-all-live-still).
 
+The activity census counts a memory as `live` when its read register takes at least
+two distinct defined values after reset. A steady nonzero value is reported separately.
+A read of `0, X, 0` is unresolved, while `0, X, 1` shows a defined change. When the
+read stays at a defined zero, the census checks the ports before each rising edge.
+An enabled write of `X` has unresolved data. A run of enabled writes with known
+addresses and zero data gives `only zero written`.
+
 **A top output can be constant too**, which is what [Rule 9](structural-rules.md)
 says is useless. Rule 9 counts dependencies and not values, and each of these has
 dependencies:
