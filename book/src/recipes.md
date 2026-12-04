@@ -660,6 +660,12 @@ jobs:
           profile: sv2023-upopts     # a curated knob preset (optional)
 ```
 
+The release workflow packages `anvil` and `anvil-mcp` together for Linux,
+macOS and Windows. Each macOS archive has its own architecture. The Intel
+job uses `macos-15-intel` and the Apple Silicon job uses `macos-15`.
+Each macOS archive contains the two executables and the README. The
+release's `SHA256SUMS` records the archive digests.
+
 The Action is a thin wrapper over the same `anvil hunt` engine — no Action-only
 path (decision `0017`). Its inputs are the `anvil hunt` flags mapped 1:1 plus
 `anvil-version` / `anvil-bin` / `artifact-name` / `fail-on-finding`; it exposes a

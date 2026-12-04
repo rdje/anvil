@@ -2652,7 +2652,8 @@ runner without the selected tools gets, and warns if some selected tool did not 
 missing tool is not a finding, so `findings = 0` alone would not show this. A clean sweep (`findings = 0`) is the **expected**
 result — a finding is a candidate downstream-tool bug, reproducible locally from
 the uploaded bundle's `repro.sh`. Prebuilt binaries come from the tag-triggered
-release workflow (`.github/workflows/release.yml`); see `book/src/recipes.md`
+release workflow (`.github/workflows/release.yml`), including separate Intel
+and Apple Silicon macOS archives. See `book/src/recipes.md`
 ("Continuously fuzz a downstream tool in CI") and the `ci-github-action`
 Knowledge Map card.
 

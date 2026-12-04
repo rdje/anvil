@@ -388,9 +388,21 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.14 — verify warning claims against run reports`
 
 - ID: `TRUST-HARDENING.15`
-  Status: `pending`
+  Status: `active`
   Goal: `Confirm dependency audit, code coverage and a release process exist.`
-  Acceptance: `The search hits for cargo-audit and coverage tooling were incidental, and no tree owns a release process. Read what exists. For each, either it exists and is named here, or it gets a leaf with a measured reason, including what anvil-mcp version 0.1.0 means to a plugin user.`
+  Children: `TRUST-HARDENING.15a`, `TRUST-HARDENING.15b`
+
+- ID: `TRUST-HARDENING.15a`
+  Status: `done`
+  Goal: `Restore both hosted macOS release jobs.`
+  Acceptance: `The tag-triggered release matrix asks for retired macos-13 and macos-14 hosted images. GitHub retired them on 2025-12-04 and 2026-11-02 respectively. Select documented standard runner labels for Intel and Apple Silicon and preserve the existing target triples. The macOS tar step must emit just the two executables and README, including when input files have extended attributes. Verify the archive and digest locally without publishing.`
+  Verification: `2026-12-05. GitHub's macOS 13 changelog and actions/runner-images retirement guidance show both former labels retired. The standard runner table specifies macos-15-intel for x86_64 and macos-15 for arm64. The YAML comparison changes only the two labels and the tar metadata setting. The first package added three AppleDouble members from com.apple.provenance attributes, visible in Python tarfile. COPYFILE_DISABLE=1 prevents them in the control. Rust 1.95.0 locked builds pass for both targets. Executing the exact workflow packaging block yields exactly three expected members per archive, correct Mach-O architectures and matching SHA-256 files. Packaged native anvil reports 0.1.0, and anvil-mcp returns 0.1.0 and protocol 2024-11-05 over stdio. The hosted jobs and publishing step did not run. Workflow parse, pinned book and containment pass.`
+  Commit: `TRUST-HARDENING.15a — restore macOS release packaging`
+
+- ID: `TRUST-HARDENING.15b`
+  Status: `pending`
+  Goal: `Identify the dependency audit, coverage, release and MCP version contracts.`
+  Acceptance: `Find the current repository-owned recipes and verify their scope. Record the existing processes or schedule a leaf for each proven gap. Check what version anvil-mcp reports to a plugin and distinguish the Cargo package version, negotiated protocol and distribution tag.`
   Verification: `pending`
   Commit: `pending`
 
@@ -911,7 +923,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 22 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
+| 22.2 | `TRUST-HARDENING.15b` | `pending` | Verify dependency audit, coverage, release and MCP version contracts. |
 | 23 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
 | 24 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
@@ -1062,6 +1074,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.15a` | Official runner labels, workflow parse and structural diff, two locked macOS builds, exact archive checks, packaged MCP and pinned mdBook. | Both architectures produce three-member tarballs with matching digests. The native MCP handshake succeeds. Hosted execution remains unverified. |
 | `2026-12-05` | `TRUST-HARDENING.14` | Live two-plan Yosys report, false-zero and false-completion claims, inconsistent evidence control, 16 census self-tests and pinned mdBook. | The live claim matches 2/2 with zero warnings. False claims exit 1 and inconsistent evidence exits 2. |
 | `2026-12-05` | `TRUST-HARDENING.13d` | Live watcher, repeat, lock and status checks, typed acceptance finding, high-memory deferral, truncated journal and pinned mdBook. | Eight clean arms in the real campaign. The control file retains eight divergences, and the wrapper exits one while the instrument exits zero. |
 | `2026-12-05` | `TRUST-HARDENING.13c3c` | Focused Rust aggregation test, real two-plan matrix, resume, missing-executable control, matrix compile, pinned hygiene and pinned mdBook. | Each enabled tool and plan accepts 17 artifacts. The control records 17 incomplete Yosys invocations and 17 skipped Verilator checks. The first hook run rejected an oversized guide section. The detailed explanation stays in the book. |
@@ -1150,6 +1163,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.15a` | `TRUST-HARDENING.15a — restore macOS release packaging` | Replaces retired standard runners and keeps AppleDouble metadata out of tarballs. |
 | `TRUST-HARDENING.14` | `TRUST-HARDENING.14 — verify warning claims against run reports` | Verifies all three counts and identifies the source report by digest. |
 | `TRUST-HARDENING.13d` | `TRUST-HARDENING.13d — run a bounded daily local soak` | Runs a daily serial cohort and saves a verdict independent of instrument exit status. |
 | `TRUST-HARDENING.13c3c` | `TRUST-HARDENING.13c3c — report tool matrix acceptance coverage` | Reports completed verdicts, incomplete invocations, and skips per tool and plan. |

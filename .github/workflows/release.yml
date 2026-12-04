@@ -50,9 +50,9 @@ jobs:
             os: ubuntu-latest
             cross_linux: true
           - target: x86_64-apple-darwin
-            os: macos-13
+            os: macos-15-intel
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-15
           - target: x86_64-pc-windows-msvc
             os: windows-latest
     steps:
@@ -94,7 +94,7 @@ jobs:
           pkg="anvil-${tag}-${target}"
           mkdir -p "stage/${pkg}" dist
           cp "${bin}/anvil" "${bin}/anvil-mcp" README.md "stage/${pkg}/"
-          tar -czf "dist/${pkg}.tar.gz" -C "stage/${pkg}" anvil anvil-mcp README.md
+          COPYFILE_DISABLE=1 tar -czf "dist/${pkg}.tar.gz" -C "stage/${pkg}" anvil anvil-mcp README.md
           ( cd dist && shasum -a 256 "${pkg}.tar.gz" > "${pkg}.tar.gz.sha256" )
 
       - name: Package (Windows zip)
