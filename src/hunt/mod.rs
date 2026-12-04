@@ -80,9 +80,8 @@ pub struct HuntRequest {
     /// divergence (`detection == "acceptance_divergence"`, with
     /// [`HuntFailure::divergence`] carrying the report). Computed from the tools
     /// `validate` already ran (no re-validation) via
-    /// [`crate::divergence::classify_report`]; a divergence is not minimized (the
-    /// `validate` oracle can't preserve a cross-tool disagreement, like
-    /// `cross_sim_mismatch`). Default-off behaviour is `false`.
+    /// [`crate::divergence::classify_report`]. Comparison keeps the original
+    /// artifact for disagreement and timeout findings. Defaults to `false`.
     pub divergence: bool,
     /// When set, emit a self-contained **reproducer bundle** directory
     /// `<bundle_root>/<run_id>/` per finding (`repro.sv`, `knobs.json`,
@@ -170,23 +169,20 @@ pub struct HuntFailure {
     pub seed: u64,
     /// Content-addressed `run_id` of the failing artifact.
     pub run_id: String,
-    /// The first tool that rejected/warned (e.g. `verilator`,
-    /// `yosys-without-abc`).
+    /// The first failing tool associated with this finding.
     pub failing_tool: String,
     /// The exact reproducible command line of the failing tool.
     pub failing_argv: Vec<String>,
     /// The first warning/error line, when the invocation parsed one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub first_error: Option<String>,
-    /// `"reject"` (non-zero exit), `"warning"` (clean exit, warning folded into
-    /// `success == false`), `"cross_sim_mismatch"` (the two simulators disagreed
-    /// on a validate-clean artifact), or `"acceptance_divergence"` (one selected
-    /// tool accepted the same artifact another rejected/warned).
+    /// The observed result, such as `"reject"`, `"warning"`, `"crash"`,
+    /// `"timeout"`, `"interrupted"`, `"cross_sim_mismatch"`, or
+    /// `"acceptance_divergence"`.
     pub detection: String,
     /// The auto-minimize result, when `HuntRequest::minimize` was set. Absent
-    /// for a `cross_sim_mismatch` or `acceptance_divergence` finding — the
-    /// `validate`-based minimize oracle only shrinks parse/synth failures, not a
-    /// trace disagreement or a cross-tool acceptance disagreement.
+    /// for cross-simulator disagreements, acceptance disagreements, and
+    /// timeouts reported with acceptance comparison enabled.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub minimized: Option<HuntMinimized>,
     /// The cross-simulator agreement report, present on a `cross_sim_mismatch`
@@ -346,10 +342,21 @@ pub struct HuntReport {
     pub summary: HuntSummary,
 }
 
-/// The first tool invocation that did not succeed (a reject or a warning;
-/// `validate` folds both into `success == false`).
-fn first_failing_tool(tools: &[ToolInvocation]) -> Option<&ToolInvocation> {
-    tools.iter().find(|t| !t.success)
+/// The first tool that did not succeed. When reporting a disagreement, use
+/// a failing participant so the diagnostic and reproducer describe that result.
+fn first_failing_tool<'a>(
+    tools: &'a [ToolInvocation],
+    divergence: Option<&DivergenceReport>,
+) -> Option<&'a ToolInvocation> {
+    tools.iter().find(|tool| {
+        !tool.success
+            && divergence.is_none_or(|report| {
+                report
+                    .divergences
+                    .iter()
+                    .any(|group| group.tools.contains(&tool.tool))
+            })
+    })
 }
 
 /// Classify a failing invocation's `detection` string by deriving from the
@@ -470,7 +477,12 @@ fn mark_executable(path: &Path) {
 /// script — temp paths need no double-quote escaping, so they appear verbatim).
 /// A `cross_sim_mismatch` finding has no rejecting tool, so step 2 points the
 /// filer at the recorded `diff_sim` excerpt instead.
-fn repro_script(seed: u64, repro_validate: &ValidateReport, detection: &str) -> String {
+fn repro_script(
+    seed: u64,
+    repro_validate: &ValidateReport,
+    detection: &str,
+    divergence: Option<&DivergenceReport>,
+) -> String {
     let mut s = String::new();
     s.push_str("#!/usr/bin/env bash\n");
     s.push_str(&format!(
@@ -494,7 +506,7 @@ fn repro_script(seed: u64, repro_validate: &ValidateReport, detection: &str) -> 
         .join(format!("{}.sv", repro_validate.top))
         .display()
         .to_string();
-    match first_failing_tool(&repro_validate.tools) {
+    match first_failing_tool(&repro_validate.tools, divergence) {
         Some(t) => {
             let cmd = t
                 .argv
@@ -588,7 +600,12 @@ fn write_bundle(
     let script_path = dir.join("repro.sh");
     std::fs::write(
         &script_path,
-        repro_script(seed, repro_validate, &verdict.detection),
+        repro_script(
+            seed,
+            repro_validate,
+            &verdict.detection,
+            verdict.divergence.as_ref(),
+        ),
     )
     .with_context(|| format!("write {}", script_path.display()))?;
     mark_executable(&script_path);
@@ -756,8 +773,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
             continue;
         }
 
-        // A finding: at least one tool rejected/warned on legal-by-construction
-        // RTL — a candidate downstream-tool bug.
+        // An unsuccessful check, with the specific tool result below.
         verdicts.push(HuntVerdict {
             seed,
             run_id: run_id.clone(),
@@ -767,8 +783,14 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
             tools_not_run: report.tools_not_run.clone(),
         });
 
+        let divergence = if req.divergence {
+            let dr = classify_report(&report);
+            dr.diverged.then_some(dr)
+        } else {
+            None
+        };
         let (failing_tool, failing_argv, first_error, detection) =
-            match first_failing_tool(&report.tools) {
+            match first_failing_tool(&report.tools, divergence.as_ref()) {
                 Some(t) => (
                     t.tool.clone(),
                     t.argv.clone(),
@@ -780,19 +802,6 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                 None => (String::new(), Vec::new(), None, "reject".to_string()),
             };
 
-        // Optional acceptance-divergence classification (no re-validation — the
-        // tools `validate` already ran are classified). A finding *diverges* only
-        // when some tool accepted the SAME artifact another rejected/warned — a
-        // sharper cross-tool downstream-bug signal than a bare reject. When it
-        // does, this is an `acceptance_divergence` finding; the `failing_tool` /
-        // `failing_argv` / `first_error` still point at the first rejecting tool
-        // so `repro.sh` re-runs it.
-        let divergence = if req.divergence {
-            let dr = classify_report(&report);
-            dr.diverged.then_some(dr)
-        } else {
-            None
-        };
         let detection = if divergence.is_some() {
             "acceptance_divergence".to_string()
         } else {
@@ -818,8 +827,11 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
         // knows "some tool fails", so shrinking can destroy the cross-tool
         // disagreement (the accepting tool may start rejecting the smaller
         // config) — the same reason a `cross_sim_mismatch` is not minimized.
+        // With divergence enabled, keep a deadline report focused on the
+        // original attempt and leave the minimization budget unused.
+        let deadline_report = req.divergence && failure.detection == "timeout";
         let mut bundled_minimized = false;
-        if req.minimize && failure.divergence.is_none() {
+        if req.minimize && failure.divergence.is_none() && !deadline_report {
             let mopts = MinimizeOptions {
                 validate: req.validate.clone(),
                 max_oracle_calls: req.max_oracle_calls,
@@ -1082,9 +1094,9 @@ mod tests {
             tool_inv(false, Some(1)),
             tool_inv(false, Some(0)),
         ];
-        let f = first_failing_tool(&tools).expect("a failing tool");
+        let f = first_failing_tool(&tools, None).expect("a failing tool");
         assert_eq!(f.exit_code, Some(1));
-        assert!(first_failing_tool(&[tool_inv(true, Some(0))]).is_none());
+        assert!(first_failing_tool(&[tool_inv(true, Some(0))], None).is_none());
     }
 
     /// The report round-trips through serde (the wire contract the MCP `hunt`
@@ -1448,7 +1460,7 @@ mod tests {
             declined: None,
             tools_not_run: Vec::new(),
         };
-        let script = repro_script(9, &clean, "cross_sim_mismatch");
+        let script = repro_script(9, &clean, "cross_sim_mismatch", None);
         assert!(script.contains("anvil --seed 9 --config knobs.json > repro.sv"));
         assert!(script.contains("cross-simulator mismatch"));
         assert!(script.contains("hunt-verdict.json"));
@@ -1469,7 +1481,7 @@ mod tests {
             declined: None,
             tools_not_run: Vec::new(),
         };
-        let script = repro_script(9, &clean, "crash");
+        let script = repro_script(9, &clean, "crash", None);
         assert!(script.contains("a simulator failed"), "{script}");
         assert!(script.contains("(crash)"), "{script}");
         assert!(script.contains("diff_sim.fault"), "{script}");

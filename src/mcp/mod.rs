@@ -507,12 +507,10 @@ impl McpServer {
                 },
                 "divergence": {
                     "type": "boolean",
-                    "description": "Also classify acceptance divergence on each finding (default false): \
-                                    when the selected tools disagree on legality (one accepts while \
-                                    another warns/rejects), the finding is refined to \
-                                    detection=acceptance_divergence and carries the DivergenceReport. \
-                                    Not minimized — the validate oracle can't preserve a cross-tool \
-                                    disagreement."
+                    "description": "Compare the selected tools' acceptance results (default false). \
+                                    A disagreement reports detection=acceptance_divergence with a \
+                                    DivergenceReport. Tool deadlines stay separate. Disagreement and \
+                                    timeout findings keep the original artifact."
                 }
             },
             "additionalProperties": false

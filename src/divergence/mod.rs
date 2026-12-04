@@ -255,12 +255,10 @@ fn classify_divergences(verdicts: &[ToolDecision]) -> Vec<Divergence> {
     };
     let accepts = tools_with(ToolVerdict::Accept);
     let warns = tools_with(ToolVerdict::Warn);
-    // A crash or a hang is also a tool not accepting what another accepted, and each
-    // tool's own verdict in the report says which it was. An interrupted run gave no
-    // opinion, so it sides with nobody.
+    // Keep an observed crash on the rejecting side. An interruption or a deadline
+    // has no acceptance result, so it stays in the per-tool verdicts.
     let mut rejects = tools_with(ToolVerdict::Reject);
     rejects.extend(tools_with(ToolVerdict::Crash));
-    rejects.extend(tools_with(ToolVerdict::Timeout));
 
     let mk = |kind: &str, a: &[String], b: &[String]| -> Option<Divergence> {
         if a.is_empty() || b.is_empty() {
@@ -408,11 +406,10 @@ mod tests {
         assert_eq!(divs[0].tools, vec!["verilator", "yosys-without-abc"]);
     }
 
-    /// A tool crashing or hanging on what another accepts is a disagreement, reported
-    /// under the same kind with its own verdict alongside. A tool stopped from outside
-    /// gave no opinion, so it disagrees with nobody.
+    /// A crash still contributes to a disagreement. A tool stopped by a deadline
+    /// or from outside keeps its own verdict without entering a disagreement.
     #[test]
-    fn a_crash_or_hang_diverges_and_a_stop_from_outside_does_not() {
+    fn a_crash_diverges_but_timeouts_and_interruptions_stay_separate() {
         let accepted = || to_decision(&inv("verilator", true, Some(0)));
         let crashed = ToolInvocation {
             signal: Some(11),
@@ -429,8 +426,14 @@ mod tests {
             ..inv("yosys-with-abc", false, None)
         };
         let divs = classify_divergences(&[accepted(), to_decision(&hung)]);
-        assert_eq!(divs.len(), 1);
+        assert!(divs.is_empty());
         assert_eq!(to_decision(&hung).verdict, ToolVerdict::Timeout);
+
+        let rejected = to_decision(&inv("iverilog-compile", false, Some(1)));
+        let divs = classify_divergences(&[accepted(), to_decision(&hung), rejected]);
+        assert_eq!(divs.len(), 1);
+        assert_eq!(divs[0].kind, "accept_reject");
+        assert_eq!(divs[0].tools, vec!["iverilog-compile", "verilator"]);
 
         let stopped = ToolInvocation {
             signal: Some(15),

@@ -27985,3 +27985,10 @@ report. The affected pair lacks complete coverage, and any separate
 observed rejection remains visible by its signature. The normalization
 removes generated file locations and module numbers. The campaign saves
 each finished arm as a JSON line on the repository volume.
+
+## 2026-12-04 — Keep tool deadlines outside acceptance disagreements
+
+The shared cross-tool classifier keeps a deadline in the tool's own verdict.
+When another tool actually rejects, the hunt diagnostic and replay command
+use a failing member of the reported disagreement. A deadline alone in
+comparison mode preserves the original attempt and its time limit.

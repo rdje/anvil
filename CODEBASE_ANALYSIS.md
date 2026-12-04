@@ -1360,6 +1360,8 @@ src/
 │                     sandbox loop), then classifies disagreement: a `Divergence`
 │                     per present pair-class (`accept_reject`/`accept_warn`/
 │                     `warn_reject`), deterministic (sorted tools, fixed order).
+│                     Timeouts stay in the individual decisions, outside those
+│                     groups. Hunt points a disagreement at a failing member.
 │                     Yosys `both` ⇒ two labelled verdicts, so without-abc-vs-
 │                     with-abc is itself a divergence. Adds no generator path and
 │                     no behavioural oracle (decision `0004`). `.2c.1` adds the pure

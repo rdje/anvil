@@ -331,7 +331,7 @@ downstream-clean, nothing to shrink), `reductions` (which knobs shrank), and
 The **turnkey loop**: fuzz a deterministic seed sweep, run the vetted tools on
 each artifact, detect any reject/warning (and, with `diff_sim`, a cross-simulator
 trace mismatch; and, with `divergence`, a cross-tool acceptance disagreement),
-auto-`minimize` each failure, and return a structured `HuntReport`. A thin shim
+auto-`minimize` eligible failures, and return a structured `HuntReport`. A thin shim
 over `validate`/`minimize` — no detector or minimizer of its own. Each failing
 `run_id` is cached so `anvil://artifact/<run_id>/{sv,introspection}` resolve.
 
@@ -345,10 +345,10 @@ over `validate`/`minimize` — no detector or minimizer of its own. Each failing
 | `profile` | string | no | none | a curated knob preset, layered on `config` |
 | `tools` | array | no | `["verilator","yosys"]` | |
 | `yosys_mode` | enum | no | `"without-abc"` | |
-| `minimize` | boolean | no | `true` | auto-minimize each failure |
+| `minimize` | boolean | no | `true` | shrink eligible failures |
 | `max_oracle_calls` | integer ≥ 1 | no | `200` | per-failure minimize ceiling |
 | `diff_sim` | boolean | no | `false` | also check cross-simulator trace agreement. If a simulator is absent the seed stays clean and was not compared, and the result says so |
-| `divergence` | boolean | no | `false` | also classify cross-tool acceptance divergence on each finding |
+| `divergence` | boolean | no | `false` | Compare cross-tool acceptance results. Disagreements and timeouts keep their original artifacts. |
 
 **Result** — a `HuntReport`: `lane`, `base_seed`, `seeds`, a `verdicts` array
 (per-seed `run_id` + verdict), a `failures` array (each with `seed`, `run_id`,
@@ -431,10 +431,10 @@ itself a divergence).
 > [Acceptance divergence across tools](synthesizability.md#acceptance-divergence-across-tools).
 
 **Result** — a `DivergenceReport`: `run_id`, `lane`, `kind`, `top`, `sandbox`, a
-`verdicts` array of per-tool `accept`/`warn`/`reject`/`crash`/`timeout`/`interrupted`
-decisions, `diverged`, the
-classified `divergences` (each `{ kind, tools }` with `kind` =
-`accept_reject` / `accept_warn` / `warn_reject`), and `declined`.
+`verdicts` array of per-tool decisions, `diverged`, the classified `divergences`
+(each `{ kind, tools }` with `kind` = `accept_reject` / `accept_warn` / `warn_reject`),
+and `declined`. A timeout stays in the corresponding tool decision and contributes
+to no disagreement group. Here the no-ABC Yosys run reached its deadline.
 
 ```json
 { "name": "divergence", "arguments": { "seed": 42, "tools": ["verilator","yosys"], "yosys_mode": "both" } }
@@ -443,7 +443,7 @@ classified `divergences` (each `{ kind, tools }` with `kind` =
 { "run_id": "3f1c…", "lane": "dut", "kind": "module", "top": "mod_42_0000",
   "sandbox": ".cache/anvil-sandbox/anvil-divergence-3f1c…-p8421",
   "verdicts": [ { "tool": "verilator", "verdict": "accept", "exit_code": 0 },
-                { "tool": "yosys-without-abc", "verdict": "accept", "exit_code": 0 },
+                { "tool": "yosys-without-abc", "verdict": "timeout", "exit_code": null },
                 { "tool": "yosys-with-abc", "verdict": "accept", "exit_code": 0 } ],
   "diverged": false, "divergences": [] }
 ```

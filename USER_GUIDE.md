@@ -2474,11 +2474,14 @@ byte-identical contract. Full chapter:
 fuzz → detect → minimize loop as one command. It fuzzes a deterministic seed
 sweep, runs the vetted downstream tools on each generated artifact, treats any
 reject **or** warning (and, with `--diff-sim`, a cross-simulator trace mismatch)
-as a finding, auto-minimizes each failure, and prints a structured `HuntReport`
+as a finding, minimizes eligible failures, and prints a structured `HuntReport`
 as JSON to stdout. It is a thin shim over the same loop the MCP `hunt` tool
 drives — the CLI is never a superset of the API (decision `0017`).
-A tool that crashes or hangs is reported as `crash` or `timeout` rather than `reject`, and one
-stopped from outside as `interrupted`. Each tool has a 600 s deadline, which
+Tool failures retain their `crash`, `timeout` or `interrupted` result.
+With `--divergence`, a deadline stays a timeout even when another tool
+accepts the artifact. In comparison mode, a timeout report keeps the original
+attempt and skips minimization. A disagreement names its failing participant
+in the diagnostics and replay bundle. Each tool has a 600 s deadline, which
 `ANVIL_TOOL_DEADLINE_SECS` overrides.
 
 Use the campaign driver to compare each curated configuration with a
@@ -2535,7 +2538,7 @@ against the struct, so a new hunt flag cannot ship undocumented. clap's built-in
 | `--no-minimize` | (minimize on) | Report failures as-found instead of shrinking them. |
 | `--budget N` | `200` | Per-failure ceiling on minimize `validate` evaluations. |
 | `--diff-sim` | off | Also assert cross-simulator trace agreement on each clean artifact. Each seed reports whether it ran and what it compared, and if it did not run on a seed the terminal says so. |
-| `--divergence` | off | Also classify cross-**tool** acceptance divergence on each artifact — a finding where some tool accepted while another warned/rejected becomes a `detection = "acceptance_divergence"` finding (not minimized: the `validate` oracle can't preserve a cross-tool *disagreement*). |
+| `--divergence` | off | Compare the tools' acceptance results. A disagreement reports `detection = "acceptance_divergence"` with the individual tool verdicts. A deadline stays separate. Disagreement and timeout findings keep the original artifact. |
 | `--out <dir>` | (none) | Write a self-contained reproducer bundle directory per finding (`repro.sv`, `knobs.json`, `introspection.json`, `hunt-verdict.json`, `tool-logs/`, a one-command `repro.sh`). |
 
 <!--/enum:hunt-flags-->

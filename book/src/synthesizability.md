@@ -1018,8 +1018,7 @@ disagreement. The unit of comparison is a *labelled tool*, so
 `--yosys-mode both` contributes two labelled verdicts and a
 without-abc-vs-with-abc disagreement is itself a divergence.
 
-A tool can also fail in ways that are not an opinion on the artifact, so a run gets
-one of six verdicts:
+Each tool run records one of these verdicts.
 
 | Verdict | What happened | `anvil hunt` reports it as |
 | --- | --- | --- |
@@ -1029,11 +1028,14 @@ one of six verdicts:
 | `crash` | Died on a fault such as a segmentation fault or abort, exited `128` plus that signal as a wrapper script reports one, or reported an internal fault in itself | `crash` |
 | `timeout` | Passed its deadline and was killed | `timeout` |
 | `interrupted` | Stopped from outside, by the memory guard or Ctrl-C | `interrupted` |
+| `not_started` | The process could not start | Skipped tool or `not_started` |
 
-A crash is a tool bug whatever the input was, so it no longer hides among ordinary
-rejections. An interrupted run says nothing about the tool or the artifact. In the
-divergence classes below, a crash or a timeout counts on the rejecting side, with
-the tool's own verdict shown next to it, and an interrupted tool sides with nobody.
+The cross-tool comparison groups an observed crash with rejections and
+preserves its distinct `crash` verdict. Timeouts, interruptions and tools
+that did not start stay outside the disagreement groups. If Verilator
+accepts and Yosys reaches its deadline, the check reports a timeout. If
+another tool completes and rejects the same artifact, the disagreement and
+replay command identify that rejection.
 
 **Every tool has a deadline of 600 seconds**, so one hung tool cannot stall a sweep.
 Change it with `ANVIL_TOOL_DEADLINE_SECS`. Past the deadline the tool is killed along

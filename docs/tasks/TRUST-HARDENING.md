@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Quality / robustness`
 - Created: `2026-11-06`
-- Last updated: `2026-12-03`
+- Last updated: `2026-12-04`
 - Owner: repo-local workflow (owner directive 2026-11-06: robust, rock-solid, trustworthy)
 
 ## Goal
@@ -777,18 +777,17 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.68`
-  Status: `pending`
+  Status: `done`
   Goal: `Keep a tool deadline from reading as a legality disagreement.`
   Acceptance: `Trace classify_report into hunt, CLI, MCP and tool_matrix, and reconcile the accept_reject contract with its current inclusion of ToolVerdict::Timeout. Preserve the timeout observation and real accept-versus-reject coverage. Verify a tool deadline through the public result and retain a matched accepted/rejected control. Schedule immediately after .7b, which reads the typed per-tool results for its census.`
-  Verification: `2026-12-04. The first 43 arms of the paired acceptance campaign record eight acceptance_divergence results with only Yosys timeouts and accepts, and no warning or rejection. classify_divergences appends Timeout to the reject group, which is the direct cause. The journal includes both Yosys plans and 15-second deadline messages. The older classifier intentionally grouped timeouts as nonaccepts, while the named accept_reject result is used as a legality signal. The census has enough per-tool evidence to keep these deadline outcomes separate.`
-  Commit: `pending`
+  Verification: `2026-12-04. Ten of the 66 comparison arms previously reported acceptance_divergence from accepts and Yosys timeouts alone. The shared classifier grouped Timeout with Reject. A one-second controlled CLI deadline now reports timeout and preserves the original artifact, and a mixed deadline and rejection reports only the accepting and rejecting participants. The emitted replay uses the rejecting ABC plan and reproduces its controlled exit. MCP stdio confirms both direct comparison results and the hunt timeout. Verilator 5.054 and Yosys 0.68+post repeat the timeout on curated all-live seed 2 at an eight-second deadline. Twenty-two focused Rust tests pass, including the public accept/reject control, tool_matrix and crash classification. The version comparison retains its existing results.`
+  Commit: `TRUST-HARDENING.68 — keep deadlines out of tool disagreements`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 15.2 | `TRUST-HARDENING.68` | `pending` | Separate tool deadlines from legality divergence after the paired census. |
 | 16 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
 | 17 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
 | 18 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
@@ -966,6 +965,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-04` | `TRUST-HARDENING.5` | Live `scripts/downstream_tool_drift.py`, matching and single-version PATH controls, failed version command, missing evidence and unknown gate controls, pinned mdBook and live-doc containment. | All 19 plans are named. Four plans show recorded version drift. Fifteen lack a version record. Matching stubs pass, a one-version change returns 1, and unavailable or invalid comparisons return 2. |
 | `2026-12-04` | `TRUST-HARDENING.7a` | Two 33-pair derive-only runs, a real types-max seed 5 pair, invalid-width and wrong-seed report controls, ordinary profile output, drift probe, pinned mdBook and live-doc containment. | All 66 configs per run validate and repeat byte for byte. Both real arms pass every selected tool plan. The width control never reaches hunt and the wrong-seed report is refused. |
 | `2026-12-04` | `TRUST-HARDENING.7b` | The 66-arm bounded comparison, checked journal continuation, structured and terminal report controls, typed deadline and rejection controls, pinned mdBook and live-doc containment. | Both arms pass in all 24 fully observed pairs. Three pairs have language skips and six time out. No warning or rejection signatures are recorded. The continuation reuses the 43 saved cases and finishes the other 23. |
+| `2026-12-04` | `TRUST-HARDENING.68` | Controlled CLI cases and replay, three MCP calls, real all-live seed 2, 22 release tests across the classifier, hunt, MCP and tool_matrix, Cargo check, pinned hygiene and mdBook, live-doc containment. | A deadline stays separate and a real disagreement retains only its participants. The replay runs the rejecting plan. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -1037,6 +1037,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.5` | `TRUST-HARDENING.5 — detect downstream tool version drift` | Compares locally installed HDL tools with documented matrix runs and names the plans that need revalidation. |
 | `TRUST-HARDENING.7a` | `TRUST-HARDENING.7a — run matched deterministic knob subsets` | Derives and validates a curated and omitted-feature arm for each RTL seed, then runs the same downstream plans on both. |
 | `TRUST-HARDENING.7b` | `TRUST-HARDENING.7b — measure paired downstream coverage` | Saves each arm durably on-volume, counts complete matched pairs and records the bounded comparison. |
+| `TRUST-HARDENING.68` | `TRUST-HARDENING.68 — keep deadlines out of tool disagreements` | Preserves timeout outcomes and points the hunt diagnostic and replay at the actual disagreement. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |
@@ -1086,6 +1087,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 ## Changelog
 
+- `2026-12-04`: `.68` separates tool deadlines after the `.7b` comparison.
 - `2026-12-03`: `.59` closed with a module replay report example. `.8d3` awaits operator review.
 - `2026-12-02`: `.8d2.2` and `.8d2` closed. Local replays preserve original source. `.58` owns restoring a skipped column on resume.
 - `2026-12-02`: `.8d2.1` closed. Matched hierarchical modules prove separately after a timeout. `.8d2.2` owns local counterexample replay.

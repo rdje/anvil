@@ -672,10 +672,9 @@ struct HuntCommand {
     #[arg(long)]
     diff_sim: bool,
 
-    /// Also classify acceptance divergence on each finding: when the selected
-    /// tools disagree on legality (one accepts while another warns/rejects), the
-    /// finding is reported as `detection=acceptance_divergence` with the
-    /// per-tool verdicts. Not minimized (the disagreement can't survive shrinking).
+    /// Compare the selected tools' acceptance results. A disagreement reports
+    /// `detection=acceptance_divergence` with the per-tool verdicts. Tool deadlines
+    /// stay separate. Disagreement and timeout findings keep the original artifact.
     #[arg(long)]
     divergence: bool,
 

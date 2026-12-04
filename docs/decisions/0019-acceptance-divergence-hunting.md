@@ -132,6 +132,12 @@ equal". The classifier reports the disagreement kind by the strongest axis prese
 - `version_mismatch` — same tool *kind*, two pinned versions, different verdict
   (the `.2e` tool-version axis; see §5).
 
+2026-12-04 update (`TRUST-HARDENING.68`). Cross-tool groups use completed
+acceptance decisions and tool crashes. A deadline stays a per-tool `timeout`
+result and contributes to no cross-tool group. When a third tool produces an
+actual disagreement alongside a timeout, hunt uses the failing participant
+for the primary diagnostic and replay command.
+
 The unit of comparison is a **labelled tool**: `verilator`, `yosys-without-abc`,
 `yosys-with-abc`, `iverilog` (and, at `.2e`, `verilator@<label>` etc.). Yosys
 `--yosys-mode both` therefore contributes *two* labelled verdicts, so a
