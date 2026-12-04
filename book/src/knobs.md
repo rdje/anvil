@@ -160,29 +160,21 @@ Control the size and topology of generated modules.
 
 ### Process-safety governor (runtime, not generation)
 
-These knobs guard `anvil`'s **own process memory** on a RAM-limited
-host; they never change emitted RTL, so they sit apart from the
-structural knobs above. They complement `scripts/ram_guard.sh`
-(which guards *external* heavy jobs from the outside) by guarding the
-generator from the inside — catching a huge-`--count` or
-single-pathological-module balloon that a coarse external poll can
-outrun.
+These knobs let a bulk `--out` run stop before starting its next module
+or design, including the first. Completed RTL remains on disk.
 
-- `max_rss_mb` — abort a `--out` run once this process's resident set
-  (RSS) reaches this many MiB. Sentinel `0` = off (the default).
-- `ram_abort_pct` — abort once host used RAM reaches this percentage
-  (`1..=100`). Sentinel `0` = off. Mirrors `scripts/ram_guard.sh`'s
-  reads (macOS `memory_pressure` "free percentage"; Linux
-  `/proc/meminfo` `MemAvailable`).
+- `max_rss_mb` sets the sampled process resident set (RSS) threshold
+  in MiB. The default `0` disables the RSS check.
+- `ram_abort_pct` sets the sampled host used-RAM threshold (`1..=100`).
+  The default `0` disables the host check. The readings match
+  `scripts/ram_guard.sh` (macOS `memory_pressure` "free percentage" and
+  Linux `/proc/meminfo` `MemAvailable`).
 
-When armed, the governor is sampled **between** finished
-modules/designs (decline-to-start-more), never mid-cone — it stops the
-run cleanly with a deterministic non-zero exit (code `99`, matching the
-shell guard) and a stderr message naming the seed + effective knobs,
-rather than mutilating a built module (which would emit invalid RTL and
-break valid-by-construction). RSS is checked before host-%, since a
-single-process balloon can outrun the host signal. Each OS read is
-best-effort: an unreadable sample never aborts a healthy run.
+A sample at or above either enabled threshold stops the batch with
+exit code `99` and reports the reason, seed, and effective knobs to
+stderr. If both thresholds are reached, the diagnostic reports RSS
+first. Each OS read is best-effort. Use `scripts/ram_guard.sh` to poll
+host memory during the construction of a single artifact.
 
 > **Measurement-doctrine note.** The doctrine above ("every knob must
 > have a metric that captures its effect on *generated output*") does

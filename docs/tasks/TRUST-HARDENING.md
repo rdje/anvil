@@ -258,10 +258,22 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.10b — check IR at settled pass boundaries`
 
 - ID: `TRUST-HARDENING.11`
-  Status: `pending`
+  Status: `active`
   Goal: `A scale ladder: how large can ANVIL go, and what does it cost?`
+  Children: `TRUST-HARDENING.11a`, `TRUST-HARDENING.11b`
+
+- ID: `TRUST-HARDENING.11a`
+  Status: `done`
+  Goal: `Report the generation governor's actual checkpoint boundary.`
+  Acceptance: `The abort message claims it stopped before the host danger zone even when a checkpoint already samples 97% used RAM. Report where generation stopped and retain the sampled reason, seed, effective knobs, exit 99 and completed RTL. Align CLI help and the book and guide with checkpoint sampling and the soft node budget.`
+  Verification: `2026-12-04. A macOS pressure-command test double supplies 10% then 97% used RAM to anvil --count 2 --ram-abort-pct 95. At 92dfc8a6 both runs exit 99 and claim they stopped before the danger zone. The rebuilt CLI reports the checkpoint and preserves one flat and three hierarchical RTL files byte for byte. Both partial manifests are unterminated. On the host, --max-rss-mb 1 trips before the first output with exit 99 and zero RTL files. Both rebuilt help entries describe the checkpoint. All 11 focused governor tests and four book-example tests pass, along with cargo check --all-targets, pinned hygiene and pinned mdBook.`
+  Commit: `TRUST-HARDENING.11a — report actual memory checkpoints`
+
+- ID: `TRUST-HARDENING.11b`
+  Status: `deferred`
+  Goal: `Measure generation time and peak resident memory against realized design size.`
   Acceptance: `No record found states generation time and memory against design size. Measure a ladder with peak memory and time under ram_guard, find what breaks first, and publish the limits. WORKLOAD-MEMORY-SAFETY may hold part of this, so read it first.`
-  Verification: `pending`
+  Verification: `2026-12-04 preparation. Untimed seed 42 controls at max_depth 3 and node budget 192 emitted 130 nodes in one flat definition and 192 across three depth-one definitions. The manifest reader counts actual definition files, nodes and bytes. The local timing parser reads macOS /usr/bin/time -l elapsed seconds and peak RSS bytes on a no-op. The serial harness is under .cache/scratch/generation-scale/. Measure separate batch-count and on-demand hierarchy-depth/branch ladders, with three trials where possible, a 25-second case cap, an 85% host watchdog and an optional 2 GiB checkpoint RSS threshold. Timing remains blocked until an operator-confirmed quiet window, peer release, and at least 6 GiB host headroom.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.12`
@@ -802,7 +814,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 18 | `TRUST-HARDENING.11` | `pending` | An unstated limit is a surprise waiting for a user. |
 | 19 | `TRUST-HARDENING.12` | `pending` | Today's first `.4d` test passed without its fix. |
 | 20 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
 | 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
@@ -957,6 +968,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-04` | `TRUST-HARDENING.11a` | Matched CLI aborts under a controlled pressure sample, actual low-RSS threshold, rebuilt CLI help, 11 governor tests, four book-example tests, Cargo check, pinned hygiene and mdBook. | Exit 99 reports the checkpoint. Previously completed flat and hierarchical RTL matches byte for byte. The startup RSS control emits zero RTL. |
 | `2026-12-03` | `TRUST-HARDENING.20d1` | Twenty paired generation seeds, all 18 campaign self-tests, and the old-rate negative control. | The profile gains 92 repeated arithmetic gates and retains 443 degenerate muxes. The old profile fails the arithmetic half of S17. |
 | `2026-12-03` | `TRUST-HARDENING.20d3` | Public `hunt_sweep.py` with Verilator and both Yosys plans. | `dedup-identity` seed 2 and `all-live` seed 1 completed clean, with zero declines. |
 | `2026-12-03` | `TRUST-HARDENING.61` | Baseline CLI matrix, rebuilt release help, and explicit/default seed comparisons. | The 1.0 threshold holds at e-graph, weaker levels admit repeated operands, and all 12 comparison outputs match the baseline RTL. |
@@ -1032,6 +1044,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.11a` | `TRUST-HARDENING.11a — report actual memory checkpoints` | Aligns the abort diagnostic, CLI help and book with sampled generation limits. |
 | `TRUST-HARDENING.20d1` | `TRUST-HARDENING.20d1 — exercise duplicate arithmetic operands` | Uses the unrestricted setting to reach the named arithmetic shape. |
 | `TRUST-HARDENING.20d3` | `TRUST-HARDENING.20d3 — verify paired synthesis on revised profiles` | Completes the paired-plan checks and closes the profile work. |
 | `TRUST-HARDENING.61` | `TRUST-HARDENING.61 — document the arithmetic duplication threshold` | Aligns command help and live usage guidance with the effective factorization rules. |

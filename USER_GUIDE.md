@@ -1182,34 +1182,28 @@ checkpoints). See `docs/decisions/0003-resource-safe-validation.md`.
 
 ### `anvil`'s own internal memory governor (opt-in)
 
-`scripts/ram_guard.sh` guards *external* jobs from the outside. For
-`anvil`'s **own** bulk-generation runs there is an opt-in governor that
-guards the process from the inside, so a very large `--count` or a
-single pathological `(seed, knobs)` cannot drive the host toward the
-reboot zone faster than an external poll can react. Two ceilings, both
-**off by default** (sentinel `0`) — when off, output is byte-identical:
+The opt-in governor checks memory before starting each module or
+design in a bulk `--out` run. Both thresholds default to `0`, which
+turns off sampling.
 
 ```bash
-# Stop the run once this process's resident set reaches 8 GiB.
+# Stop at a checkpoint if this process's resident set has reached 8 GiB.
 anvil --seed 42 --count 100000 --out ./gen --max-rss-mb 8192
 
-# Stop once host used RAM reaches 90% (macOS memory_pressure /
+# Stop at a checkpoint if host used RAM has reached 90% (macOS memory_pressure /
 # Linux /proc/meminfo, same reads as ram_guard.sh).
 anvil --seed 42 --count 100000 --out ./gen --ram-abort-pct 90
 ```
 
-The governor is sampled **between** generated modules/designs in the
-`--out` loop, never mid-construction: it declines to start more work
-rather than mutilating a half-built module (which would emit invalid
-RTL). On a trip it stops cleanly with exit code **99** (matching
-`ram_guard.sh`) and a stderr message naming the abort reason, the
-seed, and the full effective knobs, so the aborted run is reproducible.
-Output written before the abort is left in place (the trailing
-`manifest.json` array may be unterminated — expected for an aborted
-run). This complements the always-on per-module construction budget
-`max_nodes_per_module` (config-only; bounds one module's node arena):
-the node budget caps a *single* module's size, the governor caps the
-*process*.
+If a sampled threshold is reached, the governor exits **99** and
+reports the reason, seed, and effective knobs. Previously written RTL
+stays in place. The incomplete output may have an unterminated
+`manifest.json` array.
+
+Use the config-only `max_nodes_per_module` setting to steer individual
+module construction with a soft node budget. For a job that may use
+substantial memory within a single module or design,
+`scripts/ram_guard.sh` polls host memory while the job runs.
 
 ## Tool matrix sweeps
 

@@ -2,13 +2,10 @@
 //!
 //! Lets the `anvil` process sample **its own** resident set (RSS) and/or
 //! the **host's** used-RAM percentage at safe checkpoints (between
-//! modules/designs in the `--out` loop) and abort cleanly — deterministic
-//! non-zero exit, a stderr message naming the seed + effective knobs —
-//! *before* the host crosses a danger threshold. It complements
-//! `scripts/ram_guard.sh` (`RESOURCE-SAFE-TOOLING`), which guards
-//! *external* heavy jobs from the outside; this guards `anvil`'s own
-//! process from the inside, catching the single-pathological-module /
-//! huge-`--count` balloon that a 3-second external poll can outrun.
+//! modules/designs in the `--out` loop) and abort cleanly when a sample
+//! reaches a configured threshold. The exit status is 99 and stderr
+//! names the reason, seed, and effective knobs. `scripts/ram_guard.sh`
+//! can also monitor host memory while generation is in progress.
 //!
 //! ## Default-off / byte-identical
 //!
@@ -179,7 +176,7 @@ pub fn abort_message(reason: &AbortReason, seed: u64, cfg: &Config) -> String {
         serde_json::to_string(cfg).unwrap_or_else(|_| "<config serialization failed>".to_string());
     format!(
         "anvil: memory governor abort — {reason}.\n\
-         Run stopped cleanly before the host danger zone; output is partial.\n\
+         Generation stopped at an output checkpoint. The output directory is incomplete.\n\
          seed={seed}\n\
          effective knobs: {knobs}"
     )
@@ -434,6 +431,7 @@ mod tests {
         let msg = abort_message(&reason, 4242, &Config::default());
         assert!(msg.contains("memory governor abort"));
         assert!(msg.contains("--max-rss-mb 100"));
+        assert!(msg.contains("Generation stopped at an output checkpoint."));
         assert!(msg.contains("seed=4242"));
         assert!(msg.contains("effective knobs:"));
         // The effective knobs are the real serialized config.

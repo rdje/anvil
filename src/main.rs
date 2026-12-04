@@ -503,19 +503,15 @@ struct Cli {
     #[arg(long)]
     metrics: bool,
 
-    /// Opt-in memory governor (`WORKLOAD-MEMORY-SAFETY.4`): abort an
-    /// `--out` run once this process's resident set (RSS) reaches this
-    /// many MiB. `0` (default) = off / byte-identical. Sampled between
-    /// modules/designs; aborts cleanly with exit code 99 and a stderr
-    /// message naming the seed + effective knobs, before the host
-    /// danger zone. Complements `scripts/ram_guard.sh` from the inside.
+    /// Abort a bulk `--out` run with code 99 if process RSS is at or above
+    /// this many MiB before starting a module or design. Default 0 disables
+    /// sampling. Stderr reports the reason, seed, and effective knobs.
     #[arg(long)]
     max_rss_mb: Option<u64>,
 
-    /// Opt-in memory governor (`WORKLOAD-MEMORY-SAFETY.4`): abort an
-    /// `--out` run once host used RAM reaches this percentage
-    /// (`1..=100`). `0` (default) = off. Mirrors `scripts/ram_guard.sh`
-    /// (macOS `memory_pressure` / Linux `/proc/meminfo`).
+    /// Abort a bulk `--out` run with code 99 if host used RAM is at or
+    /// above this percentage (1–100) before starting a module or design.
+    /// Default 0 disables sampling.
     #[arg(long)]
     ram_abort_pct: Option<u32>,
 
