@@ -277,7 +277,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.12`
-  Status: `active`
+  Status: `done`
   Goal: `Measure the test suite on high-risk compaction and cone reasoning changes.`
   Children: `TRUST-HARDENING.12a`, `TRUST-HARDENING.12b`, `TRUST-HARDENING.12c`
 
@@ -289,11 +289,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.12a — verify compaction regression checks`
 
 - ID: `TRUST-HARDENING.12b`
-  Status: `pending`
+  Status: `done`
   Goal: `Check existing tests against three cone reasoning regressions and cover any genuine survivors.`
   Acceptance: `Using the same scoped library baseline as .12a, replay exact candidates for casez masking, an addend interval that wraps, and a greater-or-equal comparison at touching intervals in src/gen/cone/semantic.rs. A compile error or deadline is a separate outcome. Cover each genuine survivor with a focused test or a demonstrated equivalence. Retain the report for the six measured cases with explicit sample scope.`
-  Verification: `The .12a exact-replay journal at .cache/scratch/mutation-controls/run.mv2bwU/exact-results.jsonl contains three completed compaction outcomes. Its fourth case was cut off before the test verdict. Both scratch source files match the original revision byte for byte. Resume after checking the retained baseline log and the completed entries.`
-  Commit: `pending`
+  Verification: `2026-12-04. The serial continuation validates the saved 139-test baseline and three completed compaction outcomes. The casez mask edit and wrapped-addend edit compile and cause two and 11 failing tests respectively. Changing lhs_max < rhs_min to <= for Ge compiles and passes all 139 tests. The added regression calls build_comparison_gate with an unsigned two-bit input and constant 3. The first exact filter selected zero tests and the proof run stopped. The corrected filter runs the named case once on each side. It passes on the original code and fails on the reviewed edit with Constant { width: 1, value: 0 }. All 52 focused release cone tests, cargo check --all-targets, pinned hygiene and pinned mdBook pass. The measured result covers the six selected edits. The selector issue stays owned by .12c, deferred because the verified exact replay bypasses it.`
+  Commit: `TRUST-HARDENING.12b — cover equality at touching bounds`
 
 - ID: `TRUST-HARDENING.12c`
   Status: `deferred`
@@ -833,7 +833,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 19.2 | `TRUST-HARDENING.12b` | `pending` | Check cone reasoning controls and address genuine survivors. |
 | 20 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
 | 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
 | 22 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
@@ -987,6 +986,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-04` | `TRUST-HARDENING.12b` | Three serial cone controls, exact clean and edited comparison test, 52 focused cone tests, Cargo check, pinned hygiene and mdBook. | The original tests catch the mask and wrap edits. The added test catches the equality boundary edit, which folded a live unsigned comparison to zero. |
 | `2026-12-04` | `TRUST-HARDENING.12a` | Single-file mutation inventory, exact filter controls, isolated 139-test baseline and three build-and-test replays. | All compaction edits compiled and produced named failures of 17, 1 and 8 tests. The cap interrupted the first cone trial. |
 | `2026-12-04` | `TRUST-HARDENING.11a` | Matched CLI aborts under a controlled pressure sample, actual low-RSS threshold, rebuilt CLI help, 11 governor tests, four book-example tests, Cargo check, pinned hygiene and mdBook. | Exit 99 reports the checkpoint. Previously completed flat and hierarchical RTL matches byte for byte. The startup RSS control emits zero RTL. |
 | `2026-12-03` | `TRUST-HARDENING.20d1` | Twenty paired generation seeds, all 18 campaign self-tests, and the old-rate negative control. | The profile gains 92 repeated arithmetic gates and retains 443 degenerate muxes. The old profile fails the arithmetic half of S17. |
@@ -1064,6 +1064,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.12b` | `TRUST-HARDENING.12b — cover equality at touching bounds` | Adds a regression for the surviving comparison edit. |
 | `TRUST-HARDENING.12a` | `TRUST-HARDENING.12a — verify compaction regression checks` | Records sensitivity to lost compaction, domain remapping and flop rewriting. |
 | `TRUST-HARDENING.11a` | `TRUST-HARDENING.11a — report actual memory checkpoints` | Aligns the abort diagnostic, CLI help and book with sampled generation limits. |
 | `TRUST-HARDENING.20d1` | `TRUST-HARDENING.20d1 — exercise duplicate arithmetic operands` | Uses the unrestricted setting to reach the named arithmetic shape. |

@@ -2221,6 +2221,29 @@ mod tests {
     }
 
     #[test]
+    fn comparison_range_fold_keeps_ge_live_at_touching_bounds() {
+        let (mut m, mut pool) = fixture_with_inputs(1, 2, 0);
+        m.factorization_level = FactorizationLevel::None;
+        let input = 0;
+        let max = make_constant(&mut m, &mut pool, 2, 0b11);
+        let cmp = build_comparison_gate(&mut m, &mut pool, GateOp::Ge, input, max);
+        let result = &m.nodes[cmp as usize];
+
+        assert!(
+            matches!(
+                result,
+                Node::Gate {
+                    op: GateOp::Ge,
+                    operands,
+                    width: 1,
+                    ..
+                } if operands.as_slice() == [input, max]
+            ),
+            "x >= 2'b11 can be true or false for a two-bit input, got {result:?}"
+        );
+    }
+
+    #[test]
     fn comparison_range_fold_tracks_replicated_concat_correlation() {
         let (mut m, mut pool) = fixture_with_inputs(0, 1, 2);
         m.factorization_level = FactorizationLevel::None;

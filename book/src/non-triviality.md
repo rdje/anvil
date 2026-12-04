@@ -231,6 +231,22 @@ other shifts zero in every state, and neither ANVIL nor a Yosys warning
 flags them. How common that is across all gates, and whether those gates
 should fold, has not been measured yet.
 
+### Comparisons at a shared bound
+
+An unsigned two-bit input `x` ranges from `0` to `3`. In
+`x >= 2'b11`, the input's maximum equals the constant's value. The
+comparison is true when `x` equals `3` and false for `0`, `1`, or
+`2`. ANVIL keeps a comparison gate for this case. A rule that proves
+the result false when the left maximum is *at or below* the right
+minimum would lose the equality case.
+
+On December 4, 2026, the 139-test baseline detected deliberate edits
+that inverted `casez` masking and accepted a wrapped interval after
+adding a constant. The same tests passed when the greater-or-equal
+proof treated touching bounds as disjoint. The added two-bit case
+passes through the normal comparison builder and fails with the
+deliberate edit, which returns a constant zero.
+
 ## How much of a design moves
 
 Everything above is about whether an output depends on an input by its structure.
