@@ -328,8 +328,8 @@ Indexed by primary-input `PortId` (plus virtual ids for flops, tagged
 with the high bit set to live in a disjoint numeric space).
 
 Every `Node::Gate` caches its `DepSet` at construction time. The cache
-avoids recomputing dep-sets during the non-triviality check and keeps
-dep-set propagation cheap through arbitrarily deep gate trees.
+keeps dependency propagation cheap through arbitrarily deep gate trees
+and can retain dependencies from operands removed by rewrites.
 
 `FlopQ` is treated as a virtual dep source — its deps are
 `{virtual_id(flop)}`. For the *current* combinational cone's
@@ -345,7 +345,7 @@ In the generator:
 
 1. `Gate.operands[i].width` matches the per-op rule (see
    `book/src/algorithm.md`).
-2. `Gate.deps == union(operands[i].deps)`.
+2. The gate's dependency cache starts from the union of its operand dependencies.
 3. Every `NodeId` referenced as an operand exists in `Module.nodes`.
 4. Every `PortId` in `drives` is an output port.
 5. Every drive-root `NodeId` exists in `Module.nodes`.
@@ -361,11 +361,10 @@ In `validate.rs`:
 
 - Gate operands and drive roots refer to existing nodes. Each declared
   output has exactly one drive.
-- At output roots built from gates, an empty cached `DepSet` triggers
-  `TrivialOutput`. Literal roots pass this check. A cached dependency on an
-  unrelated input can satisfy the gate check. `TRUST-HARDENING.65` tracks
-  the caller-built output dependency contract. The generator also checks
-  its own output roots during finalization.
+- Caller-built outputs can be literals or constant expressions. For example,
+  `2'h1` and `{1'b0, 1'b1}` both pass the same structural checks. The
+  generator enforces its output non-triviality policy during finalization.
+  [Non-Triviality and Dependency Tracking](non-triviality.md) describes that policy.
 - `m.flops[idx].id == idx` for every dense flop-table slot.
 - Per-gate **arity**: each `GateOp` variant has a fixed or
   variadic-with-min operand count.

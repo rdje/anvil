@@ -129,6 +129,7 @@ pub enum ValidateError {
         q_width: u32,
         flop_width: u32,
     },
+    /// Legacy diagnostic for a gate output with an empty dependency cache.
     #[error("output cone for port {0} has empty dep-set (trivially constant)")]
     TrivialOutput(PortId),
     #[error("memory {mem} is malformed: {reason}")]
@@ -273,6 +274,7 @@ pub enum DesignValidateError {
 }
 
 /// Validate the structural invariants of a complete module before emission.
+/// Outputs may be driven by either literals or constant expressions.
 pub fn validate(m: &Module) -> Result<(), ValidateError> {
     // 1. Every NodeId referenced by an operand exists.
     for (idx, node) in m.nodes.iter().enumerate() {
@@ -604,17 +606,7 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
         }
     }
 
-    // 7. Cone roots have non-empty dep-sets.
-    for (port_id, node_id) in &m.drives {
-        let node = &m.nodes[*node_id as usize];
-        if let Node::Gate { deps, .. } = node {
-            if deps.is_empty() {
-                return Err(ValidateError::TrivialOutput(*port_id));
-            }
-        }
-    }
-
-    // 8. Per-gate operand widths and arity.
+    // 7. Per-gate operand widths and arity.
     for (idx, node) in m.nodes.iter().enumerate() {
         if let Node::Gate {
             op,
@@ -1343,6 +1335,39 @@ mod tests {
         let n_and = add_and(&mut m, n_a, n_b, 4, deps);
         add_output(&mut m, "o", 4, n_and);
         validate(&m).expect("valid module must pass");
+    }
+
+    #[test]
+    fn accepts_equivalent_constant_output_representations() {
+        let mut prefix = empty_module();
+        let (input, _) = add_input(&mut prefix, "unrelated", 1);
+        let (zero, _) = prefix.intern_constant(1, 0);
+        let (one, _) = prefix.intern_constant(1, 1);
+        let check_output = |root| {
+            let mut m = prefix.clone();
+            let driver = m.nodes.len() as NodeId;
+            m.nodes.push(root);
+            add_output(&mut m, "data", 2, driver);
+            validate(&m).expect("caller-built constant output is valid");
+            let design = Design {
+                top: m.name.clone(),
+                modules: vec![m],
+            };
+            validate_design(&design).expect("the design accepts the same output");
+            crate::metrics::semantic_module_proof_with_modules(&design.modules[0], &BTreeMap::new())
+                .expect("the fixture fits the proof budget")
+        };
+
+        let literal = check_output(Node::Constant { width: 2, value: 1 });
+        for deps in [DepSet::new(), DepSet::from_port(input)] {
+            let expression = check_output(Node::Gate {
+                op: GateOp::Concat,
+                operands: vec![zero, one],
+                width: 2,
+                deps,
+            });
+            assert_eq!(literal, expression);
+        }
     }
 
     #[test]

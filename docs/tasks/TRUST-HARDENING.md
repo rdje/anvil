@@ -726,17 +726,16 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.64 — preserve strict arithmetic operands`
 
 - ID: `TRUST-HARDENING.65`
-  Status: `pending`
+  Status: `done`
   Goal: `Resolve the output dependency contract for caller-built IR validation.`
   Acceptance: `Use public validate on a two-bit output driven by 2'h1, by Concat(1'h0, 1'h1), and by the same Concat with a cached dependency on an unrelated input. All three have equal defined output tables. Reconcile the different verdicts with the documented generator and caller contracts. Preserve intended caller compatibility and the generator's separate non-triviality requirement, add a focused regression, and document the resulting validation behavior. Scheduled after .3d.`
-  Verification: `2026-12-04 at 914b5689. A literal root passes. The equal Concat with its empty operand dependency union returns TrivialOutput(1). The same gate with DepSet::from_port(0) passes even though neither operand references port 0. Public semantic signatures match. validate tests only cached emptiness for gate roots. The generator separately repairs constant outputs during module finalization.`
-  Commit: `pending`
+  Verification: `2026-12-04 at 914b5689. A literal root passed. The equal Concat with an empty dependency cache returned TrivialOutput(1). The same gate with a cached dependency on an unrelated input passed. Public semantic signatures matched. The candidate validates gate structure and port references for both constant forms. Module and design validators accept all three fixtures, whose complete output tables agree. Generator finalization still handles output non-triviality through its existing repair pass. The legacy enum variant is available for source compatibility. All 29 validator tests and both constant_output_roots integration tests passed. The generated-output regression replays the historical seeds and 0–31. Cargo check --all-targets, pinned hygiene and pinned mdBook passed.`
+  Commit: `TRUST-HARDENING.65 — validate constant outputs consistently`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 11 | `TRUST-HARDENING.65` | `pending` | Resolve literal and gate output dependency validation for callers. |
 | 12 | `TRUST-HARDENING.4` | `pending` | Hand review already made two errors that a tool would not. |
 | 13 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
 | 14 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
@@ -910,6 +909,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-04` | `TRUST-HARDENING.3c` | Focused release filters for exact folding, associative flattening, gate merging and wide case selection, Cargo check, pinned hygiene and mdBook. | All 22 focused tests pass. Across the three passes, tables match for 27 fixtures and 3,358 assignments. A wrong endpoint redirect changes its table. |
 | `2026-12-04` | `TRUST-HARDENING.64` | Public API negative control, `settled_aliases_` and affected release filters, six canonical RTL comparisons, 60 CLI introspection runs, Verilator lint, Cargo check, pinned hygiene and mdBook. | Strict cases preserve distinct arithmetic operand IDs. All 49 output tables match. All 27 release tests pass, all six RTL exports match, and permissive repeats stay reachable. |
 | `2026-12-04` | `TRUST-HARDENING.3d` | `cargo test --release --lib construction_rewrites_`, Cargo check, pinned hygiene and mdBook. | All three construction tests pass. Each targeted rewrite fires across the 183 expressions. The nine complete tables agree across 1,896 defined input assignments. |
+| `2026-12-04` | `TRUST-HARDENING.65` | `cargo test --release --lib ir::validate::tests::`, `cargo test --release --test constant_output_roots`, Cargo check, pinned hygiene and mdBook. | All 29 validator and both generated-output tests pass. The literal and both Concat forms validate at module and design level and have equal output tables. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -975,6 +975,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.3c` | `TRUST-HARDENING.3c — compare settled combinational rewrites` | Checks exact folding, associative flattening and gate merging by output value and owns the strict arithmetic alias defect in .64. |
 | `TRUST-HARDENING.64` | `TRUST-HARDENING.64 — preserve strict arithmetic operands` | Keeps Add and Mul operand IDs distinct during all four settled passes at strict rates, and preserves unrestricted behavior at 1.0. |
 | `TRUST-HARDENING.3d` | `TRUST-HARDENING.3d — compare construction rewrite layers` | Compares adjacent construction rungs and closes the bounded combinational rewrite checks. |
+| `TRUST-HARDENING.65` | `TRUST-HARDENING.65 — validate constant outputs consistently` | Gives equivalent caller-built constant outputs the same structural verdict and checks generated non-trivial outputs separately. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

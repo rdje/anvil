@@ -27930,3 +27930,11 @@ literal folds observable while satisfying the gate-root dependency check.
 The public validator treats equivalent literal and gate roots differently
 and trusts the gate's cached dependency set. `TRUST-HARDENING.65` records
 the caller-built contract gap.
+
+## 2026-12-04 — Validate caller-built constant outputs consistently
+
+Caller-built IR accepts a constant output as a literal or as an equivalent
+gate expression. The validator uses gate structure and port references for
+both forms. A gate's dependency cache can describe operands from before a
+rewrite, so finalization applies the generator's separate non-triviality
+policy.

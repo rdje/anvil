@@ -15,8 +15,9 @@ useless — you have tested nothing downstream.
 
 ## Dep-set tracking
 
-Every node in the IR caches a `DepSet` — the set of primary inputs
-whose values can influence this node's value.
+Each gate caches a `DepSet` of the input and state endpoints named by
+its construction operands. A rewrite can leave an endpoint in the
+cache even when the surviving expression has no path to it.
 
 ```text
 Constant.deps     = {}
@@ -31,8 +32,10 @@ At the cone root of each module output, the generator requires:
 output_node.deps.len() >= 1
 ```
 
-(counting flop virtual inputs as contributing deps). If the cone
-collapsed to a constant, `deps` is empty and the cone is regenerated.
+(counting flop virtual inputs as contributing deps). During finalization,
+an empty gate-root set or a proof that the output holds one value marks it
+for repair. Structural validation accepts caller-built literal outputs and
+constant expressions. [The circuit IR](ir.md) describes that validator.
 
 ## The flop virtual-input trick
 
