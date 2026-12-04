@@ -52,7 +52,7 @@
 # USAGE
 #   negative_control.sh apply    <file> <perl-substitution>
 #   negative_control.sh restore  <file>
-#   negative_control.sh probe    <file> <perl-substitution> <fires|silent> <cmd...>
+#   negative_control.sh probe    <file> <perl-substitution> <expectation> <cmd...>
 #   negative_control.sh baseline <cmd...>
 #   negative_control.sh --self-test
 #
@@ -63,6 +63,10 @@
 # x` and vouches for nothing else. `restore` is verified byte-identical, so a stamp stays
 # good across a batch, and any other edit to a file git can see voids it. An ignored
 # file is not seen, so stamp no check that reads one you are editing.
+#
+# `fires` checks the exit status. `fires-test:NAME` requires a standard Cargo
+# test failure row for NAME. `fires-compile` requires Cargo's compiler-error
+# summary. `silent` requires exit zero. The probe log is kept under scratch.
 #
 # EXIT STATUS
 #   0  the requested operation succeeded (for `probe`: the observed verdict
@@ -83,6 +87,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # On-volume, repo-root-derived, never the OS temp dir (decision 0031).
 BACKUP_DIR="${NEGATIVE_CONTROL_BACKUP_DIR:-$ROOT/.cache/negative-control}"
+PROBE_LOG_ROOT="$ROOT/.cache/scratch/negative-control-probes"
 
 say()  { printf 'negative-control: %s\n' "$1"; }
 warn() { printf 'negative-control: %s\n' "$1" >&2; }
@@ -270,18 +275,43 @@ baseline_covers() {
   return 0
 }
 
+probe_outcome() {
+  local rc="$1" log="$2"
+  if [ "$rc" -eq 0 ]; then
+    printf '%s\n' silent
+  elif [ "$rc" -eq 101 ] && grep -Eq '^error: could not compile .+ due to [0-9]+ previous errors?([; ].*)?$' "$log"; then
+    printf '%s\n' compilation-failed
+  elif [ "$rc" -eq 101 ] && grep -Eq '^test .+ \.\.\. FAILED$' "$log"; then
+    printf '%s\n' test-failed
+  else
+    printf '%s\n' failed
+  fi
+}
+
+probe_matches() {
+  local want="$1" observed="$2" log="$3"
+  case "$want" in
+    silent) [ "$observed" = silent ] ;;
+    fires) [ "$observed" != silent ] ;;
+    fires-compile) [ "$observed" = compilation-failed ] ;;
+    fires-test:*)
+      [ "$observed" = test-failed ] && grep -Fxq -- "test ${want#fires-test:} ... FAILED" "$log"
+      ;;
+  esac
+}
+
 run_probe() {
   local file="$1" expr="$2" want="$3"; shift 3
   case "$want" in
-    fires|silent) ;;
-    *) die "expectation must be 'fires' or 'silent', got: $want" ;;
+    fires|silent|fires-compile|fires-test:?*) ;;
+    *) die "expectation must be fires, silent, fires-compile, or fires-test:NAME; got $want" ;;
   esac
   [ "$#" -ge 1 ] || die "probe needs a command to run"
 
   # NEGATIVE_CONTROL_SKIP_BASELINE is a seam used ONLY by --self-test, to prove this
   # refusal is load-bearing. `silent` needs no run: a check already failing reads as
   # fired, which contradicts the expectation and is reported as that.
-  if [ "$want" = fires ] && [ -z "${NEGATIVE_CONTROL_SKIP_BASELINE:-}" ]; then
+  if [ "$want" != silent ] && [ -z "${NEGATIVE_CONTROL_SKIP_BASELINE:-}" ]; then
     if baseline_covers "$@"; then
       say "baseline: covered by the stamp on this tree"
     else
@@ -291,14 +321,19 @@ run_probe() {
     fi
   fi
 
+  local logdir log observed statuses=(0 0)
+  mkdir -p "$PROBE_LOG_ROOT"
+  logdir="$(mktemp -d "$PROBE_LOG_ROOT/probe.XXXXXX")"
+  log="$logdir/check.log"
+  say "probe output ${log#"$ROOT"/}"
   apply_mutation "$file" "$expr"
-  local rc=0
-  "$@" >/dev/null 2>&1 || rc=$?
+  "$@" 2>&1 | NC_ROOT="$ROOT/" perl -pe 's/\Q$ENV{NC_ROOT}\E//g' >"$log" || statuses=("${PIPESTATUS[@]}")
   restore_mutation "$file"
+  [ "${statuses[1]}" -eq 0 ] || die "could not retain probe output"
 
-  local observed="silent"
-  [ "$rc" -ne 0 ] && observed="fires"
-  if [ "$observed" = "$want" ]; then
+  local rc="${statuses[0]}"
+  observed="$(probe_outcome "$rc" "$log")"
+  if probe_matches "$want" "$observed" "$log"; then
     say "PROBE OK: expected $want, observed $observed (check exit $rc)"
     return 0
   fi
@@ -313,6 +348,7 @@ self_test() {
   mkdir -p "$(dirname "$BACKUP_DIR")"  # a fresh clone has no `.cache/` yet
   dir="$(mktemp -d "$BACKUP_DIR.selftest.XXXXXX")"
   trap 'rm -rf "$dir"' RETURN
+  local BACKUP_DIR="$dir/backups" PROBE_LOG_ROOT="$dir/probes"
   f="$dir/subject.txt"
 
   check() { # check <label> <expected-status> <actual-status>
@@ -427,22 +463,34 @@ self_test() {
   rc=0; ( run_probe "$f" 's/alpha/ALPHA/g' fires grep -q '^absent$' "$f" ) >/dev/null 2>&1 || rc=$?
   check "stamp: it does not vouch for a different, failing check" 3 "$rc"
 
-  # 7e. An edit to the tree voids a stamp. The key reads a repo, so this uses a private one
-  #     in the sandbox, where an edit touches nothing real, and it edits a file git sees.
+  # 7e. Changing the bytes of a reported untracked file voids the stamp.
+  #     Stub the four Git reads and let tree_key hash the actual file.
   local repo="$dir/repo"
-  mkdir -p "$repo"
-  git -C "$repo" init -q
+  local git_fixture="$dir/git-fixture"
+  mkdir -p "$repo" "$git_fixture"
+  cat > "$git_fixture/git" <<'SH'
+#!/bin/sh
+[ "$1" = -C ] || exit 1
+case "$3" in
+  rev-parse) printf '%s\n' fixture-head ;;
+  status) printf '?? seen.txt\n' ;;
+  diff) : ;;
+  ls-files) printf 'seen.txt\0' ;;
+  *) exit 1 ;;
+esac
+SH
+  chmod 755 "$git_fixture/git"
   printf 'one\n' > "$repo/seen.txt"
   rm -f "$counter"
-  rc=0; ( ROOT="$repo"; run_baseline "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
-  check "stamp: stamped in a private repo" 0 "$rc"
+  rc=0; ( ROOT="$repo"; PATH="$git_fixture:$PATH"; run_baseline "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "stamp: stamped the fixture's reported tree" 0 "$rc"
   rm -f "$counter"
-  rc=0; ( ROOT="$repo"; run_probe "$f" 's/alpha/BROKEN/g' fires "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  rc=0; ( ROOT="$repo"; PATH="$git_fixture:$PATH"; run_probe "$f" 's/alpha/BROKEN/g' fires "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
   check "stamp: with that tree unchanged the probe passes" 0 "$rc"
   checkv "stamp: ...running once, since the stamp holds" 1 "$(runs)"
   printf 'two\n' > "$repo/seen.txt"
   rm -f "$counter"
-  rc=0; ( ROOT="$repo"; run_probe "$f" 's/alpha/BROKEN/g' fires "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  rc=0; ( ROOT="$repo"; PATH="$git_fixture:$PATH"; run_probe "$f" 's/alpha/BROKEN/g' fires "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
   check "stamp: after an edit to a file git sees the probe still passes" 0 "$rc"
   checkv "stamp: ...running its own baseline, so twice" 2 "$(runs)"
 
@@ -450,6 +498,34 @@ self_test() {
   rc=0; ( run_baseline grep -q '^absent$' "$f" ) >/dev/null 2>&1 || rc=$?
   check "baseline: a failing check is refused" 3 "$rc"
   checkv "baseline: ...and leaves no stamp" no "$( [ -e "$(stamp_path)" ] && echo yes || echo no )"
+
+  local reason="$dir/reason.sh"
+  printf 'alpha\nbeta\n' > "$f"
+  cat > "$reason" <<'SH'
+#!/bin/sh
+case "$(head -n 1 "$1")" in
+  alpha) exit 0 ;;
+  target) printf 'test expected::value ... FAILED\n' ;;
+  other) printf 'test other::value ... FAILED\n' ;;
+  compiler) printf 'error: could not compile `sample` due to 1 previous error\n' ;;
+  *) exit 124 ;;
+esac
+exit 101
+SH
+  chmod 755 "$reason"
+  rc=0; ( run_probe "$f" 's/alpha/target/' fires-test:expected::value "$reason" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "reason: exact failed test is accepted" 0 "$rc"
+  rc=0; ( run_probe "$f" 's/alpha/other/' fires-test:expected::value "$reason" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "reason: another failed test is refused" 1 "$rc"
+  rc=0; ( run_probe "$f" 's/alpha/compiler/' fires-test:expected::value "$reason" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "reason: failed compile cannot stand in for the test" 1 "$rc"
+  rc=0; ( run_probe "$f" 's/alpha/compiler/' fires-compile "$reason" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "reason: declared compiler error is accepted" 0 "$rc"
+  rc=0; ( run_probe "$f" 's/alpha/target/' fires-compile "$reason" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "reason: a test failure cannot stand in for a compiler error" 1 "$rc"
+  rc=0; ( run_probe "$f" 's/alpha/timeout/' fires-test:expected::value "$reason" "$f" ) >/dev/null 2>&1 || rc=$?
+  check "reason: a timeout cannot stand in for the test" 1 "$rc"
+  checkv "reason: all probes restored the subject" "$(printf 'alpha\nbeta')" "$(cat "$f")"
 
   # 8-12. THE MODE (`NEGATIVE-CONTROL-MODE-FIDELITY.1`). The carrier must be
   #       EXECUTABLE: on a 0644 file the bit cannot be lost, so every row below
@@ -497,7 +573,7 @@ self_test() {
 case "${1:---help}" in
   apply)      shift; [ "$#" -eq 2 ] || die "usage: apply <file> <perl-substitution>"; apply_mutation "$1" "$2" ;;
   restore)    shift; [ "$#" -eq 1 ] || die "usage: restore <file>"; restore_mutation "$1" ;;
-  probe)      shift; [ "$#" -ge 4 ] || die "usage: probe <file> <perl-substitution> <fires|silent> <cmd...>"; run_probe "$@" ;;
+  probe)      shift; [ "$#" -ge 4 ] || die "usage: probe <file> <perl-substitution> <expectation> <cmd...>"; run_probe "$@" ;;
   baseline)   shift; [ "$#" -ge 1 ] || die "usage: baseline <cmd...>"; run_baseline "$@" ;;
   --self-test) self_test ;;
   --help|-h)  sed -n '/^# USAGE/,/^# 9 /p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;

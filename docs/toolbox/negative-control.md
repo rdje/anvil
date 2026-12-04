@@ -40,8 +40,19 @@ the stamped one and its check **ends with** the stamped command, so a stamp on o
 vouches for no other. An ignored file is not seen, so do not stamp a check that reads one you
 are editing. No committed script calls `probe`, so the cost falls on batches run by hand.
 
-**It still does not say why a check fired.** A mutation that breaks compilation exits nonzero
-too. `.44` owns that.
+Choose an expectation that describes the failure you want to measure.
+
+| Expectation | Required outcome |
+| --- | --- |
+| `fires-test:MODULE::TEST` | Cargo exits 101 and prints the exact named failed-test row in its ordinary text output. |
+| `fires-compile` | Cargo exits 101 and reports a compilation error. |
+| `fires` | The command exits nonzero. The probe also reports the observed kind. |
+| `silent` | The command exits zero. |
+
+A compilation error takes precedence when a command reports more than one failure kind.
+Use Cargo's ordinary output for `fires-test`, since quiet or terse output can omit the
+named row. The probe prints the relative path of its command transcript and saves it
+under `.cache/scratch/negative-control-probes/`. [Testing strategy](../../book/src/architecture.md#testing-strategy)
 
 ## Output
 
@@ -50,7 +61,7 @@ broken expression, from `3`, a check that already fails, and from `1`, which now
 a restore that reproduced the bytes but not the mode, and an apply that changed the
 subject's permission bits).
 
-**42 `--self-test` rows**, and the carrier is the design decision: on a 0644 file the
+**49 `--self-test` rows**, and the carrier is the design decision: on a 0644 file the
 executable bit cannot be lost, so every mode row would pass whatever the tool did — the
 saturated-instrument trap [`TOOLBOX.md`](../../TOOLBOX.md) §7 records. A seam
 (`NEGATIVE_CONTROL_SKIP_MODE_PRESERVE`) selects the **pre-repair `mv`** and requires `apply`

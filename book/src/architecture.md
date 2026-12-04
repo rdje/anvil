@@ -868,6 +868,14 @@ build and the coverage recipe check compilation and execution. A dependency
 advisory check requires an advisory database and has its own follow-up
 under `TRUST-HARDENING.15c`.
 
+When a negative control targets a Rust test, use `fires-test:MODULE::TEST`
+with `scripts/negative_control.sh probe`. A compilation error and a failed
+test both give Cargo exit 101. The named expectation also checks the test's
+failure line under ordinary Cargo output. Use `fires-compile` when the
+compiler rejection itself is the intended result. For a failure expectation,
+the probe verifies the baseline before editing. It restores the edited file
+and prints its local transcript path.
+
 Three layers:
 
 **Unit tests** live inline in each source module under

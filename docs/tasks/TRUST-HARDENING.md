@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`, `TRUST-HARDENING.70`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`, `TRUST-HARDENING.70`, `TRUST-HARDENING.71`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -550,9 +550,21 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.21 — a segfault was reading as a rejection and a hang stalled the sweep, and both have verdicts now`
 
 - ID: `TRUST-HARDENING.22`
-  Status: `pending`
+  Status: `active`
   Goal: `Make a negative control able to say it failed for the wrong reason.`
-  Acceptance: `Found 2026-11-06 while proving TRUST-HARDENING.17: scripts/negative_control.sh probe counts any non-zero exit as fires, and cargo exits 101 for a compile error as well as a failing test, so a control that merely breaks compilation reads exactly like one that shows a guard works. One did, because the test it targeted did not compile. RE-CHECKED: a strict re-run of 29 Rust controls from today (.cache/scratch/reg/verify_controls.py) found 29 of 29 are a probe pass with a named failing test, so what was cited holds, and that was luck rather than the tool. Older recorded controls have not been re-checked. Add a mode that requires the failure to be the expected kind, and report fired-by-build-failure as its own outcome. The script already has a compiler-checked case where a build failure IS the landing, so that needs saying explicitly rather than being lost. Prove it with a case table. Then sample older recorded controls and report what share were vacuous. A related trap: a control that unsets TMPDIR writes into the real system temp, as the tmpset one did.`
+  Children: `TRUST-HARDENING.22a`, `TRUST-HARDENING.22b`
+
+- ID: `TRUST-HARDENING.22a`
+  Status: `done`
+  Goal: `Require a named Rust test failure or an explicit compilation failure.`
+  Acceptance: `Cargo returns 101 for a compilation error and a failed test. Add strict expectations to scripts/negative_control.sh without breaking legacy status checks. Preserve clean-baseline and exact-restore guarantees, retain the command output under ignored local storage, and verify a named failure, a different failing test, an intended compile failure and a false positive.`
+  Verification: `2026-12-05. The legacy exit-only control accepts a missing Rust symbol as a successful negative control with Cargo 101. The named mode accepts the intended failed test and refuses a different failed test or a compiler error. The compile mode accepts the compiler error and refuses the failed test. Eight live cases cover these results, legacy status matching, a silent edit and refusal of a failing baseline. All probes restore the exact bytes and mode and retain local transcripts with checkout-relative display paths. All 49 self-tests, shell syntax, pinned mdBook and live-doc containment pass. The first new self-test inherited a one-line fixture while asserting two lines. Giving it its own known starting bytes corrected the check. The Git fixture uses stubbed reads and actual scratch file bytes.`
+  Commit: `TRUST-HARDENING.22a — verify negative control failure reasons`
+
+- ID: `TRUST-HARDENING.22b`
+  Status: `pending`
+  Goal: `Sample older negative controls against their documented failure reasons.`
+  Acceptance: `The November 6 strict rerun covered 29 contemporaneous Rust controls in .cache/scratch/reg/verify_controls.py. Select a bounded older sample and retain only supported replays and their scope. Classify no match, baseline failure, compiler failure, named assertion failure and unavailable historical input independently. Run fixtures on the repository volume, including any case that changes TMPDIR.`
   Verification: `pending`
   Commit: `pending`
 
@@ -705,8 +717,8 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 - ID: `TRUST-HARDENING.44`
   Status: `pending`
-  Goal: `Make a negative control say why a check fired.`
-  Acceptance: `From .42: probe still reads any nonzero exit as fired, so a mutation that breaks compilation, or a check that crashes, reads as a pass. scripts/control_authority_declarations.sh, control_operation_declarations.sh, control_pass_order_claims.sh and control_task_part_pressure_probe.py all note that and avoid probe for it, and TOOLBOX.md records it costing real passes. For cargo tests I have rewritten the same wrapper for every leaf: it runs the check and exits 1 only when the named test's own FAILED line appears, so a compile error reads as silent and is refused. That wrapper belongs in the tool, say an expectation of fires-test:<name>, with the log kept and the failure message printed, so that fired-for-its-own-reason is visible. Then ask whether a general form, a required pattern in the check's output, covers the four scripts above, and if it does, whether they can delegate. A self-test with a mutation that breaks a build, which must not read as fired, and a control on that. This is an instrument, so it waits behind product work unless a void control happens again.`
+  Goal: `Determine whether remaining negative controls can share a strict transcript check.`
+  Acceptance: `TRUST-HARDENING.22a provides named Rust test and explicit compiler expectations. Inspect scripts/control_authority_declarations.sh, control_operation_declarations.sh, control_pass_order_claims.sh and control_task_part_pressure_probe.py. Determine whether a distinct required transcript line can express each control's existing contract, including its check of ordinary failures. Delegate only equivalent checks and prove one comparison. This instrument remains behind product work unless a void control becomes a blocker.`
   Verification: `pending`
   Commit: `pending`
 
@@ -932,12 +944,20 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `2026-12-05. The unchanged helper called generate(cli.seed) once and ignored count. The CLI now rejects 0 and 2 for both lanes before emitting any RTL or creating the output directory. Both accepted count-one invocations retain byte-identical stdout and stderr from the saved macOS build. Directory mode writes the same named RTL and manifest per lane. DUT count-two still produces the same two modules. The focused Rust test, public CLI help and controls, Cargo check, pinned hygiene, pinned mdBook and live-doc containment pass.`
   Commit: `TRUST-HARDENING.70 — enforce single-artifact lane counts`
 
+- ID: `TRUST-HARDENING.71`
+  Status: `pending`
+  Goal: `Keep negative-control backups collision-free and portable.`
+  Acceptance: `backup_path_for replaces every slash in the absolute source name with %. This gives a/b%z and a%b/z the same slot and ties recovery to the checkout location. Prevent an unrelated file from consuming an outstanding backup, preserve the original bytes and mode, and verify restore after moving an isolated fixture. Inspect existing backups before introducing any new lookup scheme and preserve recoverable legacy data.`
+  Verification: `2026-12-05. On isolated a/b%z and a%b/z files, applying a mutation to the first and restoring the second wrote the first file's original bytes over the second, consumed the backup and left the first mutated. The control restores both initial fixtures afterward. A separate copy of the runner and a pending backup moved to a sibling directory. Restore refused there, and moving the copy back restored the original bytes.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 24 | `TRUST-HARDENING.22` | `pending` | A control can go red for the wrong reason and read as proof. |
+| 24.15 | `TRUST-HARDENING.71` | `pending` | Repair backup name collisions before running more controls. |
+| 24.2 | `TRUST-HARDENING.22b` | `pending` | Check a bounded sample of older controls. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
@@ -1087,6 +1107,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.22a` | Legacy false positive, eight live Cargo probes, 49 self-tests, shell syntax and pinned mdBook. | Strict test mode distinguishes the intended test from a compiler error and a different test. Every probe round-trips bytes and mode. |
 | `2026-12-05` | `TRUST-HARDENING.70` | Focused Rust test, public lane count controls, saved-release byte comparisons, CLI help and pinned hygiene and mdBook. | Counts 0 and 2 fail for both auxiliary lanes. Accepted stdout and manifests and the DUT batch behave as checked. |
 | `2026-12-05` | `TRUST-HARDENING.16` | Two macOS architectures, two Linux CPU counts, exact RTL comparison, snapshot thread controls and pinned mdBook. | The same 20 files and 1,047,237 bytes match on all four runs. Six focused tests pass with each test thread count. |
 | `2026-12-05` | `TRUST-HARDENING.15b` | Scoped instrumented MCP test, release API inventory, Cargo and tool inventory, packaged handshake and pinned mdBook. | Coverage executes and the server's package and protocol versions are observable. The missing advisory workflow is scheduled. |
@@ -1179,6 +1200,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.22a` | `TRUST-HARDENING.22a — verify negative control failure reasons` | Adds strict failure expectations and keeps local command transcripts. |
 | `TRUST-HARDENING.70` | `TRUST-HARDENING.70 — enforce single-artifact lane counts` | Reports invalid counts without silently generating fewer artifacts. |
 | `TRUST-HARDENING.16` | `TRUST-HARDENING.16 — verify reproducible RTL across platforms` | Records a bounded byte comparison across macOS builds and Linux CPU counts. |
 | `TRUST-HARDENING.15b` | `TRUST-HARDENING.15b — document maintenance and MCP versions` | Records verified coverage and release processes and assigns the advisory check gap. |
