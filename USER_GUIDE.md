@@ -2499,6 +2499,10 @@ The default deadline is 180 seconds per arm.
 The comparison rates use pairs where both arms completed the requested
 checks. The report retains individual findings, skipped tools and timed-out
 checks. `progress.jsonl` preserves each finished arm in the run directory.
+The comparison also reports zero-finding sensitivity by profile and arm
+under `swarm.comparison.profiles`. Each estimate uses that profile's
+complete paired seeds. With `--diff-sim`, a clean arm must compare at least
+one defined value.
 
 ```bash
 # Fuzz seeds 1..3 against Verilator + Yosys; print a JSON HuntReport.

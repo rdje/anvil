@@ -609,10 +609,15 @@ passed Verilator, both Yosys synthesis plans and Icarus.
 
 The failure rates use pairs with complete coverage in both arms. A
 rejected config, declined run, skipped tool or tool deadline remains
-visible and leaves that pair out of the denominator. The report groups
-observed findings by tool, detection and first diagnostic after normalizing
-generated file locations. Each finished arm is saved to `progress.jsonl`
-in the run directory.
+visible and leaves that pair out of the denominator. With
+`--diff-sim`, a clean arm also needs a comparison of at least one
+defined value. The report groups observed findings by tool, detection
+and first diagnostic after normalizing generated file locations. Each
+finished arm is saved to `progress.jsonl` in the run directory.
+
+For an arm with zero findings in comparable pairs, `swarm.comparison.profiles` gives
+the [modeled sensitivity](#interpreting-zero-findings) for its own
+profile. Both arms use the profile's matched seeds as their sample.
 
 The December 4 comparison used three seeds from each of the eleven
 profiles. It ran Verilator 5.054, Yosys 0.68+post in both modes and
@@ -633,8 +638,11 @@ ANVIL_TOOL_DEADLINE_SECS=15 python3 scripts/hunt_sweep.py --swarm \
 
 Both arms were clean in all 24 comparable pairs. The nine incomplete
 pairs comprised three `sv2023-upopts` pairs with language skips and six
-pairs with a Yosys deadline. The comparison covers these seeds and tool
-settings. The deadline counts belong to the observed runs.
+pairs with a Yosys deadline. The default profile contributed three
+matched seeds and had a 63.16% modeled detection threshold in each arm.
+`sv2023-upopts` and `all-live` had zero matched seeds, so their estimates
+were unavailable. The comparison covers these seeds and tool settings.
+The deadline counts belong to the observed runs.
 
 The omission method follows the idea of randomized feature subsets in
 [Swarm Testing](https://www.flux.utah.edu/paper/groce-issta12/).

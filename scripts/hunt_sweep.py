@@ -367,6 +367,12 @@ def firing_census(
 # ── The campaign ────────────────────────────────────────────────────────────
 
 
+def detection_sensitivity(n: int) -> dict:
+    probability = 0.95
+    rate = -math.expm1(math.log1p(-probability) / n) if n else None
+    return {"eligible_seeds": n, "detection_probability": probability, "minimum_finding_rate": rate}
+
+
 def zero_finding_sensitivity(report: dict, diff_sim: bool) -> dict | None:
     """Estimate the detection rate from distinct seeds with complete checks."""
     summary, verdicts = report.get("summary"), report.get("verdicts")
@@ -389,10 +395,7 @@ def zero_finding_sensitivity(report: dict, diff_sim: bool) -> dict | None:
                 continue
         eligible_seeds.add(verdict["seed"])
 
-    n = len(eligible_seeds)
-    probability = 0.95
-    rate = -math.expm1(math.log1p(-probability) / n) if n else None
-    return {"eligible_seeds": n, "detection_probability": probability, "minimum_finding_rate": rate}
+    return detection_sensitivity(len(eligible_seeds))
 
 
 def run_profile(
@@ -468,6 +471,8 @@ def run_profile(
         result["skipped_tools"] = verdict.get("tools_not_run", [])
         simulation = verdict.get("diff_sim")
         result["diff_sim_ran"] = isinstance(simulation, dict) and simulation.get("ran") is True
+        if isinstance(simulation, dict):
+            result["diff_sim_compared_tokens"] = simulation.get("compared_tokens")
     elif rc == 0 and report is not None:
         sensitivity = zero_finding_sensitivity(report, args.diff_sim)
         if sensitivity is not None:
@@ -550,7 +555,10 @@ def swarm_outcome(run: dict, diff_sim: bool) -> str:
         if detection == "generator_invalid_artifact":
             return "generator_finding"
         return unanswered_tool(failure) or "downstream_finding"
-    if run.get("skipped_tools") or (diff_sim and not run.get("diff_sim_ran")):
+    compared = run.get("diff_sim_compared_tokens")
+    if run.get("skipped_tools") or (
+        diff_sim and (not run.get("diff_sim_ran") or type(compared) is not int or compared <= 0)
+    ):
         return "incomplete_coverage"
     return "clean"
 
@@ -576,9 +584,12 @@ def swarm_findings(run: dict) -> list[tuple[str, str, str]]:
     ]
 
 
-def compare_swarm(runs: list[dict]) -> dict:
+def compare_swarm(pairs: list[dict], runs: list[dict]) -> dict:
     arms = {}
     comparable = Counter()
+    profile_attempts = Counter(pair["profile"] for pair in pairs)
+    profile_complete = Counter()
+    profile_findings = Counter()
     complete_labels = {
         (): "both_clean",
         ("curated",): "curated_only",
@@ -594,19 +605,34 @@ def compare_swarm(runs: list[dict]) -> dict:
             "signatures": [{"tool": tool, "detection": kind, "diagnostic": line, "count": count}
                            for (tool, kind, line), count in sorted(signatures.items())],
         }
-    for curated, subset in zip(runs[::2], runs[1::2], strict=True):
+    for spec, curated, subset in zip(pairs, runs[::2], runs[1::2], strict=True):
         pair = (curated, subset)
         if any(run["outcome"] not in ("clean", "downstream_finding") or run["skipped_tools"] for run in pair):
             pair_counts["incomplete"] += 1
             continue
         found = tuple(run["arm"] for run in pair if run["outcome"] == "downstream_finding")
         comparable.update(found)
+        name = spec["profile"]
+        profile_complete[name] += 1
+        profile_findings.update((name, arm) for arm in found)
         pair_counts[complete_labels[found]] += 1
     evaluated = len(runs) // 2 - pair_counts["incomplete"]
     for arm, result in arms.items():
         result["findings_in_comparable_pairs"] = comparable[arm]
         result["failure_rate"] = comparable[arm] / evaluated if evaluated else None
-    return {"comparable_pairs": evaluated, "pair_counts": dict(sorted(pair_counts.items())), "arms": arms}
+    profiles = {}
+    for name, attempts in profile_attempts.items():
+        complete = profile_complete[name]
+        profile_arms = {}
+        for arm in arms:
+            count = profile_findings[name, arm]
+            row = {"findings_in_comparable_pairs": count}
+            if count == 0:
+                row["zero_finding_sensitivity"] = detection_sensitivity(complete)
+            profile_arms[arm] = row
+        profiles[name] = {"requested_seeds": attempts, "comparable_seeds": complete, "arms": profile_arms}
+    return {"comparable_pairs": evaluated, "pair_counts": dict(sorted(pair_counts.items())),
+            "arms": arms, "profiles": profiles}
 
 
 def swarm_campaign(binary: pathlib.Path, args: argparse.Namespace) -> dict:
@@ -643,7 +669,7 @@ def swarm_campaign(binary: pathlib.Path, args: argparse.Namespace) -> dict:
     swarm = {"omission_knobs": knobs, "pairs": pairs, "case_timeout_seconds": args.timeout or 180,
              "progress": str(progress)}
     if not args.derive_only:
-        swarm["comparison"] = compare_swarm(runs)
+        swarm["comparison"] = compare_swarm(pairs, runs)
     return {
         "base_seed": args.base_seed, "seeds": args.seeds, "tools": args.tools, "yosys_mode": args.yosys_mode,
         "axes": {"divergence": args.divergence, "diff_sim": args.diff_sim, "minimize": args.minimize},
@@ -692,6 +718,14 @@ def campaign(binary: pathlib.Path, args: argparse.Namespace) -> dict:
     }
 
 
+def sensitivity_description(sensitivity: dict) -> str:
+    rate = sensitivity["minimum_finding_rate"]
+    if rate is None:
+        return "Detection sensitivity is unavailable."
+    return (f"A finding rate of {rate:.2%} per seed gives a modeled "
+            f"{sensitivity['detection_probability']:.0%} chance of at least one finding.")
+
+
 def render(result: dict) -> str:
     lines = []
     a = result["axes"]
@@ -713,6 +747,12 @@ def render(result: dict) -> str:
                 count, rate = row["findings_in_comparable_pairs"], row["failure_rate"]
                 displayed = f"{count}/{evaluated} ({rate:.1%})" if rate is not None else "unavailable"
                 lines.append(f"  {arm} failure rate {displayed}")
+            for name, profile in comparison.get("profiles", {}).items():
+                complete, attempts = profile["comparable_seeds"], profile["requested_seeds"]
+                for arm, row in profile["arms"].items():
+                    if sensitivity := row.get("zero_finding_sensitivity"):
+                        lines.append(f"  {name} {arm} matched on {complete}/{attempts} seeds. "
+                                     f"{sensitivity_description(sensitivity)}")
     if result["firing_census"]:
         lines.append("")
         lines.append(
@@ -761,14 +801,8 @@ def render(result: dict) -> str:
             if sensitivity := r.get("zero_finding_sensitivity"):
                 eligible = sensitivity["eligible_seeds"]
                 total = r["summary"]["n_seeds"]
-                rate = sensitivity["minimum_finding_rate"]
-                message = (
-                    "Detection sensitivity is unavailable."
-                    if rate is None else
-                    f"A finding rate of {rate:.2%} per seed gives a modeled "
-                    f"{sensitivity['detection_probability']:.0%} chance of at least one finding."
-                )
-                lines.append(f"{r['profile']} completed every requested check on {eligible}/{total} seeds. {message}")
+                lines.append(f"{r['profile']} completed every requested check on {eligible}/{total} seeds. "
+                             f"{sensitivity_description(sensitivity)}")
             if r.get("status") in ("invalid_config", "instrument_error"):
                 lines.append(f"{r['profile']} {r['status']} {r['stderr_tail']}")
             if r.get("outcome") in ("timeout", "interrupted", "not_started"):
@@ -1141,6 +1175,42 @@ def self_test(binary: pathlib.Path) -> int:
     row("S20 the detection threshold gives a five-percent chance of zero observed findings",
         many is not None and many["eligible_seeds"] == 220
         and math.isclose((1 - many["minimum_finding_rate"]) ** 220, 0.05, rel_tol=1e-12))
+
+    clean = {"outcome": "clean", "skipped_tools": []}
+    incomplete = {"outcome": "declined", "skipped_tools": []}
+    reject = {"outcome": "downstream_finding", "skipped_tools": [],
+              "failures": [{"failing_tool": "verilator", "detection": "reject"}]}
+    cases = [
+        ("first", 1, clean, clean),
+        ("second", 1, reject, clean),
+        ("first", 2, reject, incomplete),
+        ("third", 2, incomplete, incomplete),
+    ]
+    comparison = compare_swarm(
+        [{"profile": profile, "seed": seed} for profile, seed, _, _ in cases],
+        [{"arm": arm, **result}
+         for _, _, curated, subset in cases
+         for arm, result in (("curated", curated), ("subset", subset))],
+    )
+    profiles = comparison["profiles"]
+    row("S21 paired sensitivity holds profiles and arms separate",
+        comparison["comparable_pairs"] == 2
+        and profiles["first"]["comparable_seeds"] == 1
+        and profiles["first"]["requested_seeds"] == 2
+        and profiles["first"]["arms"]["curated"]["zero_finding_sensitivity"]["minimum_finding_rate"] == 0.95
+        and comparison["arms"]["curated"]["outcomes"]["downstream_finding"] == 2
+        and profiles["second"]["arms"]["curated"] == {"findings_in_comparable_pairs": 1}
+        and profiles["second"]["arms"]["subset"]["zero_finding_sensitivity"]["eligible_seeds"] == 1
+        and profiles["third"]["arms"]["subset"]["zero_finding_sensitivity"]["minimum_finding_rate"] is None)
+
+    arm = {
+        "status": "reported", "summary": {"n_seeds": 1, "n_clean": 1, "n_failures": 0, "n_declined": 0},
+        "failures": [], "skipped_tools": [], "diff_sim_ran": True, "diff_sim_compared_tokens": 0,
+    }
+    row("S22 paired simulation completion requires a comparison of defined values",
+        swarm_outcome(arm, True) == "incomplete_coverage"
+        and swarm_outcome({**arm, "diff_sim_compared_tokens": 8}, True) == "clean"
+        and swarm_outcome(arm, False) == "clean")
 
     width = max(len(r[0]) for r in rows)
     failed = 0

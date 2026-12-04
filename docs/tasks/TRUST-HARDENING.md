@@ -315,11 +315,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.13a — qualify zero findings in profile sweeps`
 
 - ID: `TRUST-HARDENING.13b`
-  Status: `pending`
+  Status: `done`
   Goal: `Report zero-finding sensitivity for paired profile comparisons.`
   Acceptance: `Use complete matched seeds separately for each profile and arm. Preserve incomplete outcomes and empirical pair totals. Check that the same generation seed used across profiles is not counted as additional independent evidence in a sensitivity estimate. Exercise a saved campaign report and positive and incomplete paired controls.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-04. Replaying the saved .7b report reproduces all original pair counts, arm signatures and failure rates. Of 33 pairs over three distinct seeds, 24 are complete. Individual profiles have zero to three complete paired seeds. Default reports 63.16% for each arm and the two empty profiles have unavailable estimates. Live default seed 42 produces one complete pair with 256 defined simulator comparisons in each arm. The same seed with the simulator missing has zero complete pairs. A controlled rejection reports one finding per arm and no zero estimate. The paired terminal estimate matches JSON. All 23 campaign self-tests, Python syntax and pinned mdBook pass.`
+  Commit: `TRUST-HARDENING.13b — report paired campaign sensitivity`
 
 - ID: `TRUST-HARDENING.13c`
   Status: `pending`
@@ -859,7 +859,6 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 20.2 | `TRUST-HARDENING.13b` | `pending` | Publish sensitivity over complete paired seeds. |
 | 20.3 | `TRUST-HARDENING.13c` | `pending` | Qualify other active campaign zero results. |
 | 20.4 | `TRUST-HARDENING.13d` | `pending` | Schedule the bounded local soak and verify its verdict path. |
 | 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
@@ -1014,6 +1013,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-04` | `TRUST-HARDENING.13b` | Saved 33-pair report replay, real paired simulator run, skipped-simulator and rejection controls, 23 campaign self-tests, Python syntax and pinned mdBook. | The original 24 complete pairs reproduce. Sensitivity uses each profile's zero to three complete seeds. The real pair compares 256 defined values per arm, and the skipped pair earns no estimate. |
 | `2026-12-04` | `TRUST-HARDENING.13a` | Real acceptance and simulation, missing-tool and missing-simulator controls, typed rejection, 21 campaign self-tests, Python syntax and pinned mdBook. | Zero findings over 3/3 completed seeds yields a 63.16% modeled threshold. An empty sample yields a null rate. The requested simulator comparison contributes only when it checks a defined value. |
 | `2026-12-04` | `TRUST-HARDENING.12b` | Three serial cone controls, exact clean and edited comparison test, 52 focused cone tests, Cargo check, pinned hygiene and mdBook. | The original tests catch the mask and wrap edits. The added test catches the equality boundary edit, which folded a live unsigned comparison to zero. |
 | `2026-12-04` | `TRUST-HARDENING.12a` | Single-file mutation inventory, exact filter controls, isolated 139-test baseline and three build-and-test replays. | All compaction edits compiled and produced named failures of 17, 1 and 8 tests. The cap interrupted the first cone trial. |
@@ -1093,6 +1093,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.13b` | `TRUST-HARDENING.13b — report paired campaign sensitivity` | Uses matched seeds within each profile and arm. |
 | `TRUST-HARDENING.13a` | `TRUST-HARDENING.13a — qualify zero findings in profile sweeps` | Reports complete seed counts and a modeled detection threshold. |
 | `TRUST-HARDENING.12b` | `TRUST-HARDENING.12b — cover equality at touching bounds` | Adds a regression for the surviving comparison edit. |
 | `TRUST-HARDENING.12a` | `TRUST-HARDENING.12a — verify compaction regression checks` | Records sensitivity to lost compaction, domain remapping and flop rewriting. |
