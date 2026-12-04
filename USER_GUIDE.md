@@ -2425,8 +2425,14 @@ yosys -p "read_verilog -sv generated/mod_42_0000.sv; synth -noabc; abc -script \
 ```
 
 All enabled smoke tools should succeed on every generated file. If one
-fails, that's a bug in `anvil` — file an issue with the seed and knobs
-from `manifest.json`.
+fails, preserve the tool version along with the seed and knobs from
+`manifest.json` while reproducing the failure and identifying its cause.
+
+Check whether the installed Verilator, Yosys and Icarus versions still
+match the recorded downstream runs with
+`python3 scripts/downstream_tool_drift.py`. Add `--plan case-qualifier-gate`
+to check one gate. The output names the matrix plans whose versions changed
+or lack provenance. [Downstream tool version drift](docs/toolbox/downstream-tool-drift.md)
 
 For a default-output change that folds a shift to zero, run the paired
 review on the before and after flat modules from the same seed. It records

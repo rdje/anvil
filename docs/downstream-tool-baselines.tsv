@@ -1,0 +1,5 @@
+plan	verilator	yosys	iverilog	record
+case-mux-if-gate	5.046	0.64	?	docs/tasks/EVIDENCE-BANK-DURABILITY.md
+case-qualifier-gate	5.046	0.64	13.0	docs/tasks/CAPABILITY-BREADTH-EXPANSION.md
+nested-generate-loop-gate	5.050	0.68	?	docs/tasks/YOSYS-ABC-COMPAT.md
+decision-operand-gate	5.050	0.68	?	docs/tasks/UNUSED-BITS-OF-SIGNAL.md

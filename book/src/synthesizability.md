@@ -175,10 +175,26 @@ that claim:
 
 > Periodically run representative `anvil` output through Verilator and
 > Yosys, optionally through Icarus Verilog compile/elaboration, assert
-> that lint / elaboration / synthesis complete cleanly, and treat every
-> failure as a generator bug.
+> that lint, elaboration and synthesis complete cleanly, and investigate
+> every failure.
 
-Any failure is a generator bug, filed with the seed for reproduction.
+Record the seed, configuration and tool versions when reproducing a
+failure. A failure can come from the emitted RTL or from a downstream
+tool's handling of legal RTL.
+
+Before relying on a banked matrix result, compare the installed tool
+versions with those recorded for the run.
+
+<!-- book-test: skip — probes locally installed downstream tools -->
+```bash
+python3 scripts/downstream_tool_drift.py --plan case-qualifier-gate
+```
+
+On a host with Verilator 5.054 and Yosys 0.68+post, this names
+`--case-qualifier-gate` for revalidation because the recorded run used
+Verilator 5.046 and Yosys 0.64. The check also identifies plans with
+missing version evidence. The command only probes tool versions. Run
+the affected downstream sweeps locally to refresh the evidence.
 
 ## Cross-simulator semantic agreement
 

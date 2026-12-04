@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -105,16 +105,16 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.4b — replay paired default RTL with a control`
 
 - ID: `TRUST-HARDENING.5`
-  Status: `pending`
+  Status: `done`
   Goal: `Notice when a host tool moves.`
   Acceptance: `Yosys 0.68 and Verilator 5.050 were installed 2026-09-05, per their Homebrew receipts. The removed abc -fast was found 2026-11-06, 62 days later, by a gate run for another reason. CI never runs the downstream gates, by design. Add a small local check that compares installed tool versions with those of the last banked run and names the plans to re-run, with a control proving a version change goes red. Keep the CI decision unless evidence says otherwise.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `The local check reads all 19 matrix flags and probes the PATH binaries without running a sweep. Run notes expressly document versions for four plans, whereas the older matrix reports do not supply automatic version provenance. The live host reads Verilator 5.054, Yosys 0.68+post and Icarus 13.0. It reports version drift for case-mux-if, case-qualifier, nested-generate-loop and decision-operand, with no attested version row for the other 15. PATH controls hold all tools fixed for exit 0, change only Verilator 5.046 to 5.047 for exit 1 and the named qualifier gate, and return exit 2 for an unsuccessful probe with a plausible banner, a missing baseline and an unknown gate. The book and guide explain the recorded precision, and full downstream revalidation remains deferred in .6. Pinned mdBook, live-doc containment and diff checks passed.`
+  Commit: `TRUST-HARDENING.5 — detect downstream tool version drift`
 
 - ID: `TRUST-HARDENING.6`
-  Status: `pending`
+  Status: `deferred`
   Goal: `Re-bank every downstream gate on the current tools.`
-  Acceptance: `YOSYS-ABC-COMPAT says a fresh sweep belongs to a deferred verification at the end of the feature set. No record I can find owns that verification, so this leaf does. Published N/0 figures were read on Verilator 5.046 and Yosys 0.64 unless dated later. Run all gates one at a time under ram_guard, bank the digests, and root-cause any that went red. State which figures were re-read.`
+  Acceptance: `YOSYS-ABC-COMPAT says a fresh sweep belongs to a deferred verification at the end of the feature set. No record I can find owns that verification, so this leaf does. Published N/0 figures were read on Verilator 5.046 and Yosys 0.64 unless dated later. After implementation, run all gates one at a time under ram_guard, keep reports ignored, record concise results and reproduction commands, and root-cause any failures. State which figures were re-read and record the tool versions per plan.`
   Verification: `pending`
   Commit: `pending`
 
@@ -747,12 +747,18 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `2026-12-04 at 914b5689. A literal root passed. The equal Concat with an empty dependency cache returned TrivialOutput(1). The same gate with a cached dependency on an unrelated input passed. Public semantic signatures matched. The candidate validates gate structure and port references for both constant forms. Module and design validators accept all three fixtures, whose complete output tables agree. Generator finalization still handles output non-triviality through its existing repair pass. The legacy enum variant is available for source compatibility. All 29 validator tests and both constant_output_roots integration tests passed. The generated-output regression replays the historical seeds and 0–31. Cargo check --all-targets, pinned hygiene and pinned mdBook passed.`
   Commit: `TRUST-HARDENING.65 — validate constant outputs consistently`
 
+- ID: `TRUST-HARDENING.66`
+  Status: `pending`
+  Goal: `Keep pin freshness diagnostics on the repository volume.`
+  Acceptance: `scripts/pin_freshness.sh creates its pin-lookup stderr capture through mktemp using ambient TMPDIR or an OS temp fallback. Use repository-derived ignored scratch for that input to the pre-push check. Preserve all three verdicts and confirm both unset TMPDIR and an ambient off-volume value stay local without writing outside the repository. Schedule behind active product work and before the next push.`
+  Verification: `2026-12-04. With TMPDIR unset, a PATH mktemp stub captured the pinfresh.XXXXXX template under the OS temp directory and refused the write. A fixed local rustup response let the original CLI complete without network use. df -P confirms the fallback and checkout are on different filesystems.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 13 | `TRUST-HARDENING.5` | `pending` | **62 days of silent failure.** |
-| 14 | `TRUST-HARDENING.6` | `pending` | A promise with no owner until now. |
+| 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
 | 15 | `TRUST-HARDENING.7` | `pending` | No record of it anywhere, and it is cheap to try. |
 | 16 | `TRUST-HARDENING.9` | `pending` | An advertised tool with no recent reading. |
 | 17 | `TRUST-HARDENING.10` | `pending` | Config space has 96 knobs and hand-written tests cover corners. |
@@ -771,6 +777,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29.1 | `TRUST-HARDENING.19c` | `pending` | Remove the private retired builder while preserving its compatibility alias. |
 | 29.2 | `TRUST-HARDENING.19d` | `pending` | Remove the unreachable constant-source for-fold fallback. |
 | 29.3 | `TRUST-HARDENING.62` | `pending` | Count unresolved memory samples separately from proven zero and live values. |
+| 29.4 | `TRUST-HARDENING.66` | `pending` | Keep CI pin-check diagnostics on the repository volume before the next push. |
 | 30 | `TRUST-HARDENING.60` | `pending` | Find the source of the intermittent guard warning after product work. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
@@ -926,6 +933,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-04` | `TRUST-HARDENING.65` | `cargo test --release --lib ir::validate::tests::`, `cargo test --release --test constant_output_roots`, Cargo check, pinned hygiene and mdBook. | All 29 validator and both generated-output tests pass. The literal and both Concat forms validate at module and design level and have equal output tables. |
 | `2026-12-04` | `TRUST-HARDENING.4a` | `python3 scripts/default_output_review.py --self-test`, saved seed 95 RTL pair through the public audit, source census, pinned mdBook and live-doc containment. | The free-state, rename and transcript controls pass. Seed 95 has 3 to 2 zero shifts, 31 nonzero witnesses per side and no unresolved queries. The parser sees all 159 historical assignments. |
 | `2026-12-04` | `TRUST-HARDENING.4b` | Default-output review self-test, all three saved RTL pairs, wrong-pair CLI control, default stimulus parity, output width and interface controls, pinned mdBook and live-doc containment. | All 159 SAT queries resolve. All nine outputs change and agree across 36,000 defined samples. Each plant yields 4,000 differences. The wrong main pair fails with eight defined differences. |
+| `2026-12-04` | `TRUST-HARDENING.5` | Live `scripts/downstream_tool_drift.py`, matching and single-version PATH controls, failed version command, missing evidence and unknown gate controls, pinned mdBook and live-doc containment. | All 19 plans are named. Four plans show recorded version drift. Fifteen lack a version record. Matching stubs pass, a one-version change returns 1, and unavailable or invalid comparisons return 2. |
 | `2026-12-03` | `TRUST-HARDENING.20e` | Seeds 0–2 with each configuration and the three flags on and off, 27 directed tests from the release library, 17 campaign self-tests and the original-profile negative control. | The corrected profile satisfies the three proof-driven gates. The three sampled designs show no additional merges. The original effective settings fail S16. |
 | `2026-12-03` | `TRUST-HARDENING.20c` | Five-seed source and manifest comparisons, effective-config inventory, 16 self-tests and an old-profile negative control. | The mixed profile emits 148 nested loops, and the 2023 preset emits 76 soft unions separately. The default profile still exercises static folds. |
 | `2026-12-03` | `TRUST-HARDENING.20b` | 40 generated designs per candidate, real `hunt_sweep` on seeds 5 and 6, 15 self-tests and the original-profile negative control. | The selected cohort contains 40 substantive designs, 32 with overrides, 17 with structs and 7 with arrays. Both hunt units pass the three acceptance runs. |
@@ -994,6 +1002,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `TRUST-HARDENING.65` | `TRUST-HARDENING.65 — validate constant outputs consistently` | Gives equivalent caller-built constant outputs the same structural verdict and checks generated non-trivial outputs separately. |
 | `TRUST-HARDENING.4a` | `TRUST-HARDENING.4a — audit zero shifts in both RTL artifacts` | Proves shifts with free state and distinguishes a proof, a witness, a timeout and a tool error. |
 | `TRUST-HARDENING.4b` | `TRUST-HARDENING.4b — replay paired default RTL with a control` | Requires matching ports, defined and changing outputs, and a caught inversion, and documents the default-output review workflow. |
+| `TRUST-HARDENING.5` | `TRUST-HARDENING.5 — detect downstream tool version drift` | Compares locally installed HDL tools with documented matrix runs and names the plans that need revalidation. |
 | `TRUST-HARDENING.20e` | `TRUST-HARDENING.20e — enable identity-profile dedup passes` | Makes the effective settings match the four enabled deduplication passes. |
 | `TRUST-HARDENING.20c` | `TRUST-HARDENING.20c — exercise nested loops in all-live` | States the language contract and checks actual nested generation. |
 | `TRUST-HARDENING.20b` | `TRUST-HARDENING.20b — exercise packed and parameterized types` | Exercises all three named type features with substantive cones. |

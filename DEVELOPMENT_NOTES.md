@@ -27957,3 +27957,11 @@ across defined, agreeing post-reset samples. A third run inverts a continuous
 candidate output drive and must expose a defined mismatch on that output.
 The shift audit covers free-state combinational behavior, and the replay
 covers the sampled sequences.
+
+## 2026-12-04 — Compare installed tool versions at the recorded precision
+
+The older matrix reports do not carry the tool versions, so the authored
+baseline cites the run notes that do. The checker reads the gate flags from
+the matrix registry. It reports absent provenance separately from a changed
+version and names the plans in both cases. A release-only attestation
+supports a release comparison. A recorded suffix is checked when available.

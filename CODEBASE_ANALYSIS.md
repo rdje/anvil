@@ -32,6 +32,9 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   from the elaborated module and asks Yosys whether each shift is zero with
   register outputs free. The same interface and deterministic Icarus replay
   exercise both artifacts and a copy with one output drive inverted.
+- **Downstream tool version drift:** `scripts/downstream_tool_drift.py` reads
+  the registered matrix flags and compares local tool versions with
+  documented run provenance. It identifies mismatched and unrecorded plans.
 - **MSRV:** pinned to Rust 1.95 via `Cargo.toml` `rust-version = "1.95"`, and `release.yml` builds
   `--release --locked` against it (`RUST_TOOLCHAIN: '1.95'`, patch level floating).
 - **CI lint/test toolchain:** a SECOND and deliberately separate pin — `ci.yml`
