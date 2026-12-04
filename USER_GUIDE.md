@@ -2476,6 +2476,13 @@ attempt and skips minimization. A disagreement names its failing participant
 in the diagnostics and replay bundle. Each tool has a 600 s deadline, which
 `ANVIL_TOOL_DEADLINE_SECS` overrides.
 
+In an ordinary `scripts/hunt_sweep.py` run, a profile with zero findings
+reports how many distinct seeds completed every requested check. It
+estimates the per-seed finding rate that gives a 95% chance of seeing
+at least one finding under an independent, equal-rate seed model.
+With zero eligible seeds the estimate is unavailable. The same fields
+appear under `zero_finding_sensitivity` in JSON.
+
 Use the campaign driver to compare each curated configuration with a
 repeatable subset at the same seed. The JSON includes the omitted knobs
 and each arm's effective config path, validation status and hunt result.

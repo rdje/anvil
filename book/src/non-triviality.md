@@ -556,6 +556,34 @@ warnings and 38 rejected `union soft`. The table above measures emitted
 shapes for the revised profiles. The earlier totals apply to their original
 configurations and tool versions.
 
+### Interpreting zero findings
+
+When an ordinary profile sweep reports zero findings, it also counts
+the distinct seeds that completed every requested check. A declined
+seed or a skipped HDL tool leaves the seed out of this count. With
+`--diff-sim`, a seed must also run the simulator comparison and compare
+at least one defined value.
+
+For `n` eligible seeds and a per-seed finding probability `p`, the
+chance of seeing at least one finding is `1 - (1 - p)^n` under a model
+with independent seeds and a common probability. The report gives the
+rate `p` that reaches a 95% chance. Three eligible seeds give a
+threshold of about 63.16%. With 220 eligible seeds, it drops to about
+1.35%. A rate of one finding per 220 seeds gives about a 63% chance of
+seeing a finding in a run of that size under the same model.
+
+<!-- book-test: skip — requires the repository campaign script, a release binary and Verilator -->
+```bash
+python3 scripts/hunt_sweep.py --profiles default --base-seed 42 --seeds 3 \
+  --tools verilator --timeout 15 --json \
+  --config-dir .cache/scratch/campaign-sensitivity/example
+```
+
+In the JSON, `zero_finding_sensitivity` reports the number of eligible
+seeds, the target detection probability and the corresponding minimum
+finding rate. Zero eligible seeds gives a `null` rate. The estimate
+applies to the checks and profile in that report.
+
 ### Paired feature subsets
 
 The campaign driver can test how omitting optional features changes the

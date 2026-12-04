@@ -303,9 +303,35 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.13`
+  Status: `active`
+  Goal: `State the sensitivity of zero-finding campaigns and run a recurring local soak.`
+  Children: `TRUST-HARDENING.13a`, `TRUST-HARDENING.13b`, `TRUST-HARDENING.13c`, `TRUST-HARDENING.13d`
+
+- ID: `TRUST-HARDENING.13a`
+  Status: `done`
+  Goal: `Report zero-finding sensitivity for each ordinary profile sweep.`
+  Acceptance: `Derive the sample from distinct returned seeds with all requested checks completed. Leave declined seeds, skipped tools and requested simulation that did not compare defined values out of the denominator. Report the modeled per-seed finding rate giving a 95% chance of one or more findings, with no numerical estimate for zero eligible seeds. Add an equivalent human and JSON report and document the independent, equal-rate assumption. Verify clean, incomplete and positive-finding controls.`
+  Verification: `2026-12-04. The preceding driver with the release binary from 9450294f and a PATH lacking Verilator reports one declined seed and zero findings. The updated driver reports 0/1 complete seeds with an unavailable sensitivity estimate. Real Verilator on default seeds 42–44 gives 3/3 complete and a modeled threshold of 63.16% for 95% detection. A controlled Verilator rejection on seed 42 yields a typed finding with no zero-finding estimate. On seed 42, real Verilator and Icarus compare 256 defined tokens and the seed counts. A skipped simulator comparison leaves an otherwise accepted seed out and produces a null rate. The 21 campaign self-tests check duplicate seeds, skipped tools, declined checks, simulator runs with zero compared tokens and the 220-trial model. Python syntax, pinned mdBook, and diff checks pass.`
+  Commit: `TRUST-HARDENING.13a — qualify zero findings in profile sweeps`
+
+- ID: `TRUST-HARDENING.13b`
   Status: `pending`
-  Goal: `State the power of every campaign, and run them on a schedule.`
-  Acceptance: `The census zero in .4d was too weak to carry much at 1 artifact in 220. Any campaign that reports a zero should state what rate it could have detected. Add a recurring local soak on a stated cadence, with results banked, and decide how a regression reaches the owner.`
+  Goal: `Report zero-finding sensitivity for paired profile comparisons.`
+  Acceptance: `Use complete matched seeds separately for each profile and arm. Preserve incomplete outcomes and empirical pair totals. Check that the same generation seed used across profiles is not counted as additional independent evidence in a sensitivity estimate. Exercise a saved campaign report and positive and incomplete paired controls.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.13c`
+  Status: `pending`
+  Goal: `Qualify zero-finding results in the other active campaign reports.`
+  Acceptance: `Inventory the current warning, simulation and RTL/netlist comparison entry points, including the .4d census. For each zero claim name the checked unit, completed denominator and missed or unresolved coverage. Share the sensitivity model where its assumptions fit and make other measurement limits explicit.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.13d`
+  Status: `pending`
+  Goal: `Run a bounded recurring local soak and surface regressions.`
+  Acceptance: `Choose a cadence and bounded serial cohort, define a host availability check and overlap handling, and save local results under ignored repository storage. Exercise at least one full scheduled-path run and a deliberate findings control. Document how the owner can see the verdict and what evidence remains after cleanup.`
   Verification: `pending`
   Commit: `pending`
 
@@ -833,7 +859,9 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 20 | `TRUST-HARDENING.13` | `pending` | A zero with no stated power proves little. |
+| 20.2 | `TRUST-HARDENING.13b` | `pending` | Publish sensitivity over complete paired seeds. |
+| 20.3 | `TRUST-HARDENING.13c` | `pending` | Qualify other active campaign zero results. |
+| 20.4 | `TRUST-HARDENING.13d` | `pending` | Schedule the bounded local soak and verify its verdict path. |
 | 21 | `TRUST-HARDENING.14` | `pending` | The failure is mine and it recurred. |
 | 22 | `TRUST-HARDENING.15` | `pending` | Hygiene a production tool is expected to have. |
 | 23 | `TRUST-HARDENING.16` | `pending` | A seed is a promise, and I have not seen it checked across platforms. |
@@ -986,6 +1014,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-04` | `TRUST-HARDENING.13a` | Real acceptance and simulation, missing-tool and missing-simulator controls, typed rejection, 21 campaign self-tests, Python syntax and pinned mdBook. | Zero findings over 3/3 completed seeds yields a 63.16% modeled threshold. An empty sample yields a null rate. The requested simulator comparison contributes only when it checks a defined value. |
 | `2026-12-04` | `TRUST-HARDENING.12b` | Three serial cone controls, exact clean and edited comparison test, 52 focused cone tests, Cargo check, pinned hygiene and mdBook. | The original tests catch the mask and wrap edits. The added test catches the equality boundary edit, which folded a live unsigned comparison to zero. |
 | `2026-12-04` | `TRUST-HARDENING.12a` | Single-file mutation inventory, exact filter controls, isolated 139-test baseline and three build-and-test replays. | All compaction edits compiled and produced named failures of 17, 1 and 8 tests. The cap interrupted the first cone trial. |
 | `2026-12-04` | `TRUST-HARDENING.11a` | Matched CLI aborts under a controlled pressure sample, actual low-RSS threshold, rebuilt CLI help, 11 governor tests, four book-example tests, Cargo check, pinned hygiene and mdBook. | Exit 99 reports the checkpoint. Previously completed flat and hierarchical RTL matches byte for byte. The startup RSS control emits zero RTL. |
@@ -1064,6 +1093,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.13a` | `TRUST-HARDENING.13a — qualify zero findings in profile sweeps` | Reports complete seed counts and a modeled detection threshold. |
 | `TRUST-HARDENING.12b` | `TRUST-HARDENING.12b — cover equality at touching bounds` | Adds a regression for the surviving comparison edit. |
 | `TRUST-HARDENING.12a` | `TRUST-HARDENING.12a — verify compaction regression checks` | Records sensitivity to lost compaction, domain remapping and flop rewriting. |
 | `TRUST-HARDENING.11a` | `TRUST-HARDENING.11a — report actual memory checkpoints` | Aligns the abort diagnostic, CLI help and book with sampled generation limits. |

@@ -59,6 +59,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import pathlib
 import re
 import shutil
@@ -74,11 +75,8 @@ from tool_process import run_replay_tool
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT_BIN = ROOT / "target/release/anvil"
 
-# The three tools this repository vets AND that a spawn failure cannot silently
-# turn into a finding. `downstream::run_tool` maps a failed spawn to
-# `success=false, exit_code=None`, which `tool_verdict` classifies as REJECT —
-# so naming an uninstalled tool fabricates one finding per seed. Callers may
-# widen this with --tools; the default names only what a hunt can honestly run.
+# The standard HDL checks for a profile sweep. A missing tool appears in the
+# per-seed tools_not_run field. Callers can select other tools with --tools.
 DEFAULT_TOOLS = "verilator,yosys,iverilog"
 
 # ── The profile registry ────────────────────────────────────────────────────
@@ -369,6 +367,34 @@ def firing_census(
 # ── The campaign ────────────────────────────────────────────────────────────
 
 
+def zero_finding_sensitivity(report: dict, diff_sim: bool) -> dict | None:
+    """Estimate the detection rate from distinct seeds with complete checks."""
+    summary, verdicts = report.get("summary"), report.get("verdicts")
+    if (not isinstance(summary, dict) or summary.get("n_failures") != 0
+            or report.get("failures") != [] or not isinstance(verdicts, list)
+            or len(verdicts) != summary.get("n_seeds")):
+        return None
+
+    eligible_seeds = set()
+    for verdict in verdicts:
+        if not isinstance(verdict, dict) or type(verdict.get("seed")) is not int:
+            return None
+        if verdict.get("ok") is not True or verdict.get("declined") or verdict.get("tools_not_run"):
+            continue
+        if diff_sim:
+            simulation = verdict.get("diff_sim")
+            if (not isinstance(simulation, dict) or simulation.get("ran") is not True
+                    or type(simulation.get("compared_tokens")) is not int
+                    or simulation["compared_tokens"] <= 0):
+                continue
+        eligible_seeds.add(verdict["seed"])
+
+    n = len(eligible_seeds)
+    probability = 0.95
+    rate = -math.expm1(math.log1p(-probability) / n) if n else None
+    return {"eligible_seeds": n, "detection_probability": probability, "minimum_finding_rate": rate}
+
+
 def run_profile(
     binary: pathlib.Path, name: str, cfg_path: pathlib.Path, args: argparse.Namespace,
     *, work: pathlib.Path | None = None,
@@ -442,6 +468,10 @@ def run_profile(
         result["skipped_tools"] = verdict.get("tools_not_run", [])
         simulation = verdict.get("diff_sim")
         result["diff_sim_ran"] = isinstance(simulation, dict) and simulation.get("ran") is True
+    elif rc == 0 and report is not None:
+        sensitivity = zero_finding_sensitivity(report, args.diff_sim)
+        if sensitivity is not None:
+            result["zero_finding_sensitivity"] = sensitivity
     return result
 
 
@@ -728,6 +758,17 @@ def render(result: dict) -> str:
             missing = (r["summary"] or {}).get("tools_not_run")
             if missing:
                 lines.append(f"{r['profile']}: tools that did not run, as tool:seeds: {missing}")
+            if sensitivity := r.get("zero_finding_sensitivity"):
+                eligible = sensitivity["eligible_seeds"]
+                total = r["summary"]["n_seeds"]
+                rate = sensitivity["minimum_finding_rate"]
+                message = (
+                    "Detection sensitivity is unavailable."
+                    if rate is None else
+                    f"A finding rate of {rate:.2%} per seed gives a modeled "
+                    f"{sensitivity['detection_probability']:.0%} chance of at least one finding."
+                )
+                lines.append(f"{r['profile']} completed every requested check on {eligible}/{total} seeds. {message}")
             if r.get("status") in ("invalid_config", "instrument_error"):
                 lines.append(f"{r['profile']} {r['status']} {r['stderr_tail']}")
             if r.get("outcome") in ("timeout", "interrupted", "not_started"):
@@ -1064,6 +1105,42 @@ def self_test(binary: pathlib.Path) -> int:
             f"arithmetic gates: {repeated_operands}; muxes: {repeated_mux_arms}")
     except SweepError as e:
         row("S17 duplication emits repeated arithmetic operands and mux arms", False, str(e))
+
+    complete_simulation = {"ran": True, "compared_tokens": 8}
+    complete = {"seed": 1, "ok": True, "diff_sim": complete_simulation}
+    mixed_verdicts = [
+        complete,
+        complete,
+        {"seed": 2, "ok": False, "declined": "RAM limit"},
+        {"seed": 3, "ok": True, "tools_not_run": [{"tool": "yosys"}]},
+        {"seed": 4, "ok": True, "diff_sim": {"ran": False}},
+        {"seed": 5, "ok": True, "diff_sim": {"ran": True, "compared_tokens": 0}},
+    ]
+    report = {
+        "summary": {"n_failures": 0, "n_seeds": len(mixed_verdicts)},
+        "verdicts": mixed_verdicts,
+        "failures": [],
+    }
+    sensitivity = zero_finding_sensitivity(report, True)
+    row("S18 sensitivity counts distinct seeds with all requested checks",
+        sensitivity == {"eligible_seeds": 1, "detection_probability": 0.95, "minimum_finding_rate": 0.95})
+
+    unavailable = zero_finding_sensitivity(
+        {**report, "summary": {"n_failures": 0, "n_seeds": 1}, "verdicts": [mixed_verdicts[2]]}, True,
+    )
+    finding = zero_finding_sensitivity({**report, "failures": [{"seed": 1}]}, True)
+    row("S19 an empty sample has no rate and a finding has no zero estimate",
+        unavailable == {"eligible_seeds": 0, "detection_probability": 0.95, "minimum_finding_rate": None}
+        and finding is None)
+
+    many = zero_finding_sensitivity({
+        "summary": {"n_failures": 0, "n_seeds": 220},
+        "verdicts": [{"seed": seed, "ok": True} for seed in range(220)],
+        "failures": [],
+    }, False)
+    row("S20 the detection threshold gives a five-percent chance of zero observed findings",
+        many is not None and many["eligible_seeds"] == 220
+        and math.isclose((1 - many["minimum_finding_rate"]) ** 220, 0.05, rel_tol=1e-12))
 
     width = max(len(r[0]) for r in rows)
     failed = 0
