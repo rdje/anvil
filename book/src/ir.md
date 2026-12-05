@@ -172,7 +172,8 @@ operand emits a signed literal, so widening `4'shf` gives `5'h1f`.
 The gate and whole-module proofs evaluate signed operators with the same
 bounded bit-vector calculations. Each signed operation has a distinct
 structural identity and appears by name in metrics and introspection.
-Random DUT construction uses the existing unsigned operator choices.
+The `signed_arithmetic_prob` setting enables these operations in random
+DUT construction. [Signed scalar operations](knobs.md#signed-scalar-operations)
 
 The emitter groups caller-built flops by clock domain and reset kind. The
 table uses the default active-low reset input, `rst_n`.

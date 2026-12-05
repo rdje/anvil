@@ -567,8 +567,27 @@ pub(crate) fn make_width_adapter(
     concat_id
 }
 
-pub(crate) fn pick_gate(g: &mut Generator, target_width: u32) -> GateOp {
+pub(crate) fn pick_gate(g: &mut Generator, m: &mut Module, target_width: u32) -> GateOp {
     use GateOp::*;
+
+    let signed_probability = g.cfg.signed_arithmetic_prob;
+    if signed_probability > 0.0 && roll_knob(g, m, KnobId::SignedArithmeticProb, signed_probability)
+    {
+        if target_width == 1 {
+            return Signed(SignedOp::LessThan);
+        }
+        let operations = [
+            SignedOp::Resize,
+            SignedOp::ShiftRight,
+            SignedOp::ShiftLeft,
+            SignedOp::Add,
+            SignedOp::Subtract,
+            SignedOp::Multiply,
+            SignedOp::Negate,
+        ];
+        return Signed(operations[g.rng.gen_range(0..operations.len())]);
+    }
+
     #[derive(Clone, Copy)]
     enum GateBucket {
         Bitwise,
@@ -706,7 +725,8 @@ pub(crate) fn input_widths_for(
             vec![out_w; n as usize]
         }
         Sub | Signed(SignedOp::Add | SignedOp::Subtract | SignedOp::Multiply) => vec![out_w, out_w],
-        Not | Signed(SignedOp::Resize | SignedOp::Negate) => vec![out_w],
+        Not | Signed(SignedOp::Negate) => vec![out_w],
+        Signed(SignedOp::Resize) => vec![out_w.saturating_sub(1).max(1)],
         Mux => vec![1, out_w, out_w],
         CaseMux => {
             let min_arms = cfg.min_mux_arms.max(2);
@@ -771,11 +791,14 @@ pub(crate) fn violates_anti_collapse(op: GateOp, operands: &[NodeId], m: &Module
         m.effective_factorization_level() >= FactorizationLevel::OperandUnique;
     match op {
         And | Or | Xor if operand_unique_enabled => has_duplicate_operand(operands),
-        Add | Mul if operand_unique_enabled && m.operand_duplication_rate < 1.0 => {
+        Add | Mul | Signed(SignedOp::Add | SignedOp::Multiply)
+            if operand_unique_enabled && m.operand_duplication_rate < 1.0 =>
+        {
             has_duplicate_operand(operands)
         }
-        Sub if operands.len() == 2 => operands[0] == operands[1],
-        Eq | Neq if operands.len() == 2 => operands[0] == operands[1],
+        Sub | Eq | Neq | Signed(SignedOp::Subtract | SignedOp::LessThan) if operands.len() == 2 => {
+            operands[0] == operands[1]
+        }
         Mux if operands.len() == 3 && m.mux_arm_duplication_rate < 1.0 => {
             operands[1] == operands[2]
         }

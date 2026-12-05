@@ -2816,7 +2816,8 @@ In code (constructors / generator):
   proofs share the signed bit-vector evaluator, and each operator has
   its own identity tag and metric name. Inline and procedural emitters
   share the cast renderer. Inline negation uses a signed operand wire.
-  Ordinary generation still picks the unsigned operators.
+  `signed_arithmetic_prob` opts into these forms at the scalar picker
+  shared across construction strategies.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

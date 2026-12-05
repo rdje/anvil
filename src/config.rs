@@ -636,6 +636,9 @@ pub struct Config {
     pub terminal_reuse_prob: f64,
     pub constant_prob: f64,
     pub library_prob: f64,
+    /// Probability of choosing a signed operation at a scalar gate decision.
+    #[serde(default)]
+    pub signed_arithmetic_prob: f64,
 
     // Gate mix (relative weights, not probabilities)
     pub gate_bitwise_weight: u32,
@@ -1433,6 +1436,7 @@ impl Default for Config {
             terminal_reuse_prob: 0.3,
             constant_prob: 0.1,
             library_prob: 0.5,
+            signed_arithmetic_prob: 0.0,
             gate_bitwise_weight: 3,
             gate_arith_weight: 2,
             gate_struct_weight: 1,
@@ -1803,6 +1807,7 @@ impl Config {
             ("terminal_reuse_prob", self.terminal_reuse_prob),
             ("constant_prob", self.constant_prob),
             ("library_prob", self.library_prob),
+            ("signed_arithmetic_prob", self.signed_arithmetic_prob),
             ("flop_qfeedback_prob", self.flop_qfeedback_prob),
             ("flop_sync_reset_prob", self.flop_sync_reset_prob),
             ("flop_resetless_prob", self.flop_resetless_prob),
@@ -1916,6 +1921,9 @@ impl Config {
         }
         if let Some(v) = o.constant_prob {
             self.constant_prob = v;
+        }
+        if let Some(v) = o.signed_arithmetic_prob {
+            self.signed_arithmetic_prob = v;
         }
         if let Some(v) = o.flop_prob {
             self.flop_prob = v;
@@ -2200,6 +2208,7 @@ pub struct Overrides {
     pub max_depth: Option<u32>,
     pub terminal_reuse_prob: Option<f64>,
     pub constant_prob: Option<f64>,
+    pub signed_arithmetic_prob: Option<f64>,
     pub flop_prob: Option<f64>,
     pub share_prob: Option<f64>,
     pub max_flops_per_module: Option<u32>,
@@ -2596,6 +2605,7 @@ fn knob_group(name: &str) -> &'static str {
             return "shift_motif"
         }
         "const_comparand_prob" | "min_comparand" | "max_comparand" => return "comparand_motif",
+        "signed_arithmetic_prob" => return "signed_arithmetic",
         "min_inputs" | "max_inputs" | "min_outputs" | "max_outputs" | "min_width" | "max_width"
         | "max_depth" => return "dimensions",
         "min_gate_arity" | "max_gate_arity" => return "gate_arity",
@@ -2833,6 +2843,7 @@ mod tests {
             max_depth: Some(4243),
             terminal_reuse_prob: Some(0.937),
             constant_prob: Some(0.937),
+            signed_arithmetic_prob: Some(0.937),
             flop_prob: Some(0.937),
             share_prob: Some(0.937),
             max_flops_per_module: Some(4243),
@@ -2985,11 +2996,13 @@ mod tests {
         fields.remove("falling_edge_clock");
         fields.remove("flop_resetless_prob");
         fields.remove("flop_enable_prob");
+        fields.remove("signed_arithmetic_prob");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
         assert_eq!(cfg.flop_resetless_prob, 0.0);
         assert_eq!(cfg.flop_enable_prob, 0.0);
+        assert_eq!(cfg.signed_arithmetic_prob, 0.0);
     }
 
     #[test]

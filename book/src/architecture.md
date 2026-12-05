@@ -440,8 +440,8 @@ pub fn trace_debug_enabled() -> bool;
 
 ## Signed scalar expressions in the IR
 
-The DUT generator currently uses unsigned operator semantics. The signed
-arithmetic design in `CAPABILITY-BREADTH-EXPANSION.7b` keeps the graph's
+The DUT generator uses unsigned operator semantics by default. The opt-in
+signed arithmetic design in `CAPABILITY-BREADTH-EXPANSION.7b` keeps the graph's
 fixed-width bit vectors and gives the new operators explicit signed
 interpretation. A signed operation reads the sign bit at the operand's
 declared width, and its result is an ordinary bit vector at the result

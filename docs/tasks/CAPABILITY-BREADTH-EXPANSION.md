@@ -506,11 +506,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7b.3 — complete signed scalar forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.4`
-  Status: `pending`
+  Status: `done`
   Goal: `Generate signed expressions through a default-off capability setting.`
   Acceptance: `Expose the setting through Config, CLI and MCP. Generate valid widths by construction in every supported strategy and through width adaptation. Preserve default draws and verify mixed cones, including an unsigned consumer of a signed result.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. signed_arithmetic_prob is a default-zero Config and CLI field published in the MCP knob catalog. The focused generator test sees no attempt at zero and a signed result in every strategy at one. Old JSON and complete CLI overrides pass. CLI and MCP reject 1.01 before emitting RTL. A seed 42 paired case with 3 inputs, 4 outputs, widths 1–8, depth 4, flop and structured motif probabilities zero, and probability 0.65 emits identical CLI and MCP RTL per strategy, with 4, 3 and 7 retained signed gates in sequential, shuffled and interleaved order. All three pass Icarus, Verilator lint and Yosys synthesis without ABC. The sequential ordinary AND consumes a signed-right-shift result. Both simulators match independent integer expectations for all 8192 inputs of that design, and replacing that shift with a logical shift fails at i_0=4 and i_2=0. The zero-rate RTL for those three strategies and all six canonical exports match ff2b3380. Pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7b.4 — generate signed expressions`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.5`
   Status: `pending`
@@ -618,7 +618,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 2 | `CAPABILITY-BREADTH-EXPANSION.7b.1` | `done` | The explicit width and interpretation contract passes the authored reference. |
 | 2.1 | `CAPABILITY-BREADTH-EXPANSION.7b.2` | `done` | Authored resize, less-than and arithmetic right shift pass the signed checks. |
 | 2.2 | `CAPABILITY-BREADTH-EXPANSION.7b.3` | `done` | Authored signed arithmetic, literals and typed inline negation pass. |
-| 2.3 | `CAPABILITY-BREADTH-EXPANSION.7b.4` | `pending` | Expose generation across strategies. |
+| 2.3 | `CAPABILITY-BREADTH-EXPANSION.7b.4` | `done` | The default-off knob emits signed cones in all three strategies. |
 | 2.4 | `CAPABILITY-BREADTH-EXPANSION.7b.5` | `pending` | Measure and gate the retained capability. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
@@ -820,6 +820,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.4` | Three strategies, old JSON and overrides, CLI and MCP parity and bounds, real tools, exhaustive generated mixed-cone replay and six exports. | Matched CLI and MCP RTL at 0.65. Both simulators match all 8192 mixed-cone inputs with a failing logical-shift control. Default bytes match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.3` | Focused wrapping and emitter tests, public authored probe in Icarus and Verilator, unsigned-literal control, Yosys and six canonical exports. | Both simulators match all 753664 output comparisons. The literal control fails and the canonical exports match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.2` | Focused proof, validation and emitter tests, public authored probe in Icarus and Verilator, Yosys, six canonical exports and pinned mdBook. | Both simulators match all 409600 output comparisons. Canonical RTL matches. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.1` | Icarus and Verilator reference, unsigned-shift control, Yosys lowering and synthesis, pinned mdBook. | Both simulations pass 8192 vectors with 4096 sign-sensitive comparisons each. The shift control fails. Yosys retains signed value and unsigned amount. |
@@ -871,6 +872,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7b.4` | `CAPABILITY-BREADTH-EXPANSION.7b.4 — generate signed expressions` | Exposes a shared default-off scalar decision in Config, CLI and MCP. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.3` | `CAPABILITY-BREADTH-EXPANSION.7b.3 — complete signed scalar forms` | Adds signed arithmetic, left shift, signed literals and an inline signed unary operand. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.2` | `CAPABILITY-BREADTH-EXPANSION.7b.2 — add core signed IR ops` | Implements signed resize, less-than and right shift through authored IR, proof and emission. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.1` | `CAPABILITY-BREADTH-EXPANSION.7b.1 — define signed widths` | Sets the bit-vector and conversion contract and keeps the reference fixture. |

@@ -152,6 +152,8 @@ knob_ids! {
     /// `Config::const_comparand_prob` — chance that a comparison's
     /// RHS is a constant.
     ConstComparandProb => "const_comparand_prob", "datapath";
+    /// `Config::signed_arithmetic_prob` chooses the signed scalar operator set.
+    SignedArithmeticProb => "signed_arithmetic_prob", "datapath";
     /// `Config::constant_prob` — chance that a forced leaf without a
     /// matching-width signal becomes a fresh constant instead of a
     /// width-adapter from an existing dep-bearing source.

@@ -350,8 +350,9 @@ passes. It uses the same duplicate policy as the intern-time layer:
 `And`/`Or` dedup, `Xor` pair-cancels, `Add`/`Mul` flatten only when the
 flat list is still legal at the current `operand_duplication_rate`.
 In addition, candidate remaps are pruned if they would directly create
-duplicate operands inside a strict `Add` or `Mul`, or merge the two data
-branches of a mux at `mux_arm_duplication_rate = 0.0`. The cleanup pass
+duplicate operands inside strict addition or multiplication, including
+their signed forms, or merge the two data branches of a mux at
+`mux_arm_duplication_rate = 0.0`. The cleanup pass
 also preserves those branch IDs while examining intermediate rewrites.
 
 ### 8. Post-drain endpoint-aware flop merge (`identity_mode = node-id`, effective `>= Cse`)

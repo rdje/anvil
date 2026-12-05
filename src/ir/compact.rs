@@ -97,7 +97,7 @@
 use super::intern::fold_associative_literal;
 use super::types::{
     Flop, FlopId, FlopMux, FsmEncoding, FsmId, GateOp, Module, MuxArm, Node, NodeId, PortId,
-    ResetKind,
+    ResetKind, SignedOp,
 };
 use crate::config::FactorizationLevel;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -2701,7 +2701,11 @@ fn distinct_operands(
     strict_mux: bool,
 ) -> &[NodeId] {
     match op {
-        GateOp::Add | GateOp::Mul if strict_arithmetic => operands,
+        GateOp::Add | GateOp::Mul | GateOp::Signed(SignedOp::Add | SignedOp::Multiply)
+            if strict_arithmetic =>
+        {
+            operands
+        }
         GateOp::Mux if strict_mux && operands.len() == 3 => &operands[1..],
         _ => &[],
     }
@@ -4181,8 +4185,6 @@ mod tests {
 
     #[test]
     fn signed_operators_use_two_complement_widths_in_bounded_proofs() {
-        use crate::ir::SignedOp;
-
         let mut m = Module {
             factorization_level: FactorizationLevel::EGraph,
             identity_mode: IdentityMode::NodeId,

@@ -473,6 +473,22 @@ instead of creating fresh logic.
   `max_mux_arms` knobs (shared with flop D-muxes).
 - No Q-feedback knob for comb muxes — they have no state.
 
+### Signed scalar operations
+
+`signed_arithmetic_prob` controls the chance of selecting a signed
+operator at an ordinary scalar gate decision. The default `0.0` skips
+the roll. A selected structured motif still uses its own constructor.
+One-bit scalar targets choose signed less-than. Wider targets can choose
+sign extension, either arithmetic shift, addition, subtraction,
+multiplication or negation.
+
+Sign extension uses a value one bit narrower than its result. Both
+shifts keep the left operand width and read an unsigned amount. Signed
+results remain fixed-width bit vectors for subsequent gates. A partial
+rate such as `0.65` lets both signed and ordinary operations occur in
+one cone. The rule applies in sequential, shuffled and interleaved
+construction. [Signed operations in the IR](ir.md#authored-signed-operations)
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks
@@ -1428,6 +1444,7 @@ Config {
     min_gate_arity: 2, max_gate_arity: 4,
     // Mix
     constant_prob: 0.1,
+    signed_arithmetic_prob: 0.0,
     gate_bitwise_weight: 3,
     gate_arith_weight:   2,
     gate_struct_weight:  1,

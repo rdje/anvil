@@ -79,6 +79,11 @@ content-addressed `run_id` and resource URIs.
 | `n_params` | integer ≥ 0 | no | `5` | **microdesign / frontend**: parameter/localparam count |
 | `n_children` | integer ≥ 0 | no | `2` | **frontend**: child-instance count |
 
+For signed DUT generation, set `signed_arithmetic_prob` in the full
+`config` from `dump_config`. A value such as `0.65` lets a single cone
+mix signed and ordinary operators. The CLI uses the same setting as
+`--signed-arithmetic-prob`. [Signed scalar operations](knobs.md#signed-scalar-operations)
+
 **Result** — the artifact descriptor: the `run_id`, the `kind`
 (`"module"` / `"design"`), the `top` name, and the `anvil://artifact/<run_id>/…`
 resource URIs (`sv`, `introspection`, and `manifest` for the non-DUT lanes).

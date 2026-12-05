@@ -28199,3 +28199,12 @@ bits. Direct constant operands in a signed expression use sized signed
 literals. The ordinary node reference still renders a constant as its
 unsigned bit vector for comparisons, muxes and shift amounts that read it
 without signed interpretation.
+
+## 2026-12-05 — Select signed expressions at scalar gate decisions
+
+Sequential, shuffled and interleaved construction use the same signed
+roll before ordinary weighted operator selection. The zero setting
+skips the roll and keeps the existing random draws. Signed comparison
+fills one-bit targets. Wider targets can select the other signed forms,
+with a one-bit widening step for resize. Signed binary gates share the
+ordinary operand checks during construction and late aliasing.

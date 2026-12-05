@@ -390,6 +390,7 @@ separate flag namespace; its flags are tabled under
 | `--share-prob`          | 0.3      | Per-operand probability of reusing an existing wire (DAG-cone fraction)|
 | `--terminal-reuse-prob` | 0.3      | Forced-leaf probability of reusing an exact-width pool signal |
 | `--constant-prob`       | 0.1      | Forced-leaf probability of emitting a constant instead of a width-adapter fallback |
+| `--signed-arithmetic-prob` | 0.0   | Probability of choosing a signed operation at a scalar gate decision |
 | `--gate-bitwise-weight` | 3        | Relative weight for bitwise gate selection      |
 | `--gate-arith-weight`   | 2        | Relative weight for arithmetic ops              |
 | `--gate-struct-weight`  | 1        | Relative weight for structured ops (mux, selectable `Slice` / `Concat`, etc.)  |
@@ -400,7 +401,7 @@ separate flag namespace; its flags are tabled under
 | `--full-factorization`  | off      | Convenience alias for `--identity-mode node-id --factorization-level e-graph` |
 | `--no-full-factorization` | off    | Convenience alias for `--identity-mode relaxed --factorization-level none` |
 | `--max-ast-instances`   | 1        | Max times one AST (gate expression / constant) may be materialised as a named node in one module. `1` = strict uniqueness (CSE); higher N permits N copies; `u32::MAX` effectively disables dedup |
-| `--operand-duplication-rate` | 0.0 | At `operand-unique` and above, values below `1.0` require distinct Add/Mul operands. Set `1.0` to allow repeats. Weaker levels can emit repeats at any rate. |
+| `--operand-duplication-rate` | 0.0 | At `operand-unique` and above, values below `1.0` require distinct add and multiply operands, including signed forms. Set `1.0` to allow repeats. Weaker levels can emit repeats at any rate. |
 | `--mux-arm-duplication-rate` | 0.0 | Positive values allow equal branches in assembled muxes. `1.0` also allows them in generic mux gates. |
 | `--sv-version`          | 2012     | Target IEEE 1800 standard (`2012` / `2017` / `2023`). Default `2012` is the honest floor — the current default emitted subset is 1800-2012-valid, so the default (and, with every up-opt knob off, all three targets) reproduce current output byte-for-byte. A **down-gating guarantee**: the emitter never emits a construct newer than the target. Surfaced in `--dump-config` / `--introspect` (schema `1.31`). The first **up-opt** now ships — see `--soft-union-slice-prob`. |
 | `--profile`             | none     | Apply a curated knob preset *before* explicit flags: `arithmetic-heavy` / `deep-hierarchy` / `structured-emission-max` / `sv2023-upopts`. Explicit flags override the preset. See "Presets" below |

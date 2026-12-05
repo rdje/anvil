@@ -325,7 +325,7 @@ fn process_signal_frame(
     // Operator gate: push a GateFrame into the in-flight table, enqueue
     // one SignalFrame per operand slot. The gate finalizes when its
     // last operand resolves (see `deliver`).
-    let op = pick_gate(g, frame.width);
+    let op = pick_gate(g, m, frame.width);
     crate::trace_verbose!(
         ?op,
         depth = frame.depth,
@@ -590,7 +590,7 @@ pub fn build_cone(
         }
     }
 
-    let op = pick_gate(g, width);
+    let op = pick_gate(g, m, width);
     crate::trace_verbose!(?op, depth, width, "🎲 build_cone pick_gate");
 
     // Coefficient motif: when the picked op is Add / Sub / Mul and the
@@ -995,14 +995,80 @@ mod tests {
     }
 
     #[test]
+    fn signed_generation_uses_the_scalar_picker_in_each_strategy() {
+        use crate::config::ConstructionStrategy;
+        use crate::ir::SignedOp;
+
+        for construction_strategy in [
+            ConstructionStrategy::Sequential,
+            ConstructionStrategy::Shuffled,
+            ConstructionStrategy::Interleaved,
+        ] {
+            let config = Config {
+                seed: 42,
+                construction_strategy,
+                min_inputs: 3,
+                max_inputs: 3,
+                min_outputs: 3,
+                max_outputs: 3,
+                min_width: 2,
+                max_width: 8,
+                max_depth: 3,
+                flop_prob: 0.0,
+                ..Config::default()
+            };
+            let knob = KnobId::SignedArithmeticProb;
+            let disabled = Generator::new(config.clone()).generate_module();
+            assert!(!disabled.knob_rolls.attempts().contains_key(&knob));
+            assert!(!disabled.nodes.iter().any(|node| matches!(
+                node,
+                Node::Gate {
+                    op: GateOp::Signed(_),
+                    ..
+                }
+            )));
+
+            let enabled = Generator::new(Config {
+                signed_arithmetic_prob: 1.0,
+                ..config
+            })
+            .generate_module();
+            crate::ir::validate::validate(&enabled).expect("signed generation validates");
+            let attempts = enabled.knob_rolls.attempts()[&knob];
+            assert!(attempts > 0);
+            assert_eq!(enabled.knob_rolls.fires()[&knob], attempts);
+            let signed_gates: Vec<_> = enabled
+                .nodes
+                .iter()
+                .filter_map(|node| match node {
+                    Node::Gate {
+                        op: GateOp::Signed(op),
+                        operands,
+                        width,
+                        ..
+                    } => Some((*op, operands, *width)),
+                    _ => None,
+                })
+                .collect();
+            assert!(!signed_gates.is_empty(), "{construction_strategy:?}");
+            for (op, operands, width) in signed_gates {
+                if op == SignedOp::Resize {
+                    assert_eq!(enabled.nodes[operands[0] as usize].width() + 1, width);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn pick_gate_exercises_all_live_category_ops() {
         use std::collections::HashSet;
 
         fn collect_ops(cfg: Config, target_width: u32, draws: usize) -> HashSet<GateOp> {
             let mut g = Generator::new(cfg);
+            let mut m = Module::default();
             let mut out = HashSet::new();
             for _ in 0..draws {
-                out.insert(pick_gate(&mut g, target_width));
+                out.insert(pick_gate(&mut g, &mut m, target_width));
             }
             out
         }
