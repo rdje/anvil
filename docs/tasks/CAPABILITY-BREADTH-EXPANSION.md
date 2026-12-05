@@ -722,12 +722,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.7.1 — count retained memory forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.2`
-  Status: `active`
+  Status: `done`
   Goal: `Gate generated memory forms through synthesis and inference.`
   Acceptance: `Require all three forms across construction strategies and verify observed read/write timing, clock sharing, and byte-enable groups in inferred memories. Check lint and both Yosys synthesis plans.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1`, `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Both children passed their focused checks. All nine form/strategy cases at seeds 0 and 42 retained their requested form, passed four downstream acceptance columns and inferred the expected memory ports.`
+  Commit: `See the two child commits.`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1`
   Status: `done`
@@ -737,11 +737,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1 — gate generated memory forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Verify inferred memory port timing and enables from the same matrix.`
   Acceptance: `Inspect the inferred memory cell output. Check clocking and port counts per form, shared clocks, read-first timing and byte-enable groups. Exercise a deliberate mismatched shape.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. --memory-forms-gate reads one $mem_v2 after Yosys memory -nomap. At seeds 0 and 42, all 18 cases check one clocked write and one unclocked read, one clocked port each way with three distinct byte-enable groups, or two full ports on the shared clock, according to form. Registered ports use the rising edge, both read transparency and undefined-collision masks are zero, and the dual read addresses remain distinct. Focused controls reject a transparent or undefined registered read and aliased byte enables. Disabling Yosys rejects the inference gate. A resumed run replaces deliberately stale inference JSON. Pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2 — verify inferred memory ports`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.3`
   Status: `pending`
@@ -860,7 +860,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.5 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `done` | CLI, config and MCP select each form and preserve nested memory controls. |
 | 4.6 | `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | `done` | Schema 1.40 reports each retained form and counts reused definitions once. |
 | 4.6.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1` | `done` | All nine form/strategy cases meet retention and downstream acceptance at two seeds. |
-| 4.6.1.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2` | `pending` | Check the inferred port timing and write enables for every generated case. |
+| 4.6.1.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2` | `done` | All generated cases infer the expected ports and independent byte enables. |
 | 4.6.2 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3` | `pending` | Verify generated behavior and record the emitted spelling. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
@@ -1060,6 +1060,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2` | Yosys inference on both nine-case matrices, transparent read and aliased byte controls, disabled-tool control and checkpoint resume. | Every inferred form matches its timing and port counts. All byte-masked memories retain three groups and resume regenerates the inference record. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1` | Nine cases at seeds 0 and 42, retention controls, matrix flag registry, Verilator, both Yosys modes and Icarus. | Each module retained the specified form. All 72 tool invocations were accepted without warnings. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | Eight CLI and MCP metrics cases, independent emitted counts, fourfold reuse, older reports, memory tests and canonical comparisons. | The three new counters match the emitted memory forms at both levels. One reused definition contributes one block and older reports default to zero. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.6` | Config and memory tests, two-level control bindings, nine flat and three nested CLI/config/MCP comparisons, width rejection, opt-out and canonical comparisons. | Each route agrees on the selected form and RTL. The legacy outputs retain their bytes. Schema 1.39 publishes the new form and port provenance. |
@@ -1136,6 +1137,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2 — verify inferred memory ports` | Uses actual Yosys cell data to check the selected memory form. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1 — gate generated memory forms` | Covers three generated memory forms under each construction strategy and requires their retention. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | `CAPABILITY-BREADTH-EXPANSION.7d.7.1 — count retained memory forms` | Publishes the three retained block counts at module and design level in schema 1.40. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `CAPABILITY-BREADTH-EXPANSION.7d.6 — select generated memory forms` | Adds the shared selector, whole-byte width validation and hierarchy control exposure. |

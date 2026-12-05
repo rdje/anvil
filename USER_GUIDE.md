@@ -1334,7 +1334,7 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
 - `--flop-forms-gate` checks synchronous reset, active-high asynchronous reset, falling-edge clocks, resetless flops, and explicit enables.
 - `--signed-operators-gate` checks all eight signed operators per strategy.
 - `--guarded-arithmetic-gate` requires all four guarded forms per strategy.
-- `--memory-forms-gate` requires each of the three selectable memory forms per strategy.
+- `--memory-forms-gate` checks each memory form and its inferred port layout per strategy.
 - `--sv-version-gate` to run the repo-owned per-version acceptance
   matrix (`SV-VERSION-TARGETING.2b.2b`) and fail unless every targeted
   IEEE 1800 standard's corpus is **accepted in the matching tool

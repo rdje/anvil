@@ -28350,3 +28350,8 @@ The focused memory matrix crosses the three new forms with the three
 construction strategies at 24 data bits. Its retention check reads each
 module's metrics, so a missing form in one case fails the gate even when
 other cases carry that form.
+
+The memory matrix also reads Yosys's inferred memory cell before mapping.
+This checks its clocks, registered read transparency and byte-enable
+groups independently of the IR counters. Resume reruns inference on
+the retained RTL and replaces the previous JSON for that module.

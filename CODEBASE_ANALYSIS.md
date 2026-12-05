@@ -2882,6 +2882,8 @@ In code (constructors / generator):
   sum the module counts across definitions, independent of instance reuse.
 - The memory-form matrix selects one case per form and construction strategy.
   Each unit must retain exactly one block of the selected form.
+- The gate runs `memory -nomap` on each emitted leaf and checks inferred
+  port counts, clock bindings, transparency and byte-enable grouping.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

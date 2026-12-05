@@ -206,6 +206,14 @@ Seeds 0 and 42 each pass all nine cases in Verilator lint, both Yosys synthesis
 plans and Icarus elaboration. The report shows the retained form in each
 module's metrics and records missing or unexpected forms in `coverage_gaps`.
 
+The gate also runs Yosys `memory -nomap` and checks one inferred `$mem_v2`
+per module. The `memory_inference` report entry records total and clocked
+ports. An asynchronous read has an unclocked read port and a clocked
+write. Byte-write has one clocked read and one clocked write with three
+distinct eight-bit enable groups for the 24-bit word. True dual port
+has two registered reads and two clocked writes. Each clocked port uses
+the module clock's rising edge, and registered reads sample the old word.
+
 ## Latches
 
 Latches are not synthesized by accident. The cone-recursion never

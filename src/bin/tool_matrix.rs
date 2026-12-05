@@ -11,8 +11,9 @@ use anvil::config::{
 // delegates verbatim to those primitives, so the serialized `ToolInvocation`
 // shape (and banked reports + `--resume`) stay unchanged.
 use anvil::downstream::{
-    tool_verdict, tool_version, yosys_mode_slug, AcceptanceTool, AdapterFacts, AdapterRunCx,
-    AdapterTarget, ToolInvocation, ToolVerdict, ValidateReport, YosysMode,
+    escape_for_double_quotes, run_tool, tool_verdict, tool_version, yosys_mode_slug,
+    AcceptanceTool, AdapterFacts, AdapterRunCx, AdapterTarget, ToolInvocation, ToolVerdict,
+    ValidateReport, YosysMode,
 };
 // ACCEPTANCE-DIVERGENCE-HUNTING.2c.2 — the opt-in acceptance-divergence column
 // reuses the one shared detector in `anvil::divergence`: `classify_report`
@@ -31,7 +32,7 @@ use anvil::downstream::netlist_equiv::{
 };
 use anvil::metrics::{DesignMetrics, Metrics};
 use anvil::{Config, Design, Generator, GeneratorCheckpoint};
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, ensure, Context, Result};
 use clap::Parser;
 use serde::{Deserialize, Serialize};
 use std::cell::OnceCell;
@@ -147,7 +148,7 @@ struct Cli {
     #[arg(long)]
     guarded_arithmetic_gate: bool,
 
-    /// Require each generated memory form in all three construction strategies.
+    /// Require each memory form and its inferred port layout in all three construction strategies.
     #[arg(long)]
     memory_forms_gate: bool,
 
@@ -1520,6 +1521,20 @@ struct ScenarioReport {
     tool_summary: ToolSummary,
     modules: Vec<ModuleReport>,
     designs: Vec<DesignReport>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    memory_inference: Vec<InferredMemoryShape>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct InferredMemoryShape {
+    module: String,
+    data_width: usize,
+    read_ports: usize,
+    write_ports: usize,
+    clocked_reads: usize,
+    clocked_writes: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    byte_enable_groups: Option<usize>,
 }
 
 /// `Default` is derived solely so `matrix_report_records_every_registered_gate_flag`
@@ -1748,6 +1763,10 @@ fn main() -> Result<()> {
         }
         return Ok(());
     }
+    ensure!(
+        !cli.memory_forms_gate || !cli.skip_yosys,
+        "--memory-forms-gate requires Yosys memory inference"
+    );
 
     let plan = derive_run_plan(&cli, scenarios.len());
 
@@ -6705,6 +6724,169 @@ fn run_scenario(
     )
 }
 
+fn infer_memory_shape(
+    cli: &Cli,
+    scenario_dir: &Path,
+    scenario: &Scenario,
+    module: &ModuleReport,
+) -> Result<InferredMemoryShape> {
+    let rtl = scenario_dir.join(&module.file);
+    let stem = format!("{}.memory-inference", module.name);
+    let json_path = scenario_dir.join(format!("{stem}.json"));
+    // Keep an incomplete tool run from consuming a previous run's output.
+    std::fs::write(&json_path, b"")?;
+    let source = escape_for_double_quotes(&rtl);
+    let json = escape_for_double_quotes(&json_path);
+    let script = format!(
+        "read_verilog -sv \"{source}\"; hierarchy -check; proc; opt; memory -nomap; \
+         opt_clean; check -assert; write_json \"{json}\""
+    );
+    let invocation = run_tool(
+        "yosys",
+        &cli.yosys_bin,
+        vec!["-Q".into(), "-T".into(), "-p".into(), script],
+        scenario_dir,
+        &stem,
+    )?;
+    ensure!(
+        invocation.success,
+        "{}: Yosys memory inference failed for {}: {}",
+        scenario.name,
+        module.name,
+        invocation.error.as_deref().unwrap_or("see inference logs")
+    );
+    let facts = serde_json::from_slice(&std::fs::read(&json_path)?)
+        .with_context(|| format!("read Yosys memory inference in {}", json_path.display()))?;
+    check_memory_inference_json(
+        &facts,
+        &module.name,
+        scenario.config.memory_form,
+        scenario.config.min_width as usize,
+    )
+    .with_context(|| format!("{}: inferred memory in {}", scenario.name, module.name))
+}
+
+fn check_memory_inference_json(
+    netlist: &serde_json::Value,
+    top: &str,
+    form: MemoryForm,
+    width: usize,
+) -> Result<InferredMemoryShape> {
+    let (read_ports, write_ports, clocked_reads, read_mask): (usize, usize, usize, usize) =
+        match form {
+            MemoryForm::AsyncRead => (1, 1, 0, 0),
+            MemoryForm::ByteWrite => (1, 1, 1, 1),
+            MemoryForm::TrueDualPort => (2, 2, 2, 3),
+            MemoryForm::Legacy => bail!("memory inference requires an explicit form"),
+        };
+    let module = &netlist["modules"][top];
+    let cells = module["cells"]
+        .as_object()
+        .context("missing inferred cells")?;
+    let mut memories = cells.values().filter(|cell| cell["type"] == "$mem_v2");
+    let memory = memories
+        .next()
+        .context("expected one inferred $mem_v2 cell")?;
+    ensure!(
+        memories.next().is_none(),
+        "expected one inferred $mem_v2 cell"
+    );
+
+    let parameter = |key| -> Result<usize> {
+        let bits = memory["parameters"][key]
+            .as_str()
+            .with_context(|| format!("missing memory parameter {key}"))?;
+        usize::from_str_radix(bits, 2).with_context(|| format!("invalid memory parameter {key}"))
+    };
+    for (key, expected) in [
+        ("WIDTH", width),
+        ("RD_PORTS", read_ports),
+        ("WR_PORTS", write_ports),
+        ("RD_CLK_ENABLE", read_mask),
+        ("WR_CLK_ENABLE", (1 << write_ports) - 1),
+        ("WR_CLK_POLARITY", (1 << write_ports) - 1),
+    ] {
+        let actual = parameter(key)?;
+        ensure!(
+            actual == expected,
+            "memory {key} is {actual}, expected {expected}"
+        );
+    }
+    if clocked_reads > 0 {
+        ensure!(
+            parameter("RD_CLK_POLARITY")? == read_mask,
+            "registered reads must use the rising clock edge"
+        );
+        ensure!(
+            parameter("RD_TRANSPARENCY_MASK")? == 0 && parameter("RD_COLLISION_X_MASK")? == 0,
+            "registered reads must sample the old word"
+        );
+    }
+
+    let clock = module["ports"]["clk"]["bits"][0]
+        .as_u64()
+        .context("missing module clock")?;
+    let connection = |key| {
+        memory["connections"][key]
+            .as_array()
+            .with_context(|| format!("missing memory connection {key}"))
+    };
+    for (key, ports) in [("WR_CLK", write_ports), ("RD_CLK", clocked_reads)] {
+        if ports > 0 {
+            let clocks = connection(key)?;
+            ensure!(
+                clocks.len() == ports && clocks.iter().all(|bit| bit.as_u64() == Some(clock)),
+                "memory {key} must use the shared module clock"
+            );
+        }
+    }
+    if form == MemoryForm::TrueDualPort {
+        let address_width = parameter("ABITS")?;
+        let addresses = connection("RD_ADDR")?;
+        ensure!(
+            address_width > 0 && addresses.len() == address_width.saturating_mul(2),
+            "expected two full read addresses"
+        );
+        let (a, b) = addresses.split_at(address_width);
+        ensure!(a != b, "true dual-port read addresses must remain distinct");
+    }
+
+    let byte_enable_groups = if form == MemoryForm::ByteWrite {
+        let enables = connection("WR_EN")?;
+        ensure!(
+            enables.len() == width && width.is_multiple_of(8),
+            "expected a write enable for each word bit"
+        );
+        let mut lane_enables = BTreeSet::new();
+        for byte in enables.as_chunks::<8>().0 {
+            let lane = byte[0]
+                .as_u64()
+                .context("byte write enable must be a wire")?;
+            ensure!(
+                byte.iter().all(|bit| bit.as_u64() == Some(lane)),
+                "a byte must share one write enable"
+            );
+            ensure!(
+                lane_enables.insert(lane),
+                "each byte must have a distinct write enable"
+            );
+        }
+        Some(lane_enables.len())
+    } else {
+        None
+    };
+
+    Ok(InferredMemoryShape {
+        module: top.to_string(),
+        data_width: width,
+        read_ports,
+        write_ports,
+        clocked_reads,
+        clocked_writes: write_ports,
+        byte_enable_groups,
+    })
+}
+
 fn run_module_scenario(
     scenario: &Scenario,
     cli: &Cli,
@@ -6764,6 +6946,15 @@ fn run_module_scenario(
         )?);
     }
 
+    let memory_inference = if cli.memory_forms_gate {
+        modules
+            .iter()
+            .map(|module| infer_memory_shape(cli, &scenario_dir, scenario, module))
+            .collect::<Result<Vec<_>>>()?
+    } else {
+        Vec::new()
+    };
+
     write_scenario_manifest(&scenario_dir, scenario, &modules)?;
 
     let aggregate = aggregate_metrics(&modules);
@@ -6785,6 +6976,7 @@ fn run_module_scenario(
         tool_summary,
         modules,
         designs: Vec::new(),
+        memory_inference,
     })
 }
 
@@ -6855,6 +7047,7 @@ fn run_design_scenario(
         tool_summary,
         modules: Vec::new(),
         designs,
+        memory_inference: Vec::new(),
     })
 }
 
@@ -12344,6 +12537,52 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn memory_inference_rejects_wrong_timing_and_aliased_bytes() {
+        let enables: Vec<_> = (3..6).flat_map(|lane| [lane; 8]).collect();
+        let inference = serde_json::json!({
+            "modules": {
+                "dut": {
+                    "ports": { "clk": { "bits": [2] } },
+                    "cells": {
+                        "mem_0": {
+                            "type": "$mem_v2",
+                            "parameters": {
+                                "WIDTH": "11000", "RD_PORTS": "1", "WR_PORTS": "1",
+                                "RD_CLK_ENABLE": "1", "WR_CLK_ENABLE": "1",
+                                "RD_CLK_POLARITY": "1", "WR_CLK_POLARITY": "1",
+                                "RD_TRANSPARENCY_MASK": "0", "RD_COLLISION_X_MASK": "0"
+                            },
+                            "connections": { "WR_CLK": [2], "RD_CLK": [2], "WR_EN": enables }
+                        }
+                    }
+                }
+            }
+        });
+        let check = |netlist: &serde_json::Value| {
+            check_memory_inference_json(netlist, "dut", MemoryForm::ByteWrite, 24)
+        };
+        let shape = check(&inference).unwrap();
+        assert_eq!(shape.byte_enable_groups, Some(3));
+
+        for flag in ["RD_TRANSPARENCY_MASK", "RD_COLLISION_X_MASK"] {
+            let mut wrong_timing = inference.clone();
+            wrong_timing["modules"]["dut"]["cells"]["mem_0"]["parameters"][flag] = "1".into();
+            assert!(check(&wrong_timing)
+                .unwrap_err()
+                .to_string()
+                .contains("sample the old word"));
+        }
+
+        let mut aliased = inference;
+        let enables = &mut aliased["modules"]["dut"]["cells"]["mem_0"]["connections"]["WR_EN"];
+        enables.as_array_mut().unwrap()[8..16].fill(3.into());
+        assert!(check(&aliased)
+            .unwrap_err()
+            .to_string()
+            .contains("distinct write enable"));
     }
 
     #[test]
