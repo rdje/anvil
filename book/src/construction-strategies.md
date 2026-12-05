@@ -149,8 +149,9 @@ per module ended up as orphans (Rule 18 violation — see slice
 
 **Status:** retired. The CLI accepts `--construction-strategy
 graph-first` as a silent alias for `interleaved` so existing
-scripts / configs keep working; internally the speculative code
-path is unreachable.
+scripts and configs keep working. The Rust library still exports
+`anvil::gen::cone::build_graph_first` for direct calls to the
+speculative builder.
 
 **Why not just fix graph-first?** A demand-driven version of
 graph-first *is* `interleaved` — the only way to guarantee every

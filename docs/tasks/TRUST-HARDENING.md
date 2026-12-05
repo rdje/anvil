@@ -457,11 +457,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.19b — honor flop reset modes in SystemVerilog emission`
 
 - ID: `TRUST-HARDENING.19c`
-  Status: `pending`
+  Status: `deferred`
   Goal: `Remove the retired speculative graph-first construction path.`
   Acceptance: `The branch has no current caller and keeps a misleading fractional operand sampler alive in source. Remove its private implementation and helpers only after checking their complete caller set. Preserve the public graph-first alias, accepted config keys, and deterministic interleaved output. Scheduled after the active product defects.`
-  Verification: `.61 verifies the alias across all sampled rate and factorization settings. Recheck the relevant existing CLI and snapshot controls after removal.`
-  Commit: `pending`
+  Verification: `2026-12-05. Repository strategy dispatch sends the graph-first config and CLI spelling to Interleaved. The old builder itself is exported by pub mod gen, pub mod cone and pub fn build_graph_first. An independent Rust program linked against the current release library invoked it and received one drive root. The CLI comparison with the legacy pool-size flag produced byte-identical interleaved RTL at seeds 5 and 17. .61 previously verified more rate and factorization settings. Removing the implementation would change an observable Rust API, so code removal awaits the owner's choice about that entry point. The book now describes the direct library call.`
+  Commit: `TRUST-HARDENING.19c — document the exported graph-first builder`
 
 - ID: `TRUST-HARDENING.19d`
   Status: `pending`
@@ -976,13 +976,13 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 24.7 | `TRUST-HARDENING.19c` | `pending` | Retire the private builder while preserving its compatibility alias. |
+| 24.7 | `TRUST-HARDENING.19c` | `deferred` | Decide the fate of the separately exported Rust builder. |
+| 24.8 | `TRUST-HARDENING.19d` | `pending` | Remove the unused constant-source emission branch. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
 | 28 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
 | 29 | `TRUST-HARDENING.44` | `pending` | Compare strict transcript checks for the remaining control wrappers after product work. |
-| 29.2 | `TRUST-HARDENING.19d` | `pending` | Remove the unreachable constant-source for-fold fallback. |
 | 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
 | 29.7 | `TRUST-HARDENING.15c` | `pending` | Add a repeatable advisory check for the locked dependencies. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
@@ -1122,6 +1122,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.19c` | Independent Rust caller and two public CLI alias comparisons. | The Rust builder is exported and executable. The CLI alias still emits interleaved RTL. |
 | `2026-12-05` | `TRUST-HARDENING.66` | Intercepted old paths, six offline controls, 20 pin cases, shell syntax and pinned mdBook. | The temporary capture stays on the project volume under either environment and is removed. Verdicts and diagnostics hold. |
 | `2026-12-05` | `TRUST-HARDENING.60` | Bash source reading, real and simulated pressure traces, normal completion and group abort on two Bash versions, and pinned mdBook. | Polling stays with the supervisor and threshold abort returns 99 after stopping both owned processes. The intermittent warning did not recur in the controlled samples. |
 | `2026-12-05` | `TRUST-HARDENING.69b` | Three recipe tests, old and new moved-bundle controls, installed Icarus and Yosys, and pinned checks. | The moved recipes regenerate the original bytes, write tool outputs locally, and clean their per-run scratch. |
@@ -1222,6 +1223,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.19c` | `TRUST-HARDENING.19c — document the exported graph-first builder` | Records the direct Rust entry point and the pending API decision. |
 | `TRUST-HARDENING.66` | `TRUST-HARDENING.66 — keep pin diagnostics on the project volume` | Uses checkout-derived scratch for the pin reader's diagnostic stream. |
 | `TRUST-HARDENING.60` | `TRUST-HARDENING.60 — scope RAM guard job control to launch` | Separates workload group creation from memory polling. |
 | `TRUST-HARDENING.69b` | `TRUST-HARDENING.69b — replay hunt bundles after relocation` | Resolves input, output and temporary paths inside the bundle during replay. |

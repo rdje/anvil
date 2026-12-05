@@ -2603,10 +2603,10 @@ src/
 │   │                 is routed to Interleaved. Original phase-1
 │   │                 speculative pool growth produced 13–27 %
 │   │                 orphan gates per module (Rule 18 violation);
-│   │                 the dedicated code path (build_graph_first,
-│   │                 grow_pool_one_unit, *_pool_only helpers) is
-│   │                 currently dead and may be removed in a future
-│   │                 cleanup slice.
+│   │                 the library still exports build_graph_first
+│   │                 for direct Rust calls. Its grow_pool_one_unit
+│   │                 and *_pool_only helpers are used through that
+│   │                 entry point.
 │   │                 build_cone snapshot/rollback: before operand
 │   │                 construction, build_cone snapshots m.nodes,
 │   │                 m.flops, pool, worklist, gate_instances, and

@@ -874,9 +874,10 @@ constant, across both tiers and both lanes — including **7,643** in
 the hierarchy lane, where **7,533** come from construction, a
 population the flat corpus does not exercise at all.
 
-**Scope (today):** the pool-mode dispatch paths
-(`graph-first` / `pool_only` helpers) — where the defect was
-directly observed. The recursive and interleaved paths construct
+**Construction scope.** The exported Rust `build_graph_first` function
+uses the pool-only helpers where the defect was first observed. Normal
+strategy selection sends `graph-first` to interleaved generation. The
+recursive and interleaved paths construct
 selects via `build_cone` and rely on depth budget to spawn
 real logic; they do not currently terminate select sub-cones on a
 constant except at depth-exhaustion edge cases. If those paths
@@ -888,11 +889,10 @@ start producing folded selects, the fix is to thread a
 **28** `pick_terminal_dep_bearing` calls the whole corpus makes, **0**
 come from construction — every one is
 `gen::module::repair_constant_output_roots`, which runs *after* the
-cleanup passes. The pool-mode helpers named above live in
-`gen::cone::build_graph_first`, and `ConstructionStrategy::GraphFirst`
-is now a silent alias for `Interleaved`, so nothing calls them; the one
-live construction-time caller sits behind `dynamic_decision_operand_prob`,
-default `0.0`.
+cleanup passes. The pool-mode helpers are reached through direct calls to
+`gen::cone::build_graph_first`. The `ConstructionStrategy::GraphFirst`
+alias selects `Interleaved`. The live construction-time caller for this
+flat lane sits behind `dynamic_decision_operand_prob`, default `0.0`.
 
 **The admissibility test WAS an index rather than a structural
 property, and that is what the paragraph above now describes as
@@ -991,8 +991,8 @@ and indicate the generator did work that wasn't driven by demand.
 3. **`GraphFirst` retired.** The strategy's phase-1 speculative
    pool growth was the root cause — units were created before any
    consumer existed. The variant is retained as a silent alias
-   for `Interleaved` for CLI / config backward compatibility;
-   the speculative code is unreachable.
+   for `Interleaved` for CLI and config backward compatibility.
+   The Rust library still exposes the speculative builder for direct calls.
 
 **Safety-net audit.** `finalize_generated_module` runs
 `count_orphan_gates` after `compact_node_ids` and emits
