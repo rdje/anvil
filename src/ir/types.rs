@@ -1061,6 +1061,11 @@ pub enum SignedOp {
     Resize,
     LessThan,
     ShiftRight,
+    ShiftLeft,
+    Add,
+    Subtract,
+    Multiply,
+    Negate,
 }
 
 impl SignedOp {
@@ -1069,6 +1074,11 @@ impl SignedOp {
             Self::Resize => "signed_resize",
             Self::LessThan => "signed_lt",
             Self::ShiftRight => "ashr",
+            Self::ShiftLeft => "ashl",
+            Self::Add => "signed_add",
+            Self::Subtract => "signed_sub",
+            Self::Multiply => "signed_mul",
+            Self::Negate => "signed_neg",
         }
     }
 
@@ -1097,6 +1107,18 @@ impl SignedOp {
                     (value >> amount) | (fill ^ (fill >> amount))
                 }
             }
+            Self::ShiftLeft => {
+                let amount = operands[1];
+                if amount >= u128::from(input_width) {
+                    0
+                } else {
+                    (value << amount) & input_mask
+                }
+            }
+            Self::Add => value.wrapping_add(operands[1]) & input_mask,
+            Self::Subtract => value.wrapping_sub(operands[1]) & input_mask,
+            Self::Multiply => value.wrapping_mul(operands[1]) & input_mask,
+            Self::Negate => value.wrapping_neg() & input_mask,
         }
     }
 }
@@ -1416,6 +1438,27 @@ pub struct Design {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn signed_arithmetic_wraps_at_the_result_width() {
+        for width in [1, 4, 128] {
+            let mask = u128::MAX >> (128 - width);
+            let minimum_negative = 1u128 << (width - 1);
+            let evaluate = |op: SignedOp, operands: &[u128]| op.evaluate(operands, width, width);
+            assert_eq!(
+                evaluate(SignedOp::Negate, &[minimum_negative]),
+                minimum_negative
+            );
+            assert_eq!(evaluate(SignedOp::Add, &[mask, 1]), 0);
+            assert_eq!(evaluate(SignedOp::Subtract, &[0, 1]), mask);
+            assert_eq!(evaluate(SignedOp::Multiply, &[mask, mask]), 1);
+            assert_eq!(
+                evaluate(SignedOp::ShiftLeft, &[1, u128::from(width - 1)]),
+                minimum_negative
+            );
+            assert_eq!(evaluate(SignedOp::ShiftLeft, &[1, u128::from(width)]), 0);
+        }
+    }
 
     fn port(id: u32, name: &str, width: u32, dir: Direction) -> Port {
         Port {

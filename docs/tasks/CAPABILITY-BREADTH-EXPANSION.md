@@ -499,11 +499,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7b.2 — add core signed IR ops`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Complete the signed scalar expression forms and emitted signed types.`
   Acceptance: `Add arithmetic left shift, fixed-width arithmetic and unary minus. Render signed literals, sized casts and signed local declarations without changing how ordinary bit-vector consumers interpret their inputs. Check sign boundaries, truncation and the minimum negative value.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Authored signed IR now emits arithmetic left shift, fixed-width add, subtract and multiply, and unary negation. The bounded evaluator test checks wraparound, the minimum negative value and overshifts at widths 1, 4 and 128. The emitter test checks a typed inline negation operand and a signed literal. The public Rust probe extends the .7b.2 projections with both shifts, the arithmetic forms, a widened negative literal and an unsigned comparison of a negated value. Both Icarus and Verilator agree with independent integer expectations on 8192 inputs and 753664 defined output comparisons each. Replacing the emitted 4'shf by 4'hf in the widening cast fails the expected 5'h1f check. Yosys synthesis without ABC passes the inline fixture. All six canonical RTL exports match 1611f11e. Pinned hygiene, all-targets and mdBook pass. .7b.4 owns generated selection.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7b.3 — complete signed scalar forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.4`
   Status: `pending`
@@ -617,7 +617,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.6.4 | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | `done` | Schema 1.36 and the focused matrix measure retained explicit enables. |
 | 2 | `CAPABILITY-BREADTH-EXPANSION.7b.1` | `done` | The explicit width and interpretation contract passes the authored reference. |
 | 2.1 | `CAPABILITY-BREADTH-EXPANSION.7b.2` | `done` | Authored resize, less-than and arithmetic right shift pass the signed checks. |
-| 2.2 | `CAPABILITY-BREADTH-EXPANSION.7b.3` | `pending` | Complete the signed expressions and local types. |
+| 2.2 | `CAPABILITY-BREADTH-EXPANSION.7b.3` | `done` | Authored signed arithmetic, literals and typed inline negation pass. |
 | 2.3 | `CAPABILITY-BREADTH-EXPANSION.7b.4` | `pending` | Expose generation across strategies. |
 | 2.4 | `CAPABILITY-BREADTH-EXPANSION.7b.5` | `pending` | Measure and gate the retained capability. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
@@ -820,6 +820,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.3` | Focused wrapping and emitter tests, public authored probe in Icarus and Verilator, unsigned-literal control, Yosys and six canonical exports. | Both simulators match all 753664 output comparisons. The literal control fails and the canonical exports match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.2` | Focused proof, validation and emitter tests, public authored probe in Icarus and Verilator, Yosys, six canonical exports and pinned mdBook. | Both simulators match all 409600 output comparisons. Canonical RTL matches. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.1` | Icarus and Verilator reference, unsigned-shift control, Yosys lowering and synthesis, pinned mdBook. | Both simulations pass 8192 vectors with 4096 sign-sensitive comparisons each. The shift control fails. Yosys retains signed value and unsigned amount. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | Focused metrics and gate tests, CLI and MCP count parity, 15 tool-matrix units, Yosys inference, paired netlist proof, both simulators and six export pairs. | Four acceptance columns pass without warnings. Both generated fixtures agree from a shared start, and the synchronous fixture proves in both plans with reset priority. |
@@ -870,6 +871,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7b.3` | `CAPABILITY-BREADTH-EXPANSION.7b.3 — complete signed scalar forms` | Adds signed arithmetic, left shift, signed literals and an inline signed unary operand. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.2` | `CAPABILITY-BREADTH-EXPANSION.7b.2 — add core signed IR ops` | Implements signed resize, less-than and right shift through authored IR, proof and emission. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.1` | `CAPABILITY-BREADTH-EXPANSION.7b.1 — define signed widths` | Sets the bit-vector and conversion contract and keeps the reference fixture. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | `CAPABILITY-BREADTH-EXPANSION.7a.6.4 — count and gate flop enables` | Adds the enabled-flop metric and closes the five accepted flop forms. |

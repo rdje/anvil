@@ -705,8 +705,8 @@ pub(crate) fn input_widths_for(
             let n = rng.gen_range(cfg.min_gate_arity..=cfg.max_gate_arity);
             vec![out_w; n as usize]
         }
-        Sub => vec![out_w, out_w],
-        Not | Signed(SignedOp::Resize) => vec![out_w],
+        Sub | Signed(SignedOp::Add | SignedOp::Subtract | SignedOp::Multiply) => vec![out_w, out_w],
+        Not | Signed(SignedOp::Resize | SignedOp::Negate) => vec![out_w],
         Mux => vec![1, out_w, out_w],
         CaseMux => {
             let min_arms = cfg.min_mux_arms.max(2);
@@ -744,7 +744,7 @@ pub(crate) fn input_widths_for(
             let w = rng.gen_range(2..=8);
             vec![w]
         }
-        Shl | Shr | Signed(SignedOp::ShiftRight) => vec![out_w, 8],
+        Shl | Shr | Signed(SignedOp::ShiftLeft | SignedOp::ShiftRight) => vec![out_w, 8],
         Slice { hi, .. } => vec![hi.saturating_add(2)],
         Concat => {
             if out_w >= 2 {

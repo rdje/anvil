@@ -483,8 +483,8 @@ vvp "$out/reference.vvp"
 ```
 
 The example runs the SystemVerilog reference directly. Authored IR
-supports the signed resize, less-than and arithmetic right shift forms.
-The other signed expressions in the reference are planned.
+supports the signed resize, comparison, shifts, arithmetic and negation
+that it demonstrates.
 [IEEE SystemVerilog standard](https://ieeexplore.ieee.org/document/10458102)
 
 ## Development doctrine: task-tree ownership of code

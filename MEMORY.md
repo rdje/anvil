@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `CAPABILITY-BREADTH-EXPANSION`
-- next_action: `CAPABILITY-BREADTH-EXPANSION.7b.3` — complete signed scalar expressions and emitted local types.
+- next_action: `CAPABILITY-BREADTH-EXPANSION.7b.4` — expose default-off signed expression generation across strategies.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

@@ -1001,8 +1001,8 @@ fn check_gate_shape(
                 }
             }
         }
-        // Sub is strictly 2-arity (not associative).
-        Sub => {
+        // Subtraction and explicit signed binary arithmetic take two data operands.
+        Sub | Signed(SignedOp::Add | SignedOp::Subtract | SignedOp::Multiply) => {
             if operands.len() != 2 {
                 return Err(arity_err("2"));
             }
@@ -1018,8 +1018,8 @@ fn check_gate_shape(
                 }
             }
         }
-        // Unary bitwise: 1 operand, width = out_w.
-        Not => {
+        // Unary operations preserve the operand width.
+        Not | Signed(SignedOp::Negate) => {
             if operands.len() != 1 {
                 return Err(arity_err("1"));
             }
@@ -1227,7 +1227,7 @@ fn check_gate_shape(
             }
         }
         // Shifts: [value (out_w), amount (any)].
-        Shl | Shr | Signed(SignedOp::ShiftRight) => {
+        Shl | Shr | Signed(SignedOp::ShiftLeft | SignedOp::ShiftRight) => {
             if operands.len() != 2 {
                 return Err(arity_err("2"));
             }

@@ -3692,6 +3692,11 @@ fn gate_op_kind_tag(op: GateOp) -> u32 {
         Signed(crate::ir::SignedOp::Resize) => 24,
         Signed(crate::ir::SignedOp::LessThan) => 25,
         Signed(crate::ir::SignedOp::ShiftRight) => 26,
+        Signed(crate::ir::SignedOp::ShiftLeft) => 27,
+        Signed(crate::ir::SignedOp::Add) => 28,
+        Signed(crate::ir::SignedOp::Subtract) => 29,
+        Signed(crate::ir::SignedOp::Multiply) => 30,
+        Signed(crate::ir::SignedOp::Negate) => 31,
     }
 }
 

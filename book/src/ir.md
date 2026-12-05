@@ -110,7 +110,7 @@ pub enum GateOp {
     Signed(SignedOp),
 }
 
-pub enum SignedOp { Resize, LessThan, ShiftRight }
+pub enum SignedOp { Resize, LessThan, ShiftRight, ShiftLeft, Add, Subtract, Multiply, Negate }
 pub enum ForFoldKind { Xor, Or, And, Add }
 
 pub enum ResetKind { None, Sync, Async }
@@ -151,6 +151,10 @@ operand to the node's width. `SignedOp::LessThan` takes two same-width
 operands and returns one bit. `SignedOp::ShiftRight` keeps the left
 operand's width and reads the shift amount as unsigned. An amount equal
 to or larger than the left width gives every output bit the sign bit.
+`SignedOp::ShiftLeft` fills with zeros, including when the amount reaches
+the operand width. Signed addition, subtraction and multiplication take
+two operands at the result width. Negation takes one. Each arithmetic
+operation retains the low bits at that width.
 
 For example, resizing four-bit `4'h8` to five bits gives `5'h18`.
 Shifting `4'h8` right by one gives `4'hc` with `SignedOp::ShiftRight`
@@ -158,6 +162,12 @@ and `4'h4` with `GateOp::Shr`. Both results are bit vectors that can enter
 an ordinary unsigned gate. The validator rejects zero-width signed gates,
 bad arity and mismatched operand widths. The emitter applies explicit
 casts, including a symbolic size when the result uses a width parameter.
+
+For example, negating the four-bit minimum value `4'sh8` produces
+`4'h8`. Inline negation uses a signed local wire and returns an unsigned
+view of its result bits. Projected function and task bodies apply
+`$signed` to the formal operands. A constant read directly as a signed
+operand emits a signed literal, so widening `4'shf` gives `5'h1f`.
 
 The gate and whole-module proofs evaluate signed operators with the same
 bounded bit-vector calculations. Each signed operation has a distinct

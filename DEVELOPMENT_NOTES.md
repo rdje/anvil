@@ -28190,3 +28190,12 @@ structural identities and one bounded bit-vector evaluator. The emitter
 uses the same signed expression in inline, function and task assignments.
 A resize whose result is parameterized uses that parameter in the sized
 cast, so an override changes the conversion width along with its wire.
+
+## 2026-12-05 — Keep signed interpretation inside scalar arithmetic
+
+Fixed-width signed arithmetic wraps at the declared width. Inline
+negation runs on a signed operand wire and the result exposes unsigned
+bits. Direct constant operands in a signed expression use sized signed
+literals. The ordinary node reference still renders a constant as its
+unsigned bit vector for comparisons, muxes and shift amounts that read it
+without signed interpretation.

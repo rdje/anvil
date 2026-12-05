@@ -687,14 +687,22 @@ fn to_sv_with_modules(
                 writeln!(out, "    assign {name} = {call};").unwrap();
                 continue;
             }
-            let rhs = render_gate(*op, operands, *width, m, &names);
-            writeln!(
-                out,
-                "    assign {} = {};",
-                names[idx].as_ref().unwrap(),
-                rhs
-            )
-            .unwrap();
+            let name = names[idx].as_ref().unwrap();
+            let rhs = if *op == GateOp::Signed(SignedOp::Negate) {
+                let signed_operand = format!("{name}__signed_input");
+                let source = operands[0];
+                let value = signed_operand_ref(source, m, || node_ref(source, m, &names));
+                writeln!(
+                    out,
+                    "    wire signed {} {signed_operand} = {value};",
+                    param_width_decl_w(m, *width)
+                )
+                .unwrap();
+                format!("$unsigned(-{signed_operand})")
+            } else {
+                render_gate(*op, operands, *width, m, &names)
+            };
+            writeln!(out, "    assign {name} = {rhs};").unwrap();
         }
     }
     if !m.nodes.is_empty() {
@@ -1506,11 +1514,19 @@ fn soft_union_slice_overlay(
     }
 }
 
+fn signed_operand_ref(id: NodeId, m: &Module, reference: impl FnOnce() -> String) -> String {
+    match m.nodes[id as usize] {
+        Node::Constant { width, value } => format!("{width}'sh{:x}", value & bitmask(width)),
+        _ => format!("$signed({})", reference()),
+    }
+}
+
 fn render_signed_op(
     op: SignedOp,
     width: u32,
     m: &Module,
     operand: impl Fn(usize) -> String,
+    signed_operand: impl Fn(usize) -> String,
 ) -> String {
     match op {
         SignedOp::Resize => {
@@ -1519,10 +1535,15 @@ fn render_signed_op(
                 .as_ref()
                 .filter(|env| env.design_value == width)
                 .map_or_else(|| width.to_string(), |env| env.name.clone());
-            format!("$unsigned({cast_width}'($signed({})))", operand(0))
+            format!("$unsigned({cast_width}'({}))", signed_operand(0))
         }
-        SignedOp::LessThan => format!("$signed({}) < $signed({})", operand(0), operand(1)),
-        SignedOp::ShiftRight => format!("$unsigned($signed({}) >>> {})", operand(0), operand(1)),
+        SignedOp::LessThan => format!("{} < {}", signed_operand(0), signed_operand(1)),
+        SignedOp::ShiftRight => format!("$unsigned({} >>> {})", signed_operand(0), operand(1)),
+        SignedOp::ShiftLeft => format!("$unsigned({} <<< {})", signed_operand(0), operand(1)),
+        SignedOp::Add => format!("$unsigned({} + {})", signed_operand(0), signed_operand(1)),
+        SignedOp::Subtract => format!("$unsigned({} - {})", signed_operand(0), signed_operand(1)),
+        SignedOp::Multiply => format!("$unsigned({} * {})", signed_operand(0), signed_operand(1)),
+        SignedOp::Negate => format!("$unsigned(-{})", signed_operand(0)),
     }
 }
 
@@ -1597,7 +1618,9 @@ fn render_gate(
         RedXor => format!("^({})", a(0)),
         Shl => format!("{} << {}", a(0), a(1)),
         Shr => format!("{} >> {}", a(0), a(1)),
-        Signed(op) => render_signed_op(op, width, m, a),
+        Signed(op) => render_signed_op(op, width, m, a, |i| {
+            signed_operand_ref(operands[i], m, || a(i))
+        }),
     }
 }
 
@@ -1694,7 +1717,7 @@ fn render_gate_function_body(op: GateOp, operand_widths: &[u32], width: u32, m: 
         RedXor => format!("^({})", p(0)),
         Shl => format!("{} << {}", p(0), p(1)),
         Shr => format!("{} >> {}", p(0), p(1)),
-        Signed(op) => render_signed_op(op, width, m, p),
+        Signed(op) => render_signed_op(op, width, m, p, |i| format!("$signed({})", p(i))),
         CaseMux | CasezMux | ForFold { .. } => {
             unreachable!("structured gates are excluded from function-emit candidacy")
         }
@@ -1865,7 +1888,9 @@ fn render_cone_gate_expr(
         RedXor => format!("^({})", r(0)),
         Shl => format!("{} << {}", r(0), r(1)),
         Shr => format!("{} >> {}", r(0), r(1)),
-        Signed(op) => render_signed_op(op, width, m, r),
+        Signed(op) => render_signed_op(op, width, m, r, |i| {
+            signed_operand_ref(operands[i], m, || r(i))
+        }),
         CaseMux | CasezMux | ForFold { .. } | Slice { .. } => {
             unreachable!("Slice / structured gates are excluded from cone-function candidacy")
         }
@@ -3566,6 +3591,37 @@ mod tests {
 
         m.function_emit_gates.insert(resize);
         assert!(to_sv(&m).contains("signed_resize_0__f = $unsigned(W'($signed(a0)));"));
+    }
+
+    #[test]
+    fn signed_inline_negation_uses_a_typed_operand_and_signed_literal() {
+        let mut m = Module {
+            name: "signed_negation_fixture".into(),
+            ..Module::default()
+        };
+        m.inputs.push(port(0, "a", 4, Direction::In));
+        m.outputs.push(port(1, "y", 4, Direction::Out));
+        m.nodes.push(Node::PrimaryInput { port: 0, width: 4 });
+        let (negative_one, _) = m.intern_constant(4, 0xf);
+        let (negated, _) = m.intern_gate(
+            GateOp::Signed(SignedOp::Negate),
+            vec![0],
+            4,
+            DepSet::from_port(0),
+        );
+        let (sum, _) = m.intern_gate(
+            GateOp::Signed(SignedOp::Add),
+            vec![negated, negative_one],
+            4,
+            DepSet::from_port(0),
+        );
+        m.drives.push((1, sum));
+
+        crate::ir::validate::validate(&m).expect("valid signed arithmetic fixture");
+        let sv = to_sv(&m);
+        assert!(sv.contains("wire signed [3:0] signed_neg_0__signed_input = $signed(a);"));
+        assert!(sv.contains("assign signed_neg_0 = $unsigned(-signed_neg_0__signed_input);"));
+        assert!(sv.contains("assign signed_add_0 = $unsigned($signed(signed_neg_0) + 4'shf);"));
     }
 
     #[test]
