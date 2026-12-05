@@ -1091,6 +1091,10 @@ its working directory behind, so without this those would build up on the system
 the same as an ordinary refusal, and Icarus prints `internal error:` and exits 0, which
 would otherwise read as clean. So ANVIL reads their output for that report.
 
+A run with optional compiler switches describes that particular configuration.
+When comparing it with a run under the supported configuration, record the
+compiler version and arguments alongside each verdict.
+
 **Two limits.** Yosys has no such pattern yet, since no run has shown what its report looks
 like. And a crash inside something a tool starts, and survives, reads as `reject`: if
 `yosys-abc` dies and Yosys reports that as an error and exits 1, the verdict is what Yosys said.

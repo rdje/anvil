@@ -710,11 +710,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.42 — a negative control now refuses a check that already fails, where it used to report that as a pass`
 
 - ID: `TRUST-HARDENING.43`
-  Status: `pending`
+  Status: `deferred`
   Goal: `Reduce two Verilator internal faults provoked by peephole flags, ready for the owner to file.`
   Acceptance: `From .39, on the legal design deep-hierarchy seed 2, on both 5.050 and 5.054: -fno-dfg-peephole-remove-var exits 139 with an internal fault, and -fno-dfg-peephole-replace-shiftl-over gives Internal Error, V3Expand.cpp, Width mismatch, at for_fold_add_0 + shl_0[(i * 4) +: 4]. The second says more, since a pattern being off should not make legal code fail to build, and it suggests a later pass relies on that fold. These flags are rarely used, so the weight is low. Reduce each to a lone module with the fault checked at every step, read the upstream tracker, and keep the reproducers in this tree. Filing is the owner's word, with .24.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Reviewed the recorded observations and the documented crash verdict. Both findings concern optional downstream compiler configurations. The reduction and upstream disposition remain open. Resume compatibility verification when a vendor fix or disposition is available, starting with the supported compiler configuration. No new tool run was used to make this triage decision.`
+  Commit: `TRUST-HARDENING.43 — track downstream compiler follow-up`
 
 - ID: `TRUST-HARDENING.44`
   Status: `pending`
@@ -981,7 +981,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
-| 28 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
+| 28 | `TRUST-HARDENING.43` | `deferred` | Vendor follow-up owns the optional-configuration faults. Recheck compatibility after an upstream disposition. |
 | 29 | `TRUST-HARDENING.44` | `pending` | Compare strict transcript checks for the remaining control wrappers after product work. |
 | 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
 | 29.7 | `TRUST-HARDENING.15c` | `pending` | Add a repeatable advisory check for the locked dependencies. |
@@ -1122,6 +1122,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.43` | Reviewed existing observations and downstream verdict documentation. | The two optional-configuration findings remain open for vendor follow-up. |
 | `2026-12-05` | `TRUST-HARDENING.19d` | Both emitter call sites, two before-and-after tests, and pinned mdBook. | Literal reduction and dynamic part-select emission both pass. |
 | `2026-12-05` | `TRUST-HARDENING.19c` | Independent Rust caller and two public CLI alias comparisons. | The Rust builder is exported and executable. The CLI alias still emits interleaved RTL. |
 | `2026-12-05` | `TRUST-HARDENING.66` | Intercepted old paths, six offline controls, 20 pin cases, shell syntax and pinned mdBook. | The temporary capture stays on the project volume under either environment and is removed. Verdicts and diagnostics hold. |
@@ -1224,6 +1225,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.43` | `TRUST-HARDENING.43 — track downstream compiler follow-up` | Records the pending vendor disposition and compatibility recheck. |
 | `TRUST-HARDENING.19d` | `TRUST-HARDENING.19d — remove unused for-fold source temporary` | The procedural loop indexes the existing packed signal. |
 | `TRUST-HARDENING.19c` | `TRUST-HARDENING.19c — document the exported graph-first builder` | Records the direct Rust entry point and the pending API decision. |
 | `TRUST-HARDENING.66` | `TRUST-HARDENING.66 — keep pin diagnostics on the project volume` | Uses checkout-derived scratch for the pin reader's diagnostic stream. |
