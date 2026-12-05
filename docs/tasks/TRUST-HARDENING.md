@@ -911,11 +911,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.65 — validate constant outputs consistently`
 
 - ID: `TRUST-HARDENING.66`
-  Status: `pending`
+  Status: `done`
   Goal: `Keep pin freshness diagnostics on the repository volume.`
   Acceptance: `scripts/pin_freshness.sh creates its pin-lookup stderr capture through mktemp using ambient TMPDIR or an OS temp fallback. Use repository-derived ignored scratch for that input to the pre-push check. Preserve all three verdicts and confirm both unset TMPDIR and an ambient off-volume value stay local without writing outside the repository. Schedule behind active product work and before the next push.`
-  Verification: `2026-12-04. With TMPDIR unset, a PATH mktemp stub captured the pinfresh.XXXXXX template under the OS temp directory and refused the write. A fixed local rustup response let the original CLI complete without network use. df -P confirms the fallback and checkout are on different filesystems.`
-  Commit: `pending`
+  Verification: `2026-12-04 and 2026-12-05. A mktemp shim intercepted the original outside-volume template with TMPDIR unset and with a real off-volume TMPDIR. No outside file was created. From a nested CWD, the patched command uses .cache/scratch in both cases and removes each capture after use. Six offline controls preserve fresh (0), stale (1), unknown (2), the missing pin's diagnostic and the existing behavior when local scratch creation fails. All 20 pin controls pass with rustup replies supplied by a local stub, including status 100 on a newer stable reply. Bash syntax, pinned mdBook and live-doc containment pass.`
+  Commit: `TRUST-HARDENING.66 — keep pin diagnostics on the project volume`
 
 - ID: `TRUST-HARDENING.67`
   Status: `pending`
@@ -976,13 +976,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 24.6 | `TRUST-HARDENING.66` | `pending` | Keep pre-push pin diagnostics on the repository volume. |
+| 24.7 | `TRUST-HARDENING.19c` | `pending` | Retire the private builder while preserving its compatibility alias. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
 | 28 | `TRUST-HARDENING.43` | `pending` | Two internal Verilator faults on legal code, behind rarely used flags, so last. |
 | 29 | `TRUST-HARDENING.44` | `pending` | Compare strict transcript checks for the remaining control wrappers after product work. |
-| 29.1 | `TRUST-HARDENING.19c` | `pending` | Remove the private retired builder while preserving its compatibility alias. |
 | 29.2 | `TRUST-HARDENING.19d` | `pending` | Remove the unreachable constant-source for-fold fallback. |
 | 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
 | 29.7 | `TRUST-HARDENING.15c` | `pending` | Add a repeatable advisory check for the locked dependencies. |
@@ -1123,6 +1122,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.66` | Intercepted old paths, six offline controls, 20 pin cases, shell syntax and pinned mdBook. | The temporary capture stays on the project volume under either environment and is removed. Verdicts and diagnostics hold. |
 | `2026-12-05` | `TRUST-HARDENING.60` | Bash source reading, real and simulated pressure traces, normal completion and group abort on two Bash versions, and pinned mdBook. | Polling stays with the supervisor and threshold abort returns 99 after stopping both owned processes. The intermittent warning did not recur in the controlled samples. |
 | `2026-12-05` | `TRUST-HARDENING.69b` | Three recipe tests, old and new moved-bundle controls, installed Icarus and Yosys, and pinned checks. | The moved recipes regenerate the original bytes, write tool outputs locally, and clean their per-run scratch. |
 | `2026-12-05` | `TRUST-HARDENING.69a` | Original CLI reproducer, moved and nested CLI fixtures, paired campaign and journal, bundle unit test and pinned checks. | Checkout paths are relative in the reported commands, diagnostics, sandbox and bundle reference. The tools still read the staged artifact. |
@@ -1222,6 +1222,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.66` | `TRUST-HARDENING.66 — keep pin diagnostics on the project volume` | Uses checkout-derived scratch for the pin reader's diagnostic stream. |
 | `TRUST-HARDENING.60` | `TRUST-HARDENING.60 — scope RAM guard job control to launch` | Separates workload group creation from memory polling. |
 | `TRUST-HARDENING.69b` | `TRUST-HARDENING.69b — replay hunt bundles after relocation` | Resolves input, output and temporary paths inside the bundle during replay. |
 | `TRUST-HARDENING.69a` | `TRUST-HARDENING.69a — publish portable hunt report paths` | Normalizes only the reporting projection and preserves the tool arguments used during validation. |

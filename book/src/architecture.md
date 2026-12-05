@@ -871,6 +871,10 @@ build and the coverage recipe check compilation and execution. A dependency
 advisory check requires an advisory database and has its own follow-up
 under `TRUST-HARDENING.15c`.
 
+`scripts/pin_freshness.sh` compares the CI lint toolchain pin with the
+stable release. Its temporary pin-reader diagnostics stay under the
+checkout's `.cache/scratch/` and are removed after the lookup.
+
 When a negative control targets a Rust test, use `fires-test:MODULE::TEST`
 with `scripts/negative_control.sh probe`. A compilation error and a failed
 test both give Cargo exit 101. The named expectation also checks the test's

@@ -82,7 +82,8 @@ warn() { printf 'pin_freshness: %s\n' "$1" >&2; }
 report_and_exit() { printf 'pin_freshness: EXIT %s\n' "$1"; exit "$1"; }
 
 # ── the pin, through the reader that owns it ──────────────────────────────────
-PIN_ERR="$(mktemp "${TMPDIR:-/tmp}/pinfresh.XXXXXX" 2>/dev/null)" || PIN_ERR=""
+PIN_SCRATCH="$ROOT/.cache/scratch"
+PIN_ERR="$(mkdir -p "$PIN_SCRATCH" && mktemp "$PIN_SCRATCH/pinfresh.XXXXXX")" 2>/dev/null || PIN_ERR=""
 if [ -n "$PIN_ERR" ]; then
   PIN="$(bash "$ROOT/scripts/hygiene.sh" --print-toolchain 2>"$PIN_ERR")"; pin_rc=$?
 else

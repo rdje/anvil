@@ -54,6 +54,8 @@ channel `.19` pinned to get away from.
 
 The pin and its source, the current stable, then the verdict. The last line is always
 `pin_freshness: EXIT <n>` as **content**, so it survives a pipe.
+The pin reader's diagnostic capture uses `.cache/scratch/` in the checkout
+and is removed after the lookup.
 `ANVIL_PIN_FRESHNESS_FIXTURE=<file>` replaces the `rustup check` call with a recorded reply
 and `ANVIL_PIN_STABLE_LINE_RE=<regex>` overrides the `stable`-line anchor; both are the seams
 [`control_pin_freshness.sh`](control-pin-freshness.md) drives, and what they do not cover is
