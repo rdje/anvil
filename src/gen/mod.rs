@@ -837,6 +837,7 @@ impl Generator {
             module.packed_union_output_drives = self.cfg.packed_union_output_drives;
             module.output_bits_width = self.cfg.output_bits_width;
             module.output_assignment_macros = self.cfg.output_assignment_macros;
+            module.output_assignment_include = self.cfg.output_assignment_include;
             module.module_compilation_directives = self.cfg.module_compilation_directives;
             module.keep_gate_signal = self.cfg.keep_gate_signal;
             module.inline_genvar = self.cfg.inline_genvar;

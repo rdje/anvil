@@ -52,9 +52,9 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// The schema version this surface emits. Bumped per the policy in
-/// `docs/AGENT_INTROSPECTION_SCHEMA.md` §7 (`MAJOR.MINOR`). Version 1.68
-/// adds emitted synthesis keep attribute counts.
-pub const SCHEMA_VERSION: &str = "1.68";
+/// `docs/AGENT_INTROSPECTION_SCHEMA.md` §7 (`MAJOR.MINOR`). Version 1.69
+/// adds companion include resources and emitted assignment include counts.
+pub const SCHEMA_VERSION: &str = "1.69";
 
 /// The `anvil://artifact/<run_id>/<part>` resource-URI scheme, minted in ONE place.
 ///
@@ -79,6 +79,8 @@ pub const ARTIFACT_PART_SV: &str = "sv";
 pub const ARTIFACT_PART_INTROSPECTION: &str = "introspection";
 /// The expected-facts manifest — non-DUT lanes only (schema §6.6).
 pub const ARTIFACT_PART_MANIFEST: &str = "manifest";
+/// Prefix of relative companion header resources.
+pub const ARTIFACT_PART_INCLUDE_PREFIX: &str = "include/";
 /// Prefix of `analysis/<query>` (`SEMANTIC-INTROSPECTION-EXPANSION.2b.2`).
 pub const ARTIFACT_PART_ANALYSIS_PREFIX: &str = "analysis/";
 
@@ -136,6 +138,9 @@ pub struct ArtifactDescriptor {
     /// Relative destination of the combined design when saved in a directory.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub grouped_sv_path: Option<String>,
+    /// Relative names and resource references for companion includes.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub include_files: BTreeMap<String, ResourceRef>,
 }
 
 /// One per-module metrics entry inside a `design` document's payload.
@@ -362,6 +367,11 @@ pub fn module_document(seed: u64, cfg: &Config, m: &Module) -> IntrospectionDocu
             sv_sha256: None,
             manifest: None,
             grouped_sv_path: None,
+            include_files: output_assignment_include_files(
+                &run_id,
+                metrics.num_emitted_output_assignment_includes,
+                false,
+            ),
         },
         introspection: IntrospectionPayload {
             module_metrics: Some(metrics),
@@ -413,6 +423,11 @@ pub fn design_document(seed: u64, cfg: &Config, design: &Design) -> Introspectio
             grouped_sv_path: cfg
                 .group_design_modules
                 .then(|| crate::manifest::grouped_design_sv_path(&design.top)),
+            include_files: output_assignment_include_files(
+                &run_id,
+                design_metrics.num_emitted_output_assignment_includes,
+                cfg.group_design_modules,
+            ),
         },
         introspection: IntrospectionPayload {
             design_metrics: Some(design_metrics),
@@ -422,6 +437,33 @@ pub fn design_document(seed: u64, cfg: &Config, design: &Design) -> Introspectio
         },
         warnings: vec![COVERAGE_ABSENT_NOTE.to_string()],
     }
+}
+
+fn output_assignment_include_files(
+    run_id: &str,
+    count: usize,
+    grouped: bool,
+) -> BTreeMap<String, ResourceRef> {
+    if count == 0 {
+        return BTreeMap::new();
+    }
+    BTreeMap::from([(
+        crate::manifest::output_assignment_header_path(grouped),
+        ResourceRef {
+            uri: output_assignment_header_uri(run_id),
+            bytes: Some(emit::OUTPUT_ASSIGNMENT_HEADER_SOURCE.len()),
+        },
+    )])
+}
+
+pub(crate) fn output_assignment_header_uri(run_id: &str) -> String {
+    artifact_resource_uri(
+        run_id,
+        &format!(
+            "{ARTIFACT_PART_INCLUDE_PREFIX}{}",
+            emit::OUTPUT_ASSIGNMENT_HEADER
+        ),
+    )
 }
 
 /// The introspection payload key carrying a lane's inlined expected-facts
@@ -532,7 +574,7 @@ mod tests {
         let m = gen.generate_module();
         let doc = module_document(7, &cfg, &m);
 
-        assert_eq!(doc.schema_version, "1.68");
+        assert_eq!(doc.schema_version, "1.69");
         assert_eq!(doc.anvil_version, env!("CARGO_PKG_VERSION"));
         assert_eq!(doc.lane, "dut");
         assert_eq!(doc.request.seed, 7);
@@ -689,7 +731,7 @@ mod tests {
         let analysis = analyze::module_support_cones(&m, None);
         let doc = derived_analysis_document(&base, analysis.clone());
 
-        assert_eq!(doc.schema_version, "1.68");
+        assert_eq!(doc.schema_version, "1.69");
         assert_eq!(doc.lane, base.lane);
         assert_eq!(doc.request.run_id, base.request.run_id); // same content address
         assert_eq!(doc.analysis.query, "output_support");
@@ -732,7 +774,7 @@ mod tests {
         let readout = coverage::module_coverage(&compute(&m));
         let doc = coverage_document(&base, readout.clone());
 
-        assert_eq!(doc.schema_version, "1.68");
+        assert_eq!(doc.schema_version, "1.69");
         assert_eq!(doc.lane, base.lane);
         assert_eq!(doc.request.run_id, base.request.run_id); // same content address
                                                              // The payload IS the embedded readout, byte-for-byte.

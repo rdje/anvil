@@ -464,6 +464,7 @@ separate flag namespace; its flags are tabled under
 | `--packed-union-output-drives` | off | Drive each DUT output through two equal-width views of an internal packed union |
 | `--output-bits-width` | off | Derive each output forwarding declaration's width from an elaboration-time `$bits` query |
 | `--output-assignment-macros` | off | Expand the `assign` keyword of DUT output drives through local macros |
+| `--output-assignment-include` | off | Bundle output assignment macro definitions in a header under `--out` |
 | `--module-compilation-directives` | off | Wrap each DUT definition in compilation directives |
 | `--keep-gate-signal` | off | Mark an eligible gate declaration with `(* keep *)` |
 | `--fsm-prob`            | 0.0      | Per-module probability of a generated-encoding FSM block (Phase 6) |
@@ -2758,6 +2759,7 @@ Schema `1.65` adds retained combinational bit query counts.
 Schema `1.66` adds output assignment macro invocation counts.
 Schema `1.67` adds module compilation directive block counts.
 Schema `1.68` adds synthesis keep attribute counts.
+Schema `1.69` adds companion include resources and emitted assignment include counts.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

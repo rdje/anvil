@@ -109,6 +109,9 @@ pub struct Metrics {
     /// Macro invocations that expand to an output assignment keyword.
     #[serde(default)]
     pub num_emitted_output_assignment_macros: usize,
+    /// Includes of the companion output assignment header.
+    #[serde(default)]
+    pub num_emitted_output_assignment_includes: usize,
     /// One when compilation directives wrap this module definition.
     #[serde(default)]
     pub num_emitted_module_directive_blocks: usize,
@@ -763,6 +766,9 @@ pub struct DesignMetrics {
     /// Output assignment macro invocations across emitted module definitions.
     #[serde(default)]
     pub num_emitted_output_assignment_macros: usize,
+    /// Includes of the companion output assignment header across definitions.
+    #[serde(default)]
+    pub num_emitted_output_assignment_includes: usize,
     /// Module definitions wrapped in compilation directives.
     #[serde(default)]
     pub num_emitted_module_directive_blocks: usize,
@@ -1440,6 +1446,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         num_emitted_bits_width_queries: generate.bits_width_queries,
         num_emitted_clog2_width_queries: generate.clog2_width_queries,
         num_emitted_output_assignment_macros: generate.output_assignment_macros,
+        num_emitted_output_assignment_includes: generate.output_assignment_includes,
         num_emitted_module_directive_blocks: generate.module_directive_blocks,
         num_emitted_keep_attributes: generate.keep_attributes,
         num_emitted_inline_genvars: generate.inline_genvars,
@@ -2030,6 +2037,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_bits_width_queries: generate.bits_width_queries,
         num_emitted_clog2_width_queries: generate.clog2_width_queries,
         num_emitted_output_assignment_macros: generate.output_assignment_macros,
+        num_emitted_output_assignment_includes: generate.output_assignment_includes,
         num_emitted_module_directive_blocks: generate.module_directive_blocks,
         num_emitted_keep_attributes: generate.keep_attributes,
         num_emitted_inline_genvars: generate.inline_genvars,

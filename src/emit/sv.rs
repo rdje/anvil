@@ -333,7 +333,7 @@ fn to_sv_with_modules(
         ));
         writeln!(out, "`line 1 \"{}.sv\" 0", m.name).unwrap();
     }
-    let output_assignment_macros = m.output_assignment_macros && !m.drives.is_empty();
+    let output_assignment_macros = uses_output_assignment_macros(m) && !m.drives.is_empty();
     let macro_selector = match m.drives.len() % 3 {
         0 => Some("ANVIL_DUT_ASSIGN_DIRECT"),
         2 => Some("ANVIL_DUT_ASSIGN_NESTED"),
@@ -343,19 +343,11 @@ fn to_sv_with_modules(
         if let Some(selector) = macro_selector {
             writeln!(out, "`define {selector}").unwrap();
         }
-        out.push_str(concat!(
-            "`define ANVIL_DUT_ASSIGN_BASE assign\n",
-            "`define ANVIL_DUT_ASSIGN_EXPAND `ANVIL_DUT_ASSIGN_BASE\n",
-            "`ifndef ANVIL_DUT_ASSIGN_DIRECT\n",
-            "`ifdef ANVIL_DUT_ASSIGN_NESTED\n",
-            "`define ANVIL_DUT_ASSIGN `ANVIL_DUT_ASSIGN_EXPAND\n",
-            "`elsif ANVIL_DUT_ASSIGN_BASE\n",
-            "`define ANVIL_DUT_ASSIGN `ANVIL_DUT_ASSIGN_BASE\n",
-            "`endif\n",
-            "`else\n",
-            "`define ANVIL_DUT_ASSIGN assign\n",
-            "`endif\n",
-        ));
+        if m.output_assignment_include {
+            writeln!(out, "`include \"{}\"", super::OUTPUT_ASSIGNMENT_HEADER).unwrap();
+        } else {
+            out.push_str(super::OUTPUT_ASSIGNMENT_HEADER_SOURCE);
+        }
     }
     // Phase 5b: packed-aggregate emitter projection
     // (`PHASE-5B-AGGREGATES.2.1`). When present, a contiguous
@@ -1451,6 +1443,7 @@ pub(crate) struct GenerateSyntaxCounts {
     pub(crate) bits_width_queries: usize,
     pub(crate) clog2_width_queries: usize,
     pub(crate) output_assignment_macros: usize,
+    pub(crate) output_assignment_includes: usize,
     pub(crate) module_directive_blocks: usize,
     pub(crate) keep_attributes: usize,
     pub(crate) inline_genvars: usize,
@@ -1473,6 +1466,10 @@ fn kept_gate_signal(m: &Module) -> Option<NodeId> {
     })
 }
 
+fn uses_output_assignment_macros(m: &Module) -> bool {
+    m.output_assignment_macros || m.output_assignment_include
+}
+
 /// Count emitted output, elaboration, preprocessor, attribute and generate forms.
 pub(crate) fn generate_syntax_counts<'a>(
     modules: impl IntoIterator<Item = &'a Module>,
@@ -1491,7 +1488,7 @@ pub(crate) fn generate_syntax_counts<'a>(
             counts.bits_width_queries += m.drives.len();
         }
         counts.clog2_width_queries += power_table_exponents(m).len();
-        if m.output_assignment_macros {
+        if uses_output_assignment_macros(m) {
             let arms = if output_form == OutputGenerateForm::Direct {
                 1
             } else {
@@ -1499,6 +1496,8 @@ pub(crate) fn generate_syntax_counts<'a>(
             };
             counts.output_assignment_macros += arms * m.drives.len();
         }
+        counts.output_assignment_includes +=
+            usize::from(m.output_assignment_include && !m.drives.is_empty());
         if !m.inline_genvar && !m.bare_generate {
             continue;
         }
@@ -1600,7 +1599,7 @@ fn emit_output_assignments(
     use_original_drives: bool,
     drive_prefix: Option<&str>,
 ) {
-    let assign = if m.output_assignment_macros {
+    let assign = if uses_output_assignment_macros(m) {
         "`ANVIL_DUT_ASSIGN"
     } else {
         "assign"
@@ -3539,11 +3538,24 @@ mod tests {
         let count = crate::metrics::compute(&module).num_emitted_output_assignment_macros;
         assert_eq!(count, 2);
 
+        module.output_assignment_macros = false;
+        module.output_assignment_include = true;
+        let included = to_sv(&module);
+        let directive = format!("`include \"{}\"\n", crate::emit::OUTPUT_ASSIGNMENT_HEADER);
+        assert_eq!(
+            included.replace(&directive, crate::emit::OUTPUT_ASSIGNMENT_HEADER_SOURCE),
+            source
+        );
+        let metrics = crate::metrics::compute(&module);
+        assert_eq!(metrics.num_emitted_output_assignment_includes, 1);
+        assert_eq!(metrics.num_emitted_output_assignment_macros, 2);
+
         module.drives.clear();
         module.outputs.clear();
         assert!(!to_sv(&module).contains("ANVIL_DUT_ASSIGN"));
-        let count = crate::metrics::compute(&module).num_emitted_output_assignment_macros;
-        assert_eq!(count, 0);
+        let metrics = crate::metrics::compute(&module);
+        assert_eq!(metrics.num_emitted_output_assignment_includes, 0);
+        assert_eq!(metrics.num_emitted_output_assignment_macros, 0);
     }
 
     #[test]

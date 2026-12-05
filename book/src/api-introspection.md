@@ -31,19 +31,19 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.68",
+  "schema_version": "1.69",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "b7a39d78c96902e0"
+    "run_id": "69bc0bfd82a41e10"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/b7a39d78c96902e0/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/69bc0bfd82a41e10/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -64,7 +64,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.68`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.69`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -311,6 +311,15 @@ including a portless child.
 gate declaration. Each definition contributes zero or one.
 [Synthesis keep attributes](knobs.md#synthesis-keep-attributes)
 
+### Companion includes (schema `1.69`)
+
+`num_emitted_output_assignment_includes` counts the include directive
+in each driven definition that uses the shared assignment header.
+`artifact.include_files` maps each relative header filename to its
+resource URI and byte count. Save the header at that relative path
+beside the HDL.
+[Output assignment includes](knobs.md#output-assignment-includes)
+
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
 `coverage_readout` is the **read** half of coverage steering
@@ -451,7 +460,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.68`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.69`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

@@ -47,6 +47,16 @@ pub fn grouped_design_sv_path(top: &str) -> String {
     format!("{GROUPED_DESIGN_DIR}/{top}.sv")
 }
 
+/// Relative destination of the header beside a split or grouped DUT source.
+pub fn output_assignment_header_path(grouped: bool) -> String {
+    let filename = crate::emit::OUTPUT_ASSIGNMENT_HEADER;
+    if grouped {
+        format!("{GROUPED_DESIGN_DIR}/{filename}")
+    } else {
+        filename.to_string()
+    }
+}
+
 /// Unique sentinel that cannot collide with real manifest content. It
 /// is inserted as the array key's value purely so we can locate where
 /// serde placed that key in the sorted-key framing, then replace it

@@ -534,11 +534,24 @@ pub fn yosys_design_invocations(
 pub fn run_tool(
     tool_name: &str,
     binary: &str,
-    argv: Vec<String>,
+    mut argv: Vec<String>,
     out_dir: &Path,
     stem: &str,
 ) -> Result<ToolInvocation> {
+    if out_dir.join(emit::OUTPUT_ASSIGNMENT_HEADER).is_file() {
+        add_assignment_include_dir(tool_name, &mut argv, out_dir);
+    }
     run_tool_within(tool_name, binary, argv, out_dir, stem, tool_deadline())
+}
+
+fn add_assignment_include_dir(tool_name: &str, argv: &mut Vec<String>, dir: &Path) {
+    match tool_name {
+        "verilator" => argv.insert(0, format!("-I{}", dir.display())),
+        "iverilog-compile" | "sv2v" | "slang" => {
+            argv.splice(..0, ["-I".to_string(), dir.display().to_string()]);
+        }
+        _ => {}
+    }
 }
 
 /// A temporary directory for one tool run, inside its output directory, gone when this
@@ -1600,6 +1613,9 @@ pub fn prepare_dut_sandbox(
     let (kind, top, sv) = generate_dut_artifact(cfg)?;
     let dir = root.join(crate::paths::process_scoped(&format!("{prefix}-{run_id}")));
     std::fs::create_dir_all(&dir).with_context(|| format!("create sandbox {}", dir.display()))?;
+    if cfg.output_assignment_include && emit::references_output_assignment_header(&sv) {
+        emit::write_output_assignment_header(&dir)?;
+    }
     let sv_path = dir.join(format!("{top}.sv"));
     std::fs::write(&sv_path, &sv).with_context(|| format!("write {}", sv_path.display()))?;
     Ok(DutSandbox {

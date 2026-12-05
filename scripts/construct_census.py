@@ -1602,9 +1602,11 @@ for d in "define ifdef ifndef else elsif endif include default_nettype timescale
         fam("Preprocessor", f"`` `{d} ``", f"pp.`{d}", "output_assignment_macros", "sv.rs scopes output assignment macros around each driven module")
     elif d in MODULE_COMPILATION_DIRECTIVES:
         fam("Preprocessor", f"`` `{d} ``", f"pp.`{d}", "module_compilation_directives", "sv.rs wraps each module definition in a directive block")
+    elif d == "include":
+        fam("Preprocessor", "`` `include ``", "pp.`include", "output_assignment_include", "sv.rs uses the packaged assignment macro header")
     else:
         fam("Preprocessor", f"`` `{d} ``", f"pp.`{d}", "", "no literal in any emitter")
-fam("Preprocessor", "any macro use `` `NAME ``", "pp.ANY", "output_assignment_macros", "sv.rs emit_output_assignments expands a keyword alias")
+fam("Preprocessor", "any macro use `` `NAME ``", "pp.ANY", "output_assignment_macros and output_assignment_include", "sv.rs emit_output_assignments expands a keyword alias")
 
 # --- attributes
 fam("Attributes", "`(* ... *)` attribute instance", "attr.attribute_instance", "keep_gate_signal", "sv.rs marks the first eligible module-scope gate signal with keep")

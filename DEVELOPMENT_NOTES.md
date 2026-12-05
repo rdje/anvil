@@ -28603,3 +28603,11 @@ Synthesis keep attributes apply to one gate declaration per eligible
 module. Selection follows retained node order and accounts for cone
 function interiors and enum declarations. The shared selection keeps
 the measured count tied to the emitted attribute.
+
+The portable assignment header is the source of the inline macro
+definitions. Included output names that same header once per driven
+definition, so the two spellings recover the same preprocessed source.
+Place the companion header beside the source, including under designs
+for grouped output. Yosys resolves that sibling when the path has spaces.
+The grouped relocation probe could not resolve the same header from a
+separate quoted include directory.

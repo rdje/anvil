@@ -1442,6 +1442,9 @@ pub struct Config {
     /// Emit DUT output assignments through locally defined preprocessor macros.
     #[serde(default)]
     pub output_assignment_macros: bool,
+    /// Bundle output assignment macro definitions in a companion SystemVerilog header.
+    #[serde(default)]
+    pub output_assignment_include: bool,
     /// Scope compilation directives around generated DUT module definitions.
     #[serde(default)]
     pub module_compilation_directives: bool,
@@ -1703,6 +1706,7 @@ impl Default for Config {
             packed_union_output_drives: false,
             output_bits_width: false,
             output_assignment_macros: false,
+            output_assignment_include: false,
             module_compilation_directives: false,
             keep_gate_signal: false,
             fsm_prob: default_fsm_prob(),
@@ -2474,6 +2478,9 @@ impl Config {
         if let Some(v) = o.output_assignment_macros {
             self.output_assignment_macros = v;
         }
+        if let Some(v) = o.output_assignment_include {
+            self.output_assignment_include = v;
+        }
         if let Some(v) = o.module_compilation_directives {
             self.module_compilation_directives = v;
         }
@@ -2631,6 +2638,7 @@ pub struct Overrides {
     pub packed_union_output_drives: Option<bool>,
     pub output_bits_width: Option<bool>,
     pub output_assignment_macros: Option<bool>,
+    pub output_assignment_include: Option<bool>,
     pub module_compilation_directives: Option<bool>,
     pub keep_gate_signal: Option<bool>,
     pub fsm_prob: Option<f64>,
@@ -2916,7 +2924,11 @@ fn knob_group(name: &str) -> &'static str {
             return "duplication"
         }
         "width_parameterization_prob" | "output_bits_width" => return "parameterization",
-        "output_assignment_macros" | "module_compilation_directives" => return "preprocessor",
+        "output_assignment_macros"
+        | "output_assignment_include"
+        | "module_compilation_directives" => {
+            return "preprocessor";
+        }
         "keep_gate_signal" => return "attributes",
         "two_state_outputs" | "integer_output_type" | "packed_union_output_drives" => {
             return "port_types"
@@ -3299,6 +3311,7 @@ mod tests {
             packed_union_output_drives: Some(true),
             output_bits_width: Some(true),
             output_assignment_macros: Some(true),
+            output_assignment_include: Some(true),
             module_compilation_directives: Some(true),
             keep_gate_signal: Some(true),
             fsm_prob: Some(0.937),
@@ -3383,6 +3396,7 @@ mod tests {
         fields.remove("packed_union_output_drives");
         fields.remove("output_bits_width");
         fields.remove("output_assignment_macros");
+        fields.remove("output_assignment_include");
         fields.remove("module_compilation_directives");
         fields.remove("keep_gate_signal");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
@@ -3402,6 +3416,7 @@ mod tests {
         assert!(!cfg.packed_union_output_drives);
         assert!(!cfg.output_bits_width);
         assert!(!cfg.output_assignment_macros);
+        assert!(!cfg.output_assignment_include);
         assert!(!cfg.module_compilation_directives);
         assert!(!cfg.keep_gate_signal);
     }

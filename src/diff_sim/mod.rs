@@ -505,16 +505,17 @@ fn simulate_iverilog(dir: &Path) -> Result<String, SimFailure> {
     } else {
         dir.join("dut.sv")
     };
-    simulator_step(
-        "iverilog-compile",
-        Command::new("iverilog")
-            .arg("-g2012")
-            .arg("-o")
-            .arg(&vvp_out)
-            .arg(dut)
-            .arg(dir.join("tb.sv")),
-        "iverilog",
-    )?;
+    let mut command = Command::new("iverilog");
+    if dir.join(crate::emit::OUTPUT_ASSIGNMENT_HEADER).is_file() {
+        command.arg("-I").arg(dir);
+    }
+    command
+        .arg("-g2012")
+        .arg("-o")
+        .arg(&vvp_out)
+        .arg(dut)
+        .arg(dir.join("tb.sv"));
+    simulator_step("iverilog-compile", &mut command, "iverilog")?;
     simulator_step("vvp", Command::new("vvp").arg(&vvp_out), "vvp")
 }
 
@@ -1155,6 +1156,11 @@ pub fn run_agreement(
         }
     };
     let work_dir = work_dir.as_path();
+    if crate::emit::references_output_assignment_header(sv_text) {
+        if let Err(e) = crate::emit::write_output_assignment_header(work_dir) {
+            return DiffSimReport::not_run(format!("write DUT assignment header failed: {e}"));
+        }
+    }
     let dut_path = work_dir.join("dut.sv");
     let tb_path = work_dir.join("tb.sv");
     let tb_text = emit_testbench_for_ports(top_name, &ports, n_vectors);

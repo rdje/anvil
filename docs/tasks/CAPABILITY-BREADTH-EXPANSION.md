@@ -1152,11 +1152,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7i.3 — emit synthesis keep attributes`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7i.4`
-  Status: `pending`
+  Status: `done`
   Goal: `Deliver a generated include with its ordinary DUT artifact.`
   Acceptance: `Declare where the header lives and how consumers open it. Keep the header and its references portable, deterministic and within the artifact's repository-volume workspace.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Flat, split and grouped directory exports contain one shared header beside the HDL, including under designs for grouped output. Their seven include directives agree with schema 1.69 metrics and MCP companion resource metadata. The independent census finds all four directives in the flat and grouped sources. Including the same authored header recovers the inline source bytes and the Icarus preprocessor produces equal nonblank lines. Split source concatenation equals the grouped source. The first grouped relocation exposed Yosys 0.64 failing a quoted separate include path with spaces. A sibling header succeeds in the same moved path, and the CLI and MCP metadata now record that layout. All 12 relocated Verilator, Yosys and Icarus checks and eight controlled MCP validation operations pass. The mdBook command, exact grouped config replay and two-module single-header export pass. Missing-header and raw-stdout controls reject. Ordinary differential simulation compares 128 unmasked tokens with one Verilator worker. The focused emitter test and six canonical export byte comparisons pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7i.4 — bundle portable DUT includes`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7i.5`
   Status: `pending`
@@ -1191,6 +1191,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Goal: `Run full verification for the agreed DUT construct expansion.`
   Acceptance: `After the agreed implementation leaves through .7k and any accepted .7l work have landed, run the pinned CI-equivalent checks and replay the installed downstream family gates. Record passed and failed verification separately from slice results.`
   Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.9`
+  Status: `deferred`
+  Goal: `Preserve companion header dependencies in diagnostic artifact exports.`
+  Acceptance: `Use a valid include-enabled DUT and a synthetic report to verify a portable export that carries the source, header and relative paths. Schedule after the agreed DUT feature verification and before publishing the new option.`
+  Verification: `2026-12-06. Source review of src/hunt/mod.rs write_bundle found that this secondary export writes only the main HDL. Its existing regeneration command also uses stdout, which declines an include-enabled configuration because the header needs a directory. An exported include-dependent HDL file needs its companion to be independently usable. The ordinary CLI output, MCP and controlled validation paths are covered in .7i.4.`
   Commit: `pending`
 
 ## Current Frontier
@@ -1289,12 +1296,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 9.1 | `CAPABILITY-BREADTH-EXPANSION.7i.1` | `done` | All three expansion forms recover the original assignment tokens. |
 | 9.2 | `CAPABILITY-BREADTH-EXPANSION.7i.2` | `done` | All generated definitions retain balanced directives and portable logical locations. |
 | 9.3 | `CAPABILITY-BREADTH-EXPANSION.7i.3` | `done` | The selected gate signal carries a keep attribute through both Yosys plans. |
-| 9.4 | `CAPABILITY-BREADTH-EXPANSION.7i.4` | `pending` | Bundle a portable include. |
+| 9.4 | `CAPABILITY-BREADTH-EXPANSION.7i.4` | `done` | Flat, split and grouped bundles carry portable companion headers. |
 | 9.5 | `CAPABILITY-BREADTH-EXPANSION.7i.5` | `pending` | Gate retained directives, macros and attributes. |
 | 10 | `CAPABILITY-BREADTH-EXPANSION.7j` | `pending` | The lanes already write them. |
 | 11 | `CAPABILITY-BREADTH-EXPANSION.7k` | `pending` | Needs the per-tool plan. |
 | 12 | `CAPABILITY-BREADTH-EXPANSION.7l` | `pending` | Lowest value. |
 | 12.1 | `CAPABILITY-BREADTH-EXPANSION.8` | `deferred` | Verify the agreed feature set after implementation. |
+| 12.2 | `CAPABILITY-BREADTH-EXPANSION.9` | `deferred` | Carry include dependencies in secondary diagnostic exports before publication. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6d` | `done` | **Every construct ruled.** 12 groups accepted in order, 9 declined with what would reopen them. The first pick is flop forms. |
 | — | `CAPABILITY-BREADTH-EXPANSION.1` | `superseded` | By `.6d`: its version-distinctive premise does not hold. |
 | — | `CAPABILITY-BREADTH-EXPANSION.6b` | `done` | **Every missing construct probed through every tool.** 110 of 175 rows pass all three, none is version-distinctive, and three real tool bugs turned up. |
@@ -1485,6 +1493,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.4` | CLI/config/MCP parity, real header relocation, missing-header control, Icarus preprocessing, acceptance and differential checks. | Seven emitted includes, 12 relocated tool operations, eight MCP validation operations and 128 unmasked cross-simulator tokens. The grouped sibling layout passes the path-with-spaces control. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.3` | CLI/config/MCP parity, token census, Yosys keep checks before and after synthesis, an altered-attribute control, and paired Icarus simulation. | Six emitted and retained attributes, 20 clean tool operations and 65,536 matched four-state vectors. The control removes the recognized keep attribute. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.2` | CLI/config/MCP, directive census, grouped/split recovery, scope and diagnostic controls, and paired Icarus simulation. | Eight wrapped definitions, 64 directives, 24 clean tool operations and 65,536 matched four-state vectors. The removed time scale and injected implicit-wire controls detect their intended changes. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.1` | CLI/config/MCP parity, token census, actual preprocessing, macro scope and missing-keyword controls, and downstream acceptance. | 32 invocations across five cases, six exact preprocessing comparisons, 24 clean tool operations and six unchanged canonical RTL exports. The missing keyword causes a compile failure. |
@@ -1603,6 +1612,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7i.4` | `CAPABILITY-BREADTH-EXPANSION.7i.4 — bundle portable DUT includes` | Publishes the companion header with relative paths and materializes it for controlled compilation and differential simulation. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.3` | `CAPABILITY-BREADTH-EXPANSION.7i.3 — emit synthesis keep attributes` | Marks the first eligible module-scope retained gate declaration and counts the actual annotation. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.2` | `CAPABILITY-BREADTH-EXPANSION.7i.2 — emit module directives` | Wraps all generated module definitions, including portless children, in compilation directives. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.1` | `CAPABILITY-BREADTH-EXPANSION.7i.1 — emit output assignment macros` | Uses locally defined and undefined macro aliases for ordinary output assignments. |

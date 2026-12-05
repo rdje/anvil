@@ -667,6 +667,9 @@ struct Cli {
     /// Emit DUT output assignments through locally defined preprocessor macros.
     #[arg(long)]
     output_assignment_macros: bool,
+    /// Bundle output assignment macro definitions in a companion header under --out.
+    #[arg(long)]
+    output_assignment_include: bool,
     /// Emit compilation directives around each generated DUT module definition.
     #[arg(long)]
     module_compilation_directives: bool,
@@ -827,6 +830,11 @@ fn main() -> anyhow::Result<()> {
             "--introspect requires a single-artifact stdout run (omit --out and use --count 1)"
         );
     }
+    if cfg.output_assignment_include && cli.out.is_none() && !cli.introspect {
+        anyhow::bail!(
+            "--output-assignment-include requires --out DIR to write the companion header"
+        );
+    }
 
     info!(seed = cli.seed, count = cli.count, "🚀 anvil start");
     let mut gen = Generator::new(cfg.clone());
@@ -893,6 +901,15 @@ fn main() -> anyhow::Result<()> {
             let mut scalars = serde_json::Map::new();
             scalars.insert("seed".to_string(), serde_json::json!(seed));
             scalars.insert("config".to_string(), serde_json::to_value(&cfg)?);
+            if cfg.output_assignment_include {
+                let grouped = hierarchical && cfg.group_design_modules;
+                let relative = anvil::manifest::output_assignment_header_path(grouped);
+                std::fs::write(
+                    dir.join(&relative),
+                    anvil::emit::OUTPUT_ASSIGNMENT_HEADER_SOURCE,
+                )?;
+                scalars.insert("include_files".to_string(), serde_json::json!([relative]));
+            }
             let manifest_file =
                 std::io::BufWriter::new(std::fs::File::create(dir.join("manifest.json"))?);
             let write_result: std::io::Result<()> = if hierarchical {
@@ -1347,6 +1364,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         packed_union_output_drives: cli.packed_union_output_drives.then_some(true),
         output_bits_width: cli.output_bits_width.then_some(true),
         output_assignment_macros: cli.output_assignment_macros.then_some(true),
+        output_assignment_include: cli.output_assignment_include.then_some(true),
         module_compilation_directives: cli.module_compilation_directives.then_some(true),
         keep_gate_signal: cli.keep_gate_signal.then_some(true),
         fsm_prob: cli.fsm_prob,

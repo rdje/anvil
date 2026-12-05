@@ -293,6 +293,11 @@ the physical backtick tokens. The module metric counts the output
 assignment invocations, while the preprocessor expands their aliases
 into `assign`. [Output assignment macros](knobs.md#output-assignment-macros)
 
+`--output-assignment-include` moves the shared macro definitions to the
+bundle's `anvil_dut_assign.svh` companion. The census counts the
+physical include directives and the actual assignment invocations in
+the emitted HDL. [Output assignment includes](knobs.md#output-assignment-includes)
+
 ## Compilation directives
 
 `--module-compilation-directives` emits a time scale, a logical source

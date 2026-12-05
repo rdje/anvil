@@ -195,6 +195,8 @@ pub struct Module {
     pub(crate) output_bits_width: bool,
     /// Emit output assignments with a locally defined preprocessor keyword alias.
     pub(crate) output_assignment_macros: bool,
+    /// Read output assignment macro definitions from the artifact's companion header.
+    pub(crate) output_assignment_include: bool,
     /// Emit compilation directives around this definition.
     pub(crate) module_compilation_directives: bool,
     /// Mark an eligible module-scope gate declaration with `(* keep *)`.

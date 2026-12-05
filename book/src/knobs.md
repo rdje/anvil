@@ -771,6 +771,36 @@ iverilog -g2012 -E -o .cache/scratch/output-macros-expanded.sv \
   .cache/scratch/output-macros.sv
 ```
 
+### Output assignment includes
+
+Set `--output-assignment-include` or `"output_assignment_include": true`
+to enable assignment macros and bundle their definitions in
+`anvil_dut_assign.svh`. Each driven definition includes that relative
+filename once. The existing conditional macro expansion and cleanup
+apply to each definition.
+
+Use `--out DIR` for file output. The CLI writes the companion header
+once beside the HDL, at `DIR/anvil_dut_assign.svh` for split output or
+`DIR/designs/anvil_dut_assign.svh` for grouped designs. The relative
+path appears in `manifest.json` under `include_files`. Pass the header's
+directory as the include search directory for Verilator and Icarus.
+Yosys finds the header beside the source. MCP publishes the same relative
+path under `resources.include_files` and its `validate` tool supplies the
+header in its workspace.
+
+<!-- book-test: skip — runs the local CLI and Icarus -->
+```bash
+bundle=.cache/scratch/dut-include
+target/release/anvil --seed 42 --min-inputs 2 --max-inputs 2 \
+  --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
+  --max-depth 2 --flop-prob 0 --output-assignment-include --out "$bundle"
+iverilog -g2012 -I "$bundle" -s mod_42_0000 -o "$bundle/check.vvp" \
+  "$bundle/mod_42_0000.sv"
+```
+
+`num_emitted_output_assignment_includes` counts the emitted directives.
+`num_emitted_output_assignment_macros` still counts keyword invocations.
+
 ### Module compilation directives
 
 Set `--module-compilation-directives` or
