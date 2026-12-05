@@ -28315,3 +28315,9 @@ address. Analysis keeps the memory's virtual state endpoint and walks the
 address as a combinational operand. It counts the read as one structural
 step. Address nodes can follow the read in IR order, so the module metrics
 compute depth in dependency order for modules with continuous reads.
+
+A byte-write memory uses a nonblocking assignment for each enabled byte.
+It shares the registered read process so a same-edge read sees the old
+word. The mask is a memory source with its own provenance cone, even when
+it has no consumers elsewhere. The emitter slices constant mask and data
+bindings into sized literals.

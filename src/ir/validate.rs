@@ -487,12 +487,25 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
                 reason: "memory kind requires one write port and one read port",
             });
         }
-        if mem.kind == crate::ir::MemKind::AsyncRead
+        if matches!(mem.kind, MemKind::AsyncRead | MemKind::ByteWrite)
             && !m.clock.is_some_and(|port| is_one_bit_input(m, port))
         {
             return Err(ValidateError::BadMemory {
                 mem: mem.id,
-                reason: "asynchronous-read memory requires a one-bit write clock input",
+                reason: "memory kind requires a one-bit write clock input",
+            });
+        }
+        let byte_write = mem.kind == MemKind::ByteWrite;
+        if byte_write && (mem.data_width < 16 || !mem.data_width.is_multiple_of(8)) {
+            return Err(ValidateError::BadMemory {
+                mem: mem.id,
+                reason: "byte-write memory requires at least two whole bytes per word",
+            });
+        }
+        if mem.write_ports[0].byte_enable.is_some() != byte_write {
+            return Err(ValidateError::BadMemory {
+                mem: mem.id,
+                reason: "exactly the byte-write kind requires a byte enable",
             });
         }
         let writes = mem.write_ports.iter().flat_map(|port| {
@@ -501,6 +514,11 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
                 ("waddr", port.address, mem.addr_width),
                 ("wdata", port.data, mem.data_width),
             ]
+            .into_iter()
+            .chain(
+                port.byte_enable
+                    .map(|mask| ("byte_en", mask, mem.data_width / 8)),
+            )
         });
         let reads = mem
             .read_addresses

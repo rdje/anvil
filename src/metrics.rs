@@ -5491,6 +5491,7 @@ mod tests {
                     enable: 0,
                     address: 0,
                     data: 0,
+                    byte_enable: None,
                 }],
                 read_addresses: vec![0],
             });

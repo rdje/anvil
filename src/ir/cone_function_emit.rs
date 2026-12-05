@@ -495,6 +495,7 @@ mod tests {
                 enable: 0,
                 address: 1,
                 data: 3, // <- the would-be cone interior
+                byte_enable: None,
             }],
             read_addresses: vec![1],
         });

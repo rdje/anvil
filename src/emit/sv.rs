@@ -925,8 +925,23 @@ fn to_sv_with_modules(
             for port in &mem.write_ports {
                 let we = node_ref(port.enable, m, &names);
                 let waddr = node_ref(port.address, m, &names);
-                let wdata = node_ref(port.data, m, &names);
-                writeln!(out, "        if ({we}) mem_{}[{waddr}] <= {wdata};", mem.id).unwrap();
+                if let Some(mask) = port.byte_enable {
+                    for lane in 0..mem.data_width / 8 {
+                        let lo = 8 * lane;
+                        let hi = lo + 7;
+                        let lane_enable = render_node_slice(m, &names, mask, lane, lane);
+                        let byte = render_node_slice(m, &names, port.data, hi, lo);
+                        writeln!(
+                            out,
+                            "        if ({we} && {lane_enable}) mem_{}[{waddr}][{hi}:{lo}] <= {byte};",
+                            mem.id
+                        )
+                        .unwrap();
+                    }
+                } else {
+                    let wdata = node_ref(port.data, m, &names);
+                    writeln!(out, "        if ({we}) mem_{}[{waddr}] <= {wdata};", mem.id).unwrap();
+                }
             }
             let reads = mem
                 .read_addresses
@@ -1483,6 +1498,22 @@ fn node_ref(id: NodeId, m: &Module, names: &[Option<String>]) -> String {
     }
 }
 
+fn render_node_slice(m: &Module, names: &[Option<String>], id: NodeId, hi: u32, lo: u32) -> String {
+    let node = &m.nodes[id as usize];
+    if let Node::Constant { value, .. } = node {
+        let sliced = value.checked_shr(lo).unwrap_or(0);
+        return const_literal(hi - lo + 1, sliced);
+    }
+    let src = node_ref(id, m, names);
+    if node.width() == 1 && hi == 0 && lo == 0 {
+        src
+    } else if hi == lo {
+        format!("{src}[{hi}]")
+    } else {
+        format!("{src}[{hi}:{lo}]")
+    }
+}
+
 /// `SV-VERSION-TARGETING.3b.2` — when `sv_version` permits IEEE 1800-2023 and
 /// the gate at `idx` was marked by the `crate::ir::soft_union` pass as a proper
 /// low-bits slice, return `(source NodeId, source bit-width)` so the caller
@@ -1696,22 +1727,7 @@ fn render_gate(
         CaseMux | CasezMux | ForFold { .. } => {
             unreachable!("procedural structured blocks are emitted via always_comb")
         }
-        Slice { hi, lo } => {
-            if let Node::Constant { value, .. } = m.nodes[operands[0] as usize] {
-                let slice_width = hi - lo + 1;
-                let sliced = (value >> lo) & bitmask(slice_width);
-                return const_literal(slice_width, sliced);
-            }
-            let src = a(0);
-            let src_width = m.nodes[operands[0] as usize].width();
-            if src_width == 1 && hi == 0 && lo == 0 {
-                src
-            } else if hi == lo {
-                format!("{src}[{hi}]")
-            } else {
-                format!("{src}[{hi}:{lo}]")
-            }
-        }
+        Slice { hi, lo } => render_node_slice(m, names, operands[0], hi, lo),
         Concat => {
             // If every operand points at the same NodeId, emit the
             // canonical SystemVerilog replication form `{N{expr}}`

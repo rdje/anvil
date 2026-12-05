@@ -933,6 +933,8 @@ pub enum MemKind {
     SimpleDualPort,
     /// One clocked write port and an independently addressed continuous read.
     AsyncRead,
+    /// One clocked write port with byte enables and an independent registered read.
+    ByteWrite,
 }
 
 /// Input bindings of one clocked write port.
@@ -944,6 +946,9 @@ pub struct MemoryWritePort {
     pub address: NodeId,
     /// Write data source (width `data_width`).
     pub data: NodeId,
+    /// Byte-enable source for `MemKind::ByteWrite` (width `data_width / 8`).
+    /// Bit zero enables the least significant byte.
+    pub byte_enable: Option<NodeId>,
 }
 
 /// A first-class inferrable memory. The module supplies the write clock.
@@ -964,14 +969,22 @@ impl Memory {
     pub(crate) fn sources(&self) -> impl Iterator<Item = NodeId> + '_ {
         self.write_ports
             .iter()
-            .flat_map(|port| [port.enable, port.address, port.data])
+            .flat_map(|port| {
+                [port.enable, port.address, port.data]
+                    .into_iter()
+                    .chain(port.byte_enable)
+            })
             .chain(self.read_addresses.iter().copied())
     }
 
     pub(crate) fn sources_mut(&mut self) -> impl Iterator<Item = &mut NodeId> {
         self.write_ports
             .iter_mut()
-            .flat_map(|port| [&mut port.enable, &mut port.address, &mut port.data])
+            .flat_map(|port| {
+                [&mut port.enable, &mut port.address, &mut port.data]
+                    .into_iter()
+                    .chain(port.byte_enable.as_mut())
+            })
             .chain(&mut self.read_addresses)
     }
 }

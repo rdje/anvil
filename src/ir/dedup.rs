@@ -1017,6 +1017,7 @@ mod tests {
                 enable: one,
                 address: 0,
                 data: 0,
+                byte_enable: None,
             }],
             read_addresses: vec![zero],
         });

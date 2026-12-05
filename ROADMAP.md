@@ -1663,7 +1663,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    emitted syntax. The extended memory contracts have an authored reference
    and verified generic inference. Authored asynchronous reads emit through
    the ordered memory IR and account for current addresses in analysis.
-   Authored byte-masked writes are next in the
+   Authored byte-masked writes retain independent lane enables in inference.
+   True dual-port memory is next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

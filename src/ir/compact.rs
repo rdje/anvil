@@ -7522,6 +7522,7 @@ mod tests {
                 enable: we,
                 address: waddr,
                 data: wdata,
+                byte_enable: None,
             }],
             read_addresses: vec![waddr_for],
         });
@@ -7618,6 +7619,87 @@ mod tests {
             validate(&m),
             Err(ValidateError::BadMemory { mem: 0, .. })
         ));
+    }
+
+    #[test]
+    fn byte_write_memory_validates_data_and_mask_widths() {
+        use crate::ir::{validate::ValidateError, MemKind};
+
+        for width in [8, 17] {
+            let m = memory_leaf(4, width, MemKind::ByteWrite);
+            assert!(matches!(
+                validate(&m),
+                Err(ValidateError::BadMemory {
+                    reason: "byte-write memory requires at least two whole bytes per word",
+                    ..
+                })
+            ));
+        }
+
+        let mut m = memory_leaf(4, 16, MemKind::ByteWrite);
+        assert!(matches!(validate(&m), Err(ValidateError::BadMemory { .. })));
+        m.memories[0].write_ports[0].byte_enable = Some(0);
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::MemoryNodeWidthMismatch {
+                field: "byte_en",
+                got: 1,
+                expected: 2,
+                ..
+            })
+        ));
+
+        let mask = m.nodes.len() as NodeId;
+        m.memories[0].write_ports[0].byte_enable = Some(mask);
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::UndefinedMemoryNode {
+                field: "byte_en",
+                ..
+            })
+        ));
+
+        m.nodes.push(Node::Constant { width: 2, value: 1 });
+        validate(&m).expect("sixteen-bit words take a two-bit mask");
+        let sv = crate::emit::to_sv(&m);
+        assert!(sv.contains("if (we && 1'h1) mem_0[waddr][7:0]"));
+        assert!(sv.contains("if (we && 1'h0) mem_0[waddr][15:8]"));
+        m.memories[0].kind = MemKind::SimpleDualPort;
+        assert!(matches!(validate(&m), Err(ValidateError::BadMemory { .. })));
+    }
+
+    #[test]
+    fn byte_write_memory_keeps_its_mask_cone_through_compaction() {
+        use crate::introspect::analyze::module_memory_provenance;
+        use crate::ir::{Direction, MemKind, Port};
+
+        let mut m = memory_leaf(4, 16, MemKind::ByteWrite);
+        m.nodes.push(Node::Constant { width: 2, value: 0 }); // dead, before the mask cone
+        m.inputs.push(Port {
+            id: 8,
+            name: "byte_en".into(),
+            width: 2,
+            dir: Direction::In,
+        });
+        let input = m.nodes.len() as NodeId;
+        m.nodes.push(Node::PrimaryInput { port: 8, width: 2 });
+        let mask = push_gate(&mut m, GateOp::Not, vec![input], 2);
+        m.memories[0].write_ports[0].byte_enable = Some(mask);
+        validate(&m).expect("authored byte-mask cone must validate");
+        let before = crate::emit::to_sv(&m);
+
+        assert_eq!(compact_node_ids(&mut m), 1);
+        validate(&m).expect("the byte mask remains live");
+        assert_eq!(m.memories[0].write_ports[0].byte_enable, Some(mask - 1));
+        assert_eq!(crate::emit::to_sv(&m), before);
+
+        let result = module_memory_provenance(&m, Some("mem:0"));
+        let provenance = &result.memory_provenance[0];
+        assert_eq!(provenance.kind, "byte_write");
+        let cone = provenance.byte_enable_support.as_ref().unwrap();
+        assert_eq!(cone.target, "mem:0.byte_en");
+        assert_eq!(cone.support_inputs, ["byte_en"]);
+        assert_eq!(cone.cone_depth, 1);
     }
 
     #[test]

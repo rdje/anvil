@@ -679,11 +679,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.3.2 — trace continuous read addresses`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.4`
-  Status: `pending`
+  Status: `done`
   Goal: `Support an authored partial write with byte enables.`
   Acceptance: `Validate data and mask widths, preserve lanes outside the write mask and verify the inferred write-enable vector and registered read.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. MemKind::ByteWrite validates a whole-byte width of at least 16 bits and one mask bit per byte. The mask remains live and remapped through compaction and appears in memory_provenance. A standalone Rust caller emits the authored 16-bit memory. Icarus and Verilator agree with the 256-pattern fixture, including 32 enabled cases per mask and read-first behavior. Yosys infers one $mem_v2 with one registered read, one clocked write, zero read transparency and distinct eight-bit enable groups. Verilator lint and both Yosys plans are warning-clean. Twenty-three memory-related tests, two slice tests, 15 legacy CLI and nine legacy MCP comparisons against 1f433b1c, six canonical exports and the pinned checks pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.4 — emit byte-masked memory writes`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.5`
   Status: `pending`
@@ -810,7 +810,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2` | `done` | Ordered ports retain legacy RTL, signatures and provenance output. |
 | 4.2 | `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | `done` | The authored async read emits and validates with the verified inference shape. |
 | 4.2.1 | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | `done` | The current read address and memory-state identity appear in dependency and depth reports. |
-| 4.3 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `pending` | Implement and validate byte-masked writes. |
+| 4.3 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `done` | Authored byte-masked writes validate, preserve disabled bytes and infer per-byte enables. |
 | 4.4 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `pending` | Implement and validate two full ports. |
 | 4.5 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `pending` | Expose generation and route each memory control through hierarchy. |
 | 4.6 | `CAPABILITY-BREADTH-EXPANSION.7d.7` | `pending` | Verify each generated shape and report its coverage. |
@@ -1012,6 +1012,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.4` | IR validation and mask compaction, 256 patterns in both simulators, Yosys inference and both synthesis plans, legacy and canonical comparisons. | The read samples the old word. Disabled bytes retain their value, and Yosys retains two eight-bit write-enable groups in one memory. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | Authored reverse-ID address, registered control, 119 introspection and 21 memory-related tests, CLI and MCP comparisons, six canonical exports, pinned hygiene, all-targets and mdBook. | The address participates in support, adjacency, reach and three-step depth and path analysis. Legacy emissions and reports match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | Public authored IR emission, 256-pattern reference in both simulators, Yosys inference, both synthesis plans, clock and cycle checks, and legacy comparisons. | The emitted read follows its address between edges. A local asynchronous feedback cycle is rejected, and registered feedback validates. Legacy cases match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2` | Memory-related tests, malformed ports, legacy CLI and MCP comparisons, canonical exports and mdBook. | Fifteen CLI cases and nine MCP provenance cases match the previous commit. Both legacy port shapes keep slot-zero emission. |
@@ -1082,6 +1083,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.4` | `CAPABILITY-BREADTH-EXPANSION.7d.4 — emit byte-masked memory writes` | Binds and reports the byte mask and emits independent byte assignments. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | `CAPABILITY-BREADTH-EXPANSION.7d.3.2 — trace continuous read addresses` | Shares the combinational read-address edge across the affected analyses. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | `CAPABILITY-BREADTH-EXPANSION.7d.3.1 — emit asynchronous memory reads` | Adds the authored continuous read and validates local address dependencies. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.2` | `CAPABILITY-BREADTH-EXPANSION.7d.2 — represent ordered memory ports` | Uses first-class write bindings and read slot identities. |

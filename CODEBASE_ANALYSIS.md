@@ -2865,6 +2865,9 @@ In code (constructors / generator):
 - Continuous memory reads expose their address in support, reach and path
   queries while retaining the memory-state identity. Gate-depth statistics
   resolve those address paths in dependency order.
+- Authored `MemKind::ByteWrite` binds one mask bit per byte. Validation,
+  compaction and signatures include that binding. The emitter reuses the
+  ordinary slice renderer for data and enables, including constant bindings.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

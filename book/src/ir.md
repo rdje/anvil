@@ -650,14 +650,15 @@ sessions.
   heuristics in synthesizers (SRAM vs flops, single-port vs
   dual-port). **Delivered (Phase 6, 2026-05-18).** Implemented as a
   first-class `Memory` block in `Module.memories`. A `MemoryWritePort`
-  holds the enable, address and data node IDs for one write port.
+  holds the enable, address and data node IDs for one write port, plus its
+  byte-enable source when present.
   `Memory::read_addresses` holds the read address IDs in port order.
   A registered `Node::MemRead` is an opaque leaf identified by its
   memory ID and read slot. Each retained memory keeps its port sources
   through compaction, including when its read output has no consumer.
 
   A simple-dual-port memory with an eight-bit word can bind one
-  `MemoryWritePort { enable: we, address: waddr, data: wdata }` and
+  `MemoryWritePort { enable: we, address: waddr, data: wdata, byte_enable: None }` and
   set `read_addresses` to `vec![raddr]`. Its output leaf is
   `Node::MemRead { mem: 0, read_port: 0, width: 8 }` for memory zero.
   Validation checks the port count, read slot and each source width.
@@ -668,11 +669,19 @@ sessions.
   Analysis counts the continuous word selection as one combinational step.
   It follows the address cone and retains the read's memory-state identity.
 
+  For `MemKind::ByteWrite`, set `byte_enable: Some(mask)`. The word must
+  contain at least two whole bytes, and the mask has one bit per byte.
+  With a 16-bit word and mask `2'b01`, an enabled write updates bits
+  `[7:0]` and preserves `[15:8]`. A disabled write preserves both bytes.
+  A same-edge read of the written address returns the old word. The
+  `memory_provenance` query exposes the mask's cone as `byte_enable_support`
+  with target `mem:<id>.byte_en`.
+
   The emitter
   renders the empirically-validated synchronous-write /
   registered-read template that Yosys infers as `$mem_v2`
-  (`SinglePort` shares one address; `SimpleDualPort` adds an
-  independent read port). It is opt-in behind the `memory_prob`
+  (`SinglePort` shares one address, and `SimpleDualPort` adds an
+  independent read port). These two generated forms are opt-in behind the `memory_prob`
   knob (default `0.0` → byte-identical; the array never participates
   in CSE/identity).
 

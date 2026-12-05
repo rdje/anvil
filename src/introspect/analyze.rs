@@ -471,9 +471,8 @@ pub struct SupportCone {
     /// Number of distinct IR nodes in the transitive fan-in (root + internal
     /// gates + reached leaves).
     pub cone_nodes: usize,
-    /// Maximum number of [`Node::Gate`] nodes on any path from the target's
-    /// driver to a leaf — the combinational depth. `0` when the driver is
-    /// itself a leaf or the target is undriven.
+    /// Maximum number of combinational steps from the driver to a leaf.
+    /// `0` when the driver is a leaf or the target is undriven.
     pub cone_depth: usize,
 }
 
@@ -603,8 +602,8 @@ pub struct FlopDependencies {
 /// One inferrable memory block's **port provenance** — the
 /// [`QUERY_MEMORY_PROVENANCE`] payload. A pure projection of the [`Memory`] the
 /// generator already built: its structural shape plus the [`SupportCone`] of each
-/// of its four driving ports. It answers *what drives this memory's read address /
-/// write address / write data / write enable?* — opening the boundary the opaque
+/// of its driving ports. It answers *what drives this memory's read address,
+/// write address, write data and enables?* — opening the boundary the opaque
 /// [`Node::MemRead`] leaf hides from the other queries' cones, without recursing
 /// *through* the memory's stored contents (a register boundary).
 ///
@@ -624,7 +623,7 @@ pub struct MemoryProvenance {
     /// Data (word) width in bits (`Memory::data_width`).
     pub data_width: u32,
     /// Stable string from [`MemKind`]. The current values are `"single_port"`,
-    /// `"simple_dual_port"`, and `"async_read"`.
+    /// `"simple_dual_port"`, `"async_read"`, and `"byte_write"`.
     pub kind: String,
     /// Whether the read and write addresses are the same cone
     /// (`MemKind::SinglePort`) ⇒ `read_addr_support == write_addr_support`.
@@ -641,6 +640,9 @@ pub struct MemoryProvenance {
     /// Support cone feeding the enable of the first write port; cone `target`
     /// `"mem:<id>.we"`.
     pub write_enable_support: SupportCone,
+    /// Support cone feeding the byte enables, when present. Its target is `"mem:<id>.byte_en"`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub byte_enable_support: Option<SupportCone>,
 }
 
 /// [`QUERY_FSM_PROVENANCE`] payload. A pure projection of the [`Fsm`] the generator
@@ -1377,8 +1379,7 @@ fn flop_dependencies_with(
 }
 
 /// Compute the `memory_provenance` analysis for a single [`Module`]: the per-memory
-/// port provenance (its structural shape + the support cone of each of its four
-/// driving ports).
+/// port provenance (its structural shape and the support cone of each driving port).
 ///
 /// `target = None` ⇒ a [`MemoryProvenance`] per memory, in ascending id order.
 /// `target = Some("mem:<id>")` ⇒ that one memory's entry; any other string (or an
@@ -1445,6 +1446,7 @@ fn memory_provenance_with(
             MemKind::SinglePort => "single_port",
             MemKind::SimpleDualPort => "simple_dual_port",
             MemKind::AsyncRead => "async_read",
+            MemKind::ByteWrite => "byte_write",
         };
         let write = mem.write_ports.first();
         MemoryProvenance {
@@ -1457,6 +1459,9 @@ fn memory_provenance_with(
             write_addr_support: port_cone("waddr", write.map(|port| port.address)),
             write_data_support: port_cone("wdata", write.map(|port| port.data)),
             write_enable_support: port_cone("we", write.map(|port| port.enable)),
+            byte_enable_support: write
+                .and_then(|port| port.byte_enable)
+                .map(|mask| port_cone("byte_en", Some(mask))),
         }
     };
 
@@ -4415,6 +4420,7 @@ mod tests {
                 enable: 4,  // constant ⇒ empty support
                 address: 1, // wa
                 data: 5,    // wd ^ Q0
+                byte_enable: None,
             }],
             read_addresses: vec![0], // ra
         });
@@ -4567,6 +4573,7 @@ mod tests {
                 enable: 2,
                 address: 0, // shared with raddr
                 data: 1,
+                byte_enable: None,
             }],
             read_addresses: vec![0], // SAME node as waddr
         });
@@ -4629,6 +4636,7 @@ mod tests {
                 enable: 2,
                 address: 0,
                 data: 1,
+                byte_enable: None,
             }],
             read_addresses: vec![0],
         };
@@ -4724,6 +4732,7 @@ mod tests {
                 enable: 2,
                 address: 1, // u0.o
                 data: 0,    // d
+                byte_enable: None,
             }],
             read_addresses: vec![1], // u0.o
         });

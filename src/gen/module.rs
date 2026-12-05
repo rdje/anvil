@@ -235,6 +235,7 @@ fn build_memory_leaf(g: &mut Generator, index: u64) -> Module {
             enable: we,
             address: waddr,
             data: wdata,
+            byte_enable: None,
         }],
         read_addresses: vec![raddr],
     });
