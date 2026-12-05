@@ -1669,8 +1669,9 @@ other five remain `active` with a design-first `.1` ADR frontier:
    definitions. `memory_form` selects all three templates through the CLI,
    config and MCP. Schema 1.40 counts retained blocks of each form. All nine
    form/strategy cases pass downstream acceptance and retain the expected
-   inferred ports. The inventory measures each form from emitted RTL. A
-   generated behavior reference is next in the
+   inferred ports. The syntax inventory and the 256-pattern generated
+   simulator reference cover all three forms. Hierarchy and elaboration
+   forms are next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

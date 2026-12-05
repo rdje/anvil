@@ -28361,3 +28361,8 @@ an entire file. Concatenating two legacy single-write modules therefore
 looked like a dual-write memory. The detector now scopes the identifier
 to its declaring module. A historical report rendered from saved
 measurements still reproduces byte for byte.
+
+The memory reference now binds all three generated DUTs by named ports.
+The generated reset input is tied inactive. This lets the same model
+check timing and data across initialization, 256 control patterns and
+a final read of every address, using the original CLI-emitted files.

@@ -54,9 +54,25 @@ module memory_forms_contract_tb;
     logic [15:0] wdata_a, wdata_b;
     wire [15:0] async_q, byte_q, dual_a_q, dual_b_q;
 
+`ifdef ANVIL_GENERATED_MEMORY_FORMS
+    `ANVIL_MEMORY_ASYNC_DUT async_dut(
+        .clk(clk), .rst_n(1'b1), .we(we_a), .waddr(addr_a),
+        .raddr(addr_b), .wdata(wdata_a), .rdata(async_q)
+    );
+    `ANVIL_MEMORY_BYTE_DUT byte_dut(
+        .clk(clk), .rst_n(1'b1), .we(we_a), .waddr(addr_a),
+        .raddr(addr_b), .byte_en(byte_en), .wdata(wdata_a), .rdata(byte_q)
+    );
+    `ANVIL_MEMORY_DUAL_DUT dual_dut(
+        .clk(clk), .rst_n(1'b1), .we_a(we_a), .we_b(we_b),
+        .addr_a(addr_a), .addr_b(addr_b), .wdata_a(wdata_a), .wdata_b(wdata_b),
+        .rdata_a(dual_a_q), .rdata_b(dual_b_q)
+    );
+`else
     memory_async_read async_dut(clk, we_a, addr_a, addr_b, wdata_a, async_q);
     memory_byte_write byte_dut(clk, we_a, addr_a, addr_b, byte_en, wdata_a, byte_q);
     memory_true_dual_port dual_dut(clk, we_a, we_b, addr_a, addr_b, wdata_a, wdata_b, dual_a_q, dual_b_q);
+`endif
 
     logic [15:0] async_words [0:3];
     logic [15:0] byte_words [0:3];

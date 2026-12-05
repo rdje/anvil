@@ -2886,6 +2886,8 @@ In code (constructors / generator):
   port counts, clock bindings, transparency and byte-enable grouping.
 - The syntax census counts memory forms per local declaration, including
   when several modules share one file and reuse a memory identifier.
+- The memory behavior fixture can bind the three CLI-generated modules
+  by name and check all of them against the same independent word model.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

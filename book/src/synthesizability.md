@@ -214,6 +214,42 @@ distinct eight-bit enable groups for the 24-bit word. True dual port
 has two registered reads and two clocked writes. Each clocked port uses
 the module clock's rising edge, and registered reads sample the old word.
 
+### Generated memory behavior
+
+The reference test bench accepts the three generated modules directly.
+Seeds 2, 3 and 5 give four-word, 16-bit instances for asynchronous read,
+byte-write and true dual port. The bench establishes all words by writes
+and then checks 256 patterns in Icarus and Verilator. Both passed, with
+16 between-edge read changes, 16 same-address collisions and 48 simultaneous
+writes to different addresses. Each mask appears 32 times with the write
+enabled. Giving A collision priority in the generated RTL makes Icarus
+reject pattern 4.
+
+Use the current `target/release/anvil` from the local build.
+
+<!-- book-test: skip — uses local Anvil, Icarus and Verilator binaries -->
+```bash
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/generated-memory-XXXXXX)
+export TMPDIR="$PWD/$out"
+anvil=target/release/anvil
+width=(--memory-prob 1 --min-width 16 --max-width 16)
+"$anvil" --seed 2 --memory-form async-read "${width[@]}" > "$out/async.sv"
+"$anvil" --seed 3 --memory-form byte-write "${width[@]}" > "$out/byte.sv"
+"$anvil" --seed 5 --memory-form true-dual-port "${width[@]}" > "$out/dual.sv"
+defines=(-DANVIL_MEMORY_FORMS_TEST -DANVIL_GENERATED_MEMORY_FORMS
+  -DANVIL_MEMORY_ASYNC_DUT=mod_2_0000 -DANVIL_MEMORY_BYTE_DUT=mod_3_0000
+  -DANVIL_MEMORY_DUAL_DUT=mod_5_0000)
+sources=(tests/fixtures/memory_forms_contract.sv
+  "$out/async.sv" "$out/byte.sv" "$out/dual.sv")
+iverilog -g2012 "${defines[@]}" -s memory_forms_contract_tb \
+  -o "$out/reference.vvp" "${sources[@]}"
+vvp "$out/reference.vvp"
+verilator --binary --timing -j 1 "${defines[@]}" \
+  --top-module memory_forms_contract_tb --Mdir "$PWD/$out/obj" "${sources[@]}"
+"$out/obj/Vmemory_forms_contract_tb"
+```
+
 ## Latches
 
 Latches are not synthesized by accident. The cone-recursion never
