@@ -160,6 +160,17 @@ syntax in every target mode.
 
 [Two-state output behavior and example](knobs.md#two-state-outputs)
 
+## Native integer outputs
+
+`--integer-output-type` selects a native-width type for matching
+ordinary outputs. The emitter explicitly spells `unsigned` to preserve
+the packed-vector port's arithmetic signedness. The emitted forms are
+`output byte unsigned`, `output shortint unsigned`, `output int unsigned`,
+`output longint unsigned`, and `output integer unsigned`. They use
+SystemVerilog 2012 syntax in every target mode.
+
+[Native integer widths and values](knobs.md#native-integer-outputs)
+
 ## Memory forms
 
 The legacy templates use a full-word assignment and a registered read.

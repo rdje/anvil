@@ -28535,3 +28535,12 @@ non-ANSI body declaration names the matching port before sizing it.
 An independent Icarus comparison uses the four-state output as the
 reference for each bit. A generated scalar pass-through exposes both X
 and Z directly, while ordinary logical expressions expose X.
+
+Native integer output types apply at exactly their fixed widths.
+Explicit unsigned declarations preserve the extension of a top bit set
+to one, even though the keyword alone would be signed. Icarus measures
+X/Z conversion for byte, shortint, int and longint, and preservation for
+integer. At a parameterized output the original width expression still
+governs elaboration. A grouped design can therefore have packed bit
+outputs in its parameterized children and native integer outputs in
+its concrete-width top.

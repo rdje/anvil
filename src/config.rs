@@ -78,6 +78,52 @@ impl OutputGenerateForm {
     }
 }
 
+/// Native-width declaration to use for matching ordinary DUT outputs.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "kebab-case")]
+#[clap(rename_all = "kebab-case")]
+pub enum IntegerOutputType {
+    /// Use the ordinary packed-vector declaration.
+    #[default]
+    Packed,
+    /// Use `byte unsigned` for 8-bit outputs.
+    Byte,
+    /// Use `shortint unsigned` for 16-bit outputs.
+    Shortint,
+    /// Use `int unsigned` for 32-bit outputs.
+    Int,
+    /// Use `longint unsigned` for 64-bit outputs.
+    Longint,
+    /// Use `integer unsigned` for 32-bit outputs.
+    Integer,
+}
+
+impl IntegerOutputType {
+    pub(crate) fn native_shape(self) -> Option<(&'static str, u32)> {
+        match self {
+            Self::Packed => None,
+            Self::Byte => Some(("byte", 8)),
+            Self::Shortint => Some(("shortint", 16)),
+            Self::Int => Some(("int", 32)),
+            Self::Longint => Some(("longint", 64)),
+            Self::Integer => Some(("integer", 32)),
+        }
+    }
+
+    pub(crate) fn width_for_keyword(keyword: &str) -> Option<u32> {
+        [
+            Self::Byte,
+            Self::Shortint,
+            Self::Int,
+            Self::Longint,
+            Self::Integer,
+        ]
+        .into_iter()
+        .filter_map(Self::native_shape)
+        .find_map(|(name, width)| (name == keyword).then_some(width))
+    }
+}
+
 /// Spelling of DUT child port associations.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
 #[serde(rename_all = "kebab-case")]
@@ -1032,6 +1078,10 @@ pub struct Config {
     #[serde(default)]
     pub two_state_outputs: bool,
 
+    /// Native integer type for ordinary outputs of the matching fixed width.
+    #[serde(default)]
+    pub integer_output_type: IntegerOutputType,
+
     /// Spelling of DUT child port associations.
     #[serde(default, skip_serializing_if = "InstanceConnectionStyle::is_named")]
     pub instance_connection_style: InstanceConnectionStyle,
@@ -1601,6 +1651,7 @@ impl Default for Config {
             defparam_overrides: false,
             non_ansi_ports: false,
             two_state_outputs: false,
+            integer_output_type: IntegerOutputType::default(),
             instance_connection_style: InstanceConnectionStyle::default(),
             instance_arrays: false,
             group_design_modules: false,
@@ -2345,6 +2396,9 @@ impl Config {
         if let Some(v) = o.two_state_outputs {
             self.two_state_outputs = v;
         }
+        if let Some(v) = o.integer_output_type {
+            self.integer_output_type = v;
+        }
         if let Some(v) = o.instance_connection_style {
             self.instance_connection_style = v;
         }
@@ -2510,6 +2564,7 @@ pub struct Overrides {
     pub defparam_overrides: Option<bool>,
     pub non_ansi_ports: Option<bool>,
     pub two_state_outputs: Option<bool>,
+    pub integer_output_type: Option<IntegerOutputType>,
     pub instance_connection_style: Option<InstanceConnectionStyle>,
     pub instance_arrays: Option<bool>,
     pub group_design_modules: Option<bool>,
@@ -2803,7 +2858,7 @@ fn knob_group(name: &str) -> &'static str {
             return "duplication"
         }
         "width_parameterization_prob" => return "parameterization",
-        "two_state_outputs" => return "port_types",
+        "two_state_outputs" | "integer_output_type" => return "port_types",
         "memory_prob" => return "memory_motif",
         "fsm_prob" => return "fsm",
         "fsm_mealy_prob" | "fsm_state_enum" => return "fsm",
@@ -3166,6 +3221,7 @@ mod tests {
             defparam_overrides: Some(true),
             non_ansi_ports: Some(true),
             two_state_outputs: Some(true),
+            integer_output_type: Some(IntegerOutputType::Integer),
             instance_connection_style: Some(InstanceConnectionStyle::Implicit),
             instance_arrays: Some(true),
             group_design_modules: Some(true),
@@ -3252,6 +3308,7 @@ mod tests {
         fields.remove("fsm_state_enum");
         fields.remove("enum_case_outputs");
         fields.remove("two_state_outputs");
+        fields.remove("integer_output_type");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3263,6 +3320,7 @@ mod tests {
         assert!(!cfg.fsm_state_enum);
         assert!(!cfg.enum_case_outputs);
         assert!(!cfg.two_state_outputs);
+        assert_eq!(cfg.integer_output_type, IntegerOutputType::Packed);
     }
 
     #[test]

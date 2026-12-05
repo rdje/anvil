@@ -2870,6 +2870,10 @@ In code (constructors / generator):
   The header renderer and metrics share the port iterator that excludes
   aggregate members. The RTL differential reader sizes those `bit` ports
   in both header styles, including widths resolved at a parameter default.
+- `integer_output_type` selects one native keyword for eligible fixed-width
+  outputs. The shared type selection checks both the concrete width and
+  its parameter binding. The renderer declares each eligible port
+  `unsigned`, and the differential reader uses the native width table.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

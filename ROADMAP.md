@@ -951,6 +951,9 @@ The sub-paths have different costs and benefits (full analysis in
 - **Two-state bit outputs** — `CAPABILITY-BREADTH-EXPANSION.7g.3` adds
   opt-in `bit` declarations for ordinary outputs, with X/Z conversion at
   each selected output port and independent binary-input agreement checks.
+- **Native integer outputs** — `CAPABILITY-BREADTH-EXPANSION.7g.4` adds
+  five fixed-width integer declarations for matching ordinary outputs.
+  The emitter preserves unsigned port arithmetic and reports each actual type.
 
 **Exit criteria (met):**
 

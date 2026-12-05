@@ -837,6 +837,7 @@ impl Generator {
             module.defparam_overrides = self.cfg.defparam_overrides;
             module.non_ansi_ports = self.cfg.non_ansi_ports;
             module.two_state_outputs = self.cfg.two_state_outputs;
+            module.integer_output_type = self.cfg.integer_output_type;
             module.instance_connection_style = self.cfg.instance_connection_style;
             module.instance_arrays = self.cfg.instance_arrays;
             module.gate_primitives = self.cfg.gate_primitives;

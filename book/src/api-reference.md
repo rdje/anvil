@@ -166,7 +166,7 @@ document the tool produced — parse that `text` to get the structured result.
 
 ```json
 { "jsonrpc": "2.0", "id": 2, "result": {
-    "content": [ { "type": "text", "text": "{\"run_id\":\"7f6584f31173c561\", …}" } ],
+    "content": [ { "type": "text", "text": "{\"run_id\":\"b5af043af5e2d0c3\", …}" } ],
     "isError": false } }
 ```
 

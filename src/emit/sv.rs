@@ -5,7 +5,7 @@
 //! specified in the IR. Generated flops use active-low asynchronous reset.
 //! A memory's block has the clock and no reset.
 
-use crate::config::{InstanceConnectionStyle, OutputGenerateForm, SvVersion};
+use crate::config::{InstanceConnectionStyle, IntegerOutputType, OutputGenerateForm, SvVersion};
 use crate::ir::{
     AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, GuardedOp,
     Instance, InstanceId, InstanceRole, LogicOp, MemKind, Module, Node, NodeId, Port, PortId,
@@ -146,6 +146,7 @@ fn inline_parameter_override<'a>(
 pub(crate) struct InterfaceSyntaxCounts {
     pub(crate) non_ansi_headers: usize,
     pub(crate) two_state_output_ports: usize,
+    pub(crate) native_integer_output_ports_by_type: BTreeMap<String, usize>,
     pub(crate) named_overrides: usize,
     pub(crate) positional_overrides: usize,
 }
@@ -157,8 +158,17 @@ pub(crate) fn interface_syntax_counts<'a>(
     let mut counts = InterfaceSyntaxCounts::default();
     for m in modules {
         counts.non_ansi_headers += usize::from(emits_non_ansi_header(m, lookup));
-        if m.two_state_outputs {
-            counts.two_state_output_ports += ordinary_output_ports(m).count();
+        if m.two_state_outputs || m.integer_output_type != IntegerOutputType::Packed {
+            for port in ordinary_output_ports(m) {
+                if let Some(native) = native_output_keyword(m, port) {
+                    *counts
+                        .native_integer_output_ports_by_type
+                        .entry(native.to_string())
+                        .or_default() += 1;
+                } else if m.two_state_outputs {
+                    counts.two_state_output_ports += 1;
+                }
+            }
         }
         let Some(lookup) = lookup else { continue };
         if m.defparam_overrides
@@ -238,10 +248,14 @@ fn emit_module_header(out: &mut String, m: &Module, modules: Option<&BTreeMap<&s
     }
     let output_type = if m.two_state_outputs { "bit" } else { "logic" };
     for p in ordinary_output_ports(m) {
-        emit_port(
-            &p.name,
-            format_args!("output {output_type} {}", param_width_decl(m, p)),
-        );
+        if let Some(native) = native_output_keyword(m, p) {
+            emit_port(&p.name, format_args!("output {native} unsigned"));
+        } else {
+            emit_port(
+                &p.name,
+                format_args!("output {output_type} {}", param_width_decl(m, p)),
+            );
+        }
     }
     // Phase 5b: the aggregate ports replace their folded members.
     if let Some(layout) = &m.aggregate_layout {
@@ -1920,6 +1934,11 @@ fn ordinary_output_ports(m: &Module) -> impl Iterator<Item = &Port> {
     m.outputs
         .iter()
         .filter(move |port| !folded.contains(&port.id))
+}
+
+fn native_output_keyword(m: &Module, port: &Port) -> Option<&'static str> {
+    let (keyword, width) = m.integer_output_type.native_shape()?;
+    (port.width == width && !m.parameterized_output_ports.contains(&port.id)).then_some(keyword)
 }
 
 /// Width declaration for an interface `port`, honoring Phase 5

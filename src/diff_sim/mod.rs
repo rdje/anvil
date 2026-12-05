@@ -33,6 +33,7 @@
 //!   the parity gates). The `#[ignore]` gates live in
 //!   `tests/diff_sim.rs`; this module is the library API surface.
 
+use crate::config::IntegerOutputType;
 use crate::downstream::{
     bounded_output, run_bounded, signal_of, tool_deadline, tool_internal_fault, tool_version,
     Bounded, ToolInvocation,
@@ -777,6 +778,7 @@ pub fn parse_dut_ports(sv: &str, top_name: &str) -> Option<Vec<DutPort>> {
 ///
 /// - `input logic name` and `input logic [7:0] name`,
 /// - `output bit name` and `output bit [7:0] name`,
+/// - `output byte unsigned name` and the other native integer output types,
 /// - `input logic [W-1:0] name`, sized from `parameter int W = 32` in the header,
 ///   since the testbench leaves the parameter at its default,
 /// - `input some_t name`, sized by adding up the fields of `typedef struct packed`.
@@ -882,6 +884,10 @@ fn read_port(sv: &str, line: &str, params: &[(String, i64)]) -> Result<DutPort, 
         ["logic" | "bit", range, name] => {
             (range_width(range, params).ok_or_else(cannot_read)?, *name)
         }
+        [keyword, "unsigned", name] if !is_input => (
+            IntegerOutputType::width_for_keyword(keyword).ok_or_else(cannot_read)?,
+            *name,
+        ),
         [type_name, name] => (struct_width(sv, type_name)?, *name),
         _ => return Err(cannot_read()),
     };
@@ -1367,6 +1373,23 @@ endmodule\n";
         );
         let wrong_name = sv.replace("output bit o_1;", "output bit wrong;");
         assert!(read_dut_ports(&wrong_name, "top").is_err());
+    }
+
+    #[test]
+    fn native_integer_output_ports_use_their_intrinsic_widths() {
+        let sv = "\
+module top (\n\
+    output byte unsigned b,\n\
+    output shortint unsigned s,\n\
+    output int unsigned i,\n\
+    output longint unsigned l,\n\
+    output integer unsigned legacy\n\
+);\n\
+endmodule\n";
+        let ports = read_dut_ports(sv, "top").expect("read native output widths");
+        let widths: Vec<_> = ports.iter().map(|port| port.width).collect();
+        assert_eq!(widths, [8, 16, 32, 64, 32]);
+        assert!(ports.iter().all(|port| !port.is_input));
     }
 
     /// A packed struct port is its fields added up, which is all a flat vector needs.

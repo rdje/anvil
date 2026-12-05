@@ -446,6 +446,7 @@ separate flag namespace; its flags are tabled under
 | `--defparam-overrides` | off | Emit a child's width override as `defparam instance.W = value;` |
 | `--non-ansi-ports` | off | List port names in the module header and declare them in the body |
 | `--two-state-outputs` | off | Declare ordinary DUT output ports as packed `bit`, converting X and Z to zero at each selected output |
+| `--integer-output-type` | `packed` | Use `byte`, `shortint`, `int`, `longint`, or `integer` with `unsigned` on ordinary outputs of the matching fixed width |
 | `--instance-connection-style` | `named` | Use `implicit` for `.port`, `wildcard` for `.*`, or `positional` for ordered child bindings |
 | `--instance-arrays` | off | Group adjacent children with the same module, parameters, and wired output ports |
 | `--group-design-modules` | off | Write each hierarchical DUT to one `designs/<top>.sv` file with `--out` |
@@ -2739,6 +2740,7 @@ Schema `1.57` adds retained extended logic gate counts.
 Schema `1.58` adds FSM state enum counts and declaration provenance.
 Schema `1.59` adds case result enum counts and node-level declaration provenance.
 Schema `1.60` adds actual two-state output declaration counts.
+Schema `1.61` adds native integer output counts by type.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

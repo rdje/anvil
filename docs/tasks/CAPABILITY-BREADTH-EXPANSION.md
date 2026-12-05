@@ -1065,11 +1065,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7g.3 — emit two-state outputs`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g.4`
-  Status: `pending`
+  Status: `done`
   Goal: `Add byte, shortint, int, longint and integer declarations.`
   Acceptance: `Measure tool behavior for each native width and value domain. Preserve the chosen arithmetic signedness, expose counts for actual declarations, and document tool and simulation scope.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Ten CLI/config/MCP cases agree on exact SV and 18 native output declarations. Removing the native declarations recovers the prior RTL including signed datapath expressions. Omitted config and the packed override reproduce 85023d57. The width mismatch, symbolic-width and aggregate controls report zero native declarations. In a grouped design six ordinary integer outputs coexist with six parameterized bit outputs, counted across definitions, and the portless child counts zero. All 28 Verilator, Yosys and Icarus checks pass. Five generated pass-through DUTs prove native widths, unsigned extension, and the documented X/Z domain over 25 stimulus vectors in Icarus. Each of the five signedness mutations and five domain mutations fails its associated assertion. Seven ordinary differential runs compare 1,152 defined output tokens over 448 binary vectors with zero masks. Verilator builds use one worker. Six canonical RTL exports match their baseline. Pinned all-target checking, formatting, Clippy, mdBook build and doctests, and live-document containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7g.4 — emit native integer outputs`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g.5`
   Status: `pending`
@@ -1213,7 +1213,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g.1` | `done` | Emit enum states for the existing FSM motif. |
 | 7.1 | `CAPABILITY-BREADTH-EXPANSION.7g.2` | `done` | Emit a typed enum datapath selection. |
 | 7.2 | `CAPABILITY-BREADTH-EXPANSION.7g.3` | `done` | Emit two-state bit types. |
-| 7.3 | `CAPABILITY-BREADTH-EXPANSION.7g.4` | `pending` | Emit fixed-width integer declarations. |
+| 7.3 | `CAPABILITY-BREADTH-EXPANSION.7g.4` | `done` | Emit fixed-width integer declarations. |
 | 7.4 | `CAPABILITY-BREADTH-EXPANSION.7g.5` | `pending` | Emit direct packed dimensions. |
 | 7.5 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `pending` | Emit equal-width packed unions. |
 | 7.6 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `pending` | Gate retained data type forms. |
@@ -1412,6 +1412,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.4` | Ten CLI/config/MCP cases, actual native and packed bit counts, Icarus size and signedness checks, and ordinary dual-simulator runs. | 18 native declarations, 28 tool operations, 25 paired four-state stimulus vectors and 1,152 unmasked cross-simulator tokens. All 10 mutated declarations fail their assertions. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.3` | Five CLI/config/MCP pairs. Compare old and selected RTL, independently enumerate Icarus four-state results, and run the ordinary differential harness at 64 vectors per DUT. | 19 declarations, 20 tool checks, 516 four-state vectors, 64 grouped binary vectors, and 832 unmasked cross-simulator output tokens. The aggregate control keeps identical bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.2` | Four CLI/config/MCP pairs, integer assignment control, declaration census, four-state equivalence and tool plans. | All 28 declarations, 16 tool runs and 52 paired samples agree. The untyped assignment fails and the symbolic result control counts zero. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.1` | Seven CLI/config/MCP pairs, three state encodings and both decode modes, same-seed simulations, four acceptance checks and enum assignment controls. | All 28 tool operations and 12,300 paired simulation observations pass. The grouped design reports two enum declarations, and Icarus detects the untyped assignments. |
@@ -1520,6 +1521,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7g.4` | `CAPABILITY-BREADTH-EXPANSION.7g.4 — emit native integer outputs` | Adds five unsigned native-width output forms, metrics by type and differential width support. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.3` | `CAPABILITY-BREADTH-EXPANSION.7g.3 — emit two-state outputs` | Adds the ordinary output type, actual declaration counts and differential reader support for both header styles. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.2` | `CAPABILITY-BREADTH-EXPANSION.7g.2 — emit enum case results` | Builds literal-valued cases and reports their real enum declarations. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.1` | `CAPABILITY-BREADTH-EXPANSION.7g.1 — emit enum FSM states` | Adds a typed declaration projection with counts and FSM provenance. |

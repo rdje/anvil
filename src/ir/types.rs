@@ -183,6 +183,8 @@ pub struct Module {
     pub(crate) non_ansi_ports: bool,
     /// Declare ordinary output ports using packed `bit`.
     pub(crate) two_state_outputs: bool,
+    /// Native integer declaration for ordinary outputs of its fixed width.
+    pub(crate) integer_output_type: crate::config::IntegerOutputType,
     /// Elaboration projection for the output assignments.
     pub(crate) output_generate_form: crate::config::OutputGenerateForm,
     /// Declare generated loop iterators in their `for` headers.

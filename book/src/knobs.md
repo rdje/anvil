@@ -612,6 +612,41 @@ header styles. A design counts each emitted module definition once.
 
 [Simulation scope](synthesizability.md#differential-simulation)
 
+### Native integer outputs
+
+`integer_output_type` defaults to `packed`. Select one native type
+to apply it to every visible ordinary output with the matching fixed
+width. The emitted ports explicitly declare `unsigned`. The option
+preserves the output width and existing arithmetic inside the module.
+
+| Selection | Width | Value domain at output |
+| --- | ---: | --- |
+| `byte` | 8 | Two-state |
+| `shortint` | 16 | Two-state |
+| `int` | 32 | Two-state |
+| `longint` | 64 | Two-state |
+| `integer` | 32 | Four-state |
+
+Two-state outputs convert X and Z bits to zero. A four-state
+`integer` output can carry X and Z through. Widths controlled by
+parameters and aggregate types retain their existing declarations.
+With both options enabled, the chosen native type applies at its
+eligible width and `two_state_outputs` applies to other ordinary ports.
+Both ANSI and non-ANSI declarations are supported.
+[IEEE 1800-2023 §§6.11.2–3](https://standards.ieee.org/ieee/1800/7743/)
+
+<!-- book-test: skip — runs the local CLI and writes an RTL sample -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 0 --min-inputs 2 --max-inputs 2 --min-width 32 --max-width 32 --min-outputs 2 --max-outputs 2 --max-depth 1 --flop-prob 0 --integer-output-type integer --metrics > .cache/scratch/native-integer.sv
+```
+
+The example emits two declarations such as `output integer unsigned o_0`.
+The metric `native_integer_output_ports_by_type` reports `{"integer": 2}`.
+For a design it sums the declarations across definitions. Change the
+selection to `int` to generate the same output ports with two-state
+conversion.
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

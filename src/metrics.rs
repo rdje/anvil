@@ -106,6 +106,9 @@ pub struct Metrics {
     /// Ordinary output ports declared as two-state bit vectors.
     #[serde(default)]
     pub num_emitted_two_state_output_ports: usize,
+    /// Ordinary output declarations by native integer keyword.
+    #[serde(default)]
+    pub native_integer_output_ports_by_type: BTreeMap<String, usize>,
     /// Child declarations with a named parameter override list.
     #[serde(default)]
     pub num_emitted_named_param_overrides: usize,
@@ -733,6 +736,9 @@ pub struct DesignMetrics {
     /// Two-state output declarations across emitted module definitions.
     #[serde(default)]
     pub num_emitted_two_state_output_ports: usize,
+    /// Native integer output declarations across emitted definitions.
+    #[serde(default)]
+    pub native_integer_output_ports_by_type: BTreeMap<String, usize>,
     /// Named override declarations across emitted module definitions.
     #[serde(default)]
     pub num_emitted_named_param_overrides: usize,
@@ -1386,6 +1392,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
         num_emitted_two_state_output_ports: interface.two_state_output_ports,
+        native_integer_output_ports_by_type: interface.native_integer_output_ports_by_type,
         num_emitted_named_param_overrides: interface.named_overrides,
         num_emitted_positional_param_overrides: interface.positional_overrides,
         num_emitted_implicit_named_connections: connections.implicit_named,
@@ -1964,6 +1971,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
         num_emitted_two_state_output_ports: interface.two_state_output_ports,
+        native_integer_output_ports_by_type: interface.native_integer_output_ports_by_type,
         num_emitted_named_param_overrides: interface.named_overrides,
         num_emitted_positional_param_overrides: interface.positional_overrides,
         num_emitted_implicit_named_connections: connections.implicit_named,

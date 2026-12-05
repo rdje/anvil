@@ -609,6 +609,14 @@ also compares 64 binary samples for each of four shapes, including
 a parameterized non-ANSI example and a grouped design, with zero masked
 output tokens.
 
+For native integer outputs, Icarus checks unsigned extension and X/Z
+behavior on pass-through DUTs for all five keywords. Changing a
+declaration's signedness or value domain causes the corresponding
+check to fail. The binary comparison covers those five DUTs, a DUT
+with signed arithmetic, and a grouped design with both native and
+packed bit outputs. Verilator lint, Icarus compilation and both Yosys
+synthesis paths accept all seven.
+
 <!-- book-test: skip — opt-in column requires iverilog + verilator on PATH; runtime is multi-minute even on the per-axis subset; documented in the verification log of DIFFERENTIAL-SIMULATION.3b.2 -->
 ```bash
 # Add the diff-sim column to a tool_matrix run
@@ -628,10 +636,11 @@ For each module in the subset the harness:
 1. Emits a generic SystemVerilog testbench from the parsed port
    section of the already-emitted DUT. Every port is driven as a flat
    vector, so all it needs is a width. It reads `logic` and `bit` ports
-   declared in the header or in the body in header order. It sizes
-   parameter widths at their default and packed structs by adding up
-   their fields. An unsupported declaration skips the module and is
-   reported as the reason.
+   declared in the header or in the body in header order. It reads
+   native integer outputs at their intrinsic widths, parameter widths
+   at their default and packed structs by adding up their fields.
+   An unsupported declaration skips the module and is reported as the
+   reason.
 2. Drives a deterministic baked stimulus (canonical edge cases —
    all-zeros, all-ones, walking-1 — then seeded `ChaCha8`
    pseudo-random), 64 vectors by default. `$random` is intentionally
