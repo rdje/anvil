@@ -203,6 +203,8 @@ knob_ids! {
     FlopQFeedbackProb => "flop_qfeedback_prob", "state";
     /// `Config::flop_sync_reset_prob` — reset timing for ordinary flops.
     FlopSyncResetProb => "flop_sync_reset_prob", "state";
+    /// `Config::flop_resetless_prob` — absence of reset for ordinary flops.
+    FlopResetlessProb => "flop_resetless_prob", "state";
 
     // --- `motifs` (COVERAGE-STEERED-GENERATION.4b.1, decision 0035) ------
     // These seven select *what kind of module this is*. Each rolls at most

@@ -215,6 +215,9 @@ struct Cli {
     /// Probability of synchronous reset on an ordinary flop.
     #[arg(long)]
     flop_sync_reset_prob: Option<f64>,
+    /// Probability that an ordinary flop has no reset.
+    #[arg(long)]
+    flop_resetless_prob: Option<f64>,
     /// Use active-high reset ports throughout the DUT.
     #[arg(long, action = clap::ArgAction::SetTrue)]
     active_high_reset: bool,
@@ -1129,6 +1132,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         max_mux_arms: cli.max_mux_arms,
         flop_qfeedback_prob: cli.flop_qfeedback_prob,
         flop_sync_reset_prob: cli.flop_sync_reset_prob,
+        flop_resetless_prob: cli.flop_resetless_prob,
         active_high_reset: cli.active_high_reset.then_some(true),
         falling_edge_clock: cli.falling_edge_clock.then_some(true),
         flop_mux_encoding_prob: cli.flop_mux_encoding_prob,

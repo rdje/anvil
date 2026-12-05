@@ -549,6 +549,9 @@ fn generate_parent_module(
     module::finalize_generated_module(g, &mut top, &mut finalize_pool, Some(&pool));
     repair_parent_constant_roots(g, &mut top, &modules_by_name);
     repair_parent_output_roots_after_finalize(g, &mut top);
+    if !any_child_with_reset {
+        module::omit_unused_flop_reset(&mut top, &g.cfg);
+    }
     top
 }
 

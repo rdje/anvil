@@ -44,8 +44,32 @@ The per-flop domain tag selects a declared clock and reset pair. Library
 callers building their own IR can also choose synchronous, asynchronous, or
 resetless flops. The emitter groups these by domain and reset kind. [Reset kinds in the IR](ir.md)
 
-Set `flop_sync_reset_prob` to select synchronous reset for flops
-produced by the DUT cone builder. A synchronous reset checks its reset input on the
+Set `flop_resetless_prob` to select ordinary flops that capture D without
+a reset. The generator checks this probability first, then uses
+`flop_sync_reset_prob` for the remaining ordinary flops. At
+`--flop-resetless-prob 1`, the ordinary flops need only a clock. This
+invocation generates falling-edge flops with no reset input.
+
+```bash
+cargo run --release -- --seed 44 --flop-prob 1 --max-depth 4 \
+  --max-flops-per-module 4 --flop-resetless-prob 1 --falling-edge-clock
+```
+
+In the full CLI or MCP JSON config, set `flop_resetless_prob` to a value
+from `0.0` to `1.0`. An omitted key uses `0.0`. At intermediate values, a
+module can contain resetless and reset-defined flops on the same clock.
+The reset port stays when a retained flop or child interface requires it.
+Dedicated registered hierarchy routes, CDC synchronizers, FSMs and memory
+templates keep their existing control behavior.
+
+The emitted resetless flops power up unknown. A register may stay unknown
+through additional clocks if its D input depends on unknown state. The
+[differential comparison](synthesizability.md#resetless-registers-in-differential-simulation)
+uses a controlled zero start. Netlist proof uses the reset ports present on
+the emitted interface and [replays model inputs](synthesizability.md#what-a-replay-says).
+
+Set `flop_sync_reset_prob` to select synchronous reset for reset-defined
+flops produced by the DUT cone builder. A synchronous reset checks its reset input on the
 active clock edge and emits `always_ff @(posedge clk)`. With intermediate
 probabilities, one domain can contain both reset kinds. Each kind emits its
 own block using the domain's clock and reset ports. Dedicated CDC registers,
@@ -425,6 +449,9 @@ The hierarchy planner binds each stateful child to its declared controls. It
 defers clock promotion until the design knows which definitions are
 instantiated. An eligible top or standalone module can still gain a second
 domain. Its clock and reset ports leave the data interface widths intact.
+Promotion uses an existing primary clock and reset pair, so a clock-only
+resetless module stays single-domain. A mixed module with a declared reset
+can promote and give its synchronizer the destination domain's reset.
 
 The result is a K=2 module whose B-domain output is synchronized from
 the A-domain source flop. Both Verilator and Yosys accept the emitted SV

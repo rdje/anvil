@@ -9,7 +9,7 @@ use super::{
 use crate::config::{Config, ConstructionStrategy};
 use crate::ir::{
     DepSet, Direction, Fsm, FsmEncoding, GateOp, KnobId, MemKind, Memory, Module,
-    ModuleInterfaceProfile, Node, NodeId, Port, PortId,
+    ModuleInterfaceProfile, Node, NodeId, Port, PortId, ResetKind,
 };
 use rand::seq::SliceRandom;
 use rand::Rng;
@@ -571,7 +571,25 @@ fn build_leaf_module_dispatch(
     cone::drain_flop_worklist(g, &mut m, &mut pool, &mut worklist);
 
     finalize_generated_module(g, &mut m, &mut pool, None);
+    omit_unused_flop_reset(&mut m, &g.cfg);
     m
+}
+
+/// Settle the control interface after flop construction. The caller has
+/// ruled out memory, FSM and child interfaces that still declare a reset.
+pub(super) fn omit_unused_flop_reset(module: &mut Module, config: &Config) {
+    if config.flop_resetless_prob == 0.0
+        || module
+            .flops
+            .iter()
+            .any(|flop| flop.reset_kind != ResetKind::None)
+    {
+        return;
+    }
+    if let Some(reset) = module.reset.take() {
+        module.inputs.retain(|port| port.id != reset);
+        module.active_high_reset_ports.remove(&reset);
+    }
 }
 
 pub(super) fn sample_leaf_interface_profile(g: &mut Generator) -> ModuleInterfaceProfile {
@@ -1330,7 +1348,7 @@ fn count_gates(m: &Module) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ir::{Instance, InstanceRole, ResetKind};
+    use crate::ir::{Instance, InstanceRole};
     use crate::Config;
 
     #[test]
@@ -1355,6 +1373,33 @@ mod tests {
             assert!(sv.contains(&format!("always_ff @({event})")));
             assert!(sv.contains("if (!rst_n) begin"));
         }
+    }
+
+    #[test]
+    fn resetless_selection_takes_precedence_and_omits_the_reset() {
+        let module = Generator::new(Config {
+            seed: 44,
+            flop_prob: 1.0,
+            max_flops_per_module: 4,
+            max_depth: 4,
+            flop_resetless_prob: 1.0,
+            flop_sync_reset_prob: 1.0,
+            active_high_reset: true,
+            falling_edge_clock: true,
+            ..Config::default()
+        })
+        .generate_module();
+        crate::ir::validate::validate(&module).unwrap();
+        assert!(!module.flops.is_empty());
+        assert!(module
+            .flops
+            .iter()
+            .all(|flop| flop.reset_kind == ResetKind::None));
+        assert!(module.reset.is_none());
+        assert!(module.active_high_reset_ports.is_empty());
+        let sv = crate::emit::sv::to_sv(&module);
+        assert!(sv.contains("always_ff @(negedge clk_n)"));
+        assert!(!sv.contains("rst"));
     }
 
     #[test]

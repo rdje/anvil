@@ -273,9 +273,10 @@ formal tools handle without additional configuration.
 levels and `Module.falling_edge_clock_ports` records marked clock edges.
 `Module.clock_domains` declares the
 multi-clock domain table, `Module.flop_domains` tags flops by domain
-index (defaulting to 0 for the K=1 special case). `build_flop_leaf`
-selects `ResetKind::Sync` using `flop_sync_reset_prob` and otherwise
-uses `ResetKind::Async`. The multi-clock generator path
+index (defaulting to 0 for the K=1 special case). `build_flop_leaf` selects
+`ResetKind::None` using `flop_resetless_prob`. The remaining ordinary flops
+use `flop_sync_reset_prob` to choose between synchronous and asynchronous
+reset. The multi-clock generator path
 uses `src/gen/multi_clock.rs::construct_nflop_synchronizer` for the
 by-construction CDC primitive rather than filtering unsafe crossings
 later. The default stage count is 2; `cdc_synchronizer_stages >= 3`

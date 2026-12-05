@@ -239,13 +239,21 @@ pub(crate) fn build_flop_leaf(
         flop: flop_id,
         width,
     });
-    let reset_val = pick_reset_value(g, width);
+    let resetless = g.cfg.flop_resetless_prob > 0.0
+        && roll_knob(g, m, KnobId::FlopResetlessProb, g.cfg.flop_resetless_prob);
+    let reset_val = if resetless {
+        0
+    } else {
+        pick_reset_value(g, width)
+    };
     let kind = if roll_knob(g, m, KnobId::FlopQFeedbackProb, g.cfg.flop_qfeedback_prob) {
         FlopKind::QFeedback
     } else {
         FlopKind::ZeroDefault
     };
-    let reset_kind = if g.cfg.flop_sync_reset_prob > 0.0
+    let reset_kind = if resetless {
+        ResetKind::None
+    } else if g.cfg.flop_sync_reset_prob > 0.0
         && roll_knob(g, m, KnobId::FlopSyncResetProb, g.cfg.flop_sync_reset_prob)
     {
         ResetKind::Sync

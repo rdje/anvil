@@ -761,6 +761,9 @@ pub struct Config {
     /// Probability that an ordinary generated flop uses synchronous reset.
     #[serde(default)]
     pub flop_sync_reset_prob: f64,
+    /// Probability that an ordinary generated flop has no reset.
+    #[serde(default)]
+    pub flop_resetless_prob: f64,
     /// Use active-high reset ports throughout each generated DUT.
     #[serde(default)]
     pub active_high_reset: bool,
@@ -1434,6 +1437,7 @@ impl Default for Config {
             max_mux_arms: 4,
             flop_qfeedback_prob: 0.5,
             flop_sync_reset_prob: 0.0,
+            flop_resetless_prob: 0.0,
             active_high_reset: false,
             falling_edge_clock: false,
             flop_mux_encoding_prob: 0.5,
@@ -1814,6 +1818,7 @@ impl Config {
             ("library_prob", self.library_prob),
             ("flop_qfeedback_prob", self.flop_qfeedback_prob),
             ("flop_sync_reset_prob", self.flop_sync_reset_prob),
+            ("flop_resetless_prob", self.flop_resetless_prob),
             ("flop_mux_encoding_prob", self.flop_mux_encoding_prob),
             ("comb_mux_prob", self.comb_mux_prob),
             ("comb_mux_encoding_prob", self.comb_mux_encoding_prob),
@@ -1944,6 +1949,9 @@ impl Config {
         }
         if let Some(v) = o.flop_sync_reset_prob {
             self.flop_sync_reset_prob = v;
+        }
+        if let Some(v) = o.flop_resetless_prob {
+            self.flop_resetless_prob = v;
         }
         if let Some(v) = o.active_high_reset {
             self.active_high_reset = v;
@@ -2208,6 +2216,7 @@ pub struct Overrides {
     pub max_mux_arms: Option<u32>,
     pub flop_qfeedback_prob: Option<f64>,
     pub flop_sync_reset_prob: Option<f64>,
+    pub flop_resetless_prob: Option<f64>,
     pub active_high_reset: Option<bool>,
     pub falling_edge_clock: Option<bool>,
     pub flop_mux_encoding_prob: Option<f64>,
@@ -2839,6 +2848,7 @@ mod tests {
             max_mux_arms: Some(4243),
             flop_qfeedback_prob: Some(0.937),
             flop_sync_reset_prob: Some(0.937),
+            flop_resetless_prob: Some(0.937),
             active_high_reset: Some(true),
             falling_edge_clock: Some(true),
             flop_mux_encoding_prob: Some(0.937),
@@ -2980,9 +2990,11 @@ mod tests {
         let fields = json.as_object_mut().expect("object");
         fields.remove("fsm_prob");
         fields.remove("falling_edge_clock");
+        fields.remove("flop_resetless_prob");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
+        assert_eq!(cfg.flop_resetless_prob, 0.0);
     }
 
     #[test]

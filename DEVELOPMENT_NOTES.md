@@ -28083,3 +28083,8 @@ blocks start with their reset condition and receive the normal reset drive.
 Hierarchy planning reserves the clock and reset independently. The same
 control binder handles planned and helper instances, so a clock-only leaf
 keeps its data interface shape and passes only the clock up the hierarchy.
+
+Resetless selection precedes reset value and timing choices. With a zero
+probability, this path consumes no RNG draws. Enabled generation settles
+the reset port after retaining state and planning child controls, so
+clock-only modules preserve their data port identities.

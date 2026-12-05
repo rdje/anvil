@@ -340,6 +340,7 @@ separate flag namespace; its flags are tabled under
 | `--max-mux-arms`        | 4        | Maximum M for the M-to-1 one-hot mux on flop D  |
 | `--flop-qfeedback-prob` | 0.5      | Probability of Q→D feedback when no select fires|
 | `--flop-sync-reset-prob` | 0.0     | Probability of synchronous reset on a DUT cone flop |
+| `--flop-resetless-prob`  | 0.0     | Probability that a DUT cone flop has no reset. Evaluated before synchronous reset. |
 | `--active-high-reset`   | off      | Use `rst` and `rst_b` as active-high DUT resets. Config and MCP use `active_high_reset`. |
 | `--falling-edge-clock`  | off      | Use `clk_n` and `clk_n_b` as falling-edge DUT clocks. Config and MCP use `falling_edge_clock`. |
 | `--flop-mux-encoding-prob` | 0.5   | Probability an encoded-select mux is used (vs one-hot)|

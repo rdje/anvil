@@ -54,12 +54,12 @@ cargo run --release -- --seed 42 --introspect
     "seed": 42,
     "lane": "dut",
     "knobs": { "...": "the full effective Config" },
-    "run_id": "4d7a866a3b48ab98"
+    "run_id": "99d87e66f01d9376"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/4d7a866a3b48ab98/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/99d87e66f01d9376/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -492,6 +492,9 @@ for every flop):
   (load 0 when no select asserted) or `hold` (keep `Q`); `mux_kind` is `none` /
   `one_hot` / `encoded` with `mux_arms` the arm count; `reset_value` is the reset
   value as a **decimal string** (exact for 128-bit values).
+- An ordinary flop selected by `flop_resetless_prob` reports
+  `reset_kind: "none"` and `has_reset: false`. Pass the same effective Config
+  to `generate` and `analyze` to inspect the emitted flop's provenance.
 - Served as `anvil://artifact/<run_id>/analysis/flop_reset_provenance`; an unknown
   `"flop:<id>"` → `-32602`. A flopless module yields an empty result (no flops to
   report), not an error.

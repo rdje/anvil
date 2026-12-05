@@ -107,6 +107,9 @@ builders declare their controls when they create the ports. A generated
 CDC domain inherits both declarations from the primary domain.
 Exact sequential sharing preserves independent resetless startup state.
 Matching D inputs establish equality only when the flops capture them.
+`flop_resetless_prob` selects ordinary resetless flops before the
+synchronous-reset roll. The generator removes an unused reset after
+the retained flops and child bindings are known.
 Metrics count retained falling-edge flops by clock domain and active-high
 asynchronous flops by reset port and reset kind. The focused matrix covers
 the two reset forms and falling-edge flops.

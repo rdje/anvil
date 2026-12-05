@@ -427,11 +427,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.5.3 — bind clock-only children`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.5.4`
-  Status: `pending`
+  Status: `done`
   Goal: `Generate resetless ordinary flops through the typed config, CLI and MCP.`
   Acceptance: `Define how resetless selection composes with synchronous reset, including default RNG parity. Carry the selected kind through flop construction and control port settlement. Verify flat, hierarchical, mixed-reset and CDC eligibility cases through public paths and both equivalence plans.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Five focused generator and configuration checks pass. Six default RTL exports match the baseline exactly, the prior config still works, and an out-of-range value is rejected. Seed 44 generates four falling-edge resetless flops with no reset input despite also requesting synchronous active-high reset. Seed 45 generates one synchronous and three resetless flops. MCP generate/read matches CLI for default, resetless and mixed cases, and analysis reports each reset kind and has_reset flag. Seed 42 emits a seven-definition clock-only hierarchy and a clock-only parent with local ordinary flops. A dedicated registered sibling route still uses an asynchronous reset and passes Yosys hierarchy/proc/check. A fully resetless standalone stays in its implicit domain; a mixed standalone still promotes with a reset-defined CDC chain. Both Yosys plans prove the resetless flat, hierarchy and mixed CDC DUTs over three steps. The mixed flat DUT refines unknown startup on both plans, each inversion control is detected, and both sampled runs agree on 1,008 defined bits over 64 steps. Icarus and Verilator agree on 16 samples each for the resetless and mixed flat DUTs with zero masks. Seed 42 default introspection only adds the zero config field and changes the run ID and corresponding artifact URI (4d7a866a3b48ab98 to 99d87e66f01d9376).`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.5.4 — generate resetless flops`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.5.5`
   Status: `pending`
@@ -544,7 +544,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.5.1 | `CAPABILITY-BREADTH-EXPANSION.7a.5.1` | `done` | The exact pass preserves independent resetless startup values. |
 | 1.5.2 | `CAPABILITY-BREADTH-EXPANSION.7a.5.2` | `done` | The Icarus copy and Verilator model share resetless startup values. |
 | 1.5.3 | `CAPABILITY-BREADTH-EXPANSION.7a.5.3` | `done` | Planned and helper children use the shared clock and any declared reset. |
-| 1.5.4 | `CAPABILITY-BREADTH-EXPANSION.7a.5.4` | `pending` | Expose resetless ordinary flop generation. |
+| 1.5.4 | `CAPABILITY-BREADTH-EXPANSION.7a.5.4` | `done` | CLI, Config and MCP generate resetless ordinary flops. |
 | 1.5.5 | `CAPABILITY-BREADTH-EXPANSION.7a.5.5` | `pending` | Count retained resetless flops and prove tool acceptance. |
 | 1.6 | `CAPABILITY-BREADTH-EXPANSION.7a.6` | `pending` | Generate an explicit enabled flop. |
 | 2 | `CAPABILITY-BREADTH-EXPANSION.7b` | `pending` | Changes what a design computes, and it is where tools disagree. |
@@ -748,6 +748,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5.4` | Five targeted Rust checks, paired generator outputs, MCP requests, and real tools on flat, hierarchy, and CDC fixtures. | The resetless form emits and validates through the normal entry points. Both netlist plans accept the observations, and default RTL bytes match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5.3` | Clock-only and mixed hierarchy regressions, default RTL comparisons, and a real memory hierarchy check. | The baseline child-binding panic clears. Default outputs and both memory reset bindings are preserved. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5.2` | Three Rust checks, paired public simulator runs, and four unaffected benchmark pairs. | The original comparison differs on all eight defined samples. Shared initial values produce eight matching samples, and the original emitted RTL is preserved. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5.1` | Fourteen exact-merge checks, an authored clock-only Icarus fixture and six default RTL comparisons. | The corrected merge preserves the selected independent initial state and both registers capture the same D on the first clock. Default RTL bytes match. |
@@ -790,6 +791,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.5.4` | `CAPABILITY-BREADTH-EXPANSION.7a.5.4 — generate resetless flops` | Adds the probability knob and settles reset controls after construction. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.5.3` | `CAPABILITY-BREADTH-EXPANSION.7a.5.3 — bind clock-only children` | Shares clock and reset binding logic across planned and helper children. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.5.2` | `CAPABILITY-BREADTH-EXPANSION.7a.5.2 — align resetless simulator starts` | Applies shared zero-start comparison to resetless flops. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.5.1` | `CAPABILITY-BREADTH-EXPANSION.7a.5.1 — keep resetless flops independent` | Exact state sharing requires a reset that establishes equality. |
