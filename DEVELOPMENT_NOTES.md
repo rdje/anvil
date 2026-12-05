@@ -28144,3 +28144,15 @@ IR. A design counts each emitted module definition once. The focused
 flop-form gate constructs an enabled case for every strategy. Mapped
 enable cells are measured with Yosys separately, since optimization can
 change the register and cell counts.
+
+## 2026-12-05 — Preserve default mux branches during combinational remaps
+
+The same operand-remap protection covers strict arithmetic operands and
+the two data branches of a default-rate mux. Exact folding also protects
+the original branch IDs when it reads intermediate rewrites. The guard
+leaves the selector outside the branch-duplication check.
+
+On the focused mux-heavy seed 42, protecting the branch IDs changes which
+replacement `repair_constant_output_roots` selects for `o_3`. Both runs
+replace `o_2` and `o_3`, and the sampled differences are isolated to
+`o_3`. The fixed result lets that output vary over the sampled inputs.

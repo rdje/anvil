@@ -734,8 +734,9 @@ entirely.
 
 Use a positive setting to keep `(s) ? (x) : (x)` during mux
 assembly. Set `1.0` to allow it during generic mux construction too.
-The metric counts equal branches in the final circuit, including any
-created when identity passes resolve two operands to the same signal.
+The metric counts two branches that share a node ID. At `0.0`, the
+combinational proof passes preserve distinct IDs for the two branches.
+Equal values can still be emitted from distinct literal nodes.
 
 ```bash
 for rate in 0.0 0.5 1.0; do
@@ -746,6 +747,20 @@ done
 # 0.0: 0 / 158
 # 0.5: 8 / 204
 # 1.0: 2 / 171
+```
+
+A forced encoded-mux run exercises the default branch-ID check.
+
+```bash
+cargo run --release -- --seed 42 --metrics --comb-mux-prob 1 \
+  --comb-mux-encoding-prob 1 --min-mux-arms 2 --max-mux-arms 2 \
+  --gate-struct-weight 8 --gate-bitwise-weight 0 --gate-arith-weight 0 \
+  --gate-compare-weight 0 --gate-reduce-weight 0 --gate-shift-weight 0 \
+  --min-inputs 1 --max-inputs 2 --min-width 1 --max-width 2 \
+  --constant-prob 0 --terminal-reuse-prob 1 2>&1 >/dev/null \
+  | grep -E "num_muxes_(2to1|degenerate)"
+# num_muxes_2to1: 1262
+# num_muxes_degenerate: 0
 ```
 
 ## "I want to verify a knob is doing something"

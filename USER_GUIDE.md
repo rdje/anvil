@@ -195,8 +195,9 @@ Typical use: sweep a knob over a few values, grep the metrics
 block, verify the knob is producing the intended distribution
 shift. Examples:
 
-- `num_muxes_degenerate` counts equal branches in the final circuit, including
-  aliases that proof passes can create at `mux_arm_duplication_rate=0.0`.
+- `num_muxes_degenerate` counts final muxes whose two branches share a node
+  ID. Combinational rewrites preserve distinct branch IDs at
+  `mux_arm_duplication_rate=0.0`.
 - At effective `operand-unique` and above, `operand_duplication_rate < 1.0`
   keeps Add and Mul operand IDs distinct during construction and settled rewrites.
 - Raising `max_ast_instances` should raise `max_gate_ast_multiplicity`.

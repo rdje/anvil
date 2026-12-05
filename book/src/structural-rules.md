@@ -582,9 +582,11 @@ handling of equal mux branches.
 
 For example, `0.5` and `1.0` both allow `s ? x : x` in an assembled
 mux layer. Only `1.0` also permits it through generic gate construction.
-N-to-1 mux assembly builds each data cone independently. Later proof
-passes can alias initially distinct branches, so `num_muxes_degenerate`
-can be positive even at `0.0`. `TRUST-HARDENING.76` tracks that case.
+N-to-1 mux assembly builds each data cone independently. At `0.0`,
+combinational proof passes keep distinct branch IDs when applying operand
+remaps. `num_muxes_degenerate` counts muxes whose branches share a node ID.
+State endpoint remaps and equal literals held in distinct nodes are tracked
+in `TRUST-HARDENING.76`.
 
 ---
 

@@ -2764,6 +2764,10 @@ main  →  lib  →  gen  →  ir
 ## Invariants currently enforced
 
 In code (constructors / generator):
+- The combinational remap guard in `src/ir/compact.rs` preserves distinct
+  mux data branch IDs at `mux_arm_duplication_rate = 0.0`, along with the
+  existing Add/Mul operand policy. Exact folding checks the guard during
+  intermediate rewrites and again before committing the remap set.
 - `WORKLOAD-MEMORY-SAFETY.3` enforces a per-module construction-time node
   budget. `Config::max_nodes_per_module` (sentinel `0` = unlimited,
   default) is checked by `cone::node_budget_reached`, OR-ed into both

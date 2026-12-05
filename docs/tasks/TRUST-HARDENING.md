@@ -993,10 +993,32 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.75 — update the locked rand patch`
 
 - ID: `TRUST-HARDENING.76`
-  Status: `pending`
+  Status: `active`
   Goal: `Keep default mux construction policy coherent after proof-driven operand aliasing.`
   Acceptance: `Follow CAPABILITY-BREADTH-EXPANSION.7a.6. In a default-rate public IR fixture, let g = 1 ? a : b and o = s ? g : a with three dynamic inputs. fold_proven_gates changes the outer operands from [s, g, a] to [s, a, a]. Keep default-rate settled muxes free of this redundant shape without compromising semantic identity, unknown-value behavior, or valid positive-rate stress cases. Add a scoped fixed-seed recipe, a focused check for the shared rewrite, and review intentional RTL changes.`
+  Children: `TRUST-HARDENING.76.1`, `TRUST-HARDENING.76.2`, `TRUST-HARDENING.76.3`
   Verification: `Opened 2026-12-05 during .19c. Both before and after the retired-builder removal, seed 42 with comb_mux_prob=1, comb_mux_encoding_prob=1, min/max_mux_arms=2, gate_struct_weight=8, all other gate weights 0, min/max_inputs=1/2, constant_prob=0, terminal_reuse_prob=1 and min/max_width=1/2 emits 21 equal-branch muxes out of 1220 at 0.0. Observed the same counts at 0.5 and 1.0 in this fixture. A separate public fold_proven_gates control changed outer branch IDs from (4, 0) to (0, 0) at 0.0. The pass already screens arithmetic duplicate-introducing remaps and can alias mux branches. The generated examples and CLI help now document the construction policy and settled metric accurately.`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.76.1`
+  Status: `done`
+  Goal: `Keep default mux branches distinct across combinational alias rewrites.`
+  Acceptance: `Preserve distinct branch IDs during exact folding, mixed constant folding, associative flattening and equivalent-gate merging at rate 0.0. Verify positive rates, the shared operand-remap protection, and the original generated fixture. Review canonical RTL changes with the paired downstream tools.`
+  Verification: `2026-12-05. At a4e02c26 the seed 42 fixture entered finalization with zero repeated branch IDs. First exact folding created 13, gate sharing raised that to 45, the second exact fold left 29, and compaction retained 21. The focused rewrite test failed on the zero-rate mux before the fix and now checks both branch orders, four proof passes and three rates with equal output tables. The seed 42 zero-rate fixture now has 0/1262 repeated branch IDs versus 21/1220. Rates 0.5 and 1.0 match their baseline RTL bytes. A defined Icarus replay over all 64 three-capture input sequences compares 256 samples. Both runs replace o_2 and o_3, but only the replacement for o_3 changes in the sampled traces (192 samples). The old sampled o_3 stayed high and the candidate toggles. A separate inverted unchanged output is rejected. Icarus, Verilator lint and Yosys synthesis pass. All six canonical release RTL exports match. Pinned hygiene and mdBook pass. .76.2 owns state remaps and .76.3 owns 67 equal rendered literals with distinct IDs.`
+  Commit: `TRUST-HARDENING.76.1 — keep distinct mux data branches`
+
+- ID: `TRUST-HARDENING.76.2`
+  Status: `pending`
+  Goal: `Check default mux branch distinctness across state endpoint merges.`
+  Acceptance: `Exercise equivalent flops and FSM outputs used as distinct mux branches. Preserve default branch distinctness across any state merges that alias those endpoints, keep positive-rate behavior, and verify state sharing and its dependent references.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.76.3`
+  Status: `pending`
+  Goal: `Resolve default mux branches that emit the same known literal from distinct nodes.`
+  Acceptance: `Use the seed 42 recipe from .76.1 to check equal rendered literal branches separately from repeated branch IDs. Fold equal-width, equal-value literal arms safely for every selector value, including unknowns. Keep positive-rate stress shapes and verify liveness and default-output changes.`
+  Verification: `Opened 2026-12-05 in .76.1. The original seed 42 emitted 75 mux assignments with identical literal text in their two branch positions. After the branch-ID fix the signal metric is zero, but 65 assignments still have two 1-bit zero literals and two have two 2-bit zero literals. The two operand NodeIds can remain distinct after exact folding, so the structural metric intentionally reports a different property.`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.77`
@@ -1013,7 +1035,9 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
 | 24.7 | `TRUST-HARDENING.19c` | `done` | The Rust builder is removed and the public alias selects interleaved construction. |
 | 24.8 | `TRUST-HARDENING.19d` | `done` | The dynamic emitter uses the existing signal and the literal emitter writes the folded result. |
-| 24.9 | `TRUST-HARDENING.76` | `pending` | Repair settled equal-branch muxes after explicit enable coverage. |
+| 24.9 | `TRUST-HARDENING.76.1` | `done` | Combinational rewrites preserve distinct mux branch IDs at the default rate. |
+| 24.91 | `TRUST-HARDENING.76.2` | `pending` | Check flop and FSM endpoint remapping. |
+| 24.92 | `TRUST-HARDENING.76.3` | `pending` | Resolve visibly equal literal branches that have distinct IDs. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
@@ -1162,6 +1186,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.76.1` | Stage trace, checked output tables, three rate controls, six RTL exports, and Icarus, Verilator and Yosys. | Zero repeated branch IDs in the default-rate fixture. Positive-rate RTL and the canonical exports match. The paired replay isolates a changed repair to `o_3`. |
 | `2026-12-05` | `TRUST-HARDENING.19c` | External Rust calls, three alias tests, nine paired RTL files, Icarus, pinned hygiene and pinned mdBook. | The retired import fails, the live builder works, and all public strategy outputs agree byte for byte. |
 | `2026-12-05` | `TRUST-HARDENING.63` | Git trailer parser, descendant and reference census, outgoing generated-index path count, and owner cadence record. | Nine omissions. The published boundary and documentary hash references need one coordinated outgoing rewrite. |
 | `2026-12-05` | `TRUST-HARDENING.75` | Parsed lock diff, six release snapshots, 39-file comparison, offline advisory replay and pinned checks. | Only rand changes. The same database finds no matches and all sampled RTL bytes match. |
@@ -1273,6 +1298,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.76.1` | `TRUST-HARDENING.76.1 — keep distinct mux data branches` | Protects default mux arms through combinational aliases and assigns the two remaining cases. |
 | `TRUST-HARDENING.19c` | `TRUST-HARDENING.19c — remove the retired Rust graph-first builder` | Retires the speculative builder, preserves the CLI/config alias, and assigns the settled mux follow-up. |
 | `TRUST-HARDENING.63` | `TRUST-HARDENING.63 — verify the pending attribution repair` | Schedules one coordinated repair with the prepublication artifact audit. |
 | `TRUST-HARDENING.75` | `TRUST-HARDENING.75 — update the locked rand patch` | Updates the affected lock entry to 0.8.6 and verifies reproducible output. |
