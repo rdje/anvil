@@ -621,9 +621,59 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7c.6 — document guarded proof costs`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d`
-  Status: `pending`
+  Status: `active`
   Goal: `Memory forms: true dual port, partial write, asynchronous read.`
   Acceptance: `New memory kinds beyond the two fixed templates, kept inferrable. Compare what Yosys infers against each form.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7d.1`, `CAPABILITY-BREADTH-EXPANSION.7d.2`, `CAPABILITY-BREADTH-EXPANSION.7d.3`, `CAPABILITY-BREADTH-EXPANSION.7d.4`, `CAPABILITY-BREADTH-EXPANSION.7d.5`, `CAPABILITY-BREADTH-EXPANSION.7d.6`, `CAPABILITY-BREADTH-EXPANSION.7d.7`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.1`
+  Status: `done`
+  Goal: `Define the three memory timing and write contracts.`
+  Acceptance: `Agree with executable reference cases on read timing, untouched bytes, simultaneous operations and collisions. Check Yosys memory inference for each template and record the supported scope in the book.`
+  Verification: `2026-12-05. Decision 0138 and tests/fixtures/memory_forms_contract.sv define asynchronous read, byte-masked write and shared-clock true dual port. Icarus and Verilator agree on 256 control combinations following initialization by writes, including 16 same-address collisions with B priority, 48 distinct-address double writes and 16 asynchronous address changes. All four byte masks occur 32 times with the write enabled. Icarus rejects three altered controls: registering the asynchronous read at pattern 0, ignoring the byte mask at pattern 2, and giving A collision priority at pattern 4. Each top is warning-clean in Verilator and both ANVIL Yosys plans. Yosys memory -nomap plus opt_clean finds exactly one $mem_v2 per top. Read and write counts are 1 and 1, 1 and 1, and 2 and 2. Read clock masks are 0, 1 and 11. The masked memory has two independent eight-bit enable groups. All registered read transparency masks are zero. Pinned mdBook and live-doc containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.1 — define memory port contracts`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.2`
+  Status: `pending`
+  Goal: `Represent memory ports and read endpoints in the IR.`
+  Acceptance: `Keep ordered port identities and complete source traversal through validation, compaction, dependencies, emission and signatures. Keep existing single-port and simple-dual-port generated RTL and random draws byte-identical.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.3`
+  Status: `pending`
+  Goal: `Support an authored asynchronous read with a clocked write.`
+  Acceptance: `Incorporate the asynchronous address into combinational dependency and cycle checks. Verify address changes between write edges, Yosys inference and memory identity.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.4`
+  Status: `pending`
+  Goal: `Support an authored partial write with byte enables.`
+  Acceptance: `Validate data and mask widths, preserve lanes outside the write mask and verify the inferred write-enable vector and registered read.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.5`
+  Status: `pending`
+  Goal: `Support authored true dual-port memory on one clock.`
+  Acceptance: `Give the two read endpoints separate identities. Verify independent addresses and write enables, deterministic same-address collisions and two inferred read and write ports.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.6`
+  Status: `pending`
+  Goal: `Expose memory forms through generation, CLI and MCP.`
+  Acceptance: `Select each form through the normal entry points and preserve legacy seeded output. Expose both ports' address and enable controls and byte enables through parent routes while keeping write data eligible for cone routing. Check flat and nested output.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.7`
+  Status: `pending`
+  Goal: `Report and gate each new memory form.`
+  Acceptance: `Run focused CLI and MCP metrics, an inference and downstream matrix and a generated semantic reference. Update the book and current syntax inventory. Split metrics, matrix and inventory into separate commits as needed.`
   Verification: `pending`
   Commit: `pending`
 
@@ -725,7 +775,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 3.4 | `CAPABILITY-BREADTH-EXPANSION.7c.5.1` | `done` | CLI and MCP count the four retained forms once per emitted definition. |
 | 3.4.1 | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | `done` | All four operations survive per strategy and pass the downstream plans and generated reference. |
 | 3.5 | `CAPABILITY-BREADTH-EXPANSION.7c.6` | `done` | The paired proof fixtures establish clause counts and the current inventory records emitted spellings. |
-| 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
+| 4 | `CAPABILITY-BREADTH-EXPANSION.7d.1` | `done` | The authored reference establishes timing, collision and inference contracts for all three forms. |
+| 4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2` | `pending` | Generalize the existing IR port representation with byte-stable output. |
+| 4.2 | `CAPABILITY-BREADTH-EXPANSION.7d.3` | `pending` | Implement and validate asynchronous reads. |
+| 4.3 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `pending` | Implement and validate byte-masked writes. |
+| 4.4 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `pending` | Implement and validate two full ports. |
+| 4.5 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `pending` | Expose generation and route each memory control through hierarchy. |
+| 4.6 | `CAPABILITY-BREADTH-EXPANSION.7d.7` | `pending` | Verify each generated shape and report its coverage. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
@@ -924,6 +980,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.1` | Shared authored reference in both simulators, three altered controls, Yosys memory inference, both synthesis plans and Verilator lint. | All 256 defined combinations agree. Each control fails as expected. All three top modules infer one memory with the expected port timing and enable groups. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.6` | Two widths and both synthesis plans, ordinary controls, inverted-output replay, independent syntax counts and book example. | Eight bounded questions prove. The plant is confirmed. Guarded cases use about eight times as many clauses at width four and 87 to 91 times as many at width eight. The saved historical inventory regenerates byte for byte. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | Strategy-local missing-form and knob-off controls, two seeded matrices, independent integer checks in both simulators and a guard-removal control. | Each matrix passes 6 of 6 across four tool columns and retains all four operations per strategy. Both simulators match all 39168 reference checks. The unguarded control fails. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.5.1` | Retained-form and legacy-decoding tests, CLI and MCP parity, per-module RTL counts, pinned hygiene and mdBook. | Default, flat and hierarchy totals are 0, 15 and 99. Four child instances contribute their 15-gate definition once. All three RTL files match the prior commit. |
@@ -988,6 +1045,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.1` | `CAPABILITY-BREADTH-EXPANSION.7d.1 — define memory port contracts` | Records the timing, mask and collision rules and a hand-authored reference. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.6` | `CAPABILITY-BREADTH-EXPANSION.7c.6 — document guarded proof costs` | Records measured proof and syntax counts and aligns the census metadata with the emitter. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | `CAPABILITY-BREADTH-EXPANSION.7c.5.2 — gate guarded arithmetic` | Enforces retained guarded arithmetic in every construction strategy. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.5.1` | `CAPABILITY-BREADTH-EXPANSION.7c.5.1 — count retained guarded gates` | Exposes a module and design count through schema 1.38. |

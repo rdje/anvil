@@ -155,6 +155,24 @@ profile configuration. The hierarchy-aware analysis established zero known
 bits on either current write-data route. Seed 22's zeros are an observation
 from this stimulus, so the generator keeps both routes.
 
+### Additional memory form contracts
+
+The authored reference in `tests/fixtures/memory_forms_contract.sv` fixes
+the behavior for the next memory forms. Writes use the shared module clock.
+Ordinary writes establish defined contents for the reference check.
+
+| Form | Read behavior | Write behavior | Yosys inference in the reference |
+| --- | --- | --- | --- |
+| Asynchronous read | The output follows the independently selected address between edges. | An enabled write updates its word at the edge. | One asynchronous read and one clocked write. |
+| Byte-masked write | The registered output samples the old word at its read address. | Each enabled byte changes independently. | One clocked read and one clocked write with two eight-bit enable groups in the 16-bit fixture. |
+| True dual port | Both registered outputs sample the old words at their own addresses. | Both writes take effect at distinct addresses. B has priority when both write the same address. | Two clocked reads and two clocked writes. |
+
+Each reference module infers one `$mem_v2` in Yosys 0.68+post before memory
+mapping. Both synthesis plans pass. Icarus and Verilator agree on all 256
+reference patterns, including 16 same-address collisions and 48 simultaneous
+writes to distinct addresses. The first implementation slice will generalize
+the IR port representation while preserving the original emitted forms.
+
 ## Latches
 
 Latches are not synthesized by accident. The cone-recursion never

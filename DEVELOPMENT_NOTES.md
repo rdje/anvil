@@ -28283,3 +28283,9 @@ At widths four and eight, both synthesis plans prove in one combinational
 step. Guarded division, remainder and the two power tables grow the SAT
 clause count from about 1,200 to 9,700 at four bits and from about 2,700 to
 244,000 at eight bits.
+
+The additional memory contracts share a write clock. The asynchronous
+read follows its own address. The byte-masked form retains every disabled
+byte, and true dual port gives B priority on an enabled same-address
+collision. The two registered read forms sample the old word. The reference
+fixtures infer one Yosys memory cell each with the expected port shapes.

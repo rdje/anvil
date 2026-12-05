@@ -1660,7 +1660,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    the opt-in `guarded_arithmetic_prob` setting. Schema `1.38` reports retained
    guarded operations, and `--guarded-arithmetic-gate` checks all four forms
    within each strategy. The book records the bounded proof costs and the
-   emitted syntax. Extended memory forms are next in the
+   emitted syntax. The extended memory contracts have an authored reference
+   and verified generic inference. The memory IR is next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay
