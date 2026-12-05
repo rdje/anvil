@@ -216,7 +216,9 @@ iverilog -g2012 -DANVIL_GUARDED_ARITHMETIC_TEST -s guarded_arithmetic_contract_t
 vvp "$out/reference.vvp"
 ```
 
-Generator selection lands in a subsequent slice.
+`guarded_arithmetic_prob` enables these forms during ordinary scalar DUT
+construction. [Guarded arithmetic operations](knobs.md#guarded-arithmetic-operations)
+
 [IEEE 1800-2023 §§11.4.3 and 11.6.1](https://standards.ieee.org/ieee/1800/7743/)
 
 ### Flop domains and enables

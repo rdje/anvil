@@ -294,6 +294,8 @@ upgrade over `peephole`):
   multiset distinctness, not just pairwise.
 - **Subtraction (2-arity):** `x - x = 0` is rejected for both signed
   and unsigned subtraction.
+- **Guarded remainder:** a repeated operand is rejected because the
+  guarded remainder of a value by itself is zero.
 - **`Eq`, `Neq` and signed less-than:** comparing a node with itself
   is rejected.
 - **`Mux`:** `mux(s, a, a) = a` forbidden (gated on

@@ -154,6 +154,8 @@ knob_ids! {
     ConstComparandProb => "const_comparand_prob", "datapath";
     /// `Config::signed_arithmetic_prob` chooses the signed scalar operator set.
     SignedArithmeticProb => "signed_arithmetic_prob", "datapath";
+    /// `Config::guarded_arithmetic_prob` chooses the bounded guarded operator set.
+    GuardedArithmeticProb => "guarded_arithmetic_prob", "datapath";
     /// `Config::constant_prob` — chance that a forced leaf without a
     /// matching-width signal becomes a fresh constant instead of a
     /// width-adapter from an existing dep-bearing source.

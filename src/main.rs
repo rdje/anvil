@@ -203,6 +203,9 @@ struct Cli {
     /// Probability of choosing a signed operation at a scalar gate decision.
     #[arg(long)]
     signed_arithmetic_prob: Option<f64>,
+    /// Probability of choosing guarded division, remainder, square or cube for a two- through eight-bit scalar gate.
+    #[arg(long)]
+    guarded_arithmetic_prob: Option<f64>,
     #[arg(long)]
     flop_prob: Option<f64>,
     #[arg(long)]
@@ -1131,6 +1134,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         terminal_reuse_prob: cli.terminal_reuse_prob,
         constant_prob: cli.constant_prob,
         signed_arithmetic_prob: cli.signed_arithmetic_prob,
+        guarded_arithmetic_prob: cli.guarded_arithmetic_prob,
         flop_prob: cli.flop_prob,
         share_prob: cli.share_prob,
         max_flops_per_module: cli.max_flops_per_module,

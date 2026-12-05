@@ -500,6 +500,34 @@ has `num_signed_gates = 18`.
 The [signed scalar tool gate](synthesizability.md#signed-scalar-acceptance)
 checks that all eight operations survive per construction strategy.
 
+### Guarded arithmetic operations
+
+`guarded_arithmetic_prob` opts into guarded unsigned division,
+remainder, square and cube. The scalar picker considers these operations
+at result widths from two through eight bits in all three construction
+strategies. It skips the roll at the default `0.0`. At eligible gate
+decisions, the guarded roll runs before the signed roll. A guarded
+choice selects one of its four forms uniformly.
+
+The divisor guard changes zero to one and preserves every other defined
+divisor. Squares and cubes use elaborated tables and keep the result's
+low bits. The settled `gates_by_kind` counters report `guarded_div`,
+`guarded_rem`, `square` and `cube`. Knob attempts and fires count
+construction choices before cleanup.
+
+At seed 42, this four-bit run retains three division gates and three
+square gates. Cleanup and the seed determine which of the four forms
+remain in a single module.
+
+<!-- book-test: skip — runs the local CLI and writes an RTL sample -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 42 --min-width 4 --max-width 4 \
+  --guarded-arithmetic-prob 1 --metrics > .cache/scratch/guarded-arithmetic.sv
+```
+
+[Guarded unsigned arithmetic contract](ir.md#guarded-unsigned-arithmetic-contract)
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks
@@ -1456,6 +1484,7 @@ Config {
     // Mix
     constant_prob: 0.1,
     signed_arithmetic_prob: 0.0,
+    guarded_arithmetic_prob: 0.0,
     gate_bitwise_weight: 3,
     gate_arith_weight:   2,
     gate_struct_weight:  1,
@@ -1764,6 +1793,7 @@ which are bugs worth investigating.
 | `min_coefficient` / `max_coefficient` | `constants_by_width` distribution                  |
 | `const_shift_amount_prob`     | `gates_by_kind["shl"]` / `gates_by_kind["shr"]` constants  |
 | `signed_arithmetic_prob`      | `num_signed_gates` and the signed entries in `gates_by_kind` |
+| `guarded_arithmetic_prob`     | `guarded_div`, `guarded_rem`, `square` and `cube` in `gates_by_kind` |
 | `gate_shift_weight`           | `gates_by_kind["shl"]` + `gates_by_kind["shr"]`            |
 | `const_comparand_prob`        | `gates_by_kind["eq"]` with width-1 constants               |
 | `min_comparand` / `max_comparand` | `constants_by_width` at the comparison operand width   |

@@ -2837,6 +2837,9 @@ In code (constructors / generator):
 - `GateOp::Power` carries a square or cube. The emitter shares one
   elaborated table per width and exponent. Power tables accept widths up
   to eight bits, including the legal overrides of a symbolic width.
+- `guarded_arithmetic_prob` chooses the four guarded forms through the
+  shared scalar picker at widths two through eight. The default skips
+  the roll in both builders.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

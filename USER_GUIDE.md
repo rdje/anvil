@@ -395,6 +395,7 @@ separate flag namespace; its flags are tabled under
 | `--terminal-reuse-prob` | 0.3      | Forced-leaf probability of reusing an exact-width pool signal |
 | `--constant-prob`       | 0.1      | Forced-leaf probability of emitting a constant instead of a width-adapter fallback |
 | `--signed-arithmetic-prob` | 0.0   | Probability of choosing a signed operation at a scalar gate decision |
+| `--guarded-arithmetic-prob` | 0.0  | Probability of choosing guarded division, remainder, square or cube at a scalar gate decision with width 2–8 |
 | `--gate-bitwise-weight` | 3        | Relative weight for bitwise gate selection      |
 | `--gate-arith-weight`   | 2        | Relative weight for arithmetic ops              |
 | `--gate-struct-weight`  | 1        | Relative weight for structured ops (mux, selectable `Slice` / `Concat`, etc.)  |

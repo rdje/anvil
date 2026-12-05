@@ -1095,6 +1095,74 @@ mod tests {
     }
 
     #[test]
+    fn guarded_arithmetic_prob_enables_bounded_ordinary_cones_in_every_strategy() {
+        use crate::config::ConstructionStrategy;
+
+        let is_guarded = |op| matches!(op, GateOp::Guarded(_) | GateOp::Power(_));
+        let knob = KnobId::GuardedArithmeticProb;
+        for construction_strategy in [
+            ConstructionStrategy::Sequential,
+            ConstructionStrategy::Shuffled,
+            ConstructionStrategy::Interleaved,
+        ] {
+            let config = Config {
+                seed: 42,
+                construction_strategy,
+                min_inputs: 6,
+                max_inputs: 6,
+                min_outputs: 12,
+                max_outputs: 12,
+                min_width: 2,
+                max_width: 8,
+                max_depth: 4,
+                flop_prob: 0.0,
+                comb_mux_prob: 0.0,
+                case_mux_prob: 0.0,
+                casez_mux_prob: 0.0,
+                for_fold_prob: 0.0,
+                priority_encoder_prob: 0.0,
+                ..Config::default()
+            };
+            let default = Generator::new(config.clone()).generate_module();
+            assert!(!default.knob_rolls.attempts().contains_key(&knob));
+            assert!(!default
+                .nodes
+                .iter()
+                .any(|node| { matches!(node, Node::Gate { op, .. } if is_guarded(*op)) }));
+
+            let enabled = Generator::new(Config {
+                guarded_arithmetic_prob: 1.0,
+                ..config
+            })
+            .generate_module();
+            crate::ir::validate::validate(&enabled).expect("guarded generation validates");
+            let attempts = enabled.knob_rolls.attempts()[&knob];
+            assert!(attempts > 0);
+            assert_eq!(enabled.knob_rolls.fires()[&knob], attempts);
+            let widths: Vec<_> = enabled
+                .nodes
+                .iter()
+                .filter_map(|node| match node {
+                    Node::Gate { op, width, .. } if is_guarded(*op) => Some(*width),
+                    _ => None,
+                })
+                .collect();
+            assert!(!widths.is_empty(), "{construction_strategy:?}");
+            assert!(widths.iter().all(|width| (2..=8).contains(width)));
+        }
+
+        let mut generator = Generator::new(Config {
+            guarded_arithmetic_prob: 1.0,
+            ..Config::default()
+        });
+        let mut module = Module::default();
+        for width in [1, 9] {
+            assert!(!is_guarded(pick_gate(&mut generator, &mut module, width)));
+        }
+        assert!(!module.knob_rolls.attempts().contains_key(&knob));
+    }
+
+    #[test]
     fn pick_gate_exercises_all_live_category_ops() {
         use std::collections::HashSet;
 

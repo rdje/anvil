@@ -28262,3 +28262,10 @@ at the base width. Power tables share a constant function per width
 and a constant table per exponent. Their internal names avoid
 collisions with authored interface names. Width parameterization stays
 within the table's eight-bit bound, including the legal override range.
+
+## 2026-12-05 — Generate guarded arithmetic at bounded scalar widths
+
+The opt-in guarded roll uses the shared scalar picker before the
+signed roll, on widths two through eight. Zero skips the roll.
+The branch chooses guarded division, remainder, square and cube with
+equal probability. Guarded remainder rejects an operand paired with itself.

@@ -15,7 +15,10 @@ use super::{ceil_log2, roll_knob};
 use crate::config::Config;
 use crate::gen::pool::{PoolEntry, SignalPool};
 use crate::gen::Generator;
-use crate::ir::{DepSet, GateOp, KnobId, Module, Node, NodeId, SignedOp};
+use crate::ir::{
+    DepSet, GateOp, GuardedOp, KnobId, Module, Node, NodeId, PowerExponent, SignedOp,
+    MAX_POWER_WIDTH,
+};
 use rand::Rng;
 use tracing::{instrument, trace, warn};
 
@@ -570,6 +573,20 @@ pub(crate) fn make_width_adapter(
 pub(crate) fn pick_gate(g: &mut Generator, m: &mut Module, target_width: u32) -> GateOp {
     use GateOp::*;
 
+    let guarded_probability = g.cfg.guarded_arithmetic_prob;
+    if guarded_probability > 0.0
+        && (2..=MAX_POWER_WIDTH).contains(&target_width)
+        && roll_knob(g, m, KnobId::GuardedArithmeticProb, guarded_probability)
+    {
+        let operations = [
+            Guarded(GuardedOp::Divide),
+            Guarded(GuardedOp::Remainder),
+            Power(PowerExponent::Square),
+            Power(PowerExponent::Cube),
+        ];
+        return operations[g.rng.gen_range(0..operations.len())];
+    }
+
     let signed_probability = g.cfg.signed_arithmetic_prob;
     if signed_probability > 0.0 && roll_knob(g, m, KnobId::SignedArithmeticProb, signed_probability)
     {
@@ -784,10 +801,9 @@ pub(crate) fn violates_anti_collapse(op: GateOp, operands: &[NodeId], m: &Module
     // Operand-uniqueness checks (And/Or/Xor and conditionally
     // Add/Mul) are gated on `factorization_level >= OperandUnique`.
     // At level `cse` / `none` we do NOT reject operand duplicates —
-    // the user has opted out of that layer. The 2-operand
-    // algebraic-degeneracy cases (Sub / Eq / Neq) are base Rule 8
-    // and fire regardless of the level (they'd break correctness
-    // otherwise). Mux is gated on `mux_arm_duplication_rate` as
+    // the user has opted out of that layer. The binary cases that
+    // collapse on equal operands are base Rule 8 and fire at every
+    // level. Mux is gated on `mux_arm_duplication_rate` as
     // before.
     let operand_unique_enabled =
         m.effective_factorization_level() >= FactorizationLevel::OperandUnique;
@@ -798,7 +814,13 @@ pub(crate) fn violates_anti_collapse(op: GateOp, operands: &[NodeId], m: &Module
         {
             has_duplicate_operand(operands)
         }
-        Sub | Eq | Neq | Signed(SignedOp::Subtract | SignedOp::LessThan) if operands.len() == 2 => {
+        Sub
+        | Eq
+        | Neq
+        | Guarded(GuardedOp::Remainder)
+        | Signed(SignedOp::Subtract | SignedOp::LessThan)
+            if operands.len() == 2 =>
+        {
             operands[0] == operands[1]
         }
         Mux if operands.len() == 3 && m.mux_arm_duplication_rate < 1.0 => {
