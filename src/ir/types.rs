@@ -238,6 +238,8 @@ pub struct Module {
     pub instances: Vec<Instance>,
     /// Render validated width parameter overrides by position.
     pub(crate) positional_param_overrides: bool,
+    /// Render validated width parameter overrides after scalar instances.
+    pub(crate) defparam_overrides: bool,
     /// Spelling of each child instance's port associations.
     pub(crate) instance_connection_style: crate::config::InstanceConnectionStyle,
     /// Render contiguous compatible child instances as an array.
@@ -665,6 +667,14 @@ impl Module {
         self.omit_port_list && self.inputs.is_empty() && self.outputs.is_empty()
     }
 
+    pub(crate) fn defparam_bindings<'a>(&self, instance: &'a Instance) -> &'a [(String, u32)] {
+        if self.defparam_overrides {
+            &instance.param_bindings
+        } else {
+            &[]
+        }
+    }
+
     /// Whether this module emits any sequential state locally.
     pub fn has_local_flops(&self) -> bool {
         !self.flops.is_empty()
@@ -939,9 +949,9 @@ pub struct Instance {
     /// Phase 5 parameter overrides for this instance:
     /// `(parameter_name, resolved_value)`. Empty for every
     /// non-parameterized instance (default-off / pre-Phase-5), in
-    /// which case emission is byte-identical to before. When
-    /// non-empty, the emitter renders a named `#(.NAME(value))` or
-    /// positional `#(value)` override for the declared parameter. Populated by
+    /// which case emission is byte-identical to before. When non-empty,
+    /// this supplies the named, positional or `defparam` spelling for
+    /// the declared parameter. Populated by
     /// `PHASE-5-PARAMETERIZATION.2.2.3b` when the instantiated child
     /// carries a `ParamEnv`.
     pub param_bindings: Vec<(String, u32)>,

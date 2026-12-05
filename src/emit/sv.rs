@@ -900,13 +900,11 @@ fn to_sv_with_modules(
             if group.len() > 1 {
                 write!(declaration, " [{}:0]", group.len() - 1).unwrap();
             }
-            // Phase 5: when this instance carries parameter overrides
-            // (`PHASE-5-PARAMETERIZATION.2.2.3b`), emit a
-            // named or positional override list. Empty bindings (every
-            // pre-Phase-5 / default-off instance) emit no `#(...)`, so
-            // emission is byte-identical to before.
+            // Width bindings use an inline override list or a defparam
+            // statement after the instance declaration.
             write!(out, "    {}", child.name).unwrap();
-            if !instance.param_bindings.is_empty() {
+            let defparam_bindings = m.defparam_bindings(instance);
+            if defparam_bindings.is_empty() && !instance.param_bindings.is_empty() {
                 let overrides = match instance.param_bindings.as_slice() {
                     // This IR declares one width parameter. Its name must
                     // match before the binding can occupy that slot.
@@ -928,7 +926,9 @@ fn to_sv_with_modules(
                 write!(out, " #({overrides})").unwrap();
             }
             if instance.role == InstanceRole::NoPortChild {
-                writeln!(out, " {declaration} ();\n").unwrap();
+                writeln!(out, " {declaration} ();").unwrap();
+                emit_defparam_bindings(&mut out, &declaration, defparam_bindings);
+                writeln!(out).unwrap();
                 continue;
             }
             writeln!(out, " {declaration} (").unwrap();
@@ -980,6 +980,7 @@ fn to_sv_with_modules(
             }
             writeln!(out, "{}", connections.join(",\n")).unwrap();
             writeln!(out, "    );").unwrap();
+            emit_defparam_bindings(&mut out, &declaration, defparam_bindings);
             writeln!(out).unwrap();
         }
     }
@@ -1506,6 +1507,12 @@ fn fsm_state_lit(enc: crate::ir::FsmEncoding, num_states: u32, s: u32) -> String
 
 fn instance_output_name(instance: InstanceId, port: crate::ir::PortId) -> String {
     format!("instout_{}_{}", instance, port)
+}
+
+fn emit_defparam_bindings(out: &mut String, instance: &str, bindings: &[(String, u32)]) {
+    for (name, value) in bindings {
+        writeln!(out, "    defparam {instance}.{name} = {value};").unwrap();
+    }
 }
 
 fn instance_actual(

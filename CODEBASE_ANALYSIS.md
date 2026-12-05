@@ -2930,6 +2930,9 @@ In code (constructors / generator):
   spellings.
 - `tool_matrix --no-port-modules-gate` requires one header and instance
   in each selected hierarchy and zero in the disabled and flat controls.
+- `Module::defparam_bindings` selects typed width bindings for scalar
+  `defparam` statements. The emitter, array partition and metrics use
+  that selection so every rendered override has a scalar target.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

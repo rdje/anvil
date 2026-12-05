@@ -1627,6 +1627,9 @@ that set is exactly the drift this section just paid for.
 - `positional_param_overrides` (`--positional-param-overrides`, default
   `false`) places each existing child width override in its declared
   positional slot. See [Positional width overrides](hierarchy.md#positional-width-overrides).
+- `defparam_overrides` (`--defparam-overrides`, default `false`) places
+  validated width bindings in `defparam` statements after scalar
+  instances. See [Defparam width overrides](hierarchy.md#defparam-width-overrides).
 - `non_ansi_ports` (`--non-ansi-ports`, default `false`) lists DUT port
   names in the header and puts their declarations in the module body.
   See [Non-ANSI module ports](hierarchy.md#non-ansi-module-ports).

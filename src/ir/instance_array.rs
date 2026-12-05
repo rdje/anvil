@@ -7,6 +7,7 @@ impl Module {
     /// Partition the finalized instances into scalar declarations and arrays.
     /// A named port can be left open for an entire array, or wired for every
     /// element. Mixed open and wired ports require separate declarations.
+    /// Defparam bindings use scalar scopes supported by the downstream tools.
     pub(crate) fn emitted_instance_groups(&self) -> impl Iterator<Item = &[Instance]> {
         let mut wired_outputs = BTreeMap::<InstanceId, BTreeSet<PortId>>::new();
         if self.instance_arrays && self.instances.len() > 1 {
@@ -22,6 +23,7 @@ impl Module {
                 && right.role != InstanceRole::NoPortChild
                 && left.module == right.module
                 && left.param_bindings == right.param_bindings
+                && self.defparam_bindings(left).is_empty()
                 && wired_outputs.get(&left.id) == wired_outputs.get(&right.id)
         })
     }

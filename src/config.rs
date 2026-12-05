@@ -1014,6 +1014,10 @@ pub struct Config {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub positional_param_overrides: bool,
 
+    /// Render validated width overrides as scalar defparam statements.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub defparam_overrides: bool,
+
     /// Put DUT port names in the header and their declarations in the body.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub non_ansi_ports: bool,
@@ -1578,6 +1582,7 @@ impl Default for Config {
             hierarchy_sequential_module_dedup: false,
             width_parameterization_prob: default_width_parameterization_prob(),
             positional_param_overrides: false,
+            defparam_overrides: false,
             non_ansi_ports: false,
             instance_connection_style: InstanceConnectionStyle::default(),
             instance_arrays: false,
@@ -2306,6 +2311,9 @@ impl Config {
         if let Some(v) = o.positional_param_overrides {
             self.positional_param_overrides = v;
         }
+        if let Some(v) = o.defparam_overrides {
+            self.defparam_overrides = v;
+        }
         if let Some(v) = o.non_ansi_ports {
             self.non_ansi_ports = v;
         }
@@ -2466,6 +2474,7 @@ pub struct Overrides {
     pub soft_union_slice_prob: Option<f64>,
     pub width_parameterization_prob: Option<f64>,
     pub positional_param_overrides: Option<bool>,
+    pub defparam_overrides: Option<bool>,
     pub non_ansi_ports: Option<bool>,
     pub instance_connection_style: Option<InstanceConnectionStyle>,
     pub instance_arrays: Option<bool>,
@@ -3114,6 +3123,7 @@ mod tests {
             soft_union_slice_prob: Some(0.937),
             width_parameterization_prob: Some(0.937),
             positional_param_overrides: Some(true),
+            defparam_overrides: Some(true),
             non_ansi_ports: Some(true),
             instance_connection_style: Some(InstanceConnectionStyle::Implicit),
             instance_arrays: Some(true),

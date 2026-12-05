@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -63,7 +63,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.52`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.53`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -178,6 +178,13 @@ older reports default to zero.
 `num_emitted_no_port_instances` counts child declarations with empty
 parentheses. Each design count sums the per-module counts across the
 emitted definitions. See [Portless children](hierarchy.md#portless-children).
+
+### Emitted defparam overrides (schema `1.53`)
+
+`num_emitted_defparam_overrides` counts statements in a module definition
+and sums the counts across a design's emitted definitions. It is zero
+when no width binding uses this spelling. See
+[Defparam width overrides](hierarchy.md#defparam-width-overrides).
 
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
@@ -319,7 +326,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.52`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.53`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

@@ -437,6 +437,7 @@ separate flag namespace; its flags are tabled under
 | `--priority-case-prob`  | 0.0      | Per-qualifying-gate probability of the `priority` qualifier — asserts FULL only, first-match semantics. Rolled **after** `--unique-case-prob`, and skipped for a gate `unique` already claimed (decision `0044`) |
 | `--width-parameterization-prob` | 0.0 | Per-module probability of width parameterization (Phase 5) |
 | `--positional-param-overrides` | off | Emit a child's width override as `#(value)` |
+| `--defparam-overrides` | off | Emit a child's width override as `defparam instance.W = value;` |
 | `--non-ansi-ports` | off | List port names in the module header and declare them in the body |
 | `--instance-connection-style` | `named` | Use `implicit` for `.port`, `wildcard` for `.*`, or `positional` for ordered child bindings |
 | `--instance-arrays` | off | Group adjacent children with the same module, parameters, and wired output ports |

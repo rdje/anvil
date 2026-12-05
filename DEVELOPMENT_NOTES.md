@@ -28473,3 +28473,8 @@ port list. The instance stays scalar under array emission.
 The portless-child gate reads both emitted counts in two hierarchies,
 an otherwise identical disabled hierarchy and a flat control. It uses
 the same count-report check as the instance-array and primitive gates.
+
+Scalar `defparam` statements preserve the validated width binding. The
+indexed array probe passes Icarus, while Verilator rejects the array
+target and Yosys cannot resolve it. Affected children therefore use
+scalar scopes, and compatible unbound siblings stay eligible for arrays.

@@ -78,6 +78,9 @@ pub struct Metrics {
     /// Portless child declarations emitted with empty parentheses.
     #[serde(default)]
     pub num_emitted_no_port_instances: usize,
+    /// Width overrides emitted as individual defparam statements.
+    #[serde(default)]
+    pub num_emitted_defparam_overrides: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
     /// (the empty-default backward-compatible state) — see
@@ -656,6 +659,9 @@ pub struct DesignMetrics {
     /// Portless child declarations across emitted module definitions.
     #[serde(default)]
     pub num_emitted_no_port_instances: usize,
+    /// Defparam statements across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_defparam_overrides: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1218,6 +1224,13 @@ fn count_no_port_instances(m: &Module) -> usize {
         .count()
 }
 
+fn count_defparam_overrides(m: &Module) -> usize {
+    m.instances
+        .iter()
+        .map(|instance| m.defparam_bindings(instance).len())
+        .sum()
+}
+
 pub fn compute(m: &Module) -> Metrics {
     let cdc_chain_lengths = cdc_synchronizer_chain_stage_lengths(m);
     let (num_emitted_instance_arrays, num_emitted_instance_array_elements) =
@@ -1242,6 +1255,7 @@ pub fn compute(m: &Module) -> Metrics {
         num_elaborated_gate_primitive_lanes,
         num_emitted_no_port_module_headers: usize::from(m.emits_no_port_list()),
         num_emitted_no_port_instances: count_no_port_instances(m),
+        num_emitted_defparam_overrides: count_defparam_overrides(m),
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
         // `summarize_coverage` can light the new coverage facts
@@ -1802,6 +1816,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
             .filter(|module| module.emits_no_port_list())
             .count(),
         num_emitted_no_port_instances: design.modules.iter().map(count_no_port_instances).sum(),
+        num_emitted_defparam_overrides: design.modules.iter().map(count_defparam_overrides).sum(),
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,

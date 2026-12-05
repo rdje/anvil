@@ -47,7 +47,7 @@ cargo run --release -- --seed 42 --introspect
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -372,7 +372,7 @@ A reply (a `DerivedAnalysisDocument` — the same envelope as `introspect`, with
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -420,7 +420,7 @@ source):
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -463,7 +463,7 @@ for every flop):
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -520,7 +520,7 @@ shown are what make the artifact a design:
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "lane": "dut",
   "request": { "seed": 42, "run_id": "…" },
   "artifact": { "kind": "design", "top": "top" },
@@ -550,6 +550,11 @@ Set `no_port_module` in the hierarchy config to add `u_no_ports` to the
 top. The `instance_input_bindings` and `instance_provenance` queries show
 its `no_port_child` role and empty binding and support lists. See
 [Portless children](hierarchy.md#portless-children).
+
+Set `defparam_overrides` in `config` to render validated width bindings
+as `defparam` statements. The SystemVerilog resource contains the scalar
+instance paths, and introspection reports `num_emitted_defparam_overrides`.
+See [Defparam width overrides](hierarchy.md#defparam-width-overrides).
 
 - The payload is a fourth `module_reachability` array (not `results` /
   `reach_results` / `flop_provenance`), again `skip_serializing_if`, so the prior
@@ -584,7 +589,7 @@ registers to relate:
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -626,7 +631,7 @@ get a `port_b` object with the second address, write data and enable cones.
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -683,7 +688,7 @@ Pair it with `fsm_prob` high so there is an FSM:
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -742,7 +747,7 @@ every node; a leaf node is a known-but-empty entry, not an error):
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -798,7 +803,7 @@ every node; a node no gate reads is a known-but-empty entry, not an error):
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -855,7 +860,7 @@ is a child instance **name** (omit for every instance).
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "artifact": { "kind": "design", "top": "mod_42_0002" },
   "analysis": {
     "query": "instance_provenance",
@@ -908,7 +913,7 @@ instance).
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "artifact": { "kind": "design", "top": "mod_42_0002" },
   "analysis": {
     "query": "instance_input_bindings",
@@ -961,7 +966,7 @@ model). `target` is an output port name or `"flop:<id>"` — the same namespace 
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "longest_path",
@@ -1016,7 +1021,7 @@ records a reached data or enable input and stops at that flop boundary. `target`
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "node_reach",
@@ -1065,7 +1070,7 @@ target namespace (an output port name, or `"flop:<id>"`), so it chains straight 
 
 ```json
 {
-  "schema_version": "1.52",
+  "schema_version": "1.53",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "reach_path",

@@ -604,6 +604,9 @@ struct Cli {
     /// Emit child width parameter overrides in the declared positional slot.
     #[arg(long)]
     positional_param_overrides: bool,
+    /// Render validated width overrides as scalar defparam statements.
+    #[arg(long)]
+    defparam_overrides: bool,
     /// Separate DUT port names in the header from declarations in the body.
     #[arg(long)]
     non_ansi_ports: bool,
@@ -1288,6 +1291,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         soft_union_slice_prob: cli.soft_union_slice_prob,
         width_parameterization_prob: cli.width_parameterization_prob,
         positional_param_overrides: cli.positional_param_overrides.then_some(true),
+        defparam_overrides: cli.defparam_overrides.then_some(true),
         non_ansi_ports: cli.non_ansi_ports.then_some(true),
         instance_connection_style: cli.instance_connection_style,
         instance_arrays: cli.instance_arrays.then_some(true),

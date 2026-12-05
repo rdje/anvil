@@ -834,6 +834,7 @@ impl Generator {
             module.inline_genvar = self.cfg.inline_genvar;
             module.bare_generate = self.cfg.bare_generate;
             module.positional_param_overrides = self.cfg.positional_param_overrides;
+            module.defparam_overrides = self.cfg.defparam_overrides;
             module.non_ansi_ports = self.cfg.non_ansi_ports;
             module.instance_connection_style = self.cfg.instance_connection_style;
             module.instance_arrays = self.cfg.instance_arrays;

@@ -1800,6 +1800,37 @@ This example instantiates the same child three times. Its headers use
 `mod_42_0000 #(8) u_2`. With the default named spelling those overrides
 are `#(.W(5))`, `#(.W(7))`, and `#(.W(8))`.
 
+### Defparam width overrides
+
+Use `--defparam-overrides` or set `"defparam_overrides": true` to write
+each validated width binding as `defparam` after its child declaration.
+The path names a scalar instance in the same parent and the right-hand
+side is the same literal value used in the direct override. When both
+override options are enabled, `defparam` takes precedence. [IEEE 1800-2017 §23.10.1](https://rfsoc.mit.edu/6S965/_static/F24/documentation/1800-2017.pdf#page=733)
+
+```bash
+anvil --seed 42 --width-parameterization-prob 1 --min-width 4 --max-width 8 \
+  --min-inputs 2 --max-inputs 2 --min-outputs 1 --max-outputs 2 --max-depth 3 \
+  --flop-prob 0 --hierarchy-depth 1 --num-leaf-modules 1 --num-child-instances 3 \
+  --defparam-overrides
+```
+
+After the corresponding declarations of `u_0`, `u_1` and `u_2`, the
+parent emits the three overrides below.
+
+```systemverilog
+defparam u_0.W = 5;
+defparam u_1.W = 7;
+defparam u_2.W = 8;
+```
+
+Verilator and Yosys accept scalar targets and reject the tested indexed
+array targets. With `--instance-arrays` enabled, children with `defparam`
+bindings use scalar declarations. Compatible children without overrides
+can still form arrays. An unparameterized or flat DUT emits zero
+`defparam` statements. Use `num_emitted_defparam_overrides` in CLI or
+MCP introspection to read the achieved count.
+
 ### Non-ANSI module ports
 
 Use `--non-ansi-ports` or set `"non_ansi_ports": true` in the config.

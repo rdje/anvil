@@ -1516,7 +1516,7 @@ for lab, det, gate, src in [
     ("Parameter port list `#(...)`", "hdr.parameter_port_list", "width_parameterization_prob; lanes always", "sv.rs:139"),
     ("Named param override `#(.W(n))`", "inst.param_named", "width_parameterization + hierarchy; frontend always", "sv.rs instance block; frontend"),
     ("Positional param override `#(n)`", "inst.param_positional", "positional_param_overrides with a width binding", "sv.rs instance block"),
-    ("`defparam`", "kw.defparam", "", "no literal"),
+    ("`defparam`", "kw.defparam", "defparam_overrides with a width binding", "sv.rs scalar instance overrides"),
     ("`generate...endgenerate`", "gen.region", "selected DUT generate form with bare_generate off; companion lanes", "sv.rs emit_generate_region; companion emitters"),
     ("`genvar` declared outside the loop", "kw.genvar", "generate_loop_emit_prob, nested_generate_loop_emit_prob", "sv.rs"),
     ("`for (genvar i...)` inline", "gen.for_inline_genvar", "inline_genvar with a selected generate loop", "sv.rs replication loop renderers"),

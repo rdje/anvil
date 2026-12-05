@@ -941,9 +941,24 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.10.2 — gate portless DUT children`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.11`
-  Status: `pending`
+  Status: `active`
   Goal: `Allow defparam overrides.`
   Acceptance: `Emit a valid instance path and parameter binding and compare elaborated values with direct overrides through the supported tool plans.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7e.11.1`, `CAPABILITY-BREADTH-EXPANSION.7e.11.2`
+  Verification: `2026-12-05 probe. A width-4 child normally gets W=6 in both members of u[1:0]. The direct array passes all tools. With defparam u[1].W = 6 and u[0].W = 6, Icarus checks 4,096 expected outputs, Verilator 5.054 rejects arrayed defparam, and Yosys cannot resolve the indexed target. Omitting the index fails to specialize the array in all three. The same overrides on scalar child names elaborate at six bits through all three, and Icarus passes 4,096 samples. Per IEEE 1800-2017 §23.10.1 the option will use the actual scalar instance path for every binding it converts.`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.11.1`
+  Status: `done`
+  Goal: `Render validated width bindings as scalar defparam statements.`
+  Acceptance: `Expose the setting through CLI, config and MCP. Preserve all resolved values and ports. Use scalar declarations for overridden instances while allowing other compatible siblings to form arrays. Verify the syntax, elaborated values, behavior and actual counts.`
+  Verification: `2026-12-05. Six CLI/config/MCP pairs agree on SystemVerilog and schema 1.53. The census and both metric levels count three overrides from the named control, six in recursive non-ANSI hierarchy with positional overrides, five for previously grouped children and two in a mixed hierarchy. Yosys resolves all 16 values and port widths with the same open-output status as direct elaboration. The equal-width bound array becomes scalar, and a mixed design keeps its unbound array beside the two scalar overrides and portless leaf. Both controls keep their original bytes, including a clocked unparameterized array. Verilator, both Yosys plans and Icarus accept all four selected designs without warnings, and 4,096 defined samples match the direct references. Changing the first width from five to six fails Verilator on the port width. Defaults match ba62db75, the census history rerenders byte-for-byte, and all-targets, pinned hygiene, mdBook and live-doc containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.11.1 — emit defparam overrides`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.11.2`
+  Status: `pending`
+  Goal: `Add the focused defparam acceptance gate.`
+  Acceptance: `Require actual source overrides, a matching direct-override control and the combined instance-array setting in a reproducible tool_matrix run.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1077,7 +1092,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.08.1 | `CAPABILITY-BREADTH-EXPANSION.7e.9.2` | `done` | Add the focused bitwise primitive gate. |
 | 5.09 | `CAPABILITY-BREADTH-EXPANSION.7e.10.1` | `done` | Emit a portless child and expose actual counts. |
 | 5.09.1 | `CAPABILITY-BREADTH-EXPANSION.7e.10.2` | `done` | Add the focused portless-child gate. |
-| 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11` | `pending` | Emit defparam overrides. |
+| 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11.1` | `done` | Emit scalar defparam overrides and expose actual counts. |
+| 5.10.1 | `CAPABILITY-BREADTH-EXPANSION.7e.11.2` | `pending` | Add the focused defparam gate. |
 | 5.11 | `CAPABILITY-BREADTH-EXPANSION.7e.12` | `pending` | Complete earlier hierarchy syntax metrics and focused tool_matrix coverage after implementation. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
@@ -1276,6 +1292,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.11.1` | Indexed and scalar probes, six CLI/config/MCP pairs, census, Verilator, both Yosys plans, Icarus, changed-width control. | All 16 bindings resolve at the direct widths and 4,096 generated samples agree. The mixed design preserves its unbound array. Changing one width is detected and both no-binding controls keep their bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.10.2` | Four portless scenarios, census, source pair, tool acceptance, skipped-tool and coverage gap controls. | Both positive shapes elaborate and both controls remain at zero. All 16 portless checks pass without warnings. Array and primitive gates pass and the shifted primitive seed still fails the coverage check. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.10.1` | Three paired hierarchies, flat control, CLI/config/MCP, source census, Verilator, Yosys, Icarus, split and grouped output. | Three portless cells elaborate with empty bindings and unchanged top interfaces. All 3,072 samples match, and removing the child definition fails Icarus. Six top names and the original source bytes are preserved. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.9.2` | Scalar, vector and expression-control matrix, shifted-seed coverage failure, existing instance-array gate, Icarus and Verilator truth reference. | Twelve acceptance invocations pass. Both simulators check every binary vector, and Icarus rejects a changed primitive on the first input. |
@@ -1372,6 +1389,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.11.1` | `CAPABILITY-BREADTH-EXPANSION.7e.11.1 — emit defparam overrides` | Renders typed width bindings after scalar declarations and counts the statements. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.10.2` | `CAPABILITY-BREADTH-EXPANSION.7e.10.2 — gate portless DUT children` | Checks both source counts and documents the focused replay. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.10.1` | `CAPABILITY-BREADTH-EXPANSION.7e.10.1 — emit portless DUT children` | Adds a portless definition and instance with source counters and MCP analysis. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.9.2` | `CAPABILITY-BREADTH-EXPANSION.7e.9.2 — gate bitwise primitives` | Requires primitive counts and replays all binary inputs against the independent reference. |
