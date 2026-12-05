@@ -339,6 +339,7 @@ separate flag namespace; its flags are tabled under
 | `--min-mux-arms`        | 1        | Minimum M for the M-to-1 one-hot mux on flop D  |
 | `--max-mux-arms`        | 4        | Maximum M for the M-to-1 one-hot mux on flop D  |
 | `--flop-qfeedback-prob` | 0.5      | Probability of Q→D feedback when no select fires|
+| `--flop-sync-reset-prob` | 0.0     | Probability of active-low synchronous reset on a recursive DUT flop |
 | `--flop-mux-encoding-prob` | 0.5   | Probability an encoded-select mux is used (vs one-hot)|
 | `--min-gate-arity`      | 2        | Min arity N for associative operators (And/Or/Xor/Add/Mul)|
 | `--max-gate-arity`      | 4        | Max arity N for associative operators                 |

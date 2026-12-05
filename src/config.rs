@@ -758,6 +758,9 @@ pub struct Config {
     pub min_mux_arms: u32,
     pub max_mux_arms: u32,
     pub flop_qfeedback_prob: f64,
+    /// Probability that an ordinary generated flop uses synchronous reset.
+    #[serde(default)]
+    pub flop_sync_reset_prob: f64,
     pub flop_mux_encoding_prob: f64,
     pub comb_mux_prob: f64,
     pub comb_mux_encoding_prob: f64,
@@ -1424,6 +1427,7 @@ impl Default for Config {
             min_mux_arms: 1,
             max_mux_arms: 4,
             flop_qfeedback_prob: 0.5,
+            flop_sync_reset_prob: 0.0,
             flop_mux_encoding_prob: 0.5,
             comb_mux_prob: 0.1,
             comb_mux_encoding_prob: 0.5,
@@ -1801,6 +1805,7 @@ impl Config {
             ("constant_prob", self.constant_prob),
             ("library_prob", self.library_prob),
             ("flop_qfeedback_prob", self.flop_qfeedback_prob),
+            ("flop_sync_reset_prob", self.flop_sync_reset_prob),
             ("flop_mux_encoding_prob", self.flop_mux_encoding_prob),
             ("comb_mux_prob", self.comb_mux_prob),
             ("comb_mux_encoding_prob", self.comb_mux_encoding_prob),
@@ -1928,6 +1933,9 @@ impl Config {
         }
         if let Some(v) = o.flop_qfeedback_prob {
             self.flop_qfeedback_prob = v;
+        }
+        if let Some(v) = o.flop_sync_reset_prob {
+            self.flop_sync_reset_prob = v;
         }
         if let Some(v) = o.flop_mux_encoding_prob {
             self.flop_mux_encoding_prob = v;
@@ -2185,6 +2193,7 @@ pub struct Overrides {
     pub min_mux_arms: Option<u32>,
     pub max_mux_arms: Option<u32>,
     pub flop_qfeedback_prob: Option<f64>,
+    pub flop_sync_reset_prob: Option<f64>,
     pub flop_mux_encoding_prob: Option<f64>,
     pub min_gate_arity: Option<u32>,
     pub max_gate_arity: Option<u32>,
@@ -2813,6 +2822,7 @@ mod tests {
             min_mux_arms: Some(4243),
             max_mux_arms: Some(4243),
             flop_qfeedback_prob: Some(0.937),
+            flop_sync_reset_prob: Some(0.937),
             flop_mux_encoding_prob: Some(0.937),
             min_gate_arity: Some(4243),
             max_gate_arity: Some(4243),

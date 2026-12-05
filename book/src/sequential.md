@@ -32,8 +32,8 @@ Generated modules with state use **one or more declared clock domains**.
   of `clk_X`/`rst_n_X` input ports + N `ClockDomain` entries on
   `Module.clock_domains`; every flop carries a `domain` tag in
   `Module.flop_domains` (defaulting to 0 — the K=1 special
-  case); the emitter generates one `always_ff @(posedge clk_X
-  or negedge rst_n_X)` block per domain of generated flops.
+  case). With the default reset settings, the emitter generates one
+  `always_ff @(posedge clk_X or negedge rst_n_X)` block per used domain.
   Every supported cross-domain signal is wrapped by-construction in a
   synchronizer chain. The default chain is the original 2-flop
   primitive; `Config::cdc_synchronizer_stages >= 3` opts into the
@@ -44,10 +44,22 @@ The per-flop domain tag selects a declared clock and reset pair. Library
 callers building their own IR can also choose synchronous, asynchronous, or
 resetless flops. The emitter groups these by domain and reset kind. [Reset kinds in the IR](ir.md)
 
-Ordinary DUT generation still chooses asynchronous reset. The next generator
-extension uses the existing synchronous-reset representation in that same
-declared clock domain. The other accepted flop forms have separate work for
-the clock and reset interfaces, initial state, and explicit enable behavior.
+Set `flop_sync_reset_prob` to select active-low synchronous reset for flops
+produced by the DUT cone builder. A synchronous reset checks `rst_n` on the
+active clock edge and emits `always_ff @(posedge clk)`. With intermediate
+probabilities, one domain can contain both reset kinds. Each kind emits its
+own block using the domain's clock and reset ports. Dedicated CDC registers,
+registered hierarchy routes, FSM state, and memory templates retain their
+own reset behavior.
+
+```bash
+cargo run --release -- --seed 44 --flop-prob 1 --max-depth 4 \
+  --max-flops-per-module 4 --flop-sync-reset-prob 1
+```
+
+The [construct inventory](construct-inventory.md) records the corpus measured
+before this knob was added. The live `flop_reset_provenance` analysis reports
+the reset kind of each flop in a generated artifact.
 
 The K=1 default is byte-identical to pre-`MULTI-CLOCK-CDC` ANVIL
 (`Module.clock_domains.len() == 0` triggers the synthesised

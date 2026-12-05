@@ -237,9 +237,10 @@ Control flop emission and D-input mux shape.
 - `flop_mux_encoding_prob` — per-flop probability of the Encoded mux
   style (chained ternary over `Eq(sel, k)`) vs the OneHot style
   (OR-of-masked arms). Default `0.5`.
+- `flop_sync_reset_prob` — per-flop probability of active-low synchronous
+  reset for flops produced by the DUT cone builder. Default `0.0`.
 - `use_async_reset` — reserved field accepted in JSON and MCP configurations
-  for compatibility. Generated flops use active-low asynchronous reset at
-  either setting.
+  for compatibility. Use `flop_sync_reset_prob` to select reset timing.
 
 ### Sharing knobs (tree vs DAG)
 
@@ -1389,6 +1390,7 @@ Config {
     max_flops_per_module: 32,
     min_mux_arms: 1, max_mux_arms: 4,
     flop_qfeedback_prob: 0.5,
+    flop_sync_reset_prob: 0.0,
     flop_mux_encoding_prob: 0.5,
     use_async_reset: true,
     // Sharing

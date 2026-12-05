@@ -1354,7 +1354,32 @@ fn count_gates(m: &Module) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ir::{Instance, InstanceRole};
+    use crate::ir::{Instance, InstanceRole, ResetKind};
+    use crate::Config;
+
+    #[test]
+    fn synchronous_reset_probability_selects_generated_flops() {
+        for (probability, kind, event) in [
+            (0.0, ResetKind::Async, "posedge clk or negedge rst_n"),
+            (1.0, ResetKind::Sync, "posedge clk"),
+        ] {
+            let module = Generator::new(Config {
+                seed: 44,
+                flop_prob: 1.0,
+                max_flops_per_module: 4,
+                max_depth: 4,
+                flop_sync_reset_prob: probability,
+                ..Config::default()
+            })
+            .generate_module();
+
+            assert!(!module.flops.is_empty());
+            assert!(module.flops.iter().all(|flop| flop.reset_kind == kind));
+            let sv = crate::emit::sv::to_sv(&module);
+            assert!(sv.contains(&format!("always_ff @({event})")));
+            assert!(sv.contains("if (!rst_n) begin"));
+        }
+    }
 
     #[test]
     fn parent_decision_repair_uses_local_fallback_and_rejects_child_feedback() {

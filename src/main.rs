@@ -212,6 +212,9 @@ struct Cli {
     max_mux_arms: Option<u32>,
     #[arg(long)]
     flop_qfeedback_prob: Option<f64>,
+    /// Probability of active-low synchronous reset on an ordinary flop.
+    #[arg(long)]
+    flop_sync_reset_prob: Option<f64>,
     #[arg(long)]
     flop_mux_encoding_prob: Option<f64>,
     #[arg(long)]
@@ -1119,6 +1122,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         min_mux_arms: cli.min_mux_arms,
         max_mux_arms: cli.max_mux_arms,
         flop_qfeedback_prob: cli.flop_qfeedback_prob,
+        flop_sync_reset_prob: cli.flop_sync_reset_prob,
         flop_mux_encoding_prob: cli.flop_mux_encoding_prob,
         min_gate_arity: cli.min_gate_arity,
         max_gate_arity: cli.max_gate_arity,

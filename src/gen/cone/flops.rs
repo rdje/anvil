@@ -245,15 +245,20 @@ pub(crate) fn build_flop_leaf(
     } else {
         FlopKind::ZeroDefault
     };
+    let reset_kind = if g.cfg.flop_sync_reset_prob > 0.0
+        && roll_knob(g, m, KnobId::FlopSyncResetProb, g.cfg.flop_sync_reset_prob)
+    {
+        ResetKind::Sync
+    } else {
+        ResetKind::Async
+    };
     m.flops.push(Flop {
         id: flop_id,
         width,
         d: None,
         q: q_node_id,
         reset_val,
-        // Fully synchronous design discipline: every flop uses the
-        // module's single CLK (posedge) and single RST_N (async, active-low).
-        reset_kind: ResetKind::Async,
+        reset_kind,
         kind,
         mux: FlopMux::None,
     });

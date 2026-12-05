@@ -223,7 +223,7 @@ Per §2, the struct is the single source of truth for its field list.
 (`const_comparand_prob`, `min/max_comparand`); structured-block motifs
 (`priority_encoder_prob`, `case_mux_prob`, `casez_mux_prob`, `for_fold_prob`);
 sequential bounds (`max_flops_per_module`, `min/max_mux_arms`,
-`flop_qfeedback_prob`, `flop_mux_encoding_prob`, `comb_mux_prob`,
+`flop_qfeedback_prob`, `flop_sync_reset_prob`, `flop_mux_encoding_prob`, `comb_mux_prob`,
 `comb_mux_encoding_prob`); hierarchy (the `hierarchy_*`, `num_*`,
 `*_child_instances*`, `*_parent_cone_instance*`, `*_parent_flop*` family);
 module dedup (`hierarchy_module_dedup`, `hierarchy_semantic_module_dedup`);

@@ -271,9 +271,9 @@ formal tools handle without additional configuration.
 **Where enforced:** the IR has no field for arbitrary per-flop clock
 expressions or reset polarity. `Module.clock_domains` declares the
 multi-clock domain table, `Module.flop_domains` tags flops by domain
-index (defaulting to 0 for the K=1 special case), and
-`Flop.reset_kind` is populated with `ResetKind::Async`
-unconditionally by `build_flop_leaf`. The multi-clock generator path
+index (defaulting to 0 for the K=1 special case). `build_flop_leaf`
+selects `ResetKind::Sync` using `flop_sync_reset_prob` and otherwise
+uses `ResetKind::Async`. The multi-clock generator path
 uses `src/gen/multi_clock.rs::construct_nflop_synchronizer` for the
 by-construction CDC primitive rather than filtering unsafe crossings
 later. The default stage count is 2; `cdc_synchronizer_stages >= 3`
@@ -458,7 +458,7 @@ within a module.
 | Pattern             | Meaning                                                                    |
 |---------------------|----------------------------------------------------------------------------|
 | `clk`               | Clock input (emitted when module carries sequential state locally or through descendants) |
-| `rst_n`             | Async active-low reset (same visibility rule as `clk`)                     |
+| `rst_n`             | Active-low reset, asynchronous by default (same visibility rule as `clk`)  |
 | `i_N`               | Primary data input, `N` counts from 0                                      |
 | `o_N`               | Primary output, `N` counts from 0                                          |
 | `<gate_kind>_N`     | Internal gate wire. `<gate_kind>` is the lowercase `GateOp` name; `N` counts per-kind from 0. |

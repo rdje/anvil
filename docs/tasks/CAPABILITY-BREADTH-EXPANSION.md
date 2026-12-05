@@ -275,11 +275,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a — scope the accepted flip-flop forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.1`
-  Status: `pending`
+  Status: `done`
   Goal: `Generate synchronous resets on ordinary DUT flops behind a default-off knob.`
   Acceptance: `Reuse ResetKind::Sync and the existing domain-aware emitter. Keep reset active-low and keep specialized CDC, FSM and memory state on their existing paths. Expose flop_sync_reset_prob through the same configuration, CLI and MCP surfaces as other flop probabilities. Verify older configs and byte-identical omitted and zero-probability generation, exercise an enabled design through its normal CLI, and confirm the existing per-flop provenance reports the selected kind.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Seed 44 with three retained flops gives identical RTL from the previous release, the updated CLI with an older config, and the explicit zero setting. An older use_async_reset=false config also remains byte-identical. Setting 1 emits only the synchronous clock event; setting 0.5 emits separate synchronous and asynchronous blocks. A value of 1.01 is rejected before stdout. Through MCP stdio, flop_reset_provenance reports three async flops at zero and three sync flops at one. Icarus compiles all three generated forms. The introspection request echoes the new default field and changes its content address while its SV digest is identical. The generator test, two override contract tests, pinned hygiene and pinned mdBook passed.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.1 — generate synchronous resets`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.2`
   Status: `pending`
@@ -397,7 +397,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1.1 | `CAPABILITY-BREADTH-EXPANSION.7a.1` | `pending` | Enable synchronous reset generation through the existing public IR. |
+| 1.1 | `CAPABILITY-BREADTH-EXPANSION.7a.1` | `done` | The default-off option reaches synchronous flops through the CLI and MCP. |
 | 1.2 | `CAPABILITY-BREADTH-EXPANSION.7a.2` | `pending` | Count and verify the synchronous reset form in generated designs. |
 | 1.3 | `CAPABILITY-BREADTH-EXPANSION.7a.3` | `pending` | Add the declared active-high async reset form. |
 | 1.4 | `CAPABILITY-BREADTH-EXPANSION.7a.4` | `pending` | Add the declared falling-edge clock form. |
@@ -604,6 +604,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.1` | Generator and override checks, legacy CLI byte comparison, public MCP analysis, Icarus and pinned checks. | Default SV stays byte-identical. The positive and mixed cases emit the selected reset mode. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a` | Generator allocation, public reset-kind emission and validation, provenance, clock-domain contract and Rule 5. | Synchronous reset has an existing IR path. The other accepted forms have distinct interface or state obligations. |
 | `2026-06-17` | `CAPABILITY-BREADTH-EXPANSION` | `tree registered (docs-only); no code` | `registered` |
 | `2026-06-22` | `CAPABILITY-BREADTH-EXPANSION.2a` | `decision 0024 written; empirical probe — verilator -Wall 1800-2012/2017/2023 + yosys both modes + iverilog -g2012 all ACCEPT warning-clean on the (state_q, sel) Mealy decode; enum/typedef + packed multidim arrays probed NOT version-distinctive (accepted at every mode); INDEX + tree + docs/TASK_TREE.md updated; mem-arch + KM self-checks` | `done` (docs-only; no code; DUT byte-identical) |
@@ -625,6 +626,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.1` | `CAPABILITY-BREADTH-EXPANSION.7a.1 — generate synchronous resets` | Adds a default-off probability and reuses the supported reset kind. |
 | `CAPABILITY-BREADTH-EXPANSION.7a` | `CAPABILITY-BREADTH-EXPANSION.7a — scope the accepted flip-flop forms` | Assigns all accepted forms to slices and starts with synchronous reset generation. |
 | `CAPABILITY-BREADTH-EXPANSION` | `USABILITY-LANE-OWNERSHIP.1 — register 7 owner-directed usability/capability lanes + API-first decision 0017` | Tree registered (not yet started); frontier `.1` (SV up-opt design ADR) + `.2` (Mealy FSM design ADR) pending. |
 | `CAPABILITY-BREADTH-EXPANSION.2a` | `CAPABILITY-BREADTH-EXPANSION.2a — Mealy FSM output design ADR (decision 0024)` | Design ADR (docs-only). Pins the Mealy `(state_q, sel)` output model, `fsm_mealy_prob` knob, `num_mealy_fsm_modules` metric (schema `1.13`), `saw_mealy_fsm_design` gate, MCP surface. `.2` split into `.2a` (done) + `.2b` (proposed). |
