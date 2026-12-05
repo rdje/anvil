@@ -813,29 +813,14 @@ fn to_sv_with_modules(
                 trip_count,
                 chunk_width,
             } => {
-                let src_node = &m.nodes[operands[0] as usize];
                 let src = node_ref(operands[0], m, &names);
                 let init = for_fold_init_literal(kind, *chunk_width);
                 let symbol = for_fold_symbol(kind);
-                let src_ref = if matches!(src_node, Node::Constant { .. }) {
-                    let tmp = format!("for_fold_src_{idx}");
-                    writeln!(
-                        out,
-                        "        logic {} {};",
-                        width_decl(src_node.width()),
-                        tmp
-                    )
-                    .unwrap();
-                    writeln!(out, "        {tmp} = {src};").unwrap();
-                    tmp
-                } else {
-                    src
-                };
                 writeln!(out, "        {name} = {init};").unwrap();
                 writeln!(out, "        for (int i = 0; i < {trip_count}; i++) begin").unwrap();
                 writeln!(
                     out,
-                    "            {name} = {name} {symbol} {src_ref}[(i * {chunk_width}) +: {chunk_width}];"
+                    "            {name} = {name} {symbol} {src}[(i * {chunk_width}) +: {chunk_width}];"
                 )
                 .unwrap();
                 writeln!(out, "        end").unwrap();

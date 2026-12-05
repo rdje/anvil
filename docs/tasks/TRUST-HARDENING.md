@@ -464,11 +464,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.19c — document the exported graph-first builder`
 
 - ID: `TRUST-HARDENING.19d`
-  Status: `pending`
+  Status: `done`
   Goal: `Remove the unreachable procedural constant-source for-fold fallback.`
   Acceptance: `resolve_static_structured_gate resolves every Node::Constant for-fold source to a literal before the procedural emitter enters its match arm. Remove the unreachable for_fold_src_N temporary and preserve both constant-fold and dynamic indexed part-select emission. Scheduled after the active product defects.`
-  Verification: `Read the shared emitter fold condition and both emission sites. Capture a positive control for each emitted path before removing the fallback.`
-  Commit: `pending`
+  Verification: `2026-12-05. Both structured-gate emission sites use the same static resolver. Each Node::Constant returns Some, so the emitter writes its literal assignment and skips the procedural block. The two existing for-fold tests passed before and after the removal. The constant-source test checks one literal assign and no always_comb. The signal-source test checks the loop and the packed signal's indexed part-select. The mdBook build and tests passed.`
+  Commit: `TRUST-HARDENING.19d — remove unused for-fold source temporary`
 
 - ID: `TRUST-HARDENING.19e`
   Status: `done`
@@ -977,7 +977,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
 | 24.7 | `TRUST-HARDENING.19c` | `deferred` | Decide the fate of the separately exported Rust builder. |
-| 24.8 | `TRUST-HARDENING.19d` | `pending` | Remove the unused constant-source emission branch. |
+| 24.8 | `TRUST-HARDENING.19d` | `done` | The dynamic emitter uses the existing signal and the literal emitter writes the folded result. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
@@ -1122,6 +1122,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.19d` | Both emitter call sites, two before-and-after tests, and pinned mdBook. | Literal reduction and dynamic part-select emission both pass. |
 | `2026-12-05` | `TRUST-HARDENING.19c` | Independent Rust caller and two public CLI alias comparisons. | The Rust builder is exported and executable. The CLI alias still emits interleaved RTL. |
 | `2026-12-05` | `TRUST-HARDENING.66` | Intercepted old paths, six offline controls, 20 pin cases, shell syntax and pinned mdBook. | The temporary capture stays on the project volume under either environment and is removed. Verdicts and diagnostics hold. |
 | `2026-12-05` | `TRUST-HARDENING.60` | Bash source reading, real and simulated pressure traces, normal completion and group abort on two Bash versions, and pinned mdBook. | Polling stays with the supervisor and threshold abort returns 99 after stopping both owned processes. The intermittent warning did not recur in the controlled samples. |
@@ -1223,6 +1224,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.19d` | `TRUST-HARDENING.19d — remove unused for-fold source temporary` | The procedural loop indexes the existing packed signal. |
 | `TRUST-HARDENING.19c` | `TRUST-HARDENING.19c — document the exported graph-first builder` | Records the direct Rust entry point and the pending API decision. |
 | `TRUST-HARDENING.66` | `TRUST-HARDENING.66 — keep pin diagnostics on the project volume` | Uses checkout-derived scratch for the pin reader's diagnostic stream. |
 | `TRUST-HARDENING.60` | `TRUST-HARDENING.60 — scope RAM guard job control to launch` | Separates workload group creation from memory polling. |

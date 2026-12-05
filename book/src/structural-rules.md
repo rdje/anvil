@@ -1132,17 +1132,18 @@ plus a fixed fold kind. It emits a synthesizable `always_comb` block:
 
 - initialize an accumulator of width `W`
 - `for (int i = 0; i < N; i++)`
-- fold `src[(i * W) +: W]` into the accumulator
+- fold `src[(i * W) +: W]` from the existing packed signal into the accumulator
 
 The block is intentionally procedural. The goal is to exercise the
 frontend/elaboration surface for statically bounded loops, not merely to
 construct an equivalent expression tree and hope the emitter happens to
 print it that way.
 
-If the packed source is already constant by emission time, the emitter
-lowers the fold to a continuous assignment of the folded literal. That
-is still the same bounded fold result; it avoids an empty-sensitivity
-procedural block for strict frontends.
+If the packed source is already a literal in the IR at emission time,
+the emitter evaluates the fold before writing procedural blocks and emits
+one continuous assignment of the folded literal. For example, an AND fold
+over the two four-bit chunks of `8'ha5` emits a continuous assignment of
+`4'h0` because `4'ha & 4'h5` is zero.
 
 - **Fold kind** today is one of `xor`, `or`, `and`, `add`.
 - **Trip count N** is drawn from `[max(2, min_gate_arity), max_gate_arity]`.
