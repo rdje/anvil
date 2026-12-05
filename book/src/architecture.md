@@ -515,7 +515,9 @@ verifies the copy on the published base and uses an ordinary fast-forward.
 The replay audit compared all 320 authored trees against their originals,
 checked attribution and verified that the outgoing range adds no generated
 blobs. Active book and tooling references use the corresponding revisions
-in the clean history.
+in the clean history. The candidate was published by fast-forward
+from the audited base. The pinned local suite and hosted CI, Action
+self-test and mdBook deployment all passed for the published commit.
 
 Practically: before editing code, confirm or create the owning leaf,
 put its ID in the commit subject, and land one completed leaf per

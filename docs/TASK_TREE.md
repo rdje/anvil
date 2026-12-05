@@ -78,7 +78,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | --- | --- |
 | `BOOK-EXPLAINS-ITSELF` | **`.2` next** — the ratchet, defining the count before pinning it. `.1` landed `2026-11-06`: decision `0128` and one repaired chapter, 10 citations to 0, and two context-free readers found defects no gate could see. |
 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5` | **None active** — `.69` closed `2026-08-31`: **13 of 20** partitioned collections bind on an axis `--debt` does not report; report-only adopted, a per-part warning milestone **refused**, no ceiling raised. The cap holds — reopening needs a **registered** check to go RED. |
-| `CI-GATE-HEALTH` | **None active** — `.26` landed `2026-08-31`: `TREE-FORMATTED` is the **14th** doctrine, scope-aware, control **11/11**. `.25`'s predicted **1.8 %** driver cost proved **not observable** (14 doctrines median 21.51 s against 13 at 22.26 s). |
+| `CI-GATE-HEALTH` | **None active** — `.27` owns the newer Rust pin. The published checks passed on `1.98.0`. |
 | `MCP-ARTIFACT-URI-RESOLUTION` | **None active** — `.1` closed: five mint sites became one the resolver's constants come from, `schema_version` unmoved ([`0121`](decisions/0121-a-published-pointer-is-proved-by-following-it.md)), and a test now **follows** a published URI. |
 | `CLAIM-SHAPE-SHADOW-RUN` | **`.2` in progress** — rounds 1–3 captured, **0 adjudicated**, and the owner's trigger **arrived `2026-08-31`**, so they are now scoreable. `.2b1a` corrected 3 of 21 published claims on that same challenge; `.2b2` still needs a fresh executor. |
 | `COVERAGE-WINDOW-MARGIN` | **`.1b` next** — measure the worst first-hit seed of the **23** existence windows, and only those. `.1a` landed `2026-08-31`: **56** sweeps over 4 files, ruled **23 with a margin · 28 without · 5 statistical**, criterion written first. |
@@ -108,7 +108,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `CAPABILITY-BREADTH-EXPANSION` | **`.7e.3` next** — add bare generate constructs. Inline genvar declarations preserve the behavior of single and nested loops. |
 | `YOSYS-ABC-COMPAT` | **`.4` deferred** — whether to report the ABC stall upstream is the owner's call. `.3` closed `2026-11-06`: temporary files stay with the run, and a killed Yosys takes `yosys-abc` with it. |
 | `POLICY-SOURCE-SYNC` | **None active** — both bodies hash equal to their sources as of `2026-11-06`. `.3`, `.4` and `.5` own what the containment update newly obliges, deferred behind the product-first order. |
-| `ARTIFACT-CLEANUP` | **`.4b3` next** — verify and publish the audited clean candidate, then read hosted CI. |
+| `ARTIFACT-CLEANUP` | **None active** — clean replay published at `00e2549e` and all hosted workflows passed. Daily cleanup remains recurring. |
 
 ## Directory Layout
 

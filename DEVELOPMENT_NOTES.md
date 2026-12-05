@@ -28386,3 +28386,8 @@ When Git invokes the pre-commit hook in a linked worktree, it passes
 `GIT_DIR` to the hook. The hook exports its resolved `GIT_WORK_TREE` so
 a child Git command that changes directories still uses the active
 checkout. This keeps regenerated indexes at that checkout’s root.
+
+The clean replay was published at `00e2549e` by a fast-forward from the
+audited remote base. GitHub CI, the Action self-test and Pages deployment
+all passed. Local main follows the published line, and the previous main
+and the original backup remain available in the local repository.
