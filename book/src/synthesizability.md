@@ -67,7 +67,7 @@ Synchronous reset uses the clock alone in the event control. Active-high
 asynchronous reset uses the rising edge of `rst` or `rst_b`.
 [Rule 5 (Declared-domain synchronous discipline)](structural-rules.md)
 
-**Memories are the one other shape.** Their block has no reset, as the next
+Memory blocks use only their clock, as the next
 section shows. Over 327 files from all 11 campaign profiles, measured on
 2026-11-06, 241 blocks had the template above and 13 were memories.
 

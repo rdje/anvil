@@ -289,11 +289,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.2 — count and gate sync resets`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.3`
-  Status: `active`
+  Status: `done`
   Goal: `Generate a declared active-high asynchronous reset form.`
   Acceptance: `Preserve library and older-config compatibility, default output and domain bindings. Keep the reset interface and event polarity consistent through the emitter, simulation setup, introspection and synthesis gate.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7a.3.1`, `CAPABILITY-BREADTH-EXPANSION.7a.3.2`, `CAPABILITY-BREADTH-EXPANSION.7a.3.3`, `CAPABILITY-BREADTH-EXPANSION.7a.3.4`
-  Verification: `2026-12-05 baseline. Flop and FSM emission hard-code active-low checks. The IR-based simulation and external RTL analysis paths set active-low reset values independently. Canonical and sequential module identity must distinguish different reset polarity at the same port. Use per-reset-port metadata with an active-low default so existing domain bindings stay meaningful.`
+  Verification: `2026-12-05. Delivered per-port declarations, DUT-wide CLI and MCP configuration, reset-aware identity, simulator stimulus, netlist premises, schema 1.33 counts, and the focused gate. Default RTL bytes match. Both simulators observe active-high off-edge assertion and Yosys infers the expected polarity.`
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3 — scope declared reset polarity`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.1`
@@ -348,11 +348,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3.3.2 — generate declared active-high resets`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.4`
-  Status: `pending`
+  Status: `done`
   Goal: `Count and gate active-high asynchronous reset in settled designs.`
   Acceptance: `Expose the metric through CLI and MCP, extend the flop-forms gate, and verify synthesis infers an active-high asynchronous reset on the enabled form. Check the real simulator traces and the byte-identical inactive default.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Schema 1.33 counts retained active-high asynchronous flops by the declared domain. CLI seed 44 reports 0 with default reset, 3 with active-high async reset, and 0 with active-high sync reset. Seed 42 reports 127 across four stateful definitions in a seven-module design, equal to the sum of [32, 31, 32, 32, 0, 0, 0]. MCP returns the same flat and design metrics. The mixed-domain fixture excludes a low-reset domain and synchronous flops and verifies old metric decoding. The focused gate retains 3/4/3 for each reset form at base seed 0. All six units pass warning-clean in Verilator, Yosys with and without ABC, and Icarus, with no gaps. Yosys proc/opt infers three adff and one adffe in each seed 44 control. ARST_POLARITY is 1 on all four enabled cells and 0 on all default cells. Icarus and Verilator each pass four timing observations, and substituting the synchronous DUT fails the off-edge assertion. The inactive RTL matches its baseline bytes.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3.4 — count and gate active-high async reset`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.4`
   Status: `pending`
@@ -463,7 +463,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.3.2.2 | `CAPABILITY-BREADTH-EXPANSION.7a.3.2.2` | `done` | The proof premises and sampled replay use each interface's reset polarity. |
 | 1.3.3.1 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.1` | `done` | Keeps instantiated children single-clock and preserves the data shape of promoted modules. |
 | 1.3.3.2 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.2` | `done` | CLI, config and MCP expose the declared active-high form. |
-| 1.3.4 | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | `pending` | Count the active-high form and extend the focused gate. |
+| 1.3.4 | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | `done` | Schema 1.33 measures retained active-high asynchronous flops, and the focused matrix verifies coverage. |
 | 1.4 | `CAPABILITY-BREADTH-EXPANSION.7a.4` | `pending` | Add the declared falling-edge clock form. |
 | 1.5 | `CAPABILITY-BREADTH-EXPANSION.7a.5` | `pending` | Define and generate resetless state. |
 | 1.6 | `CAPABILITY-BREADTH-EXPANSION.7a.6` | `pending` | Generate an explicit enabled flop. |
@@ -668,6 +668,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | Domain-aware metric controls, CLI and MCP, six live matrix units, paired Yosys inference, and Icarus and Verilator timing. | Four tool columns pass 6/0 with no gaps. Both simulation outputs match expectations and the Icarus control rejects the synchronous substitution. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.2` | Seven focused tests, live CLI and MCP round-trips, legacy config and RTL comparisons, Icarus, Verilator and Yosys. | The enabled form emits active-high controls on all exercised DUT paths. Default generated bytes match. Both clients read the same generated RTL. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.1` | Three release controls, four live hierarchy CLI configurations, one real standalone promotion, Verilator and Yosys, and six default RTL comparisons. | The two on-demand profile errors clear. The twelve library secondary child-control bindings drop to zero. A standalone and an uninstantiated library module still promote. The default RTL exports match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.3` | Legacy seed 42 hierarchy and review of its clock promotion and child binding paths. | Early leaf promotion routed one child's new clock port from a combinational adder. The corrective slice precedes active-high generation. |
@@ -699,6 +700,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | `CAPABILITY-BREADTH-EXPANSION.7a.3.4 — count and gate active-high async reset` | Counts retained flops, verifies both reset forms, and closes active-high reset. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.2` | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.2 — generate declared active-high resets` | Adds a default-off design-wide reset polarity option. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.1` | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.1 — keep child clocks on declared bindings` | Applies promotion after placement and keeps each domain's controls outside the data profile. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3` | `CAPABILITY-BREADTH-EXPANSION.7a.3.3 — scope polarity and hierarchy controls` | Owns the early child clock promotion fix and the generator option. |

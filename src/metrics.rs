@@ -40,6 +40,9 @@ pub struct Metrics {
     /// Retained flops with synchronous reset.
     #[serde(default)]
     pub num_sync_reset_flops: usize,
+    /// Retained asynchronous-reset flops whose reset port asserts high.
+    #[serde(default)]
+    pub num_active_high_async_reset_flops: usize,
     pub num_instances: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
@@ -578,6 +581,9 @@ pub struct DesignMetrics {
     /// Synchronous-reset flops across the emitted module definitions.
     #[serde(default)]
     pub num_sync_reset_flops: usize,
+    /// Active-high asynchronous-reset flops across emitted module definitions.
+    #[serde(default)]
+    pub num_active_high_async_reset_flops: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1068,6 +1074,23 @@ fn count_sync_reset_flops(m: &Module) -> usize {
         .count()
 }
 
+fn count_active_high_async_reset_flops(m: &Module) -> usize {
+    if m.active_high_reset_ports.is_empty() {
+        return 0;
+    }
+    let active_high_domains: Vec<_> = m
+        .flop_clock_domain_ports()
+        .map(|(_, reset)| reset.is_some_and(|port| m.reset_is_active_high(port)))
+        .collect();
+    m.flops
+        .iter()
+        .filter(|flop| {
+            flop.reset_kind == ResetKind::Async
+                && active_high_domains.get(m.flop_domain(flop.id) as usize) == Some(&true)
+        })
+        .count()
+}
+
 pub fn compute(m: &Module) -> Metrics {
     let cdc_chain_lengths = cdc_synchronizer_chain_stage_lengths(m);
     let mut out = Metrics {
@@ -1077,6 +1100,7 @@ pub fn compute(m: &Module) -> Metrics {
         num_nodes: m.nodes.len(),
         num_flops: m.flops.len(),
         num_sync_reset_flops: count_sync_reset_flops(m),
+        num_active_high_async_reset_flops: count_active_high_async_reset_flops(m),
         num_instances: m.instances.len(),
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
@@ -1561,6 +1585,11 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
     let mut out = DesignMetrics {
         design: design.top.clone(),
         num_sync_reset_flops: design.modules.iter().map(count_sync_reset_flops).sum(),
+        num_active_high_async_reset_flops: design
+            .modules
+            .iter()
+            .map(count_active_high_async_reset_flops)
+            .sum(),
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,
@@ -4096,6 +4125,47 @@ mod tests {
         let _ = dup_add;
         let met = compute(&m);
         assert_eq!(met.num_operator_gates_with_duplicate_operands, 1);
+    }
+
+    #[test]
+    fn active_high_async_reset_count_uses_each_flops_domain_and_reset_kind() {
+        let mut m = Generator::new(Config {
+            seed: 42,
+            active_high_reset: true,
+            multi_clock_prob: 1.0,
+            flop_prob: 1.0,
+            min_width: 1,
+            max_width: 1,
+            ..Config::default()
+        })
+        .generate_module();
+        assert_eq!(m.clock_domains.len(), 2);
+        assert_eq!(compute(&m).num_active_high_async_reset_flops, m.flops.len());
+
+        m.active_high_reset_ports.remove(&m.clock_domains[0].rst_n);
+        assert_eq!(compute(&m).num_active_high_async_reset_flops, 2);
+        let destination_flop = m
+            .flops
+            .iter()
+            .position(|flop| m.flop_domain(flop.id) == 1)
+            .unwrap();
+        m.flops[destination_flop].reset_kind = ResetKind::Sync;
+        let metrics = compute(&m);
+        assert_eq!(metrics.num_active_high_async_reset_flops, 1);
+        assert_eq!(metrics.num_sync_reset_flops, 1);
+        let mut old_metrics = serde_json::to_value(&metrics).unwrap();
+        old_metrics
+            .as_object_mut()
+            .unwrap()
+            .remove("num_active_high_async_reset_flops");
+        let decoded: Metrics = serde_json::from_value(old_metrics).unwrap();
+        assert_eq!(decoded.num_active_high_async_reset_flops, 0);
+
+        let design = Design {
+            top: m.name.clone(),
+            modules: vec![m],
+        };
+        assert_eq!(compute_design(&design).num_active_high_async_reset_flops, 1);
     }
 
     #[test]

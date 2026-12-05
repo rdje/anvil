@@ -84,9 +84,12 @@ Differential simulation and netlist checking support both assertion levels.
 See [differential simulator timing](synthesizability.md#differential-simulation)
 and [netlist proof premises](synthesizability.md#does-synthesis-preserve-behaviour).
 
-Run the focused tool matrix to check synchronous-reset coverage and tool
-acceptance across all construction strategies. The report requires
-`saw_sync_reset_flops`.
+`num_active_high_async_reset_flops` counts retained asynchronous flops whose
+declared reset port asserts high. Schema `1.33` reports the count through CLI
+and MCP. Hierarchy counts sum the emitted module definitions.
+
+The focused matrix builds both reset forms for each construction strategy.
+It requires `saw_sync_reset_flops` and `saw_active_high_async_reset_flops`.
 
 <!-- book-test: skip — requires installed Verilator, Yosys, and Icarus -->
 ```bash
@@ -98,6 +101,10 @@ On the seed 44 example, Yosys `proc` and `opt` inferred three `$sdff`
 cells and one `$sdffe` cell with synchronous reset. The default reset
 form inferred three `$adff` cells and one `$adffe` cell. Each run split
 one 28-bit logical flop into 15 bits without enable and 13 bits with enable.
+The active-high case inferred the same asynchronous cell types with
+`ARST_POLARITY = 1`, compared with `0` in the default. Icarus and Verilator
+observed an off-edge reset on the asynchronous output and a reset on the
+next rising edge on the synchronous output.
 [Yosys register cells](https://yosyshq.readthedocs.io/projects/yosys/en/v0.70/cell/word_reg.html)
 
 The K=1 default is byte-identical to pre-`MULTI-CLOCK-CDC` ANVIL

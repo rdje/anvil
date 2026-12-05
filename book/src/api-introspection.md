@@ -31,19 +31,19 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.32",
+  "schema_version": "1.33",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "3f1cad578805bd04"
+    "run_id": "ea3b4ce402f282f8"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/3f1cad578805bd04/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/ea3b4ce402f282f8/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -58,7 +58,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.32`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.33`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -254,7 +254,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.32`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.33`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

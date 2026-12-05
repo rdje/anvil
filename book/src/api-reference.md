@@ -166,7 +166,7 @@ document the tool produced — parse that `text` to get the structured result.
 
 ```json
 { "jsonrpc": "2.0", "id": 2, "result": {
-    "content": [ { "type": "text", "text": "{\"run_id\":\"3f1cad578805bd04\", …}" } ],
+    "content": [ { "type": "text", "text": "{\"run_id\":\"ea3b4ce402f282f8\", …}" } ],
     "isError": false } }
 ```
 
@@ -193,7 +193,7 @@ Two independent version numbers govern compatibility:
   Reported by `initialize`.
 - **`schema_version`** — the version of the **introspection / analysis
   documents** (`--introspect`, the `introspect`, `analyze`, and `coverage`
-  tools), currently **`1.32`**. It follows a MINOR/MAJOR policy:
+  tools), currently **`1.33`**. It follows a MINOR/MAJOR policy:
   - a **MINOR** bump (e.g. `1.26 → 1.27`) is **additive** — a new optional field or a
     new payload section, with prior replies left byte-identical (new sections use
     `skip_serializing_if`, so a query that doesn't use them is unchanged). `1.12`

@@ -28041,3 +28041,7 @@ the exact data profile of a promoted standalone module still holds.
 The DUT option declares polarity when it creates each reset port. The
 hierarchy planner binds stable port IDs, and CDC promotion copies the
 primary reset polarity. The option consumes no random choices.
+
+Schema 1.33 counts active-high asynchronous flops before synthesis.
+The design count sums definitions. In the seed 44 control, synthesis splits
+one logical flop into two cells, and both cells retain the declared polarity.
