@@ -112,6 +112,8 @@ module name plus the module/file list for that design. With
 `--group-design-modules`, all modules of each design go into
 `designs/<top>.sv` under the output directory. The design entry's
 `grouped_sv_path` and every module's `file` point to that file.
+Grouped `tool_matrix` scenarios use the same path and hash the combined
+source in their resume checkpoints.
 
 The wrapper separates leaf-library size
 (`--num-leaf-modules`) from instantiated child count

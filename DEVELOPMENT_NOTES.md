@@ -28496,3 +28496,7 @@ and the per-module and design summaries both count that declaration.
 Connection metrics share the emitter's formal-to-actual selection.
 Wildcard counts represent source tokens and the positional tally includes
 open slots. Grouped children contribute one connection list per declaration.
+
+Grouped tool_matrix scenarios use the ordinary combined DUT renderer.
+Definition metrics keep the shared file path. Tools and resume consume
+the physical source list, so one grouped DUT has one hashed input.

@@ -2918,6 +2918,9 @@ In code (constructors / generator):
 - Grouped directory output streams each design to `designs/<top>.sv`
   and records that path for every module. It uses the same module
   chunks as stdout and MCP.
+- `tool_matrix` prepares physical design sources and per-definition
+  report entries separately, so a grouped scenario gives its adapters
+  one source and checkpoints the exact combined bytes.
 - `src/ir/primitive_emit.rs` selects plain concrete bitwise gates
   for scalar primitive emission. The emitter and metrics share the
   selection, with one generated scalar lane per bit of a wide gate.

@@ -992,9 +992,24 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.12.3 — count emitted connections`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.12.4`
-  Status: `pending`
+  Status: `active`
   Goal: `Gate the earlier hierarchy syntax cases and the grouped file layout.`
   Acceptance: `Require actual source counts, run focused downstream checks, and verify that the grouped layout emits all definitions under one relative path with the same accepted top.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1`, `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1`
+  Status: `done`
+  Goal: `Honor grouped DUT layout in tool_matrix preparation and resume.`
+  Acceptance: `Pass one combined source to downstream adapters and attach every definition's metrics to that relative file. Preserve split output and hash physical files in checkpoints. Verify grouped bytes against the ordinary generator and exercise fast and checked resume.`
+  Verification: `2026-12-05. The grouped scenario test saves two designs under distinct designs/<top>.sv paths. Each file equals the ordinary combined DUT bytes. All definitions map to their shared file, each checkpoint holds one matching source hash, no split sources appear, and Icarus elaborates both grouped DUTs. Fast resume and checked regeneration produce the same reports. An altered grouped source and a changed layout are rejected without overwriting the existing source. The split instance-array gate accepts all 16 tool runs and matches the prior 13 SV files and four manifests exactly. Grouped resume, split fast resume, design manifest, all-targets, pinned hygiene, book and live-doc containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1 — group matrix DUT sources`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2`
+  Status: `pending`
+  Goal: `Add the focused hierarchy syntax and grouped output gate.`
+  Acceptance: `Require actual earlier syntax counts and compare a grouped design with its same-seed split control. Run all four ordinary tool checks and independently measure the expected constructs.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1126,7 +1141,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.11 | `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | `done` | Report actual generate syntax counts. |
 | 5.11.1 | `CAPABILITY-BREADTH-EXPANSION.7e.12.2` | `done` | Report headers and direct parameter override counts. |
 | 5.11.2 | `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | `done` | Report actual association syntax counts. |
-| 5.11.3 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4` | `pending` | Gate earlier hierarchy syntax and grouped file output. |
+| 5.11.3 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1` | `done` | Support grouped tool_matrix layout and resume. |
+| 5.11.4 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2` | `pending` | Gate earlier hierarchy syntax and grouped file output. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
@@ -1324,6 +1340,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1` | Two grouped designs, ordinary combined RTL, Icarus, physical hashes, fast and checked resume, data and layout mismatch controls, split gate. | One file and checkpoint hash per grouped design. Both resume paths agree and reject mismatches. Thirteen split files and four manifests match the prior run. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | Eight CLI/config/MCP cases, per-definition census, prior RTL bytes, open slots and arrays, manifest and matrix reports. | Twenty-six definitions agree on all counts. The eight RTL artifacts are byte-identical. The seed 42 wildcard example records two source tokens and the recursive array case records 57 positional slots including seven open. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.2` | Seven CLI/config/MCP cases, per-definition census, prior RTL bytes, control-only wrapper, manifest and matrix reports. | Twelve definitions agree on all counts. Inline override lists count once per declaration and the control-only non-ANSI header counts when descendant ports are visible. All seven DUT artifacts are byte-identical. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | Nine CLI/config/MCP cases, per-module and design census, prior RTL bytes, direct and zero-drive controls. | Twelve definitions agree on all counts. All nine artifacts keep their source bytes. Wide primitives and both nested loop headers contribute actual syntax counts. |
@@ -1425,6 +1442,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1 — group matrix DUT sources` | Gives adapters and resume a physical source list with a separate definition report. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | `CAPABILITY-BREADTH-EXPANSION.7e.12.3 — count emitted connections` | Shares the emitter's association selection and records the actual source counts. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.2` | `CAPABILITY-BREADTH-EXPANSION.7e.12.2 — count headers and overrides` | Counts declared headers and inline width overrides using the design context. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | `CAPABILITY-BREADTH-EXPANSION.7e.12.1 — count emitted generate syntax` | Reports the conditional forms, inline genvars and bare constructs selected by the emitter. |

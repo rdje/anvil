@@ -750,6 +750,8 @@ struct DesignReport {
     index: usize,
     top: String,
     files: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    grouped_sv_path: Option<String>,
     modules: Vec<EmittedModuleReport>,
     #[serde(default)]
     hierarchy: HierarchyFacts,
@@ -1756,10 +1758,8 @@ struct DesignPaths {
 }
 
 #[derive(Debug, Clone)]
-struct PreparedEmittedModule {
+struct PreparedDesignFile {
     file: String,
-    name: String,
-    metrics: Metrics,
     sv_path: PathBuf,
     sv_text: String,
     sv_hash: String,
@@ -1772,7 +1772,9 @@ struct PreparedDesign {
     top: String,
     hierarchy: HierarchyFacts,
     metrics: DesignMetrics,
-    modules: Vec<PreparedEmittedModule>,
+    grouped_sv_path: Option<String>,
+    modules: Vec<EmittedModuleReport>,
+    files: Vec<PreparedDesignFile>,
 }
 
 fn main() -> Result<()> {
@@ -7360,9 +7362,8 @@ fn run_design_scenario(
     std::fs::create_dir_all(&scenario_dir)
         .with_context(|| format!("create scenario directory {}", scenario_dir.display()))?;
 
-    // `SV-VERSION-TARGETING.2b.2b` — the scenario's emission target plus
-    // the matching-mode Verilator selector (active only under the gate).
-    let sv_version = scenario.config.sv_version;
+    // The scenario chooses the emission target and, under the version gate,
+    // the matching Verilator language mode.
     let verilator_language = verilator_language_for(scenario, version_targeted);
 
     let mut generator = Generator::new(scenario.config.clone());
@@ -7375,14 +7376,19 @@ fn run_design_scenario(
             &scenario_dir,
             design_index,
             runtime_fingerprint,
-            sv_version,
+            &scenario.config,
             verilator_language,
         )? {
             designs.push(report);
             continue;
         }
 
-        let prepared = prepare_design(&mut generator, &scenario_dir, design_index, sv_version)?;
+        let prepared = prepare_design(
+            &mut generator,
+            &scenario_dir,
+            design_index,
+            &scenario.config,
+        )?;
         let generator_checkpoint = generator.checkpoint();
         designs.push(materialize_prepared_design(
             cli,
@@ -7501,7 +7507,7 @@ fn resume_existing_design(
     scenario_dir: &Path,
     design_index: usize,
     runtime_fingerprint: Option<&str>,
-    sv_version: SvVersion,
+    config: &Config,
     verilator_language: Option<&str>,
 ) -> Result<Option<DesignReport>> {
     if !cli.resume {
@@ -7512,6 +7518,11 @@ fn resume_existing_design(
     let Some(checkpoint) = load_design_checkpoint(&paths.checkpoint_path)? else {
         return Ok(None);
     };
+    ensure!(
+        checkpoint.report.grouped_sv_path.is_some() == config.group_design_modules,
+        "resume mismatch for design {}: checkpoint uses a different source layout",
+        checkpoint.report.top
+    );
 
     if let Some(report) = try_fast_resume_design_checkpoint(
         generator,
@@ -7523,7 +7534,7 @@ fn resume_existing_design(
         return Ok(Some(report));
     }
 
-    let prepared = prepare_design(generator, scenario_dir, design_index, sv_version)?;
+    let prepared = prepare_design(generator, scenario_dir, design_index, config)?;
     validate_checkpoint_against_prepared_design(&checkpoint.report, &prepared)?;
     validate_design_files_against_prepared(&prepared)?;
 
@@ -7532,15 +7543,7 @@ fn resume_existing_design(
         let mut report = checkpoint.report;
         report.hierarchy = prepared.hierarchy.clone();
         report.metrics = prepared.metrics.clone();
-        report.modules = prepared
-            .modules
-            .iter()
-            .map(|module| EmittedModuleReport {
-                file: module.file.clone(),
-                name: module.name.clone(),
-                metrics: module.metrics.clone(),
-            })
-            .collect();
+        report.modules = prepared.modules.clone();
         report
     } else {
         run_design_tools(cli, &prepared, verilator_language)?
@@ -7551,7 +7554,7 @@ fn resume_existing_design(
         &report,
         &generator_checkpoint,
         runtime_fingerprint,
-        &prepared.modules,
+        &prepared.files,
     )?;
     Ok(Some(report))
 }
@@ -7607,14 +7610,18 @@ fn write_design_scenario_manifest(
                     })
                 })
                 .collect();
-            serde_json::json!({
+            let mut record = serde_json::json!({
                 "index": design.index,
                 "top": design.top,
                 "files": design.files,
                 "hierarchy": design.hierarchy,
                 "metrics": design.metrics,
                 "modules": modules,
-            })
+            });
+            if let Some(path) = &design.grouped_sv_path {
+                record["grouped_sv_path"] = serde_json::json!(path);
+            }
+            record
         })
         .collect();
 
@@ -7672,12 +7679,12 @@ fn prepare_design(
     generator: &mut Generator,
     scenario_dir: &Path,
     design_index: usize,
-    sv_version: SvVersion,
+    config: &Config,
 ) -> Result<PreparedDesign> {
     let paths = design_paths(scenario_dir, design_index);
     let design = generator.generate_design();
     anvil::ir::validate::validate_design(&design).map_err(|err| anyhow::anyhow!("{err}"))?;
-    prepared_design_from_design(paths, design_index, &design, scenario_dir, sv_version)
+    prepared_design_from_design(paths, design_index, &design, scenario_dir, config)
 }
 
 fn prepared_design_from_design(
@@ -7685,27 +7692,33 @@ fn prepared_design_from_design(
     design_index: usize,
     design: &Design,
     scenario_dir: &Path,
-    sv_version: SvVersion,
+    config: &Config,
 ) -> Result<PreparedDesign> {
     let metrics = anvil::metrics::compute_design(design);
     let hierarchy = hierarchy_facts_from_design(design, design_index, &metrics)?;
+    let grouped_sv_path = config
+        .group_design_modules
+        .then(|| anvil::manifest::grouped_design_sv_path(&design.top));
     let mut modules = Vec::with_capacity(design.modules.len());
+    let mut files = Vec::new();
     for (module, metrics) in anvil::metrics::compute_design_modules(design) {
-        let file = format!("{}.sv", module.name);
-        let sv_path = scenario_dir.join(&file);
-        // `SV-VERSION-TARGETING.2b.2b` — emit at the scenario's target.
-        // Byte-identical to `to_sv_in_design` at the `Sv2012` floor every
-        // non-gate scenario uses (the current subset is a common floor).
-        let sv_text = anvil::emit::to_sv_in_design_versioned(module, design, sv_version);
-        let sv_hash = hash_bytes(sv_text.as_bytes());
-        modules.push(PreparedEmittedModule {
+        let file = if let Some(path) = &grouped_sv_path {
+            path.clone()
+        } else {
+            let file = format!("{}.sv", module.name);
+            let sv_text = anvil::emit::to_sv_in_design_versioned(module, design, config.sv_version);
+            files.push(prepare_design_file(scenario_dir, &file, sv_text));
+            file
+        };
+        modules.push(EmittedModuleReport {
             file,
             name: module.name.clone(),
             metrics,
-            sv_path,
-            sv_text,
-            sv_hash,
         });
+    }
+    if let Some(file) = &grouped_sv_path {
+        let sv_text = anvil::emit::to_sv_design_versioned(design, config.sv_version);
+        files.push(prepare_design_file(scenario_dir, file, sv_text));
     }
     if !modules.iter().any(|module| module.name == design.top) {
         bail!(
@@ -7720,8 +7733,20 @@ fn prepared_design_from_design(
         top: design.top.clone(),
         hierarchy,
         metrics,
+        grouped_sv_path,
         modules,
+        files,
     })
+}
+
+fn prepare_design_file(scenario_dir: &Path, file: &str, sv_text: String) -> PreparedDesignFile {
+    let sv_hash = hash_bytes(sv_text.as_bytes());
+    PreparedDesignFile {
+        file: file.into(),
+        sv_path: scenario_dir.join(file),
+        sv_text,
+        sv_hash,
+    }
 }
 
 fn hierarchy_facts_from_design(
@@ -7778,9 +7803,18 @@ fn materialize_prepared_design(
     verilator_language: Option<&str>,
 ) -> Result<DesignReport> {
     if write_sv {
-        for module in &prepared.modules {
-            std::fs::write(&module.sv_path, &module.sv_text)
-                .with_context(|| format!("write {}", module.sv_path.display()))?;
+        if prepared.grouped_sv_path.is_some() {
+            let directory = prepared.files[0]
+                .sv_path
+                .parent()
+                .context("missing grouped source directory")?;
+            std::fs::create_dir_all(directory).with_context(|| {
+                format!("create grouped source directory {}", directory.display())
+            })?;
+        }
+        for file in &prepared.files {
+            std::fs::write(&file.sv_path, &file.sv_text)
+                .with_context(|| format!("write {}", file.sv_path.display()))?;
         }
     }
 
@@ -7791,7 +7825,7 @@ fn materialize_prepared_design(
         &report,
         generator_checkpoint,
         runtime_fingerprint,
-        &prepared.modules,
+        &prepared.files,
     )?;
     Ok(report)
 }
@@ -8410,28 +8444,19 @@ fn run_design_tools(
     verilator_language: Option<&str>,
 ) -> Result<DesignReport> {
     let sv_paths: Vec<_> = prepared
-        .modules
+        .files
         .iter()
-        .map(|module| module.sv_path.clone())
+        .map(|file| file.sv_path.clone())
         .collect();
     let files: Vec<_> = prepared
-        .modules
+        .files
         .iter()
-        .map(|module| module.file.clone())
-        .collect();
-    let modules: Vec<_> = prepared
-        .modules
-        .iter()
-        .map(|module| EmittedModuleReport {
-            file: module.file.clone(),
-            name: module.name.clone(),
-            metrics: module.metrics.clone(),
-        })
+        .map(|file| file.file.clone())
         .collect();
     let scenario_dir = prepared
-        .modules
-        .first()
-        .and_then(|module| module.sv_path.parent())
+        .paths
+        .checkpoint_path
+        .parent()
         .context("prepared design missing scenario directory")?;
 
     // Dispatch each fixed column through the closed adapter registry
@@ -8545,7 +8570,8 @@ fn run_design_tools(
         index: prepared.index,
         top: prepared.top.clone(),
         files,
-        modules,
+        grouped_sv_path: prepared.grouped_sv_path.clone(),
+        modules: prepared.modules.clone(),
         hierarchy: prepared.hierarchy.clone(),
         metrics: prepared.metrics.clone(),
         verilator,
@@ -8591,13 +8617,13 @@ fn write_design_checkpoint(
     report: &DesignReport,
     generator_checkpoint: &GeneratorCheckpoint,
     runtime_fingerprint: Option<&str>,
-    modules: &[PreparedEmittedModule],
+    sources: &[PreparedDesignFile],
 ) -> Result<()> {
-    let files = modules
+    let files = sources
         .iter()
-        .map(|module| DesignFileHash {
-            file: module.file.clone(),
-            hash: module.sv_hash.clone(),
+        .map(|source| DesignFileHash {
+            file: source.file.clone(),
+            hash: source.sv_hash.clone(),
         })
         .collect();
     let checkpoint = DesignCheckpoint {
@@ -8835,12 +8861,13 @@ fn validate_checkpoint_against_prepared_design(
             prepared.top
         );
     }
-    let expected_files: Vec<_> = prepared
-        .modules
-        .iter()
-        .map(|module| module.file.clone())
-        .collect();
-    if report.files != expected_files {
+    if report.grouped_sv_path != prepared.grouped_sv_path
+        || !prepared
+            .files
+            .iter()
+            .map(|file| &file.file)
+            .eq(&report.files)
+    {
         bail!(
             "resume mismatch for design {}: checkpoint file set differs from regenerated design",
             prepared.top
@@ -8882,14 +8909,14 @@ fn validate_legacy_sv_against_prepared(prepared: &PreparedModule) -> Result<()> 
 }
 
 fn validate_design_files_against_prepared(prepared: &PreparedDesign) -> Result<()> {
-    for module in &prepared.modules {
-        let existing = std::fs::read_to_string(&module.sv_path)
-            .with_context(|| format!("read {}", module.sv_path.display()))?;
-        if existing != module.sv_text {
+    for file in &prepared.files {
+        let existing = std::fs::read_to_string(&file.sv_path)
+            .with_context(|| format!("read {}", file.sv_path.display()))?;
+        if existing != file.sv_text {
             bail!(
-                "resume mismatch for design {}: existing SV differs from regenerated module {}",
+                "resume mismatch for design {}: existing SV differs from regenerated source {}",
                 prepared.top,
-                module.file
+                file.file
             );
         }
     }
@@ -17587,9 +17614,9 @@ mod tests {
 
         let cli = test_cli_resume();
         let mut baseline = Generator::new(scenario.config.clone());
-        let prepared0 = prepare_design(&mut baseline, &scenario_dir, 0, SvVersion::Sv2012).unwrap();
-        for module in &prepared0.modules {
-            fs::write(&module.sv_path, &module.sv_text).unwrap();
+        let prepared0 = prepare_design(&mut baseline, &scenario_dir, 0, &scenario.config).unwrap();
+        for file in &prepared0.files {
+            fs::write(&file.sv_path, &file.sv_text).unwrap();
         }
         let report0 = run_design_tools(&cli, &prepared0, None).unwrap();
         let checkpoint0 = baseline.checkpoint();
@@ -17599,11 +17626,11 @@ mod tests {
             &report0,
             &checkpoint0,
             Some(TEST_RUNTIME_FINGERPRINT),
-            &prepared0.modules,
+            &prepared0.files,
         )
         .unwrap();
 
-        let expected1 = prepare_design(&mut baseline, &scenario_dir, 1, SvVersion::Sv2012).unwrap();
+        let expected1 = prepare_design(&mut baseline, &scenario_dir, 1, &scenario.config).unwrap();
 
         let checkpoint = load_design_checkpoint(&prepared0.paths.checkpoint_path)
             .unwrap()
@@ -17619,7 +17646,7 @@ mod tests {
         .unwrap();
         assert!(report.is_some());
 
-        let actual1 = prepare_design(&mut resumed, &scenario_dir, 1, SvVersion::Sv2012).unwrap();
+        let actual1 = prepare_design(&mut resumed, &scenario_dir, 1, &scenario.config).unwrap();
         assert_eq!(actual1.top, expected1.top);
         let actual_files: Vec<_> = actual1
             .modules
@@ -17633,6 +17660,100 @@ mod tests {
             .collect();
         assert_eq!(actual_files, expected_files);
 
+        let _ = fs::remove_dir_all(out_root);
+    }
+
+    #[test]
+    fn grouped_design_reports_and_resumes_one_source_per_design() {
+        let out_root = temp_test_dir("grouped-design-resume");
+        let mut scenario = make_scenario(
+            "grouped_design",
+            "combined DUT source",
+            Config {
+                seed: 42,
+                hierarchy_depth: 1,
+                num_leaf_modules: 2,
+                num_child_instances: 2,
+                group_design_modules: true,
+                max_depth: 2,
+                flop_prob: 0.0,
+                ..Config::default()
+            },
+        )
+        .unwrap();
+        let scenario_dir = out_root.join(&scenario.name);
+        let mut cli = test_cli_resume();
+        cli.iverilog_compile = tool_version(&cli.iverilog_bin).is_some();
+        let plan = RunPlan {
+            modules_per_scenario: 2,
+            fail_on_coverage_gap: false,
+            total_modules: 2,
+        };
+        let run = |scenario: &Scenario, fingerprint| {
+            run_design_scenario(scenario, &cli, &plan, &out_root, fingerprint, false)
+        };
+        let report = run(&scenario, Some(TEST_RUNTIME_FINGERPRINT)).unwrap();
+        let original = serde_json::to_value(&report.designs).unwrap();
+        let manifest: serde_json::Value =
+            serde_json::from_slice(&fs::read(scenario_dir.join("manifest.json")).unwrap()).unwrap();
+        let mut generator = Generator::new(scenario.config.clone());
+        for (index, record) in report.designs.iter().enumerate() {
+            let design = generator.generate_design();
+            let file = anvil::manifest::grouped_design_sv_path(&design.top);
+            assert_eq!(record.top, design.top);
+            assert_eq!(record.files.as_slice(), std::slice::from_ref(&file));
+            assert_eq!(record.grouped_sv_path.as_deref(), Some(file.as_str()));
+            assert_eq!(manifest["designs"][index]["grouped_sv_path"], file);
+            assert_eq!(record.modules.len(), design.modules.len());
+            assert!(record.modules.len() > 1);
+            assert!(record.modules.iter().all(|module| module.file == file));
+            assert_eq!(
+                fs::read_to_string(scenario_dir.join(&file)).unwrap(),
+                anvil::emit::to_sv_design(&design)
+            );
+            let checkpoint =
+                load_design_checkpoint(&design_paths(&scenario_dir, index).checkpoint_path)
+                    .unwrap()
+                    .unwrap();
+            assert_eq!(checkpoint.files.len(), 1);
+            assert_eq!(checkpoint.files[0].file, file);
+            assert_eq!(
+                checkpoint.files[0].hash,
+                hash_file(&scenario_dir.join(&file)).unwrap()
+            );
+            if cli.iverilog_compile {
+                assert!(record
+                    .iverilog_compile
+                    .as_ref()
+                    .is_some_and(|inv| inv.success));
+            }
+        }
+        assert!(fs::read_dir(&scenario_dir).unwrap().all(|entry| {
+            entry
+                .unwrap()
+                .path()
+                .extension()
+                .is_none_or(|ext| ext != "sv")
+        }));
+        let fast_resume = run(&scenario, Some(TEST_RUNTIME_FINGERPRINT)).unwrap();
+        assert_eq!(serde_json::to_value(fast_resume.designs).unwrap(), original);
+        let source = scenario_dir.join(&report.designs[0].files[0]);
+        let bytes = fs::read(&source).unwrap();
+        fs::write(&source, "// changed\n").unwrap();
+        let error = run(&scenario, Some(TEST_RUNTIME_FINGERPRINT)).unwrap_err();
+        assert!(error
+            .to_string()
+            .contains("differs from regenerated source"));
+        assert_eq!(fs::read_to_string(&source).unwrap(), "// changed\n");
+        fs::write(&source, bytes).unwrap();
+        let checked_resume = run(&scenario, None).unwrap();
+        assert_eq!(
+            serde_json::to_value(checked_resume.designs).unwrap(),
+            original
+        );
+        scenario.config.group_design_modules = false;
+        let error = run(&scenario, None).unwrap_err();
+        assert!(error.to_string().contains("different source layout"));
         let _ = fs::remove_dir_all(out_root);
     }
 
@@ -17657,7 +17778,7 @@ mod tests {
         cli.skip_yosys = true;
 
         let mut generator = Generator::new(scenario.config.clone());
-        let prepared = prepare_design(&mut generator, &scenario_dir, 0, SvVersion::Sv2012).unwrap();
+        let prepared = prepare_design(&mut generator, &scenario_dir, 0, &scenario.config).unwrap();
         let report = run_design_tools(&cli, &prepared, None).unwrap();
 
         assert_eq!(report.metrics, prepared.metrics);
@@ -17702,7 +17823,7 @@ mod tests {
         fs::create_dir_all(&scenario_dir).expect("create scenario dir");
 
         let mut generator = Generator::new(scenario.config.clone());
-        let prepared = prepare_design(&mut generator, &scenario_dir, 0, SvVersion::Sv2012).unwrap();
+        let prepared = prepare_design(&mut generator, &scenario_dir, 0, &scenario.config).unwrap();
 
         assert_eq!(
             prepared.hierarchy.library_modules,
@@ -17749,7 +17870,7 @@ mod tests {
         cli.skip_yosys = true;
 
         let mut generator = Generator::new(scenario.config.clone());
-        let prepared = prepare_design(&mut generator, &scenario_dir, 0, SvVersion::Sv2012).unwrap();
+        let prepared = prepare_design(&mut generator, &scenario_dir, 0, &scenario.config).unwrap();
         let report = run_design_tools(&cli, &prepared, None).unwrap();
 
         write_design_scenario_manifest(&scenario_dir, &scenario, std::slice::from_ref(&report))
@@ -18477,6 +18598,7 @@ mod tests {
                 index: 0,
                 top: "top".into(),
                 files: vec![],
+                grouped_sv_path: None,
                 modules: vec![],
                 hierarchy: HierarchyFacts::default(),
                 metrics: DesignMetrics::default(),
@@ -18549,9 +18671,9 @@ mod tests {
         let scenario_dir = out_root.join(&scenario.name);
         fs::create_dir_all(&scenario_dir).unwrap();
         let mut generator = Generator::new(scenario.config.clone());
-        let prepared = prepare_design(&mut generator, &scenario_dir, 0, SvVersion::Sv2012).unwrap();
-        for module in &prepared.modules {
-            fs::write(&module.sv_path, &module.sv_text).unwrap();
+        let prepared = prepare_design(&mut generator, &scenario_dir, 0, &scenario.config).unwrap();
+        for file in &prepared.files {
+            fs::write(&file.sv_path, &file.sv_text).unwrap();
         }
         let report = run_design_tools(&cli, &prepared, None).unwrap();
         let column = report.netlist_equiv.expect("the column ran");
