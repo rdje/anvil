@@ -28326,3 +28326,9 @@ A true dual-port memory pairs each write address with the read address
 at the same slot. The emitter suppresses A's write when B writes the same
 address. The two clocked read assignments sample the old contents, and
 their dependency and proof identities carry the individual slots.
+
+Two wrappers with matching local signatures can instantiate memories
+with different read addresses. Structural dedup now includes the child
+definition and parameter bindings for each instance. Equivalent child
+definitions are rewritten first, making their wrappers eligible on the
+next iteration.

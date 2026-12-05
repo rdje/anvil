@@ -433,7 +433,7 @@ separate flag namespace; its flags are tabled under
 | `--fsm-mealy-prob`      | 0.0      | Per-FSM probability the FSM output is Mealy (depends on the current input too), not Moore; only effective with `--fsm-prob > 0` (decision `0024`) |
 | `--multi-clock-prob`    | 0.0      | Per-module probability of multi-clock CDC promotion |
 | `--cdc-synchronizer-stages` | 2    | Destination-domain flop count in a generated CDC synchronizer chain (≥ 2) |
-| `--hierarchy-module-dedup` | off   | Enable the opt-in structural hierarchy module-dedup pass (on-only flag) |
+| `--hierarchy-module-dedup` | off   | Merge modules with matching local structure and child bindings (on-only flag) |
 | `--hierarchy-semantic-module-dedup` | off | Enable the opt-in bounded-semantic hierarchy module-dedup pass (on-only flag) |
 | `--hierarchy-sequential-module-dedup` | off | Enable the opt-in bounded-sequential whole-module dedup pass (on-only flag) |
 | `--bisimulation-flop-merge` | off  | Enable the opt-in bounded bisimulation flop-merge pass (on-only flag) |

@@ -1665,7 +1665,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    the ordered memory IR and account for current addresses in analysis.
    Authored byte-masked writes retain independent lane enables in inference.
    Authored true dual-port memory has two registered reads and two writes
-   on the shared clock. Generation and hierarchy routing are next in the
+   on the shared clock. Structural dedup preserves distinct child memory
+   definitions. Generation and hierarchy routing are next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

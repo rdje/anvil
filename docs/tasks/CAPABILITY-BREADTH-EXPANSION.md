@@ -624,7 +624,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Status: `active`
   Goal: `Memory forms: true dual port, partial write, asynchronous read.`
   Acceptance: `New memory kinds beyond the two fixed templates, kept inferrable. Compare what Yosys infers against each form.`
-  Children: `CAPABILITY-BREADTH-EXPANSION.7d.1`, `CAPABILITY-BREADTH-EXPANSION.7d.2a`, `CAPABILITY-BREADTH-EXPANSION.7d.2b`, `CAPABILITY-BREADTH-EXPANSION.7d.2`, `CAPABILITY-BREADTH-EXPANSION.7d.3`, `CAPABILITY-BREADTH-EXPANSION.7d.4`, `CAPABILITY-BREADTH-EXPANSION.7d.5`, `CAPABILITY-BREADTH-EXPANSION.7d.6`, `CAPABILITY-BREADTH-EXPANSION.7d.7`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7d.1`, `CAPABILITY-BREADTH-EXPANSION.7d.2a`, `CAPABILITY-BREADTH-EXPANSION.7d.2b`, `CAPABILITY-BREADTH-EXPANSION.7d.2`, `CAPABILITY-BREADTH-EXPANSION.7d.3`, `CAPABILITY-BREADTH-EXPANSION.7d.4`, `CAPABILITY-BREADTH-EXPANSION.7d.5`, `CAPABILITY-BREADTH-EXPANSION.7d.5a`, `CAPABILITY-BREADTH-EXPANSION.7d.6`, `CAPABILITY-BREADTH-EXPANSION.7d.7`
   Verification: `pending`
   Commit: `pending`
 
@@ -691,6 +691,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Acceptance: `Give the two read endpoints separate identities. Verify independent addresses and write enables, deterministic same-address collisions and two inferred read and write ports.`
   Verification: `2026-12-05. MemKind::TrueDualPort requires two matched read/write address bindings on a one-bit clock input and preserves each read slot in dependencies, proof leaves and path handles. Provenance includes port B's address, data and enable. The public Rust emitter's result passes the 256-pattern fixture in Icarus and Verilator, including 16 same-address collisions and 48 simultaneous writes to distinct addresses. Yosys infers one $mem_v2 with two reads and two writes on the same clock, distinct read addresses and result bits, and zero read transparency. Both synthesis plans and lint are warning-clean. Twenty-four memory-related tests, 15 legacy CLI and nine MCP parity cases against 8f7219e0, six canonical exports and the pinned checks pass.`
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.5 — emit true dual-port memory`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.5a`
+  Status: `done`
+  Goal: `Keep distinct instantiated definitions through structural hierarchy deduplication.`
+  Acceptance: `Place two asynchronous memory leaves with the same interface behind separate wrappers. One leaf reads raddr and the other reads waddr. Write 0x5a to word 0 and 0xa5 to word 1, then observe addresses 0 and 1 concurrently. At 19abe5fb structural dedup redirects both wrappers to the first leaf and the outputs change from 5a/a5 to 5a/5a. Preserve both bindings and confirm that identical children and their parents still merge. Resolve before .7d.6 so opt-in nested generation retains its memory behavior.`
+  Verification: `2026-12-05. Structural dedup now groups by the local signature and each resolved child definition and parameter binding. The changed Rust regression fails on 19abe5fb (two removed, expected zero) and passes after the fix. All 19 dedup tests pass. The standalone public-API memory design keeps both wrappers and emits byte-identical RTL before and after dedup. Icarus returns 5a/a5, matching the original design. The identical-child control still merges two definitions over successive iterations. Fifteen legacy CLI cases, nine MCP provenance cases, the canonical exports and the pinned checks pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.5a — preserve child bindings`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.6`
   Status: `pending`
@@ -812,6 +819,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.2.1 | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | `done` | The current read address and memory-state identity appear in dependency and depth reports. |
 | 4.3 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `done` | Authored byte-masked writes validate, preserve disabled bytes and infer per-byte enables. |
 | 4.4 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `done` | Two full ports retain independent read endpoints and give B write priority on a shared address. |
+| 4.4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.5a` | `done` | Nested memories keep their distinct child bindings through structural deduplication. |
 | 4.5 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `pending` | Expose generation and route each memory control through hierarchy. |
 | 4.6 | `CAPABILITY-BREADTH-EXPANSION.7d.7` | `pending` | Verify each generated shape and report its coverage. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
@@ -1012,6 +1020,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.5a` | Public-API nested memory reproduction, Icarus before and after, identical-child control, 19 dedup tests, legacy and canonical comparisons. | The previous merge changed B from a5 to 5a. The fix preserves both wrapper definitions and produces 5a/a5. Identical children and their parents still merge. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.5` | IR slot validation and proof endpoints, 256 simulator patterns, Yosys inference and both synthesis plans, legacy and canonical comparisons. | Both reads sample the old word. Both distinct-address writes take effect, and B wins enabled same-address writes. One inferred memory contains two clocked ports in both directions. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.4` | IR validation and mask compaction, 256 patterns in both simulators, Yosys inference and both synthesis plans, legacy and canonical comparisons. | The read samples the old word. Disabled bytes retain their value, and Yosys retains two eight-bit write-enable groups in one memory. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | Authored reverse-ID address, registered control, 119 introspection and 21 memory-related tests, CLI and MCP comparisons, six canonical exports, pinned hygiene, all-targets and mdBook. | The address participates in support, adjacency, reach and three-step depth and path analysis. Legacy emissions and reports match. |
@@ -1084,6 +1093,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.5a` | `CAPABILITY-BREADTH-EXPANSION.7d.5a — preserve child bindings` | Structural dedup compares the child definition and parameter bindings at each instance slot. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `CAPABILITY-BREADTH-EXPANSION.7d.5 — emit true dual-port memory` | Adds two full ports with one clock, read-first timing and B collision priority. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `CAPABILITY-BREADTH-EXPANSION.7d.4 — emit byte-masked memory writes` | Binds and reports the byte mask and emits independent byte assignments. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | `CAPABILITY-BREADTH-EXPANSION.7d.3.2 — trace continuous read addresses` | Shares the combinational read-address edge across the affected analyses. |

@@ -3567,16 +3567,9 @@ fn evaluate_semantic_module_node(
 ///
 /// Two modules with the same signature have isomorphic ports
 /// (direction + width sequence), nodes (kind + width + operand
-/// structure), drives, flops, and instance interfaces (instance
-/// child-module names are intentionally excluded so that
-/// structurally-identical parents that instantiate distinctly-named
-/// but structurally-identical children share a signature).
-///
-/// First slice of hierarchy-aware identity (PNT-3). Future slices will
-/// use this signature to drive `Design::modules` deduplication when
-/// `IdentityMode::NodeId` is active and to extend the doctrine "NodeId
-/// = identity of an expression" up to "ModuleId = identity of a
-/// hierarchical module template".
+/// structure), drives, flops, and instance interfaces. Structural
+/// deduplication also checks the resolved child bindings, since equal
+/// local signatures can point to different child definitions.
 pub(crate) fn canonical_module_signature(module: &Module) -> u64 {
     // Phase 5 parameter-aware identity (PHASE-5-PARAMETERIZATION.2.3).
     // A parameterized module is width-homogeneous by the
@@ -3685,10 +3678,7 @@ pub(crate) fn canonical_module_signature(module: &Module) -> u64 {
     }
     h = fnv1a_64_u64(h, module.instances.len() as u64);
     for instance in &module.instances {
-        // Intentionally exclude instance.module (child module name) and
-        // instance.name (instance identifier) so that
-        // structurally-identical parents that instantiate distinctly-named
-        // children still share a signature.
+        // Record the local interface. Deduplication compares child bindings separately.
         h = fnv1a_64_u32(h, instance.role as u32);
         h = fnv1a_64_u64(h, instance.inputs.len() as u64);
         for (port, node_id) in &instance.inputs {

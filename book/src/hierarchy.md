@@ -685,11 +685,14 @@ those modules can still be merged only if they have duplicate structural
 signatures. The cleanup removes definitions made dead by the merge
 itself.
 
-The original `hierarchy_module_dedup` proof boundary remains
-structural. It groups by canonical structure and does not try to prove
-that two different gate sequences compute the same function. That
-structural-only boundary is still regression-protected with a
-pass-through module versus a `Not(Not(input))` module.
+`hierarchy_module_dedup` requires matching local structure, resolved
+child definitions and instance parameter bindings. Each iteration rewrites
+merged child definitions to the survivor, so their parents can merge on
+the next iteration. For example, two wrappers can wire identical ports
+to memories with different internal read addresses. The wrappers keep
+their separate definitions even when their local signatures match.
+Different gate sequences also keep their separate structural identities,
+including `input` versus `Not(Not(input))`.
 
 `HIERARCHY-SEMANTIC-IDENTITY.1` and `.2` add a separate, default-off
 semantic layer: `Config::hierarchy_semantic_module_dedup`. It runs only
@@ -763,9 +766,8 @@ Sequential modules, memories, FSMs, parameterized templates,
 aggregate-projected modules, mismatched interfaces, wider input-support
 cases, larger cones, wrappers with too many instances, wrappers whose
 children are outside the proof boundary, and ancestor/descendant merge
-groups remain distinct unless the structural dedup pass also proves them
-identical by canonical signature. This is not an arbitrary hierarchy
-equivalence engine.
+groups remain distinct unless the structural dedup pass matches their local
+structure and child bindings.
 
 `DesignMetrics.semantic_module_signatures` records a compact
 deterministic hash of each module's bounded semantic proof (`null` for

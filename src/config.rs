@@ -866,14 +866,11 @@ pub struct Config {
 
     /// When `true`, the generator runs `crate::ir::dedup::dedup_modules`
     /// after `generate_design` finishes assembling the design's
-    /// modules. The pass collapses every group of `Module`s in
-    /// `design.modules` that share a canonical structural signature
-    /// (the same FNV-1a 64-bit hash recorded in
-    /// `DesignMetrics.canonical_module_signatures`) to a single
-    /// surviving entry and rewrites every `Instance.module`
-    /// reference in the surviving Modules so they point at the
-    /// survivor. The top module is never merged away. The pass is
-    /// opt-in: `default = false` preserves existing behaviour.
+    /// modules. The pass groups modules by the local signature in
+    /// `DesignMetrics.canonical_module_signatures` and the resolved child
+    /// definitions and parameter bindings. It keeps one definition per
+    /// group and rewrites affected instances to reference the survivor.
+    /// The top module always survives. The default is `false`.
     /// First slice: `HIERARCHY-AWARE-IDENTITY.4` — see
     /// `docs/tasks/HIERARCHY-AWARE-IDENTITY.md`.
     #[serde(default)]

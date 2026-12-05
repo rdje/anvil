@@ -338,7 +338,9 @@ mix; weighted child complexity; reuse histogram
 (`instantiated_module_histogram`).
 
 `canonical_module_signatures` includes the memory input bindings and the FSM
-transition and output tables for modules that contain those blocks.
+transition and output tables for modules that contain those blocks. The
+signature describes local structure. Structural dedup also compares the
+resolved child definitions and parameter bindings at each instance.
 
 ### 6.4 `coverage` — adversarial-matrix coverage facts
 

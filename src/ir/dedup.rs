@@ -3,10 +3,9 @@
 //! Optional, opt-in. When `Config::hierarchy_module_dedup` is `true`,
 //! `Generator::generate_design` calls `dedup_modules` after the
 //! per-Module finalisation passes (compact, flop-merge, gate-merge)
-//! have run. The pass collapses every group of `Module`s in
-//! `design.modules` that share a canonical structural signature to a
-//! single surviving entry and rewrites every `Instance.module`
-//! reference in the surviving Modules so they point at the survivor.
+//! have run. The pass groups modules by their canonical structural
+//! signature and their resolved child bindings. It keeps one definition
+//! per group and points each affected instance at its survivor.
 //! If at least one merge occurred, it then prunes module definitions
 //! that were reachable before dedup but are no longer reachable from
 //! `Design::top`. Pre-existing under-instantiated library definitions
@@ -18,9 +17,9 @@
 //!
 //! The canonical signature is the same FNV-1a 64-bit hash used by
 //! `DesignMetrics.canonical_module_signatures` (`HIERARCHY-AWARE-IDENTITY.1`
-//! / r85). It deliberately excludes `Instance.module` and
-//! `Instance.name`, so two structurally-identical Modules whose
-//! children have distinct names still share a signature.
+//! / r85). The key also records each instance's child definition and
+//! parameter overrides. Rewriting merged child names lets their parents
+//! become eligible on a later iteration.
 //!
 //! `dedup_semantic_modules` is separate and default-off. It uses a
 //! bounded whole-module truth-table proof for pure-combinational
@@ -35,9 +34,8 @@ use crate::metrics::{
 };
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-/// Iteratively collapse `Module` definitions that share a canonical
-/// structural signature. Returns the number of Modules removed across
-/// all fixed-point iterations.
+/// Iteratively collapse `Module` definitions with matching local structure
+/// and child bindings. Returns the number removed across all iterations.
 ///
 /// **Top module is never merged away.** The top is excluded from
 /// grouping, so non-top modules may still merge with each other even
@@ -126,16 +124,27 @@ fn dedup_modules_once(design: &mut Design) -> usize {
     if design.modules.len() <= 1 {
         return 0;
     }
-    // Group Modules by canonical signature (excluding the top so it
-    // cannot be merged away under any circumstance).
+    // The local signature describes a wrapper's shape. Its resolved child
+    // bindings must also agree for replacing the wrapper to preserve behavior.
     let top_name = design.top.clone();
-    let mut groups: BTreeMap<u64, Vec<usize>> = BTreeMap::new();
+    let mut groups: BTreeMap<_, Vec<usize>> = BTreeMap::new();
     for (idx, module) in design.modules.iter().enumerate() {
         if module.name == top_name {
             continue;
         }
         let sig = canonical_module_signature(module);
-        groups.entry(sig).or_default().push(idx);
+        let children: Vec<_> = module
+            .instances
+            .iter()
+            .map(|instance| {
+                (
+                    instance.id,
+                    instance.module.as_str(),
+                    instance.param_bindings.as_slice(),
+                )
+            })
+            .collect();
+        groups.entry((sig, children)).or_default().push(idx);
     }
 
     // Build the rename map from merged-away names to survivor names.
@@ -1351,7 +1360,7 @@ mod tests {
     }
 
     #[test]
-    fn dedup_prunes_modules_made_unreachable_by_a_merge() {
+    fn dedup_keeps_distinct_child_bindings_and_merges_equivalent_wrappers() {
         let child_a = trivial_leaf("child_a");
         let mut child_b = trivial_leaf("child_b");
         child_b.nodes.push(Node::Gate {
@@ -1389,24 +1398,24 @@ mod tests {
         });
         top.drives.push((1, 0));
 
-        let mut design = Design {
+        let design = Design {
             top: "top".into(),
             modules: vec![child_a, child_b, parent_a, parent_b, top],
         };
 
-        let removed = dedup_modules(&mut design);
-        assert_eq!(
-            removed, 2,
-            "one duplicate parent and its now-unreachable child should be removed"
-        );
-        let names: Vec<_> = design.modules.iter().map(|m| m.name.as_str()).collect();
-        assert_eq!(names, vec!["child_a", "parent_a", "top"]);
-        let top_after = design
-            .modules
+        let mut distinct = design.clone();
+        assert_eq!(dedup_modules(&mut distinct), 0);
+        assert_eq!(distinct.modules[4].instances[1].module, "parent_b");
+
+        let mut identical = design;
+        identical.modules[1] = trivial_leaf("child_b");
+        assert_eq!(dedup_modules(&mut identical), 2);
+        let names: Vec<_> = identical.modules.iter().map(|m| m.name.as_str()).collect();
+        assert_eq!(names, ["child_a", "parent_a", "top"]);
+        assert!(identical.modules[2]
+            .instances
             .iter()
-            .find(|module| module.name == "top")
-            .expect("top survived");
-        assert!(top_after.instances.iter().all(|i| i.module == "parent_a"));
+            .all(|i| i.module == "parent_a"));
     }
 
     #[test]

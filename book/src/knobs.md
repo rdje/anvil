@@ -1216,9 +1216,9 @@ for the full walk-through, including the strip-the-token-and-`diff` proof.
 - `hierarchy_module_dedup` — opt-in `bool`, default `false`. When
   `true`, the generator runs the post-finalisation module-dedup pass
   (`src/ir/dedup.rs`) after `generate_design` has assembled and
-  finalised every `Module`. The pass groups `Design::modules` by the
-  same canonical FNV-1a structural signature recorded in
-  `DesignMetrics.canonical_module_signatures`, keeps one survivor per
+  finalised every `Module`. The pass groups `Design::modules` by their
+  canonical local signatures, resolved child definitions and instance
+  parameter bindings. It keeps one survivor per
   group (the lexicographically-smallest module name; the top module is
   never merged away), rewrites every `Instance.module` reference in the
   surviving modules to point at the survivor, and drops the merged-away

@@ -2871,6 +2871,9 @@ In code (constructors / generator):
 - Authored `MemKind::TrueDualPort` validates two read/write bindings on
   one clock. Its two registered read slots retain separate dependency and
   proof endpoints, and its write process gives B same-address priority.
+- Structural dedup compares the resolved child and parameter bindings at
+  each instance slot in addition to the local module signature. It
+  rewrites equivalent children before considering their wrappers again.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its
