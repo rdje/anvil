@@ -2868,6 +2868,9 @@ In code (constructors / generator):
 - Authored `MemKind::ByteWrite` binds one mask bit per byte. Validation,
   compaction and signatures include that binding. The emitter reuses the
   ordinary slice renderer for data and enables, including constant bindings.
+- Authored `MemKind::TrueDualPort` validates two read/write bindings on
+  one clock. Its two registered read slots retain separate dependency and
+  proof endpoints, and its write process gives B same-address priority.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

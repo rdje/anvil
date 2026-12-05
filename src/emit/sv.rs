@@ -922,9 +922,17 @@ fn to_sv_with_modules(
         let edge = clock_edge(m, clock);
         for mem in &m.memories {
             writeln!(out, "    always_ff @({edge} {clk}) begin").unwrap();
-            for port in &mem.write_ports {
-                let we = node_ref(port.enable, m, &names);
+            for (slot, port) in mem.write_ports.iter().enumerate() {
+                let enable = node_ref(port.enable, m, &names);
                 let waddr = node_ref(port.address, m, &names);
+                let write_condition = if mem.kind == MemKind::TrueDualPort && slot == 0 {
+                    let port_b = &mem.write_ports[1];
+                    let we_b = node_ref(port_b.enable, m, &names);
+                    let addr_b = node_ref(port_b.address, m, &names);
+                    format!("{enable} && !({we_b} && {waddr} == {addr_b})")
+                } else {
+                    enable
+                };
                 if let Some(mask) = port.byte_enable {
                     for lane in 0..mem.data_width / 8 {
                         let lo = 8 * lane;
@@ -933,14 +941,19 @@ fn to_sv_with_modules(
                         let byte = render_node_slice(m, &names, port.data, hi, lo);
                         writeln!(
                             out,
-                            "        if ({we} && {lane_enable}) mem_{}[{waddr}][{hi}:{lo}] <= {byte};",
+                            "        if ({write_condition} && {lane_enable}) mem_{}[{waddr}][{hi}:{lo}] <= {byte};",
                             mem.id
                         )
                         .unwrap();
                     }
                 } else {
                     let wdata = node_ref(port.data, m, &names);
-                    writeln!(out, "        if ({we}) mem_{}[{waddr}] <= {wdata};", mem.id).unwrap();
+                    writeln!(
+                        out,
+                        "        if ({write_condition}) mem_{}[{waddr}] <= {wdata};",
+                        mem.id
+                    )
+                    .unwrap();
                 }
             }
             let reads = mem

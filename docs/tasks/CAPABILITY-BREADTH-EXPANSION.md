@@ -686,11 +686,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.4 — emit byte-masked memory writes`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.5`
-  Status: `pending`
+  Status: `done`
   Goal: `Support authored true dual-port memory on one clock.`
   Acceptance: `Give the two read endpoints separate identities. Verify independent addresses and write enables, deterministic same-address collisions and two inferred read and write ports.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. MemKind::TrueDualPort requires two matched read/write address bindings on a one-bit clock input and preserves each read slot in dependencies, proof leaves and path handles. Provenance includes port B's address, data and enable. The public Rust emitter's result passes the 256-pattern fixture in Icarus and Verilator, including 16 same-address collisions and 48 simultaneous writes to distinct addresses. Yosys infers one $mem_v2 with two reads and two writes on the same clock, distinct read addresses and result bits, and zero read transparency. Both synthesis plans and lint are warning-clean. Twenty-four memory-related tests, 15 legacy CLI and nine MCP parity cases against 8f7219e0, six canonical exports and the pinned checks pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.5 — emit true dual-port memory`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.6`
   Status: `pending`
@@ -811,7 +811,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.2 | `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | `done` | The authored async read emits and validates with the verified inference shape. |
 | 4.2.1 | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | `done` | The current read address and memory-state identity appear in dependency and depth reports. |
 | 4.3 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `done` | Authored byte-masked writes validate, preserve disabled bytes and infer per-byte enables. |
-| 4.4 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `pending` | Implement and validate two full ports. |
+| 4.4 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `done` | Two full ports retain independent read endpoints and give B write priority on a shared address. |
 | 4.5 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `pending` | Expose generation and route each memory control through hierarchy. |
 | 4.6 | `CAPABILITY-BREADTH-EXPANSION.7d.7` | `pending` | Verify each generated shape and report its coverage. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
@@ -1012,6 +1012,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.5` | IR slot validation and proof endpoints, 256 simulator patterns, Yosys inference and both synthesis plans, legacy and canonical comparisons. | Both reads sample the old word. Both distinct-address writes take effect, and B wins enabled same-address writes. One inferred memory contains two clocked ports in both directions. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.4` | IR validation and mask compaction, 256 patterns in both simulators, Yosys inference and both synthesis plans, legacy and canonical comparisons. | The read samples the old word. Disabled bytes retain their value, and Yosys retains two eight-bit write-enable groups in one memory. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | Authored reverse-ID address, registered control, 119 introspection and 21 memory-related tests, CLI and MCP comparisons, six canonical exports, pinned hygiene, all-targets and mdBook. | The address participates in support, adjacency, reach and three-step depth and path analysis. Legacy emissions and reports match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | Public authored IR emission, 256-pattern reference in both simulators, Yosys inference, both synthesis plans, clock and cycle checks, and legacy comparisons. | The emitted read follows its address between edges. A local asynchronous feedback cycle is rejected, and registered feedback validates. Legacy cases match. |
@@ -1083,6 +1084,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.5` | `CAPABILITY-BREADTH-EXPANSION.7d.5 — emit true dual-port memory` | Adds two full ports with one clock, read-first timing and B collision priority. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `CAPABILITY-BREADTH-EXPANSION.7d.4 — emit byte-masked memory writes` | Binds and reports the byte mask and emits independent byte assignments. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | `CAPABILITY-BREADTH-EXPANSION.7d.3.2 — trace continuous read addresses` | Shares the combinational read-address edge across the affected analyses. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | `CAPABILITY-BREADTH-EXPANSION.7d.3.1 — emit asynchronous memory reads` | Adds the authored continuous read and validates local address dependencies. |

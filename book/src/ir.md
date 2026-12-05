@@ -677,6 +677,15 @@ sessions.
   `memory_provenance` query exposes the mask's cone as `byte_enable_support`
   with target `mem:<id>.byte_en`.
 
+  For `MemKind::TrueDualPort`, put A and B in `write_ports` and put those
+  two ports' address node IDs in `read_addresses` in the same order. Each
+  port reads from its own address on the module clock. Both reads sample
+  the old word on that edge. When both ports write different addresses,
+  both writes take effect. When both write address 3, the word at address
+  3 takes B's data. The read slots have separate endpoint identities
+  (`mem:0` and `mem:0.1` for memory zero), and `memory_provenance` reports
+  B's address, write data and enable under `port_b`.
+
   The emitter
   renders the empirically-validated synchronous-write /
   registered-read template that Yosys infers as `$mem_v2`

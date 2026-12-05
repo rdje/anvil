@@ -28321,3 +28321,8 @@ It shares the registered read process so a same-edge read sees the old
 word. The mask is a memory source with its own provenance cone, even when
 it has no consumers elsewhere. The emitter slices constant mask and data
 bindings into sized literals.
+
+A true dual-port memory pairs each write address with the read address
+at the same slot. The emitter suppresses A's write when B writes the same
+address. The two clocked read assignments sample the old contents, and
+their dependency and proof identities carry the individual slots.

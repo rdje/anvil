@@ -497,12 +497,15 @@ always-present `results`, omitted via `skip_serializing_if`):
   — the `memory_provenance` payload: per inferrable memory block, its **port
   provenance**. A `MemoryProvenance` is, per memory: `mem` (id, addressed
   `"mem:<id>"`), the structural shape `addr_width` / `data_width` / `kind`
-  (`"single_port"`, `"simple_dual_port"`, `"async_read"` or `"byte_write"`) /
+  (`"single_port"`, `"simple_dual_port"`, `"async_read"`, `"byte_write"` or `"true_dual_port"`) /
   `single_port`, and the `SupportCone` of
   the address, data and enable bindings — `read_addr_support` / `write_addr_support` /
   `write_data_support` / `write_enable_support` (each a full support cone, `target`
   `"mem:<id>.<port>"`). Authored byte-masked memories also include
-  `byte_enable_support` with target `"mem:<id>.byte_en"`. It is the query that **opens the registered-read
+  `byte_enable_support` with target `"mem:<id>.byte_en"`. Authored true dual-port
+  memories include `port_b` with `address_support`, `write_data_support` and
+  `write_enable_support`. The targets end in `.addr_b`, `.wdata_b` and `.we_b`.
+  The top-level binding fields describe port A. The query opens the registered-read
   boundary**: support cones terminate at a registered `MemRead`
   (counted, listed nowhere); `memory_provenance` instead reports what drives a
   memory's *input* ports — built by the **same** support-cone machinery, without

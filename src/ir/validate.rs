@@ -481,14 +481,22 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
                 reason: "addr_width and data_width must be >= 1",
             });
         }
-        if mem.write_ports.len() != 1 || mem.read_addresses.len() != 1 {
+        let dual_port = mem.kind == MemKind::TrueDualPort;
+        let port_count = if dual_port { 2 } else { 1 };
+        if mem.write_ports.len() != port_count || mem.read_addresses.len() != port_count {
             return Err(ValidateError::BadMemory {
                 mem: mem.id,
-                reason: "memory kind requires one write port and one read port",
+                reason: if dual_port {
+                    "true dual-port memory requires two write ports and two read ports"
+                } else {
+                    "memory kind requires one write port and one read port"
+                },
             });
         }
-        if matches!(mem.kind, MemKind::AsyncRead | MemKind::ByteWrite)
-            && !m.clock.is_some_and(|port| is_one_bit_input(m, port))
+        if matches!(
+            mem.kind,
+            MemKind::AsyncRead | MemKind::ByteWrite | MemKind::TrueDualPort
+        ) && !m.clock.is_some_and(|port| is_one_bit_input(m, port))
         {
             return Err(ValidateError::BadMemory {
                 mem: mem.id,
@@ -502,7 +510,11 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
                 reason: "byte-write memory requires at least two whole bytes per word",
             });
         }
-        if mem.write_ports[0].byte_enable.is_some() != byte_write {
+        if mem
+            .write_ports
+            .iter()
+            .any(|port| port.byte_enable.is_some() != byte_write)
+        {
             return Err(ValidateError::BadMemory {
                 mem: mem.id,
                 reason: "exactly the byte-write kind requires a byte enable",
@@ -542,12 +554,16 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
                 });
             }
         }
-        if matches!(mem.kind, crate::ir::MemKind::SinglePort)
-            && mem.read_addresses[0] != mem.write_ports[0].address
+        if matches!(mem.kind, MemKind::SinglePort | MemKind::TrueDualPort)
+            && mem
+                .read_addresses
+                .iter()
+                .zip(&mem.write_ports)
+                .any(|(&read_address, write)| read_address != write.address)
         {
             return Err(ValidateError::BadMemory {
                 mem: mem.id,
-                reason: "SinglePort memory must share one address (raddr == waddr)",
+                reason: "each read/write port must share one address",
             });
         }
     }

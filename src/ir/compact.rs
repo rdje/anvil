@@ -7703,6 +7703,71 @@ mod tests {
     }
 
     #[test]
+    fn true_dual_port_memory_keeps_both_read_endpoints() {
+        use crate::introspect::analyze::{module_longest_path, module_memory_provenance};
+        use crate::ir::{validate::ValidateError, Direction, MemKind, MemoryWritePort, Port};
+
+        let mut m = memory_leaf(4, 8, MemKind::TrueDualPort);
+        assert!(matches!(validate(&m), Err(ValidateError::BadMemory { .. })));
+        let enable_b = push_primary(&mut m, 8, 1);
+        let addr_a = m.memories[0].write_ports[0].address;
+        let addr_b = m.memories[0].read_addresses[0];
+        m.memories[0].write_ports.push(MemoryWritePort {
+            enable: enable_b,
+            address: addr_b,
+            data: 3, // wdata_b
+            byte_enable: None,
+        });
+        m.memories[0].read_addresses = vec![addr_a, addr_a];
+        assert!(matches!(validate(&m), Err(ValidateError::BadMemory { .. })));
+        m.memories[0].read_addresses[1] = addr_b;
+
+        let read_b = m.nodes.len() as NodeId;
+        m.nodes.push(Node::MemRead {
+            mem: 0,
+            read_port: 1,
+            width: 8,
+        });
+        m.outputs.push(Port {
+            id: 9,
+            name: "rdata_b".into(),
+            width: 8,
+            dir: Direction::Out,
+        });
+        m.drives.push((9, read_b));
+        validate(&m).expect("both full ports share their own address");
+        compact_node_ids(&mut m);
+        validate(&m).expect("compaction keeps both read ports and their sources");
+
+        let read_a = m.drives[0].1;
+        let read_b = m.drives[1].1;
+        assert_ne!(deps_of(&m, read_a), deps_of(&m, read_b));
+        let mut endpoints = HashMap::new();
+        for (port, read) in [(0, read_a), (1, read_b)] {
+            assert_eq!(
+                collect_leaf_endpoints(&m, read, &mut endpoints, None),
+                BTreeSet::from([LeafEndpoint::MemRead {
+                    mem: 0,
+                    read_port: port,
+                    width: 8
+                }])
+            );
+        }
+
+        let paths = module_longest_path(&m, None).longest_path;
+        assert_eq!(paths[0].leaf.as_ref().unwrap().name, "mem:0");
+        assert_eq!(paths[1].leaf.as_ref().unwrap().name, "mem:0.1");
+        let result = module_memory_provenance(&m, Some("mem:0"));
+        let memory = &result.memory_provenance[0];
+        assert_eq!(memory.kind, "true_dual_port");
+        assert_eq!(memory.read_addr_support.support_inputs, ["waddr"]);
+        let port_b = memory.port_b.as_ref().unwrap();
+        assert_eq!(port_b.address_support.support_inputs, ["raddr"]);
+        assert_eq!(port_b.write_data_support.support_inputs, ["wdata_b"]);
+        assert_eq!(port_b.write_enable_support.support_inputs, ["i_8"]);
+    }
+
+    #[test]
     fn memread_keeps_memory_source_cones_through_compaction() {
         let mut m = memory_leaf(4, 8, crate::ir::MemKind::SimpleDualPort);
         // Put a dead node before the write-data gate so its id must change.

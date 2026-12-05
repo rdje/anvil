@@ -935,6 +935,8 @@ pub enum MemKind {
     AsyncRead,
     /// One clocked write port with byte enables and an independent registered read.
     ByteWrite,
+    /// Two shared-clock read/write ports. Port B wins enabled same-address writes.
+    TrueDualPort,
 }
 
 /// Input bindings of one clocked write port.

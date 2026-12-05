@@ -623,7 +623,7 @@ pub struct MemoryProvenance {
     /// Data (word) width in bits (`Memory::data_width`).
     pub data_width: u32,
     /// Stable string from [`MemKind`]. The current values are `"single_port"`,
-    /// `"simple_dual_port"`, `"async_read"`, and `"byte_write"`.
+    /// `"simple_dual_port"`, `"async_read"`, `"byte_write"`, and `"true_dual_port"`.
     pub kind: String,
     /// Whether the read and write addresses are the same cone
     /// (`MemKind::SinglePort`) ⇒ `read_addr_support == write_addr_support`.
@@ -643,6 +643,20 @@ pub struct MemoryProvenance {
     /// Support cone feeding the byte enables, when present. Its target is `"mem:<id>.byte_en"`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub byte_enable_support: Option<SupportCone>,
+    /// The second port of a true dual-port memory.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub port_b: Option<MemoryPortProvenance>,
+}
+
+/// Input support for the second read/write port of a true dual-port memory.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MemoryPortProvenance {
+    /// Support for the port's shared read/write address (`"mem:<id>.addr_b"`).
+    pub address_support: SupportCone,
+    /// Support for write data (`"mem:<id>.wdata_b"`).
+    pub write_data_support: SupportCone,
+    /// Support for write enable (`"mem:<id>.we_b"`).
+    pub write_enable_support: SupportCone,
 }
 
 /// [`QUERY_FSM_PROVENANCE`] payload. A pure projection of the [`Fsm`] the generator
@@ -1447,6 +1461,7 @@ fn memory_provenance_with(
             MemKind::SimpleDualPort => "simple_dual_port",
             MemKind::AsyncRead => "async_read",
             MemKind::ByteWrite => "byte_write",
+            MemKind::TrueDualPort => "true_dual_port",
         };
         let write = mem.write_ports.first();
         MemoryProvenance {
@@ -1462,6 +1477,11 @@ fn memory_provenance_with(
             byte_enable_support: write
                 .and_then(|port| port.byte_enable)
                 .map(|mask| port_cone("byte_en", Some(mask))),
+            port_b: mem.write_ports.get(1).map(|port| MemoryPortProvenance {
+                address_support: port_cone("addr_b", Some(port.address)),
+                write_data_support: port_cone("wdata_b", Some(port.data)),
+                write_enable_support: port_cone("we_b", Some(port.enable)),
+            }),
         }
     };
 
