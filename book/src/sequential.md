@@ -44,6 +44,11 @@ The per-flop domain tag selects a declared clock and reset pair. Library
 callers building their own IR can also choose synchronous, asynchronous, or
 resetless flops. The emitter groups these by domain and reset kind. [Reset kinds in the IR](ir.md)
 
+Ordinary DUT generation still chooses asynchronous reset. The next generator
+extension uses the existing synchronous-reset representation in that same
+declared clock domain. The other accepted flop forms have separate work for
+the clock and reset interfaces, initial state, and explicit enable behavior.
+
 The K=1 default is byte-identical to pre-`MULTI-CLOCK-CDC` ANVIL
 (`Module.clock_domains.len() == 0` triggers the synthesised
 single-domain default in `Module::effective_clock_domains`);

@@ -267,9 +267,52 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `pending`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a`
-  Status: `pending`
+  Status: `active`
   Goal: `Flop forms: negedge clock, active-high async reset, sync reset, no reset, and if (en) enable.`
   Acceptance: `ANVIL has one flop template. Ruled first in 0134's order: all three tools accept every form, each reaches inference paths the current surface does not, and the IR already has a reset kind. Check the books non-goals and structural Rule 5 as you go, since Rule 5 covers per-flop polarity. Measure what each form reaches in Yosys, such as opt_dff producing enable and sync-reset cells, so the claim is shown and not assumed.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7a.1`, `CAPABILITY-BREADTH-EXPANSION.7a.2`, `CAPABILITY-BREADTH-EXPANSION.7a.3`, `CAPABILITY-BREADTH-EXPANSION.7a.4`, `CAPABILITY-BREADTH-EXPANSION.7a.5`, `CAPABILITY-BREADTH-EXPANSION.7a.6`
+  Verification: `2026-12-05 baseline. build_flop_leaf selects ResetKind::Async for ordinary generated flops. Emitter and validator already support authored Sync and None IR, as covered by TRUST-HARDENING.19b and .19e. Provenance reports each flop's reset kind. The clock-domain contract only carries ports and a label, so polarity, clock edge, resetless generation and explicit enable each need their own compatibility and state checks.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a — scope the accepted flip-flop forms`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.1`
+  Status: `pending`
+  Goal: `Generate synchronous resets on ordinary DUT flops behind a default-off knob.`
+  Acceptance: `Reuse ResetKind::Sync and the existing domain-aware emitter. Keep reset active-low and keep specialized CDC, FSM and memory state on their existing paths. Expose flop_sync_reset_prob through the same configuration, CLI and MCP surfaces as other flop probabilities. Verify older configs and byte-identical omitted and zero-probability generation, exercise an enabled design through its normal CLI, and confirm the existing per-flop provenance reports the selected kind.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.2`
+  Status: `pending`
+  Goal: `Measure and gate synchronous reset on the settled generated design.`
+  Acceptance: `Expose a synchronous-reset flop count through the shared metric, including introspection schema and MCP. Add a tool_matrix scenario requiring the form to survive generation. Compare an enabled and a default design through the downstream tools. Identify the inferred reset cell using Yosys output and verify the reset timing in the oracle's common tool scope.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.3`
+  Status: `pending`
+  Goal: `Generate a declared active-high asynchronous reset form.`
+  Acceptance: `Preserve library and older-config compatibility, default output and domain bindings. Keep the reset interface and event polarity consistent through the emitter, simulation setup, introspection and synthesis gate.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.4`
+  Status: `pending`
+  Goal: `Generate a declared falling-edge clock form.`
+  Acceptance: `Preserve positive-edge defaults, declared domain ownership and crossing rules. Verify the selected edge in emission, simulation timing, metrics and downstream inference.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.5`
+  Status: `pending`
+  Goal: `Generate resetless flops with an explicit initial-state contract.`
+  Acceptance: `Reuse ResetKind::None. Specify how unknown initial state and required control ports flow through generation, compaction, hierarchy and the oracle. Verify generated state and scope the settled metric and downstream gate to the supported behavior.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.6`
+  Status: `pending`
+  Goal: `Generate a controllable explicit flop enable.`
+  Acceptance: `Preserve the flop's intended hold and update semantics under shared clock and reset metadata. Verify the default path, lowered enable behavior, settled metric and inferred enable cells through the downstream gate.`
   Verification: `pending`
   Commit: `pending`
 
@@ -354,7 +397,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `CAPABILITY-BREADTH-EXPANSION.7a` | `pending` | **First among constructs:** one flop template today, and every form passes every tool. |
+| 1.1 | `CAPABILITY-BREADTH-EXPANSION.7a.1` | `pending` | Enable synchronous reset generation through the existing public IR. |
+| 1.2 | `CAPABILITY-BREADTH-EXPANSION.7a.2` | `pending` | Count and verify the synchronous reset form in generated designs. |
+| 1.3 | `CAPABILITY-BREADTH-EXPANSION.7a.3` | `pending` | Add the declared active-high async reset form. |
+| 1.4 | `CAPABILITY-BREADTH-EXPANSION.7a.4` | `pending` | Add the declared falling-edge clock form. |
+| 1.5 | `CAPABILITY-BREADTH-EXPANSION.7a.5` | `pending` | Define and generate resetless state. |
+| 1.6 | `CAPABILITY-BREADTH-EXPANSION.7a.6` | `pending` | Generate an explicit enabled flop. |
 | 2 | `CAPABILITY-BREADTH-EXPANSION.7b` | `pending` | Changes what a design computes, and it is where tools disagree. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
@@ -556,6 +604,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a` | Generator allocation, public reset-kind emission and validation, provenance, clock-domain contract and Rule 5. | Synchronous reset has an existing IR path. The other accepted forms have distinct interface or state obligations. |
 | `2026-06-17` | `CAPABILITY-BREADTH-EXPANSION` | `tree registered (docs-only); no code` | `registered` |
 | `2026-06-22` | `CAPABILITY-BREADTH-EXPANSION.2a` | `decision 0024 written; empirical probe — verilator -Wall 1800-2012/2017/2023 + yosys both modes + iverilog -g2012 all ACCEPT warning-clean on the (state_q, sel) Mealy decode; enum/typedef + packed multidim arrays probed NOT version-distinctive (accepted at every mode); INDEX + tree + docs/TASK_TREE.md updated; mem-arch + KM self-checks` | `done` (docs-only; no code; DUT byte-identical) |
 | `2026-06-22` | `CAPABILITY-BREADTH-EXPANSION.2b.1` | `cargo test green (full suite); snapshots 6/6 (Moore byte-identical); clippy -D warnings + fmt --check clean; downstream probe (seed 7, --fsm-prob 1.0 --fsm-mealy-prob 1.0) → 6 nested case(sel) decodes, ACCEPT warning-clean across Verilator -Wall 1800-2012/2017/2023 + Yosys both modes + Icarus -g2012; 2 new lib tests` | `done` (Mealy mechanism; default-off DUT byte-identical) |
@@ -576,6 +625,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a` | `CAPABILITY-BREADTH-EXPANSION.7a — scope the accepted flip-flop forms` | Assigns all accepted forms to slices and starts with synchronous reset generation. |
 | `CAPABILITY-BREADTH-EXPANSION` | `USABILITY-LANE-OWNERSHIP.1 — register 7 owner-directed usability/capability lanes + API-first decision 0017` | Tree registered (not yet started); frontier `.1` (SV up-opt design ADR) + `.2` (Mealy FSM design ADR) pending. |
 | `CAPABILITY-BREADTH-EXPANSION.2a` | `CAPABILITY-BREADTH-EXPANSION.2a — Mealy FSM output design ADR (decision 0024)` | Design ADR (docs-only). Pins the Mealy `(state_q, sel)` output model, `fsm_mealy_prob` knob, `num_mealy_fsm_modules` metric (schema `1.13`), `saw_mealy_fsm_design` gate, MCP surface. `.2` split into `.2a` (done) + `.2b` (proposed). |
 | `CAPABILITY-BREADTH-EXPANSION.2b.1` | `CAPABILITY-BREADTH-EXPANSION.2b.1 — Mealy FSM output mechanism (knob + IR + emitter + validate)` | First **code** slice of the lane. `Fsm.mealy_outputs` + `fsm_mealy_prob`/`--fsm-mealy-prob` + the emitter nested `case(state_q)→case(sel)` Mealy decode + validate + dedup-exclusion + 2 lib tests. Default-off DUT byte-identical (snapshots 6/6); all-tool-clean. `.2b` split into `.2b.1` (done) + `.2b.2` (metric/gate) + `.2b.3` (docs). |
