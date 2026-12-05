@@ -577,6 +577,7 @@ fn evaluate_node_under_assignment(
                     .iter()
                     .copied()
                     .fold(1u128, |acc, v| acc.wrapping_mul(v) & width_mask),
+                GateOp::Guarded(op) => op.evaluate(&operand_values),
                 GateOp::Signed(signed) => signed.evaluate(
                     &operand_values,
                     m.nodes[operands[0] as usize].width(),
@@ -4244,6 +4245,57 @@ mod tests {
         compact_node_ids(&mut m);
         assert_ne!(m.drives[1].1, m.drives[2].1);
         assert_eq!(checked_output_table(&m), before);
+    }
+
+    #[test]
+    fn guarded_division_proofs_handle_zero_and_even_divisors() {
+        use crate::ir::GuardedOp;
+
+        let mut m = Module {
+            factorization_level: FactorizationLevel::EGraph,
+            identity_mode: IdentityMode::NodeId,
+            ..Module::default()
+        };
+        let lhs = push_primary(&mut m, 0, 4);
+        let rhs = push_primary(&mut m, 1, 4);
+        for (port, name, op) in [
+            (2, "quotient", GuardedOp::Divide),
+            (3, "remainder", GuardedOp::Remainder),
+        ] {
+            let root = push_raw_gate(&mut m, GateOp::Guarded(op), vec![lhs, rhs], 4);
+            push_output(&mut m, port, name, root);
+            let proof = semantic_cone_proof(&m, root, &mut HashMap::new()).unwrap();
+            let expected: Vec<_> = (0..256_u128)
+                .map(|bits| {
+                    let dividend = bits & 15;
+                    let divisor = (bits >> 4).max(1);
+                    let quotient = dividend / divisor;
+                    match op {
+                        GuardedOp::Divide => quotient,
+                        GuardedOp::Remainder => dividend - quotient * divisor,
+                    }
+                })
+                .collect();
+            assert_eq!(proof.outputs, expected);
+        }
+
+        let before = checked_output_table(&m);
+        merge_equivalent_gates(&mut m);
+        compact_node_ids(&mut m);
+        assert_ne!(m.drives[0].1, m.drives[1].1);
+        assert_eq!(checked_output_table(&m), before);
+
+        let wide_lhs = push_constant(&mut m, 128, u128::MAX);
+        let wide_rhs = push_constant(&mut m, 128, 0);
+        let divide = GateOp::Guarded(GuardedOp::Divide);
+        let wide = push_raw_gate(&mut m, divide, vec![wide_lhs, wide_rhs], 128);
+        let proof = semantic_cone_proof(&m, wide, &mut HashMap::new()).unwrap();
+        assert_eq!(proof.outputs, [u128::MAX]);
+
+        let larger_lhs = push_constant(&mut m, 129, u128::MAX);
+        let larger_rhs = push_constant(&mut m, 129, 0);
+        let larger = push_raw_gate(&mut m, divide, vec![larger_lhs, larger_rhs], 129);
+        assert!(semantic_cone_proof(&m, larger, &mut HashMap::new()).is_none());
     }
 
     fn compare_construction_layer(

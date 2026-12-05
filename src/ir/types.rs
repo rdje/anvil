@@ -1123,6 +1123,31 @@ impl SignedOp {
     }
 }
 
+/// Unsigned division and remainder that treat a zero divisor as one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum GuardedOp {
+    Divide,
+    Remainder,
+}
+
+impl GuardedOp {
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Divide => "guarded_div",
+            Self::Remainder => "guarded_rem",
+        }
+    }
+
+    /// Evaluate validated operands represented as unsigned bit vectors.
+    pub(crate) fn evaluate(self, operands: &[u128]) -> u128 {
+        let divisor = operands[1].max(1);
+        match self {
+            Self::Divide => operands[0] / divisor,
+            Self::Remainder => operands[0] % divisor,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GateOp {
     // Bitwise
@@ -1134,6 +1159,7 @@ pub enum GateOp {
     Add,
     Sub,
     Mul,
+    Guarded(GuardedOp),
     // Comparison (output is 1-bit)
     Eq,
     Neq,

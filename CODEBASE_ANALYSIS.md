@@ -2831,6 +2831,9 @@ In code (constructors / generator):
 - The authored guarded-arithmetic fixture compares zero-protected
   division and remainder and elaborated square and cube tables against
   integer reference results at four and eight bits.
+- `GateOp::Guarded` now carries authored division and remainder. The
+  bounded evaluators share the zero-to-one divisor rule. Inline and
+  procedural rendering share the sized guard, including symbolic widths.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

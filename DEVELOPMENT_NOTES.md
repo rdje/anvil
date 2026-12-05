@@ -28247,3 +28247,10 @@ variable base feeds a fixed exponent directly. Evaluating the power
 table at elaboration gives a fully mapped result with a bounded table
 width. The authored fixture exercises the guarded forms at widths four
 and eight before the IR and emitters adopt the contract.
+
+## 2026-12-05 — Carry guarded division and remainder through the IR
+
+The new guarded operators require equal positive widths at their inputs
+and output. The bounded proofs share the divisor semantics. Inline,
+function and task forms share a renderer, which sizes the guard with
+the module parameter when the result uses that width.

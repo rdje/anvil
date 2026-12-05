@@ -7,8 +7,8 @@
 
 use crate::config::SvVersion;
 use crate::ir::{
-    AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, InstanceId,
-    Module, Node, NodeId, Port, PortId, ResetKind, SignedOp,
+    AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, GuardedOp,
+    InstanceId, Module, Node, NodeId, Port, PortId, ResetKind, SignedOp,
 };
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
@@ -1230,6 +1230,7 @@ fn gate_kind_name(op: GateOp) -> &'static str {
         Shl => "shl",
         Shr => "shr",
         Signed(op) => op.name(),
+        Guarded(op) => op.name(),
     }
 }
 
@@ -1521,6 +1522,29 @@ fn signed_operand_ref(id: NodeId, m: &Module, reference: impl FnOnce() -> String
     }
 }
 
+fn cast_width(m: &Module, width: u32) -> String {
+    m.param_env
+        .as_ref()
+        .filter(|env| env.design_value == width)
+        .map_or_else(|| width.to_string(), |env| env.name.clone())
+}
+
+fn render_guarded_op(
+    op: GuardedOp,
+    width: u32,
+    m: &Module,
+    operand: impl Fn(usize) -> String,
+) -> String {
+    let operator = match op {
+        GuardedOp::Divide => "/",
+        GuardedOp::Remainder => "%",
+    };
+    let width = cast_width(m, width);
+    let dividend = operand(0);
+    let candidate = operand(1);
+    format!("{dividend} {operator} ({candidate} | {width}'({candidate} == '0))")
+}
+
 fn render_signed_op(
     op: SignedOp,
     width: u32,
@@ -1530,11 +1554,7 @@ fn render_signed_op(
 ) -> String {
     match op {
         SignedOp::Resize => {
-            let cast_width = m
-                .param_env
-                .as_ref()
-                .filter(|env| env.design_value == width)
-                .map_or_else(|| width.to_string(), |env| env.name.clone());
+            let cast_width = cast_width(m, width);
             format!("$unsigned({cast_width}'({}))", signed_operand(0))
         }
         SignedOp::LessThan => format!("{} < {}", signed_operand(0), signed_operand(1)),
@@ -1618,6 +1638,7 @@ fn render_gate(
         RedXor => format!("^({})", a(0)),
         Shl => format!("{} << {}", a(0), a(1)),
         Shr => format!("{} >> {}", a(0), a(1)),
+        Guarded(op) => render_guarded_op(op, width, m, a),
         Signed(op) => render_signed_op(op, width, m, a, |i| {
             signed_operand_ref(operands[i], m, || a(i))
         }),
@@ -1717,6 +1738,7 @@ fn render_gate_function_body(op: GateOp, operand_widths: &[u32], width: u32, m: 
         RedXor => format!("^({})", p(0)),
         Shl => format!("{} << {}", p(0), p(1)),
         Shr => format!("{} >> {}", p(0), p(1)),
+        Guarded(op) => render_guarded_op(op, width, m, p),
         Signed(op) => render_signed_op(op, width, m, p, |i| format!("$signed({})", p(i))),
         CaseMux | CasezMux | ForFold { .. } => {
             unreachable!("structured gates are excluded from function-emit candidacy")
@@ -1888,6 +1910,7 @@ fn render_cone_gate_expr(
         RedXor => format!("^({})", r(0)),
         Shl => format!("{} << {}", r(0), r(1)),
         Shr => format!("{} >> {}", r(0), r(1)),
+        Guarded(op) => render_guarded_op(op, width, m, r),
         Signed(op) => render_signed_op(op, width, m, r, |i| {
             signed_operand_ref(operands[i], m, || r(i))
         }),

@@ -571,11 +571,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7c.1 — define guarded arithmetic`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Land authored guarded division and remainder through IR, proofs and emission.`
   Acceptance: `Validate division and remainder widths and arity. Preserve the divisor invariant in both gate and module proof evaluation, structural identity and all applicable emission routes. Handle unsupported proof widths conservatively. Verify authored outputs through simulation and synthesis.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. GateOp::Guarded carries Divide and Remainder through validation, structural identity, metrics, introspection and the shared bounded evaluator. Focused tests validate binary same-width inputs, check 256 gate-proof pairs and carry a 128-bit quotient while leaving 129-bit proof unsupported. An external Rust caller emits inline, function, single-output task, cone function, multi-output task and parameterized function fixtures. Icarus and Verilator agree with independent integer results on 256 four-bit pairs in the five fixed forms and 4096 pairs at a six-bit override. Bypassing the emitted guard fails at a=0,b=0. Both Yosys plans prove the inline fixture. At the six-bit override Yosys lowers unsigned $div and $mod with both operands and the result six bits wide. The six default export pairs match 7c5dad64. Pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7c.2 — add guarded division and remainder`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c.3`
   Status: `pending`
@@ -704,7 +704,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 2.6 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | `done` | The authored book reflects the signed corpus and the detailed generated report lives in ignored storage. |
 | 2.6.1 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a` | `done` | The selection decision points to the authored rulings and generated report. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c.1` | `done` | Guard and power table contract proven on the authored fixture. |
-| 3.1 | `CAPABILITY-BREADTH-EXPANSION.7c.2` | `pending` | Land guarded division and remainder through validation, proof and emission. |
+| 3.1 | `CAPABILITY-BREADTH-EXPANSION.7c.2` | `done` | Authored division and remainder pass the proof, validation and emission checks. |
 | 3.2 | `CAPABILITY-BREADTH-EXPANSION.7c.3` | `pending` | Land bounded power with shared elaborated tables. |
 | 3.3 | `CAPABILITY-BREADTH-EXPANSION.7c.4` | `pending` | Generate bounded opt-in cases and expose the setting. |
 | 3.4 | `CAPABILITY-BREADTH-EXPANSION.7c.5` | `pending` | Measure and gate the retained operations. |
@@ -908,6 +908,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.2` | Focused width and proof tests, public authored projection replay in both simulators, unguarded control, both Yosys plans, parameter lowering and six canonical exports. | Both simulators match all fixed and parameterized pairs, and both synthesis plans prove the inline fixture. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.1` | Exhaustive four- and eight-bit simulator checks, three failing controls, both synthesis plans, residual power-cell checks, four-bit netlist proof and mdBook. | The divisor guard preserves every nonzero value. Elaborated square and cube tables map completely and match the arithmetic reference. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a` | Saved report hash, decision and probe introduction order, pinned mdBook. | The report reproduces unchanged. Decision 0134 predates the probes by 827 seconds and locates the authored rules. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | Tokenizer self-test, default and signed corpus recount, independent source counts, book command replay and historical report regeneration. | The two signed matrices contain 505 and 441 retained signed gates. The 271-row historical report reproduces byte for byte in ignored storage. |
@@ -966,6 +967,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7c.2` | `CAPABILITY-BREADTH-EXPANSION.7c.2 — add guarded division and remainder` | Shares the divisor guard across IR proofs and emission routes. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.1` | `CAPABILITY-BREADTH-EXPANSION.7c.1 — define guarded arithmetic` | Defines the guard and constant table contract in decision 0136. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a — link the construct rulings` | Repairs the inventory locator in decision 0134. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3 — publish signed syntax inventory` | Keeps the report out of Git and documents the default and signed measurements. |

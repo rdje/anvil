@@ -20,6 +20,8 @@ pub enum ValidateError {
     },
     #[error("signed gate {op:?} at node {node} requires positive operand and result widths")]
     ZeroWidthSignedGate { node: NodeId, op: GateOp },
+    #[error("guarded gate {op:?} at node {node} requires a positive result width")]
+    ZeroWidthGuardedGate { node: NodeId, op: GateOp },
     #[error(
         "gate {op:?} at node {node}: operand {operand_idx} width {got} != expected {expected}"
     )]
@@ -980,6 +982,9 @@ fn check_gate_shape(
     if matches!(op, Signed(_)) && (out_w == 0 || (0..operands.len()).any(|i| w(i) == 0)) {
         return Err(ValidateError::ZeroWidthSignedGate { node: id, op });
     }
+    if matches!(op, Guarded(_)) && out_w == 0 {
+        return Err(ValidateError::ZeroWidthGuardedGate { node: id, op });
+    }
 
     match op {
         // N-arity associative operators (N >= 2). Every operand's width
@@ -1001,8 +1006,8 @@ fn check_gate_shape(
                 }
             }
         }
-        // Subtraction and explicit signed binary arithmetic take two data operands.
-        Sub | Signed(SignedOp::Add | SignedOp::Subtract | SignedOp::Multiply) => {
+        // These binary forms take two operands at the result width.
+        Sub | Guarded(_) | Signed(SignedOp::Add | SignedOp::Subtract | SignedOp::Multiply) => {
             if operands.len() != 2 {
                 return Err(arity_err("2"));
             }
@@ -1364,6 +1369,32 @@ mod tests {
             check_gate_shape(3, shift, &[value, other_width], 5, &m),
             Err(ValidateError::GateOperandWidth { .. })
         ));
+    }
+
+    #[test]
+    fn guarded_division_requires_two_result_width_operands() {
+        use crate::ir::GuardedOp;
+
+        let mut m = empty_module();
+        let (_, word) = add_input(&mut m, "word", 4);
+        let (_, short) = add_input(&mut m, "short", 3);
+        let (_, empty) = add_input(&mut m, "empty", 0);
+        for op in [GuardedOp::Divide, GuardedOp::Remainder] {
+            let op = GateOp::Guarded(op);
+            assert!(check_gate_shape(3, op, &[word, word], 4, &m).is_ok());
+            assert!(matches!(
+                check_gate_shape(3, op, &[word], 4, &m),
+                Err(ValidateError::GateArity { .. })
+            ));
+            assert!(matches!(
+                check_gate_shape(3, op, &[word, short], 4, &m),
+                Err(ValidateError::GateOperandWidth { operand_idx: 1, .. })
+            ));
+            assert!(matches!(
+                check_gate_shape(3, op, &[empty, empty], 0, &m),
+                Err(ValidateError::ZeroWidthGuardedGate { .. })
+            ));
+        }
     }
 
     fn add_and(m: &mut Module, a: NodeId, b: NodeId, width: u32, deps: DepSet) -> NodeId {

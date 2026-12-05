@@ -177,15 +177,22 @@ DUT construction. [Signed scalar operations](knobs.md#signed-scalar-operations)
 
 ### Guarded unsigned arithmetic contract
 
-The planned division and remainder operations take two unsigned
-operands with the same width as the result. The divisor expression
+Use `GateOp::Guarded(GuardedOp::Divide)` for division and
+`GateOp::Guarded(GuardedOp::Remainder)` for remainder. Each takes two
+unsigned operands with the same positive width as the result. The
+divisor expression
 `candidate | W'(candidate == '0)` changes zero to one and preserves
 other defined values. With a four-bit dividend of 13, a candidate
 divisor of zero gives quotient 13 and remainder zero. A candidate of
 four gives quotient three and remainder one.
 
-The power form takes one base and has exponent two or three. It keeps
-the low bits at the base width, from one to eight bits. For a four-bit
+The inline, function and task emitters use the same guard, including the
+module's width parameter when the gate is parameterized. Bounded gate
+and module proofs use the same divisor semantics. Metrics and IR
+analysis name the operations `guarded_div` and `guarded_rem`.
+
+The planned power form takes one base and has exponent two or three.
+It keeps the low bits at the base width, from one to eight bits. For a four-bit
 base of five, the square is `4'h9` and the cube is `4'hd`. The current
 design evaluates each table entry with `**` during elaboration.
 Selecting an entry from the constant table gives the runtime result.
@@ -205,7 +212,7 @@ iverilog -g2012 -DANVIL_GUARDED_ARITHMETIC_TEST -s guarded_arithmetic_contract_t
 vvp "$out/reference.vvp"
 ```
 
-IR construction and generator selection land in subsequent slices.
+Power IR construction and generator selection land in subsequent slices.
 [IEEE 1800-2023 §§11.4.3 and 11.6.1](https://standards.ieee.org/ieee/1800/7743/)
 
 ### Flop domains and enables
