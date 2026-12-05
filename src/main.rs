@@ -930,12 +930,11 @@ fn main() -> anyhow::Result<()> {
 
 /// Build a [`HuntRequest`](anvil::hunt::HuntRequest) from the `anvil hunt`
 /// arguments — the CLI projection. Factored out of [`run_hunt_command`] so the
-/// arg → request mapping is unit-testable without running any tool: the knob
-/// profile comes from `--config` (else defaults) with `--seed` stamped in, the
-/// validate sandbox stays at the OS-temp default (the same caller-set rule as
-/// the MCP path), `--out` becomes the on-disk `bundle_root` (the human-CLI
-/// convenience), and an empty `--tools` falls back to the `verilator` + `yosys`
-/// default.
+/// argument mapping is unit-testable without running a tool. Configuration
+/// starts from `--config` or defaults, then applies `--profile` and `--seed`.
+/// [`ValidateOptions::default`] resolves the sandbox through
+/// [`anvil::paths::sandbox_root`]. `--out` selects the on-disk `bundle_root`,
+/// and an empty `--tools` falls back to `verilator` and `yosys`.
 fn build_hunt_request(args: &HuntCommand) -> anyhow::Result<anvil::hunt::HuntRequest> {
     let base = match &args.config {
         Some(path) => {

@@ -1087,6 +1087,13 @@ ANVIL_TOOL_DEADLINE_SECS=1800 cargo run --bin tool_matrix -- --out ./tool-matrix
 output directory, removed when the tool ends however it ended. A failed Yosys leaves
 its working directory behind, so without this those would build up on the system disk.
 
+For `anvil hunt`, the default sandbox root is `.cache/anvil-sandbox` under
+the nearest ancestor containing `.git` or `Cargo.toml`. A run from
+`project/examples/` uses `project/.cache/anvil-sandbox/` when the closest
+marker is in `project/`. When no marker exists, `.cache/anvil-sandbox` is
+relative to the current directory. A non-empty `ANVIL_SANDBOX_ROOT` supplies
+the sandbox path directly.
+
 **An exit code does not always show a fault.** Verilator exits 1 on an internal error,
 the same as an ordinary refusal, and Icarus prints `internal error:` and exits 0, which
 would otherwise read as clean. So ANVIL reads their output for that report.

@@ -918,11 +918,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.66 — keep pin diagnostics on the project volume`
 
 - ID: `TRUST-HARDENING.67`
-  Status: `pending`
+  Status: `done`
   Goal: `Correct the hunt request builder's stale sandbox comment.`
   Acceptance: `Update the build_hunt_request documentation to match ValidateOptions::default and the repository-selected sandbox path. This is a source comment correction after current product work. Verify the default path contract and keep it consistent with the guide.`
-  Verification: `2026-12-04. The build_hunt_request comment in src/main.rs calls the default an OS temporary directory, whereas src/downstream/mod.rs obtains ValidateOptions::default().sandbox_root from src/paths.rs, the repository-local default. The inaccurate guidance was found while tracing the public hunt entry point.`
-  Commit: `pending`
+  Verification: `2026-12-05. The request keeps ValidateOptions::default().sandbox_root, which comes from the shared paths resolver. The default derives .cache/anvil-sandbox from the closest project marker or the current directory. A non-empty ANVIL_SANDBOX_ROOT is used verbatim. The request-mapping unit test and the public CLI control with the default and nested relative override both pass. The source comment, user guide and book now describe the same contract. The pinned Rust and mdBook checks and live-doc containment passed.`
+  Commit: `TRUST-HARDENING.67 — document the hunt sandbox location`
 
 - ID: `TRUST-HARDENING.68`
   Status: `done`
@@ -991,7 +991,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 28 | `TRUST-HARDENING.43` | `deferred` | Vendor follow-up owns the optional-configuration faults. Recheck compatibility after an upstream disposition. |
 | 29 | `TRUST-HARDENING.44` | `done` | The pass-order wrapper distinguishes its three failure reasons and rejects an unrelated equal-status error. |
 | 29.1 | `TRUST-HARDENING.73` | `done` | All declaration wrappers stop on failure and use the shared saved mode. |
-| 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
+| 29.5 | `TRUST-HARDENING.67` | `done` | The source, guide and book agree with the shared resolver and the CLI path control. |
 | 29.7 | `TRUST-HARDENING.15c` | `pending` | Add a repeatable advisory check for the locked dependencies. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
@@ -1130,6 +1130,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.67` | CLI request mapping, default and nested sandbox controls, pinned hygiene and pinned mdBook. | The described location matches the resolver and public command. |
 | `2026-12-05` | `TRUST-HARDENING.73` | Six focused entry points with status-0 and status-1 checks, real refused restores, recovery, syntax and pinned mdBook. | Clean runs restore mode 700. Refused restores stop before scoring and keep a recoverable original. |
 | `2026-12-05` | `TRUST-HARDENING.44` | Four-wrapper contract comparison, ten real pass-order rows, equal-status comparison, restoration and pinned mdBook. | Original D1 failed during compilation. The corrected D1 reaches the missing-definition check, and only the old wrapper accepts the unrelated failure. |
 | `2026-12-05` | `TRUST-HARDENING.43` | Reviewed existing observations and downstream verdict documentation. | The two optional-configuration findings remain open for vendor follow-up. |
@@ -1235,6 +1236,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.67` | `TRUST-HARDENING.67 — document the hunt sandbox location` | Aligns the request documentation with the verified default and explicit override. |
 | `TRUST-HARDENING.73` | `TRUST-HARDENING.73 — stop declaration checks on failed restore` | Stops all four wrappers on a failed restore and preserves original permissions. |
 | `TRUST-HARDENING.44` | `TRUST-HARDENING.44 — verify pass-order control diagnostics` | Keeps the row contracts and repairs the missing-definition case. |
 | `TRUST-HARDENING.43` | `TRUST-HARDENING.43 — track downstream compiler follow-up` | Records the pending vendor disposition and compatibility recheck. |

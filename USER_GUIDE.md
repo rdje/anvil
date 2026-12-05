@@ -2587,11 +2587,11 @@ and the saved verdict use project-relative paths for the original tool run.
 The saved `repro.sh` reads its inputs and writes tool outputs beside itself
 after a bundle moves.
 
-**Where ANVIL writes its working data.** Sandboxes and other ANVIL-owned
-scratch always land on **your project's own filesystem volume**, never in the
-OS temp directory. The location resolves in this order:
+**Where ANVIL writes its working data.** The default sandbox and scratch
+location stays on **your project's own filesystem volume**. The location
+resolves in this order:
 
-1. `$ANVIL_SANDBOX_ROOT`, if set — used verbatim;
+1. `$ANVIL_SANDBOX_ROOT`, when set to a non-empty value, is used verbatim;
 2. `<project root>/.cache/anvil-sandbox`, where the project root is the nearest
    ancestor of the current directory containing a `.git` or `Cargo.toml` marker;
 3. `<current directory>/.cache/anvil-sandbox`, if no marker is found.
