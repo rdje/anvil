@@ -2723,6 +2723,8 @@ Schema `1.54` reports emitted output generate blocks, inline genvars and
 bare generate constructs in module metrics and design totals.
 Schema `1.55` adds non-ANSI port headers and named and positional
 parameter override declarations.
+Schema `1.56` adds implicit named, wildcard and positional port connections,
+including the count of open positional slots.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

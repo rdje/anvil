@@ -273,7 +273,8 @@ fn to_sv_with_modules(
     // declaration + always_ff branch for each Flop, plus explicit
     // child-module instantiations and output drives. No filtering, no
     // reachability checks.
-    let names = build_names(m);
+    let (names, counters) = build_names(m);
+    debug!(per_kind = ?counters, "build_names: per-kind counters assigned");
     let instance_outputs = build_instance_output_index(m);
     info!(
         gates = m
@@ -995,49 +996,35 @@ fn to_sv_with_modules(
                 continue;
             }
             writeln!(out, " {declaration} (").unwrap();
-            let input_bindings: Vec<BTreeMap<_, _>> = group
-                .iter()
-                .map(|member| member.inputs.iter().copied().collect())
-                .collect();
-
             let mut connections = Vec::new();
-            for input in child.emitted_input_ports_in(Some(modules)) {
-                let actuals = input_bindings
-                    .iter()
-                    .map(|bindings| Some(*bindings.get(&input.id).expect("validated child input")));
-                connections.push((input.name.as_str(), instance_actual(actuals, m, &names)));
-            }
-            for output in &child.outputs {
-                let actuals = group
-                    .iter()
-                    .map(|member| instance_outputs.get(&(member.id, output.id)).copied());
-                connections.push((output.name.as_str(), instance_actual(actuals, m, &names)));
-            }
-
-            let use_wildcard = if m.instance_connection_style == InstanceConnectionStyle::Wildcard {
-                let count = connections.len();
-                // Open outputs have no actual and must stay explicitly open.
-                connections.retain(|(port, expression)| expression.as_deref() != Some(*port));
-                connections.len() != count
-            } else {
-                false
-            };
-            let mut connections: Vec<_> = connections
-                .into_iter()
-                .map(|(port, expression)| {
-                    let expression = expression.as_deref();
-                    match m.instance_connection_style {
-                        InstanceConnectionStyle::Positional => match expression {
-                            Some(expression) => format!("        {expression}"),
-                            None => format!("        /* {port} open */"),
-                        },
-                        InstanceConnectionStyle::Implicit if expression == Some(port) => {
-                            format!("        .{port}")
-                        }
-                        _ => format!("        .{port}({})", expression.unwrap_or_default()),
+            let mut use_wildcard = false;
+            for connection in
+                instance_connections(m, child, modules, group, &names, &instance_outputs)
+            {
+                let PortConnection {
+                    port,
+                    expression,
+                    style,
+                } = connection;
+                let association = match style {
+                    InstanceConnectionStyle::Named => {
+                        format!(
+                            "        .{port}({})",
+                            expression.as_deref().unwrap_or_default()
+                        )
                     }
-                })
-                .collect();
+                    InstanceConnectionStyle::Implicit => format!("        .{port}"),
+                    InstanceConnectionStyle::Wildcard => {
+                        use_wildcard = true;
+                        continue;
+                    }
+                    InstanceConnectionStyle::Positional => match expression {
+                        Some(expression) => format!("        {expression}"),
+                        None => format!("        /* {port} open */"),
+                    },
+                };
+                connections.push(association);
+            }
             if use_wildcard {
                 connections.push("        .*".to_string());
             }
@@ -1631,6 +1618,110 @@ fn emit_defparam_bindings(out: &mut String, instance: &str, bindings: &[(String,
     }
 }
 
+struct PortConnection<'a> {
+    port: &'a str,
+    expression: Option<String>,
+    style: InstanceConnectionStyle,
+}
+
+fn instance_connections<'a>(
+    parent: &Module,
+    child: &'a Module,
+    modules: &'a BTreeMap<&'a str, &'a Module>,
+    group: &[Instance],
+    names: &[Option<String>],
+    instance_outputs: &BTreeMap<(InstanceId, PortId), NodeId>,
+) -> Vec<PortConnection<'a>> {
+    let input_bindings: Vec<BTreeMap<_, _>> = group
+        .iter()
+        .map(|member| member.inputs.iter().copied().collect())
+        .collect();
+    let connection = |port: &'a str, expression: Option<String>| {
+        let style = match parent.instance_connection_style {
+            // Nonmatching expressions and open outputs use explicit names.
+            InstanceConnectionStyle::Implicit | InstanceConnectionStyle::Wildcard
+                if expression.as_deref() != Some(port) =>
+            {
+                InstanceConnectionStyle::Named
+            }
+            style => style,
+        };
+        PortConnection {
+            port,
+            expression,
+            style,
+        }
+    };
+    let mut connections = Vec::new();
+    for input in child.emitted_input_ports_in(Some(modules)) {
+        let actuals = input_bindings
+            .iter()
+            .map(|bindings| Some(*bindings.get(&input.id).expect("validated child input")));
+        connections.push(connection(
+            &input.name,
+            instance_actual(actuals, parent, names),
+        ));
+    }
+    for output in &child.outputs {
+        let actuals = group
+            .iter()
+            .map(|member| instance_outputs.get(&(member.id, output.id)).copied());
+        connections.push(connection(
+            &output.name,
+            instance_actual(actuals, parent, names),
+        ));
+    }
+    connections
+}
+
+#[derive(Default)]
+pub(crate) struct ConnectionSyntaxCounts {
+    pub(crate) implicit_named: usize,
+    pub(crate) wildcard: usize,
+    pub(crate) positional: usize,
+    pub(crate) open_positional: usize,
+}
+
+pub(crate) fn connection_syntax_counts<'a>(
+    modules: impl IntoIterator<Item = &'a Module>,
+    lookup: Option<&BTreeMap<&str, &Module>>,
+) -> ConnectionSyntaxCounts {
+    let mut counts = ConnectionSyntaxCounts::default();
+    let Some(lookup) = lookup else { return counts };
+    for m in modules {
+        if m.instances.is_empty() || m.instance_connection_style == InstanceConnectionStyle::Named {
+            continue;
+        }
+        let (names, _) = build_names(m);
+        let instance_outputs = build_instance_output_index(m);
+        for group in m.emitted_instance_groups() {
+            let instance = &group[0];
+            if instance.role == InstanceRole::NoPortChild {
+                continue;
+            }
+            let child = lookup
+                .get(instance.module.as_str())
+                .expect("child module exists in design");
+            let mut use_wildcard = false;
+            for connection in
+                instance_connections(m, child, lookup, group, &names, &instance_outputs)
+            {
+                match connection.style {
+                    InstanceConnectionStyle::Named => {}
+                    InstanceConnectionStyle::Implicit => counts.implicit_named += 1,
+                    InstanceConnectionStyle::Wildcard => use_wildcard = true,
+                    InstanceConnectionStyle::Positional => {
+                        counts.positional += 1;
+                        counts.open_positional += usize::from(connection.expression.is_none());
+                    }
+                }
+            }
+            counts.wildcard += usize::from(use_wildcard);
+        }
+    }
+    counts
+}
+
 fn instance_actual(
     mut actuals: impl Iterator<Item = Option<NodeId>> + Clone,
     m: &Module,
@@ -1664,8 +1755,7 @@ fn build_instance_output_index(m: &Module) -> BTreeMap<(InstanceId, crate::ir::P
 /// Non-gate nodes (`PrimaryInput`, `Constant`, `FlopQ`) get `None`
 /// because their reference form is derived from elsewhere (port name,
 /// literal, flop id).
-fn build_names(m: &Module) -> Vec<Option<String>> {
-    use std::collections::BTreeMap;
+fn build_names(m: &Module) -> (Vec<Option<String>>, BTreeMap<&'static str, u32>) {
     // BTreeMap for deterministic iteration order when we log the
     // per-kind counts below. HashMap would work for correctness but
     // would surface non-determinism in trace output.
@@ -1687,11 +1777,7 @@ fn build_names(m: &Module) -> Vec<Option<String>> {
         };
         names.push(name);
     }
-    debug!(
-        per_kind = ?counters,
-        "build_names: per-kind counters assigned"
-    );
-    names
+    (names, counters)
 }
 
 fn width_decl(w: u32) -> String {
@@ -4510,7 +4596,7 @@ mod tests {
                     .generate_module();
 
                     let metrics = crate::metrics::compute(&m);
-                    let names = build_names(&m);
+                    let (names, _) = build_names(&m);
                     let sv = to_sv(&m);
 
                     let (mut case_mux, mut casez_mux, mut for_fold) = (0u32, 0u32, 0u32);

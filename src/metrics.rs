@@ -14,7 +14,9 @@
 //! whether it is doing its job, whether it is redundant with
 //! another knob, or whether a new knob is needed.
 
-use crate::emit::sv::{build_module_lookup, generate_syntax_counts, interface_syntax_counts};
+use crate::emit::sv::{
+    build_module_lookup, connection_syntax_counts, generate_syntax_counts, interface_syntax_counts,
+};
 use crate::ir::{
     Design, FlopId, GateOp, InstanceId, InstanceRole, Module, Node, NodeId, PortId, ResetKind,
     SignedOp,
@@ -103,6 +105,18 @@ pub struct Metrics {
     /// Child declarations with a positional parameter override list.
     #[serde(default)]
     pub num_emitted_positional_param_overrides: usize,
+    /// Port associations emitted in implicit named form.
+    #[serde(default)]
+    pub num_emitted_implicit_named_connections: usize,
+    /// Wildcard connection tokens in child declarations.
+    #[serde(default)]
+    pub num_emitted_wildcard_connections: usize,
+    /// Positional port slots, including open ports.
+    #[serde(default)]
+    pub num_emitted_positional_connections: usize,
+    /// Positional port slots with an open connection.
+    #[serde(default)]
+    pub num_emitted_open_positional_connections: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
     /// (the empty-default backward-compatible state) — see
@@ -705,6 +719,18 @@ pub struct DesignMetrics {
     /// Positional override declarations across emitted module definitions.
     #[serde(default)]
     pub num_emitted_positional_param_overrides: usize,
+    /// Implicit named port associations across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_implicit_named_connections: usize,
+    /// Wildcard connection tokens across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_wildcard_connections: usize,
+    /// Positional port slots across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_positional_connections: usize,
+    /// Open positional port slots across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_open_positional_connections: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1297,6 +1323,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         count_gate_primitives(m);
     let generate = generate_syntax_counts(std::iter::once(m));
     let interface = interface_syntax_counts(std::iter::once(m), lookup);
+    let connections = connection_syntax_counts(std::iter::once(m), lookup);
     let mut out = Metrics {
         module: m.name.clone(),
         num_inputs: m.inputs.len(),
@@ -1323,6 +1350,10 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
         num_emitted_named_param_overrides: interface.named_overrides,
         num_emitted_positional_param_overrides: interface.positional_overrides,
+        num_emitted_implicit_named_connections: connections.implicit_named,
+        num_emitted_wildcard_connections: connections.wildcard,
+        num_emitted_positional_connections: connections.positional,
+        num_emitted_open_positional_connections: connections.open_positional,
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
         // `summarize_coverage` can light the new coverage facts
@@ -1850,6 +1881,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
 
     let generate = generate_syntax_counts(&design.modules);
     let interface = interface_syntax_counts(&design.modules, Some(&modules_by_name));
+    let connections = connection_syntax_counts(&design.modules, Some(&modules_by_name));
     let mut out = DesignMetrics {
         design: design.top.clone(),
         num_sync_reset_flops: design
@@ -1889,6 +1921,10 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
         num_emitted_named_param_overrides: interface.named_overrides,
         num_emitted_positional_param_overrides: interface.positional_overrides,
+        num_emitted_implicit_named_connections: connections.implicit_named,
+        num_emitted_wildcard_connections: connections.wildcard,
+        num_emitted_positional_connections: connections.positional,
+        num_emitted_open_positional_connections: connections.open_positional,
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,

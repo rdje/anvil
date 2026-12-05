@@ -28492,3 +28492,7 @@ Header and direct override counters use the design's child definitions.
 A control-only wrapper can emit a non-ANSI header because a descendant
 has state. A specialized array contributes one inline override list,
 and the per-module and design summaries both count that declaration.
+
+Connection metrics share the emitter's formal-to-actual selection.
+Wildcard counts represent source tokens and the positional tally includes
+open slots. Grouped children contribute one connection list per declaration.

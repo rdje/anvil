@@ -2942,6 +2942,9 @@ In code (constructors / generator):
   to per-module counts in introspection, CLI manifests and tool_matrix.
   The emitter's selectors determine the header and direct override counts
   in both module and design reports.
+- The emitter and connection counters share `instance_connections`.
+  Grouping determines each source list before the selector classifies
+  implicit named, wildcard and positional associations.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

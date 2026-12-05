@@ -1958,6 +1958,12 @@ This connection style works with non-ANSI declarations and positional
 parameter overrides. The parameter and port association lists are
 selected independently.
 
+CLI and MCP introspection report actual [emitted association counts](api-introspection.md#emitted-port-connections-schema-156).
+The seed-42 clocked example emits four `.port` associations with the
+implicit style or two `.*` tokens with the wildcard style. The seed-2
+positional command emits twelve slots, including one trailing open slot.
+An array contributes one set of source associations for its declaration.
+
 ### Instance arrays
 
 Use `--instance-arrays` or set `"instance_arrays": true` to group

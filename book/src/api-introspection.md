@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.55",
+  "schema_version": "1.56",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -63,7 +63,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.55`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.56`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -214,6 +214,20 @@ have their [own counter](#emitted-defparam-overrides-schema-153).
 Measurements use visible ports and the declared child parameter. Per-module
 reports and design totals use the same definition lookup as emission.
 
+### Emitted port connections (schema `1.56`)
+
+| Counter | What it counts |
+| --- | --- |
+| `num_emitted_implicit_named_connections` | Short `.port` associations for exact same-name bindings |
+| `num_emitted_wildcard_connections` | `.*` tokens, one per eligible child declaration |
+| `num_emitted_positional_connections` | Positional slots, including empty slots |
+| `num_emitted_open_positional_connections` | Empty slots within the positional count |
+
+A wildcard token may cover several ports. A wildcard request with zero
+same-name bindings contributes zero. Counts are per source declaration,
+so an array contributes one association list. Design metrics sum these
+counts across definitions. See [Instance connections](hierarchy.md#instance-connections).
+
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
 `coverage_readout` is the **read** half of coverage steering
@@ -354,7 +368,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.55`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.56`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

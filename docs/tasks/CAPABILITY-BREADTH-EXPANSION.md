@@ -985,11 +985,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.12.2 — count headers and overrides`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.12.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Report emitted child port association forms.`
   Acceptance: `Count implicit named, wildcard and positional associations from the actual connections selected for rendering, including grouped instances and open slots. Check per-module and design results and the seed 42 example against the census.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Eight CLI/config/MCP cases reproduce f9a74e75 RTL exactly. The census and open-slot scan agree on all 26 definitions and design totals in schema 1.56. The seed 42 clocked DUT reports four implicit connections or two wildcard tokens. The grouped clocked case counts three wildcard tokens across its three declarations. The trailing-open design reports 12 positional slots with one open, and the recursive non-ANSI array design reports 57 positional slots with seven open. The ordinary named, no-match wildcard and flat controls report zero for the new fields. CLI --metrics and both manifest layouts agree for the seed 42 wildcard case. All four existing instance-array gate reports agree with the census and pass their 16 downstream checks. All-targets, pinned hygiene, book and live-doc containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.12.3 — count emitted connections`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.12.4`
   Status: `pending`
@@ -1125,7 +1125,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.10.1 | `CAPABILITY-BREADTH-EXPANSION.7e.11.2` | `done` | Add the focused defparam gate. |
 | 5.11 | `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | `done` | Report actual generate syntax counts. |
 | 5.11.1 | `CAPABILITY-BREADTH-EXPANSION.7e.12.2` | `done` | Report headers and direct parameter override counts. |
-| 5.11.2 | `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | `pending` | Report actual association syntax counts. |
+| 5.11.2 | `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | `done` | Report actual association syntax counts. |
 | 5.11.3 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4` | `pending` | Gate earlier hierarchy syntax and grouped file output. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
@@ -1324,6 +1324,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | Eight CLI/config/MCP cases, per-definition census, prior RTL bytes, open slots and arrays, manifest and matrix reports. | Twenty-six definitions agree on all counts. The eight RTL artifacts are byte-identical. The seed 42 wildcard example records two source tokens and the recursive array case records 57 positional slots including seven open. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.2` | Seven CLI/config/MCP cases, per-definition census, prior RTL bytes, control-only wrapper, manifest and matrix reports. | Twelve definitions agree on all counts. Inline override lists count once per declaration and the control-only non-ANSI header counts when descendant ports are visible. All seven DUT artifacts are byte-identical. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | Nine CLI/config/MCP cases, per-module and design census, prior RTL bytes, direct and zero-drive controls. | Twelve definitions agree on all counts. All nine artifacts keep their source bytes. Wide primitives and both nested loop headers contribute actual syntax counts. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.11.2` | Defparam gate, independent census, exact seeded array pair, shifted seed and skipped-tool controls, three existing shape gates. | Four scenarios meet exact counts and all 16 tool runs pass without warnings. The shifted seed fails with two count gaps and the skipped tool is refused. |
@@ -1424,6 +1425,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | `CAPABILITY-BREADTH-EXPANSION.7e.12.3 — count emitted connections` | Shares the emitter's association selection and records the actual source counts. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.2` | `CAPABILITY-BREADTH-EXPANSION.7e.12.2 — count headers and overrides` | Counts declared headers and inline width overrides using the design context. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | `CAPABILITY-BREADTH-EXPANSION.7e.12.1 — count emitted generate syntax` | Reports the conditional forms, inline genvars and bare constructs selected by the emitter. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.11.2` | `CAPABILITY-BREADTH-EXPANSION.7e.11.2 — gate defparam overrides` | Requires statement and array counts through the ordinary downstream plans. |
