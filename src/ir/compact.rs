@@ -2013,6 +2013,52 @@ pub fn fold_proven_gates(m: &mut Module) -> u32 {
     simplified
 }
 
+/// Fold a settled mux with equal known literal branches at the default rate.
+/// An unknown selector also produces the common value bit for bit.
+pub(crate) fn fold_equal_literal_muxes(m: &mut Module) -> u32 {
+    let distinct_mux_branches = m.mux_arm_duplication_rate <= 0.0;
+    if !distinct_mux_branches {
+        return 0;
+    }
+
+    let mut folded = 0;
+    for node in 0..m.nodes.len() {
+        let Node::Gate {
+            op: GateOp::Mux,
+            operands,
+            width,
+            ..
+        } = &m.nodes[node]
+        else {
+            continue;
+        };
+        let [_, on_true, on_false] = operands.as_slice() else {
+            continue;
+        };
+        let width = *width;
+        let mask = bitmask(width);
+        let literal = |id: NodeId| match m.nodes[id as usize] {
+            Node::Constant {
+                width: branch_width,
+                value,
+            } if branch_width == width => Some(value & mask),
+            _ => None,
+        };
+        let Some(value) = literal(*on_true) else {
+            continue;
+        };
+        if literal(*on_false) == Some(value) {
+            m.nodes[node] = Node::Constant { width, value };
+            folded += 1;
+        }
+    }
+
+    if folded > 0 {
+        rebuild_instance_tables(m);
+    }
+    folded
+}
+
 /// Late mixed-constant aggregation for settled associative gates.
 ///
 /// Intern-time constant folding already combines mixed constants when a
@@ -5854,6 +5900,40 @@ mod tests {
                 Node::Constant { value: 0, .. }
             ));
             assert_eq!(checked_output_table(&m), before, "width={width}");
+        }
+    }
+
+    #[test]
+    fn equal_literal_mux_cleanup_preserves_values_and_stress_rates() {
+        for width in [1, 128] {
+            let value = (1u128 << (width - 1)) | 1;
+            for rate in [0.0, 0.5, 1.0] {
+                let mut m = Module {
+                    mux_arm_duplication_rate: rate,
+                    ..Module::default()
+                };
+                let select = push_primary(&mut m, 0, 1);
+                let first = push_constant(&mut m, width, value);
+                let second = m.nodes.len() as NodeId;
+                let outside_width = if width == 1 { 2 } else { 0 };
+                m.nodes.push(Node::Constant {
+                    width,
+                    value: value | outside_width,
+                });
+                let other = push_constant(&mut m, width, value ^ 1);
+                let inner = push_raw_gate(&mut m, GateOp::Mux, vec![select, first, second], width);
+                let outer = push_raw_gate(&mut m, GateOp::Mux, vec![select, inner, first], width);
+                let mixed = push_raw_gate(&mut m, GateOp::Mux, vec![select, first, other], width);
+                push_output(&mut m, 1, "equal", outer);
+                push_output(&mut m, 2, "different", mixed);
+                let before = checked_output_table(&m);
+
+                let fold = rate == 0.0;
+                assert_eq!(fold_equal_literal_muxes(&mut m), if fold { 2 } else { 0 });
+                assert_eq!(compact_node_ids(&mut m), if fold { 2 } else { 0 });
+                assert_eq!(checked_output_table(&m), before);
+                assert_eq!(fold_equal_literal_muxes(&mut m), 0);
+            }
         }
     }
 

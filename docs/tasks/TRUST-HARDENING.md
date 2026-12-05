@@ -993,12 +993,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.75 — update the locked rand patch`
 
 - ID: `TRUST-HARDENING.76`
-  Status: `active`
+  Status: `done`
   Goal: `Keep default mux construction policy coherent after proof-driven operand aliasing.`
   Acceptance: `Follow CAPABILITY-BREADTH-EXPANSION.7a.6. In a default-rate public IR fixture, let g = 1 ? a : b and o = s ? g : a with three dynamic inputs. fold_proven_gates changes the outer operands from [s, g, a] to [s, a, a]. Keep default-rate settled muxes free of this redundant shape without compromising semantic identity, unknown-value behavior, or valid positive-rate stress cases. Add a scoped fixed-seed recipe, a focused check for the shared rewrite, and review intentional RTL changes.`
   Children: `TRUST-HARDENING.76.1`, `TRUST-HARDENING.76.2`, `TRUST-HARDENING.76.3`
   Verification: `Opened 2026-12-05 during .19c. Both before and after the retired-builder removal, seed 42 with comb_mux_prob=1, comb_mux_encoding_prob=1, min/max_mux_arms=2, gate_struct_weight=8, all other gate weights 0, min/max_inputs=1/2, constant_prob=0, terminal_reuse_prob=1 and min/max_width=1/2 emits 21 equal-branch muxes out of 1220 at 0.0. Observed the same counts at 0.5 and 1.0 in this fixture. A separate public fold_proven_gates control changed outer branch IDs from (4, 0) to (0, 0) at 0.0. The pass already screens arithmetic duplicate-introducing remaps and can alias mux branches. The generated examples and CLI help now document the construction policy and settled metric accurately.`
-  Commit: `pending`
+  Commit: `TRUST-HARDENING.76.3 — fold equal mux literal branches`
 
 - ID: `TRUST-HARDENING.76.1`
   Status: `done`
@@ -1015,17 +1015,24 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.76.2 — keep distinct mux branch state`
 
 - ID: `TRUST-HARDENING.76.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Resolve default mux branches that emit the same known literal from distinct nodes.`
   Acceptance: `Use the seed 42 recipe from .76.1 to check equal rendered literal branches separately from repeated branch IDs. Fold equal-width, equal-value literal arms safely for every selector value, including unknowns. Keep positive-rate stress shapes and verify liveness and default-output changes.`
-  Verification: `Opened 2026-12-05 in .76.1. The original seed 42 emitted 75 mux assignments with identical literal text in their two branch positions. After the branch-ID fix the signal metric is zero, but 65 assignments still have two 1-bit zero literals and two have two 2-bit zero literals. The two operand NodeIds can remain distinct after exact folding, so the structural metric intentionally reports a different property.`
-  Commit: `pending`
+  Verification: `2026-12-05. At f8215e56 the forced seed 42 still emits 67 equal-literal mux branches at zero, even with no repeated branch IDs. The new pass removes them all after mixed-constant folding. Across the before/after pair total muxes go from 1262 to 1165, nodes from 2400 to 2267, and retained gates from 2120 to 1976. Rates 0.5 and 1.0 are byte-identical with 75 equal-literal muxes each. The focused Rust test covers nested folds, unequal values, compaction, 1-bit masking and 128-bit payloads. Icarus checks 0, 1, X and Z against the same 128-bit literal. Verilator lint and Yosys synthesis pass the generated case. Three canonical exports match f8215e56, and recursive library, recursive on-demand and sibling route respectively lose 2, 3 and 1 equal-literal muxes. Their top interfaces match and 8840 defined Icarus output comparisons agree across 260 samples each, with an inverted-output control for each case. The forced seed replay covers all 64 three-capture inputs (256 samples). Only o_2 and o_3 change, which the trace records as repaired literal roots in both revisions. Inverted unrepaired output is detected. A sustained zero input makes the candidate o_3 rise at capture 5. Yosys induction proves o_2 holds zero before and one after reset-defined repair, and compiled known-bit analysis of the byte-matched current design leaves it unknown. .78 owns the existing repair gap. Pinned hygiene, all-targets and mdBook pass.`
+  Commit: `TRUST-HARDENING.76.3 — fold equal mux literal branches`
 
 - ID: `TRUST-HARDENING.77`
   Status: `deferred`
   Goal: `Stop the RAM guard workload and its process group when the supervisor is interrupted.`
   Acceptance: `Priority workflow repair for the next maintenance pass. Run ram_guard.sh around a bounded dummy command that would write a marker, interrupt the supervisor during the wait, and verify that the owned workload group exits without writing the marker. Check supported Bash modes and preserve normal completion and memory-threshold interruption. Test cancellation with a dummy workload instead of a real commit.`
   Verification: `Opened 2026-12-05 in CAPABILITY-BREADTH-EXPANSION.7a.6.4. Interrupting the controlling command returned 130, while the verified gtimeout, commit_slice.sh, cargo and test processes continued in their separate group. A targeted TERM to that group stopped them. Git HEAD stayed at 0d1239eb and the brief and index remained intact. The continuing workload could otherwise reach git commit after the caller cancelled. Scheduled behind current product slices, with explicit process-group inspection and termination available for any intervening cancellation.`
+  Commit: `pending`
+
+- ID: `TRUST-HARDENING.78`
+  Status: `deferred`
+  Goal: `Avoid a sequentially constant replacement for an output repaired by Rule 9.`
+  Acceptance: `Schedule after the agreed capability implementation. Reuse the forced seed 42 recipe from .76.3 and check o_2 after reset with varied inputs and independent sequential reasoning. The per-bit repair accepts a correlated cone with no reachable alternate value. Measure a bounded activity check for repair candidates in the scope of CAPABILITY-PROPOSALS.31, including long-delay dynamic candidates such as o_3, before choosing a rule. Verify the replacement can vary and check the six canonical exports.`
+  Verification: `Opened 2026-12-05 during .76.3. On 260 defined samples, o_2 is zero at f8215e56 and one after the mux cleanup. In both runs the trace selects a replacement for a folded literal root. Yosys reset-defined induction confirms both constants, with successful induction at depths 2 and 3. Applying the maintained known-bit analysis to the byte-matched candidate gives zero known bits on o_2. The default-rate mux fix exposes the same existing inability to rule out a sequentially constant repair candidate. This reduces useful output activity while structural validation and per-bit repair both accept the artifact.`
   Commit: `pending`
 
 ## Current Frontier
@@ -1037,7 +1044,8 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 24.8 | `TRUST-HARDENING.19d` | `done` | The dynamic emitter uses the existing signal and the literal emitter writes the folded result. |
 | 24.9 | `TRUST-HARDENING.76.1` | `done` | Combinational rewrites preserve distinct mux branch IDs at the default rate. |
 | 24.91 | `TRUST-HARDENING.76.2` | `done` | State sharing preserves separate mux branches at the default rate. |
-| 24.92 | `TRUST-HARDENING.76.3` | `pending` | Resolve visibly equal literal branches that have distinct IDs. |
+| 24.92 | `TRUST-HARDENING.76.3` | `done` | Default-rate literal branches fold before output repair and liveness. |
+| 24.93 | `TRUST-HARDENING.78` | `deferred` | Follow the product slices with a repair check for sequentially constant candidates. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
@@ -1186,6 +1194,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.76.3` | Focused value and liveness test, four-state Icarus, forced seed and six canonical exports, paired replay, Verilator, Yosys and pinned hygiene. | Zero equal-literal muxes at zero. Three canonical changes give 8840 matching defined outputs with controls. Two repairs move in the forced seed. .78 owns the constant replacement. |
 | `2026-12-05` | `TRUST-HARDENING.76.2` | Three red-to-green state merge tests, public Rust and Icarus replay, six canonical RTL exports, pinned hygiene and pinned mdBook. | One of two duplicates merges at zero, both merge at positive rates, and all 228 defined output comparisons agree. Canonical RTL matches. |
 | `2026-12-05` | `TRUST-HARDENING.76.1` | Stage trace, checked output tables, three rate controls, six RTL exports, and Icarus, Verilator and Yosys. | Zero repeated branch IDs in the default-rate fixture. Positive-rate RTL and the canonical exports match. The paired replay isolates a changed repair to `o_3`. |
 | `2026-12-05` | `TRUST-HARDENING.19c` | External Rust calls, three alias tests, nine paired RTL files, Icarus, pinned hygiene and pinned mdBook. | The retired import fails, the live builder works, and all public strategy outputs agree byte for byte. |
@@ -1299,6 +1308,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.76.3` | `TRUST-HARDENING.76.3 — fold equal mux literal branches` | Folds equal literals in the settled default graph and owns the output-repair finding. |
 | `TRUST-HARDENING.76.2` | `TRUST-HARDENING.76.2 — keep distinct mux branch state` | Checks branch state identities before applying any flop or FSM merge. |
 | `TRUST-HARDENING.76.1` | `TRUST-HARDENING.76.1 — keep distinct mux data branches` | Protects default mux arms through combinational aliases and assigns the two remaining cases. |
 | `TRUST-HARDENING.19c` | `TRUST-HARDENING.19c — remove the retired Rust graph-first builder` | Retires the speculative builder, preserves the CLI/config alias, and assigns the settled mux follow-up. |

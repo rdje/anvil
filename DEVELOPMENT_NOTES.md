@@ -28165,3 +28165,12 @@ keep the required state before rewriting references and assigning dense
 IDs. For a retained FSM with several authored `FsmOut` nodes, all those
 nodes still point to that FSM. Other equivalent state remains eligible
 for sharing.
+
+## 2026-12-05 — Fold equal literals after the last mux rewrite
+
+Distinct branch nodes can hold the same sized literal after proof
+cleanup. The final default-rate pass compares the values at their emitted
+width and folds the mux in place. A selector with X or Z bits yields that
+same value. Running this before output repair and compaction makes the
+now-unused selectors and literal nodes visible to the normal liveness
+sweep.

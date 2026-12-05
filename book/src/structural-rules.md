@@ -585,9 +585,9 @@ mux layer. Only `1.0` also permits it through generic gate construction.
 N-to-1 mux assembly builds each data cone independently. At `0.0`,
 combinational proof passes keep distinct branch IDs when applying operand
 remaps. The flop and Moore FSM merge passes keep separate state endpoints
-when a mux selects between them. `num_muxes_degenerate` counts muxes whose
-branches share a node ID. Equal literals held in distinct nodes are
-tracked in `TRUST-HARDENING.76.3`.
+when a mux selects between them. The final cleanup also folds equal
+known literals held in distinct branch nodes. `num_muxes_degenerate`
+counts muxes whose branches share a node ID.
 
 ---
 

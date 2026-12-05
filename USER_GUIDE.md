@@ -197,7 +197,8 @@ shift. Examples:
 
 - `num_muxes_degenerate` counts final muxes whose two branches share a node
   ID. Combinational rewrites and state merges preserve distinct branches at
-  `mux_arm_duplication_rate=0.0`.
+  `mux_arm_duplication_rate=0.0`. Final cleanup also folds branches that
+  emit the same known literal at that rate.
 - At effective `operand-unique` and above, `operand_duplication_rate < 1.0`
   keeps Add and Mul operand IDs distinct during construction and settled rewrites.
 - Raising `max_ast_instances` should raise `max_gate_ast_multiplicity`.

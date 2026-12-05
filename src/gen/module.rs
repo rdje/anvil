@@ -692,6 +692,7 @@ pub(super) fn finalize_generated_module(
     crate::ir::compact::fold_proven_gates(m);
     crate::ir::compact::flatten_posthoc_associative_gates(m);
     crate::ir::compact::fold_mixed_associative_constants(m);
+    crate::ir::compact::fold_equal_literal_muxes(m);
 
     // One-hop orphans about to reach the sweep. Construction does not hand
     // over a module free of them: the rewrite layers run on operands already

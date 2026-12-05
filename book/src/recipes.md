@@ -759,9 +759,13 @@ cargo run --release -- --seed 42 --metrics --comb-mux-prob 1 \
   --min-inputs 1 --max-inputs 2 --min-width 1 --max-width 2 \
   --constant-prob 0 --terminal-reuse-prob 1 2>&1 >/dev/null \
   | grep -E "num_muxes_(2to1|degenerate)"
-# num_muxes_2to1: 1262
+# num_muxes_2to1: 1165
 # num_muxes_degenerate: 0
 ```
+
+The final cleanup also removes equal-literal branches from this run.
+The later output repair selects a constant-valued `o_2` cone even
+after the mux cleanup. `TRUST-HARDENING.78` tracks that output repair.
 
 ## "I want to verify a knob is doing something"
 

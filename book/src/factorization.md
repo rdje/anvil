@@ -331,6 +331,13 @@ width up to 8 bits, no more than 3 canonical endpoints, endpoint
 support up to 12 bits, at most 64 cone nodes, and
 `assignment_count * cone_node_count <= 65536`.
 
+After the final mixed-constant fold, the default mux policy also checks
+for two literal data operands with the same width and value. For example,
+`sel ? 8'h9c : 8'h9c` becomes `8'h9c`, including when `sel` is X or Z.
+This check reads the two literals directly, so the selector cone size
+and the general proof limits do not affect it. A positive mux duplication
+rate leaves these cases available for stress testing.
+
 Later remap-producing passes can themselves create fresh legal
 associative opportunities by changing which already-built node an
 operand points at. For example, semantic gate merge or a constant-
