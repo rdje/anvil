@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.54",
+  "schema_version": "1.55",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -63,7 +63,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.54`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.55`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -200,6 +200,19 @@ wide gate primitives. A module with zero output drives contributes no
 conditional output constructs. Design counts sum the emitted module
 definitions. See [Inline genvar declarations](structured-emission.md#inline-genvar-declarations)
 and [Elaboration of output assignments](ir.md#elaboration-of-output-assignments).
+
+### Emitted port headers and parameter overrides (schema `1.55`)
+
+| Counter | What it counts |
+| --- | --- |
+| `num_emitted_non_ansi_port_headers` | Headers with at least one port named in the list and declared in the body |
+| `num_emitted_named_param_overrides` | Child declarations with a named `#(.W(value))` override list |
+| `num_emitted_positional_param_overrides` | Child declarations with a positional `#(value)` override list |
+
+A shared override on an array counts once. Scalar `defparam` statements
+have their [own counter](#emitted-defparam-overrides-schema-153).
+Measurements use visible ports and the declared child parameter. Per-module
+reports and design totals use the same definition lookup as emission.
 
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
@@ -341,7 +354,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.54`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.55`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

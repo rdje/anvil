@@ -248,7 +248,7 @@ Enum value sets are owned by `ConstructionStrategy`, `HierarchyChildSourceMode`,
 | **JSON** | object |
 | **Source struct** | `Metrics` |
 | **File** | `src/metrics.rs` |
-| **Producer** | `metrics::compute(&Module)`; the DUT manifest per-module element's `metrics` (`src/main.rs`) |
+| **Producer** | `metrics::compute(&Module)` for standalone DUTs, `metrics::compute_design_modules(&Design)` for definitions in a design. The CLI manifest uses the corresponding projection. |
 | **Serde guarantee** | exact serde projection of `Metrics`; emitted-empty maps omitted as today |
 
 `Metrics` **category groups** (fields owned by `src/metrics.rs`): module id;
@@ -348,6 +348,12 @@ Schema 1.54 adds `num_emitted_output_generate_ifs`,
 The loop counts follow the actual replication and wide primitive selections,
 including both headers of a nested loop. Design metrics sum these counts
 across emitted definitions.
+
+Schema 1.55 adds `num_emitted_non_ansi_port_headers`,
+`num_emitted_named_param_overrides` and `num_emitted_positional_param_overrides`.
+A header requires at least one visible port. An inline override counts
+once per declaration, including an array sharing one value. Per-module
+reports resolve child interfaces in the complete design.
 
 ### 6.3 `design_metrics` — per-design composition facts
 
@@ -808,7 +814,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.54"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.55"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -818,7 +824,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.54"`**.
+This document defines **`schema_version = "1.55"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1079,6 +1085,8 @@ This document defines **`schema_version = "1.54"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.54` → `1.55` (`CAPABILITY-BREADTH-EXPANSION.7e.12.2`).** Adds
+  non-ANSI header and direct override counts from design-aware module metrics.
 - **`1.53` → `1.54` (`CAPABILITY-BREADTH-EXPANSION.7e.12.1`).** Adds
   emitted output generate, inline genvar and bare construct counts.
 - **`1.52` → `1.53` (`CAPABILITY-BREADTH-EXPANSION.7e.11.1`).** Adds the
@@ -1425,5 +1433,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.54"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.55"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

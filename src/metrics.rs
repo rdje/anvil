@@ -14,7 +14,7 @@
 //! whether it is doing its job, whether it is redundant with
 //! another knob, or whether a new knob is needed.
 
-use crate::emit::sv::generate_syntax_counts;
+use crate::emit::sv::{build_module_lookup, generate_syntax_counts, interface_syntax_counts};
 use crate::ir::{
     Design, FlopId, GateOp, InstanceId, InstanceRole, Module, Node, NodeId, PortId, ResetKind,
     SignedOp,
@@ -94,6 +94,15 @@ pub struct Metrics {
     /// Generated for, if and case constructs outside explicit regions.
     #[serde(default)]
     pub num_emitted_bare_generate_constructs: usize,
+    /// One when the emitted header lists port names with body declarations.
+    #[serde(default)]
+    pub num_emitted_non_ansi_port_headers: usize,
+    /// Child declarations with a named parameter override list.
+    #[serde(default)]
+    pub num_emitted_named_param_overrides: usize,
+    /// Child declarations with a positional parameter override list.
+    #[serde(default)]
+    pub num_emitted_positional_param_overrides: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
     /// (the empty-default backward-compatible state) — see
@@ -687,6 +696,15 @@ pub struct DesignMetrics {
     /// Generated for, if and case constructs outside explicit regions.
     #[serde(default)]
     pub num_emitted_bare_generate_constructs: usize,
+    /// Non-ANSI port headers across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_non_ansi_port_headers: usize,
+    /// Named override declarations across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_named_param_overrides: usize,
+    /// Positional override declarations across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_positional_param_overrides: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1256,13 +1274,29 @@ fn count_defparam_overrides(m: &Module) -> usize {
         .sum()
 }
 
+/// Compute metrics for a standalone module. Use [`compute_design_modules`]
+/// to resolve child interfaces within a design.
 pub fn compute(m: &Module) -> Metrics {
+    compute_with_modules(m, None)
+}
+
+/// Compute metrics in definition order with child interfaces visible.
+pub fn compute_design_modules(design: &Design) -> impl Iterator<Item = (&Module, Metrics)> {
+    let lookup = build_module_lookup(design);
+    design
+        .modules
+        .iter()
+        .map(move |module| (module, compute_with_modules(module, Some(&lookup))))
+}
+
+fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) -> Metrics {
     let cdc_chain_lengths = cdc_synchronizer_chain_stage_lengths(m);
     let (num_emitted_instance_arrays, num_emitted_instance_array_elements) =
         count_instance_arrays(m);
     let (num_emitted_gate_primitives, num_elaborated_gate_primitive_lanes) =
         count_gate_primitives(m);
     let generate = generate_syntax_counts(std::iter::once(m));
+    let interface = interface_syntax_counts(std::iter::once(m), lookup);
     let mut out = Metrics {
         module: m.name.clone(),
         num_inputs: m.inputs.len(),
@@ -1286,6 +1320,9 @@ pub fn compute(m: &Module) -> Metrics {
         num_emitted_output_generate_cases: generate.output_cases,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
+        num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
+        num_emitted_named_param_overrides: interface.named_overrides,
+        num_emitted_positional_param_overrides: interface.positional_overrides,
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
         // `summarize_coverage` can light the new coverage facts
@@ -1681,11 +1718,7 @@ pub fn compute(m: &Module) -> Metrics {
 /// slice, these describe the quality of wrapper composition without
 /// requiring manual SV inspection.
 pub fn compute_design(design: &Design) -> DesignMetrics {
-    let modules_by_name: BTreeMap<_, _> = design
-        .modules
-        .iter()
-        .map(|module| (module.name.as_str(), module))
-        .collect();
+    let modules_by_name = build_module_lookup(design);
     let top = design
         .modules
         .iter()
@@ -1816,6 +1849,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         );
 
     let generate = generate_syntax_counts(&design.modules);
+    let interface = interface_syntax_counts(&design.modules, Some(&modules_by_name));
     let mut out = DesignMetrics {
         design: design.top.clone(),
         num_sync_reset_flops: design
@@ -1852,6 +1886,9 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_output_generate_cases: generate.output_cases,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
+        num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
+        num_emitted_named_param_overrides: interface.named_overrides,
+        num_emitted_positional_param_overrides: interface.positional_overrides,
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,

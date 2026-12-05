@@ -978,11 +978,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.12.1 — count emitted generate syntax`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.12.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Report emitted non-ANSI headers and direct parameter override forms.`
   Acceptance: `Count actual headers and named or positional override declarations in CLI and MCP. Cover arrays, defparam and portless controls through the same rendering selection.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Seven CLI/config/MCP cases retain the exact 47a8d7f4 RTL bytes. The census agrees with twelve per-module reports and all design totals. The samples emit seven non-ANSI headers, three named override declarations and six positional override declarations. A shared override with three array elements counts once, and the defparam case has zero inline overrides. ANSI, empty and portless headers give zero non-ANSI counts. A validated control-only wrapper test counts its descendant-driven clock and reset header. CLI --metrics, eight split and grouped directory manifests, and four tool_matrix design reports all agree with the corresponding definition lookup and independent census. Both focused Rust tests, all-targets, pinned hygiene, mdBook and live-doc containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.12.2 — count headers and overrides`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.12.3`
   Status: `pending`
@@ -1124,7 +1124,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11.1` | `done` | Emit scalar defparam overrides and expose actual counts. |
 | 5.10.1 | `CAPABILITY-BREADTH-EXPANSION.7e.11.2` | `done` | Add the focused defparam gate. |
 | 5.11 | `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | `done` | Report actual generate syntax counts. |
-| 5.11.1 | `CAPABILITY-BREADTH-EXPANSION.7e.12.2` | `pending` | Report headers and direct parameter override counts. |
+| 5.11.1 | `CAPABILITY-BREADTH-EXPANSION.7e.12.2` | `done` | Report headers and direct parameter override counts. |
 | 5.11.2 | `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | `pending` | Report actual association syntax counts. |
 | 5.11.3 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4` | `pending` | Gate earlier hierarchy syntax and grouped file output. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
@@ -1324,6 +1324,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.2` | Seven CLI/config/MCP cases, per-definition census, prior RTL bytes, control-only wrapper, manifest and matrix reports. | Twelve definitions agree on all counts. Inline override lists count once per declaration and the control-only non-ANSI header counts when descendant ports are visible. All seven DUT artifacts are byte-identical. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | Nine CLI/config/MCP cases, per-module and design census, prior RTL bytes, direct and zero-drive controls. | Twelve definitions agree on all counts. All nine artifacts keep their source bytes. Wide primitives and both nested loop headers contribute actual syntax counts. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.11.2` | Defparam gate, independent census, exact seeded array pair, shifted seed and skipped-tool controls, three existing shape gates. | Four scenarios meet exact counts and all 16 tool runs pass without warnings. The shifted seed fails with two count gaps and the skipped tool is refused. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.11.1` | Indexed and scalar probes, six CLI/config/MCP pairs, census, Verilator, both Yosys plans, Icarus, changed-width control. | All 16 bindings resolve at the direct widths and 4,096 generated samples agree. The mixed design preserves its unbound array. Changing one width is detected and both no-binding controls keep their bytes. |
@@ -1423,6 +1424,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.12.2` | `CAPABILITY-BREADTH-EXPANSION.7e.12.2 — count headers and overrides` | Counts declared headers and inline width overrides using the design context. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | `CAPABILITY-BREADTH-EXPANSION.7e.12.1 — count emitted generate syntax` | Reports the conditional forms, inline genvars and bare constructs selected by the emitter. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.11.2` | `CAPABILITY-BREADTH-EXPANSION.7e.11.2 — gate defparam overrides` | Requires statement and array counts through the ordinary downstream plans. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.11.1` | `CAPABILITY-BREADTH-EXPANSION.7e.11.1 — emit defparam overrides` | Renders typed width bindings after scalar declarations and counts the statements. |

@@ -813,8 +813,7 @@ fn main() -> anyhow::Result<()> {
                     );
                     if cli.metrics {
                         eprintln!("{}", serde_json::to_string_pretty(&design_metrics)?);
-                        for module in &design.modules {
-                            let metrics = anvil::metrics::compute(module);
+                        for (_, metrics) in anvil::metrics::compute_design_modules(&design) {
                             eprintln!("{}", serde_json::to_string_pretty(&metrics)?);
                         }
                     }
@@ -898,8 +897,8 @@ fn main() -> anyhow::Result<()> {
                                 )?;
                             }
                             let mut modules = Vec::new();
-                            for module in &design.modules {
-                                let metrics = anvil::metrics::compute(module);
+                            for (module, metrics) in anvil::metrics::compute_design_modules(&design)
+                            {
                                 let fname = if let Some(path) = &grouped_sv_path {
                                     path.clone()
                                 } else {

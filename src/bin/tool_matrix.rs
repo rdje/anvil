@@ -7690,8 +7690,7 @@ fn prepared_design_from_design(
     let metrics = anvil::metrics::compute_design(design);
     let hierarchy = hierarchy_facts_from_design(design, design_index, &metrics)?;
     let mut modules = Vec::with_capacity(design.modules.len());
-    for module in &design.modules {
-        let metrics = anvil::metrics::compute(module);
+    for (module, metrics) in anvil::metrics::compute_design_modules(design) {
         let file = format!("{}.sv", module.name);
         let sv_path = scenario_dir.join(&file);
         // `SV-VERSION-TARGETING.2b.2b` — emit at the scenario's target.

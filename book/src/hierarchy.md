@@ -1800,6 +1800,11 @@ This example instantiates the same child three times. Its headers use
 `mod_42_0000 #(8) u_2`. With the default named spelling those overrides
 are `#(.W(5))`, `#(.W(7))`, and `#(.W(8))`.
 
+The named and positional forms each contribute three override declarations
+in this example. An array with a shared width binding contributes one
+declaration for its shared value. See
+[Emitted port headers and parameter overrides](api-introspection.md#emitted-port-headers-and-parameter-overrides-schema-155).
+
 ### Defparam width overrides
 
 Use `--defparam-overrides` or set `"defparam_overrides": true` to write
@@ -1878,6 +1883,10 @@ module dut (a, y);
 The same instance bindings refer to the same ports in both spellings.
 For a generated example with a symbolic width, add `--non-ansi-ports`
 to the positional width override command above.
+
+`num_emitted_non_ansi_port_headers` counts each definition that emits
+this kind of header with at least one visible port. A wrapper with just
+clock and reset counts when a sequential descendant requires those ports.
 
 ### Instance connections
 

@@ -28487,3 +28487,8 @@ The DUT generate counters follow the emitter selections. Both levels of
 a nested loop count independently, and wide primitives contribute their
 scalar-lane loop. An empty set of output drives emits no conditional
 output construct even when the config selects one.
+
+Header and direct override counters use the design's child definitions.
+A control-only wrapper can emit a non-ANSI header because a descendant
+has state. A specialized array contributes one inline override list,
+and the per-module and design summaries both count that declaration.

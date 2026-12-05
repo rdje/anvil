@@ -2938,6 +2938,10 @@ In code (constructors / generator):
 - `emit::sv::generate_syntax_counts` reuses the output, replication and
   primitive-loop selections to count inline genvars and bare constructs
   in module and design metrics.
+- `metrics::compute_design_modules` supplies the child definition lookup
+  to per-module counts in introspection, CLI manifests and tool_matrix.
+  The emitter's selectors determine the header and direct override counts
+  in both module and design reports.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

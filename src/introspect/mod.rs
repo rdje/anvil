@@ -47,14 +47,14 @@ pub mod coverage;
 use crate::config::Config;
 use crate::emit;
 use crate::ir::{Design, Module};
-use crate::metrics::{compute, compute_design, DesignMetrics, Metrics};
+use crate::metrics::{compute, compute_design, compute_design_modules, DesignMetrics, Metrics};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// The schema version this surface emits. Bumped per the policy in
-/// `docs/AGENT_INTROSPECTION_SCHEMA.md` §7 (`MAJOR.MINOR`). Version 1.54
-/// adds counts of emitted conditional generate, genvar and bare construct syntax.
-pub const SCHEMA_VERSION: &str = "1.54";
+/// `docs/AGENT_INTROSPECTION_SCHEMA.md` §7 (`MAJOR.MINOR`). Version 1.55
+/// adds counts of non-ANSI port headers and direct parameter override forms.
+pub const SCHEMA_VERSION: &str = "1.55";
 
 /// The `anvil://artifact/<run_id>/<part>` resource-URI scheme, minted in ONE place.
 ///
@@ -159,7 +159,7 @@ pub struct IntrospectionPayload {
     /// `design` artifact: `metrics::compute_design(&Design)`.
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub design_metrics: Option<DesignMetrics>,
-    /// `design` artifact: per-child `metrics::compute(&Module)`.
+    /// `design` artifact: per-definition `metrics::compute_design_modules(&Design)`.
     #[serde(skip_serializing_if = "Vec::is_empty", default)]
     pub modules: Vec<ModuleMetricsEntry>,
     /// The achieved-coverage readout (`COVERAGE-STEERED-GENERATION.2b`,
@@ -379,12 +379,10 @@ pub fn design_document(seed: u64, cfg: &Config, design: &Design) -> Introspectio
     let design_metrics = compute_design(design);
     let sv_len = emit::to_sv_design_versioned(design, cfg.sv_version).len();
     let run_id = content_run_id(LANE_DUT, seed, cfg);
-    let modules: Vec<ModuleMetricsEntry> = design
-        .modules
-        .iter()
-        .map(|m| ModuleMetricsEntry {
+    let modules: Vec<ModuleMetricsEntry> = compute_design_modules(design)
+        .map(|(m, metrics)| ModuleMetricsEntry {
             name: m.name.clone(),
-            metrics: compute(m),
+            metrics,
             instance_array_elements: m.array_element_names(),
         })
         .collect();
@@ -534,7 +532,7 @@ mod tests {
         let m = gen.generate_module();
         let doc = module_document(7, &cfg, &m);
 
-        assert_eq!(doc.schema_version, "1.54");
+        assert_eq!(doc.schema_version, "1.55");
         assert_eq!(doc.anvil_version, env!("CARGO_PKG_VERSION"));
         assert_eq!(doc.lane, "dut");
         assert_eq!(doc.request.seed, 7);
@@ -608,17 +606,25 @@ mod tests {
         assert!(doc.introspection.design_metrics.is_some());
         assert_eq!(doc.introspection.modules.len(), design.modules.len());
         // The design readout is the aggregate over the per-child metrics.
-        let per_child: Vec<_> = design.modules.iter().map(compute).collect();
+        let per_child: Vec<_> = compute_design_modules(&design)
+            .map(|(_, metrics)| metrics)
+            .collect();
         assert_eq!(
             doc.introspection.coverage_readout,
             Some(coverage::design_coverage(&per_child))
         );
-        // Each per-module entry is the exact compute(&module) projection.
-        for (entry, module) in doc.introspection.modules.iter().zip(&design.modules) {
+        // The per-module entries project the design-context metrics.
+        for ((entry, module), metrics) in doc
+            .introspection
+            .modules
+            .iter()
+            .zip(&design.modules)
+            .zip(&per_child)
+        {
             assert_eq!(entry.name, module.name);
             assert_eq!(
                 serde_json::to_value(&entry.metrics).unwrap(),
-                serde_json::to_value(compute(module)).unwrap()
+                serde_json::to_value(metrics).unwrap()
             );
         }
         assert_eq!(
@@ -683,7 +689,7 @@ mod tests {
         let analysis = analyze::module_support_cones(&m, None);
         let doc = derived_analysis_document(&base, analysis.clone());
 
-        assert_eq!(doc.schema_version, "1.54");
+        assert_eq!(doc.schema_version, "1.55");
         assert_eq!(doc.lane, base.lane);
         assert_eq!(doc.request.run_id, base.request.run_id); // same content address
         assert_eq!(doc.analysis.query, "output_support");
@@ -726,7 +732,7 @@ mod tests {
         let readout = coverage::module_coverage(&compute(&m));
         let doc = coverage_document(&base, readout.clone());
 
-        assert_eq!(doc.schema_version, "1.54");
+        assert_eq!(doc.schema_version, "1.55");
         assert_eq!(doc.lane, base.lane);
         assert_eq!(doc.request.run_id, base.request.run_id); // same content address
                                                              // The payload IS the embedded readout, byte-for-byte.

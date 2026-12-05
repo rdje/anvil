@@ -2721,6 +2721,8 @@ reproducible. The `.sv` is referenced as a resource pointer, not inlined.
 
 Schema `1.54` reports emitted output generate blocks, inline genvars and
 bare generate constructs in module metrics and design totals.
+Schema `1.55` adds non-ANSI port headers and named and positional
+parameter override declarations.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

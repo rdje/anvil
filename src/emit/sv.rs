@@ -8,7 +8,7 @@
 use crate::config::{InstanceConnectionStyle, OutputGenerateForm, SvVersion};
 use crate::ir::{
     AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, GuardedOp,
-    InstanceId, InstanceRole, MemKind, Module, Node, NodeId, Port, PortId, PowerExponent,
+    Instance, InstanceId, InstanceRole, MemKind, Module, Node, NodeId, Port, PortId, PowerExponent,
     ResetKind, SignedOp,
 };
 use std::collections::BTreeMap;
@@ -99,12 +99,84 @@ fn design_sv_chunks(
         })
 }
 
-fn build_module_lookup(design: &Design) -> BTreeMap<&str, &Module> {
+pub(crate) fn build_module_lookup(design: &Design) -> BTreeMap<&str, &Module> {
     design
         .modules
         .iter()
         .map(|module| (module.name.as_str(), module))
         .collect()
+}
+
+fn emits_non_ansi_header(m: &Module, modules: Option<&BTreeMap<&str, &Module>>) -> bool {
+    m.non_ansi_ports
+        && !m.emits_no_port_list()
+        && (!m.outputs.is_empty() || m.emitted_input_ports_in(modules).next().is_some())
+}
+
+enum InlineParameterOverride<'a> {
+    Named(&'a [(String, u32)]),
+    Positional(u32),
+}
+
+fn inline_parameter_override<'a>(
+    parent: &Module,
+    child: &Module,
+    instance: &'a Instance,
+) -> Option<InlineParameterOverride<'a>> {
+    if !parent.defparam_bindings(instance).is_empty() {
+        return None;
+    }
+    match instance.param_bindings.as_slice() {
+        [] => None,
+        // The declared width parameter occupies the only positional slot.
+        [(name, value)]
+            if parent.positional_param_overrides
+                && child
+                    .param_env
+                    .as_ref()
+                    .is_some_and(|env| &env.name == name) =>
+        {
+            Some(InlineParameterOverride::Positional(*value))
+        }
+        bindings => Some(InlineParameterOverride::Named(bindings)),
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct InterfaceSyntaxCounts {
+    pub(crate) non_ansi_headers: usize,
+    pub(crate) named_overrides: usize,
+    pub(crate) positional_overrides: usize,
+}
+
+pub(crate) fn interface_syntax_counts<'a>(
+    modules: impl IntoIterator<Item = &'a Module>,
+    lookup: Option<&BTreeMap<&str, &Module>>,
+) -> InterfaceSyntaxCounts {
+    let mut counts = InterfaceSyntaxCounts::default();
+    for m in modules {
+        counts.non_ansi_headers += usize::from(emits_non_ansi_header(m, lookup));
+        let Some(lookup) = lookup else { continue };
+        if m.defparam_overrides
+            || m.instances
+                .iter()
+                .all(|instance| instance.param_bindings.is_empty())
+        {
+            continue;
+        }
+        for group in m.emitted_instance_groups() {
+            let instance = &group[0];
+            let child = lookup
+                .get(instance.module.as_str())
+                .expect("child module exists in design");
+            match inline_parameter_override(m, child, instance) {
+                Some(InlineParameterOverride::Named(_)) => counts.named_overrides += 1,
+                Some(InlineParameterOverride::Positional(_)) => counts.positional_overrides += 1,
+                None => {}
+            }
+        }
+    }
+    counts
 }
 
 fn emit_module_header(out: &mut String, m: &Module, modules: Option<&BTreeMap<&str, &Module>>) {
@@ -129,12 +201,13 @@ fn emit_module_header(out: &mut String, m: &Module, modules: Option<&BTreeMap<&s
 
     let mut first = true;
     let mut port_declarations = String::new();
+    let non_ansi = emits_non_ansi_header(m, modules);
     let mut emit_port = |name: &str, declaration: Arguments<'_>| {
         if !first {
             writeln!(out, ",").unwrap();
         }
         first = false;
-        if m.non_ansi_ports {
+        if non_ansi {
             write!(out, "    {name}").unwrap();
             writeln!(port_declarations, "    {declaration} {name};").unwrap();
         } else {
@@ -904,20 +977,10 @@ fn to_sv_with_modules(
             // statement after the instance declaration.
             write!(out, "    {}", child.name).unwrap();
             let defparam_bindings = m.defparam_bindings(instance);
-            if defparam_bindings.is_empty() && !instance.param_bindings.is_empty() {
-                let overrides = match instance.param_bindings.as_slice() {
-                    // This IR declares one width parameter. Its name must
-                    // match before the binding can occupy that slot.
-                    [(name, value)]
-                        if m.positional_param_overrides
-                            && child
-                                .param_env
-                                .as_ref()
-                                .is_some_and(|env| &env.name == name) =>
-                    {
-                        value.to_string()
-                    }
-                    bindings => bindings
+            if let Some(inline) = inline_parameter_override(m, child, instance) {
+                let overrides = match inline {
+                    InlineParameterOverride::Positional(value) => value.to_string(),
+                    InlineParameterOverride::Named(bindings) => bindings
                         .iter()
                         .map(|(name, value)| format!(".{name}({value})"))
                         .collect::<Vec<_>>()
@@ -3269,6 +3332,48 @@ mod tests {
         );
         assert!(sv.contains(".clk(clk)"));
         assert!(sv.contains(".rst_n(rst_n)"));
+    }
+
+    #[test]
+    fn control_only_non_ansi_header_counts_descendant_clock_ports() {
+        let top = Module {
+            name: "top".into(),
+            inputs: vec![
+                port(0, "clk", 1, Direction::In),
+                port(1, "rst_n", 1, Direction::In),
+            ],
+            clock: Some(0),
+            reset: Some(1),
+            nodes: vec![
+                Node::PrimaryInput { port: 0, width: 1 },
+                Node::PrimaryInput { port: 1, width: 1 },
+                Node::Constant { value: 0, width: 8 },
+            ],
+            instances: vec![Instance {
+                id: 0,
+                name: "u_0".into(),
+                module: "child".into(),
+                role: InstanceRole::PlannedChild,
+                inputs: vec![(0, 0), (1, 1), (2, 2)],
+                param_bindings: Vec::new(),
+            }],
+            non_ansi_ports: true,
+            ..Module::default()
+        };
+        let design = Design {
+            top: top.name.clone(),
+            modules: vec![seq_child("child"), top],
+        };
+        crate::ir::validate::validate_design(&design).unwrap();
+        let (top, metrics) = crate::metrics::compute_design_modules(&design)
+            .last()
+            .unwrap();
+        assert!(to_sv_in_design(top, &design).contains("module top (\n    clk,\n    rst_n\n);"));
+        assert_eq!(metrics.num_emitted_non_ansi_port_headers, 1);
+        assert_eq!(
+            crate::metrics::compute_design(&design).num_emitted_non_ansi_port_headers,
+            1
+        );
     }
 
     #[test]
