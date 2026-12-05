@@ -31,24 +31,25 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.34",
+  "schema_version": "1.35",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "99d87e66f01d9376"
+    "run_id": "3bcdc7c75ea1a7c7"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/99d87e66f01d9376/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/3bcdc7c75ea1a7c7/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
   "introspection": {
     "module_metrics": { "avg_fanout": "…", "num_falling_edge_flops": 0,
+                        "num_resetless_flops": 0,
                         "gates_by_kind": { "…": "…" } },
     "coverage_readout": { "knob_fire_rates": { "…": "…" }, "category_fire_rates": { "…": "…" },
                           "gate_kind_histogram": { "…": "…" } }
@@ -59,7 +60,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.34`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.35`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -255,7 +256,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.34`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.35`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

@@ -241,7 +241,7 @@ Control flop emission and D-input mux shape.
   ordinary DUT cone. Default `0.0` preserves the old selection and RNG
   sequence. Use `--flop-resetless-prob` or set the field in the full CLI
   or MCP config. The generator makes this decision before selecting reset
-  timing.
+  timing. `num_resetless_flops` counts the retained flops without reset.
 - `flop_sync_reset_prob` — per-flop probability of synchronous
   reset for DUT cone flops selected to have a reset. Default `0.0`.
   `num_sync_reset_flops` counts the synchronous-reset flops present after

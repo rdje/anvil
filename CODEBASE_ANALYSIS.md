@@ -110,9 +110,10 @@ Matching D inputs establish equality only when the flops capture them.
 `flop_resetless_prob` selects ordinary resetless flops before the
 synchronous-reset roll. The generator removes an unused reset after
 the retained flops and child bindings are known.
-Metrics count retained falling-edge flops by clock domain and active-high
-asynchronous flops by reset port and reset kind. The focused matrix covers
-the two reset forms and falling-edge flops.
+Metrics count retained falling-edge flops by clock domain, resetless flops
+by reset kind, and active-high asynchronous flops by reset port and kind.
+The focused matrix covers synchronous reset, active-high asynchronous reset,
+falling-edge clocks, and resetless flops.
 Authored IR can declare falling-edge clock ports. The flop, FSM and memory
 emitters use the declaration, and sequential identity compares clock edge.
 

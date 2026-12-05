@@ -28088,3 +28088,9 @@ Resetless selection precedes reset value and timing choices. With a zero
 probability, this path consumes no RNG draws. Enabled generation settles
 the reset port after retaining state and planning child controls, so
 clock-only modules preserve their data port identities.
+
+Resetless coverage counts retained `ResetKind::None` flops in the
+settled IR. The tool matrix builds a resetless scenario per strategy and
+requires retained resetless coverage from the run. A clock-capture probe
+records unknown startup in the original DUT and agreement from the
+comparison's shared start.

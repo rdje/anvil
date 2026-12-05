@@ -46,6 +46,9 @@ pub struct Metrics {
     /// Retained flops whose declared clock samples on its falling edge.
     #[serde(default)]
     pub num_falling_edge_flops: usize,
+    /// Retained flops with no reset.
+    #[serde(default)]
+    pub num_resetless_flops: usize,
     pub num_instances: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
@@ -590,6 +593,9 @@ pub struct DesignMetrics {
     /// Falling-edge flops across the emitted module definitions.
     #[serde(default)]
     pub num_falling_edge_flops: usize,
+    /// Resetless flops across the emitted module definitions.
+    #[serde(default)]
+    pub num_resetless_flops: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1073,10 +1079,10 @@ fn static_structured_folds(m: &Module) -> StaticStructuredFolds {
     out
 }
 
-fn count_sync_reset_flops(m: &Module) -> usize {
+fn count_flops_by_reset_kind(m: &Module, reset_kind: ResetKind) -> usize {
     m.flops
         .iter()
-        .filter(|flop| flop.reset_kind == ResetKind::Sync)
+        .filter(|flop| flop.reset_kind == reset_kind)
         .count()
 }
 
@@ -1119,9 +1125,10 @@ pub fn compute(m: &Module) -> Metrics {
         num_outputs: m.outputs.len(),
         num_nodes: m.nodes.len(),
         num_flops: m.flops.len(),
-        num_sync_reset_flops: count_sync_reset_flops(m),
+        num_sync_reset_flops: count_flops_by_reset_kind(m, ResetKind::Sync),
         num_active_high_async_reset_flops: count_active_high_async_reset_flops(m),
         num_falling_edge_flops: count_falling_edge_flops(m),
+        num_resetless_flops: count_flops_by_reset_kind(m, ResetKind::None),
         num_instances: m.instances.len(),
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
@@ -1605,13 +1612,22 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
 
     let mut out = DesignMetrics {
         design: design.top.clone(),
-        num_sync_reset_flops: design.modules.iter().map(count_sync_reset_flops).sum(),
+        num_sync_reset_flops: design
+            .modules
+            .iter()
+            .map(|module| count_flops_by_reset_kind(module, ResetKind::Sync))
+            .sum(),
         num_active_high_async_reset_flops: design
             .modules
             .iter()
             .map(count_active_high_async_reset_flops)
             .sum(),
         num_falling_edge_flops: design.modules.iter().map(count_falling_edge_flops).sum(),
+        num_resetless_flops: design
+            .modules
+            .iter()
+            .map(|module| count_flops_by_reset_kind(module, ResetKind::None))
+            .sum(),
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,
@@ -4235,6 +4251,37 @@ mod tests {
             modules: vec![m],
         };
         assert_eq!(compute_design(&design).num_falling_edge_flops, 2);
+    }
+
+    #[test]
+    fn resetless_flop_count_uses_retained_reset_kinds() {
+        let module = Generator::new(Config {
+            seed: 45,
+            flop_prob: 1.0,
+            max_flops_per_module: 4,
+            max_depth: 4,
+            flop_resetless_prob: 0.5,
+            flop_sync_reset_prob: 1.0,
+            ..Config::default()
+        })
+        .generate_module();
+        let metrics = compute(&module);
+        assert_eq!(metrics.num_resetless_flops, 3);
+        assert_eq!(metrics.num_sync_reset_flops, 1);
+
+        let mut old_metrics = serde_json::to_value(&metrics).unwrap();
+        old_metrics
+            .as_object_mut()
+            .unwrap()
+            .remove("num_resetless_flops");
+        let decoded: Metrics = serde_json::from_value(old_metrics).unwrap();
+        assert_eq!(decoded.num_resetless_flops, 0);
+
+        let design = Design {
+            top: module.name.clone(),
+            modules: vec![module],
+        };
+        assert_eq!(compute_design(&design).num_resetless_flops, 3);
     }
 
     #[test]

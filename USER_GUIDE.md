@@ -1323,7 +1323,7 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   per knob across all three construction strategies; all four must stay
   downstream-clean (Verilator + both Yosys modes). Closes ROADMAP
   steering gap 3's hidden-bias hole for these knobs.
-- `--flop-forms-gate` checks synchronous reset, active-high asynchronous reset, and falling-edge clock coverage.
+- `--flop-forms-gate` checks synchronous reset, active-high asynchronous reset, falling-edge clocks, and resetless flops.
 - `--sv-version-gate` to run the repo-owned per-version acceptance
   matrix (`SV-VERSION-TARGETING.2b.2b`) and fail unless every targeted
   IEEE 1800 standard's corpus is **accepted in the matching tool

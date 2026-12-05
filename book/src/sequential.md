@@ -128,8 +128,9 @@ and [netlist replay](synthesizability.md#what-a-replay-says) follow the selected
 
 `num_active_high_async_reset_flops` counts retained asynchronous flops whose
 declared reset port asserts high. `num_falling_edge_flops` counts retained
-flops whose declared clock samples on the falling edge. The CLI and MCP
-report both counts. Hierarchy totals count each emitted module definition
+flops whose declared clock samples on the falling edge. `num_resetless_flops`
+counts retained flops without reset. The CLI and MCP report all three counts.
+Hierarchy totals count each emitted module definition
 once, even when several instances share it.
 
 Add `--introspect` to the falling-edge example above to read
@@ -138,10 +139,15 @@ with the flag and `0` with the default clock. For a hierarchy, use
 `introspection.design_metrics.num_falling_edge_flops` for the total. The
 MCP `introspect` tool returns the same fields when sent the effective Config.
 
+For resetless generation, the seed 44 example reports four retained
+`num_resetless_flops`. A mixed seed 45 run with `--flop-resetless-prob 0.5`
+and `--flop-sync-reset-prob 1` reports three resetless flops and one
+synchronous-reset flop. The two counts describe the retained state.
+
 The focused matrix builds synchronous-reset, active-high asynchronous-reset,
-and falling-edge forms for each construction strategy. It requires
-`saw_sync_reset_flops`, `saw_active_high_async_reset_flops`, and
-`saw_falling_edge_flops` from the generated designs.
+falling-edge, and resetless forms for each construction strategy. It requires
+`saw_sync_reset_flops`, `saw_active_high_async_reset_flops`,
+`saw_falling_edge_flops`, and `saw_resetless_flops` from the generated designs.
 
 <!-- book-test: skip — requires installed Verilator, Yosys, and Icarus -->
 ```bash
@@ -161,6 +167,21 @@ the four asynchronous cells with `CLK_POLARITY = 0`, compared with `1`
 in the default. Both simulators observe 33 changes to the registered values
 on falling edges and produce the same 16 sampled rows.
 [Yosys register cells](https://yosyshq.readthedocs.io/projects/yosys/en/v0.70/cell/word_reg.html)
+
+This command generates a one-bit resetless capture from `i_1` to `o_0`.
+
+```bash
+cargo run --release -- --seed 15 --flop-resetless-prob 1 --flop-prob 1 \
+  --max-flops-per-module 1 --flop-qfeedback-prob 0 --max-depth 1 \
+  --min-inputs 2 --max-inputs 2 --min-outputs 1 --max-outputs 1 \
+  --min-width 1 --max-width 1
+```
+
+Icarus reads `x` at startup. Driving `i_1` to `1` leaves `o_0` unknown
+until the first rising edge. Driving `i_1` to `0` leaves `o_0` at `1`
+through the falling edge, then the next rising edge captures `0`.
+Yosys `proc` and `opt` retain one `$dff` with `D`, `CLK` and `Q`.
+With a shared zero start, Icarus and Verilator agree on eight sampled values.
 
 The K=1 default is byte-identical to pre-`MULTI-CLOCK-CDC` ANVIL
 (`Module.clock_domains.len() == 0` triggers the synthesised
