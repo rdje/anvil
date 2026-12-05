@@ -897,12 +897,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.8.2 — group DUT design files`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.9`
-  Status: `active`
+  Status: `done`
   Goal: `Allow gate primitives.`
   Acceptance: `Emit supported primitives with legal scalar terminals or lane splits and verify the corresponding Boolean truth tables.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7e.9.1`, `CAPABILITY-BREADTH-EXPANSION.7e.9.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `Scalar primitives and generated scalar lanes preserve selected bitwise drivers. Introspection counts both source declarations and elaborated lanes. The focused gate requires measured scalar and vector forms and the same-seed expression control, with an independent truth-table fixture.`
+  Commit: `Closed by CAPABILITY-BREADTH-EXPANSION.7e.9.2 — gate bitwise primitives`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.9.1`
   Status: `done`
@@ -912,11 +912,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.9.1 — emit bitwise primitives`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.9.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Add a focused gate for emitted bitwise primitives.`
   Acceptance: `Require measured scalar and vector Boolean primitive coverage and exercise the downstream tools. Publish a reproducible Boolean reference and controls.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. --gate-primitives-gate at base seed 0 requires declaration/lane pairs 3/3, 5/20 and 0/0 for scalar, vector and same-seed expression control. All 12 Verilator, Yosys-without-ABC, Yosys-with-ABC and Icarus elaboration invocations pass without warnings. The shifted-seed control accepts through the tools and fails with two count gaps. The gate rejects a skipped Yosys run. The authored vector test checks all five primitive-driven wires and outputs for all 4,096 binary vectors in Icarus and Verilator, plus the X/Z input in Icarus. The Icarus expression control passes the same reference. Changing the AND primitive to OR fails at vector 000. The shared count-report check preserves the four-scenario instance-array gate. The mdBook gives the replay. Four gate registry and report tests, all-targets, pinned hygiene and mdBook pass. Shortening two CLI list entries keeps the User Guide tool-matrix section under its existing per-part limit.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.9.2 — gate bitwise primitives`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.10`
   Status: `pending`
@@ -1059,7 +1059,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | `done` | Preserve completed directory manifest records after an output error. |
 | 5.07.1 | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | `done` | Emit each complete design in one file and report its path. |
 | 5.08 | `CAPABILITY-BREADTH-EXPANSION.7e.9.1` | `done` | Emit bitwise primitives and expose actual counts. |
-| 5.08.1 | `CAPABILITY-BREADTH-EXPANSION.7e.9.2` | `pending` | Add the focused bitwise primitive gate. |
+| 5.08.1 | `CAPABILITY-BREADTH-EXPANSION.7e.9.2` | `done` | Add the focused bitwise primitive gate. |
 | 5.09 | `CAPABILITY-BREADTH-EXPANSION.7e.10` | `pending` | Emit no-port modules. |
 | 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11` | `pending` | Emit defparam overrides. |
 | 5.11 | `CAPABILITY-BREADTH-EXPANSION.7e.12` | `pending` | Complete earlier hierarchy syntax metrics and focused tool_matrix coverage after implementation. |
@@ -1260,6 +1260,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.9.2` | Scalar, vector and expression-control matrix, shifted-seed coverage failure, existing instance-array gate, Icarus and Verilator truth reference. | Twelve acceptance invocations pass. Both simulators check every binary vector, and Icarus rejects a changed primitive on the first input. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.9.1` | Five CLI/config/MCP pairs, independent terminal check, scalar and vector truth probe, Icarus, Verilator, both Yosys plans, bit-level equivalence and changed-bit control. | All 42 declarations and 155 lanes match the counts and wiring. All 4,100 generated DUT samples match, and the proof detects a modified constant bit. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | Six grouped and split designs, CLI/config/MCP parity, mixed-directory and failed-write retries, Icarus, Verilator, both Yosys plans and census. | All six top names, 24 definitions and 6,144 output samples match. Each manifest module resolves to the same group file, and retries produce the same bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | Three real directory write errors and retries, RSS governor control and three manifest tests. | The original errors propagate with complete JSON and only finished records. Successful and retried output match the previous uninterrupted bytes. |
@@ -1353,6 +1354,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.9.2` | `CAPABILITY-BREADTH-EXPANSION.7e.9.2 — gate bitwise primitives` | Requires primitive counts and replays all binary inputs against the independent reference. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.9.1` | `CAPABILITY-BREADTH-EXPANSION.7e.9.1 — emit bitwise primitives` | Selects scalar bitwise primitives and expands wide gates into one scalar instance per bit. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | `CAPABILITY-BREADTH-EXPANSION.7e.8.2 — group DUT design files` | Streams one file per hierarchy and exposes its relative path in the manifest and MCP. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | `CAPABILITY-BREADTH-EXPANSION.7e.8.1 — keep failure manifests valid` | Finishes the manifest's completed prefix and preserves the artifact error. |

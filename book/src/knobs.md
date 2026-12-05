@@ -1645,7 +1645,8 @@ that set is exactly the drift this section just paid for.
   [Grouped design files](hierarchy.md#grouped-design-files).
 - `gate_primitives` (`--gate-primitives`, default `false`) uses
   primitive declarations for eligible AND, OR, XOR and NOT gates. See
-  [Bitwise gate primitives](synthesizability.md#bitwise-gate-primitives).
+  [Bitwise gate primitives](synthesizability.md#bitwise-gate-primitives) and
+  [the reference replay](synthesizability.md#generated-primitive-acceptance-and-truth-tables).
 - `aggregate_prob` (Phase 5b, default `0.0`) — per-module probability
   that a finalized **non-instantiated** module's contiguous
   same-direction data ports are folded into one packed-`struct`

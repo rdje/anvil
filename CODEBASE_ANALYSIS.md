@@ -2921,6 +2921,8 @@ In code (constructors / generator):
 - `src/ir/primitive_emit.rs` selects plain concrete bitwise gates
   for scalar primitive emission. The emitter and metrics share the
   selection, with one generated scalar lane per bit of a wide gate.
+- `tool_matrix --gate-primitives-gate` checks declaration and lane counts
+  for scalar, vector and expression-control modules.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

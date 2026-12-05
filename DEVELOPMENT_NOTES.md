@@ -28458,3 +28458,8 @@ Wide bitwise gates use a generate loop of scalar terminals, with a
 one-bit cast for constant inputs. Existing function and task drivers
 take precedence. Symbolic-width modules keep expression emission, and
 one selection supplies both the declarations and their metric counts.
+
+The primitive gate checks scalar and vector emission against an
+expression control with the same seed. Its reference checks all five
+primitive-driven wires and the generated outputs over every 12-bit
+binary input, plus an Icarus four-state control.

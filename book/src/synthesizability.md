@@ -432,6 +432,34 @@ The recursive equivalence check uses `techmap; opt` on both designs
 before comparing them. This puts a vector expression and scalar
 primitive lanes into the same representation for the proof.
 
+### Generated primitive acceptance and truth tables
+
+The focused gate with base seed 0 requires three scalar declarations
+that elaborate to three lanes, five vector declarations that elaborate
+to 20 lanes, and zero declarations in the expression control.
+The vector case covers AND, OR, XOR and NOT. The reference checks the
+generated internal wires and DUT outputs over all 4,096 binary input
+combinations. Icarus also checks an X/Z input.
+
+<!-- book-test: skip — builds local binaries and runs external HDL tools -->
+```bash
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/gate-primitives-XXXXXX)
+export TMPDIR="$PWD/$out"
+export CARGO_HOME="$PWD/.cache/cargo-home" CARGO_BUILD_JOBS=1
+cargo run --release --bin tool_matrix -- --gate-primitives-gate \
+  --base-seed 0 --yosys-mode both --iverilog-compile --out "$out/matrix"
+for case in gate_primitive_vector gate_primitive_expression; do
+  iverilog -g2012 -s gate_primitive_truth_tb -o "$out/$case.vvp" \
+    tests/fixtures/gate_primitive_truth.sv "$out/matrix/$case"/*.sv
+  vvp "$out/$case.vvp"
+done
+verilator --binary --timing -j 1 --top-module gate_primitive_truth_tb \
+  --Mdir "$PWD/$out/obj" tests/fixtures/gate_primitive_truth.sv \
+  "$out"/matrix/gate_primitive_vector/*.sv
+"$out/obj/Vgate_primitive_truth_tb"
+```
+
 ## Cross-simulator semantic agreement
 
 The `tool_matrix` parse/synth columns prove every emitted artifact

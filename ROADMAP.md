@@ -1680,7 +1680,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    The reusable gate checks array counts and includes a state replay.
    Directory-output errors preserve completed manifest records. A
    directory run can write each design in a single file. Eligible bitwise
-   gates can use scalar primitives. The reusable primitive check is next in the
+   gates can use scalar primitives and have a reusable count and truth-table
+   check. No-port modules are next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

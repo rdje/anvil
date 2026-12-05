@@ -1352,7 +1352,8 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
 - `--signed-operators-gate` checks all eight signed operators per strategy.
 - `--guarded-arithmetic-gate` requires all four guarded forms per strategy.
 - `--memory-forms-gate` checks each memory form and its inferred port layout per strategy.
-- `--instance-arrays-gate` checks emitted array and element counts in clocked, recursive and width-specialized designs, with an incompatible-width control.
+- `--instance-arrays-gate` checks clocked, recursive and specialized arrays.
+- `--gate-primitives-gate` checks scalar and vector primitives.
 - `--sv-version-gate` to run the repo-owned per-version acceptance
   matrix (`SV-VERSION-TARGETING.2b.2b`) and fail unless every targeted
   IEEE 1800 standard's corpus is **accepted in the matching tool
