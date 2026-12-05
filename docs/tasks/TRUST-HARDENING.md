@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Quality / robustness`
 - Created: `2026-11-06`
-- Last updated: `2026-12-04`
+- Last updated: `2026-12-05`
 - Owner: repo-local workflow (owner directive 2026-11-06: robust, rock-solid, trustworthy)
 
 ## Goal
@@ -945,18 +945,17 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.70 — enforce single-artifact lane counts`
 
 - ID: `TRUST-HARDENING.71`
-  Status: `pending`
+  Status: `done`
   Goal: `Keep negative-control backups collision-free and portable.`
   Acceptance: `backup_path_for replaces every slash in the absolute source name with %. This gives a/b%z and a%b/z the same slot and ties recovery to the checkout location. Prevent an unrelated file from consuming an outstanding backup, preserve the original bytes and mode, and verify restore after moving an isolated fixture. Inspect existing backups before introducing any new lookup scheme and preserve recoverable legacy data.`
-  Verification: `2026-12-05. On isolated a/b%z and a%b/z files, applying a mutation to the first and restoring the second wrote the first file's original bytes over the second, consumed the backup and left the first mutated. The control restores both initial fixtures afterward. A separate copy of the runner and a pending backup moved to a sibling directory. Restore refused there, and moving the copy back restored the original bytes.`
-  Commit: `pending`
+  Verification: `2026-12-05. The old runner overwrote a%b/z when asked to restore a pending backup for a/b%z and could only restore a relocated fixture from the old checkout path. The default cache had zero outstanding flat backups. New slots use the exact relative path and retain original bytes and mode, with a lock held through each probe. All 70 self-tests pass, including the old name collision, relocation, mismatched subject records and explicit refusal of a legacy copy. Independent public-process checks verify contention during a probe, recovery after interruption, a case alias on the host filesystem, creation of a removed destination and literal whitespace in file names. Three live Cargo probes retain the named and compile verdicts. Bash syntax, pinned mdBook and live-doc containment pass.`
+  Commit: `TRUST-HARDENING.71 — bind negative-control backups to their files`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 24.15 | `TRUST-HARDENING.71` | `pending` | Repair backup name collisions before running more controls. |
 | 24.2 | `TRUST-HARDENING.22b` | `pending` | Check a bounded sample of older controls. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
@@ -1107,6 +1106,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.71` | Old runner fixtures, 70 self-tests, isolated public-process checks, three Cargo probes, shell syntax and pinned mdBook. | Restore requires the recorded subject. The original survives relocation, interruption and concurrent requests. |
 | `2026-12-05` | `TRUST-HARDENING.22a` | Legacy false positive, eight live Cargo probes, 49 self-tests, shell syntax and pinned mdBook. | Strict test mode distinguishes the intended test from a compiler error and a different test. Every probe round-trips bytes and mode. |
 | `2026-12-05` | `TRUST-HARDENING.70` | Focused Rust test, public lane count controls, saved-release byte comparisons, CLI help and pinned hygiene and mdBook. | Counts 0 and 2 fail for both auxiliary lanes. Accepted stdout and manifests and the DUT batch behave as checked. |
 | `2026-12-05` | `TRUST-HARDENING.16` | Two macOS architectures, two Linux CPU counts, exact RTL comparison, snapshot thread controls and pinned mdBook. | The same 20 files and 1,047,237 bytes match on all four runs. Six focused tests pass with each test thread count. |
@@ -1200,6 +1200,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.71` | `TRUST-HARDENING.71 — bind negative-control backups to their files` | Verifies the subject identity and makes saved originals portable. |
 | `TRUST-HARDENING.22a` | `TRUST-HARDENING.22a — verify negative control failure reasons` | Adds strict failure expectations and keeps local command transcripts. |
 | `TRUST-HARDENING.70` | `TRUST-HARDENING.70 — enforce single-artifact lane counts` | Reports invalid counts without silently generating fewer artifacts. |
 | `TRUST-HARDENING.16` | `TRUST-HARDENING.16 — verify reproducible RTL across platforms` | Records a bounded byte comparison across macOS builds and Linux CPU counts. |

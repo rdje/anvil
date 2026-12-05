@@ -67,6 +67,8 @@
 # `fires` checks the exit status. `fires-test:NAME` requires a standard Cargo
 # test failure row for NAME. `fires-compile` requires Cargo's compiler-error
 # summary. `silent` requires exit zero. The probe log is kept under scratch.
+# Subjects are local files in the checkout. The backup records the relative
+# subject path, so `restore` still works when the checkout and cache move together.
 #
 # EXIT STATUS
 #   0  the requested operation succeeded (for `probe`: the observed verdict
@@ -84,9 +86,11 @@
 #      experiment never ran. Not a finding about the check.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && printf '%s/.' "$PWD")"
+ROOT="${ROOT%/.}"
 # On-volume, repo-root-derived, never the OS temp dir (decision 0031).
-BACKUP_DIR="${NEGATIVE_CONTROL_BACKUP_DIR:-$ROOT/.cache/negative-control}"
+BACKUP_DIR="${NEGATIVE_CONTROL_BACKUP_DIR:-.cache/negative-control}"
+case "$BACKUP_DIR" in /*) ;; *) BACKUP_DIR="$ROOT/$BACKUP_DIR" ;; esac
 PROBE_LOG_ROOT="$ROOT/.cache/scratch/negative-control-probes"
 
 say()  { printf 'negative-control: %s\n' "$1"; }
@@ -116,11 +120,65 @@ mode_of() {
   die "cannot read the mode of $1 — neither GNU (-c %a) nor BSD (-f %Lp) stat produced octal permission bits, so the mode assertion cannot run" 1
 }
 
+with_backup_lock() (
+  case "$BACKUP_DIR" in "$ROOT"/.cache/?*) ;; *) die "backup directory must be under .cache in the checkout" ;; esac
+  case "$BACKUP_DIR/" in */../*) die "backup directory must not contain '..'" ;; esac
+  # Resolve the closest existing parent before creating anything. This also
+  # checks the device for a directory mounted under the checkout.
+  local parent="$BACKUP_DIR" actual
+  while [ ! -e "$parent" ] && [ ! -L "$parent" ]; do parent="${parent%/*}"; done
+  actual="$(cd -P -- "$parent" && printf '%s/.' "$PWD")" || die "cannot open backup directory"
+  case "${actual%/.}" in "$ROOT"|"$ROOT"/.cache|"$ROOT"/.cache/*) ;; *) die "backup directory resolves outside the checkout cache" ;; esac
+  perl -e 'my @root = stat($ARGV[0]); my @parent = stat($ARGV[1]);
+    exit(@root && @parent && $root[0] == $parent[0] ? 0 : 1)' "$ROOT" "$parent" \
+    || die "backup directory must be on the checkout volume"
+  mkdir -p "$BACKUP_DIR" || die "cannot create backup directory"
+  exec 9>>"$BACKUP_DIR/.lock" || die "cannot open backup lock"
+  # Keep the lock in this shell across apply, check and restore. Leave the lock
+  # file in place so every invocation opens the same inode.
+  perl -MFcntl=:flock -e 'open(my $lock, ">&=9") or die $!;
+    flock($lock, LOCK_EX | LOCK_NB) or die $!' 2>/dev/null \
+    || die "another negative control holds the backup lock, or locking failed"
+  "$@"
+)
+
+subject_path() {
+  local file="$1" parent
+  case "$file" in /*) ;; *) file="$PWD/$file" ;; esac
+  parent="$(cd -P -- "${file%/*}/" && printf '%s/.' "$PWD")" || die "cannot open the subject directory"
+  file="${parent%/.}/${file##*/}"
+  case "$file" in "$ROOT"/*) ;; *) die "subject must be inside the checkout" ;; esac
+  [ ! -L "$file" ] || die "subject is a symbolic link: ${file#"$ROOT"/}"
+  printf '%s/.' "$file"
+}
+
 backup_path_for() {
-  # One backup slot per absolute source path, flattened so nested files cannot
-  # collide (a/b.md and a-b.md would otherwise share a slot).
-  local abs; abs="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
-  printf '%s/%s.orig' "$BACKUP_DIR" "$(printf '%s' "${abs#/}" | tr '/' '%')"
+  local digest
+  digest="$(printf '%s' "${1#"$ROOT"/}" | shasum -a 256)" || return 1
+  printf '%s/v2/%s' "$BACKUP_DIR" "${digest%% *}"
+}
+
+check_legacy_backups() {
+  local legacy
+  for legacy in "$BACKUP_DIR"/*.orig; do
+    [ -e "$legacy" ] || [ -L "$legacy" ] || continue
+    die "legacy backup needs manual recovery: ${legacy#"$ROOT"/}. Verify its subject before copying it."
+  done
+}
+
+check_backup_aliases() {
+  local file="$1" record subject
+  for record in "$BACKUP_DIR"/v2/*/subject.path; do
+    [ -f "${record%/*}/original" ] || continue
+    subject="$(cat "$record" && printf '/.')" || die "cannot read the saved backup subject"
+    # Case aliases and hard links can name the same file on this filesystem.
+    [ ! "$file" -ef "$ROOT/${subject%/.}" ] || die "a backup already exists for ${subject%/.}; restore it first"
+  done
+}
+
+clear_backup() {
+  local slot="$1"
+  rm -f "$slot/original" "$slot/subject.path" "$slot/new" && rmdir "$slot"
 }
 
 # The whole point of the tool. Applies EXPR to FILE and refuses to report success
@@ -132,36 +190,42 @@ backup_path_for() {
 # edit: a control on THIS tool must not use the primitive this tool exists to
 # police, or it inherits the very defect (decision 0047).
 apply_mutation() {
-  local file="$1" expr="$2" backup tmp rc
+  local file expr="$2" slot backup tmp rc mode_before
+  file="$(subject_path "$1")" || return 1
+  file="${file%/.}"
   [ -f "$file" ] || die "not a file: $file"
-  mkdir -p "$BACKUP_DIR"
-  backup="$(backup_path_for "$file")"
-  [ -e "$backup" ] && die "a backup already exists for $file — restore it first: $backup"
-  cp "$file" "$backup"
+  check_legacy_backups
+  slot="$(backup_path_for "$file")" || die "cannot compute the backup path"
+  backup="$slot/original"
+  [ ! -e "$backup" ] || die "a backup already exists for $1 — restore it first: ${backup#"$ROOT"/}"
+  check_backup_aliases "$file"
+  mode_before="$(mode_of "$file")" || return 1
+  mkdir -p "$slot" || die "cannot create the backup slot"
+  printf '%s' "${file#"$ROOT"/}" > "$slot/subject.path" || die "cannot record the backup subject"
+  cp -p "$file" "$slot/saving" && mv -f "$slot/saving" "$backup" || die "cannot save the original file"
 
-  tmp="$backup.new"
-  local mode_before; mode_before="$(mode_of "$file")"
+  tmp="$slot/new"
   rc=0
   NC_EXPR="$expr" perl -0777 -pe '
       BEGIN { $n = 0; $bad = 0 }
       $n += eval($ENV{NC_EXPR});
       if ($@) { $bad = 1; warn $@ }
       END { exit($bad ? 2 : ($n > 0 ? 0 : 9)) }
-    ' "$file" > "$tmp" || rc=$?
+    ' < "$file" > "$tmp" 9>&- || rc=$?
 
   if [ "$rc" -eq 2 ]; then
-    rm -f "$tmp" "$backup"
+    clear_backup "$slot"
     die "the substitution expression is broken (perl could not compile it): $expr" 2
   fi
   if [ "$rc" -eq 9 ] && [ -z "${NEGATIVE_CONTROL_SKIP_COUNT_ASSERT:-}" ]; then
-    rm -f "$tmp" "$backup"
+    clear_backup "$slot"
     die "SUBSTITUTION MATCHED NOTHING in $file — the experiment did not run, so no
   verdict from it means anything. This is NOT a finding about the check. Fix the
   expression (escaping is the usual culprit) and re-run:
     $expr" 9
   fi
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 9 ]; then
-    rm -f "$tmp" "$backup"
+    clear_backup "$slot"
     die "perl failed with status $rc" 1
   fi
 
@@ -181,16 +245,14 @@ apply_mutation() {
   # count seam above — a control on THIS tool must not use the primitive this tool
   # exists to police (decision 0047).
   if [ -n "${NEGATIVE_CONTROL_SKIP_MODE_PRESERVE:-}" ]; then
-    mv "$tmp" "$file"
+    mv "$tmp" "$file" || die "could not replace $1; run restore to recover it"
   else
-    cat "$tmp" > "$file"
+    cat "$tmp" > "$file" || die "could not write $1; run restore to recover it"
     rm -f "$tmp"
   fi
   local mode_after; mode_after="$(mode_of "$file")"
   if [ "$mode_after" != "$mode_before" ]; then
-    cp "$backup" "$file"
-    chmod "$mode_before" "$file"
-    rm -f "$backup"
+    restore_mutation "$file" >/dev/null || die "could not restore $1 after its mode changed"
     die "APPLY CHANGED THE MODE of $file ($mode_before -> $mode_after) — the subject is
   restored and the backup removed. A control that ran against this tree would have
   been reading a file the mutation was not supposed to touch." 1
@@ -204,20 +266,29 @@ apply_mutation() {
 
 # The half this repo already does by hand 27 times over: prove the revert landed.
 restore_mutation() {
-  local file="$1" backup
-  backup="$(backup_path_for "$file")"
-  [ -e "$backup" ] || die "no backup recorded for $file"
-  local want; want="$(mode_of "$backup")"
-  cp "$backup" "$file"
+  local file slot backup want got
+  file="$(subject_path "$1")" || return 1
+  file="${file%/.}"
+  slot="$(backup_path_for "$file")" || die "cannot compute the backup path"
+  backup="$slot/original"
+  if [ ! -f "$backup" ]; then
+    check_legacy_backups
+    die "no backup recorded for $1"
+  fi
+  printf '%s' "${file#"$ROOT"/}" | cmp -s - "$slot/subject.path" \
+    || die "backup subject does not match $1; the backup was kept"
+  [ ! -e "$file" ] || [ -f "$file" ] || die "restore destination is not a regular file: $1"
+  want="$(mode_of "$backup")" || return 1
+  cp "$backup" "$file" || die "could not restore $1; the backup was kept"
   # `cp` onto an EXISTING destination keeps the DESTINATION's mode, so a subject
   # whose bit was already lost stays lost — which is how the old message could say
   # "byte-identical" over a tree that was not identical. The backup carries the
   # original mode (it was made with `cp` onto a fresh path), so it is the authority.
-  chmod "$want" "$file"
+  chmod "$want" "$file" || die "could not restore the mode of $1; the backup was kept"
   cmp -s "$file" "$backup" || die "RESTORE DID NOT REPRODUCE THE BACKUP for $file" 1
-  local got; got="$(mode_of "$file")"
+  got="$(mode_of "$file")" || return 1
   [ "$got" = "$want" ] || die "RESTORE DID NOT REPRODUCE THE MODE for $file (backup $want, tree $got)" 1
-  rm -f "$backup"
+  clear_backup "$slot" || die "restored $1 but could not clear its backup slot"
   # The message claims exactly what was checked, and no more
   # (`NEGATIVE-CONTROL-MODE-FIDELITY.1`): `cmp` proves the bytes, the comparison
   # above proves the mode, and the mode is named so a reader can see which one.
@@ -249,7 +320,7 @@ run_baseline() {
   local rc=0 stamp
   stamp="$(stamp_path)"
   rm -f "$stamp"
-  "$@" >/dev/null 2>&1 || rc=$?
+  "$@" 9>&- >/dev/null 2>&1 || rc=$?
   [ "$rc" -eq 0 ] || die "BASELINE FAILED: the check already exits $rc with no mutation, so no control on it can say anything" 3
   mkdir -p "$(dirname "$stamp")"
   { tree_key; printf '%s\n' "$@"; } > "$stamp"
@@ -316,7 +387,7 @@ run_probe() {
       say "baseline: covered by the stamp on this tree"
     else
       local before=0
-      "$@" >/dev/null 2>&1 || before=$?
+      "$@" 9>&- >/dev/null 2>&1 || before=$?
       [ "$before" -eq 0 ] || die "BASELINE FAILED: the check already exits $before with no mutation, so it firing would say nothing; the subject was not touched" 3
     fi
   fi
@@ -327,7 +398,7 @@ run_probe() {
   log="$logdir/check.log"
   say "probe output ${log#"$ROOT"/}"
   apply_mutation "$file" "$expr"
-  "$@" 2>&1 | NC_ROOT="$ROOT/" perl -pe 's/\Q$ENV{NC_ROOT}\E//g' >"$log" || statuses=("${PIPESTATUS[@]}")
+  "$@" 9>&- 2>&1 | NC_ROOT="$ROOT/" perl -pe 's/\Q$ENV{NC_ROOT}\E//g' >"$log" || statuses=("${PIPESTATUS[@]}")
   restore_mutation "$file"
   [ "${statuses[1]}" -eq 0 ] || die "could not retain probe output"
 
@@ -345,8 +416,8 @@ run_probe() {
 # silently fail to match while setting up the test itself.
 self_test() {
   local dir status=0 f
-  mkdir -p "$(dirname "$BACKUP_DIR")"  # a fresh clone has no `.cache/` yet
-  dir="$(mktemp -d "$BACKUP_DIR.selftest.XXXXXX")"
+  mkdir -p "$ROOT/.cache/scratch"  # a fresh clone has no `.cache/` yet
+  dir="$(mktemp -d "$ROOT/.cache/scratch/negative-control-selftest.XXXXXX")"
   trap 'rm -rf "$dir"' RETURN
   local BACKUP_DIR="$dir/backups" PROBE_LOG_ROOT="$dir/probes"
   f="$dir/subject.txt"
@@ -465,7 +536,7 @@ self_test() {
 
   # 7e. Changing the bytes of a reported untracked file voids the stamp.
   #     Stub the four Git reads and let tree_key hash the actual file.
-  local repo="$dir/repo"
+  local repo="$dir/repo" stamped_subject="$dir/repo/subject.txt"
   local git_fixture="$dir/git-fixture"
   mkdir -p "$repo" "$git_fixture"
   cat > "$git_fixture/git" <<'SH'
@@ -481,16 +552,17 @@ esac
 SH
   chmod 755 "$git_fixture/git"
   printf 'one\n' > "$repo/seen.txt"
+  printf 'alpha\n' > "$stamped_subject"
   rm -f "$counter"
-  rc=0; ( ROOT="$repo"; PATH="$git_fixture:$PATH"; run_baseline "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  rc=0; ( ROOT="$repo"; PATH="$git_fixture:$PATH"; run_baseline "$counting" "$stamped_subject" ) >/dev/null 2>&1 || rc=$?
   check "stamp: stamped the fixture's reported tree" 0 "$rc"
   rm -f "$counter"
-  rc=0; ( ROOT="$repo"; PATH="$git_fixture:$PATH"; run_probe "$f" 's/alpha/BROKEN/g' fires "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  rc=0; ( ROOT="$repo"; PATH="$git_fixture:$PATH"; run_probe "$stamped_subject" 's/alpha/BROKEN/g' fires "$counting" "$stamped_subject" ) >/dev/null 2>&1 || rc=$?
   check "stamp: with that tree unchanged the probe passes" 0 "$rc"
   checkv "stamp: ...running once, since the stamp holds" 1 "$(runs)"
   printf 'two\n' > "$repo/seen.txt"
   rm -f "$counter"
-  rc=0; ( ROOT="$repo"; PATH="$git_fixture:$PATH"; run_probe "$f" 's/alpha/BROKEN/g' fires "$counting" "$f" ) >/dev/null 2>&1 || rc=$?
+  rc=0; ( ROOT="$repo"; PATH="$git_fixture:$PATH"; run_probe "$stamped_subject" 's/alpha/BROKEN/g' fires "$counting" "$stamped_subject" ) >/dev/null 2>&1 || rc=$?
   check "stamp: after an edit to a file git sees the probe still passes" 0 "$rc"
   checkv "stamp: ...running its own baseline, so twice" 2 "$(runs)"
 
@@ -566,15 +638,68 @@ SH
   rc=0; ( PATH="$dir/shim:$PATH"; mode_of "$x" ) >/dev/null 2>&1 || rc=$?
   check "mode: a stat that prints non-octal text FLOORS rather than being believed" 1 "$rc"
 
+  local left="$dir/a/b%z" right="$dir/a%b/z" alias="$dir/alias" slot legacy
+  mkdir -p "$dir/a" "$dir/a%b"
+  printf 'alpha\n' > "$left"; chmod 755 "$left"
+  printf 'bravo\n' > "$right"
+  ln "$left" "$alias"
+  rc=0; with_backup_lock apply_mutation "$left" 's/alpha/mutated/' >/dev/null 2>&1 || rc=$?
+  check "backup: apply to the first path succeeds" 0 "$rc"
+  rc=0; with_backup_lock restore_mutation "$right" >/dev/null 2>&1 || rc=$?
+  check "backup: the other path cannot consume the old flattened name" 1 "$rc"
+  checkv "backup: the other file is unchanged" bravo "$(cat "$right")"
+  checkv "backup: the original edit is still pending" mutated "$(cat "$left")"
+  rc=0; with_backup_lock apply_mutation "$alias" 's/mutated/alias/' >/dev/null 2>&1 || rc=$?
+  check "backup: a hard link cannot save a second original for the same file" 1 "$rc"
+  rc=0; with_backup_lock apply_mutation "$right" 's/bravo/changed/' >/dev/null 2>&1 || rc=$?
+  check "backup: the other path can hold an independent backup" 0 "$rc"
+  slot="$(backup_path_for "$left")"
+  printf '%s' "${right#"$ROOT"/}" > "$slot/subject.path"
+  rc=0; with_backup_lock restore_mutation "$left" >/dev/null 2>&1 || rc=$?
+  check "backup: a mismatched subject record is refused" 1 "$rc"
+  checkv "backup: refusal preserves the original bytes" alpha "$(cat "$slot/original")"
+  checkv "backup: refusal preserves the pending edit" mutated "$(cat "$left")"
+  printf '%s' "${left#"$ROOT"/}" > "$slot/subject.path"
+  rc=0; with_backup_lock restore_mutation "$left" >/dev/null 2>&1 || rc=$?
+  check "backup: the exact subject record permits restoration" 0 "$rc"
+  rc=0; with_backup_lock restore_mutation "$right" >/dev/null 2>&1 || rc=$?
+  check "backup: the other original can be restored independently" 0 "$rc"
+  checkv "backup: both contents are back" 'alpha,bravo' "$(cat "$left"),$(cat "$right")"
+  checkv "backup: executable mode is back" 755 "$(mode_of "$left")"
+
+  legacy="$BACKUP_DIR/old%absolute%name.orig"
+  printf 'legacy data\n' > "$legacy"
+  rc=0; with_backup_lock restore_mutation "$right" >/dev/null 2>&1 || rc=$?
+  check "backup: an unlabelled legacy copy requires manual recovery" 1 "$rc"
+  rc=0; with_backup_lock apply_mutation "$right" 's/bravo/changed/' >/dev/null 2>&1 || rc=$?
+  check "backup: new edits wait for legacy recovery" 1 "$rc"
+  checkv "backup: legacy data and the destination are intact" 'legacy data,bravo' "$(cat "$legacy"),$(cat "$right")"
+  rm -f "$legacy"
+
+  rc=0; with_backup_lock with_backup_lock apply_mutation "$left" 's/alpha/mutated/' >/dev/null 2>&1 || rc=$?
+  check "backup: the lock rejects a second operation" 1 "$rc"
+  checkv "backup: the rejected operation leaves the subject intact" alpha "$(cat "$left")"
+
+  local fixture="$dir/before" moved="$dir/after"
+  mkdir -p "$fixture/scripts"
+  cp "${BASH_SOURCE[0]}" "$fixture/scripts/negative_control.sh"
+  printf 'portable\n' > "$fixture/carrier"; chmod 751 "$fixture/carrier"
+  rc=0; ( unset NEGATIVE_CONTROL_BACKUP_DIR; cd "$fixture"; bash scripts/negative_control.sh apply carrier 's/portable/edited/' ) >/dev/null 2>&1 || rc=$?
+  check "backup: the portable fixture is edited before relocation" 0 "$rc"
+  mv "$fixture" "$moved"
+  rc=0; ( unset NEGATIVE_CONTROL_BACKUP_DIR; cd "$moved"; bash scripts/negative_control.sh restore ./carrier ) >/dev/null 2>&1 || rc=$?
+  check "backup: a moved checkout can restore by relative name" 0 "$rc"
+  checkv "backup: the moved fixture has its original content and mode" 'portable,751' "$(cat "$moved/carrier"),$(mode_of "$moved/carrier")"
+
   if [ "$status" -eq 0 ]; then say "--self-test: all cases pass"; else warn "--self-test: FAILURES above"; fi
   return "$status"
 }
 
 case "${1:---help}" in
-  apply)      shift; [ "$#" -eq 2 ] || die "usage: apply <file> <perl-substitution>"; apply_mutation "$1" "$2" ;;
-  restore)    shift; [ "$#" -eq 1 ] || die "usage: restore <file>"; restore_mutation "$1" ;;
-  probe)      shift; [ "$#" -ge 4 ] || die "usage: probe <file> <perl-substitution> <expectation> <cmd...>"; run_probe "$@" ;;
-  baseline)   shift; [ "$#" -ge 1 ] || die "usage: baseline <cmd...>"; run_baseline "$@" ;;
+  apply)      shift; [ "$#" -eq 2 ] || die "usage: apply <file> <perl-substitution>"; with_backup_lock apply_mutation "$1" "$2" ;;
+  restore)    shift; [ "$#" -eq 1 ] || die "usage: restore <file>"; with_backup_lock restore_mutation "$1" ;;
+  probe)      shift; [ "$#" -ge 4 ] || die "usage: probe <file> <perl-substitution> <expectation> <cmd...>"; with_backup_lock run_probe "$@" ;;
+  baseline)   shift; [ "$#" -ge 1 ] || die "usage: baseline <cmd...>"; with_backup_lock run_baseline "$@" ;;
   --self-test) self_test ;;
   --help|-h)  sed -n '/^# USAGE/,/^# 9 /p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
   *)          die "unknown command: $1 (try --help)" ;;

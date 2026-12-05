@@ -876,6 +876,14 @@ compiler rejection itself is the intended result. For a failure expectation,
 the probe verifies the baseline before editing. It restores the edited file
 and prints its local transcript path.
 
+For an interrupted probe, run `scripts/negative_control.sh restore FILE`
+with the same checkout-relative subject name. Keep `.cache/negative-control/`
+with the checkout when moving it with a pending edit. The backup stores the
+relative name, original bytes and mode. For example, `a/b%z` and `a%b/z` have
+separate backups. A concurrent operation reports that the cache is busy and
+can be retried after the running probe exits. Older flat backups require the
+earlier invocation to identify the original subject before manual recovery.
+
 Three layers:
 
 **Unit tests** live inline in each source module under

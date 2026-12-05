@@ -54,6 +54,28 @@ Use Cargo's ordinary output for `fires-test`, since quiet or terse output can om
 named row. The probe prints the relative path of its command transcript and saves it
 under `.cache/scratch/negative-control-probes/`. [Testing strategy](../../book/src/architecture.md#testing-strategy)
 
+## Backup and recovery
+
+`apply` saves the original bytes and mode under `.cache/negative-control/v2/` before
+editing. The slot is keyed by the SHA-256 of the repository-relative file path and keeps
+that exact path alongside the saved file. `restore` checks that path before copying.
+For example, `a/b%z` and `a%b/z` can each have an outstanding backup. Use the same
+relative subject name for recovery after moving the checkout and its cache together.
+The runner refuses symlink subjects and a second backup through a hard link or case
+alias while the first backup is pending.
+
+A local lock covers the full `probe`, including its check. If another invocation
+reports that the lock is held, retry after the first command exits. If the first
+command stops before restoring, run `scripts/negative_control.sh restore FILE`.
+An alternate `NEGATIVE_CONTROL_BACKUP_DIR` must live under the checkout's `.cache`
+on the checkout volume. Give independent fixtures their own cache directories.
+
+Older flat `*.orig` files carry no separate subject record. If one is present, the
+runner preserves it and reports that it needs manual recovery. Identify the original
+subject from its earlier invocation and saved path, copy the backup while preserving
+mode, then compare both bytes and mode before moving the legacy copy out of the
+backup directory. This also applies if the old checkout location has changed.
+
 ## Output
 
 per-probe PASS/FAIL; exit `9` means *the experiment did not run* (distinct from `2`, a
@@ -61,7 +83,7 @@ broken expression, from `3`, a check that already fails, and from `1`, which now
 a restore that reproduced the bytes but not the mode, and an apply that changed the
 subject's permission bits).
 
-**49 `--self-test` rows**, and the carrier is the design decision: on a 0644 file the
+**70 `--self-test` rows**, and the carrier is the design decision: on a 0644 file the
 executable bit cannot be lost, so every mode row would pass whatever the tool did — the
 saturated-instrument trap [`TOOLBOX.md`](../../TOOLBOX.md) §7 records. A seam
 (`NEGATIVE_CONTROL_SKIP_MODE_PRESERVE`) selects the **pre-repair `mv`** and requires `apply`
