@@ -10,7 +10,7 @@ answers:
 date: 2026-11-06
 status: accepted
 tags: [decision, capability, breadth, criteria, ruling, honest-limits]
-evidence: docs/tasks/CAPABILITY-BREADTH-EXPANSION.md (.6, and the contested premise .1 rests on); book/src/construct-inventory.md (the emission measurement); docs/tasks/CAPABILITY-PROPOSALS.md (survey evidence, including .22); docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md (the last construct added, and how); docs/decisions/0010-sv-version-targeting-first-up-opt-soft-packed-union.md (the per-tool plan precedent)
+evidence: docs/tasks/CAPABILITY-BREADTH-EXPANSION.md (.6, the emission and tool measurements); scripts/construct_rulings.py (authored rulings); docs/tasks/CAPABILITY-PROPOSALS.md (survey evidence, including .22); docs/decisions/0044-capability-breadth-unique-priority-case-qualifiers.md (the last construct added, and how); docs/decisions/0010-sv-version-targeting-first-up-opt-soft-packed-union.md (the per-tool plan precedent)
 reverify: "git log --format=%h --diff-filter=A -- docs/decisions/0134-what-makes-a-construct-worth-adding.md; git log --format=%h --diff-filter=A -- scripts/construct_probes.py   # EVERY LEG IS BEFORE THIS COMMENT. Expect this record's commit to be older than the commit adding the probes, which is what makes the criteria blind to probe results. This shows the order only, and says nothing about whether the criteria are good."
 ---
 
@@ -31,8 +31,12 @@ published work, which names signed arithmetic, division and modulo in real bugs.
 
 ## Decision
 
-Every row of `book/src/construct-inventory.md` ends **already delivered**, **accepted**, or **declined**. A row
-may be ruled with its family when one argument covers them all. None stays unknown.
+Every row of the detailed census inventory ends **already delivered**,
+**accepted**, or **declined**. A row may be ruled with its family when one
+argument covers them all. The authored rulings live in
+`scripts/construct_rulings.py`. The renderer writes the detailed report to
+`.cache/scratch/construct-census/construct-inventory.md`. The book chapter
+records the sample and the command that renders the report.
 
 ### Gates: fail one and the row is declined
 

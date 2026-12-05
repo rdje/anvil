@@ -84,6 +84,8 @@ and seeds.
 
 The full tables, including the tool verdicts and project rulings,
 are rendered in `.cache/scratch/construct-census/construct-inventory.md`.
+The rulings in `scripts/construct_rulings.py` record whether each
+construct was delivered, accepted or declined in that census.
 With the saved scan and probe results in that directory, run
 `python3 scripts/construct_census.py chapter` to re-render them. The 2026
 replay used those saved measurements and reproduced the historical
