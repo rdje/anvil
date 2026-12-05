@@ -179,6 +179,10 @@ and the default named spelling under `inst.param_named`.
 body. The census records `hdr.non_ansi_ports` and counts aggregate port
 types in either declaration style.
 
+`--instance-connection-style implicit` emits `.port` when the parent
+signal matches that port's name. The census counts those associations
+under `inst.conn_implicit_name` and tracks open `.port()` separately.
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,

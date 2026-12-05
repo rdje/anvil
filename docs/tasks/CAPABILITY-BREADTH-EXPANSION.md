@@ -824,9 +824,31 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.5 — emit non-ANSI ports`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.6`
-  Status: `pending`
+  Status: `active`
   Goal: `Allow implicit, wildcard and positional connections.`
   Acceptance: `Expose each selectable association form with legal names and defined handling of open ports. Verify equivalent bindings across generated hierarchy.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7e.6.1`, `CAPABILITY-BREADTH-EXPANSION.7e.6.2`, `CAPABILITY-BREADTH-EXPANSION.7e.6.3`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.6.1`
+  Status: `done`
+  Goal: `Emit implicit named associations for exact parent and formal names.`
+  Acceptance: `Select implicit naming through the existing DUT entry points. Use shorthand only when the bound signal is the same identifier as the child port. Preserve explicit expressions, open outputs, and default named bytes. Verify elaboration and behavior in a generated clocked hierarchy.`
+  Verification: `2026-12-05. Four seed 42 CLI/config/MCP pairs cover a clocked legacy hierarchy, a clocked recursive non-ANSI hierarchy, an unclocked hierarchy and a flat control. RTL matches an independent substitution of the exact bound same-name associations. Yosys reports identical bindings for all ten elaborated child instances. Icarus matches 256, 1024, 1024 and 256 samples respectively, with Verilator lint, both Yosys plans and equivalence passing in each case. The census finds 4 and 12 implicit associations in the two clocked cases. It counts the same four open outputs across the hierarchy pairs. The unclocked and flat controls and an explicit named override preserve the bytes from f9f3e58d. Schema 1.46 reports the active spelling. The 41 config tests, all-targets check, pinned hygiene, mdBook, census self-test, historical report replay and live-doc containment pass. The six canonical exports match byte for byte.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.6.1 — emit implicit connections`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.6.2`
+  Status: `pending`
+  Goal: `Allow wildcard instance connections with explicit nonmatching associations.`
+  Acceptance: `Use .* once per eligible instance and preserve the explicit expressions and open outputs. Verify every elaborated binding against the named form.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.6.3`
+  Status: `pending`
+  Goal: `Allow positional instance connections.`
+  Acceptance: `Use the child's emitted port order. Keep explicit empty slots for open outputs, including at the end of the list. Verify mixed widths and behavior through ordinary downstream elaboration.`
   Verification: `pending`
   Commit: `pending`
 
@@ -977,7 +999,9 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.03 | `CAPABILITY-BREADTH-EXPANSION.7e.4.1` | `done` | Reject invalid width parameter overrides before checking port widths. |
 | 5.03.1 | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | `done` | The two spellings elaborate the same child widths and values. |
 | 5.04 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `done` | Non-ANSI declarations preserve port order, types and bindings. |
-| 5.05 | `CAPABILITY-BREADTH-EXPANSION.7e.6` | `pending` | Emit implicit, wildcard and positional connections. |
+| 5.05 | `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | `done` | Emit implicit associations for exact matching names. |
+| 5.05.1 | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | `pending` | Emit wildcard connections with explicit nonmatches. |
+| 5.05.2 | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | `pending` | Emit positional connections in the child's port order. |
 | 5.06 | `CAPABILITY-BREADTH-EXPANSION.7e.7` | `pending` | Emit instance arrays. |
 | 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8` | `pending` | Emit several modules in one file. |
 | 5.08 | `CAPABILITY-BREADTH-EXPANSION.7e.9` | `pending` | Emit gate primitives. |
@@ -1180,6 +1204,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | Four CLI/config/MCP pairs, Yosys binding reports, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All ten child binding maps and 2,560 output samples agree. The two clocked cases use 16 implicit associations and preserve every open slot. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.5` | Five CLI/config/MCP pairs, positional Icarus testbench, Yosys interface reports, Verilator lint, both synthesis plans, equivalence and port census. | All eight elaborated interfaces and all sampled outputs agree. The two aggregate pairs preserve their type counts. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | Two CLI/config/MCP pairs, Yosys interface reports, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All seven width overrides retain their values and all nine interfaces match between the two spellings. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.4.1` | External validator and Verilator controls, 35 validator tests, six parameterized hierarchy controls and six canonical exports. | Four invalid bindings now receive typed errors. All valid controls retain their original RTL bytes. |
@@ -1265,6 +1290,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | `CAPABILITY-BREADTH-EXPANSION.7e.6.1 — emit implicit connections` | Renders matching bound identifiers as implicit associations and preserves open outputs. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `CAPABILITY-BREADTH-EXPANSION.7e.5 — emit non-ANSI ports` | Uses the same emitted ports and types with separate body declarations. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | `CAPABILITY-BREADTH-EXPANSION.7e.4.2 — emit positional width overrides` | Selects the declared first slot for an existing width override. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.4.1` | `CAPABILITY-BREADTH-EXPANSION.7e.4.1 — validate parameter bindings` | Resolves the width override once per child instance and checks the declared contract. |

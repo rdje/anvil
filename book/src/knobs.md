@@ -1630,6 +1630,10 @@ that set is exactly the drift this section just paid for.
 - `non_ansi_ports` (`--non-ansi-ports`, default `false`) lists DUT port
   names in the header and puts their declarations in the module body.
   See [Non-ANSI module ports](hierarchy.md#non-ansi-module-ports).
+- `instance_connection_style` (`--instance-connection-style`, default
+  `named`) selects how child port associations are written. `implicit`
+  spells a matching `.port(port)` as `.port`. See
+  [Instance connections](hierarchy.md#instance-connections).
 - `aggregate_prob` (Phase 5b, default `0.0`) — per-module probability
   that a finalized **non-instantiated** module's contiguous
   same-direction data ports are folded into one packed-`struct`

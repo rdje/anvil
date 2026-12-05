@@ -28412,3 +28412,8 @@ Non-ANSI emission uses the existing port iteration, so scalar ports,
 control ports, and projected aggregates keep their order and types.
 The syntax census reads the leading body declarations when the header
 contains names only. A typed function argument does not count as a port.
+
+Instance rendering builds the same ordered set of associations for the
+explicit and implicit forms. An implicit association requires a bound
+parent expression identical to the child port name. An open output has
+no expression and stays explicit even if that name is in parent scope.

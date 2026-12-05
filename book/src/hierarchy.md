@@ -1812,3 +1812,22 @@ module dut (a, y);
 The same instance bindings refer to the same ports in both spellings.
 For a generated example with a symbolic width, add `--non-ansi-ports`
 to the positional width override command above.
+
+### Instance connections
+
+The default `named` style spells each bound port as `.port(expression)`.
+Use `--instance-connection-style implicit` or set
+`"instance_connection_style": "implicit"` in the config to use `.port`
+when the actual signal and child port have the same identifier.
+Associations with other expressions keep their explicit connections.
+An open child output remains `.port()`.
+
+```bash
+anvil --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2 \
+  --flop-prob 1 --max-flops-per-module 1 --max-depth 3 --min-inputs 2 --max-inputs 2 \
+  --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
+  --instance-connection-style implicit
+```
+
+Each child in this design receives `.clk` and `.rst_n` from the parent's
+same-named signals. The first instance also has an open `.o_0()` output.

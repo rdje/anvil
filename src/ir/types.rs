@@ -236,6 +236,8 @@ pub struct Module {
     pub instances: Vec<Instance>,
     /// Render validated width parameter overrides by position.
     pub(crate) positional_param_overrides: bool,
+    /// Spelling of each child instance's port associations.
+    pub(crate) instance_connection_style: crate::config::InstanceConnectionStyle,
     /// (output_port_id, driving_node_id)
     pub drives: Vec<(PortId, NodeId)>,
     /// Construction-time AST-instance table: `(op, operands, width) →

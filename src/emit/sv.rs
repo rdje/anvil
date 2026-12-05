@@ -5,7 +5,7 @@
 //! specified in the IR. Generated flops use active-low asynchronous reset.
 //! A memory's block has the clock and no reset.
 
-use crate::config::{OutputGenerateForm, SvVersion};
+use crate::config::{InstanceConnectionStyle, OutputGenerateForm, SvVersion};
 use crate::ir::{
     AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, GuardedOp,
     InstanceId, MemKind, Module, Node, NodeId, Port, PortId, PowerExponent, ResetKind, SignedOp,
@@ -891,24 +891,28 @@ fn to_sv_with_modules(
                     .get(&input.id)
                     .copied()
                     .expect("child input is bound by validated design");
-                connections.push(format!(
-                    "        .{}({})",
-                    input.name,
-                    node_ref(node_id, m, &names)
-                ));
+                connections.push((input.name.as_str(), Some(node_ref(node_id, m, &names))));
             }
             for output in &child.outputs {
-                if let Some(&node_id) = instance_outputs.get(&(instance.id, output.id)) {
-                    connections.push(format!(
-                        "        .{}({})",
-                        output.name,
-                        node_ref(node_id, m, &names)
-                    ));
-                } else {
-                    connections.push(format!("        .{}()", output.name));
-                }
+                let expression = instance_outputs
+                    .get(&(instance.id, output.id))
+                    .map(|&node_id| node_ref(node_id, m, &names));
+                connections.push((output.name.as_str(), expression));
             }
 
+            let connections: Vec<_> = connections
+                .into_iter()
+                .map(|(port, expression)| {
+                    let expression = expression.as_deref();
+                    if m.instance_connection_style == InstanceConnectionStyle::Implicit
+                        && expression == Some(port)
+                    {
+                        format!("        .{port}")
+                    } else {
+                        format!("        .{port}({})", expression.unwrap_or_default())
+                    }
+                })
+                .collect();
             writeln!(out, "{}", connections.join(",\n")).unwrap();
             writeln!(out, "    );").unwrap();
             writeln!(out).unwrap();
