@@ -337,7 +337,7 @@ picked for multiple operands).
   The check is operand-multiset distinctness, not just pairwise.
 - **Sub (2-arity):** `x - x = 0` — operands must differ.
 - **Eq, Neq (2-arity):** `x == x = 1`, `x != x = 0` — operands
-  must differ.
+  must differ. Case equality and inequality also require distinct operands.
 - **Mux:** `mux(s, a, a) = a` — data_true and data_false must
   differ.
 - **Add, Mul duplicate operands:** `x + x = 2x` and `x * x = x²`

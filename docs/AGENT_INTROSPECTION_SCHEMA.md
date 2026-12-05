@@ -254,7 +254,7 @@ Enum value sets are owned by `ConstructionStrategy`, `HierarchyChildSourceMode`,
 `Metrics` **category groups** (fields owned by `src/metrics.rs`): module id;
 size (incl. `num_sync_reset_flops`, `num_active_high_async_reset_flops`,
 `num_falling_edge_flops`, `num_resetless_flops`, `num_enabled_flops`, `num_signed_gates`,
-`num_guarded_arithmetic_gates`,
+`num_guarded_arithmetic_gates`, `num_extended_logic_gates`,
 `num_clock_domains`, `num_cdc_2_flop_synchronizers`,
 `num_cdc_synchronizer_chains`, `max_cdc_synchronizer_stages`); per-gate-kind
 distribution (`gates_by_kind`); constants distribution; mux shape; concat
@@ -362,6 +362,12 @@ associations. There is one wildcard count per eligible declaration and
 the open positional count is a subset of the positional slots. The design
 totals sum definitions and an array contributes one source list.
 
+Schema 1.57 adds `num_extended_logic_gates` to module and design metrics.
+It sums the `logical_and`, `logical_or`, `red_nand`, `red_nor`, `red_xnor`,
+`xnor`, `case_eq` and `case_neq` entries in each module's `gates_by_kind`.
+The design totals count each module definition once. The request config
+echo includes `extended_logic_prob`, defaulting to zero.
+
 ### 6.3 `design_metrics` — per-design composition facts
 
 | | |
@@ -375,9 +381,9 @@ totals sum definitions and an array contributes one source list.
 `DesignMetrics` **category groups** (fields owned by `src/metrics.rs`): design
 id; retained flop-form counts (`num_sync_reset_flops`,
 `num_active_high_async_reset_flops`, `num_falling_edge_flops`, `num_resetless_flops`,
-`num_enabled_flops`); retained signed and guarded arithmetic gates
-(`num_signed_gates`, `num_guarded_arithmetic_gates`, counted once per emitted
-module definition);
+`num_enabled_flops`); retained signed, guarded arithmetic and extended logic
+gates (`num_signed_gates`, `num_guarded_arithmetic_gates`,
+`num_extended_logic_gates`, counted once per emitted module definition);
 hierarchy-aware identity instrumentation (`canonical_module_signatures`,
 `semantic_module_signatures`, the distinct/duplicate counts, the Phase-5/5b/6
 module counts, incl. `num_mealy_fsm_modules` — the Mealy-FSM-bearing module count,
@@ -821,7 +827,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.56"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.57"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -831,7 +837,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.56"`**.
+This document defines **`schema_version = "1.57"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1092,6 +1098,8 @@ This document defines **`schema_version = "1.56"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.56` → `1.57` (`CAPABILITY-BREADTH-EXPANSION.7f.1`).** Adds the
+  `extended_logic_prob` setting and retained extended logic count.
 - **`1.55` → `1.56` (`CAPABILITY-BREADTH-EXPANSION.7e.12.3`).** Adds
   implicit named, wildcard and positional connection counts, including open slots.
 - **`1.54` → `1.55` (`CAPABILITY-BREADTH-EXPANSION.7e.12.2`).** Adds
@@ -1442,5 +1450,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.56"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.57"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

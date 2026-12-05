@@ -221,6 +221,37 @@ construction. [Guarded arithmetic operations](knobs.md#guarded-arithmetic-operat
 
 [IEEE 1800-2023 §§11.4.3 and 11.6.1](https://standards.ieee.org/ieee/1800/7743/)
 
+### Extended logic contracts
+
+`GateOp::Logic` carries eight operations. All operands and results have
+positive widths. Assignments, functions and tasks share the expression
+renderer.
+
+| Gate kind | Operands | Result |
+| --- | --- | --- |
+| `logical_and`, `logical_or` | Two vectors, possibly of different widths | One bit from `&&` or `\|\|` applied to the reduction OR of each vector |
+| `red_nand`, `red_nor`, `red_xnor` | One vector | One bit from `~&`, `~\|` or `^~` |
+| `xnor` | Two vectors of equal width | A vector of that width from `~^` |
+| `case_eq`, `case_neq` | Two vectors of equal width | One bit from `===` or `!==` |
+
+For `a = 4'b1000` and `b = 3'b010`, `(|a) && (|b)` is `1'b1`.
+For `a = 4'b0x00`, reduction OR is `1'bx`. A defined one elsewhere
+in the vector makes that reduction `1'b1`.
+
+Case comparisons compare every state, including X and Z, and always
+return a defined bit. `2'bx0 === 2'bx0` returns `1'b1`, and
+`2'bx0 !== 2'bz0` returns `1'b1`. On binary inputs they have the same
+truth tables as `==` and `!=`. The bounded IR evaluators and the ordinary
+stimulus use binary values. Generated case comparisons exercise HDL
+operator handling, and four-state tests can drive X and Z at the ports.
+
+An Icarus check reused the eight expression forms from the seed 42 RTL
+and drove all 4,096 pairs of three-bit four-state operands. Replacing
+`===` with `==` failed at `000` and `00x`. Testing just the least
+significant bits in `&&` failed at `001` and `010`.
+
+[IEEE 1800-2017 §§11.4.5, 11.4.7–11.4.9](https://fpga.mit.edu/6205/_static/F25/documentation/1800-2017.pdf#page=265)
+
 ### Flop domains and enables
 
 The emitter groups caller-built flops by clock domain and reset kind. The

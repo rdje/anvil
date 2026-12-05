@@ -493,10 +493,12 @@ fn deliver(
                     //   Eq(a, a) = 1, Neq(a, a) = 0, SignedLt(a, a) = 0.
                     let fallback = match gf.op {
                         GateOp::Mux if operands.len() == 3 => operands[1],
-                        GateOp::Eq => make_constant(m, pool, gf.width, 1),
-                        GateOp::Neq | GateOp::Signed(SignedOp::LessThan) => {
-                            make_constant(m, pool, gf.width, 0)
+                        GateOp::Eq | GateOp::Logic(crate::ir::LogicOp::CaseEq) => {
+                            make_constant(m, pool, gf.width, 1)
                         }
+                        GateOp::Neq
+                        | GateOp::Logic(crate::ir::LogicOp::CaseNeq)
+                        | GateOp::Signed(SignedOp::LessThan) => make_constant(m, pool, gf.width, 0),
                         _ => operands[0],
                     };
                     trace!(

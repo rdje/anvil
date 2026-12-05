@@ -532,6 +532,31 @@ target/release/anvil --seed 42 --min-width 4 --max-width 4 \
 The [guarded arithmetic tool gate](synthesizability.md#guarded-arithmetic-acceptance)
 checks that all four operations survive in each construction strategy.
 
+### Extended logic operators
+
+`extended_logic_prob` selects logical connectives, negated reductions,
+bitwise XNOR and case comparisons in the ordinary DUT lane. The default
+`0.0` skips the selection roll. A selected one-bit gate is drawn uniformly
+from the eight forms. A wider result selects bitwise XNOR. The roll
+follows guarded and signed arithmetic selection and uses the `datapath`
+steering category.
+
+`num_extended_logic_gates` counts settled gates. The individual forms
+appear in `gates_by_kind`. The design total counts each module definition
+once, including a definition instantiated multiple times.
+
+The following seed retains all eight forms and reports 167 gates in the
+extended logic count.
+
+<!-- book-test: skip — runs the local CLI and writes an RTL sample -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 42 --min-width 1 --max-width 8 --max-depth 4 \
+  --extended-logic-prob 0.65 --metrics > .cache/scratch/extended-logic.sv
+```
+
+[Extended logic contracts](ir.md#extended-logic-contracts)
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks
@@ -1497,6 +1522,7 @@ Config {
     constant_prob: 0.1,
     signed_arithmetic_prob: 0.0,
     guarded_arithmetic_prob: 0.0,
+    extended_logic_prob: 0.0,
     gate_bitwise_weight: 3,
     gate_arith_weight:   2,
     gate_struct_weight:  1,
@@ -1840,6 +1866,7 @@ which are bugs worth investigating.
 | `const_shift_amount_prob`     | `gates_by_kind["shl"]` / `gates_by_kind["shr"]` constants  |
 | `signed_arithmetic_prob`      | `num_signed_gates` and the signed entries in `gates_by_kind` |
 | `guarded_arithmetic_prob`     | `num_guarded_arithmetic_gates` and the four guarded entries in `gates_by_kind` |
+| `extended_logic_prob`         | `num_extended_logic_gates` and the eight extended logic entries in `gates_by_kind` |
 | `gate_shift_weight`           | `gates_by_kind["shl"]` + `gates_by_kind["shr"]`            |
 | `const_comparand_prob`        | `gates_by_kind["eq"]` with width-1 constants               |
 | `min_comparand` / `max_comparand` | `constants_by_width` at the comparison operand width   |

@@ -8,8 +8,8 @@
 use crate::config::{InstanceConnectionStyle, OutputGenerateForm, SvVersion};
 use crate::ir::{
     AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, GuardedOp,
-    Instance, InstanceId, InstanceRole, MemKind, Module, Node, NodeId, Port, PortId, PowerExponent,
-    ResetKind, SignedOp,
+    Instance, InstanceId, InstanceRole, LogicOp, MemKind, Module, Node, NodeId, Port, PortId,
+    PowerExponent, ResetKind, SignedOp,
 };
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
@@ -1569,6 +1569,7 @@ fn gate_kind_name(op: GateOp) -> &'static str {
         Signed(op) => op.name(),
         Guarded(op) => op.name(),
         Power(exponent) => exponent.name(),
+        Logic(op) => op.name(),
     }
 }
 
@@ -2104,6 +2105,21 @@ fn render_guarded_op(
     format!("{dividend} {operator} ({candidate} | {width}'({candidate} == '0))")
 }
 
+fn render_logic_op(op: LogicOp, operand: impl Fn(usize) -> String) -> String {
+    match op {
+        // Reduction OR is SV's vector truth test. Make it explicit so each
+        // logical operand is one bit, including after width specialization.
+        LogicOp::LogicalAnd => format!("(|({})) && (|({}))", operand(0), operand(1)),
+        LogicOp::LogicalOr => format!("(|({})) || (|({}))", operand(0), operand(1)),
+        LogicOp::ReduceNand => format!("~&({})", operand(0)),
+        LogicOp::ReduceNor => format!("~|({})", operand(0)),
+        LogicOp::ReduceXnor => format!("^~({})", operand(0)),
+        LogicOp::Xnor => format!("{} ~^ {}", operand(0), operand(1)),
+        LogicOp::CaseEq => format!("{} === {}", operand(0), operand(1)),
+        LogicOp::CaseNeq => format!("{} !== {}", operand(0), operand(1)),
+    }
+}
+
 fn render_signed_op(
     op: SignedOp,
     width: u32,
@@ -2180,6 +2196,7 @@ fn render_gate(
         RedAnd => format!("&({})", a(0)),
         RedOr => format!("|({})", a(0)),
         RedXor => format!("^({})", a(0)),
+        Logic(op) => render_logic_op(op, a),
         Shl => format!("{} << {}", a(0), a(1)),
         Shr => format!("{} >> {}", a(0), a(1)),
         Guarded(op) => render_guarded_op(op, width, m, a),
@@ -2281,6 +2298,7 @@ fn render_gate_function_body(op: GateOp, operand_widths: &[u32], width: u32, m: 
         RedAnd => format!("&({})", p(0)),
         RedOr => format!("|({})", p(0)),
         RedXor => format!("^({})", p(0)),
+        Logic(op) => render_logic_op(op, p),
         Shl => format!("{} << {}", p(0), p(1)),
         Shr => format!("{} >> {}", p(0), p(1)),
         Guarded(op) => render_guarded_op(op, width, m, p),
@@ -2454,6 +2472,7 @@ fn render_cone_gate_expr(
         RedAnd => format!("&({})", r(0)),
         RedOr => format!("|({})", r(0)),
         RedXor => format!("^({})", r(0)),
+        Logic(op) => render_logic_op(op, r),
         Shl => format!("{} << {}", r(0), r(1)),
         Shr => format!("{} >> {}", r(0), r(1)),
         Guarded(op) => render_guarded_op(op, width, m, r),

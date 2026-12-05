@@ -42,6 +42,9 @@ pub struct Metrics {
     /// Retained guarded division, remainder, square and cube gates.
     #[serde(default)]
     pub num_guarded_arithmetic_gates: usize,
+    /// Retained logical connectives, negated reductions, XNOR and case comparisons.
+    #[serde(default)]
+    pub num_extended_logic_gates: usize,
     pub num_constants: usize,
     pub num_primary_inputs: usize,
     pub num_flop_q_refs: usize,
@@ -677,6 +680,9 @@ pub struct DesignMetrics {
     /// Retained guarded arithmetic gates across emitted module definitions.
     #[serde(default)]
     pub num_guarded_arithmetic_gates: usize,
+    /// Retained extended logic gates across emitted module definitions.
+    #[serde(default)]
+    pub num_extended_logic_gates: usize,
     /// Instance array declarations across emitted module definitions.
     #[serde(default)]
     pub num_emitted_instance_arrays: usize,
@@ -1400,6 +1406,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
                 out.num_signed_gates += usize::from(matches!(op, GateOp::Signed(_)));
                 out.num_guarded_arithmetic_gates +=
                     usize::from(matches!(op, GateOp::Guarded(_) | GateOp::Power(_)));
+                out.num_extended_logic_gates += usize::from(matches!(op, GateOp::Logic(_)));
                 let kind = gate_kind_name(*op).to_string();
                 *out.gates_by_kind.entry(kind.clone()).or_insert(0) += 1;
 
@@ -1854,11 +1861,13 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
 
     let mut num_signed_gates = 0;
     let mut num_guarded_arithmetic_gates = 0;
+    let mut num_extended_logic_gates = 0;
     for node in design.modules.iter().flat_map(|module| &module.nodes) {
         if let Node::Gate { op, .. } = node {
             match op {
                 GateOp::Signed(_) => num_signed_gates += 1,
                 GateOp::Guarded(_) | GateOp::Power(_) => num_guarded_arithmetic_gates += 1,
+                GateOp::Logic(_) => num_extended_logic_gates += 1,
                 _ => {}
             }
         }
@@ -1903,6 +1912,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_enabled_flops: design.modules.iter().map(count_enabled_flops).sum(),
         num_signed_gates,
         num_guarded_arithmetic_gates,
+        num_extended_logic_gates,
         num_emitted_instance_arrays,
         num_emitted_instance_array_elements,
         num_emitted_gate_primitives,
@@ -3665,6 +3675,11 @@ fn evaluate_semantic_module_node(
                     module.nodes[operands[0] as usize].width(),
                     *width,
                 ),
+                GateOp::Logic(logic) => logic.evaluate(
+                    &operand_values,
+                    module.nodes[operands[0] as usize].width(),
+                    width_mask,
+                ),
                 GateOp::Eq => (operand_values[0] == operand_values[1]) as u128,
                 GateOp::Neq => (operand_values[0] != operand_values[1]) as u128,
                 GateOp::Lt => (operand_values[0] < operand_values[1]) as u128,
@@ -4034,6 +4049,7 @@ pub(crate) fn canonical_module_signature(module: &Module) -> u64 {
 }
 
 fn gate_op_kind_tag(op: GateOp) -> u32 {
+    use crate::ir::LogicOp;
     use GateOp::*;
     match op {
         And => 0,
@@ -4072,6 +4088,14 @@ fn gate_op_kind_tag(op: GateOp) -> u32 {
         Guarded(crate::ir::GuardedOp::Remainder) => 33,
         Power(crate::ir::PowerExponent::Square) => 34,
         Power(crate::ir::PowerExponent::Cube) => 35,
+        Logic(LogicOp::LogicalAnd) => 36,
+        Logic(LogicOp::LogicalOr) => 37,
+        Logic(LogicOp::ReduceNand) => 38,
+        Logic(LogicOp::ReduceNor) => 39,
+        Logic(LogicOp::ReduceXnor) => 40,
+        Logic(LogicOp::Xnor) => 41,
+        Logic(LogicOp::CaseEq) => 42,
+        Logic(LogicOp::CaseNeq) => 43,
     }
 }
 
@@ -4113,6 +4137,7 @@ fn gate_kind_name(op: GateOp) -> &'static str {
         Signed(op) => op.name(),
         Guarded(op) => op.name(),
         Power(exponent) => exponent.name(),
+        Logic(op) => op.name(),
     }
 }
 

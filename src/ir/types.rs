@@ -1304,6 +1304,60 @@ impl PowerExponent {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum LogicOp {
+    LogicalAnd,
+    LogicalOr,
+    ReduceNand,
+    ReduceNor,
+    ReduceXnor,
+    Xnor,
+    CaseEq,
+    CaseNeq,
+}
+
+impl LogicOp {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::LogicalAnd => "logical_and",
+            Self::LogicalOr => "logical_or",
+            Self::ReduceNand => "red_nand",
+            Self::ReduceNor => "red_nor",
+            Self::ReduceXnor => "red_xnor",
+            Self::Xnor => "xnor",
+            Self::CaseEq => "case_eq",
+            Self::CaseNeq => "case_neq",
+        }
+    }
+
+    pub(crate) fn arity(self) -> usize {
+        match self {
+            Self::ReduceNand | Self::ReduceNor | Self::ReduceXnor => 1,
+            _ => 2,
+        }
+    }
+
+    /// Evaluate known binary values for the bounded IR analyses.
+    pub(crate) fn evaluate(self, values: &[u128], input_width: u32, output_mask: u128) -> u128 {
+        let a = values[0];
+        match self {
+            Self::LogicalAnd => u128::from(a != 0 && values[1] != 0),
+            Self::LogicalOr => u128::from(a != 0 || values[1] != 0),
+            Self::ReduceNand => {
+                let all_ones = u128::MAX
+                    .checked_shr(128 - input_width.min(128))
+                    .unwrap_or(0);
+                u128::from(input_width > 128 || a != all_ones)
+            }
+            Self::ReduceNor => u128::from(a == 0),
+            Self::ReduceXnor => u128::from(a.count_ones().is_multiple_of(2)),
+            Self::Xnor => !(a ^ values[1]) & output_mask,
+            Self::CaseEq => u128::from(a == values[1]),
+            Self::CaseNeq => u128::from(a != values[1]),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GateOp {
     // Bitwise
     And,
@@ -1345,6 +1399,7 @@ pub enum GateOp {
     Shl,
     Shr,
     Signed(SignedOp),
+    Logic(LogicOp),
 }
 
 impl GateOp {
@@ -1362,6 +1417,15 @@ impl GateOp {
                 | GateOp::RedAnd
                 | GateOp::RedOr
                 | GateOp::RedXor
+                | GateOp::Logic(
+                    LogicOp::LogicalAnd
+                        | LogicOp::LogicalOr
+                        | LogicOp::ReduceNand
+                        | LogicOp::ReduceNor
+                        | LogicOp::ReduceXnor
+                        | LogicOp::CaseEq
+                        | LogicOp::CaseNeq
+                )
         )
     }
 }

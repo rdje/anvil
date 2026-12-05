@@ -215,6 +215,8 @@ shift. Examples:
   and produce one bit.
 - `num_guarded_arithmetic_gates` counts retained guarded division, remainder,
   square and cube gates. A design counts each emitted module definition once.
+- `num_extended_logic_gates` counts retained logical connectives, negated
+  reductions, bitwise XNOR and case comparisons. `gates_by_kind` gives the breakdown.
 - At effective `operand-unique` and above, `operand_duplication_rate < 1.0`
   keeps Add and Mul operand IDs distinct during construction and settled rewrites.
 - Raising `max_ast_instances` should raise `max_gate_ast_multiplicity`.
@@ -408,6 +410,7 @@ separate flag namespace; its flags are tabled under
 | `--constant-prob`       | 0.1      | Forced-leaf probability of emitting a constant instead of a width-adapter fallback |
 | `--signed-arithmetic-prob` | 0.0   | Probability of choosing a signed operation at a scalar gate decision |
 | `--guarded-arithmetic-prob` | 0.0  | Probability of choosing guarded division, remainder, square or cube at a scalar gate decision with width 2–8 |
+| `--extended-logic-prob` | 0.0 | Probability of choosing logical connectives, negated reductions, bitwise XNOR or case comparisons |
 | `--gate-bitwise-weight` | 3        | Relative weight for bitwise gate selection      |
 | `--gate-arith-weight`   | 2        | Relative weight for arithmetic ops              |
 | `--gate-struct-weight`  | 1        | Relative weight for structured ops (mux, selectable `Slice` / `Concat`, etc.)  |
@@ -2728,6 +2731,7 @@ Schema `1.55` adds non-ANSI port headers and named and positional
 parameter override declarations.
 Schema `1.56` adds implicit named, wildcard and positional port connections,
 including the count of open positional slots.
+Schema `1.57` adds retained extended logic gate counts.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

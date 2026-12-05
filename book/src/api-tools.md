@@ -84,6 +84,13 @@ For signed DUT generation, set `signed_arithmetic_prob` in the full
 mix signed and ordinary operators. The CLI uses the same setting as
 `--signed-arithmetic-prob`. [Signed scalar operations](knobs.md#signed-scalar-operations)
 
+Set `config.extended_logic_prob` to enable logical connectives, negated
+reductions, XNOR and case comparisons. The introspection resource shows
+the retained operators in `gates_by_kind` and `num_extended_logic_gates`.
+Query `analyze` with `node_drivers` to inspect each operator's name,
+operand references and result width.
+[Extended logic operators](knobs.md#extended-logic-operators)
+
 **Result** — the artifact descriptor: the `run_id`, the `kind`
 (`"module"` / `"design"`), the `top` name, and the `anvil://artifact/<run_id>/…`
 resource URIs (`sv`, `introspection`, and `manifest` for the non-DUT lanes).
@@ -118,7 +125,7 @@ Schemas](api-introspection.md).
 { "name": "introspect", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.56", "anvil_version": "0.1.0", "lane": "dut",
+{ "schema_version": "1.57", "anvil_version": "0.1.0", "lane": "dut",
   "request": { "seed": 42, "lane": "dut", "knobs": { "…": "Config" },
                "run_id": "3bcdc7c75ea1a7c7" },
   "artifact": { "kind": "module", "top": "mod_42_0000",
@@ -186,7 +193,7 @@ forward complement to `longest_path` and the path-witness for `node_reach`). Omi
   "arguments": { "seed": 7, "query": "output_support", "target": "o_0" } }
 ```
 ```json
-{ "schema_version": "1.56", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
+{ "schema_version": "1.57", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
   "analysis": { "query": "output_support",
     "results": [ { "target": "o_0", "support_inputs": ["i_1"],
                    "support_flops": [], "support_instance_outputs": [],
@@ -216,7 +223,7 @@ byte-stable; `attempts`/`fires` are the exact integers.
 { "name": "coverage", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.56", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
+{ "schema_version": "1.57", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
   "coverage": {
     "knob_fire_rates": { "flop_prob": { "attempts": 295, "fires": 36, "fire_rate": 0.122034 } },
     "category_fire_rates": { "state": { "attempts": 331, "fires": 53, "fire_rate": 0.160121 } },

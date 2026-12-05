@@ -254,7 +254,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 - ID: `CAPABILITY-BREADTH-EXPANSION.6e`
   Status: `pending`
   Goal: `Keep the inventory honest as the generator grows.`
-  Acceptance: `A check that the inventory emitted column agrees with a generated corpus, and that an emitted construct with no row fails, with a negative control. Correct the book non-goal that says there is no gap analysis, jointly with TRUST-HARDENING.2.`
+  Acceptance: `A check that the inventory emitted column agrees with a generated corpus, and that an emitted construct with no row fails, with a negative control. Correct the book non-goal that says there is no gap analysis, jointly with TRUST-HARDENING.2. Remove the misleading binary NAND/NOR entries from the historical binary XNOR row while preserving replay of its saved probe results. The legacy row is visible in scripts/construct_census.py and the matching probe never tests either as a binary operator.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1014,9 +1014,24 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2 — gate hierarchy syntax`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7f`
-  Status: `pending`
+  Status: `active`
   Goal: `Logical, reduction and comparison operators.`
   Acceptance: `&&, ||, negated reductions, xnor, === and !==. === needs care: with no X in a design it equals ==, so say what it exercises.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7f.1`, `CAPABILITY-BREADTH-EXPANSION.7f.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7f.1`
+  Status: `done`
+  Goal: `Generate and count typed logical, negated reduction, XNOR and case comparison operators.`
+  Acceptance: `Add one default-off CLI/config/MCP probability and use stable per-kind metrics. Logical operands test the entire vector. Reductions and comparisons return one bit, binary XNOR preserves width, and case comparisons preserve the exact HDL operator. Keep default seeded RTL unchanged. Exercise ordinary DUTs, helper emission and representative four-state inputs through the tools.`
+  Verification: `2026-12-05. Six CLI/config/MCP cases match byte for byte and counts agree with the source census. All 24 Verilator, Yosys-without-ABC, Yosys-with-ABC and Icarus runs pass. Seed 42 retains 167 gates across all eight kinds, including the same counts with function and task projections. MCP node_drivers confirms the typed arities and widths, with 12 mixed-width logical connectives. The grouped design reports 16 retained gates across definitions. The old binary, omitted setting, explicit zero and old config agree for all six cases. Six canonical outputs match earlier exports. A witness using the generated expressions passes 4,096 four-state pairs in Icarus. Changing case equality to ordinary equality or reducing each operand to just its low bit fails. The IR shape check, config contract tests, pinned hygiene and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7f.1 — emit extended logic operators`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7f.2`
+  Status: `pending`
+  Goal: `Add the focused expression operator tool gate.`
+  Acceptance: `Pin coverage of each retained operator, verify tool acceptance and demonstrate a negative coverage control. Inspect the pre-optimization cell kinds and record which four-state behaviors are covered by the simulator witness.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1143,7 +1158,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.11.2 | `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | `done` | Report actual association syntax counts. |
 | 5.11.3 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1` | `done` | Support grouped tool_matrix layout and resume. |
 | 5.11.4 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2` | `done` | Gate earlier hierarchy syntax and grouped file output. |
-| 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
+| 6 | `CAPABILITY-BREADTH-EXPANSION.7f.1` | `done` | Generate and count typed operators. |
+| 6.1 | `CAPABILITY-BREADTH-EXPANSION.7f.2` | `pending` | Gate retained operators through the tools. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
 | 9 | `CAPABILITY-BREADTH-EXPANSION.7i` | `pending` | No directive appears today. |
@@ -1340,6 +1356,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7f.1` | Six CLI/config/MCP pairs, census and all four tool plans, node shapes, default bytes and four-state witness. | All 24 tool invocations accept. The 167 seed 42 gates cover eight kinds with 12 mixed-width connectives. All 4,096 four-state pairs match, and both changed expressions are detected. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2` | Nine-case gate, independent census, exact grouped and split pair, shifted seed, skipped tool and changed-file controls. | All 36 tool runs are warning-free. The grouped source matches the split definitions and ordinary CLI. The shifted shape, skipped tool and changed grouped source are detected. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1` | Two grouped designs, ordinary combined RTL, Icarus, physical hashes, fast and checked resume, data and layout mismatch controls, split gate. | One file and checkpoint hash per grouped design. Both resume paths agree and reject mismatches. Thirteen split files and four manifests match the prior run. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | Eight CLI/config/MCP cases, per-definition census, prior RTL bytes, open slots and arrays, manifest and matrix reports. | Twenty-six definitions agree on all counts. The eight RTL artifacts are byte-identical. The seed 42 wildcard example records two source tokens and the recursive array case records 57 positional slots including seven open. |
@@ -1443,6 +1460,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7f.1` | `CAPABILITY-BREADTH-EXPANSION.7f.1 — emit extended logic operators` | Adds typed operators, default-off selection and retained counts. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2 — gate hierarchy syntax` | Requires measured syntax and checks the physical grouped source against the paired split design. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1 — group matrix DUT sources` | Gives adapters and resume a physical source list with a separate definition report. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | `CAPABILITY-BREADTH-EXPANSION.7e.12.3 — count emitted connections` | Shares the emitter's association selection and records the actual source counts. |

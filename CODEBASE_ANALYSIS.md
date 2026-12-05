@@ -2849,6 +2849,11 @@ In code (constructors / generator):
 - The authored guarded-arithmetic fixture proves in both Yosys synthesis
   plans at widths four and eight. The bounded proof-size comparison and
   generated spelling counts are in the mdBook.
+- `GateOp::Logic` keeps logical connectives, negated reductions, binary
+  XNOR and case comparisons distinct through validation, bounded binary
+  evaluation and the shared inline and helper expression renderer.
+  `extended_logic_prob` defaults to zero. `num_extended_logic_gates`
+  counts retained nodes and `gates_by_kind` names each form.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

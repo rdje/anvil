@@ -122,6 +122,16 @@ python3 scripts/construct_census.py scan-files "$out"/guarded/*/*.sv
 
 [Guarded arithmetic acceptance and proof size](synthesizability.md#guarded-arithmetic-acceptance)
 
+## Extended logic operators
+
+`--extended-logic-prob` gives ordinary DUT cones access to `&&`, `||`,
+the unary reductions `~&`, `~|` and `^~`, binary `~^`, and case
+comparisons `===` and `!==`. The census distinguishes negated reduction
+and binary XNOR tokens by operand position. In the historical inventory's
+binary XNOR row, `~&` and `~|` belong only to the unary reduction family.
+
+[Selection, example and counters](knobs.md#extended-logic-operators)
+
 ## Memory forms
 
 The legacy templates use a full-word assignment and a registered read.

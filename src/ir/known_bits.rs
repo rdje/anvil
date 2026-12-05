@@ -32,7 +32,9 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
-use crate::ir::{FlopId, ForFoldKind, GateOp, InstanceId, Module, Node, NodeId, PortId, ResetKind};
+use crate::ir::{
+    FlopId, ForFoldKind, GateOp, InstanceId, LogicOp, Module, Node, NodeId, PortId, ResetKind,
+};
 
 /// Bits known to be 0 and bits known to be 1. A bit in neither is unknown, and none is in both.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -603,7 +605,31 @@ fn gate_known_bits(
                 one: 0,
             }
         }
-        GateOp::Eq | GateOp::Neq if operands.len() == 2 => {
+        GateOp::Logic(LogicOp::LogicalAnd | LogicOp::LogicalOr) if operands.len() == 2 => {
+            let (a, b) = (read(operands[0]), read(operands[1]));
+            let (a_zero, b_zero) = (a.exact() == Some(0), b.exact() == Some(0));
+            let (a_nonzero, b_nonzero) = (a.one != 0, b.one != 0);
+            let (zero, one) = if op == GateOp::Logic(LogicOp::LogicalAnd) {
+                (a_zero || b_zero, a_nonzero && b_nonzero)
+            } else {
+                (a_zero && b_zero, a_nonzero || b_nonzero)
+            };
+            KnownBits {
+                zero: u128::from(zero),
+                one: u128::from(one),
+            }
+        }
+        GateOp::Logic(LogicOp::Xnor) if operands.len() == 2 => {
+            let (a, b) = (read(operands[0]), read(operands[1]));
+            KnownBits {
+                zero: (a.zero & b.one) | (a.one & b.zero),
+                one: (a.zero & b.zero) | (a.one & b.one),
+            }
+            .truncated(width)
+        }
+        GateOp::Eq | GateOp::Neq | GateOp::Logic(LogicOp::CaseEq | LogicOp::CaseNeq)
+            if operands.len() == 2 =>
+        {
             let (a, b) = (read(operands[0]), read(operands[1]));
             let equal = if (a.zero & b.one) | (a.one & b.zero) != 0 {
                 Some(false)
@@ -614,7 +640,10 @@ fn gate_known_bits(
                 }
             };
             match equal {
-                Some(equal) => KnownBits::literal(u128::from(equal == (op == GateOp::Eq)), 1),
+                Some(equal) => {
+                    let positive = matches!(op, GateOp::Eq | GateOp::Logic(LogicOp::CaseEq));
+                    KnownBits::literal(u128::from(equal == positive), 1)
+                }
                 None => KnownBits::UNKNOWN,
             }
         }
@@ -769,11 +798,22 @@ fn gate_known_bits(
             }
             out
         }
-        GateOp::RedAnd | GateOp::RedOr | GateOp::RedXor if operands.len() == 1 => {
+        GateOp::RedAnd
+        | GateOp::RedOr
+        | GateOp::RedXor
+        | GateOp::Logic(LogicOp::ReduceNand | LogicOp::ReduceNor | LogicOp::ReduceXnor)
+            if operands.len() == 1 =>
+        {
             let own = m.nodes[operands[0] as usize].width();
             let k = read(operands[0]);
             let bits = mask(own);
-            let forced = match op {
+            let base_op = match op {
+                GateOp::Logic(LogicOp::ReduceNand) => GateOp::RedAnd,
+                GateOp::Logic(LogicOp::ReduceNor) => GateOp::RedOr,
+                GateOp::Logic(LogicOp::ReduceXnor) => GateOp::RedXor,
+                _ => op,
+            };
+            let forced = match base_op {
                 GateOp::RedAnd if k.zero & bits != 0 => Some(false),
                 GateOp::RedAnd if k.one & bits == bits => Some(true),
                 GateOp::RedOr if k.one & bits != 0 => Some(true),
@@ -784,7 +824,7 @@ fn gate_known_bits(
                 _ => None,
             };
             match forced {
-                Some(result) => KnownBits::literal(u128::from(result), 1),
+                Some(result) => KnownBits::literal(u128::from(result ^ (base_op != op)), 1),
                 None => KnownBits::UNKNOWN,
             }
         }

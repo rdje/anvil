@@ -156,6 +156,8 @@ knob_ids! {
     SignedArithmeticProb => "signed_arithmetic_prob", "datapath";
     /// `Config::guarded_arithmetic_prob` chooses the bounded guarded operator set.
     GuardedArithmeticProb => "guarded_arithmetic_prob", "datapath";
+    /// `Config::extended_logic_prob` chooses the logical, reduction, XNOR and case comparison forms.
+    ExtendedLogicProb => "extended_logic_prob", "datapath";
     /// `Config::constant_prob` — chance that a forced leaf without a
     /// matching-width signal becomes a fresh constant instead of a
     /// width-adapter from an existing dep-bearing source.

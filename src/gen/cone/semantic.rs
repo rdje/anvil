@@ -155,6 +155,22 @@ fn exact_gate_value(
     };
 
     match op {
+        GateOp::Logic(logic) if operands.len() == logic.arity() => {
+            let input_width = m.nodes[operands[0] as usize].width();
+            if width > 128
+                || operands
+                    .iter()
+                    .any(|&id| m.nodes[id as usize].width() > 128)
+            {
+                return None;
+            }
+            let a = exact_operand(memo, operands[0])?;
+            let b = match operands.get(1) {
+                Some(&id) => exact_operand(memo, id)?,
+                None => 0,
+            };
+            Some(logic.evaluate(&[a, b], input_width, width_mask(width)))
+        }
         GateOp::And => {
             let mut acc = width_mask(width);
             let mut saw_unknown = false;

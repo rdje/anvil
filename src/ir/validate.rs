@@ -20,6 +20,8 @@ pub enum ValidateError {
     },
     #[error("signed gate {op:?} at node {node} requires positive operand and result widths")]
     ZeroWidthSignedGate { node: NodeId, op: GateOp },
+    #[error("logic gate {op:?} at node {node} requires positive operand and result widths")]
+    ZeroWidthLogicGate { node: NodeId, op: GateOp },
     #[error("guarded gate {op:?} at node {node} requires a positive result width")]
     ZeroWidthGuardedGate { node: NodeId, op: GateOp },
     #[error("power gate at node {node} requires a result width in 1..={limit}, got {width}")]
@@ -1174,6 +1176,9 @@ fn check_gate_shape(
     if matches!(op, Signed(_)) && (out_w == 0 || (0..operands.len()).any(|i| w(i) == 0)) {
         return Err(ValidateError::ZeroWidthSignedGate { node: id, op });
     }
+    if matches!(op, Logic(_)) && (out_w == 0 || (0..operands.len()).any(|i| w(i) == 0)) {
+        return Err(ValidateError::ZeroWidthLogicGate { node: id, op });
+    }
     if matches!(op, Guarded(_)) && out_w == 0 {
         return Err(ValidateError::ZeroWidthGuardedGate { node: id, op });
     }
@@ -1223,7 +1228,10 @@ fn check_gate_shape(
             }
         }
         // These binary forms take two operands at the result width.
-        Sub | Guarded(_) | Signed(SignedOp::Add | SignedOp::Subtract | SignedOp::Multiply) => {
+        Sub
+        | Guarded(_)
+        | Logic(LogicOp::Xnor)
+        | Signed(SignedOp::Add | SignedOp::Subtract | SignedOp::Multiply) => {
             if operands.len() != 2 {
                 return Err(arity_err("2"));
             }
@@ -1409,8 +1417,15 @@ fn check_gate_shape(
                 });
             }
         }
-        // Comparisons: out_w == 1, operands equal width.
-        Eq | Neq | Lt | Gt | Le | Ge | Signed(SignedOp::LessThan) => {
+        // Comparisons and logical connectives produce a single bit.
+        Eq
+        | Neq
+        | Lt
+        | Gt
+        | Le
+        | Ge
+        | Signed(SignedOp::LessThan)
+        | Logic(LogicOp::CaseEq | LogicOp::CaseNeq | LogicOp::LogicalAnd | LogicOp::LogicalOr) => {
             if operands.len() != 2 {
                 return Err(arity_err("2"));
             }
@@ -1422,7 +1437,7 @@ fn check_gate_shape(
                     got: out_w,
                 });
             }
-            if w(0) != w(1) {
+            if !matches!(op, Logic(LogicOp::LogicalAnd | LogicOp::LogicalOr)) && w(0) != w(1) {
                 return Err(ValidateError::GateOperandsMustMatch {
                     node: id,
                     op,
@@ -1434,7 +1449,10 @@ fn check_gate_shape(
             }
         }
         // Reductions: out_w == 1, 1 operand of any width.
-        RedAnd | RedOr | RedXor => {
+        RedAnd
+        | RedOr
+        | RedXor
+        | Logic(LogicOp::ReduceNand | LogicOp::ReduceNor | LogicOp::ReduceXnor) => {
             if operands.len() != 1 {
                 return Err(arity_err("1"));
             }
@@ -1554,6 +1572,45 @@ mod tests {
             dir: Direction::Out,
         });
         m.drives.push((port_id, driver));
+    }
+
+    #[test]
+    fn extended_logic_gate_shapes_check_arity_and_width() {
+        use LogicOp::*;
+
+        let mut m = empty_module();
+        let (_, a) = add_input(&mut m, "a", 4);
+        let (_, b) = add_input(&mut m, "b", 4);
+        let (_, c) = add_input(&mut m, "c", 3);
+        let (_, empty) = add_input(&mut m, "empty", 0);
+        let check = |op, operands: &[NodeId], width| {
+            check_gate_shape(4, GateOp::Logic(op), operands, width, &m)
+        };
+
+        assert!(check(LogicalAnd, &[a, c], 1).is_ok());
+        assert!(check(CaseEq, &[a, b], 1).is_ok());
+        assert!(check(ReduceXnor, &[a], 1).is_ok());
+        assert!(check(Xnor, &[a, b], 4).is_ok());
+        assert!(matches!(
+            check(LogicalOr, &[a, c], 3),
+            Err(ValidateError::GateOutputWidth { .. })
+        ));
+        assert!(matches!(
+            check(CaseNeq, &[a, c], 1),
+            Err(ValidateError::GateOperandsMustMatch { .. })
+        ));
+        assert!(matches!(
+            check(ReduceNor, &[a, c], 1),
+            Err(ValidateError::GateArity { .. })
+        ));
+        assert!(matches!(
+            check(Xnor, &[a, b], 1),
+            Err(ValidateError::GateOperandWidth { .. })
+        ));
+        assert!(matches!(
+            check(ReduceNand, &[empty], 1),
+            Err(ValidateError::ZeroWidthLogicGate { .. })
+        ));
     }
 
     #[test]

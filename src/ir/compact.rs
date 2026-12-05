@@ -600,6 +600,11 @@ fn evaluate_node_under_assignment(
                     m.nodes[operands[0] as usize].width(),
                     *width,
                 ),
+                GateOp::Logic(logic) => logic.evaluate(
+                    &operand_values,
+                    m.nodes[operands[0] as usize].width(),
+                    width_mask,
+                ),
                 GateOp::Eq => (operand_values[0] == operand_values[1]) as u128,
                 GateOp::Neq => (operand_values[0] != operand_values[1]) as u128,
                 GateOp::Lt => (operand_values[0] < operand_values[1]) as u128,

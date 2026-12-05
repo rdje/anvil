@@ -28504,3 +28504,10 @@ the physical source list, so one grouped DUT has one hashed input.
 The hierarchy syntax gate compares the same-seed split and grouped
 artifacts as actual source files. It checks each definition's metrics
 and path, then compares the full grouped text in definition order.
+
+Logical connectives test the whole operand with an explicit one-bit
+reduction OR. This preserves four-state truth and keeps the lint input
+width explicit. Case equality and inequality keep their HDL operators
+and share the ordinary equality truth table in bounded binary proofs.
+Checking those forms with an independent four-state stimulus catches
+changes that the ordinary binary-input runs cannot detect.

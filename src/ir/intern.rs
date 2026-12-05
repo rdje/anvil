@@ -894,6 +894,17 @@ impl Module {
         };
 
         match op {
+            GateOp::Logic(logic) if width <= 128 && operands.len() == logic.arity() => {
+                let (input_width, first) = const_of(operands[0], &self.nodes)?;
+                let second = match operands.get(1) {
+                    Some(&id) => const_of(id, &self.nodes)?.1,
+                    None => 0,
+                };
+                let output_mask = u128::MAX.checked_shr(128 - width).unwrap_or(0);
+                let value = logic.evaluate(&[first, second], input_width, output_mask);
+                self.peephole_rewrites_applied += 1;
+                Some(self.intern_constant(width, value))
+            }
             GateOp::Not if operands.len() == 1 => {
                 // Constant-operand evaluation: `Not(c)` → `~c & mask(width)`.
                 // Handled first because the operand is a Constant

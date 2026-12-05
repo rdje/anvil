@@ -16,7 +16,7 @@ use crate::config::Config;
 use crate::gen::pool::{PoolEntry, SignalPool};
 use crate::gen::Generator;
 use crate::ir::{
-    DepSet, GateOp, GuardedOp, KnobId, Module, Node, NodeId, PowerExponent, SignedOp,
+    DepSet, GateOp, GuardedOp, KnobId, LogicOp, Module, Node, NodeId, PowerExponent, SignedOp,
     MAX_POWER_WIDTH,
 };
 use rand::Rng;
@@ -605,6 +605,24 @@ pub(crate) fn pick_gate(g: &mut Generator, m: &mut Module, target_width: u32) ->
         return Signed(operations[g.rng.gen_range(0..operations.len())]);
     }
 
+    let logic_probability = g.cfg.extended_logic_prob;
+    if logic_probability > 0.0 && roll_knob(g, m, KnobId::ExtendedLogicProb, logic_probability) {
+        if target_width > 1 {
+            return Logic(LogicOp::Xnor);
+        }
+        let operations = [
+            LogicOp::LogicalAnd,
+            LogicOp::LogicalOr,
+            LogicOp::ReduceNand,
+            LogicOp::ReduceNor,
+            LogicOp::ReduceXnor,
+            LogicOp::Xnor,
+            LogicOp::CaseEq,
+            LogicOp::CaseNeq,
+        ];
+        return Logic(operations[g.rng.gen_range(0..operations.len())]);
+    }
+
     #[derive(Clone, Copy)]
     enum GateBucket {
         Bitwise,
@@ -783,6 +801,17 @@ pub(crate) fn input_widths_for(
             let w = rng.gen_range(2..=8);
             vec![w]
         }
+        Logic(LogicOp::LogicalAnd | LogicOp::LogicalOr) => {
+            vec![rng.gen_range(2..=8), rng.gen_range(2..=8)]
+        }
+        Logic(LogicOp::CaseEq | LogicOp::CaseNeq) => {
+            let w = rng.gen_range(2..=8);
+            vec![w, w]
+        }
+        Logic(LogicOp::ReduceNand | LogicOp::ReduceNor | LogicOp::ReduceXnor) => {
+            vec![rng.gen_range(2..=8)]
+        }
+        Logic(LogicOp::Xnor) => vec![out_w, out_w],
         Shl | Shr | Signed(SignedOp::ShiftLeft | SignedOp::ShiftRight) => vec![out_w, 8],
         Slice { hi, .. } => vec![hi.saturating_add(2)],
         Concat => {
@@ -817,6 +846,7 @@ pub(crate) fn violates_anti_collapse(op: GateOp, operands: &[NodeId], m: &Module
         Sub
         | Eq
         | Neq
+        | Logic(LogicOp::CaseEq | LogicOp::CaseNeq)
         | Guarded(GuardedOp::Remainder)
         | Signed(SignedOp::Subtract | SignedOp::LessThan)
             if operands.len() == 2 =>

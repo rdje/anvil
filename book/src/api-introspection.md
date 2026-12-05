@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.56",
+  "schema_version": "1.57",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -53,6 +53,7 @@ Every document is a thin, versioned envelope:
                         "num_enabled_flops": 0,
                         "num_signed_gates": 0,
                         "num_guarded_arithmetic_gates": 0,
+                        "num_extended_logic_gates": 0,
                         "gates_by_kind": { "…": "…" } },
     "coverage_readout": { "knob_fire_rates": { "…": "…" }, "category_fire_rates": { "…": "…" },
                           "gate_kind_histogram": { "…": "…" } }
@@ -63,7 +64,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.56`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.57`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -228,6 +229,14 @@ same-name bindings contributes zero. Counts are per source declaration,
 so an array contributes one association list. Design metrics sum these
 counts across definitions. See [Instance connections](hierarchy.md#instance-connections).
 
+### Retained extended logic (schema `1.57`)
+
+`num_extended_logic_gates` counts retained `logical_and`, `logical_or`,
+`red_nand`, `red_nor`, `red_xnor`, `xnor`, `case_eq` and `case_neq` gates.
+Use `gates_by_kind` to read the individual counts. The design aggregate
+sums the definitions, including any shared definition once.
+[Extended logic operators](knobs.md#extended-logic-operators)
+
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
 `coverage_readout` is the **read** half of coverage steering
@@ -368,7 +377,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.56`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.57`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 
