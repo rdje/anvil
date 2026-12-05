@@ -1080,11 +1080,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7g.5 — emit direct packed array ports`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g.6`
-  Status: `pending`
+  Status: `done`
   Goal: `Emit ordinary equal-width packed unions.`
   Acceptance: `Select a shape with a single writer and explicit equal member widths. Preserve the bit mapping, count declarations, and verify independent member reads and tool acceptance.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Six CLI/config/MCP cases agree on source bytes and 19 packed output unions. Removing the declaration and routing each member read directly to its source recovers the prior bytes. Direct, non-ANSI generate-if, parameterized generate-case, scalar, native output and grouped packed array cases pass all 24 Verilator, Yosys and Icarus operations. Independent Icarus member reads check equal size, original four-state bits and signed or unsigned extension in 4,612 vectors, including 4,096 at a non-default parameter width. The unequal member width fails compilation and the changed writer fails the bit mapping check. Six ordinary dual-simulator runs agree on 768 unmasked output tokens. Verilator builds use one worker. The grouped portless child contributes zero declarations, and the emitter test verifies one writer in the selected branch even with a competing input prefix. The six canonical RTL exports match their baseline. Pinned all-target checking, formatting, Clippy, mdBook build and doctests, and live-document containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7g.6 — emit packed output unions`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g.7`
   Status: `pending`
@@ -1216,7 +1216,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 7.2 | `CAPABILITY-BREADTH-EXPANSION.7g.3` | `done` | Emit two-state bit types. |
 | 7.3 | `CAPABILITY-BREADTH-EXPANSION.7g.4` | `done` | Emit fixed-width integer declarations. |
 | 7.4 | `CAPABILITY-BREADTH-EXPANSION.7g.5` | `done` | Emit direct packed dimensions. |
-| 7.5 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `pending` | Emit equal-width packed unions. |
+| 7.5 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `done` | Emit equal-width packed unions. |
 | 7.6 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `pending` | Gate retained data type forms. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
 | 9 | `CAPABILITY-BREADTH-EXPANSION.7i` | `pending` | No directive appears today. |
@@ -1413,6 +1413,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.6` | Six CLI/config/MCP cases, one-writer census, independent member reads, unequal-width and changed-writer controls, and dual-simulator runs. | 19 declared unions, 24 tool operations, 4,612 four-state vectors and 768 unmasked binary tokens. Both changed-union controls fail. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.5` | Eight CLI/config/MCP cases, legacy child binding reproduction, actual declaration census, split/grouped files, independent Icarus bit-order check and differential runs. | Eight direct declarations, 16 direct tool operations, 640 paired vectors, and 512 unmasked tokens. The reversed range fails. The repaired typedef and direct hierarchies elaborate and retain the original canonical signatures. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.4` | Ten CLI/config/MCP cases, actual native and packed bit counts, Icarus size and signedness checks, and ordinary dual-simulator runs. | 18 native declarations, 28 tool operations, 25 paired four-state stimulus vectors and 1,152 unmasked cross-simulator tokens. All 10 mutated declarations fail their assertions. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.3` | Five CLI/config/MCP pairs. Compare old and selected RTL, independently enumerate Icarus four-state results, and run the ordinary differential harness at 64 vectors per DUT. | 19 declarations, 20 tool checks, 516 four-state vectors, 64 grouped binary vectors, and 832 unmasked cross-simulator output tokens. The aggregate control keeps identical bytes. |
@@ -1523,6 +1524,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7g.6` | `CAPABILITY-BREADTH-EXPANSION.7g.6 — emit packed output unions` | Emits one equal-width packed union in each original output drive and counts the declarations. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.5` | `CAPABILITY-BREADTH-EXPANSION.7g.5 — emit direct packed array ports` | Emits actual packed dimensions on eligible ports and restores legal instantiated library interfaces. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.4` | `CAPABILITY-BREADTH-EXPANSION.7g.4 — emit native integer outputs` | Adds five unsigned native-width output forms, metrics by type and differential width support. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.3` | `CAPABILITY-BREADTH-EXPANSION.7g.3 — emit two-state outputs` | Adds the ordinary output type, actual declaration counts and differential reader support for both header styles. |

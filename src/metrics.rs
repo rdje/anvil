@@ -94,6 +94,9 @@ pub struct Metrics {
     /// Generated case constructs that drive the module outputs.
     #[serde(default)]
     pub num_emitted_output_generate_cases: usize,
+    /// Equal-width packed unions driving ordinary DUT outputs.
+    #[serde(default)]
+    pub num_emitted_packed_output_unions: usize,
     /// Generated loop headers that declare their genvar inline.
     #[serde(default)]
     pub num_emitted_inline_genvars: usize,
@@ -727,6 +730,9 @@ pub struct DesignMetrics {
     /// Generated output case constructs across module definitions.
     #[serde(default)]
     pub num_emitted_output_generate_cases: usize,
+    /// Packed output unions across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_packed_output_unions: usize,
     /// Inline genvar declarations across module definitions.
     #[serde(default)]
     pub num_emitted_inline_genvars: usize,
@@ -1394,6 +1400,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         num_emitted_defparam_overrides: count_defparam_overrides(m),
         num_emitted_output_generate_ifs: generate.output_ifs,
         num_emitted_output_generate_cases: generate.output_cases,
+        num_emitted_packed_output_unions: generate.packed_output_unions,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
@@ -1974,6 +1981,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_defparam_overrides: design.modules.iter().map(count_defparam_overrides).sum(),
         num_emitted_output_generate_ifs: generate.output_ifs,
         num_emitted_output_generate_cases: generate.output_cases,
+        num_emitted_packed_output_unions: generate.packed_output_unions,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,

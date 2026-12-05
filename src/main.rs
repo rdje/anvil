@@ -655,6 +655,9 @@ struct Cli {
     /// Emit DUT output assignments directly or in a generate-if or generate-case region.
     #[arg(long, value_enum)]
     output_generate_form: Option<OutputGenerateForm>,
+    /// Drive each DUT output through an equal-width packed union.
+    #[arg(long)]
+    packed_union_output_drives: bool,
     /// Per-module probability of a generated-encoding FSM block (Phase 6).
     #[arg(long)]
     fsm_prob: Option<f64>,
@@ -1325,6 +1328,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         memory_prob: cli.memory_prob,
         memory_form: cli.memory_form,
         output_generate_form: cli.output_generate_form,
+        packed_union_output_drives: cli.packed_union_output_drives.then_some(true),
         fsm_prob: cli.fsm_prob,
         fsm_mealy_prob: cli.fsm_mealy_prob,
         fsm_state_enum: cli.fsm_state_enum.then_some(true),

@@ -180,6 +180,15 @@ of that member. Both header styles use SystemVerilog 2012 syntax.
 
 [Packed-array port example](knobs.md#direct-packed-array-ports)
 
+## Packed output unions
+
+`--packed-union-output-drives` declares a `union packed` on each
+ordinary output drive. Its unsigned `bits` member receives the driving
+expression, and its signed `view` member supplies the output. Both
+members have the output's width. This is SystemVerilog 2012 syntax.
+
+[Packed union example](knobs.md#packed-output-unions)
+
 ## Memory forms
 
 The legacy templates use a full-word assignment and a registered read.

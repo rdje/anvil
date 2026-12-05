@@ -672,6 +672,34 @@ The example emits `input logic [1:0][1:0] mod_7_0000_in` and
 member bindings through packed typedefs. Add `--non-ansi-ports` to
 place the declarations in the module body.
 
+### Packed output unions
+
+`packed_union_output_drives` defaults to `false`. Enable it to route
+each original output assignment through a `union packed`. For a
+two-bit drive, the union has these two members.
+
+```systemverilog
+union packed { logic [1:0] bits; logic signed [1:0] view; } drive_union;
+assign drive_union.bits = source;
+assign output_port = drive_union.view;
+```
+
+The only writer drives `bits`. The same-width assignment from `view`
+preserves the bit pattern, including X and Z in a four-state output.
+When the port width is parameterized, both members use that width
+expression. With generate-if or generate-case output assignments,
+the declaration appears in the original drive's selected branch.
+[IEEE 1800-2023 §7.3.1](https://standards.ieee.org/ieee/1800/7743/)
+
+<!-- book-test: skip — runs the local CLI and writes an RTL sample -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 7 --min-inputs 2 --max-inputs 2 --min-width 2 --max-width 2 --min-outputs 2 --max-outputs 2 --max-depth 1 --flop-prob 0 --packed-union-output-drives --metrics > .cache/scratch/output-unions.sv
+```
+
+This example emits two declarations. `num_emitted_packed_output_unions`
+counts them and sums the counts across module definitions for a design.
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

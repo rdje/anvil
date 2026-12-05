@@ -28553,3 +28553,10 @@ children whose parents had planned flat associations. The final design
 scope pass now clears those layouts after determining which children are
 instantiated. This keeps the seeded construction draws and canonical
 module signatures while restoring the parent's legal binding.
+
+Packed output unions use the same width expression for both members and
+the output declaration. A continuous assignment drives the unsigned
+member, and the original output reads the signed member at the same width.
+The output-generate renderer places the union in the selected original
+drive branch. This gives one writer even when the other branch assigns
+zero and keeps the original parameter specialization behavior.

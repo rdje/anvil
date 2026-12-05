@@ -1395,6 +1395,7 @@ fn emit_generate_region(out: &mut String, bare: bool, emit_body: impl FnOnce(&mu
 pub(crate) struct GenerateSyntaxCounts {
     pub(crate) output_ifs: usize,
     pub(crate) output_cases: usize,
+    pub(crate) packed_output_unions: usize,
     pub(crate) inline_genvars: usize,
     pub(crate) bare_constructs: usize,
 }
@@ -1408,6 +1409,9 @@ pub(crate) fn generate_syntax_counts<'a>(
         let output_form = selected_output_generate_form(m);
         counts.output_ifs += usize::from(output_form == OutputGenerateForm::If);
         counts.output_cases += usize::from(output_form == OutputGenerateForm::Case);
+        if m.packed_union_output_drives {
+            counts.packed_output_unions += m.drives.len();
+        }
         if !m.inline_genvar && !m.bare_generate {
             continue;
         }
@@ -1450,8 +1454,11 @@ fn selected_output_generate_form(m: &Module) -> OutputGenerateForm {
 
 fn emit_output_drives(out: &mut String, m: &Module, names: &[Option<String>]) {
     let form = selected_output_generate_form(m);
+    let union_prefix = (m.packed_union_output_drives && !m.drives.is_empty())
+        .then(|| internal_signal_prefix(m, "__anvil_output_union_"));
+    let union_prefix = union_prefix.as_deref();
     if form == OutputGenerateForm::Direct {
-        emit_output_assignments(out, m, names, "    ", true);
+        emit_output_assignments(out, m, names, "    ", true, union_prefix);
         return;
     }
     // Both selector values occur across ordinary modules. The selected arm
@@ -1471,19 +1478,19 @@ fn emit_output_drives(out: &mut String, m: &Module, names: &[Option<String>]) {
             )
             .unwrap();
             let arm_indent = format!("{indent}        ");
-            emit_output_assignments(out, m, names, &arm_indent, selected);
+            emit_output_assignments(out, m, names, &arm_indent, selected, union_prefix);
             writeln!(out, "{indent}    end else begin : g_outputs_false").unwrap();
-            emit_output_assignments(out, m, names, &arm_indent, !selected);
+            emit_output_assignments(out, m, names, &arm_indent, !selected, union_prefix);
             writeln!(out, "{indent}    end").unwrap();
         }
         OutputGenerateForm::Case => {
             writeln!(out, "{indent}    case (ANVIL_OUTPUT_SELECT)").unwrap();
             writeln!(out, "{indent}        1'b1: begin : g_outputs_true").unwrap();
             let arm_indent = format!("{indent}            ");
-            emit_output_assignments(out, m, names, &arm_indent, selected);
+            emit_output_assignments(out, m, names, &arm_indent, selected, union_prefix);
             writeln!(out, "{indent}        end").unwrap();
             writeln!(out, "{indent}        default: begin : g_outputs_false").unwrap();
-            emit_output_assignments(out, m, names, &arm_indent, !selected);
+            emit_output_assignments(out, m, names, &arm_indent, !selected, union_prefix);
             writeln!(out, "{indent}        end").unwrap();
             writeln!(out, "{indent}    endcase").unwrap();
         }
@@ -1497,11 +1504,25 @@ fn emit_output_assignments(
     names: &[Option<String>],
     indent: &str,
     use_original_drives: bool,
+    union_prefix: Option<&str>,
 ) {
     for (port_id, node_id) in &m.drives {
-        let out_port = m.outputs.iter().find(|port| port.id == *port_id).unwrap();
+        let out_port = m.output_port(*port_id).expect("output port exists");
         let rhs = if use_original_drives {
-            node_ref(*node_id, m, names)
+            let source = node_ref(*node_id, m, names);
+            if let Some(prefix) = union_prefix {
+                let union = format!("{prefix}{port_id}");
+                let range = param_width_decl(m, out_port);
+                writeln!(
+                    out,
+                    "{indent}union packed {{ logic {range} bits; logic signed {range} view; }} {union};"
+                )
+                .unwrap();
+                writeln!(out, "{indent}assign {union}.bits = {source};").unwrap();
+                format!("{union}.view")
+            } else {
+                source
+            }
         } else {
             "'0".into()
         };
@@ -2137,13 +2158,16 @@ fn cast_width(m: &Module, width: u32) -> String {
         .map_or_else(|| width.to_string(), |env| env.name.clone())
 }
 
-fn power_namespace(m: &Module) -> String {
-    let mut prefix = "__anvil_power_".to_owned();
+fn internal_signal_prefix(m: &Module, stem: &str) -> String {
+    let mut prefix = stem.to_owned();
     while m
         .inputs
         .iter()
         .chain(&m.outputs)
         .any(|p| p.name.starts_with(&prefix))
+        || m.instances
+            .iter()
+            .any(|instance| instance.name.starts_with(&prefix))
         || m.param_env
             .as_ref()
             .is_some_and(|env| env.name.starts_with(&prefix))
@@ -2175,7 +2199,7 @@ fn emit_power_tables(out: &mut String, m: &Module) {
         return;
     }
 
-    let prefix = power_namespace(m);
+    let prefix = internal_signal_prefix(m, "__anvil_power_");
     for (width, exponents) in powers_by_width {
         let word_width = cast_width(m, width);
         let group = format!("{prefix}{width}");
@@ -2207,7 +2231,7 @@ fn emit_power_tables(out: &mut String, m: &Module) {
 }
 
 fn render_power_expr(m: &Module, width: u32, exponent: PowerExponent, base: &str) -> String {
-    let group = format!("{}{width}", power_namespace(m));
+    let group = format!("{}{width}", internal_signal_prefix(m, "__anvil_power_"));
     let table = format!("{group}_table_{}", exponent.value());
     let index_width = format!("{group}_index_width");
     let word_width = cast_width(m, width);
@@ -3357,6 +3381,27 @@ mod tests {
                 assert!(other.contains("assign o = '0;"));
             }
         }
+    }
+
+    #[test]
+    fn packed_output_union_has_one_writer_in_the_selected_branch() {
+        let mut module = comb_child("dut");
+        module.inputs[0].name = "__anvil_output_union_1".into();
+        module.packed_union_output_drives = true;
+        module.output_generate_form = OutputGenerateForm::Case;
+        let sv = to_sv(&module);
+        let (inactive, selected) = sv.split_once("g_outputs_false").unwrap();
+        assert!(inactive.contains("assign o = '0;"));
+        assert!(selected.contains(
+            "union packed { logic [7:0] bits; logic signed [7:0] view; } __anvil_output_union__1;"
+        ));
+        assert!(selected.contains("assign __anvil_output_union__1.bits = __anvil_output_union_1;"));
+        assert!(selected.contains("assign o = __anvil_output_union__1.view;"));
+        assert_eq!(sv.matches("union packed").count(), 1);
+        assert_eq!(
+            crate::metrics::compute(&module).num_emitted_packed_output_unions,
+            1
+        );
     }
 
     fn seq_child(name: &str) -> Module {

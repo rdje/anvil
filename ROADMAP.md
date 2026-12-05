@@ -957,6 +957,9 @@ The sub-paths have different costs and benefits (full analysis in
 - **Direct packed-array ports** — `CAPABILITY-BREADTH-EXPANSION.7g.5`
   can put both packed ranges directly on the existing aggregate port,
   preserving the bit order and width of its typedef form.
+- **Packed output unions** — `CAPABILITY-BREADTH-EXPANSION.7g.6`
+  uses a single writer and two equal-width member views on each
+  selected DUT output drive.
 
 **Exit criteria (met):**
 

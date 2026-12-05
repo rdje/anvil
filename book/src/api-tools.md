@@ -113,6 +113,11 @@ Set `config.direct_packed_array_ports` to put both packed dimensions on
 an eligible port declaration. The metric `num_emitted_direct_packed_array_ports`
 counts those declarations. [Direct packed-array ports](knobs.md#direct-packed-array-ports)
 
+Set `config.packed_union_output_drives` to route output assignments
+through equal-width packed unions. The metric
+`num_emitted_packed_output_unions` counts the declarations.
+[Packed output unions](knobs.md#packed-output-unions)
+
 **Result** — the artifact descriptor: the `run_id`, the `kind`
 (`"module"` / `"design"`), the `top` name, and the `anvil://artifact/<run_id>/…`
 resource URIs (`sv`, `introspection`, and `manifest` for the non-DUT lanes).
@@ -128,11 +133,11 @@ See [Grouped design files](hierarchy.md#grouped-design-files).
 { "name": "generate", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "run_id": "4a50c8b5304ce640", "lane": "dut", "kind": "module",
+{ "run_id": "c4627d9a2eddfa42", "lane": "dut", "kind": "module",
   "top": "mod_42_0000",
   "resources": {
-    "sv": "anvil://artifact/4a50c8b5304ce640/sv",
-    "introspection": "anvil://artifact/4a50c8b5304ce640/introspection" } }
+    "sv": "anvil://artifact/c4627d9a2eddfa42/sv",
+    "introspection": "anvil://artifact/c4627d9a2eddfa42/introspection" } }
 ```
 
 ### `introspect`
@@ -147,11 +152,11 @@ Schemas](api-introspection.md).
 { "name": "introspect", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.62", "anvil_version": "0.1.0", "lane": "dut",
+{ "schema_version": "1.63", "anvil_version": "0.1.0", "lane": "dut",
   "request": { "seed": 42, "lane": "dut", "knobs": { "…": "Config" },
-               "run_id": "4a50c8b5304ce640" },
+               "run_id": "c4627d9a2eddfa42" },
   "artifact": { "kind": "module", "top": "mod_42_0000",
-                "sv": { "uri": "anvil://artifact/4a50c8b5304ce640/sv",
+                "sv": { "uri": "anvil://artifact/c4627d9a2eddfa42/sv",
                         "bytes": 80383 } },
   "introspection": { "module_metrics": { "…": "Metrics" },
                      "coverage_readout": { "…": "achieved coverage readout" } },
@@ -215,7 +220,7 @@ forward complement to `longest_path` and the path-witness for `node_reach`). Omi
   "arguments": { "seed": 7, "query": "output_support", "target": "o_0" } }
 ```
 ```json
-{ "schema_version": "1.62", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
+{ "schema_version": "1.63", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
   "analysis": { "query": "output_support",
     "results": [ { "target": "o_0", "support_inputs": ["i_1"],
                    "support_flops": [], "support_instance_outputs": [],
@@ -245,7 +250,7 @@ byte-stable; `attempts`/`fires` are the exact integers.
 { "name": "coverage", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.62", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
+{ "schema_version": "1.63", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
   "coverage": {
     "knob_fire_rates": { "flop_prob": { "attempts": 295, "fires": 36, "fire_rate": 0.122034 } },
     "category_fire_rates": { "state": { "attempts": 331, "fires": 53, "fire_rate": 0.160121 } },

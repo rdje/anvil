@@ -1430,6 +1430,9 @@ pub struct Config {
     /// Elaboration form for the output assignments of each emitted DUT module.
     #[serde(default, skip_serializing_if = "OutputGenerateForm::is_direct")]
     pub output_generate_form: OutputGenerateForm,
+    /// Drive each DUT output through an equal-width packed union.
+    #[serde(default)]
+    pub packed_union_output_drives: bool,
 
     /// Phase 6 (advanced motifs). Probability that the free-standing
     /// single-module lane builds a rules-first generated-encoding FSM
@@ -1681,6 +1684,7 @@ impl Default for Config {
             memory_prob: default_memory_prob(),
             memory_form: MemoryForm::default(),
             output_generate_form: OutputGenerateForm::default(),
+            packed_union_output_drives: false,
             fsm_prob: default_fsm_prob(),
             fsm_mealy_prob: default_fsm_mealy_prob(),
             fsm_state_enum: false,
@@ -2437,6 +2441,9 @@ impl Config {
         if let Some(v) = o.output_generate_form {
             self.output_generate_form = v;
         }
+        if let Some(v) = o.packed_union_output_drives {
+            self.packed_union_output_drives = v;
+        }
         if let Some(v) = o.fsm_prob {
             self.fsm_prob = v;
         }
@@ -2584,6 +2591,7 @@ pub struct Overrides {
     pub memory_prob: Option<f64>,
     pub memory_form: Option<MemoryForm>,
     pub output_generate_form: Option<OutputGenerateForm>,
+    pub packed_union_output_drives: Option<bool>,
     pub fsm_prob: Option<f64>,
     pub fsm_mealy_prob: Option<f64>,
     pub fsm_state_enum: Option<bool>,
@@ -2867,7 +2875,9 @@ fn knob_group(name: &str) -> &'static str {
             return "duplication"
         }
         "width_parameterization_prob" => return "parameterization",
-        "two_state_outputs" | "integer_output_type" => return "port_types",
+        "two_state_outputs" | "integer_output_type" | "packed_union_output_drives" => {
+            return "port_types"
+        }
         "memory_prob" => return "memory_motif",
         "fsm_prob" => return "fsm",
         "fsm_mealy_prob" | "fsm_state_enum" => return "fsm",
@@ -3242,6 +3252,7 @@ mod tests {
             memory_prob: Some(0.937),
             memory_form: Some(MemoryForm::AsyncRead),
             output_generate_form: Some(OutputGenerateForm::If),
+            packed_union_output_drives: Some(true),
             fsm_prob: Some(0.937),
             fsm_mealy_prob: Some(0.937),
             fsm_state_enum: Some(true),
@@ -3320,6 +3331,7 @@ mod tests {
         fields.remove("two_state_outputs");
         fields.remove("integer_output_type");
         fields.remove("direct_packed_array_ports");
+        fields.remove("packed_union_output_drives");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3333,6 +3345,7 @@ mod tests {
         assert!(!cfg.two_state_outputs);
         assert_eq!(cfg.integer_output_type, IntegerOutputType::Packed);
         assert!(!cfg.direct_packed_array_ports);
+        assert!(!cfg.packed_union_output_drives);
     }
 
     #[test]

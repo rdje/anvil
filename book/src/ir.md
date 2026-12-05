@@ -732,8 +732,8 @@ sessions.
   struct) to stress parser/elaboration paths. Generated packed-array
   designs were proven downstream-clean with the matrix's exact
   invocations (Verilator `--lint-only --top-module` + Yosys
-  `synth -noabc; check`). `union` packing stays deferred — a union
-  aliases distinct ports, so it is not a faithful projection. See
+  `synth -noabc; check`). The projection keeps distinct ports as
+  distinct fields in the packed value. See
   `book/src/knobs.md` `aggregate_array_prob` and
   `docs/tasks/AGGREGATE-ARRAY-PACKING.md`.
 
@@ -742,6 +742,10 @@ sessions.
   than one bit. The indexed aliases and flat bit ordering apply to
   both spellings. Instantiated library children retain their flat
   interface after the hierarchy finalizes its bindings.
+
+  [Packed output unions](knobs.md#packed-output-unions) overlay the
+  signed and unsigned views of each output drive before the value
+  reaches the port. Both members share the port width expression.
 - **Unpacked arrays** — `logic [W-1:0] mem [0:D-1]` — are the
   **memory-inference pattern**. Stresses memory-inference
   heuristics in synthesizers (SRAM vs flops, single-port vs

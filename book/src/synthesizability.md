@@ -623,6 +623,13 @@ reversed outer range in the pass-through example. The RTL harness also
 compares 64 binary samples for each spelling on four DUT shapes. Verilator,
 both Yosys synthesis paths, and Icarus accept the direct declarations.
 
+For packed output unions, Icarus independently reads both members
+and checks their signed and unsigned extension over 4,612 four-state
+vectors. The parameterized case also runs at a non-default width.
+An unequal member width fails elaboration, and a changed writer
+expression fails the bit mapping check. Both simulators agree on
+768 binary output tokens across six DUT shapes.
+
 <!-- book-test: skip — opt-in column requires iverilog + verilator on PATH; runtime is multi-minute even on the per-axis subset; documented in the verification log of DIFFERENTIAL-SIMULATION.3b.2 -->
 ```bash
 # Add the diff-sim column to a tool_matrix run

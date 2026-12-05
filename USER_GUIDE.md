@@ -458,6 +458,7 @@ separate flag namespace; its flags are tabled under
 | `--memory-prob`         | 0.0      | Per-module probability of an inferrable memory block (Phase 6) |
 | `--memory-form`         | `legacy` | Choose `legacy`, `async-read`, `byte-write`, or `true-dual-port` when generating a memory |
 | `--output-generate-form` | `direct` | Choose `direct`, `if`, or `case` for DUT output assignments |
+| `--packed-union-output-drives` | off | Drive each DUT output through two equal-width views of an internal packed union |
 | `--fsm-prob`            | 0.0      | Per-module probability of a generated-encoding FSM block (Phase 6) |
 | `--fsm-mealy-prob`      | 0.0      | Per-FSM probability the FSM output is Mealy (depends on the current input too), not Moore; only effective with `--fsm-prob > 0` (decision `0024`) |
 | `--fsm-state-enum` | off | Declare the state and next-state variables of generated FSMs with a typed enum |
@@ -2743,6 +2744,7 @@ Schema `1.59` adds case result enum counts and node-level declaration provenance
 Schema `1.60` adds actual two-state output declaration counts.
 Schema `1.61` adds native integer output counts by type.
 Schema `1.62` adds direct multidimensional packed-array port counts.
+Schema `1.63` adds counts for packed unions on DUT output drives.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

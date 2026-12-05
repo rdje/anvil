@@ -2878,6 +2878,10 @@ In code (constructors / generator):
   port directly. Typedef emission and actual declaration counts follow the
   same selection. Instantiated library definitions keep their flat ports
   even when the standalone module generator selected an aggregate layout.
+- `packed_union_output_drives` wraps each selected original output
+  assignment in one ordinary packed union of the output width.
+  The emitter writes the unsigned member and reads the signed view at
+  the same width. Generated output regions declare it in the chosen arm.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

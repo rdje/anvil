@@ -189,6 +189,8 @@ pub struct Module {
     pub(crate) direct_packed_array_ports: bool,
     /// Elaboration projection for the output assignments.
     pub(crate) output_generate_form: crate::config::OutputGenerateForm,
+    /// Render each output drive through two views of a packed union.
+    pub(crate) packed_union_output_drives: bool,
     /// Declare generated loop iterators in their `for` headers.
     pub(crate) inline_genvar: bool,
     /// Emit generate constructs without explicit region delimiters.
