@@ -860,7 +860,7 @@ fn bind_child_controls(
     }
 }
 
-/// Whether this input decides if a memory below does anything: its write enable or an address.
+/// Whether this input is a memory address, write enable or byte mask.
 ///
 /// A parent's routes for a child input draw on its own logic, and 19 of 27 memories in
 /// `all-live` never returned a written value, over 256 vectors from a defined start: 8 never
@@ -872,7 +872,7 @@ fn bind_child_controls(
 fn is_memory_control_input(child_input_name: &str) -> bool {
     matches!(
         child_input_name.rsplit("__").next(),
-        Some("we" | "waddr" | "raddr")
+        Some("we" | "waddr" | "raddr" | "byte_en" | "we_a" | "we_b" | "addr_a" | "addr_b")
     )
 }
 

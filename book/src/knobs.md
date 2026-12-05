@@ -1663,21 +1663,20 @@ that set is exactly the drift this section just paid for.
   Verilator `--language 1800-2023` (`tests/sv_version_downstream.rs`);
   Yosys/Icarus reject the syntax (no 1800 selector) and are a recorded
   no-op. See the "SystemVerilog version target" knob above.
-- `memory_prob` (Phase 6, default `0.0`) — per-module probability
-  that the free-standing single-module lane builds a rules-first
-  **inferrable-memory** leaf instead of an ordinary leaf: a
-  first-class `Memory` block (shared `clk`, `we`/`waddr`/`wdata`
-  [+ independent `raddr` for `SimpleDualPort`]) whose registered
-  read is an opaque `Node::MemRead` leaf — never CSE'd/factorized;
-  the emitter renders the synchronous-write / registered-read
-  template Yosys infers as `$mem_v2`. It is reset-less by design:
-  reset-all array contents are not warning-clean in Yosys for this
-  memory-inference lane, so memory state remains instance-local.
-  Mutually exclusive with the
-  Phase 5 width-parameterization and Phase 6 FSM lanes; default-off
-  is byte-identical. **Delivered (Phase 6, 2026-05-18)**, proven
-  downstream-clean on the `Phase4Hierarchy` gate. See
-  `book/src/ir.md` "Unpacked arrays".
+- `memory_prob` (default `0.0`) selects a memory leaf. The memory roll
+  runs after width parameterization and before the FSM roll. It applies
+  to free-standing leaves, including a hierarchy's library leaves.
+- `memory_form` (`--memory-form`, default `legacy`) chooses the template
+  for selected leaves. `legacy` draws the existing single-port and
+  simple-dual-port forms. `async-read` continuously reads the selected
+  address. `byte-write` uses one mask bit per byte. `true-dual-port` has
+  two read/write ports on the same clock, with B winning simultaneous
+  writes to one address. See [the memory IR](ir.md#synthesizable-aggregates)
+  for timing and interface details. For a three-byte word, use
+  `--memory-prob 1 --memory-form byte-write --min-width 24 --max-width 24`.
+  An enabled `byte-write` configuration needs a multiple of eight at or
+  above 16 bits inside its configured width range. In hierarchy, the
+  addresses, write enables and byte masks are exposed through parents.
 - `fsm_prob` (Phase 6, default `0.0`) — per-module probability that
   the single-module lane builds a rules-first **generated-encoding
   Moore FSM** block (encoding-derived `localparam` state constants

@@ -700,11 +700,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.5a — preserve child bindings`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.6`
-  Status: `pending`
+  Status: `done`
   Goal: `Expose memory forms through generation, CLI and MCP.`
   Acceptance: `Select each form through the normal entry points and preserve legacy seeded output. Expose both ports' address and enable controls and byte enables through parent routes while keeping write data eligible for cone routing. Check flat and nested output.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. --memory-form selects async-read, byte-write or true-dual-port when the memory roll fires. Byte-write draws whole bytes inside the configured width range. The focused hierarchy test confirms all named controls are exposed through both levels. Nine flat CLI/config/MCP cases across the three strategies and three nested cases emit identical RTL for each route. Nine disabled-selection controls match regular generation. CLI and MCP both reject an enabled byte-write request at widths 17..=23. The former partial-config MCP book example returned a missing-field error; the corrected example uses the full dump-config object. Fifteen legacy CLI cases, nine legacy MCP provenance cases, and six canonical exports match b769f731 apart from the introspection schema version and its content-addressed IDs. All 25 memory-related tests, 41 config tests, pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.6 — select generated memory forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.7`
   Status: `pending`
@@ -820,7 +820,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.3 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `done` | Authored byte-masked writes validate, preserve disabled bytes and infer per-byte enables. |
 | 4.4 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `done` | Two full ports retain independent read endpoints and give B write priority on a shared address. |
 | 4.4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.5a` | `done` | Nested memories keep their distinct child bindings through structural deduplication. |
-| 4.5 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `pending` | Expose generation and route each memory control through hierarchy. |
+| 4.5 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `done` | CLI, config and MCP select each form and preserve nested memory controls. |
 | 4.6 | `CAPABILITY-BREADTH-EXPANSION.7d.7` | `pending` | Verify each generated shape and report its coverage. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
@@ -1020,6 +1020,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.6` | Config and memory tests, two-level control bindings, nine flat and three nested CLI/config/MCP comparisons, width rejection, opt-out and canonical comparisons. | Each route agrees on the selected form and RTL. The legacy outputs retain their bytes. Schema 1.39 publishes the new form and port provenance. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.5a` | Public-API nested memory reproduction, Icarus before and after, identical-child control, 19 dedup tests, legacy and canonical comparisons. | The previous merge changed B from a5 to 5a. The fix preserves both wrapper definitions and produces 5a/a5. Identical children and their parents still merge. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.5` | IR slot validation and proof endpoints, 256 simulator patterns, Yosys inference and both synthesis plans, legacy and canonical comparisons. | Both reads sample the old word. Both distinct-address writes take effect, and B wins enabled same-address writes. One inferred memory contains two clocked ports in both directions. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.4` | IR validation and mask compaction, 256 patterns in both simulators, Yosys inference and both synthesis plans, legacy and canonical comparisons. | The read samples the old word. Disabled bytes retain their value, and Yosys retains two eight-bit write-enable groups in one memory. |
@@ -1093,6 +1094,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.6` | `CAPABILITY-BREADTH-EXPANSION.7d.6 — select generated memory forms` | Adds the shared selector, whole-byte width validation and hierarchy control exposure. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.5a` | `CAPABILITY-BREADTH-EXPANSION.7d.5a — preserve child bindings` | Structural dedup compares the child definition and parameter bindings at each instance slot. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `CAPABILITY-BREADTH-EXPANSION.7d.5 — emit true dual-port memory` | Adds two full ports with one clock, read-first timing and B collision priority. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `CAPABILITY-BREADTH-EXPANSION.7d.4 — emit byte-masked memory writes` | Binds and reports the byte mask and emits independent byte assignments. |

@@ -2874,6 +2874,10 @@ In code (constructors / generator):
 - Structural dedup compares the resolved child and parameter bindings at
   each instance slot in addition to the local module signature. It
   rewrites equivalent children before considering their wrappers again.
+- `memory_form` selects a memory template after the existing probability
+  roll. Generated true dual-port leaves expose two read outputs. Parent
+  bindings expose memory addresses, write enables and byte masks through
+  both planned children and parent-cone helpers.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

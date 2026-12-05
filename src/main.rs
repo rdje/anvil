@@ -1,6 +1,6 @@
 use anvil::config::{
     ConstructionStrategy, CountRange, FactorizationLevel, HierarchyChildSourceMode, IdentityMode,
-    SvVersion,
+    MemoryForm, SvVersion,
 };
 use anvil::downstream::{AcceptanceTool, ValidateOptions, YosysMode};
 use anvil::umbrella::{ArtifactLane, FrontendLane, MicrodesignLane};
@@ -604,6 +604,9 @@ struct Cli {
     /// Per-module probability of an inferrable memory block (Phase 6).
     #[arg(long)]
     memory_prob: Option<f64>,
+    /// Form to emit when --memory-prob selects a memory leaf.
+    #[arg(long, value_enum)]
+    memory_form: Option<MemoryForm>,
     /// Per-module probability of a generated-encoding FSM block (Phase 6).
     #[arg(long)]
     fsm_prob: Option<f64>,
@@ -1232,6 +1235,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         aggregate_prob: cli.aggregate_prob,
         aggregate_array_prob: cli.aggregate_array_prob,
         memory_prob: cli.memory_prob,
+        memory_form: cli.memory_form,
         fsm_prob: cli.fsm_prob,
         fsm_mealy_prob: cli.fsm_mealy_prob,
         multi_clock_prob: cli.multi_clock_prob,

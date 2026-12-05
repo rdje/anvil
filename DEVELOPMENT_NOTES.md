@@ -28332,3 +28332,11 @@ with different read addresses. Structural dedup now includes the child
 definition and parameter bindings for each instance. Equivalent child
 definitions are rewritten first, making their wrappers eligible on the
 next iteration.
+
+Memory generation keeps the existing probability roll and legacy random
+draws. An explicit byte-write selection draws a whole-byte width from the
+configured interval. Both parent binding paths expose memory controls,
+including byte masks and the second port's address and enable. The new
+form and provenance fields are carried by schema 1.39. Legacy artifacts
+keep their emitted bytes while their introspection resource IDs follow
+the new schema version.

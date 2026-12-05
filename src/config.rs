@@ -36,6 +36,28 @@ pub enum ConstructionStrategy {
     GraphFirst,
 }
 
+/// Memory form selected when the memory probability fires.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "kebab-case")]
+#[clap(rename_all = "kebab-case")]
+pub enum MemoryForm {
+    /// Choose between the existing single-port and simple-dual-port forms.
+    #[default]
+    Legacy,
+    /// Continuous read with an independent address and a clocked write.
+    AsyncRead,
+    /// Registered read and a write port with one enable per byte.
+    ByteWrite,
+    /// Two shared-clock read/write ports with B write priority on a shared address.
+    TrueDualPort,
+}
+
+impl MemoryForm {
+    fn is_legacy(&self) -> bool {
+        *self == Self::Legacy
+    }
+}
+
 /// Inclusive integer range used for hierarchy-planning bounds.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CountRange {
@@ -1247,13 +1269,17 @@ pub struct Config {
     /// Phase 6 (advanced motifs). Probability that the free-standing
     /// single-module lane builds a rules-first inferrable-memory leaf
     /// (`crate::gen::module::build_memory_leaf`) instead of an
-    /// ordinary leaf. The leaf emits the `.1`-validated Yosys-
-    /// `$mem_v2` synchronous template. `default = 0.0` keeps every
+    /// ordinary leaf. `memory_form` selects its port timing and layout.
+    /// `default = 0.0` keeps every
     /// existing output byte-identical; mutually exclusive with the
     /// Phase 5 width-parameterization lane. First slice:
     /// `PHASE-6-ADVANCED-MOTIFS.2.1b`.
     #[serde(default = "default_memory_prob")]
     pub memory_prob: f64,
+
+    /// Form to emit when `memory_prob` selects a memory leaf.
+    #[serde(default, skip_serializing_if = "MemoryForm::is_legacy")]
+    pub memory_form: MemoryForm,
 
     /// Phase 6 (advanced motifs). Probability that the free-standing
     /// single-module lane builds a rules-first generated-encoding FSM
@@ -1374,7 +1400,7 @@ pub struct Config {
     /// (`COVERAGE-STEERED-GENERATION`, decision `0023`). Default empty ⇒
     /// neutral ⇒ DUT byte-identical. Rides alongside the knobs so it is
     /// `--config`-settable and MCP-settable; an empty block is omitted
-    /// from serialization (the only `skip_serializing_if` in `Config`),
+    /// from serialization,
     /// keeping `--dump-config` / `--introspect` byte-identical when unset.
     #[serde(default, skip_serializing_if = "SteeringConfig::is_empty")]
     pub steering: SteeringConfig,
@@ -1484,6 +1510,7 @@ impl Default for Config {
             unique_case_prob: default_unique_case_prob(),
             priority_case_prob: default_priority_case_prob(),
             memory_prob: default_memory_prob(),
+            memory_form: MemoryForm::default(),
             fsm_prob: default_fsm_prob(),
             fsm_mealy_prob: default_fsm_mealy_prob(),
             multi_clock_prob: default_multi_clock_prob(),
@@ -1514,6 +1541,8 @@ pub enum ConfigError {
     OutputRange(u32, u32),
     #[error("min_width ({0}) > max_width ({1})")]
     WidthRange(u32, u32),
+    #[error("byte-write memory needs a whole-byte width of at least 16 bits in {0}..={1}")]
+    ByteWriteWidthRange(u32, u32),
     #[error("probability {name} ({value}) outside [0.0, 1.0]")]
     Probability { name: &'static str, value: f64 },
     /// COVERAGE-STEERED-GENERATION.2a — a `steering` emphasis weight is
@@ -1601,6 +1630,10 @@ pub enum ConfigError {
 }
 
 impl Config {
+    pub(crate) fn byte_write_word_bytes(&self) -> std::ops::RangeInclusive<u32> {
+        self.min_width.max(16).div_ceil(8)..=self.max_width / 8
+    }
+
     /// Effective factorization level after the coarse identity mode
     /// has been applied.
     pub fn effective_factorization_level(&self) -> FactorizationLevel {
@@ -1684,6 +1717,15 @@ impl Config {
         }
         if self.min_width < 1 {
             return Err(ConfigError::WidthTooSmall);
+        }
+        if self.memory_prob > 0.0
+            && self.memory_form == MemoryForm::ByteWrite
+            && self.byte_write_word_bytes().is_empty()
+        {
+            return Err(ConfigError::ByteWriteWidthRange(
+                self.min_width,
+                self.max_width,
+            ));
         }
         if self.max_depth < 1 {
             return Err(ConfigError::DepthTooSmall);
@@ -2172,6 +2214,9 @@ impl Config {
         if let Some(v) = o.memory_prob {
             self.memory_prob = v;
         }
+        if let Some(v) = o.memory_form {
+            self.memory_form = v;
+        }
         if let Some(v) = o.fsm_prob {
             self.fsm_prob = v;
         }
@@ -2299,6 +2344,7 @@ pub struct Overrides {
     pub aggregate_prob: Option<f64>,
     pub aggregate_array_prob: Option<f64>,
     pub memory_prob: Option<f64>,
+    pub memory_form: Option<MemoryForm>,
     pub fsm_prob: Option<f64>,
     pub fsm_mealy_prob: Option<f64>,
     pub multi_clock_prob: Option<f64>,
@@ -2936,6 +2982,7 @@ mod tests {
             aggregate_prob: Some(0.937),
             aggregate_array_prob: Some(0.937),
             memory_prob: Some(0.937),
+            memory_form: Some(MemoryForm::AsyncRead),
             fsm_prob: Some(0.937),
             fsm_mealy_prob: Some(0.937),
             multi_clock_prob: Some(0.937),
@@ -3017,6 +3064,25 @@ mod tests {
     }
 
     #[test]
+    fn byte_write_memory_requires_a_whole_byte_width_when_enabled() {
+        let mut cfg = Config {
+            min_width: 17,
+            max_width: 23,
+            memory_form: MemoryForm::ByteWrite,
+            ..Config::default()
+        };
+        assert!(cfg.validate().is_ok());
+        cfg.memory_prob = 1.0;
+        assert!(matches!(
+            cfg.validate(),
+            Err(ConfigError::ByteWriteWidthRange(17, 23))
+        ));
+        cfg.max_width = 24;
+        assert!(cfg.validate().is_ok());
+        assert_eq!(cfg.byte_write_word_bytes(), 3..=3);
+    }
+
+    #[test]
     fn apply_cli_overrides_moves_every_overridable_config_field() {
         let overrides = every_override_set();
 
@@ -3037,14 +3103,6 @@ mod tests {
             .iter()
             .filter(|key| key.as_str() != "steer")
             .collect();
-        let orphans: Vec<&&String> = expected
-            .iter()
-            .filter(|key| !before.contains_key(key.as_str()))
-            .collect();
-        assert!(
-            orphans.is_empty(),
-            "these Overrides fields name no Config knob: {orphans:?}"
-        );
         assert!(
             expected.len() > 50,
             "the derived expectation collapsed to {} knobs — the probe has \
@@ -3058,6 +3116,16 @@ mod tests {
             serde_json::Value::Object(map) => map,
             _ => panic!("Config is not a JSON object"),
         };
+
+        // A config field such as memory_form may first appear after the override.
+        let orphans: Vec<&&String> = expected
+            .iter()
+            .filter(|key| !before.contains_key(key.as_str()) && !after.contains_key(key.as_str()))
+            .collect();
+        assert!(
+            orphans.is_empty(),
+            "these Overrides fields name no Config knob: {orphans:?}"
+        );
 
         let unmoved: Vec<&&String> = expected
             .iter()

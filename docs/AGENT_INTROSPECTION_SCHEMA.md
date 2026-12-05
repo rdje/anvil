@@ -503,8 +503,8 @@ always-present `results`, omitted via `skip_serializing_if`):
   `single_port`, and the `SupportCone` of
   the address, data and enable bindings — `read_addr_support` / `write_addr_support` /
   `write_data_support` / `write_enable_support` (each a full support cone, `target`
-  `"mem:<id>.<port>"`). Authored byte-masked memories also include
-  `byte_enable_support` with target `"mem:<id>.byte_en"`. Authored true dual-port
+  `"mem:<id>.<port>"`). Byte-masked memories also include
+  `byte_enable_support` with target `"mem:<id>.byte_en"`. True dual-port
   memories include `port_b` with `address_support`, `write_data_support` and
   `write_enable_support`. The targets end in `.addr_b`, `.wdata_b` and `.we_b`.
   The top-level binding fields describe port A. The query opens the registered-read
@@ -769,7 +769,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.38"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.39"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -779,7 +779,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.38"`**.
+This document defines **`schema_version = "1.39"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1040,6 +1040,11 @@ This document defines **`schema_version = "1.38"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.38` → `1.39` (`CAPABILITY-BREADTH-EXPANSION.7d.6`).** An optional
+  `memory_form` config field selects the memory template. Generated memories
+  can report `async_read`, `byte_write` and `true_dual_port` provenance.
+  The byte-masked form includes `byte_enable_support`, and the true dual-port
+  form includes `port_b`. Configs that omit the form use the legacy selection.
 - **`1.37` → `1.38` (`CAPABILITY-BREADTH-EXPANSION.7c.5.1`).** Adds
   `num_guarded_arithmetic_gates` to module and design metrics. It sums the
   retained `guarded_div`, `guarded_rem`, `square` and `cube` gates. A design
@@ -1335,5 +1340,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.38"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.39"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

@@ -47,7 +47,7 @@ cargo run --release -- --seed 42 --introspect
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -372,7 +372,7 @@ A reply (a `DerivedAnalysisDocument` — the same envelope as `introspect`, with
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -420,7 +420,7 @@ source):
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -463,7 +463,7 @@ for every flop):
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -520,7 +520,7 @@ shown are what make the artifact a design:
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "lane": "dut",
   "request": { "seed": 42, "run_id": "…" },
   "artifact": { "kind": "design", "top": "top" },
@@ -570,7 +570,7 @@ registers to relate:
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -601,22 +601,18 @@ self-feedback counter.)
 
 The sixth query kind, `memory_provenance`, answers *what drives this memory's
 ports?* For each inferrable memory it returns its structural shape (`addr_width`,
-`data_width`, `kind`, `single_port`) plus the support cone of each of its four
-driving ports — read address, write address, write data, and write enable. It is
-the query that **opens the boundary the opaque `MemRead` leaf hides**: the other
-queries terminate a support cone at a memory read; `memory_provenance` instead
-reports what feeds the memory's *input* ports (without recursing through its stored
-contents). Each port cone is a full `SupportCone` (target `"mem:<id>.<port>"`),
+`data_width`, `kind`, `single_port`) plus support cones for the read address,
+write address, write data and write enable. The query follows input bindings
+up to the memory state boundary. Each port cone is a `SupportCone` (target `"mem:<id>.<port>"`),
 built by the same machinery `output_support` uses. The `target` is `"mem:<id>"`
-(omit for every memory). Pair it with `memory_prob` high so there is a memory:
-
-```json
-{ "name": "analyze", "arguments": { "seed": 7, "config": { "memory_prob": 1.0 }, "query": "memory_provenance" } }
-```
+(omit for every memory). Pass the full JSON from `anvil --dump-config --seed 7 --memory-prob 1`
+as `config` and set `query` to `memory_provenance`. Add `--memory-form byte-write`
+to the dump command to get `byte_enable_support`. Select `true-dual-port` to
+get a `port_b` object with the second address, write data and enable cones.
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -673,7 +669,7 @@ Pair it with `fsm_prob` high so there is an FSM:
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -732,7 +728,7 @@ every node; a leaf node is a known-but-empty entry, not an error):
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -788,7 +784,7 @@ every node; a node no gate reads is a known-but-empty entry, not an error):
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -845,7 +841,7 @@ is a child instance **name** (omit for every instance).
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "artifact": { "kind": "design", "top": "mod_42_0002" },
   "analysis": {
     "query": "instance_provenance",
@@ -898,7 +894,7 @@ instance).
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "artifact": { "kind": "design", "top": "mod_42_0002" },
   "analysis": {
     "query": "instance_input_bindings",
@@ -951,7 +947,7 @@ model). `target` is an output port name or `"flop:<id>"` — the same namespace 
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "longest_path",
@@ -1006,7 +1002,7 @@ records a reached data or enable input and stops at that flop boundary. `target`
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "node_reach",
@@ -1055,7 +1051,7 @@ target namespace (an output port name, or `"flop:<id>"`), so it chains straight 
 
 ```json
 {
-  "schema_version": "1.38",
+  "schema_version": "1.39",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "reach_path",

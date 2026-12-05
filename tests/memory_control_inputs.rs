@@ -6,9 +6,10 @@
 //! enable and addresses decide whether it does anything, so they are exposed, and its write
 //! data keeps its route.
 
-use anvil::ir::{InstanceRole, Node};
+use anvil::config::MemoryForm;
+use anvil::ir::{validate::validate_design, InstanceRole, MemKind, Node};
 use anvil::{Config, Generator};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 fn hierarchical_memory_config(seed: u64) -> Config {
     Config {
@@ -89,4 +90,72 @@ fn every_memory_control_input_is_driven_by_an_input_of_its_parent() {
         wdata_routed > 0,
         "no memory's write data came from its parent's logic"
     );
+}
+
+#[test]
+fn generated_memory_forms_expose_their_controls_through_nested_hierarchy() {
+    for (form, kind, controls) in [
+        (
+            MemoryForm::AsyncRead,
+            MemKind::AsyncRead,
+            &["we", "waddr", "raddr"][..],
+        ),
+        (
+            MemoryForm::ByteWrite,
+            MemKind::ByteWrite,
+            &["we", "waddr", "raddr", "byte_en"][..],
+        ),
+        (
+            MemoryForm::TrueDualPort,
+            MemKind::TrueDualPort,
+            &["we_a", "we_b", "addr_a", "addr_b"][..],
+        ),
+    ] {
+        let mut cfg = hierarchical_memory_config(42);
+        cfg.memory_form = form;
+        cfg.memory_prob = 1.0;
+        cfg.min_width = 24;
+        cfg.max_width = 24;
+        cfg.min_outputs = 2;
+        cfg.max_outputs = 2;
+        cfg.max_depth = 2;
+        cfg.validate().unwrap();
+        let design = Generator::new(cfg).generate_design();
+        validate_design(&design).unwrap();
+        let by_name: HashMap<_, _> = design
+            .modules
+            .iter()
+            .map(|m| (m.name.as_str(), m))
+            .collect();
+        assert!(design
+            .modules
+            .iter()
+            .any(|m| m.memories.iter().any(|mem| mem.kind == kind)));
+
+        let mut seen = BTreeSet::new();
+        for parent in &design.modules {
+            for instance in &parent.instances {
+                let child = by_name[instance.module.as_str()];
+                for &(port, node) in &instance.inputs {
+                    let input = child.input_port(port).unwrap();
+                    let suffix = input.name.rsplit("__").next().unwrap();
+                    if controls.contains(&suffix) {
+                        assert!(matches!(
+                            parent.nodes[node as usize],
+                            Node::PrimaryInput { .. }
+                        ));
+                        seen.insert(suffix);
+                    }
+                }
+            }
+        }
+        assert_eq!(seen, controls.iter().copied().collect());
+        let top = by_name[design.top.as_str()];
+        for &control in controls {
+            assert!(top
+                .inputs
+                .iter()
+                .any(|input| input.name.rsplit("__").next() == Some(control)));
+        }
+    }
 }

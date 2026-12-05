@@ -6,7 +6,7 @@ use super::{
     pool::SignalPool,
     Generator,
 };
-use crate::config::{Config, ConstructionStrategy};
+use crate::config::{Config, ConstructionStrategy, MemoryForm};
 use crate::ir::{
     DepSet, Direction, Fsm, FsmEncoding, GateOp, KnobId, MemKind, Memory, MemoryWritePort, Module,
     ModuleInterfaceProfile, Node, NodeId, Port, PortId, ResetKind,
@@ -135,17 +135,7 @@ fn build_parameterizable_leaf(g: &mut Generator, index: u64) -> Module {
     m
 }
 
-/// Rules-first inferrable-memory-leaf constructor
-/// (`PHASE-6-ADVANCED-MOTIFS.2.1b`).
-///
-/// Builds, by rule, a single-`Memory` leaf whose emitted SV is the
-/// `.1`-validated synchronous-write / synchronous-read template Yosys
-/// infers as `$mem_v2`: a shared `clk`, `we`/`waddr`/`wdata` write
-/// inputs (+ an independent `raddr` for `SimpleDualPort`), and one
-/// `rdata` output driven by the opaque `Node::MemRead` leaf. Valid by
-/// construction — not a post-hoc filter. All random choices go through
-/// `g.rng` (reproducible). No combinational gates, no flops; the
-/// memory is the only state.
+/// Build one memory and expose its port bindings directly on the leaf interface.
 fn build_memory_leaf(g: &mut Generator, index: u64) -> Module {
     let mut m = Module {
         name: g.module_name(index),
@@ -157,95 +147,112 @@ fn build_memory_leaf(g: &mut Generator, index: u64) -> Module {
         bisimulation_flop_merge: g.cfg.bisimulation_flop_merge,
         ..Module::default()
     };
-    // Bounded, well-formed dimensions.
     let addr_width: u32 = g.rng.gen_range(2..=4);
-    let dw_lo = g.cfg.min_width.max(2);
-    let dw_hi = g.cfg.max_width.max(dw_lo);
-    let data_width: u32 = g.rng.gen_range(dw_lo..=dw_hi);
-    let dual = g.rng.gen_bool(0.5);
-    let kind = if dual {
-        MemKind::SimpleDualPort
-    } else {
-        MemKind::SinglePort
+    let data_width = match g.cfg.memory_form {
+        MemoryForm::Legacy => {
+            let dw_lo = g.cfg.min_width.max(2);
+            g.rng.gen_range(dw_lo..=g.cfg.max_width.max(dw_lo))
+        }
+        MemoryForm::ByteWrite => 8 * g.rng.gen_range(g.cfg.byte_write_word_bytes()),
+        MemoryForm::AsyncRead | MemoryForm::TrueDualPort => {
+            g.rng.gen_range(g.cfg.min_width..=g.cfg.max_width)
+        }
+    };
+    let kind = match g.cfg.memory_form {
+        MemoryForm::Legacy if g.rng.gen_bool(0.5) => MemKind::SimpleDualPort,
+        MemoryForm::Legacy => MemKind::SinglePort,
+        MemoryForm::AsyncRead => MemKind::AsyncRead,
+        MemoryForm::ByteWrite => MemKind::ByteWrite,
+        MemoryForm::TrueDualPort => MemKind::TrueDualPort,
     };
 
-    // Keep the shared control interface on memory modules. The memory
-    // block itself uses only the clock.
     add_leaf_control_ports(&mut m, &g.cfg);
-    m.inputs.push(Port {
-        id: 2,
-        name: "we".into(),
-        width: 1,
-        dir: Direction::In,
-    });
-    m.inputs.push(Port {
-        id: 3,
-        name: "waddr".into(),
-        width: addr_width,
-        dir: Direction::In,
-    });
-    m.inputs.push(Port {
-        id: 4,
-        name: "wdata".into(),
-        width: data_width,
-        dir: Direction::In,
-    });
-    let we = m.nodes.len() as NodeId;
-    m.nodes.push(Node::PrimaryInput { port: 2, width: 1 });
-    let waddr = m.nodes.len() as NodeId;
-    m.nodes.push(Node::PrimaryInput {
-        port: 3,
-        width: addr_width,
-    });
-    let wdata = m.nodes.len() as NodeId;
-    m.nodes.push(Node::PrimaryInput {
-        port: 4,
-        width: data_width,
-    });
-    let raddr = if dual {
+    let mut add_input = |name: &str, width| {
+        let port = m.inputs.len() as PortId;
+        let node = m.nodes.len() as NodeId;
         m.inputs.push(Port {
-            id: 5,
-            name: "raddr".into(),
-            width: addr_width,
+            id: port,
+            name: name.into(),
+            width,
             dir: Direction::In,
         });
-        let r = m.nodes.len() as NodeId;
-        m.nodes.push(Node::PrimaryInput {
-            port: 5,
-            width: addr_width,
-        });
-        r
-    } else {
-        // SinglePort: one shared address (raddr == waddr).
-        waddr
+        m.nodes.push(Node::PrimaryInput { port, width });
+        node
     };
-    let out_id: PortId = if dual { 6 } else { 5 };
-    m.outputs.push(Port {
-        id: out_id,
-        name: "rdata".into(),
-        width: data_width,
-        dir: Direction::Out,
-    });
+    let (write_ports, read_addresses) = if kind == MemKind::TrueDualPort {
+        let enable_a = add_input("we_a", 1);
+        let enable_b = add_input("we_b", 1);
+        let address_a = add_input("addr_a", addr_width);
+        let address_b = add_input("addr_b", addr_width);
+        let data_a = add_input("wdata_a", data_width);
+        let data_b = add_input("wdata_b", data_width);
+        (
+            vec![
+                MemoryWritePort {
+                    enable: enable_a,
+                    address: address_a,
+                    data: data_a,
+                    byte_enable: None,
+                },
+                MemoryWritePort {
+                    enable: enable_b,
+                    address: address_b,
+                    data: data_b,
+                    byte_enable: None,
+                },
+            ],
+            vec![address_a, address_b],
+        )
+    } else {
+        let enable = add_input("we", 1);
+        let address = add_input("waddr", addr_width);
+        let data = add_input("wdata", data_width);
+        let read_address = if kind == MemKind::SinglePort {
+            address
+        } else {
+            add_input("raddr", addr_width)
+        };
+        let byte_enable =
+            (kind == MemKind::ByteWrite).then(|| add_input("byte_en", data_width / 8));
+        (
+            vec![MemoryWritePort {
+                enable,
+                address,
+                data,
+                byte_enable,
+            }],
+            vec![read_address],
+        )
+    };
     m.memories.push(Memory {
         id: 0,
         addr_width,
         data_width,
         kind,
-        write_ports: vec![MemoryWritePort {
-            enable: we,
-            address: waddr,
-            data: wdata,
-            byte_enable: None,
-        }],
-        read_addresses: vec![raddr],
+        write_ports,
+        read_addresses,
     });
-    let rd = m.nodes.len() as NodeId;
-    m.nodes.push(Node::MemRead {
-        mem: 0,
-        read_port: 0,
-        width: data_width,
-    });
-    m.drives.push((out_id, rd));
+    let output_names: &[&str] = if kind == MemKind::TrueDualPort {
+        &["rdata_a", "rdata_b"]
+    } else {
+        &["rdata"]
+    };
+    for (read_port, &name) in output_names.iter().enumerate() {
+        let port = (m.inputs.len() + read_port) as PortId;
+        let node = m.nodes.len() as NodeId;
+        m.outputs.push(Port {
+            id: port,
+            name: name.into(),
+            width: data_width,
+            dir: Direction::Out,
+        });
+        m.nodes.push(Node::MemRead {
+            mem: 0,
+            read_port: read_port as u32,
+            width: data_width,
+        });
+        m.drives.push((port, node));
+    }
     m
 }
 

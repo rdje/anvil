@@ -686,13 +686,11 @@ sessions.
   (`mem:0` and `mem:0.1` for memory zero), and `memory_provenance` reports
   B's address, write data and enable under `port_b`.
 
-  The emitter
-  renders the empirically-validated synchronous-write /
-  registered-read template that Yosys infers as `$mem_v2`
-  (`SinglePort` shares one address, and `SimpleDualPort` adds an
-  independent read port). These two generated forms are opt-in behind the `memory_prob`
-  knob (default `0.0` → byte-identical; the array never participates
-  in CSE/identity).
+  Generate a memory with `--memory-prob 1`, then select its port timing
+  with `--memory-form`. The default `legacy` selector chooses between
+  `SinglePort` and `SimpleDualPort`. The explicit selectors are
+  `async-read`, `byte-write` and `true-dual-port`. Yosys can infer these
+  port layouts as `$mem_v2`. Each memory owns its stored words.
 
   The memory contents are not reset-defined; reset-all
   array templates are not used in this lane because Yosys lowers them to
