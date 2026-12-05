@@ -239,6 +239,8 @@ pub enum DesignValidateError {
         instance: String,
         child: String,
     },
+    #[error("module `{module}` portless instance `{instance}` requires a child with no port list")]
+    NoPortChildInterface { module: String, instance: String },
     #[error(
         "module `{module}` instance `{instance}` overrides unknown child parameter `{parameter}`"
     )]
@@ -967,6 +969,12 @@ pub fn validate_design(d: &Design) -> Result<(), DesignValidateError> {
                 });
             };
 
+            if instance.role == InstanceRole::NoPortChild && !child.emits_no_port_list() {
+                return Err(DesignValidateError::NoPortChildInterface {
+                    module: module.name.clone(),
+                    instance: instance.name.clone(),
+                });
+            }
             let width_override = validate_width_parameter_binding(module, instance, child)?;
             let resolved_child_width = |port_id: PortId, is_input: bool, template_w: u32| -> u32 {
                 if let Some(width) = width_override {

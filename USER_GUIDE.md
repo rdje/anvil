@@ -442,6 +442,7 @@ separate flag namespace; its flags are tabled under
 | `--instance-arrays` | off | Group adjacent children with the same module, parameters, and wired output ports |
 | `--group-design-modules` | off | Write each hierarchical DUT to one `designs/<top>.sv` file with `--out` |
 | `--gate-primitives` | off | Emit eligible bitwise AND, OR, XOR and NOT operations as scalar primitives |
+| `--no-port-module` | off | Add one empty, portless child to each hierarchy top |
 | `--aggregate-prob`      | 0.0      | Per-module probability of packed-`struct` aggregate emission (Phase 5b) |
 | `--aggregate-array-prob` | 0.0     | Given an aggregate-projected module, the probability a uniform-width group becomes a packed array. Does nothing unless `--aggregate-prob` projects the module first. |
 | `--memory-prob`         | 0.0      | Per-module probability of an inferrable memory block (Phase 6) |

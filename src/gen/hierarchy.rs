@@ -64,6 +64,34 @@ pub fn generate_design(g: &mut Generator) -> Design {
     }
 }
 
+/// Attach the portless leaf after ordinary construction and projections so
+/// it consumes neither planner slots nor generator random draws or indices.
+pub(super) fn add_no_port_child(design: &mut Design) {
+    let top_index = design
+        .modules
+        .iter()
+        .position(|module| module.name == design.top)
+        .expect("generated design contains its top");
+    let top = &mut design.modules[top_index];
+    let name = format!("{}_no_ports", top.name);
+    top.instances.push(Instance {
+        id: top.instances.len() as InstanceId,
+        name: "u_no_ports".into(),
+        module: name.clone(),
+        role: InstanceRole::NoPortChild,
+        inputs: Vec::new(),
+        param_bindings: Vec::new(),
+    });
+    design.modules.insert(
+        top_index,
+        Module {
+            name,
+            omit_port_list: true,
+            ..Module::default()
+        },
+    );
+}
+
 fn generate_legacy_exact_design(g: &mut Generator) -> Design {
     debug_assert!(
         g.cfg.hierarchy_depth == 1,

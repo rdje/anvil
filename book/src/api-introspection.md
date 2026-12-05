@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.51",
+  "schema_version": "1.52",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -63,7 +63,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.51`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.52`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -171,6 +171,13 @@ after expanding the generate loops. A scalar gate contributes one to
 each counter, and a four-bit gate contributes one declaration and
 four lanes. Design counts sum emitted definitions. Missing fields in
 older reports default to zero.
+
+### Emitted portless children (schema `1.52`)
+
+`num_emitted_no_port_module_headers` counts module definitions with no port list.
+`num_emitted_no_port_instances` counts child declarations with empty
+parentheses. Each design count sums the per-module counts across the
+emitted definitions. See [Portless children](hierarchy.md#portless-children).
 
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
@@ -312,7 +319,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.51`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.52`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

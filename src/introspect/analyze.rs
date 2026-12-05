@@ -819,9 +819,7 @@ pub struct InstanceProvenance {
     pub instance: String,
     /// The child **module name** this instance instantiates ([`Instance::module`]).
     pub module: String,
-    /// `"planned_child"` ([`InstanceRole::PlannedChild`]) | `"parent_cone"`
-    /// ([`InstanceRole::ParentCone`]), mapped to a stable string so the wire shape survives the
-    /// enum gaining variants.
+    /// Stable role name (`"planned_child"`, `"parent_cone"` or `"no_port_child"`).
     pub role: String,
     /// One [`SupportCone`] per child **output port**, in the child's output declaration order,
     /// each built **inside the child module's graph** with `target =
@@ -858,9 +856,7 @@ pub struct InstanceInputBindings {
     pub instance: String,
     /// The child **module name** this instance instantiates ([`Instance::module`]).
     pub module: String,
-    /// `"planned_child"` ([`InstanceRole::PlannedChild`]) | `"parent_cone"`
-    /// ([`InstanceRole::ParentCone`]), mapped to a stable string (the shared
-    /// [`instance_role_str`] convention) so the wire shape survives the enum gaining variants.
+    /// Stable role name (`"planned_child"`, `"parent_cone"` or `"no_port_child"`).
     pub role: String,
     /// One [`InstanceInputBinding`] per **bound** child input port (every entry of the instance's
     /// `inputs` table), in **ascending child PortId** order. Empty only when the instance binds no
@@ -2648,11 +2644,12 @@ fn reach_path_analysis(reach_path: Vec<ReachPath>) -> DerivedAnalysis {
     }
 }
 
-/// The stable string name of an [`InstanceRole`] (mirrors its two variants).
+/// The stable string name of an [`InstanceRole`].
 fn instance_role_str(role: InstanceRole) -> &'static str {
     match role {
         InstanceRole::PlannedChild => "planned_child",
         InstanceRole::ParentCone => "parent_cone",
+        InstanceRole::NoPortChild => "no_port_child",
     }
 }
 

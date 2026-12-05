@@ -2923,6 +2923,11 @@ In code (constructors / generator):
   selection, with one generated scalar lane per bit of a wide gate.
 - `tool_matrix --gate-primitives-gate` checks declaration and lane counts
   for scalar, vector and expression-control modules.
+- `gen::hierarchy::add_no_port_child` adds one portless leaf after the
+  normal design passes when `no_port_module` is enabled. Its definition
+  omits the port list and its `NoPortChild` instance emits `()`. Validation
+  checks the child's interface, and module and design metrics count both
+  spellings.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

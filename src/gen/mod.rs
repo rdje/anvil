@@ -839,6 +839,11 @@ impl Generator {
             module.instance_arrays = self.cfg.instance_arrays;
             module.gate_primitives = self.cfg.gate_primitives;
         }
+        if self.cfg.no_port_module && self.cfg.effective_hierarchy_depth_range().is_some() {
+            hierarchy::add_no_port_child(&mut design);
+            #[cfg(test)]
+            self.check_design_ir("design with portless child", &design);
+        }
         design
     }
 }

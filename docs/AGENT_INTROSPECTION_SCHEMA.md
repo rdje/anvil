@@ -333,6 +333,11 @@ They count source declarations and scalar instances respectively.
 The design counters sum all module definitions, and both counts use
 the same primitive selection as the emitter.
 
+Schema 1.52 adds `num_emitted_no_port_module_headers` and
+`num_emitted_no_port_instances` to module and design metrics. They count
+definitions with no port list and child declarations with empty parentheses.
+Design metrics sum the counts across emitted definitions.
+
 ### 6.3 `design_metrics` — per-design composition facts
 
 | | |
@@ -619,7 +624,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   module's node graph), which is exactly why it is **design-only**: a bare `Module` carries the
   `InstanceOutput` leaves but not the child module definitions needed to descend. An
   `InstanceProvenance` is, per child instance: `instance` (its name, the entity), `module` (the
-  child module it instantiates), `role` (`"planned_child"` | `"parent_cone"`), and
+  child module it instantiates), `role` (`"planned_child"`, `"parent_cone"` or `"no_port_child"`), and
   `output_support` — one `SupportCone` per child **output port** (in the child's declaration
   order), each with `target = "<instance>.<child-output-port-name>"` (the exact name the other
   queries give that leaf) and child-**internal** support leaves (the child's input ports, flops,
@@ -643,7 +648,7 @@ always-present `results`, omitted via `skip_serializing_if`):
   to the parent* to report what drives each input (in the parent's terms); chaining the two traces
   a parent signal across the module boundary through a child output and back. An
   `InstanceInputBindings` is, per child instance: `instance` (its name, the entity), `module` (the
-  child module it instantiates), `role` (`"planned_child"` | `"parent_cone"`), and
+  child module it instantiates), `role` (`"planned_child"`, `"parent_cone"` or `"no_port_child"`), and
   `input_bindings` — one `InstanceInputBinding { port, driver }` per **bound** child input port (in
   ascending child PortId order). `port` is the child input **port name** in a design (or the
   `"port<id>"` fallback in a bare module); `driver` is the parent node as a `NodeRef` (`node` /
@@ -792,7 +797,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.51"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.52"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -802,7 +807,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.51"`**.
+This document defines **`schema_version = "1.52"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1063,6 +1068,9 @@ This document defines **`schema_version = "1.51"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.51` → `1.52` (`CAPABILITY-BREADTH-EXPANSION.7e.10.1`).** Adds the
+  optional `no_port_module` config setting, emitted header and instance counts,
+  and the `no_port_child` analysis role.
 - **`1.50` → `1.51` (`CAPABILITY-BREADTH-EXPANSION.7e.9.1`).** Adds
   the optional `gate_primitives` setting and counts of emitted primitive
   declarations and elaborated scalar lanes at module and design level.
@@ -1402,5 +1410,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.51"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.52"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

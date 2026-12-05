@@ -177,6 +177,8 @@ pub struct Module {
     pub name: String,
     pub inputs: Vec<Port>,
     pub outputs: Vec<Port>,
+    /// Omit the parentheses from this portless module's header.
+    pub(crate) omit_port_list: bool,
     /// Emit port declarations in the module body.
     pub(crate) non_ansi_ports: bool,
     /// Elaboration projection for the output assignments.
@@ -659,6 +661,10 @@ pub struct Module {
 }
 
 impl Module {
+    pub(crate) fn emits_no_port_list(&self) -> bool {
+        self.omit_port_list && self.inputs.is_empty() && self.outputs.is_empty()
+    }
+
     /// Whether this module emits any sequential state locally.
     pub fn has_local_flops(&self) -> bool {
         !self.flops.is_empty()
@@ -918,6 +924,8 @@ impl Module {
 pub enum InstanceRole {
     PlannedChild,
     ParentCone,
+    /// Extra child that exercises an empty instance port list.
+    NoPortChild,
 }
 
 #[derive(Debug, Clone)]

@@ -1,6 +1,6 @@
 //! The instance groups shared by emission and structural introspection.
 
-use super::{Instance, InstanceId, Module, Node, PortId};
+use super::{Instance, InstanceId, InstanceRole, Module, Node, PortId};
 use std::collections::{BTreeMap, BTreeSet};
 
 impl Module {
@@ -18,6 +18,8 @@ impl Module {
         }
         self.instances.chunk_by(move |left, right| {
             self.instance_arrays
+                && left.role != InstanceRole::NoPortChild
+                && right.role != InstanceRole::NoPortChild
                 && left.module == right.module
                 && left.param_bindings == right.param_bindings
                 && wired_outputs.get(&left.id) == wired_outputs.get(&right.id)

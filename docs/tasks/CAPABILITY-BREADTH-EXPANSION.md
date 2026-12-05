@@ -919,9 +919,24 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.9.2 — gate bitwise primitives`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.10`
-  Status: `pending`
+  Status: `active`
   Goal: `Allow no-port modules.`
   Acceptance: `Define how a no-port module participates in a normal DUT artifact and verify its selected spelling and elaboration.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7e.10.1`, `CAPABILITY-BREADTH-EXPANSION.7e.10.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.10.1`
+  Status: `done`
+  Goal: `Add an optional portless child to ordinary DUT hierarchy.`
+  Acceptance: `Emit one empty module and an empty instance association list. Keep the top interface, planned children and seeded DUT behavior intact. Report actual source counts and expose the instance through CLI and MCP.`
+  Verification: `2026-12-05. Clocked wildcard arrays, recursive non-ANSI positional arrays and specialized width overrides each add one header and one zero-binding instance. Four CLI/config/MCP pairs agree on RTL and schema 1.52. MCP input bindings and output provenance report the portless role and empty lists. Yosys sees the new cell and unchanged top ports, both synthesis plans pass, and Verilator lint accepts. Icarus elaborates the real child and matches 3,072 defined samples with the controls. Omitting the child definition makes each selected design fail elaboration. The independent census and both metric levels agree on one header and instance per selected hierarchy and none in the controls. Removing the added definition and declaration restores the old RTL bytes. Six tops across two-design runs retain their names and module bytes aside from the same additions, and grouped files agree with split output. The flat run stays byte-identical. All-targets, pinned hygiene, mdBook, the 238-detector self-test and historical replay pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.10.1 — emit portless DUT children`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.10.2`
+  Status: `pending`
+  Goal: `Add a focused gate for portless DUT children.`
+  Acceptance: `Check the generated header and empty connection form on the normal downstream tool plans, with matched hierarchy and flat controls.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1060,7 +1075,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.07.1 | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | `done` | Emit each complete design in one file and report its path. |
 | 5.08 | `CAPABILITY-BREADTH-EXPANSION.7e.9.1` | `done` | Emit bitwise primitives and expose actual counts. |
 | 5.08.1 | `CAPABILITY-BREADTH-EXPANSION.7e.9.2` | `done` | Add the focused bitwise primitive gate. |
-| 5.09 | `CAPABILITY-BREADTH-EXPANSION.7e.10` | `pending` | Emit no-port modules. |
+| 5.09 | `CAPABILITY-BREADTH-EXPANSION.7e.10.1` | `done` | Emit a portless child and expose actual counts. |
+| 5.09.1 | `CAPABILITY-BREADTH-EXPANSION.7e.10.2` | `pending` | Add the focused portless-child gate. |
 | 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11` | `pending` | Emit defparam overrides. |
 | 5.11 | `CAPABILITY-BREADTH-EXPANSION.7e.12` | `pending` | Complete earlier hierarchy syntax metrics and focused tool_matrix coverage after implementation. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
@@ -1260,6 +1276,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.10.1` | Three paired hierarchies, flat control, CLI/config/MCP, source census, Verilator, Yosys, Icarus, split and grouped output. | Three portless cells elaborate with empty bindings and unchanged top interfaces. All 3,072 samples match, and removing the child definition fails Icarus. Six top names and the original source bytes are preserved. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.9.2` | Scalar, vector and expression-control matrix, shifted-seed coverage failure, existing instance-array gate, Icarus and Verilator truth reference. | Twelve acceptance invocations pass. Both simulators check every binary vector, and Icarus rejects a changed primitive on the first input. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.9.1` | Five CLI/config/MCP pairs, independent terminal check, scalar and vector truth probe, Icarus, Verilator, both Yosys plans, bit-level equivalence and changed-bit control. | All 42 declarations and 155 lanes match the counts and wiring. All 4,100 generated DUT samples match, and the proof detects a modified constant bit. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | Six grouped and split designs, CLI/config/MCP parity, mixed-directory and failed-write retries, Icarus, Verilator, both Yosys plans and census. | All six top names, 24 definitions and 6,144 output samples match. Each manifest module resolves to the same group file, and retries produce the same bytes. |
@@ -1354,6 +1371,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.10.1` | `CAPABILITY-BREADTH-EXPANSION.7e.10.1 — emit portless DUT children` | Adds a portless definition and instance with source counters and MCP analysis. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.9.2` | `CAPABILITY-BREADTH-EXPANSION.7e.9.2 — gate bitwise primitives` | Requires primitive counts and replays all binary inputs against the independent reference. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.9.1` | `CAPABILITY-BREADTH-EXPANSION.7e.9.1 — emit bitwise primitives` | Selects scalar bitwise primitives and expands wide gates into one scalar instance per bit. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | `CAPABILITY-BREADTH-EXPANSION.7e.8.2 — group DUT design files` | Streams one file per hierarchy and exposes its relative path in the manifest and MCP. |

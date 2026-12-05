@@ -1986,3 +1986,31 @@ For the same option through MCP, supply
 introspection artifact report the relative save path as
 `grouped_sv_path`. Read the existing SystemVerilog resource to obtain
 the file contents. Flat DUTs already write one file per module.
+
+### Portless children
+
+Use `--no-port-module` or set `"no_port_module": true` to add one
+empty module under each generated hierarchy top. The module definition
+omits the port list and its `u_no_ports` instance has empty parentheses.
+Flat DUTs ignore this setting. The default is off.
+
+```bash
+anvil --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2 \
+  --no-port-module --group-design-modules --out .cache/scratch/portless-dut
+```
+
+In `designs/mod_42_0002.sv`, the added definition reads
+`module mod_42_0002_no_ports;` and the top contains
+`mod_42_0002_no_ports u_no_ports ();`. The child has no ports, bindings,
+parameters or state. ANVIL adds it after building the ordinary DUT, so
+the top name, I/O, logic, seeded sequence and planned children stay the
+same. Total module and instance counts include the extra child. It uses
+the same compact spelling with non-ANSI headers, any instance connection
+style or instance arrays enabled. Synthesis may remove the empty cell.
+
+The example's design metrics count one `num_emitted_no_port_module_headers`
+and one `num_emitted_no_port_instances`. Per-module metrics place the
+header count on the new definition and the instance count on the top.
+MCP accepts the setting in `config` and `analyze` reports
+`u_no_ports` with role `no_port_child` and empty input bindings and output
+support.

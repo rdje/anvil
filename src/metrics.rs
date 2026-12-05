@@ -72,6 +72,12 @@ pub struct Metrics {
     /// Scalar primitive instances after elaborating all bit lanes.
     #[serde(default)]
     pub num_elaborated_gate_primitive_lanes: usize,
+    /// One when the module definition omits its port list.
+    #[serde(default)]
+    pub num_emitted_no_port_module_headers: usize,
+    /// Portless child declarations emitted with empty parentheses.
+    #[serde(default)]
+    pub num_emitted_no_port_instances: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
     /// (the empty-default backward-compatible state) — see
@@ -644,6 +650,12 @@ pub struct DesignMetrics {
     /// Scalar primitive instances across definitions after elaborating bit lanes.
     #[serde(default)]
     pub num_elaborated_gate_primitive_lanes: usize,
+    /// Module definitions emitted with no port list.
+    #[serde(default)]
+    pub num_emitted_no_port_module_headers: usize,
+    /// Portless child declarations across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_no_port_instances: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1199,6 +1211,13 @@ fn count_gate_primitives(m: &Module) -> (usize, usize) {
         })
 }
 
+fn count_no_port_instances(m: &Module) -> usize {
+    m.instances
+        .iter()
+        .filter(|instance| instance.role == InstanceRole::NoPortChild)
+        .count()
+}
+
 pub fn compute(m: &Module) -> Metrics {
     let cdc_chain_lengths = cdc_synchronizer_chain_stage_lengths(m);
     let (num_emitted_instance_arrays, num_emitted_instance_array_elements) =
@@ -1221,6 +1240,8 @@ pub fn compute(m: &Module) -> Metrics {
         num_emitted_instance_array_elements,
         num_emitted_gate_primitives,
         num_elaborated_gate_primitive_lanes,
+        num_emitted_no_port_module_headers: usize::from(m.emits_no_port_list()),
+        num_emitted_no_port_instances: count_no_port_instances(m),
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
         // `summarize_coverage` can light the new coverage facts
@@ -1775,6 +1796,12 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_instance_array_elements,
         num_emitted_gate_primitives,
         num_elaborated_gate_primitive_lanes,
+        num_emitted_no_port_module_headers: design
+            .modules
+            .iter()
+            .filter(|module| module.emits_no_port_list())
+            .count(),
+        num_emitted_no_port_instances: design.modules.iter().map(count_no_port_instances).sum(),
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,

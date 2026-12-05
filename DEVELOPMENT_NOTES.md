@@ -28463,3 +28463,9 @@ The primitive gate checks scalar and vector emission against an
 expression control with the same seed. Its reference checks all five
 primitive-driven wires and the generated outputs over every 12-bit
 binary input, plus an Icarus four-state control.
+
+Portless DUT children attach after the ordinary hierarchy passes. The
+definition name derives from the existing top, so the extra child uses
+neither a planner slot nor a generator index or random draw. Validation
+requires the dedicated instance role to refer to a definition with no
+port list. The instance stays scalar under array emission.
