@@ -252,6 +252,21 @@ significant bits in `&&` failed at `001` and `010`.
 
 [IEEE 1800-2017 §§11.4.5, 11.4.7–11.4.9](https://fpga.mit.edu/6205/_static/F25/documentation/1800-2017.pdf#page=265)
 
+### Bit query contracts
+
+`GateOp::BitQuery` takes one positive-width operand. A population
+count uses the number of bits needed to represent the operand width
+as its result width. An eight-bit operand therefore returns four
+bits and can represent the count eight. The one-hot predicates
+each return one bit.
+
+The bounded IR evaluators count binary ones. The emitted SystemVerilog
+functions count bits equal to `1'b1`. For example, `3'bx1z`
+has population one, so both predicates return true. A vector
+containing only X and Z has population zero, so `$onehot0` is true.
+
+[Combinational bit queries](knobs.md#combinational-bit-queries)
+
 ### Flop domains and enables
 
 The emitter groups caller-built flops by clock domain and reset kind. The

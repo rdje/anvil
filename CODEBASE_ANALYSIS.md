@@ -2886,6 +2886,9 @@ In code (constructors / generator):
   The forwarding wire or equal-width union uses that result. The guarded
   power table emitter and `$clog2` metrics share the power widths selected
   from the retained IR.
+- `GateOp::BitQuery` preserves `$countones`, `$onehot` and `$onehot0`
+  through the common scalar picker, binary evaluators and expression
+  renderers. Validation checks each natural result width.
 - `tool_matrix --data-types-gate` compares the first artifact's type
   metrics with its source declarations in every scenario. It requires
   acceptance without warnings in Verilator, both Yosys plans and Icarus.

@@ -1372,6 +1372,39 @@ impl LogicOp {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum BitQueryOp {
+    CountOnes,
+    OneHot,
+    OneHot0,
+}
+
+impl BitQueryOp {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::CountOnes => "countones",
+            Self::OneHot => "onehot",
+            Self::OneHot0 => "onehot0",
+        }
+    }
+
+    pub(crate) fn result_width(self, input_width: u32) -> u32 {
+        match self {
+            Self::CountOnes => u32::BITS - input_width.leading_zeros(),
+            Self::OneHot | Self::OneHot0 => 1,
+        }
+    }
+
+    pub(crate) fn evaluate(self, value: u128) -> u128 {
+        let ones = value.count_ones();
+        match self {
+            Self::CountOnes => u128::from(ones),
+            Self::OneHot => u128::from(ones == 1),
+            Self::OneHot0 => u128::from(ones <= 1),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GateOp {
     // Bitwise
     And,
@@ -1414,6 +1447,7 @@ pub enum GateOp {
     Shr,
     Signed(SignedOp),
     Logic(LogicOp),
+    BitQuery(BitQueryOp),
 }
 
 impl GateOp {
@@ -1431,6 +1465,7 @@ impl GateOp {
                 | GateOp::RedAnd
                 | GateOp::RedOr
                 | GateOp::RedXor
+                | GateOp::BitQuery(BitQueryOp::OneHot | BitQueryOp::OneHot0)
                 | GateOp::Logic(
                     LogicOp::LogicalAnd
                         | LogicOp::LogicalOr

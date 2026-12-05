@@ -1465,6 +1465,29 @@ fn check_gate_shape(
                 });
             }
         }
+        BitQuery(query) => {
+            if operands.len() != 1 {
+                return Err(arity_err("1"));
+            }
+            if w(0) == 0 {
+                return Err(ValidateError::GateOperandWidth {
+                    node: id,
+                    op,
+                    operand_idx: 0,
+                    expected: 1,
+                    got: w(0),
+                });
+            }
+            let expected = query.result_width(w(0));
+            if out_w != expected {
+                return Err(ValidateError::GateOutputWidth {
+                    node: id,
+                    op,
+                    expected,
+                    got: out_w,
+                });
+            }
+        }
         // Shifts: [value (out_w), amount (any)].
         Shl | Shr | Signed(SignedOp::ShiftLeft | SignedOp::ShiftRight) => {
             if operands.len() != 2 {
@@ -1572,6 +1595,34 @@ mod tests {
             dir: Direction::Out,
         });
         m.drives.push((port_id, driver));
+    }
+
+    #[test]
+    fn bit_query_gates_check_arity_and_natural_result_width() {
+        use crate::ir::BitQueryOp;
+        let mut m = Module::default();
+        let (_, operand) = add_input(&mut m, "data", 8);
+        for (query, width) in [
+            (BitQueryOp::CountOnes, 4),
+            (BitQueryOp::OneHot, 1),
+            (BitQueryOp::OneHot0, 1),
+        ] {
+            let op = GateOp::BitQuery(query);
+            assert!(check_gate_shape(1, op, &[operand], width, &m).is_ok());
+            assert!(matches!(
+                check_gate_shape(1, op, &[], width, &m),
+                Err(ValidateError::GateArity { .. })
+            ));
+            assert!(matches!(
+                check_gate_shape(1, op, &[operand], width + 1, &m),
+                Err(ValidateError::GateOutputWidth { .. })
+            ));
+        }
+        assert_eq!(BitQueryOp::CountOnes.evaluate(0xff), 8);
+        assert_eq!(BitQueryOp::OneHot.evaluate(0), 0);
+        assert_eq!(BitQueryOp::OneHot0.evaluate(0), 1);
+        assert_eq!(BitQueryOp::OneHot.evaluate(0x10), 1);
+        assert_eq!(BitQueryOp::OneHot0.evaluate(0x11), 0);
     }
 
     #[test]

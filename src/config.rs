@@ -756,6 +756,9 @@ pub struct Config {
     /// Probability of choosing a logical, negated reduction, XNOR or case comparison gate.
     #[serde(default)]
     pub extended_logic_prob: f64,
+    /// Probability of a bit-count or one-hot query at a compatible result width.
+    #[serde(default)]
+    pub bit_query_prob: f64,
 
     // Gate mix (relative weights, not probabilities)
     pub gate_bitwise_weight: u32,
@@ -1627,6 +1630,7 @@ impl Default for Config {
             signed_arithmetic_prob: 0.0,
             guarded_arithmetic_prob: 0.0,
             extended_logic_prob: 0.0,
+            bit_query_prob: 0.0,
             gate_bitwise_weight: 3,
             gate_arith_weight: 2,
             gate_struct_weight: 1,
@@ -2033,6 +2037,7 @@ impl Config {
             ("signed_arithmetic_prob", self.signed_arithmetic_prob),
             ("guarded_arithmetic_prob", self.guarded_arithmetic_prob),
             ("extended_logic_prob", self.extended_logic_prob),
+            ("bit_query_prob", self.bit_query_prob),
             ("flop_qfeedback_prob", self.flop_qfeedback_prob),
             ("flop_sync_reset_prob", self.flop_sync_reset_prob),
             ("flop_resetless_prob", self.flop_resetless_prob),
@@ -2155,6 +2160,9 @@ impl Config {
         }
         if let Some(v) = o.extended_logic_prob {
             self.extended_logic_prob = v;
+        }
+        if let Some(v) = o.bit_query_prob {
+            self.bit_query_prob = v;
         }
         if let Some(v) = o.flop_prob {
             self.flop_prob = v;
@@ -2499,6 +2507,7 @@ pub struct Overrides {
     pub signed_arithmetic_prob: Option<f64>,
     pub guarded_arithmetic_prob: Option<f64>,
     pub extended_logic_prob: Option<f64>,
+    pub bit_query_prob: Option<f64>,
     pub flop_prob: Option<f64>,
     pub share_prob: Option<f64>,
     pub max_flops_per_module: Option<u32>,
@@ -2920,7 +2929,7 @@ fn knob_group(name: &str) -> &'static str {
         "const_comparand_prob" | "min_comparand" | "max_comparand" => return "comparand_motif",
         "signed_arithmetic_prob" => return "signed_arithmetic",
         "guarded_arithmetic_prob" => return "guarded_arithmetic",
-        "extended_logic_prob" => return "datapath",
+        "extended_logic_prob" | "bit_query_prob" => return "datapath",
         "min_inputs" | "max_inputs" | "min_outputs" | "max_outputs" | "min_width" | "max_width"
         | "max_depth" => return "dimensions",
         "min_gate_arity" | "max_gate_arity" => return "gate_arity",
@@ -3161,6 +3170,7 @@ mod tests {
             signed_arithmetic_prob: Some(0.937),
             guarded_arithmetic_prob: Some(0.631),
             extended_logic_prob: Some(0.497),
+            bit_query_prob: Some(0.497),
             flop_prob: Some(0.937),
             share_prob: Some(0.937),
             max_flops_per_module: Some(4243),
@@ -3335,6 +3345,7 @@ mod tests {
         fields.remove("signed_arithmetic_prob");
         fields.remove("guarded_arithmetic_prob");
         fields.remove("extended_logic_prob");
+        fields.remove("bit_query_prob");
         fields.remove("fsm_state_enum");
         fields.remove("enum_case_outputs");
         fields.remove("two_state_outputs");
@@ -3350,6 +3361,7 @@ mod tests {
         assert_eq!(cfg.signed_arithmetic_prob, 0.0);
         assert_eq!(cfg.guarded_arithmetic_prob, 0.0);
         assert_eq!(cfg.extended_logic_prob, 0.0);
+        assert_eq!(cfg.bit_query_prob, 0.0);
         assert!(!cfg.fsm_state_enum);
         assert!(!cfg.enum_case_outputs);
         assert!(!cfg.two_state_outputs);

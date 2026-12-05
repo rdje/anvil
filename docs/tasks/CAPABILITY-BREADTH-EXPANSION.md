@@ -1109,11 +1109,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7h.1 — emit output width queries`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7h.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Emit $countones, $onehot and $onehot0 in ordinary combinational cones.`
   Acceptance: `Preserve operand and result widths, report retained expressions, and verify binary and four-state behavior independently.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Seven CLI/config/MCP cases match exact RTL and metrics, including prior bytes when disabled or when a parameterized leaf takes its own constructor. Sequential seed 42, Shuffled seed 43 and Interleaved seed 42 retain 29, 70 and 84 queries spanning all three names. Function and task variants each retain 84, and group seed 7 retains 133 across three definitions. The independent census counts 208 countones, 122 onehot and 154 onehot0, matching metrics. All 28 Verilator, Yosys and Icarus checks pass. Icarus evaluates the actual 21 retained kind-and-operand-width forms over 262,128 four-state vectors. Changing onehot to onehot0 fails at the zero population. The ordinary cross-simulator path compares 1,536 unmasked binary output tokens across direct, function and task variants. Verilator builds use one worker. MCP node drivers independently report one operand and the natural result width for each of the 84 Interleaved queries. Focused shape, config and census tests pass. The six canonical RTL exports match their baseline. Pinned all-target checking, formatting, Clippy, mdBook build and doctests, and live-document containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7h.2 — emit combinational bit queries`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7h.3`
   Status: `pending`
@@ -1241,7 +1241,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 7.5 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `done` | Emit equal-width packed unions. |
 | 7.6 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `done` | Gate retained data type forms. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h.1` | `done` | Use elaboration-time width queries. |
-| 8.1 | `CAPABILITY-BREADTH-EXPANSION.7h.2` | `pending` | Emit combinational bit queries. |
+| 8.1 | `CAPABILITY-BREADTH-EXPANSION.7h.2` | `done` | Emit combinational bit queries. |
 | 8.2 | `CAPABILITY-BREADTH-EXPANSION.7h.3` | `pending` | Gate retained system functions. |
 | 9 | `CAPABILITY-BREADTH-EXPANSION.7i` | `pending` | No directive appears today. |
 | 10 | `CAPABILITY-BREADTH-EXPANSION.7j` | `pending` | The lanes already write them. |
@@ -1437,6 +1437,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.2` | Seven CLI/config/MCP cases, independent census, node-driver checks, ordinary differential simulation and exhaustive Icarus vectors. | 484 queries, 28 tool operations, 262,128 four-state checks and 1,536 unmasked binary tokens. The changed one-hot predicate fails. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.1` | Six CLI/config/MCP cases, independent token census, original RTL normalization, paired specialized Icarus runs and differential simulation. | 19 $bits and two $clog2 queries, 24 tool operations, 4,356 paired four-state vectors and 768 unmasked binary tokens. Replacing the width query with a fixed value fails the specialization check. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.7` | Run the exact mdBook gate command, verify declared forms against physical RTL, and exercise shifted coverage, skipped tools, changed native keyword and Icarus warning controls. | 28 declarations, 36 accepted tool operations, zero gaps. The shifted seed reports two gaps despite clean tools. Each control detects its intended change. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.6` | Six CLI/config/MCP cases, one-writer census, independent member reads, unequal-width and changed-writer controls, and dual-simulator runs. | 19 declared unions, 24 tool operations, 4,612 four-state vectors and 768 unmasked binary tokens. Both changed-union controls fail. |
@@ -1550,6 +1551,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7h.2` | `CAPABILITY-BREADTH-EXPANSION.7h.2 — emit combinational bit queries` | Emits appropriately sized population counts and one-hot queries through ordinary combinational cones. |
 | `CAPABILITY-BREADTH-EXPANSION.7h.1` | `CAPABILITY-BREADTH-EXPANSION.7h.1 — emit output width queries` | Sizes forwarding declarations with $bits and reports actual $bits and $clog2 width queries. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `CAPABILITY-BREADTH-EXPANSION.7g.7 — gate ordinary data types` | Requires retained declaration counts in real sources and clean acceptance in all four tool columns. |
 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `CAPABILITY-BREADTH-EXPANSION.7g.6 — emit packed output unions` | Emits one equal-width packed union in each original output drive and counts the declarations. |

@@ -605,6 +605,15 @@ fn gate_known_bits(
                 one: 0,
             }
         }
+        GateOp::BitQuery(query)
+            if operands.len() == 1 && m.nodes[operands[0] as usize].width() <= 128 =>
+        {
+            read(operands[0])
+                .exact()
+                .map_or(KnownBits::UNKNOWN, |value| {
+                    KnownBits::literal(query.evaluate(value), width)
+                })
+        }
         GateOp::Logic(LogicOp::LogicalAnd | LogicOp::LogicalOr) if operands.len() == 2 => {
             let (a, b) = (read(operands[0]), read(operands[1]));
             let (a_zero, b_zero) = (a.exact() == Some(0), b.exact() == Some(0));

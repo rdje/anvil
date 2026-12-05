@@ -217,6 +217,8 @@ shift. Examples:
   square and cube gates. A design counts each emitted module definition once.
 - `num_extended_logic_gates` counts retained logical connectives, negated
   reductions, bitwise XNOR and case comparisons. `gates_by_kind` gives the breakdown.
+- `num_bit_query_gates` counts retained population-count and one-hot queries.
+  `gates_by_kind` reports `countones`, `onehot`, and `onehot0`.
 - At effective `operand-unique` and above, `operand_duplication_rate < 1.0`
   keeps Add and Mul operand IDs distinct during construction and settled rewrites.
 - Raising `max_ast_instances` should raise `max_gate_ast_multiplicity`.
@@ -412,6 +414,7 @@ separate flag namespace; its flags are tabled under
 | `--signed-arithmetic-prob` | 0.0   | Probability of choosing a signed operation at a scalar gate decision |
 | `--guarded-arithmetic-prob` | 0.0  | Probability of choosing guarded division, remainder, square or cube at a scalar gate decision with width 2–8 |
 | `--extended-logic-prob` | 0.0 | Probability of choosing logical connectives, negated reductions, bitwise XNOR or case comparisons |
+| `--bit-query-prob` | 0.0 | Probability of choosing `$countones`, `$onehot` or `$onehot0` at a compatible result width |
 | `--gate-bitwise-weight` | 3        | Relative weight for bitwise gate selection      |
 | `--gate-arith-weight`   | 2        | Relative weight for arithmetic ops              |
 | `--gate-struct-weight`  | 1        | Relative weight for structured ops (mux, selectable `Slice` / `Concat`, etc.)  |
@@ -2747,6 +2750,7 @@ Schema `1.61` adds native integer output counts by type.
 Schema `1.62` adds direct multidimensional packed-array port counts.
 Schema `1.63` adds counts for packed unions on DUT output drives.
 Schema `1.64` adds counts for elaboration-time `$bits` and `$clog2` width queries.
+Schema `1.65` adds retained combinational bit query counts.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

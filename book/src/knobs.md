@@ -721,6 +721,30 @@ The example emits two declarations using `$bits` on the two outputs.
 [guarded power tables](construct-inventory.md#guarded-arithmetic-forms).
 Design totals sum each query across emitted definitions.
 
+### Combinational bit queries
+
+`bit_query_prob` defaults to zero. A compatible gate choice can select
+`$onehot` or `$onehot0` for a one-bit result, or `$countones` for a
+two- to four-bit result. The picker chooses a count operand whose
+maximum population fits the result. For example, an eight-bit
+operand has a four-bit result. The other scalar feature selections
+run earlier in the picker.
+
+All three functions count known ones. X and Z contribute zero to
+that count. `$onehot` is true for exactly one known one, and
+`$onehot0` is true for at most one.
+[IEEE 1800-2023 §20.9](https://standards.ieee.org/ieee/1800/7743/)
+
+<!-- book-test: skip — runs the local CLI and writes an RTL sample -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 42 --min-inputs 4 --max-inputs 4 --min-width 1 --max-width 4 --min-outputs 8 --max-outputs 8 --max-depth 4 --bit-query-prob 0.75 --metrics > .cache/scratch/bit-queries.sv
+```
+
+`num_bit_query_gates` counts retained queries. `gates_by_kind`
+breaks the count down by name. Use `node_drivers` to see the operand
+reference and result width of a particular query.
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

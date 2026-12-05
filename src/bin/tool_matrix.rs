@@ -13409,7 +13409,8 @@ fn gate_kind_category(gate_kind: &str) -> &'static str {
         "eq" | "neq" | "lt" | "gt" | "le" | "ge" | "signed_lt" | "case_eq" | "case_neq" => {
             "compare"
         }
-        "red_and" | "red_or" | "red_xor" | "red_nand" | "red_nor" | "red_xnor" => "reduce",
+        "red_and" | "red_or" | "red_xor" | "red_nand" | "red_nor" | "red_xnor" | "countones"
+        | "onehot" | "onehot0" => "reduce",
         "logical_and" | "logical_or" => "logical",
         "shl" | "shr" | "ashl" | "ashr" => "shift",
         "mux" | "case_mux" | "casez_mux" | "for_fold_xor" | "for_fold_or" | "for_fold_and"

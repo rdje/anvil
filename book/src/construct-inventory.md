@@ -199,6 +199,16 @@ exponent at that table width.
 
 [Output width query example](knobs.md#elaboration-time-output-widths)
 
+## Combinational bit queries
+
+`--bit-query-prob` selects `$countones`, `$onehot`, and `$onehot0`.
+The count expression uses a sized cast, for example
+`3'($countones(a))` for a seven-bit operand. Each one-hot predicate
+returns one bit. Inline assignments, functions and tasks use the
+same expression forms.
+
+[Bit query examples and value domains](knobs.md#combinational-bit-queries)
+
 ## Memory forms
 
 The legacy templates use a full-word assignment and a registered read.

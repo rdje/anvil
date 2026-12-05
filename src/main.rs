@@ -209,6 +209,9 @@ struct Cli {
     /// Probability of choosing a logical, negated reduction, XNOR or case comparison gate.
     #[arg(long)]
     extended_logic_prob: Option<f64>,
+    /// Per-gate probability of a bit-count or one-hot query at an eligible width.
+    #[arg(long)]
+    bit_query_prob: Option<f64>,
     #[arg(long)]
     flop_prob: Option<f64>,
     #[arg(long)]
@@ -1218,6 +1221,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         signed_arithmetic_prob: cli.signed_arithmetic_prob,
         guarded_arithmetic_prob: cli.guarded_arithmetic_prob,
         extended_logic_prob: cli.extended_logic_prob,
+        bit_query_prob: cli.bit_query_prob,
         flop_prob: cli.flop_prob,
         share_prob: cli.share_prob,
         max_flops_per_module: cli.max_flops_per_module,

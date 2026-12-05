@@ -663,6 +663,12 @@ width substituted for `$bits`. The usual binary harness compares
 768 output tokens across six shapes, including the guarded power
 table case that uses `$clog2`.
 
+The bit-query witness extracts the actual generated expressions and
+compares all four-state input vectors for each operator at every
+operand width from two through eight. The checks compare the result
+to a count of bits exactly equal to one. Replacing `$onehot` with
+`$onehot0` fails on a zero count.
+
 <!-- book-test: skip — opt-in column requires iverilog + verilator on PATH; runtime is multi-minute even on the per-axis subset; documented in the verification log of DIFFERENTIAL-SIMULATION.3b.2 -->
 ```bash
 # Add the diff-sim column to a tool_matrix run

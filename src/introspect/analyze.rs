@@ -2714,6 +2714,7 @@ fn gate_op_str(op: &GateOp) -> &'static str {
         GateOp::Guarded(op) => op.name(),
         GateOp::Power(exponent) => exponent.name(),
         GateOp::Logic(op) => op.name(),
+        GateOp::BitQuery(op) => op.name(),
     }
 }
 

@@ -158,6 +158,8 @@ knob_ids! {
     GuardedArithmeticProb => "guarded_arithmetic_prob", "datapath";
     /// `Config::extended_logic_prob` chooses the logical, reduction, XNOR and case comparison forms.
     ExtendedLogicProb => "extended_logic_prob", "datapath";
+    /// `Config::bit_query_prob` chooses count and one-hot system functions.
+    BitQueryProb => "bit_query_prob", "datapath";
     /// `Config::constant_prob` — chance that a forced leaf without a
     /// matching-width signal becomes a fresh constant instead of a
     /// width-adapter from an existing dep-bearing source.

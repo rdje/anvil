@@ -155,6 +155,11 @@ fn exact_gate_value(
     };
 
     match op {
+        GateOp::BitQuery(query)
+            if operands.len() == 1 && m.nodes[operands[0] as usize].width() <= 128 =>
+        {
+            exact_operand(memo, operands[0]).map(|value| query.evaluate(value))
+        }
         GateOp::Logic(logic) if operands.len() == logic.arity() => {
             let input_width = m.nodes[operands[0] as usize].width();
             if width > 128

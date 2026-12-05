@@ -70,7 +70,10 @@ fn is_width_generic(module: &Module, design: u32) -> bool {
             *width == design
                 && !matches!(
                     op,
-                    GateOp::Slice { .. } | GateOp::Concat | GateOp::ForFold { .. }
+                    GateOp::Slice { .. }
+                        | GateOp::Concat
+                        | GateOp::ForFold { .. }
+                        | GateOp::BitQuery(_)
                 )
         }
         // Constant: fixed-width literal, not width-generic.

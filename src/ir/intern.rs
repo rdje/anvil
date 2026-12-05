@@ -894,6 +894,14 @@ impl Module {
         };
 
         match op {
+            GateOp::BitQuery(query) if operands.len() == 1 => {
+                let (input_width, value) = const_of(operands[0], &self.nodes)?;
+                if input_width == 0 || width != query.result_width(input_width) {
+                    return None;
+                }
+                self.peephole_rewrites_applied += 1;
+                Some(self.intern_constant(width, query.evaluate(value)))
+            }
             GateOp::Logic(logic) if width <= 128 && operands.len() == logic.arity() => {
                 let (input_width, first) = const_of(operands[0], &self.nodes)?;
                 let second = match operands.get(1) {

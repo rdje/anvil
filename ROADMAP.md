@@ -926,6 +926,10 @@ artifact: `anvil-tool-matrix-phase5-p1/tool_matrix_report.json`.
 that sizes a forwarding declaration from the elaborated output type.
 The same expression sizes both members of an enabled packed union.
 
+`CAPABILITY-BREADTH-EXPANSION.7h.2` adds combinational bit queries on
+ordinary cones. The count result has enough bits for every possible
+operand value, and the one-hot predicates return one bit.
+
 ## Phase 5b — Synthesizable aggregates (done)
 
 **Status:** done as of 2026-05-18 (exit criteria met and banked at

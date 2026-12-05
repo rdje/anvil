@@ -595,6 +595,7 @@ fn evaluate_node_under_assignment(
                     .fold(1u128, |acc, v| acc.wrapping_mul(v) & width_mask),
                 GateOp::Guarded(op) => op.evaluate(&operand_values),
                 GateOp::Power(exponent) => exponent.evaluate(operand_values[0], width_mask),
+                GateOp::BitQuery(query) => query.evaluate(operand_values[0]),
                 GateOp::Signed(signed) => signed.evaluate(
                     &operand_values,
                     m.nodes[operands[0] as usize].width(),

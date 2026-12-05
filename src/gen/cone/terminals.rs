@@ -16,8 +16,8 @@ use crate::config::Config;
 use crate::gen::pool::{PoolEntry, SignalPool};
 use crate::gen::Generator;
 use crate::ir::{
-    DepSet, GateOp, GuardedOp, KnobId, LogicOp, Module, Node, NodeId, PowerExponent, SignedOp,
-    MAX_POWER_WIDTH,
+    BitQueryOp, DepSet, GateOp, GuardedOp, KnobId, LogicOp, Module, Node, NodeId, PowerExponent,
+    SignedOp, MAX_POWER_WIDTH,
 };
 use rand::Rng;
 use tracing::{instrument, trace, warn};
@@ -623,6 +623,18 @@ pub(crate) fn pick_gate(g: &mut Generator, m: &mut Module, target_width: u32) ->
         return Logic(operations[g.rng.gen_range(0..operations.len())]);
     }
 
+    let bit_query_probability = g.cfg.bit_query_prob;
+    if bit_query_probability > 0.0
+        && (1..=4).contains(&target_width)
+        && roll_knob(g, m, KnobId::BitQueryProb, bit_query_probability)
+    {
+        if target_width > 1 {
+            return BitQuery(BitQueryOp::CountOnes);
+        }
+        let operations = [BitQueryOp::OneHot, BitQueryOp::OneHot0];
+        return BitQuery(operations[g.rng.gen_range(0..operations.len())]);
+    }
+
     #[derive(Clone, Copy)]
     enum GateBucket {
         Bitwise,
@@ -812,6 +824,12 @@ pub(crate) fn input_widths_for(
             vec![rng.gen_range(2..=8)]
         }
         Logic(LogicOp::Xnor) => vec![out_w, out_w],
+        BitQuery(BitQueryOp::CountOnes) => {
+            let min = 1u32 << (out_w - 1);
+            let max = (2 * min - 1).min(8);
+            vec![rng.gen_range(min..=max)]
+        }
+        BitQuery(BitQueryOp::OneHot | BitQueryOp::OneHot0) => vec![rng.gen_range(2..=8)],
         Shl | Shr | Signed(SignedOp::ShiftLeft | SignedOp::ShiftRight) => vec![out_w, 8],
         Slice { hi, .. } => vec![hi.saturating_add(2)],
         Concat => {

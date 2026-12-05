@@ -28573,3 +28573,11 @@ projection is enabled. The query tracks the child port's elaborated
 width after a parameter override. Guarded power tables already use
 `$clog2` once per retained table width, even when two exponents share it.
 Their metric and renderer read the same exponent groups.
+
+The bit-query picker uses one-bit results for one-hot predicates and
+two- to four-bit results for complete population counts. Operand
+width follows the result width, and validation checks the full count
+fits. The parameterization soundness check excludes bit queries
+because changing the operand width can change the natural count
+width. The SV renderer sizes the count explicitly in inline, function,
+and task contexts.

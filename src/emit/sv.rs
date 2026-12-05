@@ -7,9 +7,9 @@
 
 use crate::config::{InstanceConnectionStyle, IntegerOutputType, OutputGenerateForm, SvVersion};
 use crate::ir::{
-    AggregateGroup, AggregateKind, AggregateLayout, Design, Direction, Flop, ForFoldKind, GateOp,
-    GuardedOp, Instance, InstanceId, InstanceRole, LogicOp, MemKind, Module, Node, NodeId, Port,
-    PortId, PowerExponent, ResetKind, SignedOp,
+    AggregateGroup, AggregateKind, AggregateLayout, BitQueryOp, Design, Direction, Flop,
+    ForFoldKind, GateOp, GuardedOp, Instance, InstanceId, InstanceRole, LogicOp, MemKind, Module,
+    Node, NodeId, Port, PortId, PowerExponent, ResetKind, SignedOp,
 };
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
@@ -1711,6 +1711,7 @@ fn gate_kind_name(op: GateOp) -> &'static str {
         Guarded(op) => op.name(),
         Power(exponent) => exponent.name(),
         Logic(op) => op.name(),
+        BitQuery(op) => op.name(),
     }
 }
 
@@ -2315,6 +2316,15 @@ fn render_logic_op(op: LogicOp, operand: impl Fn(usize) -> String) -> String {
     }
 }
 
+fn render_bit_query(op: BitQueryOp, width: u32, m: &Module, operand: String) -> String {
+    let application = format!("${}({operand})", op.name());
+    if op == BitQueryOp::CountOnes {
+        format!("{}'({application})", cast_width(m, width))
+    } else {
+        application
+    }
+}
+
 fn render_signed_op(
     op: SignedOp,
     width: u32,
@@ -2392,6 +2402,7 @@ fn render_gate(
         RedOr => format!("|({})", a(0)),
         RedXor => format!("^({})", a(0)),
         Logic(op) => render_logic_op(op, a),
+        BitQuery(op) => render_bit_query(op, width, m, a(0)),
         Shl => format!("{} << {}", a(0), a(1)),
         Shr => format!("{} >> {}", a(0), a(1)),
         Guarded(op) => render_guarded_op(op, width, m, a),
@@ -2494,6 +2505,7 @@ fn render_gate_function_body(op: GateOp, operand_widths: &[u32], width: u32, m: 
         RedOr => format!("|({})", p(0)),
         RedXor => format!("^({})", p(0)),
         Logic(op) => render_logic_op(op, p),
+        BitQuery(op) => render_bit_query(op, width, m, p(0)),
         Shl => format!("{} << {}", p(0), p(1)),
         Shr => format!("{} >> {}", p(0), p(1)),
         Guarded(op) => render_guarded_op(op, width, m, p),
@@ -2668,6 +2680,7 @@ fn render_cone_gate_expr(
         RedOr => format!("|({})", r(0)),
         RedXor => format!("^({})", r(0)),
         Logic(op) => render_logic_op(op, r),
+        BitQuery(op) => render_bit_query(op, width, m, r(0)),
         Shl => format!("{} << {}", r(0), r(1)),
         Shr => format!("{} >> {}", r(0), r(1)),
         Guarded(op) => render_guarded_op(op, width, m, r),

@@ -46,6 +46,9 @@ pub struct Metrics {
     /// Retained logical connectives, negated reductions, XNOR and case comparisons.
     #[serde(default)]
     pub num_extended_logic_gates: usize,
+    /// Retained count-one and one-hot bit queries.
+    #[serde(default)]
+    pub num_bit_query_gates: usize,
     pub num_constants: usize,
     pub num_primary_inputs: usize,
     pub num_flop_q_refs: usize,
@@ -709,6 +712,9 @@ pub struct DesignMetrics {
     /// Retained extended logic gates across emitted module definitions.
     #[serde(default)]
     pub num_extended_logic_gates: usize,
+    /// Retained bit query gates across emitted definitions.
+    #[serde(default)]
+    pub num_bit_query_gates: usize,
     /// Instance array declarations across emitted module definitions.
     #[serde(default)]
     pub num_emitted_instance_arrays: usize,
@@ -1474,6 +1480,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
                 out.num_guarded_arithmetic_gates +=
                     usize::from(matches!(op, GateOp::Guarded(_) | GateOp::Power(_)));
                 out.num_extended_logic_gates += usize::from(matches!(op, GateOp::Logic(_)));
+                out.num_bit_query_gates += usize::from(matches!(op, GateOp::BitQuery(_)));
                 let kind = gate_kind_name(*op).to_string();
                 *out.gates_by_kind.entry(kind.clone()).or_insert(0) += 1;
 
@@ -1931,12 +1938,14 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
     let mut num_signed_gates = 0;
     let mut num_guarded_arithmetic_gates = 0;
     let mut num_extended_logic_gates = 0;
+    let mut num_bit_query_gates = 0;
     for node in design.modules.iter().flat_map(|module| &module.nodes) {
         if let Node::Gate { op, .. } = node {
             match op {
                 GateOp::Signed(_) => num_signed_gates += 1,
                 GateOp::Guarded(_) | GateOp::Power(_) => num_guarded_arithmetic_gates += 1,
                 GateOp::Logic(_) => num_extended_logic_gates += 1,
+                GateOp::BitQuery(_) => num_bit_query_gates += 1,
                 _ => {}
             }
         }
@@ -1982,6 +1991,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_signed_gates,
         num_guarded_arithmetic_gates,
         num_extended_logic_gates,
+        num_bit_query_gates,
         num_emitted_instance_arrays,
         num_emitted_instance_array_elements,
         num_emitted_gate_primitives,
@@ -3763,6 +3773,7 @@ fn evaluate_semantic_module_node(
                     module.nodes[operands[0] as usize].width(),
                     width_mask,
                 ),
+                GateOp::BitQuery(query) => query.evaluate(operand_values[0]),
                 GateOp::Eq => (operand_values[0] == operand_values[1]) as u128,
                 GateOp::Neq => (operand_values[0] != operand_values[1]) as u128,
                 GateOp::Lt => (operand_values[0] < operand_values[1]) as u128,
@@ -4132,7 +4143,7 @@ pub(crate) fn canonical_module_signature(module: &Module) -> u64 {
 }
 
 fn gate_op_kind_tag(op: GateOp) -> u32 {
-    use crate::ir::LogicOp;
+    use crate::ir::{BitQueryOp, LogicOp};
     use GateOp::*;
     match op {
         And => 0,
@@ -4179,6 +4190,9 @@ fn gate_op_kind_tag(op: GateOp) -> u32 {
         Logic(LogicOp::Xnor) => 41,
         Logic(LogicOp::CaseEq) => 42,
         Logic(LogicOp::CaseNeq) => 43,
+        BitQuery(BitQueryOp::CountOnes) => 44,
+        BitQuery(BitQueryOp::OneHot) => 45,
+        BitQuery(BitQueryOp::OneHot0) => 46,
     }
 }
 
@@ -4221,6 +4235,7 @@ fn gate_kind_name(op: GateOp) -> &'static str {
         Guarded(op) => op.name(),
         Power(exponent) => exponent.name(),
         Logic(op) => op.name(),
+        BitQuery(op) => op.name(),
     }
 }
 

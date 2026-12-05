@@ -31,19 +31,19 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.64",
+  "schema_version": "1.65",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
     "seed": 42,
     "lane": "dut",
     "knobs": { "…": "the full effective Config" },
-    "run_id": "43f4fc25a877a419"
+    "run_id": "9f22c1dde891a59e"
   },
   "artifact": {
     "kind": "module",
     "top": "mod_42_0000",
-    "sv": { "uri": "anvil://artifact/43f4fc25a877a419/sv", "bytes": 80383 },
+    "sv": { "uri": "anvil://artifact/9f22c1dde891a59e/sv", "bytes": 80383 },
     "sv_sha256": null,
     "manifest": null
   },
@@ -64,7 +64,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.64`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.65`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -284,6 +284,13 @@ unions declared on output drives. The design metric sums definitions.
 guarded power tables. Each module contributes one `$clog2` query
 per distinct table width. [Elaboration-time output widths](knobs.md#elaboration-time-output-widths)
 
+### Combinational bit queries (schema `1.65`)
+
+`num_bit_query_gates` counts retained `$countones`, `$onehot`,
+and `$onehot0` operations. The design metric sums definitions.
+`gates_by_kind` and `node_drivers` identify each operator by name.
+[Combinational bit queries](knobs.md#combinational-bit-queries)
+
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
 `coverage_readout` is the **read** half of coverage steering
@@ -424,7 +431,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.64`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.65`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 
