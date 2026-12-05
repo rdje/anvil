@@ -205,6 +205,8 @@ knob_ids! {
     FlopSyncResetProb => "flop_sync_reset_prob", "state";
     /// `Config::flop_resetless_prob` — absence of reset for ordinary flops.
     FlopResetlessProb => "flop_resetless_prob", "state";
+    /// `Config::flop_enable_prob` — explicit capture condition for ordinary flops.
+    FlopEnableProb => "flop_enable_prob", "state";
 
     // --- `motifs` (COVERAGE-STEERED-GENERATION.4b.1, decision 0035) ------
     // These seven select *what kind of module this is*. Each rolls at most

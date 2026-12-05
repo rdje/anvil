@@ -463,11 +463,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.6.2 — carry authored flop enables through the IR`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.6.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Generate ordinary flops with a controllable enable through CLI, Config and MCP.`
   Acceptance: `Use a default-off probability and a controllable data input, including a one-bit projection when needed. Preserve the default RNG stream and the behavior of dedicated CDC and hierarchy flops. Verify legacy config, flat and hierarchical generation, mixed control forms, and both capture and hold through public paths.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. A focused generator test checks scalar and wide primary enable sources. Config override and older-config tests pass. Zero probability skips random draws. Four default, one resetless and one synchronous CLI case match aaf42d07, explicit zero matches the default cases, and the previous config works with the same CLI seed. All six canonical release exports match. The invalid 1.01 value fails before stdout. MCP generate/read and analysis agree with CLI for 0/32, 4/4 and 2/4 enabled flops across default, resetless and mixed runs. Seed 11 emits an independently controllable one-bit enable and Icarus observes x, 1, 1, 1, 0 across disabled, capture, disabled, unknown and capture steps. Verilator lint accepts this generated DUT. Icarus elaborates mixed, two-domain, hierarchy and registered-route cases. A depth-one hierarchy retains 12 enables across four definitions. Seed 1 has one guarded source and three unguarded CDC stages. The registered-route fixture keeps two dedicated parent flops unguarded while enabling eight ordinary leaf flops.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.6.3 — generate data-input flop enables`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.6.4`
   Status: `pending`
@@ -577,7 +577,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.5.5 | `CAPABILITY-BREADTH-EXPANSION.7a.5.5` | `done` | Schema 1.35 counts resetless flops and the matrix verifies the form. |
 | 1.6.1 | `CAPABILITY-BREADTH-EXPANSION.7a.6.1` | `done` | The Icarus copy initializes guarded resetless flops. |
 | 1.6.2 | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | `done` | The authored guard survives compaction and controls the state update. |
-| 1.6.3 | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | `pending` | Add default-off generation through the public entry points. |
+| 1.6.3 | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | `done` | CLI, Config and MCP generate an ordinary flop enable from a data-input bit. |
 | 1.6.4 | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | `pending` | Measure retained enables and verify the inferred cells. |
 | 2 | `CAPABILITY-BREADTH-EXPANSION.7b` | `pending` | Changes what a design computes, and it is where tools disagree. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
@@ -780,6 +780,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | Config and generator tests, default bytes, MCP round trip, Icarus capture and hierarchy controls, Verilator lint, pinned hygiene and pinned mdBook. | Public inputs control capture and hold. CLI and MCP produce identical RTL, and dedicated registered routes retain their schedule. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | Two targeted Rust tests, public authored IR timing, three tool checks, six release export pairs, pinned hygiene and pinned mdBook. | The enabled forms hold or capture at the declared edge, reset has priority, and Yosys infers the three expected enable cells. The six default outputs match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.1` | Public two-simulator comparison before and after the change, original RTL byte comparison, focused mixed-module test, pinned hygiene and pinned mdBook. | Seven of eight defined values differed before the change. All eight agree from the shared start, and the original RTL bytes match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5.5` | Two focused Rust checks, CLI and MCP metrics, twelve matrix units and a one-bit generated capture. | All four tool columns pass 12/0. Icarus observes unknown startup and clock capture, both simulators agree from the controlled start, and Yosys infers one resetless register. |
@@ -826,6 +827,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | `CAPABILITY-BREADTH-EXPANSION.7a.6.3 — generate data-input flop enables` | Ordinary flops can use an existing primary input bit as their enable. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | `CAPABILITY-BREADTH-EXPANSION.7a.6.2 — carry authored flop enables through the IR` | Preserves optional one-bit guards through validation, liveness, analysis, identity and emission. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.1` | `CAPABILITY-BREADTH-EXPANSION.7a.6.1 — align guarded resetless simulator starts` | Initializes guarded resetless registers only in the comparison copy. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.5.5` | `CAPABILITY-BREADTH-EXPANSION.7a.5.5 — count and gate resetless flops` | Adds the metric and completes the resetless generation lane. |

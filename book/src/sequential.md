@@ -64,6 +64,32 @@ the same guarded update with their own clock and reset event rules. The
 enable remains a dependency during compaction, and the state sharing
 proof compares the condition as part of the update.
 
+Set `--flop-enable-prob` to a value from `0.0` to `1.0` to enable
+ordinary generated flops. The generator uses bit 0 of an existing data
+input. This seed emits one falling-edge flop with `i_0` as its enable,
+`i_1` as its data, and `o_0` as its output.
+
+```bash
+cargo run --release -- --seed 11 --flop-enable-prob 1 --flop-resetless-prob 1 \
+  --falling-edge-clock --flop-prob 1 --flop-qfeedback-prob 0 --max-depth 1 \
+  --max-flops-per-module 1 --min-inputs 2 --max-inputs 2 --min-outputs 1 \
+  --max-outputs 1 --min-width 1 --max-width 1 --constant-prob 0 \
+  --terminal-reuse-prob 1 --min-mux-arms 2 --max-mux-arms 2
+```
+
+```systemverilog
+always_ff @(negedge clk_n) begin
+    if (i_0) flop_0 <= i_1;
+end
+```
+
+With `i_0` low, the first falling edge leaves `o_0` unknown. Set
+`i_0` and `i_1` high to capture 1 on the next falling edge. Lower
+both inputs to hold 1, then raise `i_0` to capture 0. The setting is
+independent of reset timing, reset polarity, and clock edge. CDC
+synchronizers and dedicated registered hierarchy routes capture on
+their existing schedules.
+
 Set `flop_resetless_prob` to select ordinary flops that capture D without
 a reset. The generator checks this probability first, then uses
 `flop_sync_reset_prob` for the remaining ordinary flops. At

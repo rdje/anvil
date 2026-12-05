@@ -1403,6 +1403,48 @@ mod tests {
     }
 
     #[test]
+    fn generated_flop_enables_use_primary_data_inputs() {
+        for width in [1, 4] {
+            let module = Generator::new(Config {
+                seed: 44,
+                min_inputs: 2,
+                max_inputs: 2,
+                min_width: width,
+                max_width: width,
+                flop_prob: 1.0,
+                max_flops_per_module: 4,
+                max_depth: 4,
+                flop_enable_prob: 1.0,
+                flop_resetless_prob: 1.0,
+                falling_edge_clock: true,
+                ..Config::default()
+            })
+            .generate_module();
+            crate::ir::validate::validate(&module).unwrap();
+            assert!(!module.flops.is_empty());
+            for flop in &module.flops {
+                let enable = flop.enable.expect("every ordinary flop has an enable");
+                let node = &module.nodes[enable as usize];
+                assert_eq!(node.width(), 1);
+                let source = match node {
+                    Node::Gate {
+                        op: GateOp::Slice { hi: 0, lo: 0 },
+                        operands,
+                        ..
+                    } if width == 4 => &module.nodes[operands[0] as usize],
+                    source => source,
+                };
+                let Node::PrimaryInput { port, .. } = source else {
+                    panic!("expected a primary data input, got {source:?}");
+                };
+                assert!(module
+                    .emitted_data_input_ports()
+                    .any(|input| input.id == *port));
+            }
+        }
+    }
+
+    #[test]
     fn parent_decision_repair_uses_local_fallback_and_rejects_child_feedback() {
         let input = 0;
         let literal = 1;

@@ -116,6 +116,9 @@ Matching D inputs establish equality only when the flops capture them.
 `flop_resetless_prob` selects ordinary resetless flops before the
 synchronous-reset roll. The generator removes an unused reset after
 the retained flops and child bindings are known.
+`flop_enable_prob` gives ordinary flops a guard on an existing data-input
+bit. Zero skips the enable roll and source selection. Dedicated CDC and
+registered hierarchy flops continue to capture on their normal edges.
 Metrics count retained falling-edge flops by clock domain, resetless flops
 by reset kind, and active-high asynchronous flops by reset port and kind.
 The focused matrix covers synchronous reset, active-high asynchronous reset,

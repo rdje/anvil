@@ -28126,3 +28126,13 @@ module signature includes the condition when present. Support queries
 visit both cones, so a signal used only for the enable still reaches
 the register. The state facts retain reset-defined information for an
 update whose condition is known to be zero.
+
+## 2026-12-05 — Select ordinary flop enables from data input bits
+
+The ordinary flop allocator rolls `flop_enable_prob` and selects a
+primary data input as its enable source. The low bit gives a one-bit
+condition without introducing a port or relying on another flop's
+startup state. The same width adapter and signal pool manage this
+slice as other gate operands. The zero setting skips the roll and
+source selection. Dedicated CDC and registered hierarchy constructors
+leave the enable unset.

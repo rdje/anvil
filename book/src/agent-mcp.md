@@ -497,7 +497,8 @@ for every flop):
   to `generate` and `analyze` to inspect the emitted flop's provenance.
 - An explicitly enabled flop includes the condition's `enable_node`. The
   `output_support` query for its `flop:<id>` target includes both the data
-  and enable cones.
+  and enable cones. Set `flop_enable_prob` in the same full config used
+  for `generate` and `analyze` to query an enabled generated DUT.
 - Served as `anvil://artifact/<run_id>/analysis/flop_reset_provenance`; an unknown
   `"flop:<id>"` → `-32602`. A flopless module yields an empty result (no flops to
   report), not an error.

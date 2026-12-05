@@ -27,6 +27,7 @@ the knobs you're most likely to touch day-to-day:
 | `--min-width` / `--max-width` | 1 / 32   | Port and internal-wire width range.                   |
 | `--max-depth`                 | 6        | Maximum cone recursion depth.                         |
 | `--flop-prob`                 | 0.15     | Probability that a recursion point becomes a flop.    |
+| `--flop-enable-prob`          | 0.0      | Probability of a data-input enable on an ordinary flop. |
 | `--share-prob`                | 0.3      | Probability of sharing an existing signal vs recursing. |
 | `--construction-strategy`     | interleaved | How module logic is constructed (see below).     |
 | `--factorization-level`       | e-graph  | Dial along the sharing chain: none / cse / operand-unique / commutative / associative / constant-fold / peephole / e-graph. |
@@ -246,6 +247,12 @@ Control flop emission and D-input mux shape.
   reset for DUT cone flops selected to have a reset. Default `0.0`.
   `num_sync_reset_flops` counts the synchronous-reset flops present after
   generation and cleanup.
+- `flop_enable_prob` — per-flop probability of a capture enable for an
+  ordinary DUT cone flop with a data input available. The enable uses
+  bit 0 of a selected data input, leaving the module interface free of
+  dedicated enable ports. Use `--flop-enable-prob` or supply the field in
+  the full CLI or MCP JSON config. Default `0.0` keeps unconditional
+  capture and consumes no enable-selection draws.
 - `active_high_reset` — use active-high reset ports for the entire DUT.
   Default `false` preserves active-low `rst_n` and `rst_n_b`. Set
   `--active-high-reset` or set `active_high_reset: true` in the CLI or MCP
@@ -1408,6 +1415,7 @@ Config {
     flop_qfeedback_prob: 0.5,
     flop_sync_reset_prob: 0.0,
     flop_resetless_prob: 0.0,
+    flop_enable_prob: 0.0,
     active_high_reset: false,
     falling_edge_clock: false,
     flop_mux_encoding_prob: 0.5,

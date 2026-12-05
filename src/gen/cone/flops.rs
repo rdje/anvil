@@ -10,14 +10,14 @@
 
 use super::{
     build_cone_with_retry, make_and, make_constant, make_eq_const, make_mux, make_none_selected,
-    or_reduce_terms, replicate_to_width, roll_knob, FlopWorklist,
+    make_width_adapter, or_reduce_terms, replicate_to_width, roll_knob, FlopWorklist,
 };
 use crate::gen::pool::SignalPool;
 use crate::gen::Generator;
 use crate::ir::{
     DepSet, Flop, FlopId, FlopKind, FlopMux, KnobId, Module, MuxArm, Node, NodeId, ResetKind,
 };
-use rand::Rng;
+use rand::{seq::IteratorRandom, Rng};
 use tracing::{instrument, warn};
 
 #[instrument(level = "debug", skip(g, m, pool, worklist))]
@@ -260,6 +260,7 @@ pub(crate) fn build_flop_leaf(
     } else {
         ResetKind::Async
     };
+    let enable = build_flop_enable(g, m, pool);
     m.flops.push(Flop {
         id: flop_id,
         width,
@@ -267,7 +268,7 @@ pub(crate) fn build_flop_leaf(
         q: q_node_id,
         reset_val,
         reset_kind,
-        enable: None,
+        enable,
         kind,
         mux: FlopMux::None,
     });
@@ -275,6 +276,36 @@ pub(crate) fn build_flop_leaf(
     pool.add(q_node_id, width, virtual_deps);
     worklist.push(flop_id);
     q_node_id
+}
+
+fn build_flop_enable(g: &mut Generator, m: &mut Module, pool: &mut SignalPool) -> Option<NodeId> {
+    let probability = g.cfg.flop_enable_prob;
+    if probability == 0.0
+        || m.emitted_data_input_ports().next().is_none()
+        || !roll_knob(g, m, KnobId::FlopEnableProb, probability)
+    {
+        return None;
+    }
+
+    let (node, width, port) = pool
+        .iter()
+        .filter_map(|entry| {
+            let Node::PrimaryInput { port, width } = m.nodes[entry.node as usize] else {
+                return None;
+            };
+            (!m.is_declared_clock_port(port)
+                && !m.declared_reset_ports().any(|reset| reset == port))
+            .then_some((entry.node, width, port))
+        })
+        .choose(&mut g.rng)?;
+    Some(make_width_adapter(
+        m,
+        pool,
+        node,
+        width,
+        DepSet::from_port(port),
+        1,
+    ))
 }
 
 pub(crate) fn pick_reset_value(g: &mut Generator, width: u32) -> u128 {

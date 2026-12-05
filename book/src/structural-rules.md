@@ -265,7 +265,8 @@ K=N multi-clock path declares N clock and reset pairs and
 tags every flop with a domain index. Each flop gets its clock edge and
 reset polarity from that domain's declared input ports.
 A flop's optional one-bit enable guards capture on the selected edge.
-Its domain reset takes priority over that condition.
+Its domain reset takes priority over that condition. `flop_enable_prob`
+selects ordinary flops that use a data-input bit as the enable.
 
 **Why:** this matches real production synchronous-design practice
 and keeps generated modules within the scope that synthesis and
