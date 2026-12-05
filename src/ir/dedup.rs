@@ -994,6 +994,66 @@ mod tests {
     }
 
     #[test]
+    fn structural_dedup_checks_memory_bindings_and_fsm_tables() {
+        use crate::ir::{Fsm, FsmEncoding, MemKind, Memory};
+
+        let mut memory = stateful_leaf("memory_a");
+        memory.flops.clear();
+        memory.nodes[1] = Node::MemRead { mem: 0, width: 1 };
+        let zero = memory.nodes.len() as u32;
+        memory.nodes.push(Node::Constant { width: 1, value: 0 });
+        let one = memory.nodes.len() as u32;
+        memory.nodes.push(Node::Constant { width: 1, value: 1 });
+        memory.memories.push(Memory {
+            id: 0,
+            addr_width: 1,
+            data_width: 1,
+            kind: MemKind::SimpleDualPort,
+            we: one,
+            waddr: 0,
+            wdata: 0,
+            raddr: zero,
+        });
+        let mut alternate_address = memory.clone();
+        alternate_address.name = "memory_b".into();
+        alternate_address.memories[0].raddr = one;
+
+        let mut fsm = stateful_leaf("fsm_a");
+        fsm.flops.clear();
+        fsm.nodes[1] = Node::FsmOut { fsm: 0, width: 1 };
+        fsm.fsms.push(Fsm {
+            id: 0,
+            num_states: 2,
+            encoding: FsmEncoding::Binary,
+            sel: 0,
+            sel_width: 1,
+            transitions: vec![vec![0, 1], vec![1, 0]],
+            outputs: vec![0, 1],
+            out_width: 1,
+            mealy_outputs: None,
+        });
+        let mut alternate_output = fsm.clone();
+        alternate_output.name = "fsm_b".into();
+        alternate_output.fsms[0].outputs[0] = 1;
+
+        for (left, right) in [(memory, alternate_address), (fsm, alternate_output)] {
+            let top = stateful_delay_top(&left.name, &right.name);
+            let mut design = Design {
+                top: top.name.clone(),
+                modules: vec![top, left, right],
+            };
+            crate::ir::validate::validate_design(&design).unwrap();
+            assert_eq!(dedup_modules(&mut design), 0);
+
+            let mut identical = design.modules[1].clone();
+            identical.name.clone_from(&design.modules[2].name);
+            design.modules[2] = identical;
+            assert_eq!(dedup_modules(&mut design), 1);
+            crate::ir::validate::validate_design(&design).unwrap();
+        }
+    }
+
+    #[test]
     fn module_dedup_keeps_distinct_clock_and_reset_behavior() {
         let low = delay2_leaf("leaf_a", false);
         let mut high = delay2_leaf("leaf_b", false);

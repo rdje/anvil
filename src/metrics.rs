@@ -614,17 +614,9 @@ pub struct DesignMetrics {
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
-    /// `design.modules`, in the same order. Two modules with the
-    /// same signature have isomorphic ports, nodes, drives, flops,
-    /// and instance interfaces (instance child-module names are
-    /// excluded from the hash, so structurally-identical modules
-    /// are detected even when their instance graphs reference
-    /// distinctly-named children).
-    ///
-    /// This is the first slice of hierarchy-aware identity: pure
-    /// observation, no behaviour change. Future slices will use
-    /// these signatures to dedupe `Design::modules` at construction
-    /// time when `IdentityMode::NodeId` is active.
+    /// `design.modules`, in the same order. It covers ports, nodes, drives,
+    /// flops, memories, FSMs and instance interfaces. The signature omits
+    /// child-module names so renamed instances can share a signature.
     pub canonical_module_signatures: Vec<u64>,
     /// One deterministic bounded-semantic signature per module when
     /// the module is inside the current semantic proof boundary:
@@ -3693,6 +3685,45 @@ pub(crate) fn canonical_module_signature(module: &Module) -> u64 {
         h = fnv1a_64_extend(h, b"flop enables");
         for flop in &module.flops {
             h = fnv1a_64_u64(h, flop.enable.map_or(u64::MAX, u64::from));
+        }
+    }
+    if !module.memories.is_empty() {
+        h = fnv1a_64_extend(h, b"memory definitions");
+        h = fnv1a_64_u64(h, module.clock.map_or(u64::MAX, u64::from));
+        h = fnv1a_64_u64(h, module.memories.len() as u64);
+        for mem in &module.memories {
+            h = fnv1a_64_u32(h, mem.kind as u32);
+            h = fnv1a_64_u32(h, mem.addr_width);
+            h = fnv1a_64_u32(h, mem.data_width);
+            for source in [mem.we, mem.waddr, mem.wdata, mem.raddr] {
+                h = fnv1a_64_u32(h, source);
+            }
+        }
+    }
+    if !module.fsms.is_empty() {
+        h = fnv1a_64_extend(h, b"FSM definitions");
+        h = fnv1a_64_u64(h, module.clock.map_or(u64::MAX, u64::from));
+        h = fnv1a_64_u64(h, module.reset.map_or(u64::MAX, u64::from));
+        h = fnv1a_64_u64(h, module.fsms.len() as u64);
+        for fsm in &module.fsms {
+            h = fnv1a_64_u32(h, fsm.encoding as u32);
+            h = fnv1a_64_u32(h, fsm.num_states);
+            h = fnv1a_64_u32(h, fsm.sel);
+            h = fnv1a_64_u32(h, fsm.sel_width);
+            h = fnv1a_64_u32(h, fsm.out_width);
+            for &next_state in fsm.transitions.iter().flatten() {
+                h = fnv1a_64_u32(h, next_state);
+            }
+            h = fnv1a_64_u32(h, u32::from(fsm.is_mealy()));
+            if let Some(outputs) = &fsm.mealy_outputs {
+                for &value in outputs.iter().flatten() {
+                    h = fnv1a_64_extend(h, &value.to_le_bytes());
+                }
+            } else {
+                for &value in &fsm.outputs {
+                    h = fnv1a_64_extend(h, &value.to_le_bytes());
+                }
+            }
         }
     }
     h

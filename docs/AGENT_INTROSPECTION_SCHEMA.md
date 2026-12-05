@@ -337,6 +337,9 @@ hierarchy (the `hierarchy_*` family); child-interface load (the
 mix; weighted child complexity; reuse histogram
 (`instantiated_module_histogram`).
 
+`canonical_module_signatures` includes the memory input bindings and the FSM
+transition and output tables for modules that contain those blocks.
+
 ### 6.4 `coverage` — adversarial-matrix coverage facts
 
 | | |

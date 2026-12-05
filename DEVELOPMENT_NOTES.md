@@ -28295,3 +28295,7 @@ renumbering the nodes. An authored module with a dead node before a source
 therefore failed validation after the sweep. Retained memories and FSMs
 now root their input cones and remap those references even when their
 outputs have no consumers.
+
+Structural module dedup now includes memory inputs and FSM tables in
+its signature. An authored read-address change and a change to an FSM
+output table each keep the affected child definition separate.

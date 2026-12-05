@@ -814,6 +814,12 @@ reset value keeps its established signature. The earlier focus scenario
 `phase4_recur_d2_canonical_module_signatures` per construction strategy
 anchors the instrumentation in the matrix.
 
+Current signatures also cover each memory's dimensions and bound inputs,
+and each FSM's clock and reset binding, encoding, selector, transitions and
+emitted output table. Structural dedup preserves children with different
+memory read addresses or different FSM output tables. Two children with
+identical state definitions can still share one module definition.
+
 The earlier `r84` bank extends the helper-budget axis above the previous
 budget-3 baseline. The focus scenario
 `phase4_recur_d2_parent_cone_instance_budget5` per construction strategy

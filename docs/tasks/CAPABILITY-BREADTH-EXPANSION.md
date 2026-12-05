@@ -624,7 +624,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Status: `active`
   Goal: `Memory forms: true dual port, partial write, asynchronous read.`
   Acceptance: `New memory kinds beyond the two fixed templates, kept inferrable. Compare what Yosys infers against each form.`
-  Children: `CAPABILITY-BREADTH-EXPANSION.7d.1`, `CAPABILITY-BREADTH-EXPANSION.7d.2a`, `CAPABILITY-BREADTH-EXPANSION.7d.2`, `CAPABILITY-BREADTH-EXPANSION.7d.3`, `CAPABILITY-BREADTH-EXPANSION.7d.4`, `CAPABILITY-BREADTH-EXPANSION.7d.5`, `CAPABILITY-BREADTH-EXPANSION.7d.6`, `CAPABILITY-BREADTH-EXPANSION.7d.7`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7d.1`, `CAPABILITY-BREADTH-EXPANSION.7d.2a`, `CAPABILITY-BREADTH-EXPANSION.7d.2b`, `CAPABILITY-BREADTH-EXPANSION.7d.2`, `CAPABILITY-BREADTH-EXPANSION.7d.3`, `CAPABILITY-BREADTH-EXPANSION.7d.4`, `CAPABILITY-BREADTH-EXPANSION.7d.5`, `CAPABILITY-BREADTH-EXPANSION.7d.6`, `CAPABILITY-BREADTH-EXPANSION.7d.7`
   Verification: `pending`
   Commit: `pending`
 
@@ -641,6 +641,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Acceptance: `Author a memory and an FSM with a dead node preceding a live source. Both validate before compaction and fail after it at 9e8f168c because compact_node_ids omits memory and FSM holders from remapping. Preserve all retained blocks' sources, repair their references and prove byte-identical RTL through compaction.`
   Verification: `2026-12-05. A standalone Rust caller validates authored memory and FSM modules before compaction at 9e8f168c. Dropping one earlier dead node changes the live IDs and validation then reports memory we width 2 instead of 1 and FSM selector width 8 instead of 1. The strengthened Rust checks independently reproduce undefined read-address and selector IDs in the old pass. Compaction now roots every retained memory input and FSM selector and remaps all five references. Both Rust checks pass with used and unused read outputs. The independent caller validates both shapes and sees identical emitted RTL before and after each sweep. Twelve generated default, memory, FSM and hierarchical-memory cases are byte-identical across the three strategies. All six canonical exports match. The existing inferrable memory pipeline check, pinned hygiene, all-targets and mdBook pass.`
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.2a — preserve compacted state inputs`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.2b`
+  Status: `done`
+  Goal: `Distinguish structurally different memory and FSM definitions.`
+  Acceptance: `A valid pair of memory children differing only in read address and a pair of FSM children differing only in an output table each merge at 1399b98f. Canonical signatures must account for the memory interface bindings and FSM tables and keep both children in each pair while still merging structurally identical definitions. Preserve the canonical default exports.`
+  Verification: `2026-12-05. A standalone caller builds two valid hierarchies. Changing just a memory read address or just one FSM output gives different RTL while the old structural signatures agree within each pair. The old dedup pass removes one definition and rewrites both instances to the survivor in each design. The corrected signatures preserve both definitions and both instance targets. The focused hierarchy test also verifies that truly identical memory or FSM definitions still merge. All 19 dedup tests, six byte-identical canonical exports, pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.2b — hash memory and FSM definitions`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.2`
   Status: `pending`
@@ -784,6 +791,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 3.5 | `CAPABILITY-BREADTH-EXPANSION.7c.6` | `done` | The paired proof fixtures establish clause counts and the current inventory records emitted spellings. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d.1` | `done` | The authored reference establishes timing, collision and inference contracts for all three forms. |
 | 4.0.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2a` | `done` | Memory and FSM sources stay valid after dense node compaction. |
+| 4.0.2 | `CAPABILITY-BREADTH-EXPANSION.7d.2b` | `done` | The structural signatures distinguish state definitions with different bindings or tables. |
 | 4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2` | `pending` | Generalize the existing IR port representation with byte-stable output. |
 | 4.2 | `CAPABILITY-BREADTH-EXPANSION.7d.3` | `pending` | Implement and validate asynchronous reads. |
 | 4.3 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `pending` | Implement and validate byte-masked writes. |
@@ -988,6 +996,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2b` | Valid authored hierarchy pairs through public metrics and dedup, identical-definition controls, 19 Rust tests and six canonical exports. | Distinct state definitions keep their own instance targets, and identical definitions still merge. The canonical exports match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2a` | Standalone API reproduction, pre-fix and post-fix Rust checks, unused outputs, 12 generated controls, six canonical exports and the memory pipeline check. | Both authored forms validate and retain identical RTL through compaction. All generated controls match the prior build. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.1` | Shared authored reference in both simulators, three altered controls, Yosys memory inference, both synthesis plans and Verilator lint. | All 256 defined combinations agree. Each control fails as expected. All three top modules infer one memory with the expected port timing and enable groups. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.6` | Two widths and both synthesis plans, ordinary controls, inverted-output replay, independent syntax counts and book example. | Eight bounded questions prove. The plant is confirmed. Guarded cases use about eight times as many clauses at width four and 87 to 91 times as many at width eight. The saved historical inventory regenerates byte for byte. |
@@ -1054,6 +1063,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.2b` | `CAPABILITY-BREADTH-EXPANSION.7d.2b — hash memory and FSM definitions` | Includes live state configuration in canonical structural signatures. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.2a` | `CAPABILITY-BREADTH-EXPANSION.7d.2a — preserve compacted state inputs` | Keeps retained memory and FSM sources reachable and remaps their node IDs. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.1` | `CAPABILITY-BREADTH-EXPANSION.7d.1 — define memory port contracts` | Records the timing, mask and collision rules and a hand-authored reference. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.6` | `CAPABILITY-BREADTH-EXPANSION.7c.6 — document guarded proof costs` | Records measured proof and syntax counts and aligns the census metadata with the emitter. |
