@@ -289,9 +289,38 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.2 — count and gate sync resets`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.3`
-  Status: `pending`
+  Status: `active`
   Goal: `Generate a declared active-high asynchronous reset form.`
   Acceptance: `Preserve library and older-config compatibility, default output and domain bindings. Keep the reset interface and event polarity consistent through the emitter, simulation setup, introspection and synthesis gate.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7a.3.1`, `CAPABILITY-BREADTH-EXPANSION.7a.3.2`, `CAPABILITY-BREADTH-EXPANSION.7a.3.3`, `CAPABILITY-BREADTH-EXPANSION.7a.3.4`
+  Verification: `2026-12-05 baseline. Flop and FSM emission hard-code active-low checks. The IR-based simulation and external RTL analysis paths set active-low reset values independently. Canonical and sequential module identity must distinguish different reset polarity at the same port. Use per-reset-port metadata with an active-low default so existing domain bindings stay meaningful.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3 — scope declared reset polarity`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.1`
+  Status: `pending`
+  Goal: `Represent and emit active-high reset on authored IR domains.`
+  Acceptance: `Use optional per-reset-port polarity metadata while retaining the existing ClockDomain ports and active-low default. Check that declared polarities name valid reset inputs. Use the same metadata for reset conditions and async event controls, including FSM emission. Preserve canonical identity for default designs, and prevent an opposite reset polarity from comparing equal in sequential module proofs. Verify both polarities through the public validator and emitter.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.2`
+  Status: `pending`
+  Goal: `Drive declared reset polarity correctly in downstream checks.`
+  Acceptance: `Use the typed reset role and polarity in the IR-driven testbench. Keep the emitted-interface or explicit support boundary consistent for the plain RTL simulator and netlist checks. Prove matching stimulus, active/off-edge expectations, and unchanged active-low default behavior.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.3`
+  Status: `pending`
+  Goal: `Expose declared active-high reset through opt-in generation.`
+  Acceptance: `Make the option available through config, CLI and MCP, with active-low defaults for existing configurations. Emit consistent reset port names and bindings on generated flat and hierarchical DUTs, and keep each relevant tool path consistent with the new interface.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.4`
+  Status: `pending`
+  Goal: `Count and gate active-high asynchronous reset in settled designs.`
+  Acceptance: `Expose the metric through CLI and MCP, extend the flop-forms gate, and verify synthesis infers an active-high asynchronous reset on the enabled form. Check the real simulator traces and the byte-identical inactive default.`
   Verification: `pending`
   Commit: `pending`
 
@@ -399,7 +428,10 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | --- | --- | --- | --- |
 | 1.1 | `CAPABILITY-BREADTH-EXPANSION.7a.1` | `done` | The default-off option reaches synchronous flops through the CLI and MCP. |
 | 1.2 | `CAPABILITY-BREADTH-EXPANSION.7a.2` | `done` | Schema 1.32 measures retained flops and the focused gate proves tool acceptance. |
-| 1.3 | `CAPABILITY-BREADTH-EXPANSION.7a.3` | `pending` | Add the declared active-high async reset form. |
+| 1.3.1 | `CAPABILITY-BREADTH-EXPANSION.7a.3.1` | `pending` | Carry optional per-port reset polarity through the public IR and emitter. |
+| 1.3.2 | `CAPABILITY-BREADTH-EXPANSION.7a.3.2` | `pending` | Use the declared polarity in downstream verification. |
+| 1.3.3 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3` | `pending` | Expose the declared active-high form through the generator. |
+| 1.3.4 | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | `pending` | Count the active-high form and extend the focused gate. |
 | 1.4 | `CAPABILITY-BREADTH-EXPANSION.7a.4` | `pending` | Add the declared falling-edge clock form. |
 | 1.5 | `CAPABILITY-BREADTH-EXPANSION.7a.5` | `pending` | Define and generate resetless state. |
 | 1.6 | `CAPABILITY-BREADTH-EXPANSION.7a.6` | `pending` | Generate an explicit enabled flop. |
@@ -604,6 +636,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3` | Domain ports, emitter reset sites, simulator stimulus and sequential proof boundaries. | Interface, verification and generation responsibilities are assigned to compatible slices. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.2` | Module and design introspection, MCP, paired Yosys inference, three live matrix units and simulator timing with a control. | All four enabled tool columns pass 3/0. Both simulators observe the expected reset timing, and the Icarus control flags a sync DUT that resets off-edge. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.1` | Generator and override checks, legacy CLI byte comparison, public MCP analysis, Icarus and pinned checks. | Default SV stays byte-identical. The positive and mixed cases emit the selected reset mode. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a` | Generator allocation, public reset-kind emission and validation, provenance, clock-domain contract and Rule 5. | Synchronous reset has an existing IR path. The other accepted forms have distinct interface or state obligations. |
@@ -627,6 +660,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.3` | `CAPABILITY-BREADTH-EXPANSION.7a.3 — scope declared reset polarity` | Starts with optional metadata on existing reset ports. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.2` | `CAPABILITY-BREADTH-EXPANSION.7a.2 — count and gate sync resets` | Counts retained flops and gates the form across three strategies. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.1` | `CAPABILITY-BREADTH-EXPANSION.7a.1 — generate synchronous resets` | Adds a default-off probability and reuses the supported reset kind. |
 | `CAPABILITY-BREADTH-EXPANSION.7a` | `CAPABILITY-BREADTH-EXPANSION.7a — scope the accepted flip-flop forms` | Assigns all accepted forms to slices and starts with synchronous reset generation. |
