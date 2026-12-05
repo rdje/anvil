@@ -1677,6 +1677,8 @@ that set is exactly the drift this section just paid for.
   An enabled `byte-write` configuration needs a multiple of eight at or
   above 16 bits inside its configured width range. In hierarchy, the
   addresses, write enables and byte masks are exposed through parents.
+  [Per-form metrics](api-introspection.md#retained-memory-forms-schema-140)
+  report the retained blocks.
 - `fsm_prob` (Phase 6, default `0.0`) — per-module probability that
   the single-module lane builds a rules-first **generated-encoding
   Moore FSM** block (encoding-derived `localparam` state constants

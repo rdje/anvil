@@ -2878,6 +2878,8 @@ In code (constructors / generator):
   roll. Generated true dual-port leaves expose two read outputs. Parent
   bindings expose memory addresses, write enables and byte masks through
   both planned children and parent-cone helpers.
+- `motif_counts` classifies retained memory blocks by form. Design metrics
+  sum the module counts across definitions, independent of instance reuse.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

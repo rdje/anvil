@@ -562,6 +562,15 @@ pub struct Metrics {
     /// `memory_prob == 0.0`.
     #[serde(default)]
     pub num_memories: usize,
+    /// Memories with a continuous read and clocked write.
+    #[serde(default)]
+    pub num_async_read_memories: usize,
+    /// Memories with byte enables on the write port.
+    #[serde(default)]
+    pub num_byte_write_memories: usize,
+    /// Memories with two full read/write ports on the shared clock.
+    #[serde(default)]
+    pub num_true_dual_port_memories: usize,
 
     /// Number of **interface sides** this module projects as a packed
     /// aggregate: `0`, `1`, or `2` (inputs and/or outputs). A module carries
@@ -682,6 +691,15 @@ pub struct DesignMetrics {
     /// `Memory` block (`!Module::memories.is_empty()`). 0 for every
     /// default-off / pre-Phase-6 design.
     pub num_memory_modules: usize,
+    /// Continuous-read memories across emitted module definitions.
+    #[serde(default)]
+    pub num_async_read_memories: usize,
+    /// Byte-masked memories across emitted module definitions.
+    #[serde(default)]
+    pub num_byte_write_memories: usize,
+    /// True dual-port memories across emitted module definitions.
+    #[serde(default)]
+    pub num_true_dual_port_memories: usize,
     /// Phase 6: number of `Design::modules` carrying a generated-
     /// encoding `Fsm` block (`!Module::fsms.is_empty()`). 0 for every
     /// default-off / pre-`.3` design.
@@ -931,17 +949,21 @@ pub struct DesignMetrics {
 /// The two levels are **not** copies of one another and neither is a `0033`
 /// shadow: a per-module count answers *how many* a module carries, while a
 /// design field answers *how many modules* carry at least one. Both are
-/// recomputed from the IR on every run, so neither can fall silently stale.
+/// recomputed from the IR on every run. Design-wide memory form counts
+/// sum the retained blocks from each emitted module definition.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct MotifCounts {
     num_fsms: usize,
     num_mealy_fsms: usize,
     num_memories: usize,
+    num_async_read_memories: usize,
+    num_byte_write_memories: usize,
+    num_true_dual_port_memories: usize,
     num_packed_aggregate_groups: usize,
     num_array_packed_aggregate_groups: usize,
 }
 
-/// Read the motif counts of one module. Pure, allocation-free, O(fsms).
+/// Read the motif counts of one module from its retained state and layout.
 fn motif_counts(m: &Module) -> MotifCounts {
     // A module carries at most one `AggregateLayout`; its `inputs` /
     // `outputs` groups are independently optional, so the side count is
@@ -963,13 +985,23 @@ fn motif_counts(m: &Module) -> MotifCounts {
         })
         .unwrap_or((0, 0));
 
-    MotifCounts {
+    let mut counts = MotifCounts {
         num_fsms: m.fsms.len(),
         num_mealy_fsms: m.fsms.iter().filter(|f| f.is_mealy()).count(),
         num_memories: m.memories.len(),
         num_packed_aggregate_groups,
         num_array_packed_aggregate_groups,
+        ..MotifCounts::default()
+    };
+    for memory in &m.memories {
+        match memory.kind {
+            crate::ir::MemKind::AsyncRead => counts.num_async_read_memories += 1,
+            crate::ir::MemKind::ByteWrite => counts.num_byte_write_memories += 1,
+            crate::ir::MemKind::TrueDualPort => counts.num_true_dual_port_memories += 1,
+            crate::ir::MemKind::SinglePort | crate::ir::MemKind::SimpleDualPort => {}
+        }
     }
+    counts
 }
 
 /// Compute metrics from a generated `Module`. Pure function — does
@@ -1440,6 +1472,9 @@ pub fn compute(m: &Module) -> Metrics {
     out.num_fsms = motifs.num_fsms;
     out.num_mealy_fsms = motifs.num_mealy_fsms;
     out.num_memories = motifs.num_memories;
+    out.num_async_read_memories = motifs.num_async_read_memories;
+    out.num_byte_write_memories = motifs.num_byte_write_memories;
+    out.num_true_dual_port_memories = motifs.num_true_dual_port_memories;
     out.num_packed_aggregate_groups = motifs.num_packed_aggregate_groups;
     out.num_array_packed_aggregate_groups = motifs.num_array_packed_aggregate_groups;
 
@@ -1686,6 +1721,18 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_packed_aggregate_modules,
         num_array_packed_aggregate_modules,
         num_memory_modules,
+        num_async_read_memories: motifs_per_module
+            .iter()
+            .map(|c| c.num_async_read_memories)
+            .sum(),
+        num_byte_write_memories: motifs_per_module
+            .iter()
+            .map(|c| c.num_byte_write_memories)
+            .sum(),
+        num_true_dual_port_memories: motifs_per_module
+            .iter()
+            .map(|c| c.num_true_dual_port_memories)
+            .sum(),
         num_fsm_modules,
         num_mealy_fsm_modules,
         num_modules: design.modules.len(),
@@ -5487,6 +5534,93 @@ mod tests {
             });
         }
         assert_eq!(compute(&m).num_memories, 2);
+    }
+
+    #[test]
+    fn memory_form_counts_use_retained_definitions_and_default_missing_fields() {
+        use crate::config::MemoryForm;
+
+        let fields = [
+            "num_async_read_memories",
+            "num_byte_write_memories",
+            "num_true_dual_port_memories",
+        ];
+        for (form, expected) in [
+            (MemoryForm::Legacy, [0, 0, 0]),
+            (MemoryForm::AsyncRead, [1, 0, 0]),
+            (MemoryForm::ByteWrite, [0, 1, 0]),
+            (MemoryForm::TrueDualPort, [0, 0, 1]),
+        ] {
+            let cfg = crate::Config {
+                seed: 42,
+                memory_prob: 1.0,
+                memory_form: form,
+                min_width: 24,
+                max_width: 24,
+                ..crate::Config::default()
+            };
+            let leaf = crate::Generator::new(cfg.clone()).generate_module();
+            let module = compute(&leaf);
+            assert_eq!(module.num_memories, 1);
+            assert_eq!(
+                [
+                    module.num_async_read_memories,
+                    module.num_byte_write_memories,
+                    module.num_true_dual_port_memories
+                ],
+                expected
+            );
+
+            let design = crate::Generator::new(crate::Config {
+                hierarchy_depth: 1,
+                num_leaf_modules: 1,
+                num_child_instances: 4,
+                ..cfg
+            })
+            .generate_design();
+            let top = design
+                .modules
+                .iter()
+                .find(|module| module.name == design.top)
+                .unwrap();
+            assert_eq!(top.instances.len(), 4);
+            assert_eq!(design.modules.len(), 2);
+            let design = compute_design(&design);
+            assert_eq!(design.num_memory_modules, 1);
+            assert_eq!(
+                [
+                    design.num_async_read_memories,
+                    design.num_byte_write_memories,
+                    design.num_true_dual_port_memories
+                ],
+                expected
+            );
+
+            let mut older_module = serde_json::to_value(module).unwrap();
+            let mut older_design = serde_json::to_value(design).unwrap();
+            for field in fields {
+                older_module.as_object_mut().unwrap().remove(field).unwrap();
+                older_design.as_object_mut().unwrap().remove(field).unwrap();
+            }
+            let module: Metrics = serde_json::from_value(older_module).unwrap();
+            let design: DesignMetrics = serde_json::from_value(older_design).unwrap();
+            assert_eq!(
+                [
+                    module.num_async_read_memories,
+                    module.num_byte_write_memories,
+                    module.num_true_dual_port_memories
+                ],
+                [0; 3]
+            );
+            assert_eq!(
+                [
+                    design.num_async_read_memories,
+                    design.num_byte_write_memories,
+                    design.num_true_dual_port_memories
+                ],
+                [0; 3]
+            );
+        }
     }
 
     #[test]

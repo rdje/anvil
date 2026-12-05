@@ -707,9 +707,31 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.6 — select generated memory forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.7`
-  Status: `pending`
+  Status: `active`
   Goal: `Report and gate each new memory form.`
   Acceptance: `Run focused CLI and MCP metrics, an inference and downstream matrix and a generated semantic reference. Update the book and current syntax inventory. Split metrics, matrix and inventory into separate commits as needed.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7d.7.1`, `CAPABILITY-BREADTH-EXPANSION.7d.7.2`, `CAPABILITY-BREADTH-EXPANSION.7d.7.3`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.1`
+  Status: `done`
+  Goal: `Report retained counts for each selectable memory form.`
+  Acceptance: `Count actual retained memories in module and design metrics, with each emitted definition counted once. Check flat and reused-child CLI and MCP outputs, and default missing fields in older documents to zero.`
+  Verification: `2026-12-05. Schema 1.40 adds num_async_read_memories, num_byte_write_memories and num_true_dual_port_memories at both levels. CLI and MCP agree for each explicit form and for legacy, both flat and with one leaf reused four times. Independent counts from the emitted RTL match the four expected triples at both levels. The reused child contributes one block. The eight RTL outputs match 1af54cd2, and the reports match after accounting for the new counts, schema and resource IDs. Older metric objects deserialize with zero for each missing count. All 26 memory-related tests, six canonical exports, pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.7.1 — count retained memory forms`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.2`
+  Status: `pending`
+  Goal: `Gate generated memory forms through synthesis and inference.`
+  Acceptance: `Require all three forms across construction strategies and verify observed read/write timing, clock sharing, and byte-enable groups in inferred memories. Check lint and both Yosys synthesis plans.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.3`
+  Status: `pending`
+  Goal: `Verify generated behavior and record the syntax inventory.`
+  Acceptance: `Exercise generated clocked and continuous read timing, byte masks and dual writes against an independent simulator reference. Tie the current syntax inventory and book examples to emitted forms.`
   Verification: `pending`
   Commit: `pending`
 
@@ -821,7 +843,9 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.4 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `done` | Two full ports retain independent read endpoints and give B write priority on a shared address. |
 | 4.4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.5a` | `done` | Nested memories keep their distinct child bindings through structural deduplication. |
 | 4.5 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `done` | CLI, config and MCP select each form and preserve nested memory controls. |
-| 4.6 | `CAPABILITY-BREADTH-EXPANSION.7d.7` | `pending` | Verify each generated shape and report its coverage. |
+| 4.6 | `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | `done` | Schema 1.40 reports each retained form and counts reused definitions once. |
+| 4.6.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2` | `pending` | Gate each generated form through downstream tools and memory inference. |
+| 4.6.2 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3` | `pending` | Verify generated behavior and record the emitted spelling. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
@@ -1020,6 +1044,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | Eight CLI and MCP metrics cases, independent emitted counts, fourfold reuse, older reports, memory tests and canonical comparisons. | The three new counters match the emitted memory forms at both levels. One reused definition contributes one block and older reports default to zero. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.6` | Config and memory tests, two-level control bindings, nine flat and three nested CLI/config/MCP comparisons, width rejection, opt-out and canonical comparisons. | Each route agrees on the selected form and RTL. The legacy outputs retain their bytes. Schema 1.39 publishes the new form and port provenance. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.5a` | Public-API nested memory reproduction, Icarus before and after, identical-child control, 19 dedup tests, legacy and canonical comparisons. | The previous merge changed B from a5 to 5a. The fix preserves both wrapper definitions and produces 5a/a5. Identical children and their parents still merge. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.5` | IR slot validation and proof endpoints, 256 simulator patterns, Yosys inference and both synthesis plans, legacy and canonical comparisons. | Both reads sample the old word. Both distinct-address writes take effect, and B wins enabled same-address writes. One inferred memory contains two clocked ports in both directions. |
@@ -1094,6 +1119,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | `CAPABILITY-BREADTH-EXPANSION.7d.7.1 — count retained memory forms` | Publishes the three retained block counts at module and design level in schema 1.40. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `CAPABILITY-BREADTH-EXPANSION.7d.6 — select generated memory forms` | Adds the shared selector, whole-byte width validation and hierarchy control exposure. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.5a` | `CAPABILITY-BREADTH-EXPANSION.7d.5a — preserve child bindings` | Structural dedup compares the child definition and parameter bindings at each instance slot. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `CAPABILITY-BREADTH-EXPANSION.7d.5 — emit true dual-port memory` | Adds two full ports with one clock, read-first timing and B collision priority. |

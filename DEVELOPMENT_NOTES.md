@@ -28340,3 +28340,8 @@ including byte masks and the second port's address and enable. The new
 form and provenance fields are carried by schema 1.39. Legacy artifacts
 keep their emitted bytes while their introspection resource IDs follow
 the new schema version.
+
+Schema 1.40 reports the three memory forms as retained block counts.
+A design with one byte-write definition reused four times contributes
+one block. `num_memory_modules` still counts definitions containing at
+least one memory, including the legacy forms.

@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.39",
+  "schema_version": "1.40",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -63,7 +63,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.39`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.40`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -125,6 +125,16 @@ Two reading notes worth carrying:
   most one packed-aggregate layout whose input and output groups are
   independently optional, so `2` means both halves of the interface were
   projected and `1` means one was.
+
+### Retained memory forms (schema `1.40`)
+
+`num_async_read_memories`, `num_byte_write_memories` and
+`num_true_dual_port_memories` count retained blocks of each form. A flat
+run with `--memory-prob 1 --memory-form byte-write` reports one byte-write
+memory in `module_metrics`. If one library module contains that memory
+and four instances reuse it, `design_metrics` still reports one block.
+`num_memory_modules` counts definitions containing any memory, including
+the legacy forms. Reading an older report defaults absent counts to zero.
 
 ### Retained guarded arithmetic (schema `1.38`)
 
@@ -274,7 +284,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.39`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.40`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 
