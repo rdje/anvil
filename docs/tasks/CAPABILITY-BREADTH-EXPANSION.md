@@ -355,9 +355,45 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3.4 — count and gate active-high async reset`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.4`
-  Status: `pending`
+  Status: `active`
   Goal: `Generate a declared falling-edge clock form.`
   Acceptance: `Preserve positive-edge defaults, declared domain ownership and crossing rules. Verify the selected edge in emission, simulation timing, metrics and downstream inference.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7a.4.1`, `CAPABILITY-BREADTH-EXPANSION.7a.4.2`, `CAPABILITY-BREADTH-EXPANSION.7a.4.3`, `CAPABILITY-BREADTH-EXPANSION.7a.4.4`, `CAPABILITY-BREADTH-EXPANSION.7a.4.5`
+  Verification: `2026-12-05 baseline. Flop, FSM and memory emitters use a rising clock event. Differential benches drive and sample at falling edges. Netlist replay pulses a rising clock per step. Record the clock edge by declared input port and use clk_n or clk_n_b for the generated falling-edge convention.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.4 — scope declared clock edge`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.4.1`
+  Status: `pending`
+  Goal: `Represent and emit the clock edge on authored IR domains.`
+  Acceptance: `Retain existing domain port fields and provide a per-clock-input falling-edge declaration with a rising default. Validate the clock role and width. Use the edge for flops, FSMs and memories and distinguish opposite clock edges in sequential identity. Verify authored falling-edge behavior and default RTL.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.4.2`
+  Status: `pending`
+  Goal: `Use the declared clock edge in differential simulation.`
+  Acceptance: `Take clock edges from the typed IR or the generated clk_n convention. Drive test vectors on the inactive edge and sample after the active edge. Verify both simulator paths and rising-edge compatibility.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.4.3`
+  Status: `pending`
+  Goal: `Replay netlist checks with the selected clock edge.`
+  Acceptance: `Map each replay clock to its active transition and keep reset assertion events separate. Verify bounded proof and sampled replay on falling and rising controls.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.4.4`
+  Status: `pending`
+  Goal: `Expose the falling clock form through config, CLI and MCP.`
+  Acceptance: `Preserve the old default and typed hierarchy bindings. Apply the generated clock convention throughout a selected DUT. Verify the normal flat, hierarchy and CDC generator paths.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7a.4.5`
+  Status: `pending`
+  Goal: `Count and gate falling-edge flops.`
+  Acceptance: `Expose retained flop counts through CLI and MCP, extend the focused gate, and verify synthesis infers the expected clock polarity and both simulators sample the falling edge.`
   Verification: `pending`
   Commit: `pending`
 
@@ -464,7 +500,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.3.3.1 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.1` | `done` | Keeps instantiated children single-clock and preserves the data shape of promoted modules. |
 | 1.3.3.2 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.2` | `done` | CLI, config and MCP expose the declared active-high form. |
 | 1.3.4 | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | `done` | Schema 1.33 measures retained active-high asynchronous flops, and the focused matrix verifies coverage. |
-| 1.4 | `CAPABILITY-BREADTH-EXPANSION.7a.4` | `pending` | Add the declared falling-edge clock form. |
+| 1.4.1 | `CAPABILITY-BREADTH-EXPANSION.7a.4.1` | `pending` | Carry optional per-port clock edge through the IR and emitter. |
+| 1.4.2 | `CAPABILITY-BREADTH-EXPANSION.7a.4.2` | `pending` | Drive and sample differential simulation at the correct edges. |
+| 1.4.3 | `CAPABILITY-BREADTH-EXPANSION.7a.4.3` | `pending` | Replay the selected edge in netlist checking. |
+| 1.4.4 | `CAPABILITY-BREADTH-EXPANSION.7a.4.4` | `pending` | Expose the falling-edge option in generated DUTs. |
+| 1.4.5 | `CAPABILITY-BREADTH-EXPANSION.7a.4.5` | `pending` | Count retained falling-edge flops and prove tool acceptance. |
 | 1.5 | `CAPABILITY-BREADTH-EXPANSION.7a.5` | `pending` | Define and generate resetless state. |
 | 1.6 | `CAPABILITY-BREADTH-EXPANSION.7a.6` | `pending` | Generate an explicit enabled flop. |
 | 2 | `CAPABILITY-BREADTH-EXPANSION.7b` | `pending` | Changes what a design computes, and it is where tools disagree. |
@@ -668,6 +708,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.4` | Flop, FSM and memory clock events, sequential proof, differential timing and netlist replay. | The work is assigned to declaration, verification, generation and coverage slices. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | Domain-aware metric controls, CLI and MCP, six live matrix units, paired Yosys inference, and Icarus and Verilator timing. | Four tool columns pass 6/0 with no gaps. Both simulation outputs match expectations and the Icarus control rejects the synchronous substitution. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.2` | Seven focused tests, live CLI and MCP round-trips, legacy config and RTL comparisons, Icarus, Verilator and Yosys. | The enabled form emits active-high controls on all exercised DUT paths. Default generated bytes match. Both clients read the same generated RTL. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.1` | Three release controls, four live hierarchy CLI configurations, one real standalone promotion, Verilator and Yosys, and six default RTL comparisons. | The two on-demand profile errors clear. The twelve library secondary child-control bindings drop to zero. A standalone and an uninstantiated library module still promote. The default RTL exports match. |
@@ -700,6 +741,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.4` | `CAPABILITY-BREADTH-EXPANSION.7a.4 — scope declared clock edge` | Starts with optional clock metadata on the existing domain interface. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | `CAPABILITY-BREADTH-EXPANSION.7a.3.4 — count and gate active-high async reset` | Counts retained flops, verifies both reset forms, and closes active-high reset. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.2` | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.2 — generate declared active-high resets` | Adds a default-off design-wide reset polarity option. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.1` | `CAPABILITY-BREADTH-EXPANSION.7a.3.3.1 — keep child clocks on declared bindings` | Applies promotion after placement and keeps each domain's controls outside the data profile. |

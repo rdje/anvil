@@ -345,6 +345,8 @@ In this K=1 shape, every flop uses `clk` (posedge) and `rst_n`
 For K=N multi-clock modules, each flop's domain tag selects one of the
 declared clock and reset pairs. All flops sharing a reset port use the
 same assertion level. The clock edge is rising for all flops.
+The upcoming falling-edge form begins with a clock-port declaration so
+the emitter and verification tools can use the same event.
 
 (Flop names are `flop_<id>` per Rule 12; the D-driving wire is a
 gate named `<kind>_<N>` — `add_3` above stands in for whatever op
