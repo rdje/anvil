@@ -222,6 +222,34 @@ simulators and equivalence in both Yosys plans. The authored reference
 covers sign extension and shift behavior across the sign boundary.
 [Signed operand contract](./architecture.md#signed-scalar-expressions-in-the-ir)
 
+## Guarded arithmetic acceptance
+
+`--guarded-arithmetic-gate` generates at least two combinational modules per
+strategy with guarded arithmetic enabled. The corpus uses widths from two
+through eight bits and 24 outputs per module. Sequential, Shuffled and
+Interleaved must each retain guarded division, remainder, square and cube.
+A missing operation fails the gate and names the strategy in `coverage_gaps`.
+Read `num_guarded_arithmetic_gates` and `gates_by_kind` in the module metrics
+for the retained counts.
+
+<!-- book-test: skip — requires installed Verilator, Yosys and Icarus -->
+```bash
+cargo run --release --bin tool_matrix -- --guarded-arithmetic-gate \
+  --base-seed 42 --yosys-mode both --iverilog-compile \
+  --out .cache/scratch/guarded-arithmetic-matrix
+```
+
+At seed 42, all six modules passed Verilator lint, both Yosys synthesis plans,
+and Icarus elaboration. Sequential retained 47 guarded gates, Shuffled 44,
+and Interleaved 62. Each strategy retained all four forms.
+
+An independent integer reference checked each of those gates on 256 input
+vectors, covering zero and positive even divisors and power wraparound.
+Icarus and Verilator each agreed on all 39,168 checks. Removing one generated
+divisor guard made the same Icarus test fail at a numerator of 39 and zero divisor.
+
+[Guarded unsigned arithmetic contract](ir.md#guarded-unsigned-arithmetic-contract)
+
 ## Cross-simulator semantic agreement
 
 The `tool_matrix` parse/synth columns prove every emitted artifact

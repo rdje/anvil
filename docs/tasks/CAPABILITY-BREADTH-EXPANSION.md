@@ -592,12 +592,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7c.4 — generate guarded arithmetic`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c.5`
-  Status: `active`
+  Status: `done`
   Goal: `Count and gate retained guarded arithmetic in every construction strategy.`
   Acceptance: `Expose the retained forms through CLI and MCP metrics. Require actual per-strategy coverage in a focused downstream matrix and verify generated behavior against the contract.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7c.5.1`, `CAPABILITY-BREADTH-EXPANSION.7c.5.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Schema 1.38 metrics match CLI, MCP and emitted RTL. The focused gate verifies all four forms in each strategy at seeds 0 and 42, plus a two-simulator integer reference at seed 42.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7c.5.2 — gate guarded arithmetic`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c.5.1`
   Status: `done`
@@ -607,11 +607,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7c.5.1 — count retained guarded gates`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c.5.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Gate the generated guarded forms in all construction strategies.`
-  Acceptance: `Require guarded division, remainder, square and cube within each strategy. Verify the generated behavior and the downstream plans on the bounded corpus. A missing form must name its strategy and fail the gate.`
-  Verification: `pending`
-  Commit: `pending`
+  Acceptance: `Require guarded division, remainder, square and cube within each strategy. Classify them as arithmetic in matrix coverage. Verify generated behavior and the downstream plans on the bounded corpus. A missing form must name its strategy and fail the gate.`
+  Verification: `2026-12-05. tool_matrix --guarded-arithmetic-gate --base-seed 42 --yosys-mode both --iverilog-compile runs two 24-output modules per strategy. Both seed 0 and seed 42 pass all four tool columns 6 of 6, with zero warnings and coverage gaps. Sequential, Shuffled and Interleaved retain 42, 52 and 68 guarded gates at seed 0 and 47, 44 and 62 at seed 42. Each strategy retains all four forms. The focused controls remove each form separately and disable the knob. Gate registration and the existing signed gate check pass. Verilator and Icarus match 39168 independent integer checks on the seed-42 matrix, including 2271 zero divisor cases, 1341 zero remainder-divisor cases, 7682 positive even divisors and 11380 wrapped powers. Removing the guard from one generated division fails the Icarus reference at numerator 39 and divisor zero. The earlier coverage mapping put these forms in other because it lacked their names. The gate now maps them to arithmetic. Pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7c.5.2 — gate guarded arithmetic`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c.6`
   Status: `pending`
@@ -723,7 +723,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 3.2 | `CAPABILITY-BREADTH-EXPANSION.7c.3` | `done` | Authored square and cube share elaborated tables and map completely. |
 | 3.3 | `CAPABILITY-BREADTH-EXPANSION.7c.4` | `done` | Default-off guarded generation is available through Config, CLI and MCP. |
 | 3.4 | `CAPABILITY-BREADTH-EXPANSION.7c.5.1` | `done` | CLI and MCP count the four retained forms once per emitted definition. |
-| 3.4.1 | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | `pending` | Gate all four operations in each strategy. |
+| 3.4.1 | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | `done` | All four operations survive per strategy and pass the downstream plans and generated reference. |
 | 3.5 | `CAPABILITY-BREADTH-EXPANSION.7c.6` | `pending` | Measure proof costs and document observed syntax. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
@@ -924,6 +924,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | Strategy-local missing-form and knob-off controls, two seeded matrices, independent integer checks in both simulators and a guard-removal control. | Each matrix passes 6 of 6 across four tool columns and retains all four operations per strategy. Both simulators match all 39168 reference checks. The unguarded control fails. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.5.1` | Retained-form and legacy-decoding tests, CLI and MCP parity, per-module RTL counts, pinned hygiene and mdBook. | Default, flat and hierarchy totals are 0, 15 and 99. Four child instances contribute their 15-gate definition once. All three RTL files match the prior commit. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.4` | Three strategies, old JSON and overrides, MCP parity and bounds, real downstream checks and zero-rate comparisons. | The three enabled cases retain 15, 18 and 19 guarded gates. CLI and MCP agree. Default and signed controls preserve their RTL bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.3` | Focused proof and width tests, table sharing and name collision, exported projection checks in both simulators and both Yosys plans, wrong-exponent control and default bytes. | Each width and exponent has one table. Four- and eight-bit results match the reference, and synthesis leaves no power cell. |
@@ -986,6 +987,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | `CAPABILITY-BREADTH-EXPANSION.7c.5.2 — gate guarded arithmetic` | Enforces retained guarded arithmetic in every construction strategy. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.5.1` | `CAPABILITY-BREADTH-EXPANSION.7c.5.1 — count retained guarded gates` | Exposes a module and design count through schema 1.38. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.4` | `CAPABILITY-BREADTH-EXPANSION.7c.4 — generate guarded arithmetic` | Adds a bounded default-off scalar decision in Config, CLI and MCP. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.3` | `CAPABILITY-BREADTH-EXPANSION.7c.3 — add bounded square and cube` | Adds authored power with width validation, proof semantics and shared elaborated tables. |

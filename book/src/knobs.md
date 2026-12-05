@@ -529,6 +529,9 @@ target/release/anvil --seed 42 --min-width 4 --max-width 4 \
 
 [Guarded unsigned arithmetic contract](ir.md#guarded-unsigned-arithmetic-contract)
 
+The [guarded arithmetic tool gate](synthesizability.md#guarded-arithmetic-acceptance)
+checks that all four operations survive in each construction strategy.
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

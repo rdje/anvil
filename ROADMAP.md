@@ -1658,7 +1658,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    [construct inventory](book/src/construct-inventory.md). Guarded division,
    remainder and constant powers are available through the authored IR and
    the opt-in `guarded_arithmetic_prob` setting. Schema `1.38` reports retained
-   guarded operations. A focused tool gate is next in the
+   guarded operations, and `--guarded-arithmetic-gate` checks all four forms
+   within each strategy. Bounded proof costs and syntax inventory are next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

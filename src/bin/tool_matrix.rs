@@ -143,6 +143,10 @@ struct Cli {
     #[arg(long)]
     signed_operators_gate: bool,
 
+    /// Require guarded division, remainder, square and cube in each construction strategy.
+    #[arg(long)]
+    guarded_arithmetic_gate: bool,
+
     /// Elevate the run to the repo-owned per-version SystemVerilog gate
     /// (`SV-VERSION-TARGETING.2b.2b`): sweep the three IEEE 1800 targets
     /// (2012/2017/2023) over a focused corpus, run Verilator in the
@@ -1271,6 +1275,7 @@ enum ScenarioSet {
     SignoffKnobSweep,
     FlopForms,
     SignedOperators,
+    GuardedArithmetic,
     /// `SV-VERSION-TARGETING.2b.2b` — the repo-owned per-version
     /// acceptance gate. Sweeps the three IEEE 1800 emission targets
     /// (2012/2017/2023) over a focused comb-leaf / seq-leaf / recursive
@@ -1533,6 +1538,8 @@ struct MatrixReport {
     signoff_knob_sweep_gate: bool,
     flop_forms_gate: bool,
     signed_operators_gate: bool,
+    #[serde(default)]
+    guarded_arithmetic_gate: bool,
     /// `SV-VERSION-TARGETING.2b.2b` — whether `--sv-version-gate` drove
     /// this run. When `true`, every scenario carries a non-default
     /// `sv_version` only via the sweep, Verilator ran in the matching
@@ -1839,11 +1846,11 @@ fn main() -> Result<()> {
         .then(|| summarize_share_sweep(&scenario_reports));
     let mut coverage_gaps =
         compute_coverage_gaps(scenario_set, &global_coverage, share_sweep.as_ref());
-    if scenario_set == ScenarioSet::SignedOperators {
+    if let Some(required_kinds) = required_scenario_gate_kinds(scenario_set) {
         coverage_gaps.extend(
-            scenario_reports
-                .iter()
-                .flat_map(|report| signed_operator_coverage_gaps(&report.name, &report.coverage)),
+            scenario_reports.iter().flat_map(|report| {
+                missing_gate_kinds(&report.name, &report.coverage, required_kinds)
+            }),
         );
     }
     let report = MatrixReport {
@@ -1860,6 +1867,7 @@ fn main() -> Result<()> {
         signoff_knob_sweep_gate: cli.signoff_knob_sweep_gate,
         flop_forms_gate: cli.flop_forms_gate,
         signed_operators_gate: cli.signed_operators_gate,
+        guarded_arithmetic_gate: cli.guarded_arithmetic_gate,
         sv_version_gate: cli.sv_version_gate,
         function_emit_gate: cli.function_emit_gate,
         generate_loop_gate: cli.generate_loop_gate,
@@ -2104,6 +2112,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(2),
     },
     GateSpec {
+        flag: "--guarded-arithmetic-gate",
+        enabled: |c| c.guarded_arithmetic_gate,
+        scenario_set: ScenarioSet::GuardedArithmetic,
+        unit_floor: UnitFloor::PerScenario(2),
+    },
+    GateSpec {
         flag: "--sv-version-gate",
         enabled: |c| c.sv_version_gate,
         scenario_set: ScenarioSet::SvVersionSweep,
@@ -2240,6 +2254,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::SignoffKnobSweep => build_signoff_knob_sweep_scenarios(base_seed)?,
         ScenarioSet::FlopForms => build_flop_forms_scenarios(base_seed)?,
         ScenarioSet::SignedOperators => build_signed_operator_scenarios(base_seed)?,
+        ScenarioSet::GuardedArithmetic => build_guarded_arithmetic_scenarios(base_seed)?,
         ScenarioSet::SvVersionSweep => build_sv_version_sweep_scenarios(base_seed)?,
         ScenarioSet::FunctionEmitSweep => build_function_emit_sweep_scenarios(base_seed)?,
         ScenarioSet::GenerateLoopSweep => build_generate_loop_sweep_scenarios(base_seed)?,
@@ -4365,29 +4380,58 @@ fn build_signed_operator_scenarios(seed: u64) -> Result<Vec<Scenario>> {
             &format!("{}_signed_operators", strategy_slug(strategy)),
             "Mixed-width combinational cones with signed scalar generation enabled.",
             Config {
-                seed,
-                construction_strategy: strategy,
-                min_inputs: 6,
-                max_inputs: 6,
                 min_outputs: 48,
                 max_outputs: 48,
                 // One-bit targets admit signed comparison. Wider targets admit
                 // the other signed operators.
                 min_width: 1,
-                max_width: 8,
-                max_depth: 4,
                 signed_arithmetic_prob: 1.0,
-                flop_prob: 0.0,
-                comb_mux_prob: 0.0,
-                case_mux_prob: 0.0,
-                casez_mux_prob: 0.0,
-                for_fold_prob: 0.0,
-                priority_encoder_prob: 0.0,
-                ..Config::default()
+                ..scalar_arithmetic_focus_config(seed, strategy)
             },
         )
     })
     .collect()
+}
+
+fn build_guarded_arithmetic_scenarios(seed: u64) -> Result<Vec<Scenario>> {
+    [
+        ConstructionStrategy::Sequential,
+        ConstructionStrategy::Shuffled,
+        ConstructionStrategy::Interleaved,
+    ]
+    .into_iter()
+    .map(|strategy| {
+        make_scenario(
+            &format!("{}_guarded_arithmetic", strategy_slug(strategy)),
+            "Mixed-width combinational cones with guarded arithmetic enabled.",
+            Config {
+                min_outputs: 24,
+                max_outputs: 24,
+                min_width: 2,
+                guarded_arithmetic_prob: 1.0,
+                ..scalar_arithmetic_focus_config(seed, strategy)
+            },
+        )
+    })
+    .collect()
+}
+
+fn scalar_arithmetic_focus_config(seed: u64, strategy: ConstructionStrategy) -> Config {
+    Config {
+        seed,
+        construction_strategy: strategy,
+        min_inputs: 6,
+        max_inputs: 6,
+        max_width: 8,
+        max_depth: 4,
+        flop_prob: 0.0,
+        comb_mux_prob: 0.0,
+        case_mux_prob: 0.0,
+        casez_mux_prob: 0.0,
+        for_fold_prob: 0.0,
+        priority_encoder_prob: 0.0,
+        ..Config::default()
+    }
 }
 
 /// `STRUCTURED-EMISSION-EXPANSION.2b.2b` — the repo-owned combinational
@@ -10477,21 +10521,33 @@ fn summarize_share_sweep(scenarios: &[ScenarioReport]) -> ShareSweepSummary {
     summary
 }
 
-fn signed_operator_coverage_gaps(scenario: &str, coverage: &CoverageSummary) -> Vec<String> {
-    [
-        "signed_resize",
-        "signed_lt",
-        "ashl",
-        "ashr",
-        "signed_add",
-        "signed_sub",
-        "signed_mul",
-        "signed_neg",
-    ]
-    .into_iter()
-    .filter(|kind| !coverage.gate_kinds.contains(*kind))
-    .map(|kind| format!("{scenario} never retained {kind}"))
-    .collect()
+fn required_scenario_gate_kinds(scenario_set: ScenarioSet) -> Option<&'static [&'static str]> {
+    match scenario_set {
+        ScenarioSet::SignedOperators => Some(&[
+            "signed_resize",
+            "signed_lt",
+            "ashl",
+            "ashr",
+            "signed_add",
+            "signed_sub",
+            "signed_mul",
+            "signed_neg",
+        ]),
+        ScenarioSet::GuardedArithmetic => Some(&["guarded_div", "guarded_rem", "square", "cube"]),
+        _ => None,
+    }
+}
+
+fn missing_gate_kinds(
+    scenario: &str,
+    coverage: &CoverageSummary,
+    required_kinds: &[&str],
+) -> Vec<String> {
+    required_kinds
+        .iter()
+        .filter(|kind| !coverage.gate_kinds.contains(**kind))
+        .map(|kind| format!("{scenario} never retained {kind}"))
+        .collect()
 }
 
 fn compute_coverage_gaps(
@@ -10549,8 +10605,8 @@ fn compute_coverage_gaps(
         }
     }
 
-    if scenario_set == ScenarioSet::SignedOperators {
-        // Signed operators are checked separately in each scenario report.
+    if required_scenario_gate_kinds(scenario_set).is_some() {
+        // The required operations are checked separately in each scenario report.
         return gaps;
     }
 
@@ -10926,6 +10982,7 @@ fn compute_coverage_gaps(
         ScenarioSet::SignoffKnobSweep
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
+        | ScenarioSet::GuardedArithmetic
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -10965,6 +11022,7 @@ fn compute_coverage_gaps(
         ScenarioSet::SignoffKnobSweep
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
+        | ScenarioSet::GuardedArithmetic
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11789,6 +11847,7 @@ fn compute_coverage_gaps(
         ScenarioSet::SignoffKnobSweep
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
+        | ScenarioSet::GuardedArithmetic
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11863,9 +11922,8 @@ fn merge_usize_count_map_into_u64(dst: &mut BTreeMap<String, u64>, src: &BTreeMa
 fn gate_kind_category(gate_kind: &str) -> &'static str {
     match gate_kind {
         "and" | "or" | "xor" | "not" => "bitwise",
-        "add" | "sub" | "mul" | "signed_add" | "signed_sub" | "signed_mul" | "signed_neg" => {
-            "arithmetic"
-        }
+        "add" | "sub" | "mul" | "signed_add" | "signed_sub" | "signed_mul" | "signed_neg"
+        | "guarded_div" | "guarded_rem" | "square" | "cube" => "arithmetic",
         "eq" | "neq" | "lt" | "gt" | "le" | "ge" | "signed_lt" => "compare",
         "red_and" | "red_or" | "red_xor" => "reduce",
         "shl" | "shr" | "ashl" | "ashr" => "shift",
@@ -11940,6 +11998,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::SignoffKnobSweep => "signoff-knob-sweep",
         ScenarioSet::FlopForms => "flop-forms",
         ScenarioSet::SignedOperators => "signed-operators",
+        ScenarioSet::GuardedArithmetic => "guarded-arithmetic",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -11970,6 +12029,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::SignoffKnobSweep
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
+        | ScenarioSet::GuardedArithmetic
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12029,6 +12089,7 @@ mod tests {
             signoff_knob_sweep_gate: false,
             flop_forms_gate: false,
             signed_operators_gate: false,
+            guarded_arithmetic_gate: false,
             sv_version_gate: false,
             function_emit_gate: false,
             generate_loop_gate: false,
@@ -12142,6 +12203,7 @@ mod tests {
         let cli = Cli::try_parse_from(["tool_matrix", "--signed-operators-gate"]).unwrap();
         let set = select_scenario_set(&cli).unwrap();
         assert_eq!(set, ScenarioSet::SignedOperators);
+        let required = required_scenario_gate_kinds(set).unwrap();
         for seed in [0, 42] {
             let scenarios = build_scenarios(seed, set).unwrap();
             let plan = derive_run_plan(&cli, scenarios.len());
@@ -12157,13 +12219,13 @@ mod tests {
                     assert!(metrics.num_signed_gates > 0, "{}", scenario.name);
                     accumulate_module_coverage(&mut coverage, &metrics);
                 }
-                let gaps = signed_operator_coverage_gaps(&scenario.name, &coverage);
+                let gaps = missing_gate_kinds(&scenario.name, &coverage, required);
                 assert!(gaps.is_empty(), "{gaps:?}");
                 assert!(!coverage.gate_categories.contains("other"));
 
                 coverage.gate_kinds.remove("signed_lt");
                 assert_eq!(
-                    signed_operator_coverage_gaps(&scenario.name, &coverage),
+                    missing_gate_kinds(&scenario.name, &coverage, required),
                     [format!("{} never retained signed_lt", scenario.name)]
                 );
 
@@ -12177,8 +12239,63 @@ mod tests {
                     accumulate_module_coverage(&mut unsigned, &metrics);
                 }
                 assert_eq!(
-                    signed_operator_coverage_gaps(&scenario.name, &unsigned).len(),
+                    missing_gate_kinds(&scenario.name, &unsigned, required).len(),
                     8
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn guarded_arithmetic_gate_checks_retention_per_strategy() {
+        let cli = Cli::try_parse_from(["tool_matrix", "--guarded-arithmetic-gate"]).unwrap();
+        let set = select_scenario_set(&cli).unwrap();
+        assert_eq!(set, ScenarioSet::GuardedArithmetic);
+        let required = required_scenario_gate_kinds(set).unwrap();
+        for seed in [0, 42] {
+            let scenarios = build_scenarios(seed, set).unwrap();
+            let plan = derive_run_plan(&cli, scenarios.len());
+            assert_eq!(plan.total_modules, 6);
+            assert!(plan.fail_on_coverage_gap);
+            for mut scenario in scenarios {
+                let mut generator = Generator::new(scenario.config.clone());
+                let mut coverage = CoverageSummary::default();
+                for _ in 0..plan.modules_per_scenario {
+                    let module = generator.generate_module();
+                    anvil::ir::validate::validate(&module)
+                        .unwrap_or_else(|error| panic!("seed {seed}, {}: {error}", scenario.name));
+                    let metrics = anvil::metrics::compute(&module);
+                    assert!(
+                        metrics.num_guarded_arithmetic_gates > 0,
+                        "{}",
+                        scenario.name
+                    );
+                    accumulate_module_coverage(&mut coverage, &metrics);
+                }
+                let gaps = missing_gate_kinds(&scenario.name, &coverage, required);
+                assert!(gaps.is_empty(), "{gaps:?}");
+                assert!(!coverage.gate_categories.contains("other"));
+                for &kind in required {
+                    assert_eq!(gate_kind_category(kind), "arithmetic");
+                    assert!(coverage.gate_kinds.remove(kind));
+                    assert_eq!(
+                        missing_gate_kinds(&scenario.name, &coverage, required),
+                        [format!("{} never retained {kind}", scenario.name)]
+                    );
+                    coverage.gate_kinds.insert(kind.to_string());
+                }
+
+                scenario.config.guarded_arithmetic_prob = 0.0;
+                let mut generator = Generator::new(scenario.config);
+                let mut disabled = CoverageSummary::default();
+                for _ in 0..plan.modules_per_scenario {
+                    let metrics = anvil::metrics::compute(&generator.generate_module());
+                    assert_eq!(metrics.num_guarded_arithmetic_gates, 0, "{}", scenario.name);
+                    accumulate_module_coverage(&mut disabled, &metrics);
+                }
+                assert_eq!(
+                    missing_gate_kinds(&scenario.name, &disabled, required).len(),
+                    4
                 );
             }
         }

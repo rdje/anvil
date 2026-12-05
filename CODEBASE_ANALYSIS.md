@@ -2842,6 +2842,8 @@ In code (constructors / generator):
   the roll in both builders.
 - `num_guarded_arithmetic_gates` counts retained `Guarded` and `Power`
   nodes in each module and across each design's emitted definitions.
+- `tool_matrix --guarded-arithmetic-gate` requires each of the four retained
+  forms within every construction strategy and classifies them as arithmetic.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

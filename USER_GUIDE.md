@@ -1333,10 +1333,10 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   packed-**array** aggregate module), and the memory×fsm interplay (a
   memory module and an FSM module in one design). One focused scenario
   per knob across all three construction strategies; all four must stay
-  downstream-clean (Verilator + both Yosys modes). Closes ROADMAP
-  steering gap 3's hidden-bias hole for these knobs.
+  downstream-clean in Verilator and both Yosys modes.
 - `--flop-forms-gate` checks synchronous reset, active-high asynchronous reset, falling-edge clocks, resetless flops, and explicit enables.
 - `--signed-operators-gate` checks all eight signed operators per strategy.
+- `--guarded-arithmetic-gate` requires all four guarded forms per strategy.
 - `--sv-version-gate` to run the repo-owned per-version acceptance
   matrix (`SV-VERSION-TARGETING.2b.2b`) and fail unless every targeted
   IEEE 1800 standard's corpus is **accepted in the matching tool

@@ -28273,3 +28273,7 @@ equal probability. Guarded remainder rejects an operand paired with itself.
 Schema `1.38` counts the retained `Guarded` and `Power` nodes as
 `num_guarded_arithmetic_gates`. Each emitted definition contributes once
 to the design total. The individual counts remain available in `gates_by_kind`.
+
+The guarded tool matrix classifies those four forms as arithmetic and checks
+them separately for each strategy. Two modules with 24 outputs per strategy
+retain every form at seeds 0 and 42.
