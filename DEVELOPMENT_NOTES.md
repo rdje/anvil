@@ -28417,3 +28417,8 @@ Instance rendering builds the same ordered set of associations for the
 explicit and implicit forms. An implicit association requires a bound
 parent expression identical to the child port name. An open output has
 no expression and stays explicit even if that name is in parent scope.
+
+Wildcard rendering omits exact same-name bindings, then adds one `.*`
+when the instance had any. The remaining explicit bindings include open
+outputs, which prevents wildcard lookup from giving them a connection
+if a same-name signal is in scope.

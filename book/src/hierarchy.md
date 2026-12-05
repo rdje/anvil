@@ -1831,3 +1831,23 @@ anvil --seed 42 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 2
 
 Each child in this design receives `.clk` and `.rst_n` from the parent's
 same-named signals. The first instance also has an open `.o_0()` output.
+
+Change the final argument to `--instance-connection-style wildcard`
+or set `"instance_connection_style": "wildcard"` to group the same-name
+bindings under one `.*`. In the first instance, `.*` supplies `clk`
+and `rst_n`.
+
+```systemverilog
+mod_42_0000 u_0 (
+    .i_0(u_0__i_0),
+    .i_1(u_0__i_1),
+    .o_0(),
+    .o_1(instout_0_5),
+    .*
+);
+```
+
+Every differently named or computed binding remains explicit. An
+explicit `.o_0()` keeps that port open even when the parent has an
+`o_0` signal. An instance with no same-name bindings keeps its named
+list.

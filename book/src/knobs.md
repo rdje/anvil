@@ -1632,7 +1632,8 @@ that set is exactly the drift this section just paid for.
   See [Non-ANSI module ports](hierarchy.md#non-ansi-module-ports).
 - `instance_connection_style` (`--instance-connection-style`, default
   `named`) selects how child port associations are written. `implicit`
-  spells a matching `.port(port)` as `.port`. See
+  spells a matching `.port(port)` as `.port`. `wildcard` uses one `.*`
+  for all such matches in an instance. See
   [Instance connections](hierarchy.md#instance-connections).
 - `aggregate_prob` (Phase 5b, default `0.0`) — per-module probability
   that a finalized **non-instantiated** module's contiguous

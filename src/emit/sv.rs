@@ -900,7 +900,15 @@ fn to_sv_with_modules(
                 connections.push((output.name.as_str(), expression));
             }
 
-            let connections: Vec<_> = connections
+            let use_wildcard = if m.instance_connection_style == InstanceConnectionStyle::Wildcard {
+                let count = connections.len();
+                // Open outputs have no actual and must stay explicitly open.
+                connections.retain(|(port, expression)| expression.as_deref() != Some(*port));
+                connections.len() != count
+            } else {
+                false
+            };
+            let mut connections: Vec<_> = connections
                 .into_iter()
                 .map(|(port, expression)| {
                     let expression = expression.as_deref();
@@ -913,6 +921,9 @@ fn to_sv_with_modules(
                     }
                 })
                 .collect();
+            if use_wildcard {
+                connections.push("        .*".to_string());
+            }
             writeln!(out, "{}", connections.join(",\n")).unwrap();
             writeln!(out, "    );").unwrap();
             writeln!(out).unwrap();

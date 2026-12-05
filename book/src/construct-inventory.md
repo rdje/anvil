@@ -182,6 +182,8 @@ types in either declaration style.
 `--instance-connection-style implicit` emits `.port` when the parent
 signal matches that port's name. The census counts those associations
 under `inst.conn_implicit_name` and tracks open `.port()` separately.
+`--instance-connection-style wildcard` groups the same-name bindings
+under one `.*`, counted as `inst.conn_wildcard`.
 
 ## Historical construct census
 

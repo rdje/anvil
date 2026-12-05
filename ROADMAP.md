@@ -1675,8 +1675,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    support inline genvar declarations. Loops and output forms can use
    implicit regions. Validated width overrides can use positional spelling.
    DUT port declarations can use ANSI or non-ANSI spelling. Instance
-   connections support implicit named associations. Wildcard and
-   positional connections are next in the
+   connections support implicit named and wildcard associations.
+   Positional connections are next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

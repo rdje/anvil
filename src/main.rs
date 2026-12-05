@@ -607,7 +607,7 @@ struct Cli {
     /// Separate DUT port names in the header from declarations in the body.
     #[arg(long)]
     non_ansi_ports: bool,
-    /// Use explicit or implicit named associations on DUT child instances.
+    /// Select named, implicit or wildcard DUT child associations.
     #[arg(long, value_enum)]
     instance_connection_style: Option<InstanceConnectionStyle>,
     /// Per-module probability of packed-struct aggregate emission (Phase 5b).

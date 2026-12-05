@@ -2904,6 +2904,8 @@ In code (constructors / generator):
   ANSI and non-ANSI module declarations.
 - Implicit instance associations use the same parent signal as the
   child port's name. Nonmatching expressions and open outputs stay explicit.
+- Wildcard instances group those same-name bindings under one `.*`.
+  An explicitly open port stays open even when a matching signal exists.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

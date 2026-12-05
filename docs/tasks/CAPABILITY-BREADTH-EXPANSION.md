@@ -839,11 +839,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.6.1 — emit implicit connections`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.6.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Allow wildcard instance connections with explicit nonmatching associations.`
   Acceptance: `Use .* once per eligible instance and preserve the explicit expressions and open outputs. Verify every elaborated binding against the named form.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Four seed 42 CLI/config/MCP pairs cover clocked legacy and recursive non-ANSI hierarchies, an unclocked hierarchy and a flat control. An independent instance-list transform and the census agree on eight wildcard associations replacing sixteen exact named bindings. The four open outputs retain explicit associations. A control added a same-name four-bit parent wire to the emitted clocked DUT. The explicit empty port stayed unconnected, and removing that one association made wildcard lookup bind all four bits. Yosys matched all ten elaborated child binding maps across the original pairs. Icarus matched 2,560 output samples. Verilator lint, both Yosys synthesis plans and Yosys equivalence passed for all four pairs. Named and implicit preserve the bytes from ebfdd784. Schema 1.47 reports the wildcard choice. The 41 config tests, all-targets check, pinned hygiene, mdBook, census self-test, historical report replay and live-doc containment pass. The six canonical exports match byte for byte.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.6.2 — emit wildcard connections`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.6.3`
   Status: `pending`
@@ -1000,7 +1000,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.03.1 | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | `done` | The two spellings elaborate the same child widths and values. |
 | 5.04 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `done` | Non-ANSI declarations preserve port order, types and bindings. |
 | 5.05 | `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | `done` | Emit implicit associations for exact matching names. |
-| 5.05.1 | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | `pending` | Emit wildcard connections with explicit nonmatches. |
+| 5.05.1 | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | `done` | Emit wildcard connections with explicit nonmatches. |
 | 5.05.2 | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | `pending` | Emit positional connections in the child's port order. |
 | 5.06 | `CAPABILITY-BREADTH-EXPANSION.7e.7` | `pending` | Emit instance arrays. |
 | 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8` | `pending` | Emit several modules in one file. |
@@ -1204,6 +1204,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | Four CLI/config/MCP pairs, binding reports, same-name open control, Icarus, Verilator, both Yosys plans, equivalence and syntax census. | Eight wildcard associations preserve all ten child binding maps and all sampled outputs. Omitting the explicit open in the control changes all four bits of that binding. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | Four CLI/config/MCP pairs, Yosys binding reports, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All ten child binding maps and 2,560 output samples agree. The two clocked cases use 16 implicit associations and preserve every open slot. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.5` | Five CLI/config/MCP pairs, positional Icarus testbench, Yosys interface reports, Verilator lint, both synthesis plans, equivalence and port census. | All eight elaborated interfaces and all sampled outputs agree. The two aggregate pairs preserve their type counts. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | Two CLI/config/MCP pairs, Yosys interface reports, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All seven width overrides retain their values and all nine interfaces match between the two spellings. |
@@ -1290,6 +1291,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | `CAPABILITY-BREADTH-EXPANSION.7e.6.2 — emit wildcard connections` | Groups same-name bindings and preserves explicit expressions and open ports. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | `CAPABILITY-BREADTH-EXPANSION.7e.6.1 — emit implicit connections` | Renders matching bound identifiers as implicit associations and preserves open outputs. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `CAPABILITY-BREADTH-EXPANSION.7e.5 — emit non-ANSI ports` | Uses the same emitted ports and types with separate body declarations. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.4.2` | `CAPABILITY-BREADTH-EXPANSION.7e.4.2 — emit positional width overrides` | Selects the declared first slot for an existing width override. |

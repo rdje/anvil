@@ -88,6 +88,8 @@ pub enum InstanceConnectionStyle {
     Named,
     /// Use `.port` when the actual signal has the same name as the formal.
     Implicit,
+    /// Use one `.*` for bound same-name signals and spell the rest explicitly.
+    Wildcard,
 }
 
 impl InstanceConnectionStyle {
