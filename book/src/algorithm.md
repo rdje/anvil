@@ -292,8 +292,10 @@ upgrade over `peephole`):
   any duplicate `NodeId` in the operand list is forbidden
   (`x & x = x`, `x | x = x`, `x ^ x = 0` at any arity). Operand-
   multiset distinctness, not just pairwise.
-- **`Sub` (2-arity):** `x - x = 0` forbidden.
-- **`Eq` / `Neq`:** `x == x = 1`, `x != x = 0` forbidden.
+- **Subtraction (2-arity):** `x - x = 0` is rejected for both signed
+  and unsigned subtraction.
+- **`Eq`, `Neq` and signed less-than:** comparing a node with itself
+  is rejected.
 - **`Mux`:** `mux(s, a, a) = a` forbidden (gated on
   `mux_arm_duplication_rate`).
 - **`Add` / `Mul`:** at `operand-unique` and above, values of
@@ -303,8 +305,8 @@ upgrade over `peephole`):
 Lowering `factorization_level` relaxes the operand-uniqueness portion
 of these rules *within* `identity_mode = node-id`. At levels below
 `operand-unique`, duplicate operands in `And` / `Or` / `Xor` / `Add` /
-`Mul` are permitted. The base local degeneracy guards for `Sub`,
-`Eq`, and `Neq` still fire, and `Mux(s, a, a)` is still governed by
+`Mul` are permitted. The base local degeneracy guards for subtraction,
+`Eq`, `Neq` and signed less-than still fire, and `Mux(s, a, a)` is governed by
 `mux_arm_duplication_rate`. At `identity_mode = relaxed`, the dedup
 path is bypassed entirely, but these generator-side local cleanup
 guards still prevent the most obvious emitted degeneracies.
@@ -313,6 +315,11 @@ On rejection, `build_cone` restores its pre-operand-construction
 snapshot and falls back to `pick_terminal`. This prevents the
 rejected sub-trees from becoming orphans (Rule 18) — every gate in
 the final IR has a consumer by construction.
+
+Interleaved construction resolves operand frames before checking a
+comparison for self-comparison. It delivers a one-bit constant when
+that check rejects the comparison. Signed less-than of a node with
+itself delivers zero, preserving the width expected by the consumer.
 
 These rules do not catch algebraic identities deeper in the tree
 (`(a + b) - b`, etc.). Those survive and show up in the output. The

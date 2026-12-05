@@ -516,7 +516,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Status: `active`
   Goal: `Measure retained signed forms and exercise them in the focused tool gate.`
   Acceptance: `Report retained forms in CLI and MCP metrics, gate each strategy on real signed behavior, and run paired simulation and synthesis checks. Update the inventory and book examples against measured emission.`
-  Children: `CAPABILITY-BREADTH-EXPANSION.7b.5.1`, `CAPABILITY-BREADTH-EXPANSION.7b.5.2`, `CAPABILITY-BREADTH-EXPANSION.7b.5.3`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7b.5.1`, `CAPABILITY-BREADTH-EXPANSION.7b.5.2a`, `CAPABILITY-BREADTH-EXPANSION.7b.5.2`, `CAPABILITY-BREADTH-EXPANSION.7b.5.3`
   Verification: `pending`
   Commit: `pending`
 
@@ -526,6 +526,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Acceptance: `Count retained signed gates and include arithmetic shifts in the existing shift-amount counters. Check per-operation names, older report decoding, defaults and CLI and MCP parity on flat and hierarchical designs.`
   Verification: `2026-12-05. Schema 1.37 adds num_signed_gates for a module or emitted design. The focused metrics test counts both logical and arithmetic shifts by their literal or dynamic amount, sees signed duplicates and operation names, and decodes old module and design reports with zero. Default, signed flat and reused-child signed hierarchy CLI metrics and MCP introspection agree with independent RTL gate enumeration at 0, 4 and 18. The two hierarchy definitions count 4 and 14, with the four-gate child used four times. The six canonical RTL exports match 23afe1ee. Pinned hygiene, all-targets and mdBook pass. The schema chapter also clarifies the minor-version promise in terms of additive fields and field types.`
   Commit: `CAPABILITY-BREADTH-EXPANSION.7b.5.1 — count retained signed gates`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7b.5.2a`
+  Status: `done`
+  Goal: `Keep equal operand widths in generated signed comparisons.`
+  Acceptance: `In the second Interleaved module of the focused signed gate at base seed 42, repair the one-bit versus four-bit signed comparison that Verilator rejects under the warning-clean plan. Verify the constructed IR and output behavior before finishing the gate.`
+  Verification: `2026-12-05. A pass-boundary check finds the invalid 1/4-width Signed(LessThan) at node 141 on completion of Interleaved construction in mod_42_0001. When a signed comparison compared a node with itself, frame delivery returned the comparand under the generic fallback. It now delivers one-bit zero. The same pass checks then pass. A focused frame test checks the delivered constant directly. On the fixed module the affected output o_2 returns the sign bit of i_2, independent of i_4. Icarus and Verilator agree with that reference for all 1024 pairs of seven-bit i_2 and three-bit i_4 with the other inputs held at zero. The original RTL fails at i_2=0 and i_4=1. Both Yosys synthesis plans preserve the repaired module's outputs. The plan without ABC detects the inverted output control. The six default export pairs match c3edd484.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7b.5.2a — preserve comparison width`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.5.2`
   Status: `pending`
@@ -642,6 +649,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 2.2 | `CAPABILITY-BREADTH-EXPANSION.7b.3` | `done` | Authored signed arithmetic, literals and typed inline negation pass. |
 | 2.3 | `CAPABILITY-BREADTH-EXPANSION.7b.4` | `done` | The default-off knob emits signed cones in all three strategies. |
 | 2.4 | `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | `done` | CLI and MCP report retained signed gates and shifts. |
+| 2.4.1 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2a` | `done` | Interleaved preserves the result width of a rejected signed comparison. |
 | 2.5 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | `pending` | Exercise all strategies and downstream plans. |
 | 2.6 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | `pending` | Publish an authored inventory update from the measurements. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
@@ -844,6 +852,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2a` | Pass-boundary IR checks, frame delivery, independent sign reference in both simulators and the original RTL as a control, both Yosys plans and default exports. | Interleaved signed self-comparisons deliver one-bit zero. Both simulators pass 1024 comparisons. The original RTL fails on the sign reference. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | Signed and ordinary shift counts, legacy decoding, CLI and MCP parity and independent RTL enumeration, canonical exports and mdBook. | Default, flat and hierarchy counts are 0, 4 and 18. A child reused four times contributes its definition once. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.4` | Three strategies, old JSON and overrides, CLI and MCP parity and bounds, real tools, exhaustive generated mixed-cone replay and six exports. | Matched CLI and MCP RTL at 0.65. Both simulators match all 8192 mixed-cone inputs with a failing logical-shift control. Default bytes match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.3` | Focused wrapping and emitter tests, public authored probe in Icarus and Verilator, unsigned-literal control, Yosys and six canonical exports. | Both simulators match all 753664 output comparisons. The literal control fails and the canonical exports match. |
@@ -897,6 +906,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7b.5.2a` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2a — preserve comparison width` | Returns the one-bit result at Interleaved frame delivery. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | `CAPABILITY-BREADTH-EXPANSION.7b.5.1 — count retained signed gates` | Exposes schema 1.37 counts and classifies signed shift amounts. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.4` | `CAPABILITY-BREADTH-EXPANSION.7b.4 — generate signed expressions` | Exposes a shared default-off scalar decision in Config, CLI and MCP. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.3` | `CAPABILITY-BREADTH-EXPANSION.7b.3 — complete signed scalar forms` | Adds signed arithmetic, left shift, signed literals and an inline signed unary operand. |

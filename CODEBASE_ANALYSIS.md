@@ -2821,6 +2821,8 @@ In code (constructors / generator):
 - `num_signed_gates` counts retained signed nodes at module and design
   scope. Signed shifts share the variable and constant shift metrics.
   The design total counts each emitted module definition once.
+- Interleaved frame delivery supplies a one-bit zero when it rejects a
+  signed comparison of a node with itself.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

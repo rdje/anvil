@@ -28215,3 +28215,9 @@ Schema `1.37` adds `num_signed_gates` from the settled graph. Existing
 operation names provide its breakdown. The same shift-amount counters
 include logical and arithmetic shifts. The design counts emitted module
 definitions, including a reused child definition once.
+
+## 2026-12-05 — Preserve Interleaved signed comparison width
+
+A rejected signed self-comparison now delivers one-bit zero through its
+frame destination. The mixed-width seed 42 case exposed the generic
+fallback returning its four-bit comparand to a one-bit consumer.

@@ -8,7 +8,7 @@
 #![allow(clippy::too_many_arguments)]
 
 use super::{pool::SignalPool, Generator};
-use crate::ir::{DepSet, FlopId, GateOp, KnobId, Module, NodeId};
+use crate::ir::{DepSet, FlopId, GateOp, KnobId, Module, NodeId, SignedOp};
 use rand::Rng;
 use tracing::{debug, instrument, trace, warn};
 
@@ -490,11 +490,13 @@ fn deliver(
                     // width, so `operands[0]` would be wrong-width.
                     // Emit a width-correct constant representing the
                     // algebraic truth value of the collapsed shape:
-                    //   Eq(a, a) = 1, Neq(a, a) = 0.
+                    //   Eq(a, a) = 1, Neq(a, a) = 0, SignedLt(a, a) = 0.
                     let fallback = match gf.op {
                         GateOp::Mux if operands.len() == 3 => operands[1],
                         GateOp::Eq => make_constant(m, pool, gf.width, 1),
-                        GateOp::Neq => make_constant(m, pool, gf.width, 0),
+                        GateOp::Neq | GateOp::Signed(SignedOp::LessThan) => {
+                            make_constant(m, pool, gf.width, 0)
+                        }
                         _ => operands[0],
                     };
                     trace!(
@@ -691,6 +693,39 @@ mod tests {
     use crate::config::{Config, FactorizationLevel, IdentityMode};
     use crate::ir::{Direction, Flop, FlopKind, FlopMux, MuxArm, Node, Port, ResetKind};
     use std::collections::HashMap;
+
+    #[test]
+    fn interleaved_signed_self_comparison_delivers_one_bit_zero() {
+        let mut generator = Generator::new(Config::default());
+        let mut module = Module::default();
+        let mut pool = SignalPool::new();
+        let comparand = make_constant(&mut module, &mut pool, 4, 0xb);
+        let mut frames = vec![Some(GateFrame {
+            op: GateOp::Signed(SignedOp::LessThan),
+            operands: vec![Some(comparand), None],
+            pending: 1,
+            width: 1,
+            dest: Dest::Output(0),
+        })];
+        let mut drives = [None];
+        deliver(
+            &mut generator,
+            &mut module,
+            &mut pool,
+            comparand,
+            Dest::Slot {
+                frame_id: 0,
+                slot: 1,
+            },
+            &mut frames,
+            &mut drives,
+        );
+        let result = drives[0].expect("the resolved comparison drives its destination");
+        assert!(matches!(
+            module.nodes[result as usize],
+            Node::Constant { width: 1, value: 0 }
+        ));
+    }
 
     /// Build a minimal test fixture with `n_wide` primary inputs of
     /// the given width + `n_1bit` primary inputs of 1 bit. Returns
