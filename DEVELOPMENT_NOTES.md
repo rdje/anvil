@@ -28238,3 +28238,12 @@ coverage, and the lexical sample records the emitted casts, literals and
 operators. The full historical tables regenerate in ignored storage
 from their saved measurements. The mdBook chapter now carries the
 authored inventory and reproduction commands.
+
+## 2026-12-05 — Guard divisors and elaborate constant power tables
+
+The divisor guard changes zero to one and preserves all other defined
+operands, including even divisors. Yosys leaves a power cell when a
+variable base feeds a fixed exponent directly. Evaluating the power
+table at elaboration gives a fully mapped result with a bounded table
+width. The authored fixture exercises the guarded forms at widths four
+and eight before the IR and emitters adopt the contract.

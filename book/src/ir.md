@@ -175,6 +175,41 @@ structural identity and appears by name in metrics and introspection.
 The `signed_arithmetic_prob` setting enables these operations in random
 DUT construction. [Signed scalar operations](knobs.md#signed-scalar-operations)
 
+### Guarded unsigned arithmetic contract
+
+The planned division and remainder operations take two unsigned
+operands with the same width as the result. The divisor expression
+`candidate | W'(candidate == '0)` changes zero to one and preserves
+other defined values. With a four-bit dividend of 13, a candidate
+divisor of zero gives quotient 13 and remainder zero. A candidate of
+four gives quotient three and remainder one.
+
+The power form takes one base and has exponent two or three. It keeps
+the low bits at the base width, from one to eight bits. For a four-bit
+base of five, the square is `4'h9` and the cube is `4'hd`. The current
+design evaluates each table entry with `**` during elaboration.
+Selecting an entry from the constant table gives the runtime result.
+
+Both Yosys synthesis plans map the four- and eight-bit reference with
+these tables. The four-bit netlists have also passed equivalence
+against the RTL. The authored reference can be simulated independently
+of the generator with Icarus Verilog.
+
+<!-- book-test: skip — runs the authored fixture with Icarus Verilog -->
+```bash
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/guarded-contract-XXXXXX)
+export TMPDIR="$PWD/$out"
+iverilog -g2012 -DANVIL_GUARDED_ARITHMETIC_TEST -s guarded_arithmetic_contract_tb \
+  -o "$out/reference.vvp" tests/fixtures/guarded_arithmetic_contract.sv
+vvp "$out/reference.vvp"
+```
+
+IR construction and generator selection land in subsequent slices.
+[IEEE 1800-2023 §§11.4.3 and 11.6.1](https://standards.ieee.org/ieee/1800/7743/)
+
+### Flop domains and enables
+
 The emitter groups caller-built flops by clock domain and reset kind. The
 table uses the default active-low reset input, `rst_n`.
 
@@ -219,6 +254,8 @@ Each active-high declaration must name a declared one-bit reset input.
 Each falling-edge declaration must name a declared one-bit clock input.
 Each enable must reference an existing one-bit node.
 `validate_design` applies the same checks to each module in a hierarchy.
+
+### Instances and designs
 
 The hierarchy slice is intentionally narrow, but it is no longer just
 placeholder structure:

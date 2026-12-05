@@ -1656,7 +1656,7 @@ other five remain `active` with a design-first `.1` ADR frontier:
    `--signed-operators-gate` checks all eight forms within each strategy.
    The signed syntax is documented in the
    [construct inventory](book/src/construct-inventory.md). Guarded divide,
-   modulo and power are next in the
+   modulo and power have an authored contract, with implementation next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

@@ -556,9 +556,52 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7b.5.3a — link the construct rulings`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c`
-  Status: `pending`
+  Status: `active`
   Goal: `Divide, modulo and power, guarded by construction.`
   Acceptance: `A zero divisor yields X and masks bugs, so a guard rule comes first, such as forcing a low bit of the divisor. Constant exponent for power. Verismith removed division and modulo for most testing because of solver cost, so measure the effect on TRUST-HARDENING.8. Evidence at CAPABILITY-PROPOSALS.22.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7c.1`, `CAPABILITY-BREADTH-EXPANSION.7c.2`, `CAPABILITY-BREADTH-EXPANSION.7c.3`, `CAPABILITY-BREADTH-EXPANSION.7c.4`, `CAPABILITY-BREADTH-EXPANSION.7c.5`, `CAPABILITY-BREADTH-EXPANSION.7c.6`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7c.1`
+  Status: `done`
+  Goal: `Define the guarded unsigned arithmetic contract and measure a small authored DUT.`
+  Acceptance: `Specify a nonzero divisor for every defined input, fixed widths, and bounded constant exponentiation. Probe the proposed syntax and bit results in both simulators and both Yosys synthesis plans. Use an independent expected-value bench and a failing control.`
+  Verification: `2026-12-05. Decision 0136 specifies the zero-only divisor guard and bounds the power exponent to two or three. The authored fixture compares all 256 four-bit pairs and 65536 eight-bit pairs against independent integer results in Icarus and Verilator. Removing the guard fails at a=0,b=0. Forcing all divisors odd fails at a=0,b=2. Using the square table for cubes fails at a=2,b=0. Raw variable-base constant-exponent RTL leaves two $pow cells under both Yosys plans and the SAT helper cannot model them. The elaborated table version maps with no $pow cells at widths four and eight, and both netlist plans prove the four-bit fixture. The divide/remainder-only fixture also proves both plans and catches an inverted-output control. Pinned mdBook passes.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7c.1 — define guarded arithmetic`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7c.2`
+  Status: `pending`
+  Goal: `Land authored guarded division and remainder through IR, proofs and emission.`
+  Acceptance: `Validate division and remainder widths and arity. Preserve the divisor invariant in both gate and module proof evaluation, structural identity and all applicable emission routes. Handle unsupported proof widths conservatively. Verify authored outputs through simulation and synthesis.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7c.3`
+  Status: `pending`
+  Goal: `Land authored constant powers through IR, proofs and elaborated tables.`
+  Acceptance: `Validate base widths and exponent bounds and share bounded proof evaluation. Share each elaborated power table across nodes at the same width and exponent. Verify ordinary and projected emission, parameter sizing and full mapping without a residual power cell.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7c.4`
+  Status: `pending`
+  Goal: `Expose bounded default-off guarded arithmetic generation.`
+  Acceptance: `Apply one consistent generation rule across strategies. Publish it through Config, CLI and MCP and preserve default RTL and random draws.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7c.5`
+  Status: `pending`
+  Goal: `Count and gate retained guarded arithmetic in every construction strategy.`
+  Acceptance: `Expose the retained forms through CLI and MCP metrics. Require actual per-strategy coverage in a focused downstream matrix and verify generated behavior against the contract.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7c.6`
+  Status: `pending`
+  Goal: `Measure proof cost and document the emitted guarded forms.`
+  Acceptance: `Compare the bounded proof verdicts and costs of focused guarded-arithmetic fixtures with their controls using the TRUST-HARDENING.8 tool. Record the measured synthesis and simulation scope and update the authored inventory.`
   Verification: `pending`
   Commit: `pending`
 
@@ -660,7 +703,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 2.5 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | `done` | All eight forms survive per strategy and pass the downstream plans. |
 | 2.6 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | `done` | The authored book reflects the signed corpus and the detailed generated report lives in ignored storage. |
 | 2.6.1 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a` | `done` | The selection decision points to the authored rulings and generated report. |
-| 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
+| 3 | `CAPABILITY-BREADTH-EXPANSION.7c.1` | `done` | Guard and power table contract proven on the authored fixture. |
+| 3.1 | `CAPABILITY-BREADTH-EXPANSION.7c.2` | `pending` | Land guarded division and remainder through validation, proof and emission. |
+| 3.2 | `CAPABILITY-BREADTH-EXPANSION.7c.3` | `pending` | Land bounded power with shared elaborated tables. |
+| 3.3 | `CAPABILITY-BREADTH-EXPANSION.7c.4` | `pending` | Generate bounded opt-in cases and expose the setting. |
+| 3.4 | `CAPABILITY-BREADTH-EXPANSION.7c.5` | `pending` | Measure and gate the retained operations. |
+| 3.5 | `CAPABILITY-BREADTH-EXPANSION.7c.6` | `pending` | Measure proof costs and document observed syntax. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
@@ -860,6 +908,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.1` | Exhaustive four- and eight-bit simulator checks, three failing controls, both synthesis plans, residual power-cell checks, four-bit netlist proof and mdBook. | The divisor guard preserves every nonzero value. Elaborated square and cube tables map completely and match the arithmetic reference. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a` | Saved report hash, decision and probe introduction order, pinned mdBook. | The report reproduces unchanged. Decision 0134 predates the probes by 827 seconds and locates the authored rules. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | Tokenizer self-test, default and signed corpus recount, independent source counts, book command replay and historical report regeneration. | The two signed matrices contain 505 and 441 retained signed gates. The 271-row historical report reproduces byte for byte in ignored storage. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | Per-strategy positive and missing-form controls, two seeded matrices, Yosys lowering and equivalence. | Each matrix passes 6 of 6 in all four columns and retains all eight operations per strategy. Both Yosys plans prove the repaired module. |
@@ -917,6 +966,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7c.1` | `CAPABILITY-BREADTH-EXPANSION.7c.1 — define guarded arithmetic` | Defines the guard and constant table contract in decision 0136. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3a — link the construct rulings` | Repairs the inventory locator in decision 0134. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | `CAPABILITY-BREADTH-EXPANSION.7b.5.3 — publish signed syntax inventory` | Keeps the report out of Git and documents the default and signed measurements. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2 — gate signed operators` | Requires retained signed operations in each strategy. |

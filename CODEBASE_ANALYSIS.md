@@ -2828,6 +2828,9 @@ In code (constructors / generator):
 - `scripts/construct_census.py scan-files` measures token occurrences
   for selected RTL. The full census renderer writes its report under
   `.cache/scratch/construct-census/`.
+- The authored guarded-arithmetic fixture compares zero-protected
+  division and remainder and elaborated square and cube tables against
+  integer reference results at four and eight bits.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its
