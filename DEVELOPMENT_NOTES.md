@@ -28045,3 +28045,8 @@ primary reset polarity. The option consumes no random choices.
 Schema 1.33 counts active-high asynchronous flops before synthesis.
 The design count sums definitions. In the seed 44 control, synthesis splits
 one logical flop into two cells, and both cells retain the declared polarity.
+
+Clock edge is a property of the declared input. A module keeps its existing
+domain and instance bindings when the caller marks a falling-edge clock.
+Canonical signatures include an edge marker only when a falling clock is
+declared, preserving earlier rising-clock signatures.

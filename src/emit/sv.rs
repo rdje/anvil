@@ -903,17 +903,18 @@ fn to_sv_with_modules(
 
     emit_flop_groups(&mut out, m, &names);
 
-    // Phase 6: inferrable-memory synchronous write/read blocks. One
-    // `always_ff @(posedge clk)` per memory (no reset — the LRM /
-    // Yosys $mem_v2-inferred template from PHASE-6-ADVANCED-MOTIFS.1).
+    // Phase 6: inferrable-memory synchronous write/read blocks. Each
+    // memory uses its declared clock edge without a reset branch.
     if !m.memories.is_empty() {
-        let clk = port_name(m, m.clock.expect("memory requires a clock"));
+        let clock = m.clock.expect("memory requires a clock");
+        let clk = port_name(m, clock);
+        let edge = clock_edge(m, clock);
         for mem in &m.memories {
             let we = node_ref(mem.we, m, &names);
             let waddr = node_ref(mem.waddr, m, &names);
             let wdata = node_ref(mem.wdata, m, &names);
             let raddr = node_ref(mem.raddr, m, &names);
-            writeln!(out, "    always_ff @(posedge {}) begin", clk).unwrap();
+            writeln!(out, "    always_ff @({edge} {clk}) begin").unwrap();
             writeln!(
                 out,
                 "        if ({}) mem_{}[{}] <= {};",
@@ -939,7 +940,9 @@ fn to_sv_with_modules(
     // + an `always_comb` next-state `case` selected by `sel` + an
     // `always_comb` Moore output `case`). Empty `m.fsms` → nothing.
     if !m.fsms.is_empty() {
-        let clk = port_name(m, m.clock.expect("fsm requires a clock"));
+        let clock = m.clock.expect("fsm requires a clock");
+        let clk = port_name(m, clock);
+        let edge = clock_edge(m, clock);
         let reset = m.reset.expect("fsm requires a reset");
         let rst = port_name(m, reset);
         let (reset_edge, negate_reset) = reset_edge_and_negation(m, reset);
@@ -990,7 +993,7 @@ fn to_sv_with_modules(
             // State register (asynchronous reset to state 0).
             writeln!(
                 out,
-                "    always_ff @(posedge {clk} or {reset_edge} {rst}) begin"
+                "    always_ff @({edge} {clk} or {reset_edge} {rst}) begin"
             )
             .unwrap();
             writeln!(
@@ -1081,6 +1084,14 @@ fn to_sv_with_modules(
     out
 }
 
+fn clock_edge(m: &Module, clock: crate::ir::PortId) -> &'static str {
+    if m.clock_uses_falling_edge(clock) {
+        "negedge"
+    } else {
+        "posedge"
+    }
+}
+
 fn reset_edge_and_negation(m: &Module, reset: crate::ir::PortId) -> (&'static str, &'static str) {
     if m.reset_is_active_high(reset) {
         ("posedge", "")
@@ -1099,6 +1110,7 @@ fn emit_flop_groups(out: &mut String, m: &Module, names: &[Option<String>]) {
             continue;
         };
         let clk = port_name(m, clock);
+        let edge = clock_edge(m, clock);
         let rst = reset.map(|port| {
             let (edge, negate) = reset_edge_and_negation(m, port);
             (port_name(m, port), edge, negate)
@@ -1133,9 +1145,9 @@ fn emit_flop_groups(out: &mut String, m: &Module, names: &[Option<String>]) {
                     Some(reset_signal)
                 }
             };
-            write!(out, "    always_ff @(posedge {clk}").unwrap();
-            if let (ResetKind::Async, Some((rst, edge, _))) = (kind, reset_signal) {
-                write!(out, " or {edge} {rst}").unwrap();
+            write!(out, "    always_ff @({edge} {clk}").unwrap();
+            if let (ResetKind::Async, Some((rst, reset_edge, _))) = (kind, reset_signal) {
+                write!(out, " or {reset_edge} {rst}").unwrap();
             }
             writeln!(out, ") begin").unwrap();
 
@@ -3660,13 +3672,15 @@ mod tests {
 
         m.inputs[3].name = "reset_b".into();
         m.active_high_reset_ports.insert(3);
-        crate::ir::validate::validate(&m).expect("mixed domain reset polarities must validate");
+        m.falling_edge_clock_ports.insert(2);
+        crate::ir::validate::validate(&m)
+            .expect("mixed domain clock and reset controls must validate");
         let sv = to_sv(&m);
         assert!(sv.contains("@(posedge clk_a or negedge rst_n_a) begin\n        if (!rst_n_a)"));
-        assert!(sv.contains("@(posedge clk_b or posedge reset_b) begin\n        if (reset_b)"));
+        assert!(sv.contains("@(negedge clk_b or posedge reset_b) begin\n        if (reset_b)"));
         m.flops[1].reset_kind = ResetKind::Sync;
         let sv = to_sv(&m);
-        assert!(sv.contains("@(posedge clk_b) begin\n        if (reset_b)"));
+        assert!(sv.contains("@(negedge clk_b) begin\n        if (reset_b)"));
         assert!(!sv.contains("or posedge reset_b"));
     }
 

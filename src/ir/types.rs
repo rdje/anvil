@@ -176,6 +176,9 @@ pub struct Module {
     pub inputs: Vec<Port>,
     pub outputs: Vec<Port>,
     pub clock: Option<PortId>,
+    /// Clock inputs whose domains sample on the falling edge. All other
+    /// declared clocks use the rising edge.
+    pub falling_edge_clock_ports: BTreeSet<PortId>,
     pub reset: Option<PortId>,
     /// Reset inputs asserted at logic 1. All other declared resets are
     /// active-low. A port shared by multiple domains has one polarity.
@@ -657,6 +660,11 @@ impl Module {
     /// Whether this reset port is asserted at logic 1.
     pub fn reset_is_active_high(&self, port: PortId) -> bool {
         self.active_high_reset_ports.contains(&port)
+    }
+
+    /// Whether this clock port samples on the falling edge.
+    pub fn clock_uses_falling_edge(&self, port: PortId) -> bool {
+        self.falling_edge_clock_ports.contains(&port)
     }
 
     pub(crate) fn is_declared_clock_port(&self, port: PortId) -> bool {

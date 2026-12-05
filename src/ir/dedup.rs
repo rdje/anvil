@@ -991,7 +991,7 @@ mod tests {
     }
 
     #[test]
-    fn module_dedup_keeps_distinct_reset_behavior() {
+    fn module_dedup_keeps_distinct_clock_and_reset_behavior() {
         let low = delay2_leaf("leaf_a", false);
         let mut high = delay2_leaf("leaf_b", false);
         high.active_high_reset_ports.insert(high.reset.unwrap());
@@ -1001,6 +1001,11 @@ mod tests {
         let mut reset_one = low.clone();
         reset_one.name = "leaf_reset_one".into();
         reset_one.flops[0].reset_val = 1;
+        let mut falling = low.clone();
+        falling.name = "leaf_falling".into();
+        falling
+            .falling_edge_clock_ports
+            .insert(falling.clock.unwrap());
         let mut design = Design {
             top: "top".into(),
             modules: vec![
@@ -1008,6 +1013,7 @@ mod tests {
                 high,
                 sync,
                 reset_one,
+                falling,
                 stateful_delay_top("leaf_a", "leaf_b"),
             ],
         };

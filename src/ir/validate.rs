@@ -79,6 +79,8 @@ pub enum ValidateError {
     },
     #[error("active-high reset port {port} must be a declared one-bit reset input")]
     InvalidActiveHighResetPort { port: PortId },
+    #[error("falling-edge clock port {port} must be a declared one-bit clock input")]
+    InvalidFallingEdgeClockPort { port: PortId },
     #[error("flop {flop} field `{field}` references undefined node {node}")]
     UndefinedFlopNode {
         flop: FlopId,
@@ -622,6 +624,11 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
     }
 
     validate_flop_controls(m)?;
+    for &port in &m.falling_edge_clock_ports {
+        if !m.is_declared_clock_port(port) || !is_one_bit_input(m, port) {
+            return Err(ValidateError::InvalidFallingEdgeClockPort { port });
+        }
+    }
     for &port in &m.active_high_reset_ports {
         if !m.declared_reset_ports().any(|reset| reset == port) || !is_one_bit_input(m, port) {
             return Err(ValidateError::InvalidActiveHighResetPort { port });
@@ -1451,6 +1458,28 @@ mod tests {
         assert!(matches!(
             validate(&wrapper),
             Err(ValidateError::InvalidActiveHighResetPort { port: bad }) if bad == port
+        ));
+    }
+
+    #[test]
+    fn falling_edge_metadata_requires_a_declared_one_bit_clock_input() {
+        let mut m = flop_module();
+        m.falling_edge_clock_ports.insert(m.clock.unwrap());
+        validate(&m).expect("implicit falling-edge clock must validate");
+
+        let mut wrapper = empty_module();
+        let (port, _) = add_input(&mut wrapper, "control", 1);
+        wrapper.falling_edge_clock_ports.insert(port);
+        assert!(matches!(
+            validate(&wrapper),
+            Err(ValidateError::InvalidFallingEdgeClockPort { port: bad }) if bad == port
+        ));
+        wrapper.clock = Some(port);
+        validate(&wrapper).expect("a wrapper may declare its clock edge");
+        wrapper.inputs[0].width = 2;
+        assert!(matches!(
+            validate(&wrapper),
+            Err(ValidateError::InvalidFallingEdgeClockPort { port: bad }) if bad == port
         ));
     }
 

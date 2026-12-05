@@ -1633,8 +1633,8 @@ fn build_combined_module(a: &Module, b: &Module) -> Module {
 ///
 /// 1. **Interface base case.** Identical input & output ports by
 ///    `(PortId, width)` (so an instance rewrite preserves every parent-side
-///    binding), matching clock and reset bindings, and the same reset
-///    polarity. Both modules must be [`sequential_leaf_eligible`], and the
+///    binding), matching clock and reset bindings, the same clock edge,
+///    and the same reset polarity. Both modules must be [`sequential_leaf_eligible`], and the
 ///    combined flop count within [`N_BISIM_MODULE_FLOPS`].
 /// 2. **State correspondence.** Materialize the combined module (A's and B's
 ///    primary inputs unified by `(PortId, width)`) and run the coarsest stable
@@ -1660,8 +1660,10 @@ pub(crate) fn modules_sequentially_equivalent(a: &Module, b: &Module) -> bool {
     if module_port_key(a) != module_port_key(b) || a.clock != b.clock || a.reset != b.reset {
         return false;
     }
-    if a.reset
-        .is_some_and(|port| a.reset_is_active_high(port) != b.reset_is_active_high(port))
+    if a.clock
+        .is_some_and(|port| a.clock_uses_falling_edge(port) != b.clock_uses_falling_edge(port))
+        || a.reset
+            .is_some_and(|port| a.reset_is_active_high(port) != b.reset_is_active_high(port))
     {
         return false;
     }
@@ -3398,13 +3400,18 @@ mod tests {
     }
 
     #[test]
-    fn modules_sequentially_equivalent_compares_reset_polarity() {
+    fn modules_sequentially_equivalent_compares_clock_edge_and_reset_polarity() {
         let mut a = delay2_leaf("delay_a", false, ResetKind::Async);
         let mut b = delay2_leaf("delay_b", true, ResetKind::Async);
         a.active_high_reset_ports.insert(a.reset.unwrap());
         assert!(!modules_sequentially_equivalent(&a, &b));
         assert!(!modules_sequentially_equivalent(&b, &a));
         b.active_high_reset_ports.insert(b.reset.unwrap());
+        assert!(modules_sequentially_equivalent(&a, &b));
+        a.falling_edge_clock_ports.insert(a.clock.unwrap());
+        assert!(!modules_sequentially_equivalent(&a, &b));
+        assert!(!modules_sequentially_equivalent(&b, &a));
+        b.falling_edge_clock_ports.insert(b.clock.unwrap());
         assert!(modules_sequentially_equivalent(&a, &b));
     }
 
@@ -6938,7 +6945,7 @@ mod tests {
 
     #[test]
     fn memory_leaf_roundtrips_validate_and_emit() {
-        let m = memory_leaf(4, 8, crate::ir::MemKind::SimpleDualPort);
+        let mut m = memory_leaf(4, 8, crate::ir::MemKind::SimpleDualPort);
         validate(&m).expect("memory leaf must validate");
         let sv = crate::emit::to_sv(&m);
         assert!(
@@ -6959,6 +6966,10 @@ mod tests {
         );
         // clk is exposed even with no flops (memory is sequential state).
         assert!(sv.contains("input  logic  clk") || sv.contains("input  logic clk"));
+
+        m.falling_edge_clock_ports.insert(m.clock.unwrap());
+        validate(&m).expect("falling-edge memory clock must validate");
+        assert!(crate::emit::to_sv(&m).contains("always_ff @(negedge clk) begin"));
     }
 
     #[test]
@@ -7221,6 +7232,11 @@ mod tests {
         let sv = crate::emit::to_sv(&m);
         assert!(sv.contains("@(posedge clk or posedge rst_n) begin"));
         assert!(sv.contains("if (rst_n) fsm_state_0 <= FSM0_S0;"));
+
+        m.falling_edge_clock_ports.insert(m.clock.unwrap());
+        validate(&m).expect("falling-edge FSM clock must validate");
+        let sv = crate::emit::to_sv(&m);
+        assert!(sv.contains("@(negedge clk or posedge rst_n) begin"));
     }
 
     #[test]

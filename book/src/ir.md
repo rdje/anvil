@@ -23,6 +23,7 @@ pub struct Module {
     pub inputs:  Vec<Port>,
     pub outputs: Vec<Port>,
     pub clock:   Option<PortId>,
+    pub falling_edge_clock_ports: BTreeSet<PortId>,
     pub reset:   Option<PortId>,
     pub active_high_reset_ports: BTreeSet<PortId>,
     pub nodes:   Vec<Node>,                // arena of internal signals
@@ -158,6 +159,12 @@ example, a port named `reset` declared active-high emits
 asynchronous flop. A synchronous flop uses `posedge clk` and the same
 condition. FSMs use the polarity of `Module.reset` for their state register.
 
+To declare a falling-edge clock, insert the clock's `PortId` into
+`Module.falling_edge_clock_ports`. The ID must be the primary `Module.clock`
+or a declared `ClockDomain.clk`. An asynchronous flop in that domain can
+emit `always_ff @(negedge clk or negedge rst_n)` with the default reset.
+FSMs and memories use the declared edge of `Module.clock`.
+
 A module with only resetless flops can set `Module.clock` and leave
 `Module.reset` unset when it uses one implicit domain.
 
@@ -165,6 +172,7 @@ Run `anvil::ir::validate::validate` on a caller-built module before emission.
 It checks each flop's domain index and requires a one-bit clock input for
 that domain. `Async` and `Sync` flops also require a one-bit reset input.
 Each active-high declaration must name a declared one-bit reset input.
+Each falling-edge declaration must name a declared one-bit clock input.
 `validate_design` applies the same checks to each module in a hierarchy.
 
 The hierarchy slice is intentionally narrow, but it is no longer just

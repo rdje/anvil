@@ -3591,6 +3591,13 @@ pub(crate) fn canonical_module_signature(module: &Module) -> u64 {
             }
         }
     }
+    if !module.falling_edge_clock_ports.is_empty() {
+        h = fnv1a_64_extend(h, b"falling-edge clocks");
+        h = fnv1a_64_u64(h, module.falling_edge_clock_ports.len() as u64);
+        for &port in &module.falling_edge_clock_ports {
+            h = fnv1a_64_u32(h, port);
+        }
+    }
     h
 }
 

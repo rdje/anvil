@@ -261,16 +261,16 @@ declared clock/reset domains. The K=1 default uses the module's
 single `clk` (posedge) and single `rst_n` (async, active-low).
 `active_high_reset` selects the active-high `rst` port. The
 K=N multi-clock path declares N clock and reset pairs and
-tags every flop with a domain index. There is no arbitrary per-flop
-clock expression, no per-flop reset polarity choice, and no mixed-edge
-flop.
+tags every flop with a domain index. Each flop gets its clock edge and
+reset polarity from that domain's declared input ports.
 
 **Why:** this matches real production synchronous-design practice
 and keeps generated modules within the scope that synthesis and
 formal tools handle without additional configuration.
 
-**Where enforced:** `Module.active_high_reset_ports` records the assertion
-level of each marked reset input. `Module.clock_domains` declares the
+**Where enforced:** `Module.active_high_reset_ports` records reset assertion
+levels and `Module.falling_edge_clock_ports` records marked clock edges.
+`Module.clock_domains` declares the
 multi-clock domain table, `Module.flop_domains` tags flops by domain
 index (defaulting to 0 for the K=1 special case). `build_flop_leaf`
 selects `ResetKind::Sync` using `flop_sync_reset_prob` and otherwise

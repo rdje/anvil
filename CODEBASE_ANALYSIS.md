@@ -101,6 +101,8 @@ domain. Leaf and wrapper builders declare their controls when they create
 the ports. A generated CDC domain inherits the primary reset polarity.
 Metrics count retained active-high asynchronous flops by their declared
 domain and reset kind. The focused flop-form matrix covers both reset forms.
+Authored IR can declare falling-edge clock ports. The flop, FSM and memory
+emitters use the declaration, and sequential identity compares clock edge.
 
 Clock-domain promotion reserves its extra ports after hierarchy placement
 is known. Standalone and uninstantiated modules can be promoted. The data
