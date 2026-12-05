@@ -28289,3 +28289,9 @@ read follows its own address. The byte-masked form retains every disabled
 byte, and true dual port gives B priority on an enabled same-address
 collision. The two registered read forms sample the old word. The reference
 fixtures infer one Yosys memory cell each with the expected port shapes.
+
+Node compaction had kept the old memory-input and FSM-selector IDs after
+renumbering the nodes. An authored module with a dead node before a source
+therefore failed validation after the sweep. Retained memories and FSMs
+now root their input cones and remap those references even when their
+outputs have no consumers.

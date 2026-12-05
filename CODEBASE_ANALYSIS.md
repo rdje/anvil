@@ -2850,6 +2850,8 @@ In code (constructors / generator):
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.
+- Node compaction roots and remaps every retained memory input and FSM
+  selector, including blocks whose outputs have no consumers.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

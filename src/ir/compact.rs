@@ -64,11 +64,10 @@
 //!
 //! After `compact_node_ids(&mut m)`:
 //!
-//! - `m.nodes` contains only nodes reachable from some surviving
-//!   output drive-root.
-//! - Every `NodeId` in `m.nodes[*].operands`, `m.drives`, and the
-//!   `Flop` / `FlopMux` fields points to a valid index in the new
-//!   `m.nodes`.
+//! - `m.nodes` contains only nodes reachable from output drives,
+//!   instance inputs, memory inputs or FSM selectors.
+//! - Every node reference in a retained gate, drive, instance, flop,
+//!   memory or FSM points to its remapped index in `m.nodes`.
 //! - `m.flops` contains only state elements whose `Q` is observed by
 //!   the retained graph, and virtual flop deps are remapped to the
 //!   compacted `FlopId` space.
@@ -2351,10 +2350,11 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
         return 0;
     }
 
-    // 1. Mark reachable nodes by BFS from every surviving holder.
+    // 1. Mark reachable nodes from every surviving holder.
     //    Today that means:
     //    - every output drive-root
     //    - every instance input binding
+    //    - every retained memory input and FSM selector
     //
     //    Gates recurse through operands. A `FlopQ` leaf is the bridge
     //    into sequential state: once some live consumer reaches Q, the
@@ -2376,6 +2376,15 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
         for (_, node_id) in &instance.inputs {
             mark_node(*node_id, &mut reachable, &mut stack);
         }
+    }
+    // Memories and FSMs are retained even without a live read or output.
+    for mem in &m.memories {
+        for source in [mem.we, mem.waddr, mem.wdata, mem.raddr] {
+            mark_node(source, &mut reachable, &mut stack);
+        }
+    }
+    for fsm in &m.fsms {
+        mark_node(fsm.sel, &mut reachable, &mut stack);
     }
 
     while let Some(nid) = stack.pop() {
@@ -2413,30 +2422,11 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
                     }
                 }
             }
-            Node::MemRead { mem, .. } => {
-                // Load-bearing (PHASE-6-ADVANCED-MOTIFS.2.1a): a
-                // reachable MemRead keeps the memory's write/read
-                // source cones alive, exactly as a reachable FlopQ
-                // keeps its flop's D cone. Memories are never
-                // dead-eliminated in Phase 6.2.1 (no unread memory
-                // can arise), so the MemId is stable — no remap.
-                let mem = &m.memories[*mem as usize];
-                for src in [mem.we, mem.waddr, mem.wdata, mem.raddr] {
-                    mark_node(src, &mut reachable, &mut stack);
-                }
-            }
-            Node::FsmOut { fsm, .. } => {
-                // Load-bearing (PHASE-6-ADVANCED-MOTIFS.3.2a): a
-                // reachable FsmOut keeps the FSM's transition-select
-                // source cone alive, exactly as a reachable MemRead
-                // keeps the memory's address/data cones. FSMs are
-                // never dead-eliminated in 6.3.2a (no generator yet;
-                // and an FSM, like a memory, is never pruned), so the
-                // FsmId is stable — no remap.
-                let fsm = &m.fsms[*fsm as usize];
-                mark_node(fsm.sel, &mut reachable, &mut stack);
-            }
-            Node::PrimaryInput { .. } | Node::Constant { .. } | Node::InstanceOutput { .. } => {}
+            Node::MemRead { .. }
+            | Node::FsmOut { .. }
+            | Node::PrimaryInput { .. }
+            | Node::Constant { .. }
+            | Node::InstanceOutput { .. } => {}
         }
     }
 
@@ -2494,7 +2484,7 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
         *map.get(&id).unwrap_or_else(|| {
             panic!(
                 "compact_node_ids: NodeId {} is referenced by a surviving holder \
-                 but wasn't marked reachable — BFS or holder enumeration bug",
+                 but wasn't marked reachable — reachability or holder enumeration bug",
                 id
             )
         })
@@ -2548,7 +2538,7 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
     }
     m.nodes = new_nodes;
 
-    // 5. Rewrite `m.drives`.
+    // 5. Rewrite output drives, instance bindings and retained motif inputs.
     for (_, root) in m.drives.iter_mut() {
         *root = remap(*root, &old_to_new);
     }
@@ -2556,6 +2546,14 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
         for (_, node_id) in &mut instance.inputs {
             *node_id = remap(*node_id, &old_to_new);
         }
+    }
+    for mem in &mut m.memories {
+        for source in [&mut mem.we, &mut mem.waddr, &mut mem.wdata, &mut mem.raddr] {
+            *source = remap(*source, &old_to_new);
+        }
+    }
+    for fsm in &mut m.fsms {
+        fsm.sel = remap(fsm.sel, &old_to_new);
     }
 
     // 6. Rewrite flops, dropping any state element whose `Q` is not
@@ -7545,32 +7543,30 @@ mod tests {
     #[test]
     fn memread_keeps_memory_source_cones_through_compaction() {
         let mut m = memory_leaf(4, 8, crate::ir::MemKind::SimpleDualPort);
-        // Add a genuinely dead gate that nothing references.
-        let we = 0 as NodeId;
-        let _dead = push_raw_gate(&mut m, GateOp::Not, vec![we], 1);
-        let before = m.nodes.len();
-        let removed = compact_node_ids(&mut m);
-        assert!(removed >= 1, "the dead gate must be compacted away");
-        assert!(m.nodes.len() < before);
-        // The memory's source cones (incl. the wdata XOR) survived, so
-        // the module still validates and re-emits the write/read.
-        validate(&m).expect("memory module must still validate after compaction");
-        let sv = crate::emit::to_sv(&m);
-        assert!(
-            sv.contains("memrd_0 <= mem_0[") && sv.contains("] <= "),
-            "memory write/read cones must survive dead-elimination:\n{sv}"
-        );
-        // The Xor feeding wdata must still be present.
-        assert!(
-            m.nodes.iter().any(|n| matches!(
-                n,
-                Node::Gate {
-                    op: GateOp::Xor,
-                    ..
-                }
-            )),
-            "the wdata cone (Xor) must not be dead-stripped"
-        );
+        // Put a dead node before the write-data gate so its id must change.
+        let address = m.memories[0].raddr as usize;
+        let address_node =
+            std::mem::replace(&mut m.nodes[address], Node::Constant { width: 4, value: 0 });
+        m.memories[0].raddr = m.nodes.len() as NodeId;
+        m.nodes.push(address_node);
+
+        for read_is_used in [true, false] {
+            let mut module = m.clone();
+            if !read_is_used {
+                module.drives[0].1 = module.nodes.len() as NodeId;
+                module.nodes.push(Node::Constant { width: 8, value: 0 });
+            }
+            validate(&module).expect("authored memory must validate before compaction");
+            let before = crate::emit::to_sv(&module);
+            let old_write_data = module.memories[0].wdata;
+            assert_eq!(
+                compact_node_ids(&mut module),
+                if read_is_used { 1 } else { 2 }
+            );
+            validate(&module).expect("memory sources must still resolve after compaction");
+            assert_ne!(module.memories[0].wdata, old_write_data);
+            assert_eq!(crate::emit::to_sv(&module), before);
+        }
     }
 
     #[test]
@@ -7812,30 +7808,32 @@ mod tests {
     #[test]
     fn fsmout_keeps_sel_cone_through_compaction() {
         let mut m = fsm_leaf(4, crate::ir::FsmEncoding::OneHot);
-        // A genuinely dead gate nothing references.
-        let sa = 0 as NodeId;
-        let _dead = push_raw_gate(&mut m, GateOp::Not, vec![sa], 1);
-        let before = m.nodes.len();
-        let removed = compact_node_ids(&mut m);
-        assert!(removed >= 1, "the dead gate must be compacted away");
-        assert!(m.nodes.len() < before);
-        validate(&m).expect("fsm module must still validate after compaction");
-        let sv = crate::emit::to_sv(&m);
-        assert!(
-            sv.contains("case (fsm_state_0)") && sv.contains("fsm_next_0 ="),
-            "FSM next-state cone must survive dead-elimination:\n{sv}"
+        let old_select = m.fsms[0].sel as usize;
+        let select = std::mem::replace(
+            &mut m.nodes[old_select],
+            Node::Constant { width: 1, value: 0 },
         );
-        // The Xor feeding `sel` must still be present.
-        assert!(
-            m.nodes.iter().any(|n| matches!(
-                n,
-                Node::Gate {
-                    op: GateOp::Xor,
-                    ..
-                }
-            )),
-            "the sel cone (Xor) must not be dead-stripped"
-        );
+        m.fsms[0].sel = m.nodes.len() as NodeId;
+        m.nodes.push(select);
+        rebuild_instance_tables(&mut m);
+
+        for output_is_used in [true, false] {
+            let mut module = m.clone();
+            if !output_is_used {
+                module.drives[0].1 = module.nodes.len() as NodeId;
+                module.nodes.push(Node::Constant { width: 8, value: 0 });
+            }
+            validate(&module).expect("authored FSM must validate before compaction");
+            let before = crate::emit::to_sv(&module);
+            let old_select = module.fsms[0].sel;
+            assert_eq!(
+                compact_node_ids(&mut module),
+                if output_is_used { 1 } else { 2 }
+            );
+            validate(&module).expect("FSM selector must still resolve after compaction");
+            assert_ne!(module.fsms[0].sel, old_select);
+            assert_eq!(crate::emit::to_sv(&module), before);
+        }
     }
 
     #[test]

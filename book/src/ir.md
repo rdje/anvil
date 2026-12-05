@@ -400,9 +400,10 @@ is the formal rule catalogue.
 
 Layers 1, 3, and 4 can leave gates unreferenced. Rule 18
 (zero orphan gates) is restored at module finalisation by
-`crate::ir::compact::compact_node_ids` — a BFS-based pass that
-rewrites `m.nodes` (and every `NodeId` holder in `m.drives` /
-`m.flops` / the dedup tables) down to the reachable set.
+`crate::ir::compact::compact_node_ids`. The reachability walk starts from
+output drives, instance bindings, retained memory inputs and FSM selectors.
+Every live consumer of a flop also keeps its update inputs alive. The pass
+rewrites the retained nodes and their references to the new dense IDs.
 Without this pass, layers 1/3/4 would have to suppress any
 rewrite that orphans an intermediate gate; with it, they fire
 freely.
@@ -651,9 +652,9 @@ sessions.
   first-class `Memory` block (additive, `Default`-empty
   `Module.memories`) whose registered read enters the gate graph
   *only* through an opaque `Node::MemRead` leaf — a sibling to
-  `FlopQ` that is never CSE'd or factorized, with load-bearing
-  `compact.rs` reachability keeping the memory's
-  `we`/`waddr`/`wdata`/`raddr` source cones alive.
+  `FlopQ` that is never CSE'd or factorized. Each retained memory keeps
+  its `we`, `waddr`, `wdata` and `raddr` source cones through compaction,
+  including when its read output has no consumer.
 
   The emitter
   renders the empirically-validated synchronous-write /

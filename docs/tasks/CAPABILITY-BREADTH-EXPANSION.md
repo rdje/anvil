@@ -624,7 +624,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Status: `active`
   Goal: `Memory forms: true dual port, partial write, asynchronous read.`
   Acceptance: `New memory kinds beyond the two fixed templates, kept inferrable. Compare what Yosys infers against each form.`
-  Children: `CAPABILITY-BREADTH-EXPANSION.7d.1`, `CAPABILITY-BREADTH-EXPANSION.7d.2`, `CAPABILITY-BREADTH-EXPANSION.7d.3`, `CAPABILITY-BREADTH-EXPANSION.7d.4`, `CAPABILITY-BREADTH-EXPANSION.7d.5`, `CAPABILITY-BREADTH-EXPANSION.7d.6`, `CAPABILITY-BREADTH-EXPANSION.7d.7`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7d.1`, `CAPABILITY-BREADTH-EXPANSION.7d.2a`, `CAPABILITY-BREADTH-EXPANSION.7d.2`, `CAPABILITY-BREADTH-EXPANSION.7d.3`, `CAPABILITY-BREADTH-EXPANSION.7d.4`, `CAPABILITY-BREADTH-EXPANSION.7d.5`, `CAPABILITY-BREADTH-EXPANSION.7d.6`, `CAPABILITY-BREADTH-EXPANSION.7d.7`
   Verification: `pending`
   Commit: `pending`
 
@@ -634,6 +634,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Acceptance: `Agree with executable reference cases on read timing, untouched bytes, simultaneous operations and collisions. Check Yosys memory inference for each template and record the supported scope in the book.`
   Verification: `2026-12-05. Decision 0138 and tests/fixtures/memory_forms_contract.sv define asynchronous read, byte-masked write and shared-clock true dual port. Icarus and Verilator agree on 256 control combinations following initialization by writes, including 16 same-address collisions with B priority, 48 distinct-address double writes and 16 asynchronous address changes. All four byte masks occur 32 times with the write enabled. Icarus rejects three altered controls: registering the asynchronous read at pattern 0, ignoring the byte mask at pattern 2, and giving A collision priority at pattern 4. Each top is warning-clean in Verilator and both ANVIL Yosys plans. Yosys memory -nomap plus opt_clean finds exactly one $mem_v2 per top. Read and write counts are 1 and 1, 1 and 1, and 2 and 2. Read clock masks are 0, 1 and 11. The masked memory has two independent eight-bit enable groups. All registered read transparency masks are zero. Pinned mdBook and live-doc containment pass.`
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.1 — define memory port contracts`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.2a`
+  Status: `done`
+  Goal: `Keep retained memory and FSM sources valid through node compaction.`
+  Acceptance: `Author a memory and an FSM with a dead node preceding a live source. Both validate before compaction and fail after it at 9e8f168c because compact_node_ids omits memory and FSM holders from remapping. Preserve all retained blocks' sources, repair their references and prove byte-identical RTL through compaction.`
+  Verification: `2026-12-05. A standalone Rust caller validates authored memory and FSM modules before compaction at 9e8f168c. Dropping one earlier dead node changes the live IDs and validation then reports memory we width 2 instead of 1 and FSM selector width 8 instead of 1. The strengthened Rust checks independently reproduce undefined read-address and selector IDs in the old pass. Compaction now roots every retained memory input and FSM selector and remaps all five references. Both Rust checks pass with used and unused read outputs. The independent caller validates both shapes and sees identical emitted RTL before and after each sweep. Twelve generated default, memory, FSM and hierarchical-memory cases are byte-identical across the three strategies. All six canonical exports match. The existing inferrable memory pipeline check, pinned hygiene, all-targets and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.2a — preserve compacted state inputs`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.2`
   Status: `pending`
@@ -776,6 +783,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 3.4.1 | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | `done` | All four operations survive per strategy and pass the downstream plans and generated reference. |
 | 3.5 | `CAPABILITY-BREADTH-EXPANSION.7c.6` | `done` | The paired proof fixtures establish clause counts and the current inventory records emitted spellings. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d.1` | `done` | The authored reference establishes timing, collision and inference contracts for all three forms. |
+| 4.0.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2a` | `done` | Memory and FSM sources stay valid after dense node compaction. |
 | 4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2` | `pending` | Generalize the existing IR port representation with byte-stable output. |
 | 4.2 | `CAPABILITY-BREADTH-EXPANSION.7d.3` | `pending` | Implement and validate asynchronous reads. |
 | 4.3 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `pending` | Implement and validate byte-masked writes. |
@@ -980,6 +988,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2a` | Standalone API reproduction, pre-fix and post-fix Rust checks, unused outputs, 12 generated controls, six canonical exports and the memory pipeline check. | Both authored forms validate and retain identical RTL through compaction. All generated controls match the prior build. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.1` | Shared authored reference in both simulators, three altered controls, Yosys memory inference, both synthesis plans and Verilator lint. | All 256 defined combinations agree. Each control fails as expected. All three top modules infer one memory with the expected port timing and enable groups. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.6` | Two widths and both synthesis plans, ordinary controls, inverted-output replay, independent syntax counts and book example. | Eight bounded questions prove. The plant is confirmed. Guarded cases use about eight times as many clauses at width four and 87 to 91 times as many at width eight. The saved historical inventory regenerates byte for byte. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | Strategy-local missing-form and knob-off controls, two seeded matrices, independent integer checks in both simulators and a guard-removal control. | Each matrix passes 6 of 6 across four tool columns and retains all four operations per strategy. Both simulators match all 39168 reference checks. The unguarded control fails. |
@@ -1045,6 +1054,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.2a` | `CAPABILITY-BREADTH-EXPANSION.7d.2a — preserve compacted state inputs` | Keeps retained memory and FSM sources reachable and remaps their node IDs. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.1` | `CAPABILITY-BREADTH-EXPANSION.7d.1 — define memory port contracts` | Records the timing, mask and collision rules and a hand-authored reference. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.6` | `CAPABILITY-BREADTH-EXPANSION.7c.6 — document guarded proof costs` | Records measured proof and syntax counts and aligns the census metadata with the emitter. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | `CAPABILITY-BREADTH-EXPANSION.7c.5.2 — gate guarded arithmetic` | Enforces retained guarded arithmetic in every construction strategy. |
