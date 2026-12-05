@@ -18,6 +18,8 @@ pub enum ValidateError {
         expected: String,
         got: usize,
     },
+    #[error("signed gate {op:?} at node {node} requires positive operand and result widths")]
+    ZeroWidthSignedGate { node: NodeId, op: GateOp },
     #[error(
         "gate {op:?} at node {node}: operand {operand_idx} width {got} != expected {expected}"
     )]
@@ -975,6 +977,9 @@ fn check_gate_shape(
         expected: expected.to_string(),
         got: operands.len(),
     };
+    if matches!(op, Signed(_)) && (out_w == 0 || (0..operands.len()).any(|i| w(i) == 0)) {
+        return Err(ValidateError::ZeroWidthSignedGate { node: id, op });
+    }
 
     match op {
         // N-arity associative operators (N >= 2). Every operand's width
@@ -1184,7 +1189,7 @@ fn check_gate_shape(
             }
         }
         // Comparisons: out_w == 1, operands equal width.
-        Eq | Neq | Lt | Gt | Le | Ge => {
+        Eq | Neq | Lt | Gt | Le | Ge | Signed(SignedOp::LessThan) => {
             if operands.len() != 2 {
                 return Err(arity_err("2"));
             }
@@ -1222,7 +1227,7 @@ fn check_gate_shape(
             }
         }
         // Shifts: [value (out_w), amount (any)].
-        Shl | Shr => {
+        Shl | Shr | Signed(SignedOp::ShiftRight) => {
             if operands.len() != 2 {
                 return Err(arity_err("2"));
             }
@@ -1234,6 +1239,11 @@ fn check_gate_shape(
                     expected: out_w,
                     got: w(0),
                 });
+            }
+        }
+        Signed(SignedOp::Resize) => {
+            if operands.len() != 1 {
+                return Err(arity_err("1"));
             }
         }
         // Slice: out_w == hi-lo+1, source wider than hi.
@@ -1323,6 +1333,37 @@ mod tests {
             dir: Direction::Out,
         });
         m.drives.push((port_id, driver));
+    }
+
+    #[test]
+    fn signed_gate_shapes_check_arity_and_width() {
+        let mut m = empty_module();
+        let (_, value) = add_input(&mut m, "value", 4);
+        let (_, other_width) = add_input(&mut m, "other_width", 3);
+        let (_, empty) = add_input(&mut m, "empty", 0);
+        let resize = GateOp::Signed(SignedOp::Resize);
+        let compare = GateOp::Signed(SignedOp::LessThan);
+        let shift = GateOp::Signed(SignedOp::ShiftRight);
+
+        assert!(check_gate_shape(3, resize, &[value], 3, &m).is_ok());
+        assert!(check_gate_shape(3, resize, &[value], 5, &m).is_ok());
+        assert!(check_gate_shape(3, shift, &[value, other_width], 4, &m).is_ok());
+        assert!(matches!(
+            check_gate_shape(3, resize, &[empty], 5, &m),
+            Err(ValidateError::ZeroWidthSignedGate { .. })
+        ));
+        assert!(matches!(
+            check_gate_shape(3, compare, &[value, other_width], 1, &m),
+            Err(ValidateError::GateOperandsMustMatch { .. })
+        ));
+        assert!(matches!(
+            check_gate_shape(3, compare, &[value], 1, &m),
+            Err(ValidateError::GateArity { .. })
+        ));
+        assert!(matches!(
+            check_gate_shape(3, shift, &[value, other_width], 5, &m),
+            Err(ValidateError::GateOperandWidth { .. })
+        ));
     }
 
     fn add_and(m: &mut Module, a: NodeId, b: NodeId, width: u32, deps: DepSet) -> NodeId {

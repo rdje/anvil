@@ -3326,6 +3326,11 @@ fn evaluate_semantic_module_node(
                     .iter()
                     .copied()
                     .fold(1u128, |acc, v| acc.wrapping_mul(v) & width_mask),
+                GateOp::Signed(signed) => signed.evaluate(
+                    &operand_values,
+                    module.nodes[operands[0] as usize].width(),
+                    *width,
+                ),
                 GateOp::Eq => (operand_values[0] == operand_values[1]) as u128,
                 GateOp::Neq => (operand_values[0] != operand_values[1]) as u128,
                 GateOp::Lt => (operand_values[0] < operand_values[1]) as u128,
@@ -3684,6 +3689,9 @@ fn gate_op_kind_tag(op: GateOp) -> u32 {
         RedXor => 21,
         Shl => 22,
         Shr => 23,
+        Signed(crate::ir::SignedOp::Resize) => 24,
+        Signed(crate::ir::SignedOp::LessThan) => 25,
+        Signed(crate::ir::SignedOp::ShiftRight) => 26,
     }
 }
 
@@ -3722,6 +3730,7 @@ fn gate_kind_name(op: GateOp) -> &'static str {
         RedXor => "red_xor",
         Shl => "shl",
         Shr => "shr",
+        Signed(op) => op.name(),
     }
 }
 

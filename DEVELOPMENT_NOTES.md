@@ -28182,3 +28182,11 @@ comparison widens the unsigned operand by at least one bit before the
 signed operation. A signed shift retains its value operand's width and
 reads the shift amount as unsigned. Decision `0135` and the authored
 reference pin the widths and the bit results ahead of IR implementation.
+
+## 2026-12-05 — Carry signed operators through the authored IR
+
+`SignedOp` gives resize, less-than and arithmetic right shift distinct
+structural identities and one bounded bit-vector evaluator. The emitter
+uses the same signed expression in inline, function and task assignments.
+A resize whose result is parameterized uses that parameter in the sized
+cast, so an override changes the conversion width along with its wire.

@@ -482,8 +482,10 @@ iverilog -g2012 -DANVIL_SIGNED_CONTRACT_TEST -s signed_scalar_contract_tb \
 vvp "$out/reference.vvp"
 ```
 
-These are planned DUT operations. The example runs the SystemVerilog
-reference directly. [IEEE SystemVerilog standard](https://ieeexplore.ieee.org/document/10458102)
+The example runs the SystemVerilog reference directly. Authored IR
+supports the signed resize, less-than and arithmetic right shift forms.
+The other signed expressions in the reference are planned.
+[IEEE SystemVerilog standard](https://ieeexplore.ieee.org/document/10458102)
 
 ## Development doctrine: task-tree ownership of code
 

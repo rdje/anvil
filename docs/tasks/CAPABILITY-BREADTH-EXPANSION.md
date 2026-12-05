@@ -492,11 +492,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7b.1 — define signed widths`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Carry explicit signed resize, comparison and arithmetic right shift through authored IR.`
   Acceptance: `Validate widths and arity; emit explicit casts and preserve signed interpretation under inline and procedural projections. Check bounded bit evaluations, proof separation, sign extension and oversized right shift through the public IR entry points and simulators.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Authored GateOp::Signed supports Resize, LessThan and ShiftRight. Focused gate and module proofs cover a 128-bit extension, signed ordering and shift fill through overshifts and confirm that signed and unsigned comparisons remain distinct. Shape tests reject missing operands, zero widths and mismatched widths. The emitter test checks the symbolic resize cast in inline and function assignments. An external Rust probe builds and validates the three operators through intern_gate and emits inline, function, single-output task, cone function, multi-output task, generate-loop consumer and 6-bit parameter-override fixtures. Both Icarus and Verilator agree with independent integer expectations on 8192 inputs and 409600 defined output comparisons each. Replacing the inline arithmetic shift with a logical shift fails at a=8, b=0 and amount=1. Yosys synthesis without ABC passes the inline fixture. All six canonical RTL exports match 9b968fad. Pinned hygiene, all-targets and mdBook pass. Generation remains scheduled in .7b.4.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7b.2 — add core signed IR ops`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.3`
   Status: `pending`
@@ -616,7 +616,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.6.3 | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | `done` | CLI, Config and MCP generate an ordinary flop enable from a data-input bit. |
 | 1.6.4 | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | `done` | Schema 1.36 and the focused matrix measure retained explicit enables. |
 | 2 | `CAPABILITY-BREADTH-EXPANSION.7b.1` | `done` | The explicit width and interpretation contract passes the authored reference. |
-| 2.1 | `CAPABILITY-BREADTH-EXPANSION.7b.2` | `pending` | Carry core signed semantics through authored IR. |
+| 2.1 | `CAPABILITY-BREADTH-EXPANSION.7b.2` | `done` | Authored resize, less-than and arithmetic right shift pass the signed checks. |
 | 2.2 | `CAPABILITY-BREADTH-EXPANSION.7b.3` | `pending` | Complete the signed expressions and local types. |
 | 2.3 | `CAPABILITY-BREADTH-EXPANSION.7b.4` | `pending` | Expose generation across strategies. |
 | 2.4 | `CAPABILITY-BREADTH-EXPANSION.7b.5` | `pending` | Measure and gate the retained capability. |
@@ -820,6 +820,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.2` | Focused proof, validation and emitter tests, public authored probe in Icarus and Verilator, Yosys, six canonical exports and pinned mdBook. | Both simulators match all 409600 output comparisons. Canonical RTL matches. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.1` | Icarus and Verilator reference, unsigned-shift control, Yosys lowering and synthesis, pinned mdBook. | Both simulations pass 8192 vectors with 4096 sign-sensitive comparisons each. The shift control fails. Yosys retains signed value and unsigned amount. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | Focused metrics and gate tests, CLI and MCP count parity, 15 tool-matrix units, Yosys inference, paired netlist proof, both simulators and six export pairs. | Four acceptance columns pass without warnings. Both generated fixtures agree from a shared start, and the synchronous fixture proves in both plans with reset priority. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | Config and generator tests, default bytes, MCP round trip, Icarus capture and hierarchy controls, Verilator lint, pinned hygiene and pinned mdBook. | Public inputs control capture and hold. CLI and MCP produce identical RTL, and dedicated registered routes retain their schedule. |
@@ -869,6 +870,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7b.2` | `CAPABILITY-BREADTH-EXPANSION.7b.2 — add core signed IR ops` | Implements signed resize, less-than and right shift through authored IR, proof and emission. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.1` | `CAPABILITY-BREADTH-EXPANSION.7b.1 — define signed widths` | Sets the bit-vector and conversion contract and keeps the reference fixture. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | `CAPABILITY-BREADTH-EXPANSION.7a.6.4 — count and gate flop enables` | Adds the enabled-flop metric and closes the five accepted flop forms. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | `CAPABILITY-BREADTH-EXPANSION.7a.6.3 — generate data-input flop enables` | Ordinary flops can use an existing primary input bit as their enable. |

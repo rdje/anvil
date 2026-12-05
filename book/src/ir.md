@@ -107,8 +107,10 @@ pub enum GateOp {
     RedAnd, RedOr, RedXor,
     // Shifts
     Shl, Shr,                // [value, amount]
+    Signed(SignedOp),
 }
 
+pub enum SignedOp { Resize, LessThan, ShiftRight }
 pub enum ForFoldKind { Xor, Or, And, Add }
 
 pub enum ResetKind { None, Sync, Async }
@@ -141,6 +143,26 @@ pub struct Flop {
     pub mux:        FlopMux,                      // filled by drain
 }
 ```
+
+### Authored signed operations
+
+Use `GateOp::Signed(SignedOp::Resize)` to resize one two's-complement
+operand to the node's width. `SignedOp::LessThan` takes two same-width
+operands and returns one bit. `SignedOp::ShiftRight` keeps the left
+operand's width and reads the shift amount as unsigned. An amount equal
+to or larger than the left width gives every output bit the sign bit.
+
+For example, resizing four-bit `4'h8` to five bits gives `5'h18`.
+Shifting `4'h8` right by one gives `4'hc` with `SignedOp::ShiftRight`
+and `4'h4` with `GateOp::Shr`. Both results are bit vectors that can enter
+an ordinary unsigned gate. The validator rejects zero-width signed gates,
+bad arity and mismatched operand widths. The emitter applies explicit
+casts, including a symbolic size when the result uses a width parameter.
+
+The gate and whole-module proofs evaluate signed operators with the same
+bounded bit-vector calculations. Each signed operation has a distinct
+structural identity and appears by name in metrics and introspection.
+Random DUT construction uses the existing unsigned operator choices.
 
 The emitter groups caller-built flops by clock domain and reset kind. The
 table uses the default active-low reset input, `rst_n`.

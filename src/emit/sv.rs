@@ -8,7 +8,7 @@
 use crate::config::SvVersion;
 use crate::ir::{
     AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, InstanceId,
-    Module, Node, NodeId, Port, PortId, ResetKind,
+    Module, Node, NodeId, Port, PortId, ResetKind, SignedOp,
 };
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
@@ -687,7 +687,7 @@ fn to_sv_with_modules(
                 writeln!(out, "    assign {name} = {call};").unwrap();
                 continue;
             }
-            let rhs = render_gate(*op, operands, m, &names);
+            let rhs = render_gate(*op, operands, *width, m, &names);
             writeln!(
                 out,
                 "    assign {} = {};",
@@ -1221,6 +1221,7 @@ fn gate_kind_name(op: GateOp) -> &'static str {
         RedXor => "red_xor",
         Shl => "shl",
         Shr => "shr",
+        Signed(op) => op.name(),
     }
 }
 
@@ -1505,7 +1506,33 @@ fn soft_union_slice_overlay(
     }
 }
 
-fn render_gate(op: GateOp, operands: &[NodeId], m: &Module, names: &[Option<String>]) -> String {
+fn render_signed_op(
+    op: SignedOp,
+    width: u32,
+    m: &Module,
+    operand: impl Fn(usize) -> String,
+) -> String {
+    match op {
+        SignedOp::Resize => {
+            let cast_width = m
+                .param_env
+                .as_ref()
+                .filter(|env| env.design_value == width)
+                .map_or_else(|| width.to_string(), |env| env.name.clone());
+            format!("$unsigned({cast_width}'($signed({})))", operand(0))
+        }
+        SignedOp::LessThan => format!("$signed({}) < $signed({})", operand(0), operand(1)),
+        SignedOp::ShiftRight => format!("$unsigned($signed({}) >>> {})", operand(0), operand(1)),
+    }
+}
+
+fn render_gate(
+    op: GateOp,
+    operands: &[NodeId],
+    width: u32,
+    m: &Module,
+    names: &[Option<String>],
+) -> String {
     use GateOp::*;
     let a = |i: usize| node_ref(operands[i], m, names);
     let joined = |sep: &str| -> String {
@@ -1570,6 +1597,7 @@ fn render_gate(op: GateOp, operands: &[NodeId], m: &Module, names: &[Option<Stri
         RedXor => format!("^({})", a(0)),
         Shl => format!("{} << {}", a(0), a(1)),
         Shr => format!("{} >> {}", a(0), a(1)),
+        Signed(op) => render_signed_op(op, width, m, a),
     }
 }
 
@@ -1623,7 +1651,7 @@ fn function_emit_gate(m: &Module, idx: usize) -> Option<(GateOp, &[NodeId], u32)
 /// are excluded from function-emit candidacy in the first cut; the
 /// (correct) `Slice` arm is retained for a future slice-aware projection
 /// that would pass only the used sub-range.
-fn render_gate_function_body(op: GateOp, operand_widths: &[u32]) -> String {
+fn render_gate_function_body(op: GateOp, operand_widths: &[u32], width: u32, m: &Module) -> String {
     use GateOp::*;
     let p = |i: usize| format!("a{i}");
     let joined = |sep: &str| -> String {
@@ -1666,6 +1694,7 @@ fn render_gate_function_body(op: GateOp, operand_widths: &[u32]) -> String {
         RedXor => format!("^({})", p(0)),
         Shl => format!("{} << {}", p(0), p(1)),
         Shr => format!("{} >> {}", p(0), p(1)),
+        Signed(op) => render_signed_op(op, width, m, p),
         CaseMux | CasezMux | ForFold { .. } => {
             unreachable!("structured gates are excluded from function-emit candidacy")
         }
@@ -1708,7 +1737,7 @@ fn render_gate_function_decl(
         s,
         "        {} = {};",
         fname,
-        render_gate_function_body(op, &operand_widths)
+        render_gate_function_body(op, &operand_widths, width, m)
     )
     .unwrap();
     writeln!(s, "    endfunction").unwrap();
@@ -1791,6 +1820,7 @@ fn cone_operand_ref(
 fn render_cone_gate_expr(
     op: GateOp,
     operands: &[NodeId],
+    width: u32,
     m: &Module,
     interior_set: &BTreeSet<NodeId>,
     params: &[NodeId],
@@ -1835,6 +1865,7 @@ fn render_cone_gate_expr(
         RedXor => format!("^({})", r(0)),
         Shl => format!("{} << {}", r(0), r(1)),
         Shr => format!("{} >> {}", r(0), r(1)),
+        Signed(op) => render_signed_op(op, width, m, r),
         CaseMux | CasezMux | ForFold { .. } | Slice { .. } => {
             unreachable!("Slice / structured gates are excluded from cone-function candidacy")
         }
@@ -1898,14 +1929,22 @@ fn render_cone_function_decl(
         let gname = names[g as usize]
             .as_ref()
             .expect("interior gate name assigned");
-        if let Node::Gate { op, operands, .. } = &m.nodes[g as usize] {
-            let expr = render_cone_gate_expr(*op, operands, m, &interior_set, &params, names);
+        if let Node::Gate {
+            op,
+            operands,
+            width,
+            ..
+        } = &m.nodes[g as usize]
+        {
+            let expr =
+                render_cone_gate_expr(*op, operands, *width, m, &interior_set, &params, names);
             writeln!(s, "        {gname} = {expr};").unwrap();
         }
     }
     // Return the root.
     if let Node::Gate { op, operands, .. } = &m.nodes[root as usize] {
-        let expr = render_cone_gate_expr(*op, operands, m, &interior_set, &params, names);
+        let expr =
+            render_cone_gate_expr(*op, operands, root_width, m, &interior_set, &params, names);
         writeln!(s, "        {fname} = {expr};").unwrap();
     }
     writeln!(s, "    endfunction").unwrap();
@@ -2000,7 +2039,7 @@ fn render_gate_task_decl(
     writeln!(
         s,
         "        o = {};",
-        render_gate_function_body(op, &operand_widths)
+        render_gate_function_body(op, &operand_widths, width, m)
     )
     .unwrap();
     writeln!(s, "    endtask").unwrap();
@@ -2086,12 +2125,18 @@ fn render_multi_output_task_decl(
     let mut s = String::new();
     writeln!(s, "    task automatic {}({});", tname, formals.join(", ")).unwrap();
     for (j, &g) in members.iter().enumerate() {
-        if let Node::Gate { op, operands, .. } = &m.nodes[g as usize] {
+        if let Node::Gate {
+            op,
+            operands,
+            width,
+            ..
+        } = &m.nodes[g as usize]
+        {
             writeln!(
                 s,
                 "        o{} = {};",
                 j,
-                render_cone_gate_expr(*op, operands, m, &empty, params, names)
+                render_cone_gate_expr(*op, operands, *width, m, &empty, params, names)
             )
             .unwrap();
         }
@@ -3491,6 +3536,36 @@ mod tests {
         assert!(sv.contains(".a(u_0__a)"));
         assert!(sv.contains(".o(instout_0_1)"));
         assert!(sv.contains("assign u_0__o = instout_0_1;"));
+    }
+
+    #[test]
+    fn signed_resize_keeps_symbolic_width_in_assignments_and_functions() {
+        let mut m = Module {
+            name: "signed_resize_fixture".into(),
+            param_env: Some(crate::ir::ParamEnv {
+                name: "W".into(),
+                design_value: 5,
+                min: 5,
+                max: 7,
+            }),
+            ..Module::default()
+        };
+        m.inputs.push(port(0, "a", 4, Direction::In));
+        m.outputs.push(port(1, "y", 5, Direction::Out));
+        m.parameterized_output_ports.push(1);
+        m.nodes.push(Node::PrimaryInput { port: 0, width: 4 });
+        let (resize, _) = m.intern_gate(
+            GateOp::Signed(SignedOp::Resize),
+            vec![0],
+            5,
+            DepSet::from_port(0),
+        );
+        m.drives.push((1, resize));
+        crate::ir::validate::validate(&m).expect("valid parameterized signed resize");
+        assert!(to_sv(&m).contains("assign signed_resize_0 = $unsigned(W'($signed(a)));"));
+
+        m.function_emit_gates.insert(resize);
+        assert!(to_sv(&m).contains("signed_resize_0__f = $unsigned(W'($signed(a0)));"));
     }
 
     #[test]

@@ -577,6 +577,11 @@ fn evaluate_node_under_assignment(
                     .iter()
                     .copied()
                     .fold(1u128, |acc, v| acc.wrapping_mul(v) & width_mask),
+                GateOp::Signed(signed) => signed.evaluate(
+                    &operand_values,
+                    m.nodes[operands[0] as usize].width(),
+                    *width,
+                ),
                 GateOp::Eq => (operand_values[0] == operand_values[1]) as u128,
                 GateOp::Neq => (operand_values[0] != operand_values[1]) as u128,
                 GateOp::Lt => (operand_values[0] < operand_values[1]) as u128,
@@ -4172,6 +4177,71 @@ mod tests {
         validate(m).expect("valid combinational rewrite fixture");
         crate::metrics::semantic_module_proof_with_modules(m, &BTreeMap::new())
             .expect("combinational fixture fits the proof budget")
+    }
+
+    #[test]
+    fn signed_operators_use_two_complement_widths_in_bounded_proofs() {
+        use crate::ir::SignedOp;
+
+        let mut m = Module {
+            factorization_level: FactorizationLevel::EGraph,
+            identity_mode: IdentityMode::NodeId,
+            ..Module::default()
+        };
+        let left = push_primary(&mut m, 0, 2);
+        let right = push_primary(&mut m, 1, 2);
+        let amount = push_primary(&mut m, 2, 3);
+        let wide = push_raw_gate(&mut m, GateOp::Signed(SignedOp::Resize), vec![left], 128);
+        let signed_lt = push_raw_gate(
+            &mut m,
+            GateOp::Signed(SignedOp::LessThan),
+            vec![left, right],
+            1,
+        );
+        let unsigned_lt = push_raw_gate(&mut m, GateOp::Lt, vec![left, right], 1);
+        let shifted = push_raw_gate(
+            &mut m,
+            GateOp::Signed(SignedOp::ShiftRight),
+            vec![left, amount],
+            2,
+        );
+        for (port, name, root) in [
+            (3, "wide", wide),
+            (4, "signed_lt", signed_lt),
+            (5, "unsigned_lt", unsigned_lt),
+            (6, "shifted", shifted),
+        ] {
+            push_output(&mut m, port, name, root);
+        }
+
+        let signed = |value: i32| (value << 30) >> 30;
+        let proof = |root| {
+            semantic_cone_proof(&m, root, &mut HashMap::new())
+                .expect("signed fixture fits the gate proof budget")
+                .outputs
+        };
+        assert_eq!(
+            proof(wide),
+            (0..4).map(|bits| signed(bits) as u128).collect::<Vec<_>>()
+        );
+        assert_eq!(
+            proof(signed_lt),
+            (0..16)
+                .map(|bits| u128::from(signed(bits & 3) < signed(bits >> 2)))
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(
+            proof(shifted),
+            (0..32)
+                .map(|bits| ((signed(bits & 3) >> (bits >> 2)) as u128) & 3)
+                .collect::<Vec<_>>()
+        );
+
+        let before = checked_output_table(&m);
+        merge_equivalent_gates(&mut m);
+        compact_node_ids(&mut m);
+        assert_ne!(m.drives[1].1, m.drives[2].1);
+        assert_eq!(checked_output_table(&m), before);
     }
 
     fn compare_construction_layer(

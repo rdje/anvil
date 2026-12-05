@@ -1055,6 +1055,52 @@ pub enum ForFoldKind {
     Add,
 }
 
+/// Explicit two's-complement operations over fixed-width bit vectors.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SignedOp {
+    Resize,
+    LessThan,
+    ShiftRight,
+}
+
+impl SignedOp {
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::Resize => "signed_resize",
+            Self::LessThan => "signed_lt",
+            Self::ShiftRight => "ashr",
+        }
+    }
+
+    /// Evaluate a validated gate using the bounded proofs' 1-to-128-bit values.
+    pub(crate) fn evaluate(self, operands: &[u128], input_width: u32, output_width: u32) -> u128 {
+        let sign_bit = 1u128 << (input_width - 1);
+        let input_mask = u128::MAX >> (128 - input_width);
+        let value = operands[0] & input_mask;
+        let negative = value & sign_bit != 0;
+        match self {
+            Self::Resize => {
+                let output_mask = u128::MAX >> (128 - output_width);
+                let extended = if negative { value | !input_mask } else { value };
+                extended & output_mask
+            }
+            Self::LessThan => {
+                let right = operands[1] & input_mask;
+                u128::from((value ^ sign_bit) < (right ^ sign_bit))
+            }
+            Self::ShiftRight => {
+                let amount = operands[1];
+                let fill = if negative { input_mask } else { 0 };
+                if amount >= u128::from(input_width) {
+                    fill
+                } else {
+                    (value >> amount) | (fill ^ (fill >> amount))
+                }
+            }
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GateOp {
     // Bitwise
@@ -1094,6 +1140,7 @@ pub enum GateOp {
     // Shifts
     Shl,
     Shr,
+    Signed(SignedOp),
 }
 
 impl GateOp {
@@ -1107,6 +1154,7 @@ impl GateOp {
                 | GateOp::Gt
                 | GateOp::Le
                 | GateOp::Ge
+                | GateOp::Signed(SignedOp::LessThan)
                 | GateOp::RedAnd
                 | GateOp::RedOr
                 | GateOp::RedXor

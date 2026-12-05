@@ -15,7 +15,7 @@ use super::{ceil_log2, roll_knob};
 use crate::config::Config;
 use crate::gen::pool::{PoolEntry, SignalPool};
 use crate::gen::Generator;
-use crate::ir::{DepSet, GateOp, KnobId, Module, Node, NodeId};
+use crate::ir::{DepSet, GateOp, KnobId, Module, Node, NodeId, SignedOp};
 use rand::Rng;
 use tracing::{instrument, trace, warn};
 
@@ -706,7 +706,7 @@ pub(crate) fn input_widths_for(
             vec![out_w; n as usize]
         }
         Sub => vec![out_w, out_w],
-        Not => vec![out_w],
+        Not | Signed(SignedOp::Resize) => vec![out_w],
         Mux => vec![1, out_w, out_w],
         CaseMux => {
             let min_arms = cfg.min_mux_arms.max(2);
@@ -736,7 +736,7 @@ pub(crate) fn input_widths_for(
             chunk_width,
             ..
         } => vec![trip_count.saturating_mul(chunk_width)],
-        Eq | Neq | Lt | Gt | Le | Ge => {
+        Eq | Neq | Lt | Gt | Le | Ge | Signed(SignedOp::LessThan) => {
             let w = rng.gen_range(1..=8);
             vec![w, w]
         }
@@ -744,7 +744,7 @@ pub(crate) fn input_widths_for(
             let w = rng.gen_range(2..=8);
             vec![w]
         }
-        Shl | Shr => vec![out_w, 8],
+        Shl | Shr | Signed(SignedOp::ShiftRight) => vec![out_w, 8],
         Slice { hi, .. } => vec![hi.saturating_add(2)],
         Concat => {
             if out_w >= 2 {
