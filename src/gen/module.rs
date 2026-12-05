@@ -400,6 +400,7 @@ pub(super) fn generate_leaf_module_with_interface_profile(
     m.inline_genvar = g.cfg.inline_genvar;
     m.bare_generate = g.cfg.bare_generate;
     m.non_ansi_ports = g.cfg.non_ansi_ports;
+    m.gate_primitives = g.cfg.gate_primitives;
     g.drain_pending_rolls(&mut m);
     m
 }

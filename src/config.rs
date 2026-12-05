@@ -1030,6 +1030,10 @@ pub struct Config {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub group_design_modules: bool,
 
+    /// Render eligible bitwise operations with SystemVerilog gate primitives.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub gate_primitives: bool,
+
     /// Phase 5b (synthesizable aggregates). Probability that a
     /// finalized, non-parameterized module with an eligible
     /// same-direction data-port group is given a packed-aggregate
@@ -1574,6 +1578,7 @@ impl Default for Config {
             instance_connection_style: InstanceConnectionStyle::default(),
             instance_arrays: false,
             group_design_modules: false,
+            gate_primitives: false,
             aggregate_prob: default_aggregate_prob(),
             aggregate_array_prob: default_aggregate_array_prob(),
             soft_union_slice_prob: default_soft_union_slice_prob(),
@@ -2308,6 +2313,9 @@ impl Config {
         if let Some(v) = o.group_design_modules {
             self.group_design_modules = v;
         }
+        if let Some(v) = o.gate_primitives {
+            self.gate_primitives = v;
+        }
         if let Some(v) = o.aggregate_prob {
             self.aggregate_prob = v;
         }
@@ -2454,6 +2462,7 @@ pub struct Overrides {
     pub instance_connection_style: Option<InstanceConnectionStyle>,
     pub instance_arrays: Option<bool>,
     pub group_design_modules: Option<bool>,
+    pub gate_primitives: Option<bool>,
     pub aggregate_prob: Option<f64>,
     pub aggregate_array_prob: Option<f64>,
     pub memory_prob: Option<f64>,
@@ -3100,6 +3109,7 @@ mod tests {
             instance_connection_style: Some(InstanceConnectionStyle::Implicit),
             instance_arrays: Some(true),
             group_design_modules: Some(true),
+            gate_primitives: Some(true),
             aggregate_prob: Some(0.937),
             aggregate_array_prob: Some(0.937),
             memory_prob: Some(0.937),

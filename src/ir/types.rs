@@ -240,6 +240,8 @@ pub struct Module {
     pub(crate) instance_connection_style: crate::config::InstanceConnectionStyle,
     /// Render contiguous compatible child instances as an array.
     pub(crate) instance_arrays: bool,
+    /// Render eligible concrete bitwise gates as primitive instances.
+    pub(crate) gate_primitives: bool,
     /// (output_port_id, driving_node_id)
     pub drives: Vec<(PortId, NodeId)>,
     /// Construction-time AST-instance table: `(op, operands, width) →

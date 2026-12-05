@@ -837,6 +837,7 @@ impl Generator {
             module.non_ansi_ports = self.cfg.non_ansi_ports;
             module.instance_connection_style = self.cfg.instance_connection_style;
             module.instance_arrays = self.cfg.instance_arrays;
+            module.gate_primitives = self.cfg.gate_primitives;
         }
         design
     }

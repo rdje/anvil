@@ -897,9 +897,24 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.8.2 — group DUT design files`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.9`
-  Status: `pending`
+  Status: `active`
   Goal: `Allow gate primitives.`
   Acceptance: `Emit supported primitives with legal scalar terminals or lane splits and verify the corresponding Boolean truth tables.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7e.9.1`, `CAPABILITY-BREADTH-EXPANSION.7e.9.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.9.1`
+  Status: `done`
+  Goal: `Emit optional scalar and vector bitwise gate primitives.`
+  Acceptance: `Preserve original drivers and widths for and, or, xor and not. Keep previously selected structured forms and symbolic-width modules on their existing paths. Expose actual declaration and element counts through introspection and compare primitive and expression behavior.`
+  Verification: `2026-12-05. Icarus and Verilator accept descending primitive arrays, but Yosys reports unsupported primitive cell arrays. A generate loop of scalar primitives passes all three and matches 4,096 Boolean vectors plus an X/Z control. Five CLI/config/MCP pairs cover scalars, all four vector operators, structured function/task coexistence, recursive clocked bare/inline loops, and a symbolic-width fallback. A separate parse of the original expression wires and assignments matches the emitted terminals at all 42 declaration sites, including 19 constant-bit casts and 155 elaborated lanes. Module and design metrics match the independent counts in schema 1.51. Icarus matches 4,100 output samples, and Verilator, both Yosys plans and Yosys equivalence pass. The initial word-level recursive proof left two matches unproven because Yosys had simplified one form to a direct bit alias. Lowering each side with proc; flatten; async2sync; opt; techmap; opt, then equiv_make and equiv_simple -seq 2, proves all 948 matches under equiv_status -assert. Changing that OR constant bit fails the proof at the same top output bit. Default and symbolic-width bytes match 007f47a0. The 41 config tests, all-targets, pinned hygiene, mdBook, census self-test, historical replay and live-doc containment pass. The six canonical exports match byte for byte.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.9.1 — emit bitwise primitives`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.9.2`
+  Status: `pending`
+  Goal: `Add a focused gate for emitted bitwise primitives.`
+  Acceptance: `Require measured scalar and vector Boolean primitive coverage and exercise the downstream tools. Publish a reproducible Boolean reference and controls.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1043,7 +1058,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.06.1 | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | `done` | Add the focused generated instance-array gate. |
 | 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | `done` | Preserve completed directory manifest records after an output error. |
 | 5.07.1 | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | `done` | Emit each complete design in one file and report its path. |
-| 5.08 | `CAPABILITY-BREADTH-EXPANSION.7e.9` | `pending` | Emit gate primitives. |
+| 5.08 | `CAPABILITY-BREADTH-EXPANSION.7e.9.1` | `done` | Emit bitwise primitives and expose actual counts. |
+| 5.08.1 | `CAPABILITY-BREADTH-EXPANSION.7e.9.2` | `pending` | Add the focused bitwise primitive gate. |
 | 5.09 | `CAPABILITY-BREADTH-EXPANSION.7e.10` | `pending` | Emit no-port modules. |
 | 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11` | `pending` | Emit defparam overrides. |
 | 5.11 | `CAPABILITY-BREADTH-EXPANSION.7e.12` | `pending` | Complete earlier hierarchy syntax metrics and focused tool_matrix coverage after implementation. |
@@ -1244,6 +1260,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.9.1` | Five CLI/config/MCP pairs, independent terminal check, scalar and vector truth probe, Icarus, Verilator, both Yosys plans, bit-level equivalence and changed-bit control. | All 42 declarations and 155 lanes match the counts and wiring. All 4,100 generated DUT samples match, and the proof detects a modified constant bit. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | Six grouped and split designs, CLI/config/MCP parity, mixed-directory and failed-write retries, Icarus, Verilator, both Yosys plans and census. | All six top names, 24 definitions and 6,144 output samples match. Each manifest module resolves to the same group file, and retries produce the same bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | Three real directory write errors and retries, RSS governor control and three manifest tests. | The original errors propagate with complete JSON and only finished records. Successful and retried output match the previous uninterrupted bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | Four generated scenarios, syntax census, acceptance plans, separate coverage control, Icarus and Verilator state reference. | Sixteen acceptance invocations pass. The reference checks 1,024 cycles in each simulator and rejects a reversed input concatenation at cycle 1. |
@@ -1336,6 +1353,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.9.1` | `CAPABILITY-BREADTH-EXPANSION.7e.9.1 — emit bitwise primitives` | Selects scalar bitwise primitives and expands wide gates into one scalar instance per bit. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.8.2` | `CAPABILITY-BREADTH-EXPANSION.7e.8.2 — group DUT design files` | Streams one file per hierarchy and exposes its relative path in the manifest and MCP. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.8.1` | `CAPABILITY-BREADTH-EXPANSION.7e.8.1 — keep failure manifests valid` | Finishes the manifest's completed prefix and preserves the artifact error. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | `CAPABILITY-BREADTH-EXPANSION.7e.7.2 — gate DUT instance arrays` | Requires realized array shapes and adds an independent clocked element replay. |

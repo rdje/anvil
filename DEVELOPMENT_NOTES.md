@@ -28452,3 +28452,9 @@ ordered module chunks. A grouped directory run writes each chunk
 directly to a buffered file and publishes one relative path for the
 design. The path also appears in MCP metadata, and the per-module
 outputs use a separate location when both layouts share a directory.
+
+Yosys accepts scalar gate primitives and rejects primitive cell arrays.
+Wide bitwise gates use a generate loop of scalar terminals, with a
+one-bit cast for constant inputs. Existing function and task drivers
+take precedence. Symbolic-width modules keep expression emission, and
+one selection supplies both the declarations and their metric counts.

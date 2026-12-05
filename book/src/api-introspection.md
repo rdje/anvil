@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -63,7 +63,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.50`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.51`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -162,6 +162,15 @@ The `modules[]` entry for an arrayed parent carries a map named
 `instance_array_elements`. For example, `{"u_2":"u_2[1]","u_3":"u_2[0]"}`
 maps original logical identities to HDL names local to that parent.
 The map is absent for a module with scalar instances only.
+
+### Emitted gate primitives (schema `1.51`)
+
+`num_emitted_gate_primitives` counts source declarations.
+`num_elaborated_gate_primitive_lanes` counts the scalar instances
+after expanding the generate loops. A scalar gate contributes one to
+each counter, and a four-bit gate contributes one declaration and
+four lanes. Design counts sum emitted definitions. Missing fields in
+older reports default to zero.
 
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
@@ -303,7 +312,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.50`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.51`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

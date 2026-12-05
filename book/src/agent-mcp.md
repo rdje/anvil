@@ -47,7 +47,7 @@ cargo run --release -- --seed 42 --introspect
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -372,7 +372,7 @@ A reply (a `DerivedAnalysisDocument` — the same envelope as `introspect`, with
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -420,7 +420,7 @@ source):
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -463,7 +463,7 @@ for every flop):
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -520,7 +520,7 @@ shown are what make the artifact a design:
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "lane": "dut",
   "request": { "seed": 42, "run_id": "…" },
   "artifact": { "kind": "design", "top": "top" },
@@ -579,7 +579,7 @@ registers to relate:
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -621,7 +621,7 @@ get a `port_b` object with the second address, write data and enable cones.
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -678,7 +678,7 @@ Pair it with `fsm_prob` high so there is an FSM:
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -737,7 +737,7 @@ every node; a leaf node is a known-but-empty entry, not an error):
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -793,7 +793,7 @@ every node; a node no gate reads is a known-but-empty entry, not an error):
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -850,7 +850,7 @@ is a child instance **name** (omit for every instance).
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "artifact": { "kind": "design", "top": "mod_42_0002" },
   "analysis": {
     "query": "instance_provenance",
@@ -903,7 +903,7 @@ instance).
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "artifact": { "kind": "design", "top": "mod_42_0002" },
   "analysis": {
     "query": "instance_input_bindings",
@@ -956,7 +956,7 @@ model). `target` is an output port name or `"flop:<id>"` — the same namespace 
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "longest_path",
@@ -1011,7 +1011,7 @@ records a reached data or enable input and stops at that flop boundary. `target`
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "node_reach",
@@ -1060,7 +1060,7 @@ target namespace (an output port name, or `"flop:<id>"`), so it chains straight 
 
 ```json
 {
-  "schema_version": "1.50",
+  "schema_version": "1.51",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "reach_path",

@@ -586,9 +586,13 @@ fn to_sv_with_modules(
         writeln!(out).unwrap();
     }
 
-    // Combinational assigns for every gate. Fully static structured
+    // Combinational drivers for every gate. Fully static structured
     // gates are lowered here too; keeping them out of `always_comb`
     // avoids empty-sensitivity warnings in strict downstream tools.
+    let primitives: BTreeMap<_, _> = m
+        .emitted_gate_primitives()
+        .map(|(id, keyword, _)| (id, keyword))
+        .collect();
     for (idx, node) in m.nodes.iter().enumerate() {
         if let Node::Gate {
             op,
@@ -709,6 +713,10 @@ fn to_sv_with_modules(
                 continue;
             }
             let name = names[idx].as_ref().unwrap();
+            if let Some(&keyword) = primitives.get(&(idx as NodeId)) {
+                emit_gate_primitive(&mut out, keyword, name, *width, operands, m, &names);
+                continue;
+            }
             let rhs = if *op == GateOp::Signed(SignedOp::Negate) {
                 let signed_operand = format!("{name}__signed_input");
                 let source = operands[0];
@@ -1172,6 +1180,60 @@ fn to_sv_with_modules(
 
     writeln!(out, "endmodule").unwrap();
     out
+}
+
+fn emit_gate_primitive(
+    out: &mut String,
+    keyword: &str,
+    name: &str,
+    width: u32,
+    operands: &[NodeId],
+    m: &Module,
+    names: &[Option<String>],
+) {
+    if width == 1 {
+        let inputs = operands
+            .iter()
+            .map(|&id| node_ref(id, m, names))
+            .collect::<Vec<_>>()
+            .join(", ");
+        writeln!(out, "    {keyword} {name}__p ({name}, {inputs});").unwrap();
+        return;
+    }
+
+    // Some tools accept scalar primitives but do not support primitive arrays.
+    let lane = format!("{name}__pi");
+    let inputs = operands
+        .iter()
+        .map(|&id| {
+            let actual = node_ref(id, m, names);
+            if matches!(m.nodes[id as usize], Node::Constant { .. }) {
+                format!("1'({actual} >> {lane})")
+            } else {
+                format!("{actual}[{lane}]")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ");
+    emit_generate_region(out, m.bare_generate, |out, indent| {
+        let declaration = if m.inline_genvar {
+            "genvar "
+        } else {
+            writeln!(out, "{indent}    genvar {lane};").unwrap();
+            ""
+        };
+        writeln!(
+            out,
+            "{indent}    for ({declaration}{lane} = 0; {lane} < {width}; {lane} = {lane} + 1) begin : {name}__pb"
+        )
+        .unwrap();
+        writeln!(
+            out,
+            "{indent}        {keyword} {name}__p ({name}[{lane}], {inputs});"
+        )
+        .unwrap();
+        writeln!(out, "{indent}    end").unwrap();
+    });
 }
 
 fn emit_generate_region(out: &mut String, bare: bool, emit_body: impl FnOnce(&mut String, &str)) {

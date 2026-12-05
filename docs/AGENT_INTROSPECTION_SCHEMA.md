@@ -229,7 +229,7 @@ sequential bounds (`max_flops_per_module`, `min/max_mux_arms`,
 `comb_mux_encoding_prob`); hierarchy (the `hierarchy_*`, `num_*`,
 `*_child_instances*`, `*_parent_cone_instance*`, `*_parent_flop*` family);
 hierarchy emission (`instance_arrays`, `instance_connection_style`,
-`group_design_modules`);
+`group_design_modules`, `gate_primitives`);
 module dedup (`hierarchy_module_dedup`, `hierarchy_semantic_module_dedup`);
 Phase 5 (`width_parameterization_prob`); Phase 5b (`aggregate_prob`,
 `aggregate_array_prob`); Phase 6 (`memory_prob`, `fsm_prob`); multi-clock
@@ -326,6 +326,12 @@ count sums emitted definitions. A `ModuleMetricsEntry` in
 `instance_array_elements` when its module emits an array. This maps
 logical instance names to indexed HDL names in that parent and is
 derived from the same IR groups as emission and the counts.
+
+Schema 1.51 adds `num_emitted_gate_primitives` and
+`num_elaborated_gate_primitive_lanes` to module and design metrics.
+They count source declarations and scalar instances respectively.
+The design counters sum all module definitions, and both counts use
+the same primitive selection as the emitter.
 
 ### 6.3 `design_metrics` — per-design composition facts
 
@@ -786,7 +792,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.50"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.51"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -796,7 +802,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.50"`**.
+This document defines **`schema_version = "1.51"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1057,6 +1063,9 @@ This document defines **`schema_version = "1.50"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.50` → `1.51` (`CAPABILITY-BREADTH-EXPANSION.7e.9.1`).** Adds
+  the optional `gate_primitives` setting and counts of emitted primitive
+  declarations and elaborated scalar lanes at module and design level.
 - **`1.49` → `1.50` (`CAPABILITY-BREADTH-EXPANSION.7e.8.2`).** Adds
   the optional `group_design_modules` setting and `artifact.grouped_sv_path`
   for a hierarchical DUT packaged as a complete file. MCP generate reports
@@ -1393,5 +1402,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.50"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.51"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

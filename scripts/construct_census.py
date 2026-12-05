@@ -1556,7 +1556,7 @@ for lab, det, gate, src in [
     ("`wand` / `wor`", "kw.wand kw.wor", "", "no literal"),
     ("`uwire` / `interconnect` / `nettype`", "kw.uwire kw.interconnect kw.nettype", "", "no literal"),
     ("`supply0` / `supply1`", "kw.supply0 kw.supply1", "", "no literal"),
-    ("Gate primitives `and or nand nor xor xnor not buf`", "hier.gate_primitive", "", "only as wire-name prefixes; `or` keyword occurs only in sensitivity lists"),
+    ("Gate primitives `and or nand nor xor xnor not buf`", "hier.gate_primitive", "gate_primitives for and, or, xor and not", "sv.rs scalar and generated bit lanes"),
     ("`bufif*` / `notif*` / MOS / `tran*` / `pullup` / `pulldown`", "kw.bufif0 kw.bufif1 kw.notif0 kw.notif1 kw.nmos kw.pmos kw.cmos kw.rnmos kw.rpmos kw.rcmos kw.tran kw.rtran kw.tranif0 kw.tranif1 kw.rtranif0 kw.rtranif1 kw.pullup kw.pulldown", "", "no literal"),
     ("UDP `primitive...table`", "kw.primitive kw.table", "", "no literal"),
     ("`specify` / `specparam`", "kw.specify kw.specparam", "", "non-synthesizable"),

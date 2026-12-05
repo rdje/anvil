@@ -534,6 +534,11 @@ instances at emission time. The IR retains every logical instance ID,
 driver, parameter binding, and output wire. Metrics and the HDL element
 map use the same group iterator as the emitter.
 
+When [gate primitives](synthesizability.md#bitwise-gate-primitives) are
+enabled, eligible concrete bitwise gates drive the same wires with
+scalar terminals. The gate's output width determines the number of
+primitive lanes. The emitter and metrics share the same selection.
+
 Each kind carries its own counter — `and_0`, `mux_0`, `slice_0`
 coexist without collision. Per-kind counts are assigned by a
 single walk of `m.nodes` at emission time (`build_names` in

@@ -389,6 +389,49 @@ python3 scripts/rtl_netlist_equiv.py \
 
 [Guarded unsigned arithmetic contract](ir.md#guarded-unsigned-arithmetic-contract)
 
+## Bitwise gate primitives
+
+Use `--gate-primitives` or set `"gate_primitives": true` to render
+eligible bitwise AND, OR, XOR and NOT gates with
+SystemVerilog primitives. The original gate wire is the first terminal.
+A scalar gate uses its input signals directly. A wider gate uses a
+generate loop with one scalar primitive for each bit. Each iteration
+connects the corresponding bit of every input and of the output. A
+constant input uses a one-bit cast of the shifted literal.
+
+The loop follows the `inline_genvar` and `bare_generate` settings.
+Gates selected for function or task emission keep those drivers.
+Modules with symbolic widths retain their expression drivers.
+
+A scalar inverter can appear as `not not_0__p (not_0, i_0);`.
+
+```bash
+anvil --seed 5 --max-depth 4 --min-inputs 3 --max-inputs 3 \
+  --min-outputs 4 --max-outputs 4 --min-width 4 --max-width 4 \
+  --flop-prob 0 --gate-primitives
+```
+
+In this example, the OR gate combines `not_0` with the constant
+`4'h4`. Its third terminal selects the corresponding bit of
+`not_0`, and the one-bit cast selects the constant bit.
+
+```systemverilog
+generate
+    genvar or_1__pi;
+    for (or_1__pi = 0; or_1__pi < 4; or_1__pi = or_1__pi + 1) begin : or_1__pb
+        or or_1__p (or_1[or_1__pi], 1'(4'h4 >> or_1__pi), not_0[or_1__pi]);
+    end
+endgenerate
+```
+
+At schema `1.51`, `--introspect` reports both the number of source
+declarations and the number of scalar instances those declarations
+elaborate to. This loop contributes one declaration and four lanes.
+
+The recursive equivalence check uses `techmap; opt` on both designs
+before comparing them. This puts a vector expression and scalar
+primitive lanes into the same representation for the proof.
+
 ## Cross-simulator semantic agreement
 
 The `tool_matrix` parse/synth columns prove every emitted artifact

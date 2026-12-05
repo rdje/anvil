@@ -66,6 +66,12 @@ pub struct Metrics {
     /// Logical instances grouped within those array declarations.
     #[serde(default)]
     pub num_emitted_instance_array_elements: usize,
+    /// Gate primitive declarations, one per rendered bitwise gate.
+    #[serde(default)]
+    pub num_emitted_gate_primitives: usize,
+    /// Scalar primitive instances after elaborating all bit lanes.
+    #[serde(default)]
+    pub num_elaborated_gate_primitive_lanes: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
     /// (the empty-default backward-compatible state) — see
@@ -632,6 +638,12 @@ pub struct DesignMetrics {
     /// Logical elements of those declarations across module definitions.
     #[serde(default)]
     pub num_emitted_instance_array_elements: usize,
+    /// Gate primitive declarations across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_gate_primitives: usize,
+    /// Scalar primitive instances across definitions after elaborating bit lanes.
+    #[serde(default)]
+    pub num_elaborated_gate_primitive_lanes: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1180,10 +1192,19 @@ fn count_instance_arrays(m: &Module) -> (usize, usize) {
         })
 }
 
+fn count_gate_primitives(m: &Module) -> (usize, usize) {
+    m.emitted_gate_primitives()
+        .fold((0, 0), |(declarations, lanes), (_, _, width)| {
+            (declarations + 1, lanes + width as usize)
+        })
+}
+
 pub fn compute(m: &Module) -> Metrics {
     let cdc_chain_lengths = cdc_synchronizer_chain_stage_lengths(m);
     let (num_emitted_instance_arrays, num_emitted_instance_array_elements) =
         count_instance_arrays(m);
+    let (num_emitted_gate_primitives, num_elaborated_gate_primitive_lanes) =
+        count_gate_primitives(m);
     let mut out = Metrics {
         module: m.name.clone(),
         num_inputs: m.inputs.len(),
@@ -1198,6 +1219,8 @@ pub fn compute(m: &Module) -> Metrics {
         num_instances: m.instances.len(),
         num_emitted_instance_arrays,
         num_emitted_instance_array_elements,
+        num_emitted_gate_primitives,
+        num_elaborated_gate_primitive_lanes,
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
         // `summarize_coverage` can light the new coverage facts
@@ -1719,6 +1742,13 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
                 (arrays + module_arrays, elements + module_elements)
             },
         );
+    let (num_emitted_gate_primitives, num_elaborated_gate_primitive_lanes) =
+        design.modules.iter().map(count_gate_primitives).fold(
+            (0, 0),
+            |(declarations, lanes), (module_declarations, module_lanes)| {
+                (declarations + module_declarations, lanes + module_lanes)
+            },
+        );
 
     let mut out = DesignMetrics {
         design: design.top.clone(),
@@ -1743,6 +1773,8 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_guarded_arithmetic_gates,
         num_emitted_instance_arrays,
         num_emitted_instance_array_elements,
+        num_emitted_gate_primitives,
+        num_elaborated_gate_primitive_lanes,
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,

@@ -194,6 +194,10 @@ also counts their elements.
 census counts each file containing several module definitions as
 `hier.multi_module_file`.
 
+`--gate-primitives` renders eligible bitwise gates using scalar
+primitive declarations, with generate loops for wide wires. The census
+counts files that contain those declarations under `hier.gate_primitive`.
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,

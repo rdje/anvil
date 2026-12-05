@@ -616,6 +616,9 @@ struct Cli {
     /// Write one SystemVerilog file per hierarchical DUT under the output directory.
     #[arg(long)]
     group_design_modules: bool,
+    /// Render eligible bitwise DUT gates using SystemVerilog primitives.
+    #[arg(long)]
+    gate_primitives: bool,
     /// Per-module probability of packed-struct aggregate emission (Phase 5b).
     #[arg(long)]
     aggregate_prob: Option<f64>,
@@ -1286,6 +1289,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         instance_connection_style: cli.instance_connection_style,
         instance_arrays: cli.instance_arrays.then_some(true),
         group_design_modules: cli.group_design_modules.then_some(true),
+        gate_primitives: cli.gate_primitives.then_some(true),
         aggregate_prob: cli.aggregate_prob,
         aggregate_array_prob: cli.aggregate_array_prob,
         memory_prob: cli.memory_prob,

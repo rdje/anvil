@@ -1643,6 +1643,9 @@ that set is exactly the drift this section just paid for.
 - `group_design_modules` (`--group-design-modules`, default `false`)
   writes each directory-output hierarchy to one SystemVerilog file. See
   [Grouped design files](hierarchy.md#grouped-design-files).
+- `gate_primitives` (`--gate-primitives`, default `false`) uses
+  primitive declarations for eligible AND, OR, XOR and NOT gates. See
+  [Bitwise gate primitives](synthesizability.md#bitwise-gate-primitives).
 - `aggregate_prob` (Phase 5b, default `0.0`) — per-module probability
   that a finalized **non-instantiated** module's contiguous
   same-direction data ports are folded into one packed-`struct`
