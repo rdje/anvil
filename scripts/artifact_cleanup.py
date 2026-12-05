@@ -10,22 +10,19 @@ citation that was really there.
 THREE CLASSES, each with its own reason a deletion cannot lose anything:
 
   log           an ignored `*.log` under `.cache/` or `target/tmp/` whose BASENAME no tracked
-                file mentions. Basename matching over-counts citations, and that is the safe
-                direction: a generic name keeps a log nothing really cites, never the reverse.
+                file mentions and whose process fixture is eligible for cleanup. A generic
+                basename can keep multiple logs because citations take precedence.
   incremental   a `target/<profile>/incremental` tree. It holds the `.bin` files the directive
                 names, and cargo regenerates all of it. It goes whole, because removing single
-                files from a session directory leaves a state cargo did not write. Skipped while
-                cargo holds that profile's build lock. The lock is what is asked, and not "is any
-                cargo running", because this host runs other projects: the first draft read a
-                `cargo test` in another repository as busy.
+                files from a session directory leaves a state cargo did not write. Cleanup holds
+                the profile's Cargo lock through deletion and skips a profile already locked.
   dead-process  a `.cache/anvil-sandbox/*-p<pid>` directory whose process is gone. These are
                 the per-process test fixtures `crate::paths::process_scratch` mints; the next
-                run mints its own. Skipped when the pid is alive.
+                run mints its own. Live processes, cited logs and protected contents keep the tree.
 
-WHAT IT REFUSES TO TOUCH, whatever the class says: anything git tracks (the run refuses outright
-if `.cache/` or `target/` holds a tracked path), anything that is a symlink, and the three stores
-that are not scratch — `.cache/local-references` (the LRM cache), `.cache/mdbook` (the on-volume
-toolchain `scripts/book_gate.sh` looks for) and `.cache/negative-control` (restore backups).
+The run refuses tracked paths under `.cache/` or `target/`. All classes exclude nested Git
+repositories, symlinks, and paths on other volumes. The log walk also keeps `.cache/local-references`,
+`.cache/mdbook` and `.cache/negative-control`.
 `.cache/scratch/` directories are not removed wholesale: `untracked_producer_census.py` finds
 published claims citing scripts in there, and that census says plainly it is no cleanup
 instruction.
@@ -47,13 +44,17 @@ import fcntl
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
+from contextlib import ExitStack, contextmanager
+from pathlib import PurePath
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORD = "docs/ARTIFACT_CLEANUP.md"
 SANDBOX = ".cache/anvil-sandbox"
+SCRATCH = ".cache/scratch"
 EXEMPT_STORES = (".cache/local-references", ".cache/mdbook", ".cache/negative-control")
 PROCESS_DIR = re.compile(r"-p(\d+)$")
 
@@ -68,55 +69,130 @@ def is_exempt(rel: str) -> bool:
     return any(rel == s or rel.startswith(s + "/") for s in EXEMPT_STORES)
 
 
+def owned_directory(path: str, device: int) -> bool:
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return False
+    if not stat.S_ISDIR(info.st_mode) or info.st_dev != device:
+        return False
+    if os.path.lexists(os.path.join(path, ".git")):
+        return False
+    return not all(os.path.lexists(os.path.join(path, name))
+                   for name in ("HEAD", "objects", "refs"))
+
+
+def owned_scratch_path(root: str, rel: str, device: int) -> bool:
+    relative = PurePath(rel)
+    if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+        return False
+    path = root
+    for part in relative.parts:
+        path = os.path.join(path, part)
+        if not owned_directory(path, device):
+            return False
+    return True
+
+
+def regular_file(path: str, device: int) -> bool:
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return False
+    return stat.S_ISREG(info.st_mode) and info.st_dev == device
+
+
+def owned_scratch_tree(root: str, rel: str, device: int) -> bool:
+    if not owned_scratch_path(root, rel, device):
+        return False
+    errors = []
+    for path, dirs, files in os.walk(os.path.join(root, rel), onerror=errors.append):
+        if any(not owned_directory(os.path.join(path, name), device) for name in dirs):
+            return False
+        if any(not regular_file(os.path.join(path, name), device) for name in files):
+            return False
+    return not errors
+
+
+def temporary_scratch_root() -> str:
+    device = os.stat(ROOT).st_dev
+    for rel in (".cache", SCRATCH):
+        path = os.path.join(ROOT, rel)
+        if not os.path.lexists(path):
+            os.mkdir(path)
+        if not owned_directory(path, device):
+            raise SystemExit(f"artifact-cleanup: REFUSED: {rel} is outside owned scratch")
+    return os.path.join(ROOT, SCRATCH)
+
+
 def find_logs(root: str) -> list[str]:
-    """Every `*.log` under the two scratch roots, as root-relative paths. Symlinks are skipped."""
+    """Find local regular logs outside protected folders and nested repositories."""
+    device = os.stat(root).st_dev
     found: list[str] = []
     for base in (".cache", "target/tmp"):
+        if not owned_scratch_path(root, base, device):
+            continue
         for dirpath, dirnames, filenames in os.walk(os.path.join(root, base)):
             rel_dir = os.path.relpath(dirpath, root)
-            dirnames[:] = [d for d in dirnames if not is_exempt(os.path.join(rel_dir, d))]
+            dirnames[:] = [d for d in dirnames if not is_exempt(os.path.join(rel_dir, d))
+                           and owned_directory(os.path.join(dirpath, d), device)]
             for name in filenames:
                 full = os.path.join(dirpath, name)
-                if name.endswith(".log") and not os.path.islink(full):
+                if name.endswith(".log") and regular_file(full, device):
                     found.append(os.path.relpath(full, root))
     return sorted(found)
 
 
 def find_incremental(root: str) -> list[str]:
     target = os.path.join(root, "target")
-    if not os.path.isdir(target):
+    device = os.stat(root).st_dev
+    if not owned_directory(target, device):
         return []
     paths = (os.path.join("target", p, "incremental") for p in sorted(os.listdir(target)))
-    return [p for p in paths if os.path.isdir(os.path.join(root, p))
-            and not os.path.islink(os.path.join(root, p))]
+    return [p for p in paths if owned_scratch_tree(root, p, device)]
 
 
-def profile_unlocked(root: str, incremental: str) -> bool:
-    """Whether cargo's build lock for this profile is free. The probe releases it on close."""
+@contextmanager
+def lock_profile(root: str, incremental: str, create: bool = False):
+    """Hold the Cargo profile lock while the caller works with its incremental tree."""
     lock = os.path.join(root, os.path.dirname(incremental), ".cargo-lock")
+    flags = os.O_RDWR | os.O_NOFOLLOW
+    if create:
+        flags |= os.O_CREAT
     try:
-        fd = os.open(lock, os.O_RDWR)
+        fd = os.open(lock, flags, 0o600)
     except FileNotFoundError:
-        return True
+        yield not create
+        return
+    except OSError:
+        yield False
+        return
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        return False
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_dev != os.stat(root).st_dev:
+            yield False
+            return
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+        else:
+            yield True
     finally:
         os.close(fd)
-    return True
 
 
 def find_process_dirs(root: str) -> list[tuple[str, int]]:
     sandbox = os.path.join(root, SANDBOX)
-    if not os.path.isdir(sandbox):
+    device = os.stat(root).st_dev
+    if not owned_scratch_path(root, SANDBOX, device):
         return []
     found = []
     for name in sorted(os.listdir(sandbox)):
         match = PROCESS_DIR.search(name)
-        full = os.path.join(sandbox, name)
-        if match and os.path.isdir(full) and not os.path.islink(full):
-            found.append((os.path.join(SANDBOX, name), int(match.group(1))))
+        rel = os.path.join(SANDBOX, name)
+        if match and owned_directory(os.path.join(root, rel), device):
+            found.append((rel, int(match.group(1))))
     return found
 
 
@@ -135,7 +211,7 @@ def cited_basenames(basenames: set[str]) -> set[str]:
     if not basenames:
         return set()
     with tempfile.NamedTemporaryFile(
-        "w", dir=os.path.join(ROOT, ".cache"), suffix=".patterns", delete=False
+        "w", dir=temporary_scratch_root(), suffix=".patterns", delete=False
     ) as fh:
         fh.write("\n".join(sorted(basenames)) + "\n")
         patterns = fh.name
@@ -151,20 +227,29 @@ def cited_basenames(basenames: set[str]) -> set[str]:
         os.unlink(patterns)
 
 
-def partition(logs, process_dirs, cited, alive):
+def partition(logs, process_dirs, cited, protect_process_dir):
     """Pure decision: which candidates go, and why each kept one stays."""
-    remove_logs = [p for p in logs if os.path.basename(p) not in cited]
-    kept_logs = [p for p in logs if os.path.basename(p) in cited]
-    remove_dirs = [p for p, pid in process_dirs if not alive(pid)]
-    kept_dirs = [p for p, pid in process_dirs if alive(pid)]
+    protected = {PurePath(p) for p, pid in process_dirs if protect_process_dir(p, pid)}
+    kept_logs = [p for p in logs if os.path.basename(p) in cited
+                 or any(parent in protected for parent in PurePath(p).parents)]
+    protected_dirs = protected | {parent for p in kept_logs for parent in PurePath(p).parents}
+    remove_dirs = [p for p, _ in process_dirs if PurePath(p) not in protected_dirs]
+    kept_dirs = [p for p, _ in process_dirs if PurePath(p) in protected_dirs]
+    recursive = set(map(PurePath, remove_dirs))
+    protected_logs = set(kept_logs)
+    remove_logs = [p for p in logs if p not in protected_logs
+                   and not any(parent in recursive for parent in PurePath(p).parents)]
     return remove_logs, kept_logs, remove_dirs, kept_dirs
 
 
 def size_of(root: str, rel: str) -> tuple[int, int]:
     """(files, bytes) under one path, without following symlinks."""
     full = os.path.join(root, rel)
-    if os.path.isfile(full):
-        return 1, os.lstat(full).st_size
+    info = os.lstat(full)
+    if stat.S_ISREG(info.st_mode):
+        return 1, info.st_size
+    if not stat.S_ISDIR(info.st_mode):
+        return 0, 0
     files = size = 0
     for dirpath, _, filenames in os.walk(full):
         for name in filenames:
@@ -175,9 +260,14 @@ def size_of(root: str, rel: str) -> tuple[int, int]:
 
 def remove(root: str, rel: str) -> None:
     full = os.path.join(root, rel)
-    if os.path.isdir(full):
+    device = os.stat(root).st_dev
+    if stat.S_ISDIR(os.lstat(full).st_mode):
+        if not owned_scratch_tree(root, rel, device):
+            raise SystemExit(f"artifact-cleanup: REFUSED: unsafe tree {rel!r}")
         shutil.rmtree(full)
     else:
+        if not owned_scratch_path(root, os.path.dirname(rel), device) or not regular_file(full, device):
+            raise SystemExit(f"artifact-cleanup: REFUSED: unsafe file {rel!r}")
         os.unlink(full)
 
 
@@ -194,6 +284,7 @@ def assert_nothing_tracked() -> None:
 
 def run(apply: bool, record: bool) -> int:
     assert_nothing_tracked()
+    temporary_scratch_root()
     tracked_files = len(git("ls-files").splitlines())
     if tracked_files == 0:  # A citation search over nothing would clear every log.
         print("artifact-cleanup: FLOOR: no tracked files to search for citations", file=sys.stderr)
@@ -201,77 +292,83 @@ def run(apply: bool, record: bool) -> int:
 
     logs = find_logs(ROOT)
     cited = cited_basenames({os.path.basename(p) for p in logs})
+    device = os.stat(ROOT).st_dev
     remove_logs, kept_logs, remove_dirs, kept_dirs = partition(
-        logs, find_process_dirs(ROOT), cited, pid_alive)
+        logs, find_process_dirs(ROOT), cited,
+        lambda path, pid: pid_alive(pid) or not owned_scratch_tree(ROOT, path, device))
 
-    incremental, locked = [], []
-    for tree in find_incremental(ROOT):
-        (incremental if profile_unlocked(ROOT, tree) else locked).append(tree)
+    with ExitStack() as locks:
+        incremental, locked = [], []
+        for tree in find_incremental(ROOT):
+            acquired = locks.enter_context(lock_profile(ROOT, tree, create=apply))
+            (incremental if acquired else locked).append(tree)
 
-    classes = [("log", remove_logs), ("incremental", incremental), ("dead-process", remove_dirs)]
-    rows = [(name, len(paths), *map(sum, zip(*(size_of(ROOT, p) for p in paths))))
-            if paths else (name, 0, 0, 0) for name, paths in classes]
+        classes = [("log", remove_logs), ("incremental", incremental), ("dead-process", remove_dirs)]
+        rows = [(name, len(paths), *map(sum, zip(*(size_of(ROOT, p) for p in paths))))
+                if paths else (name, 0, 0, 0) for name, paths in classes]
 
-    print(f"artifact-cleanup: citations searched in {tracked_files} tracked files; "
-          f"{len(logs)} logs found, {len(cited)} distinct basenames cited")
-    print(f"{'class':<14}{'paths':>8}{'files':>9}{'size':>14}")
-    for name, count, files, size in rows:
-        print(f"{name:<14}{count:>8}{files:>9}{mib(size):>14}")
-    print(f"kept: {len(kept_logs)} cited logs, {len(kept_dirs)} live-process dirs"
-          + (f"; skipped while cargo builds them: {', '.join(locked)}" if locked else ""))
+        print(f"artifact-cleanup: citations searched in {tracked_files} tracked files; "
+              f"{len(logs)} logs found, {len(cited)} distinct basenames cited")
+        print(f"{'class':<14}{'paths':>8}{'files':>9}{'size':>14}")
+        for name, count, files, size in rows:
+            print(f"{name:<14}{count:>8}{files:>9}{mib(size):>14}")
+        cited_logs = sum(os.path.basename(p) in cited for p in kept_logs)
+        print(f"kept: {cited_logs} cited logs, {len(kept_logs) - cited_logs} other protected logs, "
+              f"{len(kept_dirs)} protected process dirs"
+              + (f"; skipped while cargo builds them: {', '.join(locked)}" if locked else ""))
 
-    if not apply:
-        print("dry run: nothing deleted (--apply deletes)")
+        if not apply:
+            print("dry run: nothing deleted (--apply deletes)")
+            return 0
+
+        for _, paths in classes:
+            for rel in paths:
+                remove(ROOT, rel)
+
+        survivors = [p for _, paths in classes for p in paths if os.path.lexists(os.path.join(ROOT, p))]
+        if survivors:
+            print(f"artifact-cleanup: FLOOR: {len(survivors)} path(s) survived, first {survivors[0]}",
+                  file=sys.stderr)
+            return 2
+
+        total = sum(row[3] for row in rows)
+        summary = (f"removed {rows[0][1]} uncited logs, {rows[1][1]} incremental "
+                   f"tree(s) ({rows[1][2]} files) and {rows[2][1]} dead-process dirs, {mib(total)} "
+                   f"in all; kept {cited_logs} cited logs")
+        print(f"applied: {summary}")
+        if record:
+            with open(os.path.join(ROOT, RECORD), "w", encoding="utf-8") as fh:
+                fh.write(f"# Artifact cleanup — latest run\n\n"
+                         f"- date: `{datetime.date.today().isoformat()}`\n"
+                         f"- summary: {summary}\n")
+            print(f"recorded: {RECORD}")
         return 0
-
-    for _, paths in classes:
-        for rel in paths:
-            remove(ROOT, rel)
-
-    survivors = [p for _, paths in classes for p in paths if os.path.lexists(os.path.join(ROOT, p))]
-    if survivors:
-        print(f"artifact-cleanup: FLOOR: {len(survivors)} path(s) survived, first {survivors[0]}",
-              file=sys.stderr)
-        return 2
-
-    total = sum(row[3] for row in rows)
-    summary = (f"removed {rows[0][1]} uncited logs, {rows[1][1]} incremental "
-               f"tree(s) ({rows[1][2]} files) and {rows[2][1]} dead-process dirs, {mib(total)} "
-               f"in all; kept {len(kept_logs)} cited logs")
-    print(f"applied: {summary}")
-    if record:
-        with open(os.path.join(ROOT, RECORD), "w", encoding="utf-8") as fh:
-            fh.write(f"# Artifact cleanup — latest run\n\n"
-                     f"- date: `{datetime.date.today().isoformat()}`\n"
-                     f"- summary: {summary}\n")
-        print(f"recorded: {RECORD}")
-    return 0
 
 
 def self_test() -> int:
-    """Rung R1: constructed inputs and a throwaway tree under `.cache/`, no real candidates."""
-    failures = 0
+    """Rung R1 checks in a throwaway tree under `.cache/scratch/`."""
+    checks = failures = 0
 
     def check(label: str, ok: bool) -> None:
-        nonlocal failures
+        nonlocal checks, failures
+        checks += 1
         print(f"{'PASS' if ok else 'FAIL'}  {label}")
         failures += 0 if ok else 1
 
     logs = [".cache/a/keep.log", ".cache/b/drop.log", "target/tmp/x/keep.log"]
     dirs = [(f"{SANDBOX}/fix-p1", 1), (f"{SANDBOX}/fix-p2", 2)]
-    gone, kept, gone_dirs, kept_dirs = partition(logs, dirs, {"keep.log"}, lambda pid: pid == 1)
+    gone, kept, gone_dirs, kept_dirs = partition(logs, dirs, {"keep.log"}, lambda _, pid: pid == 1)
     check("S1 an uncited log is removed", gone == [".cache/b/drop.log"])
     check("S2 a cited basename keeps every log of that name", len(kept) == 2)
     check("S3 a dead pid's dir is removed", gone_dirs == [f"{SANDBOX}/fix-p2"])
     check("S4 a live pid's dir is kept", kept_dirs == [f"{SANDBOX}/fix-p1"])
 
-    gone, kept, _, _ = partition(logs, [], set(), lambda pid: True)
+    gone, kept, _, _ = partition(logs, [], set(), lambda _, __: True)
     check("S5 with no citation everything is a candidate (denominator held)",
           len(gone) == 3 and not kept)
     check("S6 this process counts as alive", pid_alive(os.getpid()))
 
-    os.makedirs(os.path.join(ROOT, ".cache"), exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=os.path.join(ROOT, ".cache")) as tree:
+    with tempfile.TemporaryDirectory(dir=temporary_scratch_root()) as tree:
         def make(rel: str, body: str = "x") -> None:
             full = os.path.join(tree, rel)
             os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -307,16 +404,14 @@ def self_test() -> int:
               size_of(tree, f"{SANDBOX}/fix-p7") == (1, 1))
 
         lock_path = os.path.join(tree, "target/debug/.cargo-lock")
-        check("S14 a profile with no lock file counts as unlocked",
-              profile_unlocked(tree, "target/debug/incremental"))
-        with open(lock_path, "w", encoding="utf-8") as held:
-            check("S15 an unheld lock file counts as unlocked",
-                  profile_unlocked(tree, "target/debug/incremental"))
-            fcntl.flock(held, fcntl.LOCK_EX)
-            check("S16 a held lock counts as locked",
-                  not profile_unlocked(tree, "target/debug/incremental"))
-
-        remove(tree, "target/debug/incremental")
+        with lock_profile(tree, "target/debug/incremental") as acquired:
+            check("S14 a dry run can inspect a profile without creating a lock",
+                  acquired and not os.path.exists(lock_path))
+        with lock_profile(tree, "target/debug/incremental", create=True) as acquired:
+            check("S15 an apply run acquires a missing profile lock", acquired)
+            remove(tree, "target/debug/incremental")
+            with lock_profile(tree, "target/debug/incremental") as other:
+                check("S16 the profile lock stays held during removal", not other)
         remove(tree, ".cache/scratch/run.log")
         check("S13 remove takes exactly what it was given",
               not os.path.exists(os.path.join(tree, "target/debug/incremental"))
@@ -324,13 +419,52 @@ def self_test() -> int:
               and os.path.exists(os.path.join(tree, "target/debug/deps/lib.rlib"))
               and os.path.exists(os.path.join(tree, ".cache/scratch/keep.sv")))
 
+        make(".cache/scratch/linked/.git", "gitdir: synthetic marker")
+        make(".cache/scratch/linked/linked.log")
+        make(".cache/scratch/checkout/.git/HEAD")
+        make(".cache/scratch/checkout/checkout.log")
+        make(".cache/scratch/bare/HEAD")
+        make(".cache/scratch/bare/objects/example")
+        make(".cache/scratch/bare/refs/example")
+        make(".cache/scratch/bare/bare.log")
+        check("S18 log discovery prunes linked worktrees, checkouts and bare repositories",
+              find_logs(tree) == ["target/tmp/t/run.log"])
+
+        make("target/protected/incremental/child/.git")
+        make("target/linked/.git")
+        make("target/linked/incremental/keep.bin")
+        check("S19 incremental discovery rejects nested repositories and repository ancestors",
+              not find_incremental(tree))
+
+        fixture = f"{SANDBOX}/fix-p7"
+        make(f"{fixture}/checkout/.git")
+        device = os.stat(tree).st_dev
+        check("S20 recursive deletion rejects a tree containing a repository",
+              not owned_scratch_tree(tree, fixture, device))
+        os.symlink(os.path.join(tree, "target/tmp"), os.path.join(tree, ".cache/scratch/redirect"))
+        check("S21 symlink ancestors stay outside all cleanup classes",
+              not owned_scratch_path(tree, ".cache/scratch/redirect/t", device))
+
+        p = f"{SANDBOX}/fixture-p1"
+        log = f"{p}/kept.log"
+
+        def result(cited, protected):
+            return partition([log], [(p, 1)], cited, lambda _, __: protected)
+
+        check("S22 a cited log protects its parent tree",
+              result({"kept.log"}, False) == ([], [log], [], [p]))
+        check("S23 a protected fixture retains its uncited log",
+              result(set(), True) == ([], [log], [], [p]))
+        check("S24 recursively removed logs are counted once",
+              result(set(), False) == ([], [], [p], []))
+
     # The fabricated name must not appear whole in this file either, or the row reads itself.
     fabricated = "no-such-basename" + "-in-this-tree.log"
     self_ref = cited_basenames({"MEMORY.md", fabricated})
     check("S17 the citation search finds a real citation and not a fabricated one",
           self_ref == {"MEMORY.md"})
 
-    print(f"artifact-cleanup self-test: {17 - failures} of 17 rows passed")
+    print(f"artifact-cleanup self-test: {checks - failures} of {checks} rows passed")
     return 1 if failures else 0
 
 

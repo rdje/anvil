@@ -108,7 +108,7 @@ repair-by-deletion: that domain must **outlive** a sealed member (`.16b1`, [`005
 | `CAPABILITY-BREADTH-EXPANSION` | **`.7g.3` next** — add two-state bit declarations. |
 | `YOSYS-ABC-COMPAT` | **`.4` deferred** — whether to report the ABC stall upstream is the owner's call. `.3` closed `2026-11-06`: temporary files stay with the run, and a killed Yosys takes `yosys-abc` with it. |
 | `POLICY-SOURCE-SYNC` | **None active** — both bodies hash equal to their sources as of `2026-11-06`. `.3`, `.4` and `.5` own what the containment update newly obliges, deferred behind the product-first order. |
-| `ARTIFACT-CLEANUP` | **None active** — clean replay published at `00e2549e` and all hosted workflows passed. Daily cleanup remains recurring. |
+| `ARTIFACT-CLEANUP` | **None active** — `.5` closed the repository and retention boundary defects. Daily cleanup remains recurring. |
 
 ## Directory Layout
 

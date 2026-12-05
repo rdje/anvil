@@ -39,7 +39,7 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
 - ID: `ARTIFACT-CLEANUP`
   Status: `active`
   Goal: `Generated artifacts are cleaned about daily, and every deletion is proved safe.`
-  Children: `ARTIFACT-CLEANUP.0`, `ARTIFACT-CLEANUP.1`, `ARTIFACT-CLEANUP.2`, `ARTIFACT-CLEANUP.3`, `ARTIFACT-CLEANUP.4`
+  Children: `ARTIFACT-CLEANUP.0`, `ARTIFACT-CLEANUP.1`, `ARTIFACT-CLEANUP.2`, `ARTIFACT-CLEANUP.3`, `ARTIFACT-CLEANUP.4`, `ARTIFACT-CLEANUP.5`
 
 - ID: `ARTIFACT-CLEANUP.0`
   Status: `done`
@@ -113,6 +113,13 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
   Verification: `2026-12-05. The exact candidate 00e2549e passed all 14 doctrines, pinned Rust 1.98.0 format and lint, 1,377 tests across 25 targets with 32 ignored, and mdBook 0.4.40 build and tests. The first sandboxed attempt reported four loopback permission errors and two process-timeout assertions. The same candidate passed all six and the full suite with local loopback and subprocess permissions. The outgoing audit covers 321 trees and excludes all 613 new generated blobs from the original range. Re-read remote main at cb147a83, fast-forwarded it to 00e2549e and re-read that exact SHA. Hosted CI run 47531412529, Action self-test 47531412491 and Pages 47531412492 all passed. Local main now tracks the published line. The original branch and reflog remain under anvil-originals/. The freshness check schedules Rust 1.100.1 under CI-GATE-HEALTH.27.`
   Commit: `ARTIFACT-CLEANUP.4b3 — record verified clean publication`
 
+- ID: `ARTIFACT-CLEANUP.5`
+  Status: `done`
+  Goal: `Keep cleanup inside its owned scratch paths and protect retained files.`
+  Acceptance: `The preflight finds twelve planned log removals within the linked publication worktree because the log walk ignores Git boundaries. Synthetic partition inputs also show a cited log lost with its parent, an uncited log selected under a live process, and a log counted both directly and under a removed tree. Exclude nested checkouts and bare repos from both direct and recursive removal, keep cited and active contents, count each deletion once, and hold the Cargo profile lock while removing its incremental tree. Verify the controls and show a corrected dry run before the recurring cleanup.`
+  Verification: `2026-12-05. The corrected live scan selects zero of the twelve logs the original plan included from the linked publication worktree. All twelve SHA-256 values match. The 24 self-test rows cover cited children, live and protected directories, exact counting, checkout markers, symlink ancestors, recursive boundaries and holding the Cargo lock. The corrected dry run finds two local incremental trees, 2,567 uncited logs and 1,301 eligible retired directories. Both scratch roots have the repository device ID. mdBook reads the latest cleanup record from its canonical file. The actual run remains owned by the recurring .1 workflow.`
+  Commit: `ARTIFACT-CLEANUP.5 — preserve scratch ownership boundaries`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -121,12 +128,11 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
 | 1 | `ARTIFACT-CLEANUP.3` | `done` | Seven authored records preserve the citations and all generated summaries stay local. |
 | 2 | `ARTIFACT-CLEANUP.4b2` | `done` | All original authored trees and attribution are preserved in the audited candidate. |
 | 3 | `ARTIFACT-CLEANUP.4b3` | `done` | Published the verified candidate and read all three hosted successes. |
+| 4 | `ARTIFACT-CLEANUP.5` | `done` | Restore the repository and retention boundaries before the daily cleanup. |
 
 The tree stays open because the work recurs. A run is due when
 the date in `docs/ARTIFACT_CLEANUP.md` is more than 24 hours old: run
 `python3 scripts/artifact_cleanup.py --apply --record` and commit the record under `ARTIFACT-CLEANUP.1`.
-
-Publication is blocked on the history decision in `.4b`.
 
 ## Decisions
 
@@ -145,6 +151,7 @@ Publication is blocked on the history decision in `.4b`.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `ARTIFACT-CLEANUP.5` | Original and corrected live plans, preserved file hashes, 24 controls, device identity, containment and book rendering. | Twelve linked-worktree logs move from the removal plan to protected scope and keep their hashes. The partition keeps cited and active contents. The held lock spans deletion. |
 | `2026-11-06` | `ARTIFACT-CLEANUP.0` | `scripts/check_doctrines.sh`, run by the pre-commit hook. | Registration only; no `src/` change. |
 | `2026-11-06` | `ARTIFACT-CLEANUP.1` | `scripts/artifact_cleanup.py --self-test`, a dry run, then `--apply --record`; `live_doc_inventory.py --classify` and `--axis-liveness`; `check_live_doc_containment.py`; `check_doctrines.sh` via the hook. | 17 of 17 rows. Removed 3,695 logs, 2 incremental trees and 749 dead-process directories, 6,252.8 MiB; kept 78 cited logs and 1 live-pid directory. |
 | `2026-12-02` | `ARTIFACT-CLEANUP.2` | Regenerate all six destinations, verify the three index sets, force-add a control using an alternate Git index, and run `scripts/book_gate.sh`. | All six destinations recreated and ignored. The three index checks passed. The staged artifact was rejected, and the pinned book build and tests passed. |
@@ -158,6 +165,7 @@ Publication is blocked on the history decision in `.4b`.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `ARTIFACT-CLEANUP.5` | `ARTIFACT-CLEANUP.5 — preserve scratch ownership boundaries` | Makes the daily cleanup safe to run in a workspace containing separate checkouts. |
 | `ARTIFACT-CLEANUP.0` | `ARTIFACT-CLEANUP.0 — register the daily cleanup the record says is due` | Registration only. |
 | `ARTIFACT-CLEANUP.1` | `ARTIFACT-CLEANUP.1 — the first run, and each deletion is proved safe` | The instrument, its catalogue row, the record and its registry entry. |
 | `ARTIFACT-CLEANUP.2` | `ARTIFACT-CLEANUP.2 — regenerate indexes outside Git` | Removes 437 generated paths from the index. The hook and CI prepare their local replacements. |

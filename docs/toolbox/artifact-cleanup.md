@@ -12,25 +12,28 @@ roughly daily cleanup of logs, `.bin` files and other stray artifacts, "only whe
 
 | class | what it is | why deleting it loses nothing |
 | --- | --- | --- |
-| `log` | an ignored `*.log` under `.cache/` or `target/tmp/` | no tracked file mentions its basename |
-| `incremental` | a whole `target/<profile>/incremental` tree, which holds the `.bin` files | cargo regenerates it, and cargo's build lock for that profile is free |
-| `dead-process` | a `.cache/anvil-sandbox/*-p<pid>` fixture directory | its process is gone, and the next run mints its own |
+| `log` | an ignored `*.log` under `.cache/` or `target/tmp/` | its basename is uncited and the log lies outside protected fixtures |
+| `incremental` | a whole `target/<profile>/incremental` tree, which holds the `.bin` files | Cargo regenerates it and cleanup holds the profile's build lock through deletion |
+| `dead-process` | a `.cache/anvil-sandbox/*-p<pid>` fixture directory | its process is gone and the tree contains no protected files |
 
 **Basename matching over-counts citations, on purpose.** A generic name like `run.log` keeps
 every log of that name, including ones nothing really cites. The opposite error would delete
 evidence, so this is the direction to be wrong in.
 
-**It asks cargo's lock, not "is cargo running".** This host runs other projects. The first draft
-used `pgrep -x cargo`, read a `cargo test` in another repository as busy, and skipped the
-incremental class for no reason. `target/<profile>/.cargo-lock` is the fact that matters.
+Cleanup acquires `target/<profile>/.cargo-lock` for the whole incremental deletion.
+A profile already locked by Cargo stays in place. A dry run checks a missing lock
+without creating it.
 
 **A recycled pid keeps a dead directory.** A pid can belong to an unrelated process by the time
 this runs, so the first run kept one such directory. That errs on the safe side and clears on a
 later run. Nothing here tries to tell the two cases apart.
 
-**What it refuses, whatever the class says:** anything git tracks (the run stops if `.cache/` or
-`target/` holds a tracked path), any symlink, and three stores that are not scratch:
-`.cache/local-references`, `.cache/mdbook` and `.cache/negative-control`.
+The run refuses tracked paths under `.cache/` or `target/`. A nested checkout,
+linked worktree or bare repository excludes its subtree. Recursively removed
+directories must contain only local regular files and directories. The log scan
+also keeps `.cache/local-references`, `.cache/mdbook` and `.cache/negative-control`.
+An uncited log inside a protected process fixture stays with the fixture.
+Eligible recursive removals count their contents once.
 
 **`.cache/scratch/` is not swept beyond its logs.** `untracked_producer_census.py` finds published
 claims citing scripts in there, and it says plainly that it is no cleanup instruction.
@@ -45,9 +48,9 @@ A table of paths, files and bytes per class, then what was kept and why. `--appl
 re-checks that no removed path survived, and prints a one-line summary. `--record` overwrites
 `docs/ARTIFACT_CLEANUP.md` with today's date and that line.
 
-**17 rung-R1 `--self-test` rows**, on constructed inputs and a throwaway tree. Three are the ones
-to read: `S2` a cited basename keeps every log of that name, `S8` the exempt stores contribute
-nothing, and `S16` a held lock reads as locked while `S15` an unheld one does not.
+The `--self-test` exercises 24 controls in a throwaway tree under `.cache/scratch/`.
+They cover the citation search, nested repositories, symlinks, fixture protection,
+counting and Cargo lock lifetime.
 
 ## Running it
 

@@ -489,13 +489,9 @@ that it demonstrates.
 
 ## Development doctrine: task-tree ownership of code
 
-ANVIL's working doctrine is **non-negotiable (owner directive,
-2026-05-17): no code change is made without a task-tree leaf owning it
-first.** "Code" means anything that changes program/generator
-behaviour or generated RTL — `src/`, `tests/`, `examples/`,
-build/codegen logic. Pure-docs, mdBook, and workflow-config edits are
-not code changes and are exempt (this chapter edit is itself an
-example).
+Every project change has an owning task-tree leaf before work starts.
+This applies to source, tests, documentation, workflow configuration,
+and maintenance operations such as artifact cleanup.
 
 Why the project works this way: task-tree ownership measurably
 improved code review and code quality over the earlier ad-hoc /
@@ -519,8 +515,15 @@ in the clean history. The candidate was published by fast-forward
 from the audited base. The pinned local suite and hosted CI, Action
 self-test and mdBook deployment all passed for the published commit.
 
-Practically: before editing code, confirm or create the owning leaf,
-put its ID in the commit subject, and land one completed leaf per
+Routine artifact cleanup works from the current repository. It skips nested
+Git checkouts, linked worktrees and bare repositories. It also retains cited
+logs and live process fixtures, and holds the Cargo profile lock while
+removing incremental build output.
+
+{{#include ../../docs/ARTIFACT_CLEANUP.md:3:4}}
+
+Confirm or create the owning leaf before work starts. Put its ID in
+the commit subject and land one completed leaf per
 commit. The legacy `rN` slice numbering is not retired — it survives
 only as the optional within-leaf cadence *inside* a tree. The full
 workflow is `docs/TASK_TREE.md`; the commit mechanics are `COMMIT.md`.
