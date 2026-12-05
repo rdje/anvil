@@ -389,6 +389,12 @@ canonical Q, virtual flop deps are remapped, surviving flops are
 renumbered densely, and the later compaction pass drops the now-dead
 duplicate Q nodes.
 
+At `mux_arm_duplication_rate = 0.0`, a merge keeps both Qs when a mux
+selects between them. For example, an equivalent pair `q_a` and `q_b`
+stays distinct in `sel ? q_a : q_b`. An equivalent third flop can still
+share `q_a` if no mux requires its separate Q. Positive rates allow the
+merge to produce muxes with two references to the same Q.
+
 What it deliberately does **not** do yet:
 
 - prove arbitrary semantic equivalence across larger or unreduced
@@ -443,6 +449,10 @@ mutual swap of two equal-reset registers collapses to a single
 self-holding register, which is downstream-clean across Verilator, both
 Yosys modes, and Icarus.
 
+The bisimulation pass uses the same default-rate mux constraint as the
+exact flop pass. It applies the constraint before renumbering state or
+rewiring consumers.
+
 ### 9. Post-construction deterministic FSM merge (`identity_mode = node-id`, effective `>= Cse`)
 
 Generated FSM blocks are also state, but unlike memories they are
@@ -462,6 +472,11 @@ transition table, output table, and output width, consumers of the
 duplicate `FsmOut` leaf are rewired to the canonical block. Virtual FSM
 dependencies are remapped, surviving FSM ids are renumbered densely,
 and compaction removes the now-dead duplicate `FsmOut` node.
+
+The default-rate mux constraint also applies to Moore FSMs. The pass
+checks the state behind each branch because authored IR can use several
+`FsmOut` nodes for one FSM's output. When a mux requires a separate FSM,
+every reference to that block continues to resolve to its output.
 
 Memories deliberately stay outside this pass. The current inferrable
 memory template does not reset array contents, so two memories with the

@@ -196,7 +196,7 @@ block, verify the knob is producing the intended distribution
 shift. Examples:
 
 - `num_muxes_degenerate` counts final muxes whose two branches share a node
-  ID. Combinational rewrites preserve distinct branch IDs at
+  ID. Combinational rewrites and state merges preserve distinct branches at
   `mux_arm_duplication_rate=0.0`.
 - At effective `operand-unique` and above, `operand_duplication_rate < 1.0`
   keeps Add and Mul operand IDs distinct during construction and settled rewrites.

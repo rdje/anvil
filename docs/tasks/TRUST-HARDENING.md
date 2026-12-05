@@ -1008,11 +1008,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.76.1 — keep distinct mux data branches`
 
 - ID: `TRUST-HARDENING.76.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Check default mux branch distinctness across state endpoint merges.`
   Acceptance: `Exercise equivalent flops and FSM outputs used as distinct mux branches. Preserve default branch distinctness across any state merges that alias those endpoints, keep positive-rate behavior, and verify state sharing and its dependent references.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Three authored regressions fail at 2fb43e35 because each pass merges both duplicates at zero. Exact flop, bisimulation flop and Moore FSM sharing now remove one eligible state at 0.0 and both at 0.5 and 1.0. Tests verify compacted branch IDs, virtual dependencies and repeat merge counts. The FSM test uses several authored FsmOut nodes per block to verify all consumers of the retained state. Public Rust emission followed by Icarus matches both outputs across all three pre-merge, default and positive-rate fixtures for 228 defined comparisons over 19 samples, including X and Z selectors after reset. All six canonical RTL exports match 2fb43e35, and seed 42 forced-mux RTL and metrics match at all three rates. Pinned hygiene, all-targets and mdBook checks pass.`
+  Commit: `TRUST-HARDENING.76.2 — keep distinct mux branch state`
 
 - ID: `TRUST-HARDENING.76.3`
   Status: `pending`
@@ -1036,7 +1036,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 24.7 | `TRUST-HARDENING.19c` | `done` | The Rust builder is removed and the public alias selects interleaved construction. |
 | 24.8 | `TRUST-HARDENING.19d` | `done` | The dynamic emitter uses the existing signal and the literal emitter writes the folded result. |
 | 24.9 | `TRUST-HARDENING.76.1` | `done` | Combinational rewrites preserve distinct mux branch IDs at the default rate. |
-| 24.91 | `TRUST-HARDENING.76.2` | `pending` | Check flop and FSM endpoint remapping. |
+| 24.91 | `TRUST-HARDENING.76.2` | `done` | State sharing preserves separate mux branches at the default rate. |
 | 24.92 | `TRUST-HARDENING.76.3` | `pending` | Resolve visibly equal literal branches that have distinct IDs. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
@@ -1186,6 +1186,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.76.2` | Three red-to-green state merge tests, public Rust and Icarus replay, six canonical RTL exports, pinned hygiene and pinned mdBook. | One of two duplicates merges at zero, both merge at positive rates, and all 228 defined output comparisons agree. Canonical RTL matches. |
 | `2026-12-05` | `TRUST-HARDENING.76.1` | Stage trace, checked output tables, three rate controls, six RTL exports, and Icarus, Verilator and Yosys. | Zero repeated branch IDs in the default-rate fixture. Positive-rate RTL and the canonical exports match. The paired replay isolates a changed repair to `o_3`. |
 | `2026-12-05` | `TRUST-HARDENING.19c` | External Rust calls, three alias tests, nine paired RTL files, Icarus, pinned hygiene and pinned mdBook. | The retired import fails, the live builder works, and all public strategy outputs agree byte for byte. |
 | `2026-12-05` | `TRUST-HARDENING.63` | Git trailer parser, descendant and reference census, outgoing generated-index path count, and owner cadence record. | Nine omissions. The published boundary and documentary hash references need one coordinated outgoing rewrite. |
@@ -1298,6 +1299,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.76.2` | `TRUST-HARDENING.76.2 — keep distinct mux branch state` | Checks branch state identities before applying any flop or FSM merge. |
 | `TRUST-HARDENING.76.1` | `TRUST-HARDENING.76.1 — keep distinct mux data branches` | Protects default mux arms through combinational aliases and assigns the two remaining cases. |
 | `TRUST-HARDENING.19c` | `TRUST-HARDENING.19c — remove the retired Rust graph-first builder` | Retires the speculative builder, preserves the CLI/config alias, and assigns the settled mux follow-up. |
 | `TRUST-HARDENING.63` | `TRUST-HARDENING.63 — verify the pending attribution repair` | Schedules one coordinated repair with the prepublication artifact audit. |

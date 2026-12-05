@@ -1097,7 +1097,8 @@ pub fn merge_equivalent_flops(m: &mut Module) -> u32 {
 /// Given `old_to_canonical_old` — each old `FlopId` mapped to the
 /// canonical old `FlopId` it collapses into, with every canonical (and
 /// every un-merged) flop mapping to itself — and the `removed` duplicate
-/// count, this renumbers the surviving flops densely, rewires every Q
+/// count, this keeps flop endpoints required by distinct mux branches,
+/// renumbers the surviving flops densely, rewires every remaining Q
 /// consumer / virtual flop dep / explicit clock-domain entry to the
 /// canonical state element, and rebuilds the instance dedup tables.
 ///
@@ -1105,26 +1106,21 @@ pub fn merge_equivalent_flops(m: &mut Module) -> u32 {
 /// proven equal, only which one survives. Both
 /// [`merge_equivalent_flops`] (exact signature partition) and
 /// [`merge_bisimilar_flops`] (bisimulation partition) build an
-/// `old_to_canonical_old` map and hand it here. Extracting it keeps the
-/// exact pass byte-identical while letting the bisimulation pass reuse the
-/// same proven rewrite (`IDENTITY-DEEPENING.2a` design).
-fn finalize_flop_merge(m: &mut Module, old_to_canonical_old: Vec<FlopId>, removed: u32) -> u32 {
+/// `old_to_canonical_old` map and hand it here.
+fn finalize_flop_merge(m: &mut Module, mut old_to_canonical_old: Vec<FlopId>, removed: u32) -> u32 {
     if removed == 0 {
         return 0;
     }
 
-    let mut old_to_new: Vec<FlopId> = vec![0; m.flops.len()];
-    let mut next_new: FlopId = 0;
-    for old in 0..m.flops.len() as FlopId {
-        if old_to_canonical_old[old as usize] == old {
-            old_to_new[old as usize] = next_new;
-            next_new += 1;
-        }
+    let removed = removed
+        - retain_mux_branch_states(m, &mut old_to_canonical_old, |node| match node {
+            Node::FlopQ { flop, .. } => Some(*flop),
+            _ => None,
+        });
+    if removed == 0 {
+        return 0;
     }
-    for old in 0..m.flops.len() as FlopId {
-        let canonical_old = old_to_canonical_old[old as usize];
-        old_to_new[old as usize] = old_to_new[canonical_old as usize];
-    }
+    let old_to_new = dense_state_ids(&old_to_canonical_old);
 
     let mut q_node_remap: HashMap<NodeId, NodeId> = HashMap::new();
     for old in 0..m.flops.len() as FlopId {
@@ -1811,18 +1807,15 @@ pub fn merge_equivalent_fsms(m: &mut Module) -> u32 {
         return 0;
     }
 
-    let mut old_to_new: Vec<FsmId> = vec![0; m.fsms.len()];
-    let mut next_new: FsmId = 0;
-    for old in 0..m.fsms.len() as FsmId {
-        if old_to_canonical_old[old as usize] == old {
-            old_to_new[old as usize] = next_new;
-            next_new += 1;
-        }
+    let removed = removed
+        - retain_mux_branch_states(m, &mut old_to_canonical_old, |node| match node {
+            Node::FsmOut { fsm, .. } => Some(*fsm),
+            _ => None,
+        });
+    if removed == 0 {
+        return 0;
     }
-    for old in 0..m.fsms.len() as FsmId {
-        let canonical_old = old_to_canonical_old[old as usize];
-        old_to_new[old as usize] = old_to_new[canonical_old as usize];
-    }
+    let old_to_new = dense_state_ids(&old_to_canonical_old);
 
     let mut first_fsm_out_by_old_fsm: Vec<Option<NodeId>> = vec![None; m.fsms.len()];
     for (node_id, node) in m.nodes.iter().enumerate() {
@@ -1841,6 +1834,11 @@ pub fn merge_equivalent_fsms(m: &mut Module) -> u32 {
         };
         let old = *fsm;
         let canonical_old = old_to_canonical_old[old as usize];
+        // A surviving FSM can have several output NodeIds. Keep those IDs
+        // distinct at the default rate even when other FSMs are merged.
+        if m.mux_arm_duplication_rate <= 0.0 && old == canonical_old {
+            continue;
+        }
         let Some(canonical_node) = first_fsm_out_by_old_fsm
             .get(canonical_old as usize)
             .and_then(|node| *node)
@@ -2696,6 +2694,69 @@ fn rewrite_instance_inputs_from_partial_map(m: &mut Module, map: &HashMap<NodeId
     }
 }
 
+fn retain_mux_branch_states(
+    m: &Module,
+    old_to_canonical_old: &mut [u32],
+    state_slot: impl Fn(&Node) -> Option<u32>,
+) -> u32 {
+    let distinct_mux_branches = m.mux_arm_duplication_rate <= 0.0;
+    if !distinct_mux_branches {
+        return 0;
+    }
+
+    let mut retained = 0;
+    for node in &m.nodes {
+        let Node::Gate {
+            op: GateOp::Mux,
+            operands,
+            ..
+        } = node
+        else {
+            continue;
+        };
+        let [_, first, second] = operands.as_slice() else {
+            continue;
+        };
+        if first == second {
+            continue;
+        }
+        let (Some(first), Some(second)) = (
+            state_slot(&m.nodes[*first as usize]),
+            state_slot(&m.nodes[*second as usize]),
+        ) else {
+            continue;
+        };
+        let canonical = old_to_canonical_old[first as usize];
+        if canonical != old_to_canonical_old[second as usize] {
+            continue;
+        }
+
+        // Keep one of the proposed duplicate states. When both branch IDs
+        // belong to that same FSM, retaining it also preserves both IDs.
+        let keep = if second == canonical { first } else { second };
+        if keep != canonical {
+            old_to_canonical_old[keep as usize] = keep;
+            retained += 1;
+        }
+    }
+    retained
+}
+
+fn dense_state_ids(old_to_canonical_old: &[u32]) -> Vec<u32> {
+    let mut old_to_new = vec![0; old_to_canonical_old.len()];
+    let mut next_new = 0;
+    for (old, &canonical) in old_to_canonical_old.iter().enumerate() {
+        if old == canonical as usize {
+            old_to_new[old] = next_new;
+            next_new += 1;
+        }
+    }
+    for (old, &canonical) in old_to_canonical_old.iter().enumerate() {
+        old_to_new[old] = old_to_new[canonical as usize];
+    }
+    old_to_new
+}
+
 fn prune_duplicate_operand_remaps(m: &Module, node_remap: &mut HashMap<NodeId, NodeId>) -> u32 {
     let distinct_arithmetic_operands = m.operand_duplication_rate < 1.0;
     let distinct_mux_branches = m.mux_arm_duplication_rate <= 0.0;
@@ -3088,6 +3149,55 @@ mod tests {
                 assert_eq!((*flop, *width), (0, 8));
             }
             other => panic!("expected surviving canonical FlopQ, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn exact_flop_merge_preserves_distinct_mux_branches() {
+        let m = exact_signature_flop_fixture(IdentityMode::NodeId, FactorizationLevel::Cse, 0, 0);
+        check_flop_merge_mux_branches(m, merge_equivalent_flops);
+    }
+
+    #[test]
+    fn bisimulation_flop_merge_preserves_distinct_mux_branches() {
+        let m = mutual_swap_flop_fixture(ResetKind::Async, 0);
+        check_flop_merge_mux_branches(m, merge_bisimilar_flops);
+    }
+
+    fn check_flop_merge_mux_branches(mut fixture: Module, merge: fn(&mut Module) -> u32) {
+        let canonical_q = fixture.flops[0].q;
+        let duplicate_q = fixture.nodes.len() as NodeId;
+        let mut duplicate = fixture.flops[0].clone();
+        duplicate.id = 2;
+        duplicate.q = duplicate_q;
+        fixture.nodes.push(Node::FlopQ { flop: 2, width: 8 });
+        fixture.flops.push(duplicate);
+        let selector = push_primary(&mut fixture, 10, 1);
+        let mux = push_raw_gate(
+            &mut fixture,
+            GateOp::Mux,
+            vec![selector, canonical_q, duplicate_q],
+            8,
+        );
+        push_output(&mut fixture, 11, "mux_out", mux);
+        validate(&fixture).expect("state mux fixture should validate");
+
+        for rate in [0.0, 0.5, 1.0] {
+            let mut m = fixture.clone();
+            m.mux_arm_duplication_rate = rate;
+            let merge_both = rate > 0.0;
+            assert_eq!(merge(&mut m), if merge_both { 2 } else { 1 }, "rate {rate}");
+            compact_node_ids(&mut m);
+            validate(&m).expect("merged flop mux should validate");
+            let Node::Gate { operands, deps, .. } = &m.nodes[m.drives.last().unwrap().1 as usize]
+            else {
+                panic!("expected a mux at the new output");
+            };
+            assert_eq!(operands[1], m.flops[0].q);
+            assert_eq!(operands[2], m.flops[usize::from(!merge_both)].q);
+            assert!(deps.contains_flop_virtual(0));
+            assert_eq!(deps.contains_flop_virtual(1), !merge_both);
+            assert_eq!(merge(&mut m), 0);
         }
     }
 
@@ -3790,6 +3900,60 @@ mod tests {
                 assert_eq!((*fsm, *width), (0, 8));
             }
             other => panic!("expected surviving canonical FsmOut, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn fsm_merge_preserves_distinct_mux_branches() {
+        let mut fixture =
+            duplicate_fsm_fixture(IdentityMode::NodeId, FactorizationLevel::Cse, false);
+        let mut duplicate = fixture.fsms[0].clone();
+        duplicate.id = 2;
+        fixture.fsms.push(duplicate);
+        let duplicate_out = fixture.nodes.len() as NodeId;
+        fixture.nodes.push(Node::FsmOut { fsm: 2, width: 8 });
+        fixture.nodes.push(Node::FsmOut { fsm: 2, width: 8 });
+        push_output(&mut fixture, 10, "alias_out", duplicate_out + 1);
+        let canonical_alias = fixture.nodes.len() as NodeId;
+        fixture.nodes.push(Node::FsmOut { fsm: 0, width: 8 });
+        let selector = push_primary(&mut fixture, 11, 1);
+        let mux = push_raw_gate(
+            &mut fixture,
+            GateOp::Mux,
+            vec![selector, duplicate_out, canonical_alias],
+            8,
+        );
+        push_output(&mut fixture, 12, "mux_out", mux);
+        validate(&fixture).expect("FSM mux fixture should validate");
+
+        for rate in [0.0, 0.5, 1.0] {
+            let mut m = fixture.clone();
+            m.mux_arm_duplication_rate = rate;
+            let merge_both = rate > 0.0;
+            assert_eq!(
+                merge_equivalent_fsms(&mut m),
+                if merge_both { 2 } else { 1 },
+                "rate {rate}"
+            );
+            compact_node_ids(&mut m);
+            validate(&m).expect("merged FSM mux should validate");
+            let Node::Gate { operands, deps, .. } = &m.nodes[m.drives[2].1 as usize] else {
+                panic!("expected a mux at the third output");
+            };
+            let duplicate_fsm = u32::from(!merge_both);
+            assert_eq!(operands[1] == operands[2], merge_both);
+            assert!(matches!(
+                m.nodes[operands[2] as usize],
+                Node::FsmOut { fsm: 0, .. }
+            ));
+            for node_id in [operands[1], m.drives[1].1] {
+                assert!(
+                    matches!(m.nodes[node_id as usize], Node::FsmOut { fsm, .. } if fsm == duplicate_fsm)
+                );
+            }
+            assert!(deps.contains_fsm_virtual(0));
+            assert_eq!(deps.contains_fsm_virtual(1), !merge_both);
+            assert_eq!(merge_equivalent_fsms(&mut m), 0);
         }
     }
 

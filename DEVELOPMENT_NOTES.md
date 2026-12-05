@@ -28156,3 +28156,12 @@ On the focused mux-heavy seed 42, protecting the branch IDs changes which
 replacement `repair_constant_output_roots` selects for `o_3`. Both runs
 replace `o_2` and `o_3`, and the sampled differences are isolated to
 `o_3`. The fixed result lets that output vary over the sampled inputs.
+
+## 2026-12-05 — Preserve mux branch state during endpoint sharing
+
+Exact flop, bisimulation flop, and Moore FSM sharing check the proposed
+state identities of mux branches at the default duplication rate. They
+keep the required state before rewriting references and assigning dense
+IDs. For a retained FSM with several authored `FsmOut` nodes, all those
+nodes still point to that FSM. Other equivalent state remains eligible
+for sharing.
