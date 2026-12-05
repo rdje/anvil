@@ -610,6 +610,9 @@ struct Cli {
     /// Select named, implicit, wildcard or positional DUT child associations.
     #[arg(long, value_enum)]
     instance_connection_style: Option<InstanceConnectionStyle>,
+    /// Group adjacent compatible DUT child instances into instance arrays.
+    #[arg(long)]
+    instance_arrays: bool,
     /// Per-module probability of packed-struct aggregate emission (Phase 5b).
     #[arg(long)]
     aggregate_prob: Option<f64>,
@@ -1255,6 +1258,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         positional_param_overrides: cli.positional_param_overrides.then_some(true),
         non_ansi_ports: cli.non_ansi_ports.then_some(true),
         instance_connection_style: cli.instance_connection_style,
+        instance_arrays: cli.instance_arrays.then_some(true),
         aggregate_prob: cli.aggregate_prob,
         aggregate_array_prob: cli.aggregate_array_prob,
         memory_prob: cli.memory_prob,

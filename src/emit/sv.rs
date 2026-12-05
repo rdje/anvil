@@ -846,17 +846,22 @@ fn to_sv_with_modules(
     // Child-module instances.
     if !m.instances.is_empty() {
         let modules = modules.expect("hierarchical emission requires design context");
-        for instance in &m.instances {
+        for group in m.emitted_instance_groups() {
+            let instance = &group[0];
             let child = modules
                 .get(instance.module.as_str())
                 .expect("child module exists in design");
+            let mut declaration = instance.name.clone();
+            if group.len() > 1 {
+                write!(declaration, " [{}:0]", group.len() - 1).unwrap();
+            }
             // Phase 5: when this instance carries parameter overrides
             // (`PHASE-5-PARAMETERIZATION.2.2.3b`), emit a
             // named or positional override list. Empty bindings (every
             // pre-Phase-5 / default-off instance) emit no `#(...)`, so
             // emission is byte-identical to before.
             if instance.param_bindings.is_empty() {
-                writeln!(out, "    {} {} (", child.name, instance.name).unwrap();
+                writeln!(out, "    {} {declaration} (", child.name).unwrap();
             } else {
                 let overrides = match instance.param_bindings.as_slice() {
                     // This IR declares one width parameter. Its name must
@@ -876,28 +881,25 @@ fn to_sv_with_modules(
                         .collect::<Vec<_>>()
                         .join(", "),
                 };
-                writeln!(
-                    out,
-                    "    {} #({}) {} (",
-                    child.name, overrides, instance.name
-                )
-                .unwrap();
+                writeln!(out, "    {} #({overrides}) {declaration} (", child.name).unwrap();
             }
-            let input_bindings: BTreeMap<_, _> = instance.inputs.iter().copied().collect();
+            let input_bindings: Vec<BTreeMap<_, _>> = group
+                .iter()
+                .map(|member| member.inputs.iter().copied().collect())
+                .collect();
 
             let mut connections = Vec::new();
             for input in child.emitted_input_ports_in(Some(modules)) {
-                let node_id = input_bindings
-                    .get(&input.id)
-                    .copied()
-                    .expect("child input is bound by validated design");
-                connections.push((input.name.as_str(), Some(node_ref(node_id, m, &names))));
+                let actuals = input_bindings
+                    .iter()
+                    .map(|bindings| Some(*bindings.get(&input.id).expect("validated child input")));
+                connections.push((input.name.as_str(), instance_actual(actuals, m, &names)));
             }
             for output in &child.outputs {
-                let expression = instance_outputs
-                    .get(&(instance.id, output.id))
-                    .map(|&node_id| node_ref(node_id, m, &names));
-                connections.push((output.name.as_str(), expression));
+                let actuals = group
+                    .iter()
+                    .map(|member| instance_outputs.get(&(member.id, output.id)).copied());
+                connections.push((output.name.as_str(), instance_actual(actuals, m, &names)));
             }
 
             let use_wildcard = if m.instance_connection_style == InstanceConnectionStyle::Wildcard {
@@ -1401,6 +1403,25 @@ fn fsm_state_lit(enc: crate::ir::FsmEncoding, num_states: u32, s: u32) -> String
 
 fn instance_output_name(instance: InstanceId, port: crate::ir::PortId) -> String {
     format!("instout_{}_{}", instance, port)
+}
+
+fn instance_actual(
+    mut actuals: impl Iterator<Item = Option<NodeId>> + Clone,
+    m: &Module,
+    names: &[Option<String>],
+) -> Option<String> {
+    let first = actuals.next().expect("nonempty instance group")?;
+    if actuals.clone().all(|node| node == Some(first)) {
+        // A single port-width expression broadcasts to every array element.
+        return Some(node_ref(first, m, names));
+    }
+    // The leftmost actual drives the highest index of the descending array.
+    let members = std::iter::once(first)
+        .chain(actuals.map(|node| node.expect("array group has matching open ports")))
+        .map(|node| node_ref(node, m, names))
+        .collect::<Vec<_>>()
+        .join(", ");
+    Some(format!("{{{members}}}"))
 }
 
 fn build_instance_output_index(m: &Module) -> BTreeMap<(InstanceId, crate::ir::PortId), NodeId> {

@@ -1022,6 +1022,10 @@ pub struct Config {
     #[serde(default, skip_serializing_if = "InstanceConnectionStyle::is_named")]
     pub instance_connection_style: InstanceConnectionStyle,
 
+    /// Group adjacent compatible DUT child instances into instance arrays.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub instance_arrays: bool,
+
     /// Phase 5b (synthesizable aggregates). Probability that a
     /// finalized, non-parameterized module with an eligible
     /// same-direction data-port group is given a packed-aggregate
@@ -1564,6 +1568,7 @@ impl Default for Config {
             positional_param_overrides: false,
             non_ansi_ports: false,
             instance_connection_style: InstanceConnectionStyle::default(),
+            instance_arrays: false,
             aggregate_prob: default_aggregate_prob(),
             aggregate_array_prob: default_aggregate_array_prob(),
             soft_union_slice_prob: default_soft_union_slice_prob(),
@@ -2292,6 +2297,9 @@ impl Config {
         if let Some(v) = o.instance_connection_style {
             self.instance_connection_style = v;
         }
+        if let Some(v) = o.instance_arrays {
+            self.instance_arrays = v;
+        }
         if let Some(v) = o.aggregate_prob {
             self.aggregate_prob = v;
         }
@@ -2436,6 +2444,7 @@ pub struct Overrides {
     pub positional_param_overrides: Option<bool>,
     pub non_ansi_ports: Option<bool>,
     pub instance_connection_style: Option<InstanceConnectionStyle>,
+    pub instance_arrays: Option<bool>,
     pub aggregate_prob: Option<f64>,
     pub aggregate_array_prob: Option<f64>,
     pub memory_prob: Option<f64>,
@@ -3080,6 +3089,7 @@ mod tests {
             positional_param_overrides: Some(true),
             non_ansi_ports: Some(true),
             instance_connection_style: Some(InstanceConnectionStyle::Implicit),
+            instance_arrays: Some(true),
             aggregate_prob: Some(0.937),
             aggregate_array_prob: Some(0.937),
             memory_prob: Some(0.937),

@@ -60,6 +60,12 @@ pub struct Metrics {
     #[serde(default)]
     pub num_enabled_flops: usize,
     pub num_instances: usize,
+    /// Array declarations emitted in this module.
+    #[serde(default)]
+    pub num_emitted_instance_arrays: usize,
+    /// Logical instances grouped within those array declarations.
+    #[serde(default)]
+    pub num_emitted_instance_array_elements: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
     /// (the empty-default backward-compatible state) — see
@@ -620,6 +626,12 @@ pub struct DesignMetrics {
     /// Retained guarded arithmetic gates across emitted module definitions.
     #[serde(default)]
     pub num_guarded_arithmetic_gates: usize,
+    /// Instance array declarations across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_instance_arrays: usize,
+    /// Logical elements of those declarations across module definitions.
+    #[serde(default)]
+    pub num_emitted_instance_array_elements: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1160,8 +1172,18 @@ fn count_enabled_flops(m: &Module) -> usize {
     m.flops.iter().filter(|flop| flop.enable.is_some()).count()
 }
 
+fn count_instance_arrays(m: &Module) -> (usize, usize) {
+    m.emitted_instance_groups()
+        .filter(|group| group.len() > 1)
+        .fold((0, 0), |(arrays, elements), group| {
+            (arrays + 1, elements + group.len())
+        })
+}
+
 pub fn compute(m: &Module) -> Metrics {
     let cdc_chain_lengths = cdc_synchronizer_chain_stage_lengths(m);
+    let (num_emitted_instance_arrays, num_emitted_instance_array_elements) =
+        count_instance_arrays(m);
     let mut out = Metrics {
         module: m.name.clone(),
         num_inputs: m.inputs.len(),
@@ -1174,6 +1196,8 @@ pub fn compute(m: &Module) -> Metrics {
         num_resetless_flops: count_flops_by_reset_kind(m, ResetKind::None),
         num_enabled_flops: count_enabled_flops(m),
         num_instances: m.instances.len(),
+        num_emitted_instance_arrays,
+        num_emitted_instance_array_elements,
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
         // `summarize_coverage` can light the new coverage facts
@@ -1688,6 +1712,14 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         }
     }
 
+    let (num_emitted_instance_arrays, num_emitted_instance_array_elements) =
+        design.modules.iter().map(count_instance_arrays).fold(
+            (0, 0),
+            |(arrays, elements), (module_arrays, module_elements)| {
+                (arrays + module_arrays, elements + module_elements)
+            },
+        );
+
     let mut out = DesignMetrics {
         design: design.top.clone(),
         num_sync_reset_flops: design
@@ -1709,6 +1741,8 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_enabled_flops: design.modules.iter().map(count_enabled_flops).sum(),
         num_signed_gates,
         num_guarded_arithmetic_gates,
+        num_emitted_instance_arrays,
+        num_emitted_instance_array_elements,
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,

@@ -2908,6 +2908,9 @@ In code (constructors / generator):
   An explicitly open port stays open even when a matching signal exists.
 - Positional instances use the child's emitted input and output order.
   An unbound output contributes an empty slot even at the end of the list.
+- `src/ir/instance_array.rs` groups adjacent children only when the
+  child definition, parameter bindings and wired output sets match.
+  RTL emission and introspection consume the same grouping.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

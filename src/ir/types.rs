@@ -238,6 +238,8 @@ pub struct Module {
     pub(crate) positional_param_overrides: bool,
     /// Spelling of each child instance's port associations.
     pub(crate) instance_connection_style: crate::config::InstanceConnectionStyle,
+    /// Render contiguous compatible child instances as an array.
+    pub(crate) instance_arrays: bool,
     /// (output_port_id, driving_node_id)
     pub drives: Vec<(PortId, NodeId)>,
     /// Construction-time AST-instance table: `(op, operands, width) →

@@ -1636,6 +1636,9 @@ that set is exactly the drift this section just paid for.
   for all such matches in an instance. `positional` emits actuals in
   child port order and preserves empty slots for open outputs. See
   [Instance connections](hierarchy.md#instance-connections).
+- `instance_arrays` (`--instance-arrays`, default `false`) groups
+  adjacent compatible child instances into descending arrays. See
+  [Instance arrays](hierarchy.md#instance-arrays).
 - `aggregate_prob` (Phase 5b, default `0.0`) — per-module probability
   that a finalized **non-instantiated** module's contiguous
   same-direction data ports are folded into one packed-`struct`

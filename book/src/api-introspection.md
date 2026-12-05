@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.48",
+  "schema_version": "1.49",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -63,7 +63,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.48`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.49`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -143,6 +143,20 @@ the legacy forms. Reading an older report defaults absent counts to zero.
 operation counts. `design_metrics.num_guarded_arithmetic_gates` sums each
 emitted module definition once, including definitions reused by several
 instances. Older metric reports read back with zero when the count is absent.
+
+### Emitted instance arrays (schema `1.49`)
+
+`num_emitted_instance_arrays` counts array declarations.
+`num_emitted_instance_array_elements` counts the child instances within
+those declarations. `design_metrics` sums each emitted definition once,
+even when multiple parents instantiate it. `num_instances` continues to
+count the logical instances. Both new counts default to zero in older
+reports.
+
+The `modules[]` entry for an arrayed parent carries a map named
+`instance_array_elements`. For example, `{"u_2":"u_2[1]","u_3":"u_2[0]"}`
+maps original logical identities to HDL names local to that parent.
+The map is absent for a module with scalar instances only.
 
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
@@ -284,7 +298,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.48`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.49`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

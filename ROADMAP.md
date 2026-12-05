@@ -1676,7 +1676,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    implicit regions. Validated width overrides can use positional spelling.
    DUT port declarations can use ANSI or non-ANSI spelling. Instance
    connections support implicit named, wildcard and positional
-   associations. Instance arrays are next in the
+   associations. Compatible child instances can emit as arrays.
+   The reusable array check is next in the
    [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

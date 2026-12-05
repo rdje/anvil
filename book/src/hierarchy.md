@@ -1882,3 +1882,43 @@ anvil --seed 2 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 3 
 This connection style works with non-ANSI declarations and positional
 parameter overrides. The parameter and port association lists are
 selected independently.
+
+### Instance arrays
+
+Use `--instance-arrays` or set `"instance_arrays": true` to group
+adjacent children that use the same module definition, the same parameter
+overrides, and the same set of wired outputs. A change in any of those
+properties starts a new group. A group of one keeps its scalar declaration.
+
+Each array uses the first child's name and a descending range. Given
+`u_2 [1:0]`, the first child becomes `u_2[1]` and the second becomes
+`u_2[0]`. For a port with distinct actuals, ANVIL concatenates them in
+that order. A shared input such as the clock broadcasts to every element.
+An output open on every element stays open. Each element retains its
+original inputs, outputs, and independent state.
+[IEEE 1800-2017 §28.3.5](https://fpga.mit.edu/6205/_static/F25/documentation/1800-2017.pdf#page=802)
+
+```bash
+anvil --seed 0 --hierarchy-depth 1 --num-leaf-modules 1 --num-child-instances 4 \
+  --flop-prob 1 --max-flops-per-module 1 --max-depth 3 --min-inputs 2 --max-inputs 2 \
+  --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
+  --instance-arrays --instance-connection-style wildcard
+```
+
+In this design, `u_0` and `u_1` remain scalar because their wired
+output sets differ. The final two children emit together.
+
+```systemverilog
+mod_0_0000 u_2 [1:0] (
+    .i_0({instout_0_4, u_3__i_0}),
+    .i_1({u_2__i_1, u_3__i_1}),
+    .o_0({instout_2_4, instout_3_4}),
+    .o_1({instout_2_5, instout_3_5}),
+    .*
+);
+```
+
+Add `--introspect` to see the array and element counts. The parent
+module's `instance_array_elements` maps `u_2` to `u_2[1]` and `u_3`
+to `u_2[0]`. Use the logical names `u_2` and `u_3` in the analysis
+queries. The map supplies the names to use in SystemVerilog.

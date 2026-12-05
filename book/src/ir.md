@@ -529,6 +529,11 @@ Name generation is deterministic and **typed per gate kind** (Rule 12):
 - `instout_<instance>_<port>` — named wire for a child instance output
   inside a parent module.
 
+An [instance array](hierarchy.md#instance-arrays) groups compatible
+instances at emission time. The IR retains every logical instance ID,
+driver, parameter binding, and output wire. Metrics and the HDL element
+map use the same group iterator as the emitter.
+
 Each kind carries its own counter — `and_0`, `mux_0`, `slice_0`
 coexist without collision. Per-kind counts are assigned by a
 single walk of `m.nodes` at emission time (`build_names` in

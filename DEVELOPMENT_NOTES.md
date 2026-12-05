@@ -28428,3 +28428,11 @@ slot for every port. An open output renders as a comment in its empty
 slot, leaving the commas that preserve subsequent positions or mark a
 final empty slot. Header spelling and width override spelling do not
 change that order.
+
+Instance arrays group adjacent compatible children after generation.
+Equal output masks let an array port stay open for every element or
+collect a wire from every element. Shared inputs broadcast, and distinct
+same-width actuals concatenate from the highest instance index down.
+Verilator accepts the descending range under its normal lint settings.
+One grouping iterator drives emission, metrics and the name map, while
+the graph continues to address scalar logical instances.

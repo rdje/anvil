@@ -186,6 +186,9 @@ under `inst.conn_implicit_name` and tracks open `.port()` separately.
 under one `.*`, counted as `inst.conn_wildcard`.
 `--instance-connection-style positional` uses slots in child port
 order. The `inst.conn_positional` count includes empty slots.
+`--instance-arrays` can group compatible children into one declaration,
+counted as `inst.array`. This counts declarations, while introspection
+also counts their elements.
 
 ## Historical construct census
 

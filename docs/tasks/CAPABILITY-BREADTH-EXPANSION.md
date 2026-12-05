@@ -769,7 +769,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Status: `active`
   Goal: `Hierarchy and elaboration forms.`
   Acceptance: `Generate if and case in the DUT lane, inline genvar, bare generate, positional override, non-ANSI ports, implicit, wildcard and positional connections, instance arrays, several modules in one file, gate primitives, no-port modules, defparam. Each is one opt-in surface. Most are renderings, so build them to feed CAPABILITY-PROPOSALS.1.`
-  Children: `CAPABILITY-BREADTH-EXPANSION.7e.1`, `CAPABILITY-BREADTH-EXPANSION.7e.2`, `CAPABILITY-BREADTH-EXPANSION.7e.3`, `CAPABILITY-BREADTH-EXPANSION.7e.4`, `CAPABILITY-BREADTH-EXPANSION.7e.5`, `CAPABILITY-BREADTH-EXPANSION.7e.6`, `CAPABILITY-BREADTH-EXPANSION.7e.7`, `CAPABILITY-BREADTH-EXPANSION.7e.8`, `CAPABILITY-BREADTH-EXPANSION.7e.9`, `CAPABILITY-BREADTH-EXPANSION.7e.10`, `CAPABILITY-BREADTH-EXPANSION.7e.11`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7e.1`, `CAPABILITY-BREADTH-EXPANSION.7e.2`, `CAPABILITY-BREADTH-EXPANSION.7e.3`, `CAPABILITY-BREADTH-EXPANSION.7e.4`, `CAPABILITY-BREADTH-EXPANSION.7e.5`, `CAPABILITY-BREADTH-EXPANSION.7e.6`, `CAPABILITY-BREADTH-EXPANSION.7e.7`, `CAPABILITY-BREADTH-EXPANSION.7e.8`, `CAPABILITY-BREADTH-EXPANSION.7e.9`, `CAPABILITY-BREADTH-EXPANSION.7e.10`, `CAPABILITY-BREADTH-EXPANSION.7e.11`, `CAPABILITY-BREADTH-EXPANSION.7e.12`
   Verification: `pending`
   Commit: `pending`
 
@@ -853,9 +853,24 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.6.3 — emit positional connections`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.7`
-  Status: `pending`
+  Status: `active`
   Goal: `Allow instance arrays.`
   Acceptance: `Prove eligible arrayed bindings elaborate to the expected child count, input slices, output order and instance-local state.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7e.7.1`, `CAPABILITY-BREADTH-EXPANSION.7e.7.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.7.1`
+  Status: `done`
+  Goal: `Emit optional instance arrays while retaining every element's logical identity and connections.`
+  Acceptance: `Use a shared emitted-array plan for syntax, counts and element names. Verify positive elaborated bindings, sequential element traces, scalar fallbacks, and CLI/config/MCP parity.`
+  Verification: `2026-12-05. Adjacent children with equal definitions, parameter values and wired output sets share a descending instance array (IEEE 1800-2017 §28.3.5). The ascending-range probe passes Icarus but triggers Verilator ASCRANGE. The descending control passes both and matches both element binding maps in Yosys. Five CLI/config/MCP pairs cover wildcard clocked arrays at seed 0, recursive non-ANSI positional arrays at seed 1, equal specialized widths at seed 7, unequal widths at seed 42, and a flat control. Yosys matched all 21 child bindings. The census and schema 1.49 count three array declarations and their seven elements across the positives. The name map resolves every element. All 4,352 Icarus output samples match, and 1,024 sampled pairs of internal registers match their scalar counterparts with independent state variation. Verilator lint, both Yosys plans, and Yosys equivalence pass. Directory stdout-equivalent emission and its manifest counts agree. The two controls remain scalar, as do neighbors with different open-port sets. The default and explicit false preserve RTL from e869e73c. All older structural and coverage facts match for the three positive pairs. The 41 config tests, all-targets check, pinned hygiene, mdBook, census self-test, historical replay and live-doc containment pass. The six canonical exports match byte for byte.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.7.1 — emit DUT instance arrays`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.7.2`
+  Status: `pending`
+  Goal: `Add a focused generated instance-array tool_matrix gate.`
+  Acceptance: `Require measured arrays in the positive cases and verify expected count and acceptance with the existing downstream plans. Exercise the independent clocked element reference and publish the replay command in the mdBook.`
   Verification: `pending`
   Commit: `pending`
 
@@ -885,6 +900,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Goal: `Allow defparam overrides.`
   Acceptance: `Emit a valid instance path and parameter binding and compare elaborated values with direct overrides through the supported tool plans.`
   Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.12`
+  Status: `pending`
+  Goal: `Complete emitted-form metrics and focused tool_matrix coverage for the earlier hierarchy syntax slices.`
+  Acceptance: `After .7e.11, expose actual emitted generate, genvar, width-override, header and association syntax from the rendering decisions through CLI and MCP introspection. Tie focused tool_matrix cases to those counters and use the syntax census as an independent comparison. Keep broader feature-set verification separate.`
+  Verification: `Pending repair. On e869e73c the seed 42 hierarchy in the mdBook instance-connections example emits two wildcard associations. Adding --introspect echoes the wildcard request, but the per-module metrics contain no corresponding association count. src/metrics.rs counts logical structure and lacks projections of the .7e.1 through .7e.6 spelling decisions. src/bin/tool_matrix.rs has no dedicated scenarios for these forms. The existing per-slice checks prove the examples' behavior and syntax, but agents cannot query achieved coverage and the reusable gate cannot require that each setting fired.`
   Commit: `pending`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7f`
@@ -1002,11 +1024,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.05 | `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | `done` | Emit implicit associations for exact matching names. |
 | 5.05.1 | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | `done` | Emit wildcard connections with explicit nonmatches. |
 | 5.05.2 | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | `done` | Emit positional connections in the child's port order. |
-| 5.06 | `CAPABILITY-BREADTH-EXPANSION.7e.7` | `pending` | Emit instance arrays. |
+| 5.06 | `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | `done` | Emit instance arrays and expose element identities and counts. |
+| 5.06.1 | `CAPABILITY-BREADTH-EXPANSION.7e.7.2` | `pending` | Add the focused generated instance-array gate. |
 | 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8` | `pending` | Emit several modules in one file. |
 | 5.08 | `CAPABILITY-BREADTH-EXPANSION.7e.9` | `pending` | Emit gate primitives. |
 | 5.09 | `CAPABILITY-BREADTH-EXPANSION.7e.10` | `pending` | Emit no-port modules. |
 | 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11` | `pending` | Emit defparam overrides. |
+| 5.11 | `CAPABILITY-BREADTH-EXPANSION.7e.12` | `pending` | Complete earlier hierarchy syntax metrics and focused tool_matrix coverage after implementation. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
@@ -1204,6 +1228,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | Five CLI/config/MCP pairs, directory manifests, binding maps, syntax census, Verilator lint, both Yosys plans, equivalence and Icarus element states. | Three declarations group seven logical instances. All 21 child bindings and 4,352 outputs agree. Two independently varying state registers agree with their originals over 1,024 cycles. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | Five CLI/config/MCP pairs, independent header-order transform, Yosys binding reports, missing-middle-slot control, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All fourteen child binding maps and 3,584 output samples match. The census sees all 77 slots, including seven empty slots. Removing the middle slot changes the formal for the following binding. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | Four CLI/config/MCP pairs, binding reports, same-name open control, Icarus, Verilator, both Yosys plans, equivalence and syntax census. | Eight wildcard associations preserve all ten child binding maps and all sampled outputs. Omitting the explicit open in the control changes all four bits of that binding. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | Four CLI/config/MCP pairs, Yosys binding reports, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All ten child binding maps and 2,560 output samples agree. The two clocked cases use 16 implicit associations and preserve every open slot. |
@@ -1292,6 +1317,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.7.1` | `CAPABILITY-BREADTH-EXPANSION.7e.7.1 — emit DUT instance arrays` | One grouping drives array syntax, element identities and structural metrics. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | `CAPABILITY-BREADTH-EXPANSION.7e.6.3 — emit positional connections` | Preserves child port order and every empty binding slot. Closes the connection-style parent. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | `CAPABILITY-BREADTH-EXPANSION.7e.6.2 — emit wildcard connections` | Groups same-name bindings and preserves explicit expressions and open ports. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | `CAPABILITY-BREADTH-EXPANSION.7e.6.1 — emit implicit connections` | Renders matching bound identifiers as implicit associations and preserves open outputs. |

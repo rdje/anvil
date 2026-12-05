@@ -9,6 +9,7 @@ pub mod cone_function_emit;
 pub mod dedup;
 pub mod function_emit;
 pub mod generate_loop;
+mod instance_array;
 /// The canonicalization engine (`IR-TYPES-DECOMPOSITION.3`). It adds an inherent
 /// `impl Module`, so there is nothing to re-export: every `intern_gate` /
 /// `intern_constant` call site resolves through `Module` exactly as before.
