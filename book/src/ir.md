@@ -581,6 +581,11 @@ and internal logic retain their module scope. The `direct` form drives
 outputs at module scope. With `--bare-generate`, the `if` or `case`
 appears directly in the module with the same named blocks and selector.
 
+The example contributes one `num_emitted_output_generate_cases` to its
+module metrics. An `if` form contributes one `num_emitted_output_generate_ifs`.
+Modules with zero output drives contribute zero to both counters. See
+[Emitted generate syntax](api-introspection.md#emitted-generate-syntax-schema-154).
+
 At seed 42, both forms passed the same Icarus input vectors as their
 direct controls for one-output and two-output flat modules and a
 three-module design. Verilator lint and both Yosys synthesis plans passed

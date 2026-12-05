@@ -963,10 +963,39 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.11.2 — gate defparam overrides`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.12`
-  Status: `pending`
+  Status: `active`
   Goal: `Complete emitted-form metrics and focused tool_matrix coverage for the earlier hierarchy syntax slices.`
   Acceptance: `After .7e.11, expose actual emitted generate, genvar, width-override, header and association syntax from the rendering decisions through CLI and MCP introspection. Tie focused tool_matrix cases to those counters and the grouped file packaging at .7e.8. Use the syntax census as an independent comparison. Keep broader feature-set verification separate.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7e.12.1`, `CAPABILITY-BREADTH-EXPANSION.7e.12.2`, `CAPABILITY-BREADTH-EXPANSION.7e.12.3`, `CAPABILITY-BREADTH-EXPANSION.7e.12.4`
   Verification: `Pending repair. On e869e73c the seed 42 hierarchy in the mdBook instance-connections example emits two wildcard associations. Adding --introspect echoes the wildcard request, but the per-module metrics contain no corresponding association count. src/metrics.rs counts logical structure and lacks projections of the .7e.1 through .7e.6 spelling decisions. src/bin/tool_matrix.rs has no dedicated scenarios for these forms. The existing per-slice checks prove the examples' behavior and syntax, but agents cannot query achieved coverage and the reusable gate cannot require that each setting fired.`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.12.1`
+  Status: `done`
+  Goal: `Report emitted conditional generate, inline genvar and bare construct syntax.`
+  Acceptance: `Use the rendering selection for module and design counts. Distinguish single, nested and primitive-lane loops and omit conditional blocks without output drives. Compare CLI and MCP reports with an independent census and leave the RTL bytes unchanged.`
+  Verification: `2026-12-05. Nine CLI/config/MCP cases agree on schema 1.54 and reproduce their 383959ca RTL byte for byte. The independent census agrees with all twelve module counts and the design total. The cases produce one output if, four output cases, ten inline genvars and thirteen bare constructs. They cover explicit and bare replication, both conditional forms, nested loops in a three-module hierarchy plus a portless child, and wide and scalar gate primitives. The configured direct and zero-output controls report zero for all four fields. In the hierarchy, the three output case constructs and two nested loops give five bare constructs. All-targets, pinned hygiene, mdBook and live-doc containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.12.1 — count emitted generate syntax`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.12.2`
+  Status: `pending`
+  Goal: `Report emitted non-ANSI headers and direct parameter override forms.`
+  Acceptance: `Count actual headers and named or positional override declarations in CLI and MCP. Cover arrays, defparam and portless controls through the same rendering selection.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.12.3`
+  Status: `pending`
+  Goal: `Report emitted child port association forms.`
+  Acceptance: `Count implicit named, wildcard and positional associations from the actual connections selected for rendering, including grouped instances and open slots. Check per-module and design results and the seed 42 example against the census.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7e.12.4`
+  Status: `pending`
+  Goal: `Gate the earlier hierarchy syntax cases and the grouped file layout.`
+  Acceptance: `Require actual source counts, run focused downstream checks, and verify that the grouped layout emits all definitions under one relative path with the same accepted top.`
+  Verification: `pending`
   Commit: `pending`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7f`
@@ -1094,7 +1123,10 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.09.1 | `CAPABILITY-BREADTH-EXPANSION.7e.10.2` | `done` | Add the focused portless-child gate. |
 | 5.10 | `CAPABILITY-BREADTH-EXPANSION.7e.11.1` | `done` | Emit scalar defparam overrides and expose actual counts. |
 | 5.10.1 | `CAPABILITY-BREADTH-EXPANSION.7e.11.2` | `done` | Add the focused defparam gate. |
-| 5.11 | `CAPABILITY-BREADTH-EXPANSION.7e.12` | `pending` | Complete earlier hierarchy syntax metrics and focused tool_matrix coverage after implementation. |
+| 5.11 | `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | `done` | Report actual generate syntax counts. |
+| 5.11.1 | `CAPABILITY-BREADTH-EXPANSION.7e.12.2` | `pending` | Report headers and direct parameter override counts. |
+| 5.11.2 | `CAPABILITY-BREADTH-EXPANSION.7e.12.3` | `pending` | Report actual association syntax counts. |
+| 5.11.3 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4` | `pending` | Gate earlier hierarchy syntax and grouped file output. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
@@ -1292,6 +1324,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | Nine CLI/config/MCP cases, per-module and design census, prior RTL bytes, direct and zero-drive controls. | Twelve definitions agree on all counts. All nine artifacts keep their source bytes. Wide primitives and both nested loop headers contribute actual syntax counts. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.11.2` | Defparam gate, independent census, exact seeded array pair, shifted seed and skipped-tool controls, three existing shape gates. | Four scenarios meet exact counts and all 16 tool runs pass without warnings. The shifted seed fails with two count gaps and the skipped tool is refused. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.11.1` | Indexed and scalar probes, six CLI/config/MCP pairs, census, Verilator, both Yosys plans, Icarus, changed-width control. | All 16 bindings resolve at the direct widths and 4,096 generated samples agree. The mixed design preserves its unbound array. Changing one width is detected and both no-binding controls keep their bytes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.10.2` | Four portless scenarios, census, source pair, tool acceptance, skipped-tool and coverage gap controls. | Both positive shapes elaborate and both controls remain at zero. All 16 portless checks pass without warnings. Array and primitive gates pass and the shifted primitive seed still fails the coverage check. |
@@ -1390,6 +1423,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.12.1` | `CAPABILITY-BREADTH-EXPANSION.7e.12.1 — count emitted generate syntax` | Reports the conditional forms, inline genvars and bare constructs selected by the emitter. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.11.2` | `CAPABILITY-BREADTH-EXPANSION.7e.11.2 — gate defparam overrides` | Requires statement and array counts through the ordinary downstream plans. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.11.1` | `CAPABILITY-BREADTH-EXPANSION.7e.11.1 — emit defparam overrides` | Renders typed width bindings after scalar declarations and counts the statements. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.10.2` | `CAPABILITY-BREADTH-EXPANSION.7e.10.2 — gate portless DUT children` | Checks both source counts and documents the focused replay. |

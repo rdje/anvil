@@ -1394,6 +1394,12 @@ headers, their named blocks and their bit indexing are the same.
 `--bare-generate` and `--inline-genvar` are independent. Using only
 `--bare-generate` keeps the separate module-scope genvar declarations.
 
+The bare nested example reports two `num_emitted_inline_genvars` and
+two `num_emitted_bare_generate_constructs`. Each `for` counts once.
+With explicit delimiters the inline count is two and the bare count is
+zero. Wide gate-primitive loops use the same settings. See
+[Emitted generate syntax](api-introspection.md#emitted-generate-syntax-schema-154).
+
 ## Combining the surfaces
 
 Every section above turns on **one** surface. That is how each was designed,

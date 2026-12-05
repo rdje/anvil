@@ -1261,16 +1261,69 @@ fn emit_generate_region(out: &mut String, bare: bool, emit_body: impl FnOnce(&mu
     out.push_str("    endgenerate\n");
 }
 
+#[derive(Default)]
+pub(crate) struct GenerateSyntaxCounts {
+    pub(crate) output_ifs: usize,
+    pub(crate) output_cases: usize,
+    pub(crate) inline_genvars: usize,
+    pub(crate) bare_constructs: usize,
+}
+
+/// Count the conditions and loops selected by the DUT emitter.
+pub(crate) fn generate_syntax_counts<'a>(
+    modules: impl IntoIterator<Item = &'a Module>,
+) -> GenerateSyntaxCounts {
+    let mut counts = GenerateSyntaxCounts::default();
+    for m in modules {
+        let output_form = selected_output_generate_form(m);
+        counts.output_ifs += usize::from(output_form == OutputGenerateForm::If);
+        counts.output_cases += usize::from(output_form == OutputGenerateForm::Case);
+        if !m.inline_genvar && !m.bare_generate {
+            continue;
+        }
+
+        let loops = m
+            .generate_loop_gates
+            .iter()
+            .map(|&id| id as usize)
+            .filter(|&idx| idx < m.nodes.len() && generate_loop_gate(m, idx).is_some())
+            .count();
+        let nested = m
+            .nested_generate_loop_gates
+            .iter()
+            .map(|&id| id as usize)
+            .filter(|&idx| idx < m.nodes.len() && nested_generate_loop_gate(m, idx).is_some())
+            .count();
+        let primitive_loops = m
+            .emitted_gate_primitives()
+            .filter(|&(_, _, width)| width > 1)
+            .count();
+        let loop_headers = loops + 2 * nested + primitive_loops;
+        if m.inline_genvar {
+            counts.inline_genvars += loop_headers;
+        }
+        if m.bare_generate {
+            counts.bare_constructs +=
+                loop_headers + usize::from(output_form != OutputGenerateForm::Direct);
+        }
+    }
+    counts
+}
+
+fn selected_output_generate_form(m: &Module) -> OutputGenerateForm {
+    if m.drives.is_empty() {
+        OutputGenerateForm::Direct
+    } else {
+        m.output_generate_form
+    }
+}
+
 fn emit_output_drives(out: &mut String, m: &Module, names: &[Option<String>]) {
-    let form = m.output_generate_form;
+    let form = selected_output_generate_form(m);
     if form == OutputGenerateForm::Direct {
         emit_output_assignments(out, m, names, "    ", true);
         return;
     }
-    if m.drives.is_empty() {
-        return;
-    }
-
     // Both selector values occur across ordinary modules. The selected arm
     // uses the original IR bindings, regardless of which region is chosen.
     let selected = m.drives.len().is_multiple_of(2);

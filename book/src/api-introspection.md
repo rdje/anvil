@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.53",
+  "schema_version": "1.54",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -63,7 +63,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.53`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.54`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -185,6 +185,21 @@ emitted definitions. See [Portless children](hierarchy.md#portless-children).
 and sums the counts across a design's emitted definitions. It is zero
 when no width binding uses this spelling. See
 [Defparam width overrides](hierarchy.md#defparam-width-overrides).
+
+### Emitted generate syntax (schema `1.54`)
+
+| Counter | What it counts |
+| --- | --- |
+| `num_emitted_output_generate_ifs` | Output-driving generate `if`/`else` constructs |
+| `num_emitted_output_generate_cases` | Output-driving generate `case` constructs |
+| `num_emitted_inline_genvars` | Generated `for` headers that declare their genvar inline |
+| `num_emitted_bare_generate_constructs` | Generated `for`, `if` and `case` constructs outside explicit `generate` regions |
+
+Each nested `for` counts separately. Loop counts include replication and
+wide gate primitives. A module with zero output drives contributes no
+conditional output constructs. Design counts sum the emitted module
+definitions. See [Inline genvar declarations](structured-emission.md#inline-genvar-declarations)
+and [Elaboration of output assignments](ir.md#elaboration-of-output-assignments).
 
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
@@ -326,7 +341,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.53`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.54`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

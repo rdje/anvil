@@ -28482,3 +28482,8 @@ scalar scopes, and compatible unbound siblings stay eligible for arrays.
 The defparam gate checks the statement and array counts together. A
 same-seed direct override control must produce an array, and the mixed
 case exercises an unbound array beside scalar overrides.
+
+The DUT generate counters follow the emitter selections. Both levels of
+a nested loop count independently, and wide primitives contribute their
+scalar-lane loop. An empty set of output drives emits no conditional
+output construct even when the config selects one.

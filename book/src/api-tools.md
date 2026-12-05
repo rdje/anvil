@@ -118,7 +118,7 @@ Schemas](api-introspection.md).
 { "name": "introspect", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.53", "anvil_version": "0.1.0", "lane": "dut",
+{ "schema_version": "1.54", "anvil_version": "0.1.0", "lane": "dut",
   "request": { "seed": 42, "lane": "dut", "knobs": { "…": "Config" },
                "run_id": "3bcdc7c75ea1a7c7" },
   "artifact": { "kind": "module", "top": "mod_42_0000",
@@ -186,7 +186,7 @@ forward complement to `longest_path` and the path-witness for `node_reach`). Omi
   "arguments": { "seed": 7, "query": "output_support", "target": "o_0" } }
 ```
 ```json
-{ "schema_version": "1.53", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
+{ "schema_version": "1.54", "lane": "dut", "request": { "seed": 7, "run_id": "…" },
   "analysis": { "query": "output_support",
     "results": [ { "target": "o_0", "support_inputs": ["i_1"],
                    "support_flops": [], "support_instance_outputs": [],
@@ -216,7 +216,7 @@ byte-stable; `attempts`/`fires` are the exact integers.
 { "name": "coverage", "arguments": { "seed": 42 } }
 ```
 ```json
-{ "schema_version": "1.53", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
+{ "schema_version": "1.54", "lane": "dut", "request": { "seed": 42, "run_id": "…" },
   "coverage": {
     "knob_fire_rates": { "flop_prob": { "attempts": 295, "fires": 36, "fire_rate": 0.122034 } },
     "category_fire_rates": { "state": { "attempts": 331, "fires": 53, "fire_rate": 0.160121 } },

@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `CAPABILITY-BREADTH-EXPANSION`
-- next_action: `CAPABILITY-BREADTH-EXPANSION.7e.12` — complete emitted hierarchy syntax metrics and focused tool coverage.
+- next_action: `CAPABILITY-BREADTH-EXPANSION.7e.12.2` — count emitted non-ANSI headers and direct parameter overrides.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review at `.cache/scratch/abc-fallback/operator-review/`.

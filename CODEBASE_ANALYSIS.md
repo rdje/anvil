@@ -2935,6 +2935,9 @@ In code (constructors / generator):
   that selection so every rendered override has a scalar target.
 - `tool_matrix --defparam-gate` checks statement and array counts in
   scalar and mixed hierarchies plus a direct-override control.
+- `emit::sv::generate_syntax_counts` reuses the output, replication and
+  primitive-loop selections to count inline genvars and bare constructs
+  in module and design metrics.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

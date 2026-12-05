@@ -2719,6 +2719,9 @@ is the exact serde projection of an existing struct — `config` ← `Config`,
 `(schema_version, anvil_version, lane, seed, knobs)`, so the document is
 reproducible. The `.sv` is referenced as a resource pointer, not inlined.
 
+Schema `1.54` reports emitted output generate blocks, inline genvars and
+bare generate constructs in module metrics and design totals.
+
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never
 touched.

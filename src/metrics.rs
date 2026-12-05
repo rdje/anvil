@@ -14,6 +14,7 @@
 //! whether it is doing its job, whether it is redundant with
 //! another knob, or whether a new knob is needed.
 
+use crate::emit::sv::generate_syntax_counts;
 use crate::ir::{
     Design, FlopId, GateOp, InstanceId, InstanceRole, Module, Node, NodeId, PortId, ResetKind,
     SignedOp,
@@ -81,6 +82,18 @@ pub struct Metrics {
     /// Width overrides emitted as individual defparam statements.
     #[serde(default)]
     pub num_emitted_defparam_overrides: usize,
+    /// Generated if/else constructs that drive the module outputs.
+    #[serde(default)]
+    pub num_emitted_output_generate_ifs: usize,
+    /// Generated case constructs that drive the module outputs.
+    #[serde(default)]
+    pub num_emitted_output_generate_cases: usize,
+    /// Generated loop headers that declare their genvar inline.
+    #[serde(default)]
+    pub num_emitted_inline_genvars: usize,
+    /// Generated for, if and case constructs outside explicit regions.
+    #[serde(default)]
+    pub num_emitted_bare_generate_constructs: usize,
     /// `MULTI-CLOCK-CDC.3b.2` — declared clock domains
     /// (`Module.clock_domains.len()`). `0` for K=1 single-clock
     /// (the empty-default backward-compatible state) — see
@@ -662,6 +675,18 @@ pub struct DesignMetrics {
     /// Defparam statements across emitted module definitions.
     #[serde(default)]
     pub num_emitted_defparam_overrides: usize,
+    /// Generated output if/else constructs across module definitions.
+    #[serde(default)]
+    pub num_emitted_output_generate_ifs: usize,
+    /// Generated output case constructs across module definitions.
+    #[serde(default)]
+    pub num_emitted_output_generate_cases: usize,
+    /// Inline genvar declarations across module definitions.
+    #[serde(default)]
+    pub num_emitted_inline_genvars: usize,
+    /// Generated for, if and case constructs outside explicit regions.
+    #[serde(default)]
+    pub num_emitted_bare_generate_constructs: usize,
 
     // --- Hierarchy-aware identity instrumentation --------------
     /// One deterministic canonical signature per module in
@@ -1237,6 +1262,7 @@ pub fn compute(m: &Module) -> Metrics {
         count_instance_arrays(m);
     let (num_emitted_gate_primitives, num_elaborated_gate_primitive_lanes) =
         count_gate_primitives(m);
+    let generate = generate_syntax_counts(std::iter::once(m));
     let mut out = Metrics {
         module: m.name.clone(),
         num_inputs: m.inputs.len(),
@@ -1256,6 +1282,10 @@ pub fn compute(m: &Module) -> Metrics {
         num_emitted_no_port_module_headers: usize::from(m.emits_no_port_list()),
         num_emitted_no_port_instances: count_no_port_instances(m),
         num_emitted_defparam_overrides: count_defparam_overrides(m),
+        num_emitted_output_generate_ifs: generate.output_ifs,
+        num_emitted_output_generate_cases: generate.output_cases,
+        num_emitted_inline_genvars: generate.inline_genvars,
+        num_emitted_bare_generate_constructs: generate.bare_constructs,
         // `MULTI-CLOCK-CDC.3b.2` — surface multi-clock + CDC
         // facts into the per-module Metrics so `tool_matrix`'s
         // `summarize_coverage` can light the new coverage facts
@@ -1785,6 +1815,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
             },
         );
 
+    let generate = generate_syntax_counts(&design.modules);
     let mut out = DesignMetrics {
         design: design.top.clone(),
         num_sync_reset_flops: design
@@ -1817,6 +1848,10 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
             .count(),
         num_emitted_no_port_instances: design.modules.iter().map(count_no_port_instances).sum(),
         num_emitted_defparam_overrides: design.modules.iter().map(count_defparam_overrides).sum(),
+        num_emitted_output_generate_ifs: generate.output_ifs,
+        num_emitted_output_generate_cases: generate.output_cases,
+        num_emitted_inline_genvars: generate.inline_genvars,
+        num_emitted_bare_generate_constructs: generate.bare_constructs,
         canonical_module_signatures,
         semantic_module_signatures,
         num_distinct_module_signatures,
