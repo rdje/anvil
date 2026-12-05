@@ -66,9 +66,9 @@ once.
 
 The Rust IR also accepts [active-high reset declarations](ir.md). The DUT
 generator currently selects active-low reset for both supported reset kinds.
-Differential simulation supports both assertion levels. The netlist
-checker currently prepares active-low reset stimulus. See the
-[differential simulator timing](synthesizability.md#differential-simulation).
+Differential simulation and netlist checking support both assertion
+levels. See [differential simulator timing](synthesizability.md#differential-simulation)
+and [netlist proof premises](synthesizability.md#does-synthesis-preserve-behaviour).
 
 Run the focused tool matrix to check that each construction strategy can
 produce the form and that the enabled tools accept it. The report requires

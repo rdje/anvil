@@ -22,7 +22,8 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
 - **RTL/netlist equivalence:** The opt-in `tool_matrix` column reads verdicts from
   `scripts/rtl_netlist_equiv.py`. Its module fallback uses `scripts/rtl_netlist_modules.py`
   to match RTLIL interfaces and construct one miter per module after a whole-design timeout.
-  Local proofs use the unflattened plan and a per-module reset premise. Local
+  Whole and local proofs assert active-low or active-high reset ports from
+  the respective interface. Local proofs use the unflattened plan. Local
   differences reuse the two-simulator comparator with original module source and
   matched child-interface stubs. After an unresolved timeout, the same comparator
   can use a fixed-seed trace derived from the synthesized top interface. The report

@@ -1600,6 +1600,7 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   probe ⇒ the column records nothing and never fails the run).
 - `--slang-bin` to override the `slang` executable that `--slang` shells.
 - `--netlist-equiv` compares RTL to its netlist on both plans. Reports carry the bound under `netlist_equiv`.
+  The first-step premise uses each interface's named active-low and active-high reset inputs.
   A `counterexample` or `error` fails the run. After a timeout, the unflattened plan can prove by module or replay
   a local difference from source. An unresolved timeout gets 64 Icarus steps, with 180 seconds per plan for
   synthesis, sampling and Verilator confirmation. `simulated_agree` covers defined RTL bits in the sample.

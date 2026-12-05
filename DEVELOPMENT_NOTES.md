@@ -28027,3 +28027,8 @@ The differential benches share clock drive, reset assertion, and warmup.
 The typed entry point uses the declared roles and polarity. The text entry
 point uses the generated names, with `rst_n` checked before `rst` because
 the two domain-prefix patterns overlap.
+
+Netlist proof premises use the reset names on the compared interface.
+Whole-design proof uses the top header and local proof uses each RTLIL
+module's ports. The replay clock picker reads the first clock event in
+each process, so a rising asynchronous reset stays a driven input.

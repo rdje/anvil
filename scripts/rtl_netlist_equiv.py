@@ -156,9 +156,24 @@ def stage_boundaries(log: str) -> list[tuple[str, str]]:
     return boundaries
 
 
+def reset_assertion_level(name: str) -> str | None:
+    """The active level of a reset named according to the ANVIL RTL interface."""
+    if name == "rst_n" or name.startswith("rst_n_"):
+        return "0"
+    if name == "rst" or name.startswith("rst_"):
+        return "1"
+    return None
+
+
 def sat_command(cycles: int, resets: list[str], sat_timeout: int, start: str, model: pathlib.Path | None) -> str:
     """The question itself, on a design holding the miter."""
-    held = " ".join(f"-set-at 1 in_{r} 0" for r in resets)
+    premises = []
+    for reset in resets:
+        level = reset_assertion_level(reset)
+        if level is None:
+            raise ValueError(f"unknown reset port convention: {reset}")
+        premises.append(f"-set-at 1 in_{reset} {level}")
+    held = " ".join(premises)
     dump = f' -show-inputs -show-outputs -dump_vcd "{model}"' if model else ""
     return f"sat -verify -prove-asserts {start} -timeout {sat_timeout} -seq {cycles} {held}{dump} miter"
 
@@ -209,8 +224,12 @@ def classify(output: str, status: int) -> str:
 
 
 def resets_in(source: str) -> list[str]:
-    """Reset ports to hold for the first cycle. A module with no reset has none to hold."""
-    return sorted(set(re.findall(r"\binput\s+(?:logic\s+)?(rst_n\w*)\b", source)))
+    """The top interface's one-bit reset ports to assert in the first step."""
+    span = top_span(source)
+    if span is not None:
+        source = source[span[0]:span[1]].partition(");")[0]
+    ports = re.findall(r"\binput\s+(?:(?:logic|wire)\s+)?(\w+)\b(?=\s*(?:[,;)]|$))", source)
+    return sorted({name for name in ports if reset_assertion_level(name) is not None})
 
 
 def top_span(source: str) -> tuple[int, int] | None:
@@ -325,8 +344,8 @@ def replay_bench(top: str, model: dict[str, dict[int, str]], clocks: set[str], h
 
     It prints where the model reads its values: state and inputs of a step are settled and the edge has not happened. Every clock
     rises together, because `sat -seq` gives every register one transition per step. Data and reset start unknown and are driven
-    after time 0, because an async reset only acts on a falling edge, and an input that starts at 0 never gives it one. In a two-state
-    simulator nothing starts unknown, so the names in `high` start at 1 and fall from there.
+    after time 0 so an asynchronous reset can take effect at its assertion edge. In a two-state simulator, the `high` inputs start
+    at 1 so an active-low reset can fall. Active-high resets can rise from the zero start.
     """
     inputs = sorted(name[3:] for name in model if name.startswith("in_"))
     outputs = sorted(name[5:] for name in model if name.startswith("gold_"))
@@ -665,10 +684,21 @@ def replay_files(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: st
     return {**replay_stimulus(gold, netlist, source, top, model, work, localize=localize), "model": found.parent.name}
 
 
+def replay_clocks(source: str, model: dict[str, dict[int, str]]) -> set[str]:
+    """Find clocks on the model interface, including caller-named primary events."""
+    inputs = {name[3:] for name, steps in model.items()
+              if name.startswith("in_") and len(next(iter(steps.values()), "")) == 1}
+    clocks = {name for name in inputs if name == "clk" or name.startswith("clk_")}
+    for name in re.findall(r"\balways(?:_ff)?\s*@\s*\(\s*posedge\s+(\w+)", source):
+        if name in inputs and reset_assertion_level(name) is None:
+            clocks.add(name)
+    return clocks
+
+
 def replay_stimulus(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: str, model: dict[str, dict[int, str]],
                     work: pathlib.Path, deadline: float | None = None, *, localize: LocalizationPlan | None = None) -> dict:
     """Drive both sides and use Verilator to settle any Icarus difference on a defined bit."""
-    clocks = {name[3:] for name in model if name.startswith("in_clk")} | set(re.findall(r"posedge\s+(\w+)", source))
+    clocks = replay_clocks(source, model)
     try:
         text, outputs, steps = replay_bench(top, model, clocks)
         bench = work / "bench.sv"
@@ -724,7 +754,7 @@ def replay_stimulus(gold: pathlib.Path, netlist: pathlib.Path, source: str, top:
 
 def sampled_stimulus(ports: dict, *, steps: int = SIMULATION_STEPS,
                      seed: int = SIMULATION_SEED) -> dict[str, dict[int, str]]:
-    """Generate one repeatable, full-width trace with first-cycle active-low reset."""
+    """Generate one repeatable, full-width trace and assert each reset in step one."""
     rng = random.Random(seed)
     indices = range(1, steps + 1)
     stimulus = {}
@@ -732,10 +762,12 @@ def sampled_stimulus(ports: dict, *, steps: int = SIMULATION_STEPS,
         direction, width = port["direction"], len(port["bits"])
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) or not width or direction not in ("input", "output"):
             raise ValueError(f"cannot replay port {name!r} ({direction}, width {width})")
+        asserted = reset_assertion_level(name) if width == 1 else None
         if direction == "output":
             stimulus[f"gold_{name}"] = {step: "x" * width for step in indices}
-        elif name.startswith("rst_n") and width == 1:
-            stimulus[f"in_{name}"] = {step: str(int(step > 1)) for step in indices}
+        elif asserted is not None:
+            released = "0" if asserted == "1" else "1"
+            stimulus[f"in_{name}"] = {step: asserted if step == 1 else released for step in indices}
         else:
             stimulus[f"in_{name}"] = {step: f"{rng.getrandbits(width):0{width}b}" for step in indices}
     return stimulus
@@ -1081,7 +1113,8 @@ def prove_hierarchy(gold_source: pathlib.Path, gate_source: pathlib.Path, plan: 
         local = work / f"module-{index}"
         local.mkdir(exist_ok=True)
         resets = sorted(port[1:] for port, fields in module.ports.items()
-                        if port.startswith("\\rst_n") and "input" in fields)
+                        if port.startswith("\\") and "input" in fields and hierarchy.width(fields) == 1
+                        and reset_assertion_level(port[1:]) is not None)
         script = local / "proof.ys"
         model = local / "model.vcd"
         model.unlink(missing_ok=True)
@@ -1199,6 +1232,17 @@ def self_test() -> int:
     check("S6 the command echo does not read as a timeout", classify("sat -timeout 20 -seq 4", 1) == "error")
     check("S7 resets are found, and none is fine",
           resets_in("input logic rst_n, input logic rst_n_b,") == ["rst_n", "rst_n_b"] and resets_in("input logic a") == [])
+    reset_ports = ("module child(input logic rst_n);\nendmodule\n"
+                   "module top(input logic clk, input logic rst, input logic rst_n_b, input logic [7:0] rst_data);\n"
+                   "    child u(.rst_n(rst_n_b));\nendmodule\n")
+    resets = resets_in(reset_ports)
+    check("the proof asserts only the top's scalar reset ports at their active levels",
+          resets == ["rst", "rst_n_b"] and "-set-at 1 in_rst 1 -set-at 1 in_rst_n_b 0"
+          in sat_command(4, resets, 30, START_ZERO, None))
+    clocks = replay_clocks("always_ff @(posedge tick or posedge rst)\n"
+                          "always @(posedge clk_b or negedge rst_n_b)\n",
+                          {f"in_{name}": {1: "0"} for name in ("tick", "clk_b", "rst", "rst_n_b")})
+    check("a rising reset assertion stays separate from replay clocks", clocks == {"tick", "clk_b"})
     inverted = plant_mismatch("module t(input logic a, input logic b, output logic o_0);\n    assign o_0 = a & b;\nendmodule\n")
     check("S8 a plant inverts one top output", inverted is not None and "~(a & b)" in inverted)
     packed = """typedef struct packed { logic [3:0] data; logic flag; } result_t;
@@ -1313,11 +1357,14 @@ endmodule
     except ValueError as exc:
         refused = "duplicate" in str(exc)
     check("S81 duplicate samples cannot read as a complete trace", refused)
-    ports = {"a": {"direction": "input", "bits": list(range(160))}, "rst_n": {"direction": "input", "bits": [160]}}
+    ports = {"a": {"direction": "input", "bits": list(range(160))},
+             "rst_n": {"direction": "input", "bits": [160]}, "rst_b": {"direction": "input", "bits": [161]}}
     samples = sampled_stimulus(ports)
     check("S82 random stimulus is repeatable and drives every input bit after reset",
           samples == sampled_stimulus(ports) and samples["in_rst_n"][1] == "0"
           and set(samples["in_rst_n"][step] for step in range(2, SIMULATION_STEPS + 1)) == {"1"}
+          and samples["in_rst_b"][1] == "1"
+          and set(samples["in_rst_b"][step] for step in range(2, SIMULATION_STEPS + 1)) == {"0"}
           and all(set(lane) == {"0", "1"} for lane in zip(*samples["in_a"].values())))
     check("S45 two-state runs with Verilator's DFG off, and every unknown follows the start state",
           "-fno-dfg" in TWO_STATE_FLAGS and TWO_STATE_FLAGS.count("unique") == 2 and len(TWO_STATE_STARTS) == 18)

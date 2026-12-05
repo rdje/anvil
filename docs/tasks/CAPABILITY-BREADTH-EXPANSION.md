@@ -304,11 +304,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3.1 — declare and emit reset polarity`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.2`
-  Status: `active`
+  Status: `done`
   Goal: `Drive declared reset polarity correctly in downstream checks.`
   Acceptance: `Use the typed reset role and polarity in the IR-driven testbench. Keep the emitted-interface or explicit support boundary consistent for the plain RTL simulator and netlist checks. Prove matching stimulus, active/off-edge expectations, and unchanged active-low default behavior.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7a.3.2.1`, `CAPABILITY-BREADTH-EXPANSION.7a.3.2.2`
-  Verification: `2026-12-05. The two Rust testbench entry points independently inject active-low stimulus. The Python netlist checker separately constructs a proof premise and chooses replay stimulus. Assign these paths to separate slices and use the same RTL port convention.`
+  Verification: `2026-12-05. Both differential testbench entry points support declared polarity, and the netlist proof and replay use the same generated reset names. Mixed-polarity fixtures check assertion, release and preservation of the active-low default.`
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3.2 — scope reset verification paths`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.2.1`
@@ -319,11 +319,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3.2.1 — drive declared reset levels in simulation`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.2.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Apply the same generated reset convention in netlist equivalence.`
   Acceptance: `Apply the correct SAT premise and sampled reset values to each exposed interface. Preserve separate clock and asynchronous reset roles during replay. Exercise the normal whole-design and local-cut paths with active-high reset and active-low controls.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Both whole-design plans at 85af2e7e tried to constrain the child-only in_rst_n and returned an error. The corrected whole-design checks each prove 3 cycles using the top active-high rst, and both local cuts prove 3 cycles using their own reset polarity. The mixed-polarity fixture differs in the forced-zero premise at step one because Yosys makes a synchronously reset, self-holding output constant at one before the first sampled edge. Steps two and three agree. Both normal plans prove the unknown-start question and detect the changed output control, so the existing verdict is refines_unknown. Replaying a sampled mixed trace compares 191 defined bits over 64 steps without a difference. The replay bench drives both resets as inputs with opposite assertion levels and pulses only clocks.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.3.2.2 — apply reset polarity in netlist checks`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.3.3`
   Status: `pending`
@@ -445,7 +445,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.2 | `CAPABILITY-BREADTH-EXPANSION.7a.2` | `done` | Schema 1.32 measures retained flops and the focused gate proves tool acceptance. |
 | 1.3.1 | `CAPABILITY-BREADTH-EXPANSION.7a.3.1` | `done` | The public validator, emitter and identity proofs use the same per-port reset polarity. |
 | 1.3.2.1 | `CAPABILITY-BREADTH-EXPANSION.7a.3.2.1` | `done` | Both testbench entry points assert and release resets at the declared levels. |
-| 1.3.2.2 | `CAPABILITY-BREADTH-EXPANSION.7a.3.2.2` | `pending` | Use the reset convention for SAT and netlist simulation. |
+| 1.3.2.2 | `CAPABILITY-BREADTH-EXPANSION.7a.3.2.2` | `done` | The proof premises and sampled replay use each interface's reset polarity. |
 | 1.3.3 | `CAPABILITY-BREADTH-EXPANSION.7a.3.3` | `pending` | Expose the declared active-high form through the generator. |
 | 1.3.4 | `CAPABILITY-BREADTH-EXPANSION.7a.3.4` | `pending` | Count the active-high form and extend the focused gate. |
 | 1.4 | `CAPABILITY-BREADTH-EXPANSION.7a.4` | `pending` | Add the declared falling-edge clock form. |
@@ -652,6 +652,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.2.2` | Paired whole-design proofs, two local cuts, and a mixed-polarity SAT and replay control. | The former child-only reset error becomes two three-cycle proofs. The local cuts also prove. Both mixed plans classify the first-step zero-start difference as `refines_unknown`, with 191 defined sampled bits agreeing. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.2.1` | Focused fixtures, real mixed-polarity simulation with an inverted stimulus control, and four legacy testbench exports. | Icarus and Verilator agree exactly, the control changes the expected sample, and all four baseline files are byte-identical. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.2` | Read both Rust testbench builders and the Python whole-design and local netlist proof/replay paths. | Separate simulator stimulus and netlist verification into two slices sharing the generated reset naming convention. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.3.1` | Six focused fixtures, public Rust client with Icarus and Verilator, baseline structural deduplication, six RTL exports, and seed 44/42 comparisons. | Both reset kinds assert at the declared level. The asynchronous register responds off-edge. Structural dedup preserves the two distinct leaves previously removed. Existing comparison RTL, an actual promoted design and default introspection stay byte-identical. |
@@ -679,6 +680,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.3.2.2` | `CAPABILITY-BREADTH-EXPANSION.7a.3.2.2 — apply reset polarity in netlist checks` | Scopes reset premises to the compared interface and separates reset edges from replay clocks. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.3.2.1` | `CAPABILITY-BREADTH-EXPANSION.7a.3.2.1 — drive declared reset levels in simulation` | Shares a clock and reset preamble between the IR and RTL stimulus builders. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.3.2` | `CAPABILITY-BREADTH-EXPANSION.7a.3.2 — scope reset verification paths` | Gives simulator stimulus and netlist constraints independent verification. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.3.1` | `CAPABILITY-BREADTH-EXPANSION.7a.3.1 — declare and emit reset polarity` | Checks reset polarity in validation, emission and identity proofs. |

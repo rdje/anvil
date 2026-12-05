@@ -535,6 +535,12 @@ from the same source, the RTL through `proc` and the netlist through the plan
 the harness runs, and asks Yosys's own SAT solver whether any output can differ
 within 4 clock cycles of reset.
 
+The SAT premise asserts the compared interface's named reset inputs in
+step one. For example, `rst` is held at `1` and `rst_n_b` at `0`. The
+whole-design proof uses the top interface. Each local proof uses its own
+module interface, so a reset port that exists only on a child enters the
+child's proof.
+
 <!-- book-test: skip — requires Yosys on PATH, and a full run takes over half an hour; measured in docs/toolbox/rtl-netlist-equiv.md -->
 ```bash
 python3 scripts/rtl_netlist_equiv.py --seeds 2 --profiles default
@@ -862,8 +868,10 @@ random stimulus and observed the bug later, at a parent output.
 If the whole-design and local questions leave a `timeout`, the checker rebuilds
 the flattened netlist for that synthesis plan and drives it alongside the original
 RTL. Both Icarus runs receive 64 steps of fixed-seed inputs. Every data bit can vary,
-including bits above 127. The checker holds `rst_n*` inputs low at the first step,
-releases them for the remaining steps and advances the clocks together.
+including bits above 127. The checker drives `rst_n` and `rst_n_*` low and
+`rst` and other `rst_*` inputs high in step one, then releases them for the
+remaining steps. It advances the clocks together. An active-high
+asynchronous reset follows the stimulus as a reset input.
 
 Here is an abbreviated row for a pipelined 32-bit multiplier whose Icarus traces
 agreed on all 2,048 output bits:
