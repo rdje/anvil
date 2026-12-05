@@ -1393,6 +1393,10 @@ pub struct Config {
     #[serde(default = "default_fsm_mealy_prob")]
     pub fsm_mealy_prob: f64,
 
+    /// Render generated FSM state and next-state variables as an enum.
+    #[serde(default)]
+    pub fsm_state_enum: bool,
+
     /// `MULTI-CLOCK-CDC.3b` — per-module roll for the multi-clock
     /// promotion pass. When fired, a second clock domain is added
     /// to the generated module + one flop-driven output is wrapped
@@ -1614,6 +1618,7 @@ impl Default for Config {
             output_generate_form: OutputGenerateForm::default(),
             fsm_prob: default_fsm_prob(),
             fsm_mealy_prob: default_fsm_mealy_prob(),
+            fsm_state_enum: false,
             multi_clock_prob: default_multi_clock_prob(),
             cdc_synchronizer_stages: default_cdc_synchronizer_stages(),
             use_async_reset: true,
@@ -2361,6 +2366,9 @@ impl Config {
         if let Some(v) = o.fsm_mealy_prob {
             self.fsm_mealy_prob = v;
         }
+        if let Some(v) = o.fsm_state_enum {
+            self.fsm_state_enum = v;
+        }
         if let Some(v) = o.multi_clock_prob {
             self.multi_clock_prob = v;
         }
@@ -2497,6 +2505,7 @@ pub struct Overrides {
     pub output_generate_form: Option<OutputGenerateForm>,
     pub fsm_prob: Option<f64>,
     pub fsm_mealy_prob: Option<f64>,
+    pub fsm_state_enum: Option<bool>,
     pub multi_clock_prob: Option<f64>,
     pub cdc_synchronizer_stages: Option<u32>,
     pub hierarchy_module_dedup: Option<bool>,
@@ -2779,7 +2788,7 @@ fn knob_group(name: &str) -> &'static str {
         "width_parameterization_prob" => return "parameterization",
         "memory_prob" => return "memory_motif",
         "fsm_prob" => return "fsm",
-        "fsm_mealy_prob" => return "fsm",
+        "fsm_mealy_prob" | "fsm_state_enum" => return "fsm",
         "multi_clock_prob" | "cdc_synchronizer_stages" => return "multi_clock",
         "priority_encoder_prob"
         | "case_mux_prob"
@@ -3148,6 +3157,7 @@ mod tests {
             output_generate_form: Some(OutputGenerateForm::If),
             fsm_prob: Some(0.937),
             fsm_mealy_prob: Some(0.937),
+            fsm_state_enum: Some(true),
             multi_clock_prob: Some(0.937),
             cdc_synchronizer_stages: Some(4243),
             hierarchy_module_dedup: Some(true),
@@ -3218,6 +3228,7 @@ mod tests {
         fields.remove("signed_arithmetic_prob");
         fields.remove("guarded_arithmetic_prob");
         fields.remove("extended_logic_prob");
+        fields.remove("fsm_state_enum");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3226,6 +3237,7 @@ mod tests {
         assert_eq!(cfg.signed_arithmetic_prob, 0.0);
         assert_eq!(cfg.guarded_arithmetic_prob, 0.0);
         assert_eq!(cfg.extended_logic_prob, 0.0);
+        assert!(!cfg.fsm_state_enum);
     }
 
     #[test]

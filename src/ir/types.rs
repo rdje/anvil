@@ -235,6 +235,8 @@ pub struct Module {
     /// only via the opaque `Node::FsmOut` leaf, so the state machine
     /// never participates in CSE/factorization.
     pub fsms: Vec<Fsm>,
+    /// Emit the state and next-state variables of each retained FSM as an enum.
+    pub(crate) fsm_state_enum: bool,
     pub instances: Vec<Instance>,
     /// Render validated width parameter overrides by position.
     pub(crate) positional_param_overrides: bool,

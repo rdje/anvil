@@ -688,6 +688,9 @@ pub struct FsmProvenance {
     /// Width of the encoded `state_q` register ([`FsmEncoding::state_width`] for this
     /// encoding + state count).
     pub state_width: u32,
+    /// Whether the state and next-state variables are declared with an enum type.
+    #[serde(default)]
+    pub state_declared_as_enum: bool,
     /// Width of the transition-select cone `sel` (its `1 << sel_width` values index
     /// the transition/output tables), from [`Fsm::sel_width`].
     pub sel_width: u32,
@@ -1586,6 +1589,7 @@ fn fsm_provenance_with(
             num_states: fsm.num_states,
             encoding: encoding.to_string(),
             state_width: fsm.encoding.state_width(fsm.num_states),
+            state_declared_as_enum: m.fsm_state_enum,
             sel_width: fsm.sel_width,
             out_width: fsm.out_width,
             is_mealy: fsm.is_mealy(),

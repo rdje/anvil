@@ -1036,9 +1036,59 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7f.2 — gate extended logic operators`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g`
-  Status: `pending`
+  Status: `active`
   Goal: `Data types: enum, FSM states as enum, two-state types, packed multi-dim, union packed.`
   Acceptance: `Keep enum assignments legal by construction, since Icarus demanded a cast on a ternary that the others took. This overrides the roadmap note that enums add no stress value, so correct that note. Two-state types change what a value can be, so decide how they meet 4-state tools and differential simulation.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7g.1`, `CAPABILITY-BREADTH-EXPANSION.7g.2`, `CAPABILITY-BREADTH-EXPANSION.7g.3`, `CAPABILITY-BREADTH-EXPANSION.7g.4`, `CAPABILITY-BREADTH-EXPANSION.7g.5`, `CAPABILITY-BREADTH-EXPANSION.7g.6`, `CAPABILITY-BREADTH-EXPANSION.7g.7`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7g.1`
+  Status: `done`
+  Goal: `Emit typed enum state for generated FSMs.`
+  Acceptance: `Add a default-off CLI/config/MCP option. Preserve the existing binary, one-hot and Gray values, reset, transitions and Moore or Mealy output behavior. State assignments use members or variables of the same enum. Count actual enum declarations, expose state declaration kind in FSM provenance, verify same-seed simulation and tool acceptance, and update the outdated roadmap conclusion.`
+  Verification: `2026-12-05. Seven CLI/config/MCP artifacts agree exactly. The baseline, prior binary and config omitting the new field agree in every case. The enum and baseline variants use identical sized values and identical code outside the type/constant declarations. Binary seed 4, Gray seed 0 and one-hot seed 2 each pass Moore and Mealy checks, with 12,300 paired Icarus state/output observations including X and Z on the selector. The grouped seed 7 design reports two retained enum types across three definitions. All 28 acceptance runs pass across Verilator 2012, 2017 and 2023 modes, both Yosys synthesis plans and Icarus. The one-bit seed 12 state passes all three tools. Icarus requires a cast in both the integer and ternary assignment controls, with Verilator and Yosys accepting the ternary. FSM provenance and default config tests, pinned hygiene and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7g.1 — emit enum FSM states`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7g.2`
+  Status: `pending`
+  Goal: `Generate a non-state enum datapath form.`
+  Acceptance: `Choose members by construction, surface actual enum declarations through CLI and MCP, and prove that the typed selection retains its defined output behavior across the available tools.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7g.3`
+  Status: `pending`
+  Goal: `Emit two-state packed bit declarations in an ordinary DUT.`
+  Acceptance: `Define the boundary between two-state and four-state signals. Prove binary-input behavior and independently measure the X/Z conversion where the declaration is selected. Publish actual counts and the differential simulation scope.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7g.4`
+  Status: `pending`
+  Goal: `Add byte, shortint, int, longint and integer declarations.`
+  Acceptance: `Measure tool behavior for each native width and value domain. Preserve the chosen arithmetic signedness, expose counts for actual declarations, and document tool and simulation scope.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7g.5`
+  Status: `pending`
+  Goal: `Emit direct packed multidimensional declarations.`
+  Acceptance: `Preserve bit order and width against the typedef form, expose actual counts, and verify array indexing and tool acceptance.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7g.6`
+  Status: `pending`
+  Goal: `Emit ordinary equal-width packed unions.`
+  Acceptance: `Select a shape with a single writer and explicit equal member widths. Preserve the bit mapping, count declarations, and verify independent member reads and tool acceptance.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7g.7`
+  Status: `pending`
+  Goal: `Gate the accepted data type forms through the downstream tools.`
+  Acceptance: `Require actual retained forms, per-tool criteria, negative coverage controls and a book replay. Record four-state semantic limits beside the executable checks.`
   Verification: `pending`
   Commit: `pending`
 
@@ -1160,7 +1210,13 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.11.4 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2` | `done` | Gate earlier hierarchy syntax and grouped file output. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f.1` | `done` | Generate and count typed operators. |
 | 6.1 | `CAPABILITY-BREADTH-EXPANSION.7f.2` | `done` | Gate retained operators through the tools. |
-| 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
+| 7 | `CAPABILITY-BREADTH-EXPANSION.7g.1` | `done` | Emit enum states for the existing FSM motif. |
+| 7.1 | `CAPABILITY-BREADTH-EXPANSION.7g.2` | `pending` | Emit a typed enum datapath selection. |
+| 7.2 | `CAPABILITY-BREADTH-EXPANSION.7g.3` | `pending` | Emit two-state bit types. |
+| 7.3 | `CAPABILITY-BREADTH-EXPANSION.7g.4` | `pending` | Emit fixed-width integer declarations. |
+| 7.4 | `CAPABILITY-BREADTH-EXPANSION.7g.5` | `pending` | Emit direct packed dimensions. |
+| 7.5 | `CAPABILITY-BREADTH-EXPANSION.7g.6` | `pending` | Emit equal-width packed unions. |
+| 7.6 | `CAPABILITY-BREADTH-EXPANSION.7g.7` | `pending` | Gate retained data type forms. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
 | 9 | `CAPABILITY-BREADTH-EXPANSION.7i` | `pending` | No directive appears today. |
 | 10 | `CAPABILITY-BREADTH-EXPANSION.7j` | `pending` | The lanes already write them. |
@@ -1356,6 +1412,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7g.1` | Seven CLI/config/MCP pairs, three state encodings and both decode modes, same-seed simulations, four acceptance checks and enum assignment controls. | All 28 tool operations and 12,300 paired simulation observations pass. The grouped design reports two enum declarations, and Icarus detects the untyped assignments. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7f.2` | Three strategies, six DUTs, census, pre-optimization cell mapping, changed comparison and disabled coverage controls. | All 24 tool checks pass. The 793 retained nodes match syntax and front-end cells. The gate catches a missing `case_eq` and refuses skipped Yosys. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7f.1` | Six CLI/config/MCP pairs, census and all four tool plans, node shapes, default bytes and four-state witness. | All 24 tool invocations accept. The 167 seed 42 gates cover eight kinds with 12 mixed-width connectives. All 4,096 four-state pairs match, and both changed expressions are detected. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2` | Nine-case gate, independent census, exact grouped and split pair, shifted seed, skipped tool and changed-file controls. | All 36 tool runs are warning-free. The grouped source matches the split definitions and ordinary CLI. The shifted shape, skipped tool and changed grouped source are detected. |
@@ -1461,6 +1518,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7g.1` | `CAPABILITY-BREADTH-EXPANSION.7g.1 — emit enum FSM states` | Adds a typed declaration projection with counts and FSM provenance. |
 | `CAPABILITY-BREADTH-EXPANSION.7f.2` | `CAPABILITY-BREADTH-EXPANSION.7f.2 — gate extended logic operators` | Requires eight retained kinds per strategy and documents the case comparison cell witness. |
 | `CAPABILITY-BREADTH-EXPANSION.7f.1` | `CAPABILITY-BREADTH-EXPANSION.7f.1 — emit extended logic operators` | Adds typed operators, default-off selection and retained counts. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2 — gate hierarchy syntax` | Requires measured syntax and checks the physical grouped source against the paired split design. |

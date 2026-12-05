@@ -28516,3 +28516,9 @@ The focused extended logic sweep uses clocked DUTs. The initial
 combinational calibration retained too few one-bit operators across the
 strategies. Eight mixed-width outputs and the ordinary flop probability
 provide coverage with two modules per strategy at the pinned seed.
+
+FSM state enums use explicit assignments to the same enum member names as
+the default state constants. Icarus required a cast for a conditional
+expression whose two arms were valid enum members. Verilator and Yosys
+accepted that control. The generated decoder assigns through case arms
+and uses the shared type for direct copies.

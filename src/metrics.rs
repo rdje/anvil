@@ -609,6 +609,10 @@ pub struct Metrics {
     #[serde(default)]
     pub num_fsms: usize,
 
+    /// Enum type declarations for retained FSM state registers.
+    #[serde(default)]
+    pub num_emitted_fsm_state_enums: usize,
+
     /// Of [`Metrics::num_fsms`], how many are **Mealy** — an `Fsm` with
     /// `mealy_outputs.is_some()`, i.e. an output decoded over the current
     /// state *and* the input (decision `0024`). `<= num_fsms`; `0` unless
@@ -821,6 +825,9 @@ pub struct DesignMetrics {
     /// encoding `Fsm` block (`!Module::fsms.is_empty()`). 0 for every
     /// default-off / pre-`.3` design.
     pub num_fsm_modules: usize,
+    /// FSM state enum declarations across emitted module definitions.
+    #[serde(default)]
+    pub num_emitted_fsm_state_enums: usize,
     /// `CAPABILITY-BREADTH-EXPANSION.2b` (decision `0024`): number of
     /// `Design::modules` carrying at least one **Mealy** FSM (a `Fsm`
     /// with `mealy_outputs.is_some()` — an output decoded over the
@@ -1071,6 +1078,7 @@ pub struct DesignMetrics {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct MotifCounts {
     num_fsms: usize,
+    num_emitted_fsm_state_enums: usize,
     num_mealy_fsms: usize,
     num_memories: usize,
     num_async_read_memories: usize,
@@ -1104,6 +1112,7 @@ fn motif_counts(m: &Module) -> MotifCounts {
 
     let mut counts = MotifCounts {
         num_fsms: m.fsms.len(),
+        num_emitted_fsm_state_enums: if m.fsm_state_enum { m.fsms.len() } else { 0 },
         num_mealy_fsms: m.fsms.iter().filter(|f| f.is_mealy()).count(),
         num_memories: m.memories.len(),
         num_packed_aggregate_groups,
@@ -1657,6 +1666,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
     // cannot disagree.
     let motifs = motif_counts(m);
     out.num_fsms = motifs.num_fsms;
+    out.num_emitted_fsm_state_enums = motifs.num_emitted_fsm_state_enums;
     out.num_mealy_fsms = motifs.num_mealy_fsms;
     out.num_memories = motifs.num_memories;
     out.num_async_read_memories = motifs.num_async_read_memories;
@@ -1960,6 +1970,10 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
             .map(|c| c.num_true_dual_port_memories)
             .sum(),
         num_fsm_modules,
+        num_emitted_fsm_state_enums: motifs_per_module
+            .iter()
+            .map(|c| c.num_emitted_fsm_state_enums)
+            .sum(),
         num_mealy_fsm_modules,
         num_modules: design.modules.len(),
         num_library_modules: design.modules.len().saturating_sub(1),

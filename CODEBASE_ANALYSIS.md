@@ -2857,6 +2857,10 @@ In code (constructors / generator):
 - `tool_matrix --extended-logic-gate` requires the eight kinds in each
   construction strategy. The pre-optimization cell census distinguishes
   case comparisons from ordinary equality on binary-input DUTs.
+- `fsm_state_enum` selects a shared state and next-state enum type per FSM.
+  The emitter reuses sized values from `FsmEncoding`, and the ordinary
+  state decode writes enum constants or copies a same-type variable.
+  The metrics and FSM provenance read the retained module annotation.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

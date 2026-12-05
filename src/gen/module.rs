@@ -269,6 +269,7 @@ fn build_memory_leaf(g: &mut Generator, index: u64) -> Module {
 fn build_fsm_block(g: &mut Generator, index: u64) -> Module {
     let mut m = Module {
         name: g.module_name(index),
+        fsm_state_enum: g.cfg.fsm_state_enum,
         max_ast_instances: g.cfg.max_ast_instances.max(1),
         mux_arm_duplication_rate: g.cfg.mux_arm_duplication_rate.clamp(0.0, 1.0),
         operand_duplication_rate: g.cfg.operand_duplication_rate.clamp(0.0, 1.0),
@@ -1550,6 +1551,41 @@ mod tests {
             m.fsms[0].mealy_outputs.is_none(),
             "fsm_mealy_prob=0.0 must build a Moore FSM (byte-identical path)"
         );
+    }
+
+    #[test]
+    fn fsm_state_enum_uses_the_same_generated_machine() {
+        let config = Config {
+            fsm_prob: 1.0,
+            fsm_mealy_prob: 1.0,
+            ..Config::default()
+        };
+        let plain = Generator::new(config.clone()).generate_module();
+        let typed = Generator::new(Config {
+            fsm_state_enum: true,
+            ..config
+        })
+        .generate_module();
+
+        let a = &plain.fsms[0];
+        let b = &typed.fsms[0];
+        assert_eq!(a.num_states, b.num_states);
+        assert_eq!(a.encoding, b.encoding);
+        assert_eq!(a.transitions, b.transitions);
+        assert_eq!(a.mealy_outputs, b.mealy_outputs);
+        assert_eq!(
+            crate::metrics::compute(&plain).num_emitted_fsm_state_enums,
+            0
+        );
+        assert_eq!(
+            crate::metrics::compute(&typed).num_emitted_fsm_state_enums,
+            1
+        );
+
+        let sv = crate::emit::to_sv(&typed);
+        assert!(sv.contains("typedef enum logic"));
+        assert!(sv.contains("fsm_0_state_t fsm_state_0, fsm_next_0;"));
+        assert!(!sv.contains("localparam logic"));
     }
 
     #[test]

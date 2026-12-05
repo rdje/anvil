@@ -132,6 +132,15 @@ binary XNOR row, `~&` and `~|` belong only to the unary reduction family.
 
 [Selection, example and counters](knobs.md#extended-logic-operators)
 
+## FSM state data types
+
+`--fsm-state-enum` emits a module-local `typedef enum logic` and uses
+that type for the state and next-state variables of each generated FSM.
+The named enumerators carry the same sized values as the default state
+constants. The option uses SystemVerilog 2012 syntax in all target modes.
+
+[Enum state declarations](sequential.md#enum-state-declarations)
+
 ## Memory forms
 
 The legacy templates use a full-word assignment and a registered read.

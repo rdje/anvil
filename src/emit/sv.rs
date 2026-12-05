@@ -386,20 +386,23 @@ fn to_sv_with_modules(
     // `m.fsms` (default) emits nothing → byte-identical.
     for fsm in &m.fsms {
         let sw = fsm.encoding.state_width(fsm.num_states);
-        writeln!(
-            out,
-            "    logic {} {};",
-            width_decl(sw),
-            fsm_state_name(fsm.id)
-        )
-        .unwrap();
-        writeln!(
-            out,
-            "    logic {} {};",
-            width_decl(sw),
-            fsm_next_name(fsm.id)
-        )
-        .unwrap();
+        let state = fsm_state_name(fsm.id);
+        let next = fsm_next_name(fsm.id);
+        if m.fsm_state_enum {
+            let ty = format!("fsm_{}_state_t", fsm.id);
+            writeln!(out, "    typedef enum logic {} {{", width_decl(sw)).unwrap();
+            for index in 0..fsm.num_states {
+                let comma = if index + 1 == fsm.num_states { "" } else { "," };
+                let name = fsm_state_constant_name(fsm.id, index);
+                let value = fsm_state_lit(fsm.encoding, fsm.num_states, index);
+                writeln!(out, "        {name} = {value}{comma}").unwrap();
+            }
+            writeln!(out, "    }} {ty};").unwrap();
+            writeln!(out, "    {ty} {state}, {next};").unwrap();
+        } else {
+            writeln!(out, "    logic {} {state};", width_decl(sw)).unwrap();
+            writeln!(out, "    logic {} {next};", width_decl(sw)).unwrap();
+        }
         writeln!(
             out,
             "    logic {} {};",
@@ -1120,18 +1123,19 @@ fn to_sv_with_modules(
             let nx = fsm_next_name(fsm.id);
             let outw = fsm_out_name(fsm.id);
             let sel = node_ref(fsm.sel, m, &names);
-            let sname = |s: u32| format!("FSM{}_S{}", fsm.id, s);
+            let sname = |s: u32| fsm_state_constant_name(fsm.id, s);
 
-            // Encoding-derived state constants.
-            for s in 0..fsm.num_states {
-                writeln!(
-                    out,
-                    "    localparam logic {} {} = {};",
-                    width_decl(sw),
-                    sname(s),
-                    fsm_state_lit(fsm.encoding, fsm.num_states, s)
-                )
-                .unwrap();
+            if !m.fsm_state_enum {
+                for s in 0..fsm.num_states {
+                    writeln!(
+                        out,
+                        "    localparam logic {} {} = {};",
+                        width_decl(sw),
+                        sname(s),
+                        fsm_state_lit(fsm.encoding, fsm.num_states, s)
+                    )
+                    .unwrap();
+                }
             }
 
             // Next-state decode.
@@ -1595,6 +1599,10 @@ fn fsm_out_name(id: crate::ir::FsmId) -> String {
 /// Phase 6: the encoded-state register of `Fsm` `id`.
 fn fsm_state_name(id: crate::ir::FsmId) -> String {
     format!("fsm_state_{}", id)
+}
+
+fn fsm_state_constant_name(id: crate::ir::FsmId, index: u32) -> String {
+    format!("FSM{id}_S{index}")
 }
 
 /// Phase 6: the next-state combinational signal of `Fsm` `id`.

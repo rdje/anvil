@@ -375,6 +375,37 @@ their selector proof, encoding, state count, transition table, output
 table, and output width match. Memories stay opaque because their
 stored contents are not reset-defined in the current template.
 
+## Enum state declarations
+
+Set `--fsm-state-enum` or `config.fsm_state_enum` to declare the state
+and next-state variables of generated FSMs with a shared enum type.
+Use `--fsm-prob` to select the FSM motif. The enum option defaults to
+off. It uses the FSM's existing state values and consumes no random draws.
+
+Each enumerator has an explicit, width-sized value from the selected
+binary, one-hot or Gray encoding. Assignments use those enumerators or
+a variable of the same type. The reset, next-state decode and Moore or
+Mealy output logic use the same state transitions as the default form.
+
+<!-- book-test: skip — runs the local CLI and writes an RTL sample -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 7 --min-width 4 --max-width 8 \
+  --fsm-prob 1 --fsm-state-enum --metrics > .cache/scratch/fsm-state-enum.sv
+```
+
+`num_emitted_fsm_state_enums` counts one typedef per retained FSM.
+A design counts each emitted module definition once. In `fsm_provenance`,
+`state_declared_as_enum` reports the declaration type for an individual FSM.
+
+Paired simulations matched state and output over 12,300 observations
+across Moore and Mealy examples for all three encodings. Verilator,
+both Yosys synthesis paths and Icarus accepted the six examples and a
+grouped design with two enum declarations. Icarus required an explicit
+cast for the ternary assignment in a separate control.
+
+[IEEE 1800-2017 §6.19](https://fpga.mit.edu/6205/_static/F23/documentation/1800-2017.pdf#page=117)
+
 ## FSM outputs: Moore vs Mealy
 
 A generated FSM (the Phase-6 `fsm_prob` motif) is a **Moore** machine by

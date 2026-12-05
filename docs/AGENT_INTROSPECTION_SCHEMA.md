@@ -368,6 +368,10 @@ It sums the `logical_and`, `logical_or`, `red_nand`, `red_nor`, `red_xnor`,
 The design totals count each module definition once. The request config
 echo includes `extended_logic_prob`, defaulting to zero.
 
+Schema 1.58 adds `num_emitted_fsm_state_enums` to module and design
+metrics. The `fsm_state_enum` option emits one typedef for each retained
+FSM. The design aggregate counts each module definition once.
+
 ### 6.3 `design_metrics` — per-design composition facts
 
 | | |
@@ -598,6 +602,8 @@ always-present `results`, omitted via `skip_serializing_if`):
   carries the same `skip_serializing_if`, so the prior six documents stay byte-identical
   across the `1.19 → 1.20` bump; a `fsm_provenance` document carries it with `results:
   []`. `target` is `"fsm:<id>"` (omit for every FSM).
+  Schema `1.58` adds `state_declared_as_enum`, which specifies how the
+  state and next-state variables are declared.
 
 - **`node_drivers: Vec<NodeDrivers>`** (schema `1.21`, `SEMANTIC-INTROSPECTION-EXPANSION.9b.2`)
   — the `node_drivers` payload: per IR node, its **immediate (1-hop) driver
@@ -827,7 +833,7 @@ behaviour the source structs already use.
 - **Lockstep with `anvil_version`.** `anvil_version` (crate version) is always
   present so an agent can distinguish "same schema, newer generator" (facts may
   differ in value) from "newer schema" (shape may differ). Today both are
-  early: `schema_version = "1.57"`, `anvil_version = "0.1.0"`.
+  early: `schema_version = "1.58"`, `anvil_version = "0.1.0"`.
 - **Negotiation.** The `.4` MCP server / `.3` CLI surface advertise the
   `schema_version`(s) they emit. A consumer pins or range-matches on
   `schema_version`; an emitter asked for an unsupported version MUST refuse
@@ -837,7 +843,7 @@ behaviour the source structs already use.
   stay pure functions of `(schema_version, anvil_version, lane, seed, knobs)`
   (§3).
 
-This document defines **`schema_version = "1.57"`**.
+This document defines **`schema_version = "1.58"`**.
 
 - **`1.0` → `1.1` (`IDENTITY-DEEPENING.2b`).** Additive MINOR bump:
   surfaced the new `Metrics::bisimulation_flops_merged` field (the opt-in
@@ -1098,6 +1104,9 @@ This document defines **`schema_version = "1.57"`**.
   knobs; the `dut` **artifact** (`.sv`) stays byte-identical (snapshots 6/6) and
   determinism is preserved. MINOR is an integer, so this is `1.28 → 1.29` (twenty-nine),
   not a decimal.
+- **`1.57` → `1.58` (`CAPABILITY-BREADTH-EXPANSION.7g.1`).** Adds the
+  `fsm_state_enum` option, retained enum declaration counts and the
+  `state_declared_as_enum` field of FSM provenance.
 - **`1.56` → `1.57` (`CAPABILITY-BREADTH-EXPANSION.7f.1`).** Adds the
   `extended_logic_prob` setting and retained extended logic count.
 - **`1.55` → `1.56` (`CAPABILITY-BREADTH-EXPANSION.7e.12.3`).** Adds
@@ -1450,5 +1459,5 @@ shape, not the data contract) and are tracked in the
 - ✅ Every envelope field listed with its type (§4); every embedded section
   mapped to its source struct / file / producer / serde guarantee (§6).
 - ✅ Confirms **zero new computed truth** (invariant SCHEMA-DERIVED, §2).
-- ✅ Versioning policy stated (§7), with `schema_version = "1.57"`.
+- ✅ Versioning policy stated (§7), with `schema_version = "1.58"`.
 - ✅ Docs-only; no code; DUT byte-identical contract untouched.

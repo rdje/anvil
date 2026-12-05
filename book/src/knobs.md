@@ -1782,6 +1782,8 @@ that set is exactly the drift this section just paid for.
   via the repo-owned `phase6_mealy_fsm` `tool_matrix` gate
   (`saw_mealy_fsm_design`). See `book/src/sequential.md` "FSM outputs:
   Moore vs Mealy".
+- `fsm_state_enum` (default `false`) declares each generated FSM's state
+  and next-state variables with one enum type. [Enum state declarations](sequential.md#enum-state-declarations)
 - `multi_clock_prob` (default `0.0`) — per-module probability that a
   finalized module is promoted to K=2 with a by-construction CDC
   synchronizer on one 1-bit flop-driven output. Use `--multi-clock-prob`

@@ -456,6 +456,7 @@ separate flag namespace; its flags are tabled under
 | `--output-generate-form` | `direct` | Choose `direct`, `if`, or `case` for DUT output assignments |
 | `--fsm-prob`            | 0.0      | Per-module probability of a generated-encoding FSM block (Phase 6) |
 | `--fsm-mealy-prob`      | 0.0      | Per-FSM probability the FSM output is Mealy (depends on the current input too), not Moore; only effective with `--fsm-prob > 0` (decision `0024`) |
+| `--fsm-state-enum` | off | Declare the state and next-state variables of generated FSMs with a typed enum |
 | `--multi-clock-prob`    | 0.0      | Per-module probability of multi-clock CDC promotion |
 | `--cdc-synchronizer-stages` | 2    | Destination-domain flop count in a generated CDC synchronizer chain (≥ 2) |
 | `--hierarchy-module-dedup` | off   | Merge modules with matching local structure and child bindings (on-only flag) |
@@ -2733,6 +2734,7 @@ parameter override declarations.
 Schema `1.56` adds implicit named, wildcard and positional port connections,
 including the count of open positional slots.
 Schema `1.57` adds retained extended logic gate counts.
+Schema `1.58` adds FSM state enum counts and declaration provenance.
 
 Omit `--introspect` and you get SystemVerilog exactly as before. The flag
 rejects `--out` / `--count > 1` so the streamed directory-output path is never

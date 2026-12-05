@@ -935,7 +935,7 @@ single-module lane (0 of 12 seeds emit, 0 of 12 even roll), measured at
 A defect found in a delivered surface three months later is a new leaf,
 not a re-litigation of the exit criteria.
 
-Three sub-paths, each with its own cost and payoff (full analysis in
+The sub-paths have different costs and benefits (full analysis in
 `book/src/ir.md` "Future extensions / Synthesizable aggregates"):
 
 - **Packed struct / union / array** — emitter-layer change only; IR
@@ -943,9 +943,11 @@ Three sub-paths, each with its own cost and payoff (full analysis in
   in downstream tools. Can land independently of Phase 4.
 - **Unpacked arrays** — the memory-inference pattern. Covered by
   Phase 6 below.
-- **Unpacked struct / union for datapath, enums** — deprioritised
-  (unpacked datapath is mostly non-synthesizable; enums add no
-  distinct stress value beyond typed constants).
+- **Unpacked struct / union for datapath** — deprioritised because these
+  forms are mostly non-synthesizable in the intended datapath use.
+- **Enums** — `CAPABILITY-BREADTH-EXPANSION.7g` covers typed declarations
+  and assignments. Tool probes found a distinct type-checking path when
+  assigning a ternary expression to an enum variable.
 
 **Exit criteria (met):**
 

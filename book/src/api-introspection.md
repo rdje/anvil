@@ -31,7 +31,7 @@ Every document is a thin, versioned envelope:
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -64,7 +64,7 @@ Every document is a thin, versioned envelope:
 
 | Field | Meaning |
 | --- | --- |
-| `schema_version` | the document schema version (currently `1.57`) — see [stability](#schema_version-stability-contract) |
+| `schema_version` | the document schema version (currently `1.58`) — see [stability](#schema_version-stability-contract) |
 | `anvil_version` | the generating `anvil` crate version |
 | `lane` | `dut` / `microdesign` / `frontend` |
 | `request` | the echoed `seed` / `lane` / `knobs` plus the content-addressed `run_id` |
@@ -237,6 +237,13 @@ Use `gates_by_kind` to read the individual counts. The design aggregate
 sums the definitions, including any shared definition once.
 [Extended logic operators](knobs.md#extended-logic-operators)
 
+### Emitted FSM state enums (schema `1.58`)
+
+`num_emitted_fsm_state_enums` counts state type declarations, one per
+selected FSM. Design metrics sum those counts across definitions.
+`fsm_provenance.state_declared_as_enum` reports the declaration type
+for each FSM. [Enum state declarations](sequential.md#enum-state-declarations)
+
 ### `coverage_readout` — the achieved-coverage readout (schema `1.12`)
 
 `coverage_readout` is the **read** half of coverage steering
@@ -377,7 +384,7 @@ A dead (unreachable) module is reported `reachable: false` with no `depth`.
 
 ## `schema_version` stability contract
 
-The document schema is **`1.57`** and evolves under a strict MINOR/MAJOR policy
+The document schema is **`1.58`** and evolves under a strict MINOR/MAJOR policy
 (the full per-version changelog is the canonical §7 of
 `docs/AGENT_INTROSPECTION_SCHEMA.md`):
 

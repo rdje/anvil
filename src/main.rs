@@ -650,6 +650,9 @@ struct Cli {
     /// the current state and input) rather than Moore (CAPABILITY-BREADTH-EXPANSION.2b).
     #[arg(long)]
     fsm_mealy_prob: Option<f64>,
+    /// Render generated FSM state and next-state variables as an enum.
+    #[arg(long, action = clap::ArgAction::SetTrue)]
+    fsm_state_enum: bool,
     /// Per-module probability of multi-clock CDC promotion.
     #[arg(long)]
     multi_clock_prob: Option<f64>,
@@ -1308,6 +1311,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         output_generate_form: cli.output_generate_form,
         fsm_prob: cli.fsm_prob,
         fsm_mealy_prob: cli.fsm_mealy_prob,
+        fsm_state_enum: cli.fsm_state_enum.then_some(true),
         multi_clock_prob: cli.multi_clock_prob,
         cdc_synchronizer_stages: cli.cdc_synchronizer_stages,
         hierarchy_module_dedup: cli.hierarchy_module_dedup.then_some(true),

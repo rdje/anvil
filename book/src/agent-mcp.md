@@ -47,7 +47,7 @@ cargo run --release -- --seed 42 --introspect
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "anvil_version": "0.1.0",
   "lane": "dut",
   "request": {
@@ -372,7 +372,7 @@ A reply (a `DerivedAnalysisDocument` — the same envelope as `introspect`, with
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -420,7 +420,7 @@ source):
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -463,7 +463,7 @@ for every flop):
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "analysis": {
@@ -520,7 +520,7 @@ shown are what make the artifact a design:
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "lane": "dut",
   "request": { "seed": 42, "run_id": "…" },
   "artifact": { "kind": "design", "top": "top" },
@@ -589,7 +589,7 @@ registers to relate:
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -631,7 +631,7 @@ get a `port_b` object with the second address, write data and enable cones.
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -672,7 +672,7 @@ get a `port_b` object with the second address, write data and enable cones.
 The seventh query kind, `fsm_provenance`, is the **direct sibling of
 `memory_provenance`** for the FSM motif. For each generated-encoding FSM it returns
 its structural shape (`num_states`, `encoding` — `binary` / `one_hot` / `gray` —
-`state_width`, `sel_width`, `out_width`, `is_mealy`) plus the support cone of its one
+`state_width`, `state_declared_as_enum`, `sel_width`, `out_width`, `is_mealy`) plus the support cone of its one
 generated input port, the transition-select cone `sel`. It is the query that **opens
 the boundary the opaque `FsmOut` leaf hides**: the other queries terminate a support
 cone at an FSM output; `fsm_provenance` instead reports what drives the FSM's `sel`
@@ -683,12 +683,12 @@ machinery `output_support` uses. The `target` is `"fsm:<id>"` (omit for every FS
 Pair it with `fsm_prob` high so there is an FSM:
 
 ```json
-{ "name": "analyze", "arguments": { "seed": 7, "config": { "fsm_prob": 1.0 }, "query": "fsm_provenance" } }
+{ "name": "analyze", "arguments": { "seed": 7, "config": { "fsm_prob": 1.0, "fsm_state_enum": true }, "query": "fsm_provenance" } }
 ```
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -700,6 +700,7 @@ Pair it with `fsm_prob` high so there is an FSM:
         "num_states": 4,
         "encoding": "one_hot",
         "state_width": 4,
+        "state_declared_as_enum": true,
         "sel_width": 1,
         "out_width": 2,
         "is_mealy": false,
@@ -747,7 +748,7 @@ every node; a leaf node is a known-but-empty entry, not an error):
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -803,7 +804,7 @@ every node; a node no gate reads is a known-but-empty entry, not an error):
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "lane": "dut",
   "request": { "seed": 7, "run_id": "…" },
   "artifact": { "kind": "module", "top": "…" },
@@ -860,7 +861,7 @@ is a child instance **name** (omit for every instance).
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "artifact": { "kind": "design", "top": "mod_42_0002" },
   "analysis": {
     "query": "instance_provenance",
@@ -913,7 +914,7 @@ instance).
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "artifact": { "kind": "design", "top": "mod_42_0002" },
   "analysis": {
     "query": "instance_input_bindings",
@@ -966,7 +967,7 @@ model). `target` is an output port name or `"flop:<id>"` — the same namespace 
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "longest_path",
@@ -1021,7 +1022,7 @@ records a reached data or enable input and stops at that flop boundary. `target`
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "node_reach",
@@ -1070,7 +1071,7 @@ target namespace (an output port name, or `"flop:<id>"`), so it chains straight 
 
 ```json
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "artifact": { "kind": "module", "top": "mod_7_0000" },
   "analysis": {
     "query": "reach_path",
