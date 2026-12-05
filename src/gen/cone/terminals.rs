@@ -425,7 +425,7 @@ pub(crate) fn pick_slice_read_source(
 }
 
 /// Per node, whether something other than a `Slice` already reads it: a non-`Slice`
-/// gate's operand, a flop's `D`, an output drive or a child-instance input.
+/// gate's operand, a flop update input, an output drive or a child-instance input.
 fn read_by_a_non_slice(m: &Module) -> Vec<bool> {
     let mut read = vec![false; m.nodes.len()];
     for node in &m.nodes {
@@ -438,8 +438,8 @@ fn read_by_a_non_slice(m: &Module) -> Vec<bool> {
         }
     }
     for flop in &m.flops {
-        if let Some(d) = flop.d {
-            read[d as usize] = true;
+        for node in flop.update_inputs() {
+            read[node as usize] = true;
         }
     }
     for (_, root) in &m.drives {

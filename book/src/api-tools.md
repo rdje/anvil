@@ -151,16 +151,16 @@ this entry covers the call surface.
 | `query` | `"output_support"` \| `"input_reach"` \| `"flop_reset_provenance"` \| `"module_reachability"` \| `"flop_dependencies"` \| `"memory_provenance"` \| `"fsm_provenance"` \| `"node_drivers"` \| `"node_readers"` \| `"instance_provenance"` \| `"instance_input_bindings"` \| `"longest_path"` \| `"node_reach"` \| `"reach_path"` | no | `"output_support"` | the relation kind |
 | `target` | string | no | all | meaning depends on `query` (below) |
 
-`target` by query: `output_support` → an output port name or `"flop:<id>"` (a
-flop D-cone); `input_reach` → a source (input name, `"flop:<id>"` Q, or
+`target` by query: `output_support` → an output port name or `"flop:<id>"` (the
+flop's data and enable cones); `input_reach` → a source (input name, `"flop:<id>"` Q, or
 `"<instance>.<port>"`); `flop_reset_provenance` → `"flop:<id>"`;
 `module_reachability` → a module name; `flop_dependencies` → `"flop:<id>"`;
 `memory_provenance` → `"mem:<id>"`; `fsm_provenance` → `"fsm:<id>"`;
 `node_drivers` / `node_readers` / `node_reach` / `reach_path` → `"node:<id>"`; `instance_provenance`
 (design-only) / `instance_input_bindings` → a child instance name; `longest_path` →
 an output port name or `"flop:<id>"` (the `output_support` namespace); `node_reach` →
-`"node:<id>"` (its transitive combinational fan-OUT — the output ports + flop `D` cones it
-reaches); `reach_path` → `"node:<id>"` (one representative longest combinational fan-OUT
+`"node:<id>"` (the output ports and flop data or enable inputs it reaches);
+`reach_path` → `"node:<id>"` (one representative longest combinational fan-OUT
 path from the node forward to a boundary sink — an output port name or `"flop:<id>"` — the
 forward complement to `longest_path` and the path-witness for `node_reach`). Omit `target` for
 *every* element.

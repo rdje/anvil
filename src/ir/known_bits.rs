@@ -231,14 +231,21 @@ fn flop_facts_in(
                 continue;
             };
             let d_width = m.nodes[d as usize].width();
+            let view = View {
+                facts: &facts,
+                inputs,
+                hierarchy,
+            };
+            if flop
+                .enable
+                .is_some_and(|enable| known_in(m, enable, &mut memo, view).zero & 1 == 1)
+            {
+                // A disabled update can only keep the current value or reset it.
+                continue;
+            }
             let next = if d_width > 128 {
                 KnownBits::UNKNOWN
             } else {
-                let view = View {
-                    facts: &facts,
-                    inputs,
-                    hierarchy,
-                };
                 known_in(m, d, &mut memo, view)
                     .extended(d_width)
                     .truncated(flop.width)

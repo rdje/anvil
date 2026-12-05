@@ -974,7 +974,7 @@ fn motif_counts(m: &Module) -> MotifCounts {
 fn cdc_synchronizer_chain_stage_lengths(m: &Module) -> Vec<usize> {
     let mut flops_by_domain: BTreeMap<u32, Vec<crate::ir::FlopId>> = BTreeMap::new();
     for (flop_id, domain) in &m.flop_domains {
-        if *domain != 0 {
+        if *domain != 0 && m.flops[*flop_id as usize].enable.is_none() {
             flops_by_domain.entry(*domain).or_default().push(*flop_id);
         }
     }
@@ -1265,7 +1265,7 @@ pub fn compute(m: &Module) -> Metrics {
         }
     }
 
-    // Fanout pass: walk every Gate plus each emitted flop D-input to
+    // Fanout pass: walk every Gate plus each emitted flop update input to
     // build a use-count per NodeId. Primary inputs and constants are
     // included (they can have fanout like any other node). Output
     // drives also count as a use. Flop-mux operand metadata is
@@ -1280,8 +1280,8 @@ pub fn compute(m: &Module) -> Metrics {
         }
     }
     for f in &m.flops {
-        if let Some(d) = f.d {
-            fanout[d as usize] += 1;
+        for node in f.update_inputs() {
+            fanout[node as usize] += 1;
         }
     }
     for (_, root) in &m.drives {
@@ -3636,6 +3636,12 @@ pub(crate) fn canonical_module_signature(module: &Module) -> u64 {
             h = fnv1a_64_u32(h, port);
         }
     }
+    if module.flops.iter().any(|flop| flop.enable.is_some()) {
+        h = fnv1a_64_extend(h, b"flop enables");
+        for flop in &module.flops {
+            h = fnv1a_64_u64(h, flop.enable.map_or(u64::MAX, u64::from));
+        }
+    }
     h
 }
 
@@ -4297,6 +4303,7 @@ mod tests {
             q: 0,
             reset_val: 0,
             reset_kind: crate::ir::ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -4307,6 +4314,7 @@ mod tests {
             q: 0,
             reset_val: 0,
             reset_kind: crate::ir::ResetKind::Async,
+            enable: None,
             kind: FlopKind::QFeedback,
             mux: FlopMux::OneHot(vec![]),
         });

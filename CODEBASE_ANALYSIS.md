@@ -23,6 +23,11 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   The Icarus copy starts memories and resetless flops at the same zero
   values as the Verilator model. The clock-only flop block reader
   recognizes both unconditional assignments and one-line guarded updates.
+- **Flop enable:** Authored IR can supply an optional one-bit condition.
+  The emitter gives reset priority and writes a guarded capture on the
+  declared clock edge. Compaction retains both update inputs, and state
+  sharing compares the enable in its transition signature. Flop support
+  and dependency queries visit both inputs.
 - **RTL/netlist equivalence:** The opt-in `tool_matrix` column reads verdicts from
   `scripts/rtl_netlist_equiv.py`. Its module fallback uses `scripts/rtl_netlist_modules.py`
   to match RTLIL interfaces and construct one miter per module after a whole-design timeout.

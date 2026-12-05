@@ -1162,8 +1162,16 @@ pub struct Flop {
     pub q: NodeId,
     pub reset_val: u128,
     pub reset_kind: ResetKind,
+    /// Optional one-bit capture condition. Reset has priority over the enable.
+    pub enable: Option<NodeId>,
     pub kind: FlopKind,
     pub mux: FlopMux,
+}
+
+impl Flop {
+    pub(crate) fn update_inputs(&self) -> impl Iterator<Item = NodeId> {
+        self.d.into_iter().chain(self.enable)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -1402,6 +1410,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });

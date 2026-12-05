@@ -127,6 +127,7 @@ pub fn construct_nflop_synchronizer(
             q: q_node,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -398,6 +399,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -488,6 +490,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -570,6 +573,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -721,6 +725,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });

@@ -793,6 +793,7 @@ mod tests {
             q: q_node,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind,
             mux: FlopMux::None,
         });

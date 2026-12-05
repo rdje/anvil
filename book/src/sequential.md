@@ -44,6 +44,26 @@ The per-flop domain tag selects a declared clock and reset pair. Library
 callers building their own IR can also choose synchronous, asynchronous, or
 resetless flops. The emitter groups these by domain and reset kind. [Reset kinds in the IR](ir.md)
 
+An authored flop can capture only when a one-bit enable is high. Set its
+`enable` to the condition's node ID. An asynchronous active-low example
+with one enabled flop emits this update.
+
+```systemverilog
+always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+        flop_0 <= 4'h0;
+    end else begin
+        if (en) flop_0 <= d;
+    end
+end
+```
+
+The reset applies even while `en` is low. Outside reset, low or unknown
+`en` leaves the previous Q in place. Synchronous and resetless flops use
+the same guarded update with their own clock and reset event rules. The
+enable remains a dependency during compaction, and the state sharing
+proof compares the condition as part of the update.
+
 Set `flop_resetless_prob` to select ordinary flops that capture D without
 a reset. The generator checks this probability first, then uses
 `flop_sync_reset_prob` for the remaining ordinary flops. At

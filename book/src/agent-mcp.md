@@ -349,7 +349,7 @@ simulation (anvil has no shadow simulator by doctrine).
   chain, gate by gate*); the witness for the scalar `cone_depth`, structural
   gate-depth not timing.
 - `query` = `node_reach`: for a node (`"node:<id>"`), its **transitive
-  combinational fan-OUT** — the output ports + flop `D` cones it reaches (*what
+  combinational fan-OUT** through output ports and flop data or enable cones (*what
   does this node ultimately drive?*); the transitive complement to
   `node_readers` and the node-addressed generalization of `input_reach`.
 - `query` = `reach_path`: for a node (`"node:<id>"`), one representative
@@ -495,6 +495,9 @@ for every flop):
 - An ordinary flop selected by `flop_resetless_prob` reports
   `reset_kind: "none"` and `has_reset: false`. Pass the same effective Config
   to `generate` and `analyze` to inspect the emitted flop's provenance.
+- An explicitly enabled flop includes the condition's `enable_node`. The
+  `output_support` query for its `flop:<id>` target includes both the data
+  and enable cones.
 - Served as `anvil://artifact/<run_id>/analysis/flop_reset_provenance`; an unknown
   `"flop:<id>"` → `-32602`. A flopless module yields an empty result (no flops to
   report), not an error.
@@ -990,10 +993,10 @@ matrix: `node_drivers` is backward 1-hop, `node_readers` is forward 1-hop, `long
 backward transitive chain, and `node_reach` is the **transitive complement to `node_readers`** — one
 hop becomes the whole forward closure. It is also the **node-addressed generalization of
 `input_reach`** (which only accepts cone-leaf *sources*): the reach **sinks** are the output ports
-the node drives (`reaches_outputs`) and the flop `D` cones it feeds (`reaches_flops`), exactly the
+the node drives (`reaches_outputs`) and the flop data or enable cones it feeds (`reaches_flops`), exactly the
 `input_reach` sink set — so `node_reach("node:<the PrimaryInput node of input i>")` equals
 `input_reach(i)`. The **register boundary is automatic**: a flop is not a gate, so the forward walk
-records a reached flop `D` and stops — it never crosses into that flop's `Q` downstream. `target` is
+records a reached data or enable input and stops at that flop boundary. `target` is
 `"node:<id>"` — the same namespace as `node_drivers` / `node_readers`.
 
 ```json
@@ -1026,7 +1029,7 @@ records a reached flop `D` and stops — it never crosses into that flop's `Q` d
 
 - The payload is a thirteenth `node_reach` array, again `skip_serializing_if`, so the prior twelve
   replies stay byte-identical across the `1.25 → 1.26` bump.
-- The reach sinks are **output ports + flop `D` cones only** (symmetric with `input_reach`). A node
+- The reach sinks are output ports and flop data or enable inputs, as in `input_reach`. A node
   that only feeds a child-instance input reaches nothing here — chain `instance_input_bindings` →
   `instance_provenance` to follow a signal across the module boundary.
 - `target = None` returns one entry per IR node (ascending id). Served as

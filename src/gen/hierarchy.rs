@@ -1161,6 +1161,7 @@ fn build_registered_sibling_route(
         q: q_node_id,
         reset_val: 0,
         reset_kind: ResetKind::Async,
+        enable: None,
         kind: FlopKind::ZeroDefault,
         mux: FlopMux::None,
     });
@@ -1542,6 +1543,7 @@ fn register_parent_child_input_route(
         q: q_node_id,
         reset_val: 0,
         reset_kind: ResetKind::Async,
+        enable: None,
         kind: FlopKind::ZeroDefault,
         mux: FlopMux::None,
     });
@@ -2006,6 +2008,7 @@ mod tests {
             q: 3,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });

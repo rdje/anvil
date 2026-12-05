@@ -183,7 +183,7 @@ depends on). Payload key: `results`.
 
 | Field | Meaning |
 | --- | --- |
-| `target` | the output port, or `"flop:<id>"` for a flop's D-cone |
+| `target` | the output port, or `"flop:<id>"` for a flop's data and enable cones |
 | `support_inputs` / `support_flops` / `support_instance_outputs` | the support **leaves**: primary inputs, flop Qs (the cone stops at the register boundary), and child-instance outputs |
 | `cone_nodes` | number of distinct fan-in nodes |
 | `cone_depth` | combinational gate depth |
@@ -228,6 +228,7 @@ A direct projection of each `Flop` (no graph walk). Payload key:
 | `default_behavior` | `zero` (load 0 when no select asserted) / `hold` (keep `Q`) |
 | `mux_kind` | `none` / `one_hot` / `encoded`, with `mux_arms` the arm count |
 | `has_d` | whether a `D` cone is present |
+| `enable_node` | one-bit capture condition node ID, included for an explicitly enabled flop |
 
 A flopless module yields an empty result, not an error.
 

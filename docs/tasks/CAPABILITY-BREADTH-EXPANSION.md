@@ -456,11 +456,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.6.1 — align guarded resetless simulator starts`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.6.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Represent and emit an optional one-bit flop enable in authored IR.`
   Acceptance: `Validate the condition and preserve its support through compaction, analysis, and state equivalence. The emitter holds when the condition is false or unknown and checks reset before the enable. Exercise async, sync, and resetless groups through public validation and emission. Preserve existing source output with no enable.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Optional one-bit guard validates and remaps with flop inputs. Exact and quotient sharing preserve different guards, and the typed support, longest-path and provenance checks retain the enable. The mixed-emitter test rejects a wide or missing guard. A public Rust fixture compacts the condition, then emits falling-edge async, sync and resetless flops. Icarus checks 1xx, 12x, 12x, 999, 999, 999, ccc, 1cc and 12c through reset, capture and low/unknown enable. Verilator lint accepts the DUT. Yosys proc/opt infers adffe, sdffe and dffe cells, with falling clock and active-high enable. All six canonical release RTL exports match 1205e5f4. Pinned hygiene and mdBook pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7a.6.2 — carry authored flop enables through the IR`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7a.6.3`
   Status: `pending`
@@ -576,7 +576,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.5.4 | `CAPABILITY-BREADTH-EXPANSION.7a.5.4` | `done` | CLI, Config and MCP generate resetless ordinary flops. |
 | 1.5.5 | `CAPABILITY-BREADTH-EXPANSION.7a.5.5` | `done` | Schema 1.35 counts resetless flops and the matrix verifies the form. |
 | 1.6.1 | `CAPABILITY-BREADTH-EXPANSION.7a.6.1` | `done` | The Icarus copy initializes guarded resetless flops. |
-| 1.6.2 | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | `pending` | Carry the guard through authored IR and emission. |
+| 1.6.2 | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | `done` | The authored guard survives compaction and controls the state update. |
 | 1.6.3 | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | `pending` | Add default-off generation through the public entry points. |
 | 1.6.4 | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | `pending` | Measure retained enables and verify the inferred cells. |
 | 2 | `CAPABILITY-BREADTH-EXPANSION.7b` | `pending` | Changes what a design computes, and it is where tools disagree. |
@@ -780,6 +780,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | Two targeted Rust tests, public authored IR timing, three tool checks, six release export pairs, pinned hygiene and pinned mdBook. | The enabled forms hold or capture at the declared edge, reset has priority, and Yosys infers the three expected enable cells. The six default outputs match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.1` | Public two-simulator comparison before and after the change, original RTL byte comparison, focused mixed-module test, pinned hygiene and pinned mdBook. | Seven of eight defined values differed before the change. All eight agree from the shared start, and the original RTL bytes match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5.5` | Two focused Rust checks, CLI and MCP metrics, twelve matrix units and a one-bit generated capture. | All four tool columns pass 12/0. Icarus observes unknown startup and clock capture, both simulators agree from the controlled start, and Yosys infers one resetless register. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.5.4` | Five targeted Rust checks, paired generator outputs, MCP requests, and real tools on flat, hierarchy, and CDC fixtures. | The resetless form emits and validates through the normal entry points. Both netlist plans accept the observations, and default RTL bytes match. |
@@ -825,6 +826,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | `CAPABILITY-BREADTH-EXPANSION.7a.6.2 — carry authored flop enables through the IR` | Preserves optional one-bit guards through validation, liveness, analysis, identity and emission. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.1` | `CAPABILITY-BREADTH-EXPANSION.7a.6.1 — align guarded resetless simulator starts` | Initializes guarded resetless registers only in the comparison copy. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.5.5` | `CAPABILITY-BREADTH-EXPANSION.7a.5.5 — count and gate resetless flops` | Adds the metric and completes the resetless generation lane. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.5.4` | `CAPABILITY-BREADTH-EXPANSION.7a.5.4 — generate resetless flops` | Adds the probability knob and settles reset controls after construction. |

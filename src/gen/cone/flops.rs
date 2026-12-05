@@ -267,6 +267,7 @@ pub(crate) fn build_flop_leaf(
         q: q_node_id,
         reset_val,
         reset_kind,
+        enable: None,
         kind,
         mux: FlopMux::None,
     });

@@ -28115,3 +28115,14 @@ state through an entire run when its data feeds back. The Icarus copy
 recognizes the one-line `if (en) flop_N <= D;` shape with other resetless
 updates. A synchronous reset block opens with a separate `if (...) begin`
 header, so that block gets its initial state from the bench's reset drive.
+
+## 2026-12-05 — Carry a flop's enable as a state update input
+
+An explicit one-bit condition guards capture after any reset branch.
+The flop holds when the condition is low or unknown. Compaction keeps
+the condition with the flop's data input. Exact and quotient sharing
+compare its structural proof alongside the existing data proof, and a
+module signature includes the condition when present. Support queries
+visit both cones, so a signal used only for the enable still reaches
+the register. The state facts retain reset-defined information for an
+update whose condition is known to be zero.

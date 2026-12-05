@@ -357,6 +357,7 @@ The current proof is intentionally conservative:
 - both flops have a reset that establishes the initial state
 - same `width`
 - same `reset_kind`
+- the same structural enable condition when enabled
 - same `reset_val`
 - same `Module::flop_domain` value (the K=1 default is domain 0)
 - either the same D-cone proof form after the current normalization
@@ -419,12 +420,12 @@ refinement (Kanellakis–Smolka):
    flops are excluded** — with no reset there is no provable equal initial
    state, so a state correspondence has no base case. Both merge passes
    preserve independent resetless state.
-2. **Refinement step.** Within a bucket, keep two flops in one class iff
-   their D-cones — with **every `FlopQ` endpoint rewritten to its current
-   class representative** — are proven equal by the *same* bounded
+2. **Refinement step.** Rewrite **every `FlopQ` endpoint to its current
+   class representative**. Within a bucket, compare the structural enable
+   conditions and check the D-cones with the bounded
    endpoint-preserving proof used everywhere else (12-bit support /
    128-node / 131072-work budget; over-budget cones take the structural
-   fallback). Split classes whose members disagree; repeat until stable.
+   fallback). A difference in either input splits the class. Repeat until stable.
 3. **Soundness (coinduction).** At the fixpoint the partition is a
    bisimulation: reset makes every class equal at `t = 0`, and the stable
    quotient transition preserves equality, so corresponding `Q`s are equal

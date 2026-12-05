@@ -111,7 +111,7 @@ pub enum GateOp {
 
 pub enum ForFoldKind { Xor, Or, And, Add }
 
-pub enum ResetKind { None, Sync, Async }   // generators use Async
+pub enum ResetKind { None, Sync, Async }
 
 pub enum FlopKind {
     ZeroDefault,             // D = 0   when no select fires
@@ -136,6 +136,7 @@ pub struct Flop {
     pub q:          NodeId,                       // the FlopQ node
     pub reset_val:  u128,
     pub reset_kind: ResetKind,
+    pub enable:     Option<NodeId>,               // one-bit capture condition
     pub kind:       FlopKind,
     pub mux:        FlopMux,                      // filled by drain
 }
@@ -148,7 +149,14 @@ table uses the default active-low reset input, `rst_n`.
 | --- | --- | --- |
 | `Async` | `posedge clk or negedge rst_n` | Reset when `rst_n` falls, and check reset on each rising clock edge. |
 | `Sync` | `posedge clk` | Check `rst_n` on the rising clock edge. |
-| `None` | `posedge clk` | Sample the D input on each rising clock edge. |
+| `None` | `posedge clk` | Apply the data update on each rising clock edge. |
+
+`Flop::enable` can point to any one-bit node in the module. When it
+is `None`, the flop captures D on each active edge outside reset.
+With an enable, the flop captures D when the condition is 1 and
+holds Q when it is 0 or unknown. The declared reset has priority.
+For example, `enable: Some(en_node)` emits `if (en) flop_0 <= d;`
+when those nodes have signal names `en` and `d`.
 
 To declare an active-high reset, insert its `PortId` into
 `Module.active_high_reset_ports`. Declare the reset as `Module.reset` for
@@ -176,6 +184,7 @@ It checks each flop's domain index and requires a one-bit clock input for
 that domain. `Async` and `Sync` flops also require a one-bit reset input.
 Each active-high declaration must name a declared one-bit reset input.
 Each falling-edge declaration must name a declared one-bit clock input.
+Each enable must reference an existing one-bit node.
 `validate_design` applies the same checks to each module in a hierarchy.
 
 The hierarchy slice is intentionally narrow, but it is no longer just

@@ -618,7 +618,7 @@ pub(super) fn finalize_generated_module(
 
     // Flop-mux operand NodeIds are construction-time metadata only:
     // once D has been assembled, emission and validation care about
-    // `flop.d`, not the intermediate select/data leaves that happened
+    // `flop.d` and its enable, not the intermediate select/data leaves that happened
     // to build it. Keep the variant shape for metrics/debugging, but
     // discard those operand references before liveness/compaction so
     // metadata-only cones do not survive into emitted SV.
@@ -1062,8 +1062,8 @@ fn compute_required_primary_input_widths(m: &Module) -> std::collections::HashMa
         }
     }
     for flop in &m.flops {
-        if let Some(d) = flop.d {
-            if let Node::PrimaryInput { port, width } = &m.nodes[d as usize] {
+        for node in flop.update_inputs() {
+            if let Node::PrimaryInput { port, width } = &m.nodes[node as usize] {
                 note_use(*port, *width);
             }
         }
@@ -1302,7 +1302,7 @@ fn thread_profiled_input_into_output(
 }
 
 /// Count gate nodes with no consumer. A consumer is: another gate's
-/// operand, a flop's D input, or an output drive root. Primary inputs
+/// operand, a flop's data or enable input, or an output drive root. Primary inputs
 /// and constants are allowed to be unused (they don't count as
 /// orphans). Used as a Rule-18 safety-net audit at the end of
 /// `generate_leaf_module`.
@@ -1318,8 +1318,8 @@ fn count_orphan_gates(m: &Module) -> usize {
         }
     }
     for f in &m.flops {
-        if let Some(d) = f.d {
-            used[d as usize] = true;
+        for node in f.update_inputs() {
+            used[node as usize] = true;
         }
     }
     for (_, root) in &m.drives {

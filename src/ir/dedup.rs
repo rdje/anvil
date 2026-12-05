@@ -567,6 +567,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -857,6 +858,7 @@ mod tests {
             q: q0,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -867,6 +869,7 @@ mod tests {
             q: q1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });

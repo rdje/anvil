@@ -1171,7 +1171,11 @@ fn emit_flop_groups(out: &mut String, m: &Module, names: &[Option<String>]) {
             for flop in flops {
                 let d_id = flop.d.expect("flop D must be set before emission");
                 let d_ref = node_ref(d_id, m, names);
-                writeln!(out, "{indent}{} <= {d_ref};", flop_name(flop.id)).unwrap();
+                write!(out, "{indent}").unwrap();
+                if let Some(enable) = flop.enable {
+                    write!(out, "if ({}) ", node_ref(enable, m, names)).unwrap();
+                }
+                writeln!(out, "{} <= {d_ref};", flop_name(flop.id)).unwrap();
             }
             if reset_signal.is_some() {
                 writeln!(out, "        end").unwrap();
@@ -2522,6 +2526,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -2928,6 +2933,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -2988,6 +2994,7 @@ mod tests {
                 q,
                 reset_val: u128::from(id + 1),
                 reset_kind,
+                enable: None,
                 kind: FlopKind::ZeroDefault,
                 mux: FlopMux::None,
             });
@@ -3028,6 +3035,37 @@ mod tests {
             "{sv}"
         );
         assert_eq!(sv.matches("always_ff").count(), 3, "{sv}");
+
+        let mut enabled = m.clone();
+        enabled.inputs.push(port(6, "en", 1, Direction::In));
+        let guard = enabled.nodes.len() as NodeId;
+        enabled.nodes.push(Node::PrimaryInput { port: 6, width: 1 });
+        for flop in &mut enabled.flops {
+            flop.enable = Some(guard);
+        }
+        crate::ir::validate::validate(&enabled).unwrap();
+        let enabled_sv = to_sv(&enabled);
+        for id in 0..3 {
+            let update = format!("flop_{id} <= data_i;");
+            assert!(enabled_sv.contains(&format!("if (en) {update}")));
+        }
+        let (_, body) = sv.split_once(");\n").unwrap();
+        let (_, enabled_body) = enabled_sv.split_once(");\n").unwrap();
+        assert_eq!(enabled_body.replace("if (en) ", ""), body);
+        enabled.flops[0].enable = Some(0);
+        assert!(matches!(
+            crate::ir::validate::validate(&enabled),
+            Err(crate::ir::validate::ValidateError::FlopEnableWidthMismatch { flop: 0, .. })
+        ));
+        enabled.flops[0].enable = Some(u32::MAX);
+        assert!(matches!(
+            crate::ir::validate::validate(&enabled),
+            Err(crate::ir::validate::ValidateError::UndefinedFlopNode {
+                flop: 0,
+                field: "enable",
+                ..
+            })
+        ));
 
         m.clock_domains.clear();
         m.reset = None;
@@ -3611,6 +3649,7 @@ mod tests {
             q: 2,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -3621,6 +3660,7 @@ mod tests {
             q: 3,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });

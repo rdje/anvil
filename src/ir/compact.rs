@@ -136,6 +136,7 @@ struct FlopSignature {
     width: u32,
     clock_domain: u32,
     d: FlopDSignature,
+    enable: Option<StructuralSigId>,
     reset_val: u128,
     reset_kind: ResetKind,
 }
@@ -1074,6 +1075,9 @@ pub fn merge_equivalent_flops(m: &mut Module) -> u32 {
                 &mut endpoint_memo,
                 &mut semantic_memo,
             ),
+            enable: flop.enable.map(|enable| {
+                structural_node_sig_id(m, enable, &mut structural_memo, &mut structural_ctx, None)
+            }),
             reset_val: flop.reset_val,
             reset_kind: flop.reset_kind,
         };
@@ -1416,13 +1420,13 @@ fn bisimulation_partition(m: &Module) -> Option<Vec<Vec<FlopId>>> {
                 continue;
             }
 
-            // Quotient D-signature per member (every `FlopQ` -> class rep).
-            let signed: Vec<(FlopId, ConeProof)> = class
+            // Quotient update signature per member (every `FlopQ` -> class rep).
+            type UpdateProof = (ConeProof, Option<StructuralSigId>);
+            let signed: Vec<(FlopId, UpdateProof)> = class
                 .iter()
                 .map(|&flop_id| {
-                    let d = m.flops[flop_id as usize]
-                        .d
-                        .expect("d present (caller checks settled D-cones)");
+                    let flop = &m.flops[flop_id as usize];
+                    let d = flop.d.expect("d present (caller checks settled D-cones)");
                     let proof = cone_proof(
                         m,
                         d,
@@ -1432,7 +1436,16 @@ fn bisimulation_partition(m: &Module) -> Option<Vec<Vec<FlopId>>> {
                         &mut semantic_memo,
                         Some(&rep_map),
                     );
-                    (flop_id, proof)
+                    let enable = flop.enable.map(|enable| {
+                        structural_node_sig_id(
+                            m,
+                            enable,
+                            &mut structural_memo,
+                            &mut structural_ctx,
+                            Some(&rep_map),
+                        )
+                    });
+                    (flop_id, (proof, enable))
                 })
                 .collect();
 
@@ -1441,7 +1454,7 @@ fn bisimulation_partition(m: &Module) -> Option<Vec<Vec<FlopId>>> {
             // first existing group with an equal signature, else opens a new
             // one. (No `HashMap` over signatures — that would leak iteration
             // order into the emitted RTL.)
-            let mut groups: Vec<(ConeProof, Vec<FlopId>)> = Vec::new();
+            let mut groups: Vec<(UpdateProof, Vec<FlopId>)> = Vec::new();
             for (flop_id, proof) in signed {
                 if let Some(slot) = groups.iter_mut().find(|(sig, _)| *sig == proof) {
                     slot.1.push(flop_id);
@@ -1610,6 +1623,7 @@ fn build_combined_module(a: &Module, b: &Module) -> Module {
             q: flop.q + node_offset,
             reset_val: flop.reset_val,
             reset_kind: flop.reset_kind,
+            enable: flop.enable.map(|enable| enable + node_offset),
             kind: flop.kind,
             mux: shift_flop_mux(&flop.mux, node_offset),
         });
@@ -2310,8 +2324,8 @@ pub fn compact_node_ids(m: &mut Module) -> u32 {
                 }
                 reachable_flops[flop_idx] = true;
                 let flop = &m.flops[flop_idx];
-                if let Some(d) = flop.d {
-                    mark_node(d, &mut reachable, &mut stack);
+                for input in flop.update_inputs() {
+                    mark_node(input, &mut reachable, &mut stack);
                 }
                 match &flop.mux {
                     FlopMux::None => {}
@@ -2561,9 +2575,8 @@ fn rewrite_flop(
     map: &HashMap<NodeId, NodeId>,
     remap: &impl Fn(NodeId, &HashMap<NodeId, NodeId>) -> NodeId,
 ) {
-    if let Some(d) = flop.d {
-        flop.d = Some(remap(d, map));
-    }
+    flop.d = flop.d.map(|d| remap(d, map));
+    flop.enable = flop.enable.map(|enable| remap(enable, map));
     flop.q = remap(flop.q, map);
     match &mut flop.mux {
         FlopMux::None => {}
@@ -2585,6 +2598,9 @@ fn rewrite_flop(
 fn rewrite_flop_from_partial_map(flop: &mut Flop, map: &HashMap<NodeId, NodeId>) {
     if let Some(d) = flop.d.as_mut() {
         rewrite_node_id_if_mapped(d, map);
+    }
+    if let Some(enable) = flop.enable.as_mut() {
+        rewrite_node_id_if_mapped(enable, map);
     }
     rewrite_node_id_if_mapped(&mut flop.q, map);
     match &mut flop.mux {
@@ -2913,6 +2929,7 @@ mod tests {
             q: 0,
             reset_val: 0,
             reset_kind: ResetKind::None,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -2923,6 +2940,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::None,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -2961,6 +2979,7 @@ mod tests {
             q: 0,
             reset_val: 0,
             reset_kind: ResetKind::None,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -2971,6 +2990,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::None,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -3079,6 +3099,58 @@ mod tests {
         let removed = merge_equivalent_flops(&mut m);
         assert_eq!(removed, 0);
         assert_eq!(m.flops.len(), 2);
+    }
+
+    #[test]
+    fn flop_enable_survives_compaction_and_distinguishes_updates() {
+        use crate::introspect::analyze::{
+            module_flop_provenance, module_longest_path, module_support_cones,
+        };
+
+        let mut m =
+            exact_signature_flop_fixture(IdentityMode::NodeId, FactorizationLevel::EGraph, 0, 0);
+        m.bisimulation_flop_merge = true;
+        push_constant(&mut m, 8, 39);
+        let a = push_primary(&mut m, 4, 1);
+        let b = push_primary(&mut m, 5, 1);
+        let enable_a = push_raw_gate(&mut m, GateOp::Not, vec![a], 1);
+        m.flops[0].enable = Some(enable_a);
+        m.flops[1].enable = Some(b);
+
+        assert_eq!(merge_equivalent_flops(&mut m), 0);
+        assert_eq!(merge_bisimilar_flops(&mut m), 0);
+        let mut same_enable = m.clone();
+        same_enable.flops[1].enable = Some(enable_a);
+        assert!(modules_sequentially_equivalent(&m, &m));
+        assert!(!modules_sequentially_equivalent(&m, &same_enable));
+        assert_ne!(
+            crate::metrics::canonical_module_signature(&m),
+            crate::metrics::canonical_module_signature(&same_enable)
+        );
+        assert_eq!(merge_equivalent_flops(&mut same_enable), 1);
+
+        assert_eq!(compact_node_ids(&mut m), 1);
+        validate(&m).unwrap();
+        let enable = m.flops[0].enable.unwrap();
+        assert_eq!(enable, enable_a - 1);
+        assert!(matches!(
+            &m.nodes[enable as usize],
+            Node::Gate {
+                op: GateOp::Not,
+                ..
+            }
+        ));
+        let cone = module_support_cones(&m, Some("flop:0"));
+        assert_eq!(cone.results[0].support_inputs, ["a", "i_4"]);
+        assert_eq!(cone.results[0].cone_depth, 1);
+        assert_eq!(
+            module_longest_path(&m, Some("flop:0")).longest_path[0].path[0].node,
+            enable
+        );
+        assert_eq!(
+            module_flop_provenance(&m, Some("flop:0")).flop_provenance[0].enable_node,
+            Some(enable)
+        );
     }
 
     #[test]
@@ -3362,6 +3434,7 @@ mod tests {
             q: q0_node,
             reset_val: 0,
             reset_kind,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -3372,6 +3445,7 @@ mod tests {
             q: q1_node,
             reset_val: 0,
             reset_kind,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -4672,6 +4746,7 @@ mod tests {
                 q,
                 reset_val,
                 reset_kind: ResetKind::Async,
+                enable: None,
                 kind: FlopKind::ZeroDefault,
                 mux: FlopMux::None,
             });
@@ -5253,6 +5328,7 @@ mod tests {
             q,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -6121,6 +6197,7 @@ mod tests {
             q: 1,
             reset_val: reset0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -6131,6 +6208,7 @@ mod tests {
             q: 2,
             reset_val: reset1,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::QFeedback,
             mux: FlopMux::OneHot(vec![]),
         });
@@ -6184,6 +6262,7 @@ mod tests {
             q: 0,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -6194,6 +6273,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::QFeedback,
             mux: FlopMux::OneHot(vec![]),
         });
@@ -6256,6 +6336,7 @@ mod tests {
             q: 0,
             reset_val,
             reset_kind,
+            enable: None,
             kind: FlopKind::QFeedback,
             mux: FlopMux::None,
         });
@@ -6266,6 +6347,7 @@ mod tests {
             q: 1,
             reset_val,
             reset_kind,
+            enable: None,
             kind: FlopKind::QFeedback,
             mux: FlopMux::None,
         });
@@ -6317,6 +6399,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::QFeedback,
             mux: FlopMux::None,
         });
@@ -6327,6 +6410,7 @@ mod tests {
             q: 2,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -6379,6 +6463,7 @@ mod tests {
             q: 0,
             reset_val: reset0,
             reset_kind,
+            enable: None,
             kind: FlopKind::QFeedback,
             mux: FlopMux::None,
         });
@@ -6389,6 +6474,7 @@ mod tests {
             q: 1,
             reset_val: reset1,
             reset_kind,
+            enable: None,
             kind: FlopKind::QFeedback,
             mux: FlopMux::None,
         });
@@ -6449,6 +6535,7 @@ mod tests {
             q: 2,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -6459,6 +6546,7 @@ mod tests {
             q: 3,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -6627,6 +6715,7 @@ mod tests {
             q: 2,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -6637,6 +6726,7 @@ mod tests {
             q: 3,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });

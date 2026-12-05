@@ -87,6 +87,12 @@ pub enum ValidateError {
         field: &'static str,
         node: NodeId,
     },
+    #[error("flop {flop} enable node {node} has width {width}, expected one bit")]
+    FlopEnableWidthMismatch {
+        flop: FlopId,
+        node: NodeId,
+        width: u32,
+    },
     #[error("instance table slot {index} stores id {id} (expected {expected})")]
     InstanceIdMismatch {
         index: usize,
@@ -320,6 +326,22 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
                 field: "d",
                 node: d,
             });
+        }
+        if let Some(enable) = flop.enable {
+            let Some(node) = m.nodes.get(enable as usize) else {
+                return Err(ValidateError::UndefinedFlopNode {
+                    flop: flop.id,
+                    field: "enable",
+                    node: enable,
+                });
+            };
+            if node.width() != 1 {
+                return Err(ValidateError::FlopEnableWidthMismatch {
+                    flop: flop.id,
+                    node: enable,
+                    width: node.width(),
+                });
+            }
         }
         if !node_exists(m, flop.q) {
             return Err(ValidateError::UndefinedFlopNode {
@@ -1323,6 +1345,7 @@ mod tests {
             q,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });

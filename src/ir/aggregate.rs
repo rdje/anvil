@@ -288,6 +288,7 @@ mod tests {
             q: 0,
             reset_val: 0,
             reset_kind: crate::ir::ResetKind::Async,
+            enable: None,
             kind: crate::ir::FlopKind::ZeroDefault,
             mux: crate::ir::FlopMux::None,
         });

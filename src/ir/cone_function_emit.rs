@@ -114,7 +114,7 @@ fn sibling_marked(m: &Module, id: NodeId) -> bool {
 /// | --- | --- |
 /// | gate graph | `nodes[..]` `Gate::operands` |
 /// | output boundary | `drives[..].1` |
-/// | flops | `flops[..].d`, `flops[..].mux` (`OneHot` arm `data`/`sel`, `Encoded` `sel`/`data`) |
+/// | flops | `flops[..].d`, `flops[..].enable`, `flops[..].mux` (`OneHot` arm `data`/`sel`, `Encoded` `sel`/`data`) |
 /// | child instances | `instances[..].inputs[..].1` |
 /// | memories | `memories[..].{we,waddr,wdata,raddr}` |
 /// | FSMs | `fsms[..].sel` |
@@ -151,8 +151,8 @@ fn compute_use_counts(m: &Module) -> Vec<u32> {
         bump(nid);
     }
     for f in &m.flops {
-        if let Some(d) = f.d {
-            bump(d);
+        for node in f.update_inputs() {
+            bump(node);
         }
         match &f.mux {
             FlopMux::None => {}

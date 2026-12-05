@@ -497,8 +497,7 @@ pub struct ReachResult {
     /// Output **port names** the source combinationally reaches (sorted,
     /// deduplicated) — i.e. the outputs whose support cone contains the source.
     pub reaches_outputs: Vec<String>,
-    /// Flop ids whose `D` cone the source combinationally reaches (sorted) —
-    /// i.e. the flops whose `"flop:<id>"` D-cone support contains the source.
+    /// Flop ids whose data or enable cone the source reaches (sorted).
     pub reaches_flops: Vec<u32>,
     /// Total fan-out target count: `reaches_outputs.len() + reaches_flops.len()`.
     pub fanout_targets: usize,
@@ -535,6 +534,9 @@ pub struct FlopProvenance {
     /// Whether the flop has a `D` cone (`Flop::d.is_some()`); a dead/undriven
     /// flop has none.
     pub has_d: bool,
+    /// The one-bit condition for capturing D, when the flop has an enable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enable_node: Option<NodeId>,
 }
 
 /// Where one module sits in a design's instance graph — the
@@ -1307,12 +1309,12 @@ pub fn design_flop_dependencies(design: &Design, target: Option<&str>) -> Derive
 /// build the whole register graph, then emit the requested [`FlopDependencies`].
 ///
 /// Step 1 reuses the **same** cone machinery `output_support` uses: each flop's
-/// `D`-cone `support_flops` are its direct register **predecessors**. Step 2 takes
+/// data and enable `support_flops` are its direct register **predecessors**. Step 2 takes
 /// the transpose of that relation (`B ∈ depends_on(A)` ⇔ `A ∈ driven(B)`) to get
 /// successors — exactly the inversion [`input_reach_with`] performs, restricted to
 /// flop sources/targets — so the two directions cannot drift and there is no second
 /// walker / re-derived boundary rule. `self_dependent` is `flop ∈ depends_on_flops`
-/// (a register whose `Q` feeds its own `D` combinationally). Cost is
+/// (a register whose `Q` feeds its own data or enable combinationally). Cost is
 /// `O(flops × cone)`, bounded by module size (a read-only analysis).
 fn flop_dependencies_with(
     m: &Module,
@@ -1322,12 +1324,12 @@ fn flop_dependencies_with(
     let mut flops: Vec<&Flop> = m.flops.iter().collect();
     flops.sort_by_key(|f| f.id); // deterministic, independent of vec order
 
-    // 1. Predecessors: each flop's D-cone support_flops. 2. Successors: the
+    // 1. Predecessors: each flop's update support_flops. 2. Successors: the
     //    transpose. Sorted sets ⇒ deterministic bytes.
     let mut predecessors: BTreeMap<u32, BTreeSet<u32>> = BTreeMap::new();
     let mut successors: BTreeMap<u32, BTreeSet<u32>> = BTreeMap::new();
     for f in &flops {
-        let cone = build_cone(m, format!("flop:{}", f.id), f.d, fmt);
+        let cone = build_cone(m, format!("flop:{}", f.id), f.update_inputs(), fmt);
         let preds: BTreeSet<u32> = cone.support_flops.iter().copied().collect();
         for &p in &preds {
             successors.entry(p).or_default().insert(f.id);
@@ -2136,16 +2138,20 @@ fn longest_path_with(
         Some(t) => {
             // An explicit, resolvable target yields exactly one path; an unresolvable
             // target yields none (→ `-32602` at the MCP layer).
-            if let Some((canonical, root)) = resolve_target(m, t) {
-                paths.push(build_longest_path(m, canonical, root, fmt));
+            if let Some((canonical, roots)) = resolve_target(m, t) {
+                paths.push(build_longest_path(
+                    m,
+                    canonical,
+                    roots.into_iter().flatten(),
+                    fmt,
+                ));
             }
         }
     }
     longest_path_analysis(paths)
 }
 
-/// Build one [`LongestPath`] for `target`, rooted at `root` (the driving node, or `None` for
-/// an undriven target ⇒ an empty path with no leaf).
+/// Build one [`LongestPath`] for `target` from its driving nodes.
 ///
 /// Two pure passes over the existing graph:
 /// 1. [`node_depth`] — the memoized max gate-depth of every node reachable from `root` (the
@@ -2160,10 +2166,17 @@ fn longest_path_with(
 fn build_longest_path(
     m: &Module,
     target: String,
-    root: Option<NodeId>,
+    roots: impl IntoIterator<Item = NodeId>,
     fmt: &dyn Fn(InstanceId, PortId) -> String,
 ) -> LongestPath {
-    let Some(root) = root else {
+    // Pass 1: max gate-depth per node (mirrors `visit`'s depth recurrence exactly).
+    let mut depth_memo: HashMap<NodeId, usize> = HashMap::new();
+    let Some(root) = roots.into_iter().max_by_key(|&node| {
+        (
+            node_depth(m, node, &mut depth_memo),
+            std::cmp::Reverse(node),
+        )
+    }) else {
         // Undriven target: nothing to walk.
         return LongestPath {
             target,
@@ -2172,9 +2185,6 @@ fn build_longest_path(
             leaf: None,
         };
     };
-    // Pass 1: max gate-depth per node (mirrors `visit`'s depth recurrence exactly).
-    let mut depth_memo: HashMap<NodeId, usize> = HashMap::new();
-    node_depth(m, root, &mut depth_memo);
     // Pass 2: greedy max-depth descent, deterministic tie-break (smallest operand node id).
     let mut path: Vec<PathStep> = Vec::new();
     let mut cur = root;
@@ -2324,7 +2334,7 @@ fn node_reach_with(m: &Module, target: Option<&str>) -> DerivedAnalysis {
                 }
             }
         }
-        // Classify boundary sinks: output ports + flop D cones whose root node is in the closure.
+        // Classify output and flop update sinks whose driver is in the closure.
         let mut reaches_outputs: BTreeSet<String> = BTreeSet::new();
         for p in &m.outputs {
             if let Some(d) = driver_of_port(m, p.id) {
@@ -2335,10 +2345,8 @@ fn node_reach_with(m: &Module, target: Option<&str>) -> DerivedAnalysis {
         }
         let mut reaches_flops: BTreeSet<u32> = BTreeSet::new();
         for f in &m.flops {
-            if let Some(d) = f.d {
-                if seen.contains(&d) {
-                    reaches_flops.insert(f.id);
-                }
+            if f.update_inputs().any(|node| seen.contains(&node)) {
+                reaches_flops.insert(f.id);
             }
         }
         let reaches_outputs: Vec<String> = reaches_outputs.into_iter().collect();
@@ -2600,17 +2608,19 @@ fn gate_reach_height(
 }
 
 /// Whether node `n` drives a **boundary sink** directly: it is the driver of some output port, or
-/// it is some flop's `D` input. The forward-walk terminal predicate (the `node_reach` sink set,
+/// it drives a flop's data or enable input. The forward-walk terminal predicate (the `node_reach` sink set,
 /// node-side).
 fn drives_sink(m: &Module, n: NodeId) -> bool {
     m.outputs.iter().any(|p| driver_of_port(m, p.id) == Some(n))
-        || m.flops.iter().any(|f| f.d == Some(n))
+        || m.flops
+            .iter()
+            .any(|f| f.update_inputs().any(|node| node == n))
 }
 
 /// The single representative boundary **sink** node `n` drives, in the `output_support` /
 /// `longest_path` target namespace (so it re-addresses a follow-up query): the
 /// lexicographically-smallest output **port name** with driver `n`, else `"flop:<id>"` for the
-/// smallest flop id whose `D` is `n`, else `None` (n drives no sink). Used for both the terminal
+/// smallest flop id with data or enable node `n`, else `None`. Used for both the terminal
 /// gate and the direct-leaf case.
 fn pick_sink(m: &Module, n: NodeId) -> Option<String> {
     if let Some(name) = m
@@ -2624,7 +2634,7 @@ fn pick_sink(m: &Module, n: NodeId) -> Option<String> {
     }
     m.flops
         .iter()
-        .filter(|f| f.d == Some(n))
+        .filter(|f| f.update_inputs().any(|node| node == n))
         .map(|f| f.id)
         .min()
         .map(|id| format!("flop:{id}"))
@@ -2821,6 +2831,7 @@ fn flop_provenance_of(f: &Flop) -> FlopProvenance {
         mux_kind: mux_kind.to_string(),
         mux_arms,
         has_d: f.d.is_some(),
+        enable_node: f.enable,
     }
 }
 
@@ -2843,8 +2854,8 @@ fn support_cones_with(
         Some(t) => {
             // An explicit, resolvable target yields exactly one cone; an
             // unresolvable target yields none (→ `-32602` at the MCP layer).
-            if let Some((canonical, root)) = resolve_target(m, t) {
-                results.push(build_cone(m, canonical, root, fmt));
+            if let Some((canonical, roots)) = resolve_target(m, t) {
+                results.push(build_cone(m, canonical, roots.into_iter().flatten(), fmt));
             }
         }
     }
@@ -2900,7 +2911,7 @@ fn input_reach_with(
         }
     }
     for f in &m.flops {
-        let cone = build_cone(m, format!("flop:{}", f.id), f.d, fmt);
+        let cone = build_cone(m, format!("flop:{}", f.id), f.update_inputs(), fmt);
         for src in cone_support_keys(&cone) {
             reach.entry(src).or_default().flops.insert(f.id);
         }
@@ -3008,29 +3019,28 @@ fn driver_of_port(m: &Module, port: PortId) -> Option<NodeId> {
         .map(|(_, n)| *n)
 }
 
-/// Resolve a target string to `(canonical target, root node)`:
-/// * `"flop:<id>"` ⇒ that flop's `d` (which may be `None`), if the id exists.
+/// Resolve a target string to its canonical name and driving nodes.
+/// * `"flop:<id>"` ⇒ that flop's data and optional enable, if the id exists.
 /// * an output **port name** ⇒ its driving node (which may be absent).
 ///
 /// Returns `None` only when the target is genuinely unknown (an unrecognised
 /// name, or a `"flop:<id>"` whose id has no flop), so the caller can tell
 /// "unknown target" from "known target, empty cone".
-fn resolve_target(m: &Module, target: &str) -> Option<(String, Option<NodeId>)> {
+fn resolve_target(m: &Module, target: &str) -> Option<(String, [Option<NodeId>; 2])> {
     if let Some(rest) = target.strip_prefix("flop:") {
         let id: u32 = rest.parse().ok()?;
         let flop = m.flops.iter().find(|f| f.id == id)?;
-        return Some((format!("flop:{id}"), flop.d));
+        return Some((format!("flop:{id}"), [flop.d, flop.enable]));
     }
     let p = m.outputs.iter().find(|p| p.name == target)?;
-    Some((p.name.clone(), driver_of_port(m, p.id)))
+    Some((p.name.clone(), [driver_of_port(m, p.id), None]))
 }
 
-/// Build one [`SupportCone`] for `target`, rooted at `root` (the driving node,
-/// or `None` for an undriven target ⇒ an empty cone).
+/// Build one [`SupportCone`] for `target` by visiting each of its drivers.
 fn build_cone(
     m: &Module,
     target: String,
-    root: Option<NodeId>,
+    roots: impl IntoIterator<Item = NodeId>,
     fmt: &dyn Fn(InstanceId, PortId) -> String,
 ) -> SupportCone {
     let mut inputs: BTreeSet<String> = BTreeSet::new();
@@ -3038,19 +3048,22 @@ fn build_cone(
     let mut insts: BTreeSet<String> = BTreeSet::new();
     let mut visited: BTreeSet<NodeId> = BTreeSet::new();
     let mut depth_memo: HashMap<NodeId, usize> = HashMap::new();
-    let cone_depth = match root {
-        Some(r) => visit(
-            m,
-            r,
-            &mut inputs,
-            &mut flops,
-            &mut insts,
-            &mut visited,
-            &mut depth_memo,
-            fmt,
-        ),
-        None => 0,
-    };
+    let cone_depth = roots
+        .into_iter()
+        .map(|root| {
+            visit(
+                m,
+                root,
+                &mut inputs,
+                &mut flops,
+                &mut insts,
+                &mut visited,
+                &mut depth_memo,
+                fmt,
+            )
+        })
+        .max()
+        .unwrap_or(0);
     SupportCone {
         target,
         support_inputs: inputs.into_iter().collect(),
@@ -3252,6 +3265,7 @@ mod tests {
             q: 2,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -3588,6 +3602,7 @@ mod tests {
             q: 2,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -3783,6 +3798,7 @@ mod tests {
             q: 0,
             reset_val: 0,
             reset_kind: ResetKind::None,
+            enable: None,
             kind: FlopKind::QFeedback,
             mux: FlopMux::None,
         });
@@ -3793,6 +3809,7 @@ mod tests {
             q: 1,
             reset_val: 5,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::OneHot(vec![MuxArm { data: 0, sel: 1 }, MuxArm { data: 0, sel: 1 }]),
         });
@@ -3839,6 +3856,7 @@ mod tests {
             q: 1,
             reset_val: 1,
             reset_kind: ResetKind::Sync,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::Encoded {
                 sel: 0,
@@ -3892,6 +3910,7 @@ mod tests {
             q: 0,
             reset_val: 0,
             reset_kind: ResetKind::None,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -3916,6 +3935,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::QFeedback,
             mux: FlopMux::None,
         });
@@ -4211,6 +4231,7 @@ mod tests {
             q,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         };
@@ -4398,6 +4419,7 @@ mod tests {
             q: 3,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -4687,6 +4709,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -5044,6 +5067,7 @@ mod tests {
             q: 2,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -5731,6 +5755,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -6187,6 +6212,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -6468,6 +6494,7 @@ mod tests {
             q: 2,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -6521,6 +6548,7 @@ mod tests {
             q: 1,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });
@@ -6829,6 +6857,7 @@ mod tests {
             q: 2,
             reset_val: 0,
             reset_kind: ResetKind::Async,
+            enable: None,
             kind: FlopKind::ZeroDefault,
             mux: FlopMux::None,
         });

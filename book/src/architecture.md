@@ -400,7 +400,7 @@ pub enum GateOp {
 }
 pub enum FlopKind { ZeroDefault, QFeedback }
 pub enum FlopMux { None, OneHot(Vec<MuxArm>), Encoded { sel, data } }
-pub struct Flop { id, width, d, q, reset_val, reset_kind, kind, mux }
+pub struct Flop { id, width, d, q, reset_val, reset_kind, enable, kind, mux }
 pub struct DepSet(BTreeSet<u32>);
 
 // config.rs
