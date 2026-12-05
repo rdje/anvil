@@ -883,6 +883,12 @@ compiler rejection itself is the intended result. For a failure expectation,
 the probe verifies the baseline before editing. It restores the edited file
 and prints its local transcript path.
 
+The pass-order control checks the reported reason alongside the exit status.
+A disagreement between the generator lanes and a missing definition both
+return status 2. The control checks the diagnostic for each case. Its
+missing-definition case renames the Rust constant and all its references so
+the census reaches that check after a successful build.
+
 For an interrupted probe, run `scripts/negative_control.sh restore FILE`
 with the same checkout-relative subject name. Keep `.cache/negative-control/`
 with the checkout when moving it with a pending edit. The backup stores the

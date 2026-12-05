@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`, `TRUST-HARDENING.70`, `TRUST-HARDENING.71`, `TRUST-HARDENING.72`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`, `TRUST-HARDENING.70`, `TRUST-HARDENING.71`, `TRUST-HARDENING.72`, `TRUST-HARDENING.73`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -717,11 +717,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.43 — track downstream compiler follow-up`
 
 - ID: `TRUST-HARDENING.44`
-  Status: `pending`
+  Status: `done`
   Goal: `Determine whether remaining negative controls can share a strict transcript check.`
   Acceptance: `TRUST-HARDENING.22a provides named Rust test and explicit compiler expectations. Inspect scripts/control_authority_declarations.sh, control_operation_declarations.sh, control_pass_order_claims.sh and control_task_part_pressure_probe.py. Determine whether a distinct required transcript line can express each control's existing contract, including its check of ordinary failures. Delegate only equivalent checks and prove one comparison. This instrument remains behind product work unless a void control becomes a blocker.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. The original D1 removed the definition alone, so the real check exited 2 after Cargo 101 and E0425. The corrected edit renames the Rust references as well, so D1 reaches the missing-definition diagnostic. The wrapper now requires the pass-order breach diagnostic for exit 1 and distinct reasons for the two exit-2 rows. All ten rows pass with real Cargo in an isolated copy. Under a fixture that makes only D1's Cargo invocation fail with an unrelated error, the old wrapper accepts all ten and the new wrapper rejects just D1 even though the check still exits 2. All four subjects return to their original bytes and Git modes. The authority and operation controls both use exit 1 for several declarations and intentional floor failures, so they need row-specific oracles. The task-part pressure probe already checks stderr for selected rows and asserts JSON values, raw-file identities and sweeps. A generic full probe would lose those contracts. .73 owns the declaration wrappers' separate restoration defect.`
+  Commit: `TRUST-HARDENING.44 — verify pass-order control diagnostics`
 
 - ID: `TRUST-HARDENING.45`
   Status: `done`
@@ -971,6 +971,13 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `2026-12-05. The revised test requests width 2 from a 4-bit valid input and an 8-bit stale constant. It proves there is no width-2 entry and verifies the returned slice takes its bits from the valid input. The exact test passes with the filter intact. Replacing only the fallback's node check with an index check makes the exact test panic at the adapter's Node::Constant guard. Tier 1 keeps its normal predicate. The probe restored src/gen/cone/terminals.rs byte-for-byte at its original mode. Pinned hygiene and mdBook checks and live-doc containment pass.`
   Commit: `TRUST-HARDENING.72 — exercise the width-adapter filter`
 
+- ID: `TRUST-HARDENING.73`
+  Status: `pending`
+  Goal: `Fail safely when a declaration control cannot restore its subject.`
+  Acceptance: `Both the authority and operation declaration wrappers ignore a nonzero restore result and force mode 755 on an executable after the restore. A focused fixture using each original row function returned an expected status 1 from the check and failed the restore. Both rows reported PASS while the subject remained mutated and changed from mode 700 to 755. Fail the suite on an unsuccessful restore, leave recovery data available, and let the existing verified restorer own the original mode. Prove the normal and refusal paths without leaving a live subject changed.`
+  Verification: `2026-12-05 baseline. The two extracted row functions reproduced false PASS and a mode change 700 to 755 against the simulated restore refusal in a local scratch fixture.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
@@ -982,7 +989,8 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
 | 28 | `TRUST-HARDENING.43` | `deferred` | Vendor follow-up owns the optional-configuration faults. Recheck compatibility after an upstream disposition. |
-| 29 | `TRUST-HARDENING.44` | `pending` | Compare strict transcript checks for the remaining control wrappers after product work. |
+| 29 | `TRUST-HARDENING.44` | `done` | The pass-order wrapper distinguishes its three failure reasons and rejects an unrelated equal-status error. |
+| 29.1 | `TRUST-HARDENING.73` | `pending` | Stop declaration control suites on failed restoration and retain the saved file mode. |
 | 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
 | 29.7 | `TRUST-HARDENING.15c` | `pending` | Add a repeatable advisory check for the locked dependencies. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
@@ -1122,6 +1130,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.44` | Four-wrapper contract comparison, ten real pass-order rows, equal-status comparison, restoration and pinned mdBook. | Original D1 failed during compilation. The corrected D1 reaches the missing-definition check, and only the old wrapper accepts the unrelated failure. |
 | `2026-12-05` | `TRUST-HARDENING.43` | Reviewed existing observations and downstream verdict documentation. | The two optional-configuration findings remain open for vendor follow-up. |
 | `2026-12-05` | `TRUST-HARDENING.19d` | Both emitter call sites, two before-and-after tests, and pinned mdBook. | Literal reduction and dynamic part-select emission both pass. |
 | `2026-12-05` | `TRUST-HARDENING.19c` | Independent Rust caller and two public CLI alias comparisons. | The Rust builder is exported and executable. The CLI alias still emits interleaved RTL. |
@@ -1225,6 +1234,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.44` | `TRUST-HARDENING.44 — verify pass-order control diagnostics` | Keeps the row contracts and repairs the missing-definition case. |
 | `TRUST-HARDENING.43` | `TRUST-HARDENING.43 — track downstream compiler follow-up` | Records the pending vendor disposition and compatibility recheck. |
 | `TRUST-HARDENING.19d` | `TRUST-HARDENING.19d — remove unused for-fold source temporary` | The procedural loop indexes the existing packed signal. |
 | `TRUST-HARDENING.19c` | `TRUST-HARDENING.19c — document the exported graph-first builder` | Records the direct Rust entry point and the pending API decision. |

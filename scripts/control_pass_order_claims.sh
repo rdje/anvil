@@ -13,8 +13,9 @@
 # AND ONE MORE, WHICH THIS DOCTRINE NEEDS MORE THAN MOST: a nonzero exit is not
 # automatically "the check fired". `control_markdown_tables.sh` reported four
 # PASSes it had not earned because a syntax error made bash exit 2 on every case.
-# This check has THREE outcomes by design — 1 is a breach, 2 is "the derivation
-# could not be made" — so every row discriminates the CODE, never merely nonzero.
+# This check has three outcomes: 0 is clean, 1 is a breach, and 2 means the
+# derivation could not be made. The failure rows also require the diagnostic
+# that identifies their reason, since several failures share each status.
 #
 # THE CARRIER IS THE ORDER, NOT THE PROSE, wherever a row can be written that
 # way. The defect this doctrine exists to catch arrives by REORDERING A PASS in a
@@ -48,12 +49,8 @@ pass=0; fail=0
 # (`NEGATIVE-CONTROL-MODE-FIDELITY.1`), and a restore VERIFIED against the backup in
 # bytes AND in mode.
 #
-# WHAT IS DELIBERATELY *NOT* DELEGATED: `negative_control.sh probe`. It collapses a
-# run to `fires`/`silent`, and this check has THREE outcomes by design — rows A2 and
-# D1 both expect `2`, for different reasons. So `apply`/`restore` come from the
-# instrument and the VERDICT logic stays here. The shared tool is untouched; its
-# blast radius is every control in the repository and its owner is
-# `NEGATIVE-CONTROL-MODE-FIDELITY`.
+# The mutation marker, cleanup assertion, and pass-order diagnostics belong
+# to this wrapper. The shared tool owns applying and restoring each mutation.
 #
 # The array still exists, and for the reason it always did: a row may only mutate a
 # file the EXIT trap below knows about, so a mutation cannot escape the restore.
@@ -101,9 +98,13 @@ if [ "$baseline_rc" -ne 0 ]; then
 fi
 printf 'baseline: unmutated tree is SILENT (exit 0) — rows are interpretable\n\n'
 
-# probe <name> <expect-exit> <file> <perl-substitution> <marker-that-must-appear>
+# probe <name> <expect-exit> <file> <perl-substitution> <marker> [diagnostic]
 probe() {
   local name="$1" want="$2" file="$3" expr="$4" marker="$5"
+  local diagnostic="${6:-}"
+  if [ "$want" -eq 1 ]; then
+    diagnostic='that is not last in the order src/gen/mod.rs runs:'
+  fi
   local f in_subjects=0
   for f in "${SUBJECTS[@]}"; do [ "$f" = "$file" ] && in_subjects=1; done
   if [ "$in_subjects" -eq 0 ]; then
@@ -165,13 +166,18 @@ probe() {
     printf '\n// seam: an unbacked-up mutation\n' >> "$file"
   fi
 
-  if [ "$rc" -eq "$want" ]; then
-    printf 'ok      %-46s exit %d\n' "$name" "$rc"
-    pass=$((pass+1))
-  else
+  if [ "$rc" -ne "$want" ]; then
     printf 'FAIL    %-46s expected exit %d, got %d\n' "$name" "$want" "$rc"
     printf '%s\n' "$out" | sed 's/^/          /'
     fail=$((fail+1))
+  elif [ -n "$diagnostic" ] && ! grep -Fq -- "$diagnostic" <<<"$out"; then
+    printf 'FAIL    %-46s exit %d without the expected diagnostic: %s\n' \
+      "$name" "$rc" "$diagnostic"
+    printf '%s\n' "$out" | sed 's/^/          /'
+    fail=$((fail+1))
+  else
+    printf 'ok      %-46s exit %d\n' "$name" "$rc"
+    pass=$((pass+1))
   fi
 }
 
@@ -191,7 +197,8 @@ probe "A1 last two projections swapped" 1 "$GEN" \
 probe "A2 lanes disagree on a shared pass => exit 2" 2 "$GEN" \
   's/(\n\s+crate::ir::case_qualifier::annotate_case_qualifiers\()/\n        \/\/ moved\1/;
    s/(fn generate_design\(&mut self\)[^\n]*\n)/$1        crate::ir::case_qualifier::annotate_case_qualifiers(m);\n/' \
-  'crate::ir::case_qualifier::annotate_case_qualifiers(m);'
+  'crate::ir::case_qualifier::annotate_case_qualifiers(m);' \
+  'pass_order_census: the generator lanes do not run their shared annotate passes in the same order'
 
 echo
 echo "=== B. THE SENTENCE IS THE CARRIER — the order is untouched ==="
@@ -236,12 +243,12 @@ probe "C4 a prose-only subject is report-only, not gated" 0 "$BOOK" \
 echo
 echo "=== D. THE CHECK ITSELF MUST BE ABLE TO BREAK LOUDLY ==="
 
-# Remove the one definition the census reads instead of re-typing. This is the
-# vacuity probe: the derivation becomes impossible, and the check must say so
-# (2) rather than report a clean tree (0).
+# Rename the definition and its Rust references together. The crate still
+# builds, so the census reaches its own missing-definition check.
 probe "D1 VERSION_GATED_EMIT_SURFACE gone => exit 2" 2 "$CFG" \
-  's/pub const VERSION_GATED_EMIT_SURFACE/pub const RENAMED_AWAY_BY_CONTROL/' \
-  'pub const RENAMED_AWAY_BY_CONTROL'
+  's/\bVERSION_GATED_EMIT_SURFACE\b/RENAMED_AWAY_BY_CONTROL/g' \
+  'pub const RENAMED_AWAY_BY_CONTROL' \
+  'pass_order_census: VERSION_GATED_EMIT_SURFACE is not defined in src/config.rs'
 
 echo
 printf '%d row(s) PASS, %d FAIL\n' "$pass" "$fail"

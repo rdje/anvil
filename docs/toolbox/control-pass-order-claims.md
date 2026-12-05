@@ -28,6 +28,11 @@ one of them.
 
 ## Output
 
+Each failure row requires its pass-order diagnostic as well as the expected
+exit status. Row A2 identifies disagreement between generator lanes. Row D1
+renames the constant and its references together so the crate builds and the
+census reaches its missing-definition check.
+
 Ten rows in four groups, then the restored-tree verdict:
 
 | Group | Rows | What they establish |
