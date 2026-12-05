@@ -139,6 +139,10 @@ struct Cli {
     #[arg(long)]
     flop_forms_gate: bool,
 
+    /// Require every signed scalar operation in each construction strategy.
+    #[arg(long)]
+    signed_operators_gate: bool,
+
     /// Elevate the run to the repo-owned per-version SystemVerilog gate
     /// (`SV-VERSION-TARGETING.2b.2b`): sweep the three IEEE 1800 targets
     /// (2012/2017/2023) over a focused corpus, run Verilator in the
@@ -1266,6 +1270,7 @@ enum ScenarioSet {
     /// design across all three construction strategies.
     SignoffKnobSweep,
     FlopForms,
+    SignedOperators,
     /// `SV-VERSION-TARGETING.2b.2b` — the repo-owned per-version
     /// acceptance gate. Sweeps the three IEEE 1800 emission targets
     /// (2012/2017/2023) over a focused comb-leaf / seq-leaf / recursive
@@ -1527,6 +1532,7 @@ struct MatrixReport {
     #[serde(default)]
     signoff_knob_sweep_gate: bool,
     flop_forms_gate: bool,
+    signed_operators_gate: bool,
     /// `SV-VERSION-TARGETING.2b.2b` — whether `--sv-version-gate` drove
     /// this run. When `true`, every scenario carries a non-default
     /// `sv_version` only via the sweep, Verilator ran in the matching
@@ -1831,7 +1837,15 @@ fn main() -> Result<()> {
 
     let share_sweep = (scenario_set == ScenarioSet::Phase2Share)
         .then(|| summarize_share_sweep(&scenario_reports));
-    let coverage_gaps = compute_coverage_gaps(scenario_set, &global_coverage, share_sweep.as_ref());
+    let mut coverage_gaps =
+        compute_coverage_gaps(scenario_set, &global_coverage, share_sweep.as_ref());
+    if scenario_set == ScenarioSet::SignedOperators {
+        coverage_gaps.extend(
+            scenario_reports
+                .iter()
+                .flat_map(|report| signed_operator_coverage_gaps(&report.name, &report.coverage)),
+        );
+    }
     let report = MatrixReport {
         base_seed: cli.base_seed,
         modules_per_scenario: plan.modules_per_scenario,
@@ -1845,6 +1859,7 @@ fn main() -> Result<()> {
         phase4_hierarchy_gate: cli.phase4_hierarchy_gate,
         signoff_knob_sweep_gate: cli.signoff_knob_sweep_gate,
         flop_forms_gate: cli.flop_forms_gate,
+        signed_operators_gate: cli.signed_operators_gate,
         sv_version_gate: cli.sv_version_gate,
         function_emit_gate: cli.function_emit_gate,
         generate_loop_gate: cli.generate_loop_gate,
@@ -2083,6 +2098,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(1),
     },
     GateSpec {
+        flag: "--signed-operators-gate",
+        enabled: |c| c.signed_operators_gate,
+        scenario_set: ScenarioSet::SignedOperators,
+        unit_floor: UnitFloor::PerScenario(2),
+    },
+    GateSpec {
         flag: "--sv-version-gate",
         enabled: |c| c.sv_version_gate,
         scenario_set: ScenarioSet::SvVersionSweep,
@@ -2218,6 +2239,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::Phase4Hierarchy => build_phase4_hierarchy_scenarios(base_seed)?,
         ScenarioSet::SignoffKnobSweep => build_signoff_knob_sweep_scenarios(base_seed)?,
         ScenarioSet::FlopForms => build_flop_forms_scenarios(base_seed)?,
+        ScenarioSet::SignedOperators => build_signed_operator_scenarios(base_seed)?,
         ScenarioSet::SvVersionSweep => build_sv_version_sweep_scenarios(base_seed)?,
         ScenarioSet::FunctionEmitSweep => build_function_emit_sweep_scenarios(base_seed)?,
         ScenarioSet::GenerateLoopSweep => build_generate_loop_sweep_scenarios(base_seed)?,
@@ -4329,6 +4351,43 @@ fn build_flop_forms_scenarios(seed: u64) -> Result<Vec<Scenario>> {
         )?);
     }
     Ok(scenarios)
+}
+
+fn build_signed_operator_scenarios(seed: u64) -> Result<Vec<Scenario>> {
+    [
+        ConstructionStrategy::Sequential,
+        ConstructionStrategy::Shuffled,
+        ConstructionStrategy::Interleaved,
+    ]
+    .into_iter()
+    .map(|strategy| {
+        make_scenario(
+            &format!("{}_signed_operators", strategy_slug(strategy)),
+            "Mixed-width combinational cones with signed scalar generation enabled.",
+            Config {
+                seed,
+                construction_strategy: strategy,
+                min_inputs: 6,
+                max_inputs: 6,
+                min_outputs: 48,
+                max_outputs: 48,
+                // One-bit targets admit signed comparison. Wider targets admit
+                // the other signed operators.
+                min_width: 1,
+                max_width: 8,
+                max_depth: 4,
+                signed_arithmetic_prob: 1.0,
+                flop_prob: 0.0,
+                comb_mux_prob: 0.0,
+                case_mux_prob: 0.0,
+                casez_mux_prob: 0.0,
+                for_fold_prob: 0.0,
+                priority_encoder_prob: 0.0,
+                ..Config::default()
+            },
+        )
+    })
+    .collect()
 }
 
 /// `STRUCTURED-EMISSION-EXPANSION.2b.2b` — the repo-owned combinational
@@ -10418,6 +10477,23 @@ fn summarize_share_sweep(scenarios: &[ScenarioReport]) -> ShareSweepSummary {
     summary
 }
 
+fn signed_operator_coverage_gaps(scenario: &str, coverage: &CoverageSummary) -> Vec<String> {
+    [
+        "signed_resize",
+        "signed_lt",
+        "ashl",
+        "ashr",
+        "signed_add",
+        "signed_sub",
+        "signed_mul",
+        "signed_neg",
+    ]
+    .into_iter()
+    .filter(|kind| !coverage.gate_kinds.contains(*kind))
+    .map(|kind| format!("{scenario} never retained {kind}"))
+    .collect()
+}
+
 fn compute_coverage_gaps(
     scenario_set: ScenarioSet,
     coverage: &CoverageSummary,
@@ -10471,6 +10547,11 @@ fn compute_coverage_gaps(
         if !coverage.construction_strategies.contains(strategy) {
             gaps.push(format!("missing construction strategy {strategy}"));
         }
+    }
+
+    if scenario_set == ScenarioSet::SignedOperators {
+        // Signed operators are checked separately in each scenario report.
+        return gaps;
     }
 
     if scenario_set == ScenarioSet::FlopForms {
@@ -10844,6 +10925,7 @@ fn compute_coverage_gaps(
         // generate-loop, task-emit, and cone-function gates return above.
         ScenarioSet::SignoffKnobSweep
         | ScenarioSet::FlopForms
+        | ScenarioSet::SignedOperators
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -10882,6 +10964,7 @@ fn compute_coverage_gaps(
         // generate-loop, task-emit, and cone-function gates return above.
         ScenarioSet::SignoffKnobSweep
         | ScenarioSet::FlopForms
+        | ScenarioSet::SignedOperators
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11705,6 +11788,7 @@ fn compute_coverage_gaps(
         // generate-loop, task-emit, and cone-function gates return above.
         ScenarioSet::SignoffKnobSweep
         | ScenarioSet::FlopForms
+        | ScenarioSet::SignedOperators
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11779,12 +11863,14 @@ fn merge_usize_count_map_into_u64(dst: &mut BTreeMap<String, u64>, src: &BTreeMa
 fn gate_kind_category(gate_kind: &str) -> &'static str {
     match gate_kind {
         "and" | "or" | "xor" | "not" => "bitwise",
-        "add" | "sub" | "mul" => "arithmetic",
-        "eq" | "neq" | "lt" | "gt" | "le" | "ge" => "compare",
+        "add" | "sub" | "mul" | "signed_add" | "signed_sub" | "signed_mul" | "signed_neg" => {
+            "arithmetic"
+        }
+        "eq" | "neq" | "lt" | "gt" | "le" | "ge" | "signed_lt" => "compare",
         "red_and" | "red_or" | "red_xor" => "reduce",
-        "shl" | "shr" => "shift",
+        "shl" | "shr" | "ashl" | "ashr" => "shift",
         "mux" | "case_mux" | "casez_mux" | "for_fold_xor" | "for_fold_or" | "for_fold_and"
-        | "for_fold_add" | "slice" | "concat" => "structural",
+        | "for_fold_add" | "slice" | "concat" | "signed_resize" => "structural",
         _ => "other",
     }
 }
@@ -11853,6 +11939,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::Phase4Hierarchy => "phase4-hierarchy",
         ScenarioSet::SignoffKnobSweep => "signoff-knob-sweep",
         ScenarioSet::FlopForms => "flop-forms",
+        ScenarioSet::SignedOperators => "signed-operators",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -11882,6 +11969,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::Phase3Structured
         | ScenarioSet::SignoffKnobSweep
         | ScenarioSet::FlopForms
+        | ScenarioSet::SignedOperators
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11940,6 +12028,7 @@ mod tests {
             phase4_hierarchy_gate: false,
             signoff_knob_sweep_gate: false,
             flop_forms_gate: false,
+            signed_operators_gate: false,
             sv_version_gate: false,
             function_emit_gate: false,
             generate_loop_gate: false,
@@ -12046,6 +12135,53 @@ mod tests {
                 "matrix never retained a flop with an explicit enable",
             ]
         );
+    }
+
+    #[test]
+    fn signed_operators_gate_checks_retention_per_strategy() {
+        let cli = Cli::try_parse_from(["tool_matrix", "--signed-operators-gate"]).unwrap();
+        let set = select_scenario_set(&cli).unwrap();
+        assert_eq!(set, ScenarioSet::SignedOperators);
+        for seed in [0, 42] {
+            let scenarios = build_scenarios(seed, set).unwrap();
+            let plan = derive_run_plan(&cli, scenarios.len());
+            assert_eq!(plan.total_modules, 6);
+            for scenario in scenarios {
+                let mut generator = Generator::new(scenario.config.clone());
+                let mut coverage = CoverageSummary::default();
+                for _ in 0..plan.modules_per_scenario {
+                    let module = generator.generate_module();
+                    anvil::ir::validate::validate(&module)
+                        .unwrap_or_else(|error| panic!("seed {seed}, {}: {error}", scenario.name));
+                    let metrics = anvil::metrics::compute(&module);
+                    assert!(metrics.num_signed_gates > 0, "{}", scenario.name);
+                    accumulate_module_coverage(&mut coverage, &metrics);
+                }
+                let gaps = signed_operator_coverage_gaps(&scenario.name, &coverage);
+                assert!(gaps.is_empty(), "{gaps:?}");
+                assert!(!coverage.gate_categories.contains("other"));
+
+                coverage.gate_kinds.remove("signed_lt");
+                assert_eq!(
+                    signed_operator_coverage_gaps(&scenario.name, &coverage),
+                    [format!("{} never retained signed_lt", scenario.name)]
+                );
+
+                let mut config = scenario.config;
+                config.signed_arithmetic_prob = 0.0;
+                let mut generator = Generator::new(config);
+                let mut unsigned = CoverageSummary::default();
+                for _ in 0..plan.modules_per_scenario {
+                    let metrics = anvil::metrics::compute(&generator.generate_module());
+                    assert_eq!(metrics.num_signed_gates, 0, "{}", scenario.name);
+                    accumulate_module_coverage(&mut unsigned, &metrics);
+                }
+                assert_eq!(
+                    signed_operator_coverage_gaps(&scenario.name, &unsigned).len(),
+                    8
+                );
+            }
+        }
     }
 
     fn temp_test_dir(label: &str) -> PathBuf {

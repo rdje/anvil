@@ -28221,3 +28221,11 @@ definitions, including a reused child definition once.
 A rejected signed self-comparison now delivers one-bit zero through its
 frame destination. The mixed-width seed 42 case exposed the generic
 fallback returning its four-bit comparand to a one-bit consumer.
+
+## 2026-12-05 — Check signed operator coverage per construction strategy
+
+The signed scalar matrix requires every signed operation within each
+strategy's retained graphs. Mixed widths give the picker opportunities
+for one-bit comparisons and wider arithmetic. The gate runs at least
+two modules per strategy and names each missing operation in its
+scenario.

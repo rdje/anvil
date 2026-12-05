@@ -535,11 +535,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7b.5.2a — preserve comparison width`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.5.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Gate the generated signed forms in each construction strategy.`
   Acceptance: `Check retained signed forms on bounded seeded cases in all three strategies. Reject a case with no signed coverage. Run the downstream plans and verify signed arithmetic in both simulators and synthesis.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. tool_matrix --signed-operators-gate --base-seed 42 --yosys-mode both --iverilog-compile --out .cache/scratch/signed-gate-7b/matrix-green uses two modules per strategy and checks all eight signed forms per scenario. The base seeds 0 and 42 each pass all six modules on Verilator 5.054, Yosys 0.68+post both plans, and Icarus 13.0 with zero warnings and gaps. Reports count 505 and 441 signed gates across the six modules. The focused Rust test validates each generated module. Removing the signed comparison name from one strategy reports that gap. Turning the signed knob off reports all eight gaps for each strategy. In the repaired seed 42 Interleaved module, Yosys lowers eleven arithmetic right shifts with signed value and unsigned amount, plus three signed comparisons with equal operand widths of 3, 4 and 7. Both plans prove the module at one step, and an inverted output control is detected and confirmed. The independent 1024-vector simulator comparison and canonical export checks are recorded in .7b.5.2a.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7b.5.2 — gate signed operators`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b.5.3`
   Status: `pending`
@@ -650,7 +650,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 2.3 | `CAPABILITY-BREADTH-EXPANSION.7b.4` | `done` | The default-off knob emits signed cones in all three strategies. |
 | 2.4 | `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | `done` | CLI and MCP report retained signed gates and shifts. |
 | 2.4.1 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2a` | `done` | Interleaved preserves the result width of a rejected signed comparison. |
-| 2.5 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | `pending` | Exercise all strategies and downstream plans. |
+| 2.5 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | `done` | All eight forms survive per strategy and pass the downstream plans. |
 | 2.6 | `CAPABILITY-BREADTH-EXPANSION.7b.5.3` | `pending` | Publish an authored inventory update from the measurements. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
@@ -852,6 +852,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | Per-strategy positive and missing-form controls, two seeded matrices, Yosys lowering and equivalence. | Each matrix passes 6 of 6 in all four columns and retains all eight operations per strategy. Both Yosys plans prove the repaired module. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2a` | Pass-boundary IR checks, frame delivery, independent sign reference in both simulators and the original RTL as a control, both Yosys plans and default exports. | Interleaved signed self-comparisons deliver one-bit zero. Both simulators pass 1024 comparisons. The original RTL fails on the sign reference. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | Signed and ordinary shift counts, legacy decoding, CLI and MCP parity and independent RTL enumeration, canonical exports and mdBook. | Default, flat and hierarchy counts are 0, 4 and 18. A child reused four times contributes its definition once. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.4` | Three strategies, old JSON and overrides, CLI and MCP parity and bounds, real tools, exhaustive generated mixed-cone replay and six exports. | Matched CLI and MCP RTL at 0.65. Both simulators match all 8192 mixed-cone inputs with a failing logical-shift control. Default bytes match. |
@@ -906,6 +907,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7b.5.2` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2 — gate signed operators` | Requires retained signed operations in each strategy. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.2a` | `CAPABILITY-BREADTH-EXPANSION.7b.5.2a — preserve comparison width` | Returns the one-bit result at Interleaved frame delivery. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.5.1` | `CAPABILITY-BREADTH-EXPANSION.7b.5.1 — count retained signed gates` | Exposes schema 1.37 counts and classifies signed shift amounts. |
 | `CAPABILITY-BREADTH-EXPANSION.7b.4` | `CAPABILITY-BREADTH-EXPANSION.7b.4 — generate signed expressions` | Exposes a shared default-off scalar decision in Config, CLI and MCP. |

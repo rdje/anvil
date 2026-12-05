@@ -2823,6 +2823,8 @@ In code (constructors / generator):
   The design total counts each emitted module definition once.
 - Interleaved frame delivery supplies a one-bit zero when it rejects a
   signed comparison of a node with itself.
+- `tool_matrix --signed-operators-gate` requires all eight retained
+  signed operator forms separately per construction strategy.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

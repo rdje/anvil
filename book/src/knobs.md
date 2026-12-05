@@ -497,6 +497,9 @@ design counts each emitted module definition once. For example, a top
 with 14 signed gates and four instances of a four-gate child definition
 has `num_signed_gates = 18`.
 
+The [signed scalar tool gate](synthesizability.md#signed-scalar-acceptance)
+checks that all eight operations survive per construction strategy.
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

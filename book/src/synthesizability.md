@@ -196,6 +196,32 @@ Verilator 5.046 and Yosys 0.64. The check also identifies plans with
 missing version evidence. The command only probes tool versions. Run
 the affected downstream sweeps locally to refresh the evidence.
 
+## Signed scalar acceptance
+
+`--signed-operators-gate` generates mixed-width combinational modules
+with signed generation enabled in the Sequential, Shuffled and
+Interleaved strategies. Each scenario runs at least two modules.
+Within each strategy, the settled graphs must retain signed resize,
+signed comparison, both arithmetic shifts, signed addition, subtraction,
+multiplication and negation. A gap names the scenario and the missing
+operation. The module metrics in the report show the actual gate counts.
+
+<!-- book-test: skip — requires installed Verilator, Yosys and Icarus -->
+```bash
+cargo run --release --bin tool_matrix -- --signed-operators-gate \
+  --base-seed 42 --yosys-mode both --iverilog-compile \
+  --out .cache/scratch/signed-operators
+```
+
+The report records Verilator lint, both Yosys synthesis modes, and Icarus
+elaboration for this command. At seed 42, all six modules passed all
+four columns. The three strategies retained 144, 132 and 165 signed gates
+respectively, with all eight operations in each strategy. The second
+Interleaved module also passed 1,024 comparison samples in both
+simulators and equivalence in both Yosys plans. The authored reference
+covers sign extension and shift behavior across the sign boundary.
+[Signed operand contract](./architecture.md#signed-scalar-expressions-in-the-ir)
+
 ## Cross-simulator semantic agreement
 
 The `tool_matrix` parse/synth columns prove every emitted artifact

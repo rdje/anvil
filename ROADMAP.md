@@ -1648,11 +1648,14 @@ other five remain `active` with a design-first `.1` ADR frontier:
    not constructs: each is registered in the tree that owns its subject, never here.
    `.7` owns the accepted 2012 synthesizable additions (decision
    [`0134`](docs/decisions/0134-what-makes-a-construct-worth-adding.md)). Its
-   first form is opt-in synchronous reset on ordinary DUT flops, with
-   per-artifact counts and coverage in `--flop-forms-gate`.
-   Active-high reset is available through the CLI, configuration and MCP.
-   Schema `1.33` and the focused gate include both reset forms.
-   The remaining flop forms and newer-language breadth stay in the task tree.
+   flop forms include opt-in synchronous reset, active-high asynchronous
+   reset, falling-edge clocks, resetless flops and explicit enables.
+   Their retained counts are covered by `--flop-forms-gate`.
+   Signed scalar generation is opt-in across all three construction
+   strategies. Schema `1.37` reports retained signed gates, and
+   `--signed-operators-gate` checks all eight forms within each strategy.
+   The signed construct inventory and later additions are tracked in the
+   [capability breadth task tree](docs/tasks/CAPABILITY-BREADTH-EXPANSION.md).
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay
 byte-identical. Recommended first lane: `BUG-HUNT-ORCHESTRATION` (with
