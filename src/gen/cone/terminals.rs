@@ -3,7 +3,7 @@
 //!
 //! How a recursion point picks an *existing* signal (or a width-adapted
 //! one) instead of growing the graph: `pick_terminal` and its dep-bearing
-//! variant, the dup-capped data pickers, the `make_width_adapter`
+//! variant, the `make_width_adapter`
 //! width-coercion helper, `try_share` for DAG reuse, the `pick_gate` /
 //! structured-gate / operand-width policy, the anti-collapse guards, and
 //! the `node_deps` accessor. `pick_terminal_dep_bearing`,
@@ -113,69 +113,6 @@ pub(crate) fn emit_terminal_constant(
         pool.add(node_id, width, DepSet::new());
     }
     node_id
-}
-
-/// Pick `count` data signals of the given `width` for the arms of an
-/// N-to-1 mux, honoring `m.mux_arm_duplication_rate`. At each pick,
-/// if the candidate would duplicate a signal already picked for this
-/// mux, it is kept with probability `mux_arm_duplication_rate` and
-/// rejected (re-pick) otherwise. Rate 0.0 → every arm distinct;
-/// rate 1.0 → no constraint. Bounded retry budget (8 tries) — after
-/// exhaustion the candidate is accepted, to avoid pathological
-/// re-pick loops when the pool is too small to satisfy uniqueness.
-pub(crate) fn pick_datas_with_dup_cap(
-    g: &mut Generator,
-    m: &mut Module,
-    pool: &mut SignalPool,
-    width: u32,
-    count: usize,
-    exclude: Option<NodeId>,
-) -> Vec<NodeId> {
-    use std::collections::HashSet;
-    let rate = m.mux_arm_duplication_rate.clamp(0.0, 1.0);
-    let mut picked: HashSet<NodeId> = HashSet::new();
-    let mut arms: Vec<NodeId> = Vec::with_capacity(count);
-    for _ in 0..count {
-        let mut candidate = pick_terminal(g, m, pool, width, exclude);
-        let mut tries = 0u32;
-        while picked.contains(&candidate) && !g.rng.gen_bool(rate) && tries < 8 {
-            candidate = pick_terminal(g, m, pool, width, exclude);
-            tries += 1;
-        }
-        picked.insert(candidate);
-        arms.push(candidate);
-    }
-    arms
-}
-
-/// Pick `count` operator-gate operand signals honouring
-/// `m.operand_duplication_rate`. Mirrors `pick_datas_with_dup_cap`
-/// but reads the operand-duplication knob instead of the mux-arm
-/// knob. At rate 0.0 (default) retries duplicates up to 8 tries;
-/// at rate 1.0 accepts duplicates freely.
-pub(crate) fn pick_signals_with_dup_rate(
-    g: &mut Generator,
-    m: &mut Module,
-    pool: &mut SignalPool,
-    width: u32,
-    count: usize,
-    exclude: Option<NodeId>,
-) -> Vec<NodeId> {
-    use std::collections::HashSet;
-    let rate = m.operand_duplication_rate.clamp(0.0, 1.0);
-    let mut picked: HashSet<NodeId> = HashSet::new();
-    let mut arms: Vec<NodeId> = Vec::with_capacity(count);
-    for _ in 0..count {
-        let mut candidate = pick_terminal(g, m, pool, width, exclude);
-        let mut tries = 0u32;
-        while picked.contains(&candidate) && !g.rng.gen_bool(rate) && tries < 8 {
-            candidate = pick_terminal(g, m, pool, width, exclude);
-            tries += 1;
-        }
-        picked.insert(candidate);
-        arms.push(candidate);
-    }
-    arms
 }
 
 /// **The** admissibility test behind Rule 20's dep-bearing guarantee — one

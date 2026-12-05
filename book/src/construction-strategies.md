@@ -21,7 +21,7 @@ than in output 1's cone, because output 1 sees more candidate signals
 when its leaves are picked. That declaration-order bias is a
 construction artifact, not a property any user would ask for.
 
-The four strategies below are distinct engineering choices for
+The three active strategies below are distinct engineering choices for
 managing (or removing) that artifact.
 
 ## `sequential`
@@ -149,9 +149,11 @@ per module ended up as orphans (Rule 18 violation — see slice
 
 **Status:** retired. The CLI accepts `--construction-strategy
 graph-first` as a silent alias for `interleaved` so existing
-scripts and configs keep working. The Rust library still exports
-`anvil::gen::cone::build_graph_first` for direct calls to the
-speculative builder.
+scripts and configs keep working. `ConstructionStrategy::GraphFirst`
+selects the same alias through `Config`. The standalone speculative
+Rust builder was removed on 2026-12-05. Direct Rust callers can use
+`anvil::gen::cone::build_outputs_interleaved` to build output cones
+with the frame queue.
 
 **Why not just fix graph-first?** A demand-driven version of
 graph-first *is* `interleaved` — the only way to guarantee every

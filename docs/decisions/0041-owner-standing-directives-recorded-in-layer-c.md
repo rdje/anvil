@@ -28,6 +28,7 @@ answers:
   - "am I qualified to make this scope call"
   - "may MEMORY.md hold anything besides the resume pointer"
   - "what did the owner direct about MEMORY.md size"
+  - "may the API change before the first release"
 date: 2026-07-31
 status: accepted
 tags: [owner-directive, workflow, task-tree, memory-architecture, provenance, autonomy, audit, north-star]
@@ -699,3 +700,13 @@ product work gets a row.
   never by a harness bootstrap file.
 - Standard: `MEMORY_ARCHITECTURE.md` §3 (layer A is overwritten; layer C is appended and
   superseded) and §6 (*"if it exceeds the cap, information is in the wrong layer"*).
+
+### (j) Amendment `2026-12-05` — pre-release API changes
+
+**Owner, `2026-12-05`, verbatim:** *"Keep in mind that ANVIL has still not be release so it still a WIP. Meaning we are free to amend, delete, adjust the API anyway we want."*
+
+ANVIL has no users and is still in development. Before the first release, a product task may
+change or remove a public API without a compatibility shim. The owner confirmed this when
+authorizing the removal of the speculative Rust graph-first builder. The CLI and JSON strategy
+alias continue to select interleaved construction as specified in
+[`TRUST-HARDENING.19c`](../tasks/TRUST-HARDENING.md).

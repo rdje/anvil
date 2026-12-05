@@ -1,9 +1,7 @@
 //! Structured motif & block builders (`CONE-DECOMPOSITION.7`).
 //!
-//! The "vocabulary" the recursion draws from: comb-mux / case / casez /
-//! for-fold blocks (both the recursive form, called by
-//! `process_signal_frame`, and the pool-only form, called by
-//! `grow_pool_one_unit`), the priority encoder, the linear-combination /
+//! The recursive and interleaved builders share comb-mux, case, casez and
+//! for-fold blocks, the priority encoder, the linear-combination /
 //! coefficient compound, the constant-shift and constant-comparand
 //! motifs, and the small shared mux helpers `make_none_selected` /
 //! `or_reduce_terms` / `is_comparison_op`. These mutually recurse with the
@@ -13,9 +11,8 @@
 
 use super::{
     build_comparison_gate, build_cone, ceil_log2, make_and, make_constant, make_eq_const, make_mul,
-    make_mux, make_nary_add, make_nary_mul, make_sub, node_deps, pick_datas_with_dup_cap,
-    pick_signals_with_dup_rate, pick_terminal, pick_terminal_dep_bearing, replicate_to_width,
-    roll_knob, width_mask, FlopWorklist,
+    make_mux, make_nary_add, make_nary_mul, make_sub, node_deps, pick_terminal_dep_bearing,
+    replicate_to_width, roll_knob, width_mask, FlopWorklist,
 };
 use crate::gen::pool::SignalPool;
 use crate::gen::Generator;
@@ -23,114 +20,6 @@ use crate::ir::{DepSet, ForFoldKind, GateOp, KnobId, Module, MuxArm, Node, NodeI
 use rand::Rng;
 use tracing::{instrument, warn};
 
-/// Pool-only comb-mux assembly (mirrors `build_comb_mux` but
-/// sub-cones are pool picks instead of recursive builds).
-pub(crate) fn build_comb_mux_pool_only(
-    g: &mut Generator,
-    m: &mut Module,
-    pool: &mut SignalPool,
-    width: u32,
-) -> NodeId {
-    let min_arms = g.cfg.min_mux_arms.max(2);
-    let max_arms = g.cfg.max_mux_arms.max(min_arms);
-    let n_arms = g.rng.gen_range(min_arms..=max_arms);
-
-    let encoded = roll_knob(
-        g,
-        m,
-        KnobId::CombMuxEncodingProb,
-        g.cfg.comb_mux_encoding_prob,
-    );
-    if encoded {
-        m.comb_mux_encoded_built += 1;
-        let sel_width = ceil_log2(n_arms);
-        let sel = pick_terminal_dep_bearing(g, m, pool, sel_width, None);
-        let datas: Vec<NodeId> = pick_datas_with_dup_cap(g, m, pool, width, n_arms as usize, None);
-        let fall_through = make_constant(m, pool, width, 0);
-        let mut tail = fall_through;
-        for idx_rev in 0..n_arms {
-            let idx = n_arms - 1 - idx_rev;
-            let eq = make_eq_const(m, pool, sel, sel_width, idx as u128);
-            tail = make_mux(m, pool, eq, datas[idx as usize], tail, width);
-        }
-        tail
-    } else {
-        m.comb_mux_one_hot_built += 1;
-        let datas = pick_datas_with_dup_cap(g, m, pool, width, n_arms as usize, None);
-        let mut arms: Vec<MuxArm> = Vec::with_capacity(n_arms as usize);
-        for data in datas {
-            let sel = pick_terminal_dep_bearing(g, m, pool, 1, None);
-            arms.push(MuxArm { data, sel });
-        }
-        let mut term_nodes: Vec<NodeId> = Vec::with_capacity(arms.len());
-        for arm in &arms {
-            let mask = replicate_to_width(m, pool, arm.sel, width);
-            term_nodes.push(make_and(m, pool, mask, arm.data, width));
-        }
-        or_reduce_terms(m, pool, &term_nodes, width)
-    }
-}
-
-/// Pool-only procedural case-mux assembly. Semantics match the
-/// encoded comb-mux shape, but emission uses `always_comb case`.
-pub(crate) fn build_case_mux_pool_only(
-    g: &mut Generator,
-    m: &mut Module,
-    pool: &mut SignalPool,
-    width: u32,
-) -> NodeId {
-    let min_arms = g.cfg.min_mux_arms.max(2);
-    let max_arms = g.cfg.max_mux_arms.max(min_arms);
-    let n_arms = g.rng.gen_range(min_arms..=max_arms);
-    let sel_width = ceil_log2(n_arms);
-    let sel = pick_terminal_dep_bearing(g, m, pool, sel_width, None);
-    let datas: Vec<NodeId> = (0..n_arms)
-        .map(|_| pick_terminal(g, m, pool, width, None))
-        .collect();
-    let root = make_case_mux(m, pool, sel, &datas, width);
-    m.case_mux_built += 1;
-    root
-}
-
-/// Pool-only procedural casez-mux assembly. Semantics match a
-/// wildcarded indexed mux, but emission uses `always_comb casez`.
-/// The generated patterns are non-overlapping by construction.
-pub(crate) fn build_casez_mux_pool_only(
-    g: &mut Generator,
-    m: &mut Module,
-    pool: &mut SignalPool,
-    width: u32,
-) -> NodeId {
-    let min_arms = g.cfg.min_mux_arms.max(2);
-    let max_arms = g.cfg.max_mux_arms.max(min_arms);
-    let n_arms = g.rng.gen_range(min_arms..=max_arms);
-    let (sel_width, patterns) = build_casez_patterns(n_arms);
-    let sel = pick_terminal_dep_bearing(g, m, pool, sel_width, None);
-    let datas: Vec<NodeId> = (0..n_arms)
-        .map(|_| pick_terminal(g, m, pool, width, None))
-        .collect();
-    let root = make_casez_mux(m, pool, sel, &patterns, &datas, width);
-    m.casez_mux_built += 1;
-    root
-}
-
-/// Pool-only procedural for-fold assembly. Emits a statically bounded
-/// `always_comb` loop over fixed-width packed chunks when the target
-/// width admits a bounded trip count.
-pub(crate) fn build_for_fold_pool_only(
-    g: &mut Generator,
-    m: &mut Module,
-    pool: &mut SignalPool,
-    width: u32,
-) -> Option<NodeId> {
-    let trip_count = pick_for_fold_trip_count(g, width)?;
-    let src_width = width.checked_mul(trip_count)?;
-    let src = pick_terminal_dep_bearing(g, m, pool, src_width, None);
-    let kind = pick_for_fold_kind(g);
-    let root = make_for_fold(m, pool, src, kind, trip_count, width);
-    m.for_fold_built += 1;
-    Some(root)
-}
 /// Draw a strictly positive coefficient from the configured range,
 /// clamped to fit the target operand width. The returned value is
 /// guaranteed to satisfy `1 <= c <= 2^width - 1`, so it always fits in
@@ -483,57 +372,11 @@ pub(crate) fn build_priority_encoder_recursive(
     Some(root)
 }
 
-/// Pool-only variant for the graph-first strategy.
-pub(crate) fn build_priority_encoder_pool(
-    g: &mut Generator,
-    m: &mut Module,
-    pool: &mut SignalPool,
-    target_width: u32,
-) -> Option<NodeId> {
-    let n = pick_priority_encoder_n(g, target_width)?;
-    let req_bits: Vec<NodeId> = (0..n)
-        .map(|_| pick_terminal_dep_bearing(g, m, pool, 1, None))
-        .collect();
-    let root = assemble_priority_encoder(m, pool, target_width, &req_bits);
-    m.priority_encoder_built += 1;
-    Some(root)
-}
-
 pub(crate) fn is_comparison_op(op: GateOp) -> bool {
     matches!(
         op,
         GateOp::Eq | GateOp::Neq | GateOp::Lt | GateOp::Gt | GateOp::Le | GateOp::Ge
     )
-}
-
-/// Dispatch for the coefficient motif when signal picking is pool-only
-/// (graph-first strategy). Same shapes as the recursive variant, but
-/// signals come from `pick_terminal` instead of `build_cone`.
-pub(crate) fn build_linear_combination_pool(
-    g: &mut Generator,
-    m: &mut Module,
-    pool: &mut SignalPool,
-    op: GateOp,
-    width: u32,
-) -> NodeId {
-    match op {
-        GateOp::Add => {
-            let n = pick_linear_combination_arity(g);
-            let signals = pick_signals_with_dup_rate(g, m, pool, width, n as usize, None);
-            assemble_add_linear_combination(g, m, pool, width, &signals)
-        }
-        GateOp::Sub => {
-            let n = pick_linear_combination_arity(g);
-            let signals = pick_signals_with_dup_rate(g, m, pool, width, n as usize, None);
-            assemble_sub_linear_combination(g, m, pool, width, &signals)
-        }
-        GateOp::Mul => {
-            let (coef, n) = pick_mul_coefficient_and_arity(g, width);
-            let signals = pick_signals_with_dup_rate(g, m, pool, width, n as usize, None);
-            assemble_mul_linear_combination(m, pool, width, coef, &signals)
-        }
-        _ => unreachable!("build_linear_combination_pool: op must be Add/Sub/Mul"),
-    }
 }
 
 /// `none_selected = ~(sel_0 | sel_1 | ... | sel_{M-1})`.
@@ -633,21 +476,16 @@ pub(crate) fn build_comb_mux(
 ///
 /// Four properties are load-bearing, and each is deliberate:
 ///
-/// 1. **The predicate is the emitter's own** — `Node::Constant` — and not the
-///    pool-only sibling's stronger `!deps.is_empty()`. The stronger one also
-///    rejects an all-constant *`Gate`*, which the emitter does **not** fold;
-///    worse, declining a `Gate` would strand a built gate and trade this tree's
-///    defect for `count_orphan_gates`'. A declined `Constant` costs nothing: it
-///    is not a `Node::Gate` and is never declared as a wire.
+/// 1. **The predicate follows the emitter** and selects `Node::Constant`.
+///    Declining a dependency-free `Gate` would leave a wire with no consumer.
+///    A declined `Constant` has no wire declaration to strand.
 /// 2. **The `> 0.0` guard comes first**, so at the default this site draws
 ///    nothing from the RNG ⇒ byte-identical stream and output (the
 ///    `aggregate_array_prob` idiom).
 /// 3. **The constant check comes before the roll**, so the knob's recorded
 ///    attempts are exactly its *opportunities*. Rolling on every structured
 ///    gate would dilute the fire rate with gates that are already dynamic.
-/// 4. **`exclude` is honoured**, unlike the pool-only callers which have none
-///    in scope — the replacement must not reintroduce the node the caller is
-///    avoiding.
+/// 4. **`exclude` is honoured** when selecting the replacement terminal.
 ///
 /// [`pick_terminal_dep_bearing`] cannot return a `Constant`: both of its tiers
 /// admit through [`is_dep_bearing_source`], which asks the **node** what it is

@@ -195,7 +195,8 @@ Typical use: sweep a knob over a few values, grep the metrics
 block, verify the knob is producing the intended distribution
 shift. Examples:
 
-- `mux_arm_duplication_rate=0.0` → `num_muxes_degenerate` should be 0.
+- `num_muxes_degenerate` counts equal branches in the final circuit, including
+  aliases that proof passes can create at `mux_arm_duplication_rate=0.0`.
 - At effective `operand-unique` and above, `operand_duplication_rate < 1.0`
   keeps Add and Mul operand IDs distinct during construction and settled rewrites.
 - Raising `max_ast_instances` should raise `max_gate_ast_multiplicity`.
@@ -397,7 +398,7 @@ separate flag namespace; its flags are tabled under
 | `--no-full-factorization` | off    | Convenience alias for `--identity-mode relaxed --factorization-level none` |
 | `--max-ast-instances`   | 1        | Max times one AST (gate expression / constant) may be materialised as a named node in one module. `1` = strict uniqueness (CSE); higher N permits N copies; `u32::MAX` effectively disables dedup |
 | `--operand-duplication-rate` | 0.0 | At `operand-unique` and above, values below `1.0` require distinct Add/Mul operands. Set `1.0` to allow repeats. Weaker levels can emit repeats at any rate. |
-| `--mux-arm-duplication-rate` | 0.0 | Probability the arms of an N-to-1 mux may share the same data signal. `0.0` = every arm distinct; `1.0` = no constraint |
+| `--mux-arm-duplication-rate` | 0.0 | Positive values allow equal branches in assembled muxes. `1.0` also allows them in generic mux gates. |
 | `--sv-version`          | 2012     | Target IEEE 1800 standard (`2012` / `2017` / `2023`). Default `2012` is the honest floor — the current default emitted subset is 1800-2012-valid, so the default (and, with every up-opt knob off, all three targets) reproduce current output byte-for-byte. A **down-gating guarantee**: the emitter never emits a construct newer than the target. Surfaced in `--dump-config` / `--introspect` (schema `1.31`). The first **up-opt** now ships — see `--soft-union-slice-prob`. |
 | `--profile`             | none     | Apply a curated knob preset *before* explicit flags: `arithmetic-heavy` / `deep-hierarchy` / `structured-emission-max` / `sv2023-upopts`. Explicit flags override the preset. See "Presets" below |
 | `--steer`               | none     | Bias construction-time coverage steering: repeatable `--steer <key>=<weight>` (knob name or category → a non-negative probability multiplier). Layers after `--profile`. See "Coverage steering" below |
@@ -536,7 +537,7 @@ candidate gate** — thousands of attempts in a single module.
 
 Three probability-shaped knobs are deliberately **not** steerable, because they
 are not rolls at all: `operand_duplication_rate` and `mux_arm_duplication_rate`
-are dedup *thresholds* compared against during construction, and `library_prob`
+control construction checks, and `library_prob`
 is a reserved knob nothing currently reads. Naming one is an error rather than a
 silent no-op:
 

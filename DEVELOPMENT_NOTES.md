@@ -28094,3 +28094,16 @@ settled IR. The tool matrix builds a resetless scenario per strategy and
 requires retained resetless coverage from the run. A clock-capture probe
 records unknown startup in the original DUT and agreement from the
 comparison's shared start.
+
+## 2026-12-05 — Retire the speculative Rust builder
+
+The owner confirmed that ANVIL has no users and approved API changes
+before the first release. Removing the exported speculative builder also
+removes its exclusive pool-only motif and operand pickers. An independent
+client can still call the dedicated interleaved builder. The CLI spelling
+and JSON alias already selected interleaved construction.
+
+The live mux checks operate at construction boundaries. The exact-fold
+pass can map distinct mux operands to the same signal afterward.
+`TRUST-HARDENING.76` follows the explicit flop enable work and owns the
+settled case.

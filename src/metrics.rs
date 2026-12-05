@@ -99,7 +99,7 @@ pub struct Metrics {
     pub num_muxes_2to1: usize,
     /// Number of 2-to-1 `Mux` gates whose two data arms are the
     /// same `NodeId` — the pathological `(s)?(x):(x)` form.
-    /// Should be 0 at `mux_arm_duplication_rate = 0.0`.
+    /// Proof passes can create equal branches from distinct operands.
     pub num_muxes_degenerate: usize,
 
     // --- Operator-gate operand duplication ----------------------

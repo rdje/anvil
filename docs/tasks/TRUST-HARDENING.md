@@ -30,7 +30,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 - ID: `TRUST-HARDENING`
   Status: `active`
   Goal: `find the ways ANVIL can be wrong without anyone noticing, and close them`
-  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`, `TRUST-HARDENING.70`, `TRUST-HARDENING.71`, `TRUST-HARDENING.72`, `TRUST-HARDENING.73`, `TRUST-HARDENING.74`, `TRUST-HARDENING.75`
+  Children: `TRUST-HARDENING.1`, `TRUST-HARDENING.2`, `TRUST-HARDENING.3`, `TRUST-HARDENING.4`, `TRUST-HARDENING.5`, `TRUST-HARDENING.6`, `TRUST-HARDENING.7`, `TRUST-HARDENING.8`, `TRUST-HARDENING.9`, `TRUST-HARDENING.10`, `TRUST-HARDENING.11`, `TRUST-HARDENING.12`, `TRUST-HARDENING.13`, `TRUST-HARDENING.14`, `TRUST-HARDENING.15`, `TRUST-HARDENING.16`, `TRUST-HARDENING.17`, `TRUST-HARDENING.18`, `TRUST-HARDENING.19`, `TRUST-HARDENING.20`, `TRUST-HARDENING.21`, `TRUST-HARDENING.22`, `TRUST-HARDENING.23`, `TRUST-HARDENING.24`, `TRUST-HARDENING.25`, `TRUST-HARDENING.26`, `TRUST-HARDENING.27`, `TRUST-HARDENING.28`, `TRUST-HARDENING.29`, `TRUST-HARDENING.30`, `TRUST-HARDENING.31`, `TRUST-HARDENING.32`, `TRUST-HARDENING.33`, `TRUST-HARDENING.34`, `TRUST-HARDENING.35`, `TRUST-HARDENING.36`, `TRUST-HARDENING.37`, `TRUST-HARDENING.38`, `TRUST-HARDENING.39`, `TRUST-HARDENING.40`, `TRUST-HARDENING.41`, `TRUST-HARDENING.42`, `TRUST-HARDENING.43`, `TRUST-HARDENING.44`, `TRUST-HARDENING.45`, `TRUST-HARDENING.46`, `TRUST-HARDENING.47`, `TRUST-HARDENING.48`, `TRUST-HARDENING.55`, `TRUST-HARDENING.56`, `TRUST-HARDENING.57`, `TRUST-HARDENING.58`, `TRUST-HARDENING.60`, `TRUST-HARDENING.61`, `TRUST-HARDENING.62`, `TRUST-HARDENING.63`, `TRUST-HARDENING.64`, `TRUST-HARDENING.65`, `TRUST-HARDENING.66`, `TRUST-HARDENING.67`, `TRUST-HARDENING.68`, `TRUST-HARDENING.69`, `TRUST-HARDENING.70`, `TRUST-HARDENING.71`, `TRUST-HARDENING.72`, `TRUST-HARDENING.73`, `TRUST-HARDENING.74`, `TRUST-HARDENING.75`, `TRUST-HARDENING.76`
 
 - ID: `TRUST-HARDENING.1`
   Status: `done`
@@ -435,12 +435,12 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.18 — the book said no tasks and no always_comb, and every generated corpus disagrees`
 
 - ID: `TRUST-HARDENING.19`
-  Status: `in-progress`
+  Status: `done`
   Goal: `Reach or remove what generation never produces.`
   Children: `TRUST-HARDENING.19a`, `TRUST-HARDENING.19b`, `TRUST-HARDENING.19c`, `TRUST-HARDENING.19d`, `TRUST-HARDENING.19e`
   Acceptance: `An inventory scan on 2026-11-06 reports: the for_fold_src_N local in src/emit/sv.rs looks unreachable; ResetKind None and Sync exist in the IR while generators set Async and the emitter never reads them; lane printers can write 13 operators the builders never construct, so the evaluator arms for them are never exercised by generated artifacts; typedef logic [N][W] appears in 0 of 220 artifacts and no gate covers it; CDC N-flop appears in none of the profiles. library_prob and use_async_reset are settable over MCP and documented as unused, so the 96 of 96 knobs include dead ones. Confirm each by reading, since these come from a scan plus source reading. Then each gets a profile and a gate, or is deleted, or keeps a stated reason. Unreached code passes every gate by never running.`
-  Verification: `2026-12-03, from .61: the public graph-first spelling routes to Interleaved in src/gen/module.rs. src/gen/cone.rs still defines the retired build_graph_first with no callers in src or tests, and its private chain is the only caller of the fractional operand sampler in terminals.rs. Include that chain in the reach-or-remove audit. The public alias has ten-seed generation checks at three rates and three identity/factorization settings.`
-  Commit: `pending`
+  Verification: `Closed 2026-12-05. .19a confirmed the original inventory and the supported public expression variants. .19b and .19e repaired reset emission and validation. .19d removed the unreachable for-fold fallback. .19c removed the speculative graph-first builder and kept public strategy selection on interleaved construction.`
+  Commit: `TRUST-HARDENING.19c — remove the retired Rust graph-first builder`
 
 - ID: `TRUST-HARDENING.19a`
   Status: `done`
@@ -457,11 +457,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.19b — honor flop reset modes in SystemVerilog emission`
 
 - ID: `TRUST-HARDENING.19c`
-  Status: `deferred`
+  Status: `done`
   Goal: `Remove the retired speculative graph-first construction path.`
-  Acceptance: `The branch has no current caller and keeps a misleading fractional operand sampler alive in source. Remove its private implementation and helpers only after checking their complete caller set. Preserve the public graph-first alias, accepted config keys, and deterministic interleaved output. Scheduled after the active product defects.`
-  Verification: `2026-12-05. Repository strategy dispatch sends the graph-first config and CLI spelling to Interleaved. The old builder itself is exported by pub mod gen, pub mod cone and pub fn build_graph_first. An independent Rust program linked against the current release library invoked it and received one drive root. The CLI comparison with the legacy pool-size flag produced byte-identical interleaved RTL at seeds 5 and 17. .61 previously verified more rate and factorization settings. Removing the implementation would change an observable Rust API, so code removal awaits the owner's choice about that entry point. The book now describes the direct library call.`
-  Commit: `TRUST-HARDENING.19c — document the exported graph-first builder`
+  Acceptance: `Remove the retired Rust entry point and its exclusive helpers. Preserve the public graph-first alias, accepted config keys, the live direct interleaved entry, and deterministic interleaved output.`
+  Verification: `2026-12-05. At c607d9c5 an independent Rust client invoked the exported speculative builder and received one drive root. The owner confirmed ANVIL has no users and authorized removing the pre-release Rust API (0041 §j). The former import now fails with E0432. An independent client invoking build_outputs_interleaved still returns one drive root. All three alias integration tests pass. Explicit interleaved, the graph-first flag with legacy pool size 31, and the dumped legacy JSON yield nine byte-identical before-and-after files across seeds 5, 17 and 42. Icarus accepts seed 42. Rule 22 and the guide now describe the existing mux thresholds. The two removed fractional samplers had no live caller. The pre-existing settled mux alias case belongs to .76.`
+  Commit: `TRUST-HARDENING.19c — remove the retired Rust graph-first builder`
 
 - ID: `TRUST-HARDENING.19d`
   Status: `done`
@@ -992,13 +992,21 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Verification: `2026-12-05. Parsed before and after Cargo.lock and found only rand changed to 0.8.6. The same advisory snapshot as .15c exits 0. All six existing release snapshots pass. The release binaries before and after the rand patch produce the same 39 SystemVerilog paths and 5,960,350 identical bytes for default seed 42/count 3, arithmetic-heavy seed 19/count 2, structured-emission-max seed 7/count 2, sv2023-upopts seed 12/count 2, deep-hierarchy seed 5/count 2, microdesign seed 7 and frontend seed 11. The sorted path-and-file-digest SHA-256 is a23d8e67ab23b00578ddb36367d224bc43a8d9d52f7fde1e66ba412ccde06c8f. The book's opt-in refresh example is marked for the network-free book example sweep. Pinned hygiene, pinned mdBook and live-doc containment passed.`
   Commit: `TRUST-HARDENING.75 — update the locked rand patch`
 
+- ID: `TRUST-HARDENING.76`
+  Status: `pending`
+  Goal: `Keep default mux construction policy coherent after proof-driven operand aliasing.`
+  Acceptance: `Follow CAPABILITY-BREADTH-EXPANSION.7a.6. In a default-rate public IR fixture, let g = 1 ? a : b and o = s ? g : a with three dynamic inputs. fold_proven_gates changes the outer operands from [s, g, a] to [s, a, a]. Keep default-rate settled muxes free of this redundant shape without compromising semantic identity, unknown-value behavior, or valid positive-rate stress cases. Add a scoped fixed-seed recipe, a focused check for the shared rewrite, and review intentional RTL changes.`
+  Verification: `Opened 2026-12-05 during .19c. Both before and after the retired-builder removal, seed 42 with comb_mux_prob=1, comb_mux_encoding_prob=1, min/max_mux_arms=2, gate_struct_weight=8, all other gate weights 0, min/max_inputs=1/2, constant_prob=0, terminal_reuse_prob=1 and min/max_width=1/2 emits 21 equal-branch muxes out of 1220 at 0.0. Observed the same counts at 0.5 and 1.0 in this fixture. A separate public fold_proven_gates control changed outer branch IDs from (4, 0) to (0, 0) at 0.0. The pass already screens arithmetic duplicate-introducing remaps and can alias mux branches. The generated examples and CLI help now document the construction policy and settled metric accurately.`
+  Commit: `pending`
+
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 24.7 | `TRUST-HARDENING.19c` | `deferred` | Decide the fate of the separately exported Rust builder. |
+| 24.7 | `TRUST-HARDENING.19c` | `done` | The Rust builder is removed and the public alias selects interleaved construction. |
 | 24.8 | `TRUST-HARDENING.19d` | `done` | The dynamic emitter uses the existing signal and the literal emitter writes the folded result. |
+| 24.9 | `TRUST-HARDENING.76` | `pending` | Repair settled equal-branch muxes after explicit enable coverage. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
@@ -1146,6 +1154,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.19c` | External Rust calls, three alias tests, nine paired RTL files, Icarus, pinned hygiene and pinned mdBook. | The retired import fails, the live builder works, and all public strategy outputs agree byte for byte. |
 | `2026-12-05` | `TRUST-HARDENING.63` | Git trailer parser, descendant and reference census, outgoing generated-index path count, and owner cadence record. | Nine omissions. The published boundary and documentary hash references need one coordinated outgoing rewrite. |
 | `2026-12-05` | `TRUST-HARDENING.75` | Parsed lock diff, six release snapshots, 39-file comparison, offline advisory replay and pinned checks. | Only rand changes. The same database finds no matches and all sampled RTL bytes match. |
 | `2026-12-05` | `TRUST-HARDENING.74` | Parsed lock diff, minimum Rust CLI and MCP checks, pinned hygiene and mdBook, and unchanged advisory snapshot. | Only anyhow changes. Its advisory match clears. |
@@ -1155,7 +1164,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | `2026-12-05` | `TRUST-HARDENING.44` | Four-wrapper contract comparison, ten real pass-order rows, equal-status comparison, restoration and pinned mdBook. | Original D1 failed during compilation. The corrected D1 reaches the missing-definition check, and only the old wrapper accepts the unrelated failure. |
 | `2026-12-05` | `TRUST-HARDENING.43` | Reviewed existing observations and downstream verdict documentation. | The two optional-configuration findings remain open for vendor follow-up. |
 | `2026-12-05` | `TRUST-HARDENING.19d` | Both emitter call sites, two before-and-after tests, and pinned mdBook. | Literal reduction and dynamic part-select emission both pass. |
-| `2026-12-05` | `TRUST-HARDENING.19c` | Independent Rust caller and two public CLI alias comparisons. | The Rust builder is exported and executable. The CLI alias still emits interleaved RTL. |
+| `2026-12-05` | `TRUST-HARDENING.19c` | Independent Rust caller and two public CLI alias comparisons. | At the time of this check, the Rust builder was exported and executable. The CLI alias emitted interleaved RTL. |
 | `2026-12-05` | `TRUST-HARDENING.66` | Intercepted old paths, six offline controls, 20 pin cases, shell syntax and pinned mdBook. | The temporary capture stays on the project volume under either environment and is removed. Verdicts and diagnostics hold. |
 | `2026-12-05` | `TRUST-HARDENING.60` | Bash source reading, real and simulated pressure traces, normal completion and group abort on two Bash versions, and pinned mdBook. | Polling stays with the supervisor and threshold abort returns 99 after stopping both owned processes. The intermittent warning did not recur in the controlled samples. |
 | `2026-12-05` | `TRUST-HARDENING.69b` | Three recipe tests, old and new moved-bundle controls, installed Icarus and Yosys, and pinned checks. | The moved recipes regenerate the original bytes, write tool outputs locally, and clean their per-run scratch. |
@@ -1256,6 +1265,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.19c` | `TRUST-HARDENING.19c — remove the retired Rust graph-first builder` | Retires the speculative builder, preserves the CLI/config alias, and assigns the settled mux follow-up. |
 | `TRUST-HARDENING.63` | `TRUST-HARDENING.63 — verify the pending attribution repair` | Schedules one coordinated repair with the prepublication artifact audit. |
 | `TRUST-HARDENING.75` | `TRUST-HARDENING.75 — update the locked rand patch` | Updates the affected lock entry to 0.8.6 and verifies reproducible output. |
 | `TRUST-HARDENING.74` | `TRUST-HARDENING.74 — update the locked anyhow patch` | Updates the affected lock entry to 1.0.103 and clears its advisory match. |

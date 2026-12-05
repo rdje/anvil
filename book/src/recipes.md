@@ -732,28 +732,21 @@ entirely.
 
 ## "I want pathological mux shapes" (arm duplication)
 
-The default forbids `(s) ? (x) : (x)` muxes (both arms on the
-same signal — semantically a no-op). To emit them anyway for
-stress testing:
+Use a positive setting to keep `(s) ? (x) : (x)` during mux
+assembly. Set `1.0` to allow it during generic mux construction too.
+The metric counts equal branches in the final circuit, including any
+created when identity passes resolve two operands to the same signal.
 
 ```bash
-# 50% chance of a duplicate arm being accepted.
-cargo run --release -- --seed 42 --mux-arm-duplication-rate 0.5
-
-# Full relaxation — arms may all be connected to the same data.
-cargo run --release -- --seed 42 --mux-arm-duplication-rate 1.0
+for rate in 0.0 0.5 1.0; do
+  cargo run --release -- --seed 42 --mux-arm-duplication-rate "$rate" --metrics 2>&1 >/dev/null \
+        | grep -E "num_muxes_(2to1|degenerate)"
+done
+# Equal-branch muxes / total 2-to-1 muxes for seed 42:
+# 0.0: 0 / 158
+# 0.5: 8 / 204
+# 1.0: 2 / 171
 ```
-
-Verify with metrics:
-
-```bash
-cargo run --release -- --seed 42 --mux-arm-duplication-rate 1.0 --metrics 2>&1 >/dev/null \
-      | grep -E "num_muxes_(2to1|degenerate)"
-# num_muxes_2to1: 11         ← total 2-to-1 muxes
-# num_muxes_degenerate: 1    ← of which one has (s)?(x):(x)
-```
-
-At the default (0.0) `num_muxes_degenerate` is always 0.
 
 ## "I want to verify a knob is doing something"
 

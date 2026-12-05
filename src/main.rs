@@ -442,9 +442,8 @@ struct Cli {
     #[arg(long)]
     max_ast_instances: Option<u32>,
 
-    /// Probability that arms of an N-to-1 mux are permitted to share
-    /// the same data signal. `0.0` (default) = every arm distinct;
-    /// `1.0` = no constraint.
+    /// Equal-branch mux policy. Positive values keep equal branches
+    /// during mux assembly. `1.0` also allows them in generic mux gates.
     #[arg(long)]
     mux_arm_duplication_rate: Option<f64>,
 

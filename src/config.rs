@@ -28,7 +28,7 @@ pub enum ConstructionStrategy {
     Interleaved,
     /// Deprecated alias for `Interleaved`. The original `GraphFirst`
     /// implementation grew a gate pool speculatively before any
-    /// drive-roots were picked, producing 10–30 % orphan gates per
+    /// drive-roots were picked, producing 13–27 % orphan gates per
     /// module (Rule 18 violation). Retained for CLI / config-file
     /// backward compatibility only; silently routes to `Interleaved`.
     /// See `book/src/construction-strategies.md`.
@@ -734,11 +734,9 @@ pub struct Config {
     // will be dropped is ever built: construction-time (α), not an
     // emission-time tree-shake (β, rejected — `book/src/by-construction.md`).
     //
-    // The pool-only builders already have this property structurally, via
-    // `pick_terminal_dep_bearing`; this knob is what gives it to the
-    // recursive and frame lanes. Default `0.0` ⇒ the roll site is skipped
-    // entirely and the RNG stream is untouched, so DUT output is
-    // byte-identical.
+    // The recursive and interleaved builders perform the replacement
+    // with `pick_terminal_dep_bearing`. Default `0.0` skips the roll and
+    // preserves the default RNG stream and DUT output.
     #[serde(default)]
     pub dynamic_decision_operand_prob: f64,
 
@@ -1319,11 +1317,8 @@ pub struct Config {
     #[serde(default)]
     pub sv_version: SvVersion,
 
-    /// Target number of top-level units (operator gate / flop /
-    /// comb-mux block) grown in the pool by the `GraphFirst`
-    /// strategy. Only consulted when `construction_strategy ==
-    /// GraphFirst`. Does not count the internal primitive gates
-    /// generated inside comb-mux assembly or flop-mux assembly.
+    /// Former pool-growth target, retained for config compatibility.
+    /// Generation ignores this value under every strategy.
     pub graph_first_pool_size: u32,
 
     /// Repeated Add/Mul operand policy. At effective factorization
@@ -1333,22 +1328,10 @@ pub struct Config {
     /// operands at any setting. Range `[0.0, 1.0]`, default `0.0`.
     pub operand_duplication_rate: f64,
 
-    /// Rate at which arms of an N-to-1 mux are permitted to share
-    /// the same data signal. `0.0` (default) = every arm must be
-    /// a distinct signal; `1.0` = no constraint (all arms may be
-    /// connected to the same data); intermediate values permit
-    /// duplication probabilistically.
-    ///
-    /// At each arm pick, if the candidate signal would duplicate
-    /// a signal already picked for this mux, it is kept with
-    /// probability `mux_arm_duplication_rate` and rejected
-    /// (pick again) otherwise. Bounded retries — after an 8-try
-    /// budget the candidate is accepted regardless to avoid
-    /// pathological re-pick loops when the pool is too small.
-    ///
-    /// Applies uniformly to 2-to-1 `Mux` gates, N-to-1 one-hot
-    /// muxes, and N-to-1 encoded chained-ternary muxes (comb and
-    /// flop-D variants).
+    /// Equal-branch mux policy, in `[0.0, 1.0]`. Mux assembly
+    /// collapses `s ? x : x` at the default `0.0` and allows it
+    /// at positive settings. Generic mux gates can repeat branches
+    /// at `1.0`. Larger muxes build their data cones independently.
     pub mux_arm_duplication_rate: f64,
 
     /// Factorization level — the rung requested within

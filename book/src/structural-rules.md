@@ -104,8 +104,8 @@ collapse them under a single "constant_prob" knob.
 - **Where enforced:** `src/gen/cone.rs` — `build_shift_const_amount`
   emits `value_signal OP const` when the coin fires; otherwise the
   existing `input_widths_for(Shl|Shr, ...)` variable-amount path
-  runs. Dispatched from `build_cone`, `process_signal_frame`, and
-  `grow_pool_one_unit` right after `pick_gate`.
+  runs. Dispatched from `build_cone` and `process_signal_frame` after
+  `pick_gate`.
 - Shifts are now pickable by `pick_gate` via a new `gate_shift_weight`
   bucket (default weight 1). They are disabled at `target_width == 1`
   (a 1-bit shift is always either the value or zero, both trivial).
@@ -352,8 +352,8 @@ When a forbidden shape is detected, the generator falls back to
 `pick_terminal` rather than emitting the degenerate gate.
 
 **Where enforced:** `src/gen/cone.rs` — `violates_anti_collapse` in
-`build_cone` (recursive path), `process_signal_frame` (interleaved
-path), and `grow_pool_one_unit` (graph-first path). The helper
+`build_cone` (recursive path) and `process_signal_frame` (interleaved
+path). The helper
 `has_duplicate_operand` performs the N-arity distinctness check
 (O(N²) in operand count, N bounded by `max_gate_arity`).
 
@@ -566,48 +566,22 @@ B-gate that comes later.
 
 ## 22 — Mux arm-duplication rate
 
-**Rule:** The arms of an N-to-1 mux are picked under a
-probabilistic uniqueness constraint governed by
-`mux_arm_duplication_rate` ∈ `[0.0, 1.0]`. At each arm pick, if
-the candidate signal duplicates one already picked for this mux,
-it is kept with probability `mux_arm_duplication_rate` and
-rejected (re-pick) otherwise. Rate `0.0` (default) → every arm
-is a distinct signal; rate `1.0` → no constraint (arms may all
-be connected to the same data).
+`mux_arm_duplication_rate` ∈ `[0.0, 1.0]` controls when
+construction accepts the redundant 2-to-1 form `s ? x : x`.
+Keeping this form available lets generation exercise downstream
+handling of equal mux branches.
 
-**Motivation:** a mux with multiple arms connected to the same
-data is structurally redundant — at best synthesizer-folded, at
-worst confusing to readers. The degenerate 2-to-1 form
-`(s)?(x):(x) = x` is the Rule 8 case; the N-to-1 generalisation
-is "m of the M arms share the same signal." The knob keeps the
-pathological form reachable for stress-testing downstream tools
-without making it the default.
+- `make_mux` in `src/gen/cone/primitives.rs` returns `x` at `0.0`
+  (the default) and keeps the ternary at any positive setting.
+  Chained ternary assembly uses this helper for its individual layers.
+- `violates_anti_collapse` in `src/gen/cone/terminals.rs` rejects
+  equal branches for generic 2-to-1 mux gates below `1.0`.
 
-**Construction-time enforcement:**
-`pick_datas_with_dup_cap(g, m, pool, width, count, exclude)` is
-the picker used at every N-to-1 mux assembly site (pool-mode
-and, in future, recursive-mode). It tracks the set of already-
-picked NodeIds; on a duplicate candidate it flips
-`gen_bool(rate)` — keep-or-retry — with a bounded 8-try budget.
-After the budget, the candidate is accepted (best-effort)
-rather than looping forever when the pool is too small to
-satisfy uniqueness. The 2-to-1 `make_mux` special-cases
-`a == b`: at rate `0.0` it collapses the layer (returns `a`
-directly); at any rate `> 0.0` the caller's probabilistic
-decision stands and the mux is emitted.
-
-**Knob semantics:**
-- `mux_arm_duplication_rate = 0.0` (default): all mux arms
-  distinct (best-effort). `make_mux(s, a, a)` skips the layer.
-- `mux_arm_duplication_rate = 1.0`: arm duplication
-  unconstrained. `make_mux(s, a, a)` emits the degenerate
-  ternary verbatim.
-- Intermediate: probabilistic — expected duplication rate
-  approximates the knob value over large seed sweeps.
-
-**Where enforced:** `src/gen/cone.rs` —
-`pick_datas_with_dup_cap` (pool-mode N-to-1 paths),
-`make_mux` (2-to-1 gate + chained-ternary tail layers).
+For example, `0.5` and `1.0` both allow `s ? x : x` in an assembled
+mux layer. Only `1.0` also permits it through generic gate construction.
+N-to-1 mux assembly builds each data cone independently. Later proof
+passes can alias initially distinct branches, so `num_muxes_degenerate`
+can be positive even at `0.0`. `TRUST-HARDENING.76` tracks that case.
 
 ---
 
@@ -796,9 +770,8 @@ instance vector; on call, create a new node when
 `vec.len() < max_ast_instances`, otherwise return the last-created
 instance. All generator helpers (`make_constant`, `make_eq_const`,
 `make_mux`, `make_and`, `make_mul`, `make_nary_add`,
-`replicate_to_width`, `or_reduce_terms`, `make_width_adapter`, the
-`deliver` path in the interleaved frame machine, the gate-creation
-block in `grow_pool_one_unit`) route through `intern_*` rather
+`replicate_to_width`, `or_reduce_terms`, `make_width_adapter`, and the
+`deliver` path in the interleaved frame machine) route through `intern_*` rather
 than pushing `Node::Gate` / `Node::Constant` directly.
 
 **Snapshot / rollback interaction:** `build_cone_with_retry`
@@ -879,10 +852,9 @@ constant, across both tiers and both lanes — including **7,643** in
 the hierarchy lane, where **7,533** come from construction, a
 population the flat corpus does not exercise at all.
 
-**Construction scope.** The exported Rust `build_graph_first` function
-uses the pool-only helpers where the defect was first observed. Normal
-strategy selection sends `graph-first` to interleaved generation. The
-recursive and interleaved paths construct
+**Construction scope.** The defect was first observed in the retired
+pool-only graph-first builder. The `graph-first` strategy alias now
+selects interleaved generation. The recursive and interleaved paths construct
 selects via `build_cone` and rely on depth budget to spawn
 real logic; they do not currently terminate select sub-cones on a
 constant except at depth-exhaustion edge cases. If those paths
@@ -894,9 +866,7 @@ start producing folded selects, the fix is to thread a
 **28** `pick_terminal_dep_bearing` calls the whole corpus makes, **0**
 come from construction — every one is
 `gen::module::repair_constant_output_roots`, which runs *after* the
-cleanup passes. The pool-mode helpers are reached through direct calls to
-`gen::cone::build_graph_first`. The `ConstructionStrategy::GraphFirst`
-alias selects `Interleaved`. The live construction-time caller for this
+cleanup passes. The live construction-time caller for this
 flat lane sits behind `dynamic_decision_operand_prob`, default `0.0`.
 
 **The admissibility test WAS an index rather than a structural
@@ -1040,8 +1010,7 @@ left-to-right from highest-index fall-through up to index-0-wins.
 **Where enforced:** `src/gen/cone.rs` —
 `pick_priority_encoder_n` (applicability check),
 `assemble_priority_encoder` (chained-ternary assembly),
-`build_priority_encoder_recursive` / `build_priority_encoder_pool`
-(dispatch for the three construction strategies).
+`build_priority_encoder_recursive` (shared by the three construction strategies).
 
 ---
 

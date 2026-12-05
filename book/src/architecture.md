@@ -94,8 +94,7 @@ src/
 │   │                # interleaved frame machine with existing-operand
 │   │                # anti-collapse fallback; pick_terminal tiers
 │   │                # (+ pick_terminal_dep_bearing strict variant);
-│   │                # pick_datas_with_dup_cap / pick_signals_with_dup_rate
-│   │                # helpers; inline unit tests.
+│   │                # inline unit tests.
 │   ├── module.rs    # leaf-module generator (clk/rst_n reservation,
 │   │                # pool seeding, output cones, worklist drain,
 │   │                # Rule 18 safety-net orphan audit).

@@ -64,11 +64,8 @@ pub(crate) fn make_mux(
 ) -> NodeId {
     // 2-to-1 arm-duplication guard. At the default rate 0.0, `a == b`
     // produces the degenerate `(sel)?(x):(x) = x`; skip the mux layer
-    // and return `x` directly. A rate of 1.0 permits the pathological
-    // form unconditionally. (Probabilistic middle-ground values are
-    // enforced upstream at arm-pick time; by the time we reach here
-    // the caller has already decided whether it's OK for a == b, so
-    // the only case we still reject at this layer is rate == 0.0.)
+    // and return `x` directly. Positive settings permit equal branches
+    // for assembled muxes. Generic mux construction has its own check.
     // See `book/src/structural-rules.md` Rule 8 + Rule 22.
     if a == b && m.mux_arm_duplication_rate <= 0.0 {
         return a;

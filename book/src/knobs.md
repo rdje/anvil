@@ -32,7 +32,7 @@ the knobs you're most likely to touch day-to-day:
 | `--factorization-level`       | e-graph  | Dial along the sharing chain: none / cse / operand-unique / commutative / associative / constant-fold / peephole / e-graph. |
 | `--sv-version`                | 2012     | Target IEEE 1800 standard: 2012 / 2017 / 2023 (down-gating capability gate; default reproduces today's output). |
 | `--max-ast-instances`         | 1        | How many times one AST may be named (1 = strict CSE). |
-| `--mux-arm-duplication-rate`  | 0.0      | Probability N-to-1 mux arms may share the same signal. |
+| `--mux-arm-duplication-rate`  | 0.0      | Positive values allow equal branches in assembled muxes. `1.0` also allows them in generic mux gates. |
 | `--operand-duplication-rate`  | 0.0      | Probability `Add`/`Mul` operand lists may repeat (0.0 = strict). |
 | `--trace <level>`             | none     | Generation trace: none / low / medium / high / debug. |
 | `--metrics`                   | off      | Print per-module metrics JSON to stderr.              |
@@ -557,11 +557,11 @@ instead of creating fresh logic.
     routed to the last-created instance.
   - `u32::MAX`: effectively disables dedup.
 
-- `mux_arm_duplication_rate` — probability that an arm of an N-to-1
-  mux may be connected to a data signal already used by another
-  arm of the same mux. Range `[0.0, 1.0]`. Default `0.0` = all
-  arms distinct (best-effort). `1.0` = no constraint. See Rule 22
-  in `book/src/structural-rules.md`.
+- `mux_arm_duplication_rate` — equal-branch mux policy, range
+  `[0.0, 1.0]`. During mux assembly, `0.0` (default) simplifies
+  `s ? x : x` to `x`. Positive values, including `0.5`, keep the
+  ternary at that step. `1.0` also permits equal branches in generic
+  mux construction. See [Structural Rules](structural-rules.md) Rule 22.
 
 - `operand_duplication_rate` (`--operand-duplication-rate`) — repeated
   `Add`/`Mul` operand policy, with range `[0.0, 1.0]` and default `0.0`.
