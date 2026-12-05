@@ -871,8 +871,7 @@ the flattened netlist for that synthesis plan and drives it alongside the origin
 RTL. Both Icarus runs receive 64 steps of fixed-seed inputs. Every data bit can vary,
 including bits above 127. The checker drives `rst_n` and `rst_n_*` low and
 `rst` and other `rst_*` inputs high in step one, then releases them for the
-remaining steps. It advances the clocks together. An active-high
-asynchronous reset follows the stimulus as a reset input.
+remaining steps. It uses the same clock sequence as [model replay](#what-a-replay-says).
 
 Here is an abbreviated row for a pipelined 32-bit multiplier whose Icarus traces
 agreed on all 2,048 output bits:
@@ -904,8 +903,15 @@ trace, or an unconfirmed difference leaves `timeout` with a reason under `simula
 
 A model from a solver is one tool's claim, so counterexamples are replayed
 with no hand on it. The model's inputs drive the RTL and its netlist in Icarus, from
-real unknowns, and the two are compared bit by bit. This is a mismatch planted in
-`default` seed 0, as a census prints it:
+real unknowns, and the two are compared bit by bit. Replay reads the primary
+clock events on one-bit inputs and uses the generated names as defaults.
+With `clk` and `clk_n` on the same DUT, replay starts the clocks at `0` and
+`1`. Each step drives the model's inputs, samples the outputs, then changes
+the clocks to `1` and `0` together. This gives both domains one state update
+per step, even when a value crosses between them. The clocks return to their
+starting levels before the next step. Reset ports follow the stimulus.
+
+This is a mismatch planted in `default` seed 0, as a census prints it:
 
 ```text
 default/0 planted mismatch: confirmed: o_0[29] at step 1: the RTL reads 0 and the netlist 1, in Icarus and from all 18 start states in two-state Verilator

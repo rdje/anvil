@@ -30,9 +30,11 @@ Live analysis of the Rust workspace as it currently stands. Updated whenever a s
   can use a fixed-seed trace derived from the synthesized top interface. The report
   records `simulated_agree` separately from bounded proofs and rechecks old timeouts
   whose checkpoints predate the simulation fallback. The checker replays confirmed
-  witnesses at Yosys pass checkpoints and the report preserves the result. Availability is probed once
-  per run. Both checkpoint paths refresh a skipped equivalence column when a
-  runner becomes available and the saved acceptance results qualify the unit.
+  witnesses at Yosys pass checkpoints and the report preserves the result. All
+  replay benches align rising and falling clock transitions within each step.
+  Availability is probed once per run. Both checkpoint paths refresh a skipped
+  equivalence column when a runner becomes available and the saved acceptance
+  results qualify the unit.
 - **Default-output review:** `scripts/default_output_review.py` audits direct
   emitted shifts independently in each flat RTL artifact. It reads widths
   from the elaborated module and asks Yosys whether each shift is zero with

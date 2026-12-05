@@ -339,15 +339,17 @@ def read_model(path: pathlib.Path) -> dict[str, dict[int, str]]:
     return {name: {s: "".join(bits) for s, bits in steps.items()} for name, steps in values.items()}
 
 
-def replay_bench(top: str, model: dict[str, dict[int, str]], clocks: set[str], high: frozenset[str] = frozenset()) -> tuple[str, list[str], int]:
+def replay_bench(top: str, model: dict[str, dict[int, str]], clocks: dict[str, int],
+                 high: frozenset[str] = frozenset()) -> tuple[str, list[str], int]:
     """A testbench that plays the model's inputs and prints every output once per step, just before the clock.
 
-    It prints where the model reads its values: state and inputs of a step are settled and the edge has not happened. Every clock
-    rises together, because `sat -seq` gives every register one transition per step. Data and reset start unknown and are driven
-    after time 0 so an asynchronous reset can take effect at its assertion edge. In a two-state simulator, the `high` inputs start
-    at 1 so an active-low reset can fall. Active-high resets can rise from the zero start.
+    It prints where the model reads its values: state and inputs of a step are settled and the edge has not happened. The
+    clocks then move together to their active levels, because `sat -seq` gives every register one transition per step. Data
+    and reset start unknown and are driven after time 0 so an asynchronous reset can take effect at its assertion edge. In a
+    two-state simulator, the `high` inputs start at 1 so an active-low reset can fall. Active-high resets can rise from the zero start.
     """
     inputs = sorted(name[3:] for name in model if name.startswith("in_"))
+    pulses = [(name, clocks[name]) for name in inputs if name in clocks]
     outputs = sorted(name[5:] for name in model if name.startswith("gold_"))
     if not outputs:
         raise ValueError("the model names no output")
@@ -356,7 +358,11 @@ def replay_bench(top: str, model: dict[str, dict[int, str]], clocks: set[str], h
     out_width = {name: len(next(iter(model[f"gold_{name}"].values()))) for name in outputs}
     lines = ["`timescale 1ns/1ps", "module replay_tb;"]
     for name in inputs:
-        start = " = 0" if name in clocks else f" = {width[name]}'b{'1' * width[name]}" if name in high else ""
+        start = ""
+        if name in clocks:
+            start = f" = {1 - clocks[name]}"
+        elif name in high:
+            start = f" = {width[name]}'b{'1' * width[name]}"
         lines.append(f"    reg [{width[name] - 1}:0] {name}{start};")
     for name in outputs:
         lines.append(f"    wire [{out_width[name] - 1}:0] {name};")
@@ -370,13 +376,9 @@ def replay_bench(top: str, model: dict[str, dict[int, str]], clocks: set[str], h
         shown = " ".join("%b" for _ in outputs)
         lines.append("        #1;")
         lines.append(f'        $display("STEP {step} {shown}", {", ".join(outputs)});')
-        for name in inputs:
-            if name in clocks:
-                lines.append(f"        {name} = 1;")
+        lines.extend(f"        {name} = {active};" for name, active in pulses)
         lines.append("        #1;")
-        for name in inputs:
-            if name in clocks:
-                lines.append(f"        {name} = 0;")
+        lines.extend(f"        {name} = {1 - active};" for name, active in pulses)
         lines.append("        #1;")
     lines += ["        $finish;", "    end", "endmodule", ""]
     return "\n".join(lines), outputs, steps
@@ -684,14 +686,24 @@ def replay_files(gold: pathlib.Path, netlist: pathlib.Path, source: str, top: st
     return {**replay_stimulus(gold, netlist, source, top, model, work, localize=localize), "model": found.parent.name}
 
 
-def replay_clocks(source: str, model: dict[str, dict[int, str]]) -> set[str]:
-    """Find clocks on the model interface, including caller-named primary events."""
+def replay_clocks(source: str, model: dict[str, dict[int, str]]) -> dict[str, int]:
+    """Map one-bit clocks on the model interface to their active levels."""
     inputs = {name[3:] for name, steps in model.items()
               if name.startswith("in_") and len(next(iter(steps.values()), "")) == 1}
-    clocks = {name for name in inputs if name == "clk" or name.startswith("clk_")}
-    for name in re.findall(r"\balways(?:_ff)?\s*@\s*\(\s*posedge\s+(\w+)", source):
-        if name in inputs and reset_assertion_level(name) is None:
-            clocks.add(name)
+    clocks = {name: int(name != "clk_n" and not name.startswith("clk_n_"))
+              for name in inputs if name == "clk" or name.startswith("clk_")}
+    source = hierarchy.source_tokens(source)
+    span = top_span(source)
+    primary = r"\balways(?:_ff)?\s*@\s*\(\s*(posedge|negedge)\s+(\w+)"
+    for event in re.finditer(primary, source):
+        edge, name = event.groups()
+        if name not in inputs or reset_assertion_level(name) is not None:
+            continue
+        active = int(edge == "posedge")
+        if span is None or span[0] <= event.start() < span[1]:
+            clocks[name] = active
+        else:
+            clocks.setdefault(name, active)
     return clocks
 
 
@@ -1239,10 +1251,14 @@ def self_test() -> int:
     check("the proof asserts only the top's scalar reset ports at their active levels",
           resets == ["rst", "rst_n_b"] and "-set-at 1 in_rst 1 -set-at 1 in_rst_n_b 0"
           in sat_command(4, resets, 30, START_ZERO, None))
-    clocks = replay_clocks("always_ff @(posedge tick or posedge rst)\n"
-                          "always @(posedge clk_b or negedge rst_n_b)\n",
-                          {f"in_{name}": {1: "0"} for name in ("tick", "clk_b", "rst", "rst_n_b")})
-    check("a rising reset assertion stays separate from replay clocks", clocks == {"tick", "clk_b"})
+    clock_inputs = {f"in_{name}": {1: "0"}
+                    for name in ("tick", "clk_b", "clk_n_b", "clk_n_unused", "rst", "rst_n_b")}
+    clocks = replay_clocks("always_ff @(negedge tick or posedge rst)\n"
+                           "always @(posedge clk_b or negedge rst_n_b)\n"
+                           "always_ff @(posedge clk_n_b)\n"
+                           "// always @(negedge clk_n_b)\n", clock_inputs)
+    check("primary clock events override naming, and reset events stay separate",
+          clocks == {"tick": 0, "clk_b": 1, "clk_n_b": 1, "clk_n_unused": 0})
     inverted = plant_mismatch("module t(input logic a, input logic b, output logic o_0);\n    assign o_0 = a & b;\nendmodule\n")
     check("S8 a plant inverts one top output", inverted is not None and "~(a & b)" in inverted)
     packed = """typedef struct packed { logic [3:0] data; logic flag; } result_t;
@@ -1284,7 +1300,7 @@ endmodule
     check("S30 a design with no registers has no start section, and step 1 still reads", read_model(vcd)["in_a"] == {1: "10", 2: "01"})
     work_vcd.unlink()
     model = {"in_a": {1: "01", 2: "10"}, "in_clk": {1: "0", 2: "0"}, "gold_o": {1: "11", 2: "00"}, "gate_o": {1: "11", 2: "01"}}
-    text, names, count = replay_bench("t", model, {"clk"})
+    text, names, count = replay_bench("t", model, {"clk": 1})
     check("S23 a bench plays each step, prints before the edge, and never drives a clock from the model",
           names == ["o"] and count == 2 and "a = 2'b01;" in text and "a = 2'b10;" in text and "clk = 2" not in text
           and "1'b" not in text and 0 <= text.find("STEP 1") < text.find("clk = 1;")
@@ -1341,8 +1357,9 @@ endmodule
     check("S42 a netlist x the two-state runs all read as the RTL's value is a lead", settled["verdict"] == "lead" and settled["decided_by_an_unknown"] == 0)
     settled = settle_candidate(candidate, "verilator is not installed")
     check("S37 no second run is a lead, and it says why", settled["verdict"] == "lead" and "could not say: verilator is not installed" in settled["reason"])
-    high_bench, _, _ = replay_bench("t", {"in_clk": {1: "0"}, "in_rst_n": {1: "0"}, "gold_o": {1: "1"}}, {"clk"}, frozenset({"rst_n"}))
-    plain_bench, _, _ = replay_bench("t", {"in_clk": {1: "0"}, "in_rst_n": {1: "0"}, "gold_o": {1: "1"}}, {"clk"})
+    reset_model = {"in_clk": {1: "0"}, "in_rst_n": {1: "0"}, "gold_o": {1: "1"}}
+    high_bench, _, _ = replay_bench("t", reset_model, {"clk": 1}, frozenset({"rst_n"}))
+    plain_bench, _, _ = replay_bench("t", reset_model, {"clk": 1})
     check("S38 a two-state bench starts a reset high, and the other leaves it unknown",
           "reg [0:0] rst_n = 1'b1;" in high_bench and "reg [0:0] rst_n;" in plain_bench and "rst_n = 1'b0;" in high_bench)
     try:
@@ -1496,7 +1513,7 @@ endmodule
         if relative is not None:
             relative.mkdir(parents=True)
             (relative / "t.sv").write_text("module t(input logic clk, input logic [1:0] a, output logic [1:0] o);\n    assign o = a;\nendmodule\n")
-            plain_bench, _, _ = replay_bench("t", {"in_clk": {1: "0"}, "in_a": {1: "10"}, "gold_o": {1: "xx"}}, {"clk"})
+            plain_bench, _, _ = replay_bench("t", {"in_clk": {1: "0"}, "in_a": {1: "10"}, "gold_o": {1: "xx"}}, {"clk": 1})
             (relative / "bench.sv").write_text(plain_bench)
             try:
                 from_relative = simulate_two_state(relative / "t.sv", relative / "bench.sv", relative / "run", 1, 1)
@@ -1507,6 +1524,40 @@ endmodule
             check(f"S72 the second simulator runs from a relative directory: {why}", ok)
         else:
             check("S72 the self-test runs from the checkout, so a relative directory can be tried", False)
+        mixed = work / "mixed-edge"
+        mixed.mkdir()
+        source = """module mixed(input logic clk, input logic clk_n, input logic rst_n, input logic d,
+                            output logic o);
+    logic first, crossing;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) first <= 0;
+        else first <= d;
+    end
+    always_ff @(negedge clk_n or negedge rst_n) begin
+        if (!rst_n) begin
+            crossing <= 0;
+            o <= 0;
+        end else begin
+            crossing <= first;
+            o <= crossing;
+        end
+    end
+endmodule
+"""
+        stimulus = {f"in_{name}": dict(enumerate(bits, 1))
+                    for name, bits in {"clk": "0", "clk_n": "0", "rst_n": "0111111", "d": "0110000"}.items()}
+        expected = dict(enumerate("0000110", 1))
+        stimulus["gold_o"] = expected
+        rtl, bench = mixed / "mixed.sv", mixed / "bench.sv"
+        rtl.write_text(source)
+        text, names, steps = replay_bench("mixed", stimulus, replay_clocks(source, stimulus))
+        bench.write_text(text)
+        try:
+            trace = simulate([rtl], bench, mixed / "rtl", steps, len(names))
+            check(f"S83 mixed clock edges advance together: {trace}",
+                  trace == {step: [bit] for step, bit in expected.items()})
+        except ValueError as exc:
+            check(f"S83 mixed clock edge replay could not run: {exc}", False)
         reread = work / "reread"
         reread.mkdir()
         (reread / "g.sv").write_text("module t(input logic clk, input logic rst_n, input logic [3:0] a, output logic [3:0] o);\n    assign o = a + 4'd1;\nendmodule\n")

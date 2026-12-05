@@ -1596,12 +1596,14 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   testbench, and a **friendly no-op** when `slang` is absent (a presence
   probe ⇒ the column records nothing and never fails the run).
 - `--slang-bin` to override the `slang` executable that `--slang` shells.
-- `--netlist-equiv` compares RTL to its netlist on both plans. Reports carry the bound under `netlist_equiv`.
-  The first-step premise uses each interface's named active-low and active-high reset inputs.
-  A `counterexample` or `error` fails the run. After a timeout, the unflattened plan can prove by module or replay
-  a local difference from source. An unresolved timeout gets 64 Icarus steps, with 180 seconds per plan for
-  synthesis, sampling and Verilator confirmation. `simulated_agree` covers defined RTL bits in the sample.
-  Confirmed synthesis differences can carry pass evidence under `replay.localization`. The column needs a checkout and `python3`. See
+- `--netlist-equiv` compares RTL with its netlist under both plans. Reports
+  give the bound under `netlist_equiv`. Proofs assert named resets in step one. Replay
+  samples before advancing both clock polarities together. A `counterexample`
+  or `error` fails the run. After a timeout, the unflattened plan can prove or
+  replay by module. Remaining timeouts get 64 Icarus steps and 180 seconds per
+  plan for synthesis, sampling and Verilator confirmation. `simulated_agree`
+  covers sampled defined RTL bits. `replay.localization` can name a synthesis
+  pass. Requires a checkout and `python3`. See
   [Does synthesis preserve behaviour?](book/src/synthesizability.md#does-synthesis-preserve-behaviour).
 - `--netlist-equiv-cycles` / `--netlist-equiv-limit` to set that bound (default 4 cycles, 30 s of solver per question).
 - `--netlist-equiv-script` / `--netlist-equiv-python` for another copy of the script, or another interpreter.

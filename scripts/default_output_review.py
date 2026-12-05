@@ -127,7 +127,7 @@ def matched_ports(baseline: dict, candidate: dict) -> dict:
 
 
 def simulate(source: Path, top: str, stimulus: dict, work: Path, deadline: float) -> dict:
-    text, outputs, steps = equiv.replay_bench(top, stimulus, {"clk"})
+    text, outputs, steps = equiv.replay_bench(top, stimulus, {"clk": 1})
     work.mkdir(parents=True, exist_ok=True)
     bench = work / "bench.sv"
     bench.write_text(text, encoding="utf-8")

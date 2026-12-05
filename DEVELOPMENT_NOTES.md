@@ -28055,3 +28055,9 @@ Differential simulation starts each clock at the level opposite its first
 active transition. The clocks therefore advance state together even when
 different declarations choose rising and falling edges. Vector drives and
 samples use the primary clock's inactive edge.
+
+Netlist replay displays each row before advancing the clocks. It drives all
+clocks to their active levels in one simulation time step and returns them
+to their inactive levels together. Otherwise a falling domain can see a
+rising domain's newly registered value in the same model step, advancing
+the observed crossing by one step.
