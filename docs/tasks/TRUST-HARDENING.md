@@ -932,10 +932,22 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.68 — keep deadlines out of tool disagreements`
 
 - ID: `TRUST-HARDENING.69`
-  Status: `pending`
+  Status: `active`
   Goal: `Keep default hunt reports and bundle paths portable across checkouts.`
-  Acceptance: `A controlled Verilator rejection alongside an Icarus acceptance leaves absolute repository paths in failing_argv and divergence.sandbox in the default hunt verdict. Paired journals and bundle JSON retain them. Preserve executable command semantics and the JSON consumer contract while storing project paths relative to the repository. Verify direct CLI and bundled findings plus a relocated checkout. The daily soak supplies its own relative sandbox first, so schedule the generic repair after the active reporting work.`
-  Verification: `2026-12-05. The controlled rejection exposed the absolute fields in campaign.json, progress.jsonl and eight hunt-verdict.json records. The default comes from paths::sandbox_root and passes through validate, classify_report and write_bundle.`
+  Children: `TRUST-HARDENING.69a`, `TRUST-HARDENING.69b`
+
+- ID: `TRUST-HARDENING.69a`
+  Status: `done`
+  Goal: `Write checkout-relative paths in structured hunt findings.`
+  Acceptance: `A controlled Verilator rejection alongside an Icarus acceptance leaves absolute repository paths in failing_argv and divergence.sandbox in the default hunt verdict. Paired journals and bundle JSON retain them. Normalize project paths in the hunt report while retaining its JSON fields and the arguments used to run tools. Verify direct CLI and bundled findings at the checkout root and from a subdirectory, including a moved checkout.`
+  Verification: `2026-12-05. The original CLI and saved JSON included the checkout in failing_argv, first_error, divergence.sandbox and per-tool messages. Stdout also returned an absolute bundle path. The default comes from paths::sandbox_root and passes through validate, classify_report and write_bundle. The fix projects paths at the hunt reporting boundary while the tools keep their original arguments. The public CLI regression checks the root before and after a move, a nested working directory, a relative sandbox override and a quoted Yosys script. The RTL matches before and after moving. Two additional paired findings agree across campaign.json, progress.jsonl and each saved hunt-verdict.json with the default sandbox selected. The wrapper's downstream_finding outcome carries the nested acceptance_divergence. The bundle unit test also passes.`
+  Commit: `TRUST-HARDENING.69a — publish portable hunt report paths`
+
+- ID: `TRUST-HARDENING.69b`
+  Status: `pending`
+  Goal: `Replay a moved hunt bundle with bundle-relative tool inputs and outputs.`
+  Acceptance: `The current repro.sh replaces the sandbox SV path, but other tool arguments can name output paths in the original sandbox. Check the actual Icarus and Slang argument shapes and the embedded Yosys script. Make those paths resolve inside the relocated bundle, and verify that the recipe regenerates identical RTL and invokes the intended tool with its expected argument order.`
+  Verification: `pending`
   Commit: `pending`
 
 - ID: `TRUST-HARDENING.70`
@@ -964,7 +976,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 14 | `TRUST-HARDENING.6` | `deferred` | Run the downstream verification after the agreed feature set is implemented. |
-| 24.4 | `TRUST-HARDENING.69` | `pending` | Repair checkout paths in the default hunt findings before lower-priority instrument work. |
+| 24.42 | `TRUST-HARDENING.69b` | `pending` | Make the saved replay independent of the original sandbox. |
 | 25 | `TRUST-HARDENING.50` | `deferred` | Moving this host's Yosys is the owner's call, and a netlist made here can be wrong until then. |
 | 26 | `TRUST-HARDENING.24` | `deferred` | Filing upstream is the owner's call. |
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
@@ -1113,6 +1125,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.69a` | Original CLI reproducer, moved and nested CLI fixtures, paired campaign and journal, bundle unit test and pinned checks. | Checkout paths are relative in the reported commands, diagnostics, sandbox and bundle reference. The tools still read the staged artifact. |
 | `2026-12-05` | `TRUST-HARDENING.72` | Exact Rust test, filter-only control, source restoration and pinned mdBook. | The fixture requires an adapter. Only the valid input produces the expected slice, and removing the fallback filter trips its constant guard. |
 | `2026-12-05` | `TRUST-HARDENING.22b` | Eight cases over four isolated Git source exports, plus isolated tier-2 control and pinned mdBook. | Four expected named assertions and one wrong assertion. One compiler diagnostic, one no-match and one bad baseline. The tier-2 fixture gap became `.72`. |
 | `2026-12-05` | `TRUST-HARDENING.71` | Old runner fixtures, 70 self-tests, isolated public-process checks, three Cargo probes, shell syntax and pinned mdBook. | Restore requires the recorded subject. The original survives relocation, interruption and concurrent requests. |
@@ -1209,6 +1222,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.69a` | `TRUST-HARDENING.69a — publish portable hunt report paths` | Normalizes only the reporting projection and preserves the tool arguments used during validation. |
 | `TRUST-HARDENING.72` | `TRUST-HARDENING.72 — exercise the width-adapter filter` | Uses a stale candidate that would win the fallback without its own filter. |
 | `TRUST-HARDENING.22b` | `TRUST-HARDENING.22b — replay older negative controls` | Records the bounded historical sample and assigns the tier-2 fixture repair. |
 | `TRUST-HARDENING.71` | `TRUST-HARDENING.71 — bind negative-control backups to their files` | Verifies the subject identity and makes saved originals portable. |

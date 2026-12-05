@@ -2,6 +2,6 @@
 
 ## Current state
 - active_work_unit: `TRUST-HARDENING`
-- next_action: `TRUST-HARDENING.69` — keep default hunt reports portable across checkouts.
+- next_action: `TRUST-HARDENING.69b` — replay moved hunt bundles with local tool outputs.
 - in_flight_uncommitted: none.
 - blockers: `.11b` awaits an operator-confirmed quiet window and 6 GiB host headroom. `.8d3` awaits operator review of the draft at `.cache/scratch/abc-fallback/operator-review/`.

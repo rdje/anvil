@@ -35,9 +35,9 @@ use crate::diff_sim::{run_agreement, DiffSimReport, DIFF_SIM_VECTORS};
 use crate::divergence::{classify_report, DivergenceReport};
 use crate::downstream::ToolNotRun;
 use crate::downstream::{
-    generate_dut_artifact, introspect_dut_artifact, minimize, tool_verdict, validate,
-    InvalidGeneratedArtifact, KnobReduction, MinimizeOptions, MinimizeReport, ToolInvocation,
-    ToolVerdict, ValidateOptions, ValidateReport,
+    escape_for_double_quotes, generate_dut_artifact, introspect_dut_artifact, minimize,
+    tool_verdict, validate, InvalidGeneratedArtifact, KnobReduction, MinimizeOptions,
+    MinimizeReport, ToolInvocation, ToolVerdict, ValidateOptions, ValidateReport,
 };
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
@@ -171,7 +171,7 @@ pub struct HuntFailure {
     pub run_id: String,
     /// The first failing tool associated with this finding.
     pub failing_tool: String,
-    /// The exact reproducible command line of the failing tool.
+    /// The failing tool's command line, with project paths relative to its root.
     pub failing_argv: Vec<String>,
     /// The first warning/error line, when the invocation parsed one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -210,7 +210,7 @@ pub struct HuntFailure {
 /// reproducer's when minimize shrank it, else the originally-detected one).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HuntBundle {
-    /// The bundle directory `<bundle_root>/<run_id>/`.
+    /// The bundle directory `<bundle_root>/<run_id>/`, relative to the project root when inside it.
     pub path: String,
     /// `anvil://artifact/<run_id>/sv` — the emitted reproducer SystemVerilog.
     pub sv: String,
@@ -541,6 +541,127 @@ fn repro_script(
     s
 }
 
+/// Convert paths at the hunt reporting boundary. Tool invocations and the
+/// bundle recipe still use the arguments captured by `validate`.
+struct ReportPaths {
+    cwd: PathBuf,
+    root: PathBuf,
+    prefixes: Vec<(String, String)>,
+}
+
+impl ReportPaths {
+    fn new(sandbox: &Path) -> Self {
+        let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+        let root = crate::paths::find_project_root(&cwd).unwrap_or_else(|| cwd.clone());
+        let mut paths = Self {
+            cwd,
+            root,
+            prefixes: Vec::new(),
+        };
+        if sandbox.is_relative() {
+            let relative = paths.relative(sandbox);
+            Self::add_prefix(&mut paths.prefixes, sandbox, &relative);
+        }
+        Self::add_prefix(&mut paths.prefixes, &paths.root, Path::new(""));
+        paths
+    }
+
+    fn relative(&self, path: &Path) -> PathBuf {
+        let absolute = self.cwd.join(path);
+        absolute.strip_prefix(&self.root).unwrap_or(path).to_owned()
+    }
+
+    fn add_prefix(prefixes: &mut Vec<(String, String)>, from: &Path, to: &Path) {
+        fn directory_prefix(path: &Path) -> String {
+            let mut prefix = path.display().to_string();
+            if !prefix.is_empty() && !prefix.ends_with(std::path::MAIN_SEPARATOR) {
+                prefix.push(std::path::MAIN_SEPARATOR);
+            }
+            prefix
+        }
+
+        let from = directory_prefix(from);
+        let to = directory_prefix(to);
+        if !from.is_empty() && from != to {
+            prefixes.push((from, to));
+        }
+    }
+
+    fn normalize_text(&self, text: &mut String, quoted: bool) {
+        for (prefix, replacement) in &self.prefixes {
+            let (escaped_prefix, escaped_replacement);
+            let (prefix, replacement) = if quoted {
+                escaped_prefix = escape_for_double_quotes(Path::new(prefix));
+                escaped_replacement = escape_for_double_quotes(Path::new(replacement));
+                (&escaped_prefix, &escaped_replacement)
+            } else {
+                (prefix, replacement)
+            };
+            let offsets: Vec<_> = text
+                .match_indices(prefix)
+                .filter_map(|(offset, _)| {
+                    // A directory may begin an argument, a quoted script path
+                    // or a tool diagnostic. Leave occurrences inside another path alone.
+                    let previous = text[..offset].chars().next_back();
+                    (previous.is_none_or(|c| c.is_whitespace() || "\"'=([:{".contains(c)))
+                        .then_some(offset)
+                })
+                .collect();
+            for offset in offsets.into_iter().rev() {
+                text.replace_range(offset..offset + prefix.len(), replacement);
+            }
+        }
+    }
+
+    fn normalize_argv(&self, tool: &str, argv: &mut [String]) {
+        let mut quoted = false;
+        for arg in argv {
+            if quoted {
+                self.normalize_text(arg, true);
+            } else if let Some((prefix, replacement)) = self
+                .prefixes
+                .iter()
+                .find(|(prefix, _)| arg.starts_with(prefix))
+            {
+                arg.replace_range(..prefix.len(), replacement);
+            }
+            // Yosys embeds paths inside its quoted script argument after -p.
+            quoted = tool.starts_with("yosys") && arg == "-p";
+        }
+    }
+
+    fn normalize_failure(&self, finding: &mut HuntFailure) {
+        self.normalize_argv(&finding.failing_tool, &mut finding.failing_argv);
+        if let Some(error) = &mut finding.first_error {
+            self.normalize_text(error, false);
+        }
+        if let Some(report) = &mut finding.divergence {
+            report.sandbox = self
+                .relative(Path::new(&report.sandbox))
+                .display()
+                .to_string();
+            for decision in &mut report.verdicts {
+                if let Some(message) = &mut decision.first_message {
+                    self.normalize_text(message, false);
+                }
+            }
+        }
+    }
+
+    fn normalize_diff_sim(&self, report: &mut DiffSimReport) {
+        self.normalize_text(&mut report.skip_reason, false);
+        if let Some(excerpt) = &mut report.mismatch_excerpt {
+            self.normalize_text(excerpt, false);
+        }
+        if let Some(fault) = &mut report.fault {
+            self.normalize_argv(&fault.tool, &mut fault.argv);
+            if let Some(error) = &mut fault.error {
+                self.normalize_text(error, false);
+            }
+        }
+    }
+}
+
 /// Write the self-contained reproducer bundle directory
 /// `<bundle_root>/<run_id>/` for one finding and return its [`HuntBundle`] ref.
 ///
@@ -553,6 +674,7 @@ fn repro_script(
 /// [`generate_dut_artifact`] (the `.sv`) and [`introspect_dut_artifact`] (the
 /// document); runs no tool. Returns `Err` only on a genuine filesystem failure.
 fn write_bundle(
+    paths: &ReportPaths,
     bundle_root: &Path,
     seed: u64,
     repro_cfg: &Config,
@@ -611,7 +733,7 @@ fn write_bundle(
     mark_executable(&script_path);
 
     Ok(HuntBundle {
-        path: dir.display().to_string(),
+        path: paths.relative(&dir).display().to_string(),
         sv: crate::introspect::artifact_resource_uri(run_id, crate::introspect::ARTIFACT_PART_SV),
         introspection: crate::introspect::artifact_resource_uri(
             run_id,
@@ -633,6 +755,7 @@ fn write_bundle(
 /// memory-guard decline is a normal per-seed outcome (`HuntVerdict::declined`),
 /// not an error.
 pub fn run(req: &HuntRequest) -> Result<HuntReport> {
+    let paths = ReportPaths::new(&req.validate.sandbox_root);
     let mut verdicts: Vec<HuntVerdict> = Vec::with_capacity(req.seeds as usize);
     let mut failures: Vec<HuntFailure> = Vec::new();
 
@@ -707,7 +830,8 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
             // simulator absent) leaves the artifact clean.
             let mut clean_diff_sim = None;
             if req.diff_sim {
-                let ds = cross_sim_report(req, &cfg, &run_id);
+                let mut ds = cross_sim_report(req, &cfg, &run_id);
+                paths.normalize_diff_sim(&mut ds);
                 // The excerpt belongs to the finding, which carries the full report.
                 let line = DiffSimReport {
                     mismatch_excerpt: None,
@@ -755,7 +879,8 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
                     // The bundle reproduces the validate-clean artifact (no
                     // rejecting tool — `repro.sh` points at the diff_sim excerpt).
                     if let Some(root) = &req.bundle_root {
-                        failure.bundle = Some(write_bundle(root, seed, &cfg, &report, &failure)?);
+                        failure.bundle =
+                            Some(write_bundle(&paths, root, seed, &cfg, &report, &failure)?);
                     }
                     failures.push(failure);
                     continue;
@@ -820,6 +945,7 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
             divergence,
             bundle: None,
         };
+        paths.normalize_failure(&mut failure);
 
         // The bundle reproduces the minimized artifact when minimize confirmed a
         // smaller still-failing reproducer; otherwise the originally-detected one.
@@ -841,14 +967,21 @@ pub fn run(req: &HuntRequest) -> Result<HuntReport> {
             if let (Some(root), true, Some(fv)) =
                 (&req.bundle_root, m.reproduced_initial, &m.final_validation)
             {
-                failure.bundle = Some(write_bundle(root, seed, &m.minimized_config, fv, &failure)?);
+                failure.bundle = Some(write_bundle(
+                    &paths,
+                    root,
+                    seed,
+                    &m.minimized_config,
+                    fv,
+                    &failure,
+                )?);
                 bundled_minimized = true;
             }
         }
         if let (Some(root), false) = (&req.bundle_root, bundled_minimized) {
             // No minimize, or it did not produce a confirmed smaller reproducer:
             // bundle the originally-detected `(cfg, report)`.
-            failure.bundle = Some(write_bundle(root, seed, &cfg, &report, &failure)?);
+            failure.bundle = Some(write_bundle(&paths, root, seed, &cfg, &report, &failure)?);
         }
 
         failures.push(failure);
@@ -1376,11 +1509,13 @@ mod tests {
 
         let root = crate::paths::process_scratch("anvil-hunt-bundle-emit-test");
         let _ = std::fs::remove_dir_all(&root);
-        let bundle = write_bundle(&root, seed, &cfg, &report, &failure).expect("write bundle");
+        let paths = ReportPaths::new(Path::new(&report.sandbox));
+        let bundle =
+            write_bundle(&paths, &root, seed, &cfg, &report, &failure).expect("write bundle");
 
         // The ref points at <root>/<run_id> with the anvil:// resource URIs.
         let dir = root.join(&run_id);
-        assert_eq!(bundle.path, dir.display().to_string());
+        assert_eq!(paths.root.join(&bundle.path), paths.cwd.join(&dir));
         assert_eq!(bundle.sv, format!("anvil://artifact/{run_id}/sv"));
         assert_eq!(
             bundle.introspection,

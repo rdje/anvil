@@ -2582,6 +2582,9 @@ sandbox. Omit `--out` and findings are reported in the JSON without on-disk
 bundles (the MCP `hunt` tool always omits the bundle and serves each reproducer
 as an `anvil://artifact/<run_id>/…` resource instead).
 
+Resolve a `bundle.path` inside the project relative to its root. The CLI report
+and the saved verdict use project-relative paths for the original tool run.
+
 **Where ANVIL writes its working data.** Sandboxes and other ANVIL-owned
 scratch always land on **your project's own filesystem volume**, never in the
 OS temp directory. The location resolves in this order:

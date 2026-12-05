@@ -1238,6 +1238,9 @@ effective/minimized `Config`), `introspection.json` (construction truth),
 that regenerates the `.sv` from `(seed, knobs.json)` and re-runs the failing
 tool. Because ANVIL is reproducible, `repro.sh` reproduces the artifact
 byte-for-byte. (Full CLI flags: the User Guide's *`anvil hunt`* section.)
+Resolve a reported `bundle.path` inside the project from the project root,
+including when invoking `hunt` from a subdirectory. The bundle's verdict
+uses the same path conventions as stdout.
 
 Since ANVIL's output is legal by construction, a clean sweep (`n_failures = 0`)
 is the **expected** result — `hunt` is the engine that surfaces the rare

@@ -56,6 +56,131 @@ fn work_dir(tag: &str) -> PathBuf {
     dir
 }
 
+#[cfg(unix)]
+#[test]
+fn hunt_findings_use_checkout_relative_paths() {
+    use std::os::unix::fs::PermissionsExt;
+    use std::path::Path;
+
+    let work = work_dir(&format!("checkout-relative-hunt-{}", std::process::id()));
+    let bin = work.join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    for (name, body) in [
+        (
+            "verilator",
+            "for last do :; done\n[ -r \"$last\" ] || exit 59\n\
+             printf '%%Warning-WIDTH: %s:1: fixture rejected input\\n' \"$last\" >&2\nexit 1\n",
+        ),
+        ("iverilog", "for last do :; done\n[ -r \"$last\" ]\n"),
+        ("yosys", "[ \"$1\" = '-p' ] || exit 59\nexit 1\n"),
+    ] {
+        let path = bin.join(name);
+        std::fs::write(&path, format!("#!/bin/sh\n{body}")).unwrap();
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let old_path = std::env::var_os("PATH").unwrap_or_default();
+    let path =
+        std::env::join_paths(std::iter::once(bin).chain(std::env::split_paths(&old_path))).unwrap();
+    let checkout = work.join("checkout \"before\"");
+    let nested = Path::new("nested \"cwd\"");
+    std::fs::create_dir_all(checkout.join(nested)).unwrap();
+    std::fs::write(
+        checkout.join("Cargo.toml"),
+        "# Isolated project-root marker\n",
+    )
+    .unwrap();
+
+    let hunt = |checkout: &Path, nested_run: bool| {
+        let tools = if nested_run {
+            "yosys,iverilog"
+        } else {
+            "verilator,iverilog"
+        };
+        let mut cmd = Command::new(anvil());
+        cmd.env("PATH", &path)
+            .env_remove(anvil::paths::SANDBOX_ROOT_ENV)
+            .current_dir(checkout)
+            .args([
+                "hunt",
+                "--seed",
+                "5",
+                "--seeds",
+                "1",
+                "--no-minimize",
+                "--divergence",
+                "--tools",
+                tools,
+                "--out",
+            ])
+            .arg(checkout.join("bundles"));
+        if nested_run {
+            cmd.current_dir(checkout.join(nested))
+                .env(anvil::paths::SANDBOX_ROOT_ENV, "work");
+        }
+        let output = cmd.output().expect("run hunt");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let report: anvil::hunt::HuntReport = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(report.failures.len(), 1);
+        let finding = &report.failures[0];
+        assert_eq!(finding.detection, "acceptance_divergence");
+        let divergence = finding.divergence.as_ref().unwrap();
+        let sandbox_parent = if nested_run {
+            nested.join("work")
+        } else {
+            PathBuf::from(".cache/anvil-sandbox")
+        };
+        assert_eq!(
+            Path::new(&divergence.sandbox).parent(),
+            Some(sandbox_parent.as_path())
+        );
+        let sv = Path::new(&divergence.sandbox).join(format!("{}.sv", divergence.top));
+        if nested_run {
+            let script = &finding.failing_argv[2];
+            let quoted = anvil::downstream::escape_for_double_quotes(&sv);
+            assert!(
+                script.starts_with(&format!("read_verilog -sv \"{quoted}\";")),
+                "{script}"
+            );
+        } else {
+            assert_eq!(Path::new(finding.failing_argv.last().unwrap()), sv);
+            let error = finding.first_error.as_ref().unwrap();
+            assert!(error.contains(sv.to_str().unwrap()), "{error}");
+            assert!(divergence
+                .verdicts
+                .iter()
+                .any(|decision| decision.first_message.as_ref() == Some(error)));
+        }
+        let bundle = finding.bundle.as_ref().unwrap();
+        assert_eq!(
+            Path::new(&bundle.path),
+            Path::new("bundles").join(&finding.run_id)
+        );
+        let dir = checkout.join(&bundle.path);
+        let raw_bundle = std::fs::read(dir.join("hunt-verdict.json")).unwrap();
+        let saved: anvil::hunt::HuntFailure = serde_json::from_slice(&raw_bundle).unwrap();
+        assert_eq!(saved.failing_argv, finding.failing_argv);
+        assert_eq!(saved.divergence.unwrap().sandbox, divergence.sandbox);
+        let json_path = serde_json::to_string(checkout.to_str().unwrap()).unwrap();
+        let checkout_prefix = &json_path[1..json_path.len() - 1];
+        for bytes in [&output.stdout, &raw_bundle] {
+            let text = String::from_utf8_lossy(bytes);
+            assert!(!text.contains(checkout_prefix), "{text}");
+        }
+        std::fs::read(dir.join("repro.sv")).unwrap()
+    };
+
+    let original = hunt(&checkout, false);
+    let moved = work.join("checkout after");
+    std::fs::rename(checkout, &moved).unwrap();
+    assert_eq!(hunt(&moved, false), original);
+    assert_eq!(hunt(&moved, true), original);
+    std::fs::remove_dir_all(work).unwrap();
+}
+
 /// The real `anvil hunt` CLI runs the loop end-to-end against real Verilator and
 /// returns a clean sweep (`n_failures == 0`) — valid-by-construction RTL is
 /// downstream-clean, so a finding here would be a candidate **downstream-tool**

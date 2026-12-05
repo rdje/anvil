@@ -358,6 +358,11 @@ steady state. `detection` names what happened, including `reject`, `warning`, `c
 `timeout` and `interrupted`. A run that exits normally carries neither `signal` nor
 `timed_out`.
 
+Hunt findings record checkout paths relative to the project root in `failing_argv`,
+`divergence.sandbox`, diagnostic lines, and the CLI's `bundle.path`. For example, a
+default sandbox appears as `.cache/anvil-sandbox/anvil-validate-…`. The report
+describes the original tool run, whose sandbox may have been removed.
+
 ```json
 { "name": "hunt", "arguments": { "seed": 1, "seeds": 16, "tools": ["verilator","yosys"] } }
 ```
