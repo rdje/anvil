@@ -1355,6 +1355,7 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
 - `--instance-arrays-gate` checks clocked, recursive and specialized arrays.
 - `--gate-primitives-gate` checks scalar and vector primitives.
 - `--no-port-modules-gate` checks portless children and matched controls.
+- `--defparam-gate` checks scalar overrides and array grouping.
 - `--sv-version-gate` to run the repo-owned per-version acceptance
   matrix (`SV-VERSION-TARGETING.2b.2b`) and fail unless every targeted
   IEEE 1800 standard's corpus is **accepted in the matching tool

@@ -165,6 +165,10 @@ struct Cli {
     #[arg(long)]
     no_port_modules_gate: bool,
 
+    /// Require defparam bindings and compatible array grouping.
+    #[arg(long)]
+    defparam_gate: bool,
+
     /// Elevate the run to the repo-owned per-version SystemVerilog gate
     /// (`SV-VERSION-TARGETING.2b.2b`): sweep the three IEEE 1800 targets
     /// (2012/2017/2023) over a focused corpus, run Verilator in the
@@ -1298,6 +1302,7 @@ enum ScenarioSet {
     InstanceArrays,
     GatePrimitives,
     NoPortModules,
+    Defparam,
     /// `SV-VERSION-TARGETING.2b.2b` — the repo-owned per-version
     /// acceptance gate. Sweeps the three IEEE 1800 emission targets
     /// (2012/2017/2023) over a focused comb-leaf / seq-leaf / recursive
@@ -1581,6 +1586,8 @@ struct MatrixReport {
     gate_primitives_gate: bool,
     #[serde(default)]
     no_port_modules_gate: bool,
+    #[serde(default)]
+    defparam_gate: bool,
     /// `SV-VERSION-TARGETING.2b.2b` — whether `--sv-version-gate` drove
     /// this run. When `true`, every scenario carries a non-default
     /// `sv_version` only via the sweep, Verilator ran in the matching
@@ -1799,6 +1806,10 @@ fn main() -> Result<()> {
         !cli.no_port_modules_gate || !(cli.skip_verilator || cli.skip_yosys),
         "--no-port-modules-gate requires Verilator and Yosys"
     );
+    ensure!(
+        !cli.defparam_gate || !(cli.skip_verilator || cli.skip_yosys),
+        "--defparam-gate requires Verilator and Yosys"
+    );
 
     let plan = derive_run_plan(&cli, scenarios.len());
 
@@ -1931,6 +1942,9 @@ fn main() -> Result<()> {
             &scenario_reports,
         ));
     }
+    if scenario_set == ScenarioSet::Defparam {
+        coverage_gaps.extend(defparam_coverage_gaps(cli.base_seed, &scenario_reports));
+    }
     let report = MatrixReport {
         base_seed: cli.base_seed,
         modules_per_scenario: plan.modules_per_scenario,
@@ -1950,6 +1964,7 @@ fn main() -> Result<()> {
         instance_arrays_gate: cli.instance_arrays_gate,
         gate_primitives_gate: cli.gate_primitives_gate,
         no_port_modules_gate: cli.no_port_modules_gate,
+        defparam_gate: cli.defparam_gate,
         sv_version_gate: cli.sv_version_gate,
         function_emit_gate: cli.function_emit_gate,
         generate_loop_gate: cli.generate_loop_gate,
@@ -2224,6 +2239,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(1),
     },
     GateSpec {
+        flag: "--defparam-gate",
+        enabled: |c| c.defparam_gate,
+        scenario_set: ScenarioSet::Defparam,
+        unit_floor: UnitFloor::PerScenario(1),
+    },
+    GateSpec {
         flag: "--sv-version-gate",
         enabled: |c| c.sv_version_gate,
         scenario_set: ScenarioSet::SvVersionSweep,
@@ -2362,9 +2383,10 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::SignedOperators => build_signed_operator_scenarios(base_seed)?,
         ScenarioSet::GuardedArithmetic => build_guarded_arithmetic_scenarios(base_seed)?,
         ScenarioSet::MemoryForms => build_memory_form_scenarios(base_seed)?,
-        ScenarioSet::InstanceArrays => build_instance_array_scenarios(base_seed)?,
-        ScenarioSet::GatePrimitives => build_gate_primitive_scenarios(base_seed)?,
-        ScenarioSet::NoPortModules => build_no_port_module_scenarios(base_seed)?,
+        ScenarioSet::InstanceArrays => emission_count_scenarios(instance_array_cases(base_seed))?,
+        ScenarioSet::GatePrimitives => emission_count_scenarios(gate_primitive_cases(base_seed))?,
+        ScenarioSet::NoPortModules => emission_count_scenarios(no_port_module_cases(base_seed))?,
+        ScenarioSet::Defparam => emission_count_scenarios(defparam_cases(base_seed))?,
         ScenarioSet::SvVersionSweep => build_sv_version_sweep_scenarios(base_seed)?,
         ScenarioSet::FunctionEmitSweep => build_function_emit_sweep_scenarios(base_seed)?,
         ScenarioSet::GenerateLoopSweep => build_generate_loop_sweep_scenarios(base_seed)?,
@@ -4648,13 +4670,6 @@ fn instance_array_cases(seed: u64) -> [EmissionCountCase; 4] {
     ]
 }
 
-fn build_instance_array_scenarios(seed: u64) -> Result<Vec<Scenario>> {
-    instance_array_cases(seed)
-        .into_iter()
-        .map(|case| make_scenario(case.name, case.description, case.config))
-        .collect()
-}
-
 fn gate_primitive_cases(seed: u64) -> [EmissionCountCase; 3] {
     let vector = Config {
         seed: seed.wrapping_add(5),
@@ -4697,13 +4712,6 @@ fn gate_primitive_cases(seed: u64) -> [EmissionCountCase; 3] {
             counts: (0, 0),
         },
     ]
-}
-
-fn build_gate_primitive_scenarios(seed: u64) -> Result<Vec<Scenario>> {
-    gate_primitive_cases(seed)
-        .into_iter()
-        .map(|case| make_scenario(case.name, case.description, case.config))
-        .collect()
 }
 
 fn no_port_module_cases(seed: u64) -> [EmissionCountCase; 4] {
@@ -4775,8 +4783,76 @@ fn no_port_module_cases(seed: u64) -> [EmissionCountCase; 4] {
     ]
 }
 
-fn build_no_port_module_scenarios(seed: u64) -> Result<Vec<Scenario>> {
-    no_port_module_cases(seed)
+fn defparam_cases(seed: u64) -> [EmissionCountCase; 4] {
+    let common = Config {
+        seed: seed.wrapping_add(42),
+        defparam_overrides: true,
+        width_parameterization_prob: 1.0,
+        min_inputs: 2,
+        max_inputs: 2,
+        min_outputs: 1,
+        max_outputs: 2,
+        min_width: 4,
+        max_width: 8,
+        max_depth: 3,
+        flop_prob: 0.0,
+        hierarchy_depth: 1,
+        num_leaf_modules: 1,
+        num_child_instances: 3,
+        ..Config::default()
+    };
+    let grouped = Config {
+        seed: seed.wrapping_add(7),
+        min_outputs: 2,
+        num_child_instances: 5,
+        instance_arrays: true,
+        positional_param_overrides: true,
+        ..common.clone()
+    };
+    [
+        EmissionCountCase {
+            name: "defparam_scalar",
+            description: "Three validated widths rendered as scalar defparam statements.",
+            config: common.clone(),
+            counts: (3, 0),
+        },
+        EmissionCountCase {
+            name: "defparam_array_scalar",
+            description: "Defparam targets stay scalar when instance arrays are enabled.",
+            config: grouped.clone(),
+            counts: (5, 0),
+        },
+        EmissionCountCase {
+            name: "defparam_array_direct",
+            description: "The same widths with positional overrides and an array declaration.",
+            config: Config {
+                defparam_overrides: false,
+                ..grouped
+            },
+            counts: (0, 1),
+        },
+        EmissionCountCase {
+            name: "defparam_mixed_array",
+            description: "Scalar defparam targets alongside an unparameterized array.",
+            config: Config {
+                seed,
+                min_outputs: 2,
+                num_leaf_modules: 3,
+                num_child_instances: 12,
+                width_parameterization_prob: 0.5,
+                instance_arrays: true,
+                no_port_module: true,
+                ..common
+            },
+            counts: (2, 1),
+        },
+    ]
+}
+
+fn emission_count_scenarios(
+    cases: impl IntoIterator<Item = EmissionCountCase>,
+) -> Result<Vec<Scenario>> {
+    cases
         .into_iter()
         .map(|case| make_scenario(case.name, case.description, case.config))
         .collect()
@@ -11182,6 +11258,22 @@ fn no_port_module_coverage_gaps(seed: u64, scenarios: &[ScenarioReport]) -> Vec<
     )
 }
 
+fn defparam_coverage_gaps(seed: u64, scenarios: &[ScenarioReport]) -> Vec<String> {
+    emission_count_gaps(
+        defparam_cases(seed),
+        scenarios,
+        ("defparam statements", "instance arrays"),
+        "design",
+        |report| {
+            let metrics = &report.designs.first()?.metrics;
+            Some((
+                metrics.num_emitted_defparam_overrides,
+                metrics.num_emitted_instance_arrays,
+            ))
+        },
+    )
+}
+
 fn emission_count_gaps(
     cases: impl IntoIterator<Item = EmissionCountCase>,
     scenarios: &[ScenarioReport],
@@ -11200,7 +11292,7 @@ fn emission_count_gaps(
             let (first_name, second_name) = count_names;
             (actual != Some(case.counts)).then(|| {
                 format!(
-                    "{} must emit {first} {first_name} and {second} {second_name} in its first {artifact_kind} (observed {actual:?})",
+                    "{} expects {first_name} = {first} and {second_name} = {second} in its first {artifact_kind} (observed {actual:?})",
                     case.name
                 )
             })
@@ -11217,7 +11309,10 @@ fn compute_coverage_gaps(
 
     if matches!(
         scenario_set,
-        ScenarioSet::InstanceArrays | ScenarioSet::GatePrimitives | ScenarioSet::NoPortModules
+        ScenarioSet::InstanceArrays
+            | ScenarioSet::GatePrimitives
+            | ScenarioSet::NoPortModules
+            | ScenarioSet::Defparam
     ) {
         // These corpora check specific elaboration shapes in scenario reports.
         return gaps;
@@ -11655,6 +11750,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::InstanceArrays
         | ScenarioSet::GatePrimitives
         | ScenarioSet::NoPortModules
+        | ScenarioSet::Defparam
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11699,6 +11795,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::InstanceArrays
         | ScenarioSet::GatePrimitives
         | ScenarioSet::NoPortModules
+        | ScenarioSet::Defparam
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12528,6 +12625,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::InstanceArrays
         | ScenarioSet::GatePrimitives
         | ScenarioSet::NoPortModules
+        | ScenarioSet::Defparam
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12683,6 +12781,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::InstanceArrays => "instance-arrays",
         ScenarioSet::GatePrimitives => "gate-primitives",
         ScenarioSet::NoPortModules => "no-port-modules",
+        ScenarioSet::Defparam => "defparam",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -12702,7 +12801,9 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
 
 fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
     match scenario_set {
-        ScenarioSet::Phase4Hierarchy | ScenarioSet::InstanceArrays => "design",
+        ScenarioSet::Phase4Hierarchy | ScenarioSet::InstanceArrays | ScenarioSet::Defparam => {
+            "design"
+        }
         // The knob-sweep, sv-version, function-emit, generate-loop, task-emit,
         // and cone-function sets are mixed or single-module DUTs, like the
         // Default set; report the coarse "module" label and let each
@@ -12781,6 +12882,7 @@ mod tests {
             instance_arrays_gate: false,
             gate_primitives_gate: false,
             no_port_modules_gate: false,
+            defparam_gate: false,
             sv_version_gate: false,
             function_emit_gate: false,
             generate_loop_gate: false,

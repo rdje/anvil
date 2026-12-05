@@ -1831,6 +1831,33 @@ can still form arrays. An unparameterized or flat DUT emits zero
 `defparam` statements. Use `num_emitted_defparam_overrides` in CLI or
 MCP introspection to read the achieved count.
 
+#### Focused defparam acceptance
+
+The focused gate checks emitted statements and arrays in the first
+design of each scenario.
+
+| Scenario at base seed 0 | `defparam` statements | Instance arrays |
+| --- | ---: | ---: |
+| Scalar width overrides | 3 | 0 |
+| Width overrides with arrays enabled | 5 | 0 |
+| Same seed with direct positional overrides | 0 | 1 |
+| Width overrides beside an unparameterized array | 2 | 1 |
+
+Run Verilator, both Yosys synthesis plans, and Icarus elaboration. The
+census independently counts ten `kw.defparam` and two `inst.array`
+occurrences across these artifacts.
+
+<!-- book-test: skip — builds local binaries and runs external HDL tools -->
+```bash
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/defparam-XXXXXX)
+export TMPDIR="$PWD/$out"
+export CARGO_HOME="$PWD/.cache/cargo-home" CARGO_BUILD_JOBS=1
+cargo run --release --bin tool_matrix -- --defparam-gate \
+  --base-seed 0 --yosys-mode both --iverilog-compile --out "$out/matrix"
+python3 scripts/construct_census.py scan-files "$out"/matrix/*/*.sv
+```
+
 ### Non-ANSI module ports
 
 Use `--non-ansi-ports` or set `"non_ansi_ports": true` in the config.

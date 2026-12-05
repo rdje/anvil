@@ -28478,3 +28478,7 @@ Scalar `defparam` statements preserve the validated width binding. The
 indexed array probe passes Icarus, while Verilator rejects the array
 target and Yosys cannot resolve it. Affected children therefore use
 scalar scopes, and compatible unbound siblings stay eligible for arrays.
+
+The defparam gate checks the statement and array counts together. A
+same-seed direct override control must produce an array, and the mixed
+case exercises an unbound array beside scalar overrides.
