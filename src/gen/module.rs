@@ -1,5 +1,5 @@
 //! Leaf-module generation: N inputs, M outputs, internal cones with
-//! optional flops. Single CLK (posedge), single RST_N (async, active-low).
+//! optional flops. A shared rising-edge clock and declared reset.
 
 use super::{
     cone::{self, FlopWorklist},
@@ -15,8 +15,29 @@ use rand::seq::SliceRandom;
 use rand::Rng;
 use tracing::{debug, info, instrument};
 
-const CLK_NAME: &str = "clk";
-const RST_N_NAME: &str = "rst_n";
+fn add_leaf_control_ports(module: &mut Module, active_high_reset: bool) {
+    let clock = 0;
+    let reset = 1;
+    module.inputs.extend([
+        Port {
+            id: clock,
+            name: "clk".into(),
+            width: 1,
+            dir: Direction::In,
+        },
+        Port {
+            id: reset,
+            name: super::generated_reset_name(active_high_reset).into(),
+            width: 1,
+            dir: Direction::In,
+        },
+    ]);
+    module.clock = Some(clock);
+    module.reset = Some(reset);
+    if active_high_reset {
+        module.active_high_reset_ports.insert(reset);
+    }
+}
 
 /// Generate one leaf module: ports, internal cones, and optional state.
 ///
@@ -131,8 +152,6 @@ fn build_memory_leaf(g: &mut Generator, index: u64) -> Module {
         identity_mode: g.cfg.identity_mode,
         factorization_level: g.cfg.factorization_level,
         bisimulation_flop_merge: g.cfg.bisimulation_flop_merge,
-        clock: Some(0),
-        reset: Some(1),
         ..Module::default()
     };
     // Bounded, well-formed dimensions.
@@ -147,21 +166,9 @@ fn build_memory_leaf(g: &mut Generator, index: u64) -> Module {
         MemKind::SinglePort
     };
 
-    // Control ports (clk/rst_n) are shared; rst_n is unused by the
-    // reset-less memory block but kept for the standard control-port
-    // surface (downstream-clean under bare `verilator --lint-only`).
-    m.inputs.push(Port {
-        id: 0,
-        name: CLK_NAME.into(),
-        width: 1,
-        dir: Direction::In,
-    });
-    m.inputs.push(Port {
-        id: 1,
-        name: RST_N_NAME.into(),
-        width: 1,
-        dir: Direction::In,
-    });
+    // Keep the shared control interface on memory modules. The memory
+    // block itself uses only the clock.
+    add_leaf_control_ports(&mut m, g.cfg.active_high_reset);
     m.inputs.push(Port {
         id: 2,
         name: "we".into(),
@@ -238,8 +245,8 @@ fn build_memory_leaf(g: &mut Generator, index: u64) -> Module {
 /// `PHASE-6-ADVANCED-MOTIFS.3.2b`. Builds, by rule, a single-`Fsm`
 /// generated-encoding Moore-FSM leaf whose emitted SV is the
 /// `.3.1`-probed-clean template (encoding-derived `localparam` state
-/// constants + an async-reset state register on the shared
-/// `clk`/`rst_n` + `always_comb` next-state / Moore-output `case`s).
+/// constants + an async-reset state register on the declared clock and
+/// reset + `always_comb` next-state / Moore-output `case`s).
 /// Valid by construction — not a post-hoc filter. All random choices
 /// (state count, encoding, selector width, output width) go through
 /// `g.rng` (reproducible). No combinational gates, no flops; the FSM
@@ -254,8 +261,6 @@ fn build_fsm_block(g: &mut Generator, index: u64) -> Module {
         identity_mode: g.cfg.identity_mode,
         factorization_level: g.cfg.factorization_level,
         bisimulation_flop_merge: g.cfg.bisimulation_flop_merge,
-        clock: Some(0),
-        reset: Some(1),
         ..Module::default()
     };
     // Bounded, well-formed dimensions; all via g.rng (reproducible).
@@ -270,18 +275,7 @@ fn build_fsm_block(g: &mut Generator, index: u64) -> Module {
     let ow_hi = g.cfg.max_width.max(ow_lo);
     let out_width: u32 = g.rng.gen_range(ow_lo..=ow_hi);
 
-    m.inputs.push(Port {
-        id: 0,
-        name: CLK_NAME.into(),
-        width: 1,
-        dir: Direction::In,
-    });
-    m.inputs.push(Port {
-        id: 1,
-        name: RST_N_NAME.into(),
-        width: 1,
-        dir: Direction::In,
-    });
+    add_leaf_control_ports(&mut m, g.cfg.active_high_reset);
     m.inputs.push(Port {
         id: 2,
         name: "sel".into(),
@@ -468,25 +462,10 @@ fn build_leaf_module_dispatch(
         ..Module::default()
     };
 
-    // Reserve port id 0 for clk and 1 for rst_n. They are shared by every
+    // Reserve port ID 0 for the clock and 1 for reset. They are shared by every
     // flop in the module. Whether they appear in the emitted SV depends on
     // whether any flops are generated (decided post-hoc by the emitter).
-    let clk_id: PortId = 0;
-    let rst_n_id: PortId = 1;
-    m.inputs.push(Port {
-        id: clk_id,
-        name: CLK_NAME.into(),
-        width: 1,
-        dir: Direction::In,
-    });
-    m.inputs.push(Port {
-        id: rst_n_id,
-        name: RST_N_NAME.into(),
-        width: 1,
-        dir: Direction::In,
-    });
-    m.clock = Some(clk_id);
-    m.reset = Some(rst_n_id);
+    add_leaf_control_ports(&mut m, g.cfg.active_high_reset);
 
     // Primary data inputs: port ids 2..2+n_in.
     for (i, w) in planned_profile
@@ -516,15 +495,9 @@ fn build_leaf_module_dispatch(
         });
     }
 
-    // Seed the signal pool with primary DATA inputs only — clk and rst_n
-    // must never appear as cone leaves.
+    // Only the data inputs enter the signal pool.
     let mut pool = SignalPool::new();
-    let data_inputs: Vec<Port> = m
-        .inputs
-        .iter()
-        .filter(|p| p.id != clk_id && p.id != rst_n_id)
-        .cloned()
-        .collect();
+    let data_inputs: Vec<Port> = m.emitted_data_input_ports().cloned().collect();
     for p in &data_inputs {
         let node_id = m.nodes.len() as u32;
         m.nodes.push(Node::PrimaryInput {

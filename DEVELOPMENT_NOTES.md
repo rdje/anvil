@@ -28037,3 +28037,7 @@ Hierarchy leaf generation defers clock promotion until instance placement
 is known. The planner uses one shared clock and reset when binding each
 child. The data-interface iterator excludes additional domain controls, so
 the exact data profile of a promoted standalone module still holds.
+
+The DUT option declares polarity when it creates each reset port. The
+hierarchy planner binds stable port IDs, and CDC promotion copies the
+primary reset polarity. The option consumes no random choices.

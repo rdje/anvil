@@ -22,6 +22,14 @@ use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 
+fn generated_reset_name(active_high: bool) -> &'static str {
+    if active_high {
+        "rst"
+    } else {
+        "rst_n"
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct GeneratorCheckpoint {
     pub next_module_index: u64,
@@ -1034,6 +1042,41 @@ mod tests {
                 crate::ir::validate::validate_design(&design).unwrap();
             }
         }
+    }
+
+    #[test]
+    fn active_high_generation_uses_the_declared_domain_reset_ports() {
+        let cfg = Config {
+            seed: 42,
+            active_high_reset: true,
+            multi_clock_prob: 1.0,
+            flop_prob: 1.0,
+            min_width: 1,
+            max_width: 1,
+            ..Config::default()
+        };
+        let module = Generator::new(cfg.clone()).generate_module();
+        crate::ir::validate::validate(&module).unwrap();
+        assert_eq!(module.clock_domains.len(), 2);
+        for (domain, name) in module.clock_domains.iter().zip(["rst", "rst_b"]) {
+            assert!(module.reset_is_active_high(domain.rst_n));
+            assert_eq!(module.input_port(domain.rst_n).unwrap().name, name);
+        }
+        let sv = emit::to_sv(&module);
+        assert!(sv.contains("@(posedge clk or posedge rst)"));
+        assert!(sv.contains("@(posedge clk_b or posedge rst_b)"));
+
+        let design = Generator::new(Config {
+            hierarchy_depth: 1,
+            num_leaf_modules: 2,
+            num_child_instances: 2,
+            ..cfg
+        })
+        .generate_design();
+        crate::ir::validate::validate_design(&design).unwrap();
+        let sv = emit::to_sv_design(&design);
+        assert!(sv.contains(".rst(rst)"));
+        assert!(!sv.contains("rst_n"));
     }
 
     #[test]

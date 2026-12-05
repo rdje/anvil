@@ -44,8 +44,8 @@ The per-flop domain tag selects a declared clock and reset pair. Library
 callers building their own IR can also choose synchronous, asynchronous, or
 resetless flops. The emitter groups these by domain and reset kind. [Reset kinds in the IR](ir.md)
 
-Set `flop_sync_reset_prob` to select active-low synchronous reset for flops
-produced by the DUT cone builder. A synchronous reset checks `rst_n` on the
+Set `flop_sync_reset_prob` to select synchronous reset for flops
+produced by the DUT cone builder. A synchronous reset checks its reset input on the
 active clock edge and emits `always_ff @(posedge clk)`. With intermediate
 probabilities, one domain can contain both reset kinds. Each kind emits its
 own block using the domain's clock and reset ports. Dedicated CDC registers,
@@ -64,14 +64,28 @@ the reset kind of each flop in a generated artifact. The
 hierarchical design, each emitted module definition contributes its count
 once.
 
-The Rust IR also accepts [active-high reset declarations](ir.md). The DUT
-generator currently selects active-low reset for both supported reset kinds.
-Differential simulation and netlist checking support both assertion
-levels. See [differential simulator timing](synthesizability.md#differential-simulation)
+By default, the DUT uses active-low reset. Use `--active-high-reset` to
+declare `rst` and, on a two-domain DUT, `rst_b` as active-high reset inputs.
+The choice applies across the hierarchy, including FSM state registers and
+the CDC synchronizer. Synchronous reset still takes effect on the rising
+clock edge. An asynchronous flop uses `always_ff @(posedge clk or posedge rst)`
+and `if (rst)`. Memory blocks keep their clocked behavior with a shared reset
+port on the module interface.
+
+```bash
+cargo run --release -- --seed 44 --flop-prob 1 --max-depth 4 \
+  --max-flops-per-module 4 --active-high-reset
+```
+
+Use `active_high_reset: true` in the full JSON configuration for the CLI or
+MCP. Configurations that omit the key keep their previous RTL. The request
+echo includes the new field, which changes the generated artifact's run ID.
+Differential simulation and netlist checking support both assertion levels.
+See [differential simulator timing](synthesizability.md#differential-simulation)
 and [netlist proof premises](synthesizability.md#does-synthesis-preserve-behaviour).
 
-Run the focused tool matrix to check that each construction strategy can
-produce the form and that the enabled tools accept it. The report requires
+Run the focused tool matrix to check synchronous-reset coverage and tool
+acceptance across all construction strategies. The report requires
 `saw_sync_reset_flops`.
 
 <!-- book-test: skip — requires installed Verilator, Yosys, and Icarus -->
@@ -352,7 +366,7 @@ slice). When the per-module Bernoulli roll fires, the
 `Generator::generate_design` paths apply the
 `multi_clock::promote_to_multi_clock` post-construction pass:
 
-1. Allocates two new ports (`clk_b` + `rst_n_b`) + pushes two
+1. Allocates `clk_b` and `rst_n_b` (or `rst_b` for active-high reset) and pushes two
    `ClockDomain` entries (named `"a"` and `"b"`) onto
    `Module.clock_domains`.
 2. Picks the first 1-bit output port directly driven by a

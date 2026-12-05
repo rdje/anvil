@@ -246,10 +246,9 @@ pub fn promote_to_multi_clock_with_stages(
         return PromotionOutcome::default();
     }
 
-    // Precondition: must have an existing single-clock domain.
-    // Modules with no flops at all have no `clk`/`rst_n` and
-    // can't be multi-clock-promoted.
-    let (clk_a, rst_n_a) = match (module.clock, module.reset) {
+    // Promotion starts from an existing primary clock and reset. The
+    // output search below requires a one-bit flop output.
+    let (clk_a, reset_a) = match (module.clock, module.reset) {
         (Some(c), Some(r)) => (c, r),
         _ => return PromotionOutcome::default(),
     };
@@ -298,7 +297,8 @@ pub fn promote_to_multi_clock_with_stages(
         .map(|m| m + 1)
         .unwrap_or(0);
     let clk_b_id = next_port_id;
-    let rst_n_b_id = next_port_id + 1;
+    let reset_b_id = next_port_id + 1;
+    let active_high = module.reset_is_active_high(reset_a);
     module.inputs.push(Port {
         id: clk_b_id,
         name: "clk_b".to_string(),
@@ -306,11 +306,14 @@ pub fn promote_to_multi_clock_with_stages(
         dir: Direction::In,
     });
     module.inputs.push(Port {
-        id: rst_n_b_id,
-        name: "rst_n_b".to_string(),
+        id: reset_b_id,
+        name: format!("{}_b", super::generated_reset_name(active_high)),
         width: 1,
         dir: Direction::In,
     });
+    if active_high {
+        module.active_high_reset_ports.insert(reset_b_id);
+    }
 
     // Push the two ClockDomain entries. Domain 0 = the existing
     // single-clock (named "a"); domain 1 = the new (named "b").
@@ -318,12 +321,12 @@ pub fn promote_to_multi_clock_with_stages(
     // (`flop_domains` empty ⇒ `flop_domain` returns 0).
     module.clock_domains.push(ClockDomain {
         clk: clk_a,
-        rst_n: rst_n_a,
+        rst_n: reset_a,
         name: "a".to_string(),
     });
     module.clock_domains.push(ClockDomain {
         clk: clk_b_id,
-        rst_n: rst_n_b_id,
+        rst_n: reset_b_id,
         name: "b".to_string(),
     });
 

@@ -360,10 +360,14 @@ fn generate_parent_module(
 
     let shared_clock =
         needs_control_ports.then(|| add_top_input(&mut top, &mut next_port_id, "clk", 1));
+    let reset_name = super::generated_reset_name(g.cfg.active_high_reset);
     let shared_reset =
-        needs_control_ports.then(|| add_top_input(&mut top, &mut next_port_id, "rst_n", 1));
+        needs_control_ports.then(|| add_top_input(&mut top, &mut next_port_id, reset_name, 1));
     top.clock = shared_clock.map(|(port_id, _)| port_id);
     top.reset = shared_reset.map(|(port_id, _)| port_id);
+    if g.cfg.active_high_reset {
+        top.active_high_reset_ports.extend(top.reset);
+    }
 
     let mut external_input_pool = SignalPool::new();
     let mut parent_source_pool = SignalPool::new();
@@ -412,14 +416,14 @@ fn generate_parent_module(
             let (clk_port, clk_node) =
                 shared_clock.expect("sequential children require shared clk");
             let (rst_port, rst_node) =
-                shared_reset.expect("sequential children require shared rst_n");
+                shared_reset.expect("sequential children require a shared reset");
             debug_assert_eq!(
                 top.input_port(clk_port).map(|port| port.name.as_str()),
                 Some("clk")
             );
             debug_assert_eq!(
                 top.input_port(rst_port).map(|port| port.name.as_str()),
-                Some("rst_n")
+                Some(reset_name)
             );
             input_bindings.push((child.clock.expect("leaf clock id"), clk_node));
             input_bindings.push((child.reset.expect("leaf reset id"), rst_node));
@@ -1009,7 +1013,7 @@ fn maybe_add_parent_cone_instance_source(
             .expect("parent-cone instance of sequential child requires shared clk");
         let (_, rst_node) = ctx
             .shared_reset
-            .expect("parent-cone instance of sequential child requires shared rst_n");
+            .expect("parent-cone instance of sequential child requires a shared reset");
         input_bindings.push((child_clock.expect("child clock id"), clk_node));
         input_bindings.push((child_reset.expect("child reset id"), rst_node));
     }

@@ -258,8 +258,9 @@ domain-B ports after leaf construction and uses them only through
 
 **Rule:** Every generated stateful module is fully synchronous to one or more
 declared clock/reset domains. The K=1 default uses the module's
-single `clk` (posedge) and single `rst_n` (async, active-low). The
-K=N multi-clock path declares N `(clk_X, rst_n_X)` domain pairs and
+single `clk` (posedge) and single `rst_n` (async, active-low).
+`active_high_reset` selects the active-high `rst` port. The
+K=N multi-clock path declares N clock and reset pairs and
 tags every flop with a domain index. There is no arbitrary per-flop
 clock expression, no per-flop reset polarity choice, and no mixed-edge
 flop.
@@ -459,6 +460,7 @@ within a module.
 |---------------------|----------------------------------------------------------------------------|
 | `clk`               | Clock input (emitted when module carries sequential state locally or through descendants) |
 | `rst_n`             | Active-low reset, asynchronous by default (same visibility rule as `clk`)  |
+| `rst`               | Active-high reset when `active_high_reset` is enabled (same visibility rule as `clk`) |
 | `i_N`               | Primary data input, `N` counts from 0                                      |
 | `o_N`               | Primary output, `N` counts from 0                                          |
 | `<gate_kind>_N`     | Internal gate wire. `<gate_kind>` is the lowercase `GateOp` name; `N` counts per-kind from 0. |

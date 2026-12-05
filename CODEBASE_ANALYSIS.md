@@ -96,6 +96,10 @@ polarity before establishing the reset base case. Hierarchical known-bit
 analysis requires a parent reset that asserts at the same level as the
 child's reset.
 
+`active_high_reset` selects the assertion level for every generated DUT
+domain. Leaf and wrapper builders declare their controls when they create
+the ports. A generated CDC domain inherits the primary reset polarity.
+
 Clock-domain promotion reserves its extra ports after hierarchy placement
 is known. Standalone and uninstantiated modules can be promoted. The data
 interface excludes the clock and reset ports declared on every domain.

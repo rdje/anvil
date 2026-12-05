@@ -237,10 +237,14 @@ Control flop emission and D-input mux shape.
 - `flop_mux_encoding_prob` — per-flop probability of the Encoded mux
   style (chained ternary over `Eq(sel, k)`) vs the OneHot style
   (OR-of-masked arms). Default `0.5`.
-- `flop_sync_reset_prob` — per-flop probability of active-low synchronous
+- `flop_sync_reset_prob` — per-flop probability of synchronous
   reset for flops produced by the DUT cone builder. Default `0.0`.
   `num_sync_reset_flops` counts the synchronous-reset flops present after
   generation and cleanup.
+- `active_high_reset` — use active-high reset ports for the entire DUT.
+  Default `false` preserves active-low `rst_n` and `rst_n_b`. Set
+  `--active-high-reset` or set `active_high_reset: true` in the CLI or MCP
+  configuration. This option sets assertion polarity for both reset kinds.
 - `use_async_reset` — reserved field accepted in JSON and MCP configurations
   for compatibility. Use `flop_sync_reset_prob` to select reset timing.
 
@@ -1393,6 +1397,7 @@ Config {
     min_mux_arms: 1, max_mux_arms: 4,
     flop_qfeedback_prob: 0.5,
     flop_sync_reset_prob: 0.0,
+    active_high_reset: false,
     flop_mux_encoding_prob: 0.5,
     use_async_reset: true,
     // Sharing

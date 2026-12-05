@@ -411,8 +411,9 @@ reject anything. If the IR/design is valid, the emitted SV is valid.
 
 Name generation is deterministic and **typed per gate kind** (Rule 12):
 
-- `clk`, `rst_n` — clock and active-low reset input ports (emitted only
-  when the module has local flops).
+- `clk`, `rst_n`, `rst` — the clock and the selected reset input on a
+  sequential module or a wrapper that carries sequential state. A second
+  domain uses `clk_b` and the selected reset name with `_b` appended.
 - `i_0`, `i_1`, … — primary data inputs.
 - `o_0`, `o_1`, … — primary outputs.
 - `<gate_kind>_<N>` — internal gate wire. `<gate_kind>` is the

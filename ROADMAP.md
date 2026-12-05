@@ -1650,6 +1650,8 @@ other five remain `active` with a design-first `.1` ADR frontier:
    [`0134`](docs/decisions/0134-what-makes-a-construct-worth-adding.md)). Its
    first form is opt-in synchronous reset on ordinary DUT flops, with
    per-artifact counts at schema `1.32` and coverage in `--flop-forms-gate`.
+   Active-high reset is available through the CLI, configuration and MCP.
+   Its dedicated metric and tool-matrix coverage are the next slice.
    The remaining flop forms and newer-language breadth stay in the task tree.
 
 Nothing is retired; the default `anvil` build and `--artifact dut` stay

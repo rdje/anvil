@@ -761,6 +761,9 @@ pub struct Config {
     /// Probability that an ordinary generated flop uses synchronous reset.
     #[serde(default)]
     pub flop_sync_reset_prob: f64,
+    /// Use active-high reset ports throughout each generated DUT.
+    #[serde(default)]
+    pub active_high_reset: bool,
     pub flop_mux_encoding_prob: f64,
     pub comb_mux_prob: f64,
     pub comb_mux_encoding_prob: f64,
@@ -1428,6 +1431,7 @@ impl Default for Config {
             max_mux_arms: 4,
             flop_qfeedback_prob: 0.5,
             flop_sync_reset_prob: 0.0,
+            active_high_reset: false,
             flop_mux_encoding_prob: 0.5,
             comb_mux_prob: 0.1,
             comb_mux_encoding_prob: 0.5,
@@ -1937,6 +1941,9 @@ impl Config {
         if let Some(v) = o.flop_sync_reset_prob {
             self.flop_sync_reset_prob = v;
         }
+        if let Some(v) = o.active_high_reset {
+            self.active_high_reset = v;
+        }
         if let Some(v) = o.flop_mux_encoding_prob {
             self.flop_mux_encoding_prob = v;
         }
@@ -2194,6 +2201,7 @@ pub struct Overrides {
     pub max_mux_arms: Option<u32>,
     pub flop_qfeedback_prob: Option<f64>,
     pub flop_sync_reset_prob: Option<f64>,
+    pub active_high_reset: Option<bool>,
     pub flop_mux_encoding_prob: Option<f64>,
     pub min_gate_arity: Option<u32>,
     pub max_gate_arity: Option<u32>,
@@ -2540,7 +2548,7 @@ fn knob_group(name: &str) -> &'static str {
         "share_prob" | "terminal_reuse_prob" | "constant_prob" | "library_prob" => {
             return "sharing"
         }
-        "use_async_reset" => return "sequential",
+        "use_async_reset" | "active_high_reset" => return "sequential",
         "construction_strategy" | "graph_first_pool_size" => return "construction",
         "sv_version" => return "sv_version",
         "identity_mode" | "factorization_level" | "bisimulation_flop_merge" => return "identity",
@@ -2823,6 +2831,7 @@ mod tests {
             max_mux_arms: Some(4243),
             flop_qfeedback_prob: Some(0.937),
             flop_sync_reset_prob: Some(0.937),
+            active_high_reset: Some(true),
             flop_mux_encoding_prob: Some(0.937),
             min_gate_arity: Some(4243),
             max_gate_arity: Some(4243),

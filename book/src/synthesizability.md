@@ -60,12 +60,12 @@ always_ff @(posedge clk or negedge rst_n) begin
 end
 ```
 
-Every flop in a module shares this single block with `clk` and
-`rst_n` — one async-active-low reset, posedge clock, per
-[Rule 5 (Declared-domain synchronous discipline)](structural-rules.md).
-No sync-reset or no-reset flops are generated; per-flop clock or reset
-polarity doesn't exist in the IR. A multi-clock module has one such block per
-declared domain, so it adds `always_ff @(posedge clk_b or negedge rst_n_b)`.
+The default template shares this block across flops in the domain.
+The emitter groups by declared domain and reset kind. With the default
+reset, a second domain uses `always_ff @(posedge clk_b or negedge rst_n_b)`.
+Synchronous reset uses the clock alone in the event control. Active-high
+asynchronous reset uses the rising edge of `rst` or `rst_b`.
+[Rule 5 (Declared-domain synchronous discipline)](structural-rules.md)
 
 **Memories are the one other shape.** Their block has no reset, as the next
 section shows. Over 327 files from all 11 campaign profiles, measured on
