@@ -105,11 +105,10 @@ See [Knobs and Reproducibility](knobs.md) (`memory_prob`) and
 
 ### What drives a memory in a hierarchy
 
-A parent has several routes for a child's input: a sibling's output, a cone of its
-own logic, a helper instance, a flop. Its memory's write enable and addresses do not
-take them. They decide whether the memory does anything at all, so they come up
-through the parent's own ports, at every level, until the top drives them. The write
-data keeps its route. This is `all-live` seed 9, instance `u_0`:
+A parent exposes its child's memory addresses, write enables and byte masks as
+inputs. This reaches the top through every hierarchy level. Write data can come
+from a sibling, helper instance, flop or the parent's logic. This is `all-live`
+seed 9, instance `u_0`:
 
 ```systemverilog
 .we(u_0__we),
@@ -170,8 +169,8 @@ Ordinary writes establish defined contents for the reference check.
 Each reference module infers one `$mem_v2` in Yosys 0.68+post before memory
 mapping. Both synthesis plans pass. Icarus and Verilator agree on all 256
 reference patterns, including 16 same-address collisions and 48 simultaneous
-writes to distinct addresses. The IR now represents ordered read and write
-ports. The two generated forms keep their existing templates.
+writes to distinct addresses. The generator selects these templates with
+`--memory-form` and represents their read and write ports in order.
 
 An authored `MemKind::AsyncRead` emits the clocked write and the independent
 continuous read as separate statements. The result follows the selected word
@@ -189,6 +188,23 @@ The emitted form passed the same 256-pattern reference in Icarus and
 Verilator. Yosys inferred one clocked write port and one asynchronous read
 port. The IR validator follows the local read-address path and rejects a
 combinational cycle. A registered read allows feedback through its clock edge.
+
+### Generated memory acceptance
+
+`--memory-forms-gate` generates a 24-bit example of each of the three memory
+forms under Sequential, Shuffled and Interleaved construction. The gate
+requires one retained block of the requested form in each generated module.
+
+<!-- book-test: skip — requires installed Verilator, Yosys and Icarus -->
+```bash
+cargo run --release --bin tool_matrix -- --memory-forms-gate \
+  --base-seed 42 --yosys-mode both --iverilog-compile \
+  --out .cache/scratch/memory-forms-matrix
+```
+
+Seeds 0 and 42 each pass all nine cases in Verilator lint, both Yosys synthesis
+plans and Icarus elaboration. The report shows the retained form in each
+module's metrics and records missing or unexpected forms in `coverage_gaps`.
 
 ## Latches
 

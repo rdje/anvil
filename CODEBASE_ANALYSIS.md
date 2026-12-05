@@ -2880,6 +2880,8 @@ In code (constructors / generator):
   both planned children and parent-cone helpers.
 - `motif_counts` classifies retained memory blocks by form. Design metrics
   sum the module counts across definitions, independent of instance reuse.
+- The memory-form matrix selects one case per form and construction strategy.
+  Each unit must retain exactly one block of the selected form.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

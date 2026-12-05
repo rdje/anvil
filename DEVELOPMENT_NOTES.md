@@ -28345,3 +28345,8 @@ Schema 1.40 reports the three memory forms as retained block counts.
 A design with one byte-write definition reused four times contributes
 one block. `num_memory_modules` still counts definitions containing at
 least one memory, including the legacy forms.
+
+The focused memory matrix crosses the three new forms with the three
+construction strategies at 24 data bits. Its retention check reads each
+module's metrics, so a missing form in one case fails the gate even when
+other cases carry that form.

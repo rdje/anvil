@@ -722,9 +722,24 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.7.1 — count retained memory forms`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.2`
-  Status: `pending`
+  Status: `active`
   Goal: `Gate generated memory forms through synthesis and inference.`
   Acceptance: `Require all three forms across construction strategies and verify observed read/write timing, clock sharing, and byte-enable groups in inferred memories. Check lint and both Yosys synthesis plans.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1`, `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1`
+  Status: `done`
+  Goal: `Run a generated memory-form acceptance matrix.`
+  Acceptance: `Select one case for each of the three forms under each construction strategy. Require the exact retained form in each unit. Run Verilator, both Yosys synthesis plans, and Icarus elaboration.`
+  Verification: `2026-12-05. --memory-forms-gate generates nine 24-bit scenarios and uses retained block metrics to require one requested form per module. The focused test covers every pair and rejects missing coverage, absent memories and the legacy form. Gate flag serialization passes. Both seeds 0 and 42 accept all nine modules in Verilator, Yosys with and without ABC, and Icarus elaboration, with zero warnings, failures or coverage gaps. Pinned hygiene, all-targets and mdBook pass. The inferred-cell check belongs to .7d.7.2.2.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1 — gate generated memory forms`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2`
+  Status: `pending`
+  Goal: `Verify inferred memory port timing and enables from the same matrix.`
+  Acceptance: `Inspect the inferred memory cell output. Check clocking and port counts per form, shared clocks, read-first timing and byte-enable groups. Exercise a deliberate mismatched shape.`
   Verification: `pending`
   Commit: `pending`
 
@@ -844,7 +859,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.5a` | `done` | Nested memories keep their distinct child bindings through structural deduplication. |
 | 4.5 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `done` | CLI, config and MCP select each form and preserve nested memory controls. |
 | 4.6 | `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | `done` | Schema 1.40 reports each retained form and counts reused definitions once. |
-| 4.6.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2` | `pending` | Gate each generated form through downstream tools and memory inference. |
+| 4.6.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1` | `done` | All nine form/strategy cases meet retention and downstream acceptance at two seeds. |
+| 4.6.1.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.2` | `pending` | Check the inferred port timing and write enables for every generated case. |
 | 4.6.2 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3` | `pending` | Verify generated behavior and record the emitted spelling. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
@@ -1044,6 +1060,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1` | Nine cases at seeds 0 and 42, retention controls, matrix flag registry, Verilator, both Yosys modes and Icarus. | Each module retained the specified form. All 72 tool invocations were accepted without warnings. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | Eight CLI and MCP metrics cases, independent emitted counts, fourfold reuse, older reports, memory tests and canonical comparisons. | The three new counters match the emitted memory forms at both levels. One reused definition contributes one block and older reports default to zero. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.6` | Config and memory tests, two-level control bindings, nine flat and three nested CLI/config/MCP comparisons, width rejection, opt-out and canonical comparisons. | Each route agrees on the selected form and RTL. The legacy outputs retain their bytes. Schema 1.39 publishes the new form and port provenance. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.5a` | Public-API nested memory reproduction, Icarus before and after, identical-child control, 19 dedup tests, legacy and canonical comparisons. | The previous merge changed B from a5 to 5a. The fix preserves both wrapper definitions and produces 5a/a5. Identical children and their parents still merge. |
@@ -1119,6 +1136,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1` | `CAPABILITY-BREADTH-EXPANSION.7d.7.2.1 — gate generated memory forms` | Covers three generated memory forms under each construction strategy and requires their retention. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.1` | `CAPABILITY-BREADTH-EXPANSION.7d.7.1 — count retained memory forms` | Publishes the three retained block counts at module and design level in schema 1.40. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `CAPABILITY-BREADTH-EXPANSION.7d.6 — select generated memory forms` | Adds the shared selector, whole-byte width validation and hierarchy control exposure. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.5a` | `CAPABILITY-BREADTH-EXPANSION.7d.5a — preserve child bindings` | Structural dedup compares the child definition and parameter bindings at each instance slot. |

@@ -1,6 +1,6 @@
 use anvil::config::{
     ConstructionStrategy, CountRange, FactorizationLevel, HierarchyChildSourceMode, IdentityMode,
-    SvVersion, STRUCTURED_EMISSION_MAX_PROB, STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
+    MemoryForm, SvVersion, STRUCTURED_EMISSION_MAX_PROB, STRUCTURED_EMISSION_MAX_SELECTOR_PROB,
 };
 // AGENT-INTROSPECTION-MCP.5.1 — the hardened downstream-tool invocations live in
 // the library (`anvil::downstream`) so the agent `validate`/`minimize` tools
@@ -146,6 +146,10 @@ struct Cli {
     /// Require guarded division, remainder, square and cube in each construction strategy.
     #[arg(long)]
     guarded_arithmetic_gate: bool,
+
+    /// Require each generated memory form in all three construction strategies.
+    #[arg(long)]
+    memory_forms_gate: bool,
 
     /// Elevate the run to the repo-owned per-version SystemVerilog gate
     /// (`SV-VERSION-TARGETING.2b.2b`): sweep the three IEEE 1800 targets
@@ -1276,6 +1280,7 @@ enum ScenarioSet {
     FlopForms,
     SignedOperators,
     GuardedArithmetic,
+    MemoryForms,
     /// `SV-VERSION-TARGETING.2b.2b` — the repo-owned per-version
     /// acceptance gate. Sweeps the three IEEE 1800 emission targets
     /// (2012/2017/2023) over a focused comb-leaf / seq-leaf / recursive
@@ -1540,6 +1545,7 @@ struct MatrixReport {
     signed_operators_gate: bool,
     #[serde(default)]
     guarded_arithmetic_gate: bool,
+    memory_forms_gate: bool,
     /// `SV-VERSION-TARGETING.2b.2b` — whether `--sv-version-gate` drove
     /// this run. When `true`, every scenario carries a non-default
     /// `sv_version` only via the sweep, Verilator ran in the matching
@@ -1853,6 +1859,9 @@ fn main() -> Result<()> {
             }),
         );
     }
+    if scenario_set == ScenarioSet::MemoryForms {
+        coverage_gaps.extend(memory_form_coverage_gaps(&scenario_reports));
+    }
     let report = MatrixReport {
         base_seed: cli.base_seed,
         modules_per_scenario: plan.modules_per_scenario,
@@ -1868,6 +1877,7 @@ fn main() -> Result<()> {
         flop_forms_gate: cli.flop_forms_gate,
         signed_operators_gate: cli.signed_operators_gate,
         guarded_arithmetic_gate: cli.guarded_arithmetic_gate,
+        memory_forms_gate: cli.memory_forms_gate,
         sv_version_gate: cli.sv_version_gate,
         function_emit_gate: cli.function_emit_gate,
         generate_loop_gate: cli.generate_loop_gate,
@@ -2118,6 +2128,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(2),
     },
     GateSpec {
+        flag: "--memory-forms-gate",
+        enabled: |c| c.memory_forms_gate,
+        scenario_set: ScenarioSet::MemoryForms,
+        unit_floor: UnitFloor::PerScenario(1),
+    },
+    GateSpec {
         flag: "--sv-version-gate",
         enabled: |c| c.sv_version_gate,
         scenario_set: ScenarioSet::SvVersionSweep,
@@ -2255,6 +2271,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::FlopForms => build_flop_forms_scenarios(base_seed)?,
         ScenarioSet::SignedOperators => build_signed_operator_scenarios(base_seed)?,
         ScenarioSet::GuardedArithmetic => build_guarded_arithmetic_scenarios(base_seed)?,
+        ScenarioSet::MemoryForms => build_memory_form_scenarios(base_seed)?,
         ScenarioSet::SvVersionSweep => build_sv_version_sweep_scenarios(base_seed)?,
         ScenarioSet::FunctionEmitSweep => build_function_emit_sweep_scenarios(base_seed)?,
         ScenarioSet::GenerateLoopSweep => build_generate_loop_sweep_scenarios(base_seed)?,
@@ -4414,6 +4431,44 @@ fn build_guarded_arithmetic_scenarios(seed: u64) -> Result<Vec<Scenario>> {
         )
     })
     .collect()
+}
+
+fn memory_form_cases() -> impl Iterator<Item = (ConstructionStrategy, MemoryForm, &'static str)> {
+    [
+        ConstructionStrategy::Sequential,
+        ConstructionStrategy::Shuffled,
+        ConstructionStrategy::Interleaved,
+    ]
+    .into_iter()
+    .flat_map(|strategy| {
+        [
+            (MemoryForm::AsyncRead, "async_read"),
+            (MemoryForm::ByteWrite, "byte_write"),
+            (MemoryForm::TrueDualPort, "true_dual_port"),
+        ]
+        .into_iter()
+        .map(move |(form, name)| (strategy, form, name))
+    })
+}
+
+fn build_memory_form_scenarios(seed: u64) -> Result<Vec<Scenario>> {
+    memory_form_cases()
+        .map(|(strategy, memory_form, name)| {
+            make_scenario(
+                &format!("{}_memory_{name}", strategy_slug(strategy)),
+                "A single 24-bit memory with the requested port layout.",
+                Config {
+                    seed,
+                    construction_strategy: strategy,
+                    min_width: 24,
+                    max_width: 24,
+                    memory_prob: 1.0,
+                    memory_form,
+                    ..Config::default()
+                },
+            )
+        })
+        .collect()
 }
 
 fn scalar_arithmetic_focus_config(seed: u64, strategy: ConstructionStrategy) -> Config {
@@ -10550,6 +10605,43 @@ fn missing_gate_kinds(
         .collect()
 }
 
+fn memory_form_retained(form: MemoryForm, metrics: &Metrics) -> bool {
+    let expected = match form {
+        MemoryForm::AsyncRead => [1, 0, 0],
+        MemoryForm::ByteWrite => [0, 1, 0],
+        MemoryForm::TrueDualPort => [0, 0, 1],
+        MemoryForm::Legacy => return false,
+    };
+    metrics.num_memories == 1
+        && [
+            metrics.num_async_read_memories,
+            metrics.num_byte_write_memories,
+            metrics.num_true_dual_port_memories,
+        ] == expected
+}
+
+fn memory_form_coverage_gaps(scenarios: &[ScenarioReport]) -> Vec<String> {
+    let mut gaps = Vec::new();
+    for (strategy, form, name) in memory_form_cases() {
+        let report = scenarios.iter().find(|report| {
+            report.config.construction_strategy == strategy && report.config.memory_form == form
+        });
+        if report.is_none_or(|report| {
+            report.modules.is_empty()
+                || report
+                    .modules
+                    .iter()
+                    .any(|module| !memory_form_retained(form, &module.metrics))
+        }) {
+            gaps.push(format!(
+                "{} must retain one {name} memory per module",
+                strategy_slug(strategy)
+            ));
+        }
+    }
+    gaps
+}
+
 fn compute_coverage_gaps(
     scenario_set: ScenarioSet,
     coverage: &CoverageSummary,
@@ -10605,8 +10697,10 @@ fn compute_coverage_gaps(
         }
     }
 
-    if required_scenario_gate_kinds(scenario_set).is_some() {
-        // The required operations are checked separately in each scenario report.
+    if required_scenario_gate_kinds(scenario_set).is_some()
+        || scenario_set == ScenarioSet::MemoryForms
+    {
+        // The required operations and memory forms are checked in the scenario reports.
         return gaps;
     }
 
@@ -10983,6 +11077,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
         | ScenarioSet::GuardedArithmetic
+        | ScenarioSet::MemoryForms
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11023,6 +11118,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
         | ScenarioSet::GuardedArithmetic
+        | ScenarioSet::MemoryForms
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11848,6 +11944,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
         | ScenarioSet::GuardedArithmetic
+        | ScenarioSet::MemoryForms
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11999,6 +12096,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::FlopForms => "flop-forms",
         ScenarioSet::SignedOperators => "signed-operators",
         ScenarioSet::GuardedArithmetic => "guarded-arithmetic",
+        ScenarioSet::MemoryForms => "memory-forms",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -12030,6 +12128,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
         | ScenarioSet::GuardedArithmetic
+        | ScenarioSet::MemoryForms
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12090,6 +12189,7 @@ mod tests {
             flop_forms_gate: false,
             signed_operators_gate: false,
             guarded_arithmetic_gate: false,
+            memory_forms_gate: false,
             sv_version_gate: false,
             function_emit_gate: false,
             generate_loop_gate: false,
@@ -12243,6 +12343,28 @@ mod tests {
                     8
                 );
             }
+        }
+    }
+
+    #[test]
+    fn memory_forms_gate_requires_each_form_in_each_strategy() {
+        let cli = Cli::try_parse_from(["tool_matrix", "--memory-forms-gate"]).unwrap();
+        let set = select_scenario_set(&cli).unwrap();
+        assert_eq!(set, ScenarioSet::MemoryForms);
+        let scenarios = build_scenarios(42, set).unwrap();
+        let plan = derive_run_plan(&cli, scenarios.len());
+        assert_eq!(plan.total_modules, 9);
+        assert!(plan.fail_on_coverage_gap);
+        assert_eq!(memory_form_coverage_gaps(&[]).len(), 9);
+
+        for scenario in scenarios {
+            let form = scenario.config.memory_form;
+            let module = Generator::new(scenario.config).generate_module();
+            anvil::ir::validate::validate(&module).unwrap();
+            let metrics = anvil::metrics::compute(&module);
+            assert!(memory_form_retained(form, &metrics), "{}", scenario.name);
+            assert!(!memory_form_retained(form, &Metrics::default()));
+            assert!(!memory_form_retained(MemoryForm::Legacy, &metrics));
         }
     }
 
