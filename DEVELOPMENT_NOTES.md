@@ -28469,3 +28469,7 @@ definition name derives from the existing top, so the extra child uses
 neither a planner slot nor a generator index or random draw. Validation
 requires the dedicated instance role to refer to a definition with no
 port list. The instance stays scalar under array emission.
+
+The portless-child gate reads both emitted counts in two hierarchies,
+an otherwise identical disabled hierarchy and a flat control. It uses
+the same count-report check as the instance-array and primitive gates.

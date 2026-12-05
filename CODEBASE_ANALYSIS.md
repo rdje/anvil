@@ -2928,6 +2928,8 @@ In code (constructors / generator):
   omits the port list and its `NoPortChild` instance emits `()`. Validation
   checks the child's interface, and module and design metrics count both
   spellings.
+- `tool_matrix --no-port-modules-gate` requires one header and instance
+  in each selected hierarchy and zero in the disabled and flat controls.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

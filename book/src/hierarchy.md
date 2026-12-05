@@ -2014,3 +2014,24 @@ header count on the new definition and the instance count on the top.
 MCP accepts the setting in `config` and `analyze` reports
 `u_no_ports` with role `no_port_child` and empty input bindings and output
 support.
+
+#### Focused portless-child acceptance
+
+The focused gate requires one portless header and instance in each of a
+clocked DUT and a recursive non-ANSI DUT. A same-seed clocked control
+disables the setting. The flat control enables it and still emits zero
+of either form. The counts come from the first artifact of each scenario.
+This command runs lint, both Yosys synthesis plans, and Icarus elaboration
+on all four cases. The census independently counts two `hdr.no_port_list`
+and two `inst.no_ports` occurrences across the outputs.
+
+<!-- book-test: skip — builds local binaries and runs external HDL tools -->
+```bash
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/no-port-modules-XXXXXX)
+export TMPDIR="$PWD/$out"
+export CARGO_HOME="$PWD/.cache/cargo-home" CARGO_BUILD_JOBS=1
+cargo run --release --bin tool_matrix -- --no-port-modules-gate \
+  --base-seed 0 --yosys-mode both --iverilog-compile --out "$out/matrix"
+python3 scripts/construct_census.py scan-files "$out"/matrix/*/*.sv
+```

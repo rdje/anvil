@@ -161,6 +161,10 @@ struct Cli {
     #[arg(long)]
     gate_primitives_gate: bool,
 
+    /// Require portless DUT children and matched controls.
+    #[arg(long)]
+    no_port_modules_gate: bool,
+
     /// Elevate the run to the repo-owned per-version SystemVerilog gate
     /// (`SV-VERSION-TARGETING.2b.2b`): sweep the three IEEE 1800 targets
     /// (2012/2017/2023) over a focused corpus, run Verilator in the
@@ -1293,6 +1297,7 @@ enum ScenarioSet {
     MemoryForms,
     InstanceArrays,
     GatePrimitives,
+    NoPortModules,
     /// `SV-VERSION-TARGETING.2b.2b` — the repo-owned per-version
     /// acceptance gate. Sweeps the three IEEE 1800 emission targets
     /// (2012/2017/2023) over a focused comb-leaf / seq-leaf / recursive
@@ -1574,6 +1579,8 @@ struct MatrixReport {
     memory_forms_gate: bool,
     instance_arrays_gate: bool,
     gate_primitives_gate: bool,
+    #[serde(default)]
+    no_port_modules_gate: bool,
     /// `SV-VERSION-TARGETING.2b.2b` — whether `--sv-version-gate` drove
     /// this run. When `true`, every scenario carries a non-default
     /// `sv_version` only via the sweep, Verilator ran in the matching
@@ -1788,6 +1795,10 @@ fn main() -> Result<()> {
         !cli.gate_primitives_gate || !(cli.skip_verilator || cli.skip_yosys),
         "--gate-primitives-gate requires Verilator and Yosys"
     );
+    ensure!(
+        !cli.no_port_modules_gate || !(cli.skip_verilator || cli.skip_yosys),
+        "--no-port-modules-gate requires Verilator and Yosys"
+    );
 
     let plan = derive_run_plan(&cli, scenarios.len());
 
@@ -1914,6 +1925,12 @@ fn main() -> Result<()> {
             &scenario_reports,
         ));
     }
+    if scenario_set == ScenarioSet::NoPortModules {
+        coverage_gaps.extend(no_port_module_coverage_gaps(
+            cli.base_seed,
+            &scenario_reports,
+        ));
+    }
     let report = MatrixReport {
         base_seed: cli.base_seed,
         modules_per_scenario: plan.modules_per_scenario,
@@ -1932,6 +1949,7 @@ fn main() -> Result<()> {
         memory_forms_gate: cli.memory_forms_gate,
         instance_arrays_gate: cli.instance_arrays_gate,
         gate_primitives_gate: cli.gate_primitives_gate,
+        no_port_modules_gate: cli.no_port_modules_gate,
         sv_version_gate: cli.sv_version_gate,
         function_emit_gate: cli.function_emit_gate,
         generate_loop_gate: cli.generate_loop_gate,
@@ -2200,6 +2218,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(1),
     },
     GateSpec {
+        flag: "--no-port-modules-gate",
+        enabled: |c| c.no_port_modules_gate,
+        scenario_set: ScenarioSet::NoPortModules,
+        unit_floor: UnitFloor::PerScenario(1),
+    },
+    GateSpec {
         flag: "--sv-version-gate",
         enabled: |c| c.sv_version_gate,
         scenario_set: ScenarioSet::SvVersionSweep,
@@ -2340,6 +2364,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::MemoryForms => build_memory_form_scenarios(base_seed)?,
         ScenarioSet::InstanceArrays => build_instance_array_scenarios(base_seed)?,
         ScenarioSet::GatePrimitives => build_gate_primitive_scenarios(base_seed)?,
+        ScenarioSet::NoPortModules => build_no_port_module_scenarios(base_seed)?,
         ScenarioSet::SvVersionSweep => build_sv_version_sweep_scenarios(base_seed)?,
         ScenarioSet::FunctionEmitSweep => build_function_emit_sweep_scenarios(base_seed)?,
         ScenarioSet::GenerateLoopSweep => build_generate_loop_sweep_scenarios(base_seed)?,
@@ -4543,7 +4568,7 @@ struct EmissionCountCase {
     name: &'static str,
     description: &'static str,
     config: Config,
-    /// Expected declarations and elaborated elements in the first artifact.
+    /// Expected counts in the first artifact.
     counts: (usize, usize),
 }
 
@@ -4676,6 +4701,82 @@ fn gate_primitive_cases(seed: u64) -> [EmissionCountCase; 3] {
 
 fn build_gate_primitive_scenarios(seed: u64) -> Result<Vec<Scenario>> {
     gate_primitive_cases(seed)
+        .into_iter()
+        .map(|case| make_scenario(case.name, case.description, case.config))
+        .collect()
+}
+
+fn no_port_module_cases(seed: u64) -> [EmissionCountCase; 4] {
+    let common = Config {
+        seed,
+        no_port_module: true,
+        min_inputs: 2,
+        max_inputs: 2,
+        min_outputs: 2,
+        max_outputs: 2,
+        min_width: 4,
+        max_width: 4,
+        max_depth: 3,
+        max_flops_per_module: 1,
+        ..Config::default()
+    };
+    let clocked = Config {
+        hierarchy_depth: 1,
+        num_leaf_modules: 1,
+        num_child_instances: 4,
+        flop_prob: 1.0,
+        instance_connection_style: InstanceConnectionStyle::Wildcard,
+        instance_arrays: true,
+        ..common.clone()
+    };
+    [
+        EmissionCountCase {
+            name: "no_port_child_clocked",
+            description:
+                "Portless leaf beside clocked children with wildcard bindings and arrays enabled.",
+            config: clocked.clone(),
+            counts: (1, 1),
+        },
+        EmissionCountCase {
+            name: "no_port_child_recursive",
+            description: "Portless leaf in recursive hierarchy with non-ANSI and positional forms.",
+            config: Config {
+                seed: seed.wrapping_add(1),
+                min_hierarchy_depth: 2,
+                max_hierarchy_depth: 2,
+                min_child_instances_per_module: 3,
+                max_child_instances_per_module: 3,
+                flop_prob: 1.0,
+                non_ansi_ports: true,
+                instance_connection_style: InstanceConnectionStyle::Positional,
+                instance_arrays: true,
+                ..common.clone()
+            },
+            counts: (1, 1),
+        },
+        EmissionCountCase {
+            name: "no_port_child_disabled",
+            description: "The same clocked hierarchy with portless emission disabled.",
+            config: Config {
+                no_port_module: false,
+                ..clocked
+            },
+            counts: (0, 0),
+        },
+        EmissionCountCase {
+            name: "no_port_child_flat",
+            description: "A flat DUT with portless emission enabled.",
+            config: Config {
+                flop_prob: 0.0,
+                ..common
+            },
+            counts: (0, 0),
+        },
+    ]
+}
+
+fn build_no_port_module_scenarios(seed: u64) -> Result<Vec<Scenario>> {
+    no_port_module_cases(seed)
         .into_iter()
         .map(|case| make_scenario(case.name, case.description, case.config))
         .collect()
@@ -11030,7 +11131,7 @@ fn instance_array_coverage_gaps(seed: u64, scenarios: &[ScenarioReport]) -> Vec<
     emission_count_gaps(
         instance_array_cases(seed),
         scenarios,
-        "array declarations",
+        ("array declarations", "elements"),
         "design",
         |report| {
             let metrics = &report.designs.first()?.metrics;
@@ -11046,7 +11147,7 @@ fn gate_primitive_coverage_gaps(seed: u64, scenarios: &[ScenarioReport]) -> Vec<
     emission_count_gaps(
         gate_primitive_cases(seed),
         scenarios,
-        "primitive declarations",
+        ("primitive declarations", "lanes"),
         "module",
         |report| {
             let metrics = &report.modules.first()?.metrics;
@@ -11058,10 +11159,33 @@ fn gate_primitive_coverage_gaps(seed: u64, scenarios: &[ScenarioReport]) -> Vec<
     )
 }
 
+fn no_port_module_coverage_gaps(seed: u64, scenarios: &[ScenarioReport]) -> Vec<String> {
+    emission_count_gaps(
+        no_port_module_cases(seed),
+        scenarios,
+        ("portless module headers", "portless instances"),
+        "artifact",
+        |report| {
+            if let Some(design) = report.designs.first() {
+                Some((
+                    design.metrics.num_emitted_no_port_module_headers,
+                    design.metrics.num_emitted_no_port_instances,
+                ))
+            } else {
+                let metrics = &report.modules.first()?.metrics;
+                Some((
+                    metrics.num_emitted_no_port_module_headers,
+                    metrics.num_emitted_no_port_instances,
+                ))
+            }
+        },
+    )
+}
+
 fn emission_count_gaps(
     cases: impl IntoIterator<Item = EmissionCountCase>,
     scenarios: &[ScenarioReport],
-    declaration_name: &str,
+    count_names: (&str, &str),
     artifact_kind: &str,
     counts: impl Fn(&ScenarioReport) -> Option<(usize, usize)>,
 ) -> Vec<String> {
@@ -11072,10 +11196,11 @@ fn emission_count_gaps(
                 .iter()
                 .find(|report| report.name == case.name)
                 .and_then(&counts);
-            let (declarations, elements) = case.counts;
+            let (first, second) = case.counts;
+            let (first_name, second_name) = count_names;
             (actual != Some(case.counts)).then(|| {
                 format!(
-                    "{} must emit {declarations} {declaration_name} and {elements} elements in its first {artifact_kind} (observed {actual:?})",
+                    "{} must emit {first} {first_name} and {second} {second_name} in its first {artifact_kind} (observed {actual:?})",
                     case.name
                 )
             })
@@ -11092,7 +11217,7 @@ fn compute_coverage_gaps(
 
     if matches!(
         scenario_set,
-        ScenarioSet::InstanceArrays | ScenarioSet::GatePrimitives
+        ScenarioSet::InstanceArrays | ScenarioSet::GatePrimitives | ScenarioSet::NoPortModules
     ) {
         // These corpora check specific elaboration shapes in scenario reports.
         return gaps;
@@ -11529,6 +11654,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::MemoryForms
         | ScenarioSet::InstanceArrays
         | ScenarioSet::GatePrimitives
+        | ScenarioSet::NoPortModules
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -11572,6 +11698,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::MemoryForms
         | ScenarioSet::InstanceArrays
         | ScenarioSet::GatePrimitives
+        | ScenarioSet::NoPortModules
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12400,6 +12527,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::MemoryForms
         | ScenarioSet::InstanceArrays
         | ScenarioSet::GatePrimitives
+        | ScenarioSet::NoPortModules
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12554,6 +12682,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::MemoryForms => "memory-forms",
         ScenarioSet::InstanceArrays => "instance-arrays",
         ScenarioSet::GatePrimitives => "gate-primitives",
+        ScenarioSet::NoPortModules => "no-port-modules",
         ScenarioSet::SvVersionSweep => "sv-version-sweep",
         ScenarioSet::FunctionEmitSweep => "function-emit-sweep",
         ScenarioSet::GenerateLoopSweep => "generate-loop-sweep",
@@ -12587,6 +12716,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::GuardedArithmetic
         | ScenarioSet::MemoryForms
         | ScenarioSet::GatePrimitives
+        | ScenarioSet::NoPortModules
         | ScenarioSet::SvVersionSweep
         | ScenarioSet::FunctionEmitSweep
         | ScenarioSet::GenerateLoopSweep
@@ -12650,6 +12780,7 @@ mod tests {
             memory_forms_gate: false,
             instance_arrays_gate: false,
             gate_primitives_gate: false,
+            no_port_modules_gate: false,
             sv_version_gate: false,
             function_emit_gate: false,
             generate_loop_gate: false,

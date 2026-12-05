@@ -1343,18 +1343,17 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   helper allocation, stateful helper child-input mixed-support routing,
   and real parent-side
   composition above instance outputs.
-- `--signoff-knob-sweep-gate` checks four cases per construction strategy
-  (`SIGNOFF-AUTOMATION-EXPANSION.2b`). It requires duplicate `Add` or `Mul`
-  operands (`operand_duplication_rate`), identical `(sel)?(x):(x)` mux arms
-  (`mux_arm_duplication_rate`), packed arrays (`aggregate_array_prob`), and a
-  design containing both memory and FSM modules. All cases must pass
-  Verilator and both Yosys modes.
+- `--signoff-knob-sweep-gate` checks duplicate `Add` or `Mul` operands
+  (`operand_duplication_rate`), equal mux arms (`mux_arm_duplication_rate`),
+  packed arrays (`aggregate_array_prob`), and memory with FSM in each strategy.
+  All cases must pass Verilator and both Yosys modes.
 - `--flop-forms-gate` checks synchronous reset, active-high asynchronous reset, falling-edge clocks, resetless flops, and explicit enables.
 - `--signed-operators-gate` checks all eight signed operators per strategy.
 - `--guarded-arithmetic-gate` requires all four guarded forms per strategy.
 - `--memory-forms-gate` checks each memory form and its inferred port layout per strategy.
 - `--instance-arrays-gate` checks clocked, recursive and specialized arrays.
 - `--gate-primitives-gate` checks scalar and vector primitives.
+- `--no-port-modules-gate` checks portless children and matched controls.
 - `--sv-version-gate` to run the repo-owned per-version acceptance
   matrix (`SV-VERSION-TARGETING.2b.2b`) and fail unless every targeted
   IEEE 1800 standard's corpus is **accepted in the matching tool
