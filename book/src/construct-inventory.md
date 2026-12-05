@@ -71,6 +71,57 @@ python3 scripts/construct_census.py scan-files "$out"/signed/*/*.sv
 
 [Signed scalar acceptance](synthesizability.md#signed-scalar-acceptance)
 
+## Guarded arithmetic forms
+
+`guarded_arithmetic_prob` enables four unsigned scalar forms at widths two
+through eight. Guarded division and remainder use `/` and `%` with a sized
+zero-only guard. For a `W`-bit divisor, the following shows the guard named
+separately. ANVIL renders it inline.
+
+```systemverilog
+assign divisor = b | W'(b == '0);
+assign quotient = a / divisor;
+assign remainder = a % divisor;
+```
+
+`square` and `cube` select from packed tables. The emitter computes each
+table during elaboration using `**` with exponent 2 or 3. It sizes the packed
+table index with `$clog2` and selects the entry at runtime using the base.
+Each width and exponent has one shared table per module.
+
+```systemverilog
+power_values[i * W +: W] = $unsigned(W'(i)) ** exponent;
+assign squared = squares[index_width'(a) * index_width'(W) +: W];
+```
+
+The tokenizer counted these spellings on 2026-12-05 in the same default
+seed-42 DUT and the six modules from each guarded matrix run.
+
+| Syntax | Default DUT | Guarded gate at seed 0 | Guarded gate at seed 42 |
+| --- | ---: | ---: | ---: |
+| `/` | 0 | 47 | 50 |
+| `%` | 0 | 41 | 32 |
+| `**` | 0 | 31 | 29 |
+| `$clog2` | 0 | 31 | 29 |
+| `$unsigned` | 0 | 31 | 29 |
+| Sized casts | 0 | 267 | 253 |
+
+The two guarded runs retained 162 and 153 guarded gates. Shared table
+functions account for the difference between `**` occurrences and the
+number of retained `square` and `cube` gates.
+
+<!-- book-test: skip — builds local binaries and runs external HDL tools -->
+```bash
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/guarded-inventory-XXXXXX)
+export TMPDIR="$PWD/$out"
+cargo run --release --bin tool_matrix -- --guarded-arithmetic-gate \
+  --base-seed 42 --yosys-mode both --iverilog-compile --out "$out/guarded"
+python3 scripts/construct_census.py scan-files "$out"/guarded/*/*.sv
+```
+
+[Guarded arithmetic acceptance and proof size](synthesizability.md#guarded-arithmetic-acceptance)
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,
@@ -78,7 +129,7 @@ plus 80 artifacts from the microdesign and frontend lanes. Its 271
 construct rows included 48 emitted by default, 44 behind a knob, three
 reachable outside those profiles, nine specific to the companion
 lanes and 167 absent from the sample. It predates the new ordinary
-flop reset, edge and enable options and signed scalar generation.
+flop reset, edge and enable options and signed and guarded arithmetic.
 Coverage for an individual spelling depends on the selected profiles
 and seeds.
 

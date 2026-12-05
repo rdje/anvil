@@ -556,12 +556,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7b.5.3a — link the construct rulings`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c`
-  Status: `active`
+  Status: `done`
   Goal: `Divide, modulo and power, guarded by construction.`
   Acceptance: `A zero divisor yields X and masks bugs, so a guard rule comes first, such as forcing a low bit of the divisor. Constant exponent for power. Verismith removed division and modulo for most testing because of solver cost, so measure the effect on TRUST-HARDENING.8. Evidence at CAPABILITY-PROPOSALS.22.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7c.1`, `CAPABILITY-BREADTH-EXPANSION.7c.2`, `CAPABILITY-BREADTH-EXPANSION.7c.3`, `CAPABILITY-BREADTH-EXPANSION.7c.4`, `CAPABILITY-BREADTH-EXPANSION.7c.5`, `CAPABILITY-BREADTH-EXPANSION.7c.6`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. The authored IR, opt-in generation, metrics, three-strategy tool gate and current token inventory are complete with focused checks. The eight bounded equivalence questions on guarded and ordinary controls proved. Broader verification remains in TRUST-HARDENING.6.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7c.6 — document guarded proof costs`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c.1`
   Status: `done`
@@ -614,11 +614,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7c.5.2 — gate guarded arithmetic`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7c.6`
-  Status: `pending`
+  Status: `done`
   Goal: `Measure proof cost and document the emitted guarded forms.`
   Acceptance: `Compare the bounded proof verdicts and costs of focused guarded-arithmetic fixtures with their controls using the TRUST-HARDENING.8 tool. Record the measured synthesis and simulation scope and update the authored inventory.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. The TRUST-HARDENING.8 checker proves all eight width and plan questions on the guarded fixture and the same-interface ordinary control at one step and an eight-second solver limit. The control keeps the divisor guard and uses addition, subtraction, XOR and AND for the other four outputs. The without-ABC and with-ABC clauses are 9704 and 9673 versus 1290 and 1215 at width 4, and 243178 and 244348 versus 2802 and 2681 at width 8. The four-bit inverted divisor output is confirmed on bit 3. The census and independent source matches agree at seed 0 on 47 division, 41 remainder and 31 exponentiation spellings, and at seed 42 on 50, 32 and 29. The ordinary seed-42 DUT has zero for all three. The authored book reports the counts and commands. The tokenizer self-test, book command, pinned mdBook build and tests and containment pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7c.6 — document guarded proof costs`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d`
   Status: `pending`
@@ -724,7 +724,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 3.3 | `CAPABILITY-BREADTH-EXPANSION.7c.4` | `done` | Default-off guarded generation is available through Config, CLI and MCP. |
 | 3.4 | `CAPABILITY-BREADTH-EXPANSION.7c.5.1` | `done` | CLI and MCP count the four retained forms once per emitted definition. |
 | 3.4.1 | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | `done` | All four operations survive per strategy and pass the downstream plans and generated reference. |
-| 3.5 | `CAPABILITY-BREADTH-EXPANSION.7c.6` | `pending` | Measure proof costs and document observed syntax. |
+| 3.5 | `CAPABILITY-BREADTH-EXPANSION.7c.6` | `done` | The paired proof fixtures establish clause counts and the current inventory records emitted spellings. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f` | `pending` | Cheap. |
@@ -924,6 +924,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.6` | Two widths and both synthesis plans, ordinary controls, inverted-output replay, independent syntax counts and book example. | Eight bounded questions prove. The plant is confirmed. Guarded cases use about eight times as many clauses at width four and 87 to 91 times as many at width eight. The saved historical inventory regenerates byte for byte. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | Strategy-local missing-form and knob-off controls, two seeded matrices, independent integer checks in both simulators and a guard-removal control. | Each matrix passes 6 of 6 across four tool columns and retains all four operations per strategy. Both simulators match all 39168 reference checks. The unguarded control fails. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.5.1` | Retained-form and legacy-decoding tests, CLI and MCP parity, per-module RTL counts, pinned hygiene and mdBook. | Default, flat and hierarchy totals are 0, 15 and 99. Four child instances contribute their 15-gate definition once. All three RTL files match the prior commit. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7c.4` | Three strategies, old JSON and overrides, MCP parity and bounds, real downstream checks and zero-rate comparisons. | The three enabled cases retain 15, 18 and 19 guarded gates. CLI and MCP agree. Default and signed controls preserve their RTL bytes. |
@@ -987,6 +988,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7c.6` | `CAPABILITY-BREADTH-EXPANSION.7c.6 — document guarded proof costs` | Records measured proof and syntax counts and aligns the census metadata with the emitter. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.5.2` | `CAPABILITY-BREADTH-EXPANSION.7c.5.2 — gate guarded arithmetic` | Enforces retained guarded arithmetic in every construction strategy. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.5.1` | `CAPABILITY-BREADTH-EXPANSION.7c.5.1 — count retained guarded gates` | Exposes a module and design count through schema 1.38. |
 | `CAPABILITY-BREADTH-EXPANSION.7c.4` | `CAPABILITY-BREADTH-EXPANSION.7c.4 — generate guarded arithmetic` | Adds a bounded default-off scalar decision in Config, CLI and MCP. |

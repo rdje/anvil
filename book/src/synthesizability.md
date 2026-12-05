@@ -248,6 +248,50 @@ vectors, covering zero and positive even divisors and power wraparound.
 Icarus and Verilator each agreed on all 39,168 checks. Removing one generated
 divisor guard made the same Icarus test fail at a numerator of 39 and zero divisor.
 
+### Bounded proof size
+
+Yosys 0.68+post proved RTL-to-netlist agreement on the authored guarded
+arithmetic fixture at four and eight bits in both synthesis plans. The
+comparison kept the same input and output widths and the same zero divisor
+guard. Its four other outputs used addition, subtraction, XOR and AND.
+Each question used one combinational step with arbitrary inputs and an
+eight-second solver limit. The clause counts describe those exact questions.
+
+| Width | Yosys plan | Ordinary control SAT clauses | Guarded form SAT clauses |
+| ---: | --- | ---: | ---: |
+| 4 | Without ABC | 1,290 | 9,704 |
+| 4 | With ABC | 1,215 | 9,673 |
+| 8 | Without ABC | 2,802 | 243,178 |
+| 8 | With ABC | 2,681 | 244,348 |
+
+All eight questions proved. The guarded version used about eight times as
+many clauses at four bits and 87 to 91 times as many at eight bits. The
+four-bit inverted-output control produced a counterexample that replayed
+on `divisor[3]`.
+
+To repeat the measurement, start with
+`tests/fixtures/guarded_arithmetic_contract.sv`. Use a scratch copy with
+`WIDTH = 8` for the wider case. For the ordinary control, keep the ports
+and divisor assignment and replace the division, remainder and table code
+with the following assignments.
+
+```systemverilog
+assign quotient = dividend + divisor;
+assign remainder = dividend - divisor;
+assign squared = dividend ^ divisor;
+assign cubed = dividend & divisor;
+```
+
+Run the equivalence checker for each source and read the clause count from
+each plan's `yosys.log`.
+
+<!-- book-test: skip — requires installed Yosys -->
+```bash
+python3 scripts/rtl_netlist_equiv.py \
+  --design tests/fixtures/guarded_arithmetic_contract.sv \
+  --work .cache/scratch/guarded-proof-4 --cycles 1 --limit 8
+```
+
 [Guarded unsigned arithmetic contract](ir.md#guarded-unsigned-arithmetic-contract)
 
 ## Cross-simulator semantic agreement

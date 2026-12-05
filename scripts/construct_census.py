@@ -1383,9 +1383,9 @@ for lab, det, gate, src in [
     ("`+` binary (n-ary chain)", "expr.binary_+ op.+", "gate_arith_weight; signed_arithmetic_prob", "sv.rs render_gate Add and render_signed_op Add"),
     ("`-` binary", "expr.binary_- op.-", "gate_arith_weight; signed_arithmetic_prob", "sv.rs render_gate Sub and render_signed_op Subtract"),
     ("`*`", "expr.binary_* op.*", "gate_arith_weight, coefficient_prob; signed_arithmetic_prob", "sv.rs render_gate Mul and render_signed_op Multiply"),
-    ("`/`", "op./", "microdesign lane const-exprs only", "microdesign BinOp::Div; no GateOp"),
-    ("`%`", "op.%", "microdesign lane const-exprs only", "microdesign BinOp::Mod; no GateOp"),
-    ("`**`", "op.**", "", "no GateOp, no BinOp"),
+    ("`/`", "op./", "guarded_arithmetic_prob and microdesign constant expressions", "sv.rs render_guarded_op Divide and microdesign BinOp::Div"),
+    ("`%`", "op.%", "guarded_arithmetic_prob and microdesign constant expressions", "sv.rs render_guarded_op Remainder and microdesign BinOp::Mod"),
+    ("`**`", "op.**", "guarded_arithmetic_prob", "sv.rs emit_power_tables uses constant exponents 2 and 3 at elaboration"),
     ("Unary `-`", "expr.unary_-", "signed_arithmetic_prob; microdesign enum UnOp::Neg", "sv.rs signed negation"),
     ("Unary `+`", "expr.unary_+", "", "no literal"),
     ("`<<`", "op.<<", "gate_shift_weight", "sv.rs Shl"),
@@ -1432,7 +1432,7 @@ for lab, det, gate, src in [
     ("Constant bit-select `x[i]`", "select.bit_const", "gate_struct_weight", "sv.rs Slice"),
     ("Dynamic index `x[y]`", "select.bit_or_array_dynamic", "memory_prob (`mem_N[addr]`); generate-loop `name[gi]`; for-fold index", "sv.rs memory block"),
     ("Member access `s.f`", "expr.member_or_hier_access", "aggregate_prob; soft_union overlay (`x__u.w`)", "sv.rs aggregate_field_accessor, sv.rs:627"),
-    ("Cast `T'(x)` / `N'(x)`", "expr.cast_tick", "signed_arithmetic_prob", "sv.rs render_signed_op Resize"),
+    ("Cast `T'(x)` / `N'(x)`", "expr.cast_tick", "signed_arithmetic_prob and guarded_arithmetic_prob", "sv.rs render_signed_op Resize, render_guarded_op and render_power_expr"),
 ]:
     fam("Operators", lab, det, gate, src)
 
@@ -1587,7 +1587,14 @@ for lab, det, src in [
 # --- system functions
 for d in "clog2 bits signed unsigned size left right low high increment dimensions unpacked_dimensions countones countbits onehot onehot0 isunknown past rose fell stable sampled typename cast".split():
     if d in ("signed", "unsigned"):
-        fam("System functions", f"`${d}`", f"sys.${d}", "signed_arithmetic_prob", "sv.rs signed_operand_ref and render_signed_op")
+        gate = "signed_arithmetic_prob"
+        source = "sv.rs signed_operand_ref and render_signed_op"
+        if d == "unsigned":
+            gate += " and guarded_arithmetic_prob"
+            source += " and emit_power_tables"
+        fam("System functions", f"`${d}`", f"sys.${d}", gate, source)
+    elif d == "clog2":
+        fam("System functions", "`$clog2`", "sys.$clog2", "guarded_arithmetic_prob", "sv.rs emit_power_tables sizes the packed table index")
     else:
         fam("System functions", f"`${d}`", f"sys.${d}", "", "no literal in any emitter")
 for lab, det in [("`$display` / `$finish` / `$stop` / `$monitor` / `$random` / `$error` / `$fatal` / `$info` / `$warning`",

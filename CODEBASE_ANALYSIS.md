@@ -2844,6 +2844,9 @@ In code (constructors / generator):
   nodes in each module and across each design's emitted definitions.
 - `tool_matrix --guarded-arithmetic-gate` requires each of the four retained
   forms within every construction strategy and classifies them as arithmetic.
+- The authored guarded-arithmetic fixture proves in both Yosys synthesis
+  plans at widths four and eight. The bounded proof-size comparison and
+  generated spelling counts are in the mdBook.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

@@ -28277,3 +28277,9 @@ to the design total. The individual counts remain available in `gates_by_kind`.
 The guarded tool matrix classifies those four forms as arithmetic and checks
 them separately for each strategy. Two modules with 24 outputs per strategy
 retain every form at seeds 0 and 42.
+
+The paired equivalence fixtures keep the same ports and divisor guard.
+At widths four and eight, both synthesis plans prove in one combinational
+step. Guarded division, remainder and the two power tables grow the SAT
+clause count from about 1,200 to 9,700 at four bits and from about 2,700 to
+244,000 at eight bits.
