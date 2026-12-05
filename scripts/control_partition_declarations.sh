@@ -24,9 +24,6 @@
 # `negative_control.sh`'s: every row goes through `apply`, which refuses a zero-count
 # substitution before any verdict can be read.
 #
-# NO ROW HERE MUTATES AN EXECUTABLE, so the mode-fidelity repair
-# `control_authority_declarations.sh` carries (`NEGATIVE-CONTROL-MODE-FIDELITY.1`) has
-# nothing to bite on — stated rather than left for a reader to notice its absence.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -136,7 +133,10 @@ row() {
   fi
   local rc=$?
 
-  bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1 || true
+  if ! bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1; then
+    printf '  %-3s FAIL  could not restore %s. See %s\n' "$id" "$file" "$LOG" >&2
+    exit 1
+  fi
 
   local observed
   case "$rc" in

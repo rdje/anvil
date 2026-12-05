@@ -24,12 +24,8 @@
 # `negative_control.sh`'s: every row goes through `apply`, which refuses a zero-count
 # substitution before any verdict can be read.
 #
-# ROW C2 RESTORES A MODE BIT BY HAND, AND THAT IS NOT TIDYING. `.githooks/commit-msg` is
-# executable, and `negative_control.sh restore` reports "verified byte-identical to the
-# backup" while silently dropping the executable bit — `.4a` measured it, it is owned by
-# NEGATIVE-CONTROL-MODE-FIDELITY.1, and it fired again on this leaf while these rows were
-# being written. Leaving it would make the local commit gate non-executable. Until that
-# tree lands, a control that mutates an executable repairs the mode itself and says so.
+# Row C2 edits the commit hook. The shared restorer verifies its original bytes
+# and mode before the row can report a result.
 #
 # ROWS C AND C2 ARE THE PAIR `.20` LEFT BEHIND, and they answer two different questions.
 # `.4b2a` stored three git-derived tallies in the registry and row C mutated one of them;
@@ -194,9 +190,10 @@ row() {
   "${CHECK[@]}" >>"$LOG" 2>&1
   local rc=$?
 
-  bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1 || true
-  # See the header: restore is byte-faithful and mode-blind.
-  [ "$file" = "$HOOK" ] && chmod 755 "$HOOK"
+  if ! bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1; then
+    printf '  %-3s FAIL  could not restore %s. See %s\n' "$id" "$file" "$LOG" >&2
+    exit 1
+  fi
 
   local observed
   case "$rc" in

@@ -972,11 +972,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.72 — exercise the width-adapter filter`
 
 - ID: `TRUST-HARDENING.73`
-  Status: `pending`
+  Status: `done`
   Goal: `Fail safely when a declaration control cannot restore its subject.`
-  Acceptance: `Both the authority and operation declaration wrappers ignore a nonzero restore result and force mode 755 on an executable after the restore. A focused fixture using each original row function returned an expected status 1 from the check and failed the restore. Both rows reported PASS while the subject remained mutated and changed from mode 700 to 755. Fail the suite on an unsuccessful restore, leave recovery data available, and let the existing verified restorer own the original mode. Prove the normal and refusal paths without leaving a live subject changed.`
-  Verification: `2026-12-05 baseline. The two extracted row functions reproduced false PASS and a mode change 700 to 755 against the simulated restore refusal in a local scratch fixture.`
-  Commit: `pending`
+  Acceptance: `The authority, operation, partition and debt declaration wrappers ignore a nonzero restore result at five call sites. The first two also force mode 755 on an executable after restoring. A focused fixture using each of those two original row functions returned an expected status 1 from the check and failed the restore. Both rows reported PASS while the subject remained mutated and changed from mode 700 to 755. Fail the suite on an unsuccessful restore, leave recovery data available, and let the existing verified restorer own the original mode. Prove the normal and refusal paths without leaving a live subject changed.`
+  Verification: `2026-12-05. Both original executable-editing rows reported PASS and changed mode 700 to 755 in the simulated restore refusal. The repaired rows stop on a real refusal from the shared restore command, before verdict scoring or a following row. The focused fixture ran six row entry points, covering all five calls and the partition fixture switch. For each, the normal status-0 and status-1 checks pass and restore the bytes and mode 700. For each refused directory destination, the wrapper returns 1, names the subject and log, and the original saved bytes remain available. Restoring to a usable destination recovers the bytes and original permissions. Bash syntax and pinned mdBook checks passed.`
+  Commit: `TRUST-HARDENING.73 — stop declaration checks on failed restore`
 
 ## Current Frontier
 
@@ -990,7 +990,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 27 | `TRUST-HARDENING.30` | `deferred` | Moving a tool on a shared machine is the owner's call. |
 | 28 | `TRUST-HARDENING.43` | `deferred` | Vendor follow-up owns the optional-configuration faults. Recheck compatibility after an upstream disposition. |
 | 29 | `TRUST-HARDENING.44` | `done` | The pass-order wrapper distinguishes its three failure reasons and rejects an unrelated equal-status error. |
-| 29.1 | `TRUST-HARDENING.73` | `pending` | Stop declaration control suites on failed restoration and retain the saved file mode. |
+| 29.1 | `TRUST-HARDENING.73` | `done` | All declaration wrappers stop on failure and use the shared saved mode. |
 | 29.5 | `TRUST-HARDENING.67` | `pending` | Correct the stale hunt sandbox comment with locality maintenance. |
 | 29.7 | `TRUST-HARDENING.15c` | `pending` | Add a repeatable advisory check for the locked dependencies. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
@@ -1130,6 +1130,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.73` | Six focused entry points with status-0 and status-1 checks, real refused restores, recovery, syntax and pinned mdBook. | Clean runs restore mode 700. Refused restores stop before scoring and keep a recoverable original. |
 | `2026-12-05` | `TRUST-HARDENING.44` | Four-wrapper contract comparison, ten real pass-order rows, equal-status comparison, restoration and pinned mdBook. | Original D1 failed during compilation. The corrected D1 reaches the missing-definition check, and only the old wrapper accepts the unrelated failure. |
 | `2026-12-05` | `TRUST-HARDENING.43` | Reviewed existing observations and downstream verdict documentation. | The two optional-configuration findings remain open for vendor follow-up. |
 | `2026-12-05` | `TRUST-HARDENING.19d` | Both emitter call sites, two before-and-after tests, and pinned mdBook. | Literal reduction and dynamic part-select emission both pass. |
@@ -1234,6 +1235,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.73` | `TRUST-HARDENING.73 — stop declaration checks on failed restore` | Stops all four wrappers on a failed restore and preserves original permissions. |
 | `TRUST-HARDENING.44` | `TRUST-HARDENING.44 — verify pass-order control diagnostics` | Keeps the row contracts and repairs the missing-definition case. |
 | `TRUST-HARDENING.43` | `TRUST-HARDENING.43 — track downstream compiler follow-up` | Records the pending vendor disposition and compatibility recheck. |
 | `TRUST-HARDENING.19d` | `TRUST-HARDENING.19d — remove unused for-fold source temporary` | The procedural loop indexes the existing packed signal. |

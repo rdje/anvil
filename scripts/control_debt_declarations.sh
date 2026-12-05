@@ -112,7 +112,10 @@ row() {  # a mutation-carried row: apply, read the verdict, restore
 
   "${CHECK[@]}" >>"$LOG" 2>&1
   local rc=$?
-  bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1 || true
+  if ! bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1; then
+    printf '  %-3s FAIL  could not restore %s. See %s\n' "$id" "$file" "$LOG" >&2
+    exit 1
+  fi
   score "$id" "$(verdict "$rc")" "$want" "$note"
 }
 
@@ -141,7 +144,10 @@ row_isolated() {  # a mutation read against a prior EQUAL to the mutated tree
   cp "$REG" "$PRIORS/self.json"
   python3 scripts/live_doc_inventory.py --debt --prev-registry "$PRIORS/self.json" >>"$LOG" 2>&1
   local rc=$?
-  bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1 || true
+  if ! bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1; then
+    printf '  %-3s FAIL  could not restore %s. See %s\n' "$id" "$file" "$LOG" >&2
+    exit 1
+  fi
   score "$id" "$(verdict "$rc")" "$want" "$note"
 }
 

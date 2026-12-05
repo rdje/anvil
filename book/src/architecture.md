@@ -897,6 +897,11 @@ separate backups. A concurrent operation reports that the cache is busy and
 can be retried after the running probe exits. Older flat backups require the
 earlier invocation to identify the original subject before manual recovery.
 
+The authority, operation, partition and debt declaration controls stop if a
+subject cannot be restored. The failure names the subject and the local log.
+Check that log and recover the original bytes and permissions with the
+shared `restore` command before rerunning the suite.
+
 When replaying an older control, record the source revision, dependency lock
 and provenance of the edit. If the original command has been lost, a
 reconstruction can show that the named assertion still detects the described

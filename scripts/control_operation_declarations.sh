@@ -25,12 +25,8 @@
 # `negative_control.sh`'s: every row goes through `apply`, which refuses a zero-count
 # substitution before any verdict can be read.
 #
-# ROWS M AND V MUTATE AN EXECUTABLE AND REPAIR ITS MODE BY HAND. `scripts/check_doctrines.sh`
-# is the driver every gate runs, and `negative_control.sh restore` reports "verified
-# byte-identical to the backup" while silently dropping the executable bit — `.4a` measured
-# it, `NEGATIVE-CONTROL-MODE-FIDELITY.1` owns it, and `.4b2a` hit it live on
-# `.githooks/commit-msg`. Leaving it here would disarm the doctrine driver itself. Until
-# that tree lands, a control that mutates an executable repairs the mode and says so.
+# Rows M and V edit the doctrine driver. The shared restorer verifies its
+# original bytes and mode before the row can report a result.
 #
 # THREE ROWS MUTATE A FILE THAT IS NOT THE REGISTRY, AND THAT IS THE POINT OF THEM. The
 # doctrine body (N, U), the driver (M, V) and the read contract (P) are the three
@@ -131,9 +127,10 @@ row() {
   "${CHECK[@]}" >>"$LOG" 2>&1
   local rc=$?
 
-  bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1 || true
-  # See the header: restore is byte-faithful and mode-blind.
-  [ "$file" = "$DRIVER" ] && chmod 755 "$DRIVER"
+  if ! bash scripts/negative_control.sh restore "$file" >>"$LOG" 2>&1; then
+    printf '  %-3s FAIL  could not restore %s. See %s\n' "$id" "$file" "$LOG" >&2
+    exit 1
+  fi
 
   local observed
   case "$rc" in

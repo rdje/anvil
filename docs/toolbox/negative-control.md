@@ -70,6 +70,11 @@ command stops before restoring, run `scripts/negative_control.sh restore FILE`.
 An alternate `NEGATIVE_CONTROL_BACKUP_DIR` must live under the checkout's `.cache`
 on the checkout volume. Give independent fixtures their own cache directories.
 
+The authority, operation, partition and debt declaration controls stop on a
+failed `restore`. Their output gives the subject and the log path. Resolve
+the reported failure and run `restore` on that subject before rerunning the
+control suite.
+
 Older flat `*.orig` files carry no separate subject record. If one is present, the
 runner preserves it and reports that it needs manual recovery. Identify the original
 subject from its earlier invocation and saved path, copy the backup while preserving
