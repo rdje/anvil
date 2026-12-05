@@ -568,7 +568,8 @@ endgenerate
 
 Both forms apply to leaf and hierarchical DUT modules. Connection bindings
 and internal logic retain their module scope. The `direct` form drives
-outputs at module scope.
+outputs at module scope. With `--bare-generate`, the `if` or `case`
+appears directly in the module with the same named blocks and selector.
 
 At seed 42, both forms passed the same Icarus input vectors as their
 direct controls for one-output and two-output flat modules and a

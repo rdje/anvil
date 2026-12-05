@@ -398,6 +398,7 @@ pub(super) fn generate_leaf_module_with_interface_profile(
     let mut m = build_leaf_module_dispatch(g, index, interface_profile);
     m.output_generate_form = g.cfg.output_generate_form;
     m.inline_genvar = g.cfg.inline_genvar;
+    m.bare_generate = g.cfg.bare_generate;
     g.drain_pending_rolls(&mut m);
     m
 }

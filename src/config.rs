@@ -1080,6 +1080,10 @@ pub struct Config {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub inline_genvar: bool,
 
+    /// Omit explicit region delimiters around emitted DUT generate constructs.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bare_generate: bool,
+
     /// `STRUCTURED-EMISSION-EXPANSION.6b.1` — the third richer-structured
     /// emission surface (decision `0014`). Probability, per qualifying
     /// combinational gate (the same candidate set as `function_emit_prob` —
@@ -1529,6 +1533,7 @@ impl Default for Config {
             function_emit_prob: default_function_emit_prob(),
             generate_loop_emit_prob: default_generate_loop_emit_prob(),
             inline_genvar: false,
+            bare_generate: false,
             task_emit_prob: default_task_emit_prob(),
             cone_function_emit_prob: default_cone_function_emit_prob(),
             multi_output_task_emit_prob: default_multi_output_task_emit_prob(),
@@ -2205,6 +2210,9 @@ impl Config {
         if let Some(v) = o.inline_genvar {
             self.inline_genvar = v;
         }
+        if let Some(v) = o.bare_generate {
+            self.bare_generate = v;
+        }
         if let Some(v) = o.task_emit_prob {
             self.task_emit_prob = v;
         }
@@ -2367,6 +2375,7 @@ pub struct Overrides {
     pub function_emit_prob: Option<f64>,
     pub generate_loop_emit_prob: Option<f64>,
     pub inline_genvar: Option<bool>,
+    pub bare_generate: Option<bool>,
     pub task_emit_prob: Option<f64>,
     pub cone_function_emit_prob: Option<f64>,
     pub multi_output_task_emit_prob: Option<f64>,
@@ -3007,6 +3016,7 @@ mod tests {
             function_emit_prob: Some(0.937),
             generate_loop_emit_prob: Some(0.937),
             inline_genvar: Some(true),
+            bare_generate: Some(true),
             task_emit_prob: Some(0.937),
             cone_function_emit_prob: Some(0.937),
             multi_output_task_emit_prob: Some(0.937),

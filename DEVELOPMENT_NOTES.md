@@ -28391,3 +28391,8 @@ The clean replay was published at `00e2549e` by a fast-forward from the
 audited remote base. GitHub CI, the Action self-test and Pages deployment
 all passed. Local main follows the published line, and the previous main
 and the original backup remain available in the local repository.
+
+The DUT generate wrapper supplies the body indentation and the optional
+region delimiters. The loop labels and output driver selections stay in
+the existing emitters. The census tracks the generate block stack even
+when a module uses implicit regions.

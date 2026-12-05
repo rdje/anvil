@@ -166,6 +166,11 @@ including both headers in a nested loop.
 
 [Inline genvar example](structured-emission.md#inline-genvar-declarations)
 
+`--bare-generate` moves selected loops, `if` and `case` constructs into
+implicit regions. The census records each form under `gen.*_bare_no_region`.
+Its nested-loop and named-block counts follow the same scopes for both
+spellings.
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,

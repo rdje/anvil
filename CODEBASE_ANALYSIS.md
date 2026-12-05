@@ -2892,6 +2892,9 @@ In code (constructors / generator):
   generate-case region. A local constant selects the original drives.
 - The single-level and nested replication emitters can declare genvars
   in the loop headers. Both spellings use the same bounds and indexing.
+- The DUT emitter uses one region wrapper for replication loops and
+  output generate forms. The optional region delimiters preserve the
+  original named scopes and assignments.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

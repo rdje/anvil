@@ -789,6 +789,9 @@ checks that all four operations survive in each construction strategy.
   declaration in each selected single-level or nested generate loop header.
   The loop probabilities still select which replications use a loop. See
   [Inline genvar declarations](structured-emission.md#inline-genvar-declarations).
+- `bare_generate` (`--bare-generate`, default `false`) omits the region
+  delimiters around selected DUT replication loops and output generate
+  forms. See [Optional region delimiters](structured-emission.md#optional-region-delimiters).
 
 - `task_emit_prob` (the `--task-emit-prob` CLI flag since
   `KNOB-ERGONOMICS-AND-PRESETS.2b.1`, or `--config` JSON; default `0.0` ⇒

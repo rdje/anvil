@@ -1125,6 +1125,16 @@ fn to_sv_with_modules(
     out
 }
 
+fn emit_generate_region(out: &mut String, bare: bool, emit_body: impl FnOnce(&mut String, &str)) {
+    if bare {
+        emit_body(out, "");
+        return;
+    }
+    out.push_str("    generate\n");
+    emit_body(out, "    ");
+    out.push_str("    endgenerate\n");
+}
+
 fn emit_output_drives(out: &mut String, m: &Module, names: &[Option<String>]) {
     let form = m.output_generate_form;
     if form == OutputGenerateForm::Direct {
@@ -1144,32 +1154,32 @@ fn emit_output_drives(out: &mut String, m: &Module, names: &[Option<String>]) {
         u8::from(selected)
     )
     .unwrap();
-    writeln!(out, "    generate").unwrap();
-    match form {
+    emit_generate_region(out, m.bare_generate, |out, indent| match form {
         OutputGenerateForm::If => {
             writeln!(
                 out,
-                "        if (ANVIL_OUTPUT_SELECT) begin : g_outputs_true"
+                "{indent}    if (ANVIL_OUTPUT_SELECT) begin : g_outputs_true"
             )
             .unwrap();
-            emit_output_assignments(out, m, names, "            ", selected);
-            writeln!(out, "        end else begin : g_outputs_false").unwrap();
-            emit_output_assignments(out, m, names, "            ", !selected);
-            writeln!(out, "        end").unwrap();
+            let arm_indent = format!("{indent}        ");
+            emit_output_assignments(out, m, names, &arm_indent, selected);
+            writeln!(out, "{indent}    end else begin : g_outputs_false").unwrap();
+            emit_output_assignments(out, m, names, &arm_indent, !selected);
+            writeln!(out, "{indent}    end").unwrap();
         }
         OutputGenerateForm::Case => {
-            writeln!(out, "        case (ANVIL_OUTPUT_SELECT)").unwrap();
-            writeln!(out, "            1'b1: begin : g_outputs_true").unwrap();
-            emit_output_assignments(out, m, names, "                ", selected);
-            writeln!(out, "            end").unwrap();
-            writeln!(out, "            default: begin : g_outputs_false").unwrap();
-            emit_output_assignments(out, m, names, "                ", !selected);
-            writeln!(out, "            end").unwrap();
-            writeln!(out, "        endcase").unwrap();
+            writeln!(out, "{indent}    case (ANVIL_OUTPUT_SELECT)").unwrap();
+            writeln!(out, "{indent}        1'b1: begin : g_outputs_true").unwrap();
+            let arm_indent = format!("{indent}            ");
+            emit_output_assignments(out, m, names, &arm_indent, selected);
+            writeln!(out, "{indent}        end").unwrap();
+            writeln!(out, "{indent}        default: begin : g_outputs_false").unwrap();
+            emit_output_assignments(out, m, names, &arm_indent, !selected);
+            writeln!(out, "{indent}        end").unwrap();
+            writeln!(out, "{indent}    endcase").unwrap();
         }
         OutputGenerateForm::Direct => unreachable!(),
-    }
-    writeln!(out, "    endgenerate").unwrap();
+    });
 }
 
 fn emit_output_assignments(
@@ -2483,19 +2493,23 @@ fn render_generate_loop_block(
         writeln!(s, "    genvar {gi};").unwrap();
         ""
     };
-    writeln!(s, "    generate").unwrap();
-    writeln!(
-        s,
-        "        for ({declaration}{gi} = 0; {gi} < {n}; {gi} = {gi} + 1) begin : {label}"
-    )
-    .unwrap();
-    if lw == 1 {
-        writeln!(s, "            assign {name}[{gi}] = {x};").unwrap();
-    } else {
-        writeln!(s, "            assign {name}[{gi}*{lw} +: {lw}] = {x};").unwrap();
-    }
-    writeln!(s, "        end").unwrap();
-    writeln!(s, "    endgenerate").unwrap();
+    emit_generate_region(&mut s, m.bare_generate, |out, indent| {
+        writeln!(
+            out,
+            "{indent}    for ({declaration}{gi} = 0; {gi} < {n}; {gi} = {gi} + 1) begin : {label}"
+        )
+        .unwrap();
+        if lw == 1 {
+            writeln!(out, "{indent}        assign {name}[{gi}] = {x};").unwrap();
+        } else {
+            writeln!(
+                out,
+                "{indent}        assign {name}[{gi}*{lw} +: {lw}] = {x};"
+            )
+            .unwrap();
+        }
+        writeln!(out, "{indent}    end").unwrap();
+    });
     s
 }
 
@@ -2559,33 +2573,33 @@ fn render_nested_generate_loop_block(
         writeln!(s, "    genvar {gj};").unwrap();
         ""
     };
-    writeln!(s, "    generate").unwrap();
-    writeln!(
-        s,
-        "        for ({declaration}{gi} = 0; {gi} < {a}; {gi} = {gi} + 1) begin : {outer_label}"
-    )
-    .unwrap();
-    writeln!(
-        s,
-        "            for ({declaration}{gj} = 0; {gj} < {b}; {gj} = {gj} + 1) begin : {inner_label}"
-    )
-    .unwrap();
-    if lw == 1 {
+    emit_generate_region(&mut s, m.bare_generate, |out, indent| {
         writeln!(
-            s,
-            "                assign {name}[{gi}*{outer_stride} + {gj}] = {x};"
+            out,
+            "{indent}    for ({declaration}{gi} = 0; {gi} < {a}; {gi} = {gi} + 1) begin : {outer_label}"
         )
         .unwrap();
-    } else {
         writeln!(
-            s,
-            "                assign {name}[{gi}*{outer_stride} + {gj}*{lw} +: {lw}] = {x};"
+            out,
+            "{indent}        for ({declaration}{gj} = 0; {gj} < {b}; {gj} = {gj} + 1) begin : {inner_label}"
         )
         .unwrap();
-    }
-    writeln!(s, "            end").unwrap();
-    writeln!(s, "        end").unwrap();
-    writeln!(s, "    endgenerate").unwrap();
+        if lw == 1 {
+            writeln!(
+                out,
+                "{indent}            assign {name}[{gi}*{outer_stride} + {gj}] = {x};"
+            )
+            .unwrap();
+        } else {
+            writeln!(
+                out,
+                "{indent}            assign {name}[{gi}*{outer_stride} + {gj}*{lw} +: {lw}] = {x};"
+            )
+            .unwrap();
+        }
+        writeln!(out, "{indent}        end").unwrap();
+        writeln!(out, "{indent}    end").unwrap();
+    });
     s
 }
 

@@ -415,43 +415,27 @@ def analyze(text: str) -> collections.Counter:
     gen_stack: list[str] = []
     pending_gen: str | None = None
     for i, v in enumerate(vals):
-        if kinds[i] != "ident":
+        if kinds[i] != "ident" or proc[i]:
             continue
         if v == "generate":
             in_gen, gen_stack, pending_gen = True, [], None
             c["gen.region"] += 1
-            continue
-        if v == "endgenerate":
-            in_gen = False
-            continue
-        if in_gen and not proc[i]:
-            if v == "for":
-                c["gen.for_in_region"] += 1
-                if "for" in gen_stack:
-                    c["gen.for_nested"] += 1
-                pending_gen = "for"
-            elif v == "if":
-                c["gen.if_in_region"] += 1
-                pending_gen = "if"
-            elif v == "case":
-                c["gen.case_in_region"] += 1
-                pending_gen = "case"
-            elif v == "begin":
-                gen_stack.append(pending_gen or "plain")
-                pending_gen = None
-                if i + 1 < n and vals[i + 1] == ":":
-                    c["gen.labelled_block"] += 1
-            elif v == "end":
-                if gen_stack:
-                    gen_stack.pop()
-        elif not in_gen and not proc[i]:
-            # Module-level conditional/loop generate with no `generate` keyword around it.
-            if v == "for":
-                c["gen.for_bare_no_region"] += 1
-            elif v == "if":
-                c["gen.if_bare_no_region"] += 1
-            elif v == "case":
-                c["gen.case_bare_no_region"] += 1
+        elif v in ("endgenerate", "endmodule"):
+            in_gen, gen_stack, pending_gen = False, [], None
+        elif v in ("for", "if", "case"):
+            region = "in_region" if in_gen else "bare_no_region"
+            c[f"gen.{v}_{region}"] += 1
+            if v == "for" and "for" in gen_stack:
+                c["gen.for_nested"] += 1
+            pending_gen = v
+        elif v == "begin":
+            # Named blocks and nesting are independent of the region delimiters.
+            gen_stack.append(pending_gen or "plain")
+            pending_gen = None
+            if i + 1 < n and vals[i + 1] == ":":
+                c["gen.labelled_block"] += 1
+        elif v == "end" and gen_stack:
+            gen_stack.pop()
 
     # ---- procedural statements ----------------------------------------------------------------
     for pat, key in [
@@ -912,6 +896,23 @@ def selftest() -> int:
     # `endfunction ` / `endtask ` must not read as a non-automatic function or task.
     na = analyze("module m; function automatic logic f(input logic a); f = a; endfunction task automatic t(output logic o); o = 1; endtask wire w; endmodule")
     assert na["sub.function_nonautomatic"] == 0 and na["sub.task_nonautomatic"] == 0, dict(na)
+    # Optional generate delimiters affect the region counters, not block scope.
+    constructs = (
+        "for (genvar i = 0; i < 2; i++) begin : outer "
+        "for (genvar j = 0; j < 2; j++) begin : inner end end "
+        "if (1) begin : selected end else begin : unused end "
+        "case (1) 1: begin : one end default: begin : other end endcase"
+    )
+    procedural = "always_comb begin : procedure if (a) begin : decision q = d; end end"
+    for form, begin, end, other in (
+        ("in_region", "generate", "endgenerate", "bare_no_region"),
+        ("bare_no_region", "", "", "in_region"),
+    ):
+        counts = analyze(f"module m; {begin} {constructs} {end} {procedural} endmodule")
+        for kind, expected in (("for", 2), ("if", 1), ("case", 1)):
+            assert counts[f"gen.{kind}_{form}"] == expected, dict(counts)
+            assert counts[f"gen.{kind}_{other}"] == 0, dict(counts)
+        assert counts["gen.for_nested"] == 1 and counts["gen.labelled_block"] == 6, dict(counts)
     # localparam with an initializer is not a variable initializer; memory and reset are not enables.
     lp = analyze("module m; localparam logic [1:0] A = 2'h0; always_ff @(posedge clk or negedge rst_n) begin if (!rst_n) q <= 1'h0; else q <= d; end "
                  "always_ff @(posedge clk) begin if (we) mem_0[a] <= d; memrd_0 <= mem_0[b]; end endmodule")
@@ -1498,14 +1499,14 @@ for lab, det, gate, src in [
     ("Named param override `#(.W(n))`", "inst.param_named", "width_parameterization + hierarchy; frontend always", "sv.rs instance block; frontend"),
     ("Positional param override `#(n)`", "inst.param_positional", "", "no literal"),
     ("`defparam`", "kw.defparam", "", "no literal"),
-    ("`generate...endgenerate`", "gen.region", "generate_loop_emit_prob, nested_generate_loop_emit_prob; lanes always", "sv.rs; lanes"),
+    ("`generate...endgenerate`", "gen.region", "selected DUT generate form with bare_generate off; companion lanes", "sv.rs emit_generate_region; companion emitters"),
     ("`genvar` declared outside the loop", "kw.genvar", "generate_loop_emit_prob, nested_generate_loop_emit_prob", "sv.rs"),
     ("`for (genvar i...)` inline", "gen.for_inline_genvar", "inline_genvar with a selected generate loop", "sv.rs replication loop renderers"),
     ("Generate `for`", "gen.for_in_region", "generate_loop_emit_prob", "sv.rs"),
     ("Nested generate `for`", "gen.for_nested", "nested_generate_loop_emit_prob", "sv.rs"),
     ("Generate `if`/`else`", "gen.if_in_region", "output_generate_form = if; companion lanes", "sv.rs emit_output_drives; microdesign and frontend generate-if"),
     ("Generate `case`", "gen.case_in_region", "output_generate_form = case", "sv.rs emit_output_drives"),
-    ("Generate construct without `generate` keyword", "gen.if_bare_no_region gen.for_bare_no_region gen.case_bare_no_region", "", "always wrapped in `generate`"),
+    ("Generate construct without `generate` keyword", "gen.if_bare_no_region gen.for_bare_no_region gen.case_bare_no_region", "bare_generate with a selected generate form", "sv.rs emit_generate_region"),
     ("Labelled generate block", "gen.labelled_block", "with generate", "sv.rs"),
     ("`interface` / `modport`", "kw.interface kw.modport", "", "STRUCTURED-EMISSION-EXPANSION-2.2 ruled decline on both lanes"),
     ("`virtual` interface", "kw.virtual", "", "no literal"),

@@ -788,11 +788,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.2 — declare genvars inline`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Allow bare generate constructs.`
   Acceptance: `Emit selected generate constructs with implicit generate regions where the language allows them. Verify nested scopes and elaborated behavior. Repair census accounting for nesting and block labels without an explicit region.`
-  Verification: `2026-12-05, defect reproduced before implementation. Generate the seed 4 nested example in the Structured Emission chapter. Remove only generate and endgenerate, then scan both files with construct_census.py scan-files. Both contain the same two nested labelled loop headers. The census reports one nested loop and two labels in the explicit version, and zero of each in the bare version. Repair and verify this accounting before relying on it for the renderer.`
-  Commit: `pending`
+  Verification: `2026-12-05. Removing the region delimiters from the seed 4 nested example exposed the old census defect: one nested loop and two labels became zero of each. The census now tracks the same block stack for each spelling and its self-test checks both spellings against a procedural control. --bare-generate removes only the outer delimiters and one indentation level in six cases: a single loop, a nested inline-genvar loop, both conditional selectors, the case default arm and a three-module hierarchy combining case and nested loops. CLI/config/MCP bytes agree. Icarus matches 128, 128, 8, 256, 8 and 1024 vectors and resolves both iterator constants by their original hierarchical paths. Verilator lint and both Yosys synthesis plans pass, and Yosys proves all six pairs equivalent. All 17 named blocks and both nested loops retain their census counts. Explicit false and no selected forms preserve their controls. The 41 config tests, output-arm test, six canonical exports, historical census replay, documented code snippet, pinned hygiene, all-targets and mdBook pass. Schema 1.43 echoes the new config key when enabled.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.3 — emit bare generate constructs`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.4`
   Status: `pending`
@@ -958,7 +958,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.6.2.1 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2` | `done` | All three CLI-generated modules pass the independent reference in both simulators. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e.1` | `done` | DUT generate-if and generate-case output assignments match direct assignments through the supported entry points. |
 | 5.01 | `CAPABILITY-BREADTH-EXPANSION.7e.2` | `done` | Both loop spellings preserve RTL behavior in flat and hierarchical DUTs. |
-| 5.02 | `CAPABILITY-BREADTH-EXPANSION.7e.3` | `pending` | Emit bare generate constructs. |
+| 5.02 | `CAPABILITY-BREADTH-EXPANSION.7e.3` | `done` | Bare generate forms preserve behavior, named scopes and nesting counts. |
 | 5.03 | `CAPABILITY-BREADTH-EXPANSION.7e.4` | `pending` | Emit positional parameter overrides. |
 | 5.04 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `pending` | Emit non-ANSI port declarations. |
 | 5.05 | `CAPABILITY-BREADTH-EXPANSION.7e.6` | `pending` | Emit implicit, wildcard and positional connections. |
@@ -1164,6 +1164,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.3` | Six CLI/config/MCP pairs, Icarus hierarchical iterator checks, Verilator lint, both Yosys plans, equivalence and region census. | All six pairs are equivalent, with 17 matching labels and two matching nested scopes. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.2` | Four CLI/config/MCP pairs, Icarus, Verilator lint, both Yosys synthesis plans, equivalence and syntax census. | All four pairs are equivalent. The census finds one inline declaration per selected header and zero in controls. The frontier check exposed that 5.10 sorted before 5.2. Fixed-width suffixes restore the declared order. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.1` | Both selector values, six CLI/config/MCP cases, Icarus traces, flipped selector, Verilator lint, both synthesis plans and Yosys equivalence. | Selected arms return the direct values in every case. The flipped selector differs, and the census sees only the requested generate form. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2` | Three untouched CLI outputs against the same 256-pattern reference in Icarus and Verilator, A-priority control and default authored fixture. | Both simulators agree on timing and final stored data. The changed collision priority fails at pattern 4, and the authored mode still passes. |
@@ -1245,6 +1246,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.3` | `CAPABILITY-BREADTH-EXPANSION.7e.3 — emit bare generate constructs` | Selects implicit regions around existing DUT generate forms and counts their scopes. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.2` | `CAPABILITY-BREADTH-EXPANSION.7e.2 — declare genvars inline` | Moves each selected genvar declaration into its matching loop header. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.1` | `CAPABILITY-BREADTH-EXPANSION.7e.1 — emit DUT output generate forms` | Selects original output assignments in named generate-if and generate-case arms. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2` | `CAPABILITY-BREADTH-EXPANSION.7d.7.3.2 — test generated memory behavior` | Runs the emitted forms against the shared independent word model. |

@@ -1372,6 +1372,28 @@ The generated block begins with these two headers.
     endgenerate
 ```
 
+### Optional region delimiters
+
+Use `--bare-generate` or set `"bare_generate": true` in the config to
+emit selected generate constructs directly in the module. SystemVerilog
+elaborates the same named blocks with or without the region delimiters.
+This setting applies to single and nested replication loops and to
+[generated output assignments](ir.md#elaboration-of-output-assignments).
+
+Add `--bare-generate` to the inline-genvar example above. The two
+headers, their named blocks and their bit indexing are the same.
+
+```systemverilog
+    for (genvar concat_0__ngi = 0; concat_0__ngi < 2; concat_0__ngi = concat_0__ngi + 1) begin : concat_0__ngen
+        for (genvar concat_0__ngj = 0; concat_0__ngj < 2; concat_0__ngj = concat_0__ngj + 1) begin : concat_0__ngen_inner
+            assign concat_0[concat_0__ngi*2 + concat_0__ngj] = eq_0;
+        end
+    end
+```
+
+`--bare-generate` and `--inline-genvar` are independent. Using only
+`--bare-generate` keeps the separate module-scope genvar declarations.
+
 ## Combining the surfaces
 
 Every section above turns on **one** surface. That is how each was designed,
