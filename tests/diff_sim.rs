@@ -174,6 +174,30 @@ fn emit_testbench_has_the_documented_shape() {
     assert!(sv.contains("endmodule"));
 }
 
+#[test]
+fn ir_testbench_uses_control_roles_with_caller_chosen_names() {
+    let mut top = build_one_module(42, true);
+    let clock = top.clock.unwrap();
+    let reset = top.reset.unwrap();
+    top.inputs
+        .iter_mut()
+        .find(|port| port.id == clock)
+        .unwrap()
+        .name = "tick".into();
+    top.inputs
+        .iter_mut()
+        .find(|port| port.id == reset)
+        .unwrap()
+        .name = "clear".into();
+    top.active_high_reset_ports.insert(reset);
+    let sv = emit_testbench(&top, &[vec![0], vec![1]]);
+
+    assert!(sv.contains("always #5 tick = ~tick;"));
+    assert!(sv.contains("initial begin\n        clear = 1'b1;"));
+    assert!(sv.contains("@(negedge tick);\n        clear = 1'b0;"));
+    assert_eq!(sv.matches("clear = ").count(), 2);
+}
+
 // ===================================================================
 // The port shapes `types-max` writes: a width named by a parameter, and a packed
 // struct. A flat vector drives both, so these prove the bits really arrive.

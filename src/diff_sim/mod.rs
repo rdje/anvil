@@ -17,8 +17,8 @@
 //!   the generic SV testbench is emitted from that typed IR.
 //! - **Reset + canonical post-reset sample point** neutralises
 //!   `.1`'s pre-reset 4-state divergence. Combinational: hold +
-//!   settle + sample (no clock). Sequential: `rst_n=0` K cycles →
-//!   deassert → fixed warmup → per-cycle sampling.
+//!   settle + sample (no clock). Sequential: assert each reset for four
+//!   clock cycles, release it, then use a fixed warmup and per-cycle sampling.
 //! - **Deterministic stimulus baked into the testbench from the
 //!   seed.** No `$random` — iverilog and Verilator have different
 //!   streams; identical baked vectors guarantee both sims see the
@@ -41,6 +41,7 @@ use crate::ir::{Module, Port};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -128,62 +129,75 @@ pub fn fmt_stimulus(v: u128, width: u32) -> String {
     format!("{width}'h{high}{v:032x}")
 }
 
-/// Whether the IR module has any sequential state — drives the
-/// "clock + reset + warmup + per-cycle" testbench shape vs the pure
-/// "hold + settle + sample" combinational shape.
-///
-/// Per ANVIL's synchronous-design discipline (DEVELOPMENT_NOTES.md
-/// "Synchronous-design discipline"), every module declares
-/// `clk`/`rst_n` ports unconditionally, so `Module.clock.is_some()`
-/// does NOT discriminate combinational vs sequential modules.
-/// Instead we ask the IR directly via `has_local_flops()` /
-/// `has_local_memories()` / `has_local_fsms()` — exactly the
-/// sequential-state predicate `.2a`'s design entry named.
+/// Whether the IR module contains local flops, memories, or FSMs.
+/// Modules can reserve clock and reset ports without containing state.
 pub fn is_sequential(top: &Module) -> bool {
     top.has_local_flops() || top.has_local_memories() || top.has_local_fsms()
+}
+
+#[derive(Default)]
+struct TestbenchControls<'a> {
+    clocks: Vec<&'a str>,
+    resets: Vec<(&'a str, bool)>,
+}
+
+impl TestbenchControls<'_> {
+    fn includes(&self, name: &str) -> bool {
+        self.clocks.contains(&name) || self.resets.iter().any(|&(reset, _)| reset == name)
+    }
+
+    fn begin_clocked_stimulus(&self, out: &mut String) {
+        for clock in &self.clocks {
+            writeln!(out, "    initial {clock} = 1'b0;").unwrap();
+            writeln!(out, "    always #5 {clock} = ~{clock};").unwrap();
+        }
+        out.push_str("    initial begin\n");
+        self.assign_resets(out, true);
+    }
+
+    fn finish_warmup(&self, out: &mut String, clock: &str) {
+        for _ in 0..4 {
+            writeln!(out, "        @(posedge {clock});").unwrap();
+        }
+        writeln!(out, "        @(negedge {clock});").unwrap();
+        self.assign_resets(out, false);
+        for _ in 0..2 {
+            writeln!(out, "        @(posedge {clock});").unwrap();
+        }
+    }
+
+    fn assign_resets(&self, out: &mut String, asserted: bool) {
+        for &(name, active_high) in &self.resets {
+            let level = u8::from(asserted == active_high);
+            writeln!(out, "        {name} = 1'b{level};").unwrap();
+        }
+    }
 }
 
 /// Emit a generic SystemVerilog testbench for `top`. Returns the SV
 /// text. The testbench is parameter-less and language-portable
 /// between iverilog -g2012 and verilator --binary.
 ///
-/// `.2b.2` fixes from `.2b.1`'s first real-tool run:
-///
-/// 1. **Clock/reset port inclusion bug** — `Module.clock` /
-///    `Module.reset` are reserved-slot IR fields that may be
-///    `Some` even for pure-combinational modules, but `emit::to_sv`
-///    only emits the `clk`/`rst_n` ports when the module has
-///    sequential state. The testbench port-map must match the
-///    SV-emit's port set, not the IR's reserved-slot set — so we
-///    filter `clk`/`rst_n` out of the testbench when
-///    `is_sequential(top)` is false.
-///
-/// 2. **Off-by-one trace-alignment** — `.2b.1`'s `#N`-based
-///    sequential timing raced with the posedge event ordering
-///    across iverilog vs verilator (iverilog emitted one extra
-///    leading sample). Fixed by switching to the standard
-///    cycle-accurate idiom: drive inputs at `@(negedge clk)`
-///    (a quiet point — no flops fire), let the next `@(posedge
-///    clk)` latch them, then sample at the FOLLOWING `@(negedge
-///    clk)` when outputs have settled. Both sims agree on edge
-///    ordering with this idiom.
+/// Uses the emitted input list and the module's declared clock and reset
+/// roles. For clocked designs, the clocks run in phase. Drive vectors at
+/// a falling edge and sample after the next rising edge has settled.
 pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
-    let seq = is_sequential(top);
+    let testbench_inputs: Vec<_> = top.emitted_input_ports().collect();
+    let mut controls = TestbenchControls::default();
+    for port in &testbench_inputs {
+        if top.clock == Some(port.id)
+            || top.clock_domains.iter().any(|domain| domain.clk == port.id)
+        {
+            controls.clocks.push(&port.name);
+        } else if top.declared_reset_ports().any(|reset| reset == port.id) {
+            controls
+                .resets
+                .push((&port.name, top.reset_is_active_high(port.id)));
+        }
+    }
     let mut s = String::new();
     s.push_str("// DIFFERENTIAL-SIMULATION.2b — generic Verilator↔iverilog testbench\n");
     s.push_str("module tb;\n");
-
-    // `.2b.2` fix #1: declare `clk`/`rst_n` only when the DUT
-    // actually has them. The IR may carry reserved-slot
-    // `Module.clock`/`Module.reset` even for combinational
-    // modules, but `emit::to_sv` only renders them with sequential
-    // state — the testbench port map MUST match the SV-emit's
-    // port set.
-    let testbench_inputs: Vec<&Port> = top
-        .inputs
-        .iter()
-        .filter(|p| seq || (p.name != "clk" && p.name != "rst_n"))
-        .collect();
 
     // Declare reg/wire for every port the testbench connects.
     for p in &testbench_inputs {
@@ -219,16 +233,11 @@ pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
     let data_inputs: Vec<&Port> = testbench_inputs
         .iter()
         .copied()
-        .filter(|p| p.name != "clk" && p.name != "rst_n")
+        .filter(|p| !controls.includes(&p.name))
         .collect();
 
-    if seq {
-        // Clock generator: clk toggles every #5, so a full period
-        // is 10 time units (posedge at t=5, 15, 25, ...).
-        s.push_str("    initial clk = 1'b0;\n");
-        s.push_str("    always #5 clk = ~clk;\n");
-        s.push_str("    initial begin\n");
-        s.push_str("        rst_n = 1'b0;\n");
+    if let Some(&clock) = controls.clocks.first() {
+        controls.begin_clocked_stimulus(&mut s);
         for p in &data_inputs {
             s.push_str(&format!(
                 "        {} = {};\n",
@@ -236,17 +245,7 @@ pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
                 fmt_sv_hex(0, p.width)
             ));
         }
-        // Hold rst_n=0 for 4 full clock cycles, then deassert at
-        // a known negedge so subsequent timing is sim-agnostic.
-        for _ in 0..4 {
-            s.push_str("        @(posedge clk);\n");
-        }
-        s.push_str("        @(negedge clk);\n");
-        s.push_str("        rst_n = 1'b1;\n");
-        // 2-cycle warmup with rst_n deasserted.
-        for _ in 0..2 {
-            s.push_str("        @(posedge clk);\n");
-        }
+        controls.finish_warmup(&mut s, clock);
         // Cycle-accurate per-vector loop: drive at negedge (quiet
         // point — no flops fire), let the next posedge latch, then
         // sample at the FOLLOWING negedge when outputs have
@@ -254,7 +253,7 @@ pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
         // idiom (`.2b.1`'s `#10` raced with the posedge across
         // iverilog vs verilator).
         for v in vectors {
-            s.push_str("        @(negedge clk);\n");
+            writeln!(s, "        @(negedge {clock});").unwrap();
             for (i, p) in data_inputs.iter().enumerate() {
                 let val = v.get(i).copied().unwrap_or(0);
                 s.push_str(&format!(
@@ -263,8 +262,8 @@ pub fn emit_testbench(top: &Module, vectors: &[Vec<u128>]) -> String {
                     fmt_stimulus(val, p.width)
                 ));
             }
-            s.push_str("        @(posedge clk);\n");
-            s.push_str("        @(negedge clk);\n");
+            writeln!(s, "        @(posedge {clock});").unwrap();
+            writeln!(s, "        @(negedge {clock});").unwrap();
             emit_display_outputs(&mut s, &top.outputs);
         }
         s.push_str("        $finish;\n");
@@ -865,25 +864,30 @@ fn struct_width(sv: &str, type_name: &str) -> Result<u32, String> {
 /// [`emit_testbench`]'s IR-driven version, but is driven from parsed
 /// ports — this is the path the SV-text consumer (`tool_matrix`'s
 /// `--diff-sim` column, and now the bug-hunt loop) uses when it has
-/// no live `Module` in scope. The two emitters share the same
-/// testbench shape so behavior is identical; the IR-driven version
-/// remains canonical and is what the `#[ignore]`-gated proofs in
-/// `tests/diff_sim.rs` exercise. (Unifying the two paths is a deferred
-/// cleanup; `.2a` is a byte-identical move, not a merge.)
+/// no live `Module` in scope. One-bit `clk` and `clk_*` inputs are clocks.
+/// One-bit `rst_n` and `rst_n_*` inputs are active-low resets, and one-bit
+/// `rst` and other `rst_*` inputs are active-high resets.
 pub fn emit_testbench_for_ports(top_name: &str, ports: &[DutPort], n_vectors: usize) -> String {
-    let has_clk = ports
-        .iter()
-        .any(|p| p.is_input && p.name == "clk" && p.width == 1);
-    let has_rst_n = ports
-        .iter()
-        .any(|p| p.is_input && p.name == "rst_n" && p.width == 1);
-    let seq = has_clk && has_rst_n;
     let inputs: Vec<&DutPort> = ports.iter().filter(|p| p.is_input).collect();
     let outputs: Vec<&DutPort> = ports.iter().filter(|p| !p.is_input).collect();
+    let mut controls = TestbenchControls::default();
+    for port in inputs.iter().filter(|port| port.width == 1) {
+        let name = port.name.as_str();
+        if name == "clk" || name.starts_with("clk_") {
+            controls.clocks.push(name);
+        } else if name == "rst_n" || name.starts_with("rst_n_") {
+            controls.resets.push((name, false));
+        } else if name == "rst" || name.starts_with("rst_") {
+            controls.resets.push((name, true));
+        }
+    }
+    if controls.clocks.is_empty() {
+        controls.resets.clear();
+    }
     let data_inputs: Vec<&DutPort> = inputs
         .iter()
         .copied()
-        .filter(|p| p.name != "clk" && p.name != "rst_n")
+        .filter(|p| !controls.includes(&p.name))
         .collect();
     let n_data = data_inputs.len();
     let vectors = baked_input_vectors(0, n_data, n_vectors);
@@ -916,11 +920,8 @@ pub fn emit_testbench_for_ports(top_name: &str, ports: &[DutPort], n_vectors: us
     }
     s.push_str("    );\n");
 
-    if seq {
-        s.push_str("    initial clk = 1'b0;\n");
-        s.push_str("    always #5 clk = ~clk;\n");
-        s.push_str("    initial begin\n");
-        s.push_str("        rst_n = 1'b0;\n");
+    if let Some(&clock) = controls.clocks.first() {
+        controls.begin_clocked_stimulus(&mut s);
         for p in &data_inputs {
             s.push_str(&format!(
                 "        {} = {};\n",
@@ -928,16 +929,9 @@ pub fn emit_testbench_for_ports(top_name: &str, ports: &[DutPort], n_vectors: us
                 fmt_sv_hex(0, p.width)
             ));
         }
-        for _ in 0..4 {
-            s.push_str("        @(posedge clk);\n");
-        }
-        s.push_str("        @(negedge clk);\n");
-        s.push_str("        rst_n = 1'b1;\n");
-        for _ in 0..2 {
-            s.push_str("        @(posedge clk);\n");
-        }
+        controls.finish_warmup(&mut s, clock);
         for v in &vectors {
-            s.push_str("        @(negedge clk);\n");
+            writeln!(s, "        @(negedge {clock});").unwrap();
             for (i, p) in data_inputs.iter().enumerate() {
                 let val = v.get(i).copied().unwrap_or(0);
                 s.push_str(&format!(
@@ -946,8 +940,8 @@ pub fn emit_testbench_for_ports(top_name: &str, ports: &[DutPort], n_vectors: us
                     fmt_stimulus(val, p.width)
                 ));
             }
-            s.push_str("        @(posedge clk);\n");
-            s.push_str("        @(negedge clk);\n");
+            writeln!(s, "        @(posedge {clock});").unwrap();
+            writeln!(s, "        @(negedge {clock});").unwrap();
             push_display_for_ports(&mut s, &outputs);
         }
         s.push_str("        $finish;\n");
@@ -1350,6 +1344,20 @@ endmodule\n";
         assert!(seq_tb.contains("@(negedge clk);"));
         // Reset is asserted in the prologue.
         assert!(seq_tb.contains("rst_n = 1'b0;"));
+
+        let mut mixed_ports = seq_ports.clone();
+        for name in ["clk_b", "rst_b"] {
+            mixed_ports.push(DutPort {
+                name: name.into(),
+                width: 1,
+                is_input: true,
+            });
+        }
+        let mixed_tb = emit_testbench_for_ports("mixed_top", &mixed_ports, 4);
+        assert!(mixed_tb.contains("always #5 clk_b = ~clk_b;"));
+        assert!(mixed_tb.contains("initial begin\n        rst_n = 1'b0;\n        rst_b = 1'b1;"));
+        assert!(mixed_tb.contains("@(negedge clk);\n        rst_n = 1'b1;\n        rst_b = 1'b0;"));
+        assert_eq!(mixed_tb.matches("rst_b = ").count(), 2);
     }
 
     /// `run_agreement` is a friendly no-op when the simulators are

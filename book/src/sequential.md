@@ -66,8 +66,9 @@ once.
 
 The Rust IR also accepts [active-high reset declarations](ir.md). The DUT
 generator currently selects active-low reset for both supported reset kinds.
-The differential and netlist drivers currently assume active-low reset
-when they prepare stimulus for generated sequential designs.
+Differential simulation supports both assertion levels. The netlist
+checker currently prepares active-low reset stimulus. See the
+[differential simulator timing](synthesizability.md#differential-simulation).
 
 Run the focused tool matrix to check that each construction strategy can
 produce the form and that the enabled tools accept it. The report requires

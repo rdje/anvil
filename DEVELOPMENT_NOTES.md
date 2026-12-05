@@ -28022,3 +28022,8 @@ module equivalence and child constant proofs, so those checks compare
 polarity before using reset values. The structural signature records
 alternate reset kinds and values because equal D cones can behave
 differently during reset. Existing default signatures stay stable.
+
+The differential benches share clock drive, reset assertion, and warmup.
+The typed entry point uses the declared roles and polarity. The text entry
+point uses the generated names, with `rst_n` checked before `rst` because
+the two domain-prefix patterns overlap.

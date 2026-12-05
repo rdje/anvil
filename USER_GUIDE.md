@@ -1617,12 +1617,10 @@ document's own audit history, so the boundary is stated rather than assumed.<!--
   `slang` and Icarus have the same override beside their own bullets.
 - `--diff-sim` to add an opt-in **cross-simulator semantic-agreement**
   column (`DIFFERENTIAL-SIMULATION`,
-  `docs/tasks/DIFFERENTIAL-SIMULATION.md`). The matrix's existing
-  Verilator+Yosys columns prove every generated artifact is *accepted*
-  (parses + synthesises); this column proves it is *semantically
-  equivalent* across two independent simulators (iverilog 13.0 +
-  verilator 5.046). A per-axis subset selector picks the first
-  scenario per major axis (combinational / sequential-flop /
+  `docs/tasks/DIFFERENTIAL-SIMULATION.md`). It compares sampled behavior
+  in Icarus and Verilator. The RTL bench holds `rst_n` and `rst_n_*` low
+  and `rst` and other `rst_*` resets high before warmup. A per-axis subset
+  selector picks the first scenario per major axis (combinational / sequential-flop /
   hierarchy / memory / fsm), capped at K=5, deterministic; the
   chosen names land in the report under `diff_sim_subset` and are
   persisted to `<out>/.diff-sim-subset` for `--resume`. The harness

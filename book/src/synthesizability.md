@@ -278,6 +278,18 @@ chosen for engine independence; agreement between them is strong
 evidence that the emitted SV has a single intended meaning rather than
 tool-specific behavior.
 
+### Differential simulation
+
+The IR testbench reads the clock and reset roles from the module. The
+RTL testbench used by the matrix and `anvil hunt` treats one-bit `clk`
+and `clk_*` inputs as clocks, `rst_n` and `rst_n_*` as active-low resets,
+and `rst` and other `rst_*` inputs as active-high resets. Clocks run in
+phase. For example, with `rst` and `rst_n_b` on the same DUT, the testbench
+asserts them as `1` and `0` for four clock cycles, then assigns `0` and
+`1` on a falling edge. Vectors start after two warmup cycles. The testbench
+drives them on a falling edge and samples after the following rising edge
+has settled.
+
 <!-- book-test: skip — opt-in column requires iverilog + verilator on PATH; runtime is multi-minute even on the per-axis subset; documented in the verification log of DIFFERENTIAL-SIMULATION.3b.2 -->
 ```bash
 # Add the diff-sim column to a tool_matrix run
