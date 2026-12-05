@@ -28174,3 +28174,11 @@ width and folds the mux in place. A selector with X or Z bits yields that
 same value. Running this before output repair and compaction makes the
 now-unused selectors and literal nodes visible to the normal liveness
 sweep.
+
+## 2026-12-05 — Give signed operators explicit interpretation and width
+
+Signed operations consume checked fixed-width bit vectors. A mixed
+comparison widens the unsigned operand by at least one bit before the
+signed operation. A signed shift retains its value operand's width and
+reads the shift amount as unsigned. Decision `0135` and the authored
+reference pin the widths and the bit results ahead of IR implementation.

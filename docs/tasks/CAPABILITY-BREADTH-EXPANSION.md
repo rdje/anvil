@@ -477,9 +477,45 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7a.6.4 — count and gate flop enables`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7b`
-  Status: `pending`
+  Status: `active`
   Goal: `Signed arithmetic: signed types, $signed, arithmetic shifts, signed literals, unary minus and casts.`
   Acceptance: `The IR has no signedness, so this starts with a design: what a signed node is, how widths and extension work, and a by-construction argument for mixed expressions. Interacts with interval analysis in src/gen/cone/semantic.rs, which assumes unsigned. Evidence at CAPABILITY-PROPOSALS.22.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7b.1`, `CAPABILITY-BREADTH-EXPANSION.7b.2`, `CAPABILITY-BREADTH-EXPANSION.7b.3`, `CAPABILITY-BREADTH-EXPANSION.7b.4`, `CAPABILITY-BREADTH-EXPANSION.7b.5`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7b.1`
+  Status: `done`
+  Goal: `Define signed operand interpretation, fixed result widths and mixed conversion boundaries.`
+  Acceptance: `Specify widths, sign and zero extension, comparison, arithmetic shift amount, oversized shifts and narrowing. State how each unsigned proof remains sound and how signed proofs will be checked. Probe planned syntax and bit results on the installed tools. Record the design in the book and keep implemented and planned support distinct.`
+  Verification: `2026-12-05. Decision 0135 and the architecture chapter specify fixed-width results and explicit sign or zero extension. The authored tests/fixtures/signed_scalar_contract.sv passes 8192 defined vectors in Icarus and Verilator, with 4096 comparisons that distinguish signed interpretation from implicit unsigned promotion. Changing the signed right shift to an unsigned shift fails the Icarus reference at a=8, b=0, amount=1 and choice=0. Yosys synth without ABC and check -assert pass. Its lowered signed compare has 5-bit signed operands and a 1-bit result. The arithmetic right shift has a signed value and an unsigned amount at both probed widths. Pinned mdBook checks pass. This is the contract and reference fixture; authored IR support starts in .7b.2.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7b.1 — define signed widths`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7b.2`
+  Status: `pending`
+  Goal: `Carry explicit signed resize, comparison and arithmetic right shift through authored IR.`
+  Acceptance: `Validate widths and arity; emit explicit casts and preserve signed interpretation under inline and procedural projections. Check bounded bit evaluations, proof separation, sign extension and oversized right shift through the public IR entry points and simulators.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7b.3`
+  Status: `pending`
+  Goal: `Complete the signed scalar expression forms and emitted signed types.`
+  Acceptance: `Add arithmetic left shift, fixed-width arithmetic and unary minus. Render signed literals, sized casts and signed local declarations without changing how ordinary bit-vector consumers interpret their inputs. Check sign boundaries, truncation and the minimum negative value.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7b.4`
+  Status: `pending`
+  Goal: `Generate signed expressions through a default-off capability setting.`
+  Acceptance: `Expose the setting through Config, CLI and MCP. Generate valid widths by construction in every supported strategy and through width adaptation. Preserve default draws and verify mixed cones, including an unsigned consumer of a signed result.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7b.5`
+  Status: `pending`
+  Goal: `Measure retained signed forms and exercise them in the focused tool gate.`
+  Acceptance: `Report retained forms in CLI and MCP metrics, gate each strategy on real signed behavior, and run paired simulation and synthesis checks. Update the inventory and book examples against measured emission.`
   Verification: `pending`
   Commit: `pending`
 
@@ -579,7 +615,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 1.6.2 | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | `done` | The authored guard survives compaction and controls the state update. |
 | 1.6.3 | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | `done` | CLI, Config and MCP generate an ordinary flop enable from a data-input bit. |
 | 1.6.4 | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | `done` | Schema 1.36 and the focused matrix measure retained explicit enables. |
-| 2 | `CAPABILITY-BREADTH-EXPANSION.7b` | `pending` | Changes what a design computes, and it is where tools disagree. |
+| 2 | `CAPABILITY-BREADTH-EXPANSION.7b.1` | `done` | The explicit width and interpretation contract passes the authored reference. |
+| 2.1 | `CAPABILITY-BREADTH-EXPANSION.7b.2` | `pending` | Carry core signed semantics through authored IR. |
+| 2.2 | `CAPABILITY-BREADTH-EXPANSION.7b.3` | `pending` | Complete the signed expressions and local types. |
+| 2.3 | `CAPABILITY-BREADTH-EXPANSION.7b.4` | `pending` | Expose generation across strategies. |
+| 2.4 | `CAPABILITY-BREADTH-EXPANSION.7b.5` | `pending` | Measure and gate the retained capability. |
 | 3 | `CAPABILITY-BREADTH-EXPANSION.7c` | `pending` | Published bugs, with a guard needed. |
 | 4 | `CAPABILITY-BREADTH-EXPANSION.7d` | `pending` | A distinct inference path. |
 | 5 | `CAPABILITY-BREADTH-EXPANSION.7e` | `pending` | Cheap, and feeds metamorphic pairs. |
@@ -780,6 +820,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7b.1` | Icarus and Verilator reference, unsigned-shift control, Yosys lowering and synthesis, pinned mdBook. | Both simulations pass 8192 vectors with 4096 sign-sensitive comparisons each. The shift control fails. Yosys retains signed value and unsigned amount. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | Focused metrics and gate tests, CLI and MCP count parity, 15 tool-matrix units, Yosys inference, paired netlist proof, both simulators and six export pairs. | Four acceptance columns pass without warnings. Both generated fixtures agree from a shared start, and the synchronous fixture proves in both plans with reset priority. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | Config and generator tests, default bytes, MCP round trip, Icarus capture and hierarchy controls, Verilator lint, pinned hygiene and pinned mdBook. | Public inputs control capture and hold. CLI and MCP produce identical RTL, and dedicated registered routes retain their schedule. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | Two targeted Rust tests, public authored IR timing, three tool checks, six release export pairs, pinned hygiene and pinned mdBook. | The enabled forms hold or capture at the declared edge, reset has priority, and Yosys infers the three expected enable cells. The six default outputs match. |
@@ -828,6 +869,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7b.1` | `CAPABILITY-BREADTH-EXPANSION.7b.1 — define signed widths` | Sets the bit-vector and conversion contract and keeps the reference fixture. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.4` | `CAPABILITY-BREADTH-EXPANSION.7a.6.4 — count and gate flop enables` | Adds the enabled-flop metric and closes the five accepted flop forms. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.3` | `CAPABILITY-BREADTH-EXPANSION.7a.6.3 — generate data-input flop enables` | Ordinary flops can use an existing primary input bit as their enable. |
 | `CAPABILITY-BREADTH-EXPANSION.7a.6.2` | `CAPABILITY-BREADTH-EXPANSION.7a.6.2 — carry authored flop enables through the IR` | Preserves optional one-bit guards through validation, liveness, analysis, identity and emission. |

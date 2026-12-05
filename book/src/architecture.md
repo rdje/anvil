@@ -438,6 +438,53 @@ pub fn trace_debug_enabled() -> bool;
 #[macro_export] macro_rules! trace_verbose { ... }
 ```
 
+## Signed scalar expressions in the IR
+
+The DUT generator currently uses unsigned operator semantics. The signed
+arithmetic design in `CAPABILITY-BREADTH-EXPANSION.7b` keeps the graph's
+fixed-width bit vectors and gives the new operators explicit signed
+interpretation. A signed operation reads the sign bit at the operand's
+declared width, and its result is an ordinary bit vector at the result
+width. The surrounding expression can then apply its own conversion.
+
+For example, `5'($signed(4'h8))` widens the two's-complement value `-8`
+to `5'h18`. Widening the unsigned value `4'h8` gives `5'h08` instead.
+In a signed comparison, both operands have the same width. A mixed
+comparison reserves one extra bit above the unsigned operand and
+zero-extends it before entering the signed expression. This keeps a
+nonnegative value nonnegative even when its original high bit is set.
+
+```systemverilog
+wire signed [4:0] signed_a = 5'($signed(a));  // a has four bits
+wire signed [4:0] nonnegative_b = $signed({1'b0, b});
+assign less = signed_a < nonnegative_b;
+assign shifted = $unsigned($signed(a) >>> amount);
+```
+
+The last expression returns the original width of `a`. A right shift by
+at least that width produces all sign bits. A left shift past the width
+produces all zero bits. A subsequent unsigned consumer reads the
+ordinary result bits, including in an unsigned ternary. The unsigned
+interval proof treats a signed result as unknown at its width until a
+sound transfer for those result bits is available.
+
+The authored test fixture exercises those casts, arithmetic shifts,
+narrowing, comparison and fixed-width negation. The fixture accepts every
+four-bit `a`, `b` and shift amount with both ternary selector values.
+
+<!-- book-test: skip — runs an authored simulator fixture in the repository checkout -->
+```bash
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/signed-contract-XXXXXX)
+export TMPDIR="$PWD/$out"
+iverilog -g2012 -DANVIL_SIGNED_CONTRACT_TEST -s signed_scalar_contract_tb \
+  -o "$out/reference.vvp" tests/fixtures/signed_scalar_contract.sv
+vvp "$out/reference.vvp"
+```
+
+These are planned DUT operations. The example runs the SystemVerilog
+reference directly. [IEEE SystemVerilog standard](https://ieeexplore.ieee.org/document/10458102)
+
 ## Development doctrine: task-tree ownership of code
 
 ANVIL's working doctrine is **non-negotiable (owner directive,
