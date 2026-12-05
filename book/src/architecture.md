@@ -885,6 +885,9 @@ the second argument after `check`. Exit `0` means no advisory matched the
 locked versions in that snapshot, `1` means a match, and `2` means the check
 was unavailable. [OSV Scanner documentation](https://google.github.io/osv-scanner/usage/)
 
+ANVIL's lockfile uses `anyhow` 1.0.103. A repeat check against the same
+database cleared the advisory match seen with 1.0.102. [RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0190.html)
+
 `scripts/pin_freshness.sh` compares the CI lint toolchain pin with the
 stable release. Its temporary pin-reader diagnostics stay under the
 checkout's `.cache/scratch/` and are removed after the lookup.

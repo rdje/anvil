@@ -979,11 +979,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.73 — stop declaration checks on failed restore`
 
 - ID: `TRUST-HARDENING.74`
-  Status: `pending`
+  Status: `done`
   Goal: `Resolve the advisory match for the locked anyhow dependency.`
   Acceptance: `The current Cargo.lock pins anyhow 1.0.102. The offline OSV run matched RUSTSEC-2026-0190. Update to the first patched 1.0 release, 1.0.103, without updating unrelated packages. Verify locked compilation and that the same database no longer matches anyhow. Probability of reachability through ANVIL is not inferred from the version match.`
-  Verification: `2026-12-05 baseline. The pinned scanner reports the match on the committed lockfile. RustSec lists 1.0.103 as patched.`
-  Commit: `pending`
+  Verification: `2026-12-05. Cargo resolved anyhow 1.0.103 precisely. A parsed comparison of both lockfiles shows every other package entry identical. ANVIL and anvil-mcp check on Rust 1.95.0 with the updated lockfile offline. The same advisory snapshot used by .15c no longer matches RUSTSEC-2026-0190 and still reports the separate rand match. Pinned hygiene and mdBook passed.`
+  Commit: `TRUST-HARDENING.74 — update the locked anyhow patch`
 
 - ID: `TRUST-HARDENING.75`
   Status: `pending`
@@ -1007,7 +1007,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29.1 | `TRUST-HARDENING.73` | `done` | All declaration wrappers stop on failure and use the shared saved mode. |
 | 29.5 | `TRUST-HARDENING.67` | `done` | The source, guide and book agree with the shared resolver and the CLI path control. |
 | 29.7 | `TRUST-HARDENING.15c` | `done` | The pinned check distinguishes matches, clean scans and unavailable input. |
-| 29.8 | `TRUST-HARDENING.74` | `pending` | Upgrade the locked anyhow patch and recheck the same advisory snapshot. |
+| 29.8 | `TRUST-HARDENING.74` | `done` | The other lock entries are identical and the original advisory snapshot clears anyhow. |
 | 29.9 | `TRUST-HARDENING.75` | `pending` | Upgrade the locked rand patch and verify fixed-seed output. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
@@ -1146,6 +1146,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.74` | Parsed lock diff, minimum Rust CLI and MCP checks, pinned hygiene and mdBook, and unchanged advisory snapshot. | Only anyhow changes. Its advisory match clears. |
 | `2026-12-05` | `TRUST-HARDENING.15c` | Published binary identity, real snapshot, clean and matching fixtures, missing and corrupt evidence, refused refresh and pinned docs. | The original lockfile matches advisories for two packages. The controlled outcomes are distinct and the previous snapshot survives refresh failure. |
 | `2026-12-05` | `TRUST-HARDENING.67` | CLI request mapping, default and nested sandbox controls, pinned hygiene and pinned mdBook. | The described location matches the resolver and public command. |
 | `2026-12-05` | `TRUST-HARDENING.73` | Six focused entry points with status-0 and status-1 checks, real refused restores, recovery, syntax and pinned mdBook. | Clean runs restore mode 700. Refused restores stop before scoring and keep a recoverable original. |
@@ -1253,6 +1254,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.74` | `TRUST-HARDENING.74 — update the locked anyhow patch` | Updates the affected lock entry to 1.0.103 and clears its advisory match. |
 | `TRUST-HARDENING.15c` | `TRUST-HARDENING.15c — check locked dependency advisories offline` | Stores the verified scanner and replayable database snapshots in ignored scratch. |
 | `TRUST-HARDENING.67` | `TRUST-HARDENING.67 — document the hunt sandbox location` | Aligns the request documentation with the verified default and explicit override. |
 | `TRUST-HARDENING.73` | `TRUST-HARDENING.73 — stop declaration checks on failed restore` | Stops all four wrappers on a failed restore and preserves original permissions. |
