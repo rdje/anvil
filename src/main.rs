@@ -670,6 +670,9 @@ struct Cli {
     /// Emit compilation directives around each generated DUT module definition.
     #[arg(long)]
     module_compilation_directives: bool,
+    /// Mark the first eligible module-scope gate signal with a synthesis keep attribute.
+    #[arg(long)]
+    keep_gate_signal: bool,
     /// Per-module probability of a generated-encoding FSM block (Phase 6).
     #[arg(long)]
     fsm_prob: Option<f64>,
@@ -1345,6 +1348,7 @@ fn cli_overrides(cli: &Cli) -> anvil::config::Overrides {
         output_bits_width: cli.output_bits_width.then_some(true),
         output_assignment_macros: cli.output_assignment_macros.then_some(true),
         module_compilation_directives: cli.module_compilation_directives.then_some(true),
+        keep_gate_signal: cli.keep_gate_signal.then_some(true),
         fsm_prob: cli.fsm_prob,
         fsm_mealy_prob: cli.fsm_mealy_prob,
         fsm_state_enum: cli.fsm_state_enum.then_some(true),

@@ -1445,6 +1445,9 @@ pub struct Config {
     /// Scope compilation directives around generated DUT module definitions.
     #[serde(default)]
     pub module_compilation_directives: bool,
+    /// Mark the first eligible module-scope gate signal with a synthesis keep attribute.
+    #[serde(default)]
+    pub keep_gate_signal: bool,
 
     /// Phase 6 (advanced motifs). Probability that the free-standing
     /// single-module lane builds a rules-first generated-encoding FSM
@@ -1701,6 +1704,7 @@ impl Default for Config {
             output_bits_width: false,
             output_assignment_macros: false,
             module_compilation_directives: false,
+            keep_gate_signal: false,
             fsm_prob: default_fsm_prob(),
             fsm_mealy_prob: default_fsm_mealy_prob(),
             fsm_state_enum: false,
@@ -2473,6 +2477,9 @@ impl Config {
         if let Some(v) = o.module_compilation_directives {
             self.module_compilation_directives = v;
         }
+        if let Some(v) = o.keep_gate_signal {
+            self.keep_gate_signal = v;
+        }
         if let Some(v) = o.fsm_prob {
             self.fsm_prob = v;
         }
@@ -2625,6 +2632,7 @@ pub struct Overrides {
     pub output_bits_width: Option<bool>,
     pub output_assignment_macros: Option<bool>,
     pub module_compilation_directives: Option<bool>,
+    pub keep_gate_signal: Option<bool>,
     pub fsm_prob: Option<f64>,
     pub fsm_mealy_prob: Option<f64>,
     pub fsm_state_enum: Option<bool>,
@@ -2909,6 +2917,7 @@ fn knob_group(name: &str) -> &'static str {
         }
         "width_parameterization_prob" | "output_bits_width" => return "parameterization",
         "output_assignment_macros" | "module_compilation_directives" => return "preprocessor",
+        "keep_gate_signal" => return "attributes",
         "two_state_outputs" | "integer_output_type" | "packed_union_output_drives" => {
             return "port_types"
         }
@@ -3291,6 +3300,7 @@ mod tests {
             output_bits_width: Some(true),
             output_assignment_macros: Some(true),
             module_compilation_directives: Some(true),
+            keep_gate_signal: Some(true),
             fsm_prob: Some(0.937),
             fsm_mealy_prob: Some(0.937),
             fsm_state_enum: Some(true),
@@ -3374,6 +3384,7 @@ mod tests {
         fields.remove("output_bits_width");
         fields.remove("output_assignment_macros");
         fields.remove("module_compilation_directives");
+        fields.remove("keep_gate_signal");
         let cfg = serde_json::from_value::<Config>(json).expect("a missing knob defaults");
         assert_eq!(cfg.fsm_prob, Config::default().fsm_prob);
         assert!(!cfg.falling_edge_clock);
@@ -3392,6 +3403,7 @@ mod tests {
         assert!(!cfg.output_bits_width);
         assert!(!cfg.output_assignment_macros);
         assert!(!cfg.module_compilation_directives);
+        assert!(!cfg.keep_gate_signal);
     }
 
     #[test]

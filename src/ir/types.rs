@@ -197,6 +197,8 @@ pub struct Module {
     pub(crate) output_assignment_macros: bool,
     /// Emit compilation directives around this definition.
     pub(crate) module_compilation_directives: bool,
+    /// Mark an eligible module-scope gate declaration with `(* keep *)`.
+    pub(crate) keep_gate_signal: bool,
     /// Declare generated loop iterators in their `for` headers.
     pub(crate) inline_genvar: bool,
     /// Emit generate constructs without explicit region delimiters.

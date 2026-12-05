@@ -934,8 +934,9 @@ functions through Verilator, both Yosys plans and Icarus.
 
 `CAPABILITY-BREADTH-EXPANSION.7i.1` adds local preprocessor macros for
 DUT output assignments. `.7i.2` adds compilation directive blocks to
-generated module definitions. The remaining `.7i` leaves cover
-attributes, portable includes and a combined gate.
+generated module definitions. `.7i.3` adds a synthesis keep attribute
+on a retained gate declaration. The remaining `.7i` leaves cover
+portable includes and a combined gate.
 
 ## Phase 5b — Synthesizable aggregates (done)
 

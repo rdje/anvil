@@ -508,6 +508,7 @@ fn to_sv_with_modules(
     // declared `logic` but emitted as a continuous assignment below.
     // Instance outputs are plain wires driven by child-module port
     // connections.
+    let kept_gate = kept_gate_signal(m);
     for (idx, node) in m.nodes.iter().enumerate() {
         match node {
             Node::Gate {
@@ -551,9 +552,14 @@ fn to_sv_with_modules(
                 } else {
                     "wire"
                 };
+                let attribute = if kept_gate == Some(idx as NodeId) {
+                    "(* keep *) "
+                } else {
+                    ""
+                };
                 writeln!(
                     out,
-                    "    {} {} {};",
+                    "    {attribute}{} {} {};",
                     decl_kind,
                     param_width_decl_w(m, *width),
                     names[idx].as_ref().expect("gate name assigned")
@@ -1446,17 +1452,35 @@ pub(crate) struct GenerateSyntaxCounts {
     pub(crate) clog2_width_queries: usize,
     pub(crate) output_assignment_macros: usize,
     pub(crate) module_directive_blocks: usize,
+    pub(crate) keep_attributes: usize,
     pub(crate) inline_genvars: usize,
     pub(crate) bare_constructs: usize,
 }
 
-/// Count emitted output, elaboration, preprocessor and generate forms.
+fn kept_gate_signal(m: &Module) -> Option<NodeId> {
+    if !m.keep_gate_signal {
+        return None;
+    }
+    m.nodes.iter().enumerate().find_map(|(idx, node)| {
+        let id = idx as NodeId;
+        (matches!(node, Node::Gate { .. })
+            && !emits_enum_case_result(m, node)
+            && !m
+                .cone_function_gates
+                .values()
+                .any(|interior| interior.contains(&id)))
+        .then_some(id)
+    })
+}
+
+/// Count emitted output, elaboration, preprocessor, attribute and generate forms.
 pub(crate) fn generate_syntax_counts<'a>(
     modules: impl IntoIterator<Item = &'a Module>,
 ) -> GenerateSyntaxCounts {
     let mut counts = GenerateSyntaxCounts::default();
     for m in modules {
         counts.module_directive_blocks += usize::from(m.module_compilation_directives);
+        counts.keep_attributes += usize::from(kept_gate_signal(m).is_some());
         let output_form = selected_output_generate_form(m);
         counts.output_ifs += usize::from(output_form == OutputGenerateForm::If);
         counts.output_cases += usize::from(output_form == OutputGenerateForm::Case);

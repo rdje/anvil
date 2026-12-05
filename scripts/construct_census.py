@@ -1607,7 +1607,7 @@ for d in "define ifdef ifndef else elsif endif include default_nettype timescale
 fam("Preprocessor", "any macro use `` `NAME ``", "pp.ANY", "output_assignment_macros", "sv.rs emit_output_assignments expands a keyword alias")
 
 # --- attributes
-fam("Attributes", "`(* ... *)` attribute instance", "attr.attribute_instance", "", "no literal; verified by regex over the normalized token stream")
+fam("Attributes", "`(* ... *)` attribute instance", "attr.attribute_instance", "keep_gate_signal", "sv.rs marks the first eligible module-scope gate signal with keep")
 fam("Attributes", "Comment other than the one header line (e.g. `// synopsys full_case`)", "attr.comment_other_than_header", "", "sv.rs:116 and each lane's header are the only comments; measured on raw text")
 
 # --- assertions

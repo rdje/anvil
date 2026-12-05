@@ -402,6 +402,7 @@ pub(super) fn generate_leaf_module_with_interface_profile(
     m.output_bits_width = g.cfg.output_bits_width;
     m.output_assignment_macros = g.cfg.output_assignment_macros;
     m.module_compilation_directives = g.cfg.module_compilation_directives;
+    m.keep_gate_signal = g.cfg.keep_gate_signal;
     m.inline_genvar = g.cfg.inline_genvar;
     m.bare_generate = g.cfg.bare_generate;
     m.non_ansi_ports = g.cfg.non_ansi_ports;

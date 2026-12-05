@@ -28598,3 +28598,8 @@ Compilation directive blocks apply to every generated definition. The
 portless child is added after other emission projections, so it inherits
 the top's directive setting at insertion. A relative logical source name
 keeps compile diagnostics independent of the output filesystem path.
+
+Synthesis keep attributes apply to one gate declaration per eligible
+module. Selection follows retained node order and accounts for cone
+function interiors and enum declarations. The shared selection keeps
+the measured count tied to the emitted attribute.

@@ -301,6 +301,13 @@ directives for each DUT definition. The census counts each raw directive.
 The metric counts each wrapped definition once.
 [Module compilation directives](knobs.md#module-compilation-directives)
 
+## Synthesis attributes
+
+`--keep-gate-signal` attaches `(* keep *)` to an eligible module-scope
+gate declaration. The census counts it under `attr.attribute_instance`.
+The module metric counts the actual annotation.
+[Synthesis keep attributes](knobs.md#synthesis-keep-attributes)
+
 ## Historical construct census
 
 The November 2026 census sampled 20 seeds of each of 11 DUT profiles,

@@ -585,6 +585,23 @@ mod tests {
         );
     }
 
+    #[test]
+    fn keep_attribute_follows_retained_module_signal() {
+        let mut module = module_cone();
+        module.keep_gate_signal = true;
+        let inline = crate::emit::to_sv(&module);
+        assert!(inline.contains("(* keep *) wire [3:0] and_0;"));
+
+        module.cone_function_gates.insert(4, vec![3]);
+        let projected = crate::emit::to_sv(&module);
+        assert!(projected.contains("(* keep *) wire [3:0] or_0;"));
+        assert_eq!(projected.matches("(* keep *)").count(), 1);
+        assert_eq!(
+            crate::metrics::compute(&module).num_emitted_keep_attributes,
+            1
+        );
+    }
+
     /// End-to-end emit proof: a marked cone renders a behaviour-preserving
     /// multi-statement `function automatic` with a function-local + a call, the
     /// interior gate's inline assign and module wire are suppressed, and the

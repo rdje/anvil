@@ -838,6 +838,7 @@ impl Generator {
             module.output_bits_width = self.cfg.output_bits_width;
             module.output_assignment_macros = self.cfg.output_assignment_macros;
             module.module_compilation_directives = self.cfg.module_compilation_directives;
+            module.keep_gate_signal = self.cfg.keep_gate_signal;
             module.inline_genvar = self.cfg.inline_genvar;
             module.bare_generate = self.cfg.bare_generate;
             module.positional_param_overrides = self.cfg.positional_param_overrides;

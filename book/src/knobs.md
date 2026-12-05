@@ -798,6 +798,30 @@ iverilog -g2012 -s mod_42_0000 -o .cache/scratch/module-directives.vvp \
   .cache/scratch/module-directives.sv
 ```
 
+### Synthesis keep attributes
+
+Set `--keep-gate-signal` or `"keep_gate_signal": true` to emit
+`(* keep *)` on the first eligible gate declaration in each module.
+Eligible declarations are module-scope wires and procedural `logic`
+signals. For a cone emitted as a function, its root signal stays
+eligible and the interior lives in the function scope.
+
+The attribute asks synthesis to retain the selected signal. The
+generator preserves its driver, width and use sites. The count
+`num_emitted_keep_attributes` is one when a declaration receives
+the attribute and zero when a definition has no eligible declaration.
+
+<!-- book-test: skip — runs the local CLI and Yosys -->
+```bash
+mkdir -p .cache/scratch
+target/release/anvil --seed 42 --min-inputs 2 --max-inputs 2 \
+  --min-outputs 2 --max-outputs 2 --min-width 4 --max-width 4 \
+  --max-depth 2 --flop-prob 0 --keep-gate-signal > .cache/scratch/keep-gate.sv
+yosys -p 'read_verilog -sv .cache/scratch/keep-gate.sv; proc; select -list a:keep'
+```
+
+Yosys lists `mod_42_0000/or_0` for this example.
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

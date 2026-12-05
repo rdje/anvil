@@ -112,6 +112,9 @@ pub struct Metrics {
     /// One when compilation directives wrap this module definition.
     #[serde(default)]
     pub num_emitted_module_directive_blocks: usize,
+    /// Synthesis keep attributes on emitted gate signal declarations.
+    #[serde(default)]
+    pub num_emitted_keep_attributes: usize,
     /// Generated loop headers that declare their genvar inline.
     #[serde(default)]
     pub num_emitted_inline_genvars: usize,
@@ -763,6 +766,9 @@ pub struct DesignMetrics {
     /// Module definitions wrapped in compilation directives.
     #[serde(default)]
     pub num_emitted_module_directive_blocks: usize,
+    /// Synthesis keep attributes on emitted gate signals across module definitions.
+    #[serde(default)]
+    pub num_emitted_keep_attributes: usize,
     /// Inline genvar declarations across module definitions.
     #[serde(default)]
     pub num_emitted_inline_genvars: usize,
@@ -1435,6 +1441,7 @@ fn compute_with_modules(m: &Module, lookup: Option<&BTreeMap<&str, &Module>>) ->
         num_emitted_clog2_width_queries: generate.clog2_width_queries,
         num_emitted_output_assignment_macros: generate.output_assignment_macros,
         num_emitted_module_directive_blocks: generate.module_directive_blocks,
+        num_emitted_keep_attributes: generate.keep_attributes,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,
@@ -2024,6 +2031,7 @@ pub fn compute_design(design: &Design) -> DesignMetrics {
         num_emitted_clog2_width_queries: generate.clog2_width_queries,
         num_emitted_output_assignment_macros: generate.output_assignment_macros,
         num_emitted_module_directive_blocks: generate.module_directive_blocks,
+        num_emitted_keep_attributes: generate.keep_attributes,
         num_emitted_inline_genvars: generate.inline_genvars,
         num_emitted_bare_generate_constructs: generate.bare_constructs,
         num_emitted_non_ansi_port_headers: interface.non_ansi_headers,

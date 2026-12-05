@@ -1145,11 +1145,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7i.2 — emit module directives`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7i.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Emit a synthesis keep attribute on ordinary generated logic.`
   Acceptance: `Select a live declaration, preserve the design behavior, count the actual attribute and verify tool acceptance.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-06. Five CLI/config/MCP cases match exact RTL and metrics, including cone functions, case result enums, grouped output with directives and macros, and an FSM with no eligible gate. Removing only keep recovers the disabled RTL bytes. The independent census finds six annotations. Yosys sees exactly the selected six nets at frontend lowering and retains all six through synthesis with and without ABC. Replacing keep with other_attr makes the keep selection empty and preserves the unrelated attribute. The exact mdBook command selects mod_42_0000/or_0. All 20 Verilator, Yosys and Icarus checks pass without warnings. Paired Icarus simulation matches 65,536 four-state vectors. The focused cone test confirms an absorbed function interior yields the annotation to the surviving root wire. The six canonical RTL exports match the baseline.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7i.3 — emit synthesis keep attributes`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7i.4`
   Status: `pending`
@@ -1288,7 +1288,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 8.2 | `CAPABILITY-BREADTH-EXPANSION.7h.3` | `done` | Four DUTs retain all five functions and pass all four tool columns. |
 | 9.1 | `CAPABILITY-BREADTH-EXPANSION.7i.1` | `done` | All three expansion forms recover the original assignment tokens. |
 | 9.2 | `CAPABILITY-BREADTH-EXPANSION.7i.2` | `done` | All generated definitions retain balanced directives and portable logical locations. |
-| 9.3 | `CAPABILITY-BREADTH-EXPANSION.7i.3` | `pending` | Emit synthesis attributes. |
+| 9.3 | `CAPABILITY-BREADTH-EXPANSION.7i.3` | `done` | The selected gate signal carries a keep attribute through both Yosys plans. |
 | 9.4 | `CAPABILITY-BREADTH-EXPANSION.7i.4` | `pending` | Bundle a portable include. |
 | 9.5 | `CAPABILITY-BREADTH-EXPANSION.7i.5` | `pending` | Gate retained directives, macros and attributes. |
 | 10 | `CAPABILITY-BREADTH-EXPANSION.7j` | `pending` | The lanes already write them. |
@@ -1485,6 +1485,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.3` | CLI/config/MCP parity, token census, Yosys keep checks before and after synthesis, an altered-attribute control, and paired Icarus simulation. | Six emitted and retained attributes, 20 clean tool operations and 65,536 matched four-state vectors. The control removes the recognized keep attribute. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.2` | CLI/config/MCP, directive census, grouped/split recovery, scope and diagnostic controls, and paired Icarus simulation. | Eight wrapped definitions, 64 directives, 24 clean tool operations and 65,536 matched four-state vectors. The removed time scale and injected implicit-wire controls detect their intended changes. |
 | `2026-12-06` | `CAPABILITY-BREADTH-EXPANSION.7i.1` | CLI/config/MCP parity, token census, actual preprocessing, macro scope and missing-keyword controls, and downstream acceptance. | 32 invocations across five cases, six exact preprocessing comparisons, 24 clean tool operations and six unchanged canonical RTL exports. The missing keyword causes a compile failure. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7h.3` | Exact mdBook commands for both emission gates, source/metrics comparison, changed predicate, shifted seed and skipped tools. | 187 system function calls, 52 warning-free tool operations across both gates, four shifted-seed gaps and both skip options refused. |
@@ -1602,6 +1603,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7i.3` | `CAPABILITY-BREADTH-EXPANSION.7i.3 — emit synthesis keep attributes` | Marks the first eligible module-scope retained gate declaration and counts the actual annotation. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.2` | `CAPABILITY-BREADTH-EXPANSION.7i.2 — emit module directives` | Wraps all generated module definitions, including portless children, in compilation directives. |
 | `CAPABILITY-BREADTH-EXPANSION.7i.1` | `CAPABILITY-BREADTH-EXPANSION.7i.1 — emit output assignment macros` | Uses locally defined and undefined macro aliases for ordinary output assignments. |
 | `CAPABILITY-BREADTH-EXPANSION.7h.3` | `CAPABILITY-BREADTH-EXPANSION.7h.3 — gate system functions` | Requires matching retained function counts and warning-free acceptance in all four tool columns. |

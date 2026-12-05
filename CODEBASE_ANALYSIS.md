@@ -2899,6 +2899,9 @@ In code (constructors / generator):
 - `module_compilation_directives` wraps each DUT definition with a
   deterministic compiler state boundary, including the portless child
   inserted after the other emission options are set.
+- The emitter and metrics share the `keep_gate_signal` selection of
+  the first eligible gate declaration. Cone function interiors stay
+  local to the function, and the attribute can attach to its root wire.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.
