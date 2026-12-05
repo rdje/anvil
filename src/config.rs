@@ -90,6 +90,8 @@ pub enum InstanceConnectionStyle {
     Implicit,
     /// Use one `.*` for bound same-name signals and spell the rest explicitly.
     Wildcard,
+    /// Use the child's emitted port order, with empty slots for open outputs.
+    Positional,
 }
 
 impl InstanceConnectionStyle {

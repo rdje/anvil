@@ -912,12 +912,15 @@ fn to_sv_with_modules(
                 .into_iter()
                 .map(|(port, expression)| {
                     let expression = expression.as_deref();
-                    if m.instance_connection_style == InstanceConnectionStyle::Implicit
-                        && expression == Some(port)
-                    {
-                        format!("        .{port}")
-                    } else {
-                        format!("        .{port}({})", expression.unwrap_or_default())
+                    match m.instance_connection_style {
+                        InstanceConnectionStyle::Positional => match expression {
+                            Some(expression) => format!("        {expression}"),
+                            None => format!("        /* {port} open */"),
+                        },
+                        InstanceConnectionStyle::Implicit if expression == Some(port) => {
+                            format!("        .{port}")
+                        }
+                        _ => format!("        .{port}({})", expression.unwrap_or_default()),
                     }
                 })
                 .collect();

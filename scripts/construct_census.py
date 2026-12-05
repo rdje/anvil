@@ -1549,7 +1549,7 @@ for lab, det, gate, src in [
     ("Instance with no port list `u ();`", "inst.no_ports", "frontend lane", "frontend/mod.rs:598"),
     ("Connection: implicit `.a`", "inst.conn_implicit_name", "instance_connection_style = implicit with matching names", "sv.rs instance connections"),
     ("Connection: wildcard `.*`", "inst.conn_wildcard", "instance_connection_style = wildcard with matching names", "sv.rs instance connections"),
-    ("Connection: positional", "inst.conn_positional", "", "no literal"),
+    ("Connection: positional", "inst.conn_positional", "instance_connection_style = positional", "sv.rs instance connections"),
     ("Instance array `u [3:0] (...)`", "inst.array", "", "no literal"),
     ("`inout` / tristate `1'bz`", "kw.inout lit.contains_z", "", "no literal; Direction has In/Out only (types.rs:36)"),
     ("`tri` / `tri0` / `tri1` / `triand` / `trior` / `trireg`", "kw.tri kw.tri0 kw.tri1 kw.triand kw.trior kw.trireg", "", "no literal"),

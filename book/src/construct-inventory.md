@@ -184,6 +184,8 @@ signal matches that port's name. The census counts those associations
 under `inst.conn_implicit_name` and tracks open `.port()` separately.
 `--instance-connection-style wildcard` groups the same-name bindings
 under one `.*`, counted as `inst.conn_wildcard`.
+`--instance-connection-style positional` uses slots in child port
+order. The `inst.conn_positional` count includes empty slots.
 
 ## Historical construct census
 

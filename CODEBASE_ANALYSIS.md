@@ -2906,6 +2906,8 @@ In code (constructors / generator):
   child port's name. Nonmatching expressions and open outputs stay explicit.
 - Wildcard instances group those same-name bindings under one `.*`.
   An explicitly open port stays open even when a matching signal exists.
+- Positional instances use the child's emitted input and output order.
+  An unbound output contributes an empty slot even at the end of the list.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its

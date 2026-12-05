@@ -28422,3 +28422,9 @@ Wildcard rendering omits exact same-name bindings, then adds one `.*`
 when the instance had any. The remaining explicit bindings include open
 outputs, which prevents wildcard lookup from giving them a connection
 if a same-name signal is in scope.
+
+Positional rendering uses the emitted child port order and includes a
+slot for every port. An open output renders as a comment in its empty
+slot, leaving the commas that preserve subsequent positions or mark a
+final empty slot. Header spelling and width override spelling do not
+change that order.

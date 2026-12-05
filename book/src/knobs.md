@@ -1633,7 +1633,8 @@ that set is exactly the drift this section just paid for.
 - `instance_connection_style` (`--instance-connection-style`, default
   `named`) selects how child port associations are written. `implicit`
   spells a matching `.port(port)` as `.port`. `wildcard` uses one `.*`
-  for all such matches in an instance. See
+  for all such matches in an instance. `positional` emits actuals in
+  child port order and preserves empty slots for open outputs. See
   [Instance connections](hierarchy.md#instance-connections).
 - `aggregate_prob` (Phase 5b, default `0.0`) — per-module probability
   that a finalized **non-instantiated** module's contiguous

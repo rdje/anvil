@@ -1851,3 +1851,34 @@ Every differently named or computed binding remains explicit. An
 explicit `.o_0()` keeps that port open even when the parent has an
 `o_0` signal. An instance with no same-name bindings keeps its named
 list.
+
+Use `--instance-connection-style positional` or set
+`"instance_connection_style": "positional"` to emit the actual signals
+in the child's header order. In the clocked example above, the first
+instance places the open `o_0` slot between `u_0__i_1` and
+`instout_0_5`. The comment marks the empty slot.
+
+```systemverilog
+mod_42_0000 u_0 (
+    clk,
+    rst_n,
+    u_0__i_0,
+    u_0__i_1,
+    /* o_0 open */,
+    instout_0_5
+);
+```
+
+The emitter also keeps a final empty slot. This mixed-width example
+leaves the fourth port of `u_2` open, with the separating comma before
+the last comment.
+
+```bash
+anvil --seed 2 --hierarchy-depth 1 --num-leaf-modules 2 --num-child-instances 3 \
+  --max-depth 3 --min-inputs 2 --max-inputs 2 --min-outputs 2 --max-outputs 2 \
+  --min-width 4 --max-width 8 --flop-prob 0 --instance-connection-style positional
+```
+
+This connection style works with non-ANSI declarations and positional
+parameter overrides. The parameter and port association lists are
+selected independently.

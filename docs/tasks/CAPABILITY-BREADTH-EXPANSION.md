@@ -824,12 +824,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.5 — emit non-ANSI ports`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.6`
-  Status: `active`
+  Status: `done`
   Goal: `Allow implicit, wildcard and positional connections.`
   Acceptance: `Expose each selectable association form with legal names and defined handling of open ports. Verify equivalent bindings across generated hierarchy.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7e.6.1`, `CAPABILITY-BREADTH-EXPANSION.7e.6.2`, `CAPABILITY-BREADTH-EXPANSION.7e.6.3`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `All four styles are selectable through CLI, config and MCP. The three opt-in forms retain equivalent elaborated bindings and output behavior, as shown by their child leaves.`
+  Commit: `Closed by CAPABILITY-BREADTH-EXPANSION.7e.6.3 — emit positional connections`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.6.1`
   Status: `done`
@@ -846,11 +846,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.6.2 — emit wildcard connections`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.6.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Allow positional instance connections.`
   Acceptance: `Use the child's emitted port order. Keep explicit empty slots for open outputs, including at the end of the list. Verify mixed widths and behavior through ordinary downstream elaboration.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Five CLI/config/MCP pairs cover a clocked legacy hierarchy, a clocked recursive non-ANSI hierarchy, a mixed-width hierarchy with a trailing open, positionally overridden child widths of 5, 7 and 8 bits, and a flat control. An independent transform reads each child header order and preserves all 77 positional slots, including seven open slots and two trailing opens. The census counts all 77. Yosys matched the actual nets and widths at every port of all fourteen elaborated child instances. Removing the middle empty slot in the clocked control shifts a four-bit connection to the wrong formal. Icarus matched 3,584 output samples across the five pairs. Verilator lint, both Yosys synthesis plans and Yosys equivalence passed throughout. The three previously implemented styles preserve the bytes from 2f6bf99c. Schema 1.48 reports the positional choice. The 41 config tests, all-targets check, pinned hygiene, mdBook, census self-test, historical report replay and live-doc containment pass. The six canonical exports match byte for byte.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7e.6.3 — emit positional connections`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.7`
   Status: `pending`
@@ -1001,7 +1001,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.04 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `done` | Non-ANSI declarations preserve port order, types and bindings. |
 | 5.05 | `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | `done` | Emit implicit associations for exact matching names. |
 | 5.05.1 | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | `done` | Emit wildcard connections with explicit nonmatches. |
-| 5.05.2 | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | `pending` | Emit positional connections in the child's port order. |
+| 5.05.2 | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | `done` | Emit positional connections in the child's port order. |
 | 5.06 | `CAPABILITY-BREADTH-EXPANSION.7e.7` | `pending` | Emit instance arrays. |
 | 5.07 | `CAPABILITY-BREADTH-EXPANSION.7e.8` | `pending` | Emit several modules in one file. |
 | 5.08 | `CAPABILITY-BREADTH-EXPANSION.7e.9` | `pending` | Emit gate primitives. |
@@ -1204,6 +1204,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | Five CLI/config/MCP pairs, independent header-order transform, Yosys binding reports, missing-middle-slot control, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All fourteen child binding maps and 3,584 output samples match. The census sees all 77 slots, including seven empty slots. Removing the middle slot changes the formal for the following binding. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | Four CLI/config/MCP pairs, binding reports, same-name open control, Icarus, Verilator, both Yosys plans, equivalence and syntax census. | Eight wildcard associations preserve all ten child binding maps and all sampled outputs. Omitting the explicit open in the control changes all four bits of that binding. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | Four CLI/config/MCP pairs, Yosys binding reports, Icarus, Verilator lint, both synthesis plans, equivalence and syntax census. | All ten child binding maps and 2,560 output samples agree. The two clocked cases use 16 implicit associations and preserve every open slot. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.5` | Five CLI/config/MCP pairs, positional Icarus testbench, Yosys interface reports, Verilator lint, both synthesis plans, equivalence and port census. | All eight elaborated interfaces and all sampled outputs agree. The two aggregate pairs preserve their type counts. |
@@ -1291,6 +1292,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7e.6.3` | `CAPABILITY-BREADTH-EXPANSION.7e.6.3 — emit positional connections` | Preserves child port order and every empty binding slot. Closes the connection-style parent. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.6.2` | `CAPABILITY-BREADTH-EXPANSION.7e.6.2 — emit wildcard connections` | Groups same-name bindings and preserves explicit expressions and open ports. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.6.1` | `CAPABILITY-BREADTH-EXPANSION.7e.6.1 — emit implicit connections` | Renders matching bound identifiers as implicit associations and preserves open outputs. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.5` | `CAPABILITY-BREADTH-EXPANSION.7e.5 — emit non-ANSI ports` | Uses the same emitted ports and types with separate body declarations. |
