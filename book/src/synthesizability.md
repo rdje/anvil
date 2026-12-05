@@ -158,7 +158,7 @@ from this stimulus, so the generator keeps both routes.
 ### Additional memory form contracts
 
 The authored reference in `tests/fixtures/memory_forms_contract.sv` fixes
-the behavior for the next memory forms. Writes use the shared module clock.
+the behavior for the additional memory forms. Writes use the shared module clock.
 Ordinary writes establish defined contents for the reference check.
 
 | Form | Read behavior | Write behavior | Yosys inference in the reference |
@@ -172,6 +172,23 @@ mapping. Both synthesis plans pass. Icarus and Verilator agree on all 256
 reference patterns, including 16 same-address collisions and 48 simultaneous
 writes to distinct addresses. The IR now represents ordered read and write
 ports. The two generated forms keep their existing templates.
+
+An authored `MemKind::AsyncRead` emits the clocked write and the independent
+continuous read as separate statements. The result follows the selected word
+between clock edges.
+
+```systemverilog
+always_ff @(posedge clk) begin
+    if (we) mem_0[waddr] <= wdata;
+end
+assign memrd_0 = mem_0[raddr];
+assign rdata = memrd_0;
+```
+
+The emitted form passed the same 256-pattern reference in Icarus and
+Verilator. Yosys inferred one clocked write port and one asynchronous read
+port. The IR validator follows the local read-address path and rejects a
+combinational cycle. A registered read allows feedback through its clock edge.
 
 ## Latches
 

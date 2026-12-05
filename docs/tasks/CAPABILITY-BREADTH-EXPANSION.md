@@ -657,9 +657,24 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7d.2 — represent ordered memory ports`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7d.3`
-  Status: `pending`
+  Status: `active`
   Goal: `Support an authored asynchronous read with a clocked write.`
   Acceptance: `Incorporate the asynchronous address into combinational dependency and cycle checks. Verify address changes between write edges, Yosys inference and memory identity.`
+  Children: `CAPABILITY-BREADTH-EXPANSION.7d.3.1`, `CAPABILITY-BREADTH-EXPANSION.7d.3.2`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.3.1`
+  Status: `done`
+  Goal: `Emit authored asynchronous reads and validate their local address graph.`
+  Acceptance: `Use a continuous read and a clocked write. Reject combinational cycles through the read address and retain valid clocked feedback. Replace the authored asynchronous reference module with emitted RTL and confirm its simulation and inferred port timing.`
+  Verification: `2026-12-05. A standalone Rust caller creates an authored MemKind::AsyncRead, validates it and emits a separate continuous assignment after the clocked write block. Substituting that module for the authored asynchronous reference passes all 256 patterns in Icarus and Verilator, including the 16 between-edge address changes. Yosys infers one $mem_v2 with one unclocked read and one clocked write, four words of sixteen bits. Verilator lint and both Yosys plans are warning-clean. The Rust test checks a missing write clock, rejects a feedback loop through an asynchronous address and accepts that path with a registered read. Twenty memory-related tests, 15 unchanged legacy CLI cases, nine unchanged MCP provenance cases, the six canonical exports and the pinned checks pass.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7d.3.1 — emit asynchronous memory reads`
+
+- ID: `CAPABILITY-BREADTH-EXPANSION.7d.3.2`
+  Status: `pending`
+  Goal: `Expose asynchronous read address dependence in analysis.`
+  Acceptance: `Reflect current address inputs and timing in dependency sets, support and combinational depth. Keep the memory read's state identity and verify legacy analysis and RTL parity.`
   Verification: `pending`
   Commit: `pending`
 
@@ -793,7 +808,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 4.0.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2a` | `done` | Memory and FSM sources stay valid after dense node compaction. |
 | 4.0.2 | `CAPABILITY-BREADTH-EXPANSION.7d.2b` | `done` | The structural signatures distinguish state definitions with different bindings or tables. |
 | 4.1 | `CAPABILITY-BREADTH-EXPANSION.7d.2` | `done` | Ordered ports retain legacy RTL, signatures and provenance output. |
-| 4.2 | `CAPABILITY-BREADTH-EXPANSION.7d.3` | `pending` | Implement and validate asynchronous reads. |
+| 4.2 | `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | `done` | The authored async read emits and validates with the verified inference shape. |
+| 4.2.1 | `CAPABILITY-BREADTH-EXPANSION.7d.3.2` | `pending` | Account for the read address in dependency and depth reports. |
 | 4.3 | `CAPABILITY-BREADTH-EXPANSION.7d.4` | `pending` | Implement and validate byte-masked writes. |
 | 4.4 | `CAPABILITY-BREADTH-EXPANSION.7d.5` | `pending` | Implement and validate two full ports. |
 | 4.5 | `CAPABILITY-BREADTH-EXPANSION.7d.6` | `pending` | Expose generation and route each memory control through hierarchy. |
@@ -996,6 +1012,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | Public authored IR emission, 256-pattern reference in both simulators, Yosys inference, both synthesis plans, clock and cycle checks, and legacy comparisons. | The emitted read follows its address between edges. A local asynchronous feedback cycle is rejected, and registered feedback validates. Legacy cases match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2` | Memory-related tests, malformed ports, legacy CLI and MCP comparisons, canonical exports and mdBook. | Fifteen CLI cases and nine MCP provenance cases match the previous commit. Both legacy port shapes keep slot-zero emission. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2b` | Valid authored hierarchy pairs through public metrics and dedup, identical-definition controls, 19 Rust tests and six canonical exports. | Distinct state definitions keep their own instance targets, and identical definitions still merge. The canonical exports match. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7d.2a` | Standalone API reproduction, pre-fix and post-fix Rust checks, unused outputs, 12 generated controls, six canonical exports and the memory pipeline check. | Both authored forms validate and retain identical RTL through compaction. All generated controls match the prior build. |
@@ -1064,6 +1081,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7d.3.1` | `CAPABILITY-BREADTH-EXPANSION.7d.3.1 — emit asynchronous memory reads` | Adds the authored continuous read and validates local address dependencies. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.2` | `CAPABILITY-BREADTH-EXPANSION.7d.2 — represent ordered memory ports` | Uses first-class write bindings and read slot identities. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.2b` | `CAPABILITY-BREADTH-EXPANSION.7d.2b — hash memory and FSM definitions` | Includes live state configuration in canonical structural signatures. |
 | `CAPABILITY-BREADTH-EXPANSION.7d.2a` | `CAPABILITY-BREADTH-EXPANSION.7d.2a — preserve compacted state inputs` | Keeps retained memory and FSM sources reachable and remaps their node IDs. |

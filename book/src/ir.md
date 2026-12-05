@@ -661,6 +661,10 @@ sessions.
   set `read_addresses` to `vec![raddr]`. Its output leaf is
   `Node::MemRead { mem: 0, read_port: 0, width: 8 }` for memory zero.
   Validation checks the port count, read slot and each source width.
+  An authored `MemKind::AsyncRead` uses the same port bindings and reads
+  continuously from the selected address. Its write port uses the module
+  clock. Validation follows local address dependencies so a continuous
+  read cannot feed a cycle back into its address.
 
   The emitter
   renders the empirically-validated synchronous-write /

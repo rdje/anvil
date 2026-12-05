@@ -8,7 +8,7 @@
 use crate::config::SvVersion;
 use crate::ir::{
     AggregateGroup, AggregateKind, Design, Direction, Flop, ForFoldKind, GateOp, GuardedOp,
-    InstanceId, Module, Node, NodeId, Port, PortId, PowerExponent, ResetKind, SignedOp,
+    InstanceId, MemKind, Module, Node, NodeId, Port, PortId, PowerExponent, ResetKind, SignedOp,
 };
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
@@ -915,8 +915,7 @@ fn to_sv_with_modules(
 
     emit_flop_groups(&mut out, m, &names);
 
-    // Phase 6: inferrable-memory synchronous write/read blocks. Each
-    // memory uses its declared clock edge without a reset branch.
+    // Inferrable memories write on the declared clock edge.
     if !m.memories.is_empty() {
         let clock = m.clock.expect("memory requires a clock");
         let clk = port_name(m, clock);
@@ -929,12 +928,26 @@ fn to_sv_with_modules(
                 let wdata = node_ref(port.data, m, &names);
                 writeln!(out, "        if ({we}) mem_{}[{waddr}] <= {wdata};", mem.id).unwrap();
             }
-            for (read_port, &address) in mem.read_addresses.iter().enumerate() {
-                let raddr = node_ref(address, m, &names);
-                let result = memrd_name(mem.id, read_port as u32);
-                writeln!(out, "        {result} <= mem_{}[{raddr}];", mem.id).unwrap();
+            let reads = mem
+                .read_addresses
+                .iter()
+                .enumerate()
+                .map(|(read_port, &address)| {
+                    let raddr = node_ref(address, m, &names);
+                    let result = memrd_name(mem.id, read_port as u32);
+                    (result, raddr)
+                });
+            if mem.kind == MemKind::AsyncRead {
+                writeln!(out, "    end").unwrap();
+                for (result, raddr) in reads {
+                    writeln!(out, "    assign {result} = mem_{}[{raddr}];", mem.id).unwrap();
+                }
+            } else {
+                for (result, raddr) in reads {
+                    writeln!(out, "        {result} <= mem_{}[{raddr}];", mem.id).unwrap();
+                }
+                writeln!(out, "    end").unwrap();
             }
-            writeln!(out, "    end").unwrap();
             writeln!(out).unwrap();
         }
     }

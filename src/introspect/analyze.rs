@@ -623,24 +623,22 @@ pub struct MemoryProvenance {
     pub addr_width: u32,
     /// Data (word) width in bits (`Memory::data_width`).
     pub data_width: u32,
-    /// `"single_port"` (one shared synchronous read/write address) |
-    /// `"simple_dual_port"` (one write port + one independent read port), from
-    /// [`MemKind`]. Mapped to a stable string so the wire shape survives the enum
-    /// gaining variants.
+    /// Stable string from [`MemKind`]. The current values are `"single_port"`,
+    /// `"simple_dual_port"`, and `"async_read"`.
     pub kind: String,
     /// Whether the read and write addresses are the same cone
     /// (`MemKind::SinglePort`) ⇒ `read_addr_support == write_addr_support`.
     pub single_port: bool,
-    /// Support cone feeding the **read address** (`Memory::raddr`); cone `target`
+    /// Support cone feeding the first read address; cone `target`
     /// `"mem:<id>.raddr"`.
     pub read_addr_support: SupportCone,
-    /// Support cone feeding the **write address** (`Memory::waddr`); cone `target`
+    /// Support cone feeding the address of the first write port; cone `target`
     /// `"mem:<id>.waddr"`.
     pub write_addr_support: SupportCone,
-    /// Support cone feeding the **write data** (`Memory::wdata`); cone `target`
+    /// Support cone feeding the data of the first write port; cone `target`
     /// `"mem:<id>.wdata"`.
     pub write_data_support: SupportCone,
-    /// Support cone feeding the **write enable** (`Memory::we`); cone `target`
+    /// Support cone feeding the enable of the first write port; cone `target`
     /// `"mem:<id>.we"`.
     pub write_enable_support: SupportCone,
 }
@@ -1455,6 +1453,7 @@ fn memory_provenance_with(
         let kind = match mem.kind {
             MemKind::SinglePort => "single_port",
             MemKind::SimpleDualPort => "simple_dual_port",
+            MemKind::AsyncRead => "async_read",
         };
         let write = mem.write_ports.first();
         MemoryProvenance {

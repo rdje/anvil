@@ -721,6 +721,19 @@ impl Module {
         !self.memories.is_empty()
     }
 
+    pub(crate) fn async_read_address(
+        &self,
+        mem: MemId,
+        read_port: MemReadPortId,
+    ) -> Option<NodeId> {
+        let memory = self.memories.get(mem as usize)?;
+        if memory.kind == MemKind::AsyncRead {
+            memory.read_addresses.get(read_port as usize).copied()
+        } else {
+            None
+        }
+    }
+
     /// Phase 6 (`PHASE-6-ADVANCED-MOTIFS.3`): an `Fsm` is local
     /// sequential state (its encoded-state register is a clocked,
     /// async-reset flop), so an FSM-bearing module carries sequential
@@ -863,9 +876,7 @@ pub struct Instance {
     pub param_bindings: Vec<(String, u32)>,
 }
 
-/// Phase 6 inferrable-memory kind (`PHASE-6-ADVANCED-MOTIFS.2`). Only
-/// the two empirically Yosys-`$mem_v2`-inferred shapes from the `.1`
-/// probe; both clean in Verilator + both repo Yosys modes.
+/// Inferrable memory timing and address layout.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum MemKind {
     /// One shared synchronous read/write address (`mem[addr]`).
@@ -873,6 +884,8 @@ pub enum MemKind {
     /// One write port (`waddr`/`we`/`wdata`) + one independent
     /// synchronous read port (`raddr`).
     SimpleDualPort,
+    /// One clocked write port and an independently addressed continuous read.
+    AsyncRead,
 }
 
 /// Input bindings of one clocked write port.
@@ -1021,8 +1034,8 @@ pub enum Node {
         flop: FlopId,
         width: u32,
     },
-    /// Registered memory read, identified by memory instance and read slot.
-    /// Its width matches `Memory::data_width`.
+    /// Memory read, identified by memory instance and read slot.
+    /// Its width matches `Memory::data_width`, and the memory kind sets its timing.
     MemRead {
         mem: MemId,
         read_port: MemReadPortId,

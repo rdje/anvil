@@ -7565,6 +7565,35 @@ mod tests {
     }
 
     #[test]
+    fn async_memory_read_rejects_address_feedback_between_edges() {
+        use crate::ir::{validate::ValidateError, MemKind};
+
+        let mut m = memory_leaf(4, 4, MemKind::AsyncRead);
+        validate(&m).expect("independent asynchronous address must validate");
+        let sv = crate::emit::to_sv(&m);
+        assert!(sv.contains("    end\n    assign memrd_0 = mem_0[raddr];"));
+
+        let clock = m.clock.take();
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::BadMemory { mem: 0, .. })
+        ));
+        m.clock = clock;
+
+        let read = m.drives[0].1;
+        let address = m.memories[0].read_addresses[0];
+        let next_address = push_gate(&mut m, GateOp::Xor, vec![read, address], 4);
+        m.memories[0].read_addresses[0] = next_address;
+        assert!(matches!(
+            validate(&m),
+            Err(ValidateError::AsyncReadCycle { read: root, .. }) if root == read
+        ));
+
+        m.memories[0].kind = MemKind::SimpleDualPort;
+        validate(&m).expect("the registered read breaks the feedback path");
+    }
+
+    #[test]
     fn memory_reads_validate_their_port_slot() {
         use crate::ir::validate::ValidateError;
 

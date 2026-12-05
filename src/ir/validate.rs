@@ -187,6 +187,8 @@ pub enum ValidateError {
         mem: crate::ir::MemId,
         read_port: crate::ir::MemReadPortId,
     },
+    #[error("asynchronous read node {read} reaches a combinational cycle at node {node}")]
+    AsyncReadCycle { read: NodeId, node: NodeId },
     #[error("MemRead node {node} width {got} != memory {mem} data_width {expected}")]
     MemReadWidthMismatch {
         node: NodeId,
@@ -485,6 +487,14 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
                 reason: "memory kind requires one write port and one read port",
             });
         }
+        if mem.kind == crate::ir::MemKind::AsyncRead
+            && !m.clock.is_some_and(|port| is_one_bit_input(m, port))
+        {
+            return Err(ValidateError::BadMemory {
+                mem: mem.id,
+                reason: "asynchronous-read memory requires a one-bit write clock input",
+            });
+        }
         let writes = mem.write_ports.iter().flat_map(|port| {
             [
                 ("we", port.enable, 1),
@@ -703,6 +713,61 @@ pub fn validate(m: &Module) -> Result<(), ValidateError> {
     for &port in &m.active_high_reset_ports {
         if !m.declared_reset_ports().any(|reset| reset == port) || !is_one_bit_input(m, port) {
             return Err(ValidateError::InvalidActiveHighResetPort { port });
+        }
+    }
+    validate_async_read_paths(m)
+}
+
+fn validate_async_read_paths(m: &Module) -> Result<(), ValidateError> {
+    if !m
+        .memories
+        .iter()
+        .any(|mem| mem.kind == crate::ir::MemKind::AsyncRead)
+    {
+        return Ok(());
+    }
+
+    let mut visiting = vec![false; m.nodes.len()];
+    let mut finished = vec![false; m.nodes.len()];
+    let mut stack = Vec::new();
+    for (index, node) in m.nodes.iter().enumerate() {
+        let Node::MemRead { mem, read_port, .. } = node else {
+            continue;
+        };
+        if m.async_read_address(*mem, *read_port).is_none() {
+            continue;
+        }
+        let read = index as NodeId;
+        stack.push((read, false));
+        while let Some((id, exit)) = stack.pop() {
+            let index = id as usize;
+            if exit {
+                visiting[index] = false;
+                finished[index] = true;
+                continue;
+            }
+            if finished[index] {
+                continue;
+            }
+            if visiting[index] {
+                return Err(ValidateError::AsyncReadCycle { read, node: id });
+            }
+            visiting[index] = true;
+            stack.push((id, true));
+            match &m.nodes[index] {
+                Node::Gate { operands, .. } => {
+                    stack.extend(operands.iter().map(|&operand| (operand, false)));
+                }
+                Node::MemRead { mem, read_port, .. } => {
+                    if let Some(address) = m.async_read_address(*mem, *read_port) {
+                        stack.push((address, false));
+                    }
+                }
+                Node::FsmOut { fsm, .. } if m.fsms[*fsm as usize].is_mealy() => {
+                    stack.push((m.fsms[*fsm as usize].sel, false));
+                }
+                _ => {}
+            }
         }
     }
     Ok(())

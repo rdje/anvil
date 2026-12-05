@@ -28304,3 +28304,8 @@ Memory port bindings are now ordered. A read carries both its owner and
 slot through validation, emission and dependency tracking. The existing
 two forms still emit slot zero and preserve their legacy signatures and
 memory provenance output.
+
+An authored asynchronous memory keeps the write clock and emits an
+independent continuous read. The validator follows the read address through
+local combinational logic and rejects cycles. The real emitted form matches
+the reference simulator and Yosys inference checks.

@@ -2859,6 +2859,9 @@ In code (constructors / generator):
   Read addresses are ordered by slot, and memory read leaves and proof
   endpoints carry that slot. Compaction and projection traverse the port
   sources through the memory record.
+- Authored `MemKind::AsyncRead` separates the continuous read from the
+  clocked write. Validation checks for cycles along its local address
+  dependencies, including a Mealy FSM's selector where present.
 - At the default mux duplication rate, the exact and bisimulation flop
   passes and the Moore FSM pass protect the separate state endpoints of
   a mux before applying the state partition. A retained state keeps its
