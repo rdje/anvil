@@ -6,7 +6,7 @@
 - Status: `active`
 - Roadmap lane: `Workflow / artifact hygiene`
 - Created: `2026-11-06`
-- Last updated: `2026-11-06`
+- Last updated: `2026-12-05`
 - Owner: repo-local workflow (opened on the owner's session-start directive)
 
 ## Goal
@@ -70,12 +70,11 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
   Commit: `pending`
 
 - ID: `ARTIFACT-CLEANUP.4`
-  Status: `blocked`
-  Unblocked-by: `ARTIFACT-CLEANUP.4b`
+  Status: `active`
   Goal: `Check outgoing Git history for generated blobs before publication.`
   Acceptance: `Inspect origin/main and each outgoing commit for generated paths or payloads. Repair unpublished history without dropping authored changes and verify the resulting range. Report any published blobs and coordinate any published history rewrite with the owner before doing it. Complete before any push.`
   Children: `ARTIFACT-CLEANUP.4a`, `ARTIFACT-CLEANUP.4b`
-  Verification: `2026-12-05. The outgoing audit is complete at the 300-commit checkpoint. The repair awaits an owner decision on the append-only directive in decision 0031 and the newer generated-artifact publication rule.`
+  Verification: `2026-12-05. The outgoing audit is complete at the 300-commit checkpoint. Decision 0137 records the approval to preserve the originals locally and publish a separately verified replay.`
   Commit: `pending`
 
 - ID: `ARTIFACT-CLEANUP.4a`
@@ -86,18 +85,42 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
   Commit: `ARTIFACT-CLEANUP.4a — audit the publication checkpoint`
 
 - ID: `ARTIFACT-CLEANUP.4b`
-  Status: `blocked`
-  Unblocked-by: `0137`
+  Status: `active`
   Goal: `Prepare an artifact-free publication range with full provenance.`
   Acceptance: `Obtain the owner's ruling on the conflict between decision 0031's append-only history rule and the generated-artifact directive. Migrate live closure digests under .3. Apply the ruling to the outgoing range and restore the pending co-author attribution in coordination with TRUST-HARDENING.63. Verify authorship, authored content, resolvable canonical references, artifact absence and the unchanged published boundary. Run the full pre-push gate and monitor hosted CI if publication is authorized.`
-  Verification: `Pending owner ruling. One proposed route is a clean parallel replay based on the verified remote main, with the original local commits preserved and a regular fast-forward push only after validation.`
+  Children: `ARTIFACT-CLEANUP.4b1`, `ARTIFACT-CLEANUP.4b2`, `ARTIFACT-CLEANUP.4b3`
+  Verification: `2026-12-05. The owner selected Approve clean replay (Recommended). Decision 0137 records the approval, and ls-remote still names cb147a83. .3 migrates the remaining generated evidence before any replay.`
+  Commit: `pending`
+
+- ID: `ARTIFACT-CLEANUP.4b1`
+  Status: `done`
+  Goal: `Record the owner's one-time publication approval and the verified boundary.`
+  Acceptance: `Record the approval in decision 0137. Preserve its scope, the published base and the local originals. Set the order for the source migration, clean replay and verified publication.`
+  Verification: `2026-12-05. The owner selected the clean replay option. Fresh ls-remote identifies cb147a83, matching local origin/main. The 318 outgoing original commits reach 72c68d27, where the inline genvar commit completed with a clean index and empty brief. Decision 0137 records the permitted replay, local preservation and ordinary fast-forward. Product work resumes at CAPABILITY-BREADTH-EXPANSION.7e.3.`
+  Commit: `ARTIFACT-CLEANUP.4b1 — record approval for a clean replay`
+
+- ID: `ARTIFACT-CLEANUP.4b2`
+  Status: `pending`
+  Goal: `Build and audit the clean local publication candidate.`
+  Acceptance: `After .3, preserve original commits under a local ref. Produce a separate linear replay above the verified remote base. Check every tree and new blob, preserve authored content, change live executable Git references where necessary, restore nine Codex trailers and verify metadata. Record any historical checks that require omitted data.`
+  Verification: `pending`
+  Commit: `pending`
+
+- ID: `ARTIFACT-CLEANUP.4b3`
+  Status: `pending`
+  Goal: `Verify, publish and monitor the audited candidate.`
+  Acceptance: `Run required pre-push checks on the final candidate, recheck remote main and push only by ordinary fast-forward. Read hosted CI through completion. Keep the original local ref and resume the bare generate slice from the published line.`
+  Verification: `pending`
   Commit: `pending`
 
 ## Current Frontier
 
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
-| 1 | `ARTIFACT-CLEANUP.3` | `pending` | Schedule after the product queue unless an inherited fixture prevents a product commit. |
+| 0 | `ARTIFACT-CLEANUP.4b1` | `done` | The owner's approval and remote boundary are recorded. |
+| 1 | `ARTIFACT-CLEANUP.3` | `pending` | Migrate the seven generated evidence digests before replay. |
+| 2 | `ARTIFACT-CLEANUP.4b2` | `pending` | Verify a clean candidate against the preserved originals. |
+| 3 | `ARTIFACT-CLEANUP.4b3` | `pending` | Run the pre-push gate, publish by fast-forward and follow hosted CI. |
 
 The tree stays open because the work recurs. A run is due when
 the date in `docs/ARTIFACT_CLEANUP.md` is more than 24 hours old: run
@@ -126,6 +149,7 @@ Publication is blocked on the history decision in `.4b`.
 | `2026-11-06` | `ARTIFACT-CLEANUP.1` | `scripts/artifact_cleanup.py --self-test`, a dry run, then `--apply --record`; `live_doc_inventory.py --classify` and `--axis-liveness`; `check_live_doc_containment.py`; `check_doctrines.sh` via the hook. | 17 of 17 rows. Removed 3,695 logs, 2 incremental trees and 749 dead-process directories, 6,252.8 MiB; kept 78 cited logs and 1 live-pid directory. |
 | `2026-12-02` | `ARTIFACT-CLEANUP.2` | Regenerate all six destinations, verify the three index sets, force-add a control using an alternate Git index, and run `scripts/book_gate.sh`. | All six destinations recreated and ignored. The three index checks passed. The staged artifact was rejected, and the pinned book build and tests passed. |
 | `2026-12-05` | `ARTIFACT-CLEANUP.4a` | Remote ref read, all 300 outgoing trees, outgoing blob intersection, current tracked outputs, authored chapter classification and Git trailer parsing. | 613 generated blobs would be published. Seven generated digests remain tracked. The history repair awaits the owner's ruling. |
+| `2026-12-05` | `ARTIFACT-CLEANUP.4b1` | Recorded the owner's reply, re-read the remote ref and verified the clean local product checkpoint. | Remote main still points to the audited base. Replaying a separate verified copy is authorized. |
 
 ## Commit Log
 
@@ -135,6 +159,7 @@ Publication is blocked on the history decision in `.4b`.
 | `ARTIFACT-CLEANUP.1` | `ARTIFACT-CLEANUP.1 — the first run, and each deletion is proved safe` | The instrument, its catalogue row, the record and its registry entry. |
 | `ARTIFACT-CLEANUP.2` | `ARTIFACT-CLEANUP.2 — regenerate indexes outside Git` | Removes 437 generated paths from the index. The hook and CI prepare their local replacements. |
 | `ARTIFACT-CLEANUP.4a` | `ARTIFACT-CLEANUP.4a — audit the publication checkpoint` | Records the outgoing audit and the specific publication decision. |
+| `ARTIFACT-CLEANUP.4b1` | `ARTIFACT-CLEANUP.4b1 — record approval for a clean replay` | Records decision 0137 and the order of the remaining publication steps. |
 
 ## Changelog
 

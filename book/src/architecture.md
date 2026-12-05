@@ -509,6 +509,9 @@ it lands, and a session can be paused and resumed without loss.
 Before publishing, ANVIL checks outgoing commits for generated artifacts and
 verifies attribution. When a pending commit needs repair, the audit also
 checks references to the affected revisions in the book and task records.
+Decision `0137` records the owner's approval to prepare one clean copy of
+the unpublished range. The workflow retains its original local commits,
+verifies the copy on the published base and uses an ordinary fast-forward.
 
 Practically: before editing code, confirm or create the owning leaf,
 put its ID in the commit subject, and land one completed leaf per

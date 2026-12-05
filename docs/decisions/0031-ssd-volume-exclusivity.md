@@ -177,3 +177,10 @@ themselves, never by an agent, and excluded from every audit.
 - Code: `src/paths.rs` (the runtime resolver)
 - Standards: `CLAUDE.md` §12 (repo-root-relative paths), §13 (data
   locality), `MEMORY_ARCHITECTURE.md` §2 (durability properties)
+
+## Amendment, 2026-12-05
+
+Decision [`0137`](0137-publish-a-clean-copy-of-the-unpublished-history.md)
+records the owner's approval for one separate unpublished replay. It
+preserves the original local commits and the published history, and
+permits publication of the verified copy by ordinary fast-forward.

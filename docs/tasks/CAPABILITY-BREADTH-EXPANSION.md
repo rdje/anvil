@@ -790,8 +790,8 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.3`
   Status: `pending`
   Goal: `Allow bare generate constructs.`
-  Acceptance: `Emit selected generate constructs with implicit generate regions where the language allows them and verify nested scopes and elaborated behavior.`
-  Verification: `pending`
+  Acceptance: `Emit selected generate constructs with implicit generate regions where the language allows them. Verify nested scopes and elaborated behavior. Repair census accounting for nesting and block labels without an explicit region.`
+  Verification: `2026-12-05, defect reproduced before implementation. Generate the seed 4 nested example in the Structured Emission chapter. Remove only generate and endgenerate, then scan both files with construct_census.py scan-files. Both contain the same two nested labelled loop headers. The census reports one nested loop and two labels in the explicit version, and zero of each in the bare version. Repair and verify this accounting before relying on it for the renderer.`
   Commit: `pending`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7e.4`
