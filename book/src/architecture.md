@@ -872,6 +872,7 @@ build and the coverage recipe check compilation and execution.
 Check the locked crates.io versions against a local OSV advisory snapshot.
 On macOS or Linux, the refresh command uses `curl`, `shasum` and `unzip`.
 
+<!-- book-test: skip — refresh downloads the advisory database and optional scanner -->
 ```bash
 scripts/check_dependency_advisories.sh refresh
 scripts/check_dependency_advisories.sh check
@@ -885,8 +886,9 @@ the second argument after `check`. Exit `0` means no advisory matched the
 locked versions in that snapshot, `1` means a match, and `2` means the check
 was unavailable. [OSV Scanner documentation](https://google.github.io/osv-scanner/usage/)
 
-ANVIL's lockfile uses `anyhow` 1.0.103. A repeat check against the same
-database cleared the advisory match seen with 1.0.102. [RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0190.html)
+ANVIL's lockfile uses `anyhow` 1.0.103 and `rand` 0.8.6. A repeat check
+against the same database cleared the two matches reported with the
+previous patch releases. [Anyhow advisory](https://rustsec.org/advisories/RUSTSEC-2026-0190.html) · [Rand advisory](https://rustsec.org/advisories/RUSTSEC-2026-0097.html)
 
 `scripts/pin_freshness.sh` compares the CI lint toolchain pin with the
 stable release. Its temporary pin-reader diagnostics stay under the

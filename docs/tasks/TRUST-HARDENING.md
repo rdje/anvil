@@ -986,11 +986,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.74 — update the locked anyhow patch`
 
 - ID: `TRUST-HARDENING.75`
-  Status: `pending`
+  Status: `done`
   Goal: `Resolve the advisory match for rand while preserving fixed-seed output.`
   Acceptance: `The current Cargo.lock pins rand 0.8.5. The offline OSV run matched RUSTSEC-2026-0097 and its GitHub alias GHSA-cq8v-f236-94qc. Update within the 0.8 series to 0.8.6, avoiding unrelated dependencies. Run the existing snapshot checks and compare raw outputs from fixed inputs before and after the change. Verify the same advisory snapshot no longer matches the dependency.`
-  Verification: `2026-12-05 baseline. The pinned scanner reports both identifiers on the committed lockfile. RustSec and GitHub list 0.8.6 as patched in this series.`
-  Commit: `pending`
+  Verification: `2026-12-05. Parsed before and after Cargo.lock and found only rand changed to 0.8.6. The same advisory snapshot as .15c exits 0. All six existing release snapshots pass. The release binaries before and after the rand patch produce the same 39 SystemVerilog paths and 5,960,350 identical bytes for default seed 42/count 3, arithmetic-heavy seed 19/count 2, structured-emission-max seed 7/count 2, sv2023-upopts seed 12/count 2, deep-hierarchy seed 5/count 2, microdesign seed 7 and frontend seed 11. The sorted path-and-file-digest SHA-256 is a23d8e67ab23b00578ddb36367d224bc43a8d9d52f7fde1e66ba412ccde06c8f. The book's opt-in refresh example is marked for the network-free book example sweep. Pinned hygiene, pinned mdBook and live-doc containment passed.`
+  Commit: `TRUST-HARDENING.75 — update the locked rand patch`
 
 ## Current Frontier
 
@@ -1008,7 +1008,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29.5 | `TRUST-HARDENING.67` | `done` | The source, guide and book agree with the shared resolver and the CLI path control. |
 | 29.7 | `TRUST-HARDENING.15c` | `done` | The pinned check distinguishes matches, clean scans and unavailable input. |
 | 29.8 | `TRUST-HARDENING.74` | `done` | The other lock entries are identical and the original advisory snapshot clears anyhow. |
-| 29.9 | `TRUST-HARDENING.75` | `pending` | Upgrade the locked rand patch and verify fixed-seed output. |
+| 29.9 | `TRUST-HARDENING.75` | `done` | The replayed advisory snapshot is clear and the fixed-seed files match byte for byte. |
 | 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
@@ -1146,6 +1146,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.75` | Parsed lock diff, six release snapshots, 39-file comparison, offline advisory replay and pinned checks. | Only rand changes. The same database finds no matches and all sampled RTL bytes match. |
 | `2026-12-05` | `TRUST-HARDENING.74` | Parsed lock diff, minimum Rust CLI and MCP checks, pinned hygiene and mdBook, and unchanged advisory snapshot. | Only anyhow changes. Its advisory match clears. |
 | `2026-12-05` | `TRUST-HARDENING.15c` | Published binary identity, real snapshot, clean and matching fixtures, missing and corrupt evidence, refused refresh and pinned docs. | The original lockfile matches advisories for two packages. The controlled outcomes are distinct and the previous snapshot survives refresh failure. |
 | `2026-12-05` | `TRUST-HARDENING.67` | CLI request mapping, default and nested sandbox controls, pinned hygiene and pinned mdBook. | The described location matches the resolver and public command. |
@@ -1254,6 +1255,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.75` | `TRUST-HARDENING.75 — update the locked rand patch` | Updates the affected lock entry to 0.8.6 and verifies reproducible output. |
 | `TRUST-HARDENING.74` | `TRUST-HARDENING.74 — update the locked anyhow patch` | Updates the affected lock entry to 1.0.103 and clears its advisory match. |
 | `TRUST-HARDENING.15c` | `TRUST-HARDENING.15c — check locked dependency advisories offline` | Stores the verified scanner and replayable database snapshots in ignored scratch. |
 | `TRUST-HARDENING.67` | `TRUST-HARDENING.67 — document the hunt sandbox location` | Aligns the request documentation with the verified default and explicit override. |
