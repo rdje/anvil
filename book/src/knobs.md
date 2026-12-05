@@ -557,6 +557,9 @@ target/release/anvil --seed 42 --min-width 1 --max-width 8 --max-depth 4 \
 
 [Extended logic contracts](ir.md#extended-logic-contracts)
 
+The [extended logic tool gate](synthesizability.md#extended-logic-acceptance)
+checks that all eight kinds survive in each construction strategy.
+
 ### Coefficient motif (linear combinations)
 
 - `coefficient_prob` — per-op probability (when `build_cone` picks

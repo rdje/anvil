@@ -389,6 +389,46 @@ python3 scripts/rtl_netlist_equiv.py \
 
 [Guarded unsigned arithmetic contract](ir.md#guarded-unsigned-arithmetic-contract)
 
+## Extended logic acceptance
+
+`--extended-logic-gate` generates at least two mixed-width clocked DUTs per
+construction strategy. Each strategy must retain `logical_and`,
+`logical_or`, `red_nand`, `red_nor`, `red_xnor`, `xnor`, `case_eq` and
+`case_neq` across its modules. A missing kind appears in `coverage_gaps`
+with the strategy's scenario name. `gates_by_kind` gives the individual
+counts in the module metrics.
+
+<!-- book-test: skip — requires installed Verilator, Yosys and Icarus -->
+```bash
+mkdir -p .cache/scratch
+out=$(mktemp -d .cache/scratch/extended-logic-XXXXXX)
+export TMPDIR="$PWD/$out"
+export CARGO_HOME="$PWD/.cache/cargo-home" CARGO_BUILD_JOBS=1
+cargo run --release --bin tool_matrix -- --extended-logic-gate \
+  --base-seed 42 --yosys-mode both --iverilog-compile --out "$out/matrix"
+```
+
+At base seed 42, all six DUTs pass Verilator, Yosys with and without ABC,
+and Icarus elaboration without warnings. Sequential, Shuffled and
+Interleaved retain 230, 246 and 317 extended logic gates respectively.
+
+Yosys `proc -noopt` produces `$logic_and`, `$logic_or`, `$reduce_xnor`,
+`$xnor`, `$eqx` and `$nex`. The negated AND and OR reductions use
+`$reduce_and` and `$reduce_or` followed by `$logic_not`. Across the six
+modules, case equality and inequality produce 23 cells each. Changing
+the comparisons to `==` and `!=` in the first Sequential DUT removes
+its `$eqx` and `$nex` cells. The ordinary gate checks tool acceptance
+and operator retention. Icarus simulation of the generated expressions
+checks X, Z and whole-vector truth separately.
+
+<!-- book-test: skip — runs Yosys on the first module from the gate above -->
+```bash
+yosys -p "read_verilog -sv $out/matrix/seq_extended_logic/mod_42_0000.sv; \
+  hierarchy -check -top mod_42_0000; proc -noopt; stat"
+```
+
+[Extended logic contracts and four-state witness](ir.md#extended-logic-contracts)
+
 ## Bitwise gate primitives
 
 Use `--gate-primitives` or set `"gate_primitives": true` to render

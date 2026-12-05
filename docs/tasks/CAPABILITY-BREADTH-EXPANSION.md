@@ -1014,12 +1014,12 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2 — gate hierarchy syntax`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7f`
-  Status: `active`
+  Status: `done`
   Goal: `Logical, reduction and comparison operators.`
   Acceptance: `&&, ||, negated reductions, xnor, === and !==. === needs care: with no X in a design it equals ==, so say what it exercises.`
   Children: `CAPABILITY-BREADTH-EXPANSION.7f.1`, `CAPABILITY-BREADTH-EXPANSION.7f.2`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. Delivered eight typed expression kinds behind one default-off CLI/config/MCP probability. The settled gate names and count agree with the source census. All four downstream checks accept the focused strategy matrix, and the standalone expression witness verifies four-state semantics. Case equality and inequality remain distinct through Yosys front-end lowering even on the binary-input corpus.`
+  Commit: `Closed by CAPABILITY-BREADTH-EXPANSION.7f.2 — gate extended logic operators`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7f.1`
   Status: `done`
@@ -1029,11 +1029,11 @@ the MCP/config API) and introspectable (its emission counted/queryable).
   Commit: `CAPABILITY-BREADTH-EXPANSION.7f.1 — emit extended logic operators`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7f.2`
-  Status: `pending`
+  Status: `done`
   Goal: `Add the focused expression operator tool gate.`
   Acceptance: `Pin coverage of each retained operator, verify tool acceptance and demonstrate a negative coverage control. Inspect the pre-optimization cell kinds and record which four-state behaviors are covered by the simulator witness.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `2026-12-05. --extended-logic-gate at base seed 42 retains all eight operations in each strategy. The six DUTs pass all 24 Verilator, Yosys and Icarus checks without warnings. Sequential, Shuffled and Interleaved retain 230, 246 and 317 gates. The independent census and pre-optimization Yosys cell-to-signal mapping agree for all 793 operators. Case equality and inequality produce 23 $eqx and 23 $nex cells. Substituting == and != removes both cell kinds from the first Sequential DUT. The logical connectives map to $logic_and and $logic_or, XNOR to $xnor and $reduce_xnor, and NAND and NOR reductions to the corresponding reduction followed by $logic_not. The focused test detects a single missing case comparison and the disabled family. Skipped Yosys is refused. The separate .7f.1 witness covers 4,096 pairs containing binary, X and Z values.`
+  Commit: `CAPABILITY-BREADTH-EXPANSION.7f.2 — gate extended logic operators`
 
 - ID: `CAPABILITY-BREADTH-EXPANSION.7g`
   Status: `pending`
@@ -1159,7 +1159,7 @@ the MCP/config API) and introspectable (its emission counted/queryable).
 | 5.11.3 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1` | `done` | Support grouped tool_matrix layout and resume. |
 | 5.11.4 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2` | `done` | Gate earlier hierarchy syntax and grouped file output. |
 | 6 | `CAPABILITY-BREADTH-EXPANSION.7f.1` | `done` | Generate and count typed operators. |
-| 6.1 | `CAPABILITY-BREADTH-EXPANSION.7f.2` | `pending` | Gate retained operators through the tools. |
+| 6.1 | `CAPABILITY-BREADTH-EXPANSION.7f.2` | `done` | Gate retained operators through the tools. |
 | 7 | `CAPABILITY-BREADTH-EXPANSION.7g` | `pending` | Tools already differ on `enum`. |
 | 8 | `CAPABILITY-BREADTH-EXPANSION.7h` | `pending` | No system function appears today. |
 | 9 | `CAPABILITY-BREADTH-EXPANSION.7i` | `pending` | No directive appears today. |
@@ -1356,6 +1356,7 @@ control. Point 3 was withdrawn, above.
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7f.2` | Three strategies, six DUTs, census, pre-optimization cell mapping, changed comparison and disabled coverage controls. | All 24 tool checks pass. The 793 retained nodes match syntax and front-end cells. The gate catches a missing `case_eq` and refuses skipped Yosys. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7f.1` | Six CLI/config/MCP pairs, census and all four tool plans, node shapes, default bytes and four-state witness. | All 24 tool invocations accept. The 167 seed 42 gates cover eight kinds with 12 mixed-width connectives. All 4,096 four-state pairs match, and both changed expressions are detected. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2` | Nine-case gate, independent census, exact grouped and split pair, shifted seed, skipped tool and changed-file controls. | All 36 tool runs are warning-free. The grouped source matches the split definitions and ordinary CLI. The shifted shape, skipped tool and changed grouped source are detected. |
 | `2026-12-05` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1` | Two grouped designs, ordinary combined RTL, Icarus, physical hashes, fast and checked resume, data and layout mismatch controls, split gate. | One file and checkpoint hash per grouped design. Both resume paths agree and reject mismatches. Thirteen split files and four manifests match the prior run. |
@@ -1460,6 +1461,7 @@ control. Point 3 was withdrawn, above.
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `CAPABILITY-BREADTH-EXPANSION.7f.2` | `CAPABILITY-BREADTH-EXPANSION.7f.2 — gate extended logic operators` | Requires eight retained kinds per strategy and documents the case comparison cell witness. |
 | `CAPABILITY-BREADTH-EXPANSION.7f.1` | `CAPABILITY-BREADTH-EXPANSION.7f.1 — emit extended logic operators` | Adds typed operators, default-off selection and retained counts. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.2 — gate hierarchy syntax` | Requires measured syntax and checks the physical grouped source against the paired split design. |
 | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1` | `CAPABILITY-BREADTH-EXPANSION.7e.12.4.1 — group matrix DUT sources` | Gives adapters and resume a physical source list with a separate definition report. |

@@ -2854,6 +2854,9 @@ In code (constructors / generator):
   evaluation and the shared inline and helper expression renderer.
   `extended_logic_prob` defaults to zero. `num_extended_logic_gates`
   counts retained nodes and `gates_by_kind` names each form.
+- `tool_matrix --extended-logic-gate` requires the eight kinds in each
+  construction strategy. The pre-optimization cell census distinguishes
+  case comparisons from ordinary equality on binary-input DUTs.
 - The authored memory fixture verifies asynchronous read timing, byte masks
   and shared-clock dual-port collisions. It infers one `$mem_v2` per top with
   the expected read timing and port counts.

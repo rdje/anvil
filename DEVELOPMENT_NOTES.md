@@ -28511,3 +28511,8 @@ width explicit. Case equality and inequality keep their HDL operators
 and share the ordinary equality truth table in bounded binary proofs.
 Checking those forms with an independent four-state stimulus catches
 changes that the ordinary binary-input runs cannot detect.
+
+The focused extended logic sweep uses clocked DUTs. The initial
+combinational calibration retained too few one-bit operators across the
+strategies. Eight mixed-width outputs and the ordinary flop probability
+provide coverage with two modules per strategy at the pinned seed.

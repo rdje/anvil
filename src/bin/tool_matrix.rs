@@ -149,6 +149,10 @@ struct Cli {
     #[arg(long)]
     guarded_arithmetic_gate: bool,
 
+    /// Require every extended logic operation in each construction strategy.
+    #[arg(long)]
+    extended_logic_gate: bool,
+
     /// Require each memory form and its inferred port layout in all three construction strategies.
     #[arg(long)]
     memory_forms_gate: bool,
@@ -1304,6 +1308,7 @@ enum ScenarioSet {
     FlopForms,
     SignedOperators,
     GuardedArithmetic,
+    ExtendedLogic,
     MemoryForms,
     InstanceArrays,
     GatePrimitives,
@@ -1588,6 +1593,7 @@ struct MatrixReport {
     signed_operators_gate: bool,
     #[serde(default)]
     guarded_arithmetic_gate: bool,
+    extended_logic_gate: bool,
     memory_forms_gate: bool,
     instance_arrays_gate: bool,
     gate_primitives_gate: bool,
@@ -1804,6 +1810,10 @@ fn main() -> Result<()> {
         "--memory-forms-gate requires Yosys memory inference"
     );
     ensure!(
+        !cli.extended_logic_gate || !(cli.skip_verilator || cli.skip_yosys),
+        "--extended-logic-gate requires Verilator and Yosys"
+    );
+    ensure!(
         !cli.instance_arrays_gate || !(cli.skip_verilator || cli.skip_yosys),
         "--instance-arrays-gate requires Verilator and Yosys"
     );
@@ -1979,6 +1989,7 @@ fn main() -> Result<()> {
         flop_forms_gate: cli.flop_forms_gate,
         signed_operators_gate: cli.signed_operators_gate,
         guarded_arithmetic_gate: cli.guarded_arithmetic_gate,
+        extended_logic_gate: cli.extended_logic_gate,
         memory_forms_gate: cli.memory_forms_gate,
         instance_arrays_gate: cli.instance_arrays_gate,
         gate_primitives_gate: cli.gate_primitives_gate,
@@ -2235,6 +2246,12 @@ static GATES: &[GateSpec] = &[
         unit_floor: UnitFloor::PerScenario(2),
     },
     GateSpec {
+        flag: "--extended-logic-gate",
+        enabled: |c| c.extended_logic_gate,
+        scenario_set: ScenarioSet::ExtendedLogic,
+        unit_floor: UnitFloor::PerScenario(2),
+    },
+    GateSpec {
         flag: "--memory-forms-gate",
         enabled: |c| c.memory_forms_gate,
         scenario_set: ScenarioSet::MemoryForms,
@@ -2408,6 +2425,7 @@ fn build_scenarios(base_seed: u64, scenario_set: ScenarioSet) -> Result<Vec<Scen
         ScenarioSet::FlopForms => build_flop_forms_scenarios(base_seed)?,
         ScenarioSet::SignedOperators => build_signed_operator_scenarios(base_seed)?,
         ScenarioSet::GuardedArithmetic => build_guarded_arithmetic_scenarios(base_seed)?,
+        ScenarioSet::ExtendedLogic => build_extended_logic_scenarios(base_seed)?,
         ScenarioSet::MemoryForms => build_memory_form_scenarios(base_seed)?,
         ScenarioSet::InstanceArrays => emission_count_scenarios(instance_array_cases(base_seed))?,
         ScenarioSet::GatePrimitives => emission_count_scenarios(gate_primitive_cases(base_seed))?,
@@ -4547,7 +4565,7 @@ fn build_signed_operator_scenarios(seed: u64) -> Result<Vec<Scenario>> {
                 // the other signed operators.
                 min_width: 1,
                 signed_arithmetic_prob: 1.0,
-                ..scalar_arithmetic_focus_config(seed, strategy)
+                ..scalar_operator_focus_config(seed, strategy)
             },
         )
     })
@@ -4570,7 +4588,31 @@ fn build_guarded_arithmetic_scenarios(seed: u64) -> Result<Vec<Scenario>> {
                 max_outputs: 24,
                 min_width: 2,
                 guarded_arithmetic_prob: 1.0,
-                ..scalar_arithmetic_focus_config(seed, strategy)
+                ..scalar_operator_focus_config(seed, strategy)
+            },
+        )
+    })
+    .collect()
+}
+
+fn build_extended_logic_scenarios(seed: u64) -> Result<Vec<Scenario>> {
+    [
+        ConstructionStrategy::Sequential,
+        ConstructionStrategy::Shuffled,
+        ConstructionStrategy::Interleaved,
+    ]
+    .into_iter()
+    .map(|strategy| {
+        make_scenario(
+            &format!("{}_extended_logic", strategy_slug(strategy)),
+            "Mixed-width clocked DUTs with logical, reduction, XNOR and case comparison operators.",
+            Config {
+                min_outputs: 8,
+                max_outputs: 8,
+                min_width: 1,
+                flop_prob: 0.3,
+                extended_logic_prob: 0.65,
+                ..scalar_operator_focus_config(seed, strategy)
             },
         )
     })
@@ -5076,7 +5118,7 @@ fn emission_count_scenarios<Counts>(
         .collect()
 }
 
-fn scalar_arithmetic_focus_config(seed: u64, strategy: ConstructionStrategy) -> Config {
+fn scalar_operator_focus_config(seed: u64, strategy: ConstructionStrategy) -> Config {
     Config {
         seed,
         construction_strategy: strategy,
@@ -11392,6 +11434,16 @@ fn required_scenario_gate_kinds(scenario_set: ScenarioSet) -> Option<&'static [&
             "signed_neg",
         ]),
         ScenarioSet::GuardedArithmetic => Some(&["guarded_div", "guarded_rem", "square", "cube"]),
+        ScenarioSet::ExtendedLogic => Some(&[
+            "logical_and",
+            "logical_or",
+            "red_nand",
+            "red_nor",
+            "red_xnor",
+            "xnor",
+            "case_eq",
+            "case_neq",
+        ]),
         _ => None,
     }
 }
@@ -12101,6 +12153,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
         | ScenarioSet::GuardedArithmetic
+        | ScenarioSet::ExtendedLogic
         | ScenarioSet::MemoryForms
         | ScenarioSet::InstanceArrays
         | ScenarioSet::GatePrimitives
@@ -12147,6 +12200,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
         | ScenarioSet::GuardedArithmetic
+        | ScenarioSet::ExtendedLogic
         | ScenarioSet::MemoryForms
         | ScenarioSet::InstanceArrays
         | ScenarioSet::GatePrimitives
@@ -12978,6 +13032,7 @@ fn compute_coverage_gaps(
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
         | ScenarioSet::GuardedArithmetic
+        | ScenarioSet::ExtendedLogic
         | ScenarioSet::MemoryForms
         | ScenarioSet::InstanceArrays
         | ScenarioSet::GatePrimitives
@@ -13057,11 +13112,14 @@ fn merge_usize_count_map_into_u64(dst: &mut BTreeMap<String, u64>, src: &BTreeMa
 
 fn gate_kind_category(gate_kind: &str) -> &'static str {
     match gate_kind {
-        "and" | "or" | "xor" | "not" => "bitwise",
+        "and" | "or" | "xor" | "not" | "xnor" => "bitwise",
         "add" | "sub" | "mul" | "signed_add" | "signed_sub" | "signed_mul" | "signed_neg"
         | "guarded_div" | "guarded_rem" | "square" | "cube" => "arithmetic",
-        "eq" | "neq" | "lt" | "gt" | "le" | "ge" | "signed_lt" => "compare",
-        "red_and" | "red_or" | "red_xor" => "reduce",
+        "eq" | "neq" | "lt" | "gt" | "le" | "ge" | "signed_lt" | "case_eq" | "case_neq" => {
+            "compare"
+        }
+        "red_and" | "red_or" | "red_xor" | "red_nand" | "red_nor" | "red_xnor" => "reduce",
+        "logical_and" | "logical_or" => "logical",
         "shl" | "shr" | "ashl" | "ashr" => "shift",
         "mux" | "case_mux" | "casez_mux" | "for_fold_xor" | "for_fold_or" | "for_fold_and"
         | "for_fold_add" | "slice" | "concat" | "signed_resize" => "structural",
@@ -13135,6 +13193,7 @@ fn scenario_set_slug(scenario_set: ScenarioSet) -> &'static str {
         ScenarioSet::FlopForms => "flop-forms",
         ScenarioSet::SignedOperators => "signed-operators",
         ScenarioSet::GuardedArithmetic => "guarded-arithmetic",
+        ScenarioSet::ExtendedLogic => "extended-logic",
         ScenarioSet::MemoryForms => "memory-forms",
         ScenarioSet::InstanceArrays => "instance-arrays",
         ScenarioSet::GatePrimitives => "gate-primitives",
@@ -13174,6 +13233,7 @@ fn artifact_kind_slug(scenario_set: ScenarioSet) -> &'static str {
         | ScenarioSet::FlopForms
         | ScenarioSet::SignedOperators
         | ScenarioSet::GuardedArithmetic
+        | ScenarioSet::ExtendedLogic
         | ScenarioSet::MemoryForms
         | ScenarioSet::GatePrimitives
         | ScenarioSet::NoPortModules
@@ -13238,6 +13298,7 @@ mod tests {
             flop_forms_gate: false,
             signed_operators_gate: false,
             guarded_arithmetic_gate: false,
+            extended_logic_gate: false,
             memory_forms_gate: false,
             instance_arrays_gate: false,
             gate_primitives_gate: false,
@@ -13520,6 +13581,52 @@ mod tests {
                     4
                 );
             }
+        }
+    }
+
+    #[test]
+    fn extended_logic_gate_checks_retention_per_strategy() {
+        let cli = Cli::try_parse_from(["tool_matrix", "--extended-logic-gate"]).unwrap();
+        let set = select_scenario_set(&cli).unwrap();
+        assert_eq!(set, ScenarioSet::ExtendedLogic);
+        let required = required_scenario_gate_kinds(set).unwrap();
+        let scenarios = build_scenarios(42, set).unwrap();
+        let plan = derive_run_plan(&cli, scenarios.len());
+        assert_eq!(plan.total_modules, 6);
+        assert!(plan.fail_on_coverage_gap);
+
+        for mut scenario in scenarios {
+            let mut generator = Generator::new(scenario.config.clone());
+            let mut coverage = CoverageSummary::default();
+            for _ in 0..plan.modules_per_scenario {
+                let module = generator.generate_module();
+                anvil::ir::validate::validate(&module).unwrap();
+                let metrics = anvil::metrics::compute(&module);
+                assert!(metrics.num_extended_logic_gates > 0, "{}", scenario.name);
+                accumulate_module_coverage(&mut coverage, &metrics);
+            }
+            let gaps = missing_gate_kinds(&scenario.name, &coverage, required);
+            assert!(gaps.is_empty(), "{gaps:?}");
+            assert!(!coverage.gate_categories.contains("other"));
+
+            assert!(coverage.gate_kinds.remove("case_eq"));
+            assert_eq!(
+                missing_gate_kinds(&scenario.name, &coverage, required),
+                [format!("{} never retained case_eq", scenario.name)]
+            );
+
+            scenario.config.extended_logic_prob = 0.0;
+            let mut generator = Generator::new(scenario.config);
+            let mut disabled = CoverageSummary::default();
+            for _ in 0..plan.modules_per_scenario {
+                let metrics = anvil::metrics::compute(&generator.generate_module());
+                assert_eq!(metrics.num_extended_logic_gates, 0, "{}", scenario.name);
+                accumulate_module_coverage(&mut disabled, &metrics);
+            }
+            assert_eq!(
+                missing_gate_kinds(&scenario.name, &disabled, required).len(),
+                8
+            );
         }
     }
 
