@@ -890,11 +890,11 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
   Commit: `TRUST-HARDENING.62 — distinguish unresolved memory activity`
 
 - ID: `TRUST-HARDENING.63`
-  Status: `pending`
+  Status: `deferred`
   Goal: `Repair missing co-author trailers on this session's unpublished commits.`
   Acceptance: `Review the session's outgoing commit messages during ARTIFACT-CLEANUP.4. Restore the required Codex attribution on the affected commits, preserve each authored tree and existing attribution, and verify the resulting message set before publication. Keep the metadata repair behind product work and preserve the published boundary.`
-  Verification: `2026-12-03. git log over 765cf804..6dd9dc49 reports nine missing Co-authored-by trailers in 21 commits. The affected leaf subjects are .20d1, .20d2, .20d3, .61, .19a, .19b, .19e, .47 and .46a.`
-  Commit: `pending`
+  Verification: `2026-12-05. Git's trailer parser reconfirms nine omissions in the 21 commits in 765cf804..6dd9dc49, on .20d1, .20d2, .20d3, .61, .19a, .19b, .19e, .47 and .46a. At this audit the first omission and its descendants span 60 commit IDs, with 24 mentions of those IDs at eight or more hex characters across the live book and the owning task tree. The outgoing range still has 132 commits changing former generated-index paths. With 251 outgoing commits against the owner-set cadence of 300, schedule a single history repair with ARTIFACT-CLEANUP.4 before publication. Audit the references and remap those that require Git object resolution. Retain the published boundary, original trees except for the artifact removals, and existing authorship.`
+  Commit: `TRUST-HARDENING.63 — verify the pending attribution repair`
 
 - ID: `TRUST-HARDENING.64`
   Status: `done`
@@ -1009,7 +1009,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 | 29.7 | `TRUST-HARDENING.15c` | `done` | The pinned check distinguishes matches, clean scans and unavailable input. |
 | 29.8 | `TRUST-HARDENING.74` | `done` | The other lock entries are identical and the original advisory snapshot clears anyhow. |
 | 29.9 | `TRUST-HARDENING.75` | `done` | The replayed advisory snapshot is clear and the fixed-seed files match byte for byte. |
-| 31 | `TRUST-HARDENING.63` | `pending` | Restore the session's missing commit attribution during the outgoing-history audit. |
+| 31 | `TRUST-HARDENING.63` | `deferred` | Restore the nine missing trailers in the same outgoing history repair as ARTIFACT-CLEANUP.4 before publication. |
 | — | `TRUST-HARDENING.21` | `done` | **A segfault read as a rejection and a hang stalled the sweep.** Six verdicts and a deadline now, proved by a real Yosys stall and a real 12/0 gate. |
 | — | `TRUST-HARDENING.1` | `done` | **`--trace` did nothing in release.** Lifting the cap costs nothing measurable, and the levels now show 34, 145, 3984 and 10349 lines. |
 | — | `TRUST-HARDENING.17` | `done` | **A documented Action input failed every job that set it.** `hunt` takes `--profile` now, and a test reads the script's flags. |
@@ -1146,6 +1146,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Date | Leaf | Checks | Result |
 | --- | --- | --- | --- |
+| `2026-12-05` | `TRUST-HARDENING.63` | Git trailer parser, descendant and reference census, outgoing generated-index path count, and owner cadence record. | Nine omissions. The published boundary and documentary hash references need one coordinated outgoing rewrite. |
 | `2026-12-05` | `TRUST-HARDENING.75` | Parsed lock diff, six release snapshots, 39-file comparison, offline advisory replay and pinned checks. | Only rand changes. The same database finds no matches and all sampled RTL bytes match. |
 | `2026-12-05` | `TRUST-HARDENING.74` | Parsed lock diff, minimum Rust CLI and MCP checks, pinned hygiene and mdBook, and unchanged advisory snapshot. | Only anyhow changes. Its advisory match clears. |
 | `2026-12-05` | `TRUST-HARDENING.15c` | Published binary identity, real snapshot, clean and matching fixtures, missing and corrupt evidence, refused refresh and pinned docs. | The original lockfile matches advisories for two packages. The controlled outcomes are distinct and the previous snapshot survives refresh failure. |
@@ -1255,6 +1256,7 @@ Each leaf here names a specific way to be wrong silently, says how it was found,
 
 | Leaf | Commit subject or reference | Notes |
 | --- | --- | --- |
+| `TRUST-HARDENING.63` | `TRUST-HARDENING.63 — verify the pending attribution repair` | Schedules one coordinated repair with the prepublication artifact audit. |
 | `TRUST-HARDENING.75` | `TRUST-HARDENING.75 — update the locked rand patch` | Updates the affected lock entry to 0.8.6 and verifies reproducible output. |
 | `TRUST-HARDENING.74` | `TRUST-HARDENING.74 — update the locked anyhow patch` | Updates the affected lock entry to 1.0.103 and clears its advisory match. |
 | `TRUST-HARDENING.15c` | `TRUST-HARDENING.15c — check locked dependency advisories offline` | Stores the verified scanner and replayable database snapshots in ignored scratch. |

@@ -458,6 +458,10 @@ acceptance criteria, and a 1:1 leaf↔commit mapping. The effect is that
 every behavioural change is scoped, justified, and reviewable *before*
 it lands, and a session can be paused and resumed without loss.
 
+Before publishing, ANVIL checks outgoing commits for generated artifacts and
+verifies attribution. When a pending commit needs repair, the audit also
+checks references to the affected revisions in the book and task records.
+
 Practically: before editing code, confirm or create the owning leaf,
 put its ID in the commit subject, and land one completed leaf per
 commit. The legacy `rN` slice numbering is not retired — it survives
