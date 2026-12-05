@@ -134,11 +134,11 @@ RETIREMENT: dict[str, dict] = {
     },
     "docs/evidence/": {
         "kind": "unrepresentable",
-        "schema": "docs/evidence/README.md + scripts/evidence_digest.sh — the 8 fields "
+        "schema": "docs/evidence/README.md — the 8 metadata fields "
                   "EVIDENCE-CITATIONS leg 2 enforces (bank, claim, owning_leaf, commit, "
                   "date, command, report_sha256, coverage_gaps)",
-        "reason": "A digest carries no status, supersedes or retired field of any kind, "
-                  "so `a digest whose claim has been superseded by a later banked run` "
+        "reason": "An evidence record carries no status, supersedes or retired field, "
+                  "so `a record whose claim has been superseded by a later banked run` "
                   "cannot be written down, let alone counted. The class is not empty; it "
                   "is unrepresentable.",
     },

@@ -35,9 +35,8 @@ git_message_brief.txt
 .claude/worktrees/
 .claude/settings.local.json
 
-# Per-machine local reference cache (e.g. the SystemVerilog LRM in Markdown
-# under .cache/local-references/sv/). Untracked grounding material for agents;
-# never part of the repo's signoff surface.
+# Repository-local scratch, generated evidence and local reference caches.
+# Keep .cache/anvil-sandbox/evidence-digests/ with the reports and corpora.
 .cache/
 
 # Python bytecode from scripts/*.py. Created whenever one of the book-proof

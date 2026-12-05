@@ -231,3 +231,14 @@ durable home — `INVENTORY.md` §1, which states per bank that the artifact is
 gone and that the re-verification path is the named gate command at the recorded
 commit. `.4` therefore reduces to a normative pointer from the affected live
 docs to that file.
+
+## Amendment, 2026-12-05
+
+`ARTIFACT-CLEANUP.3` applies the repository's generated-artifact policy
+to closure evidence. `scripts/evidence_digest.sh` produces a local
+summary under `.cache/`. An authored `docs/evidence/<bank>.md` record
+keeps the result, the source report's fingerprint and the reproduction
+command. The seven existing citations keep their paths. The citation
+check requires a tracked record or an inventory classification. The
+artifact index check rejects generated digests, including renamed copies
+with the generator's provenance marker.

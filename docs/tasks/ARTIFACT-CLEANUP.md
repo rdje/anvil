@@ -63,11 +63,11 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
   Commit: `ARTIFACT-CLEANUP.2 — regenerate indexes outside Git`
 
 - ID: `ARTIFACT-CLEANUP.3`
-  Status: `pending`
+  Status: `done`
   Goal: `Remove remaining generated files from version control and preserve the source contracts.`
-  Acceptance: `Audit the tracked tree beyond the three index families. Migrate the generated construct inventory and closure digests with their producer and consumer workflows. TRUST-HARDENING.56 owns migrating the six Insta snapshots because they block its product fix. Preserve authored inputs, concise outcomes and transparent replay limits. Schedule after the product queue unless an output must be regenerated to land a product slice.`
-  Verification: `2026-12-05 partial. CAPABILITY-BREADTH-EXPANSION.7b.5.3 moves the generated construct inventory into ignored repository-local scratch and replaces the versioned report with an authored book chapter. The original report regenerates byte for byte using the saved inputs. ARTIFACT-CLEANUP.4a identifies seven generated closure digests still tracked at the publication checkpoint. Migrate their producer, citation checks and authored conclusions before preparing a candidate for publication.`
-  Commit: `pending`
+  Acceptance: `Audit the tracked tree beyond the three index families. Migrate the generated construct inventory and closure digests with their producer and consumer workflows. TRUST-HARDENING.56 owns the six Insta snapshots. Preserve the seven active citations with authored records, verify regeneration from the saved reports and enforce the generated-file boundary in the staged index before replay.`
+  Verification: `2026-12-05. The seven saved reports match their recorded SHA-256 values and reproduce the four tool columns and commands. The generated summaries now live in ignored .cache/anvil-sandbox/evidence-digests/, and the authored records keep the citations. The old command reconstruction omitted --iverilog-compile even on all seven enabled reports. It now reproduces the flag and leaves it out for the disabled control. The output guard rejects a tracked destination. An alternate index proves rejection of forced ignored, renamed current and renamed historical digests. Removing a record from the alternate index also rejects its citation even when the file still exists. Containment confirms that the widest of the seven authored records is 183 bytes against the existing 384-byte target. The evidence debt exception is closed. Shell syntax, the digest self-test and pinned mdBook pass. CAPABILITY-BREADTH-EXPANSION.7b.5.3 earlier migrated the construct report and verified its historical byte replay. The outgoing publication audit continues in .4b2.`
+  Commit: `ARTIFACT-CLEANUP.3 — retain authored closure evidence`
 
 - ID: `ARTIFACT-CLEANUP.4`
   Status: `active`
@@ -118,7 +118,7 @@ The file was missing when this tree opened, so no cleanup had ever been recorded
 | Order | Leaf | Status | Why next |
 | --- | --- | --- | --- |
 | 0 | `ARTIFACT-CLEANUP.4b1` | `done` | The owner's approval and remote boundary are recorded. |
-| 1 | `ARTIFACT-CLEANUP.3` | `pending` | Migrate the seven generated evidence digests before replay. |
+| 1 | `ARTIFACT-CLEANUP.3` | `done` | Seven authored records preserve the citations and all generated summaries stay local. |
 | 2 | `ARTIFACT-CLEANUP.4b2` | `pending` | Verify a clean candidate against the preserved originals. |
 | 3 | `ARTIFACT-CLEANUP.4b3` | `pending` | Run the pre-push gate, publish by fast-forward and follow hosted CI. |
 
@@ -150,6 +150,7 @@ Publication is blocked on the history decision in `.4b`.
 | `2026-12-02` | `ARTIFACT-CLEANUP.2` | Regenerate all six destinations, verify the three index sets, force-add a control using an alternate Git index, and run `scripts/book_gate.sh`. | All six destinations recreated and ignored. The three index checks passed. The staged artifact was rejected, and the pinned book build and tests passed. |
 | `2026-12-05` | `ARTIFACT-CLEANUP.4a` | Remote ref read, all 300 outgoing trees, outgoing blob intersection, current tracked outputs, authored chapter classification and Git trailer parsing. | 613 generated blobs would be published. Seven generated digests remain tracked. The history repair awaits the owner's ruling. |
 | `2026-12-05` | `ARTIFACT-CLEANUP.4b1` | Recorded the owner's reply, re-read the remote ref and verified the clean local product checkpoint. | Remote main still points to the audited base. Replaying a separate verified copy is authorized. |
+| `2026-12-05` | `ARTIFACT-CLEANUP.3` | Seven saved SHA-256 values, four tool columns, summary generation, Icarus flag control, alternate index controls, containment and pinned mdBook. | The seven reports regenerate locally. Generated copies and untracked evidence citations fail the staged controls. All authored records fit the existing size limits. |
 
 ## Commit Log
 
@@ -160,6 +161,7 @@ Publication is blocked on the history decision in `.4b`.
 | `ARTIFACT-CLEANUP.2` | `ARTIFACT-CLEANUP.2 — regenerate indexes outside Git` | Removes 437 generated paths from the index. The hook and CI prepare their local replacements. |
 | `ARTIFACT-CLEANUP.4a` | `ARTIFACT-CLEANUP.4a — audit the publication checkpoint` | Records the outgoing audit and the specific publication decision. |
 | `ARTIFACT-CLEANUP.4b1` | `ARTIFACT-CLEANUP.4b1 — record approval for a clean replay` | Records decision 0137 and the order of the remaining publication steps. |
+| `ARTIFACT-CLEANUP.3` | `ARTIFACT-CLEANUP.3 — retain authored closure evidence` | Replaces seven generated digests with authored outcomes and keeps regenerated output local. |
 
 ## Changelog
 

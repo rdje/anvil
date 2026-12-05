@@ -7,9 +7,9 @@ archetype, its check and a one-line summary. The check is
 
 ## What it proves
 
-every cited evidence bank is either **digest-backed** (a schema-valid
-`docs/evidence/<bank>.md`) or explicitly classified in `docs/evidence/INVENTORY.md` —
-decision `0030` + its `2026-07-30` amendment. Three buckets, **fail-closed**: an
+every cited evidence bank has a tracked authored `docs/evidence/<bank>.md`
+record or is explicitly classified in `docs/evidence/INVENTORY.md` under
+decision `0030` and its amendments. Three buckets, **fail-closed**: an
 unclassified `anvil-<name>` token is a breach. **§1 (grandfathered) is pinned by entry count
 and membership SHA-256** because it is a historical fact — the banks that existed before
 `0030` — so it cannot grow; unpinned it would be the escape hatch that makes the doctrine

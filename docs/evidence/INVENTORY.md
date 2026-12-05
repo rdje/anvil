@@ -10,7 +10,7 @@ classified **exactly once**, into one of three buckets:
 
 | Bucket | Where it lives | Grows? |
 | --- | --- | --- |
-| **digest-backed** | a file `docs/evidence/<name>.md` | **yes, without limit** — this is the forward path |
+| **record-backed** | an authored `docs/evidence/<name>.md` record | **yes, without limit** — this is the forward path |
 | **grandfathered** | §1 of this file | **no — frozen** |
 | **not evidence** | §2 of this file | yes, under review |
 

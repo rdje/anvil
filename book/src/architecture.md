@@ -561,10 +561,11 @@ Knowledge Map. The live registry:
 - **`NO-BOOT-VOLUME-REFS`** — no tracked file stores on or points at the
   boot volume, and `std::env::temp_dir()` is named in exactly one file,
   the runtime path resolver (decision `0031`).
-- **`EVIDENCE-CITATIONS`** — every cited evidence bank is either
-  digest-backed under `docs/evidence/` or explicitly classified in its
-  frozen inventory (decision `0030`). Fail-closed: an unclassified bank
-  name is a breach.
+- **`EVIDENCE-CITATIONS`** — every cited bank has an authored record in
+  `docs/evidence/` or a classification in its inventory (decision `0030`
+  and amendments). A record keeps its revision, recipe and observed
+  result. Raw reports and generated digests stay in ignored `.cache/`
+  storage. An unclassified bank name fails the check.
 - **`ENUMERATION-PARITY`** — every *declared* docs/script enumeration
   pair is in parity with the set it mirrors (decision `0033`) — including
   this very list, which is checked against the registry it describes.

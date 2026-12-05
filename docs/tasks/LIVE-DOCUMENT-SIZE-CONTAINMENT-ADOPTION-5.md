@@ -131,11 +131,11 @@ under ids this tree can write against.
   Commit: `pending`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.9`
-  Status: `deferred`
+  Status: `superseded`
   Goal: `docs/evidence/ — past its per-part target on the maximum-content-line axis.`
   Acceptance: `ADOPTED FROM LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.10 AT `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.1`, which is a transfer of OWNERSHIP and not a re-validation. Its acceptance -- the traps, the forbidden repairs and the named verification -- is that node's, in the sealed predecessor, and is POINTED AT rather than copied (0033, 0064 (b)); the one-line goal above is a compression for reading a frontier, never the authority. WHOEVER PICKS THIS RE-CONFIRMS THE PREMISE FIRST: every predecessor leaf that ran its own acceptance's first measurement step falsified something.`
-  Verification: `pending`
-  Commit: `pending`
+  Verification: `ARTIFACT-CLEANUP.3 replaces generated digests with authored records. All seven fit the existing maximum-line target and the evidence collection no longer needs transition debt.`
+  Commit: `ARTIFACT-CLEANUP.3 — retain authored closure evidence`
 
 - ID: `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.10`
   Status: `deferred`
@@ -640,7 +640,7 @@ see in a table's words, so it moves on a measurement and never on taste.
 | 4 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.6` | `deferred` | The work-unit-id gate this class's authority rests on admits an ordinary filename. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.7`)* |
 | 5 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.7` | `deferred` | `docs/decisions/` — per-part debt. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.8`)* |
 | 6 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.8` | `deferred` | `docs/knowledge/` — per-part debt. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.9`)* |
-| 7 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.9` | `deferred` | `docs/evidence/` — the maximum-content-line axis. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.10`)* |
+| — | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.9` | `superseded` | `ARTIFACT-CLEANUP.3` replaces the generated evidence and retires the max-line debt. |
 | 8 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.10` | `deferred` | A `reverify:` leg that goes false on the next ordinary commit. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.11`)* |
 | 9 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.11` | `deferred` | A measured factor that drifts the per-part target upward as the collection grows. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.12`)* |
 | 10 | `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-5.12` | `deferred` | Control rows that expire when their own leaf succeeds. *(adopted from `LIVE-DOCUMENT-SIZE-CONTAINMENT-ADOPTION-4.13`)* |
